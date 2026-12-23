@@ -437,7 +437,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
-      if (units == (void *)0x0) {
+      if (units == 0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
         sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -455,7 +455,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
     units = (EngineeringUnit *)mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
-    if (units == (void *)0x0) {
+    if (units == 0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -558,10 +558,10 @@ void gl_ship_free(SHIPUNIT *self)
 {
   if (self != 0x0) {
     if (self->units != 0) {
-      mem_free((int)self->units,(int)("..\\engineer\\gl.cpp"),(int)0x188);
+      mem_free((int)self->units,(int)("..\\engineer\\gl.cpp"),0x188);
     }
     self->units = 0;
-    mem_free((int)self,(int)("..\\engineer\\gl.cpp"),(int)0x18c);
+    mem_free((int)self,(int)("..\\engineer\\gl.cpp"),0x18c);
   }
   return;
 }
@@ -1359,7 +1359,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     screen_draw_hline(0xf4, 0x94, 0xed, 0x10);
     screen_draw_vline(0x94, 0xe6, 0xf4, 0x10);
     screen_draw_vline(0xed, 0xe6, 0xf4, 0x10);
-    if ((int)g_power_pause_deadline < (int)g_game_clock) {
+    if (g_power_pause_deadline < (int)g_game_clock) {
       g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
       g_power_pause_deadline = g_game_clock + 0x48;
     }
@@ -1452,7 +1452,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   if (ship == g_player_ship) {
     unit = &ship->units[23];
     int life_support_percent = (int)((double)unit->power / unit->max_power * 100.0);
-    if (life_support_percent <= (int)g_life_support_last) {
+    if (life_support_percent <= g_life_support_last) {
       g_life_support_last = life_support_percent;
       if (life_support_percent > 0x30 && life_support_percent < 0x34) {
         sound_cue_play(0x6b, 0);
@@ -1474,7 +1474,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
         }
         else {
           sound_cue_play(0x6b, 0);
-          if ((int)g_game_clock > (int)g_life_support_timer) {
+          if ((int)g_game_clock > g_life_support_timer) {
             g_space_mode = 0x1fe;
             g_reactor_warning_active = 1;
           }

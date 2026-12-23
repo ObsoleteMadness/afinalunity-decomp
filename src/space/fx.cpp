@@ -193,9 +193,9 @@ void fx_free_ship_explosions(void)
       *(int *)(part * 4 + explosion + 0x2e8) = 0;
       *(int *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
       model_release((Model *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8)));
-      mem_free((int)(*(int *)(part * 0x7c + explosion + 0x18)),(int)("..\\space\\fx.cpp"),(int)0x411);
+      mem_free(*(int *)(part * 0x7c + explosion + 0x18),(int)("..\\space\\fx.cpp"),0x411);
     }
-    mem_free((int)explosion,(int)("..\\space\\fx.cpp"),(int)0x414);
+    mem_free(explosion,(int)("..\\space\\fx.cpp"),0x414);
   }
   lists_free(g_fx_explosion_list,0);
   g_fx_explosion_list = 0x0;
@@ -449,7 +449,7 @@ void fx_explosion_start(CombatShip *ship)
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
     } else {
-      texture_bind_animation((Object3D *)ship->explosion->object, (AnimTexture *)ship->explosion->animation, (int)("BOOM.LBM"));
+      texture_bind_animation(ship->explosion->object, ship->explosion->animation, (int)("BOOM.LBM"));
       snd_name[0] = util_random_below(4) + '0';
       units_control_audio(snd_name, 2, 8, 1, shiploop_get_sound_volume());
       ship->explosion->position[0] = ship->position[0];
@@ -497,7 +497,7 @@ void fx_load_explosions(void)
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames((int *)(*(int *)(&g_explosion_anim_table + idx * 4)), (size_t)("EXPLODE"));
+    anim_decompress_frames((int *)(*(int *)(&g_explosion_anim_table + idx * 4)), size_t("EXPLODE"));
   }
 }
 
@@ -565,7 +565,7 @@ Damage * fx_load_damage_textures(int file_name)
         *(int *)((int)damage->texture_pointers + i * 4) = 0;
       }
     }
-    mem_free((int)buffer,(int)("..\\space\\fx.cpp"),(int)0x16d);
+    mem_free((int)buffer,(int)("..\\space\\fx.cpp"),0x16d);
     dbgmenu_tools_memory_sanity_check();
   }
   return damage;
@@ -647,10 +647,10 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose)
         texture_free(*(int *)((int)dmg_tex->good_textures + idx * 4));
       }
     }
-    mem_free((int)dmg_tex->good_textures, (int)("..\\space\\fx.cpp"), (int)0x1c9);
-    mem_free((int)dmg_tex->bad_textures, (int)("..\\space\\fx.cpp"), (int)0x1ca);
-    mem_free((int)dmg_tex->texture_pointers, (int)("..\\space\\fx.cpp"), (int)0x1cb);
-    mem_free((int)dmg_tex, (int)("..\\space\\fx.cpp"), (int)0x1cc);
+    mem_free((int)dmg_tex->good_textures, (int)("..\\space\\fx.cpp"), 0x1c9);
+    mem_free((int)dmg_tex->bad_textures, (int)("..\\space\\fx.cpp"), 0x1ca);
+    mem_free((int)dmg_tex->texture_pointers, (int)("..\\space\\fx.cpp"), 0x1cb);
+    mem_free((int)dmg_tex, (int)("..\\space\\fx.cpp"), 0x1cc);
   }
 }
 
@@ -815,11 +815,11 @@ void fx_ship_destroyed(CombatShip *ship)
           if (destroyed_script->size != 0) {
             script_result |= result_check_condition((CTX *)&event,(Cond *)destroyed_script->size);
             if ((script_result & 0xffff5fff) == 0) {
-              result_run_list((CTX *)&event,(void *)destroyed_script->image);
+              result_run_list((CTX *)&event,destroyed_script->image);
             }
           }
           else {
-            result_run_list((CTX *)&event,(void *)destroyed_script->image);
+            result_run_list((CTX *)&event,destroyed_script->image);
           }
           if ((int)destruction_event_state >> 24 == 7) {
             delayed_for_cutscene = '\x01';
@@ -902,7 +902,7 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->velocities[piece][0] = ship->velocity[0] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
       effect->velocities[piece][1] = ship->velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
       effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
-      vec_to_renderer((float *)(&effect->parts[piece]),(float *)ship->position);
+      vec_to_renderer((float *)(&effect->parts[piece]),ship->position);
       object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (*(unsigned int *)&model_scale & 0x7fffffff) {
         menu_scale_model((Object3D *)&effect->parts[piece],model_scale);
@@ -914,7 +914,7 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(0x246) + g_game_clock;
-      texture_bind_animation((Object3D *)(effect->billboards[piece]->object), (AnimTexture *)(effect->billboards[piece]->animation),(int)("BOOM.LBM"));
+      texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,(int)("BOOM.LBM"));
       effect->billboards[piece]->position[0] =
          effect->positions[piece][0];
       effect->billboards[piece]->position[1] =
@@ -1024,7 +1024,7 @@ update_effect:
         }
         else if (effect->billboards[piece]->appear_tick < (*(int *)&g_game_clock)) {
           effect->billboards[piece]->visible = true;
-          audio_cue_schedule(0x6e,0x48,(char)1);
+          audio_cue_schedule(0x6e,0x48,1);
         }
       }
       if (effect->fade_tick < (*(int *)&g_game_clock)) {
@@ -1058,7 +1058,7 @@ update_effect:
           *(int *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
           model_release((Model *)(*(int *)(effect->parts[piece].sprite + 8)));
         }
-        mem_free((int)(effect->parts[piece].sprite),(int)("..\\space\\fx.cpp"),(int)0x3a1);
+        mem_free(effect->parts[piece].sprite,(int)("..\\space\\fx.cpp"),0x3a1);
       }
       if (g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);
@@ -1117,7 +1117,7 @@ update_effect:
       }
       node = node->next;
       active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, effect);
-      mem_free((int)effect,(int)("..\\space\\fx.cpp"),(int)0x3f1);
+      mem_free((int)effect,(int)("..\\space\\fx.cpp"),0x3f1);
       if (node != 0) goto update_effect;
       return;
       }
@@ -1240,7 +1240,7 @@ void fx_update_self_destruct(void)
   } else {
     crt_sprintf((char *)digits, "0%02.05f", secs);
   }
-  if ((int)g_game_clock > (int)g_countdown_deadline) {
+  if ((int)g_game_clock > g_countdown_deadline) {
     g_combat_state->player->flags |= 0x80000;
     fx_ship_destroyed(g_combat_state->player);
     g_countdown_deadline = 0;

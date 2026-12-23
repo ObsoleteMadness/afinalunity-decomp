@@ -398,7 +398,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   sound_cue_play(0x71, 0);
   sounds_fade(2, 2);
   cpputils_clear_screen(0);
-  movie_filename_by_id(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
+  movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play((int)movieName);
   cpputils_clear_screen(0);
   pal = (Menu *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
@@ -408,17 +408,17 @@ void flight_combined_reactor_output(CombatShip *ship)
   cpputils_show_picture("cheap.pic", 0x21);
   screen_mark_dirty(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
-  newwins_set_layer((int)spr1, (int)0xfffff830);
+  newwins_set_layer((int)spr1, 0xfffff830);
   newwins_sprite_show((int)spr1);
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
-  newwins_set_layer((int)spr2, (int)0xfffffa24);
+  newwins_set_layer((int)spr2, 0xfffffa24);
   newwins_sprite_show((int)spr2);
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
-  newwins_set_layer((int)spr3, (int)0xfffffa24);
+  newwins_set_layer((int)spr3, 0xfffffa24);
   newwins_sprite_show((int)spr3);
   endTime = g_game_clock + 0x369;
   do {
-    newwins_run_window_events((int)&g_main_window, (int)0);
+    newwins_run_window_events((int)&g_main_window, 0);
     screen_update_frame();
   } while ((int)g_game_clock < endTime);
   delete spr3;

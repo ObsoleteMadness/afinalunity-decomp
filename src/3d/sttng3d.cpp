@@ -58,7 +58,7 @@ void *sttng3d_alloc(unsigned size)
 void sttng3d_free(int p)
 {
   if (p != 0) {
-    mem_free((int)p, (int)("..\\3d\\sttng3d.cpp"), (int)0x141);
+    mem_free(p, (int)("..\\3d\\sttng3d.cpp"), 0x141);
   }
   return;
 }
@@ -100,7 +100,7 @@ void sttng3d_close(void)
 {
   resmgr_stream_close(g_3d_handle);
   if (g_3d_buffer != 0) {
-    mem_free((int)g_3d_buffer, (int)("..\\3d\\sttng3d.cpp"), (int)0x17f);
+    mem_free((int)g_3d_buffer, (int)("..\\3d\\sttng3d.cpp"), 0x17f);
     g_3d_buffer = 0;
   }
   g_3d_handle = 0xffffffff;
@@ -114,7 +114,7 @@ unsigned sttng3d_getc(void)
   unsigned char c;
 
   if (g_3d_left-- < 1) {
-    g_3d_left = resmgr_stream_read((int)g_3d_handle, (int)g_3d_buffer, (int)0x1000);
+    g_3d_left = resmgr_stream_read(g_3d_handle, (int)g_3d_buffer, 0x1000);
     if (g_3d_left < 0) {
       return 0xffffffff;
     }
@@ -146,7 +146,7 @@ unsigned sttng3d_read(void *dest, int count)
     g_3d_left = 0;
     while (remaining != 0) {
       chunk = remaining < 0x1000 ? remaining : 0x1000;
-      got = resmgr_stream_read((int)g_3d_handle, (int)dst, (int)chunk);
+      got = resmgr_stream_read(g_3d_handle, (int)dst, chunk);
       if (got < 0) {
         return 0xffffffff;
       }

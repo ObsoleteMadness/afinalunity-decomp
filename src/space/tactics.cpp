@@ -56,10 +56,10 @@ void tactics_free(SCRIPT *tactics)
     tactics->queues[i] = 0;
   }
   if (tactics->cached == '\0') {
-    mem_free((int)tactics->image,(int)("..\\space\\tactics.cpp"),(int)0x1e6);
+    mem_free((int)tactics->image,(int)("..\\space\\tactics.cpp"),0x1e6);
   }
   tactics->idle_page = 0;
-  mem_free((int)tactics,(int)("..\\space\\tactics.cpp"),(int)0x1ea);
+  mem_free((int)tactics,(int)("..\\space\\tactics.cpp"),0x1ea);
   return;
 }
 
@@ -158,7 +158,7 @@ SCRIPT *tactics_load(char *name)
       }
       return 0;
     }
-    *(char *)(script + 0x18) = 0;
+    *(script + 0x18) = 0;
     for (i = 0; i < 10; i++)
       *(int *)(i * 4 + script + 0x2c) = 0;
   }
@@ -670,7 +670,7 @@ void tactics_do_idle(SCRIPT *script)
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
   idle = (int)script->image + operand[1];
-  script->returns = (ListNode *)lists_append((void *)script->returns, (void *)idle);
+  script->returns = (ListNode *)lists_append(script->returns, (void *)idle);
   script->idle_page = idle;
 }
 

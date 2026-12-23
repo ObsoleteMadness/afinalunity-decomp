@@ -302,12 +302,12 @@ int astromap_find_system_images(int x,int y,int z)
   cell = x / 20 + y / 20 * 8 + z / 20 * 64;
   file = resmgr_stream_open((int)("astromap.db"),(int)&size);
   resmgr_stream_seek(file,cell << 2,0);
-  resmgr_stream_read((int)file,(int)&first,(int)4);
-  resmgr_stream_read((int)file,(int)&next,(int)4);
+  resmgr_stream_read(file,(int)&first,4);
+  resmgr_stream_read(file,(int)&next,4);
   size = next - first;
   sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_stream_seek(file,first,0);
-  resmgr_stream_read((int)file,(int)sector,(int)size);
+  resmgr_stream_read(file,(int)sector,size);
   resmgr_stream_close(file);
   unused = 0;
   system = (AstroSystem *)(sector + 1);
@@ -317,7 +317,7 @@ int astromap_find_system_images(int x,int y,int z)
     }
     system++;
   }
-  mem_free((int)sector,(int)("..\\astro\\astromap.cpp"),(int)0xbe);
+  mem_free((int)sector,(int)("..\\astro\\astromap.cpp"),0xbe);
   return 0;
 }
 
@@ -330,7 +330,7 @@ void astromap_free_images(Menu *images)
 
   for (node = (int *)images; node != 0; node = (int *)node[2]) {
     entry = *node;
-    mem_free((int)(*(int *)(entry + 0x10)),(int)("..\\astro\\astromap.cpp"),(int)0xcb);
+    mem_free(*(int *)(entry + 0x10),(int)("..\\astro\\astromap.cpp"),0xcb);
   }
   lists_free(images,mem_free);
 }
@@ -437,9 +437,9 @@ Menu *astromap_build_system_images(AstroSystem *system)
     int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    astro_set_globe_kind((int)&g_globe_gen_params, (int)(*(int *)((char *)planet + 0x21) >> 24));
-    astro_set_globe_system((int)&g_globe_gen_params, (int)((short)((planet->picture & 0xf00) >> 8)));
-    astro_set_globe_picture((int)&g_globe_gen_params, (int)((short)(planet->picture & 0xff)));
+    astro_set_globe_kind((int)&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
+    astro_set_globe_system((int)&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
+    astro_set_globe_picture((int)&g_globe_gen_params, (short)(planet->picture & 0xff));
     g_globe_gen_params = 1;
     g_globe_gen_ready = 1;
     fractal_generate_planet((int)&g_globe_gen_params, 1);
@@ -490,9 +490,9 @@ Menu *astromap_build_system_images(AstroSystem *system)
       int moon_radius_variation = crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      astro_set_globe_kind((int)&g_globe_gen_params, (int)moon->size);
-      astro_set_globe_system((int)&g_globe_gen_params, (int)((short)((moon->picture & 0xf00) >> 8)));
-      astro_set_globe_picture((int)&g_globe_gen_params, (int)((short)(moon->picture & 0xff)));
+      astro_set_globe_kind((int)&g_globe_gen_params, moon->size);
+      astro_set_globe_system((int)&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
+      astro_set_globe_picture((int)&g_globe_gen_params, (short)(moon->picture & 0xff));
       g_globe_gen_params = 1;
       g_globe_gen_ready = 1;
       fractal_generate_planet((int)&g_globe_gen_params, 1);

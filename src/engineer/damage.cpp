@@ -147,17 +147,17 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
       do {
         state.units = (Menu *)units_filter_by_zone((int *)engineering_address->zones[state.shield_index], state.unit_group);
         if (state.units) {
-          if (0x123 / (int)g_frame_ticks > 30)
+          if (0x123 / g_frame_ticks > 30)
             state.decay_limit = 30;
           else
-            state.decay_limit = 0x123 / (int)g_frame_ticks;
+            state.decay_limit = 0x123 / g_frame_ticks;
           if (state.decay_limit < 1) {
             state.bounded_decay = 1;
           } else {
-            if (0x123 / (int)g_frame_ticks > 30)
+            if (0x123 / g_frame_ticks > 30)
               state.maximum_decay = 30;
             else
-              state.maximum_decay = 0x123 / (int)g_frame_ticks;
+              state.maximum_decay = 0x123 / g_frame_ticks;
             state.bounded_decay = state.maximum_decay;
           }
 
@@ -404,7 +404,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     is_player = true;
   }
   if (check_fps != 0) {
-    int fps = 0x123 / *(int *)&g_frame_ticks;
+    int fps = 0x123 / *&g_frame_ticks;
     fps = (fps < 1) ? 1 : fps;
     fps = (fps > 0x1e) ? 0x1e : fps;
     if ((int)util_random_below(0x1e) > 0x28 - fps) {

@@ -303,7 +303,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
     universe_nplanets(sys);
     if (sys->planet_count != 0) {
       universe_set_text_defaults((int)sys);
-      made = (AstroPlanet *)util_alloc_zeroed_b((size_t)(sys->planet_count * 0x34), (int)("..\\astro\\universe.cpp"), (int)0x157);
+      made = (AstroPlanet *)util_alloc_zeroed_b(size_t(sys->planet_count * 0x34), (int)("..\\astro\\universe.cpp"), 0x157);
       sys->planets = made;
       for (i = 0; i < sys->planet_count; ++i) {
         made->index = i;
@@ -375,12 +375,12 @@ void universe_free_planets(AstroSystem *system)
       if (planet->moon_count != 0) {
         moon = planet->moons;
         for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
-          mem_free((int)moon->name, (int)("..\\astro\\universe.cpp"), (int)0x1ba);
+          mem_free((int)moon->name, (int)("..\\astro\\universe.cpp"), 0x1ba);
           moon++;
         }
         util_free((Menu *)planet->moons);
       }
-      mem_free((int)planet->name, (int)("..\\astro\\universe.cpp"), (int)0x1bf);
+      mem_free((int)planet->name, (int)("..\\astro\\universe.cpp"), 0x1bf);
       planet++;
     }
     util_free((Menu *)system->planets);
@@ -490,7 +490,7 @@ void universe_system_text (int system,int unused_arg,int width,int font,
     if ((*(unsigned *)(system + 0x20) & 2) != 0) {
       short sister_class;
       short sister_magnitude;
-      universe_binary_star(system,(short *)&sister_class,(ushort *)&sister_magnitude);
+      universe_binary_star(system,&sister_class,(ushort *)&sister_magnitude);
       strcat(g_universe_text_buf,g_text_it_belongs_to_a_binary_star_syst);
       strcat(g_universe_text_buf,universe_star_class_str(sister_class));
       strcat(g_universe_text_buf,g_text_sister_star);
@@ -559,7 +559,7 @@ void universe_system_text (int system,int unused_arg,int width,int font,
         strcat(g_universe_text_buf,*(char **)(station + 0x1c));
         strcat(g_universe_text_buf,g_text_orbits_this_system);
       }
-      if ((signed char)universe_has_flagged_planet((AstroSystem *)system)) {
+      if (universe_has_flagged_planet((AstroSystem *)system)) {
         strcat(g_universe_text_buf,g_text_this_star_system_has_an_asteroid);
       }
       universe_free_planets((AstroSystem *)system);
@@ -625,7 +625,7 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
       return;
     }
     strcpy(g_universe_text_buf,g_text_this_is_a_federation);
-    strcat(g_universe_text_buf,(char *)univrtns_station_type_text(*(byte *)(station + 6)));
+    strcat(g_universe_text_buf,univrtns_station_type_text(*(byte *)(station + 6)));
     strcat(g_universe_text_buf,".  ");
     if (!(((bool)(*(*(short **)&g_body_visited_flags + (*(int *)(station + 2) >> 0x10)) & 0x10)) ? 1 : 0)) {
       if (*(byte *)(station + 6) == 0x83 || *(byte *)(station + 6) == 0x84 || *(byte *)(station + 6) == 0x80) {
@@ -839,7 +839,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     if (g_moon_budget < planet->moon_count)
       planet->moon_count = g_moon_budget;
     g_moon_budget -= planet->moon_count;
-    planet->moons = (AstroMoon *)util_alloc_zeroed_b((size_t)(planet->moon_count * 0x28), (int)("..\\astro\\universe.cpp"), (int)0x42d);
+    planet->moons = (AstroMoon *)util_alloc_zeroed_b(size_t(planet->moon_count * 0x28), (int)("..\\astro\\universe.cpp"), 0x42d);
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
       universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, i, &planet->moons[i].pos);

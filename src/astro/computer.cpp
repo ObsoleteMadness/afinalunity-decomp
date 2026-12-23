@@ -319,7 +319,7 @@ void computer_record_indexed_reading(int computer,int script_index)
   
   reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
   reading_sprite = computer_record_reading((Computer *)computer,reading_id);
-  mem_free((int)reading_sprite,(int)("..\\astro\\computer.cpp"),(int)0x67f);
+  mem_free((int)reading_sprite,(int)("..\\astro\\computer.cpp"),0x67f);
 }
 
 /** @brief Frees the selection sound loaded by computer_load_sounds.
@@ -635,7 +635,7 @@ void computer_load_bitmaps(Computer *self)
 
   self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
   self->bitmap_count = mrg_entry_count(self->picture_archive);
-  self->bitmaps = (void **)util_alloc_zeroed_b((size_t)(self->bitmap_count << 2),(int)("..\\astro\\computer.cpp"),(int)0x2bf);
+  self->bitmaps = (void **)util_alloc_zeroed_b(size_t(self->bitmap_count << 2),(int)("..\\astro\\computer.cpp"),0x2bf);
   if (self->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
@@ -665,7 +665,7 @@ void computer_load_database(Computer *self)
   int size;
 
   self->database = (int *)resmgr_load((int)("computer.db"),(SCRIPT *)&size);
-  self->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,(int)("..\\astro\\computer.cpp"),(int)0x2ed);
+  self->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,(int)("..\\astro\\computer.cpp"),0x2ed);
   if (self->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
@@ -1159,7 +1159,7 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
     remaining -= length;
   }
   lines[count++] = 0;
-  result = util_alloc_zeroed_b((size_t)(count * 4),(int)("..\\astro\\computer.cpp"),(int)0x5f4);
+  result = util_alloc_zeroed_b(size_t(count * 4),(int)("..\\astro\\computer.cpp"),0x5f4);
   memcpy(result,lines,count * 4);
   return result;
 }
@@ -1363,14 +1363,14 @@ void *computer_record_reading(Computer *self,int reading_id)
     self->readings[0].id = reading_id;
   }
   file = resmgr_stream_open((int)("computer.db"),(int)&size);
-  resmgr_stream_read((int)file,(int)(&self->entry_count),(int)4);
+  resmgr_stream_read(file,(int)(&self->entry_count),4);
   resmgr_stream_seek(file,entry_id * 4 + 4,0);
-  resmgr_stream_read((int)file,(int)&start,(int)4);
-  resmgr_stream_read((int)file,(int)&end,(int)4);
+  resmgr_stream_read(file,(int)&start,4);
+  resmgr_stream_read(file,(int)&end,4);
   size = end - start;
   entry = (char *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
   resmgr_stream_seek(file,(self->entry_count + 1) * 4 + 4 + start,0);
-  resmgr_stream_read((int)file,(int)entry,(int)size);
+  resmgr_stream_read(file,(int)entry,size);
   resmgr_stream_close(file);
   if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;
   if (((int *)entry)[2] != 0) ((int *)entry)[2] += (int)entry - start;

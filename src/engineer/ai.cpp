@@ -322,16 +322,16 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     }
   }
   if (update_display && (frame.power < 10)) {
-    ai_units_hold_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_all_units);
-    ai_units_reduce_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_reserve_units,0.1f);
-    ai_units_reduce_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_secondary_units,0.05f);
+    ai_units_hold_power(frame.dashboard,(int)&g_ai_all_units);
+    ai_units_reduce_power(frame.dashboard,(int)&g_ai_reserve_units,0.1f);
+    ai_units_reduce_power(frame.dashboard,(int)&g_ai_secondary_units,0.05f);
     if (frame.power == 0) {
-      ai_units_reduce_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_tertiary_units,0.05f);
+      ai_units_reduce_power(frame.dashboard,(int)&g_ai_tertiary_units,0.05f);
     }
   }
   if (frame.shield < 10) {
     if (update_display) {
-      ai_units_raise_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_shield_units,1.0f);
+      ai_units_raise_power(frame.dashboard,(int)&g_ai_shield_units,1.0f);
     }
     if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
       if (frame.ship->cripple_tick != 0 &&
@@ -350,7 +350,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     }
   }
   if (update_display && (frame.weapon < 10)) {
-    ai_units_raise_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_weapon_units,1.0f);
+    ai_units_raise_power(frame.dashboard,(int)&g_ai_weapon_units,1.0f);
   }
   frame.reactor_balance += frame.shield * 2;
   frame.reactor_balance += frame.power * 2;
@@ -372,13 +372,13 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   frame.second_indicator = &frame.dashboard[33];
   if (update_display && frame.reactor_balance < 20) {
     if (frame.reactor_balance < 15) {
-      ai_units_hold_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_all_units);
+      ai_units_hold_power(frame.dashboard,(int)&g_ai_all_units);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_hold_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_all_units);
+      ai_units_hold_power(frame.dashboard,(int)&g_ai_all_units);
     }
     if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_reduce_power((EngineeringUnit *)frame.dashboard,(int)&g_ai_reserve_units,0.25f);
+      ai_units_reduce_power(frame.dashboard,(int)&g_ai_reserve_units,0.25f);
     }
     frame.first_indicator->requested_power = frame.first_indicator->max_power;
     frame.second_indicator->requested_power = frame.second_indicator->max_power;
@@ -428,9 +428,9 @@ void ai_hold_current_power(SHIPUNIT *self)
 void ai_power_policy_0(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_reserve_units,1.0f);
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_secondary_units,1.0f);
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_tertiary_units,1.0f);
+  ai_units_reduce_power(self,(int)&g_ai_reserve_units,1.0f);
+  ai_units_reduce_power(self,(int)&g_ai_secondary_units,1.0f);
+  ai_units_reduce_power(self,(int)&g_ai_tertiary_units,1.0f);
   return;
 }
 
@@ -439,9 +439,9 @@ void ai_power_policy_0(EngineeringUnit *self)
 void ai_power_policy_1(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_reserve_units,1.0f);
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_secondary_units,0.8f);
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_tertiary_units,0.6f);
+  ai_units_reduce_power(self,(int)&g_ai_reserve_units,1.0f);
+  ai_units_reduce_power(self,(int)&g_ai_secondary_units,0.8f);
+  ai_units_reduce_power(self,(int)&g_ai_tertiary_units,0.6f);
   return;
 }
 
@@ -450,8 +450,8 @@ void ai_power_policy_1(EngineeringUnit *self)
 void ai_power_policy_2(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_reserve_units,0.8f);
-  ai_units_reduce_power((EngineeringUnit *)self,(int)&g_ai_secondary_units,0.8f);
+  ai_units_reduce_power(self,(int)&g_ai_reserve_units,0.8f);
+  ai_units_reduce_power(self,(int)&g_ai_secondary_units,0.8f);
   return;
 }
 
@@ -460,8 +460,8 @@ void ai_power_policy_2(EngineeringUnit *self)
 void ai_power_policy_3(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
   return;
 }
 
@@ -470,10 +470,10 @@ void ai_power_policy_3(EngineeringUnit *self)
 void ai_power_policy_4(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_side_impulse_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_sensor_phaser_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_side_impulse_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_sensor_phaser_units,1.0f);
   return;
 }
 
@@ -482,11 +482,11 @@ void ai_power_policy_4(EngineeringUnit *self)
 void ai_power_policy_5(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_side_impulse_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_computer_warp_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_sensor_phaser_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_side_impulse_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_computer_warp_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_sensor_phaser_units,1.0f);
   return;
 }
 
@@ -495,11 +495,11 @@ void ai_power_policy_5(EngineeringUnit *self)
 void ai_power_policy_6(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,0.8f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_side_impulse_units,0.7f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_computer_warp_units,0.6f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_sensor_phaser_units,0.6f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,0.8f);
+  ai_units_raise_power(self,(int)&g_ai_side_impulse_units,0.7f);
+  ai_units_raise_power(self,(int)&g_ai_computer_warp_units,0.6f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_sensor_phaser_units,0.6f);
   return;
 }
 
@@ -508,12 +508,12 @@ void ai_power_policy_6(EngineeringUnit *self)
 void ai_power_policy_7(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_side_impulse_units,0.8f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_computer_warp_units,0.6f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_sensor_phaser_units,0.7f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_reserve_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_side_impulse_units,0.8f);
+  ai_units_raise_power(self,(int)&g_ai_computer_warp_units,0.6f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_sensor_phaser_units,0.7f);
+  ai_units_raise_power(self,(int)&g_ai_reserve_units,1.0f);
   return;
 }
 
@@ -522,14 +522,14 @@ void ai_power_policy_7(EngineeringUnit *self)
 void ai_power_policy_8(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_shield_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_side_impulse_units,0.9f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_computer_warp_units,0.8f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_weapon_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_sensor_phaser_units,0.9f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_auxiliary_units,0.8f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_reserve_units,1.0f);
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_secondary_units,0.9f);
+  ai_units_raise_power(self,(int)&g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_side_impulse_units,0.9f);
+  ai_units_raise_power(self,(int)&g_ai_computer_warp_units,0.8f);
+  ai_units_raise_power(self,(int)&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_sensor_phaser_units,0.9f);
+  ai_units_raise_power(self,(int)&g_ai_auxiliary_units,0.8f);
+  ai_units_raise_power(self,(int)&g_ai_reserve_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_secondary_units,0.9f);
   return;
 }
 
@@ -538,7 +538,7 @@ void ai_power_policy_8(EngineeringUnit *self)
 void ai_power_policy_9(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_all_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_all_units,1.0f);
   return;
 }
 
@@ -547,7 +547,7 @@ void ai_power_policy_9(EngineeringUnit *self)
 void ai_power_policy_10(EngineeringUnit *self)
 
 {
-  ai_units_raise_power((EngineeringUnit *)self,(int)&g_ai_all_units,1.0f);
+  ai_units_raise_power(self,(int)&g_ai_all_units,1.0f);
   return;
 }
 
@@ -924,11 +924,11 @@ void ai_run_battle_script(CombatShip *ship,int number)
       if (script->size != 0) {
         status |= result_check_condition((CTX *)&event,(Cond *)script->size);
         if ((status & 0xffff5fff) == 0) {
-          result_run_list((CTX *)&event,(void *)script->image);
+          result_run_list((CTX *)&event,script->image);
         }
       }
       else {
-        result_run_list((CTX *)&event,(void *)script->image);
+        result_run_list((CTX *)&event,script->image);
       }
       ai_handle_pending_screen();
     }
@@ -1318,7 +1318,7 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
           v[2] = n;
         }
         euler_to_matrix(t->angles[0], t->angles[1], t->angles[2], (float *)mat);
-        vec_mul_matrix((float *)out, (float *)v, (float *)mat);
+        vec_mul_matrix(out, v, (float *)mat);
         ship->waypoint[0] = t->position[0] + out[0];
         ship->waypoint[1] = t->position[1] + out[2];
         ship->waypoint[2] = t->position[2] - out[1];

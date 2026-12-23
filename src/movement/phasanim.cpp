@@ -163,7 +163,7 @@ void phasanim_load_impact_images(PhaserBeam *self)
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   self->impact_image_count = mrg_entry_count(images);
-  self->impact_images = (Menu **)util_alloc_zeroed_b((size_t)(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),(int)0x1dd);
+  self->impact_images = (Menu **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
@@ -239,7 +239,7 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
       self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
       for (i = 0; i <= self->sample_count; i++) {
         screen_point_set_x((ushort *)(&self->samples[i]),(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-        screen_point_set_y((int)(&self->samples[i]),(int)((short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count)));
+        screen_point_set_y((int)(&self->samples[i]),(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
       }
       self->pulse = 0;
       self->cycle = 0;
@@ -353,8 +353,8 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
 PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x20),(int)0) - 0x20);
-  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x1c),(int)0) - 0x1c);
+  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x20),0) - 0x20);
+  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x1c),0) - 0x1c);
   return self;
 }
 
@@ -458,10 +458,10 @@ void phasanim_static_init(void)
   void *made_c;
 
   crt_wcpp_2_mod_register(&g_phasanim_static_obj);
-  a = (void *)astromap_pos_construct((AstroPos *)&g_astro_selected_pos);
+  a = astromap_pos_construct((AstroPos *)&g_astro_selected_pos);
   made_a = a;
   g_static_init_stage = 1;
-  b = (void *)astromap_pos_construct((AstroPos *)&g_astro_skip_pos);
+  b = astromap_pos_construct((AstroPos *)&g_astro_skip_pos);
   made_b = b;
   g_static_init_stage = 2;
   c = (void *)astro_coord_pair_init_defaults((int)&g_static_coord_pair);

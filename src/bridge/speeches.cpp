@@ -178,7 +178,7 @@ int speeches_announce_hail(void)
     buttons[1] = ignore_btn;
     buttons[2] = 0;
     dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
-    choice = newwins_run_window_events((int)dlg, (int)1);
+    choice = newwins_run_window_events((int)dlg, 1);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
     return ((short)choice == 0) ? 1 : 0;
@@ -207,7 +207,7 @@ short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y
   buttons[1] = btn2;
   buttons[2] = 0;
   dlg = new("..\\bridge\\speeches.cpp", 0xcb) QuestionWindow(x, y, prompt, buttons, flags, 0);
-  choice = newwins_run_window_events((int)dlg, (int)1);
+  choice = newwins_run_window_events((int)dlg, 1);
   delete dlg;
   return (choice == 0) ? (short)1 : (short)0;
 }
@@ -260,7 +260,7 @@ void speeches_transporter_open(void)
       sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
     }
     while ((sprite_get_flags(g_transporter_sprite) & 4) == 0) {
-      newwins_run_window_events((int)&g_main_window, (int)0);
+      newwins_run_window_events((int)&g_main_window, 0);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
       sounds_service();
@@ -281,7 +281,7 @@ void speeches_transporter_close(void)
     sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
   }
   while ((sprite_get_flags(g_transporter_sprite) & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
-    newwins_run_window_events((int)&g_main_window, (int)0);
+    newwins_run_window_events((int)&g_main_window, 0);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);
     sounds_service();

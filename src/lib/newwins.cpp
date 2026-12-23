@@ -242,7 +242,7 @@ void newwins_icon_map(void)
       size += strlen(name) + 9;
       ++g_icon_count;
     }
-    line = (char *)crt_strchr(line, 10);
+    line = crt_strchr(line, 10);
     if (line == 0) {
       break;
     }
@@ -263,7 +263,7 @@ void newwins_icon_map(void)
       }
       i++;
     }
-    line = (char *)(crt_strchr(line, 10) + 1);
+    line = crt_strchr(line, 10) + 1;
   }
   resmgr_free((Menu *)file);
 }
@@ -277,7 +277,7 @@ void newwins_free_images(void)
     g_dialog_images = 0;
   }
   if (g_icon_map != 0) {
-    mem_free((int)g_icon_map, (int)("..\\lib\\newwins.cpp"), (int)0xc4);
+    mem_free((int)g_icon_map, (int)("..\\lib\\newwins.cpp"), 0xc4);
     g_icon_map = 0;
   }
 }
@@ -405,7 +405,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
 int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background)
 {
   self->flags = 4;
-  newwins_set_layer((int)self, (int)((parent != 0) ? (parent->layer - 1) : -100));
+  newwins_set_layer((int)self, (parent != 0) ? (parent->layer - 1) : -100);
   self->inner.left = left;
   self->inner.top = top;
   self->inner.right = right;
@@ -707,7 +707,7 @@ void newwins_restore_background(int window,short *area)
   rect.top = y1;
   rect.right = x2;
   rect.bottom = y2;
-  newwins_mark_overlapped((NewwinsWindow *)window, 4, (WindowRect *)&rect, 0);
+  newwins_mark_overlapped((NewwinsWindow *)window, 4, &rect, 0);
   newwins_restore_saved(*(WindowBackingStore **)(window + 0x34), &rect);
   screen_mark_dirty(x1, y1, x2, y2);
   if ((*(unsigned *)(window + 0x14) & 0x20) != 0) {
@@ -818,7 +818,7 @@ void newwins_refresh_and_paint(int *result)
           old_top = -1;
           if (window->saved->capacity < needed_bytes) {
             util_free(window->saved);
-            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), (int)0x2e5);
+            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), 0x2e5);
             window->saved->width = 0;
           }
           else {
@@ -828,7 +828,7 @@ void newwins_refresh_and_paint(int *result)
           }
         }
         else {
-          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), (int)0x2f1);
+          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), 0x2f1);
           window->saved->width = 0;
         }
         window->saved->left = window->rect.left;
@@ -1128,7 +1128,7 @@ int newwins_add_item(int window,byte *item)
   void *dst;
 
   self = *(Menu **)(window + 0x30);
-  dst = util_alloc_zeroed_b((size_t)((*(int *)(window + 0x28) + 1) * 0x14),(int)("..\\lib\\newwins.cpp"),(int)0x44d);
+  dst = util_alloc_zeroed_b(size_t((*(int *)(window + 0x28) + 1) * 0x14),(int)("..\\lib\\newwins.cpp"),0x44d);
   if (self != 0x0) {
     if (*(int *)(window + 0x28) != 0) {
       memcpy(dst,self,*(int *)(window + 0x28) * 0x14);
@@ -1341,7 +1341,7 @@ int * newwins_frame_init(int *self,int parent,int left,int top,
   *(short *)(self + 0x1f) = left;
   *(short *)((char *)self + 0x7e) = top;
   self[0x14] = style;
-  newwins_set_layer((int)self,(int)0xfffff830);
+  newwins_set_layer((int)self,0xfffff830);
   *((char *)self + 0x15) |= 0x28;
   self[0x20] = g_game_clock;
   return self;
@@ -1624,7 +1624,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   int height;
   int width;
 
-  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)left, (int)top, (int)&g_popup_theme);
+  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (int)&g_main_window, left, top, (int)&g_popup_theme);
   self_ref = &self;
   box = self;
   frame = self;
@@ -1634,7 +1634,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   frame->right_margin = frame->left_margin;
   frame->top_margin = frame->line_height / 4;
   frame->bottom_margin = frame->line_height / 4;
-  self->rows = (PopupMenuRow *)util_alloc_zeroed_b((size_t)(row_count * sizeof(PopupMenuRow)), (int)("..\\lib\\newwins.cpp"), (int)0x6a3);
+  self->rows = (PopupMenuRow *)util_alloc_zeroed_b(size_t(row_count * sizeof(PopupMenuRow)), (int)("..\\lib\\newwins.cpp"), 0x6a3);
   memcpy(self->rows, rows, row_count * sizeof(PopupMenuRow));
   self->row_count = row_count;
   theme = (WindowBorderTheme *)&g_popup_theme;
@@ -1651,7 +1651,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   newwins_frame_build(frame, &width, &height, theme);
 
   self->backdrop = new ("..\\lib\\newwins.cpp", 0x6b9) NewwinsWindow(box, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  newwins_set_layer((int)self->backdrop, (int)10);
+  newwins_set_layer((int)self->backdrop, 10);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = newwins_key_is_escape;
@@ -1681,10 +1681,10 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   }
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
-  if (left + width >= (int)g_screen_width) {
+  if (left + width >= g_screen_width) {
     left = g_screen_width - width;
   }
-  if (top + height >= (int)g_screen_height) {
+  if (top + height >= g_screen_height) {
     top = g_screen_height - height;
   }
   box->inner.left = left;
@@ -1903,7 +1903,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   int sprite;
   Object *object;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -1953,10 +1953,10 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   }
   self->voice = 0;
   newwins_sprite_show((int)(&self->portrait));
-  newwins_set_layer((int)(&self->portrait), (int)(newwins_get_layer(self) - 10));
+  newwins_set_layer((int)(&self->portrait), newwins_get_layer(self) - 10);
   self->lines = 0;
   self->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(self, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  newwins_set_layer((int)self->click_window, (int)(newwins_get_layer(self) + 10));
+  newwins_set_layer((int)self->click_window, newwins_get_layer(self) + 10);
   handler.event = WIN_PRESS;
   handler.arg = (long)self;
   handler.callback = newwins_dialog_event;
@@ -2021,10 +2021,10 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     newwins_add_item((int)child, (byte *)&handler);
     width += theme->left.width + theme->right.width;
     height += theme->top.height + theme->bottom.height;
-    if (x + width >= (int)g_screen_width) {
+    if (x + width >= g_screen_width) {
       x = g_screen_width - width;
     }
-    if (y + height >= (int)g_screen_height) {
+    if (y + height >= g_screen_height) {
       y = g_screen_height - height;
     }
     box->inner.left = x;
@@ -2337,7 +2337,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   frame->bottom_margin = self->line_height * 3 / 4;
   frame->line_gap = self->line_height / 3;
   self->hover = -1;
-  self->paragraphs = (char ***)util_alloc_zeroed_b((size_t)(count * 4 + 4), (int)("..\\lib\\newwins.cpp"), (int)0x93b);
+  self->paragraphs = (char ***)util_alloc_zeroed_b(size_t(count * 4 + 4), (int)("..\\lib\\newwins.cpp"), 0x93b);
   self->paragraphs[count] = 0;
   paragraph = paragraphs;
   self->first_line = 0;
@@ -2437,10 +2437,10 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   newwins_add_item((int)content, (byte *)&handler);
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
-  if (left + width + 0x1e >= (int)g_screen_width) {
+  if (left + width + 0x1e >= g_screen_width) {
     left = g_screen_width - width - 0x1e;
   }
-  if (top + height >= (int)g_screen_height) {
+  if (top + height >= g_screen_height) {
     top = g_screen_height - height;
   }
   box->inner.left = left;
@@ -2530,7 +2530,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   int widest;
   int button_width;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2541,7 +2541,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   self->voice = 0;
   sprite_set_animation(&self->portrait, 0);
   newwins_sprite_show((int)(&self->portrait));
-  newwins_set_layer((int)(&self->portrait), (int)(newwins_get_layer(self) - 10));
+  newwins_set_layer((int)(&self->portrait), newwins_get_layer(self) - 10);
   screen_save_text_state();
   screen_select_font(self->font);
   frame->left_margin = 0x1d;
@@ -2623,10 +2623,10 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   }
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
-  if (x + width >= (int)g_screen_width) {
+  if (x + width >= g_screen_width) {
     x = g_screen_width - width;
   }
-  if (y + height >= (int)g_screen_height) {
+  if (y + height >= g_screen_height) {
     y = g_screen_height - height;
   }
   box->inner.left = x;
@@ -2684,7 +2684,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   int widest;
   int button_width;
 
-  self = (QuestionFrame *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
+  self = (QuestionFrame *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
   base_self = &self;
   box = self;
   frame = self;
@@ -2765,10 +2765,10 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   }
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
-  if (x + width >= (int)g_screen_width) {
+  if (x + width >= g_screen_width) {
     x = g_screen_width - width;
   }
-  if (y + height >= (int)g_screen_height) {
+  if (y + height >= g_screen_height) {
     y = g_screen_height - height;
   }
   box->inner.left = x;
@@ -2919,6 +2919,6 @@ void newwins_register_resource(char *name)
   }
   else {
     zip_open((ZipDir *)&g_resource_zip, 0, 0);
-    newwins_register_directory((int)&g_install_path, (int)0x40);
+    newwins_register_directory((int)&g_install_path, 0x40);
   }
 }

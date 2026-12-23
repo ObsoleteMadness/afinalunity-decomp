@@ -139,7 +139,7 @@ void fractal_generate_planet(int planet, char show)
   }
   awayteam_pump(1);
   if (*(int *)(planet + 0x308) != 0) {
-    mem_free((int)(*(void **)(planet + 0x308)), (int)("..\\astro\\fractal.cpp"), (int)0x48f);
+    mem_free((int)(*(void **)(planet + 0x308)), (int)("..\\astro\\fractal.cpp"), 0x48f);
     *(int *)(planet + 0x308) = 0;
   }
   palette = (unsigned char *)(planet + 0x184);
@@ -367,7 +367,7 @@ void fractal_shade_terrain(int texture)
       else
         shade_band = 50;
 
-      if (height <= (int)g_terrain_flat_height)
+      if (height <= g_terrain_flat_height)
         shade_band = 50;
       height_band += shade_band;
       *output++ = height_band;
@@ -1047,7 +1047,7 @@ void fractal_free_buffer(int globe)
 
 {
   if (*(int *)(globe + 0x14) != 0) {
-    mem_free((int)(*(int *)(globe + 0x14)),(int)("..\\astro\\fractal.cpp"),(int)0x8cf);
+    mem_free(*(int *)(globe + 0x14),(int)("..\\astro\\fractal.cpp"),0x8cf);
     *(int *)(globe + 0x14) = 0;
   }
   return;

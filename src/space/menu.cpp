@@ -167,7 +167,7 @@ void menu_draw_target_arrow(void)
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
       euler_to_matrix_zxy(*(int *)((char *)player_pos + 0x24), *(int *)((char *)player_pos + 0x28), *(int *)((char *)player_pos + 0x2c), (float *)rot_mat);
-      vec_mul_matrix((float *)rotated, (float *)diff, (float *)rot_mat);
+      vec_mul_matrix(rotated, diff, (float *)rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
       diff[1] = 0.0f;
@@ -186,8 +186,8 @@ void menu_draw_target_arrow(void)
       if (pitch < 0) {
         pitch_neg = 1;
       }
-      half_w = ((int)g_view_width >> 1) - 6;
-      half_h = ((int)g_view_height >> 1) - 6;
+      half_w = (g_view_width >> 1) - 6;
+      half_h = (g_view_height >> 1) - 6;
       side_flag = 0;
       if (yaw > 0xa80 || yaw < -0xa80) {
         side_flag = 1;
@@ -216,8 +216,8 @@ void menu_draw_target_arrow(void)
         draw_x = (draw_x > -half_w) ? draw_x : -half_w;
         draw_y = (draw_y < half_h) ? draw_y : half_h;
         draw_y = (draw_y > -half_h) ? draw_y : -half_h;
-        draw_x += (int)(g_view_left + g_view_right) >> 1;
-        draw_y += (int)(g_view_top + g_view_bottom) >> 1;
+        draw_x += (g_view_left + g_view_right) >> 1;
+        draw_y += (g_view_top + g_view_bottom) >> 1;
         screen_draw_image_clipped(draw_x, draw_y, (void *)(*(int *)((int)g_space_env->art + sprite_id * 4)));
       }
     }
@@ -387,7 +387,7 @@ void menu_remove_button(int data_ptr)
     }
     if (found != 0) {
       *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
-      mem_free((int)found, (int)("..\\space\\menu.cpp"), (int)0x165);
+      mem_free((int)found, (int)("..\\space\\menu.cpp"), 0x165);
     }
     menu_rebuild_list();
   }
@@ -404,7 +404,7 @@ void menu_add_heading(int data_ptr)
   heading->open = 0;
   heading->buttons = 0;
   heading->kind = 2;
-  g_menu_items = (int)(lists_append((void *)g_menu_items, (void *)heading));
+  g_menu_items = (int)(lists_append((void *)g_menu_items, heading));
   g_open_heading = heading;
   menu_rebuild_list();
 }
@@ -428,7 +428,7 @@ void menu_remove_heading(int target_id)
     if (found != 0) {
       g_menu_items = (int)(lists_remove(g_menu_items, found));
       lists_free(found->buttons, mem_free);
-      mem_free((int)found, (int)("..\\space\\menu.cpp"), (int)0x1ab);
+      mem_free((int)found, (int)("..\\space\\menu.cpp"), 0x1ab);
     }
     if (g_open_heading == found) {
       for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
@@ -567,7 +567,7 @@ void exit_engage_command(int cmd)
       break;
     engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), (void *)(*(int *)((char *)engage_button + 0x38)));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)((char *)engage_button + 0x38)));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
     *((char *)engage_button + 1) = 0;
@@ -589,7 +589,7 @@ void exit_engage_command(int cmd)
       screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)(engage_button + 0x3c)));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
-    *(char *)((char *)engage_button + 1) = 1;
+    *((char *)engage_button + 1) = 1;
     g_combat_state->player->autopilot = 1;
     if (g_menu_engage_pending == 0) {
       if (g_combat_state->player->tactics != 0) {

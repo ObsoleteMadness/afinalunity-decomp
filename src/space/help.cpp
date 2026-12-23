@@ -260,7 +260,7 @@ void help_reset_bindings(void)
  *  @note [asm] DOS VA 0x97f95, 87 bytes. */
 int key_to_binding_slot(int key)
 {
-  for (g_binding_slot_pending = 0; (int)g_binding_slot_pending < 0x10; ++g_binding_slot_pending) {
+  for (g_binding_slot_pending = 0; g_binding_slot_pending < 0x10; ++g_binding_slot_pending) {
     if ((&g_help_bindings)[g_binding_slot_pending] == key) {
       return g_binding_slot_pending;
     }
@@ -291,7 +291,7 @@ void help_draw_screen(void)
   background = new ("..\\space\\help.cpp",0x214) Sprite("final.spr",0);
   sprite_place(background,0x140,0x1a2,0x29a);
   newwins_sprite_show((int)background);
-  newwins_run_window_events((int)&g_main_window,(int)0);
+  newwins_run_window_events((int)&g_main_window,0);
   screen_mark_dirty(0,0,0x27f,0x1df);
   delete background;
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
@@ -416,9 +416,9 @@ void help_run_flight_preview(void)
   frame_fraction = 0.0;
   key_event = 0x0;
   g_help_ship_index = 0;
-  preview_ship = g_combat_state->ships[(*(int *)&g_help_ship_index)];
+  preview_ship = g_combat_state->ships[(*&g_help_ship_index)];
   model_position = (float *)preview_ship->model;
-  g_help_ship_value = g_combat_state->ships[(*(int *)&g_help_ship_index)]->model->lods->draw_flags;
+  g_help_ship_value = g_combat_state->ships[(*&g_help_ship_index)]->model->lods->draw_flags;
   memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -426,7 +426,7 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - g_combat_state->ships[(*(int *)&g_help_ship_index)]->radius * 1.2;
+  camera_position[1] = model_position[1] - g_combat_state->ships[(*&g_help_ship_index)]->radius * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
@@ -511,7 +511,7 @@ void help_run_flight_preview(void)
         ((last_mouse_y - (int)mouse.y) > 0 ? (last_mouse_y - (int)mouse.y) : 0 - (last_mouse_y - (int)mouse.y)) < 10) {
       if (mouse_pause_tick > (int)g_game_clock) {
         mouse.active = '\0';
-        last_mouse_x = (int)mouse.x;
+        last_mouse_x = mouse.x;
         last_mouse_y = (int)mouse.y;
       }
       else {
@@ -913,7 +913,7 @@ void help_option_switches(int mouse)
     if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
-      help_draw_switch((int)0x82,(int)0x90,(int)on,(Menu *)("Off"),(Menu *)("On"));
+      help_draw_switch(0x82,0x90,on,(Menu *)("Off"),(Menu *)("On"));
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -925,21 +925,21 @@ void help_option_switches(int mouse)
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
-      help_draw_switch((int)0xac,(int)0xba,(int)on,(Menu *)("1x"),(Menu *)("2x"));
+      help_draw_switch(0xac,0xba,on,(Menu *)("1x"),(Menu *)("2x"));
     }
     if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
-      help_draw_switch((int)0xd6,(int)0xe4,(int)on,(Menu *)("Off"),(Menu *)("On"));
+      help_draw_switch(0xd6,0xe4,on,(Menu *)("Off"),(Menu *)("On"));
     }
   }
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
-    if ((int)g_help_deadline <= (int)g_game_clock) {
+    if (g_help_deadline <= (int)g_game_clock) {
       help_play_sound(1);
       render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
       g_help_deadline = g_game_clock + 0x48;
       g_help_detail_level++;
-      if ((int)g_help_detail_level > 2) {
+      if (g_help_detail_level > 2) {
         g_help_detail_level = 0;
       }
       cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
@@ -1039,13 +1039,13 @@ void help_save_options(void)
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"wb");
   if (file != 0) {
-    crt_fwrite((const void *)&marker,4,1,(void *)file);
-    crt_fwrite((const void *)&g_help_view_scale,4,1,(void *)file);
-    crt_fwrite((const void *)&g_help_gouraud_on,4,1,(void *)file);
-    crt_fwrite((const void *)&g_help_saved_render_flags,4,1,(void *)file);
-    crt_fwrite((const void *)&g_help_saved_menu_enabled,4,1,(void *)file);
-    crt_fwrite((const void *)&g_help_bindings,4,0x10,(void *)file);
-    crt_fwrite((const void *)&marker,4,1,(void *)file);
+    crt_fwrite(&marker,4,1,(void *)file);
+    crt_fwrite(&g_help_view_scale,4,1,(void *)file);
+    crt_fwrite(&g_help_gouraud_on,4,1,(void *)file);
+    crt_fwrite(&g_help_saved_render_flags,4,1,(void *)file);
+    crt_fwrite(&g_help_saved_menu_enabled,4,1,(void *)file);
+    crt_fwrite(&g_help_bindings,4,0x10,(void *)file);
+    crt_fwrite(&marker,4,1,(void *)file);
     crt_fclose((void *)file);
   }
   else {
@@ -1069,17 +1069,17 @@ void help_load_options(void)
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"rb");
   if (file != 0) {
-    crt_fread((void *)&marker,4,1,(void *)file);
+    crt_fread(&marker,4,1,(void *)file);
     if (marker != 0x41322314) {
       failed = 1;
     }
     else {
-      crt_fread((void *)&g_help_view_scale,4,1,(void *)file);
-      crt_fread((void *)&g_help_gouraud_on,4,1,(void *)file);
-      crt_fread((void *)&g_help_saved_render_flags,4,1,(void *)file);
-      crt_fread((void *)&g_help_saved_menu_enabled,4,1,(void *)file);
-      crt_fread((void *)&g_help_bindings,4,0x10,(void *)file);
-      crt_fread((void *)&marker,4,1,(void *)file);
+      crt_fread(&g_help_view_scale,4,1,(void *)file);
+      crt_fread(&g_help_gouraud_on,4,1,(void *)file);
+      crt_fread(&g_help_saved_render_flags,4,1,(void *)file);
+      crt_fread(&g_help_saved_menu_enabled,4,1,(void *)file);
+      crt_fread(&g_help_bindings,4,0x10,(void *)file);
+      crt_fread(&marker,4,1,(void *)file);
       if (marker != 0x41322314) {
         failed = 1;
       }

@@ -389,7 +389,7 @@ void mono_debug_shutdown(void)
     g_mono_screen->windows = 0;
     g_print_window = 0;
     g_mono_stdio_buf = 0;
-    mem_free((int)g_mono_screen,(int)("..\\lib\\win.cpp"),(int)0x290);
+    mem_free((int)g_mono_screen,(int)("..\\lib\\win.cpp"),0x290);
     memset(0xb0000,0,4000);
   }
 }
@@ -398,11 +398,11 @@ void mono_debug_shutdown(void)
  *  @note [asm] DOS VA 0x2c033, 94 bytes. */
 void mono_pool_free(MonoPool *pool)
 {
-  mem_free((int)pool->start,(int)("..\\lib\\win.cpp"),(int)0x298);
+  mem_free((int)pool->start,(int)("..\\lib\\win.cpp"),0x298);
   pool->start = 0;
   pool->left = 0;
   pool->next = 0;
-  mem_free((int)pool,(int)("..\\lib\\win.cpp"),(int)0x29e);
+  mem_free((int)pool,(int)("..\\lib\\win.cpp"),0x29e);
 }
 
 /** @brief Takes memory for a field value from the newest pool, or from a new pool when it is too small.
@@ -770,7 +770,7 @@ void mono_window_close(MonoWindow *window)
   mono_window_free(window);
   if (window == g_print_window) {
     g_print_window = 0;
-    mem_free((int)g_mono_stdio_buf,(int)("..\\lib\\win.cpp"),(int)0x460);
+    mem_free(g_mono_stdio_buf,(int)("..\\lib\\win.cpp"),0x460);
     g_mono_stdio_buf = 0;
   }
   mono_redraw_all();
@@ -788,7 +788,7 @@ void mono_window_free(MonoWindow *window)
   lists_free(window->fields,0);
   window->fields = 0;
   g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
-  mem_free((int)window,(int)("..\\lib\\win.cpp"),(int)0x476);
+  mem_free((int)window,(int)("..\\lib\\win.cpp"),0x476);
 }
 
 /** @brief Draws a debug window: brings an inactive one to the front, otherwise redraws it as a dialog or a framed text window.
@@ -1494,7 +1494,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
  *  @note [asm] DOS VA 0x2e55b, 40 bytes. */
 void mono_field_free(void *field)
 {
-  mem_free((int)field,(int)("..\\lib\\win.cpp"),(int)0x7f5);
+  mem_free((int)field,(int)("..\\lib\\win.cpp"),0x7f5);
 }
 
 /** @brief Draws one field of a window, cut off at the window's edges.
@@ -1831,7 +1831,7 @@ void mono_menu_free(int menu)
     lists_free(*(Menu **)(menu + 0x1c),mono_menu_free);
   }
   *(int *)(menu + 0x1c) = 0;
-  mem_free((int)menu,(int)("..\\lib\\win.cpp"),(int)0x98e);
+  mem_free(menu,(int)("..\\lib\\win.cpp"),0x98e);
   return;
 }
 
@@ -2451,7 +2451,7 @@ void dbgmenu_file_view_file(void)
       }
       else {
         do {
-          if (crt_fgets((char *)line,0x50,(void *)file) != 0) {
+          if (crt_fgets(line,0x50,(void *)file) != 0) {
             mono_print("%s",line);
           }
         } while ((*(unsigned *)(file + 0xc) & 0x10) == 0);

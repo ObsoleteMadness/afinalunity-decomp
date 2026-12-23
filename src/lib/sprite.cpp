@@ -123,7 +123,7 @@ void sprite_load_names(void)
 void sprite_free_names(void)
 {
   if (g_sprite_name_table != 0) {
-    mem_free((int)g_sprite_name_table,(int)("..\\lib\\sprite.cpp"),(int)0x4f);
+    mem_free((int)g_sprite_name_table,(int)("..\\lib\\sprite.cpp"),0x4f);
   }
   if (g_sprite_lst != 0) {
     resmgr_free((Menu *)g_sprite_lst);
@@ -155,7 +155,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->mouth_x = 0;
   sprite->mouth_y = 0;
   sprite->script_flags = 0;
-  newwins_set_layer((int)sprite,(int)0);
+  newwins_set_layer((int)sprite,0);
   sprite->object = 0;
   sprite->scale = 0;
   sprite->sound = 0;
@@ -287,7 +287,7 @@ int *sprite_destroy(Sprite *sprite,int)
     resmgr_free((Menu *)sprite->file);
   }
   if (sprite->cache != 0) {
-    mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),(int)0xf6);
+    mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),0xf6);
   }
   sprite = (Sprite *)newwins_window_destroy((NewwinsWindow *)sprite,1);
   return (int *)sprite;
@@ -312,7 +312,7 @@ void sprite_place(Sprite *sprite,int x,int y,int)
   if (sprite->state & SPRITE_IS_SCALED) {
     sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
     sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-    newwins_set_layer((int)sprite,(int)(-(sprite->y + sprite->offset_y)));
+    newwins_set_layer((int)sprite,-(sprite->y + sprite->offset_y));
   }
   sprite->inner_left = sprite->x - sprite->width / 2;
   sprite->inner_top = sprite->y - sprite->height;
@@ -384,7 +384,7 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
   out[1] = sprite_get_height(sprite);
   if (sprite->saved == 0) {
     sprite->flags |= 0x10;
-    newwins_run_window_events((int)&g_main_window,(int)5);
+    newwins_run_window_events((int)&g_main_window,5);
   }
   *saved = sprite->saved;
   width = sprite->saved->width - 1;
@@ -402,7 +402,7 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
       pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
       image_unpack(sprite->image_width,sprite->image_height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,pixels);
       screen_draw_scaled(sprite->saved->left,sprite->saved->top,pixels,size,sprite->scale,0,0);
-      mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),(int)0x177);
+      mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),0x177);
     }
     else {
       screen_draw_packed(sprite->saved->left,sprite->saved->top,sprite->saved->width,sprite->saved->height,
@@ -459,7 +459,7 @@ void sprite_set_path(Sprite *sprite,int count,SpriteWaypoint *points,int perspec
   path = sprite->path;
   path->x = sprite->x - SPRITE_SCALE(sprite, sprite->offset_x);
   path->y = sprite->y - SPRITE_SCALE(sprite, sprite->offset_y);
-  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b((size_t)(count * sizeof(SpriteWaypoint)),(int)("..\\lib\\sprite.cpp"),(int)0x1b3);
+  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b(size_t(count * sizeof(SpriteWaypoint)),(int)("..\\lib\\sprite.cpp"),0x1b3);
   memcpy(path->waypoints,points,count * sizeof(SpriteWaypoint));
   path->next_waypoint = 1;
   path->waypoint_count = count;
@@ -506,7 +506,7 @@ char *sprite_file_name(void *,int id,unsigned kind)
   char *space;
 
   strcpy(g_sprite_path_buf,g_sprite_name_table[id]);
-  space = (char *)crt_strchr(g_sprite_path_buf,' ');
+  space = crt_strchr(g_sprite_path_buf,' ');
   if (space != 0) {
     *space = 0;
   }
@@ -941,7 +941,7 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
   if (image != sprite->cached_image) {
     if (*type != 0xd) if (always == 0) {
       if (sprite->cache != 0) {
-        mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),(int)0x3da);
+        mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),0x3da);
       }
       sprite->cache = 0;
       sprite->cached_image = 0;
@@ -953,14 +953,14 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
       if (cache == 0 || cache->capacity < size) {
         if (size > 0x10000) if (always == 0) {
           if (cache != 0) {
-            mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),(int)0x3e9);
+            mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),0x3e9);
             sprite->cache = 0;
             sprite->cached_image = 0;
           }
           return;
         }
         if (cache != 0) {
-          mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),(int)0x3f1);
+          mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),0x3f1);
         }
         sprite->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
         cache = sprite->cache;
@@ -1039,7 +1039,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
           if (speech_width > 2 && speech_height > 2) {
             screen_draw_scaled(sprite->speech_x - speech_width / 2,sprite->speech_y - speech_height,pixels,size,sprite->scale,0,0);
           }
-          mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),(int)0x456);
+          mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),0x456);
         }
         else {
           screen_draw_packed(sprite->speech_x - sprite->speech_width / 2,sprite->speech_y - sprite->speech_height,sprite->speech_width,
@@ -1208,7 +1208,7 @@ void sprite_update_all(void * /* table */, int mode)
             int progress_y_squared = progress_y * progress_y;
             int scale_change = path->waypoints[path->next_waypoint].scale
                 - path->waypoints[path->next_waypoint - 1].scale;
-            int segment_length = (int)sqrt(segment_x_squared + segment_y_squared);
+            int segment_length = sqrt(segment_x_squared + segment_y_squared);
             int scale_adjustment;
 
             if (scale_change && segment_length) {
@@ -1225,9 +1225,9 @@ void sprite_update_all(void * /* table */, int mode)
           }
           sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
           sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-          newwins_set_layer((int)sprite,(int)(-(path->y + SPRITE_SCALE(sprite, sprite->offset_y))));
+          newwins_set_layer((int)sprite,-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
           if (path->x - (sprite->width / 2) < 0 ||
-              (sprite->width / 2) + path->x >= (int)g_screen_width ||
+              (sprite->width / 2) + path->x >= g_screen_width ||
               path->y - sprite->height < 0) {
             if ((path->x > 0x140 && path->x < path->waypoints[path->next_waypoint].x) ||
                 (path->x < 0x140 && path->x > path->waypoints[path->next_waypoint].x)) {
@@ -1339,7 +1339,7 @@ void sprite_wait_animation(int unused,int sprite)
   
   while( true ) {
     if ((sprite_get_flags(sprite) & 4) != 0) break;
-    newwins_run_window_events((int)&g_main_window,(int)9);
+    newwins_run_window_events((int)&g_main_window,9);
     screen_update_frame();
   }
   return;

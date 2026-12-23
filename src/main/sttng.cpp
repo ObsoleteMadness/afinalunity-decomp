@@ -99,10 +99,10 @@ void startup_init(void)
     puts("Timer initialization failure\n");
     sttng_fatal_error(1, "Timer initialization failure", config_error_exit_code());
   }
-  if ((int)display_init() < 0) {
+  if (display_init() < 0) {
     sttng_fatal_error(1, "Error initializing VESA driver.  Check VESA driver.", config_error_exit_code());
   }
-  if ((int)mouse_init() < 0) {
+  if (mouse_init() < 0) {
     sttng_fatal_error(1, "Couldn\'t initialize mouse.  Check mouse driver.", config_error_exit_code());
   }
   timer_set_rate(0x4000);
@@ -128,7 +128,7 @@ void startup_init(void)
       resmgr_background_read(100, &stream_bytes);
     } while (stream_bytes < 64000);
     legal_sprite = new("..\\main\\sttng.cpp", 0x176) Sprite(0, 0);
-    sprite_set_file((Sprite *)legal_sprite, (char *)legal_res);
+    sprite_set_file(legal_sprite, (char *)legal_res);
     sprite_set_animation(legal_sprite, 0);
   }
   resmgr_init((int)boot_legal_pump);
@@ -146,7 +146,7 @@ void startup_init(void)
       if (key_read() == 0x1b) break;
       boot_legal_pump(0);
     } while (!(sprite_get_flags((int)legal_sprite) & 4));
-    mem_free((int)legal_res, (int)("..\\main\\sttng.cpp"), (int)0x18d);
+    mem_free((int)legal_res, (int)("..\\main\\sttng.cpp"), 0x18d);
     delete legal_sprite;
     resmgr_background_finish();
   }

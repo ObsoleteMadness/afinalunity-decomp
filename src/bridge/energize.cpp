@@ -310,7 +310,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             DOS_BEAM_REFRESH();
         } while ((long)(diff_game_clock() - deadline) < 0);
     }
-    while (sample && sound_is_playing((int *)sample)) {
+    while (sample && sound_is_playing(sample)) {
         DOS_BEAM_REFRESH();
     }
 

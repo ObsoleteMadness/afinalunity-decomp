@@ -133,7 +133,7 @@ void cpputils_show_palette(void)
 void cpputils_load_standard_palette(void)
 {
   if (g_palette_busy == 0) {
-    void *colours = (void *)resmgr_load((int)("STANDARD.PAL"),(SCRIPT *)0);
+    void *colours = (void *)resmgr_load((int)("STANDARD.PAL"),0);
 
     memcpy(&g_palette_upper_half,colours,0x180);
     resmgr_free((Menu *)colours);
@@ -244,7 +244,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     }
     *capacity = count;
     if (*array != 0) {
-      mem_free((int)(*array),(int)("..\\lib\\cpputils.cpp"),(int)0xf9);
+      mem_free((int)(*array),(int)("..\\lib\\cpputils.cpp"),0xf9);
     }
     *array = grown;
   }

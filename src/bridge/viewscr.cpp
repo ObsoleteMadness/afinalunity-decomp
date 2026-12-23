@@ -134,13 +134,13 @@ void viewscr_run_transmission(int unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
   sprite_set_animation(contact_sprite, 0);
-  newwins_set_layer((int)contact_sprite, (int)1000);
+  newwins_set_layer((int)contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
-  newwins_run_window_events((int)&g_main_window, (int)0);
+  newwins_run_window_events((int)&g_main_window, 0);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
-  talk_dispatch_line(0x5f, (Object *)(object_find(g_hail_target_id.object_id)), 0, (char *)cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, (Object *)(object_find(g_hail_target_id.object_id)), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 
@@ -155,9 +155,9 @@ void viewscr_hail(int target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((int)contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
-    newwins_set_layer((int)contact_sprite, (int)1000);
-    newwins_talk_set_stand_in((void *)contact_sprite, (int)contact->id);
-    newwins_run_window_events((int)&g_main_window, (int)0);
+    newwins_set_layer((int)contact_sprite, 1000);
+    newwins_talk_set_stand_in(contact_sprite, (int)contact->id);
+    newwins_run_window_events((int)&g_main_window, 0);
     g_vmstate->world = 0x5f;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
                 *(short *)((char *)&contact->voiceGroup + 4), contact->voiceId);

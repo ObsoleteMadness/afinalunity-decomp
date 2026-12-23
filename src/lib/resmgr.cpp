@@ -90,41 +90,41 @@ void resmgr_init(int cache_entries)
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_cd_path);
   newwins_register_directory((int)path_buf, (int)0x30);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x31);
+  newwins_register_directory((int)path_buf, 0x31);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x32);
+  newwins_register_directory((int)path_buf, 0x32);
   crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x41);
+  newwins_register_directory((int)path_buf, 0x41);
   crt_sprintf(path_buf, "%sVOICE\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x42);
+  newwins_register_directory((int)path_buf, 0x42);
   crt_sprintf(path_buf, "%sSCR\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x45);
+  newwins_register_directory((int)path_buf, 0x45);
   crt_sprintf(path_buf, "%sBST\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x46);
+  newwins_register_directory((int)path_buf, 0x46);
   crt_sprintf(path_buf, "%sVOICE.0\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x50);
+  newwins_register_directory((int)path_buf, 0x50);
   crt_sprintf(path_buf, "%sVOICE.1\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x51);
+  newwins_register_directory((int)path_buf, 0x51);
   crt_sprintf(path_buf, "%sVOICE.2\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x52);
+  newwins_register_directory((int)path_buf, 0x52);
   crt_sprintf(path_buf, "%sVOICE.3\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x53);
+  newwins_register_directory((int)path_buf, 0x53);
   crt_sprintf(path_buf, "%sVOICE.4\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x54);
+  newwins_register_directory((int)path_buf, 0x54);
   crt_sprintf(path_buf, "%sVOICE.5\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x55);
+  newwins_register_directory((int)path_buf, 0x55);
   crt_sprintf(path_buf, "%sVOICE.6\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x56);
+  newwins_register_directory((int)path_buf, 0x56);
   crt_sprintf(path_buf, "%sVOICE.7\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x57);
+  newwins_register_directory((int)path_buf, 0x57);
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x58);
+  newwins_register_directory((int)path_buf, 0x58);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x59);
+  newwins_register_directory((int)path_buf, 0x59);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
-  newwins_register_directory((int)path_buf, (int)0x5a);
-  newwins_register_directory((int)&g_cd_path, (int)0x20);
-  newwins_register_directory((int)&g_install_path, (int)0x40);
+  newwins_register_directory((int)path_buf, 0x5a);
+  newwins_register_directory((int)&g_cd_path, 0x20);
+  newwins_register_directory((int)&g_install_path, 0x40);
 }
 
 /** @brief Close the main STTNG.ZIP resource archive.
@@ -164,7 +164,7 @@ void resmgr_free(Menu *res_buf)
   if (res_buf == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  mem_free((int)res_buf, (int)("..\\lib\\resmgr.cpp"), (int)0x14a);
+  mem_free((int)res_buf, (int)("..\\lib\\resmgr.cpp"), 0x14a);
 }
 
 /** @brief Open a streaming resource handle inside STTNG.ZIP.

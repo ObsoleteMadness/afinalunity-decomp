@@ -203,7 +203,7 @@ int spcutil_combat_loop(void)
   leave = 0;
   player_alive = 1;
   int i = 0;
-  if (*(int *)&g_space_init_mode <= -1 || *(int *)&g_space_init_mode >= 6) {
+  if (*&g_space_init_mode <= -1 || *&g_space_init_mode >= 6) {
     g_space_init_mode = 3;
   }
   g_reactor_warning_active = 0;
@@ -212,13 +212,13 @@ int spcutil_combat_loop(void)
   mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
   mouse_wait_release(&g_engineering_env->mouse);
   do {
-    buttons = &g_space_env->panels[*(int *)&g_space_init_mode];
+    buttons = &g_space_env->panels[*&g_space_init_mode];
     util_tabs_clear(g_space_env->tabs,6);
     g_space_env->tabs[g_space_init_mode].lit = 1;
     spcutil_clear_panel();
     if (g_space_init_mode == 1) {
       PanelLabel *row = (PanelLabel *)g_space_env->panels[1].items[30].widget;
-      crt_sprintf(row->text,"%-2d",*(int *)&g_space_saved_block / 0x2e);
+      crt_sprintf(row->text,"%-2d",*&g_space_saved_block / 0x2e);
     }
     panel_draw(buttons);
     leave = 0;
@@ -229,9 +229,9 @@ int spcutil_combat_loop(void)
     while (1) {
       g_frame_ticks = g_game_clock - g_space_last_tick;
       g_space_last_tick = g_game_clock;
-      g_frame_ticks = *(int *)&g_frame_ticks > 1 ? g_frame_ticks : 1;
-      g_frame_ticks = *(int *)&g_frame_ticks < 0x123 ? g_frame_ticks : 0x123;
-      *(float *)&g_frame_seconds = *(int *)&g_frame_ticks / 291.0f;
+      g_frame_ticks = *&g_frame_ticks > 1 ? g_frame_ticks : 1;
+      g_frame_ticks = *&g_frame_ticks < 0x123 ? g_frame_ticks : 0x123;
+      *(float *)&g_frame_seconds = *&g_frame_ticks / 291.0f;
       cpputils_fill_rect(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1,0);
       screen_mark_dirty(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1);
       stars_update();
@@ -259,7 +259,7 @@ int spcutil_combat_loop(void)
       if (g_torpedo_count != 0) {
         weapons_torpedoes_update();
       }
-      if (*(int *)&g_space_view_scale >= 2) {
+      if (*&g_space_view_scale >= 2) {
         screen_double();
       }
       if ((char)g_space_env->full_view != (char)0 && player_alive != 0) {
@@ -300,7 +300,7 @@ int spcutil_combat_loop(void)
         leave = spcutil_handle_input(buttons);
       }
       mono_show_frame_rate(g_frame_ticks);
-      if (g_countdown_deadline != 0) if (*(int *)&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
+      if (g_countdown_deadline != 0) if (*&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
         fx_ship_destroyed(g_combat_state->player);
       }
       audio_update();
@@ -353,7 +353,7 @@ void spcutil_combat_step(void)
     palette_write(&g_palette,1,0);
     palette_write(&g_palette,1,0xac);
   }
-  if (g_countdown_deadline != 0) if (*(int *)&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
+  if (g_countdown_deadline != 0) if (*&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
     fx_ship_destroyed(g_combat_state->player);
   }
 }
@@ -375,8 +375,8 @@ unsigned char spcutil_handle_input(Panel *list)
   hit = 0;
   space_flight_keys((FlightControlState *)&g_combat_state->player->steering);
   for (i = 0; i < list->count; i++) {
-    if (*(int *)&g_space_mouse_x > list->items[i].left && *(int *)&g_space_mouse_y > list->items[i].top && *(int *)&g_space_mouse_x < list->items[i].right &&
-        *(int *)&g_space_mouse_y < list->items[i].bottom && list->items[i].visible) {
+    if (*&g_space_mouse_x > list->items[i].left && *&g_space_mouse_y > list->items[i].top && *&g_space_mouse_x < list->items[i].right &&
+        *&g_space_mouse_y < list->items[i].bottom && list->items[i].visible) {
       hit = &list->items[i];
       if (list->items[i].has_draw) {
         list->items[i].draw(list->items[i].widget);
@@ -864,7 +864,7 @@ void spcutil_load_bitmaps(void)
 void spcutil_free_bitmaps(void)
 {
   if (g_space_env->art != 0) {
-    mem_free((int)g_space_env->art,(int)("..\\space\\spcutil.cpp"),(int)0x556);
+    mem_free((int)g_space_env->art,(int)("..\\space\\spcutil.cpp"),0x556);
   }
   g_space_env->art = 0;
   if (g_space_mrg != 0) {

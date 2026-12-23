@@ -150,7 +150,7 @@ void audio_delayed_cues_poll(void)
       sound_cue_play(cue->cue_id, cue->flags);
       node = node->next;
       g_delayed_cues = (AudioListNode *)lists_remove(g_delayed_cues, cue);
-      mem_free((int)cue, (int)("..\\engineer\\audio.cpp"), (int)0x31a);
+      mem_free((int)cue, (int)("..\\engineer\\audio.cpp"), 0x31a);
       if (node != 0) goto retry;
       break;
     }
@@ -206,7 +206,7 @@ void audio_channels_advance(void)
         g_queued_cue_count--;
         def = &g_unit_cues[cue->cue_id];
         speaker_id = g_unit_cues[cue->cue_id].speaker_id;
-        mem_free((int)cue, (int)("..\\engineer\\audio.cpp"), (int)0x381);
+        mem_free((int)cue, (int)("..\\engineer\\audio.cpp"), 0x381);
         if (def->cooldown_until <= (int)g_game_clock) {
           if (!audio_speaker_is_busy(def->speaker_id)) {
             if (def->preloaded_sample != 0) {

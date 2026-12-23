@@ -465,7 +465,7 @@ bool anim_free(T3DANIM *anim)
   }
   resmgr_free((Menu *)anim->data);
   anim->data = 0;
-  mem_free((int)anim, (int)("..\\space\\anim.cpp"), (int)0xcf);
+  mem_free((int)anim, (int)("..\\space\\anim.cpp"), 0xcf);
   return 1;
 }
 
@@ -537,11 +537,11 @@ void anim_decompress_frames(int *anim, size_t tag)
       }
       cursor = buffer;
       for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
-        image_unpack(anim[5], anim[6], (void *)anim[frame_idx + 7], (void *)cursor);
+        image_unpack(anim[5], anim[6], (void *)anim[frame_idx + 7], cursor);
         anim[frame_idx + 7] = (int)((char *)cursor + 4);
         cursor = (Menu *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
-      mem_free((int)anim[0x1f], (int)("..\\space\\anim.cpp"), (int)0x13b);
+      mem_free(anim[0x1f], (int)("..\\space\\anim.cpp"), 0x13b);
       anim[0x1f] = (int)buffer;
       anim[0x20] = (int)((char *)buffer + total_bytes);
       *(byte *)(anim + 0x21) = 0;
@@ -893,7 +893,7 @@ void anim_engage_menu_item(int button)
       case MENU_ITEM_BUTTON:
         mono_print("Branch %s\n", *(int *)(item_widget + 0x4c));
         exit_engage_command(1);
-        tactics_do_user_branch((SCRIPT *)g_combat_state->player->tactics, (int *)entry[2]);
+        tactics_do_user_branch(g_combat_state->player->tactics, (int *)entry[2]);
         g_combat_state->player->autopilot = 1;
         break;
       }
@@ -910,9 +910,9 @@ void anim_menu_scroll_up(void)
   int widget;
   int idx;
 
-  if ((int)g_menu_scroll > 0) {
+  if (g_menu_scroll > 0) {
     g_menu_scroll = g_menu_scroll - 1;
-  } else if ((int)g_menu_selected > 0) {
+  } else if (g_menu_selected > 0) {
     g_menu_selected = g_menu_selected - 1;
   } else {
     g_menu_selected = 0;
@@ -933,9 +933,9 @@ void anim_menu_scroll_down(void)
   int widget;
   int idx;
 
-  if ((int)g_menu_scroll + 7 < lists_count((void *)g_menu_list)) {
+  if (g_menu_scroll + 7 < lists_count((void *)g_menu_list)) {
     g_menu_scroll = g_menu_scroll + 1;
-  } else if ((int)g_menu_selected < 6) {
+  } else if (g_menu_selected < 6) {
     g_menu_selected = g_menu_selected + 1;
   } else if (g_menu_selected == -1) {
     g_menu_selected = 6;
@@ -1021,7 +1021,7 @@ void anim_toggle_full_view(int unused_arg)
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
-    panel_draw(&g_space_env->panels[(*(int *)&g_space_init_mode)]);
+    panel_draw(&g_space_env->panels[(*&g_space_init_mode)]);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
   }
   g_space_redraw = 1;

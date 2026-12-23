@@ -331,10 +331,10 @@ Bitmap *texture_load_file(char *file)
   if ((short)error == 0) {
     texture = (Bitmap *)mem_alloc(0x1c,file,"..\\space\\texture.cpp",0x94);
     if (texture == 0) {
-      mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),(int)0x98);
+      mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),0x98);
       return 0;
     }
-    mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),(int)0x9c);
+    mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),0x9c);
     texture->unused_00 = 0;
     texture->width = image.width;
     texture->height = image.height;
@@ -351,10 +351,10 @@ void texture_free(int texture)
 
 {
   if (*(int *)(texture + 0x14) != 0) {
-    mem_free((int)(*(int *)(texture + 0x14)),(int)("..\\space\\texture.cpp"),(int)0xae);
+    mem_free(*(int *)(texture + 0x14),(int)("..\\space\\texture.cpp"),0xae);
   }
   *(int *)(texture + 0x14) = 0;
-  mem_free((int)texture,(int)("..\\space\\texture.cpp"),(int)0xb2);
+  mem_free(texture,(int)("..\\space\\texture.cpp"),0xb2);
   return;
 }
 
@@ -367,7 +367,7 @@ Material *texture_find_slot(Model *mesh, int name)
   entry = 0;
   entry = mesh->materials;
   while (entry->bitmap != 0) {
-    if (crt_strcmp((const char *)entry->texture, (const char *)name) == 0) {
+    if (crt_strcmp(entry->texture, (const char *)name) == 0) {
       found = entry;
       break;
     }
@@ -442,7 +442,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
   anim[2] = (int)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
   if (anim[2] == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
-    mem_free((int)anim, (int)("..\\space\\texture.cpp"), (int)0x182);
+    mem_free((int)anim, (int)("..\\space\\texture.cpp"), 0x182);
     return 0;
   }
   *anim = (int)sprt;
@@ -518,13 +518,13 @@ void texture_anim_free(AnimTexture *texture)
   }
   else {
     if (texture->pixels != 0) {
-      mem_free((int)texture->pixels,(int)("..\\space\\texture.cpp"),(int)0x1eb);
+      mem_free((int)texture->pixels,(int)("..\\space\\texture.cpp"),0x1eb);
     }
     if (texture->bitmap != 0) {
-      mem_free((int)texture->bitmap,(int)("..\\space\\texture.cpp"),(int)0x1ee);
+      mem_free((int)texture->bitmap,(int)("..\\space\\texture.cpp"),0x1ee);
     }
     texture->bitmap = 0;
-    mem_free((int)texture,(int)("..\\space\\texture.cpp"),(int)0x1f2);
+    mem_free((int)texture,(int)("..\\space\\texture.cpp"),0x1f2);
   }
   return;
 }
@@ -573,7 +573,7 @@ void texture_grid_draw(void)
   if (((int)(g_grid_static_deadline - g_game_clock) > 0 ? (int)(g_grid_static_deadline - g_game_clock) : -(int)(g_grid_static_deadline - g_game_clock)) > 0xb5e) {
     g_grid_static_deadline = g_game_clock;
   }
-  if ((int)g_grid_static_deadline < (int)g_game_clock) {
+  if (g_grid_static_deadline < (int)g_game_clock) {
     g_tex_power_percent = ship_units08_12_percent(0);
     if ((int)g_tex_power_percent > 0x4b) {
       g_tex_power_percent = 100;
@@ -606,7 +606,7 @@ void texture_grid_draw(void)
     }
     g_grid_static_deadline = g_game_clock + 0xb5e;
   }
-  texture_draw_tactical_grid((int)ships,(int)count);
+  texture_draw_tactical_grid((int)ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
     texture_grid_place_ships(ships,count);
     texture_grid_plot_ships((TacticalMark **)ships,count);
@@ -872,7 +872,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
       }
     }
   }
-  if ((int)g_game_clock > (int)g_grid_ships_flash_deadline) {
+  if ((int)g_game_clock > g_grid_ships_flash_deadline) {
     g_grid_ships_flash_on = g_grid_ships_flash_on ^ 1;
     g_grid_ships_flash_deadline = g_game_clock + 0x48;
   }
@@ -888,7 +888,7 @@ void texture_grid_erase_ships(int ships, uint count)
   int half_sz;
 
   icon_sz = g_tex_ship_list;
-  half_sz = (int)g_tex_ship_list >> 1;
+  half_sz = g_tex_ship_list >> 1;
   for (idx = 0; idx < count; idx++) {
     if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x7a4) != (signed char)'\0') {
       if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x711) != (signed char)'\0') {
@@ -912,8 +912,8 @@ void texture_grid_zoom_out(void)
 
   if (g_grid_view.detail > 4) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((int)g_combat_state->ships, (int)g_combat_state->ship_count);
-      texture_grid_erase_ships((int)g_combat_state->ships, (uint)g_combat_state->ship_count);
+      texture_draw_tactical_grid((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -950,8 +950,8 @@ void texture_grid_zoom_in(void)
 
   if (g_grid_view.detail < 0x40) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((int)g_combat_state->ships, (int)g_combat_state->ship_count);
-      texture_grid_erase_ships((int)g_combat_state->ships, (uint)g_combat_state->ship_count);
+      texture_draw_tactical_grid((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -984,7 +984,7 @@ void texture_grid_erase_ship(CombatShip *ship)
   int half_sz;
 
   icon_sz = g_tex_ship_list;
-  half_sz = (int)g_tex_ship_list >> 1;
+  half_sz = g_tex_ship_list >> 1;
   if ((signed char)ship->marker_visible != (signed char)'\0') {
     if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == 7) {
       screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, 0x82);
@@ -1150,7 +1150,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
       projected_x = x / x_divisor;
       screen_x = projected_x + horizontal_skew + 0x8d;
       screen_y = 0xf2 - (projected_y + vertical_depth);
-      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - (int)g_tex_ship_list * 2 >= screen_y) {
+      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - g_tex_ship_list * 2 >= screen_y) {
         pixel = (char *)(screen_y * g_screen_width + (int)(g_frame_buffer) + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
@@ -1193,7 +1193,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
   projected_x = x / x_divisor;
   screen_x = projected_x + horizontal_skew + 0x8d;
   screen_y = 0xf2 - (projected_y + vertical_depth);
-  if (heading_x < 0xc || heading_x > 0x133 || heading_y < 0x1e || 0x120 - (int)g_tex_ship_list * 2 < heading_y) {
+  if (heading_x < 0xc || heading_x > 0x133 || heading_y < 0x1e || 0x120 - g_tex_ship_list * 2 < heading_y) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
     }
@@ -1342,7 +1342,7 @@ void texture_avoid_collision(CombatShip *ship)
       ship->tactics_tick = g_game_clock + 0x5af;
       ship->assessment_tick = g_game_clock + 0x5af;
       ship->combat_update_tick = g_game_clock + 0x5af;
-      texture_turn_towards((CombatShip *)ship,(Vec3f *)ship->target->position,(float *)frame.steering_axis);
+      texture_turn_towards(ship,(Vec3f *)ship->target->position,frame.steering_axis);
       if ((*(uint *)&frame.steering_axis[0] & 0x7fffffff) == 0) {
         frame.steering_axis[0] = 1.0f;
       }
@@ -1445,7 +1445,7 @@ void texture_avoid_collision(CombatShip *ship)
     }
     else {
       if (((signed char)ship->has_waypoint != (signed char)'\0') && (ship->combat_update_tick < (int)g_game_clock)) {
-        texture_turn_towards((CombatShip *)ship,(Vec3f *)ship->waypoint,(float *)frame.steering_axis);
+        texture_turn_towards(ship,(Vec3f *)ship->waypoint,frame.steering_axis);
       }
     }
     /* The DOS handler keeps the immediate steering history copy disabled. */
@@ -1706,7 +1706,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion->velocity.x = displacement.x;
   motion->velocity.y = displacement.y;
   motion->velocity.z = displacement.z;
-  vec_to_renderer((float *)(((TextureShip *)ship_address)->render_object), (float *)(&motion->position.x));
+  vec_to_renderer((float *)(((TextureShip *)ship_address)->render_object), &motion->position.x);
   object_set_angles(((TextureShip *)ship_address)->render_object, motion->yaw, motion->pitch, motion->roll);
   motion->last_update_tick = g_game_clock;
   memmove(&ship_address->trail[1], &ship_address->trail[0], 0x2d0);
@@ -1783,8 +1783,8 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   side.y = 0;
   side.z = -ahead.x;
   euler_to_matrix_zxy(body->yaw, body->pitch, body->roll, matrix);
-  vec_mul_matrix((float *)&ahead_local, (float *)&ahead, (float *)matrix);
-  vec_mul_matrix((float *)&side_local, (float *)&side, (float *)matrix);
+  vec_mul_matrix((float *)&ahead_local, (float *)&ahead, matrix);
+  vec_mul_matrix((float *)&side_local, (float *)&side, matrix);
   ahead.x = ahead_local.x;
   ahead.z = ahead_local.z;
   ahead.y = 0;
@@ -1811,7 +1811,7 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
     angles[1] = -128.0F;
   }
   euler_to_matrix_zxy(yaw, pitch, 0, matrix);
-  vec_mul_matrix((float *)&side, (float *)&side_local, (float *)matrix);
+  vec_mul_matrix((float *)&side, (float *)&side_local, matrix);
   angles[2] = angle_atan2(side.y, side.x);
   if (angles[2] > 8192.0F) {
     angles[2] += -16384.0F;
@@ -1965,7 +1965,7 @@ void space_flight_keys(FlightControlState *controls)
         }
         break;
       case 0xe:
-        if ((int)g_flight_zoom_in_key_deadline < (int)g_game_clock) {
+        if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_in();
           g_flight_zoom_in_key_deadline = g_game_clock + 0x123;
         }

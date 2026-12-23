@@ -1238,7 +1238,7 @@ void awayteam_say_fail_line(int result, int action)
   g_replay_recording = 0;
   line = lib3d_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
-    talk_dispatch_line(g_vmstate->world, (Object *)g_vmstate->teamLead, (byte *)g_away_person, (char *)line, -1, -1, -1);
+    talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, (byte *)g_away_person, (char *)line, -1, -1, -1);
   }
   g_replay_recording = 1;
 }
@@ -1602,7 +1602,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input
         if (strcmp(icon_name, "deficon.spr") != 0) {
           Sprite *icon = new ("..\\objects\\awayteam.cpp", 0x37b) Sprite(newwins_icon_file(id), 0);
           sprite_step(icon);
-          awaycurs_install_cursor((int)icon, (int)id);
+          awaycurs_install_cursor((int)icon, id);
           g_away_dragging = 1;
           delete icon;
         }
@@ -2143,7 +2143,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
           sprite_hide(icon);
           newwins_run_window_events(&g_main_window, 7);
           g_away_selected_item = &g_away_items[g_away_first_item + handler->arg];
-          awaycurs_install_cursor((int)g_away_selected_item->sprite, (int)g_away_selected_item->id);
+          awaycurs_install_cursor((int)g_away_selected_item->sprite, g_away_selected_item->id);
           g_away_verb = VERB_USE;
           awayteam_draw_verbs(0, 0, 0);
           g_vmstate->teamLead = object_find(g_away_selected_item->id);
@@ -2203,7 +2203,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
         if (&g_away_items[i] != g_away_selected_item) {
           newwins_sprite_show(icon);
         }
-        newwins_set_layer((int)icon, (int)(newwins_get_layer(window) - 1));
+        newwins_set_layer((int)icon, newwins_get_layer(window) - 1);
       }
     }
   }
@@ -2243,7 +2243,7 @@ void awayteam_inventory_add(int id)
   Sprite *icon;
 
   if (g_away_items_used >= g_away_items_size) {
-    items = (AwayItem *)util_alloc_zeroed_b((size_t)((g_away_items_used + 10) * sizeof(AwayItem)), (int)("..\\objects\\awayteam.cpp"), (int)0x6b9);
+    items = (AwayItem *)util_alloc_zeroed_b(size_t((g_away_items_used + 10) * sizeof(AwayItem)), (int)("..\\objects\\awayteam.cpp"), 0x6b9);
     if (g_away_items_used != 0) {
       memcpy(items, g_away_items, g_away_items_used * sizeof(AwayItem));
     }
@@ -2667,9 +2667,9 @@ void away_ui_build(void)
   }
   if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
     g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", (void *)awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu));
-    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", (void *)awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu));
-    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", (void *)awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu));
+    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu));
+    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu));
+    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu));
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, 3);

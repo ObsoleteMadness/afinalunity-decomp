@@ -596,7 +596,7 @@ void cheat_word_matcher(int key)
     if (g_cheat_word[0] == key) {
       g_cheat_pos = 1;
     }
-    else if (*(int *)&g_flight_cheat_menu_deadline < g_clock) {
+    else if (*&g_flight_cheat_menu_deadline < g_clock) {
       g_cheat_active = 1;
     }
     return;

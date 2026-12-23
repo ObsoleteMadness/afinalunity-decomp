@@ -135,7 +135,7 @@ void geoload_load_shield_animation(CombatShip *ship,int file_name)
   ship->shield_bubble->source = anim_load(file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
-    anim_decompress_frames((int *)ship->shield_bubble->source,(size_t)("SHIELD"));
+    anim_decompress_frames((int *)ship->shield_bubble->source,size_t("SHIELD"));
     ship->shield_bubble->source->frame_delay = 0x48;
   }
   return;
@@ -345,25 +345,25 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
       sttng_fatal_error(0,"couldn\'t create shield\n",config_error_exit_code());
     }
   }
-  geoload_load_shield_animation((CombatShip *)entity,(int)effect_name);
+  geoload_load_shield_animation(entity,(int)effect_name);
   strcpy(effect_name,g_text_photon_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 4) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x400 ? 1 : 0) {
-    weapons_load_torpedo((CombatShip *)entity,(int)effect_name);
+    weapons_load_torpedo(entity,(int)effect_name);
   }
   strcpy(effect_name,g_text_phaser_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 2) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x200 ? 1 : 0) {
-    weapons_load_phasers((CombatShip *)entity,(int)effect_name);
+    weapons_load_phasers(entity,(int)effect_name);
   }
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
     tactics_attach(entity,tactics_filename);
   }
-  crt_strncpy((char *)entity->systems,(const char *)ship_asset_names[ship_type],0x19);
+  crt_strncpy((char *)entity->systems,ship_asset_names[ship_type],0x19);
   entity->flags = load_flags;
   if (entity->flags & 0x08000000 ? 1 : 0) {
     mono_print("Looks friendly. (%s)\n",entity);
@@ -477,7 +477,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       ship->explosion->animation = 0;
       if (ship->damage_effects != 0) {
-        fx_free_damage_textures(ship->damage_effects,*(byte *)&shared);
+        fx_free_damage_textures(ship->damage_effects,*&shared);
       }
       ship->damage_effects = 0;
       geoload_free_ship_animation(ship);
@@ -508,7 +508,7 @@ void geoload_remove_ship(CombatShip *ship)
       else {
         mono_print("Instance skipped.\n");
       }
-      mem_free((int)ship->model->lods,(int)("..\\space\\geoload.cpp"),(int)0x34b);
+      mem_free((int)ship->model->lods,(int)("..\\space\\geoload.cpp"),0x34b);
       if (g_combat_state->ship_count <= 1) {
         g_combat_state->target = 0;
         g_space_resume_requested = 0;
@@ -527,7 +527,7 @@ void geoload_remove_ship(CombatShip *ship)
           *((char *)&g_geoload_flag_block + 3) = 0;
         }
       }
-      mem_free((int)ship,(int)("..\\space\\geoload.cpp"),(int)0x365);
+      mem_free((int)ship,(int)("..\\space\\geoload.cpp"),0x365);
     }
   }
 }
@@ -541,8 +541,8 @@ void geoload_place_ship(CombatShip *ship,float *position)
   ship->position[0] = position[0];
   ship->position[1] = position[2];
   ship->position[2] = position[1];
-  vec_to_renderer((float *)ship->model,(float *)position);
-  vec_to_renderer((float *)ship->explosion->object,(float *)position);
+  vec_to_renderer((float *)ship->model,position);
+  vec_to_renderer((float *)ship->explosion->object,position);
   return;
 }
 
@@ -635,7 +635,7 @@ void geoload_update_ship(CombatShip *ship)
           if (cx < 0x14 && cy < 0x14) {
             cx = g_dirty_x0 + ((cx >> 1) + g_view_left);
             cy = g_dirty_y0 + ((cy >> 1) + g_view_top);
-            if ((int)g_view_left + 10 < cx && cx < (int)g_view_right - 10) if ((int)g_view_top + 10 < cy && cy < (int)g_view_bottom - 10) {
+            if (g_view_left + 10 < cx && cx < g_view_right - 10) if (g_view_top + 10 < cy && cy < g_view_bottom - 10) {
               x1 = cx - 2;
               y1 = cy - 2;
               x2 = cx + 2;
@@ -781,7 +781,7 @@ ShipBillboard *geoload_base_name(char *name)
   *(int *)((char *)board + 0xb0) = (int)board + 0x34;
   model = (int *)(model_load((char *)model_file));
   if (model == 0x0) {
-    mem_free((int)board,(int)("..\\space\\geoload.cpp"),(int)0x494);
+    mem_free((int)board,(int)("..\\space\\geoload.cpp"),0x494);
     lib3d_shutdown();
     mono_print("%s\n","Can not load object file!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x496);
@@ -823,8 +823,8 @@ void geoload_free_billboard(ShipBillboard *billboard,int keep_geometry)
       model_release(billboard->object->lods->model);
     }
     --g_billboard_count;
-    mem_free((int)billboard->object->lods,(int)("..\\space\\geoload.cpp"),(int)0x4d5);
-    mem_free((int)billboard,(int)("..\\space\\geoload.cpp"),(int)0x4d6);
+    mem_free((int)billboard->object->lods,(int)("..\\space\\geoload.cpp"),0x4d5);
+    mem_free((int)billboard,(int)("..\\space\\geoload.cpp"),0x4d6);
   }
   return;
 }
@@ -835,7 +835,7 @@ void geoload_create_combat(void)
 {
   
   if (g_combat_state != 0x0) {
-    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),(int)0x4e9);
+    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),0x4e9);
   }
   g_combat_state = (Combat *)(mem_alloc(0x40,"combat","..\\space\\geoload.cpp",0x4eb));
   if (g_combat_state == 0x0) {
@@ -868,7 +868,7 @@ void geoload_free_combat(void)
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     lists_free(g_geoload_sprites,mem_free);
     g_geoload_sprites = 0x0;
-    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),(int)0x50b);
+    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),0x50b);
     g_combat_state = 0x0;
     (*((char *)&g_geoload_flag_block + 3)) = 0;
   }
@@ -1048,9 +1048,9 @@ void geoload_load_combat_screen(int room_id)
                   break;
               }
             }
-            entity = ((Combat *)g_combat_state)->ships[slot];
+            entity = g_combat_state->ships[slot];
             if ((*(int *)&marker->anim) >> 0x10 != -1) {
-              heading = (int)(marker->spriteId / ship_heading_degrees * ship_heading_units);
+              heading = marker->spriteId / ship_heading_degrees * ship_heading_units;
             }
             geoload_set_ship_angles(entity,heading,0,0);
             int coordinate;
@@ -1221,7 +1221,7 @@ void geoload_update_ship_map_cells(void)
     for (i = 0; i < g_combat_state->ship_count; i++) {
       ship = g_combat_state->ships[i];
       if (ship != 0) {
-        vec_from_renderer((float *)ship->model,(float *)pos);
+        vec_from_renderer((float *)ship->model,pos);
         if (ship->object != 0) {
           if (ship->destroyed != 0) {
             ship->object->flags &= 0xdf;

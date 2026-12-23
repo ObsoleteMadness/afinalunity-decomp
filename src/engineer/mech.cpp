@@ -226,7 +226,7 @@ bool mech_engineering_destroy(void)
 {
   if (g_engineering_env == 0)
     return false;
-  mem_free((int)g_engineering_env, (int)("..\\engineer\\mech.cpp"), (int)0x1a3);
+  mem_free((int)g_engineering_env, (int)("..\\engineer\\mech.cpp"), 0x1a3);
   g_engineering_env = 0;
   mono_print("Engineering destroyed.\n");
   return true;
@@ -364,13 +364,13 @@ uint mech_run_engineering_panels(void)
       }
     after_simulation:
       if (g_countdown_deadline != 0) {
-        if ((*(int *)&g_game_clock) > (*(int *)&g_countdown_deadline)) {
+        if ((*(int *)&g_game_clock) > (*&g_countdown_deadline)) {
           engineering_open = '\0';
           g_space_mode = 0x1fe;
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)(((*(int *)&g_countdown_deadline) - (double)(*(int *)&g_game_clock)) / engineering_ticks_per_second);
+          countdown_seconds = (int)(((*&g_countdown_deadline) - (double)(*(int *)&g_game_clock)) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(0x58,0);
           }
@@ -970,10 +970,10 @@ void mech_engineering_free(void)
 
   for (i = 0; i < 5; i++) {
     if (g_eng_images->panels[i].image != 0)
-      mem_free((int)(g_eng_images->panels[i].image), (int)("..\\engineer\\mech.cpp"), (int)0x57f);
+      mem_free(g_eng_images->panels[i].image, (int)("..\\engineer\\mech.cpp"), 0x57f);
     g_eng_images->panels[i].image = 0;
   }
-  mem_free((int)g_engineering_env->images, (int)("..\\engineer\\mech.cpp"), (int)0x584);
+  mem_free((int)g_engineering_env->images, (int)("..\\engineer\\mech.cpp"), 0x584);
   if (g_mech_create_failed != 0) {
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
@@ -1081,7 +1081,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   screen_draw_string(100,0x18d,(const char *)unit);
   if (unit->damage != 0) {
     screen_set_text_colors(0xff,0xa9);
-    minutes = *(int *)&g_mech_drawn_unit_damage / 60.0;
+    minutes = *&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
     screen_draw_string(100,0x1d3,text);
   }
@@ -1091,7 +1091,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
       crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
       screen_draw_string(100,0x19d,text);
       screen_draw_string(0x86,0x19d,"MW");
-      crt_sprintf(text,"%3.2f",*(int *)&g_mech_drawn_unit_power / 1.334);
+      crt_sprintf(text,"%3.2f",*&g_mech_drawn_unit_power / 1.334);
       screen_draw_string(100,0x1a9,text);
       screen_draw_string(0x86,0x1a9,"MW");
       ratio = unit->charge_interval / 291.0f;

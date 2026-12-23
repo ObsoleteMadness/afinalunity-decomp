@@ -153,7 +153,7 @@ void movie_table_load(void)
 void movie_table_free(void)
 {
   if (g_movie_entries != 0) {
-    mem_free((int)g_movie_entries,(int)("..\\lib\\movie.cpp"),(int)0x9e);
+    mem_free((int)g_movie_entries,(int)("..\\lib\\movie.cpp"),0x9e);
     g_movie_entries = 0;
   }
 }
@@ -267,7 +267,7 @@ bool movie_play_cinematic_sequence(int filename)
   int size;
   MoviePromptWindow *win;
 
-  handle = resmgr_stream_open((int)filename, (int)&size);
+  handle = resmgr_stream_open(filename, (int)&size);
   if (handle >= 0) {
     resmgr_stream_close(handle);
     return 1;
@@ -286,10 +286,10 @@ bool movie_play_cinematic_sequence(int filename)
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
     cpputils_close_data_file();
-    choice = (short)newwins_run_window_events((int)win, (int)6);
+    choice = (short)newwins_run_window_events((int)win, 6);
     delete win;
     if (choice == 1) {
-      handle = resmgr_stream_open((int)filename, (int)&size);
+      handle = resmgr_stream_open(filename, (int)&size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
       }
@@ -297,18 +297,18 @@ bool movie_play_cinematic_sequence(int filename)
       g_ambient_enabled = saved_flag;
       return 0;
     }
-    handle = resmgr_stream_open((int)filename, (int)&size);
+    handle = resmgr_stream_open(filename, (int)&size);
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events((int)&g_main_window, (int)0);
+        newwins_run_window_events((int)&g_main_window, 0);
         screen_update_frame();
       }
     }
     else {
       resmgr_stream_close(handle);
       cpputils_open_data_file();
-      handle = resmgr_stream_open((int)filename, (int)&size);
+      handle = resmgr_stream_open(filename, (int)&size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
         g_ambient_enabled = saved_flag;
@@ -316,7 +316,7 @@ bool movie_play_cinematic_sequence(int filename)
       }
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events((int)&g_main_window, (int)0);
+        newwins_run_window_events((int)&g_main_window, 0);
         screen_update_frame();
       }
     }

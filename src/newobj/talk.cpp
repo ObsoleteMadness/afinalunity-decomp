@@ -65,7 +65,7 @@ void talk_show_line(Object *self, int text, int voice)
     sound_set_pan(0, (self->x - 0x140) * 0x4c + 0x8000);
     SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
       g_screen_width >> 1, g_screen_height >> 1, (char *)text, (int)self->id, (void *)voice, -1, -1);
-    newwins_run_window_events((int)bubble, (int)1);
+    newwins_run_window_events((int)bubble, 1);
     delete bubble;
   }
 }
@@ -116,13 +116,13 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {
-          advice = awaycurs_find_hint((int)speaker_id, (int)level, (int *)&advice_len, (int *)advice_flag);
+          advice = awaycurs_find_hint((int)speaker_id, level, &advice_len, (int *)advice_flag);
         }
         if (advice != 0) {
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line((Object *)actor, (int)advice_buf, (int)(talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic)));
+            talk_show_line(actor, (int)advice_buf, (int)(talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic)));
             return;
           }
           p = advice_buf;
@@ -225,7 +225,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       SpeechWindow *bubble = new (TALK_FILE, 0xf6) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
         talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
-      newwins_run_window_events((int)bubble, (int)1);
+      newwins_run_window_events((int)bubble, 1);
       converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;
     }
@@ -236,7 +236,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       SpeechWindow *bubble = new (TALK_FILE, 0x101) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
         talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
-      newwins_run_window_events((int)bubble, (int)1);
+      newwins_run_window_events((int)bubble, 1);
       converse_replay_add_line(speaker_obj, str);
       delete bubble;
     }

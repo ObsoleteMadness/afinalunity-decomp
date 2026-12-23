@@ -367,15 +367,15 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
   Menu *copied_node;
 
   g_transporter_crew_count = g_transporter_crew_count - 1;
-  list_node = (void *)lists_nth((void *)g_transporter_crew_list, list_index);
+  list_node = lists_nth((void *)g_transporter_crew_list, list_index);
   crew_entry = *(Menu **)list_node;
-  copied_node = (Menu *)lists_copy_node((const ListNode *)(lists_find_node((void *)g_transporter_crew_list, (void *)crew_entry)));
+  copied_node = (Menu *)lists_copy_node((const ListNode *)(lists_find_node((void *)g_transporter_crew_list, crew_entry)));
   g_transporter_crew_away = lists_concat(g_transporter_crew_away, copied_node);
   g_transporter_crew_list = (int)(lists_remove(g_transporter_crew_list, crew_entry));
-  if ((int)g_transporter_crew_count <= (int)g_transporter_crew_scroll + 4) {
+  if (g_transporter_crew_count <= g_transporter_crew_scroll + 4) {
     g_transporter_crew_scroll = g_transporter_crew_count - 5;
   }
-  if ((int)g_transporter_crew_sel >= (int)g_transporter_crew_count) {
+  if (g_transporter_crew_sel >= g_transporter_crew_count) {
     g_transporter_crew_sel = g_transporter_crew_count - 1;
   }
   *(int *)((byte *)g_transp_pads + pad_slot * 0x20) = *(int *)crew_entry;
@@ -494,8 +494,8 @@ void transprm_walk_crew(int slot, char entering)
       break;
     }
     g_pad_enter_end_scale = (short)(byte)(&g_pad_slot_scale)[slot * 0x20];
-    g_pad_enter_step5_x = ((int)g_pad_enter_end_x - (int)g_pad_enter_step4_x) / 2 + g_pad_enter_step4_x;
-    g_pad_enter_step5_y = ((int)g_pad_enter_end_y - (int)g_pad_enter_step4_y) / 2 + g_pad_enter_step4_y - 5;
+    g_pad_enter_step5_x = (g_pad_enter_end_x - g_pad_enter_step4_x) / 2 + g_pad_enter_step4_x;
+    g_pad_enter_step5_y = (g_pad_enter_end_y - (int)g_pad_enter_step4_y) / 2 + g_pad_enter_step4_y - 5;
     sprite_place((Sprite *)pad_sprite, g_pad_enter_path_x, g_pad_enter_path_y, 0);
     speeches_transporter_open();
     newwins_sprite_show(pad_sprite);
@@ -534,7 +534,7 @@ int transprm_draw_panels(void)
   for (row = 0; row < 5; ++row) {
     cpputils_fill_rect(0x32, *(int *)(&g_transporter_row_top + row * 4), 199,
                        *(int *)(&g_transporter_row_bottom + row * 4) - 2, 0x80);
-    if (row < (int)g_transporter_src_count) {
+    if (row < g_transporter_src_count) {
       if (g_transporter_src_scroll + row == g_transporter_src_sel && g_transp_list_mode == 0x32) {
         list_node = (int *)lists_nth((void *)g_transporter_src_list, g_transporter_src_scroll + row);
         if (list_node != 0) {
@@ -559,7 +559,7 @@ int transprm_draw_panels(void)
   for (row = 0; row < 5; ++row) {
     cpputils_fill_rect(0x10b, *(int *)(&g_transporter_row_top + row * 4), 0x1a0,
                        *(int *)(&g_transporter_row_bottom + row * 4) - 2, 0x80);
-    if (row < (int)g_transporter_crew_count) {
+    if (row < g_transporter_crew_count) {
       if (g_transporter_crew_scroll + row == g_transporter_crew_sel && g_transp_list_mode == 0x10b) {
         list_node = (int *)lists_nth((void *)g_transporter_crew_list, g_transporter_crew_scroll + row);
         if (list_node != 0) {
@@ -590,7 +590,7 @@ int transprm_draw_panels(void)
   if (g_transp_list_mode == 0x10b) {
     if (g_transporter_crew_sel == 0) {
       *(byte *)(g_transporter_selection_up_button + 0x15) |= 0x10;
-      if ((int)g_transporter_crew_count <= 1) {
+      if (g_transporter_crew_count <= 1) {
         *(byte *)(g_transporter_selection_down_button + 0x15) |= 0x10;
       } else {
         *(byte *)(g_transporter_selection_down_button + 0x15) &= 0xef;
@@ -605,7 +605,7 @@ int transprm_draw_panels(void)
     }
   } else if (g_transporter_src_sel == 0) {
     *(byte *)(g_transporter_selection_up_button + 0x15) |= 0x10;
-    if ((int)g_transporter_src_count <= 1) {
+    if (g_transporter_src_count <= 1) {
       *(byte *)(g_transporter_selection_down_button + 0x15) |= 0x10;
     } else {
       *(byte *)(g_transporter_selection_down_button + 0x15) &= 0xef;
@@ -635,7 +635,7 @@ int transprm_selection_up(void)
   click_sound = 0;
   if (g_transp_list_mode == 0x10b) {
     if (g_transporter_crew_sel == g_transporter_crew_scroll) {
-      if ((int)g_transporter_crew_scroll > 0) {
+      if (g_transporter_crew_scroll > 0) {
         click_sound = g_sound_button;
         g_transporter_crew_sel = g_transporter_crew_sel - 1;
         g_transporter_crew_scroll = g_transporter_crew_scroll - 1;
@@ -650,7 +650,7 @@ int transprm_selection_up(void)
       return 0xfffffffe;
     }
     if (g_transporter_src_sel == g_transporter_src_scroll) {
-      if ((int)g_transporter_src_scroll > 0) {
+      if (g_transporter_src_scroll > 0) {
         click_sound = g_sound_button;
         g_transporter_src_sel = g_transporter_src_sel - 1;
         g_transporter_src_scroll = g_transporter_src_scroll - 1;
@@ -676,12 +676,12 @@ int transprm_selection_down(void)
   click_sound = 0;
   if (g_transp_list_mode == 0x10b) {
     if (g_transporter_crew_scroll + 4 == g_transporter_crew_sel) {
-      if ((int)g_transporter_crew_sel < (int)g_transporter_crew_count - 1) {
+      if (g_transporter_crew_sel < g_transporter_crew_count - 1) {
         click_sound = g_sound_button;
         g_transporter_crew_sel = g_transporter_crew_sel + 1;
         g_transporter_crew_scroll = g_transporter_crew_scroll + 1;
       }
-    } else if ((int)g_transporter_crew_sel < (int)g_transporter_crew_count - 1) {
+    } else if (g_transporter_crew_sel < g_transporter_crew_count - 1) {
       click_sound = g_sound_button;
       g_transporter_crew_sel = g_transporter_crew_sel + 1;
     }
@@ -691,12 +691,12 @@ int transprm_selection_down(void)
       return 0xfffffffe;
     }
     if (g_transporter_src_scroll + 4 == g_transporter_src_sel) {
-      if ((int)g_transporter_src_sel < (int)g_transporter_src_count - 1) {
+      if (g_transporter_src_sel < g_transporter_src_count - 1) {
         click_sound = g_sound_button;
         g_transporter_src_sel = g_transporter_src_sel + 1;
         g_transporter_src_scroll = g_transporter_src_scroll + 1;
       }
-    } else if ((int)g_transporter_src_sel < (int)g_transporter_src_count - 1) {
+    } else if (g_transporter_src_sel < g_transporter_src_count - 1) {
       click_sound = g_sound_button;
       g_transporter_src_sel = g_transporter_src_sel + 1;
     }
@@ -800,7 +800,7 @@ int transprm_equipment_clicked(int window, int control, int event)
   int mouse_event;
 
   mouse_event = event;
-  if (*(int *)(control + 0xc) >= (int)g_transporter_src_count) {
+  if (*(int *)(control + 0xc) >= g_transporter_src_count) {
     return 0xffffffff;
   }
   sound_play((DosSample *)g_sound_click, sound_get_volume());
@@ -814,12 +814,12 @@ int transprm_equipment_clicked(int window, int control, int event)
     g_transporter_equipment_click_time = -1;
     return 0xfffffffe;
   }
-  if ((int)g_transporter_src_scroll + *(int *)(control + 0xc) < (int)g_transporter_src_count) {
-    (*(int *)&g_transporter_src_sel) = g_transporter_src_scroll + *(int *)(control + 0xc);
+  if (g_transporter_src_scroll + *(int *)(control + 0xc) < g_transporter_src_count) {
+    (*&g_transporter_src_sel) = g_transporter_src_scroll + *(int *)(control + 0xc);
   }
   g_transporter_click_pending = 1;
   *(byte *)(g_transporter_panel + 0x14) |= 2;
-  (*(int *)&g_transporter_picked_row) = g_transporter_src_scroll + *(int *)(control + 0xc);
+  (*&g_transporter_picked_row) = g_transporter_src_scroll + *(int *)(control + 0xc);
   g_transporter_click_x = *(ushort *)(mouse_event + 0xc);
   g_transporter_click_y = *(ushort *)(mouse_event + 0x10);
   g_transporter_click_handled = 0;
@@ -834,7 +834,7 @@ int transprm_crew_clicked(int window, int control, int event)
   int mouse_event;
 
   mouse_event = event;
-  if (*(int *)(control + 0xc) >= (int)g_transporter_crew_count) {
+  if (*(int *)(control + 0xc) >= g_transporter_crew_count) {
     return 0xffffffff;
   }
   sound_play((DosSample *)g_sound_click, sound_get_volume());
@@ -868,12 +868,12 @@ int transprm_crew_clicked(int window, int control, int event)
     g_transporter_crew_click_time = -1;
     return 0xffffffff;
   }
-  if ((int)g_transporter_crew_scroll + *(int *)(control + 0xc) < (int)g_transporter_crew_count) {
-    (*(int *)&g_transporter_crew_sel) = g_transporter_crew_scroll + *(int * )(control + 0xc);
+  if (g_transporter_crew_scroll + *(int *)(control + 0xc) < g_transporter_crew_count) {
+    (*&g_transporter_crew_sel) = g_transporter_crew_scroll + *(int * )(control + 0xc);
   }
   g_transporter_click_pending = 0;
   *(byte *)(g_transporter_panel + 0x14) |= 2;
-  (*(int *)&g_transporter_picked_row) = g_transporter_crew_scroll + *(int * )(control + 0xc);
+  (*&g_transporter_picked_row) = g_transporter_crew_scroll + *(int * )(control + 0xc);
   g_transporter_click_x = *(ushort *)(mouse_event + 0xc);
   g_transporter_click_y = *(ushort *)(mouse_event + 0x10);
   g_transporter_click_handled = 0;
@@ -968,8 +968,8 @@ int transprm_destination_clicked(int window, int control, int event)
     }
   }
   for (idx = 0; idx < 4; ++idx) {
-    if (*(int *)(mouse_event + 0xc) >= (int)(&g_transporter_hit_left)[idx] &&
-        *(int *)(mouse_event + 0xc) < (int)(&g_transporter_hit_right)[idx]) {
+    if (*(int *)(mouse_event + 0xc) >= (&g_transporter_hit_left)[idx] &&
+        *(int *)(mouse_event + 0xc) < (&g_transporter_hit_right)[idx]) {
       selected_slot = idx + 4;
     }
   }
@@ -1124,7 +1124,7 @@ int transprm_energize_bar_mouse(int window, byte *control, int event)
   case WIN_DRAG:
     if (((int)g_transporter_selected_id >> 0x10) != -1 && g_transporter_selection_valid != 0) {
       if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) != 0)) {
-        if (crt_abs(((int)g_transporter_selected_id >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
+        if (crt_abs((g_transporter_selected_id >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (*(int *)((byte *)g_transp_pads + pad_slot * 0x20) != -1) {
               if (awayteam_sprite_has_path((void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20))) != 0) {
@@ -1169,7 +1169,7 @@ int transprm_exit_menu(void)
 
   speeches_transporter_open();
   menu = new ("..\\bridge\\transprm.cpp",0x5e7) RoomMenu(0, 0x6f, (PopupMenuRow *)&g_text_bridge, 3);
-  choice = (short)newwins_run_window_events((int)menu, (int)1);
+  choice = (short)newwins_run_window_events((int)menu, 1);
   delete menu;
   if (choice == -3) {
     choice = -2;
@@ -1189,11 +1189,11 @@ int transprm_map_tick(int tick_speech, int unused_a, int unused_b)
 
   scan_complete = 0;
   if (g_transporter_map_sprite != 0 && (sprite_get_flags(g_transporter_map_sprite) & 1) != 0) {
-    if ((int)g_transporter_anim_deadline < (int)g_game_clock) {
-      if ((int)g_transporter_src_pos < (int)g_transporter_src_target) {
+    if (g_transporter_anim_deadline < (int)g_game_clock) {
+      if (g_transporter_src_pos < g_transporter_src_target) {
         sprite_place((Sprite *)g_transporter_src_sprite, 0xeb, g_transporter_src_pos, 0);
         g_transporter_src_pos = g_transporter_src_pos + 2;
-      } else if (((int)g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
+      } else if ((g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
         g_transporter_src_pos = 0x129;
       } else {
         if (g_transporter_src_marker_arrived == 0) {
@@ -1203,7 +1203,7 @@ int transprm_map_tick(int tick_speech, int unused_a, int unused_b)
             scan_complete = 1;
           }
         }
-        if ((int)g_transporter_dst_pos < (int)g_transporter_dst_target) {
+        if (g_transporter_dst_pos < g_transporter_dst_target) {
           sprite_place((Sprite *)g_transporter_dst_sprite, g_transporter_dst_pos, 0x19e, 0);
           g_transporter_dst_pos = g_transporter_dst_pos + 3;
         } else if (g_transporter_dst_marker_arrived == 0) {
@@ -1264,7 +1264,7 @@ int transprm_toggle_map(int play_click, int control, int unused_event)
       sprite_hide((Sprite *)g_transporter_src_sprite);
       sprite_hide((Sprite *)g_transporter_dst_sprite);
       sprite_hide((Sprite *)g_transporter_blip_sprite);
-      newwins_run_window_events((int)&g_main_window, (int)0);
+      newwins_run_window_events((int)&g_main_window, 0);
       sprite_hide((Sprite *)g_transporter_map_sprite);
     }
     *(byte *)(g_transporter_panel + 0x14) |= 2;
@@ -1312,19 +1312,19 @@ int transprm_toggle_map(int play_click, int control, int unused_event)
     sprite_place((Sprite *)g_transporter_dst_sprite, 0x33, 0x19e, 0);
     sprite_set_animation((Sprite *)g_transporter_map_sprite, world_idx);
     newwins_sprite_show(g_transporter_map_sprite);
-    newwins_run_window_events((int)&g_main_window, (int)0);
+    newwins_run_window_events((int)&g_main_window, 0);
     newwins_sprite_show(g_transporter_dst_sprite);
     newwins_sprite_show(g_transporter_src_sprite);
     g_transporter_src_marker_arrived = 0;
     g_transporter_dst_marker_arrived = 0;
     g_transporter_src_pos = 0x129;
     g_transporter_dst_pos = 0x33;
-    g_transporter_src_target = ((int *)&g_transporter_slot_pos_table)[world_idx] >> 0x10;
+    g_transporter_src_target = (&g_transporter_slot_pos_table)[world_idx] >> 0x10;
     g_transporter_dst_target = *(int *)(&g_transporter_world_pos_table + world_idx * 4) >> 0x10;
     if (g_transporter_loop_sound != 0) {
-      sound_play((DosSample *)g_transporter_loop_sound, (int)g_sound_volume / 3);
+      sound_play((DosSample *)g_transporter_loop_sound, g_sound_volume / 3);
     }
-    if (((int)g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
+    if ((g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
       voice_play("fe0900b0.vac", 0);
     }
   }
@@ -1374,12 +1374,12 @@ void transprm_build_room_controls(int screen_window)
   }
   /* Create the lower pane with list selectors, rows, and scroll controls. */
   control_pane = new ("..\\bridge\\transprm.cpp",0x6ca) NewwinsWindow((void *)screen_window,0,0x120,g_screen_width - 1,g_screen_height - 1,0);
-  g_transporter_panel = (int)new ("..\\bridge\\transprm.cpp",0x6d3) NewwinsWindow((void *)control_pane,1,0x120,2,0x121,0);
+  g_transporter_panel = (int)new ("..\\bridge\\transprm.cpp",0x6d3) NewwinsWindow(control_pane,1,0x120,2,0x121,0);
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = transprm_draw_panels;
   newwins_add_item(g_transporter_panel,(byte *)&handler);
-  g_transporter_map_right_button = (int)new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow((void *)control_pane,7,0x47,0x34,0x86,0);
+  g_transporter_map_right_button = (int)new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow(control_pane,7,0x47,0x34,0x86,0);
   handler.event = WIN_PRESS;
   handler.arg = 1;
   handler.callback = transprm_toggle_map;
@@ -1407,8 +1407,8 @@ void transprm_build_room_controls(int screen_window)
   handler.callback = transprm_scroll_callback;
   newwins_add_item((int)child,(byte *)&handler);
   child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,0xcb,7,0xff,0x38,0);
-  g_transporter_selection_up_button = (int)new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,(long)resmgr_entry_ptr(g_transp_mrg, 0),(long)resmgr_entry_ptr(g_transp_mrg, 1),resmgr_entry_ptr(g_transp_mrg, 2), transprm_selection_up);
-  g_transporter_selection_down_button = (int)new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,(long)resmgr_entry_ptr(g_transp_mrg, 3),(long)resmgr_entry_ptr(g_transp_mrg, 4),resmgr_entry_ptr(g_transp_mrg, 5), transprm_selection_down);
+  g_transporter_selection_up_button = (int)new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,resmgr_entry_ptr(g_transp_mrg, 0),resmgr_entry_ptr(g_transp_mrg, 1),resmgr_entry_ptr(g_transp_mrg, 2), transprm_selection_up);
+  g_transporter_selection_down_button = (int)new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,resmgr_entry_ptr(g_transp_mrg, 3),resmgr_entry_ptr(g_transp_mrg, 4),resmgr_entry_ptr(g_transp_mrg, 5), transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
   child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,0x1a2,3,0x21e,0x77,0);
   handler.event = WIN_PRESS;
@@ -1463,13 +1463,13 @@ void transprm_beam_out(void)
   int pad_slot;
 
   sprite_count = 0;
-  newwins_run_window_events((int)&g_main_window, (int)0);
+  newwins_run_window_events((int)&g_main_window, 0);
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (*(int *)((byte *)g_transp_pads + pad_slot * 0x20) != -1) {
       pad_sprites[sprite_count++] = *(int *)(&g_pad_slot_sprite + pad_slot * 0x20);
     }
   }
-  energize_run_sprite_effect((int *)pad_sprites, sprite_count, 1, 0, 0);
+  energize_run_sprite_effect(pad_sprites, sprite_count, 1, 0, 0);
 }
 
 /** @brief Animates the three transporter console energy sliders upward while playing the energize sound.
@@ -1495,7 +1495,7 @@ void transprm_animate_sliders(void)
       if (slider_y < 0x169 && slider_y > 0x15a) {
         slider_y = 0x15a;
       }
-      newwins_run_window_events((int)&g_main_window, (int)0);
+      newwins_run_window_events((int)&g_main_window, 0);
       screen_update_frame();
       next_tick = g_game_clock + 3;
     }
@@ -1639,12 +1639,12 @@ int transporter_room_loop(void)
     transprm_toggle_map(0, (int)&event, 0);
     result_code = transprm_apply_mission_team(g_difficulty);
     if (g_difficulty != DIFFICULTY_EASY || result_code == 1) {
-      result_code = newwins_run_window_events((int)screen_win, (int)2);
+      result_code = newwins_run_window_events((int)screen_win, 2);
     }
     else if (g_difficulty == DIFFICULTY_EASY) {
       /* Let the Ensign briefing animation finish before beaming. */
       while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) == 0)) {
-        newwins_run_window_events((int)&g_main_window, (int)0);
+        newwins_run_window_events((int)&g_main_window, 0);
         screen_update_frame();
         transprm_map_tick(0, 0, 0);
         sounds_service();
@@ -1657,7 +1657,7 @@ int transporter_room_loop(void)
     for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
       while (g_transp_pads[slot].sprite_ptr != 0 &&
              awayteam_sprite_has_path((void *)(g_transp_pads[slot].sprite_ptr)) != 0) {
-        newwins_run_window_events((int)&g_main_window,(int)0);
+        newwins_run_window_events((int)&g_main_window,0);
         transprm_map_tick(0,0,0);
         screen_update_frame();
       }
@@ -1674,7 +1674,7 @@ int transporter_room_loop(void)
     if (g_difficulty == DIFFICULTY_NORMAL) {
       int *required_crew = (int *)(&g_mission_crew + (g_vmstate->beamWorld - 1) * 0x18);
       while (*required_crew != -1) {
-        if (lists_find_node((void *)g_transporter_crew_away, (void *)(object_find(*required_crew))) == 0) {
+        if (lists_find_node((void *)g_transporter_crew_away, object_find(*required_crew)) == 0) {
           break;
         }
         required_crew++;
@@ -1946,7 +1946,7 @@ int transprm_apply_mission_team(int difficulty)
               break;
             }
           }
-          newwins_run_window_events((int)&g_main_window,(int)0);
+          newwins_run_window_events((int)&g_main_window,0);
           transprm_map_tick(0,0,0);
         }
       }
@@ -1984,7 +1984,7 @@ void transprm_take_equipment(void)
     awayteam_inventory_add(**(int **)node);
   }
   communicator = object_find(0x7002);
-  g_transporter_dst_list = (int)(lists_append((void *)g_transporter_dst_list,(void *)communicator));
+  g_transporter_dst_list = (int)(lists_append((void *)g_transporter_dst_list,communicator));
   return;
 }
 

@@ -293,7 +293,7 @@ void * units_create(int count)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
     return 0;
   }
-  units_clear_damage((int)units, (uint)count);
+  units_clear_damage((int)units, count);
   return units;
 }
 
@@ -306,7 +306,7 @@ void units_free(SHIPUNIT *self)
     self = g_player_ship;
   }
   if (self->units != 0) {
-    mem_free((int)self->units,(int)("..\\engineer\\units.cpp"),(int)0x42);
+    mem_free((int)self->units,(int)("..\\engineer\\units.cpp"),0x42);
     self->units = 0;
     self->unit_count = 0;
   }
@@ -383,7 +383,7 @@ int * units_filter_by_zone(int *units,int zone)
   for (node = units; node != 0; node = (int *)node[2]) {
     unit = *node;
     if (*(int *)(unit + 0x28) == zone) {
-      result = (Menu *)lists_push_front((void *)result, (void *)unit);
+      result = (Menu *)lists_push_front(result, (void *)unit);
     }
   }
   return (int *)result;
@@ -429,7 +429,7 @@ int units_fire_phaser_banks(int self,float fraction,int distance,char drain)
       if (*(int *)(u + 0x30) < need) {
         need = *(int *)(u + 0x30);
       }
-      total += weapons_beam_damage(distance,(int)need);
+      total += weapons_beam_damage(distance,need);
       if (drain != (char)0) {
         *(int *)(u + 0x30) -= need;
       }

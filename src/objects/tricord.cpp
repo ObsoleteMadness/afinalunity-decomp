@@ -159,7 +159,7 @@ int tricord_mode_switch(int window,char *event)
 
       g_tricord_scroll = 0;
       g_tricord_last_index = lists_count((void *)g_replay_list) + -1;
-      text = (char *)converse_replay_text(g_tricord_scroll);
+      text = converse_replay_text(g_tricord_scroll);
       if (text == 0x0) {
         g_tricord_last_index = 0;
         g_tricord_topics = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
@@ -168,7 +168,7 @@ int tricord_mode_switch(int window,char *event)
       }
       else {
         g_tricord_topics = (Doab *)univrtns_wrap_text(text,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
-        mem_free((int)text,(int)("..\\objects\\tricord.cpp"),(int)0x8f);
+        mem_free((int)text,(int)("..\\objects\\tricord.cpp"),0x8f);
       }
       regions_count_replay_pages();
     }
@@ -190,7 +190,7 @@ int tricord_page_up(void)
   int rows;
 
   rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) + -0x10) / 0x14 + 1;
-  if ((int)g_tricord_page_top >= 0) {
+  if (g_tricord_page_top >= 0) {
     int *item;
     int n;
     int pages;
@@ -267,7 +267,7 @@ int tricord_log_prev(void)
       g_tricord_picture = 0;
       g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
     }
-    g_tricord_topics = (Doab *)univrtns_wrap_text((char *)converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+    g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
     regions_count_replay_pages();
   }
   else {
@@ -283,7 +283,7 @@ int tricord_log_next(void)
 
 {
   
-  if ((int)g_tricord_scroll < (int)g_tricord_last_index) {
+  if (g_tricord_scroll < g_tricord_last_index) {
     sound_play((DosSample *)g_sound_button,sound_get_volume());
     g_tricord_scroll++;
     if (g_tricord_active != 0) {
@@ -293,7 +293,7 @@ int tricord_log_next(void)
         g_tricord_picture = 0;
         g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
       }
-      g_tricord_topics = (Doab *)univrtns_wrap_text((char *)converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+      g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
       regions_count_replay_pages();
     }
     else {
@@ -454,7 +454,7 @@ void tricord_show_reading(int world_id, int entry_id)
   TricordEntryList *list;
 
   if (g_tricord_has_selection != 0) {
-    mem_free((int)g_tricord_has_selection, (int)("..\\objects\\tricord.cpp"), (int)0x1c3);
+    mem_free(g_tricord_has_selection, (int)("..\\objects\\tricord.cpp"), 0x1c3);
     g_tricord_has_selection = 0;
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
@@ -469,7 +469,7 @@ void tricord_show_reading(int world_id, int entry_id)
       }
     }
     g_tricord_scroll = -1;
-    for (idx = 0; idx <= *(int *)&g_tricord_last_index; ++idx) {
+    for (idx = 0; idx <= *&g_tricord_last_index; ++idx) {
       if (g_tricord_entries[idx].record == entry_id) {
         g_tricord_scroll = idx;
         break;
@@ -552,7 +552,7 @@ void tricord_run(int world_id, int entry)
   }
   g_tricord_topics = 0;
   if (g_tricord_has_selection != 0) {
-    mem_free((int)g_tricord_has_selection,(int)("..\\objects\\tricord.cpp"),(int)0x241);
+    mem_free(g_tricord_has_selection,(int)("..\\objects\\tricord.cpp"),0x241);
     g_tricord_has_selection = 0;
   }
   screen_restore_text_state();

@@ -94,7 +94,7 @@ void sprite_load_names(void)
   char *name;
   int i;
 
-  g_sprite_lst = (int *)resmgr_load((int)("SPRITE.LST"),(SCRIPT *)(resource_size_unused()));
+  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",(SCRIPT *)(resource_size_unused()));
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
   name += 4;
@@ -156,7 +156,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->cache = 0;
   sprite->cached_image = 0;
   if (file != 0) {
-    sprite->file = (char *)resmgr_load((int)file,(SCRIPT *)&size);
+    sprite->file = (char *)resmgr_load((char *)file,(SCRIPT *)&size);
     if (sprite->file == 0) {
     }
     sprite->file_end = sprite->file + size;
@@ -450,7 +450,7 @@ void sprite_set_path(Sprite *sprite,int count,SpriteWaypoint *points,int perspec
   path = sprite->path;
   path->x = sprite->x - SPRITE_SCALE(sprite, sprite->offset_x);
   path->y = sprite->y - SPRITE_SCALE(sprite, sprite->offset_y);
-  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b(size_t(count * sizeof(SpriteWaypoint)),(int)("..\\lib\\sprite.cpp"),0x1b3);
+  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b(size_t(count * sizeof(SpriteWaypoint)),"..\\lib\\sprite.cpp",0x1b3);
   memcpy(path->waypoints,points,count * sizeof(SpriteWaypoint));
   path->next_waypoint = 1;
   path->waypoint_count = count;
@@ -1324,7 +1324,7 @@ void sprite_shift_clock(void *,int amount)
 
 /** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_wait_animation(int unused,int sprite)
+void sprite_wait_animation(void *unused,int sprite)
 
 {
   

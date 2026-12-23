@@ -18,7 +18,7 @@ void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void  resmgr_free(void *p);
 void  cpputils_show_picture(int a, int b);
-int   resmgr_load(int index, void *info);
+int   resmgr_load(char *index, void *info);
 void  mem_free(void *data, const char *file, int line);
 
 unsigned crt_fread(void *ptr, unsigned size, unsigned count, int f);   /* fread */
@@ -71,7 +71,7 @@ void regions_load_screen(int world, int screen)
     sttng_fatal_error(0, "No screen", config_error_exit_code());
   }
   cpputils_show_picture(index + 1, 3);
-  if ((g_vmstate->screenData = (short *)resmgr_load(index + 0xf, &info)) != 0) {
+  if ((g_vmstate->screenData = (short *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
     int *node;
     RegionFlags *rf;
 

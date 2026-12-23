@@ -56,7 +56,7 @@ void  vec_from_angles(float *out, float a, unsigned b, unsigned c);
 
 /** @brief Creates the shield bubble on @p ship for side @p side when none is showing.  [dec] 0x93642
  *  @param ship the Ship3D; @param pos the hit position; @param side the shield side index. */
-void shields_start(CombatShip *ship, int pos, int side)
+void shields_start(CombatShip *ship, void *pos, int side)
 {
   int sys;
 
@@ -85,7 +85,7 @@ void shields_start(CombatShip *ship, int pos, int side)
           palette_write(&g_palette, 1, 0xac);
         }
         *(int *)((*(int *)((*(int *)((char *)ship + 0x70c)) + 0x2c)) + 0x10) = 0;
-        *(int *)((*(int *)((char *)ship + 0x70c)) + 0x1c) = pos;
+        *(int *)((*(int *)((char *)ship + 0x70c)) + 0x1c) = (int)pos;
         *((char *)ship + 0x710) = 1;
       }
     }

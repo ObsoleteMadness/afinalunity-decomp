@@ -179,7 +179,7 @@ WorldScreenNode *screen_load_world_tables(int world)
     list = 0;
     if (world < 10 && world != 0) {
         sprintf(filename, "sl%03d.scr", world);
-        if ((g_vmstate->screens = (short *)resmgr_load(filename, &length)) == 0) {
+        if ((g_vmstate->screens = (short *)resmgr_load((char *)filename, &length)) == 0) {
             screen_fatal("Can't open screen entrance file", 0xd0);
         }
         table = g_vmstate->screens;
@@ -188,17 +188,17 @@ WorldScreenNode *screen_load_world_tables(int world)
             ((ScreenEntrance *)(table + 1))[i].offset = (int)table + *offset;
         }
         sprintf(filename, "w%03da000.dat", world);
-        if ((g_vmstate->advice = resmgr_load(filename, &g_vmstate->adviceLength)) == 0) {
+        if ((g_vmstate->advice = resmgr_load((char *)filename, &g_vmstate->adviceLength)) == 0) {
             screen_fatal("Can't open advice file", 0xdc);
         }
     }
     sprintf(filename, "w_%02xstrt.bst", world);
-    startups = (char *)resmgr_load(filename, &length);
+    startups = (char *)resmgr_load((char *)filename, &length);
     if (startups == 0) {
         screen_fatal("Can't open screen startup file", 0xe3);
     }
     sprintf(filename, "w_%02xscrn.bst", world);
-    screens = (char *)resmgr_load(filename, &length);
+    screens = (char *)resmgr_load((char *)filename, &length);
     if (screens != 0) {
         screen = screens;
         screens_end = screen + length;
@@ -208,7 +208,7 @@ WorldScreenNode *screen_load_world_tables(int world)
             id = (int *)(screen + 2);
             if (*id != -1) {
                 sprintf(filename, "w%02x%02xobj.bst", world, *id);
-                objects = (char *)resmgr_load(filename, &length);
+                objects = (char *)resmgr_load((char *)filename, &length);
                 if (objects != 0) {
                     int count;
                     int *object_id;

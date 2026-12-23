@@ -280,7 +280,7 @@ void camera_try_warp_out(CombatShip *ship)
       g_vmstate->teamLead = g_combat_state->warp_marker;
     }
     cpputils_clear_screen(0);
-    palette = (void *)resmgr_load((int)("STANDARD.PAL"),(SCRIPT *)(resource_size_unused()));
+    palette = (void *)resmgr_load("STANDARD.PAL",(SCRIPT *)(resource_size_unused()));
     memcpy(&g_palette_upper_half,palette,0x180);
     resmgr_free((ListNode *)palette);
     cpputils_show_palette();
@@ -1443,7 +1443,7 @@ void camera_map_scanner_units(int out_ptrs, int units_base, uint ship_class)
  *  indices) camera_unit_group_gauge writes the group's lowest level fraction and highest damage fraction
  *  into gauges (pairs of floats at +0x10 .. +0x50).  Used for the scanned ship (scanner, param 0).
  *  @note DOS VA 0x91889 [asm]. */
-void camera_target_system_gauges(EngineeringUnit *ship,int gauges)
+void camera_target_system_gauges(EngineeringUnit *ship,void *gauges)
 
 {
   int ids[8];
@@ -1452,58 +1452,58 @@ void camera_target_system_gauges(EngineeringUnit *ship,int gauges)
   ids[1] = 0x1e;
   ids[2] = 0x1f;
   ids[3] = -1;
-  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)(gauges + 0x28));
+  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)((int)gauges + 0x28));
   ids[0] = 0x1b;
   ids[1] = 0x1c;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x48));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x48));
   ids[0] = 0xd;
   ids[1] = 0xf;
   ids[2] = 0x11;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x50));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x50));
   ids[0] = 0xe;
   ids[1] = 0x10;
   ids[2] = 0x12;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x38));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x38));
   ids[0] = 0x20;
   ids[1] = 0x21;
   ids[2] = 0x22;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x20));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x20));
   ids[0] = 0x13;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x40));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x40));
   ids[0] = 0x14;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x30));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x30));
   ids[0] = 0;
   ids[1] = 1;
   ids[2] = 5;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x18));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x18));
   ids[0] = 6;
   ids[1] = 7;
   ids[2] = 3;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x10));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x10));
   ids[0] = 6;
   ids[1] = 0;
   ids[3] = 4;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 8));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 8));
   ids[0] = 7;
   ids[1] = 1;
   ids[2] = 2;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)gauges);
+  camera_unit_group_gauge(ship,(int)ids,(float *)(int)gauges);
   return;
 }
 
 /** As camera_target_system_gauges, with the shorter group lists of the other scanner display (param 1).
  *  @note DOS VA 0x91aa7 [asm]. */
-void camera_own_system_gauges(EngineeringUnit *ship,int gauges)
+void camera_own_system_gauges(EngineeringUnit *ship,void *gauges)
 
 {
   int ids[5];
@@ -1511,42 +1511,42 @@ void camera_own_system_gauges(EngineeringUnit *ship,int gauges)
   ids[0] = 0x10;
   ids[1] = 0x12;
   ids[2] = -1;
-  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)(gauges + 0x28));
+  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)((int)gauges + 0x28));
   ids[0] = 0xf;
   ids[1] = 0x13;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x48));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x48));
   ids[0] = 8;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x50));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x50));
   ids[0] = 9;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x38));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x38));
   ids[0] = 0x11;
   ids[1] = 0x12;
   ids[2] = 0x13;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x20));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x20));
   ids[0] = 10;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x40));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x40));
   ids[0] = 0xb;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x30));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x30));
   ids[0] = 0;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x18));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x18));
   ids[0] = 5;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 0x10));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x10));
   ids[0] = 4;
   ids[1] = 3;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(gauges + 8));
+  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 8));
   ids[0] = 1;
   ids[1] = 2;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)gauges);
+  camera_unit_group_gauge(ship,(int)ids,(float *)(int)gauges);
   return;
 }
 

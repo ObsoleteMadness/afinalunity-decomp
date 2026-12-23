@@ -110,7 +110,7 @@ void menu_update_pickup(CombatShip *obj)
       if (player->destroyed == 0) {
         sounds_fade(2, 2);
         movie_filename_by_id(0x13, (char *)movie_name);
-        movie_play((int)movie_name);
+        movie_play((char *)movie_name);
         if (!g_movies_enabled) {
           crt_sleep(3);
         }
@@ -346,7 +346,7 @@ void menu_heading_close(int button)
 
 /** @brief Appends a new button item to the currently active menu heading.
  *  @note [asm] DOS VA 0x96eea, 163 bytes. */
-void menu_add_button(int data_ptr)
+void menu_add_button(void *data_ptr)
 {
   int *btn;
 
@@ -355,7 +355,7 @@ void menu_add_button(int data_ptr)
   } else {
     btn = (int *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
     *btn = 1;
-    btn[2] = data_ptr;
+    btn[2] = (int)data_ptr;
     btn[1] = 0;
     btn[3] = 0;
     g_open_heading->buttons = (ListNode *)lists_append(g_open_heading->buttons, btn);
@@ -365,7 +365,7 @@ void menu_add_button(int data_ptr)
 
 /** @brief Removes and frees a button matching data_ptr from its parent menu heading.
  *  @note [asm] DOS VA 0x96f8d, 205 bytes. */
-void menu_remove_button(int data_ptr)
+void menu_remove_button(void *data_ptr)
 {
   int heading;
   MenuHeading *item;
@@ -379,7 +379,7 @@ void menu_remove_button(int data_ptr)
       heading = *outer;
       for (inner = *(int *)(heading + 0xc); inner != 0 && found == 0; inner = *(int *)(inner + 8)) {
         item = (MenuHeading *)*outer;
-        if (item->item == data_ptr) {
+        if (item->item == (int)data_ptr) {
           found = item;
           break;
         }

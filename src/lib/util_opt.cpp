@@ -247,7 +247,7 @@ void util_free(ListNode *ptr)
 
 /** @brief Allocate zero-initialized memory for array C++ `new[](__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279e0, 40 bytes. */
-void *util_alloc_zeroed_b(size_t bytes, int file, int line)
+void *util_alloc_zeroed_b(size_t bytes, char *file, int line)
 {
   void *ptr = crt_malloc(bytes);
   if (ptr != 0) {

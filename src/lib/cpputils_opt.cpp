@@ -133,7 +133,7 @@ void cpputils_show_palette(void)
 void cpputils_load_standard_palette(void)
 {
   if (g_palette_busy == 0) {
-    void *colours = (void *)resmgr_load((int)("STANDARD.PAL"),0);
+    void *colours = (void *)resmgr_load("STANDARD.PAL",0);
 
     memcpy(&g_palette_upper_half,colours,0x180);
     resmgr_free((ListNode *)colours);
@@ -164,7 +164,7 @@ void cpputils_show_picture(char *name,int flags)
     g_palette_busy = 0;
   }
   cpputils_load_standard_palette();
-  file = (char *)resmgr_load((int)name,(SCRIPT *)&size);
+  file = (char *)resmgr_load((char *)name,(SCRIPT *)&size);
   if (!(flags & 0x40)) {
     cpputils_clear_screen(0x80);
   }

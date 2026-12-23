@@ -115,7 +115,7 @@ int computer_on_text_up(void);
 int computer_on_text_down(void);
 int computer_select_database_entry(int button,int selection);
 int computer_paint(void);
-void computer_highlight_row(int computer,short row,char highlighted);
+void computer_highlight_row(void *computer,short row,char highlighted);
 void computer_set_entry_hidden(int computer,int entry_id,char hidden);
 void *resmgr_entry_ptr(int res, short idx);
 
@@ -219,7 +219,7 @@ Computer *computer_init_state(Computer *self)
   int size;
   void *state;
 
-  state = (void *)resmgr_load((int)("COMPSTAT"),(SCRIPT *)&size);
+  state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
   memcpy(self->hidden,state,0x21c);
   resmgr_free((ListNode *)state);
   return self;
@@ -635,7 +635,7 @@ void computer_load_bitmaps(Computer *self)
 
   self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
   self->bitmap_count = mrg_entry_count((int)self->picture_archive);
-  self->bitmaps = (void **)util_alloc_zeroed_b(size_t(self->bitmap_count << 2),(int)("..\\astro\\computer.cpp"),0x2bf);
+  self->bitmaps = (void **)util_alloc_zeroed_b(size_t(self->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
   if (self->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
@@ -664,8 +664,8 @@ void computer_load_database(Computer *self)
 {
   int size;
 
-  self->database = (int *)resmgr_load((int)("computer.db"),(SCRIPT *)&size);
-  self->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,(int)("..\\astro\\computer.cpp"),0x2ed);
+  self->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
+  self->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
   if (self->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
@@ -812,7 +812,7 @@ void computer_draw_list(Computer *self)
     *(ushort *)(g_computer_list_down_button + 0x14) |= 0x1004;
   }
   if (self->selected_row != -1) {
-    computer_highlight_row((int)self,self->selected_row,1);
+    computer_highlight_row((void *)self,self->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
       *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
     }
@@ -848,7 +848,7 @@ void computer_select_row(Computer *self,short row)
 
   if (self->rows[row].visible) {
     if (self->selected_row != -1) {
-      computer_highlight_row((int)self,self->selected_row,0);
+      computer_highlight_row((void *)self,self->selected_row,0);
       self->selected_row = -1;
     }
     if (!self->rows[row].is_child) {
@@ -1159,14 +1159,14 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
     remaining -= length;
   }
   lines[count++] = 0;
-  result = util_alloc_zeroed_b(size_t(count * 4),(int)("..\\astro\\computer.cpp"),0x5f4);
+  result = util_alloc_zeroed_b(size_t(count * 4),"..\\astro\\computer.cpp",0x5f4);
   memcpy(result,lines,count * 4);
   return result;
 }
 
 /** @brief Draws a list row's button image, highlighted or not.
  *  @note [asm] DOS VA 0x5707d, 98 bytes. */
-void computer_highlight_row(int computer,short row,char highlighted)
+void computer_highlight_row(void *computer,short row,char highlighted)
 {
   void *unused_bitmap;
 
@@ -1192,7 +1192,7 @@ void computer_list_children(Computer *self)
 
   if (self->selected_row != -1) {
     if (self->rows[self->selected_row].is_child) {
-      computer_highlight_row((int)self,self->selected_row,0);
+      computer_highlight_row((void *)self,self->selected_row,0);
       self->selected_row = -1;
     }
   }

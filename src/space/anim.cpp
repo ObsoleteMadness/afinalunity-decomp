@@ -372,7 +372,7 @@ T3DANIM * anim_load(int file_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
+  self->data = (int *)resmgr_load((char *)file_name,(SCRIPT *)&size);
   if (self->data == 0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
@@ -443,7 +443,7 @@ int anim_load_resource(int file_name,SCRIPT *out_size)
 
 {
   
-  return resmgr_load(file_name,out_size);
+  return resmgr_load((char *)file_name,out_size);
 }
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.

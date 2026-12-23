@@ -89,7 +89,7 @@ void movie_table_load(void)
   char *str_ptr;
 
   total_size = 0;
-  buf = (char *)resmgr_load((int)("movie.map"), (SCRIPT *)&file_size);
+  buf = (char *)resmgr_load("movie.map", (SCRIPT *)&file_size);
   end = buf + file_size;
   line = buf;
   g_movie_count = 0;
@@ -220,7 +220,7 @@ void movie_play_by_id(int movie_id)
 
   for (i = 0; i < g_movie_count; ++i) {
     if (g_movie_entries[i].id == movie_id) {
-      movie_play((int)(g_movie_entries[i].filename));
+      movie_play((char *)(g_movie_entries[i].filename));
       return;
     }
   }
@@ -348,7 +348,7 @@ struct MovieMouseState {
 
 /** @brief Play an FVF cinematic movie file with VESA/VGA mode setup and audio.
  *  @note [asm] DOS VA 0x1a1c6, 1590 bytes. */
-void movie_play(int filename)
+void movie_play(char *filename)
 {
   int buf_size;
   byte mouse_state[48];
@@ -358,7 +358,7 @@ void movie_play(int filename)
   int y_offset;
   short status;
 
-  movie_mark_seen(filename);
+  movie_mark_seen((int)filename);
   sounds_set_master_volume(0x7fff);
   g_fvf_use_vbe = 0;
   if (!g_movies_enabled) {
@@ -526,7 +526,7 @@ done_blit_setup:
   if (status) {
     sttng_fatal_error(5, "FVF_Video_Params", status);
   }
-  status = fvf_open((char *)filename, &g_fvf_params);
+  status = fvf_open((char *)(int)filename, &g_fvf_params);
   if (status && status != -1) {
     sttng_fatal_error(5, "INIT_FVF_PLAY", status);
   }

@@ -90,7 +90,7 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 int speeches_announce_hail(void);
-void speeches_say_line(int speaker, char unused1, short unused2, int text);
+void speeches_say_line(char *speaker, char unused1, short unused2, int text);
 short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y, int flags);
 int speeches_toggle_team_cursor(void *widget, int *event);
 int speeches_transporter_mode(void);
@@ -178,7 +178,7 @@ int speeches_announce_hail(void)
 /** @brief Display a bridge speech string using speaker ID 0x5f (bridge voice).
  *  @note Mac TrekGame.ppc: 0x17ccf4.
  *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
-void speeches_say_line(int speaker, char unused1, short unused2, int text)
+void speeches_say_line(char *speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;

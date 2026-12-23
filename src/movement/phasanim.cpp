@@ -162,7 +162,7 @@ void phasanim_load_impact_images(PhaserBeam *self)
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   self->impact_image_count = mrg_entry_count((int)images);
-  self->impact_images = (ListNode **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),0x1dd);
+  self->impact_images = (ListNode **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
@@ -352,8 +352,8 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
 PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x20),0) - 0x20);
-  self = (PhaserBeam *)(screen_point_destructor((int)((char *)self + 0x1c),0) - 0x1c);
+  self = (PhaserBeam *)(screen_point_destructor((void *)((char *)self + 0x20),0) - 0x20);
+  self = (PhaserBeam *)(screen_point_destructor((void *)((char *)self + 0x1c),0) - 0x1c);
   return self;
 }
 
@@ -413,10 +413,10 @@ short screen_point_get_x(ListNode *self)
 
 /** @brief Destructor of a screen point: does nothing and returns it.
  *  @note DOS VA 0x42e50, 28 bytes. */
-int screen_point_destructor(int self,int flags)
+int screen_point_destructor(void *self,int flags)
 
 {
-  return self;
+  return (int)self;
 }
 
 /** @brief Constructor of a screen point: (0,0).

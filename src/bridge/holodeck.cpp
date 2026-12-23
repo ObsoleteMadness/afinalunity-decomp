@@ -151,7 +151,7 @@ int holodeck_run(void)
             while (sound_is_playing(soundOn)) {
                 sounds_service();
             }
-            movie_play(movieName);
+            movie_play((char *)movieName);
             sound_play(soundOff, sound_get_volume());
             cpputils_delay(3);
             cpputils_show_palette();

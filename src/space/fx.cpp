@@ -269,7 +269,7 @@ void fx_set_alert_level(int level)
         strcpy(file_name,"level");
         strcat(file_name,digits);
         strcat(file_name,".dat");
-        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((int)file_name,(SCRIPT *)(resource_size_unused()));
+        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((char *)file_name,(SCRIPT *)(resource_size_unused()));
         if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
           return;
         }
@@ -347,7 +347,7 @@ void fx_set_alert_level_quiet(int level)
       strcpy(file_name,"level");
       strcat(file_name,digits);
       strcat(file_name,".dat");
-      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((int)file_name,(SCRIPT *)(resource_size_unused()));
+      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((char *)file_name,(SCRIPT *)(resource_size_unused()));
       if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
         return;
       }
@@ -383,7 +383,7 @@ void fx_load_space_background(const char *picture_name)
 {
   ListNode *picture;
   
-  picture = (ListNode *)resmgr_load((int)picture_name,(SCRIPT *)(resource_size_unused()));
+  picture = (ListNode *)resmgr_load((char *)picture_name,(SCRIPT *)(resource_size_unused()));
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
   memcpy(g_frame_buffer,(char *)picture + 0x300,0x4b000);
   resmgr_free(picture);
@@ -449,7 +449,7 @@ void fx_explosion_start(CombatShip *ship)
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
     } else {
-      texture_bind_animation(ship->explosion->object, ship->explosion->animation, (int)("BOOM.LBM"));
+      texture_bind_animation(ship->explosion->object, ship->explosion->animation, "BOOM.LBM");
       snd_name[0] = util_random_below(4) + '0';
       units_control_audio(snd_name, 2, 8, 1, shiploop_get_sound_volume());
       ship->explosion->position[0] = ship->position[0];
@@ -517,7 +517,7 @@ void fx_free_explosions(void)
 }
 
 /** @brief Loads a ship's damaged-hull materials. */
-Damage * fx_load_damage_textures(int file_name)
+Damage * fx_load_damage_textures(char *file_name)
 
 {
   void *materials;
@@ -914,7 +914,7 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(0x246) + g_game_clock;
-      texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,(int)("BOOM.LBM"));
+      texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");
       effect->billboards[piece]->position[0] =
          effect->positions[piece][0];
       effect->billboards[piece]->position[1] =

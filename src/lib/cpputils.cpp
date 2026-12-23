@@ -62,7 +62,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int draw_y;
   int skipped;
 
-  raw_text = (char *)resmgr_load((int)text_res, (SCRIPT *)&res_size);
+  raw_text = (char *)resmgr_load((char *)text_res, (SCRIPT *)&res_size);
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
@@ -156,7 +156,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
 
 /** @brief Play an endgame narration speech and open the main title/admin menu.
  *  @note [asm] DOS VA 0x14620, 152 bytes. */
-uint cpputils_end_game(int speech_tag)
+uint cpputils_end_game(char *speech_tag)
 {
   uint menu_result;
   Object *endgame_obj;
@@ -204,7 +204,7 @@ uint cpputils_run_ending(uint ending_code)
         converse_apply_change_act(0x5f, 0x22, 0x2b, i, 3);
       }
       converse_apply_change_act(0x5f, 0x22, 0x2b, ending_code - 1, 2);
-      result = cpputils_end_game((int)"@95,34,43");
+      result = cpputils_end_game("@95,34,43");
     }
     break;
   }

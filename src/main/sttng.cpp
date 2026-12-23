@@ -120,7 +120,7 @@ void startup_init(void)
     legal_res = 0;
   }
   else {
-    legal_res = resmgr_background_start((int)("legaleze.spr"));
+    legal_res = resmgr_background_start("legaleze.spr");
   }
   if (legal_res != 0) {
     do {
@@ -130,7 +130,7 @@ void startup_init(void)
     sprite_set_file(legal_sprite, (char *)legal_res);
     sprite_set_animation(legal_sprite, 0);
   }
-  resmgr_init((int)boot_legal_pump);
+  resmgr_init((void *)boot_legal_pump);
   sounds_init();
   if (legal_res != 0) {
     int i;

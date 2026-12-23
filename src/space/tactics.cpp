@@ -135,7 +135,7 @@ SCRIPT *tactics_load(char *name)
     *(script + 0x18) = 1;
     *(script + 0x5c) = 0;
   } else {
-    *(int *)(script + 4) = resmgr_load((int)name, (SCRIPT *)script);
+    *(int *)(script + 4) = resmgr_load((char *)name, (SCRIPT *)script);
     if (*(int *)(script + 4) == 0) {
       mem_free((int)script, (int)("..\\space\\tactics.cpp"), (int)0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
@@ -272,7 +272,7 @@ void tactics_step(SCRIPT *script)
       break;
     case TACTIC_OPPOSE:
       operands = insn + 0xc;
-      tactics_do_oppose((int)operands);
+      tactics_do_oppose((void *)operands);
       script->current = TACTIC_NEXT(insn);
       break;
     case TACTIC_IDLE:
@@ -397,7 +397,7 @@ void tactics_run_when_list(SCRIPT *script)
           break;
         case TACTIC_OPPOSE: {
           char *operand = action + 0xc;
-          tactics_do_oppose((int)operand);
+          tactics_do_oppose((void *)operand);
           break;
         }
         case TACTIC_IDLE:
@@ -498,7 +498,7 @@ void tactics_run_when(SCRIPT *script)
         break;
       case TACTIC_OPPOSE: {
         char *operand = action + 0xc;
-        tactics_do_oppose((int)operand);
+        tactics_do_oppose((void *)operand);
         break;
       }
       default:
@@ -780,7 +780,7 @@ void tactics_do_bearing(void)
 
 /** @brief Tactics action OPPOSE: only prints the trace line. [inf]
  *  @note DOS VA 0x7e837, 40 bytes. */
-void tactics_do_oppose(int args)
+void tactics_do_oppose(void *args)
 
 {
   if (g_tactic_trace != 0) {
@@ -1399,9 +1399,9 @@ void tactics_do_button(SCRIPT *script)
     mono_print("TACTIC> pagenum = %d\n", operand[1]);
   }
   if (operand[3] != 0)
-    menu_add_button((int)operand);
+    menu_add_button((void *)operand);
   else
-    menu_remove_button((int)operand);
+    menu_remove_button((void *)operand);
   script->current = TACTIC_NEXT(insn);
 }
 

@@ -233,8 +233,8 @@ extern short g_low_warp_delay_hours[];  /**< DOS 0x160f48 */
 int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engine,
                                 int years, int months, int days, int hours, int minutes, int seconds);
 void astro_warp_power_time_offset(int state, int speed, uint *hours, uint *minutes, uint *seconds);
-uint astro_warp_power_rate(int state, int speed, int engine);
-double astro_warp_time_scaled_cost(int state, int rate,
+uint astro_warp_power_rate(void *state, int speed, int engine);
+double astro_warp_time_scaled_cost(void *state, int rate,
                                    int years, int months, int days, int hours, int minutes, int seconds);
 double astro_normalize_engine_power(const WarpFuelState *state, int engine, int scale);
 
@@ -379,8 +379,8 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
       remaining_power = astro_normalize_engine_power(state, 2, 5);
       return remaining_power;
     }
-    trip_cost = astro_warp_time_scaled_cost((int)state,
-        astro_warp_power_rate((int)state, speed, engine), years, months, days, hours, minutes, seconds);
+    trip_cost = astro_warp_time_scaled_cost((void *)state,
+        astro_warp_power_rate((void *)state, speed, engine), years, months, days, hours, minutes, seconds);
     trip_cost /= 50.0;
     remaining_power = astro_normalize_engine_power(state, engine, 5);
     remaining_power -= trip_cost;
@@ -395,16 +395,16 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
     minutes += extra_minutes;
     seconds += extra_seconds;
     if (speed != 0 && (speed >= 100 && speed < 900)) {
-      trip_cost = astro_warp_time_scaled_cost((int)state,
-          astro_warp_power_rate((int)state, speed, engine), years, months, days, hours, minutes, seconds);
+      trip_cost = astro_warp_time_scaled_cost((void *)state,
+          astro_warp_power_rate((void *)state, speed, engine), years, months, days, hours, minutes, seconds);
       trip_cost /= 50.0;
       remaining_power = astro_normalize_engine_power(state, engine, 10);
       remaining_power -= trip_cost;
       return (int)(remaining_power / 100000.0);
     }
 
-    trip_cost = astro_warp_time_scaled_cost((int)state,
-        astro_warp_power_rate((int)state, speed, engine), years, months, days, hours, minutes, seconds);
+    trip_cost = astro_warp_time_scaled_cost((void *)state,
+        astro_warp_power_rate((void *)state, speed, engine), years, months, days, hours, minutes, seconds);
     remaining_power = astro_normalize_engine_power(state, engine, 3);
     remaining_power -= trip_cost;
     return (int)(remaining_power * 100.0);
@@ -456,7 +456,7 @@ void astro_warp_power_time_offset(int /*unused*/, int speed, uint *hours, uint *
 
 /** @brief Looks up power consumption for an engine at the selected speed.
  *  @note DOS VA 0x6418d. */
-uint astro_warp_power_rate(int state, int speed, int engine)
+uint astro_warp_power_rate(void *state, int speed, int engine)
 {
   int impulse_index;
   int whole_warp;
@@ -493,7 +493,7 @@ uint astro_warp_power_rate(int state, int speed, int engine)
       return power_rate;
     }
     {
-      double fractional_rate = astro_warp_integer_power(state, 2, (short)(12 - whole_warp));
+      double fractional_rate = astro_warp_integer_power((int)state, 2, (short)(12 - whole_warp));
       fractional_rate *= power_rate;
       fractional_rate /= (short)tenth_warp;
       power_rate += fractional_rate;
@@ -504,7 +504,7 @@ uint astro_warp_power_rate(int state, int speed, int engine)
 
 /** @brief Accumulates power cost across the components of a trip duration.
  *  @note DOS VA 0x6430c. */
-double astro_warp_time_scaled_cost(int unused,int rate,int years,int months,int days,int hours,
+double astro_warp_time_scaled_cost(void *unused,int rate,int years,int months,int days,int hours,
             int minutes,int seconds)
 
 {

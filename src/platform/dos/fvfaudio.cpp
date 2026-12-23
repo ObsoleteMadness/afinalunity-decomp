@@ -38,7 +38,7 @@ void fonts_load(void)
 
   for (i = 0; i < 10; ++i) {
     crt_sprintf(font_name, "FONT%d.FON", i);
-    (&g_font_table)[i] = resmgr_load((int)font_name, (SCRIPT *)(resource_size_unused()));
+    (&g_font_table)[i] = resmgr_load((char *)font_name, (SCRIPT *)(resource_size_unused()));
   }
   g_current_font = g_font_table;
 }

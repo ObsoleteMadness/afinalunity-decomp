@@ -732,7 +732,7 @@ bool mech_build_controls(void)
   unsigned i;
   unsigned panel;
 
-  g_engineering_env->images = (void **)mech_load_bitmaps((int)("eng01b.mrg"));
+  g_engineering_env->images = (void **)mech_load_bitmaps("eng01b.mrg");
   if (g_engineering_env->images == 0) {
     mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
@@ -982,7 +982,7 @@ void mech_engineering_free(void)
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */
-void * mech_load_bitmaps(int file_name)
+void * mech_load_bitmaps(char *file_name)
 {
   uint i;
   int *images;

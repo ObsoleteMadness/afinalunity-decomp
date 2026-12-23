@@ -452,7 +452,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
 
 /** @brief Binds an animated texture object to a named material slot on a 3D ship mesh.
  *  @note [asm] Mac TrekGame.ppc: 0x158b64; DOS VA 0x8927c, 134 bytes. */
-bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, int name)
+bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, char *name)
 {
   ObjectRec *obj;
   Model *mesh;
@@ -463,7 +463,7 @@ bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, int na
   entry = 0;
   obj = obj_wrapper->lods;
   mesh = obj->model;
-  entry = texture_find_slot(mesh, name);
+  entry = texture_find_slot(mesh, (int)name);
   if (entry != 0) {
     anim_tex->old_bitmap = entry->bitmap;
     anim_tex->slot = &entry->bitmap;
@@ -598,7 +598,7 @@ void texture_grid_draw(void)
     }
     g_grid_static_deadline = g_game_clock + 0xb5e;
   }
-  texture_draw_tactical_grid((int)ships,count);
+  texture_draw_tactical_grid((void *)ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
     texture_grid_place_ships(ships,count);
     texture_grid_plot_ships((TacticalMark **)ships,count);
@@ -637,14 +637,14 @@ struct TacticalGridFrame {
 
 /** Update the tactical grid as the ship moves and redraw its projected depth rows.
  *  @note DOS VA 0x897a2, 1193 bytes. */
-void texture_draw_tactical_grid(int view, int scene)
+void texture_draw_tactical_grid(void *view, int scene)
 {
   TacticalGridFrame frame;
 
   frame.line_count = 0;
   frame.depth_inset = 0;
   frame.depth_row = 0;
-  texture_grid_erase_ships(view,scene);
+  texture_grid_erase_ships((int)view,scene);
   cpputils_fill_rect(0x51,0x1c,0x111,0xdc,0x82);
   while (g_tactical_grid[frame.line_count].y != 0) {
     screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x82);
@@ -904,7 +904,7 @@ void texture_grid_zoom_out(void)
 
   if (g_grid_view.detail > 4) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_draw_tactical_grid((void *)g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 2.0f;
@@ -942,7 +942,7 @@ void texture_grid_zoom_in(void)
 
   if (g_grid_view.detail < 0x40) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_draw_tactical_grid((void *)g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 0.5f;

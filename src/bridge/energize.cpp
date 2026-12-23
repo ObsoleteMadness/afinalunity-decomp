@@ -29,7 +29,7 @@ extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 struct ListNode;
 
-void *util_alloc_zeroed_b(size_t bytes, int file, int line);
+void *util_alloc_zeroed_b(size_t bytes, char *file, int line);
 void *util_alloc_zeroed(size_t bytes, int file, int line);
 void util_free(ListNode *data);
 int *sprite_init(int *storage, int data, int flags);
@@ -173,7 +173,7 @@ inline void beamPrepareDraw(Sprite *sprite)
 /** Play the DOS transporter overlay, dissolve, and audio for the selected sprites. */
 void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
 {
-    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), (int)"..\\bridge\\energize.cpp", 0x3b);
+    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
     Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
@@ -240,8 +240,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam->width = beamCoordinate(beam->target, Width);
         beam->height = beamCoordinate(beam->target, Height);
         beam->bitmap_bytes = beam->width * beam->height + 4;
-        beam->original_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (int)"..\\bridge\\energize.cpp", 0x7b);
-        beam->work_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (int)"..\\bridge\\energize.cpp", 0x7c);
+        beam->original_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, "..\\bridge\\energize.cpp", 0x7b);
+        beam->work_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, "..\\bridge\\energize.cpp", 0x7c);
         sprite_grab_picture((int)beam->target, beam->original_bitmap, &beam->bounds);
         if (!beamOut)
             sprite_hide((int)beam->target);
@@ -350,7 +350,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (count < 0 || effect >= sizeof(overlayNames) / sizeof(*overlayNames))
         return;
 
-    BeamSprite *beams = util_alloc_zeroed_b(count * sizeof(*beams), undefined4sourceFile, 0x3b);
+    BeamSprite *beams = util_alloc_zeroed_b(count * sizeof(*beams), (char *)undefined4sourceFile, 0x3b);
     if (count && !beams)
         return;
     srand(count);
@@ -416,8 +416,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.width = spriteShort(target, Width);
         beam.height = spriteShort(target, Height);
         beam.bitmap_bytes = beam.width * beam.height + 4;
-        beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7b);
-        beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7c);
+        beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (char *)undefined4sourceFile, 0x7b);
+        beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (char *)undefined4sourceFile, 0x7c);
         if (!beam.original_bitmap || !beam.work_bitmap) {
             util_free(sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);

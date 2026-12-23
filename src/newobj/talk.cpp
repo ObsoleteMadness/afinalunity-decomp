@@ -56,7 +56,7 @@ struct StockFailEntry {
  * @brief Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null.
  * @note [asm] DOS VA 0xafc64
  */
-void talk_show_line(Object *self, int text, int voice)
+void talk_show_line(Object *self, char *text, void *voice)
 {
   if (IS_CLEAR(*(dword *)&self->flags, 0x20)) {
     return;
@@ -122,7 +122,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line(actor, (int)advice_buf, (int)(talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic)));
+            talk_show_line(actor, (char *)advice_buf, (void *)(talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic)));
             return;
           }
           p = advice_buf;
@@ -193,7 +193,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       if (g_action_object == 0) {
         g_action_object = (int)speaker_obj;
       }
-      converse_run(conv_world, conv_id, resp_id, (int)speaker_id, 1, (byte *)&talked);
+      converse_run(conv_world, conv_id, resp_id, (void *)speaker_id, 1, (byte *)&talked);
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
@@ -291,7 +291,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
   int size;
 
   sprintf(filename, "t_%02x%02x00.bst", world, screen);
-  buf = (char *)resmgr_load((int)filename, (SCRIPT *)&size);
+  buf = (char *)resmgr_load((char *)filename, (SCRIPT *)&size);
   if (buf == 0) {
     mono_print("Cannot find attext file");
   }

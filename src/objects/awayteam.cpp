@@ -2233,7 +2233,7 @@ void awayteam_inventory_add(int id)
   Sprite *icon;
 
   if (g_away_items_used >= g_away_items_size) {
-    items = (AwayItem *)util_alloc_zeroed_b(size_t((g_away_items_used + 10) * sizeof(AwayItem)), (int)("..\\objects\\awayteam.cpp"), 0x6b9);
+    items = (AwayItem *)util_alloc_zeroed_b(size_t((g_away_items_used + 10) * sizeof(AwayItem)), "..\\objects\\awayteam.cpp", 0x6b9);
     if (g_away_items_used != 0) {
       memcpy(items, g_away_items, g_away_items_used * sizeof(AwayItem));
     }

@@ -53,7 +53,7 @@ extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
  *  @note [asm] DOS VA 0x20fb9, 1500 bytes. */
-void resmgr_init(int cache_entries)
+void resmgr_init(void *cache_entries)
 {
   char path_buf[144];
 
@@ -64,67 +64,67 @@ void resmgr_init(int cache_entries)
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
   crt_sprintf(path_buf, "%sMISC\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x21);
+  newwins_register_directory((char *)path_buf, (int)0x21);
   crt_sprintf(path_buf, "%sVOICE\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x22);
+  newwins_register_directory((char *)path_buf, (int)0x22);
   crt_sprintf(path_buf, "%sSCR\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x25);
+  newwins_register_directory((char *)path_buf, (int)0x25);
   crt_sprintf(path_buf, "%sBST\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x26);
+  newwins_register_directory((char *)path_buf, (int)0x26);
   crt_sprintf(path_buf, "%sVOICE.0\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x28);
+  newwins_register_directory((char *)path_buf, (int)0x28);
   crt_sprintf(path_buf, "%sVOICE.1\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x29);
+  newwins_register_directory((char *)path_buf, (int)0x29);
   crt_sprintf(path_buf, "%sVOICE.2\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2a);
+  newwins_register_directory((char *)path_buf, (int)0x2a);
   crt_sprintf(path_buf, "%sVOICE.3\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2b);
+  newwins_register_directory((char *)path_buf, (int)0x2b);
   crt_sprintf(path_buf, "%sVOICE.4\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2c);
+  newwins_register_directory((char *)path_buf, (int)0x2c);
   crt_sprintf(path_buf, "%sVOICE.5\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2d);
+  newwins_register_directory((char *)path_buf, (int)0x2d);
   crt_sprintf(path_buf, "%sVOICE.6\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2e);
+  newwins_register_directory((char *)path_buf, (int)0x2e);
   crt_sprintf(path_buf, "%sVOICE.7\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x2f);
+  newwins_register_directory((char *)path_buf, (int)0x2f);
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, (int)0x30);
+  newwins_register_directory((char *)path_buf, (int)0x30);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, 0x31);
+  newwins_register_directory((char *)path_buf, 0x31);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_cd_path);
-  newwins_register_directory((int)path_buf, 0x32);
+  newwins_register_directory((char *)path_buf, 0x32);
   crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x41);
+  newwins_register_directory((char *)path_buf, 0x41);
   crt_sprintf(path_buf, "%sVOICE\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x42);
+  newwins_register_directory((char *)path_buf, 0x42);
   crt_sprintf(path_buf, "%sSCR\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x45);
+  newwins_register_directory((char *)path_buf, 0x45);
   crt_sprintf(path_buf, "%sBST\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x46);
+  newwins_register_directory((char *)path_buf, 0x46);
   crt_sprintf(path_buf, "%sVOICE.0\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x50);
+  newwins_register_directory((char *)path_buf, 0x50);
   crt_sprintf(path_buf, "%sVOICE.1\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x51);
+  newwins_register_directory((char *)path_buf, 0x51);
   crt_sprintf(path_buf, "%sVOICE.2\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x52);
+  newwins_register_directory((char *)path_buf, 0x52);
   crt_sprintf(path_buf, "%sVOICE.3\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x53);
+  newwins_register_directory((char *)path_buf, 0x53);
   crt_sprintf(path_buf, "%sVOICE.4\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x54);
+  newwins_register_directory((char *)path_buf, 0x54);
   crt_sprintf(path_buf, "%sVOICE.5\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x55);
+  newwins_register_directory((char *)path_buf, 0x55);
   crt_sprintf(path_buf, "%sVOICE.6\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x56);
+  newwins_register_directory((char *)path_buf, 0x56);
   crt_sprintf(path_buf, "%sVOICE.7\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x57);
+  newwins_register_directory((char *)path_buf, 0x57);
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x58);
+  newwins_register_directory((char *)path_buf, 0x58);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x59);
+  newwins_register_directory((char *)path_buf, 0x59);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
-  newwins_register_directory((int)path_buf, 0x5a);
-  newwins_register_directory((int)&g_cd_path, 0x20);
-  newwins_register_directory((int)&g_install_path, 0x40);
+  newwins_register_directory((char *)path_buf, 0x5a);
+  newwins_register_directory((char *)&g_cd_path, 0x20);
+  newwins_register_directory((char *)&g_install_path, 0x40);
 }
 
 /** @brief Close the main STTNG.ZIP resource archive.
@@ -136,7 +136,7 @@ void resmgr_close_archive(void)
 
 /** @brief Return true if a named resource exists in the archive or registered paths.
  *  @note [asm] DOS VA 0x215b4, 88 bytes. */
-bool resmgr_exists(int res_name)
+bool resmgr_exists(char *res_name)
 {
   if (res_name == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
@@ -147,7 +147,7 @@ bool resmgr_exists(int res_name)
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
  *  @note Mac TrekGame.ppc: 0x190b4c.
  *  @note [asm] DOS VA 0x2160c, 73 bytes. */
-int resmgr_load(int res_name, SCRIPT *out_size)
+int resmgr_load(char *res_name, SCRIPT *out_size)
 {
   int buffer = 0;
 
@@ -208,7 +208,7 @@ void resmgr_stream_close(int handle)
 
 /** @brief Start asynchronous/chunked background loading of a named resource file.
  *  @note [asm] DOS VA 0x2175d, 291 bytes. */
-void *resmgr_background_start(int res_name)
+void *resmgr_background_start(char *res_name)
 {
   int handle;
 
@@ -303,7 +303,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
     mrg->unused_08 = 0;
     mrg->offsets = 0;
   } else {
-    char *raw_data = (char *)resmgr_load(res_name, (SCRIPT *)(resource_size_unused()));
+    char *raw_data = (char *)resmgr_load((char *)res_name, (SCRIPT *)(resource_size_unused()));
     short *count_ptr = (short *)raw_data;
     int *offset_table = (int *)(raw_data + 2);
     mrg->entry_count = *count_ptr;

@@ -528,9 +528,9 @@ void object_unload(Object *object);
  *  @note Mac TrekGame.ppc reference 0x177c04.
  *  The Mac selector calls the world-table loader and builds the same ten-entry menu.
  */
-int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
-                        int x, int y, int filter, int voice,
-                        int speaker, int flags)
+int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMessage,
+                        void *x, void *y, void *filter, void *voice,
+                        void *speaker, void *flags)
 {
   // Declaration order preserves the original Watcom stack offsets.
   Object *unload[10];
@@ -546,10 +546,10 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
   int result;
 
   count = 0;
-  rooms = (ListNode *)screen_load_world_tables(world);
+  rooms = (ListNode *)screen_load_world_tables((int)world);
   for (node = rooms; node != 0; node = *(ListNode **)((char *)node + 8)) {
     roomData = *(int **)node;
-    if (*roomData == room) {
+    if (*roomData == (int)room) {
       for (i = 0; i < roomData[1]; i++) {
         object = object_find_loaded(roomData[i + 11]);
         if (object != 0) {
@@ -586,7 +586,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
         }
       }
       if (count == 0) {
-        talk_dispatch_line(0x5f, 0, (byte *)4, (char *)emptyMessage, voice, (short)speaker, flags);
+        talk_dispatch_line(0x5f, 0, (byte *)4, (char *)(int)emptyMessage, (int)voice, (short)(int)speaker, (int)flags);
         result = 0xfffffffe;
       }
       else {
@@ -606,7 +606,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
           items[0] = items[i];
           items[i] = first;
         }
-        menu = new ("..\\bridge\\bridge.cpp", 0x268) ReplayMenu(x, y, items, count);
+        menu = new ("..\\bridge\\bridge.cpp", 0x268) ReplayMenu((int)x, (int)y, items, count);
         choice = newwins_run_window_events((int)menu, 1);
         delete menu;
         for (i = 0; i < count; ++i) {
@@ -616,7 +616,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
         }
         if (choice != -3) {
           g_hail_target = choice;
-          result = action;
+          result = (int)action;
         }
         else {
           result = 0xfffffffe;
@@ -655,7 +655,7 @@ int bridge_room_empty(int unusedWindow, int event)
       break;
     case SCREEN_VIEWSCREEN:
       sound_play((DosSample *)g_sound_select, sound_get_volume());
-      result = bridge_choose_occupant((int)0x5f, (int)1, (int)2, (int)("There is no response to our hail"), (int)300, (int)0x96, (int)1, (int)0xfe, (int)2, (int)0xa8);
+      result = bridge_choose_occupant((void *)0x5f, (void *)1, (void *)2, "There is no response to our hail", (void *)300, (void *)0x96, (void *)1, (void *)0xfe, (void *)2, (void *)0xa8);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
@@ -665,8 +665,8 @@ int bridge_room_empty(int unusedWindow, int event)
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_left_door, 1);
-      sprite_wait_animation((int)&g_sprite_list, g_bridge_left_door);
-      result = bridge_choose_occupant((int)0x5f, (int)4, (int)0x30, (int)("The room is empty."), (int)10, (int)100, (int)0, (int)0xfe, (int)0, (int)0xa4);
+      sprite_wait_animation((void *)&g_sprite_list, g_bridge_left_door);
+      result = bridge_choose_occupant((void *)0x5f, (void *)4, (void *)0x30, "The room is empty.", (void *)10, (void *)100, (void *)0, (void *)0xfe, (void *)0, (void *)0xa4);
       if (result == 0x30) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {
@@ -734,7 +734,7 @@ int bridge_room_empty(int unusedWindow, int event)
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_right_door, 1);
-      sprite_wait_animation((int)&g_sprite_list, g_bridge_right_door);
+      sprite_wait_animation((void *)&g_sprite_list, g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
       result = newwins_run_window_events((int)menu, 1);
       delete menu;
@@ -987,7 +987,7 @@ void bridge_previous_conversation(void)
     }
   }
   else {
-    speeches_say_line((int)"No records", 0x60, 0x189, 4);
+    speeches_say_line("No records", 0x60, 0x189, 4);
   }
 }
 

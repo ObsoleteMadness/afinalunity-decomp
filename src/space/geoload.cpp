@@ -129,10 +129,10 @@ extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to ch
 /** @brief Loads the shield flash animation of a ship.
  *  @note Mac TrekGame.ppc: 0x14e8c8.
  *  @note DOS VA 0x93a0d, 122 bytes. */
-void geoload_load_shield_animation(CombatShip *ship,int file_name)
+void geoload_load_shield_animation(CombatShip *ship,char *file_name)
 
 {
-  ship->shield_bubble->source = anim_load(file_name);
+  ship->shield_bubble->source = anim_load((int)file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
     anim_decompress_frames((int *)ship->shield_bubble->source,size_t("SHIELD"));
@@ -281,7 +281,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (load_flags & 0x800 ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
     entity->material_count = *(int *)(material_table + 0x54);
-    entity->damage_effects = fx_load_damage_textures((int)damage_name);
+    entity->damage_effects = fx_load_damage_textures((char *)damage_name);
   }
   else {
     entity->material_count = 0;
@@ -345,20 +345,20 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
       sttng_fatal_error(0,"couldn\'t create shield\n",config_error_exit_code());
     }
   }
-  geoload_load_shield_animation(entity,(int)effect_name);
+  geoload_load_shield_animation(entity,(char *)effect_name);
   strcpy(effect_name,g_text_photon_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 4) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x400 ? 1 : 0) {
-    weapons_load_torpedo(entity,(int)effect_name);
+    weapons_load_torpedo(entity,(char *)effect_name);
   }
   strcpy(effect_name,g_text_phaser_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 2) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x200 ? 1 : 0) {
-    weapons_load_phasers(entity,(int)effect_name);
+    weapons_load_phasers(entity,(char *)effect_name);
   }
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
     tactics_attach(entity,tactics_filename);

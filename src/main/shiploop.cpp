@@ -80,7 +80,7 @@ extern int g_reactor_warning_active;             /**< 0x210df8 */
 
 void  main_loop(void);
 void  boot_sequence(void);
-void movie_play(int filename);
+void movie_play(char *filename);
 void movie_mark_seen(int filename);
 void cpputils_show_palette(void);
 int newwins_run_window_events(int context, int mode);
@@ -308,8 +308,8 @@ void boot_main(int argc, int argv)
  *  @note [asm] DOS VA 0x13c2e, 69 bytes. */
 void boot_sequence(void)
 {
-  movie_play((int)("teaser.fvf"));
-  movie_play((int)("title.fvf"));
+  movie_play("teaser.fvf");
+  movie_play("title.fvf");
   movie_mark_seen((int)("shiptour.fvf"));
   cpputils_show_palette();
   main_loop();

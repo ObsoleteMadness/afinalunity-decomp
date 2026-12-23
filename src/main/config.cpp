@@ -29,7 +29,7 @@ int   crt_strncmp(const char *a, const char *b, unsigned n);  /* strnicmp, secon
 int   crt_strtol(const char *s, char **end, int radix);      /* strtol */
 int   crt_fprintf(FILE *f, const char *fmt, ...);             /* fprintf */
 void  crt_fclose(FILE *f);                                   /* fclose */
-void newwins_set_resource_path(int path);
+void newwins_set_resource_path(char *path);
 void  sttng_fatal_error(int code, char *message, int unused);
 void  config_write_defaults(void);
 int config_error_exit_code(void);
@@ -175,7 +175,7 @@ void config_read(void)
     if (opt >= 0x12) {
     }
   }
-  newwins_set_resource_path((int)&g_install_path);
+  newwins_set_resource_path((char *)&g_install_path);
 }
 
 /** @brief Writes a default option file with the current values.

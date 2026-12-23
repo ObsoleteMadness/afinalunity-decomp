@@ -384,7 +384,7 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (int)(util_alloc_zeroed_b((size_t)0x2260,(int)("..\\space\\weapons.cpp"),0x166));
+  g_torpedoes = (int)(util_alloc_zeroed_b((size_t)0x2260,"..\\space\\weapons.cpp",0x166));
   if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
@@ -408,7 +408,7 @@ void weapons_free_torpedoes(void)
  *  materials, the "TORPEDO" billboard animation (+0x55c, from anim_file) and its animated texture (+0x560),
  *  applied with PHOTON.LBM. Any failure is fatal.
  *  @note DOS VA 0x85b38 [asm]. */
-void weapons_load_torpedo(CombatShip *ship, int anim_file)
+void weapons_load_torpedo(CombatShip *ship, char *anim_file)
 {
   ObjectRec *list;
   Model *model;
@@ -429,7 +429,7 @@ void weapons_load_torpedo(CombatShip *ship, int anim_file)
   list[1].model = model;
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
-  ship->torpedo_frames = anim_load(anim_file);
+  ship->torpedo_frames = anim_load((int)anim_file);
   anim_decompress_frames((int *)ship->torpedo_frames, size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
@@ -442,7 +442,7 @@ void weapons_load_torpedo(CombatShip *ship, int anim_file)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1ac);
     sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
   }
-  texture_bind_animation(ship->torpedo_object, ship->torpedo_animation, (int)("PHOTON.LBM"));
+  texture_bind_animation(ship->torpedo_object, ship->torpedo_animation, "PHOTON.LBM");
 }
 
 /** @brief Cancels a ship's torpedoes and frees their model, animation and texture.
@@ -772,7 +772,7 @@ void weapons_torpedoes_update(void)
                 }
               }
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
-                shields_start(torpedo->target_ship, (int)torpedo->position, (int)side);
+                shields_start(torpedo->target_ship, (void *)torpedo->position, (int)side);
               }
               damage_apply_torpedo_hit(torpedo->target_ship->systems, side, 1);
               torpedo->active = 0;
@@ -1160,7 +1160,7 @@ void weapons_fire_phasers(CombatShip *ship)
         }
         launcher->effect = texture_anim_create(ship->beam_frames,size_t("Fp->txtr"));
         if (launcher->effect != 0) {
-          texture_bind_animation(launcher->object,launcher->effect,(int)("PHASER1.LBM"));
+          texture_bind_animation(launcher->object,launcher->effect,"PHASER1.LBM");
         }
         ship->beams_firing += 1;
         if ((int)util_random_below(100) >= hit_chance) {
@@ -1350,7 +1350,7 @@ void weapons_fire_beams(CombatShip *ship)
   for (i = 0; i < ship->beam_count; i++) {
     weap = &ship->beams[i];
     if (weap->active) {
-      weapons_mount_offset(ship, (int)off, weap);
+      weapons_mount_offset(ship, (void *)off, weap);
       pt[0] = ship->position[0] + off[0];
       pt[1] = ship->position[1] + off[2];
       pt[2] = ship->position[2] - off[1];
@@ -1387,7 +1387,7 @@ void weapons_fire_beams(CombatShip *ship)
           }
         }
         if (4 == level) {
-          shields_start(ship->target, (int)ship->position, side);
+          shields_start(ship->target, (void *)ship->position, side);
         }
         tgt = ship->target->shield_bubble->position;
         vec[0] = tgt[0] - pt[0];
@@ -1410,7 +1410,7 @@ void weapons_fire_beams(CombatShip *ship)
 
 /** @brief Turns a weapon mount's position with the ship.
  *  @note DOS VA 0x88250, 81 bytes. */
-void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount)
+void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount)
 
 {
   byte matrix [48];
@@ -1424,7 +1424,7 @@ void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount)
 /** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
  *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
  *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
-bool weapons_load_phasers(CombatShip *ship,int anim_name)
+bool weapons_load_phasers(CombatShip *ship,char *anim_name)
 {
   ObjectRec *node;
   Model *model;
@@ -1548,7 +1548,7 @@ bool weapons_load_phasers(CombatShip *ship,int anim_name)
     ship->beams[i].unit = &((EngineeringUnit *)unit)[i];
     ship->beams[i].effect = 0;
   }
-  ship->beam_frames = anim_load(anim_name);
+  ship->beam_frames = anim_load((int)anim_name);
   if (ship->beam_frames == 0) {
     mono_print("%s\n", "Could not load phaser animation");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);

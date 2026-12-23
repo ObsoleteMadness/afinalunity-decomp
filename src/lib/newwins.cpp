@@ -223,7 +223,7 @@ void newwins_icon_map(void)
   char *names;
 
   size = 0;
-  file = (char *)resmgr_load((int)("icon.map"), (SCRIPT *)&length);
+  file = (char *)resmgr_load("icon.map", (SCRIPT *)&length);
   end = file + length;
   line = file;
   g_icon_count = 0;
@@ -809,7 +809,7 @@ void newwins_refresh_and_paint(int *result)
           old_top = -1;
           if (window->saved->capacity < needed_bytes) {
             util_free(window->saved);
-            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), 0x2e5);
+            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2e5);
             window->saved->width = 0;
           }
           else {
@@ -819,7 +819,7 @@ void newwins_refresh_and_paint(int *result)
           }
         }
         else {
-          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), 0x2f1);
+          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2f1);
           window->saved->width = 0;
         }
         window->saved->left = window->rect.left;
@@ -1119,7 +1119,7 @@ int newwins_add_item(int window,byte *item)
   void *dst;
 
   self = *(ListNode **)(window + 0x30);
-  dst = util_alloc_zeroed_b(size_t((*(int *)(window + 0x28) + 1) * 0x14),(int)("..\\lib\\newwins.cpp"),0x44d);
+  dst = util_alloc_zeroed_b(size_t((*(int *)(window + 0x28) + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
   if (self != 0x0) {
     if (*(int *)(window + 0x28) != 0) {
       memcpy(dst,self,*(int *)(window + 0x28) * 0x14);
@@ -1310,8 +1310,8 @@ char *newwins_icon_file(int id)
 
 /** @brief Constructs a themed modal dialog window with default font metrics and saves the game clock.
  *  @note [asm] DOS VA 0x1cb84, 276 bytes. */
-int * newwins_frame_init(int *self,int parent,int left,int top,
-                  int style)
+int * newwins_frame_init(int *self,void *parent,int left,int top,
+                  void *style)
 {
   int **self_ref;
 
@@ -1331,7 +1331,7 @@ int * newwins_frame_init(int *self,int parent,int left,int top,
   *(short *)((char *)self + 0x7a) = top;
   *(short *)(self + 0x1f) = left;
   *(short *)((char *)self + 0x7e) = top;
-  self[0x14] = style;
+  self[0x14] = (int)style;
   newwins_set_layer((int)self,0xfffff830);
   *((char *)self + 0x15) |= 0x28;
   self[0x20] = g_game_clock;
@@ -1615,7 +1615,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   int height;
   int width;
 
-  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (int)&g_main_window, left, top, (int)&g_popup_theme);
+  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, left, top, (void *)&g_popup_theme);
   self_ref = &self;
   box = self;
   frame = self;
@@ -1625,7 +1625,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   frame->right_margin = frame->left_margin;
   frame->top_margin = frame->line_height / 4;
   frame->bottom_margin = frame->line_height / 4;
-  self->rows = (PopupMenuRow *)util_alloc_zeroed_b(size_t(row_count * sizeof(PopupMenuRow)), (int)("..\\lib\\newwins.cpp"), 0x6a3);
+  self->rows = (PopupMenuRow *)util_alloc_zeroed_b(size_t(row_count * sizeof(PopupMenuRow)), "..\\lib\\newwins.cpp", 0x6a3);
   memcpy(self->rows, rows, row_count * sizeof(PopupMenuRow));
   self->row_count = row_count;
   theme = (WindowBorderTheme *)&g_popup_theme;
@@ -1894,7 +1894,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   int sprite;
   Object *object;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2037,7 +2037,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       awaycurs_cursor_stack(1);
     }
   }
-  if (g_voices_on && voice != 0 && resmgr_exists((int)voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists((char *)voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play((DosSample *)self->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
@@ -2310,7 +2310,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   char **paragraph;
   if (0) return 0;
 
-  self = (ScrollTextWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)left, (int)top, (int)&g_window_theme_default);
+  self = (ScrollTextWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, (int)left, (int)top, (void *)&g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;
@@ -2328,7 +2328,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   frame->bottom_margin = self->line_height * 3 / 4;
   frame->line_gap = self->line_height / 3;
   self->hover = -1;
-  self->paragraphs = (char ***)util_alloc_zeroed_b(size_t(count * 4 + 4), (int)("..\\lib\\newwins.cpp"), 0x93b);
+  self->paragraphs = (char ***)util_alloc_zeroed_b(size_t(count * 4 + 4), "..\\lib\\newwins.cpp", 0x93b);
   self->paragraphs[count] = 0;
   paragraph = paragraphs;
   self->first_line = 0;
@@ -2521,7 +2521,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   int widest;
   int button_width;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2625,7 +2625,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   box->inner.right = x + width - 1;
   box->inner.bottom = y + height - 1;
   box->flags |= 0x1c;
-  if (g_voices_on && voice != 0 && resmgr_exists((int)voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists((char *)voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play((DosSample *)self->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
@@ -2675,7 +2675,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   int widest;
   int button_width;
 
-  self = (QuestionFrame *)newwins_frame_init((int *)self, (int)&g_main_window, x, y, (int)&g_window_theme_default);
+  self = (QuestionFrame *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
   base_self = &self;
   box = self;
   frame = self;
@@ -2850,7 +2850,7 @@ int newwins_get_parent(int *window)
 
 /** @brief Sets the directory that sttng.zip is read from.
  *  @note DOS VA 0x20df8, 35 bytes. */
-void newwins_set_resource_path(int path)
+void newwins_set_resource_path(char *path)
 
 {
   zip_set_path((ZipDir *)&g_resource_zip,(char *)path);
@@ -2866,7 +2866,7 @@ struct LooseResourceName {
 
 /** @brief Registers the nonempty files of a directory as resources.
  *  @note DOS VA 0x20e1b, 246 bytes. */
-void newwins_register_directory(int directory_path, int directory_code)
+void newwins_register_directory(char *directory_path, int directory_code)
 {
   LooseResourceName resource;
   struct find_t found;
@@ -2910,6 +2910,6 @@ void newwins_register_resource(char *name)
   }
   else {
     zip_open((ZipDir *)&g_resource_zip, 0, 0);
-    newwins_register_directory((int)&g_install_path, 0x40);
+    newwins_register_directory((char *)&g_install_path, 0x40);
   }
 }

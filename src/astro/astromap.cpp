@@ -351,7 +351,7 @@ struct MrgArchive;
  *  @note DOS VA 0x50f54, 2893 bytes. */
 ListNode *astromap_build_system_images(AstroSystem *system)
 {
-  int resmgr_load(int name, SCRIPT *size);
+  int resmgr_load(char *name, SCRIPT *size);
   int resmgr_entry_ptr(int resource, int entry);
   void resmgr_free(ListNode *buffer);
   void universe_gen_planets(int system_address, int sector_index);
@@ -389,7 +389,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  ListNode *palette = (ListNode *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
+  ListNode *palette = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);

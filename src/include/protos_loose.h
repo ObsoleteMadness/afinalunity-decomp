@@ -256,13 +256,13 @@ void ai_power_policy_9(EngineeringUnit *self);
 void ai_power_policy_10(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_units_reduce_power
-void ai_units_reduce_power(EngineeringUnit *base, int list, float f);
+void ai_units_reduce_power(EngineeringUnit *base, void *list, float f);
 #endif
 #ifndef NOPROTO_ai_units_raise_power
-void ai_units_raise_power(EngineeringUnit *base, int list, float f);
+void ai_units_raise_power(EngineeringUnit *base, void *list, float f);
 #endif
 #ifndef NOPROTO_ai_units_hold_power
-void ai_units_hold_power(EngineeringUnit *base, int list);
+void ai_units_hold_power(EngineeringUnit *base, void *list);
 #endif
 #ifndef NOPROTO_ai_battle_report_number
 int ai_battle_report_number(CombatShip *ship);
@@ -409,7 +409,7 @@ bool anim_parse_frames(T3DANIM *self);
 bool anim_free(T3DANIM *anim);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
-void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, int clip_rect, int outline_color, int unused_color);
+void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
 void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,ListNode *screen_center, int view_distance);
@@ -457,7 +457,7 @@ int astro_result_sector(void);
 int astro_result_system(void);
 #endif
 #ifndef NOPROTO_astro_toggle_warp_impulse
-int astro_toggle_warp_impulse(int window,int item,int event);
+int astro_toggle_warp_impulse(void *window,int item,int event);
 #endif
 #ifndef NOPROTO_astro_speed_window_draw
 int astro_speed_window_draw(void);
@@ -508,7 +508,7 @@ int astro_coord_pair_destroy_in_place(int pair_ptr);
 int astro_coord_pair_init_defaults(int pair_ptr);
 #endif
 #ifndef NOPROTO_astro_set_record_text
-void astro_set_record_text(int obj,int value);
+void astro_set_record_text(int obj,void *value);
 #endif
 #ifndef NOPROTO_astro_get_record_text
 int astro_get_record_text(int obj);
@@ -517,7 +517,7 @@ int astro_get_record_text(int obj);
 int astro_default_view_scale(void);
 #endif
 #ifndef NOPROTO_astro_get_embedded_record
-int astro_get_embedded_record(int obj);
+int astro_get_embedded_record(void *obj);
 #endif
 #ifndef NOPROTO_astro_set_globe_picture
 void astro_set_globe_picture(int obj,int value);
@@ -602,7 +602,7 @@ char *awaycurs_find_char_in_line(char *text,int wanted);
 uint awaycurs_skip_line(char **cursor,char *end);
 #endif
 #ifndef NOPROTO_awaycurs_find_section
-int awaycurs_find_section(int text,int section,int end);
+int awaycurs_find_section(int text,int section,void *end);
 #endif
 #ifndef NOPROTO_awaycurs_find_hint
 char *awaycurs_find_hint(int speaker,int level,int *length,int *seconds);
@@ -659,11 +659,11 @@ short *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
 int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
 #endif
 #ifndef NOPROTO_awaycurs_path_append
-int awaycurs_path_append(int path,int *length,int x,int y,int region, int person);
+int awaycurs_path_append(char *path,int *length,int x,int y,int region, int person);
 #endif
 int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person);
 #ifndef NOPROTO_awaycurs_point_in_region
-bool awaycurs_point_in_region(int x_ptr,int y_ptr,int region);
+bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region);
 #endif
 #ifndef NOPROTO_awaycurs_plan_path
 void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y, int *length,void *path,Object *walker);
@@ -1109,7 +1109,7 @@ int bridge_toggle_viewscreen(int button,char *event,int transition);
 #ifndef NOPROTO_bridge_refresh_viewscreen_ship
 void bridge_refresh_viewscreen_ship(void);
 #endif
-int bridge_choose_occupant(int world, int room, int action, int emptyMessage, int x, int y, int filter, int voice, int speaker, int flags);
+int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMessage, void *x, void *y, void *filter, void *voice, void *speaker, void *flags);
 #ifndef NOPROTO_bridge_admin_pressed
 uint bridge_admin_pressed(void);
 #endif
@@ -1379,7 +1379,7 @@ struct ComputerTextSource;
 void *computer_wrap_tricorder_text(int panel, const ComputerTextSource *source, int pixel_width);
 #endif
 #ifndef NOPROTO_computer_highlight_row
-void computer_highlight_row(int computer,int row,char highlighted);
+void computer_highlight_row(void *computer,int row,char highlighted);
 #endif
 #ifndef NOPROTO_computer_list_children
 void computer_list_children(Computer *self);
@@ -1446,13 +1446,13 @@ void converse_replay_free_all(void);
 void converse_replay_last_voices(void);
 #endif
 #ifndef NOPROTO_converse_run
-int converse_run(int world,int conversation,int situation,int speaker,char record,byte *ran);
+int converse_run(int world,int conversation,int situation,void *speaker,char record,byte *ran);
 #endif
 #ifndef NOPROTO_cpputils_show_credits
 void cpputils_show_credits(char *text_res, char *audio_res);
 #endif
 #ifndef NOPROTO_cpputils_end_game
-uint cpputils_end_game(int speech_tag);
+uint cpputils_end_game(char *speech_tag);
 #endif
 #ifndef NOPROTO_cpputils_run_ending
 uint cpputils_run_ending(uint ending_code);
@@ -1907,13 +1907,13 @@ void fx_ship_destroyed(CombatShip *ship);
 void fx_free_damage_textures(Damage *dmg_tex, char verbose);
 #endif
 #ifndef NOPROTO_fx_load_damage_textures
-Damage *fx_load_damage_textures(int file_name);
+Damage *fx_load_damage_textures(char *file_name);
 #endif
 #ifndef NOPROTO_gl_gauge_drag
 void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge);
 #endif
 #ifndef NOPROTO_geoload_load_shield_animation
-void geoload_load_shield_animation(CombatShip *ship,int file_name);
+void geoload_load_shield_animation(CombatShip *ship,char *file_name);
 #endif
 #ifndef NOPROTO_geoload_free_ship_animation
 void geoload_free_ship_animation(CombatShip *ship);
@@ -2294,7 +2294,7 @@ bool mech_engineering_close(void);
 bool mech_engineering_open(void);
 #endif
 #ifndef NOPROTO_mech_load_bitmaps
-void *mech_load_bitmaps(int file_name);
+void *mech_load_bitmaps(char *file_name);
 #endif
 #ifndef NOPROTO_menu_update_pickup
 void menu_update_pickup(CombatShip *obj);
@@ -2321,10 +2321,10 @@ void menu_heading_open(int button);
 void menu_heading_close(int button);
 #endif
 #ifndef NOPROTO_menu_add_button
-void menu_add_button(int data_ptr);
+void menu_add_button(void *data_ptr);
 #endif
 #ifndef NOPROTO_menu_remove_button
-void menu_remove_button(int data_ptr);
+void menu_remove_button(void *data_ptr);
 #endif
 #ifndef NOPROTO_menu_add_heading
 void menu_add_heading(int data_ptr);
@@ -2423,7 +2423,7 @@ void movie_mark_seen(int filename);
 void movie_table_load(void);
 #endif
 #ifndef NOPROTO_movie_play
-void movie_play(int filename);
+void movie_play(char *filename);
 #endif
 #ifndef NOPROTO_movie_play_cinematic_sequence
 bool movie_play_cinematic_sequence(int filename);
@@ -2489,7 +2489,7 @@ int *newwins_button_destroy(int self,int delete_flags);
 char *newwins_icon_file(int id);
 #endif
 #ifndef NOPROTO_newwins_frame_init
-int *newwins_frame_init(int *self,int parent,int left,int top, int style);
+int *newwins_frame_init(int *self,void *parent,int left,int top, void *style);
 #endif
 #ifndef NOPROTO_newwins_frame_destroy
 int *newwins_frame_destroy(int self,int delete_flags);
@@ -2620,10 +2620,10 @@ int newwins_get_next(int window);
 int newwins_get_parent(int *window);
 #endif
 #ifndef NOPROTO_newwins_set_resource_path
-void newwins_set_resource_path(int path);
+void newwins_set_resource_path(char *path);
 #endif
 #ifndef NOPROTO_newwins_register_directory
-void newwins_register_directory(int directory_path, int directory_code);
+void newwins_register_directory(char *directory_path, int directory_code);
 #endif
 #ifndef NOPROTO_newwins_register_resource
 void newwins_register_resource(char *name);
@@ -2744,7 +2744,7 @@ short screen_point_get_y(void *point);
 short screen_point_get_x(void *point);
 #endif
 #ifndef NOPROTO_screen_point_destructor
-int screen_point_destructor(int self,int flags);
+int screen_point_destructor(void *self,int flags);
 #endif
 #ifndef NOPROTO_screen_point_init
 ushort *screen_point_init(ushort *self);
@@ -2777,10 +2777,10 @@ void regions_load_screen(int world, int screen);
 void resmgr_close_archive(void);
 #endif
 #ifndef NOPROTO_resmgr_exists
-bool resmgr_exists(int res_name);
+bool resmgr_exists(char *res_name);
 #endif
 #ifndef NOPROTO_resmgr_load
-int resmgr_load(int res_name, SCRIPT *out_size);
+int resmgr_load(char *res_name, SCRIPT *out_size);
 #endif
 #ifndef NOPROTO_resmgr_stream_open
 int resmgr_stream_open(int res_name, int out_size);
@@ -2795,7 +2795,7 @@ void resmgr_stream_seek(int handle, int offset, int origin);
 void resmgr_stream_close(int handle);
 #endif
 #ifndef NOPROTO_resmgr_background_start
-void *resmgr_background_start(int res_name);
+void *resmgr_background_start(char *res_name);
 #endif
 #ifndef NOPROTO_resmgr_background_finish
 void resmgr_background_finish(void);
@@ -2807,7 +2807,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
 int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 #endif
 #ifndef NOPROTO_resmgr_init
-void resmgr_init(int cache_entries);
+void resmgr_init(void *cache_entries);
 #endif
 #ifndef NOPROTO_resmgr_entry_ptr
 int resmgr_entry_ptr(void *archive, int entry_index);
@@ -3026,7 +3026,7 @@ void screenio_other_screen_selection(Panel *panel, unsigned int lo, unsigned int
 void screenio_undefined_item_type(PanelItem *self);
 #endif
 #ifndef NOPROTO_shields_start
-void shields_start(CombatShip *ship, int pos, int side);
+void shields_start(CombatShip *ship, void *pos, int side);
 #endif
 #ifndef NOPROTO_ship_power_percent
 int ship_power_percent(SHIPUNIT *ship);
@@ -3265,7 +3265,7 @@ void speeches_item_return_by_id(int item_id);
 int speeches_announce_hail(void);
 #endif
 #ifndef NOPROTO_speeches_say_line
-void speeches_say_line(int speaker,char unused1,short unused2,int text);
+void speeches_say_line(char *speaker,char unused1,short unused2,int text);
 #endif
 #ifndef NOPROTO_sprite_free_names
 void sprite_free_names(void);
@@ -3328,7 +3328,7 @@ void sprite_update_all(void *table, int mode);
 void sprite_shift_clock(void *,int amount);
 #endif
 #ifndef NOPROTO_sprite_wait_animation
-void sprite_wait_animation(int unused,int sprite);
+void sprite_wait_animation(void *unused,int sprite);
 #endif
 #ifndef NOPROTO_sprite_get_animation
 int sprite_get_animation(Sprite *sprite);
@@ -3448,7 +3448,7 @@ void tactics_do_menu(int args);
 void tactics_do_message(int args);
 #endif
 #ifndef NOPROTO_tactics_do_oppose
-void tactics_do_oppose(int args);
+void tactics_do_oppose(void *args);
 #endif
 #ifndef NOPROTO_tactics_do_pop
 void tactics_do_pop(SCRIPT *tactics);
@@ -3520,7 +3520,7 @@ void talk_parse_reference(char *str, int *out_conv, int *out_resp);
 void talk_show_text_overlay(int world, int screen, int text_id);
 #endif
 #ifndef NOPROTO_talk_show_line
-void talk_show_line(Object *self, int text, int voice);
+void talk_show_line(Object *self, char *text, void *voice);
 #endif
 #ifndef NOPROTO_talk_dispatch_line
 void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str, int voice_group, int voice_subgroup, int voice_id);
@@ -3538,7 +3538,7 @@ void texture_free(int texture);
 Material *texture_find_slot(Model *mesh, int name);
 #endif
 #ifndef NOPROTO_texture_bind_animation
-bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, int name);
+bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, char *name);
 #endif
 #ifndef NOPROTO_texture_grid_init
 void texture_grid_init(void);
@@ -3550,7 +3550,7 @@ void texture_grid_init_ship(CombatShip *ship,int color,int second_color);
 void texture_grid_draw(void);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_grid
-void texture_draw_tactical_grid(int view, int scene);
+void texture_draw_tactical_grid(void *view, int scene);
 #endif
 #ifndef NOPROTO_texture_grid_place_ships
 void texture_grid_place_ships(char **ships, unsigned int count);
@@ -4000,7 +4000,7 @@ void toggle_draw_pressed(PanelToggle *button);
 void *util_alloc_zeroed(size_t bytes, int file, int line);
 #endif
 #ifndef NOPROTO_util_alloc_zeroed_b
-void *util_alloc_zeroed_b(size_t bytes, int file, int line);
+void *util_alloc_zeroed_b(size_t bytes, char *file, int line);
 #endif
 #ifndef NOPROTO_util_free
 void util_free(ListNode *ptr);
@@ -4084,7 +4084,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher);
 void weapons_beams_update(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_mount_offset
-void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount);
+void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount);
 #endif
 #ifndef NOPROTO_weapons_free_phasers
 void weapons_free_phasers(CombatShip *ship,int keep_model);
@@ -4096,7 +4096,7 @@ void weapons_gauge_init_percent(Gauge *gauge, int unit);
 void weapons_shield_gauges_update(int init);
 #endif
 #ifndef NOPROTO_weapons_load_phasers
-bool weapons_load_phasers(CombatShip *ship,int anim_name);
+bool weapons_load_phasers(CombatShip *ship,char *anim_name);
 #endif
 #ifndef NOPROTO_weapons_fire_phasers
 void weapons_fire_phasers(CombatShip *ship);
@@ -4105,7 +4105,7 @@ void weapons_fire_phasers(CombatShip *ship);
 void weapons_fire_torpedo(int ship,char target_lock,int spread);
 #endif
 #ifndef NOPROTO_weapons_load_torpedo
-void weapons_load_torpedo(CombatShip *ship, int anim_file);
+void weapons_load_torpedo(CombatShip *ship, char *anim_file);
 #endif
 #ifndef NOPROTO_weapons_create_torpedoes
 void weapons_create_torpedoes(void);
@@ -4579,10 +4579,10 @@ void univrtns_call_handler(int obj);
 #endif
 
 #ifndef NOPROTO_camera_target_system_gauges
-void camera_target_system_gauges(EngineeringUnit *ship,int gauges);
+void camera_target_system_gauges(EngineeringUnit *ship,void *gauges);
 #endif
 #ifndef NOPROTO_camera_own_system_gauges
-void camera_own_system_gauges(EngineeringUnit *ship,int gauges);
+void camera_own_system_gauges(EngineeringUnit *ship,void *gauges);
 #endif
 #ifndef NOPROTO_camera_unit_group_gauge
 void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out);

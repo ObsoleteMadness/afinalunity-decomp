@@ -116,7 +116,7 @@ SCRIPT *tactics_load(char *name)
   int *insn;
 
   cached = 0;
-  script = (SCRIPT *)mem_alloc(0x70, "SCRIPT", "..\\space\\tactics.cpp", 0x233);
+  script = (SCRIPT *)mem_alloc(sizeof(SCRIPT), "SCRIPT", "..\\space\\tactics.cpp", 0x233);
   if (script == 0) {
     mono_print("%s\n", "Couldn't create buffer for tactic script!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x234);

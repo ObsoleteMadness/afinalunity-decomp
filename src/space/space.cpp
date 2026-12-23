@@ -598,7 +598,7 @@ SpcEnv * space_environment_create(void)
 {
   SpcEnv *env;
   
-  env = (SpcEnv *)(mem_alloc(0xac,"SpcEnv","..\\space\\space.cpp",0x16d));
+  env = (SpcEnv *)(mem_alloc(sizeof(SpcEnv),"SpcEnv","..\\space\\space.cpp",0x16d));
   if (env == 0x0) {
     mono_print("%s\n","Error: Couldn\'t create space combat environment!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x16e);

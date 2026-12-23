@@ -568,7 +568,7 @@ Damage * fx_load_damage_textures(char *file_name)
     return 0;
   }
   else {
-    damage = (Damage *)(mem_alloc(0x10,"Damage","..\\space\\fx.cpp",0x141));
+    damage = (Damage *)(mem_alloc(sizeof(Damage),"Damage","..\\space\\fx.cpp",0x141));
     sttng3d_read(&size,4);
     buffer = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
     if (buffer == 0x0) {
@@ -746,7 +746,7 @@ void fx_ship_destroyed(CombatShip *ship)
   float model_scale;
   ShipExplosion *effect;
   int *mesh_resource;
-  int *mesh_info;
+  ObjectRec *levels;
   Material *material;
   unsigned int mesh_owner;
 
@@ -862,14 +862,14 @@ void fx_ship_destroyed(CombatShip *ship)
           sttng_fatal_error(0,"No default damage file.",config_error_exit_code());
         }
       }
-      mesh_info = (int *)mem_alloc(0x68,"OBJLIST","..\\space\\fx.cpp",0x2c4);
-      *mesh_info = 0x5b8d8;
-      mesh_info[1] = mesh_owner;
-      mesh_info[2] = (int)(mesh_resource);
-      mesh_info[0xd] = 0;
-      mesh_info[0xe] = 0;
-      mesh_info[0xf] = (int)(mesh_resource);
-      effect->parts[piece].lods = (ObjectRec *)mesh_info;
+      levels = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\fx.cpp",0x2c4);
+      levels->distance = 0x5b8d8;
+      levels->draw_flags = mesh_owner;
+      levels->model = (Model *)mesh_resource;
+      levels[1].distance = 0;
+      levels[1].draw_flags = 0;
+      levels[1].model = (Model *)mesh_resource;
+      effect->parts[piece].lods = levels;
       if (ship->model->lods->model->materials != 0) {
         effect->parts[piece].lods->model->materials =
            ship->model->lods->model->materials;

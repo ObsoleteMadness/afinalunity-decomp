@@ -220,10 +220,10 @@ void mono_debug_init(void)
   MonoMenu *menu;
 
   if (mono_debug_enabled() != (char)0) {
-    g_mono_screen = (MonoScreen *)mem_alloc(8,"winSCREEN","..\\lib\\win.cpp",0x214);
+    g_mono_screen = (MonoScreen *)mem_alloc(sizeof(MonoScreen),"winSCREEN","..\\lib\\win.cpp",0x214);
     g_mono_screen->windows = 0;
     g_mono_screen->pools = 0;
-    pool = (MonoPool *)mem_alloc(0xc,"winDATA","..\\lib\\win.cpp",0x219);
+    pool = (MonoPool *)mem_alloc(sizeof(MonoPool),"winDATA","..\\lib\\win.cpp",0x219);
     pool->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
     memset(pool->start,0,0x400);
     pool->left = 0x400;
@@ -330,7 +330,7 @@ char *mono_pool_alloc(unsigned size)
 
   pool = (MonoPool *)g_mono_screen->pools->data;
   if (pool->left < size) {
-    added = (MonoPool *)mem_alloc(0xc,"winDATA","..\\lib\\win.cpp",0x2ad);
+    added = (MonoPool *)mem_alloc(sizeof(MonoPool),"winDATA","..\\lib\\win.cpp",0x2ad);
     added->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
     added->left = 0x400;
     added->next = added->start;
@@ -615,7 +615,7 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
 {
   MonoWindow *window;
 
-  window = (MonoWindow *)mem_alloc(0x58,"winWINDOW","..\\lib\\win.cpp",0x413);
+  window = (MonoWindow *)mem_alloc(sizeof(MonoWindow),"winWINDOW","..\\lib\\win.cpp",0x413);
   if (window == 0) {
     return 0;
   }
@@ -1375,7 +1375,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
 {
   MonoField *field;
 
-  field = (MonoField *)mem_alloc(0x54,"FIELD","..\\lib\\win.cpp",0x7c5);
+  field = (MonoField *)mem_alloc(sizeof(MonoField),"FIELD","..\\lib\\win.cpp",0x7c5);
   if (field == 0) {
     return 0;
   }
@@ -1696,7 +1696,7 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
   if (g_mono_screen == 0) {
     return 0;
   }
-  menu = (MonoMenu *)mem_alloc(0x20,"MENU","..\\lib\\win.cpp",0x95c);
+  menu = (MonoMenu *)mem_alloc(sizeof(MonoMenu),"MENU","..\\lib\\win.cpp",0x95c);
   if (menu == 0) {
     mono_print("%s\n","Could not allocate menu item.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\win.cpp",0x95f);

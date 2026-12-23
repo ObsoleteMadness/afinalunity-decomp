@@ -621,6 +621,13 @@ void fractal_smooth(PlanetGlobe *planet, unsigned char *dst)
   g_fractal_map = (char *)dst;
 }
 
+/** Adds the map point `step` columns to the left, round the planet. */
+#define ADD_WEST_NEIGHBOUR() \
+  sx -= step; \
+  if (sx < 0) \
+    sx += planet->width; \
+  sum += row[sx]
+
 /** Streak the height map sideways into dst: each pixel is the average of 8 samples 3 pixels apart leading left
  *  (wrapping); the last row is left out.  dst becomes the current map.
  *  @note DOS VA 0x59fcb [asm]. */
@@ -641,34 +648,13 @@ void fractal_streak(PlanetGlobe *planet, unsigned char *dst)
     for (x = 0; x < planet->width; x++) {
       sx = x;
       sum = row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
-      sx -= step;
-      if (sx < 0)
-        sx += planet->width;
-      sum += row[sx];
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
+      ADD_WEST_NEIGHBOUR();
       *out++ = sum >> 3;
     }
   }

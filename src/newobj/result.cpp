@@ -197,6 +197,14 @@ struct UniverseMove {
 /** 1 when `bit` is set in `value`: the original tests each flag through a 0/1 temporary. */
 #define IS_SET(value, bit) (((value) & (bit)) ? 1 : 0)
 
+/** The end of every result: tells the caller to skip the rest of the entry if the result says so. */
+#define RETURN_RESULT(result) \
+    if (result->stop_here) { \
+        trace("Stop Here.\n"); \
+        return RESULT_STOP_HERE; \
+    } \
+    return 0
+
 /** @brief ALTER: changes the target object: position, depth, galaxy position, flags (get, drop, activate, stun ...), timer,
  *  sprite or animation, talk string or name, state, an entry's condition, and the voice of its talk.
  *  @return 2 when there is no object to alter, RESULT_STOP_HERE when the result ends the entry, otherwise 0.
@@ -429,11 +437,7 @@ int result_alter(CTX *ctx, AlterR *result)
     }
     object->dirty |= OBJ_DIRTY_CORE;
     object->record_diffs();
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief REACTION: picks the objects it acts on (the target, the one acting, the away team, or one member at random),
@@ -707,11 +711,7 @@ int result_reaction(CTX *ctx, ReactR *result)
             break;
         }
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief COMMAND: makes an object perform an action (walk, use, get, look) on another.
@@ -734,11 +734,7 @@ int result_command(CTX *ctx, CommandR *result)
     }
     trace("[COMMAND]  ");
     object_perform_action(object, result->command, who, result->target[2], (short)result->target_x, (short)result->target_y);
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief SCREEN: moves to another world, screen or entrance; changes the advice (for now, or in a screen's startup) and
@@ -879,11 +875,7 @@ int result_screen(CTX *ctx, ScreenR *result)
     } else if (result->new_screen != -2) {
         awayteam_set_combadge_state(0, 1);
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief PATH: enables and disables walk regions and gives the running object a path to walk.
@@ -910,11 +902,7 @@ int result_path(CTX *ctx, PathR *result)
             ctx->my->sprite->set_path(steps, (SpriteWaypoint *)result->steps, 0);
         }
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief GENERAL: plays a movie or a sound, or runs a numbered engine action (type * 1000 + index).
@@ -983,11 +971,7 @@ int result_general(CTX *ctx, GeneralR *result)
             break;
         }
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief BEAMDOWN: sets (or clears) where the transporter beams the away team down.
@@ -1006,11 +990,7 @@ int result_beamdown(CTX *ctx, BeamR *result)
             g_vmstate->beamEntrance = -1;
         }
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief TRIGGER: enables or disables a trigger; enabling a timer restarts it.
@@ -1036,11 +1016,7 @@ int result_trigger(CTX *ctx, TriggerR *result)
     } else {
         trace("*****Invalid trigger id in object*****");
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief COMMUNICATE: starts a hail. Hail types 7 and 8 (and none) take the conversation from the record;
@@ -1083,11 +1059,7 @@ int result_communicate(CTX *ctx, CommR *result)
         }
     }
     unused = speeches_announce_hail();
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief CONVERSATION: changes a response or state of a conversation (-1 world: the current world).
@@ -1103,11 +1075,7 @@ int result_conversation(CTX *ctx, ConvR *result)
         world = result->world_id;
     }
     converse_apply_change_act(world, result->conversation_id, result->response_id, result->state_id, result->action_id);
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief CHOICE: asks the question and runs the result list of the answer chosen.
@@ -1159,11 +1127,7 @@ int result_ship(CTX *ctx, ShipR *result)
         trace("Computer Show not supported yet\n");
         break;
     }
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief A game result: only logged.
@@ -1171,11 +1135,7 @@ int result_ship(CTX *ctx, ShipR *result)
 int result_game(CTX *ctx, Result *result)
 {
     RESULT_TRACE("Game", result);
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief PLANET: only logged.
@@ -1183,11 +1143,7 @@ int result_game(CTX *ctx, Result *result)
 int result_planet(CTX *ctx, PlanetR *result)
 {
     RESULT_TRACE("Planet", result);
-    if (result->stop_here) {
-        trace("Stop Here.\n");
-        return RESULT_STOP_HERE;
-    }
-    return 0;
+    RETURN_RESULT(result);
 }
 
 /** @brief ENCOUNTER (type 12): not implemented in the original.

@@ -366,7 +366,7 @@ T3DANIM * anim_load(char *file_name)
   T3DANIM *self;
   int size;
   
-  self = (T3DANIM *)(mem_alloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
+  self = (T3DANIM *)(mem_alloc(sizeof(T3DANIM),"3DANIM","..\\space\\anim.cpp",0x31));
   if (self == 0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
@@ -571,6 +571,7 @@ void anim_register_callbacks(void)
 
   g_space_env->panels[0].items[29].on_release = (code *)(anim_sliders_full);
   g_space_env->panels[0].items[30].on_release = (code *)(anim_sliders_zero);
+  /* the ten impulse speed buttons */
   g_space_env->panels[1].items[33].on_release = (code *)(anim_speed_button);
   g_space_env->panels[1].items[34].on_release = (code *)(anim_speed_button);
   g_space_env->panels[1].items[35].on_release = (code *)(anim_speed_button);

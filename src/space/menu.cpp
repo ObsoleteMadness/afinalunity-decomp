@@ -348,17 +348,17 @@ void menu_heading_close(MenuHeading *button)
  *  @note [asm] DOS VA 0x96eea, 163 bytes. */
 void menu_add_button(void *data_ptr)
 {
-  int *btn;
+  MenuHeading *button;
 
   if (g_combat_menu == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No current menu heading. Cannot add button yet.\n", "..\\space\\menu.cpp", 0x12d);
   } else {
-    btn = (int *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
-    *btn = 1;
-    btn[2] = (int)data_ptr;
-    btn[1] = 0;
-    btn[3] = 0;
-    g_open_heading->buttons = lists_append(g_open_heading->buttons, btn);
+    button = (MenuHeading *)(mem_alloc(sizeof(MenuHeading), "Button", "..\\space\\menu.cpp", 0x131));
+    button->kind = MENU_ROW_BUTTON;
+    button->item = (int)data_ptr;
+    button->open = 0;
+    button->buttons = 0;
+    g_open_heading->buttons = lists_append(g_open_heading->buttons, button);
     menu_rebuild_list();
   }
 }
@@ -399,11 +399,11 @@ void menu_add_heading(int data_ptr)
 {
   MenuHeading *heading;
 
-  heading = (MenuHeading *)(mem_alloc(0x10, "Menu", "..\\space\\menu.cpp", 0x17a));
+  heading = (MenuHeading *)(mem_alloc(sizeof(MenuHeading), "Menu", "..\\space\\menu.cpp", 0x17a));
   heading->item = data_ptr;
   heading->open = 0;
   heading->buttons = 0;
-  heading->kind = 2;
+  heading->kind = MENU_ROW_HEADING;
   g_menu_items = lists_append(g_menu_items, heading);
   g_open_heading = heading;
   menu_rebuild_list();
@@ -446,19 +446,19 @@ void menu_rebuild_list(void)
 
 {
   MenuHeading *heading;
-  int *heading_node;
-  int *button_node;
+  ListNode *heading_node;
+  ListNode *button_node;
   
   lists_free(g_menu_list,0);
   g_menu_list = 0x0;
   if (g_menu_items != 0) {
-    for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
-      heading = (MenuHeading *)*heading_node;
+    for (heading_node = g_menu_items; heading_node != 0; heading_node = heading_node->next) {
+      heading = (MenuHeading *)heading_node->data;
       g_menu_list = lists_append(g_menu_list, heading);
       if (heading->open != 0) {
-        for (button_node = (int *)heading->buttons; button_node != 0x0;
-            button_node = (int *)button_node[2]) {
-          g_menu_list = lists_append(g_menu_list, (void *)(*button_node));
+        for (button_node = heading->buttons; button_node != 0;
+            button_node = button_node->next) {
+          g_menu_list = lists_append(g_menu_list, button_node->data);
         }
       }
     }

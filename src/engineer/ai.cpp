@@ -182,8 +182,8 @@ int ai_enemy_condition(SHIPUNIT *units)
   ship = units->ship;
   shields = damage_shield_power_percent(units);
   weapons = damage_reactor_power_percent(units);
-  engines = ship_units08_11_percent(units);
-  hull = ship_units15_16_percent(units);
+  engines = other_ship_weapons_percent(units);
+  hull = other_ship_engines_percent(units);
   shields > 0 ? (ship->flag_bits.no_shields = 0, ship->flags) : (ship->flag_bits.no_shields = 1, ship->flags);
   engines > 0 ? (ship->flag_bits.no_engines = 0, ship->flags) : (ship->flag_bits.no_engines = 1, ship->flags);
   if (texture_ship_is_cloaked(ship)) {

@@ -1080,6 +1080,15 @@ void part_cull(ModelPoly *p)
     }
 }
 
+/** Copies vertex i of the model to the corner being made: position, outside code and depth. */
+#define COPY_CORNER() \
+    xv = &g_xverts[i]; \
+    cv->p = xv->cam; \
+    g_clip_or |= xv->code; \
+    g_clip_and &= xv->code; \
+    cv->code = xv->code; \
+    sv->s = xv->s
+
 /** @brief Draw a part's faces.  Each face shown by part_cull is gathered into g_poly_verts / g_clip_verts with the
  *  shading its material asks for, rejected when every vertex is outside one frustum plane, clipped when some are, and
  *  handed to the polygon filler.
@@ -1162,12 +1171,7 @@ void part_draw(ModelPoly *p)
                         if (fl & 0x4000) {
                             while (k-- != 0) {
                                 i = *f++;
-                                xv = &g_xverts[i];
-                                cv->p = xv->cam;
-                                g_clip_or |= xv->code;
-                                g_clip_and &= xv->code;
-                                cv->code = xv->code;
-                                sv->s = xv->s;
+                                COPY_CORNER();
                                 sv->u = g_part_p10[i].u * umax;
                                 sv->v = g_part_p10[i].v * vmax;
                                 sv++;
@@ -1176,12 +1180,7 @@ void part_draw(ModelPoly *p)
                         } else {
                             while (k-- != 0) {
                                 i = *f++;
-                                xv = &g_xverts[i];
-                                cv->p = xv->cam;
-                                g_clip_or |= xv->code;
-                                g_clip_and &= xv->code;
-                                cv->code = xv->code;
-                                sv->s = xv->s;
+                                COPY_CORNER();
                                 DEPTH_FADE(sv->fade, cv->p.v);
                                 sv->u = g_part_p10[i].u * umax;
                                 sv->v = g_part_p10[i].v * vmax;
@@ -1201,12 +1200,7 @@ void part_draw(ModelPoly *p)
                                 light = light_level(nrm);
                             while (k-- != 0) {
                                 i = *f++;
-                                xv = &g_xverts[i];
-                                cv->p = xv->cam;
-                                g_clip_or |= xv->code;
-                                g_clip_and &= xv->code;
-                                cv->code = xv->code;
-                                sv->s = xv->s;
+                                COPY_CORNER();
                                 sv->u = g_part_p10[i].u * umax;
                                 sv->v = g_part_p10[i].v * vmax;
                                 sv->light = light;
@@ -1216,12 +1210,7 @@ void part_draw(ModelPoly *p)
                         } else {
                             while (k-- != 0) {
                                 i = *f++;
-                                xv = &g_xverts[i];
-                                cv->p = xv->cam;
-                                g_clip_or |= xv->code;
-                                g_clip_and &= xv->code;
-                                cv->code = xv->code;
-                                sv->s = xv->s;
+                                COPY_CORNER();
                                 sv->u = g_part_p10[i].u * umax;
                                 sv->v = g_part_p10[i].v * vmax;
                                 sv->light = light_level(&g_part_p20[i * 3]);
@@ -1240,12 +1229,7 @@ void part_draw(ModelPoly *p)
                             light = light_level(nrm);
                         while (k-- != 0) {
                             i = *f++;
-                            xv = &g_xverts[i];
-                            cv->p = xv->cam;
-                            g_clip_or |= xv->code;
-                            g_clip_and &= xv->code;
-                            cv->code = xv->code;
-                            sv->s = xv->s;
+                            COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
                             sv->u = g_part_p10[i].u * umax;
                             sv->v = g_part_p10[i].v * vmax;
@@ -1256,12 +1240,7 @@ void part_draw(ModelPoly *p)
                     } else {
                         while (k-- != 0) {
                             i = *f++;
-                            xv = &g_xverts[i];
-                            cv->p = xv->cam;
-                            g_clip_or |= xv->code;
-                            g_clip_and &= xv->code;
-                            cv->code = xv->code;
-                            sv->s = xv->s;
+                            COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
                             sv->u = g_part_p10[i].u * umax;
                             sv->v = g_part_p10[i].v * vmax;
@@ -1279,12 +1258,7 @@ void part_draw(ModelPoly *p)
                     if (fl & 0x4000) {
                         while (k-- != 0) {
                             i = *f++;
-                            xv = &g_xverts[i];
-                            cv->p = xv->cam;
-                            g_clip_or |= xv->code;
-                            g_clip_and &= xv->code;
-                            cv->code = xv->code;
-                            sv->s = xv->s;
+                            COPY_CORNER();
                             sv->light = light_level(&g_part_p20[i * 3]);
                             sv++;
                             cv++;
@@ -1293,12 +1267,7 @@ void part_draw(ModelPoly *p)
                     } else {
                         while (k-- != 0) {
                             i = *f++;
-                            xv = &g_xverts[i];
-                            cv->p = xv->cam;
-                            g_clip_or |= xv->code;
-                            g_clip_and &= xv->code;
-                            cv->code = xv->code;
-                            sv->s = xv->s;
+                            COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
                             sv->light = light_level(&g_part_p20[i * 3]);
                             sv++;

@@ -4234,11 +4234,11 @@ void fractal_vec_mul_matrix(float *out, float *v, float *m);
 #ifndef NOPROTO_fractal_fill_row
 void fractal_fill_row(short row, short count, short value);
 #endif
-#ifndef NOPROTO_ship_units08_11_percent
-int ship_units08_11_percent(SHIPUNIT *ship);
+#ifndef NOPROTO_other_ship_weapons_percent
+int other_ship_weapons_percent(SHIPUNIT *ship);
 #endif
-#ifndef NOPROTO_ship_units15_16_percent
-int ship_units15_16_percent(SHIPUNIT *ship);
+#ifndef NOPROTO_other_ship_engines_percent
+int other_ship_engines_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_weapons_percent
 int ship_weapons_percent(SHIPUNIT *ship);
@@ -4246,8 +4246,8 @@ int ship_weapons_percent(SHIPUNIT *ship);
 #ifndef NOPROTO_ship_engines_percent
 int ship_engines_percent(SHIPUNIT *ship);
 #endif
-#ifndef NOPROTO_ship_units08_12_percent
-int ship_units08_12_percent(SHIPUNIT *ship);
+#ifndef NOPROTO_ship_sensors_percent
+int ship_sensors_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_total_power_percent
 int ship_total_power_percent(SHIPUNIT *ship);

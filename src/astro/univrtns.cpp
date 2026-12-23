@@ -52,25 +52,28 @@ char *univrtns_format_fixed(short v)
   return g_universe_number_text;
 }
 
+/** One class of univrtns_class_letter. */
+#define LETTER_IF(value, letter) if (c == value) strcpy(g_universe_number_text, letter)
+
 /** @brief Returns the letter of a star/planet class (A-N, S, otherwise T) in the shared buffer.
  *  @note [asm] DOS VA 0x5ed87, 549 bytes. */
 char *univrtns_class_letter(signed char c)
 {
-  if (c == 0) strcpy(g_universe_number_text, "A");
-  else if (c == 1) strcpy(g_universe_number_text, "B");
-  else if (c == 2) strcpy(g_universe_number_text, "C");
-  else if (c == 3) strcpy(g_universe_number_text, "D");
-  else if (c == 4) strcpy(g_universe_number_text, "E");
-  else if (c == 5) strcpy(g_universe_number_text, "F");
-  else if (c == 6) strcpy(g_universe_number_text, "G");
-  else if (c == 7) strcpy(g_universe_number_text, "H");
-  else if (c == 8) strcpy(g_universe_number_text, "I");
-  else if (c == 9) strcpy(g_universe_number_text, "J");
-  else if (c == 10) strcpy(g_universe_number_text, "K");
-  else if (c == 11) strcpy(g_universe_number_text, "L");
-  else if (c == 12) strcpy(g_universe_number_text, "M");
-  else if (c == 13) strcpy(g_universe_number_text, "N");
-  else if (c == 14) strcpy(g_universe_number_text, "S");
+  LETTER_IF(0, "A");
+  else LETTER_IF(1, "B");
+  else LETTER_IF(2, "C");
+  else LETTER_IF(3, "D");
+  else LETTER_IF(4, "E");
+  else LETTER_IF(5, "F");
+  else LETTER_IF(6, "G");
+  else LETTER_IF(7, "H");
+  else LETTER_IF(8, "I");
+  else LETTER_IF(9, "J");
+  else LETTER_IF(10, "K");
+  else LETTER_IF(11, "L");
+  else LETTER_IF(12, "M");
+  else LETTER_IF(13, "N");
+  else LETTER_IF(14, "S");
   else strcpy(g_universe_number_text, "T");
   return g_universe_number_text;
 }

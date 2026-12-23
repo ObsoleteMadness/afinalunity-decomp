@@ -299,28 +299,28 @@ void scanner_draw_shields(void)
   }
   if (g_scanner_dorsal_active != 0) {
     units = g_player_ship->units;
-    if (units[13].damage != 0) {
+    if (units[ENT_DORSAL_PHASERS].damage != 0) {
       g_space_env->animations[0].frame = 1;
     }
-    if (units[14].damage != 0) {
+    if (units[ENT_VENTRAL_PHASERS].damage != 0) {
       g_space_env->animations[1].frame = 1;
     }
-    if (units[15].damage != 0) {
+    if (units[ENT_FORE_PHASERS].damage != 0) {
       g_space_env->animations[2].frame = 1;
     }
-    if (units[16].damage != 0) {
+    if (units[ENT_AFT_PHASERS].damage != 0) {
       g_space_env->animations[3].frame = 1;
     }
-    if (units[17].damage != 0) {
+    if (units[ENT_PORT_PHASERS].damage != 0) {
       g_space_env->animations[4].frame = 1;
     }
-    if (units[18].damage != 0) {
+    if (units[ENT_STARBOARD_PHASERS].damage != 0) {
       g_space_env->animations[5].frame = 1;
     }
-    if (units[19].damage != 0) {
+    if (units[ENT_FORE_TORPEDO].damage != 0) {
       g_space_env->animations[6].frame = 1;
     }
-    if (units[20].damage != 0) {
+    if (units[ENT_AFT_TORPEDO].damage != 0) {
       g_space_env->animations[7].frame = 1;
     }
     awayteam_draw_animated_image(g_space_env->animations);

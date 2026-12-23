@@ -248,6 +248,14 @@ struct DescriptionContextRecord {
 
 /* ---- loaded records ---------------------------------------------------------------------------------- */
 
+/** Copies the fields that every result has from its file record. */
+#define COPY_RESULT_HEADER(result, record) \
+    result->object = record->header.object; \
+    result->counter2 = record->header.counter2; \
+    result->counter3 = record->header.counter3; \
+    result->counter4 = record->header.counter4; \
+    result->stop_here = record->header.stop_here
+
 typedef char check_sizeof_Result[sizeof(Result) == 0x14 ? 1 : -1];
 typedef char check_sizeof_Cond[sizeof(Cond) == 0xd0 ? 1 : -1];
 typedef char check_sizeof_AlterR[sizeof(AlterR) == 0xc4 ? 1 : -1];
@@ -636,11 +644,7 @@ AlterR *loader_read_alter(AlterRecord *record)
         loader_fatal("malloc failed.", 0x25f);
     }
     result->type = RESULT_ALTER;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->response_counter = LE16(record->header.response_counter);
     result->state_counter = LE16(record->header.state_counter);
     result->target = record->target;
@@ -679,11 +683,7 @@ ReactR *loader_read_reaction(ReactionRecord *record)
         loader_fatal("malloc failed.", 0x295);
     }
     result->type = RESULT_REACTION;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->target = record->dest;
     result->dest_world = LE16(record->target_type);
     result->dest_screen = LE16(record->action_type);
@@ -707,11 +707,7 @@ CommandR *loader_command_record(CommandRecord *record)
         loader_fatal("malloc failed.", 0x2b4);
     }
     result->type = RESULT_COMMAND;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->target[0] = record->target[0];
     result->target[1] = record->target[1];
     result->target[2] = record->target[2];
@@ -750,11 +746,7 @@ ScreenR *loader_read_screen(ScreenRecord *record)
         loader_fatal("malloc failed.", 0x2e9);
     }
     result->type = RESULT_SCREEN;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->new_screen = record->new_screen;
     result->new_entrance = record->new_entrance;
     result->advice_screen = record->advice_screen;
@@ -793,11 +785,7 @@ PathR *loader_read_path(PathRecord *record)
         loader_fatal("malloc failed.", 0x316);
     }
     result->type = RESULT_PATH;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     for (i = 0; i < 4; ++i) {
         result->enable[i] = record->enable[i];
         result->disable[i] = record->disable[i];
@@ -822,11 +810,7 @@ GeneralR *loader_read_general(GeneralRecord *record)
         loader_fatal("malloc failed.", 0x339);
     }
     result->type = RESULT_GENERAL;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->movie_id = LE16(record->movie_id);
     result->sound_id = LE16(record->sound_id);
     result->option_flag = record->option_flag;
@@ -844,11 +828,7 @@ ConvR *loader_read_conversation(ConversationRecord *record)
         loader_fatal("malloc failed.", 0x351);
     }
     result->type = RESULT_CONVERSATION;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->world_id = LE16(record->world_id);
     result->conversation_id = LE16(record->conversation_id);
     result->response_id = LE16(record->response_id);
@@ -867,11 +847,7 @@ BeamR *loader_read_beamdown(BeamdownRecord *record)
     }
     result->type = RESULT_BEAMDOWN;
     result->world_id = LE16(record->world_id);
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->screen_id = LE16(record->screen_id);
     return result;
 }
@@ -885,11 +861,7 @@ TriggerR *loader_read_trigger(TriggerRecord *record)
         loader_fatal("malloc failed.", 0x384);
     }
     result->type = RESULT_TRIGGER;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->trigger_id = LE32(record->trigger_id);
     result->enable_trigger = record->enable_trigger;
     return result;
@@ -904,11 +876,7 @@ CommR *loader_read_communicate(CommunicateRecord *record)
         loader_fatal("malloc failed.", 0x39a);
     }
     result->type = RESULT_COMMUNICATE;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->target = record->target;
     result->conversation_id = LE16(record->conversation_id);
     result->situation_id = LE16(record->situation_id);
@@ -925,11 +893,7 @@ ChoiceR *loader_read_choice(ChoiceRecord *record)
         loader_fatal("malloc failed.", 0x3b1);
     }
     result->type = RESULT_CHOICE;
-    result->object = record->header.object;
-    result->counter2 = record->header.counter2;
-    result->counter3 = record->header.counter3;
-    result->counter4 = record->header.counter4;
-    result->stop_here = record->header.stop_here;
+    COPY_RESULT_HEADER(result, record);
     result->x = LE16(record->x);
     result->y = LE16(record->y);
     strcpy(result->question, record->question);

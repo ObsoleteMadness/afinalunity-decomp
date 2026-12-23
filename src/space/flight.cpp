@@ -359,13 +359,13 @@ void flight_combined_reactor_output(CombatShip *ship)
     if (reactorPct < 25) {
       failed = 1;
     }
-    drivePct = ship_units15_16_percent(shipData);
+    drivePct = other_ship_engines_percent(shipData);
     if (drivePct < 25) {
       failed = 1;
     }
   }
-  nacelle1 = shipData->units[27].power;
-  nacelle2 = shipData->units[28].power;
+  nacelle1 = shipData->units[ENT_PORT_WARP].power;
+  nacelle2 = shipData->units[ENT_STARBOARD_WARP].power;
   if (nacelle1 < 200 || nacelle2 < 200) {
     failed = 1;
   }
@@ -429,11 +429,11 @@ void flight_combined_reactor_output(CombatShip *ship)
     ship->position[0] += warpOffset.x;
     ship->position[1] += warpOffset.y;
     ship->position[2] += warpOffset.z;
-    shipData->units[32].power = 0;
-    shipData->units[34].power = 0;
-    shipData->units[33].power = 0;
-    shipData->units[27].power = 0;
-    shipData->units[28].power = 0;
+    shipData->units[ENT_POWER_GRID].power = 0;
+    shipData->units[ENT_WARP_CORE].power = 0;
+    shipData->units[ENT_FUSION_REACTOR].power = 0;
+    shipData->units[ENT_PORT_WARP].power = 0;
+    shipData->units[ENT_STARBOARD_WARP].power = 0;
     cpputils_clear_screen(0);
     cpputils_show_picture("spc00a.pic", 0x61);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);

@@ -6,9 +6,10 @@
 #include "types.h"
 struct EngineeringUnit;
 struct ListNode;
-/** A heading of the drop-down menus, with the list of the buttons under it. */
+/** A row of the drop-down menus: a heading with the list of the buttons under it, or a button (allocator tags Menu and Button). */
+enum MenuRowKind { MENU_ROW_BUTTON = 1, MENU_ROW_HEADING = 2 };
 struct MenuHeading {
-    int kind;                      /**< +0x00 1 button, 2 heading */
+    int kind;                      /**< +0x00 MenuRowKind */
     int open;                      /**< +0x04 its buttons are shown */
     int item;                      /**< +0x08 what it stands for: the operands of the tactics action that added it */
     ListNode *buttons;                 /**< +0x0c list of its buttons */

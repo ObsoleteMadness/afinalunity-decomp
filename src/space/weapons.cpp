@@ -416,7 +416,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x194);
     sttng_fatal_error(0, "Can not load object file!", config_error_exit_code());
   }
-  list = (ObjectRec *)mem_alloc(0x68, "OBJLIST", "..\\space\\weapons.cpp", 0x196);
+  list = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x196);
   list->distance = 0x3e800;
   list->draw_flags = 0x300;
   list->model = model;
@@ -523,12 +523,12 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           shots = util_random_below(g_difficulty * 2) + 2;
           shots = shots < power->power.torpedoes ? shots : power->power.torpedoes;
           if (launcher == 7) {
-            if (power->units[11].power == 0) {
+            if (power->units[SHIP_AFT_TORPEDO].power == 0) {
               return;
             }
           }
           else {
-            if (power->units[10].power == 0) {
+            if (power->units[SHIP_FORE_TORPEDO].power == 0) {
               return;
             }
           }
@@ -1486,10 +1486,10 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   }
   ship->beam_count = beam_count;
   if (ship->ship_class == SHIP_ENTERPRISE) {
-    unit = ship->systems->units[13].name;
+    unit = ship->systems->units[ENT_DORSAL_PHASERS].name;
   }
   else {
-    unit = ship->systems->units[8].name;
+    unit = ship->systems->units[SHIP_FORE_PHASERS].name;
   }
   for (i = 0; i < ship->beam_count; i++) {
     ship->beams[i].object = (Object3D *)mem_alloc(0x7c, "p->obj", "..\\space\\weapons.cpp", 0x7b0);
@@ -1504,7 +1504,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b4);
       sttng_fatal_error(0, "Couldn't load PHASER.3DV", config_error_exit_code());
     }
-    node = (ObjectRec *)mem_alloc(0x68, "OBJLIST", "..\\space\\weapons.cpp", 0x7b6);
+    node = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x7b6);
     node->distance = 0x3e800;
     node->draw_flags = 0x300;
     node->model = model;

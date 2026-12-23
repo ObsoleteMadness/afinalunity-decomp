@@ -212,6 +212,13 @@ void screen_double(void)
     }
 }
 
+/** Sets the light step along a row; a step other than 0 takes the routine that shades every pixel. */
+#define SPAN_LIGHT_STEP() \
+    g_span_dlight_hi = g_fill_cur->light_dx.hi; \
+    g_span_dlight_lo = g_fill_cur->light_dx.lo; \
+    if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0) \
+        idx += 2
+
 /** @brief Fill the current triangle (g_fill_cur) with the per-pixel buffer: set up the span globals and run the
  *         span routine for the shading kind, whether light and fade change across a row, the depth shading (mode
  *         0x20) and the render scale.
@@ -227,10 +234,7 @@ void fill_rows_z(int rows)
     switch (kind) {
     case FILL_TEXTURE_LIGHT_FADE:
     case FILL_TEXTURE2_LIGHT_FADE:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         /* fall through */
     case FILL_TEXTURE_FADE:
     case FILL_TEXTURE2_FADE:
@@ -249,10 +253,7 @@ void fill_rows_z(int rows)
         break;
     case FILL_TEXTURE_LIGHT:
     case FILL_TEXTURE2_LIGHT:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         g_span_du = g_fill_cur->u_dx.f.lo;
         g_span_dv = g_fill_cur->v_dx.f.lo;
         g_span_dv_hi = g_fill_cur->v_dx.f.hi;
@@ -280,10 +281,7 @@ void fill_rows_z(int rows)
             idx++;
         /* fall through */
     case FILL_SMOOTH:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         break;
     case FILL_FLAT:
     case FILL_VERTEX_LIGHTS:
@@ -322,10 +320,7 @@ void fill_rows(int rows)
     switch (kind) {
     case FILL_TEXTURE_LIGHT_FADE:
     case FILL_TEXTURE2_LIGHT_FADE:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         /* fall through */
     case FILL_TEXTURE_FADE:
     case FILL_TEXTURE2_FADE:
@@ -344,10 +339,7 @@ void fill_rows(int rows)
         break;
     case FILL_TEXTURE_LIGHT:
     case FILL_TEXTURE2_LIGHT:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         g_span_du = g_fill_cur->u_dx.f.lo;
         g_span_dv = g_fill_cur->v_dx.f.lo;
         g_span_dv_hi = g_fill_cur->v_dx.f.hi;
@@ -375,10 +367,7 @@ void fill_rows(int rows)
             idx++;
         /* fall through */
     case FILL_SMOOTH:
-        g_span_dlight_hi = g_fill_cur->light_dx.hi;
-        g_span_dlight_lo = g_fill_cur->light_dx.lo;
-        if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
-            idx += 2;
+        SPAN_LIGHT_STEP();
         break;
     case FILL_FLAT:
     case FILL_VERTEX_LIGHTS:

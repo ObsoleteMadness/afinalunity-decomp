@@ -495,9 +495,9 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     scanner_add_message(g_scanner_channel, "Warp reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
-      unit = &ship_ptr->units[34];
+      unit = &ship_ptr->units[ENT_WARP_CORE];
     } else {
-      unit = &ship_ptr->units[19];
+      unit = &ship_ptr->units[SHIP_WARP_CORE];
     }
     unit->power = 0;
     unit->power_setting = 0;
@@ -514,9 +514,9 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
-      unit = &ship_ptr->units[33];
+      unit = &ship_ptr->units[ENT_FUSION_REACTOR];
     } else {
-      unit = &ship_ptr->units[18];
+      unit = &ship_ptr->units[SHIP_FUSION_REACTOR];
     }
     unit->power = 0;
     unit->power_setting = 0;
@@ -741,20 +741,20 @@ int damage_propulsion_rating(SHIPUNIT *ship_ptr)
     ship_ptr = g_player_ship;
   }
   if (ship_ptr == g_player_ship) {
-    reactor_a = damage_unit_power_percent(&ship_ptr->units[34]);
+    reactor_a = damage_unit_power_percent(&ship_ptr->units[ENT_WARP_CORE]);
     reactor_a += (reactor_a >> 2) + (reactor_a >> 3);
-    control_a = damage_unit_power_percent(&ship_ptr->units[27]);
-    control_b = damage_unit_power_percent(&ship_ptr->units[28]);
-    reactor_b = damage_unit_power_percent(&ship_ptr->units[33]);
+    control_a = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_WARP]);
+    control_b = damage_unit_power_percent(&ship_ptr->units[ENT_STARBOARD_WARP]);
+    reactor_b = damage_unit_power_percent(&ship_ptr->units[ENT_FUSION_REACTOR]);
     reactor_b += (reactor_b >> 2) + (reactor_b >> 3);
-    engine_a = damage_unit_power_percent(&ship_ptr->units[29]);
-    engine_b = damage_unit_power_percent(&ship_ptr->units[30]);
-    engine_c = damage_unit_power_percent(&ship_ptr->units[31]);
+    engine_a = damage_unit_power_percent(&ship_ptr->units[ENT_MAIN_IMPULSE]);
+    engine_b = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_IMPULSE]);
+    engine_c = damage_unit_power_percent(&ship_ptr->units[ENT_STARBOARD_IMPULSE]);
   } else {
-    engine_a = engine_b = engine_c = damage_unit_power_percent(&ship_ptr->units[16]);
-    control_a = control_b = damage_unit_power_percent(&ship_ptr->units[15]);
-    reactor_b = damage_unit_power_percent(&ship_ptr->units[18]);
-    reactor_a = damage_unit_power_percent(&ship_ptr->units[19]);
+    engine_a = engine_b = engine_c = damage_unit_power_percent(&ship_ptr->units[SHIP_IMPULSE]);
+    control_a = control_b = damage_unit_power_percent(&ship_ptr->units[SHIP_WARP]);
+    reactor_b = damage_unit_power_percent(&ship_ptr->units[SHIP_FUSION_REACTOR]);
+    reactor_a = damage_unit_power_percent(&ship_ptr->units[SHIP_WARP_CORE]);
   }
   base_rating = ((control_a + control_b >> 1) * reactor_a) / 100;
   base_rating = DMG_MIN(base_rating, 100);
@@ -776,12 +776,12 @@ int damage_shield_rating(SHIPUNIT *ship_ptr)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  rating = damage_unit_power_percent(&ship_ptr->units[9]);
+  rating = damage_unit_power_percent(&ship_ptr->units[ENT_LONG_RANGE_SENSOR]);
   rating <<= 2;
-  rating += damage_unit_power_percent(&ship_ptr->units[8]);
-  rating += damage_unit_power_percent(&ship_ptr->units[10]);
-  rating += damage_unit_power_percent(&ship_ptr->units[11]);
-  rating += damage_unit_power_percent(&ship_ptr->units[12]);
+  rating += damage_unit_power_percent(&ship_ptr->units[ENT_LATERAL_SENSOR]);
+  rating += damage_unit_power_percent(&ship_ptr->units[ENT_HULL_LATERAL_SENSOR]);
+  rating += damage_unit_power_percent(&ship_ptr->units[ENT_LOWER_PLATFORM_SENSOR]);
+  rating += damage_unit_power_percent(&ship_ptr->units[ENT_AFT_LATERAL_SENSOR]);
   rating >>= 3;
   return rating;
 }
@@ -798,9 +798,9 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  u_a = damage_unit_power_percent(&ship_ptr->units[24]);
-  u_b = damage_unit_power_percent(&ship_ptr->units[25]);
-  u_c = damage_unit_power_percent(&ship_ptr->units[26]);
+  u_a = damage_unit_power_percent(&ship_ptr->units[ENT_ENGINEERING_COMPUTER]);
+  u_b = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_COMPUTER]);
+  u_c = damage_unit_power_percent(&ship_ptr->units[ENT_STARBOARD_COMPUTER]);
   return DMG_MAX(DMG_MAX(u_a, u_b), u_c);
 }
 

@@ -441,7 +441,7 @@ void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
     util_free(this->path->waypoints);
     util_free(this->path);
   }
-  this->path = (SpritePath *)util_alloc_zeroed(0x20,"..\\lib\\sprite.cpp",0x1ae);
+  this->path = (SpritePath *)util_alloc_zeroed(sizeof(SpritePath),"..\\lib\\sprite.cpp",0x1ae);
   path = this->path;
   path->x = this->x - SPRITE_SCALE(this, this->offset_x);
   path->y = this->y - SPRITE_SCALE(this, this->offset_y);

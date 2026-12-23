@@ -79,7 +79,7 @@ extern byte g_tex_ship_table;  /**< DOS 0x167b08 */
 /** Game-clock deadline of the first HUD flash. [inf] (DOS 0x210f20) */
 extern int g_grid_static_deadline;  /**< DOS 0x210f20 */
 
-/** Power percentage from ship_units08_12_percent(0). [inf] (DOS 0x167ae0) */
+/** Power percentage from ship_sensors_percent(0). [inf] (DOS 0x167ae0) */
 extern int g_tex_power_percent;  /**< DOS 0x167ae0 */
 
 /** Flag cleared when flash A ends. [inf] (DOS 0x167ae4) */
@@ -316,7 +316,7 @@ Bitmap *texture_load_file(char *file)
     error = image_read_pcx(&image);
   }
   if (error == 0) {
-    texture = (Bitmap *)mem_alloc(0x1c,file,"..\\space\\texture.cpp",0x94);
+    texture = (Bitmap *)mem_alloc(sizeof(Bitmap),file,"..\\space\\texture.cpp",0x94);
     if (texture == 0) {
       mem_free((int)image.palette,"..\\space\\texture.cpp",0x98);
       return 0;
@@ -414,7 +414,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
     return 0;
   }
-  anim = (AnimTexture *)mem_alloc(0x20, (const char *)tag, "..\\space\\texture.cpp", 0x16a);
+  anim = (AnimTexture *)mem_alloc(sizeof(AnimTexture), (const char *)tag, "..\\space\\texture.cpp", 0x16a);
   if (sprt->packed) {
     anim->pixels = mem_alloc(sprt->width * sprt->height + 0x14, "expand", "..\\space\\texture.cpp", 0x16e);
     anim->packed = 1;
@@ -426,7 +426,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
     mono_print("Could not create ANIMTEXTURE struct! \n");
     return 0;
   }
-  anim->bitmap = (Bitmap *)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
+  anim->bitmap = (Bitmap *)mem_alloc(sizeof(Bitmap), (const char *)tag, "..\\space\\texture.cpp", 0x17d);
   if (anim->bitmap == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
     mem_free((int)anim, "..\\space\\texture.cpp", 0x182);
@@ -561,7 +561,7 @@ void texture_grid_draw(void)
     g_grid_static_deadline = g_game_clock;
   }
   if (g_grid_static_deadline < (int)g_game_clock) {
-    g_tex_power_percent = ship_units08_12_percent(0);
+    g_tex_power_percent = ship_sensors_percent(0);
     if ((int)g_tex_power_percent > 0x4b) {
       g_tex_power_percent = 100;
     }

@@ -1661,13 +1661,13 @@ c065c	inverse_build	3d/palette.c
 6f793	damage_play_unit_alert	engineer/damage.cpp	
 6f8d1	damage_shield_power_percent	engineer/damage.cpp	
 6f99f	damage_reactor_power_percent	engineer/damage.cpp	
-6fa2b	ship_units08_11_percent	engineer/gl.cpp	
-6facf	ship_units15_16_percent	engineer/gl.cpp	
+6fa2b	other_ship_weapons_percent	engineer/gl.cpp	
+6facf	other_ship_engines_percent	engineer/gl.cpp	
 6fb43	ship_shield_percent	engineer/gl.cpp	
 6fc4f	ship_power_percent	engineer/gl.cpp	
 6fce9	ship_weapons_percent	engineer/gl.cpp	
 6fdcb	ship_engines_percent	engineer/gl.cpp	
-6fe95	ship_units08_12_percent	engineer/gl.cpp	
+6fe95	ship_sensors_percent	engineer/gl.cpp	
 6ff5f	ship_total_power_percent	engineer/gl.cpp	
 6fffb	ship_set_power_requests	engineer/gl.cpp	
 70173	gl_reset_all_damage	engineer/gl.cpp	

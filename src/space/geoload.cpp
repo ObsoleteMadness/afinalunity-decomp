@@ -219,7 +219,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     strcat(default_tactics,".bin");
     tactics_filename = default_tactics;
   }
-  entity = (CombatShip *)(mem_alloc(0x7ec,"ENTITY","..\\space\\geoload.cpp",0x18b));
+  entity = (CombatShip *)(mem_alloc(sizeof(CombatShip),"ENTITY","..\\space\\geoload.cpp",0x18b));
   if (entity == (CombatShip *)(char *)0x0) {
     mono_print("%s\n","Could not create entity.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x18c);
@@ -760,8 +760,8 @@ ShipBillboard *geoload_base_name(char *name)
   signed char model_file [16];
   signed char material_file [16];
   ShipBillboard *board;
-  int *node;
-  int *model;
+  ObjectRec *levels;
+  Model *model;
   
   if (crt_strcmp(name,"bboard") == 0) {
     mono_print("base_name\n");
@@ -772,14 +772,14 @@ ShipBillboard *geoload_base_name(char *name)
   strcpy(model_file,name);
   strcat(material_file,".mtl");
   strcat(model_file,".3dv");
-  board = (ShipBillboard *)mem_alloc(0xb4,"board","..\\space\\geoload.cpp",0x48a);
+  board = (ShipBillboard *)mem_alloc(sizeof(ShipBillboard),"board","..\\space\\geoload.cpp",0x48a);
   if (board == 0x0) {
     mono_print("%s\n","Could not create entity.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x48c);
     sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
   }
   board->object = (Object3D *)((int)board + 0x34);
-  model = (int *)(model_load((char *)model_file));
+  model = (Model *)model_load((char *)model_file);
   if (model == 0x0) {
     mem_free((int)board,"..\\space\\geoload.cpp",0x494);
     lib3d_shutdown();
@@ -787,14 +787,14 @@ ShipBillboard *geoload_base_name(char *name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x496);
     sttng_fatal_error(0,"Can not load object file!",config_error_exit_code());
   }
-  node = (int *)(mem_alloc(0x68,"OBJLIST","..\\space\\geoload.cpp",0x49b));
-  *node = 0x3e800;
-  node[1] = 0x300;
-  node[2] = (int)(model);
-  node[0xd] = 0;
-  node[0xe] = 0;
-  node[0xf] = (int)(model);
-  board->object->lods = (ObjectRec *)node;
+  levels = (ObjectRec *)(mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\geoload.cpp",0x49b));
+  levels->distance = 0x3e800;
+  levels->draw_flags = 0x300;
+  levels->model = model;
+  levels[1].distance = 0;
+  levels[1].draw_flags = 0;
+  levels[1].model = model;
+  board->object->lods = levels;
   board->source = 0;
   board->animation = 0;
   material_load(board->object->lods->model,(char *)material_file);
@@ -837,7 +837,7 @@ void geoload_create_combat(void)
   if (g_combat_state != 0x0) {
     mem_free((int)g_combat_state,"..\\space\\geoload.cpp",0x4e9);
   }
-  g_combat_state = (Combat *)(mem_alloc(0x40,"combat","..\\space\\geoload.cpp",0x4eb));
+  g_combat_state = (Combat *)(mem_alloc(sizeof(Combat),"combat","..\\space\\geoload.cpp",0x4eb));
   if (g_combat_state == 0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4ec);

@@ -567,6 +567,11 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 #define combat_panel_pages ((Panel *)((*(int *)&g_space_env) + 0x14))
 
+/** Gives a panel button its two pictures: numbers in the combat art file, released and pressed. */
+#define SET_BUTTON_ART(button, up, down) \
+  g_space_env->button.image = g_space_env->art[up]; \
+  g_space_env->button.pressed_image = g_space_env->art[down]
+
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
  */
@@ -606,76 +611,41 @@ bool spcutil_init_panels(void)
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
-  g_space_env->buttons[0].image = g_space_env->art[41];
-  g_space_env->buttons[0].pressed_image = g_space_env->art[40];
-  g_space_env->buttons[1].image = g_space_env->art[43];
-  g_space_env->buttons[1].pressed_image = g_space_env->art[42];
-  g_space_env->buttons[27].image = g_space_env->art[45];
-  g_space_env->buttons[27].pressed_image = g_space_env->art[44];
-  g_space_env->buttons[2].image = g_space_env->art[52];
-  g_space_env->buttons[2].pressed_image = g_space_env->art[53];
-  g_space_env->buttons[3].image = g_space_env->art[54];
-  g_space_env->buttons[3].pressed_image = g_space_env->art[55];
-  g_space_env->buttons[4].image = g_space_env->art[18];
-  g_space_env->buttons[4].pressed_image = g_space_env->art[19];
-  g_space_env->buttons[5].image = g_space_env->art[36];
-  g_space_env->buttons[5].pressed_image = g_space_env->art[37];
-  g_space_env->buttons[6].image = g_space_env->art[20];
-  g_space_env->buttons[6].pressed_image = g_space_env->art[21];
-  g_space_env->buttons[7].image = g_space_env->art[22];
-  g_space_env->buttons[7].pressed_image = g_space_env->art[23];
-  g_space_env->buttons[8].image = g_space_env->art[24];
-  g_space_env->buttons[8].pressed_image = g_space_env->art[25];
-  g_space_env->buttons[9].image = g_space_env->art[26];
-  g_space_env->buttons[9].pressed_image = g_space_env->art[27];
-  g_space_env->buttons[10].image = g_space_env->art[28];
-  g_space_env->buttons[10].pressed_image = g_space_env->art[29];
-  g_space_env->buttons[11].image = g_space_env->art[30];
-  g_space_env->buttons[11].pressed_image = g_space_env->art[31];
-  g_space_env->buttons[12].image = g_space_env->art[32];
-  g_space_env->buttons[12].pressed_image = g_space_env->art[33];
-  g_space_env->buttons[13].image = g_space_env->art[34];
-  g_space_env->buttons[13].pressed_image = g_space_env->art[35];
-  g_space_env->buttons[14].image = g_space_env->art[82];
-  g_space_env->buttons[14].pressed_image = g_space_env->art[81];
-  g_space_env->buttons[15].image = g_space_env->art[60];
-  g_space_env->buttons[15].pressed_image = g_space_env->art[59];
-  g_space_env->buttons[16].image = g_space_env->art[62];
-  g_space_env->buttons[16].pressed_image = g_space_env->art[61];
-  g_space_env->buttons[17].image = g_space_env->art[38];
-  g_space_env->buttons[17].pressed_image = g_space_env->art[39];
-  g_space_env->buttons[18].image = g_space_env->art[7];
-  g_space_env->buttons[18].pressed_image = g_space_env->art[10];
-  g_space_env->buttons[19].image = g_space_env->art[8];
-  g_space_env->buttons[19].pressed_image = g_space_env->art[11];
-  g_space_env->buttons[20].image = g_space_env->art[9];
-  g_space_env->buttons[20].pressed_image = g_space_env->art[12];
-  g_space_env->buttons[21].image = g_space_env->art[5];
-  g_space_env->buttons[21].pressed_image = g_space_env->art[3];
-  g_space_env->buttons[22].image = g_space_env->art[6];
-  g_space_env->buttons[22].pressed_image = g_space_env->art[4];
-  g_space_env->buttons[23].image = g_space_env->art[65];
-  g_space_env->buttons[23].pressed_image = g_space_env->art[64];
-  g_space_env->buttons[24].image = g_space_env->art[84];
-  g_space_env->buttons[24].pressed_image = g_space_env->art[83];
-  g_space_env->buttons[25].image = g_space_env->art[102];
-  g_space_env->buttons[25].pressed_image = g_space_env->art[103];
-  g_space_env->buttons[26].image = g_space_env->art[104];
-  g_space_env->buttons[26].pressed_image = g_space_env->art[105];
-  g_space_env->text_buttons[0].image = g_space_env->art[112];
-  g_space_env->text_buttons[0].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[1].image = g_space_env->art[112];
-  g_space_env->text_buttons[1].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[2].image = g_space_env->art[112];
-  g_space_env->text_buttons[2].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[3].image = g_space_env->art[112];
-  g_space_env->text_buttons[3].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[4].image = g_space_env->art[112];
-  g_space_env->text_buttons[4].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[5].image = g_space_env->art[112];
-  g_space_env->text_buttons[5].pressed_image = g_space_env->art[111];
-  g_space_env->text_buttons[6].image = g_space_env->art[112];
-  g_space_env->text_buttons[6].pressed_image = g_space_env->art[111];
+  SET_BUTTON_ART(buttons[0], 41, 40);
+  SET_BUTTON_ART(buttons[1], 43, 42);
+  SET_BUTTON_ART(buttons[27], 45, 44);
+  SET_BUTTON_ART(buttons[2], 52, 53);
+  SET_BUTTON_ART(buttons[3], 54, 55);
+  SET_BUTTON_ART(buttons[4], 18, 19);
+  SET_BUTTON_ART(buttons[5], 36, 37);
+  SET_BUTTON_ART(buttons[6], 20, 21);
+  SET_BUTTON_ART(buttons[7], 22, 23);
+  SET_BUTTON_ART(buttons[8], 24, 25);
+  SET_BUTTON_ART(buttons[9], 26, 27);
+  SET_BUTTON_ART(buttons[10], 28, 29);
+  SET_BUTTON_ART(buttons[11], 30, 31);
+  SET_BUTTON_ART(buttons[12], 32, 33);
+  SET_BUTTON_ART(buttons[13], 34, 35);
+  SET_BUTTON_ART(buttons[14], 82, 81);
+  SET_BUTTON_ART(buttons[15], 60, 59);
+  SET_BUTTON_ART(buttons[16], 62, 61);
+  SET_BUTTON_ART(buttons[17], 38, 39);
+  SET_BUTTON_ART(buttons[18], 7, 10);
+  SET_BUTTON_ART(buttons[19], 8, 11);
+  SET_BUTTON_ART(buttons[20], 9, 12);
+  SET_BUTTON_ART(buttons[21], 5, 3);
+  SET_BUTTON_ART(buttons[22], 6, 4);
+  SET_BUTTON_ART(buttons[23], 65, 64);
+  SET_BUTTON_ART(buttons[24], 84, 83);
+  SET_BUTTON_ART(buttons[25], 102, 103);
+  SET_BUTTON_ART(buttons[26], 104, 105);
+  SET_BUTTON_ART(text_buttons[0], 112, 111);
+  SET_BUTTON_ART(text_buttons[1], 112, 111);
+  SET_BUTTON_ART(text_buttons[2], 112, 111);
+  SET_BUTTON_ART(text_buttons[3], 112, 111);
+  SET_BUTTON_ART(text_buttons[4], 112, 111);
+  SET_BUTTON_ART(text_buttons[5], 112, 111);
+  SET_BUTTON_ART(text_buttons[6], 112, 111);
   g_space_env->tabs[0].lit_image = g_space_env->art[73];
   g_space_env->tabs[0].unlit_image = g_space_env->art[72];
   g_space_env->tabs[0].panel = 0;

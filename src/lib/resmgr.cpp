@@ -51,6 +51,11 @@ extern int g_bg_remaining;  /**< DOS 0x18ee6c */
 extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 #define g_clock_signed    (*(int *)&g_game_clock)
 
+/** Registers a directory of the CD or the installation under a number of LooseFileDir. */
+#define REGISTER_DIRECTORY(root, name, id) \
+  crt_sprintf(path_buf, "%s" name "\\", &root); \
+  newwins_register_directory(path_buf, id)
+
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
  *  @note [asm] DOS VA 0x20fb9, 1500 bytes. */
 void resmgr_init(void *cache_entries)
@@ -63,66 +68,36 @@ void resmgr_init(void *cache_entries)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
-  crt_sprintf(path_buf, "%sMISC\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x21);
-  crt_sprintf(path_buf, "%sVOICE\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x22);
-  crt_sprintf(path_buf, "%sSCR\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x25);
-  crt_sprintf(path_buf, "%sBST\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x26);
-  crt_sprintf(path_buf, "%sVOICE.0\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x28);
-  crt_sprintf(path_buf, "%sVOICE.1\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x29);
-  crt_sprintf(path_buf, "%sVOICE.2\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2a);
-  crt_sprintf(path_buf, "%sVOICE.3\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2b);
-  crt_sprintf(path_buf, "%sVOICE.4\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2c);
-  crt_sprintf(path_buf, "%sVOICE.5\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2d);
-  crt_sprintf(path_buf, "%sVOICE.6\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2e);
-  crt_sprintf(path_buf, "%sVOICE.7\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x2f);
-  crt_sprintf(path_buf, "%sVOICE.8\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x30);
-  crt_sprintf(path_buf, "%sVOICE.f\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x31);
-  crt_sprintf(path_buf, "%sVOICE.9\\", &g_cd_path);
-  newwins_register_directory(path_buf, 0x32);
-  crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x41);
-  crt_sprintf(path_buf, "%sVOICE\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x42);
-  crt_sprintf(path_buf, "%sSCR\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x45);
-  crt_sprintf(path_buf, "%sBST\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x46);
-  crt_sprintf(path_buf, "%sVOICE.0\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x50);
-  crt_sprintf(path_buf, "%sVOICE.1\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x51);
-  crt_sprintf(path_buf, "%sVOICE.2\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x52);
-  crt_sprintf(path_buf, "%sVOICE.3\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x53);
-  crt_sprintf(path_buf, "%sVOICE.4\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x54);
-  crt_sprintf(path_buf, "%sVOICE.5\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x55);
-  crt_sprintf(path_buf, "%sVOICE.6\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x56);
-  crt_sprintf(path_buf, "%sVOICE.7\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x57);
-  crt_sprintf(path_buf, "%sVOICE.8\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x58);
-  crt_sprintf(path_buf, "%sVOICE.f\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x59);
-  crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
-  newwins_register_directory(path_buf, 0x5a);
+  REGISTER_DIRECTORY(g_cd_path, "MISC", 0x21);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE", 0x22);
+  REGISTER_DIRECTORY(g_cd_path, "SCR", 0x25);
+  REGISTER_DIRECTORY(g_cd_path, "BST", 0x26);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.0", 0x28);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.1", 0x29);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.2", 0x2a);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.3", 0x2b);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.4", 0x2c);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.5", 0x2d);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.6", 0x2e);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.7", 0x2f);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.8", 0x30);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.f", 0x31);
+  REGISTER_DIRECTORY(g_cd_path, "VOICE.9", 0x32);
+  REGISTER_DIRECTORY(g_install_path, "MISC", 0x41);
+  REGISTER_DIRECTORY(g_install_path, "VOICE", 0x42);
+  REGISTER_DIRECTORY(g_install_path, "SCR", 0x45);
+  REGISTER_DIRECTORY(g_install_path, "BST", 0x46);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.0", 0x50);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.1", 0x51);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.2", 0x52);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.3", 0x53);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.4", 0x54);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.5", 0x55);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.6", 0x56);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.7", 0x57);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.8", 0x58);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.f", 0x59);
+  REGISTER_DIRECTORY(g_install_path, "VOICE.9", 0x5a);
   newwins_register_directory((char *)&g_cd_path, 0x20);
   newwins_register_directory((char *)&g_install_path, 0x40);
 }

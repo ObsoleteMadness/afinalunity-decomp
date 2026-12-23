@@ -164,7 +164,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
       text = converse_replay_text(g_tricord_scroll);
       if (text == 0x0) {
         g_tricord_last_index = 0;
-        g_tricord_topics = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
+        g_tricord_topics = (Doab *)(mem_alloc(sizeof(Doab),"doab","..\\objects\\tricord.cpp",0x89));
         g_tricord_topics->text = (int)util_strdup("No available conversations.");
         *(int *)&g_tricord_topics->next = 0;
       }

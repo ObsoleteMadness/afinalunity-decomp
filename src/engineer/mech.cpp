@@ -150,7 +150,7 @@ EngEnv * mech_engineering_create(void)
 {
   EngEnv *env;
   
-  env = (EngEnv *)(mem_alloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
+  env = (EngEnv *)(mem_alloc(sizeof(EngEnv),"EngEnv","..\\engineer\\mech.cpp",0x143));
   if (env == 0x0) {
     mono_print("%s\n","Could not create the engineering structure.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x146);
@@ -1133,7 +1133,7 @@ int mech_check_game_over(int code)
     g_reactor_warning_active = 1;
   }
   if (g_player_ship != 0) {
-    if (g_player_ship->units[23].power <= 0) {
+    if (g_player_ship->units[ENT_LIFE_SUPPORT].power <= 0) {
       code = 0x1fe;
       g_reactor_warning_active = 1;
     }

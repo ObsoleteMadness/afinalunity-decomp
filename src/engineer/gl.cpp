@@ -82,41 +82,39 @@ void gl_palette_queue_init(void);
 extern const byte enterprise_unit_defaults[35 * 0x9c];  /**< DOS 0x162a28 */
 extern const byte other_ship_unit_defaults[20 * 0x9c];  /**< DOS 0x163f7c */
 
-/** Percent of units 8-11: their power (+0x30) against their maximum (+0x38).
+/** Start and continue the sums of the power and the greatest power of some units. */
+#define FIRST_POWER(unit) power = units[unit].power; maximum = units[unit].max_power
+#define ADD_POWER(unit) power += units[unit].power; maximum += units[unit].max_power
+
+/** Another ship's phasers and torpedoes in percent: their power (+0x30) against their maximum (+0x38).
  *  @note DOS VA 0x6fa2b [asm]. */
-int ship_units08_11_percent(SHIPUNIT *ship)
+int other_ship_weapons_percent(SHIPUNIT *ship)
 {
   EngineeringUnit *units;
   int power;
   int maximum;
 
   units = ship->units;
-  power = units[8].power;
-  maximum = units[8].max_power;
-  power += units[9].power;
-  maximum += units[9].max_power;
-  power += units[10].power;
-  maximum += units[10].max_power;
-  power += units[11].power;
-  maximum += units[11].max_power;
+  FIRST_POWER(SHIP_FORE_PHASERS);
+  ADD_POWER(SHIP_AFT_PHASERS);
+  ADD_POWER(SHIP_FORE_TORPEDO);
+  ADD_POWER(SHIP_AFT_TORPEDO);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
 }
 
-/** Percent of units 15-16: their power (+0x30) against their maximum (+0x38).
+/** Another ship's warp and impulse engines in percent: their power (+0x30) against their maximum (+0x38).
  *  @note DOS VA 0x6facf [asm]. */
-int ship_units15_16_percent(SHIPUNIT *ship)
+int other_ship_engines_percent(SHIPUNIT *ship)
 {
   EngineeringUnit *units;
   int power;
   int maximum;
 
   units = ship->units;
-  power = units[15].power;
-  maximum = units[15].max_power;
-  power += units[16].power;
-  maximum += units[16].max_power;
+  FIRST_POWER(SHIP_WARP);
+  ADD_POWER(SHIP_IMPULSE);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
@@ -135,20 +133,13 @@ int ship_shield_percent(SHIPUNIT *ship)
   units = ship->units;
   power = units->power;
   maximum = units->max_power;
-  power += units[6].power;
-  maximum += units[6].max_power;
-  power += units[1].power;
-  maximum += units[1].max_power;
-  power += units[7].power;
-  maximum += units[7].max_power;
-  power += units[2].power;
-  maximum += units[2].max_power;
-  power += units[4].power;
-  maximum += units[4].max_power;
-  power += units[5].power;
-  maximum += units[5].max_power;
-  power += units[3].power;
-  maximum += units[3].max_power;
+  ADD_POWER(ENT_DORSAL_AFT_SHIELD);
+  ADD_POWER(ENT_VENTRAL_FORE_SHIELD);
+  ADD_POWER(ENT_VENTRAL_AFT_SHIELD);
+  ADD_POWER(ENT_NACELLE_PORT_SHIELD);
+  ADD_POWER(ENT_NACELLE_STARBOARD_SHIELD);
+  ADD_POWER(ENT_HULL_SHIELD);
+  ADD_POWER(ENT_LATERAL_SHIELD);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
@@ -165,12 +156,9 @@ int ship_power_percent(SHIPUNIT *ship)
   if (ship == 0)
     ship = g_player_ship;
   units = ship->units;
-  power = units[32].power;
-  maximum = units[32].max_power;
-  power += units[33].power;
-  maximum += units[33].max_power;
-  power += units[34].power;
-  maximum += units[34].max_power;
+  FIRST_POWER(ENT_POWER_GRID);
+  ADD_POWER(ENT_FUSION_REACTOR);
+  ADD_POWER(ENT_WARP_CORE);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
@@ -187,18 +175,12 @@ int ship_weapons_percent(SHIPUNIT *ship)
   if (ship == 0)
     ship = g_player_ship;
   units = ship->units;
-  power = units[13].power;
-  maximum = units[13].max_power;
-  power += units[14].power;
-  maximum += units[14].max_power;
-  power += units[15].power;
-  maximum += units[15].max_power;
-  power += units[16].power;
-  maximum += units[16].max_power;
-  power += units[17].power;
-  maximum += units[17].max_power;
-  power += units[18].power;
-  maximum += units[18].max_power;
+  FIRST_POWER(ENT_DORSAL_PHASERS);
+  ADD_POWER(ENT_VENTRAL_PHASERS);
+  ADD_POWER(ENT_FORE_PHASERS);
+  ADD_POWER(ENT_AFT_PHASERS);
+  ADD_POWER(ENT_PORT_PHASERS);
+  ADD_POWER(ENT_STARBOARD_PHASERS);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
@@ -215,24 +197,19 @@ int ship_engines_percent(SHIPUNIT *ship)
   if (ship == 0)
     ship = g_player_ship;
   units = ship->units;
-  power = units[27].power;
-  maximum = units[27].max_power;
-  power += units[28].power;
-  maximum += units[28].max_power;
-  power += units[29].power;
-  maximum += units[29].max_power;
-  power += units[30].power;
-  maximum += units[30].max_power;
-  power += units[31].power;
-  maximum += units[31].max_power;
+  FIRST_POWER(ENT_PORT_WARP);
+  ADD_POWER(ENT_STARBOARD_WARP);
+  ADD_POWER(ENT_MAIN_IMPULSE);
+  ADD_POWER(ENT_PORT_IMPULSE);
+  ADD_POWER(ENT_STARBOARD_IMPULSE);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
 }
 
-/** Percent of units 8-12: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
+/** The Enterprise's sensors in percent: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
  *  @note DOS VA 0x6fe95 [asm]. */
-int ship_units08_12_percent(SHIPUNIT *ship)
+int ship_sensors_percent(SHIPUNIT *ship)
 {
   EngineeringUnit *units;
   int power;
@@ -241,16 +218,11 @@ int ship_units08_12_percent(SHIPUNIT *ship)
   if (ship == 0)
     ship = g_player_ship;
   units = ship->units;
-  power = units[8].power;
-  maximum = units[8].max_power;
-  power += units[9].power;
-  maximum += units[9].max_power;
-  power += units[10].power;
-  maximum += units[10].max_power;
-  power += units[11].power;
-  maximum += units[11].max_power;
-  power += units[12].power;
-  maximum += units[12].max_power;
+  FIRST_POWER(ENT_LATERAL_SENSOR);
+  ADD_POWER(ENT_LONG_RANGE_SENSOR);
+  ADD_POWER(ENT_HULL_LATERAL_SENSOR);
+  ADD_POWER(ENT_LOWER_PLATFORM_SENSOR);
+  ADD_POWER(ENT_AFT_LATERAL_SENSOR);
   if (power == 0)
     return 0;
   return (float)power / maximum * 100.0;
@@ -426,7 +398,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       is_new = 0;
     }
     else {
-      self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
+      self = (SHIPUNIT *)(mem_alloc(sizeof(SHIPUNIT),"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
     }
     if (self == 0x0) {
       mono_print("%s\n","Could not create global enterprise system.");
@@ -436,7 +408,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->ship_class = 2;
     self->unit_count = 0x23;
     if (is_new) {
-      units = (EngineeringUnit *)mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
+      units = (EngineeringUnit *)mem_alloc(35 * sizeof(EngineeringUnit),"Units","..\\engineer\\gl.cpp",0xf9);
       if (units == 0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
@@ -448,13 +420,13 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     strcpy(self,"Enterprise");
   }
   else {
-    self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
+    self = (SHIPUNIT *)(mem_alloc(sizeof(SHIPUNIT),"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
     if (self == 0x0) {
       mono_print("%s\n","Could not create ship system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x106);
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
-    units = (EngineeringUnit *)mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
+    units = (EngineeringUnit *)mem_alloc(20 * sizeof(EngineeringUnit),"GenUnits","..\\engineer\\gl.cpp",0x108);
     if (units == 0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
@@ -568,6 +540,9 @@ void SHIPUNIT::free_systems()
 
 /** The n-th engineering unit of the ship: a table of 0x9c-byte SHIPUNIT records. */
 
+/** Appends one of the ship\'s units to the list being made (a unit starts with its name). */
+#define ADD_UNIT(unit) list = lists_append(list,units[unit].name)
+
 /** @brief Makes the eight lists of units that belong with this one [inf]; ships of kind 2 (or without a kind) get other sets than the rest.
  *  @relates SHIPUNIT
  *  @note DOS VA 0x70a96, 3258 bytes. */
@@ -579,158 +554,158 @@ void SHIPUNIT::build_zone_lists()
   units = this->units;
   if ((this->ship == 0) || (this->ship->ship_class == SHIP_ENTERPRISE)) {
     list = 0;
-    list = lists_append(list,units[22].name);
-    list = lists_append(list,units[8].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[19].name);
-    list = lists_append(list,units[0].name);
-    list = lists_append(list,units[25].name);
-    list = lists_append(list,units[26].name);
-    list = lists_append(list,units[32].name);
-    list = lists_append(list,units[33].name);
-    list = lists_append(list,units[34].name);
-    list = lists_append(list,units[23].name);
+    ADD_UNIT(ENT_FORE_TRACTOR);
+    ADD_UNIT(ENT_LATERAL_SENSOR);
+    ADD_UNIT(ENT_DORSAL_PHASERS);
+    ADD_UNIT(ENT_FORE_PHASERS);
+    ADD_UNIT(ENT_FORE_TORPEDO);
+    ADD_UNIT(ENT_DORSAL_FORE_SHIELD);
+    ADD_UNIT(ENT_PORT_COMPUTER);
+    ADD_UNIT(ENT_STARBOARD_COMPUTER);
+    ADD_UNIT(ENT_POWER_GRID);
+    ADD_UNIT(ENT_FUSION_REACTOR);
+    ADD_UNIT(ENT_WARP_CORE);
+    ADD_UNIT(ENT_LIFE_SUPPORT);
     this->zones[0] = list;
     list = 0;
-    list = lists_append(list,units[8].name);
-    list = lists_append(list,units[29].name);
-    list = lists_append(list,units[30].name);
-    list = lists_append(list,units[31].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[20].name);
-    list = lists_append(list,units[25].name);
-    list = lists_append(list,units[26].name);
-    list = lists_append(list,units[32].name);
-    list = lists_append(list,units[33].name);
-    list = lists_append(list,units[34].name);
-    list = lists_append(list,units[23].name);
+    ADD_UNIT(ENT_LATERAL_SENSOR);
+    ADD_UNIT(ENT_MAIN_IMPULSE);
+    ADD_UNIT(ENT_PORT_IMPULSE);
+    ADD_UNIT(ENT_STARBOARD_IMPULSE);
+    ADD_UNIT(ENT_DORSAL_PHASERS);
+    ADD_UNIT(ENT_AFT_PHASERS);
+    ADD_UNIT(ENT_AFT_TORPEDO);
+    ADD_UNIT(ENT_PORT_COMPUTER);
+    ADD_UNIT(ENT_STARBOARD_COMPUTER);
+    ADD_UNIT(ENT_POWER_GRID);
+    ADD_UNIT(ENT_FUSION_REACTOR);
+    ADD_UNIT(ENT_WARP_CORE);
+    ADD_UNIT(ENT_LIFE_SUPPORT);
     this->zones[6] = list;
     list = 0;
-    list = lists_append(list,units[1].name);
-    list = lists_append(list,units[21].name);
-    list = lists_append(list,units[9].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[19].name);
-    list = lists_append(list,units[25].name);
-    list = lists_append(list,units[26].name);
-    list = lists_append(list,units[32].name);
-    list = lists_append(list,units[33].name);
-    list = lists_append(list,units[34].name);
-    list = lists_append(list,units[23].name);
+    ADD_UNIT(ENT_VENTRAL_FORE_SHIELD);
+    ADD_UNIT(ENT_MAIN_TRACTOR);
+    ADD_UNIT(ENT_LONG_RANGE_SENSOR);
+    ADD_UNIT(ENT_VENTRAL_PHASERS);
+    ADD_UNIT(ENT_FORE_PHASERS);
+    ADD_UNIT(ENT_FORE_TORPEDO);
+    ADD_UNIT(ENT_PORT_COMPUTER);
+    ADD_UNIT(ENT_STARBOARD_COMPUTER);
+    ADD_UNIT(ENT_POWER_GRID);
+    ADD_UNIT(ENT_FUSION_REACTOR);
+    ADD_UNIT(ENT_WARP_CORE);
+    ADD_UNIT(ENT_LIFE_SUPPORT);
     this->zones[1] = list;
     list = 0;
-    list = lists_append(list,units[7].name);
-    list = lists_append(list,units[9].name);
-    list = lists_append(list,units[20].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[25].name);
-    list = lists_append(list,units[26].name);
-    list = lists_append(list,units[32].name);
-    list = lists_append(list,units[33].name);
-    list = lists_append(list,units[34].name);
-    list = lists_append(list,units[23].name);
+    ADD_UNIT(ENT_VENTRAL_AFT_SHIELD);
+    ADD_UNIT(ENT_LONG_RANGE_SENSOR);
+    ADD_UNIT(ENT_AFT_TORPEDO);
+    ADD_UNIT(ENT_AFT_PHASERS);
+    ADD_UNIT(ENT_PORT_COMPUTER);
+    ADD_UNIT(ENT_STARBOARD_COMPUTER);
+    ADD_UNIT(ENT_POWER_GRID);
+    ADD_UNIT(ENT_FUSION_REACTOR);
+    ADD_UNIT(ENT_WARP_CORE);
+    ADD_UNIT(ENT_LIFE_SUPPORT);
     this->zones[7] = list;
     list = 0;
-    list = lists_append(list,units[2].name);
-    list = lists_append(list,units[27].name);
-    list = lists_append(list,units[17].name);
-    list = lists_append(list,units[25].name);
-    list = lists_append(list,units[24].name);
-    list = lists_append(list,units[10].name);
+    ADD_UNIT(ENT_NACELLE_PORT_SHIELD);
+    ADD_UNIT(ENT_PORT_WARP);
+    ADD_UNIT(ENT_PORT_PHASERS);
+    ADD_UNIT(ENT_PORT_COMPUTER);
+    ADD_UNIT(ENT_ENGINEERING_COMPUTER);
+    ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
     this->zones[2] = list;
     list = 0;
-    list = lists_append(list,units[4].name);
-    list = lists_append(list,units[28].name);
-    list = lists_append(list,units[18].name);
-    list = lists_append(list,units[26].name);
-    list = lists_append(list,units[24].name);
-    list = lists_append(list,units[10].name);
+    ADD_UNIT(ENT_NACELLE_STARBOARD_SHIELD);
+    ADD_UNIT(ENT_STARBOARD_WARP);
+    ADD_UNIT(ENT_STARBOARD_PHASERS);
+    ADD_UNIT(ENT_STARBOARD_COMPUTER);
+    ADD_UNIT(ENT_ENGINEERING_COMPUTER);
+    ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
     this->zones[4] = list;
     list = 0;
-    list = lists_append(list,units[5].name);
-    list = lists_append(list,units[10].name);
-    list = lists_append(list,units[11].name);
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[21].name);
-    list = lists_append(list,units[24].name);
-    list = lists_append(list,units[33].name);
-    list = lists_append(list,units[34].name);
-    list = lists_append(list,units[23].name);
+    ADD_UNIT(ENT_HULL_SHIELD);
+    ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
+    ADD_UNIT(ENT_LOWER_PLATFORM_SENSOR);
+    ADD_UNIT(ENT_AFT_LATERAL_SENSOR);
+    ADD_UNIT(ENT_MAIN_TRACTOR);
+    ADD_UNIT(ENT_ENGINEERING_COMPUTER);
+    ADD_UNIT(ENT_FUSION_REACTOR);
+    ADD_UNIT(ENT_WARP_CORE);
+    ADD_UNIT(ENT_LIFE_SUPPORT);
     this->zones[5] = list;
     list = 0;
-    list = lists_append(list,units[3].name);
-    list = lists_append(list,units[8].name);
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[20].name);
-    list = lists_append(list,units[32].name);
+    ADD_UNIT(ENT_LATERAL_SHIELD);
+    ADD_UNIT(ENT_LATERAL_SENSOR);
+    ADD_UNIT(ENT_AFT_LATERAL_SENSOR);
+    ADD_UNIT(ENT_AFT_PHASERS);
+    ADD_UNIT(ENT_AFT_TORPEDO);
+    ADD_UNIT(ENT_POWER_GRID);
     this->zones[3] = list;
   }
   else {
     list = 0;
-    list = lists_append(list,units[8].name);
-    list = lists_append(list,units[10].name);
-    list = lists_append(list,units[7].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
-    list = lists_append(list,units[12].name);
+    ADD_UNIT(SHIP_FORE_PHASERS);
+    ADD_UNIT(SHIP_FORE_TORPEDO);
+    ADD_UNIT(SHIP_LONG_RANGE_SENSOR);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
+    ADD_UNIT(SHIP_TRACTOR);
     this->zones[0] = list;
     list = 0;
-    list = lists_append(list,units[9].name);
-    list = lists_append(list,units[11].name);
-    list = lists_append(list,units[6].name);
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[18].name);
-    list = lists_append(list,units[19].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
+    ADD_UNIT(SHIP_AFT_PHASERS);
+    ADD_UNIT(SHIP_AFT_TORPEDO);
+    ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
+    ADD_UNIT(SHIP_TRACTOR);
+    ADD_UNIT(SHIP_FUSION_REACTOR);
+    ADD_UNIT(SHIP_WARP_CORE);
+    ADD_UNIT(SHIP_WARP);
+    ADD_UNIT(SHIP_IMPULSE);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
     this->zones[5] = list;
     list = 0;
-    list = lists_append(list,units[10].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[6].name);
+    ADD_UNIT(SHIP_FORE_TORPEDO);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
+    ADD_UNIT(SHIP_TRACTOR);
+    ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
     this->zones[4] = list;
     list = 0;
-    list = lists_append(list,units[8].name);
-    list = lists_append(list,units[9].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[6].name);
-    list = lists_append(list,units[18].name);
-    list = lists_append(list,units[19].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[16].name);
+    ADD_UNIT(SHIP_FORE_PHASERS);
+    ADD_UNIT(SHIP_AFT_PHASERS);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
+    ADD_UNIT(SHIP_TRACTOR);
+    ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
+    ADD_UNIT(SHIP_FUSION_REACTOR);
+    ADD_UNIT(SHIP_WARP_CORE);
+    ADD_UNIT(SHIP_WARP);
+    ADD_UNIT(SHIP_IMPULSE);
     this->zones[1] = list;
     list = 0;
-    list = lists_append(list,units[18].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
+    ADD_UNIT(SHIP_FUSION_REACTOR);
+    ADD_UNIT(SHIP_WARP);
+    ADD_UNIT(SHIP_IMPULSE);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
     this->zones[3] = list;
     list = 0;
-    list = lists_append(list,units[12].name);
-    list = lists_append(list,units[6].name);
-    list = lists_append(list,units[18].name);
-    list = lists_append(list,units[19].name);
-    list = lists_append(list,units[15].name);
-    list = lists_append(list,units[16].name);
-    list = lists_append(list,units[13].name);
-    list = lists_append(list,units[14].name);
-    list = lists_append(list,units[17].name);
+    ADD_UNIT(SHIP_TRACTOR);
+    ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
+    ADD_UNIT(SHIP_FUSION_REACTOR);
+    ADD_UNIT(SHIP_WARP_CORE);
+    ADD_UNIT(SHIP_WARP);
+    ADD_UNIT(SHIP_IMPULSE);
+    ADD_UNIT(SHIP_LIFE_SUPPORT);
+    ADD_UNIT(SHIP_COMPUTER);
+    ADD_UNIT(SHIP_POWER_GRID);
     this->zones[2] = list;
   }
 }
@@ -1450,7 +1425,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     }
   }
   if (ship == g_player_ship) {
-    unit = &ship->units[23];
+    unit = &ship->units[ENT_LIFE_SUPPORT];
     int life_support_percent = (int)((double)unit->power / unit->max_power * 100.0);
     if (life_support_percent <= g_life_support_last) {
       g_life_support_last = life_support_percent;

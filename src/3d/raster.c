@@ -607,10 +607,14 @@ int g_span_du;
 EdgeFn g_edge_step;
 int g_span_tex_w;
 int g_span_dv;
+int g_span_v_frac;         /**< DOS 0x2370bc: used by the row fillers (trek/3d/spans.h) */
+int g_span_u_frac;         /**< DOS 0x2370c0 */
 int g_span_dlight_hi;
 int g_span_dfade_hi;
 int g_span_dlight_lo;
 int g_span_dfade_lo;
+int g_span_fade_frac;      /**< DOS 0x2370d4 */
 int g_span_dv_hi;
 int g_span_uv_kind;
+int g_span_light_frac;     /**< DOS 0x2370e0 */
 int g_span_rows;

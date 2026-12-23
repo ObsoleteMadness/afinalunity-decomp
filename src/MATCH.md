@@ -8,7 +8,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1764/1832 | 90.3% | 99.4% | 99.7% |
-| runtime library | 1129 | 213186 | 583/1129 (51.6%) | 78.4% | 352/1129 | 34.7% | 37.7% | 52.4% |
+| runtime library | 1129 | 213186 | 583/1129 (51.6%) | 78.4% | 549/1129 | 67.1% | 70.1% | 76.2% |
 
 ## By module (game code), worst first
 

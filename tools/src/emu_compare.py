@@ -46,7 +46,7 @@ def view(rnd):
 PITCH = 256; ROWS = 24; SCREEN = HEAP + 0x40000; ZBUF = HEAP + 0x60000; TEXELS = HEAP + 0x80000; TABLES = HEAP + 0x120000; STATE = HEAP + 0x38000; LINES = HEAP + 0x39000
 
 def spans(M, rnd, rounds, check):
-    """one triangle's rows for every way to fill (trek/3d/spans.c), through fill_rows_z and fill_rows"""
+    """one triangle's rows for every way to fill (trek/3d/spans_*.c), through fill_rows_z and fill_rows"""
     noise = lambda n: bytes(rnd.getrandbits(8) for _ in range(n)); screen = noise(PITCH * 64); texels = bytes(x if x > 60 else 0 for x in noise(0x10000)) * 8; tables = bytes(range(256)) + noise(0x10000 - 256)
     inverse = noise(0x8000); shades = b"".join(struct.pack("<H", sum(rnd.randrange(16) << k for k in (0, 5, 10))) for _ in range(0x4000))
     for m in M:

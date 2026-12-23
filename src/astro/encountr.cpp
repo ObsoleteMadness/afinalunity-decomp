@@ -61,7 +61,7 @@ double encountr_project_route_point(double *start, double *destination, double *
                                     double *nearest, double *along_route);
 double encountr_normalize_course(double *start, double *destination, double *direction);
 
-extern const double encounter_distance_rounding; /* DOS 0xf64a8 */
+#define ENCOUNTER_DISTANCE_ROUNDING 0.5
 extern const short encounter_required_radius[][10]; /* DOS 0x15a43c */
 extern const AstroPoint encounter_local_position;  /* DOS 0x2107f0 */
 
@@ -131,7 +131,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
       body_kind = body->type - 0x40;
       required_radius = encounter_required_radius[body_kind][warp];
       scaled_radius = body->influence;
-      distance_units = distance + encounter_distance_rounding;
+      distance_units = distance + ENCOUNTER_DISTANCE_ROUNDING;
       scaled_radius = (scaled_radius * sensor_percent) / 100;
       if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
         if (required_radius < scaled_radius && !((ushort)(g_body_states[body->id] & BODY_KNOWN) == (ushort)BODY_KNOWN ? 1 : 0)) {
@@ -246,7 +246,7 @@ double encountr_project_route_point(double *start, double *destination, double *
   return sqrt(squared_distance);
 }
 
-extern const double minimum_course_vector; /* DOS 0xf64d0 */
+#define MINIMUM_COURSE_VECTOR 1e-6
 
 /** Normalizes the course direction and returns its length, or zero for a short vector.
  *  @note DOS VA 0x582cb, 206 bytes.
@@ -263,7 +263,7 @@ double encountr_normalize_course(double *start, double *destination, double *dir
     ((unsigned char *)&squared_length)[7] ^= 0x80;
   }
   length = sqrt(squared_length);
-  if (length < minimum_course_vector) {
+  if (length < MINIMUM_COURSE_VECTOR) {
     return 0.0;
   }
   direction[0] /= length;

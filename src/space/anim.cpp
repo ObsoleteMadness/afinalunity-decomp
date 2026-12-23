@@ -95,8 +95,7 @@ extern int g_menu_selected;  /**< DOS 0x1680f0 */
 extern int g_game_clock;  /**< DOS 0x159554 */
 
 
-/** Float distance above which anim_sudden_impact takes the far branch. [inf] (DOS 0xf8ff4) */
-extern float g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
+#define ANIM_DISTANCE_THRESHOLD 3500.0f
 void anim_fire_phasers(void);
 void anim_fire_torpedo(void);
 void anim_next_camera(void);
@@ -241,7 +240,7 @@ void anim_sudden_impact(CombatShip *ship)
   ship->waypoint[1] = ship->target->position[1];
   ship->waypoint[2] = ship->target->position[2];
   ship->has_waypoint = 1;
-  if (dist > g_anim_distance_threshold) {
+  if (dist > ANIM_DISTANCE_THRESHOLD) {
     ship->desired_speed = 500.0f;
     weapons_fire_torpedo(ship, 1, 0);
   } else {

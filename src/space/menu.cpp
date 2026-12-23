@@ -43,11 +43,9 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 /** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
-/** Double threshold compared in menu_update_pickup. [inf] (DOS 0xfd1a7) */
-extern double g_menu_threshold;  /**< DOS 0xfd1a7 */
+#define MENU_THRESHOLD 5000.0
 
-/** Float offset added to the parent's +0x12c value in menu_update_pickup. [inf] (DOS 0xfd1af) */
-extern float g_menu_offset;  /**< DOS 0xfd1af */
+#define MENU_OFFSET (-24000.0f)
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
@@ -96,7 +94,7 @@ void menu_update_pickup(CombatShip *obj)
   if (obj->tactics_tick <= g_game_clock) {
     obj->tactics_tick = g_game_clock + SECOND_PART(16);
     obj->angles[0] += 0x10;
-    if (vec_distance(obj->position, g_combat_state->player->position) < g_menu_threshold) {
+    if (vec_distance(obj->position, g_combat_state->player->position) < MENU_THRESHOLD) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(FADE_OUT, FADE_SCREEN);
@@ -110,7 +108,7 @@ void menu_update_pickup(CombatShip *obj)
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
         damage_modify_system(0, UNIT_ANY, DAMAGE_REPAIR);
-        player->position[0] = obj->position[0] + g_menu_offset;
+        player->position[0] = obj->position[0] + MENU_OFFSET;
         player->position[1] = obj->position[1];
         player->position[2] = obj->position[2];
         player->has_waypoint = 0;

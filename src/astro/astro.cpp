@@ -316,12 +316,9 @@ extern NewwinsWindow *g_astro_display_panel;  /**< DOS 0x21067c */
 extern NewwinsButton *g_astro_speed_button;  /**< DOS 0x2106b0 */
 /** Astro UI sound sample C (engage). [inf] (DOS 0x210690) */
 extern DosSample *g_astro_refusal_sound;  /**< DOS 0x210690 */
-/** Double minimum distance for a course. [inf] (DOS 0xf4c3b) */
-extern double g_astro_min_distance;  /**< DOS 0xf4c3b */
+#define ASTRO_MIN_DISTANCE 3.5
 /** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
 extern char g_ending_requested;  /**< DOS 0x21066c */
-/** Ambient track name loaded by the astro screen. [inf] (DOS 0xf4c43) */
-extern byte g_astro_ambient_track;  /**< DOS 0xf4c43 */
 /** Engage button object (NewwinsButton). [inf] (DOS 0x2106b8) */
 extern NewwinsButton *g_astro_engage_button;  /**< DOS 0x2106b8 */
 /** Set to 1 while a journey is in progress. [inf] (DOS 0x21066d) */
@@ -1957,7 +1954,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
   }
   astro_plot_course(1);
   distance = sqrt((g_ast_stat->current_space.x - g_ast_stat->destination_space.x) * (g_ast_stat->current_space.x - g_ast_stat->destination_space.x) + (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) * (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) + (g_ast_stat->current_space.z - g_ast_stat->destination_space.z) * (g_ast_stat->current_space.z - g_ast_stat->destination_space.z));
-  if (distance > g_astro_min_distance) {
+  if (distance > ASTRO_MIN_DISTANCE) {
     g_viewscr_trigger_arg = -1;
   }
   voice_play(g_voice_engaging,1);
@@ -1968,7 +1965,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     if (g_ending_requested && g_departure_movie == 5) {
       g_ending_requested = 0;
     }
-    sounds_load_ambient_track((char *)(&g_astro_ambient_track),0,0,AMBIENT_VOLUME);
+    sounds_load_ambient_track("",0,0,AMBIENT_VOLUME);
     clock = g_game_clock;
     if (g_ending_requested || (char)g_departure_movie == '\0') {
       g_ending_requested = 0;

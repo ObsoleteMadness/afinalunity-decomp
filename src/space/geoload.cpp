@@ -141,7 +141,7 @@ extern "C" void palette_set(signed char *pal);
 void geoload_create_combat(void);
 void geoload_update_ship_map_cells(void);
 
-extern float g_world_units_per_cell; /**< DOS 0xfd0d3: world units per tactical-map cell */
+#define WORLD_UNITS_PER_CELL 10.0f   /**< world units per tactical-map cell */
 extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to choose resource suffixes. */
 
 /** @brief Loads the shield flash animation of a ship.
@@ -180,7 +180,6 @@ struct ShipModelRanges {
 
 extern const ShipModelRanges ship_model_ranges[]; /* DOS 0x167f98 */
 extern const int ship_default_speed[];            /* DOS 0x16808c */
-extern char shield_model_template[];              /* DOS 0xfcc11 */
 void *mem_alloc(unsigned int size, const char *tag, const char *file, int line);
 /** Create a combat ship, load its models and effects, and attach its tactics program.
  *  @note DOS VA 0x93ac8, 2865 bytes. */
@@ -334,7 +333,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   /* Insert the ship-specific variant into the shield model resource name. */
   {
-    char *shield_model = shield_model_template;
+    char *shield_model = "shield_?";
     shield_model[7] = shield_variant + '1';
     entity->shield_bubble = geoload_base_name(shield_model);
     if (entity->shield_bubble == 0) {
@@ -865,15 +864,15 @@ void geoload_free_combat(void)
 /** Screen records, ship placement, and camera dimensions used during a combat load. */
 
 // Separate DOS constants preserve the two heading conversions.
-extern const double enterprise_heading_degrees; /* DOS 0xfcff3 */
-extern const double enterprise_heading_units;   /* DOS 0xfcffb */
-extern const double combat_dimension_count;     /* DOS 0xfd00f */
-extern const double combat_effect_scale;        /* DOS 0xfd017 */
-extern const double ship_heading_degrees;       /* DOS 0xfd01f */
-extern const double ship_heading_units;         /* DOS 0xfd027 */
-extern const float combat_camera_scale;         /* DOS 0xfd02f */
-extern const float combat_camera_extent;        /* DOS 0xfd033 */
-extern const double combat_hull_divisor;        /* DOS 0xfd037 */
+#define ENTERPRISE_HEADING_DEGREES 360.0
+#define ENTERPRISE_HEADING_UNITS 16384.0
+#define COMBAT_DIMENSION_COUNT 3.0
+#define COMBAT_EFFECT_SCALE 412.667
+#define SHIP_HEADING_DEGREES 360.0
+#define SHIP_HEADING_UNITS 16384.0
+#define COMBAT_CAMERA_SCALE 10.0f
+#define COMBAT_CAMERA_EXTENT 2.0f
+#define COMBAT_HULL_DIVISOR 100.0
 
 
 /** Loads the combat screen's ships, mission markers, and initial camera.
@@ -987,7 +986,7 @@ void geoload_load_combat_screen(int room_id)
                 g_combat_state->ships[0] =
                      g_combat_state->player;
                 if (marker->spriteId != -1) {
-                  heading = marker->spriteId / enterprise_heading_degrees * enterprise_heading_units;
+                  heading = marker->spriteId / ENTERPRISE_HEADING_DEGREES * ENTERPRISE_HEADING_UNITS;
                 }
                 geoload_set_ship_angles(g_combat_state->player,heading,0,0);
                 mono_print("Radius: %f\n", g_combat_state->player->radius);
@@ -999,8 +998,8 @@ void geoload_load_combat_screen(int room_id)
               g_combat_state->target->slot = ship_count;
               g_combat_state->ships[ship_count] = g_combat_state->target;
               entity = g_combat_state->target;
-              effect_scale = (entity->dimensions[0] + entity->dimensions[1] + entity->dimensions[2]) / combat_dimension_count;
-              effect_scale = effect_scale / combat_effect_scale;
+              effect_scale = (entity->dimensions[0] + entity->dimensions[1] + entity->dimensions[2]) / COMBAT_DIMENSION_COUNT;
+              effect_scale = effect_scale / COMBAT_EFFECT_SCALE;
               menu_scale_model(entity->explosion->object,effect_scale);
               menu_scale_model(entity->shield_bubble->object,effect_scale);
               slot = ship_count;
@@ -1037,7 +1036,7 @@ void geoload_load_combat_screen(int room_id)
             }
             entity = g_combat_state->ships[slot];
             if (marker->spriteId != -1) {
-              heading = marker->spriteId / ship_heading_degrees * ship_heading_units;
+              heading = marker->spriteId / SHIP_HEADING_DEGREES * SHIP_HEADING_UNITS;
             }
             geoload_set_ship_angles(entity,heading,0,0);
             int coordinate;
@@ -1050,11 +1049,11 @@ void geoload_load_combat_screen(int room_id)
             coordinate = marker->z * 10;
             position[2] = coordinate;
             if (ship_type == SHIP_ENTERPRISE) {
-              camera[0] = position[0] * combat_camera_scale;
-              camera[1] = position[1] * combat_camera_scale;
-              camera[2] = position[2] * combat_camera_scale;
+              camera[0] = position[0] * COMBAT_CAMERA_SCALE;
+              camera[1] = position[1] * COMBAT_CAMERA_SCALE;
+              camera[2] = position[2] * COMBAT_CAMERA_SCALE;
               dimensions = entity->model->lods->model->centre;
-              camera_offset = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]) * combat_camera_extent;
+              camera_offset = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]) * COMBAT_CAMERA_EXTENT;
             }
             geoload_place_ship(entity,position);
             if (marker->talk[0]) {
@@ -1091,7 +1090,7 @@ void geoload_load_combat_screen(int room_id)
             }
             if (marker->phaser != 0x0) {
               strength_scale = marker->phaser->initial_stun_health;
-              effect_scale = strength_scale / combat_hull_divisor;
+              effect_scale = strength_scale / COMBAT_HULL_DIVISOR;
               entity->max_strength = (int)(strength_scale * effect_scale);
               entity->strength = 100;
               strength_scale = (unsigned char)marker->phaser->max_health;
@@ -1213,9 +1212,9 @@ void geoload_update_ship_map_cells(void)
           else {
             ship->object->flags.fields.low |= OBJ_ACTIVE;
           }
-          ship->object->x = pos[0] / g_world_units_per_cell;
-          ship->object->y = pos[1] / g_world_units_per_cell;
-          ship->object->z = pos[2] / g_world_units_per_cell;
+          ship->object->x = pos[0] / WORLD_UNITS_PER_CELL;
+          ship->object->y = pos[1] / WORLD_UNITS_PER_CELL;
+          ship->object->z = pos[2] / WORLD_UNITS_PER_CELL;
           *&ship->object->dirty = 1;
         }
       }

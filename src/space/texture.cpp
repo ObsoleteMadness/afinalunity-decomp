@@ -100,11 +100,9 @@ extern int g_tex_power_percent;  /**< DOS 0x167ae0 */
 extern byte g_grid_static_on;  /**< DOS 0x167ae4 */
 
 
-/** Double scale of the camera X delta in the tactical grid. [inf] (DOS 0xfc1c4) */
-extern double g_grid_scale_x;  /**< DOS 0xfc1c4 */
+#define GRID_SCALE_X 0.001953125
 
-/** Double divisor of the camera Y delta in the tactical grid. [inf] (DOS 0xfc1cc) */
-extern double g_grid_scale_y;  /**< DOS 0xfc1cc */
+#define GRID_SCALE_Y 768.0
 
 /** Game-clock deadline of the second HUD flash. [inf] (DOS 0x210f24) */
 extern int g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
@@ -113,86 +111,44 @@ extern int g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
 extern byte g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
 
 
-/** Double lower speed threshold in texture_avoid_collision. [inf] (DOS 0xfc204) */
-extern double g_collision_speed_low;  /**< DOS 0xfc204 */
+#define COLLISION_SPEED_LOW 575.0
 
-/** Double gain applied below the lower threshold. [inf] (DOS 0xfc20c) */
-extern double g_escape_speed_gain;  /**< DOS 0xfc20c */
+#define ESCAPE_SPEED_GAIN 500.0
 
-/** Double gain applied below the lower threshold (second axis). [inf] (DOS 0xfc214) */
-extern double g_escape_set_speed_gain;  /**< DOS 0xfc214 */
+#define ESCAPE_SET_SPEED_GAIN 750.0
 
-/** Double upper speed threshold. [inf] (DOS 0xfc21c) */
-extern double g_collision_speed_high;  /**< DOS 0xfc21c */
+#define COLLISION_SPEED_HIGH 575.0
 
-/** Double gain applied above the upper threshold. [inf] (DOS 0xfc224) */
-extern double g_escape_speed_loss;  /**< DOS 0xfc224 */
+#define ESCAPE_SPEED_LOSS 500.0
 
-/** Double gain applied above the upper threshold (second axis). [inf] (DOS 0xfc22c) */
-extern double g_escape_set_speed_loss;  /**< DOS 0xfc22c */
+#define ESCAPE_SET_SPEED_LOSS 750.0
 
-/** Double divisor converting elapsed ticks to seconds. [inf] (DOS 0xfc24f) */
-extern const double g_motion_tick_divisor;  /**< DOS 0xfc24f */
+#define MOTION_TICK_DIVISOR 291.3
 
-/** Float threshold of the turn multiplier trigger. [inf] (DOS 0xfc25b) */
-extern const float g_motion_turn_trigger;  /**< DOS 0xfc25b */
+#define MOTION_TURN_TRIGGER 400.0f
 
-/** Double applied to the turn scale product. [inf] (DOS 0xfc25f) */
-extern const double g_motion_turn_scale;  /**< DOS 0xfc25f */
+#define MOTION_TURN_SCALE 1.25
 
-/** Double minimum slow-decay magnitude. [inf] (DOS 0xfc267) */
-extern const double g_motion_slow_decay_min;  /**< DOS 0xfc267 */
+#define MOTION_SLOW_DECAY_MIN 0.5
 
-/** Double minimum fast-decay magnitude. [inf] (DOS 0xfc26f) */
-extern const double g_motion_fast_decay_min;  /**< DOS 0xfc26f */
+#define MOTION_FAST_DECAY_MIN 0.5
 
-/** Float minimum target speed. [inf] (DOS 0xfc297) */
-extern const float g_motion_min_speed;  /**< DOS 0xfc297 */
+#define MOTION_MIN_SPEED (-500.0f)
 
-/** Float upper trigger of axis 0. [inf] (DOS 0xfc2ab) */
-extern byte g_motion_x_hi;  /**< DOS 0xfc2ab */
 
-/** Float step added on axis 0. [inf] (DOS 0xfc2af) */
-extern byte g_motion_x_step;  /**< DOS 0xfc2af */
 
-/** Float maximum of axis 0. [inf] (DOS 0xfc2b3) */
-extern byte g_motion_x_max;  /**< DOS 0xfc2b3 */
 
-/** Float minimum of axis 0. [inf] (DOS 0xfc2b7) */
-extern byte g_motion_x_min;  /**< DOS 0xfc2b7 */
 
-/** Float upper trigger of axis 1. [inf] (DOS 0xfc2bb) */
-extern byte g_motion_y_hi;  /**< DOS 0xfc2bb */
 
-/** Float step added on axis 1. [inf] (DOS 0xfc2bf) */
-extern byte g_motion_y_step;  /**< DOS 0xfc2bf */
 
-/** Float maximum of axis 1. [inf] (DOS 0xfc2c3) */
-extern byte g_motion_y_max;  /**< DOS 0xfc2c3 */
 
-/** Float minimum of axis 1. [inf] (DOS 0xfc2c7) */
-extern byte g_motion_y_min;  /**< DOS 0xfc2c7 */
 
-/** Float upper trigger of axis 2. [inf] (DOS 0xfc2cb) */
-extern byte g_motion_z_hi;  /**< DOS 0xfc2cb */
 
-/** Float step added on axis 2. [inf] (DOS 0xfc2cf) */
-extern byte g_motion_z_step;  /**< DOS 0xfc2cf */
 
-/** Float maximum of axis 2. [inf] (DOS 0xfc2d3) */
-extern byte g_motion_z_max;  /**< DOS 0xfc2d3 */
 
-/** Float minimum of axis 2. [inf] (DOS 0xfc2d7) */
-extern byte g_motion_z_min;  /**< DOS 0xfc2d7 */
 
-/** Float floor for the X input. [inf] (DOS 0xfc2db) */
-extern byte g_motion_x_floor;  /**< DOS 0xfc2db */
 
-/** Float floor for the Y input. [inf] (DOS 0xfc2df) */
-extern byte g_motion_y_floor;  /**< DOS 0xfc2df */
 
-/** Float floor for the Z input. [inf] (DOS 0xfc2e3) */
-extern byte g_motion_z_floor;  /**< DOS 0xfc2e3 */
 
 /** Key-repeat deadline A in space_flight_keys. [inf] (DOS 0x211298) */
 extern int g_flight_phaser_key_deadline;  /**< DOS 0x211298 */
@@ -668,10 +624,10 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
-  g_grid_offset_x -= g_grid_camera_delta.x * g_grid_scale_x * frame.spacing;
+  g_grid_offset_x -= g_grid_camera_delta.x * GRID_SCALE_X * frame.spacing;
   {
-    g_grid_offset_y -= g_grid_camera_delta.z * g_grid_scale_x * frame.spacing;
-    g_grid_offset_depth -= g_grid_camera_delta.y / g_grid_scale_y * frame.spacing;
+    g_grid_offset_y -= g_grid_camera_delta.z * GRID_SCALE_X * frame.spacing;
+    g_grid_offset_depth -= g_grid_camera_delta.y / GRID_SCALE_Y * frame.spacing;
     while (frame.spacing < g_grid_offset_x) {
       g_grid_offset_x -= frame.spacing;
     }
@@ -1035,8 +991,8 @@ bool texture_ship_is_cloaked(CombatShip *ship)
 /** Absolute value as the original writes it: 0 goes through the negation. */
 #define TACTICAL_ABS(v) (0.0F < (v) ? (v) : -(v))
 
-extern const float tactical_direction_scale;           /* DOS 0xfc1e4 */
-extern const double tactical_minimum_direction;       /* DOS 0xfc1e8 */
+#define TACTICAL_DIRECTION_SCALE 10.0f
+#define TACTICAL_MINIMUM_DIRECTION 200.0
 void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 
@@ -1110,7 +1066,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   // The heading line occupies the four words after the five track points.
   i = 10;
   body = (ShipMotion *)ship->position;
-  heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
+  heading_length = body->speed * TACTICAL_DIRECTION_SCALE > TACTICAL_MINIMUM_DIRECTION ? body->speed * TACTICAL_DIRECTION_SCALE : 200.0;
   vec_from_angles(&offset, heading_length, body->angles[0], body->angles[1]);
   x = body->position[0] + offset.x - g_grid_previous_position.x;
   y = body->position[1] + offset.y - g_grid_previous_position.y;
@@ -1344,14 +1300,14 @@ void texture_avoid_collision(CombatShip *ship)
       frame.axis_step = -frame.roll_sign * 100;
       frame.steering_axis[2] = frame.axis_step;
       frame.steering->throttle = 100.0f;
-      if (ship->speed < g_collision_speed_low) {
-        ship->speed += g_frame_seconds * g_escape_speed_gain;
-        ship->desired_speed += g_frame_seconds * g_escape_set_speed_gain;
+      if (ship->speed < COLLISION_SPEED_LOW) {
+        ship->speed += g_frame_seconds * ESCAPE_SPEED_GAIN;
+        ship->desired_speed += g_frame_seconds * ESCAPE_SET_SPEED_GAIN;
       }
       else {
-        if (ship->speed > g_collision_speed_high) {
-          ship->speed -= g_frame_seconds * g_escape_speed_loss;
-          ship->desired_speed -= g_frame_seconds * g_escape_set_speed_loss;
+        if (ship->speed > COLLISION_SPEED_HIGH) {
+          ship->speed -= g_frame_seconds * ESCAPE_SPEED_LOSS;
+          ship->desired_speed -= g_frame_seconds * ESCAPE_SET_SPEED_LOSS;
         }
         frame.steering->throttle = 0.0f;
       }
@@ -1425,13 +1381,13 @@ extern "C" void object_set_angles(Object3D *object, int yaw, int pitch, int roll
 unsigned char flight_smooth_value(float *speed, float max_speed, float target);
 void flight_update_engine_draw(CombatShip *ship);
 
-extern const float ship_turn_full_range;            /**< DOS 0xfc257 */
-extern const double ship_rotation_input_limit;     /**< DOS 0xfc277 */
-extern const double ship_rotation_curve_scale;     /**< DOS 0xfc27f */
-extern const double ship_throttle_input_limit;     /**< DOS 0xfc287 */
-extern const double ship_throttle_curve_scale;     /**< DOS 0xfc28f */
-extern const double ship_turn_throttle_limit;      /**< DOS 0xfc29b */
-extern const double ship_turn_throttle_scale;      /**< DOS 0xfc2a3 */
+#define SHIP_TURN_FULL_RANGE 23.0f
+#define SHIP_ROTATION_INPUT_LIMIT 100.0
+#define SHIP_ROTATION_CURVE_SCALE 83.0
+#define SHIP_THROTTLE_INPUT_LIMIT 100.0
+#define SHIP_THROTTLE_CURVE_SCALE 39.0
+#define SHIP_TURN_THROTTLE_LIMIT 100.0
+#define SHIP_TURN_THROTTLE_SCALE 23.0
 
 /** Global ship turn speed limit. [inf] (DOS 0x167d28) */
 extern const float ship_turn_speed_limit;  /**< DOS 0x167d28 */
@@ -1474,17 +1430,17 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion = (ShipMotion *)ship_address->position;
   controls = &motion->steering;
   axis = controls->axis;
-  elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / g_motion_tick_divisor;
+  elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / MOTION_TICK_DIVISOR;
   if (scaled_steering) {
     turn_speed = motion->speed;
     yaw_change = axis[0];
     pitch_change = axis[1];
     roll_change = axis[2];
     turn_speed = MIN(turn_speed, ship_turn_speed_limit);
-    quantized = turn_speed / ship_turn_speed_limit * ship_turn_full_range;
+    quantized = turn_speed / ship_turn_speed_limit * SHIP_TURN_FULL_RANGE;
     turn_scale = ship_turn_at_speed[MOTION_ABS(quantized >> 1)];
-    if (ship_address->radius < g_motion_turn_trigger) {
-      turn_scale *= g_motion_turn_scale;
+    if (ship_address->radius < MOTION_TURN_TRIGGER) {
+      turn_scale *= MOTION_TURN_SCALE;
       turn_scale = MIN(turn_scale, 1.0);
     }
     yaw_change *= turn_scale;
@@ -1495,14 +1451,14 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
       switch (controls->decay_mode) {
       case THROTTLE_DECAY_SLOW:
         controls->throttle -= controls->throttle * elapsed;
-        if (MOTION_FABS(controls->throttle) < g_motion_slow_decay_min) {
+        if (MOTION_FABS(controls->throttle) < MOTION_SLOW_DECAY_MIN) {
           controls->throttle = 0.0f;
           controls->decay_mode = 0;
         }
         break;
       case THROTTLE_DECAY_FAST:
         controls->throttle -= controls->throttle * elapsed;
-        if (MOTION_FABS(controls->throttle) < g_motion_fast_decay_min) {
+        if (MOTION_FABS(controls->throttle) < MOTION_FAST_DECAY_MIN) {
           controls->throttle = 0.0f;
           controls->decay_mode = 0;
         }
@@ -1512,24 +1468,24 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
       yaw_change = 0.0f;
       roll_change = 0.0f;
     }
-    quantized = (int)(axis[1] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    quantized = (int)(axis[1] / SHIP_ROTATION_INPUT_LIMIT * SHIP_ROTATION_CURVE_SCALE);
     pitch_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
-    quantized = (int)(axis[0] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    quantized = (int)(axis[0] / SHIP_ROTATION_INPUT_LIMIT * SHIP_ROTATION_CURVE_SCALE);
     yaw_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
-    quantized = (int)(axis[2] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    quantized = (int)(axis[2] / SHIP_ROTATION_INPUT_LIMIT * SHIP_ROTATION_CURVE_SCALE);
     roll_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
     if (controls->throttle != 0.0f) {
-      throttle_quantized = (int)(controls->throttle / ship_throttle_input_limit * ship_throttle_curve_scale);
+      throttle_quantized = (int)(controls->throttle / SHIP_THROTTLE_INPUT_LIMIT * SHIP_THROTTLE_CURVE_SCALE);
       throttle_direction = MOTION_SIGN(throttle_quantized);
       target_speed = throttle_direction * ship_throttle_curve[MOTION_ABS(throttle_quantized)];
       if (MOTION_FABS(target_speed) > MOTION_FABS(motion->desired_speed))
         target_speed -= target_speed * elapsed;
       else
         target_speed += target_speed * elapsed;
-      if (target_speed < g_motion_min_speed)
+      if (target_speed < MOTION_MIN_SPEED)
         target_speed = -500.0f;
       motion->desired_speed = target_speed;
-      quantized = (int)(controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
+      quantized = (int)(controls->throttle / SHIP_TURN_THROTTLE_LIMIT * SHIP_TURN_THROTTLE_SCALE);
       throttle_turn_scale = ship_turn_at_speed[MOTION_ABS(quantized)];
       yaw_change *= throttle_turn_scale;
       pitch_change *= throttle_turn_scale;

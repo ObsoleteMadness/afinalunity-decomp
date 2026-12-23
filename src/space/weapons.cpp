@@ -71,47 +71,22 @@ extern int g_torpedo_count;  /**< DOS 0x210e90 */
 /** Weapons state block (0x2260 bytes, allocated once). [dec] (DOS 0x210e98) */
 extern TorpedoFlight *g_torpedoes;  /**< DOS 0x210e98 */
 
-/** Float threshold of the converted value in weapons_fire_torpedo. [inf] (DOS 0xfbc73) */
-extern byte g_weapons_cloak_threshold;  /**< DOS 0xfbc73 */
 
-/** Float offset added to the aft positive speed. [inf] (DOS 0xfbca0) */
-extern byte g_weapons_speed_offset_aft_pos;  /**< DOS 0xfbca0 */
 
-/** Float limit for the aft positive speed. [inf] (DOS 0xfbca4) */
-extern byte g_weapons_speed_limit_aft_pos;  /**< DOS 0xfbca4 */
 
-/** Float offset/limit for the aft negative speed. [inf] (DOS 0xfbcae) */
-extern byte g_weapons_speed_limit_aft_neg;  /**< DOS 0xfbcae */
 
-/** Float offset added to the fore negative speed. [inf] (DOS 0xfbcb9) */
-extern byte g_weapons_speed_offset_fore_neg;  /**< DOS 0xfbcb9 */
 
-/** Float limit for the fore negative speed. [inf] (DOS 0xfbcbd) */
-extern byte g_weapons_speed_limit_fore_neg;  /**< DOS 0xfbcbd */
 
-/** Float offset/limit for the fore positive speed. [inf] (DOS 0xfbcc8) */
-extern byte g_weapons_speed_limit_fore_pos;  /**< DOS 0xfbcc8 */
 
-/** Double distance beyond which weapon audio is silent. [inf] (DOS 0xfbcd4) */
-extern double g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
+#define WEAPONS_AUDIO_MAX_DISTANCE 8500.0
 
-/** Double range used to scale the weapon audio level by distance. [inf] (DOS 0xfbcdc) */
-extern double g_weapons_audio_range;  /**< DOS 0xfbcdc */
+#define WEAPONS_AUDIO_RANGE 8500.0
 
-/** Float multiplier of the target's radius for the range test in weapons_torpedoes_update. [inf] (DOS 0xfbce4) */
-extern float g_weapons_range_scale;  /**< DOS 0xfbce4 */
+#define WEAPONS_RANGE_SCALE 2.0f
 
-/** Float minimum distance for auto-defense fire. [inf] (DOS 0xfbd0e) */
-extern byte g_autodefense_min_distance;  /**< DOS 0xfbd0e */
 
-/** Double scale applied to the beam length. [inf] (DOS 0xfbd26) */
-extern byte g_autodefense_scale;  /**< DOS 0xfbd26 */
 
-/** Double maximum distance for auto-defense fire. [inf] (DOS 0xfbd2e) */
-extern byte g_autodefense_max_distance;  /**< DOS 0xfbd2e */
 
-/** Double range used for the auto-defense audio level. [inf] (DOS 0xfbd36) */
-extern byte g_autodefense_audio_range;  /**< DOS 0xfbd36 */
 
 /** Three floats copied as one value. */
 struct FloatTriple { float v[3]; };
@@ -683,11 +658,11 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               volume = g_sound_volume;
               camera_get_position(listener);
               distance = vec_distance(ship->position,listener);
-              if (distance > g_weapons_audio_max_distance) {
+              if (distance > WEAPONS_AUDIO_MAX_DISTANCE) {
                 volume = 0.0;
               }
               else {
-                volume = ((g_weapons_audio_range - distance) / g_weapons_audio_range) * g_sound_volume;
+                volume = ((WEAPONS_AUDIO_RANGE - distance) / WEAPONS_AUDIO_RANGE) * g_sound_volume;
               }
               units_control_audio((char *)ship->torpedo_sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,(int)volume);
             }
@@ -821,7 +796,7 @@ void weapons_torpedoes_update(void)
                     torpedo->pitch += weapons_turn_step(turn_pitch);
                   }
                 }
-                if (range > torpedo->target_ship->radius * g_weapons_range_scale) {
+                if (range > torpedo->target_ship->radius * WEAPONS_RANGE_SCALE) {
                   if (g_weapons_armed && ((turn_yaw > LOCK_ARC && turn_yaw < LOCK_ARC_LEFT) || (turn_pitch > LOCK_ARC && turn_pitch < LOCK_ARC_LEFT))) {
                     if (g_weapons_armed) {
                       found = weapons_torpedo_find_target(torpedo);

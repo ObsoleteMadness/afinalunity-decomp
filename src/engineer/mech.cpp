@@ -121,29 +121,13 @@ extern int g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
 /** Second cached field of the last redraw. [inf] (DOS 0x210ad8) */
 extern int g_mech_drawn_unit_damage;  /**< DOS 0x210ad8 */
 
-/** Double divisor normalising the gauge value (+0x78). [inf] (DOS 0xf7ae9) */
-extern byte g_mech_gauge_divisor;  /**< DOS 0xf7ae9 */
 
-/** Double limit for the first gauge band. [inf] (DOS 0xf7af1) */
-extern byte g_mech_gauge_limit_1;  /**< DOS 0xf7af1 */
 
-/** Double offset for the first gauge band. [inf] (DOS 0xf7af9) */
-extern byte g_mech_gauge_offset_1;  /**< DOS 0xf7af9 */
 
-/** Double scale for the first gauge band. [inf] (DOS 0xf7b01) */
-extern byte g_mech_gauge_scale_1;  /**< DOS 0xf7b01 */
 
-/** Double limit for the second gauge band. [inf] (DOS 0xf7b11) */
-extern byte g_mech_gauge_limit_2;  /**< DOS 0xf7b11 */
 
-/** Double offset for the second gauge band. [inf] (DOS 0xf7b19) */
-extern byte g_mech_gauge_offset_2;  /**< DOS 0xf7b19 */
 
-/** Double scale for the second gauge band. [inf] (DOS 0xf7b21) */
-extern byte g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
 
-/** Double divisor for the '%3.2f' power readout. [inf] (DOS 0xf7b88) */
-extern byte g_mech_power_divisor;  /**< DOS 0xf7b88 */
 
 
 int crt_sprintf(char *text, const char *format, ...);
@@ -299,7 +283,7 @@ int mech_engineering_frame(void)
 
 /** The engineering screen loop's timers, in-progress input, and redraw state. */
 
-extern const double engineering_ticks_per_second; /* DOS 0xf791e */
+#define ENGINEERING_TICKS_PER_SECOND 291.3
 
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
 bool button_release_if_due(char *control);
@@ -380,7 +364,7 @@ uint mech_run_engineering_panels(void)
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)((g_countdown_deadline - (double)g_game_clock) / engineering_ticks_per_second);
+          countdown_seconds = (int)((g_countdown_deadline - (double)g_game_clock) / ENGINEERING_TICKS_PER_SECOND);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(CUE_SELF_DESTRUCT_15,0);
           }

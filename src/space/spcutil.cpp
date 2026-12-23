@@ -82,15 +82,12 @@ extern int g_space_last_tick;  /**< DOS 0x210e0c */
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
 extern float g_frame_seconds;  /**< DOS 0x210e00 */
 
-/** Float divisor used for g_frame_seconds. [inf] (DOS 0xfb7a2) */
-extern byte g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
 
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
 extern int g_torpedo_count;  /**< DOS 0x210e90 */
 
-/** Float threshold compared with the target distance in spcutil_combat_step. [inf] (DOS 0xfb7aa) */
-extern float g_combat_leave_distance;  /**< DOS 0xfb7aa */
+#define COMBAT_LEAVE_DISTANCE 110000.0f
 
 /** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
 extern MouseState g_space_mouse;  /**< DOS 0x210dc4 */
@@ -282,7 +279,7 @@ void spcutil_combat_step(void)
   }
   if (g_combat_state->target != 0) {
     float distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
-    if (distance > g_combat_leave_distance) {
+    if (distance > COMBAT_LEAVE_DISTANCE) {
       stars_class_cue();
     }
   }

@@ -69,20 +69,10 @@ extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
 extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 
-/** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] (DOS 0xfc72a) */
-extern byte g_scanner_power_divisor;  /**< DOS 0xfc72a */
 
-/** Double divisor in the '%1.2f' readouts. [inf] (DOS 0xfc758) */
-extern byte g_scanner_unit_divisor;  /**< DOS 0xfc758 */
 
-/** Label text drawn at (0x1a0,0x1c3). [inf] (DOS 0xfc752) */
-extern char g_scanner_speed_prefix[];  /**< DOS 0xfc752 */
 
-/** Label text drawn at (0x1af,0x1c3). [inf] (DOS 0xfc754) */
-extern char g_scanner_speed_colon[];  /**< DOS 0xfc754 */
 
-/** Label text drawn at (0x1cb,0x1c3). [inf] (DOS 0xfc756) */
-extern char g_scanner_speed_suffix[];  /**< DOS 0xfc756 */
 
 
 
@@ -92,14 +82,10 @@ extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 /** Table of scanner grid cell indices (dword per cell). [dec] (DOS 0x167f1c) */
 extern int g_scanner_grid_cells[];  /**< DOS 0x167f1c */
 
-/** Divisor in the '%4.2f' dorsal readout. [inf] (DOS 0xfc76d) */
-extern double g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
+#define SCANNER_DORSAL_DIVISOR 1.334
 
-/** Double divisor in the '%.2f' dorsal readout. [inf] (DOS 0xfc77c) */
-extern double g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
+#define SCANNER_DORSAL_UNIT_DIVISOR 1000.0
 
-/** Label drawn at (0x233,0x161) in the dorsal view. [inf] (DOS 0xfc77a) */
-extern char g_scanner_dorsal_label[];  /**< DOS 0xfc77a */
 
 /** Message queue buffer ('MsgQ', 0x2184 bytes). [dec] (DOS 0x211370) */
 extern ScannerMessages *g_scanner_msg_queue;  /**< DOS 0x211370 */
@@ -232,10 +218,10 @@ void scanner_draw_readout(int view)
     crt_sprintf(text,"%1.2f",speed / 1000.0);
     scanner_draw_text_cell(&rows[7],text,COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",target->speed / 1000.0);
-    screen_draw_string(0x1a0,0x1c3,g_scanner_speed_prefix);
-    screen_draw_string(0x1af,0x1c3,g_scanner_speed_colon);
+    screen_draw_string(0x1a0,0x1c3,"c");
+    screen_draw_string(0x1af,0x1c3,":");
     screen_draw_string(0x1b8,0x1c3,text);
-    screen_draw_string(0x1cb,0x1c3,g_scanner_speed_suffix);
+    screen_draw_string(0x1cb,0x1c3,"c");
     scanner_draw_messages(target->slot);
   }
   screen_restore_text_state();
@@ -334,15 +320,15 @@ void scanner_draw_shields(void)
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],COLOR_BLUE_1);
       units = g_player_systems->units;
-      crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / g_scanner_dorsal_divisor);
+      crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / SCANNER_DORSAL_DIVISOR);
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(0x23e,0x140,"MW");
     }
     scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),COLOR_BLUE_1);
     scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),COLOR_BLUE_1);
-    crt_sprintf(text,"%.2f",own->speed / g_scanner_dorsal_unit_divisor);
+    crt_sprintf(text,"%.2f",own->speed / SCANNER_DORSAL_UNIT_DIVISOR);
     scanner_draw_text_cell(&rows[4],text,COLOR_BLUE_1);
-    screen_draw_string(0x233,0x161,g_scanner_dorsal_label);
+    screen_draw_string(0x233,0x161,"c");
     screen_restore_text_state();
   }
 }

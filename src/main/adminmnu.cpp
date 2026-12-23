@@ -130,8 +130,6 @@ extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
 
-/** Name of the title screen music track. [inf] (DOS 0xf0390) */
-extern char g_title_music_name[];  /**< DOS 0xf0390 */
 int crt_sprintf(char *text, const char *format, ...);
 FILE *crt_fopen(const char *path, const char *mode);
 int crt_fread(void *data, int size, int count, FILE *file);
@@ -900,7 +898,7 @@ int adminmnu_run(int in_game)
     g_ambience_room_loaded = 0;
     g_ambience_arrival_started = 1;
     g_ambient_enabled = ambient;
-    sounds_load_ambient_track(g_title_music_name,0,0,AMBIENT_VOLUME);
+    sounds_load_ambient_track("",0,0,AMBIENT_VOLUME);
     sounds_enable_ambient(1);
   }
   awaycurs_cursor_stack(0);

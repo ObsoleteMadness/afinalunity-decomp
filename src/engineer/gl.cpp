@@ -1382,27 +1382,27 @@ struct ReactorTickFrame {
   float damage_capacity;
 };
 
-extern const float reactor_primary_tick_min;            /* DOS 0xf8559 */
-extern const double reactor_primary_tick_scale;         /* DOS 0xf855d */
-extern const double reactor_primary_condition_scale;    /* DOS 0xf8565 */
-extern const double reactor_primary_load_threshold;     /* DOS 0xf856d */
-extern const double reactor_primary_load_offset;        /* DOS 0xf8575 */
-extern const double reactor_primary_load_scale;         /* DOS 0xf857d */
-extern const double reactor_primary_delta_scale;        /* DOS 0xf8585 */
-extern const float reactor_primary_recovery_threshold;  /* DOS 0xf858d */
-extern const double reactor_primary_efficiency_scale;   /* DOS 0xf8591 */
-extern const float reactor_secondary_tick_min;          /* DOS 0xf8599 */
-extern const double reactor_secondary_tick_scale;       /* DOS 0xf859d */
-extern const double reactor_secondary_condition_scale;  /* DOS 0xf85a5 */
-extern const double reactor_secondary_load_threshold;   /* DOS 0xf85ad */
-extern const double reactor_secondary_load_offset;      /* DOS 0xf85b5 */
-extern const double reactor_secondary_load_scale;       /* DOS 0xf85bd */
-extern const double reactor_secondary_delta_scale;      /* DOS 0xf85c5 */
-extern const double reactor_secondary_wear_base;        /* DOS 0xf85cd */
-extern const double reactor_secondary_wear_scale;       /* DOS 0xf85d5 */
-extern const float reactor_secondary_recovery_threshold; /* DOS 0xf85dd */
-extern const double reactor_secondary_efficiency_scale; /* DOS 0xf85e1 */
-extern const double reactor_gauge_scale;                 /* DOS 0xf85e9 */
+#define REACTOR_PRIMARY_TICK_MIN 145.0f
+#define REACTOR_PRIMARY_TICK_SCALE 291.3
+#define REACTOR_PRIMARY_CONDITION_SCALE 100.0
+#define REACTOR_PRIMARY_LOAD_THRESHOLD 0.95
+#define REACTOR_PRIMARY_LOAD_OFFSET (-0.95)
+#define REACTOR_PRIMARY_LOAD_SCALE 8.0
+#define REACTOR_PRIMARY_DELTA_SCALE 25.0
+#define REACTOR_PRIMARY_RECOVERY_THRESHOLD 2.0f
+#define REACTOR_PRIMARY_EFFICIENCY_SCALE 100.0
+#define REACTOR_SECONDARY_TICK_MIN 145.0f
+#define REACTOR_SECONDARY_TICK_SCALE 291.3
+#define REACTOR_SECONDARY_CONDITION_SCALE 100.0
+#define REACTOR_SECONDARY_LOAD_THRESHOLD 0.95
+#define REACTOR_SECONDARY_LOAD_OFFSET (-0.95)
+#define REACTOR_SECONDARY_LOAD_SCALE 16.0
+#define REACTOR_SECONDARY_DELTA_SCALE 100.0
+#define REACTOR_SECONDARY_WEAR_BASE 100.0
+#define REACTOR_SECONDARY_WEAR_SCALE 10.0
+#define REACTOR_SECONDARY_RECOVERY_THRESHOLD 2.0f
+#define REACTOR_SECONDARY_EFFICIENCY_SCALE 100.0
+#define REACTOR_GAUGE_SCALE 100.0
 void reactor_warning(int channel, int efficiency, unsigned int condition);
 
 /** Update the reactor feeds, reserve, and damage from elapsed game ticks.
@@ -1428,19 +1428,19 @@ void SHIPUNIT::reactor_tick()
   /* Integrate the primary feed and adjust its condition under load. */
   frame.tick_delta = g_game_clock - frame.state->reactors[0].tick;
   frame.elapsed = frame.tick_delta;
-  if (frame.elapsed > reactor_primary_tick_min) {
-    frame.elapsed = frame.elapsed / reactor_primary_tick_scale;
+  if (frame.elapsed > REACTOR_PRIMARY_TICK_MIN) {
+    frame.elapsed = frame.elapsed / REACTOR_PRIMARY_TICK_SCALE;
     if (1.0 < frame.elapsed) {
       frame.elapsed = 1.0f;
     }
     frame.state->reactors[0].tick = g_game_clock;
     frame.system = this->units + frame.primary_index;
     frame.load = frame.system->power / (float)frame.system->max_power;
-    frame.condition = frame.system->stability / reactor_primary_condition_scale;
-    if (frame.load >= reactor_primary_load_threshold) {
-      frame.load = (frame.load + reactor_primary_load_offset) * reactor_primary_load_scale + 1.0;
+    frame.condition = frame.system->stability / REACTOR_PRIMARY_CONDITION_SCALE;
+    if (frame.load >= REACTOR_PRIMARY_LOAD_THRESHOLD) {
+      frame.load = (frame.load + REACTOR_PRIMARY_LOAD_OFFSET) * REACTOR_PRIMARY_LOAD_SCALE + 1.0;
     }
-    frame.state->reactors[0].delta = (int)(frame.load * reactor_primary_delta_scale * frame.condition * frame.elapsed);
+    frame.state->reactors[0].delta = (int)(frame.load * REACTOR_PRIMARY_DELTA_SCALE * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
       if (frame.state->reactors[0].step_tick < g_game_clock) {
         if (frame.state->reactors[0].override_level == 100) {
@@ -1457,7 +1457,7 @@ void SHIPUNIT::reactor_tick()
         }
       }
     }
-    else if (frame.load * reactor_primary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
+    else if (frame.load * REACTOR_PRIMARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
       if (frame.state->reactors[0].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > 95) {
@@ -1466,7 +1466,7 @@ void SHIPUNIT::reactor_tick()
         frame.state->reactors[0].step_tick = g_game_clock + SECONDS(15);
       }
     }
-    frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
+    frame.efficiency = (int)(frame.load * frame.condition * REACTOR_PRIMARY_EFFICIENCY_SCALE);
     if (frame.wear) {
       if (this == g_player_systems) {
         if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
@@ -1481,19 +1481,19 @@ void SHIPUNIT::reactor_tick()
   /* The secondary feed uses its own scaling and wear curve. */
   frame.tick_delta = g_game_clock - frame.state->reactors[1].tick;
   frame.elapsed = frame.tick_delta;
-  if (frame.elapsed > reactor_secondary_tick_min) {
-    frame.elapsed = frame.elapsed / reactor_secondary_tick_scale;
+  if (frame.elapsed > REACTOR_SECONDARY_TICK_MIN) {
+    frame.elapsed = frame.elapsed / REACTOR_SECONDARY_TICK_SCALE;
     if (1.0 < frame.elapsed) {
       frame.elapsed = 1.0f;
     }
     frame.state->reactors[1].tick = g_game_clock;
     frame.system = this->units + frame.secondary_index;
     frame.load = frame.system->power / (float)frame.system->max_power;
-    frame.condition = frame.system->stability / reactor_secondary_condition_scale;
-    if (frame.load >= reactor_secondary_load_threshold) {
-      frame.load = (frame.load + reactor_secondary_load_offset) * reactor_secondary_load_scale + 1.0;
+    frame.condition = frame.system->stability / REACTOR_SECONDARY_CONDITION_SCALE;
+    if (frame.load >= REACTOR_SECONDARY_LOAD_THRESHOLD) {
+      frame.load = (frame.load + REACTOR_SECONDARY_LOAD_OFFSET) * REACTOR_SECONDARY_LOAD_SCALE + 1.0;
     }
-    frame.state->reactors[1].delta = (int)(frame.load * reactor_secondary_delta_scale * frame.condition * frame.elapsed);
+    frame.state->reactors[1].delta = (int)(frame.load * REACTOR_SECONDARY_DELTA_SCALE * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
       if (frame.state->reactors[1].step_tick < g_game_clock) {
         if (frame.state->reactors[1].override_level == 100) {
@@ -1506,12 +1506,12 @@ void SHIPUNIT::reactor_tick()
           if (frame.system->stability < 0) {
             frame.system->stability = 0;
           }
-          frame.tick_delta = (int)((reactor_secondary_wear_base - frame.system->stability) * reactor_secondary_wear_scale);
+          frame.tick_delta = (int)((REACTOR_SECONDARY_WEAR_BASE - frame.system->stability) * REACTOR_SECONDARY_WEAR_SCALE);
           frame.state->reactors[1].step_tick = g_game_clock + SECONDS(5) - frame.tick_delta;
         }
       }
     }
-    else if (frame.load * reactor_secondary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
+    else if (frame.load * REACTOR_SECONDARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
       if (frame.state->reactors[1].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > 95) {
@@ -1520,7 +1520,7 @@ void SHIPUNIT::reactor_tick()
         frame.state->reactors[1].step_tick = g_game_clock + SECONDS(15);
       }
     }
-    frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
+    frame.efficiency = (int)(frame.load * frame.condition * REACTOR_SECONDARY_EFFICIENCY_SCALE);
     if (frame.wear) {
       if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
         if (this == g_player_systems) {
@@ -1557,7 +1557,7 @@ void SHIPUNIT::reactor_tick()
   frame.system->power = frame.state->reserve;
   if (frame.system->power_gauge) {
     frame.gauge = frame.system->power_gauge;
-    frame.gauge->value = (int)(frame.system->power / (float)frame.system->max_power * reactor_gauge_scale);
+    frame.gauge->value = (int)(frame.system->power / (float)frame.system->max_power * REACTOR_GAUGE_SCALE);
     if (frame.gauge->value > 97) {
       frame.gauge->value = 100;
     }

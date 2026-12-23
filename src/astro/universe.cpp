@@ -99,8 +99,6 @@ extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
 extern short *g_body_flags;  /**< DOS 0x210758: g_body_states, signed in this module */
 
-/** String appended after a count in universe_system_text. [inf] (DOS 0xf6608) */
-extern byte g_count_suffix;  /**< DOS 0xf6608 */
 
 extern short g_universe_phrase;         /**< DOS 0x21084c: the phrase the last description used */
 extern signed char g_gen_orbit;          /**< DOS 0x21084e: next orbit slot while a system's planets are made */
@@ -538,7 +536,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
           }
           else {
             univrtns_append_number((short)inhabited,g_universe_text_buf);
-            strcat(g_universe_text_buf,&g_count_suffix);
+            strcat(g_universe_text_buf," ");
           }
           if ((inhabited == 1) || (inhabited == 0)) {
             strcat(g_universe_text_buf,g_text_of_which_is_known_to_be_inhabite);

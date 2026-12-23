@@ -14,8 +14,6 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] (DOS 0xf0bb4) */
-extern char g_ambient_track_name[];  /**< DOS 0xf0bb4 */
 
 /** The blue ramp the credits are drawn with, for the palette colours from PALETTE_CREDITS_RAMP. [data] (DOS 0x102c8c) */
 extern PaletteRgb g_credits_ramp_colours[8];  /**< DOS 0x102c8c */
@@ -59,7 +57,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   raw_text = (char *)resmgr_load(text_res, &res_size);
   sample = 0;
   unused_flag = 0;
-  sounds_load_ambient_track(g_ambient_track_name, 0, 0, 0);
+  sounds_load_ambient_track("", 0, 0, 0);
   sounds_set_master_volume(FULL_VOLUME);
   mouse_hide();
   cpputils_clear_screen(0x80);

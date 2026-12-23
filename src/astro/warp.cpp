@@ -229,10 +229,10 @@ extern ushort g_high_warp_delay_units[];          /**< DOS 0x160f58. */
 /** Fine-time scale applied to the leftover distance (after whole years/months/days)
  *  before it is split into hours/minutes/seconds in astro_estimate_travel_time.
  *  DOS 0xf6ed8, double. [inf] value not readable from flat.bin (zero there). */
-extern double g_travel_remainder_time_scale;  /**< DOS 0xf6ed8 */
+#define TRAVEL_REMAINDER_TIME_SCALE 10000.0
 /** Fine-time scale applied to a sub-unit trip (distance < distance_per_unit) before the
  *  hours/minutes/seconds split. DOS 0xf6ee0, double. [inf] */
-extern double g_short_trip_time_scale;  /**< DOS 0xf6ee0 */
+#define SHORT_TRIP_TIME_SCALE 10000.0
 /** Extra engine-charge hours for whole warp 1..8, indexed whole_warp-1 (8 x ushort).
  *  DOS 0x160f48; ends where g_high_warp_delay_units (0x160f58) begins. [inf] */
 extern short g_low_warp_delay_hours[];  /**< DOS 0x160f48 */
@@ -319,13 +319,13 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
       covered_distance *= distance_per_unit;
       if (covered_distance < remaining_distance) {
         remaining_distance -= covered_distance;
-        remaining_distance *= g_travel_remainder_time_scale; /* DOS 0x0f6ed8 */
+        remaining_distance *= TRAVEL_REMAINDER_TIME_SCALE; /* DOS 0x0f6ed8 */
         duration = remaining_distance / distance_per_unit;
         astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
       }
     }
     else {
-      remaining_distance = distance * g_short_trip_time_scale; /* DOS 0x0f6ee0 */
+      remaining_distance = distance * SHORT_TRIP_TIME_SCALE; /* DOS 0x0f6ee0 */
       duration = remaining_distance / distance_per_unit;
       astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
     }

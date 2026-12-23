@@ -547,7 +547,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoi
   astgrid_project_rotated_points(1, &rotated, screen_point);
 }
 
-extern float g_astgrid_focal_scale; /**< DOS 0xf623f: 80.0, multiplies the focal constant 32.0 in the projection */
+#define ASTGRID_FOCAL_SCALE 80.0f   /**< 80.0, multiplies the focal constant 32.0 in the projection */
 
 /** @brief Perspective-projects @p point_count rotated points to screen coordinates around the screen centre.
  *  depth = view_distance * 32 + 32*80 + z;  screen = centre + (short)(32*80 * x (or y) / depth).
@@ -562,7 +562,7 @@ void astgrid_project_rotated_points(int point_count, Vec3f *rotated_points, Scre
   short screen_y;
 
   focal = 32.0f;
-  scale = focal * g_astgrid_focal_scale;
+  scale = focal * ASTGRID_FOCAL_SCALE;
   for (i = 0; i < point_count; i++) {
     depth = *&g_astgrid_view_distance * focal + scale + rotated_points[i].z;
     screen_x = g_astgrid_screen_center.get_x() + (short)(scale * rotated_points[i].x / depth);

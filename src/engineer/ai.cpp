@@ -222,10 +222,10 @@ struct ShipStatusFrame {
   EngineeringUnit *dashboard;
 };
 
-extern const double readiness_percent;        /* DOS 0xf8e94 */
-extern const double readiness_display_scale;  /* DOS 0xf8e9c */
-extern const double first_indicator_minimum;  /* DOS 0xf8ea4 */
-extern const double second_indicator_minimum; /* DOS 0xf8eac */
+#define READINESS_PERCENT 100.0
+#define READINESS_DISPLAY_SCALE 110.0
+#define FIRST_INDICATOR_MINIMUM 0.1
+#define SECOND_INDICATOR_MINIMUM 0.1
 typedef void (*ReadinessDisplayUpdate)(int dashboard);
 extern ReadinessDisplayUpdate display_status_bands[]; /* DOS 0x1656a8 */
 
@@ -241,9 +241,9 @@ int SHIPUNIT::status_report(char update_display)
   frame.report = &this->report;
   frame.ship = this->ship;
   frame.damage_percent = (int)((double)frame.report->damage /
-                            frame.report->damage_capacity * readiness_percent);
+                            frame.report->damage_capacity * READINESS_PERCENT);
   frame.power_percent = (int)((double)frame.report->power /
-                             frame.report->maximum_power * readiness_percent);
+                             frame.report->maximum_power * READINESS_PERCENT);
   frame.condition = 50 - (frame.damage_percent >> 1) + (frame.power_percent >> 1);
   frame.report->damage_percent = frame.damage_percent;
   frame.report->power_percent = frame.power_percent;
@@ -367,19 +367,19 @@ int SHIPUNIT::status_report(char update_display)
   }
   else {
     frame.first_indicator->requested_power =
-         (int)(frame.subsystem_status->reactors[1].override_level / readiness_display_scale *
+         (int)(frame.subsystem_status->reactors[1].override_level / READINESS_DISPLAY_SCALE *
                frame.first_indicator->max_power);
     frame.second_indicator->requested_power =
-         (int)(frame.subsystem_status->reactors[0].override_level / readiness_display_scale *
+         (int)(frame.subsystem_status->reactors[0].override_level / READINESS_DISPLAY_SCALE *
                frame.second_indicator->max_power);
   }
   if (update_display && frame.subsystem_status->reactors[1].override_level < 15) {
     frame.first_indicator->requested_power =
-         frame.first_indicator->max_power * first_indicator_minimum;
+         frame.first_indicator->max_power * FIRST_INDICATOR_MINIMUM;
   }
   if (update_display && frame.subsystem_status->reactors[0].override_level < 15) {
     frame.second_indicator->requested_power =
-         frame.second_indicator->max_power * second_indicator_minimum;
+         frame.second_indicator->max_power * SECOND_INDICATOR_MINIMUM;
   }
   mono_print("enterprise hps: %d\n",frame.condition);
   return frame.condition;
@@ -948,12 +948,12 @@ void ai_restore_combat_screen(void)
 
 /** Temporary geometry and control state used while updating a ship's combat target. */
 
-extern const float combat_advice_range;  /* DOS 0xf8f20 */
-extern const float combat_ai_release_range;  /* DOS 0xf8f35 */
-extern const float combat_ai_engage_range;  /* DOS 0xf8f39 */
-extern const float combat_retreat_range;  /* DOS 0xf8f3d */
-extern const float combat_pursuit_range;  /* DOS 0xf8f8b */
-extern const float combat_maneuver_range;  /* DOS 0xf8f8f */
+#define COMBAT_ADVICE_RANGE 6500.0f
+#define COMBAT_AI_RELEASE_RANGE 58000.0f
+#define COMBAT_AI_ENGAGE_RANGE 40000.0f
+#define COMBAT_RETREAT_RANGE 50000.0f
+#define COMBAT_PURSUIT_RANGE 15000.0f
+#define COMBAT_MANEUVER_RANGE 75000.0f
 
 int angle_atan2(float y, float x);
 float vec_distance(float *position, float *target);
@@ -1022,7 +1022,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       distance = vec_distance(ship_address->position,target->position);
       if ((ship_address->advice_tick < g_game_clock) && !target_unavailable) {
         ship_address->advice_tick = g_game_clock + SECONDS(5);
-        if (distance < combat_advice_range) {
+        if (distance < COMBAT_ADVICE_RANGE) {
           if (!player_ship) {
             if (g_difficulty == DIFFICULTY_EASY) {
               if (util_random_below(3) == 1) {
@@ -1131,10 +1131,10 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
         }
       }
-      if ((distance > combat_ai_release_range) && (g_ai_active != 0)) {
+      if ((distance > COMBAT_AI_RELEASE_RANGE) && (g_ai_active != 0)) {
         anim_tactical_ai_disable();
       }
-      else if (distance < combat_ai_engage_range && !target_unavailable) {
+      else if (distance < COMBAT_AI_ENGAGE_RANGE && !target_unavailable) {
         if (g_ai_active == 0) {
           anim_tactical_ai_enable();
         }
@@ -1152,7 +1152,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       if (ship_address->assessment_tick < g_game_clock) {
         ship_address->assessment_tick = g_game_clock + SECONDS(5);
         if (target->strength > ship_address->strength * 3 && ship_address->strength <= 0x28) {
-          if (vec_distance(ship_address->position,target->position) < combat_retreat_range) {
+          if (vec_distance(ship_address->position,target->position) < COMBAT_RETREAT_RANGE) {
           if ((!!player_ship) && !target_unavailable) {
             ai_warp_out_if_target_alive(ship_address);
           }
@@ -1202,7 +1202,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               g_combat_state->player->tactics->delegate_control();
             }
           }
-          if (distance > combat_pursuit_range) {
+          if (distance > COMBAT_PURSUIT_RANGE) {
             ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
             if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
               ship_address->waypoint[0] = target->position[0];
@@ -1213,7 +1213,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             ship_address->desired_speed = 700.0f;
             return;
           }
-          if ((distance > combat_maneuver_range) && !target_unavailable) {
+          if ((distance > COMBAT_MANEUVER_RANGE) && !target_unavailable) {
             ship_address->desired_speed = 500.0f;
             ai_aim_beside_target(ship_address,distance);
                 return;

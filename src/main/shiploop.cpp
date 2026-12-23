@@ -26,12 +26,10 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Empty string literal passed as the first argument of sounds_load_ambient_track in main_loop. [inf] (DOS 0xf0872) */
-extern byte g_shiploop_empty_title;  /**< DOS 0xf0872 */
 
 /** Second empty string literal (sounds_load_ambient_track after the transporter room). [inf] (DOS 0xf0873) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
-extern byte g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
+extern byte g_transporter_empty_title;  /**< DOS 0xf0873 */
 
 extern "C" {
 }
@@ -121,7 +119,7 @@ void main_loop(void)
   }
 
   while (!done) {
-    sounds_load_ambient_track(&g_shiploop_empty_title, 0, 0, 0);
+    sounds_load_ambient_track("", 0, 0, 0);
     sounds_set_master_volume(FULL_VOLUME);
     while (awaycurs_cursor_stack(0) > 0) { }
     screen = next & 0xff;

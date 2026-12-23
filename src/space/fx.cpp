@@ -76,29 +76,21 @@ extern T3DANIM *g_explosion_anim_table[];  /**< DOS 0x210d78 */
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
 extern char g_ship_explosion_active;  /**< DOS 0x167f90 */
 
-/** Double divisor in the fx_update_self_destruct distance scale. [inf] (DOS 0xf9af7) */
-extern double g_fx_scale_divisor;  /**< DOS 0xf9af7 */
+#define FX_SCALE_DIVISOR 291.3
 
-/** Double threshold compared against the scaled value in fx_update_self_destruct. [inf] (DOS 0xf9aff) */
-extern double g_fx_threshold;  /**< DOS 0xf9aff */
+#define FX_THRESHOLD 10.0
 
-/** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] (DOS 0xf9b1d) */
-extern float g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
+#define DESTRUCT_BAND1_MAX_SECONDS 16.0f
 
-/** Float lower bound of effect band 1. [inf] (DOS 0xf9b21) */
-extern float g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
+#define DESTRUCT_BAND1_MIN_SECONDS 14.0f
 
-/** Float upper bound of effect band 2. [inf] (DOS 0xf9b25) */
-extern float g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
+#define DESTRUCT_BAND2_MAX_SECONDS 11.0f
 
-/** Float lower bound of effect band 2. [inf] (DOS 0xf9b29) */
-extern float g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
+#define DESTRUCT_BAND2_MIN_SECONDS 10.0f
 
-/** Float upper bound of effect band 3. [inf] (DOS 0xf9b2d) */
-extern float g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
+#define DESTRUCT_BAND3_MAX_SECONDS 6.0f
 
-/** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
-extern float g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
+#define DESTRUCT_BAND3_MIN_SECONDS 4.0f
 extern "C" void model_release(Model *m);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
@@ -701,8 +693,7 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
 }
 
 
-extern const float debris_inherited_speed;        /* DOS 0xf9a82 */
-extern const double debris_velocity_offset;      /* DOS 0xf9a86 */
+extern const float debris_inherited_speed;   /**< DOS 0xf9a82: 2.0; written as a number it makes fx_ship_destroyed differ in the order of one sum */
 void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 
 
@@ -1184,8 +1175,8 @@ void fx_update_self_destruct(void)
   float secs;
 
   secs = g_countdown_deadline - g_game_clock;
-  secs = secs / g_fx_scale_divisor;
-  if (secs >= g_fx_threshold) {
+  secs = secs / FX_SCALE_DIVISOR;
+  if (secs >= FX_THRESHOLD) {
     crt_sprintf((char *)digits, "%03.05f", secs);
   } else {
     crt_sprintf((char *)digits, "0%02.05f", secs);
@@ -1196,13 +1187,13 @@ void fx_update_self_destruct(void)
     g_countdown_deadline = 0;
     crt_sprintf((char *)digits, "%08d", 0);
   }
-  if (secs < g_destruct_band1_max_seconds && secs > g_destruct_band1_min_seconds) {
+  if (secs < DESTRUCT_BAND1_MAX_SECONDS && secs > DESTRUCT_BAND1_MIN_SECONDS) {
     audio_cue_schedule(CUE_SELF_DESTRUCT_15, 0x123, 0);
   }
-  if (secs < g_destruct_band2_max_seconds && secs > g_destruct_band2_min_seconds) {
+  if (secs < DESTRUCT_BAND2_MAX_SECONDS && secs > DESTRUCT_BAND2_MIN_SECONDS) {
     sound_cue_play(CUE_SELF_DESTRUCT_10, 0);
   }
-  if (secs < g_destruct_band3_max_seconds && secs > g_destruct_band3_min_seconds) {
+  if (secs < DESTRUCT_BAND3_MAX_SECONDS && secs > DESTRUCT_BAND3_MIN_SECONDS) {
     sound_cue_play(CUE_SELF_DESTRUCT_5, 0);
   }
   if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {

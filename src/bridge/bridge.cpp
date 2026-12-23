@@ -108,11 +108,9 @@ extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
 /** Word: current speed setting shown on the bridge. [inf] (DOS 0x210902) */
 extern ushort g_bridge_course_blink;  /**< DOS 0x210902 */
 
-/** Double divisor for the "WARP: %.1f" status. [inf] (DOS 0xf6a41) */
-extern double g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
+#define BRIDGE_WARP_DIVISOR 100.0
 
-/** Double divisor for the "IMPL: %.1f" status. [inf] (DOS 0xf6a54) */
-extern double g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
+#define BRIDGE_IMPULSE_DIVISOR 10.0
 
 
 
@@ -869,10 +867,10 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   }
   else {
     if (g_ast_stat->impulse == 0) {
-      crt_sprintf(statusText,"WARP: %.1f",g_ast_stat->speed / g_bridge_warp_divisor);
+      crt_sprintf(statusText,"WARP: %.1f",g_ast_stat->speed / BRIDGE_WARP_DIVISOR);
     }
     else {
-      crt_sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / g_bridge_impulse_divisor);
+      crt_sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / BRIDGE_IMPULSE_DIVISOR);
     }
   }
   screen_draw_text(0xa8,0x18b,statusText);

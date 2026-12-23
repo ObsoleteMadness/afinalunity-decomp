@@ -8,6 +8,19 @@
 
 #include "platform.h"
 #include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#define NOPROTO_astromap_sector_corner_init
+#define NOPROTO_astromap_place_corner_init
+#include "protos_loose.h"
+#include "draft_compat.h"
+#include "resmgr.h"
+#include "astro.h"
+#include "globe.h"
+#include "screen_point.h"
+#include "astro_course.h"
 
 
 
@@ -20,22 +33,16 @@ int    aststruc_second_default_y(void);
 int    aststruc_second_default_z(void);
 }
 
-/** A two-short coordinate.  [dec] */
-struct Coord2 { short x, y; };
-
-/** @brief Fills a Coord2. [dec] 0x50b28 */
-Coord2 *astromap_coord2_init(Coord2 *self, int x, int y)
+/** @brief A point at (px, py).
+ *  @note DOS VA 0x50b28. */
+ScreenPoint::ScreenPoint(short px, short py)
 {
-  self->x = x;
-  self->y = y;
-  return self;
+  x = px;
+  y = py;
 }
 
-/** A three-short coordinate, one of the two kinds of a position record (the first, at +0).  [dec] */
-struct Coord3 { short x, y, z; };
-
 /** @brief Fills a Coord3 (first kind).  [dec] 0x51e4c */
-void astromap_sector_corner_init(Coord3 *self, int x, int y, int z)
+void astromap_sector_corner_init(Coord3 *self, unsigned short x, unsigned short y, unsigned short z)
 {
   self->x = x;
   self->y = y;
@@ -44,163 +51,125 @@ void astromap_sector_corner_init(Coord3 *self, int x, int y, int z)
 
 /** @brief Fills a Coord3 (second kind, at +6 of a position record).  [dec] 0x51ed8
  *  The compiler emits it separately from the first kind, so it is a distinct class in the original. */
-void astromap_place_corner_init(Coord3 *self, int x, int y, int z)
+void astromap_place_corner_init(Coord3 *self, unsigned short x, unsigned short y, unsigned short z)
 {
   self->x = x;
   self->y = y;
   self->z = z;
 }
 
-/** A star-chart position record, 0x1c bytes: two Coord3 (+0, +6), a dword at +0xc, and five counters.  [dec] */
-struct AstroPos {
-  short a[6];       /**< +0x00: two Coord3 */
-  long  extra;      /**< +0x0c */
-  short unused_10, unused_12;   /**< +0x10, +0x12 */
-  short reserved_14;
-  short unused_16, unused_18, unused_1a;
-};
-
-void astromap_pos_clear(AstroPos *self);
-
-/** @brief Clears a position record and returns it (the constructor).  [dec] 0x51f64 */
-AstroPos *astromap_pos_construct(AstroPos *self)
+/** @brief A click box or a selection with no place.
+ *  @note DOS VA 0x51f64. */
+AstroBox::AstroBox()
 {
-  astromap_pos_clear(self);
-  return self;
+  clear();
 }
 
-/** @brief Copy of a position record.  [dec] 0x51f8c */
-AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src)
+/** @brief Copies the place, the position and the size.
+ *  @note DOS VA 0x51f8c. */
+AstroBox &AstroBox::operator=(const AstroBox &source)
 {
-  self->unused_10 = src->unused_10;
-  self->unused_12 = src->unused_12;
-  self->unused_16 = src->unused_16;
-  self->unused_18 = src->unused_18;
-  self->unused_1a = src->unused_1a;
-  self->a[0] = src->a[0];
-  self->a[1] = src->a[1];
-  self->a[2] = src->a[2];
-  self->a[3] = src->a[3];
-  self->a[4] = src->a[4];
-  self->a[5] = src->a[5];
-  self->extra = src->extra;
-  return self;
+  x = source.x;
+  y = source.y;
+  base_y = source.base_y;
+  w = source.w;
+  h = source.h;
+  loc.sector = source.loc.sector;
+  loc.system = source.loc.system;
+  loc.planet = source.loc.planet;
+  loc.moon = source.loc.moon;
+  loc.station = source.loc.station;
+  loc.body = source.loc.body;
+  special = source.special;
+  return *this;
 }
 
-/** @brief Resets a position record: counters 0, positions 0xffff ("none").  [dec] 0x5204c */
-void astromap_pos_clear(AstroPos *self)
+/** @brief Selects nothing: every index -1, position and size 0.
+ *  @note DOS VA 0x5204c. */
+void AstroBox::clear()
 {
-  self->unused_10 = 0;
-  self->unused_12 = 0;
-  self->unused_16 = 0;
-  self->unused_18 = 0;
-  self->unused_1a = 0;
-  self->a[0] = 0xffff;
-  self->a[1] = 0xffff;
-  self->a[2] = 0xffff;
-  self->a[3] = 0xffff;
-  self->a[4] = 0xffff;
-  self->a[5] = 0xffff;
-  self->extra = -1;
+  x = 0;
+  y = 0;
+  base_y = 0;
+  w = 0;
+  h = 0;
+  loc.sector = -1;
+  loc.system = -1;
+  loc.planet = -1;
+  loc.moon = -1;
+  loc.station = -1;
+  loc.body = -1;
+  special = -1;
 }
 
-/** @brief Clears a selection but for its sector.  [dec] 0x520c9 */
-void astromap_selection_clear_places(AstroPos *self)
+/** @brief Clears a selection but for its sector.
+ *  @note DOS VA 0x520c9. */
+void AstroBox::clear_places()
 {
-  self->unused_10 = 0;
-  self->unused_12 = 0;
-  self->unused_16 = 0;
-  self->unused_18 = 0;
-  self->unused_1a = 0;
-  self->a[1] = 0xffff;
-  self->a[2] = 0xffff;
-  self->a[3] = 0xffff;
-  self->a[4] = 0xffff;
-  self->a[5] = 0xffff;
-  self->extra = -1;
+  x = 0;
+  y = 0;
+  base_y = 0;
+  w = 0;
+  h = 0;
+  loc.system = -1;
+  loc.planet = -1;
+  loc.moon = -1;
+  loc.station = -1;
+  loc.body = -1;
+  special = -1;
 }
 
-/** @brief Clears a selection but for its sector and system.  [dec] 0x5213e */
-void astromap_selection_clear_inside_sector(AstroPos *self)
+/** @brief Clears a selection but for its sector and system.
+ *  @note DOS VA 0x5213e. */
+void AstroBox::clear_inside_sector()
 {
-  self->unused_10 = 0;
-  self->unused_12 = 0;
-  self->unused_16 = 0;
-  self->unused_18 = 0;
-  self->unused_1a = 0;
-  self->a[2] = 0xffff;
-  self->a[3] = 0xffff;
-  self->a[4] = 0xffff;
-  self->a[5] = 0xffff;
-  self->extra = -1;
+  x = 0;
+  y = 0;
+  base_y = 0;
+  w = 0;
+  h = 0;
+  loc.planet = -1;
+  loc.moon = -1;
+  loc.station = -1;
+  loc.body = -1;
+  special = -1;
 }
 
-/** @brief Position record from the default triples (aststruc zero stubs).  [dec] 0x51ad4 */
-AstroPos *astromap_pos_from_defaults(AstroPos *self)
+/** @brief Both corners from the default ones (0, 0, 0).
+ *  @note DOS VA 0x51ad4. */
+AstroCoordPair::AstroCoordPair()
 {
-  astromap_sector_corner_init((Coord3 *)self, aststruc_first_default_z() & 0xffff, aststruc_first_default_y() & 0xffff, aststruc_first_default_x() & 0xffff);
-  astromap_place_corner_init((Coord3 *)((char *)self + 6), aststruc_second_default_z() & 0xffff, aststruc_second_default_y() & 0xffff, aststruc_second_default_x() & 0xffff);
-  return self;
+  astromap_sector_corner_init((Coord3 *)a, aststruc_first_default_z(), aststruc_first_default_y(), aststruc_first_default_x());
+  astromap_place_corner_init((Coord3 *)b, aststruc_second_default_z(), aststruc_second_default_y(), aststruc_second_default_x());
 }
 
-/** @brief Position record from six components.  [dec] 0x51b81
- *  @note NEAR: the original zero-extends each 16-bit argument with `xor eax,eax; mov ax,[..]`, Watcom 10.0a emits `movzx` for the same
- *  source (compiler-version noise, 74 against 86 bytes). */
-void astromap_pos_set(AstroPos *self, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f)
+/** @brief Sets both corners.
+ *  @note DOS VA 0x51b81. */
+void AstroCoordPair::set(short a0, short a1, short a2, short b0, short b1, short b2)
 {
-  astromap_sector_corner_init((Coord3 *)self, (unsigned short)a, (unsigned short)b, (unsigned short)c);
-  astromap_place_corner_init((Coord3 *)((char *)self + 6), (unsigned short)d, (unsigned short)e, (unsigned short)f);
+  astromap_sector_corner_init((Coord3 *)a, a0, a1, a2);
+  astromap_place_corner_init((Coord3 *)b, b0, b1, b2);
 }
 
-/** @brief Builds a star-chart description record (0x30 bytes) from sixteen parameters.  [dec] 0x5223d
- *  The first parameter is copied with the string-duplicating allocator (0x27a08) unless it is null; the rest are stored into the
- *  fields in the order below. */
-struct Int3 { int a, b, c; };
-struct AstroDesc {
-  char *name;      /**< +0x00 duplicated string */
-  Int3  from;        /**< +0x04 */
-  Int3  to;        /**< +0x10 */
-  int   unused_1c;       /**< +0x1c */
-  short sector;       /**< +0x20 */
-  char  kind, flag;  /**< +0x22, +0x23 */
-  char  unused_24;       /**< +0x24 */
-  char  reserved_25;
-  short system, planet;  /**< +0x26, +0x28 */
-  short reserved_2a;
-  int   type_value;       /**< +0x2c */
-};
-
-extern "C" char *util_strdup(char *str);   /* 0x27a08 */
-
-AstroDesc *astromap_desc_init(AstroDesc *self, char *name, Int3 from, Int3 to, int p9, int p10, int p11,
-                              int p12, int p13, int p14, int p15, int p16)
+/** @brief A destination with its own copy of the name (0 for none).
+ *  @note DOS VA 0x5223d. */
+AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_value, long unused_1c, short sector, signed char kind,
+                         short system, short planet, signed char flag, signed char unused_24)
 {
-  if (name != 0) self->name = util_strdup(name); else self->name = 0;
-  self->from = from;
-  self->to = to;
-  self->type_value = p9;
-  self->unused_1c = p10;
-  self->sector = p11;
-  self->kind = p12;
-  self->system = p13;
-  self->planet = p14;
-  self->flag = p15;
-  self->unused_24 = p16;
-  return self;
+  if (name != 0) this->name = util_strdup(name); else this->name = 0;
+  this->from = from;
+  this->to = to;
+  this->type_value = type_value;
+  this->unused_1c = unused_1c;
+  this->sector = sector;
+  this->kind = kind;
+  this->system = system;
+  this->planet = planet;
+  this->flag = flag;
+  this->unused_24 = unused_24;
 }
 
 
-#include "platform.h"
-#include "types.h"
-#include <ctype.h>
-#include <math.h>
-#include "classes.h"
-#include "globals.h"
-#include "protos_loose.h"
-#include "draft_compat.h"
-#include "resmgr.h"
-#include "astro.h"
-#include "globe.h"
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
 extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
@@ -503,75 +472,70 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   return images;
 }
 
-/** @brief Copy constructor of a pair of points.
- *  @note DOS VA 0x51b4d, 52 bytes. */
+/** A corner copied as a whole. */
 #pragma pack(1)
-struct AstroPt6 { int a; short b; };
-struct AstroPt12 { AstroPt6 p; AstroPt6 q; };
+struct AstroCorner { int xy; short z; };
 #pragma pack()
-/** @brief Copy constructor of a pair of points. */
-AstroPt12 *astromap_copy_point_pair(AstroPt12 *dst, AstroPt12 *src)
+
+/** @brief Copy constructor: the same code as the assignment.
+ *  @note DOS VA 0x51b4d. */
+AstroCoordPair *astro_coord_pair_copy(AstroCoordPair *pair, AstroCoordPair *source)
 {
-  dst->p = src->p;
-  dst->q = src->q;
-  return dst;
+  *(AstroCorner *)pair->a = *(AstroCorner *)source->a;
+  *(AstroCorner *)pair->b = *(AstroCorner *)source->b;
+  return pair;
 }
 
-/** @brief Builds a box from two corners.
- *  @note DOS VA 0x51bd7, 120 bytes. */
-void astromap_box_from_corners(int box,ushort *first,ushort *second)
-
+/** @brief Sets both corners from two (x, y, z) triples.
+ *  @note DOS VA 0x51bd7. */
+void AstroCoordPair::set_corners(unsigned short *first, unsigned short *second)
 {
-  astromap_sector_corner_init((void *)box,*first,first[1],first[2]);
-  astromap_place_corner_init((ushort *)(box + 6),*second,second[1],second[2]);
-  return;
+  astromap_sector_corner_init((Coord3 *)a, first[0], first[1], first[2]);
+  astromap_place_corner_init((Coord3 *)b, second[0], second[1], second[2]);
 }
 
-/** @brief Builds a box from its first corner; the second is (0,0,0).
- *  @note DOS VA 0x51c4f, 91 bytes. */
-void astromap_box_from_corner(int box,ushort *first)
-
+/** @brief Sets the first corner; the second becomes (0, 0, 0).
+ *  @note DOS VA 0x51c4f. */
+void AstroCoordPair::set_first_corner(unsigned short *first)
 {
-  astromap_sector_corner_init((void *)box,*first,first[1],first[2]);
-  astromap_place_corner_init((ushort *)(box + 6),0,0,0);
-  return;
+  astromap_sector_corner_init((Coord3 *)a, first[0], first[1], first[2]);
+  astromap_place_corner_init((Coord3 *)b, 0, 0, 0);
 }
 
-/** @brief Copy constructor of a pair of points (second copy of the inline function).
- *  @note DOS VA 0x51caa, 52 bytes. */
-AstroPt12 *astromap_copy_point_pair_again(AstroPt12 *dst, AstroPt12 *src)
+/** @brief Copies both corners.
+ *  @note DOS VA 0x51caa. */
+AstroCoordPair &AstroCoordPair::operator=(const AstroCoordPair &source)
 {
-  dst->p = src->p;
-  dst->q = src->q;
-  return dst;
+  *(AstroCorner *)a = *(AstroCorner *)source.a;
+  *(AstroCorner *)b = *(AstroCorner *)source.b;
+  return *this;
 }
 
 /** @brief Copies the first corner and clears the second.
- *  @note DOS VA 0x51cde, 61 bytes. */
-int * astromap_box_set_first(int *box,int *corner)
+ *  @note DOS VA 0x51cde. */
+AstroCoordPair &AstroCoordPair::assign_first_corner(Coord3 *corner)
 {
-  *(Coord3 *)box = *(Coord3 *)corner;
-  astromap_place_corner_init((ushort *)((int)box + 6),0,0,0);
-  return box;
+  *(Coord3 *)a = *corner;
+  astromap_place_corner_init((Coord3 *)b, 0, 0, 0);
+  return *this;
 }
 
 /** @brief Copies the second corner and clears the first.
- *  @note DOS VA 0x51d1b, 61 bytes. */
-int astromap_box_set_second(int box,int *corner)
+ *  @note DOS VA 0x51d1b. */
+AstroCoordPair &AstroCoordPair::assign_second_corner(Coord3 *corner)
 {
-  ((Coord3 *)box)[1] = *(Coord3 *)corner;
-  astromap_sector_corner_init((void *)box,0,0,0);
-  return box;
+  *(Coord3 *)b = *corner;
+  astromap_sector_corner_init((Coord3 *)a, 0, 0, 0);
+  return *this;
 }
 
 int astromap_sector_corner_equal(short *a,short *b);
 int astromap_place_corner_equal(short *a,short *b);
-/** @brief Returns 1 when both corners of two boxes are the same.
- *  @note DOS VA 0x51d58, 92 bytes. */
-int astromap_boxes_equal(short *a,short *b)
-
+/** @brief Returns 1 when both corners of two pairs are the same.
+ *  @note DOS VA 0x51d58. */
+int AstroCoordPair::equals(AstroCoordPair *other)
 {
-  return astromap_sector_corner_equal(a,b) != 0 && astromap_place_corner_equal(a + 3,b + 3) != 0;
+  return astromap_sector_corner_equal((short *)a, (short *)other->a) != 0 && astromap_place_corner_equal((short *)b, (short *)other->b) != 0;
 }
 
 /** @brief Does nothing (an empty inline function).
@@ -582,19 +546,19 @@ void astromap_nop(void)
   return;
 }
 
-/** @brief Reads the six shorts of a box and returns the address after them.
- *  @note DOS VA 0x51dc5, 135 bytes. */
-ushort * astromap_read_box(ushort *box,ushort *source)
+/** @brief Reads both corners from a file's data and returns the address after them.
+ *  @note DOS VA 0x51dc5. */
+short *AstroCoordPair::read(short *source)
 {
-  short *in = (short *)source;
+  short *in = source;
 
-  box[0] = *in++;
-  box[1] = *in++;
-  box[2] = *in++;
-  box[3] = *in++;
-  box[4] = *in++;
-  box[5] = *in++;
-  return (ushort *)in;
+  a[0] = *in++;
+  a[1] = *in++;
+  a[2] = *in++;
+  b[0] = *in++;
+  b[1] = *in++;
+  b[2] = *in++;
+  return in;
 }
 
 /** @brief Returns 1 when two (x,y,z) corners are the same.

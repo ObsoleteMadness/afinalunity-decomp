@@ -13,11 +13,8 @@
 #include "runtime.h"
 #include "lists.h"
 /* Types that the prototypes below only point to. */
-struct AstroDesc;
 struct KeyState;
 struct AnimTexture;
-struct AstroPos;
-struct AstroSelection;
 struct WarpFuelState;
 class AstroCourse;
 struct TriggerHandler;
@@ -558,11 +555,6 @@ void astromap_sector_corner_init(void *self,unsigned short x,unsigned short y,un
 #ifndef NOPROTO_astromap_place_corner_init
 void astromap_place_corner_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
-#ifndef NOPROTO_astromap_pos_clear
-void astromap_pos_clear(AstroPos *self);
-#endif
-struct Int3;
-AstroDesc *astromap_desc_init(AstroDesc *self, char *name, Int3 from, Int3 to, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
 #endif
@@ -1276,9 +1268,6 @@ int computer_folder_of_reading(int reading_id);
 #ifndef NOPROTO_computer_reading_of_entry
 int computer_reading_of_entry(int entry_id);
 #endif
-#ifndef NOPROTO_computer_init_state
-Computer *computer_init_state(Computer *self);
-#endif
 #ifndef NOPROTO_computer_on_exit
 int computer_on_exit(void);
 #endif
@@ -1602,6 +1591,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1);
 void encountr_fractal_subdivide(int x0,int y0,int x1,int y1);
 #endif
 #ifndef NOPROTO_encountr_globe_params_init
+/* the constructor of PlanetGlobe, called by address */
 PlanetGlobe *encountr_globe_params_init(PlanetGlobe *globe);
 #endif
 #ifndef NOPROTO_energize_run_sprite_effect
@@ -3601,6 +3591,7 @@ void warp_state_reset(void);
 void viewscr_refresh(void);
 #endif
 #ifndef NOPROTO_warp_state_init
+/* the constructor of WarpFuelState, called by address */
 WarpFuelState *warp_state_init(WarpFuelState *state);
 #endif
 #ifndef NOPROTO_viewscr_hail
@@ -3900,37 +3891,9 @@ unsigned result_run_entries(CTX *ctx, void *entries);
 int result_run_list(CTX *ctx, void *results);
 #endif
 /* tools/re/labels.txt name of ship_reactor_tick */
-/* trek/MERGED.tsv name of astromap_coord2_init */
-#ifndef NOPROTO_astromap_coord2_init
-ushort * astromap_coord2_init(ushort *self,char x,char y);
-#endif
-/* trek/MERGED.tsv name of astromap_pos_from_defaults */
-#ifndef NOPROTO_astromap_pos_from_defaults
-int astromap_pos_from_defaults(int position);
-#endif
-/* trek/MERGED.tsv name of astromap_pos_set */
-#ifndef NOPROTO_astromap_pos_set
-void astromap_pos_set(int self,char a,char b,char c,char d,char e,char f);
-#endif
 /* trek/MERGED.tsv name of astromap_sector_corner_init */
 /* trek/MERGED.tsv name of astromap_place_corner_init */
-/* trek/MERGED.tsv name of astromap_pos_construct */
-#ifndef NOPROTO_astromap_pos_construct
-AstroPos *astromap_pos_construct(AstroPos *self);
-#endif
-/* trek/MERGED.tsv name of astromap_pos_copy */
-#ifndef NOPROTO_astromap_pos_copy
-AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src);
-#endif
 /* trek/MERGED.tsv name of astromap_pos_clear */
-/* trek/MERGED.tsv name of astromap_selection_clear_places */
-#ifndef NOPROTO_astromap_selection_clear_places
-void astromap_selection_clear_places(AstroPos *self);
-#endif
-/* trek/MERGED.tsv name of astromap_selection_clear_inside_sector */
-#ifndef NOPROTO_astromap_selection_clear_inside_sector
-void astromap_selection_clear_inside_sector(AstroPos *self);
-#endif
 /* trek/MERGED.tsv name of config_return_to_ship */
 #ifndef NOPROTO_config_return_to_ship
 void config_return_to_ship(int world);

@@ -126,15 +126,14 @@ extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 
 /** @brief Constructor: loads the initial COMPSTAT state (hidden-entry bits and recorded readings).
  *  @note [asm] DOS VA 0x54d35, 87 bytes. */
-Computer *computer_init_state(Computer *self)
+Computer::Computer()
 {
   int size;
   void *state;
 
   state = (void *)resmgr_load("COMPSTAT",&size);
-  memcpy(self->hidden,state,COMPUTER_SAVED_BYTES);
+  memcpy(hidden,state,COMPUTER_SAVED_BYTES);
   resmgr_free(state);
-  return self;
 }
 
 /** @brief "Exit" button: closes the computer screen with result 1.

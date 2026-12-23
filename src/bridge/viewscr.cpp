@@ -173,12 +173,11 @@ void viewscr_refresh(void)
 
 /** @brief Fills the ship's drive state with full power and fuel.
  *  @note [asm] DOS VA 0x638dd, 76 bytes. */
-WarpFuelState *warp_state_init(WarpFuelState *state)
+WarpFuelState::WarpFuelState()
 {
-  state->warp_power = 200000000;
-  state->impulse_power = 2000000000;
-  state->deuterium = 1200000;
-  state->antimatter = 2000000;
-  state->unused_10 = 1;
-  return state;
+  warp_power = 200000000;
+  impulse_power = 2000000000;
+  deuterium = 1200000;
+  antimatter = 2000000;
+  unused_10 = 1;
 }

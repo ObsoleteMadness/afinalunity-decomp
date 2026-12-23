@@ -391,14 +391,13 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
 
 /** @brief Constructor of the globe picture parameters.
  *  @note DOS VA 0x588b0, 75 bytes. */
-PlanetGlobe *encountr_globe_params_init(PlanetGlobe *globe)
+PlanetGlobe::PlanetGlobe()
 
 {
-  globe->tables_built = 0;
-  globe->stale = 1;
-  globe->unused_01 = 1;
-  globe->kind = 0;
-  globe->system = 0;
-  globe->picture = 0;
-  return globe;
+  tables_built = 0;
+  stale = 1;
+  unused_01 = 1;
+  kind = 0;
+  system = 0;
+  picture = 0;
 }

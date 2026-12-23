@@ -7,6 +7,7 @@
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
+#include "astro.h"
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
@@ -37,10 +38,11 @@ extern byte g_phasanim_static_obj;  /**< DOS 0x159d5c */
 extern int g_static_init_stage;  /**< DOS 0x159d64 */
 
 /** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
-extern int g_astro_selected_pos;  /**< DOS 0x2102f0 */
+AstroBox *astro_box_ctor(AstroBox *box);   /* DOS 0x51f64: the constructor of AstroBox, called by address below */
+extern AstroBox g_selected;  /**< DOS 0x2102f0 */
 
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
-extern ushort g_astro_skip_pos;  /**< DOS 0x210310 */
+extern AstroBox g_astro_skip_place;  /**< DOS 0x210310 */
 
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
 extern byte g_static_coord_pair;  /**< DOS 0x210338 */
@@ -456,10 +458,10 @@ void phasanim_static_init(void)
   void *made_c;
 
   crt_wcpp_2_mod_register(&g_phasanim_static_obj);
-  a = astromap_pos_construct((AstroPos *)&g_astro_selected_pos);
+  a = astro_box_ctor(&g_selected);
   made_a = a;
   g_static_init_stage = 1;
-  b = astromap_pos_construct((AstroPos *)&g_astro_skip_pos);
+  b = astro_box_ctor(&g_astro_skip_place);
   made_b = b;
   g_static_init_stage = 2;
   c = (void *)astro_coord_pair_init_defaults((int)&g_static_coord_pair);

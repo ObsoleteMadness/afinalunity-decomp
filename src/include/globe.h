@@ -4,6 +4,7 @@
 
 /** A planet's surface map and the tables that wrap it round a globe (g_globe_gen_params, DOS 0x21035c). */
 struct PlanetGlobe {   /* 0x30c bytes */
+    PlanetGlobe();                 /**< DOS 0x588b0: no planet chosen */
     signed char stale;             /**< +0x00 another planet was chosen: generate it before drawing [inf] */
     char unused_01;
     char tables_built;             /**< +0x02 texture_rows and surface_rows are filled */

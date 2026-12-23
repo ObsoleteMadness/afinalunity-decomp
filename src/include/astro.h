@@ -196,12 +196,6 @@ struct AstroKnownPlace {
     short reserved_0e;
 };
 
-/** The place last chosen on the astrogation screen (DOS 0x2102f0). */
-struct AstroSelection {
-    AstroLocation loc;
-    long special;                  /**< +0x0c -1 unless the selection is not a universe body */
-};
-
 class AstroBox;
 
 /** Size of g_universe_text_buf, where the descriptions of places are put together. */
@@ -258,7 +252,7 @@ struct AstroScreen {
  *  astro_build_system_boxes builds an array of them with new[] (Watcom's array type signature at 0x508ec, element size 0x20). */
 class AstroBox {
 public:
-    AstroBox();                    /**< DOS 0x51f64 (astromap_pos_construct) */
+    AstroBox();                    /**< DOS 0x51f64: clear() */
     ~AstroBox();                   /**< DOS 0x50af0: inline, defined below (an in-class {} would be trivial: no array destructor call) */
     AstroLocation loc;             /**< +0x00 */
     long special;                  /**< +0x0c */
@@ -270,18 +264,32 @@ public:
     short h;                       /**< +0x1a */
     short colour;                  /**< +0x1c the sector's allegiance colour (space view) */
     short filter;                  /**< +0x1e the display-filter bits that applied to it */
+    AstroBox &operator=(const AstroBox &source);   /**< DOS 0x51f8c: all but base_x, colour and filter */
+    void clear();                  /**< DOS 0x5204c: no place, no size */
+    void clear_places();           /**< DOS 0x520c9: as clear(), but keeps the sector */
+    void clear_inside_sector();    /**< DOS 0x5213e: keeps the sector and the system */
 };
 
 inline AstroBox::~AstroBox() {}
+
+/** One corner of an AstroCoordPair. */
+struct Coord3 { short x, y, z; };
 
 /** A pair of short triples (12 bytes): built from the default triples by astromap's 0x51ad4; astro_plot_course fills it from a
  *  system's and a planet's positions.  Its empty inline destructor is emitted at 0x50b0c; locals of it get Watcom's
  *  construction flag and a destructor call at scope end. */
 class AstroCoordPair {
 public:
-    AstroCoordPair();              /**< DOS 0x51ad4 (astromap_pos_from_defaults) */
+    AstroCoordPair();              /**< DOS 0x51ad4: both from the default corners, which are 0 */
     ~AstroCoordPair();             /**< DOS 0x50b0c */
-    void set(short a0,short a1,short a2,short b0,short b1,short b2);  /**< DOS 0x51b81 (astromap_pos_set) */
+    void set(short a0,short a1,short a2,short b0,short b1,short b2);  /**< DOS 0x51b81 */
+    void set_corners(unsigned short *first, unsigned short *second);   /**< DOS 0x51bd7 */
+    void set_first_corner(unsigned short *first);               /**< DOS 0x51c4f */
+    AstroCoordPair &operator=(const AstroCoordPair &source);    /**< DOS 0x51caa */
+    AstroCoordPair &assign_first_corner(Coord3 *corner);    /**< DOS 0x51cde */
+    AstroCoordPair &assign_second_corner(Coord3 *corner);   /**< DOS 0x51d1b */
+    int equals(AstroCoordPair *other);                          /**< DOS 0x51d58 */
+    short *read(short *source);                                 /**< DOS 0x51dc5 */
     unsigned short a[3];           /**< +0x00 (read zero-extended: astro_plot_course) */
     unsigned short b[3];           /**< +0x06 */
 };

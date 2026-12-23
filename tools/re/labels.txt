@@ -447,7 +447,7 @@ afbf4 diff_run_triggers # [asm] trigger_tick(0), returns -1; no caller
 4dea8 astro_place_picture # [asm] long: picture number (+8) of the planet/moon at an AstroLocation, for astro_draw_planet_image
 43fdc astro_cursor_moved # [asm] after a cursor move: select the sector of the space cell (space view) or the known place at the sector-cell point (astro_find_at_point); redraw
 49d90 astro_selection_kind # [asm] short: kind byte (+6) of the selected system/station/body, 0x90 for a special selection, else -1
-44776 astro_sensor_entry # [asm] adds the sensor entry of an AstroLocation to a window, unless it equals g_skip_loc (0x210310), which is then cleared
+44776 astro_sensor_entry # [asm] adds the sensor entry of an AstroLocation to a window, unless it equals g_astro_skip_place (0x210310), which is then cleared
 4cd7f astro_draw_station_panel # [asm] draws the selected station picture (by kind 0x80/0x81/0x82) and name
 54b5c astgrid_54b5c # [asm] (short x, short y, char *text): both coordinates pushed as short at every astro call site
 481fb astro_close_resources # [asm] delete astro.mrg (MrgFile, dtor 0x21b24), delete engine.spr (Sprite), util_free(0x210668)

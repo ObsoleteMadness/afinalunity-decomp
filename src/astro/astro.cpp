@@ -258,10 +258,6 @@ extern int g_movie_pick_range;  /**< DOS 0x159eb9 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 /** The ship's power, fuel and course. (DOS 0x210980) */
 extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
-/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
-extern int g_astro_selected_pos;  /**< DOS 0x2102f0 */
-/** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
-extern ushort g_astro_skip_pos;  /**< DOS 0x210310 */
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 /** First body-state index of each sector (513 entries). [asm] (DOS 0x21075c) */
@@ -390,7 +386,7 @@ extern void **g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
 extern AstroSector *g_sectors;  /**< DOS 0x210694: the sector table */
 #define g_known_places ((AstroKnownPlace *)&g_location_table)  /**< DOS 0x159f38: 23 fixed places of the story */
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
-extern AstroLocation g_skip_loc;  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
+extern AstroBox g_astro_skip_place;  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
 /** sector.ast, loaded by astro_sector_name. (DOS 0x210330) */
 extern char *g_sector_names;  /**< DOS 0x210330: sector.ast, loaded by astro_sector_name */
 /** game time of the last speed-button step. (DOS 0x210768) */
@@ -411,7 +407,7 @@ extern short g_remark_event3[];  /**< DOS 0x15a166: 6 trigger ids (event 3, flag
 /** 2 trigger ids (event 0). (DOS 0x15a170) */
 extern short g_remark_event0[];  /**< DOS 0x15a172: 2 trigger ids (event 0) */
 /** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
-extern AstroSelection g_selected;  /**< DOS 0x2102f0 */
+extern AstroBox g_selected;  /**< DOS 0x2102f0 */
 /** the destination's name (astro_plot_course). (DOS 0x2106c8) */
 extern char g_course_name[];  /**< DOS 0x2106c8: the destination's name (astro_plot_course) */
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
@@ -618,7 +614,7 @@ void astro_selection_to_cursor(void);
 void astro_selection_position(void);
 void astro_draw_info_panel(void);
 void astro_find_at_point(AstroPoint where,AstroLocation *loc);
-short astro_selection_kind(AstroSelection *sel);
+short astro_selection_kind(AstroBox *sel);
 void astro_update_distance(void);
 double astro_get_zero_constant(void);
 void astro_update_travel_time(void);
@@ -886,7 +882,7 @@ void astro_open(void)
     strcpy(g_place_name,astro_sector_name(g_selected.loc.sector));
   }
   astro_sensor_entry((AstroLocation *)&g_selected,kind,g_place_name);
-  astromap_pos_copy((AstroPos *)&g_astro_skip_pos,(AstroPos *)&g_selected);
+  g_astro_skip_place = g_selected;
   g_astro_map_window->flags |= WIN_REDRAW;
   astro_draw_screen_tabs(0,0,0);
 }
@@ -1161,13 +1157,13 @@ void astro_cursor_moved(void)
 
   g_astro_sector_index = universe_sector_index(g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    astromap_pos_clear((AstroPos *)&g_selected);
+    g_selected.clear();
     g_selected.loc.sector = g_astro_sector_index;
     astro_selection_to_cursor();
     astro_selection_position();
   }
   else {
-    astromap_selection_clear_places((AstroPos *)&g_selected);
+    g_selected.clear_places();
     where.x = g_astro_screen.sector_cell.x + g_astro_screen.space_cell.x * 0x14;
     where.y = g_astro_screen.sector_cell.y + g_astro_screen.space_cell.y * 0x14;
     where.z = g_astro_screen.sector_cell.z + g_astro_screen.space_cell.z * 0x14;
@@ -1278,11 +1274,11 @@ long astro_map_clicked(int window,int item,void *data)
       y = 7 - (y << 3) / 180;
       g_astro_screen.space_cell.x = (short)x;
       g_astro_screen.space_cell.y = (short)y;
-      astromap_pos_clear((AstroPos *)&g_selected);
+      g_selected.clear();
       g_selected.loc.sector = universe_sector_index(g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
       box = astro_box_at(ev->x,ev->y);
       if (box != -1)
-        astromap_pos_copy((AstroPos *)&g_selected,(AstroPos *)(&g_astro_screen.boxes[box]));
+        g_selected = g_astro_screen.boxes[box];
       astro_selection_to_cursor();
       astro_selection_position();
       astro_update_distance();
@@ -1295,12 +1291,12 @@ long astro_map_clicked(int window,int item,void *data)
       if (box != -1) {
         if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM) {
           if (g_astro_screen.boxes[box].loc.body == -1) {
-            astromap_pos_copy((AstroPos *)&g_selected,(AstroPos *)(&g_astro_screen.boxes[box]));
+            g_selected = g_astro_screen.boxes[box];
             astro_selection_position();
           }
         }
         else {
-          astromap_pos_copy((AstroPos *)&g_selected,(AstroPos *)(&g_astro_screen.boxes[box]));
+          g_selected = g_astro_screen.boxes[box];
           astro_selection_to_cursor();
           astro_selection_position();
         }
@@ -1368,14 +1364,14 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
  *  @note [asm] DOS 0x44776. */
 void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
 {
-  if (g_skip_loc.sector == loc->sector && g_skip_loc.system == loc->system && g_skip_loc.planet == loc->planet
-      && g_skip_loc.moon == loc->moon && g_skip_loc.station == loc->station && g_skip_loc.body == loc->body) {
-    g_skip_loc.sector = -1;
-    g_skip_loc.system = -1;
-    g_skip_loc.planet = -1;
-    g_skip_loc.moon = -1;
-    g_skip_loc.station = -1;
-    g_skip_loc.body = -1;
+  if (g_astro_skip_place.loc.sector == loc->sector && g_astro_skip_place.loc.system == loc->system && g_astro_skip_place.loc.planet == loc->planet
+      && g_astro_skip_place.loc.moon == loc->moon && g_astro_skip_place.loc.station == loc->station && g_astro_skip_place.loc.body == loc->body) {
+    g_astro_skip_place.loc.sector = -1;
+    g_astro_skip_place.loc.system = -1;
+    g_astro_skip_place.loc.planet = -1;
+    g_astro_skip_place.loc.moon = -1;
+    g_astro_skip_place.loc.station = -1;
+    g_astro_skip_place.loc.body = -1;
   }
   else {
     sensor_add_entry((char *)window,g_bridge_pending_log_text,0,(int)warp_state_course(&g_warp_state),(short *)loc,(signed char)kind);
@@ -2389,7 +2385,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   }
   else {
     if (g_astro_screen.fresh) {
-      astromap_pos_clear((AstroPos *)&g_selected);
+      g_selected.clear();
       g_selected.loc.sector = g_ast->origin.sector;
       g_selected.loc.system = g_ast->origin.system;
       g_selected.loc.planet = g_ast->origin.planet;
@@ -2502,7 +2498,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       strcpy(g_place_name,astro_sector_name(g_selected.loc.sector));
     }
     astro_sensor_entry(&g_selected.loc,kind,g_place_name);
-    astromap_pos_copy((AstroPos *)&g_skip_loc,(AstroPos *)&g_selected);
+    g_astro_skip_place = g_selected;
   }
   g_astro_cursor_sound = g_sound_click;
   g_astro_button_sound = g_sound_button;
@@ -2966,7 +2962,7 @@ void astro_find_at_point(AstroPoint where,AstroLocation *loc)
 /** @brief The kind byte (+6) of the system, station or body at loc (in that order of preference); 0x90 for a special place
  *  (selection field +0xc), else -1.
  *  @note [asm] DOS 0x49d90. */
-short astro_selection_kind(AstroSelection *sel)
+short astro_selection_kind(AstroBox *sel)
 {
   AstroSector *sector;
   AstroSystem *system;
@@ -3494,10 +3490,6 @@ struct SectorProjection {
   byte alignment_after_lifetime_flags[3];
 };
 
-struct Coord2;
-struct AstroPos;
-Coord2 *astromap_coord2_init(Coord2 *, int x, int y);
-AstroPos *astromap_pos_construct(AstroPos *);
 int astro_box_destructor(int, int);
 extern char ScreenPoint_typesig;
 
@@ -3611,7 +3603,7 @@ void astro_draw_sector_view(void)
   cur = items;
   for (i = 0; i < g_box_count; i++) {
     scale = ASTRO_SPRITE_SCALE_1X;
-    kind = astro_selection_kind((AstroSelection *)box);
+    kind = astro_selection_kind(box);
     if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
       sys = &sector->systems[box->loc.system];
       origin = sys->pos;
@@ -3705,7 +3697,7 @@ void astro_draw_sector_view(void)
   if (g_box_count != 0) {
     i = astro_box_of(&g_selected.loc,g_astro_screen.which_screen);
     if (i != -1) {
-      kind = astro_selection_kind((AstroSelection *)&g_astro_screen.boxes[i]);
+      kind = astro_selection_kind(&g_astro_screen.boxes[i]);
     }
     if (i != -1 && kind != ASTRO_KIND_HIDDEN_BODY) {
       selection_x = g_astro_screen.boxes[i].x;
@@ -4095,7 +4087,7 @@ void astro_draw_space_map(void)
     box = g_astro_screen.boxes;
     for (i = 0; i < g_box_count; i++) {
       sector = &g_sectors[box->loc.sector];
-      kind = astro_selection_kind((AstroSelection *)box);
+      kind = astro_selection_kind(box);
       if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
         system = &sector->systems[box->loc.system];
         p = system->pos;
@@ -4127,7 +4119,7 @@ void astro_draw_space_map(void)
     for (i = 0; i < g_box_count; i++) {
       box->x = screen[i].get_x();
       box->y = screen[i].get_y();
-      kind = astro_selection_kind((AstroSelection *)box);
+      kind = astro_selection_kind(box);
       if ((unsigned char)kind == 0xff || (char)(kind & 0x90) != (char)0x90) {
         if (box->loc.sector == g_selected.loc.sector)
           colour = 0xa7;
@@ -4677,7 +4669,7 @@ void astro_build_space_boxes(void)
       filter |= 2;
     }
     if ((filter & g_astro_screen.show_filter) != g_astro_screen.show_filter) {
-      astromap_selection_clear_places((AstroPos *)&g_selected);
+      g_selected.clear_places();
       ASTRO_REFRESH_SELECTION();
     }
   }
@@ -4685,7 +4677,7 @@ void astro_build_space_boxes(void)
     station = &sector->stations[g_selected.loc.station];
     filter = 0;
     if ((g_astro_screen.show_filter & filter) != 2) {
-      astromap_selection_clear_places((AstroPos *)&g_selected);
+      g_selected.clear_places();
       ASTRO_REFRESH_SELECTION();
     }
   }
@@ -4801,7 +4793,7 @@ void astro_build_sector_boxes(void)
   }
   if (g_box_count != 0) {
     if (g_selected.loc.sector != sector->index) {
-      astromap_pos_copy((AstroPos *)&g_selected, (AstroPos *)g_astro_screen.boxes);
+      g_selected = *g_astro_screen.boxes;
       ASTRO_REFRESH_SELECTION();
       i = 0;
     }
@@ -4810,14 +4802,14 @@ void astro_build_sector_boxes(void)
     }
     if (i == -1) {
       if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE)
-        astromap_selection_clear_places((AstroPos *)&g_selected);
+        g_selected.clear_places();
       ASTRO_REFRESH_SELECTION();
     }
   }
   else {
     if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE &&
         !((unsigned char)g_ship_place.kind != 0xff && (bool)(g_ship_place.kind & 0x40)))
-      astromap_selection_clear_places((AstroPos *)&g_selected);
+      g_selected.clear_places();
     ASTRO_REFRESH_SELECTION();
   }
 }
@@ -4967,10 +4959,10 @@ void astro_build_system_boxes(void)
     if (g_box_count != 0) {
       i = astro_box_of((AstroLocation *)&g_selected, g_astro_screen.which_screen);
       if (i == -1)
-        astromap_selection_clear_inside_sector((AstroPos *)&g_selected);
+        g_selected.clear_inside_sector();
     }
     else {
-      astromap_selection_clear_inside_sector((AstroPos *)&g_selected);
+      g_selected.clear_inside_sector();
     }
   }
   universe_free_planets(system);
@@ -5305,7 +5297,7 @@ void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort 
                  ushort station,ushort body)
 
 {
-  astromap_pos_clear((AstroPos *)&g_selected);
+  g_selected.clear();
   g_selected.loc.sector = sector;
   g_selected.loc.system = system;
   g_selected.loc.planet = planet;
@@ -5462,11 +5454,13 @@ int astro_coord_pair_destroy_in_place(int pair_ptr)
   return pair_ptr;
 }
 
+int astro_coord_pair_ctor(int pair);   /**< DOS 0x51ad4: the constructor of AstroCoordPair, called by address */
+
 /** @brief Initializes an AstroCoordPair with the default astromap coordinates.
  *  @note [asm] DOS VA 0x509c8, 49 bytes. */
 int astro_coord_pair_init_defaults(int pair_ptr)
 {
-  pair_ptr = astromap_pos_from_defaults(pair_ptr);
+  pair_ptr = astro_coord_pair_ctor(pair_ptr);
   int *pair_slot = &pair_ptr;  // Watcom retains the constructor's temporary reference.
   return pair_ptr;
 }

@@ -49,7 +49,7 @@ struct ComputerReading {
 
 class Computer {
 public:
-  Computer();              /**< DOS 0x54d35 computer_init_state */
+  Computer();              /**< DOS 0x54d35 */
   void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
   ComputerDbEntry *entry;  /**< Entry whose text is shown. */
   void **bitmaps;          /**< compute1.pic bitmap table. */

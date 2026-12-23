@@ -8,6 +8,7 @@ class AstroCourse;
 
 /** The ship's available propulsion power and fuel, and the course it flies (DOS 0x210980). */
 struct WarpFuelState {
+  WarpFuelState();               /**< DOS 0x638dd: full tanks */
   int warp_power;
   int impulse_power;
   int deuterium;

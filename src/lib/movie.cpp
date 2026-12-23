@@ -11,6 +11,7 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
+#include "mouse_state.h"
 #include "fvf_video.h"
 #define NOPROTO_movie_table_free
 #define NOPROTO_movie_static_init
@@ -334,11 +335,6 @@ extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
 void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
 
-struct MovieMouseState {
-  byte visible;
-  byte pad[47];
-};
-
 /** The movie player's settings for a 320x200 screen. */
 #define MOVIE_320(fvf_mode, bits) \
       g_fvf_params.mode = fvf_mode; \
@@ -371,7 +367,7 @@ struct MovieMouseState {
 void movie_play(char *filename)
 {
   int buf_size;
-  byte mouse_state[48];
+  MouseState mouse_state;
   int bpp_arg;
   int pitch;
   void *blit_buf;
@@ -388,7 +384,7 @@ void movie_play(char *filename)
     return;
   }
   sounds_enable_ambient(0);
-  mouse_poll((MousePollState *)mouse_state);
+  mouse_poll(&mouse_state);
   mouse_hide();
   switch (g_video_mode) {
     case VIDEO_320_8:
@@ -514,9 +510,9 @@ done_blit_setup:
   }
   mouse_set_range_x(0, g_screen_width - 1);
   mouse_set_range_y(0, g_screen_height - 1);
-  mouse_state[0] = 1;
-  mouse_restore_state((MouseState *)mouse_state);
-  mouse_poll((MousePollState *)mouse_state);
+  mouse_state.visible = 1;
+  mouse_restore_state(&mouse_state);
+  mouse_poll(&mouse_state);
   sounds_enable_ambient(1);
 }
 

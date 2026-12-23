@@ -813,7 +813,7 @@ void awayteam_draw_debug_label(char *text, int x, int y)
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::stop_walk()
 {
-  *((byte *)this + 0x38) &= 0xdb;
+  this->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
 }
 
 /** @brief Holds a sprite on its path. [inf]
@@ -821,7 +821,7 @@ void Sprite::stop_walk()
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::pause_walk()
 {
-  *((byte *)this + 0x38) |= 4;
+  this->state |= SPRITE_STOPPED;
 }
 
 /** @brief The speed argument for a walk: always 1.
@@ -2520,7 +2520,7 @@ void away_ui_build(void)
       awayteam_verb_click(0, 0, 0);
     }
     awayteam_set_combadge_state(g_vmstate->startup.argument_22, g_vmstate->startup.argument_21);
-    mouse_poll((MousePollState *)&mouse);
+    mouse_poll((MouseState *)&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen != 0) {

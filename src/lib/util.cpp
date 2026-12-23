@@ -138,15 +138,15 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->x = 0x140;
   mouse->y = 0xf0;
   mouse->buttons = 0;
-  mouse->pressed = 0;
+  mouse->active = 0;
   mouse->double_click = 0;
   mouse->visible = 1;
   mouse->unused_05 = 1;
-  mouse->press_counts[1] = 0;
-  mouse->press_counts[0] = 0;
-  mouse->press_counts[3] = 0;
-  mouse->press_counts[2] = 0;
-  mouse_state_show((WinInput *)mouse);
+  mouse->left_releases = 0;
+  mouse->left_presses = 0;
+  mouse->right_releases = 0;
+  mouse->right_presses = 0;
+  mouse_state_show(mouse);
   mouse_set_range_x(0,0x27f);
   mouse_set_range_y(0,0x1df);
 }
@@ -184,13 +184,13 @@ void mouse_clear_buttons(MouseState *mouse)
   presses = mouse_press_info(3,&x,&y,&buttons);
   presses = mouse_press_info(3,&x,&y,&buttons);
   mouse->buttons = 0;
-  mouse->pressed = 0;
+  mouse->active = 0;
   mouse->double_click_armed = 0;
   mouse->last_press_time = 0;
-  mouse->press_counts[1] = 0;
-  mouse->press_counts[0] = 0;
-  mouse->press_counts[3] = 0;
-  mouse->press_counts[2] = 0;
+  mouse->left_releases = 0;
+  mouse->left_presses = 0;
+  mouse->right_releases = 0;
+  mouse->right_presses = 0;
 }
 
 /** @brief Puts the pointer back where it was and shows or hides it.
@@ -211,20 +211,20 @@ void mouse_restore_state(MouseState *state)
 /** @brief Marks the mouse state visible and shows the pointer.
  *  @note Mac TrekGame.ppc: 0x1906ec.
  *  @note DOS VA 0x27e66, 28 bytes. */
-void mouse_state_show(WinInput *state)
+void mouse_state_show(MouseState *state)
 
 {
-  *(unsigned char *)state = 1;
+  state->visible = 1;
   mouse_show();
   return;
 }
 
 /** @brief Marks the mouse state hidden and hides the pointer.
  *  @note DOS VA 0x27e82, 28 bytes. */
-void mouse_state_hide(WinInput *state)
+void mouse_state_hide(MouseState *state)
 
 {
-  *(unsigned char *)state = 0;
+  state->visible = 0;
   mouse_hide();
   return;
 }

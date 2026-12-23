@@ -1155,7 +1155,7 @@ void geoload_load_combat_screen(int room_id)
     g_camera->angle_y = 0;
     g_camera->angle_z = 0;
     camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
-    *(uint *)g_camera = 0;
+    g_camera->mode = 0;
     geoload_print_settings();
     if (g_combat_state->enter_marker != 0) {
       ai_use_object(g_combat_state->enter_marker);

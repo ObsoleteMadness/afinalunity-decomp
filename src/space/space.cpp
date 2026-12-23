@@ -1020,7 +1020,7 @@ void space_load_block(FILE *file)
     else {
       g_engineering_env->delegate_on = '\x01';
     }
-    if (*(char *)g_engineering_env == '\0') {
+    if (g_engineering_env->open == '\0') {
       mech_autopower_button(g_engineering_env->delegate_switch);
     }
   }

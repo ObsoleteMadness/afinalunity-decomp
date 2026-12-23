@@ -13,7 +13,6 @@
 #include "trace.h"
 #include "resmgr.h"
 #include "mouse_state.h"
-struct MousePollState;
 class SCRIPT;
 
 extern "C" {
@@ -36,7 +35,7 @@ void  operator delete(void *p);
 
 struct KeyState;
 KeyState *key_read_struct(void);
-void mouse_poll(MousePollState *state);
+void mouse_poll(MouseState *state);
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 void  exit_load_art(void);
@@ -88,12 +87,12 @@ bool exit_esc_menu(void)
   } while (key->shift != 0);
   mouse_wait_release(&mouse);
   do {
-    mouse_poll((MousePollState *)&mouse);
+    mouse_poll(&mouse);
     key = key_read_struct();
     if (key->shift == 0x1b) {
       escape = 1;
     }
-    if (mouse.pressed != '\0') {
+    if (mouse.active != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
         screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);

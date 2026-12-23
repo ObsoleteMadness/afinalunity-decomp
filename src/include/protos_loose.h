@@ -25,7 +25,6 @@ struct CombatShip;
 class Damage;
 struct EngineeringUnit;
 struct MonoTemplate;
-struct MousePollState;
 struct MouseState;
 class NewwinsButton;
 struct Object3D;
@@ -1825,13 +1824,13 @@ void help_draw_binding_row(int row,char *key_text,char *action_text,char highlig
 void help_restore_combat_view(void);
 #endif
 #ifndef NOPROTO_help_bottom_buttons
-bool help_bottom_buttons(MousePollState *mouse);
+bool help_bottom_buttons(MouseState *mouse);
 #endif
 #ifndef NOPROTO_help_mark_duplicate
 void help_mark_duplicate(int row);
 #endif
 #ifndef NOPROTO_help_option_switches
-void help_option_switches(MousePollState *mouse);
+void help_option_switches(MouseState *mouse);
 #endif
 #ifndef NOPROTO_help_draw_switch
 void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *right_text);
@@ -2156,7 +2155,7 @@ void mouse_hide(void);
 int mouse_init(void);
 #endif
 #ifndef NOPROTO_mouse_poll
-void mouse_poll(MousePollState *state);
+void mouse_poll(MouseState *state);
 #endif
 #ifndef NOPROTO_mouse_press_info
 ushort mouse_press_info(char buttons,ushort *out_x,ushort *out_y,int *out_time);
@@ -2814,7 +2813,7 @@ void spcutil_free_bitmaps(void);
 void spcutil_setup_screen(void);
 #endif
 #ifndef NOPROTO_spcutil_ship_at_mouse
-int spcutil_ship_at_mouse(MousePollState *mouse);
+int spcutil_ship_at_mouse(MouseState *mouse);
 #endif
 #ifndef NOPROTO_speeches_toggle_team_cursor
 int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
@@ -3386,10 +3385,10 @@ void mouse_clear_buttons(MouseState *mouse);
 void mouse_restore_state(MouseState *state);
 #endif
 #ifndef NOPROTO_mouse_state_show
-void mouse_state_show(WinInput *state);
+void mouse_state_show(MouseState *state);
 #endif
 #ifndef NOPROTO_mouse_state_hide
-void mouse_state_hide(WinInput *state);
+void mouse_state_hide(MouseState *state);
 #endif
 #ifndef NOPROTO_mono_newline
 unsigned char *mono_newline(void);

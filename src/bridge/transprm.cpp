@@ -1033,18 +1033,18 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
       switch (g_transporter_click_pending) {
         case PICK_CREW:
           node = lists_nth(g_transporter_crew_list,g_transporter_picked_row);
-          object_id = *(int *)node->data;
+          object_id = ((Object *)node->data)->id;
           break;
         case PICK_SOURCE_ITEM:
           node = lists_nth(g_transporter_src_list,g_transporter_picked_row);
-          object_id = *(int *)node->data;
+          object_id = ((Object *)node->data)->id;
           break;
         case PICK_PAD:
           object_id = g_transp_pads[g_transporter_picked_row].crew_obj_id;
           break;
         case PICK_DESTINATION_ITEM:
           node = lists_nth(g_transporter_dst_list,g_transporter_picked_row);
-          object_id = *(int *)node->data;
+          object_id = ((Object *)node->data)->id;
           break;
       }
       Sprite *sprite = new ("..\\bridge\\transprm.cpp",0x589) Sprite(newwins_icon_file(object_id),0);
@@ -1786,7 +1786,7 @@ int transprm_apply_mission_team(int difficulty)
     while (*id != -1) {
       index = 0;
       for (node = g_transporter_crew_list; node != 0; node = node->next) {
-        if (*(int *)node->data == *id) {
+        if (((Object *)node->data)->id == *id) {
           transprm_pad_assign_crew(index,slot);
           if (g_transp_pads[slot].sprite != 0) {
             g_transp_pads[slot].sprite->hide_sprite();
@@ -1827,7 +1827,7 @@ int transprm_apply_mission_team(int difficulty)
     while (*id != -1) {
       index = 0;
       for (node = g_transporter_src_list; node != 0; node = node->next) {
-        if (*(int *)node->data == *id) {
+        if (((Object *)node->data)->id == *id) {
           speeches_item_take(index,0);
           break;
         }
@@ -1851,7 +1851,7 @@ void transprm_take_equipment(void)
   
   for (node = g_transporter_dst_list; node != 0x0;
       node = node->next) {
-    awayteam_inventory_add(*(int *)node->data);
+    awayteam_inventory_add(((Object *)node->data)->id);
   }
   communicator = object_find(OBJECT_COMMUNICATOR);
   g_transporter_dst_list = lists_append(g_transporter_dst_list,communicator);

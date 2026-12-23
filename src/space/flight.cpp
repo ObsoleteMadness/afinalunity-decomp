@@ -41,10 +41,6 @@ extern byte g_space_redraw;  /**< DOS 0x210e04 */
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
 extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
-typedef struct FlightMat34 {
-  float m[12];
-} FlightMat34;
-
 typedef struct FlightShipPos {
   char pad[0x12c];
   float pos[3];
@@ -221,11 +217,11 @@ void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, 
  *  @note [asm] DOS VA 0x8e3f7, 426 bytes. */
 void flight_apply_rotation(ShipMotion *ship)
 {
-  FlightMat34 combinedMat;
+  float combinedMat[12];
   Vec3f rightVec = { 256.0f, 0.0f, 0.0f };
   Vec3f fwdVec = { 0.0f, 0.0f, 256.0f };
-  FlightMat34 deltaMat;
-  FlightMat34 curMat;
+  float deltaMat[12];
+  float curMat[12];
 
   if (ship->angle_deltas[0] == 0 && ship->angle_deltas[1] == 0 && ship->angle_deltas[2] == 0) {
     return;
@@ -234,18 +230,18 @@ void flight_apply_rotation(ShipMotion *ship)
     Vec3f rotFwd;
     Vec3f rotRight;
 
-    euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], (float *)&deltaMat);
-    euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)&curMat);
-    mat_mul((float *)&combinedMat, (float *)&deltaMat, (float *)&curMat);
-    vec_mul_matrix((float *)&rotRight, (float *)&rightVec, (float *)&combinedMat);
-    vec_mul_matrix((float *)&rotFwd, (float *)&fwdVec, (float *)&combinedMat);
+    euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], deltaMat);
+    euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], curMat);
+    mat_mul(combinedMat, deltaMat, curMat);
+    vec_mul_matrix((float *)&rotRight, (float *)&rightVec, combinedMat);
+    vec_mul_matrix((float *)&rotFwd, (float *)&fwdVec, combinedMat);
     fwdVec.x = rotFwd.x;
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
     ship->angles[0] = angle_atan2(rotFwd.x, rotFwd.z);
     ship->angles[1] = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
-    euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, (float *)&combinedMat);
-    vec_mul_matrix((float *)&rightVec, (float *)&rotRight, (float *)&combinedMat);
+    euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, combinedMat);
+    vec_mul_matrix((float *)&rightVec, (float *)&rotRight, combinedMat);
     ship->angles[2] = angle_atan2(rightVec.y, rightVec.x);
   }
 }

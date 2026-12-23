@@ -108,22 +108,7 @@ extern int g_torpedo_count;  /**< DOS 0x210e90 */
 extern float g_combat_leave_distance;  /**< DOS 0xfb7aa */
 
 /** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
-extern byte g_space_mouse;  /**< DOS 0x210dc4 */
-
-/** Mouse X from g_space_mouse. [inf] (DOS 0x210dd0) */
-extern int g_space_mouse_x;  /**< DOS 0x210dd0 */
-
-/** Mouse Y from g_space_mouse. [inf] (DOS 0x210dd4) */
-extern int g_space_mouse_y;  /**< DOS 0x210dd4 */
-
-/** Mouse button B state byte. [inf] (DOS 0x210dc6) */
-extern byte g_space_mouse_double_click;  /**< DOS 0x210dc6 */
-
-/** Mouse button A state byte. [inf] (DOS 0x210dc5) */
-extern byte g_space_mouse_active;  /**< DOS 0x210dc5 */
-
-/** Mouse button C state byte. [inf] (DOS 0x210dc7) */
-extern byte g_space_mouse_double_click_armed;  /**< DOS 0x210dc7 */
+extern MouseState g_space_mouse;  /**< DOS 0x210dc4 */
 
 /** Cleared once a space-screen click has been handled. [inf] (DOS 0x210dcc) */
 extern int g_space_click_pending;  /**< DOS 0x210dcc */
@@ -192,7 +177,7 @@ int spcutil_combat_loop(void)
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
   units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
-  mono_mouse_reset((MouseState *)&g_engineering_env->mouse);
+  mono_mouse_reset(&g_engineering_env->mouse);
   mouse_wait_release(&g_engineering_env->mouse);
   do {
     buttons = &g_space_env->panels[*&g_space_page];
@@ -354,12 +339,12 @@ unsigned char spcutil_handle_input(Panel *list)
   uint i;
 
   leave = 0;
-  mouse_poll((MousePollState *)&g_space_mouse);
+  mouse_poll(&g_space_mouse);
   hit = 0;
   space_flight_keys((FlightControlState *)&g_combat_state->player->steering);
   for (i = 0; i < list->count; i++) {
-    if (*&g_space_mouse_x > list->items[i].left && *&g_space_mouse_y > list->items[i].top && *&g_space_mouse_x < list->items[i].right &&
-        *&g_space_mouse_y < list->items[i].bottom && list->items[i].visible) {
+    if (g_space_mouse.x > list->items[i].left && g_space_mouse.y > list->items[i].top && g_space_mouse.x < list->items[i].right &&
+        g_space_mouse.y < list->items[i].bottom && list->items[i].visible) {
       hit = &list->items[i];
       if (list->items[i].has_draw) {
         list->items[i].draw(list->items[i].widget);
@@ -372,7 +357,7 @@ unsigned char spcutil_handle_input(Panel *list)
       }
     }
   }
-  if (g_space_mouse_double_click || g_space_mouse_active) {
+  if (g_space_mouse.double_click || g_space_mouse.active) {
     if (hit != 0) {
       if (g_game_clock > hit->next_click) {
         if (hit->sound != 0) {
@@ -402,22 +387,22 @@ unsigned char spcutil_handle_input(Panel *list)
             hit->next_click = g_game_clock + 0x24;
           }
         }
-        g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
+        g_space_mouse.double_click_armed = g_space_mouse.double_click = 0;
         g_space_click_pending = 0;
       }
       else {
-        mouse_clear_buttons((MouseState *)&g_space_mouse);
+        mouse_clear_buttons(&g_space_mouse);
       }
     }
     else {
       if ((char)g_space_env->full_view != '\0') {
-        CombatShip *ship = (CombatShip *)spcutil_ship_at_mouse((MousePollState *)&g_space_mouse);
+        CombatShip *ship = (CombatShip *)spcutil_ship_at_mouse(&g_space_mouse);
         if ((int)ship != -1) {
           geoload_select_target((int)ship);
         }
       }
-      if (g_space_mouse_double_click_armed || g_space_mouse_active) {
-        g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
+      if (g_space_mouse.double_click_armed || g_space_mouse.active) {
+        g_space_mouse.double_click_armed = g_space_mouse.double_click = 0;
         g_space_click_pending = 0;
       }
     }
@@ -827,7 +812,7 @@ void spcutil_setup_screen(void)
 
 /** @brief Returns the number of the ship whose tactical grid mark is under the pointer, or -1.
  *  @note DOS VA 0x84f9c, 187 bytes. */
-int spcutil_ship_at_mouse(MousePollState *mouse)
+int spcutil_ship_at_mouse(MouseState *mouse)
 {
   int i;
   int x;
@@ -836,7 +821,7 @@ int spcutil_ship_at_mouse(MousePollState *mouse)
   for (i = 0; i < g_combat_state->ship_count; i++) {
     x = g_combat_state->ships[i]->marker_x;
     y = g_combat_state->ships[i]->marker_y;
-    if (x - 8 < (int)mouse->x && (int)mouse->x < x + 8 && y - 8 < (int)mouse->y && (int)mouse->y < y + 8) {
+    if (x - 8 < mouse->x && mouse->x < x + 8 && y - 8 < mouse->y && mouse->y < y + 8) {
       return i;
     }
   }

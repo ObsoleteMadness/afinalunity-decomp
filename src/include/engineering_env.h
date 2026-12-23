@@ -2,7 +2,7 @@
 #ifndef ENGINEERING_ENV_H
 #define ENGINEERING_ENV_H
 #include "panel.h"
-#include "mouse_poll.h"
+#include "mouse_state.h"
 #pragma pack(1)
 
 struct DosSample;
@@ -12,8 +12,9 @@ enum EngineeringSound { ENG_SOUND_PANEL_CHANGE, ENG_SOUND_BUTTON };
 /** The class name is the original's (allocator tag "EngEnv"). */
 class EngEnv {   /* 0xcc bytes */
 public:
-    int open;                      /**< +0x00 */
-    MousePollState mouse;          /**< +0x04 */
+    char open;                     /**< +0x00 */
+    byte reserved_01[3];
+    MouseState mouse;          /**< +0x04 */
     Panel panels[5];               /**< +0x34 */
     void **images;                 /**< +0x84 the entries of eng01b.mrg */
     DosSample *sounds[5];               /**< +0x88 EngineeringSound */

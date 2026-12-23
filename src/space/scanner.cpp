@@ -126,7 +126,7 @@ void scanner_queue_ship_texts(void);
 void scanner_draw_readout(int view)
 {
   PanelSensor *gauge;
-  char *rows;
+  PanelLabel *rows;
   CombatShip *target;
   CombatShip *other;
   EngineeringUnit *units;
@@ -140,7 +140,7 @@ void scanner_draw_readout(int view)
   char green;
 
   gauge = 0;
-  rows = (char *)g_scanner_row_table;
+  rows = g_scanner_row_table;
   if (view == 0x10) {
     g_scanner_target = 0;
     return;
@@ -160,7 +160,7 @@ void scanner_draw_readout(int view)
     }
     units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
+    scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
   }
   else {
     target = g_combat_state->target;
@@ -179,14 +179,14 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
+        scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
       }
       else {
-        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),"Alien vessel",0);
+        scanner_draw_text_cell(&rows[8],"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
+      scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
     }
     if (cell >= 0 && cell <= 5) {
       crt_sprintf(text,"%s",units[cell].name);
@@ -207,11 +207,11 @@ void scanner_draw_readout(int view)
     float speed;
 
     crt_sprintf(text,"%d",(int)(range * 27.0f));
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x64),text,0xa9);
+    scanner_draw_text_cell(&rows[5],text,0xa9);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[0]));
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x78),text,0xa9);
+    scanner_draw_text_cell(&rows[6],text,0xa9);
     screen_draw_string(0x1a5,0x18b,"MK");
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
@@ -223,7 +223,7 @@ void scanner_draw_readout(int view)
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x8c),text,0xa9);
+    scanner_draw_text_cell(&rows[7],text,0xa9);
     crt_sprintf(text,"%.2f",target->speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,g_scanner_speed_prefix);
     screen_draw_string(0x1af,0x1c3,g_scanner_speed_colon);

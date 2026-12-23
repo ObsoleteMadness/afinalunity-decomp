@@ -12,7 +12,7 @@
 #define NOPROTO_key_read
 #include "protos_loose.h"
 #include "draft_compat.h"
-#include "mouse_poll.h"
+#include "mouse_state.h"
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern int g_mouse_x;  /**< DOS 0x158384 */
@@ -29,7 +29,7 @@ uint key_read(void);
  * @brief Poll DOS mouse press/release counters, position, and double-click state.
  * @note [asm] DOS VA 0x27bff
  */
-void mouse_poll(MousePollState *state)
+void mouse_poll(MouseState *state)
 {
   uint total_presses;
   uint press_time;
@@ -103,7 +103,7 @@ void mouse_poll(MousePollState *state)
   if ((total_presses != 0) || (state->buttons != 0)) {
     state->active = 1;
     if (state->double_click_armed) {
-      if ((state->last_time + 0x18 < press_time) && (state->last_time + 0x5a > press_time)) {
+      if ((state->last_press_time + 0x18 < press_time) && (state->last_press_time + 0x5a > press_time)) {
         state->double_click = 1;
         state->double_click_armed = 0;
       }
@@ -115,7 +115,7 @@ void mouse_poll(MousePollState *state)
     else {
       state->double_click_armed = 1;
     }
-    state->last_time = g_game_clock;
+    state->last_press_time = g_game_clock;
   }
   return;
 }

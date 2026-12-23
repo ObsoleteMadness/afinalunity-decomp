@@ -43,7 +43,6 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
-#include "mouse_poll.h"
 #include "newwins.h"
 #include "resmgr.h"
 #include "mouse_state.h"
@@ -101,7 +100,6 @@ extern int g_window_item_count;  /**< DOS 0x18aaf0 */
 extern int g_dialog_done;  /**< DOS 0x18aae4 */
 
 /** Mouse state record polled by newwins_dialog_event. [asm] (DOS 0x18aac0) */
-extern int g_dialog_mouse;  /**< DOS 0x18aac0 */
 
 /** Theme record used for popup menus. [inf] (DOS 0x102f34) */
 extern WindowBorderTheme g_popup_theme[];  /**< DOS 0x102f34 */
@@ -868,12 +866,8 @@ void newwins_discard_backgrounds(int)
   }
 }
 
-extern MousePollState window_mouse;             /* DOS 0x18aac0 */
-extern MousePollState window_previous_mouse;    /* DOS 0x18aa90 */
-extern int window_left_presses;                        /* DOS 0x18aae0 */
-extern int window_left_releases;                       /* DOS 0x18aae4 */
-extern int window_right_presses;                       /* DOS 0x18aae8 */
-extern int window_right_releases;                      /* DOS 0x18aaec */
+extern MouseState window_mouse;             /* DOS 0x18aac0 */
+extern MouseState window_previous_mouse;    /* DOS 0x18aa90 */
 
 
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
@@ -980,39 +974,39 @@ dispatch_events:
   mouse_poll(&window_mouse);
   if (repeat_click != 0) {
     repeat_click = 0;
-    if (window_left_releases != 0) {
-      --window_left_releases;
+    if (window_mouse.left_releases != 0) {
+      --window_mouse.left_releases;
     }
     else {
-      ++window_left_presses;
+      ++window_mouse.left_presses;
     }
   }
-  while (window_left_presses > 0 || window_left_releases > 0) {
+  while (window_mouse.left_presses > 0 || window_mouse.left_releases > 0) {
     if (g_window_events_busy == 0) {
-      if (window_left_presses > 0) {
+      if (window_mouse.left_presses > 0) {
         result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,3);
         if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
         if (result == EVENT_REPEAT_PRESS) {
           repeat_click = 1;
         }
         else if (result == EVENT_DROP_PRESSES) {
-          int suppressed_presses = window_left_presses - 1;
-          window_left_presses = window_left_presses - suppressed_presses;
-          window_left_releases = window_left_releases - suppressed_presses;
-          if (window_left_releases < 0) {
-            window_left_releases = 0;
+          int suppressed_presses = window_mouse.left_presses - 1;
+          window_mouse.left_presses = window_mouse.left_presses - suppressed_presses;
+          window_mouse.left_releases = window_mouse.left_releases - suppressed_presses;
+          if (window_mouse.left_releases < 0) {
+            window_mouse.left_releases = 0;
           }
         }
-        --window_left_presses;
+        --window_mouse.left_presses;
       }
     }
     else {
-      window_left_presses = 0;
+      window_mouse.left_presses = 0;
     }
-    if (0 < window_left_releases) {
+    if (0 < window_mouse.left_releases) {
       result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,3);
       if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
-      --window_left_releases;
+      --window_mouse.left_releases;
       repeat_click = 0;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
@@ -1023,16 +1017,16 @@ dispatch_events:
   }
 after_left_button:
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
-  while (window_right_presses > 0 || window_right_releases > 0) {
-    if (0 < window_right_presses) {
+  while (window_mouse.right_presses > 0 || window_mouse.right_releases > 0) {
+    if (0 < window_mouse.right_presses) {
       result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,3);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
-      --window_right_presses;
+      --window_mouse.right_presses;
     }
-    if (0 < window_right_releases) {
+    if (0 < window_mouse.right_releases) {
       result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,3);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
-      --window_right_releases;
+      --window_mouse.right_releases;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
       sprite_update_all(&g_sprite_list,g_window_sprite_mode);
@@ -1061,7 +1055,7 @@ after_right_button:
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
         if (key_event->shift == 0xd) {
-          MousePollState keyboard_click;
+          MouseState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
           result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,3);
@@ -1424,7 +1418,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->inner.right += frame->drag_dx;
   frame->inner.bottom += frame->drag_dy;
   g_window_events_busy = 0;
-  mouse_state_show(input);
+  mouse_state_show((MouseState *)input);
   return EVENT_DONE;
 }
 
@@ -1448,7 +1442,7 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->drop_handler = g_main_window.add_item(&drag);
   frame->drag_x = mouse->x;
   frame->drag_y = mouse->y;
-  mouse_state_hide(mouse);
+  mouse_state_hide((MouseState *)mouse);
   screen_xor_frame(frame->rect.left, frame->rect.top, frame->rect.right, frame->rect.bottom);
   frame->drag_dx = 0;
   frame->drag_dy = 0;
@@ -1465,7 +1459,7 @@ int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event)
   ev = event;
   if (ev->buttons != 0) {
     while (g_dialog_done == 0) {
-      mouse_poll((MousePollState *)&g_dialog_mouse);
+      mouse_poll(&window_mouse);
       sounds_service();
     }
     g_dialog_done = 0;
@@ -1745,7 +1739,7 @@ int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
     if (sel->buttons != 0) {
       ((TalkWindow *)item->arg)->stop_talking();
       while (g_dialog_done == 0) {
-        mouse_poll((MousePollState *)&g_dialog_mouse);
+        mouse_poll(&window_mouse);
         sounds_service();
       }
       g_dialog_done = 0;

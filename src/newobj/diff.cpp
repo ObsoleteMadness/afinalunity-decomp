@@ -195,7 +195,7 @@ extern byte g_sprite_list[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 *
 #if defined(PLATFORM_MAC)
 extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 /** The sprite's state flags (bit 4: the animation has reached its first ready frame). */
-#define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
+#define SPRITE_FLAGS(sprite) ((sprite)->state)
 #else
 class NewwinsWindow;
 #define SPRITE_FLAGS(sprite) (sprite)->get_flags()
@@ -1486,7 +1486,7 @@ void diff_load(FILE *file)
                         if (object->anim >= 0) {
                             object->sprite->set_animation(object->anim);
                             step = 0;
-                            while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
+                            while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < 20) {
                                 object->sprite->step_script();
                             }
                         }
@@ -1517,7 +1517,7 @@ void diff_load(FILE *file)
 #endif
                     object->sprite->set_animation(object->anim);
                     step = 0;
-                    while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
+                    while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < 20) {
                         object->sprite->step_script();
                     }
                     sprite_update_all(g_sprite_list, 1);

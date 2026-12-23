@@ -54,7 +54,7 @@
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
-#include "mouse_poll.h"
+#include "mouse_state.h"
 #include <ctype.h>
 #include <string.h>
 #include <stdio.h>
@@ -127,7 +127,7 @@ extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
 extern ListNode *g_mono_menus;  /**< DOS 0x20fc64 */
 /** The debug monitor's mouse. [asm] DOS 0x10336c. */
-extern MousePollState *g_mono_mouse;  /**< DOS 0x10336c */
+extern MouseState *g_mono_mouse;  /**< DOS 0x10336c */
 /** Where the next minimized window goes. [asm] DOS 0x20fca0, 0x20fca4. */
 extern int g_mono_icon_x;  /**< DOS 0x20fca0 */
 extern int g_mono_icon_y;  /**< DOS 0x20fca4 */
@@ -444,7 +444,7 @@ struct MonoMenuFrame {
   int scroll_right;
 };
 
-extern MousePollState *mono_pointer; /* DOS 0x10336c */
+extern MouseState *mono_pointer; /* DOS 0x10336c */
 
 /** Routes monochrome mouse and keyboard input until the menu is dismissed.
  *  @note DOS VA 0x2c2ce, 1529 bytes.
@@ -468,13 +468,13 @@ byte mono_menu_modal_loop(void)
     return 0;
   }
   g_mono_menu_in = 1;
-  mono_mouse_reset((MouseState *)mono_pointer);
+  mono_mouse_reset(mono_pointer);
   mouse_wait_release(mono_pointer);
   mouse_hide();
   do {
     mono_poll_ui();
-    frame.column = (int)mono_pointer->x / 8;
-    frame.row = (int)mono_pointer->y / 19;
+    frame.column = mono_pointer->x / 8;
+    frame.row = mono_pointer->y / 19;
     frame.hit = frame.row | (frame.column << 16);
     if (mono_pointer->active) {
       frame.clicked_window = mono_window_at_pointer();
@@ -891,8 +891,8 @@ MonoWindow *mono_window_at_pointer(void)
 
   window = 0;
   found = 0;
-  column = (int)g_mono_mouse->x / 8;
-  row = (int)g_mono_mouse->y / 0x13;
+  column = g_mono_mouse->x / 8;
+  row = g_mono_mouse->y / 0x13;
   for (node = g_mono_screen->windows; node != 0; node = node->next) {
     window = (MonoWindow *)node->data;
     if (window->minimized == (char)0) {
@@ -1129,11 +1129,11 @@ void MonoWindow::resize()
   old_height = 0;
   mono_poll_ui();
   while (g_mono_mouse->buttons != 0) {
-    column = (int)g_mono_mouse->x / 8;
+    column = g_mono_mouse->x / 8;
     if (column > 0x50) {
       column = 0x50;
     }
-    row = (int)g_mono_mouse->y / 0x13;
+    row = g_mono_mouse->y / 0x13;
     if (row > 0x18) {
       row = 0x18;
     }
@@ -1168,10 +1168,10 @@ void MonoWindow::drag()
   old_top = 0;
   grip = 0;
   mono_poll_ui();
-  grip = (int)g_mono_mouse->x / 8 - this->left;
+  grip = g_mono_mouse->x / 8 - this->left;
   while (g_mono_mouse->buttons != 0) {
-    column = (int)g_mono_mouse->x / 8;
-    row = (int)g_mono_mouse->y / 0x13;
+    column = g_mono_mouse->x / 8;
+    row = g_mono_mouse->y / 0x13;
     this->left = column - grip;
     this->top = row;
     if (this->left < 0) {
@@ -1630,8 +1630,8 @@ MonoField *MonoWindow::field_at_pointer()
     if (this->left + this->width < right) {
       right = this->left + this->width;
     }
-    column = (int)g_mono_mouse->x / 8;
-    row = (int)g_mono_mouse->y / 0x13;
+    column = g_mono_mouse->x / 8;
+    row = g_mono_mouse->y / 0x13;
     this->visible_rect(&rect);
     if (rect.left + rect.width == column) {
       return 0;
@@ -1788,9 +1788,9 @@ void mono_dropdown(MonoMenu *menu,int x)
   } while (g_mono_mouse->buttons != 0);
   do {
     mono_poll_ui();
-    if (g_mono_mouse->active != (unsigned char)0) {
-      column = (int)g_mono_mouse->x / 8;
-      row = (int)g_mono_mouse->y / 0x13;
+    if (g_mono_mouse->active != '\0') {
+      column = g_mono_mouse->x / 8;
+      row = g_mono_mouse->y / 0x13;
       if (column < x || x + width < column || row < 2 || height + 2 < row) {
         break;
       }
@@ -1954,11 +1954,11 @@ void MonoWindow::drag_scroll_bar(int bar)
   while (g_mono_mouse->buttons != 0) {
     old_x = this->percent_x;
     old_y = this->percent_y;
-    column = (int)g_mono_mouse->x / 8;
+    column = g_mono_mouse->x / 8;
     if (column > 0x50) {
       column = 0x50;
     }
-    row = (int)g_mono_mouse->y / 0x13;
+    row = g_mono_mouse->y / 0x13;
     if (row > 0x18) {
       row = 0x18;
     }
@@ -2102,8 +2102,8 @@ void MonoWindow::draw_scroll_bars()
 void mono_poll_ui(void)
 {
   mouse_poll(g_mono_mouse);
-  g_mono_mouse_column = (int)g_mono_mouse->x / 8;
-  g_mono_mouse_row = (int)g_mono_mouse->y / 19.9;
+  g_mono_mouse_column = g_mono_mouse->x / 8;
+  g_mono_mouse_row = g_mono_mouse->y / 19.9;
   g_mono_mouse_cell = (signed char *)(g_mono_mouse_column * 2 + 0xb0000 + g_mono_mouse_row * 0xa0 + 1);
   if (g_mono_mouse_cell != g_mono_last_cell) {
     if (g_mono_last_cell != 0) {
@@ -2146,7 +2146,7 @@ int mono_dialog_wait(void)
   key = 0;
   while (1) {
     mono_poll_ui();
-    if (g_mono_mouse->active != (unsigned char)0) {
+    if (g_mono_mouse->active != '\0') {
       window = 0;
       for (node = g_mono_screen->windows; node != 0; node = node->next) {
         window = (MonoWindow *)node->data;
@@ -2257,7 +2257,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
         }
       }
     }
-    if (g_mono_mouse->active != (unsigned char)0) {
+    if (g_mono_mouse->active != '\0') {
       window = 0;
       for (node = g_mono_screen->windows; node != 0; node = node->next) {
         window = (MonoWindow *)node->data;

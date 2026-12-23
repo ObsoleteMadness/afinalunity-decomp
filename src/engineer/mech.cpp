@@ -158,7 +158,7 @@ EngEnv * mech_engineering_create(void)
     FATAL_ERROR("Could not create the engineering structure.", "..\\engineer\\mech.cpp", 0x146);
   }
   env->images = 0;
-  *(byte *)env = 1;
+  env->open = 1;
   if (g_difficulty == DIFFICULTY_HARD) {
     env->delegate_on = 0;
   }
@@ -180,7 +180,7 @@ bool mech_engineering_close(void)
   g_player_systems->unlink_gauges();
   g_space_flags &= ~2;
   g_space_flags &= ~1;
-  *(char *)g_engineering_env = 1;
+  g_engineering_env->open = 1;
   mono_print("ENGINEERING REDUCED.\n");
   return true;
 }
@@ -204,14 +204,14 @@ bool mech_engineering_open(void)
   if (!mech_build_controls()) {
     FATAL_ERROR("Bye", "..\\engineer\\mech.cpp", 0x179);
   }
-  mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
+  mono_mouse_reset((&g_engineering_env->mouse));
   cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   g_player_systems->link_gauges();
   mouse_wait_release(&g_engineering_env->mouse);
   g_space_flags |= 1;
-  *(char *)g_engineering_env = 0;
+  g_engineering_env->open = 0;
   return 1;
 }
 
@@ -422,7 +422,7 @@ uint mech_run_engineering_panels(void)
       hovered = 0;
       hover_index = -1;
       for (item_index = 0; item_index < panel->count; item_index++) {
-        if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == 4)) {
+        if (g_engineering_env->mouse.x > panel->items[item_index].left && g_engineering_env->mouse.y > panel->items[item_index].top && g_engineering_env->mouse.x < panel->items[item_index].right && g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == 4)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->type == 4) {
@@ -480,14 +480,14 @@ uint mech_run_engineering_panels(void)
           break;
           }
           g_engineering_env->mouse.double_click_armed = g_engineering_env->mouse.double_click = 0;
-          g_engineering_env->mouse.last_time = 0;
+          g_engineering_env->mouse.last_press_time = 0;
         }
         }
       }
       else {
-        if (((signed char)g_engineering_env->mouse.double_click_armed != (signed char)'\0') || ((signed char)g_engineering_env->mouse.active != (signed char)'\0')) {
+        if ((g_engineering_env->mouse.double_click_armed != '\0') || (g_engineering_env->mouse.active != '\0')) {
           g_engineering_env->mouse.double_click_armed = g_engineering_env->mouse.double_click = 0;
-          g_engineering_env->mouse.last_time = 0;
+          g_engineering_env->mouse.last_press_time = 0;
         }
         cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
         cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);

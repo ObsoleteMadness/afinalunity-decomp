@@ -788,7 +788,7 @@ void astro_open(void)
     g_astro_screen.which_screen = ASTRO_VIEW_SECTOR;
     kind = astro_selection_kind(&g_selected);
     if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
-      kind = astro_place_kind((AstroLocation *)&g_selected);
+      kind = astro_place_kind(&g_selected.loc);
       if (kind != -1)
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     }
@@ -800,7 +800,7 @@ void astro_open(void)
       g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     kind = astro_selection_kind(&g_selected);
     if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
-      kind = astro_place_kind((AstroLocation *)&g_selected);
+      kind = astro_place_kind(&g_selected.loc);
       if (kind != -1)
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     }
@@ -839,7 +839,7 @@ void astro_open(void)
   sector = &g_sectors[g_selected.loc.sector];
   if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
     system = &sector->systems[g_selected.loc.system];
-    kind = astro_place_kind((AstroLocation *)&g_selected);
+    kind = astro_place_kind(&g_selected.loc);
     if (kind != -1) {
       universe_gen_planets(system,g_selected.loc.sector);
       planet = &system->planets[g_selected.loc.planet];
@@ -877,7 +877,7 @@ void astro_open(void)
   else {
     strcpy(g_place_name,astro_sector_name(g_selected.loc.sector));
   }
-  astro_sensor_entry((AstroLocation *)&g_selected,kind,g_place_name);
+  astro_sensor_entry(&g_selected.loc,kind,g_place_name);
   g_astro_skip_place = g_selected;
   g_astro_map_window->flags |= WIN_REDRAW;
   astro_draw_screen_tabs(0,0,0);
@@ -2913,7 +2913,7 @@ short astro_selection_kind(AstroBox *sel)
   }
   else if (sel->loc.body != -1) {
     body = &sector->bodies[sel->loc.body];
-    return ((unsigned char *)body)[6];
+    return body->type;
   }
   else if (sel->special != -1) {
     return ASTRO_KIND_ENTERPRISE;
@@ -4724,7 +4724,7 @@ void astro_build_sector_boxes(void)
       i = 0;
     }
     else {
-      i = (short)astro_box_of((AstroLocation *)&g_selected, (short)g_astro_screen.which_screen);
+      i = (short)astro_box_of(&g_selected.loc, (short)g_astro_screen.which_screen);
     }
     if (i == -1) {
       if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE)
@@ -4880,7 +4880,7 @@ void astro_build_system_boxes(void)
       planet++;
     }
     if (g_box_count != 0) {
-      i = astro_box_of((AstroLocation *)&g_selected, g_astro_screen.which_screen);
+      i = astro_box_of(&g_selected.loc, g_astro_screen.which_screen);
       if (i == -1)
         g_selected.clear_inside_sector();
     }

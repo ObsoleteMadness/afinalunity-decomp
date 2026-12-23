@@ -923,7 +923,7 @@ void ai_set_delegate(uint screen,char enabled)
   case SCREEN_ENGINEERING:
     if (g_engineering_env != 0) {
       g_engineering_env->delegate_on = enabled;
-      if ((char)g_engineering_env->open == (char)0)
+      if (g_engineering_env->open == (char)0)
         mech_autopower_button(g_engineering_env->delegate_switch);
     }
     break;
@@ -1068,7 +1068,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         lateral[0] = delta[2];
         lateral[1] = 0.0;
         lateral[2] = -delta[0];
-        euler_to_matrix_zxy(((int *)position)[9],((int *)position)[10], ((int *)position)[11],rotation);
+        euler_to_matrix_zxy(((ShipMotion *)position)->angles[0],((ShipMotion *)position)->angles[1],((ShipMotion *)position)->angles[2],rotation);
         vec_mul_matrix(&transformed_delta[0],&delta[0],rotation);
         vec_mul_matrix(transformed_lateral,&lateral[0],rotation);
         delta[0] = transformed_delta[0];

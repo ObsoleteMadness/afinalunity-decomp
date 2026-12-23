@@ -9,7 +9,7 @@ struct DosSample;
 /** A point of the screen. */
 struct Point16 { short x, y; };
 
-/** What a window's event callback gets as its third argument. */
+/** What a window's event callback gets as its third argument: a MouseState, or for a key event a KeyState. */
 struct WinInput {
     long key;                      /**< +0x00 the key of a key event; 1 while a conversation pumps the events [inf] */
     long reserved_04[2];

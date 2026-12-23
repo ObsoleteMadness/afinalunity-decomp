@@ -6,6 +6,7 @@
 #include "platform.h"
 #include "choice_window.h"
 #include "types.h"
+#include "transp_pad.h"
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
@@ -30,19 +31,6 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
-struct AwayTeamSlot {
-  int state;
-  int reserved_04;
-  Sprite *obj;
-  int reserved_0c;
-  int reserved_10;
-  int reserved_14;
-  int reserved_18;
-  int reserved_1c;
-};
-
-/** Array of away-team member slots shown by the transporter screen. [inf] (DOS 0x160f80) */
-extern AwayTeamSlot g_transp_pads[];  /**< DOS 0x160f80 */
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
@@ -213,15 +201,15 @@ int speeches_transporter_mode(void)
 
   mode = 3;
   for (slot = 0; slot < 4; ++slot) {
-    if (g_transp_pads[slot].state == -1) {
-      if (g_transp_pads[slot].obj != 0) {
-        if (g_transp_pads[slot].obj->has_path() &&
-            g_transp_pads[slot].obj->get_sprite_x() < 0xc6) {
+    if (g_transp_pads[slot].crew_obj_id == -1) {
+      if (g_transp_pads[slot].sprite != 0) {
+        if (g_transp_pads[slot].sprite->has_path() &&
+            g_transp_pads[slot].sprite->get_sprite_x() < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (g_transp_pads[slot].obj->get_sprite_x() < 0x94) {
+      if (g_transp_pads[slot].sprite->get_sprite_x() < 0x94) {
         mode = 1;
       }
     }

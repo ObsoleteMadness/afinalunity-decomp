@@ -177,7 +177,7 @@ int light_level(float *n)
     long *p;
 
     if (g_light_count == 0)
-        return 0x10000;
+        return 0x10000;   /* 1.0 in 16.16: full light */
     s = g_light_ambient;
     l = g_lights;
     i = g_light_count;

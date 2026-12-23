@@ -24,9 +24,6 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
@@ -60,7 +57,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   while (key_read() != 0) {
   }
   uint8_t saved_palette[PALETTE_BYTES];
-  memcpy(saved_palette, &g_palette, sizeof(saved_palette));
+  memcpy(saved_palette, g_palette, sizeof(saved_palette));
   cpputils_show_picture("viewscr.rm", 0x23);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubblePosition saved_bubble;
@@ -82,7 +79,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   newwins_talk_set_position(0xffffffff, 0xffffffff, 0);
   newwins_talk_set_stand_in(0, 0xffffffff);
   sounds_fade(2, 3);
-  memcpy(&g_palette, saved_palette, sizeof(saved_palette));
+  memcpy(g_palette, saved_palette, sizeof(saved_palette));
   delete scan_sprite;
   if (g_pending_hail.conversation != -1) {
     switch (g_pending_hail.type) {

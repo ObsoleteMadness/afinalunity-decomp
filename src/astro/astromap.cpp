@@ -210,8 +210,6 @@ void astromap_nop(void);
 
 int crt_rand(void);
 
-extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette, RGB triples */
-
 /** Remap an image (width, height, then pixels) from its own palette onto the screen palette: colours first..first+count
  *  of the image take the nearest screen colour by summed RGB distance, colour 0xd stays 0xd, the rest map to 0.
  *  @note DOS VA 0x50b58 [asm]; astromap uses it for the star-chart image (128 colours from 128). */
@@ -236,7 +234,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
   for (i = 0; i < count; i++) {
     best_distance = 16000;
     best = 0;
-    p = g_palette;
+    p = &g_palette[0].r;
     b = palette[i * 3 + 2];
     g = palette[i * 3 + 1];
     r = palette[i * 3];

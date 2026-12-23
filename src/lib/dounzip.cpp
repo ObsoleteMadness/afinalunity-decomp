@@ -38,6 +38,7 @@ typedef unsigned long  ulg;
 
 #define DOUNZIP_FILE "..\\lib\\dounzip.cpp"
 
+#define MAX_READ_BYTES 0x5000   /**< size of the input buffer, the most read at once */
 #define INBUFSIZ     0x800      /**< UnZip's input buffer size, as LSEEK uses it [asm 0x15e8c] */
 #define WSIZE        0x8000
 #define FILNAMSIZ    0x90       /**< [asm 0x15e29] */
@@ -145,7 +146,7 @@ char  unzip_busy;           /**< DOS 0x1896c8: set while zip_extract() reads the
 uch  *slide;                /**< DOS 0x1896cc: the 32K inflate window */
 uch  *inptr;                /**< DOS 0x1896d0 */
 int   incnt;                /**< DOS 0x1896d4 */
-int   inbufsiz;             /**< DOS 0x1896d8: bytes readbuf() reads at a time (INBUFSIZ, or the entry's size up to 0x5000) */
+int   inbufsiz;             /**< DOS 0x1896d8: bytes readbuf() reads at a time (INBUFSIZ, or the entry's size up to MAX_READ_BYTES) */
 long  csize;                /**< DOS 0x1896dc */
 extern int zipfd;          /**< DOS 0x1896e0 */
 extern char zipfn[0x40];   /**< DOS 0x1896e4 */
@@ -221,7 +222,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     }
     cur_zipfile_bufstart = 0;
     inbufsiz = INBUFSIZ;
-    inbuf = (uch *)mem_alloc(0x5000, "inbuf", DOUNZIP_FILE, 196);
+    inbuf = (uch *)mem_alloc(MAX_READ_BYTES, "inbuf", DOUNZIP_FILE, 196);
     if (inbuf == NULL)
         return PK_MEM;
     hold = inbuf + inbufsiz;
@@ -350,8 +351,8 @@ int zip_load(ZipDir *z, char *name, uch **data, ulg *size)
         strcpy((char *)outbuf + e->ucsize, name);
         close(fd);
     } else {
-        if (e->csize > 0x5000)
-            inbufsiz = 0x5000;
+        if (e->csize > MAX_READ_BYTES)
+            inbufsiz = MAX_READ_BYTES;
         else
             inbufsiz = e->csize;
         inptr = inbuf;
@@ -399,8 +400,8 @@ int zip_extract(unsigned method, long ucsize)
         unzip_busy = 1;
         p = outbuf;
         do {
-            if (ucsize > 0x5000)
-                n = 0x5000;
+            if (ucsize > MAX_READ_BYTES)
+                n = MAX_READ_BYTES;
             else
                 n = ucsize;
             read(zipfd, p, n);

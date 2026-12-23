@@ -32,6 +32,7 @@
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
+#include "transp_pad.h"
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
@@ -62,14 +63,6 @@ extern ListNode *g_transporter_crew_list;
 extern ListNode *g_transporter_crew_away;
 extern int g_screen_width;
 extern int g_screen_height;
-/** One of the four transporter pad slots (0x20 bytes each, DOS 0x160f80). */
-struct TranspPadSlot {
-  int crew_obj_id;       /**< +0x00 object ID assigned to this pad (-1 = empty) */
-  int pad_state;         /**< +0x04 pad state (-1 = idle) */
-  Sprite *sprite_ptr;        /**< +0x08 active beam-out sprite handle (0 = none) */
-  byte reserved[0x14];   /**< +0x0c..+0x1f */
-};
-extern TranspPadSlot g_transp_pads[];  /**< DOS 0x160f80: who stands on each transporter pad */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -125,28 +118,6 @@ extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
 extern int g_bridge_level_sample;  /**< DOS 0x210938 */
-
-/** Transporter pad slot table (stride 0x20), field at +0x0: x (hit-test left). [inf] (DOS 0x160f6c) */
-extern byte g_pad_slot_left;  /**< DOS 0x160f6c */
-
-/** Transporter pad slot table (stride 0x20), field at +0x4: y (hit-test top). [inf] (DOS 0x160f70) */
-extern byte g_pad_slot_top;  /**< DOS 0x160f70 */
-
-/** Transporter pad slot table (stride 0x20), field at +0x8: centre x. [inf] (DOS 0x160f74) */
-extern byte g_pad_slot_center_x;  /**< DOS 0x160f74 */
-
-/** Transporter pad slot table (stride 0x20), field at +0xc: centre y. [inf] (DOS 0x160f78) */
-extern byte g_pad_slot_center_y;  /**< DOS 0x160f78 */
-
-/** Transporter pad slot table (stride 0x20), field at +0x10: sprite scale, 256ths. [inf] (DOS 0x160f7c) */
-extern byte g_pad_slot_scale;  /**< DOS 0x160f7c */
-
-
-/** Transporter pad slot table (stride 0x20), field at +0x18: occupant crew id. [inf] (DOS 0x160f84) */
-extern byte g_pad_slot_occupant;  /**< DOS 0x160f84 */
-
-/** Transporter pad slot table (stride 0x20), field at +0x1c: sprite pointer. [inf] (DOS 0x160f88) */
-extern byte g_pad_slot_sprite;  /**< DOS 0x160f88 */
 
 /** Counter of active transporter operations (decremented as they finish). [inf] (DOS 0x210a8c) */
 extern int g_transporter_crew_count;  /**< DOS 0x210a8c */
@@ -384,13 +355,13 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
   }
   g_transp_pads[pad_slot].crew_obj_id = (int)crew_entry->data;
   if (g_vmstate->beamWorld != 6) {
-    *(int **)(&g_pad_slot_sprite + pad_slot * 0x20) =
-        (int *)new("..\\bridge\\transprm.cpp", 0x259) Sprite((&g_text_picard_spt)[*(int *)crew_entry], 1);
-    ((Sprite *)*(int *)(&g_pad_slot_sprite + pad_slot * 0x20))->set_object((Object *)crew_entry);
-    ((Sprite *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->place_at(*(int *)(&g_pad_slot_center_x + pad_slot * 0x20),
-                 *(int *)(&g_pad_slot_center_y + pad_slot * 0x20), 0);
-    ((Sprite *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->set_scale(*(int *)(&g_pad_slot_scale + pad_slot * 0x20));
-    ((Sprite *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->set_animation(0x18);
+    g_transp_pads[pad_slot].sprite =
+        new("..\\bridge\\transprm.cpp", 0x259) Sprite((&g_text_picard_spt)[*(int *)crew_entry], 1);
+    g_transp_pads[pad_slot].sprite->set_object((Object *)crew_entry);
+    g_transp_pads[pad_slot].sprite->place_at(g_transp_pads[pad_slot].center_x,
+                 g_transp_pads[pad_slot].center_y, 0);
+    g_transp_pads[pad_slot].sprite->set_scale(g_transp_pads[pad_slot].scale);
+    g_transp_pads[pad_slot].sprite->set_animation(0x18);
   }
   if ((int)crew_entry->data == 5) {
     if (g_transporter_medkit_taken == 0) {
@@ -415,7 +386,7 @@ void transprm_pad_clear(int pad_slot)
   copied_node = 0;
   g_transporter_crew_count = g_transporter_crew_count + 1;
   search_id = (g_transp_pads[pad_slot].crew_obj_id == -1)
-                  ? *(int *)(&g_pad_slot_occupant + pad_slot * 0x20)
+                  ? g_transp_pads[pad_slot].leaving_obj_id
                   : g_transp_pads[pad_slot].crew_obj_id;
   for (node = g_transporter_crew_away; node != 0; node = node->next) {
     crew_entry = (int *)node->data;
@@ -427,10 +398,10 @@ void transprm_pad_clear(int pad_slot)
   copied_node = lists_copy_node(node);
   g_transporter_crew_list = lists_concat(g_transporter_crew_list, copied_node);
   g_transporter_crew_away = lists_remove(g_transporter_crew_away, crew_entry);
-  *(int *)(&g_pad_slot_occupant + pad_slot * 0x20) = 0xffffffff;
-  g_transp_pads[pad_slot].crew_obj_id = 0xffffffff;
-  delete *(Sprite **)(&g_pad_slot_sprite + pad_slot * 0x20);
-  *(int *)(&g_pad_slot_sprite + pad_slot * 0x20) = 0;
+  g_transp_pads[pad_slot].leaving_obj_id = -1;
+  g_transp_pads[pad_slot].crew_obj_id = -1;
+  delete g_transp_pads[pad_slot].sprite;
+  g_transp_pads[pad_slot].sprite = 0;
   if (*crew_entry == 5) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_return_by_id(0x7004);
@@ -450,14 +421,14 @@ void transprm_pads_update(void)
 
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (g_transp_pads[pad_slot].crew_obj_id == -1) {
-      if (*(int *)(&g_pad_slot_sprite + pad_slot * 0x20) != 0) {
-        if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->has_path() == 0) {
+      if (g_transp_pads[pad_slot].sprite != 0) {
+        if (g_transp_pads[pad_slot].sprite->has_path() == 0) {
           transprm_pad_clear(pad_slot);
         }
       }
     } else {
-      if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->has_path() == 0) {
-        ((Sprite *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->set_animation(0x18);
+      if (g_transp_pads[pad_slot].sprite->has_path() == 0) {
+        g_transp_pads[pad_slot].sprite->set_animation(0x18);
       }
     }
   }
@@ -469,10 +440,10 @@ void transprm_walk_crew(int slot, char entering)
 {
   Sprite *pad_sprite;
 
-  pad_sprite = (Sprite *)*(int *)(&g_pad_slot_sprite + slot * 0x20);
+  pad_sprite = g_transp_pads[slot].sprite;
   if (entering != '\0') {
-    g_pad_enter_end_x = *(int *)(&g_pad_slot_center_x + slot * 0x20);
-    g_pad_enter_end_y = *(int *)(&g_pad_slot_center_y + slot * 0x20);
+    g_pad_enter_end_x = g_transp_pads[slot].center_x;
+    g_pad_enter_end_y = g_transp_pads[slot].center_y;
     switch (slot) {   /* plain numbers: the four pads */
     case 0:
       g_pad_enter_step4_direction = 0;
@@ -495,7 +466,7 @@ void transprm_walk_crew(int slot, char entering)
       g_pad_enter_end_direction = 3;
       break;
     }
-    g_pad_enter_end_scale = (short)(byte)(&g_pad_slot_scale)[slot * 0x20];
+    g_pad_enter_end_scale = (short)(byte)g_transp_pads[slot].scale;
     g_pad_enter_step5_x = (g_pad_enter_end_x - g_pad_enter_step4_x) / 2 + g_pad_enter_step4_x;
     g_pad_enter_step5_y = (g_pad_enter_end_y - g_pad_enter_step4_y) / 2 + g_pad_enter_step4_y - 5;
     pad_sprite->place_at(g_pad_enter_path_x, g_pad_enter_path_y, 0);
@@ -505,9 +476,9 @@ void transprm_walk_crew(int slot, char entering)
   } else {
     pad_sprite->show_sprite();
     pad_sprite->set_animation(0);
-    g_pad_exit_path_x = *(int *)(&g_pad_slot_center_x + slot * 0x20);
-    g_pad_exit_path_y = *(int *)(&g_pad_slot_center_y + slot * 0x20);
-    g_pad_exit_path_scale = (byte)(&g_pad_slot_scale)[slot * 0x20];
+    g_pad_exit_path_x = g_transp_pads[slot].center_x;
+    g_pad_exit_path_y = g_transp_pads[slot].center_y;
+    g_pad_exit_path_scale = (byte)g_transp_pads[slot].scale;
     if (slot == 1 || slot == 3) {
       g_pad_exit_step2_direction = 9;
     } else {
@@ -817,11 +788,11 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
     return EVENT_DONE;
   }
   if (g_transporter_src_scroll + control->arg < g_transporter_src_count) {
-    (*&g_transporter_src_sel) = g_transporter_src_scroll + control->arg;
+    g_transporter_src_sel = g_transporter_src_scroll + control->arg;
   }
   g_transporter_click_pending = 1;
   g_transporter_panel->flags |= 2;
-  (*&g_transporter_picked_row) = g_transporter_src_scroll + control->arg;
+  g_transporter_picked_row = g_transporter_src_scroll + control->arg;
   g_transporter_click_x = mouse_event->x;
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
@@ -850,7 +821,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
         int crew_id;
 
         if (g_transp_pads[pad_slot].crew_obj_id == -1 &&
-            *(int *)(&g_pad_slot_occupant + pad_slot * 0x20) == -1) {
+            g_transp_pads[pad_slot].leaving_obj_id == -1) {
           int *list_node;
           int crew_index;
           char voice_file[20];
@@ -871,11 +842,11 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
     return EVENT_PASS_ON;
   }
   if (g_transporter_crew_scroll + control->arg < g_transporter_crew_count) {
-    (*&g_transporter_crew_sel) = g_transporter_crew_scroll + control->arg;
+    g_transporter_crew_sel = g_transporter_crew_scroll + control->arg;
   }
   g_transporter_click_pending = 0;
   g_transporter_panel->flags |= 2;
-  (*&g_transporter_picked_row) = g_transporter_crew_scroll + control->arg;
+  g_transporter_picked_row = g_transporter_crew_scroll + control->arg;
   g_transporter_click_x = mouse_event->x;
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
@@ -935,11 +906,11 @@ int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *e
     return EVENT_PASS_ON;
   }
   if ((int)(g_game_clock - g_transporter_pad_click_time) < 0x7d) {
-    if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + control->arg * 0x20)))->has_path() == 0) {
+    if (g_transp_pads[control->arg].sprite->has_path() == 0) {
       transprm_walk_crew(control->arg, 0);
-      *(int *)(&g_pad_slot_occupant + control->arg * 0x20) =
+      g_transp_pads[control->arg].leaving_obj_id =
           g_transp_pads[control->arg].crew_obj_id;
-      g_transp_pads[control->arg].crew_obj_id = 0xffffffff;
+      g_transp_pads[control->arg].crew_obj_id = -1;
     }
     g_transporter_pad_click_time = -1;
     return EVENT_PASS_ON;
@@ -993,16 +964,6 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
   return EVENT_PASS_ON;
 }
 
-/** A transporter pad (DOS 0x160f6c, 4 records of 0x20 bytes): where it is on the screen, and who stands on it. */
-struct TransporterPad {
-  int x, y;                /**< +0x00 its hotspot is 0x32 x 0x91 */
-  int reserved_08[3];
-  int crew_id;             /**< +0x14 object on the pad, -1 for none */
-  int crew_coming;         /**< +0x18 object walking to it, -1 for none */
-  int sprite;              /**< +0x1c */
-};
-#define g_pads ((TransporterPad *)&g_pad_slot_left)
-
 /** What the beam-down to a world needs (DOS 0x16119c, 0x18 bytes each): used to fill the pads and the hands automatically. */
 struct MissionParty {
   int crew[5];             /**< +0x00 object ids, ended by -1 */
@@ -1028,11 +989,11 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
   if (handler->event == WIN_RELEASE) {
     awaycurs_install_cursor(0,-1);
     for (pad = 0; pad < 4; ++pad) {
-      if (event->x > g_pads[pad].x && g_pads[pad].x + 0x32 > event->x && event->y > g_pads[pad].y && g_pads[pad].y + 0x91 > event->y) {
+      if (event->x > g_transp_pads[pad].left && g_transp_pads[pad].left + 0x32 > event->x && event->y > g_transp_pads[pad].top && g_transp_pads[pad].top + 0x91 > event->y) {
         if (g_transporter_click_pending == '\0') {
-          if (g_pads[pad].crew_id != -1 || g_pads[pad].crew_coming != -1) {
+          if (g_transp_pads[pad].crew_obj_id != -1 || g_transp_pads[pad].leaving_obj_id != -1) {
             for (empty = 0; empty < 4; ++empty) {
-              if (g_pads[empty].crew_id == -1 && g_pads[empty].crew_coming == -1) {
+              if (g_transp_pads[empty].crew_obj_id == -1 && g_transp_pads[empty].leaving_obj_id == -1) {
                 break;
               }
             }
@@ -1051,7 +1012,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
       if (event->x > 0x32 && event->x < 0x1a1 && event->y > 300 && event->y < 0x19e) {
         handled = 1;
         if (g_transporter_click_pending == '\x02') {
-          if (g_pads[g_transporter_picked_row].crew_id != -1) {
+          if (g_transp_pads[g_transporter_picked_row].crew_obj_id != -1) {
             transprm_pad_clear(g_transporter_picked_row);
           }
         }
@@ -1087,7 +1048,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
           object_id = *(int *)node->data;
           break;
         case PICK_PAD:
-          object_id = g_pads[g_transporter_picked_row].crew_id;
+          object_id = g_transp_pads[g_transporter_picked_row].crew_obj_id;
           break;
         case PICK_DESTINATION_ITEM:
           node = (ListNode *)lists_nth(g_transporter_dst_list,g_transporter_picked_row);
@@ -1129,7 +1090,7 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
         if (crt_abs(g_transporter_selected_id.y - mouse_event->y) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
-              if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->has_path() != 0) {
+              if (g_transp_pads[pad_slot].sprite->has_path() != 0) {
                 return EVENT_DONE;
               }
             }
@@ -1368,7 +1329,7 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   /* Create the upper pane and the four transporter pad hotspots. */
   pad_pane = new ("..\\bridge\\transprm.cpp",0x6c0) NewwinsWindow(screen_window,0,0,g_screen_width - 1,0x11f,0);
   for (i = 0; i < 4; ++i) {
-    child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow(pad_pane, *(int *)(&g_pad_slot_left + i * 0x20), *(int *)(&g_pad_slot_top + i * 0x20), *(int *)(&g_pad_slot_left + i * 0x20) + 0x32, *(int *)(&g_pad_slot_top + i * 0x20) + 0x91, 0);
+    child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow(pad_pane, g_transp_pads[i].left, g_transp_pads[i].top, g_transp_pads[i].left + 0x32, g_transp_pads[i].top + 0x91, 0);
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = transprm_pad_clicked;
@@ -1460,7 +1421,7 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
  *  @note [asm] DOS VA 0x694db, 129 bytes. Mac TrekGame.ppc: 0x180460. */
 void transprm_beam_out(void)
 {
-  int pad_sprites[4];
+  Sprite *pad_sprites[4];
   int sprite_count;
   int pad_slot;
 
@@ -1468,10 +1429,10 @@ void transprm_beam_out(void)
   newwins_run_window_events(&g_main_window, RUN_ONCE);
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (g_transp_pads[pad_slot].crew_obj_id != -1) {
-      pad_sprites[sprite_count++] = *(int *)(&g_pad_slot_sprite + pad_slot * 0x20);
+      pad_sprites[sprite_count++] = g_transp_pads[pad_slot].sprite;
     }
   }
-  energize_run_sprite_effect(pad_sprites, sprite_count, 1, 0, 0);
+  energize_run_sprite_effect((int *)pad_sprites, sprite_count, 1, 0, 0);
 }
 
 /** @brief Animates the three transporter console energy sliders upward while playing the energize sound.
@@ -1568,8 +1529,8 @@ int transporter_room_loop(void)
   /* 2. Reset transporter pads, scroll positions, and UI selection state. */
   for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
     g_transp_pads[slot].crew_obj_id = -1;
-    g_transp_pads[slot].pad_state = -1;
-    g_transp_pads[slot].sprite_ptr = 0;
+    g_transp_pads[slot].leaving_obj_id = -1;
+    g_transp_pads[slot].sprite = 0;
   }
   g_transporter_equipment_click_time = 0;
   g_transporter_crew_click_time = 0;
@@ -1649,8 +1610,8 @@ int transporter_room_loop(void)
   /* 5. Commit the away team on beam-down (0x0b), or merge lists back into ship inventory on cancel. */
   if (result_code == TRANSP_RESULT_BEAM_DOWN) {
     for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
-      while (g_transp_pads[slot].sprite_ptr != 0 &&
-             g_transp_pads[slot].sprite_ptr->has_path() != 0) {
+      while (g_transp_pads[slot].sprite != 0 &&
+             g_transp_pads[slot].sprite->has_path() != 0) {
         newwins_run_window_events(&g_main_window,RUN_ONCE);
         transprm_map_tick(0,0,0);
         screen_update_frame();
@@ -1736,7 +1697,7 @@ int transporter_room_loop(void)
   g_transporter_crew_list = g_transporter_src_list = g_transporter_dst_list = g_transporter_crew_away = 0;
 
   for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
-    if (g_transp_pads[slot].sprite_ptr != 0) {
+    if (g_transp_pads[slot].sprite != 0) {
       for (ListNode *party_node = (ListNode *)g_vmstate->awayTeam; party_node != 0;
           party_node = party_node->next) {
         int *party_member = (int *)party_node->data;
@@ -1745,8 +1706,8 @@ int transporter_room_loop(void)
           break;
         }
       }
-      delete g_transp_pads[slot].sprite_ptr;
-      g_transp_pads[slot].sprite_ptr = 0;
+      delete g_transp_pads[slot].sprite;
+      g_transp_pads[slot].sprite = 0;
     }
   }
   for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
@@ -1912,8 +1873,8 @@ int transprm_apply_mission_team(int difficulty)
       for (node = g_transporter_crew_list; node != 0; node = node->next) {
         if (*(int *)node->data == *id) {
           transprm_pad_assign_crew(index,slot);
-          if (g_pads[slot].sprite != 0) {
-            ((Sprite *)(g_pads[slot].sprite))->hide_sprite();
+          if (g_transp_pads[slot].sprite != 0) {
+            g_transp_pads[slot].sprite->hide_sprite();
             slot++;
           }
           break;
@@ -1925,18 +1886,18 @@ int transprm_apply_mission_team(int difficulty)
     slot = 0;
     id = g_mission_parties[world - 1].crew;
     while (*id != -1) {
-      if (g_pads[slot].sprite != 0) {
+      if (g_transp_pads[slot].sprite != 0) {
         transprm_walk_crew(slot,1);
-        int frame = ((Sprite *)g_pads[slot].sprite)->get_frame();
+        int frame = g_transp_pads[slot].sprite->get_frame();
         int tries = 0;
         while (1) {
-          if (((Sprite *)g_pads[slot].sprite)->get_frame() != frame) {
-            frame = ((Sprite *)g_pads[slot].sprite)->get_frame();
+          if (g_transp_pads[slot].sprite->get_frame() != frame) {
+            frame = g_transp_pads[slot].sprite->get_frame();
             if (tries++ >= 0x14) {
               break;
             }
-            if (((Sprite *)(void *)(g_pads[slot].sprite))->has_path() == 0) {
-              ((Sprite *)(g_pads[slot].sprite))->set_animation(0x18);
+            if (g_transp_pads[slot].sprite->has_path() == 0) {
+              g_transp_pads[slot].sprite->set_animation(0x18);
               break;
             }
           }

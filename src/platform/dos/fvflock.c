@@ -226,7 +226,7 @@ void *svga_select_bank_switch(unsigned short chipset)
             g_vesa_no_winfunc = 1;
         else
             g_vesa_winfunc = g_vesa_mode_info.WinFuncPtr;
-        _fmemcpy((void __far *)&g_vesa_winfunc, (void __far *)&g_vesa_mode_info.WinFuncPtr, 4);
+        _fmemcpy((void __far *)&g_vesa_winfunc, (void __far *)&g_vesa_mode_info.WinFuncPtr, sizeof(g_vesa_winfunc));
         g_svga_chipset_name = "Vesa";
         break;
     case SVGA_CIRRUS:

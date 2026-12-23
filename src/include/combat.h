@@ -52,7 +52,7 @@ struct EngineeringUnit {   /* 0x9c bytes */
     int repair_tick;               /**< +0x5c */
     int damage;                    /**< +0x60 */
     int damage_shown;              /**< +0x64 what the damage gauge has reached */
-    int reserved_68;
+    int unused_68;                 /**< +0x68 only saved and loaded */
     int minimum_damage;            /**< +0x6c */
     int damage_capacity;           /**< +0x70 */
     int reserved_74;

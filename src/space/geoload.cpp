@@ -312,7 +312,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->morph_step = 0;
   entity->morph_tick = 0;
   entity->think_count = 0;
-  memset(&entity->explode_tick,0,15 * sizeof(int));
+  memset(&entity->explode_tick,0,offsetof(CombatShip,morph_step) - offsetof(CombatShip,explode_tick));   /* all the timers */
   entity->unused_18c = 0;
   memset(entity->trail,0,30 * sizeof(ShipPose));
   memset(entity->steering_samples,0,24 * sizeof(float));
@@ -482,7 +482,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       ship->explosion->animation = 0;
       if (ship->damage_effects != 0) {
-        ship->damage_effects->free_textures(*&shared);
+        ship->damage_effects->free_textures(shared);
       }
       ship->damage_effects = 0;
       geoload_free_ship_animation(ship);

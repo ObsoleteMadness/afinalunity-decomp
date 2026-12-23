@@ -585,7 +585,7 @@ void Computer::load_database()
   int size;
 
   this->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
-  this->lines = (ComputerTextLine *)util_alloc_zeroed_array((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
+  this->lines = (ComputerTextLine *)util_alloc_zeroed_array(1024 * sizeof(ComputerTextLine),"..\\astro\\computer.cpp",0x2ed);
   if (this->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }

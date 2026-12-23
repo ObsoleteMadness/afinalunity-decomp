@@ -71,10 +71,7 @@ struct PlanetClass {
 
 extern unsigned char *g_planet_palettes[];   /**< DOS 0x15b0d0: preset 128-colour RGB palettes by class detail < 8000 */
 
-extern PlanetClass g_planet_classes[];   /**< DOS 0x15b0f0 */
-extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette */
-
-/** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
+extern PlanetClass g_planet_classes[];   /** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
  *  coordinates (+4, +6, +8), its high byte picks the planet class, whose kind selects the generators drawing the
  *  height map (+0x304, in the buffer at +0x14) and, unless the kind is 'n', a work map (+0x308, freed after).  The
  *  palette (+0x184, 128 RGB) is brought to 6 bits, then either given to fractal_remap_surface (show) or loaded to the DAC.
@@ -1078,7 +1075,7 @@ void fractal_remap_surface(PlanetGlobe *planet)
   for (i = 0; i < 0x80; i++) {
     best_distance = 16000;
     best = 0;
-    p = g_palette;
+    p = &g_palette[0].r;
     b = planet->palette[i][2];
     g = planet->palette[i][1];
     r = planet->palette[i][0];

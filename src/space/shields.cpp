@@ -11,24 +11,7 @@
 #include "types.h"
 #include "trace.h"
 #include "classes.h"
-
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
-/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
-
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
-
-/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern byte g_palette_shield_red;  /**< DOS 0x20f8ec */
-
-/** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern byte g_palette_shield_green;  /**< DOS 0x20f8ed */
-
-/** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
-extern unsigned char g_palette, g_palette_first_green, g_palette_first_blue, g_palette_shield_red, g_palette_shield_green, g_palette_shield_blue;  /**< DOS 0x20f8ee */
+#include "palette.h"
 
 /** Shield display mode compared with 7 in shields_update. [inf] (DOS 0x167744) */
 extern int g_ui_mode;  /**< DOS 0x167744 */
@@ -74,14 +57,14 @@ void shields_start(CombatShip *ship, float *pos, int side)
         camera_request(ship, 3, ship->view_flags | 0x8000);
         texture_bind_animation(ship->shield_bubble->object, ship->shield_bubble->animation, "SHIELD.LBM");
         if (ship->ship_class == SHIP_ENTERPRISE) if (crt_rand() < 0x4000) {
-          g_palette = 0x20;
-          g_palette_first_green = 0x10;
-          g_palette_first_blue = 0x10;
-          g_palette_shield_red = 0;
-          g_palette_shield_green = 0;
-          g_palette_shield_blue = 0;
-          palette_write(&g_palette, 1, 0);
-          palette_write(&g_palette, 1, 0xac);
+          g_palette[0].r = 0x20;
+          g_palette[0].g = 0x10;
+          g_palette[0].b = 0x10;
+          g_palette[PALETTE_SHIELD].r = 0;
+          g_palette[PALETTE_SHIELD].g = 0;
+          g_palette[PALETTE_SHIELD].b = 0;
+          palette_write(g_palette, 1, 0);
+          palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
         }
         ship->shield_bubble->source->frame = 0;
         ship->shield_bubble->hit_position = (Vec3f *)pos;

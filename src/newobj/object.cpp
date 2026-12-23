@@ -595,7 +595,7 @@ Object *object_create(int id)
         return 0;
     }
     object = (Object *)mem_alloc(sizeof(Object), "OBJECT", "..\\newobj\\object.cpp", 0x2ec);
-    memset(object, sizeof(Object), 0);
+    memset(object, sizeof(Object), 0);   /* the original's own mistake: value and size swapped, so nothing is cleared [asm] */
     object->signature = 0x424f214a;
     object->id = id;
     return object;

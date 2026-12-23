@@ -42,24 +42,6 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
 extern int g_frame_ticks;  /**< DOS 0x210e10 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
-/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
-
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
-
-/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern byte g_palette_shield_red;  /**< DOS 0x20f8ec */
-
-/** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern byte g_palette_shield_green;  /**< DOS 0x20f8ed */
-
-/** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
-extern byte g_palette_shield_blue;  /**< DOS 0x20f8ee */
-
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
@@ -286,15 +268,15 @@ int spcutil_combat_loop(void)
         scanner_draw_shields();
       }
       screen_update_frame();
-      if (g_palette) {
-        g_palette = 0;
-        g_palette_first_green = 0;
-        g_palette_first_blue = 0;
-        g_palette_shield_red = 7;
-        g_palette_shield_green = 0x1d;
-        g_palette_shield_blue = 0x2e;
-        palette_write(&g_palette,1,0);
-        palette_write(&g_palette,1,0xac);
+      if (g_palette[0].r) {
+        g_palette[0].r = 0;
+        g_palette[0].g = 0;
+        g_palette[0].b = 0;
+        g_palette[PALETTE_SHIELD].r = 7;
+        g_palette[PALETTE_SHIELD].g = 0x1d;
+        g_palette[PALETTE_SHIELD].b = 0x2e;
+        palette_write(g_palette,1,0);
+        palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
       }
       if (!leave && player_alive != 0) {
         leave = spcutil_handle_input(buttons);
@@ -343,15 +325,15 @@ void spcutil_combat_step(void)
   if (g_torpedo_count != 0) {
     weapons_torpedoes_update();
   }
-  if (g_palette) {
-    g_palette = 0;
-    g_palette_first_green = 0;
-    g_palette_first_blue = 0;
-    g_palette_shield_red = 7;
-    g_palette_shield_green = 0x1d;
-    g_palette_shield_blue = 0x2e;
-    palette_write(&g_palette,1,0);
-    palette_write(&g_palette,1,0xac);
+  if (g_palette[0].r) {
+    g_palette[0].r = 0;
+    g_palette[0].g = 0;
+    g_palette[0].b = 0;
+    g_palette[PALETTE_SHIELD].r = 7;
+    g_palette[PALETTE_SHIELD].g = 0x1d;
+    g_palette[PALETTE_SHIELD].b = 0x2e;
+    palette_write(g_palette,1,0);
+    palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
   }
   if (g_countdown_deadline != 0) if (g_countdown_deadline < (int)g_game_clock && player_alive != 0) {
     fx_ship_destroyed(g_combat_state->player);

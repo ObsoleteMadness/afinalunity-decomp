@@ -5,6 +5,9 @@
 #include "mouse_poll.h"
 #pragma pack(1)
 
+/** The sounds of the engineering screen (EngEnv::sounds); the other three stay 0. */
+enum EngineeringSound { ENG_SOUND_PANEL_CHANGE, ENG_SOUND_BUTTON };
+
 /** The class name is the original's (allocator tag "EngEnv"). */
 class EngEnv {   /* 0xcc bytes */
 public:
@@ -12,9 +15,8 @@ public:
     MousePollState mouse;          /**< +0x04 */
     Panel panels[5];               /**< +0x34 */
     void **images;                 /**< +0x84 the entries of eng01b.mrg */
-    void *panel_change_sound;      /**< +0x88 */
-    void *button_sound;            /**< +0x8c */
-    byte reserved_90[0x1c];
+    void *sounds[5];               /**< +0x88 EngineeringSound */
+    byte reserved_9c[0x10];
     signed char delegate_on;       /**< +0xac power is shared out automatically */
     byte reserved_ad[3];
     PanelImage *pictures;          /**< +0xb0 */

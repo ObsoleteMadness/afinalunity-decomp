@@ -845,7 +845,7 @@ void space_save_block(int file)
       crt_fwrite(&unit->drain_rate,sizeof(unit->drain_rate),1,(void *)file);
       crt_fwrite(&unit->damage,sizeof(unit->damage),1,(void *)file);
       crt_fwrite(&unit->damage_shown,sizeof(unit->damage_shown),1,(void *)file);
-      crt_fwrite((const void *)((int)unit + 0x68),4,1,(void *)file);
+      crt_fwrite(&unit->unused_68,sizeof(unit->unused_68),1,(void *)file);
       crt_fwrite(&unit->minimum_damage,sizeof(unit->minimum_damage),1,(void *)file);
       crt_fwrite(&unit->damage_capacity,sizeof(unit->damage_capacity),1,(void *)file);
       crt_fwrite(&unit->weight,sizeof(unit->weight),1,(void *)file);

@@ -43,9 +43,6 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
 extern int g_sound_click;  /**< DOS 0x210924 */
 
@@ -224,7 +221,7 @@ void f1_help_screen(void)
     screen_save_text_state();
     screen_select_font(0);
     g_cheat_enabled = 0;
-    memcpy(saved_palette,&g_palette,sizeof(saved_palette));
+    memcpy(saved_palette,g_palette,sizeof(saved_palette));
     g_warning_sample = (int)(sound_load_sample("WARNINGC.MAC",0,0));
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
@@ -238,7 +235,7 @@ void f1_help_screen(void)
     help_restore_combat_view();
     screen_restore_text_state();
     sound_free_sample((DosSample *)g_warning_sample);
-    memcpy(&g_palette,saved_palette,sizeof(saved_palette));
+    memcpy(g_palette,saved_palette,sizeof(saved_palette));
     g_game_clock = saved_clock;
   }
   return;
@@ -418,9 +415,9 @@ void help_run_flight_preview(void)
   frame_fraction = 0.0;
   key_event = 0x0;
   g_help_ship_index = 0;
-  preview_ship = g_combat_state->ships[(*&g_help_ship_index)];
+  preview_ship = g_combat_state->ships[g_help_ship_index];
   model_position = (float *)preview_ship->model;
-  g_help_ship_value = g_combat_state->ships[(*&g_help_ship_index)]->model->lods->draw_flags;
+  g_help_ship_value = g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
   memcpy(&g_help_bindings_backup,&g_help_bindings,KEY_BINDING_BYTES);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -428,7 +425,7 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - g_combat_state->ships[(*&g_help_ship_index)]->radius * 1.2;
+  camera_position[1] = model_position[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);

@@ -12,6 +12,11 @@
 #include <string.h>
 #include "trace.h"
 
+/** The read buffer of 3D files, and the most read at once. */
+#define IO_BUFFER_BYTES 0x1000
+/** What sttng3d_getc and sttng3d_read return at the end of the file or on an error. */
+#define READ_FAILED 0xffffffff
+
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
@@ -85,7 +90,7 @@ int sttng3d_open(char *path, char *mode)
   if (g_3d_handle < 0) {
     return 0;
   }
-  g_3d_buffer = (char *)mem_alloc(0x1000, "iobuf", "..\\3d\\sttng3d.cpp", 0x169);
+  g_3d_buffer = (char *)mem_alloc(IO_BUFFER_BYTES, "iobuf", "..\\3d\\sttng3d.cpp", 0x169);
   if (g_3d_buffer == 0) {
     trace("%s\n", "no mem");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\3d\\sttng3d.cpp", 0x16b);
@@ -114,9 +119,9 @@ unsigned sttng3d_getc(void)
   unsigned char c;
 
   if (g_3d_left-- < 1) {
-    g_3d_left = resmgr_stream_read(g_3d_handle, (int)g_3d_buffer, 0x1000);
+    g_3d_left = resmgr_stream_read(g_3d_handle, (int)g_3d_buffer, IO_BUFFER_BYTES);
     if (g_3d_left < 0) {
-      return 0xffffffff;
+      return READ_FAILED;
     }
     g_3d_next = g_3d_buffer;
     g_3d_left = g_3d_left - 1;
@@ -145,10 +150,10 @@ unsigned sttng3d_read(void *dest, int count)
     remaining -= g_3d_left;
     g_3d_left = 0;
     while (remaining != 0) {
-      chunk = remaining < 0x1000 ? remaining : 0x1000;
+      chunk = remaining < IO_BUFFER_BYTES ? remaining : IO_BUFFER_BYTES;
       got = resmgr_stream_read(g_3d_handle, (int)dst, chunk);
       if (got < 0) {
-        return 0xffffffff;
+        return READ_FAILED;
       }
       dst += got;
       remaining -= got;

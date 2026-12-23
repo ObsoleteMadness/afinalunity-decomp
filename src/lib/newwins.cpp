@@ -1114,10 +1114,10 @@ int NewwinsWindow::add_item(WinHandler *item)
   WinHandler *dst;
 
   self = (ListNode *)this->handlers;
-  dst = (WinHandler *)util_alloc_zeroed_array(size_t((this->handler_count + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
+  dst = (WinHandler *)util_alloc_zeroed_array(size_t((this->handler_count + 1) * sizeof(WinHandler)),"..\\lib\\newwins.cpp",0x44d);
   if (self != 0x0) {
     if (this->handler_count != 0) {
-      memcpy(dst,self,this->handler_count * 0x14);
+      memcpy(dst,self,this->handler_count * sizeof(WinHandler));
     }
     util_free(self);
   }

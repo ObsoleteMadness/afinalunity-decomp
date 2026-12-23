@@ -33,12 +33,6 @@ extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tic
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
-extern int g_palette_upper_half;  /**< DOS 0x20f868 */
-
 /** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] (DOS 0x1896b4) */
 extern int g_clip_rect_left;  /**< DOS 0x1896b4 */
 
@@ -100,17 +94,17 @@ void cpputils_update_rect(int left,int top,int right,int bottom)
  *  @note [asm] DOS VA 0x14874, 129 bytes. */
 void cpputils_set_palette(void *colours,int count,int first,char temporary)
 {
-  char *target = (char *)&g_palette + first * 3;
+  char *target = (char *)g_palette + first * 3;
   int size = count * 3;
 
   if (!temporary) {
     memcpy(target,colours,size);
     if (!g_palette_dirty) {
-      palette_write(&g_palette,count,first);
+      palette_write(g_palette,count,first);
     }
     else {
       g_palette_dirty = 0;
-      palette_write(&g_palette,0x100,0);
+      palette_write(g_palette,0x100,0);
     }
   }
   else {
@@ -124,7 +118,7 @@ void cpputils_set_palette(void *colours,int count,int first,char temporary)
 void cpputils_show_palette(void)
 
 {
-  palette_write(&g_palette,0x100,0);
+  palette_write(g_palette,0x100,0);
   return;
 }
 
@@ -135,7 +129,7 @@ void cpputils_load_standard_palette(void)
   if (g_palette_busy == 0) {
     void *colours = (void *)resmgr_load("STANDARD.PAL",0);
 
-    memcpy(&g_palette_upper_half,colours,PALETTE_BYTES / 2);
+    memcpy(&g_palette[PALETTE_UPPER_HALF],colours,PALETTE_BYTES / 2);
     resmgr_free((ListNode *)colours);
     g_palette_busy = 1;
   }

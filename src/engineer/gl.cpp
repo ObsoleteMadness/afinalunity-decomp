@@ -26,15 +26,6 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern int g_mouse_x;  /**< DOS 0x158384 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern byte g_palette;  /**< DOS 0x20f6e8 */
-
-/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
-
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
-
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
@@ -46,9 +37,6 @@ extern byte g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 
 /** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] (DOS 0x161388) */
 extern byte g_gl_slot_table;  /**< DOS 0x161388 */
-
-/** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] (DOS 0x20f6eb) */
-extern byte g_palette_second_colour;  /**< DOS 0x20f6eb */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
 extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
@@ -815,14 +803,6 @@ void gl_palette_queue_init(void)
   return;
 }
 
-/** One palette colour, 6-bit VGA components. */
-struct PaletteRgb {
-  char r;
-  char g;
-  char b;
-};
-extern PaletteRgb g_gl_palette[256];   /**< DOS 0x20f6e8: the engineering screen's palette */
-
 /** Move palette colour `from` to slot `to`, shifting the colours between by one (the panel lights' cycling),
  *  and queue the changed range for the display.
  *  @note DOS VA 0x71b26 [asm]. */
@@ -834,22 +814,22 @@ void gl_palette_rotate(int from, int to)
   char b;
 
   n = (to - from) * 3;
-  r = g_gl_palette[from].r;
-  g = g_gl_palette[from].g;
-  b = g_gl_palette[from].b;
+  r = g_palette[from].r;
+  g = g_palette[from].g;
+  b = g_palette[from].b;
   if (n > 0)
-    memmove(&g_gl_palette[from], &g_gl_palette[from + 1], n);
+    memmove(&g_palette[from], &g_palette[from + 1], n);
   else
-    memmove(&g_gl_palette[to + 1], &g_gl_palette[to], -n);
-  g_gl_palette[to].r = r;
-  g_gl_palette[to].g = g;
-  g_gl_palette[to].b = b;
+    memmove(&g_palette[to + 1], &g_palette[to], -n);
+  g_palette[to].r = r;
+  g_palette[to].g = g;
+  g_palette[to].b = b;
   if (to < from) {
     from ^= to;
     to ^= from;
     from ^= to;
   }
-  gl_palette_queue(from, to - from + 1, (char *)(&g_gl_palette[from]));
+  gl_palette_queue(from, to - from + 1, (char *)(&g_palette[from]));
 }
 
 /** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
@@ -873,13 +853,13 @@ void gl_update_diagram_colors(Panel *page)
           color = 0x23;
         }
         color *= 3;
-        (&g_palette)[unit->index * 3] = (&g_palette)[color];
-        (&g_palette_first_green)[unit->index * 3] = (&g_palette_first_green)[color];
-        (&g_palette_first_blue)[unit->index * 3] = (&g_palette_first_blue)[color];
+        g_palette[unit->index].r = (&g_palette[0].r)[color];
+        g_palette[unit->index].g = (&g_palette[0].g)[color];
+        g_palette[unit->index].b = (&g_palette[0].b)[color];
       }
     }
   }
-  gl_palette_queue(1,0xc,(char *)&g_palette_second_colour);
+  gl_palette_queue(1,0xc,(char *)&g_palette[1]);
 }
 
 /** @brief Stores a unit's palette slot in the diagram.
@@ -921,9 +901,9 @@ void gl_panel_light(int light, int on)
   i = light * 3;
   if (i != g_light_saved_index) {
     if (((signed char *)g_light_saved)[i] != 0x20 || ((signed char *)g_light_saved)[i + 1] != 0x20) {
-      g_light_saved[0].r = ((char *)g_gl_palette)[i];
-      g_light_saved[0].g = ((char *)g_gl_palette)[i + 1];
-      g_light_saved[0].b = ((char *)g_gl_palette)[i + 2];
+      g_light_saved[0].r = ((char *)g_palette)[i];
+      g_light_saved[0].g = ((char *)g_palette)[i + 1];
+      g_light_saved[0].b = ((char *)g_palette)[i + 2];
       g_light_saved_index = i;
     }
     else
@@ -931,17 +911,17 @@ void gl_panel_light(int light, int on)
   }
   if (on != 0) {
     if (g_light_saved_index != -1) {
-      ((char *)g_gl_palette)[i] = g_light_saved[0].r;
-      ((char *)g_gl_palette)[i + 1] = g_light_saved[0].g;
-      ((char *)g_gl_palette)[i + 2] = g_light_saved[0].b;
+      ((char *)g_palette)[i] = g_light_saved[0].r;
+      ((char *)g_palette)[i + 1] = g_light_saved[0].g;
+      ((char *)g_palette)[i + 2] = g_light_saved[0].b;
     }
   }
   else {
-    ((char *)g_gl_palette)[i] = 0x20;
-    ((char *)g_gl_palette)[i + 1] = 0x20;
-    ((char *)g_gl_palette)[i + 2] = 0x20;
+    ((char *)g_palette)[i] = 0x20;
+    ((char *)g_palette)[i + 1] = 0x20;
+    ((char *)g_palette)[i + 2] = 0x20;
   }
-  gl_palette_queue(light, 1, (char *)g_gl_palette + i);
+  gl_palette_queue(light, 1, (char *)g_palette + i);
 }
 
 /** @brief Does nothing in this build.

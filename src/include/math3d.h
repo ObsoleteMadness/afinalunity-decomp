@@ -5,6 +5,11 @@
 #ifndef MATH3D_H
 #define MATH3D_H
 
+/** Angles: a full turn is 0x4000. */
+#define ANGLE_QUARTER       0x1000
+#define ANGLE_HALF          0x2000
+#define ANGLE_THREE_QUARTER 0x3000
+
 #ifdef __cplusplus
 extern "C" {
 #endif

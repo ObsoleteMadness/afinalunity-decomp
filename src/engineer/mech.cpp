@@ -164,7 +164,7 @@ EngEnv * mech_engineering_create(void)
   else {
     env->delegate_on = 1;
   }
-  memset(&env->panel_change_sound,0,5 * sizeof(void *));
+  memset(env->sounds,0,sizeof(env->sounds));
   return env;
 }
 
@@ -845,7 +845,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
     panel->items[item_index].bottom = g_engineering_env->buttons[control_index].area_bottom;
     panel->items[item_index].help_text = 0;
     panel->items[item_index].on_press = (code *)button_press;
-    panel->items[item_index].sound = g_engineering_env->button_sound;
+    panel->items[item_index].sound = g_engineering_env->sounds[ENG_SOUND_BUTTON];
     ++item_index;
   }
 
@@ -868,7 +868,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
     panel->items[item_index].right = g_engineering_env->tabs[control_index].area_right;
     panel->items[item_index].bottom = g_engineering_env->tabs[control_index].area_bottom;
     panel->items[item_index].help_text = 0;
-    panel->items[item_index].sound = g_engineering_env->panel_change_sound;
+    panel->items[item_index].sound = g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE];
     ++item_index;
   }
 
@@ -955,7 +955,7 @@ void mech_engineering_free(void)
     delete g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  memset(&g_engineering_env->panel_change_sound, 0, 5 * sizeof(void *));
+  memset(g_engineering_env->sounds, 0, sizeof(g_engineering_env->sounds));
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */
@@ -978,8 +978,8 @@ void * mech_load_bitmaps(char *file_name)
   for (i = 0; i < count; i++) {
     images[i] = resmgr_entry_ptr((void *)g_mech_create_failed,(short)i);
   }
-  g_engineering_env->panel_change_sound = (void *)g_sound_button;
-  g_engineering_env->button_sound = (void *)g_sound_click;
+  g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = (void *)g_sound_button;
+  g_engineering_env->sounds[ENG_SOUND_BUTTON] = (void *)g_sound_click;
   return images;
 }
 

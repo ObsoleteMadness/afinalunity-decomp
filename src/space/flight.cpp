@@ -21,9 +21,6 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
-extern int g_palette_upper_half;  /**< DOS 0x20f868 */
-
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
@@ -397,7 +394,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   movie_play(movieName);
   cpputils_clear_screen(0);
   pal = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
-  memcpy(&g_palette_upper_half, pal, PALETTE_BYTES / 2);
+  memcpy(&g_palette[PALETTE_UPPER_HALF], pal, PALETTE_BYTES / 2);
   resmgr_free(pal);
   cpputils_show_palette();
   cpputils_show_picture("cheap.pic", 0x21);

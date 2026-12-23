@@ -59,9 +59,6 @@ extern CameraLifetime g_camera_lifetimes[];  /**< DOS 0x167df8 */
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
-extern int g_palette_upper_half;  /**< DOS 0x20f868 */
-
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
@@ -282,7 +279,7 @@ void camera_try_warp_out(CombatShip *ship)
     }
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",(SCRIPT *)(resource_size_unused()));
-    memcpy(&g_palette_upper_half,palette,PALETTE_BYTES / 2);
+    memcpy(&g_palette[PALETTE_UPPER_HALF],palette,PALETTE_BYTES / 2);
     resmgr_free((ListNode *)palette);
     cpputils_show_palette();
     g_course_pending = 1;
@@ -582,7 +579,7 @@ void camera_auto_cycle(void)
         }
         g_camera_tour_ship = 0;
       }
-      ship = g_combat_state->ships[(*&g_camera_tour_ship)];
+      ship = g_combat_state->ships[g_camera_tour_ship];
       if (ship != 0 && ship->destroyed != 0) {
         ship = 0;
       }

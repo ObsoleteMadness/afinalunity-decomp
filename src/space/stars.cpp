@@ -24,7 +24,9 @@ void mono_message(char *message);
 void stars_randomize(void);
 void  sound_cue_play(int cue, unsigned char flag);
 void  anim_tactical_ai_disable(void);
-struct Star;
+/** One star: brightness class and a position relative to the camera offset.  [dec] */
+struct Star { unsigned cls; float x, y; };
+#define STAR_COUNT 1500
 void  weapons_camera_rotate(int *rot);
 void  weapons_draw_starfield(Star *stars);
 void *util_alloc_zeroed_array(int size, const char *file, int line);
@@ -102,7 +104,7 @@ void stars_class_cue(void)
 /** @brief Allocates and fills the star field; fatal if there is no memory.  [dec] 0x85210 */
 void stars_enough_memory_star(void)
 {
-  g_stars = (unsigned *)util_alloc_zeroed_array(1500 * 12 /* sizeof(Star) */, "..\\space\\stars.cpp", 0x8c);
+  g_stars = (unsigned *)util_alloc_zeroed_array(STAR_COUNT * sizeof(Star), "..\\space\\stars.cpp", 0x8c);
   srand(0x4bc);
   if (g_stars == 0) {
     trace("%s\n", "Not enough memory for star field.\n");
@@ -120,8 +122,6 @@ void stars_free(void)
   return;
 }
 
-/** One star: brightness class and a position relative to the camera offset.  [dec] */
-struct Star { unsigned cls; float x, y; };
 
 /** @brief Fills the star field with random stars.  [dec] 0x852bb */
 void stars_randomize(void)
@@ -134,7 +134,7 @@ void stars_randomize(void)
   s = (Star *)g_stars;
   rangeX = 0x770;
   rangeY = 0x770;
-  for (i = 0; i < 0x5dc; i++, s++) {
+  for (i = 0; i < STAR_COUNT; i++, s++) {
     s->cls = util_random_below(0xc);
     s->x = (int)util_random_below(rangeX) - g_star_field_half_x;
     s->y = (int)util_random_below(rangeY) - g_star_field_half_y;

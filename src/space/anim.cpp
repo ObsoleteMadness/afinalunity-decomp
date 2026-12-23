@@ -1020,7 +1020,7 @@ void anim_toggle_full_view(int unused_arg)
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
-    panel_draw(&g_space_env->panels[(*&g_space_page)]);
+    panel_draw(&g_space_env->panels[g_space_page]);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
   }
   g_space_redraw = 1;

@@ -304,7 +304,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
     universe_nplanets(sys);
     if (sys->planet_count != 0) {
       universe_set_text_defaults(sys);
-      made = (AstroPlanet *)util_alloc_zeroed_array(size_t(sys->planet_count * 0x34), "..\\astro\\universe.cpp", 0x157);
+      made = (AstroPlanet *)util_alloc_zeroed_array(size_t(sys->planet_count * sizeof(AstroPlanet)), "..\\astro\\universe.cpp", 0x157);
       sys->planets = made;
       for (i = 0; i < sys->planet_count; ++i) {
         made->index = i;
@@ -840,7 +840,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     if (g_moon_budget < planet->moon_count)
       planet->moon_count = g_moon_budget;
     g_moon_budget -= planet->moon_count;
-    planet->moons = (AstroMoon *)util_alloc_zeroed_array(size_t(planet->moon_count * 0x28), "..\\astro\\universe.cpp", 0x42d);
+    planet->moons = (AstroMoon *)util_alloc_zeroed_array(size_t(planet->moon_count * sizeof(AstroMoon)), "..\\astro\\universe.cpp", 0x42d);
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
       universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, i, &planet->moons[i].pos);

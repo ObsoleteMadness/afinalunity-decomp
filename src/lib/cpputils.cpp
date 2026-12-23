@@ -16,11 +16,8 @@
 /** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] (DOS 0xf0bb4) */
 extern byte g_ambient_track_name;  /**< DOS 0xf0bb4 */
 
-/** Live 0x18-byte audio settings block, initialised from g_audio_settings_default. [inf] (DOS 0x20f850) */
-extern byte g_audio_settings;  /**< DOS 0x20f850 */
-
-/** Default 0x18-byte audio settings block (memcpy source). [inf] (DOS 0x102c8c) */
-extern byte g_audio_settings_default;  /**< DOS 0x102c8c */
+/** The blue ramp the credits are drawn with, for the palette colours from PALETTE_CREDITS_RAMP. [data] (DOS 0x102c8c) */
+extern PaletteRgb g_credits_ramp_colours[8];  /**< DOS 0x102c8c */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
 extern int g_music_volume;  /**< DOS 0x102ac0 */
@@ -69,7 +66,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   sounds_set_master_volume(0x7fff);
   mouse_hide();
   cpputils_clear_screen(0x80);
-  memcpy(&g_audio_settings, &g_audio_settings_default, 6 * sizeof(int));
+  memcpy(&g_palette[PALETTE_CREDITS_RAMP], g_credits_ramp_colours, sizeof(g_credits_ramp_colours));
   cpputils_show_palette();
   sounds_fade(2, 2);
   screen_save_text_state();

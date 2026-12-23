@@ -16,6 +16,7 @@
 #include "dos_audio.h"
 #include "trace.h"
 #include "newwins.h"
+#include "palette.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -90,10 +91,7 @@ extern char g_ambient_enabled;  /**< DOS 0x189559: Music= */
 extern char g_voices_on;  /**< DOS 0x18955a: Voices= */
 extern char g_install_path;  /**< DOS 0x189560: Path= */
 extern char g_cd_path;  /**< DOS 0x1895f0: CD= */
-extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
-extern byte g_palette;  /**< DOS 0x20f6e8: shadow VGA palette, 256 x 3 bytes */
-
-/* ---- variables of this module ---- */
+extern NewwinsWindow g_main_window;  /* ---- variables of this module ---- */
 typedef void (__far *FarFunction)(void);
 extern int   g_pan_enabled;             /**< DOS 0x102f80: new voices get the pan below */
 extern int   g_next_pan;                /**< DOS 0x102f84: pan of the next voice; 0x7fff = centre */
@@ -1226,7 +1224,7 @@ int sounds_fade_palette_step(void)
         g_palette_fade = 0;
         return 0;
     }
-    src = &g_palette;
+    src = &g_palette[0].r;
     dst = g_faded_palette;
     for (i = 0; i < 0x300; i++)
         *dst++ = *src++ * g_palette_level / FadeSteps;

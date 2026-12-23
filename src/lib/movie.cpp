@@ -57,13 +57,13 @@ extern NewwinsWindow *g_vesa_banks_per_window;  /**< DOS 0x151350 */
 extern byte g_movie_palette_data;  /**< DOS 0x102ed8 */
 
 /** DMA= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab4. */
-extern ushort g_sound_dma;  /**< DOS 0x102ab4 */
+extern int g_sound_dma;  /**< DOS 0x102ab4 */
 
 /** IRQ= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab0. */
-extern ushort g_sound_irq;  /**< DOS 0x102ab0 */
+extern int g_sound_irq;  /**< DOS 0x102ab0 */
 
 /** Sound card base port from the INI, passed to the FVF audio. [inf] (DOS 0x102aac) */
-extern ushort g_sound_port;  /**< DOS 0x102aac */
+extern int g_sound_port;  /**< DOS 0x102aac */
 
 /** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] (DOS 0x102f08) */
 extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
@@ -244,7 +244,7 @@ void movie_mark_seen(char *filename)
 }
 
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
-extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
+extern char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Set once the teaser has been offered/shown. [inf] (DOS 0x18a5fc) */
 extern signed char g_teaser_prompted;  /**< DOS 0x18a5fc */
 #define g_clock            g_game_clock
@@ -275,7 +275,7 @@ bool movie_play_cinematic_sequence(char *filename)
   buttons[0] = "OK";
   buttons[1] = "Skip cinematic sequence";
   buttons[2] = 0;
-  saved_flag = g_ambient_enabled;
+  saved_flag = (signed char)g_ambient_enabled;
   g_ambient_enabled = 0;
   cpputils_show_palette();
   while (1) {
@@ -327,11 +327,11 @@ extern int g_fvf_use_vbe;  /**< DOS 0x189748 */
 /** Non-zero when a VESA mode is in use. [inf] (DOS 0x189680) */
 extern signed char g_vbe_enabled;  /**< DOS 0x189680 */
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
-extern signed char g_sound_enabled;  /**< DOS 0x189558 */
+extern char g_sound_enabled;  /**< DOS 0x189558 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern unsigned short g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern unsigned short g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
 void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
@@ -480,7 +480,7 @@ done_blit_setup:
   g_fvf_params.audio_irq = g_sound_irq;
   g_fvf_params.audio_port = g_sound_port;
   g_fvf_params.unused_26 = 2;
-  g_fvf_params.audio_vol = g_sound_enabled;
+  g_fvf_params.audio_vol = (signed char)g_sound_enabled;
   fvf_lock_memory();
   status = fvf_set_video_mode(&g_fvf_params);
   if (status) {

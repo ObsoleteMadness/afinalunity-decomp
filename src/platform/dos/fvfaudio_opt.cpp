@@ -134,7 +134,7 @@ extern byte   g_fvf_data_lock_end;      /**< DOS 0x102d68 */
 extern byte   g_fvf_bss_lock_start;     /**< DOS 0x18973c: first byte of the other variables to lock */
 extern dword  g_fvf_ring_bytes;         /**< DOS 0x189740: size of the PCM ring */
 extern dword  g_fvf_16bit;              /**< DOS 0x189744: nonzero: the card takes 16-bit samples */
-extern dword  g_fvf_use_vbe;            /**< DOS 0x189748: nonzero: the frame goes through the VBE blitter */
+extern int g_fvf_use_vbe;            /**< DOS 0x189748: nonzero: the frame goes through the VBE blitter */
 extern dword  g_fvf_bytes_per_frame;    /**< DOS 0x18974c: PCM bytes per video frame (22050 Hz, 15 fps) */
 extern long   g_fvf_codec_result;       /**< DOS 0x189750: display page returned by the codec */
 extern word   g_fvf_audio_state;        /**< DOS 0x189754: AudioState */

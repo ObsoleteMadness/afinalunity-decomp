@@ -16,7 +16,7 @@
 #define SPRITES_RUN_UNHURRIED 5         /**< as in sprite.cpp */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern dword g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */

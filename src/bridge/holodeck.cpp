@@ -45,9 +45,9 @@ extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
 /** Chosen instead of a program (a movie number): leave the holodeck. */
 #define HOLODECK_LEAVE 0x7fff
 
-extern int  g_sound_volume;            /**< DOS 0x102ac4 */
-extern int  g_screen_width;            /**< DOS 0x105340 */
-extern int  g_screen_height;           /**< DOS 0x105344 */
+extern int g_sound_volume;            /**< DOS 0x102ac4 */
+extern int g_screen_width;            /**< DOS 0x105340 */
+extern int g_screen_height;           /**< DOS 0x105344 */
 extern MrgFile *g_sensor_mrg;          /**< DOS 0x21099c */
 extern Point16 g_choice_position;    /**< DOS 0x102f14 */
 

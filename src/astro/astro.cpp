@@ -325,7 +325,7 @@ extern DosSample *g_astro_refusal_sound;  /**< DOS 0x210690 */
 /** Double minimum distance for a course. [inf] (DOS 0xf4c3b) */
 extern double g_astro_min_distance;  /**< DOS 0xf4c3b */
 /** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
-extern byte g_ending_requested;  /**< DOS 0x21066c */
+extern char g_ending_requested;  /**< DOS 0x21066c */
 /** Ambient track name loaded by the astro screen. [inf] (DOS 0xf4c43) */
 extern byte g_astro_ambient_track;  /**< DOS 0xf4c43 */
 /** Engage button object (NewwinsButton). [inf] (DOS 0x2106b8) */
@@ -408,7 +408,7 @@ extern char g_place_name[];  /**< DOS 0x210708: the name of the selected place *
 /** how many of g_astro_screen.boxes. (DOS 0x210754) */
 extern int g_box_count;  /**< DOS 0x210754: how many of g_astro_screen.boxes */
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern unsigned short *g_body_states;  /**< DOS 0x210758: a state word per universe body (ast_stat body states); 8 scanned */
+extern ushort *g_body_states;  /**< DOS 0x210758: a state word per universe body (ast_stat body states); 8 scanned */
 extern short *g_sector_body_base;       /**< DOS 0x21075c: first body-state index of each sector (513 entries) */
 extern signed char g_departure_movie;   /**< DOS 0x159ebc: how many of the warp movies have been shown; up to 5 */
 extern PlanetSize g_planet_sizes[];  /**< DOS 0x159ef6 */

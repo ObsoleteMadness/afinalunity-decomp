@@ -59,10 +59,10 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
+extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -86,7 +86,7 @@ extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Last difficulty value seen by mech_engineering_frame. [inf] (DOS 0x161360) */
 extern int g_last_difficulty_mech;  /**< DOS 0x161360 */

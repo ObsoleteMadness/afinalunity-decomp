@@ -45,7 +45,7 @@ typedef int (*EdgeFn)(void);
 
 extern int g_render_scale;              /**< DOS 0x16cad0: 0 full size, 1 half size on every other line, 2 half size */
 extern int g_screen_pitch;              /**< DOS 0x2114c0: bytes per screen line */
-extern unsigned char g_blend[];         /**< DOS 0x250484: 256 x 256 colour blend, index (a << 8) | b */
+extern unsigned char g_blend[65536];         /**< DOS 0x250484: 256 x 256 colour blend, index (a << 8) | b */
 
 extern SpanFn g_left_switch_fns[12];    /**< DOS 0x16cb88: g_left_switch by shading kind */
 extern SpanFn g_left_step_fns[12];      /**< DOS 0x16cbb8: g_left_step by shading kind */

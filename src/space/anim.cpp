@@ -52,10 +52,10 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
+extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */

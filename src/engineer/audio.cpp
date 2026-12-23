@@ -39,16 +39,9 @@ struct QueuedAudioCue {
   int expire_time;
 };
 
-struct AudioCueDef {
-  int speaker_id;
-  char *filename;
-  DosSample *preloaded_sample;
-  int cooldown_until;
-  int cooldown;   /**< clock units before the cue may play again */
-};
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled. DOS 0x189558 (g_sound_enabled). */
-extern byte g_sound_enabled;  /**< DOS 0x189558 */
+extern char g_sound_enabled;  /**< DOS 0x189558 */
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. DOS 0x210d4c (g_delayed_cues). */
 extern ListNode *g_delayed_cues;  /**< DOS 0x210d4c */
 /** Total cues sitting in the per-channel "chain" queues; 0 lets the per-frame update skip them. DOS 0x210d50 (g_queued_cue_count). */
@@ -59,8 +52,7 @@ extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
 /** Per-speaker volume passed to sound_set_pan before playback. DOS 0x164c20 (g_unit_speaker_volumes). */
 extern int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
-/** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DOS 0x164c4c). */
-extern AudioCueDef g_unit_cues[];  /**< DOS 0x164c4c */
+#include "audio_cue.h"
 /** Current sound volume used for streamed cues (also read via sound_get_volume). DOS 0x102ac4 (g_sound_volume).
  *  Lives in the admin-menu/sound-settings area, not engineering audio proper. */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */

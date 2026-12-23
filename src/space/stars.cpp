@@ -41,8 +41,8 @@ void  sttng_fatal_error(int code, char *message, int unused);
 
 extern SHIPUNIT *g_player_systems;     /**< 0x1896a8: the Enterprise's engineering systems */
 extern Camera    *g_camera;         /**< 0x211344 */
-extern char       g_ship_explosion_active;       /**< 0x167f90 */
-extern char       g_space_resume_requested;     /**< 0x210d54 */
+extern char g_ship_explosion_active;       /**< 0x167f90 */
+extern char g_space_resume_requested;     /**< 0x210d54 */
 extern int        g_stars_disabled; /**< 0x210e48 */
 extern unsigned  *g_stars;          /**< 0x210e4c: the star block */
 extern Camera     g_camera_saved;   /**< 0x210e1c: camera at the last star update */

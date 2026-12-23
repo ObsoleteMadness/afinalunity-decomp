@@ -32,10 +32,10 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] (DOS 0x18955b) */
-extern byte g_movies_enabled;  /**< DOS 0x18955b */
+extern signed char g_movies_enabled;  /**< DOS 0x18955b */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
 extern int g_alert_level;  /**< DOS 0x210d5c */

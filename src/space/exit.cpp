@@ -51,11 +51,11 @@ void  sttng_fatal_error(int code, char *message, int unused);
 void  exit_load_art(void);
 
 
-extern char  g_tactic_unlocked;
+extern char g_tactic_unlocked;
 extern MrgFile *g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
 extern void **g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
 extern int   g_game_clock;               /**< DOS 0x159554 */
-extern char  g_mono_modal_flag;
+extern char g_mono_modal_flag;
 
 
 /** @brief Esc in space combat: draws the "exit the game?" box (EXIT.MRG) and waits for Yes/No/Esc.  [dec] 0x978e4

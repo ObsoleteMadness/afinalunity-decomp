@@ -80,10 +80,10 @@ extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
-extern byte g_speech_text_enabled;  /**< DOS 0x102abc */
+extern char g_speech_text_enabled;  /**< DOS 0x102abc */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-extern byte g_voices_on;  /**< DOS 0x18955a */
+extern char g_voices_on;  /**< DOS 0x18955a */
 
 /** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
 extern int g_screen_row_table[];  /**< DOS 0x150350 */

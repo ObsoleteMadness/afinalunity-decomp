@@ -50,9 +50,9 @@ extern FILE g_crt_stderr;  /**< DOS 0x168838 */
 extern char g_univbe_install;  /**< DOS 0x189681 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern unsigned short g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern unsigned short g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 void sttng_shutdown(void);
 void sttng_fatal_error(int code, char *message, int unused);

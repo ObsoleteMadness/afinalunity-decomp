@@ -47,7 +47,7 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
-extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
+extern char g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
 extern PanelLabel g_scanner_row_table[];  /**< DOS 0x166434 */

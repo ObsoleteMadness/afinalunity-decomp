@@ -46,7 +46,7 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern int g_mouse_x;  /**< DOS 0x158384 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */

@@ -23,8 +23,8 @@ extern int g_savegame_index;         /**< DOS 0x189508: the save slot in use */
 extern char g_install_path[];           /**< DOS 0x189560: Path= of STTNG.INI, the game's directory */
 struct MovieEntry;
 extern MovieEntry *g_movie_table;        /**< DOS 0x18a630: the movie name table */
-extern int g_fvf_state;              /**< DOS 0x1897a4: the FVF player's state */
-extern int g_playing_samples;        /**< DOS 0x18ee78: every sample that plays or waits */
+struct SoundNode;
+extern SoundNode *g_playing_samples;     /**< DOS 0x18ee78: every sample that plays or waits */
 extern DosSample *g_current_voice;          /**< DOS 0x210750: the voice sample that is being spoken */
 extern int g_hail_target;            /**< DOS 0x210974: the object the ship is hailing */
 extern int g_space_mode;             /**< DOS 0x210ae8: which part of the space screen is active */
@@ -40,5 +40,5 @@ extern MenuHeading *g_combat_menu;                 /**< DOS 0x2113c8: the open p
 extern MonoScreen *g_mono_screen;        /**< DOS 0x20fc58: the monochrome debug screen (lib/win.cpp) */
 extern MonoWindow *g_mono_print_window;      /**< DOS 0x20fc5c: the debug window mono_print writes to */
 extern char *g_mono_stdio_buf;         /**< DOS 0x20fc60: text buffer of mono_print */
-extern byte g_mono_modal_flag;        /**< DOS 0x20fc54: nonzero while a debug dialog takes the input */
+extern char g_mono_modal_flag;        /**< DOS 0x20fc54: nonzero while a debug dialog takes the input */
 #endif

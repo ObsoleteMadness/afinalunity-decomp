@@ -288,7 +288,7 @@ void universe_nplanets(AstroSystem *sys)
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern unsigned short *g_body_states;  /**< DOS 0x210758: (as astro.cpp) */
+extern ushort *g_body_states;  /**< DOS 0x210758: (as astro.cpp) */
 
 /** Make a system's planets the first time it is looked at: seeded by the system's seed (+8), the class
  *  budget is reset to 0x22, the count chosen (universe_nplanets), each planet made (universe_planet_init),

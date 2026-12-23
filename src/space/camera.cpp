@@ -93,7 +93,7 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
-extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
+extern char g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */

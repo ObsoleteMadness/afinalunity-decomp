@@ -45,7 +45,7 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
+extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */

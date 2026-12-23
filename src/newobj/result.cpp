@@ -58,7 +58,7 @@ void talk_parse_reference(char *talk, short *conversation, short *situation);
 void converse_apply_change_act(int world, int conversation, int response, int state, int action);
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 
-extern char g_movies_enabled;    /**< DOS 0x18955b */
+extern signed char g_movies_enabled;    /**< DOS 0x18955b */
 extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
 extern Computer *g_computer_screen;         /**< DOS 0x2107d8 */
 extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */

@@ -30,10 +30,10 @@ extern int g_music_volume;  /**< DOS 0x102ac0 */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
-extern byte g_sound_enabled;  /**< DOS 0x189558 */
+extern char g_sound_enabled;  /**< DOS 0x189558 */
 
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
-extern byte g_ambient_enabled;  /**< DOS 0x189559 */
+extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] (DOS 0x210d4c) */
 extern struct ListNode *g_delayed_cues;  /**< DOS 0x210d4c */
@@ -146,16 +146,8 @@ void SHIPUNIT::set_target_by_type(int key, int amount)
   }
 }
 
-/** One unit voice cue (0x14 bytes). */
-struct UnitCue {
-  int id;                  /**< speaker / sample id */
-  char *file;              /**< +4: voice file played by name */
-  char *sample;            /**< +8: a loaded sample, or 0 */
-  int next_time;           /**< +0xc: quiet until this game clock */
-  int gap;                 /**< +0x10: extra quiet time after it plays */
-};
 
-extern UnitCue g_unit_cues[0x84];     /**< DOS 0x164c4c */
+#include "audio_cue.h"
 void sound_cue_play(int cue, unsigned char flags);
 
 /** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
@@ -441,7 +433,7 @@ int SHIPUNIT::fire_phaser_banks(float fraction,int distance,char drain)
 /** The 3 voice channels (sample, speaker, state, start time, queue). [asm] (DOS 0x164be4) */
 extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
 /** Per-speaker volume table. [asm] (DOS 0x164c20) */
-extern unsigned int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
+extern int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
 /** Index (0..2) of the channel new queued cues chain onto. [asm] (DOS 0x164be0) */
 extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 
@@ -567,18 +559,18 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
  *  @note DOS VA 0x75090 [asm]. */
 void sound_cue_play(int cue, unsigned char flags)
 {
-  UnitCue *c;
+  AudioCueDef *c;
 
   if (g_sound_enabled)
     if (cue >= 0 && cue <= CUE_LAST) {
-      c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
-      if (c->next_time <= g_game_clock)
-        if (!audio_speaker_is_busy(c->id)) {
-          if (c->sample != 0)
-            units_control_audio(c->sample, UNIT_AUDIO_SAMPLE, c->id, flags, shiploop_get_sound_volume());
+      c = &g_unit_cues[cue];
+      if (c->cooldown_until <= g_game_clock)
+        if (!audio_speaker_is_busy(c->speaker_id)) {
+          if (c->preloaded_sample != 0)
+            units_control_audio((char *)c->preloaded_sample, UNIT_AUDIO_SAMPLE, c->speaker_id, flags, shiploop_get_sound_volume());
           else
-            units_control_audio(c->file, UNIT_AUDIO_STREAM, c->id, flags, shiploop_get_sound_volume());
-          c->next_time = g_game_clock + SECONDS(5) + c->gap;
+            units_control_audio(c->filename, UNIT_AUDIO_STREAM, c->speaker_id, flags, shiploop_get_sound_volume());
+          c->cooldown_until = g_game_clock + SECONDS(5) + c->cooldown;
         }
     }
 }

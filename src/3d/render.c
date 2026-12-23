@@ -8,7 +8,7 @@
 
 #include "lib3d.h"
 
-extern char g_shade_tables[];           /**< DOS 0x245f84: 64 colour tables of 0x200 bytes, by depth shade */
+extern unsigned short g_shade_tables[64][256];           /**< DOS 0x245f84: 64 colour tables of 0x200 bytes, by depth shade */
 extern char *g_shade_near;              /**< DOS 0x236f14: the table for the polygon's shade */
 extern char *g_shade_far;               /**< DOS 0x236f10: the table for 0x40 minus it */
 extern char *g_shade_near2;             /**< DOS 0x236f04: copy of g_shade_near for the span code */
@@ -26,8 +26,8 @@ extern int g_inv_cross;                 /**< DOS 0x236f34: 0x40000000 / g_tri_cr
 extern int g_tri_left;                  /**< DOS 0x236f20: 1 when the middle vertex is on the left (cross <= 0) */
 extern int g_grad_dx;                   /**< DOS 0x236f4c: the gradient being set up, a pixel */
 extern int g_grad_dy;                   /**< DOS 0x236f18: and a row */
-extern char g_light_tables[];           /**< DOS 0x24e384: light tables, 0x100 bytes a level */
-extern char g_fade_tables[];            /**< DOS 0x23c784: depth-fade tables, 0x100 bytes a level */
+extern unsigned char g_light_tables[33][256];           /**< DOS 0x24e384: light tables, 0x100 bytes a level */
+extern unsigned char g_fade_tables[17][256];            /**< DOS 0x23c784: depth-fade tables, 0x100 bytes a level */
 extern int g_tri_cross;                 /**< DOS 0x236f1c: twice the signed area */
 extern char *g_fill_dst;                /**< DOS 0x236f54: the triangle's first screen row */
 extern int *g_fill_zbuf;                /**< DOS 0x236f58: its first per-pixel buffer row */
@@ -306,8 +306,8 @@ void tri_grad_light(void)
     grad_store(&g_fill_cur->light_dx, &g_fill_cur->light_e1, &g_fill_cur->light_e2);
     g_fill_cur->light_frac0 = 0x80000000;
     g_fill_cur->light_frac1 = 0x80000000;
-    g_fill_cur->light_top = &g_light_tables[a << 8];
-    g_fill_cur->light_mid = &g_light_tables[b << 8];
+    g_fill_cur->light_top = (char *)g_light_tables[a];
+    g_fill_cur->light_mid = (char *)g_light_tables[b];
     g_fill_cur->light_dx.hi <<= 8;
     g_fill_cur->light_e1.hi <<= 8;
     g_fill_cur->light_e2.hi <<= 8;
@@ -337,8 +337,8 @@ void tri_grad_fade(void)
     grad_store(&g_fill_cur->fade_dx, &g_fill_cur->fade_e1, &g_fill_cur->fade_e2);
     g_fill_cur->fade_frac0 = 0x80000000;
     g_fill_cur->fade_frac1 = 0x80000000;
-    g_fill_cur->fade_top = &g_fade_tables[a << 8];
-    g_fill_cur->fade_mid = &g_fade_tables[b << 8];
+    g_fill_cur->fade_top = (char *)g_fade_tables[a];
+    g_fill_cur->fade_mid = (char *)g_fade_tables[b];
     g_fill_cur->fade_dx.hi <<= 8;
     g_fill_cur->fade_e1.hi <<= 8;
     g_fill_cur->fade_e2.hi <<= 8;
@@ -437,8 +437,8 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
         mode |= 0x20;
         colour >>= 8;
         j = 0x40 - colour;
-        g_shade_near = &g_shade_tables[colour << 9];
-        g_shade_far = &g_shade_tables[j << 9];
+        g_shade_near = (char *)g_shade_tables[colour];
+        g_shade_far = (char *)g_shade_tables[j];
     }
     g_fill_cur = &g_fill;
     n -= 3;
@@ -481,8 +481,8 @@ void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
         colour >>= 8;
         j = 0x40 - colour;
         mode |= 0x20;
-        g_shade_near = &g_shade_tables[colour << 9];
-        g_shade_far = &g_shade_tables[j << 9];
+        g_shade_near = (char *)g_shade_tables[colour];
+        g_shade_far = (char *)g_shade_tables[j];
     }
     g_fill_cur = &g_fill;
     first = v;

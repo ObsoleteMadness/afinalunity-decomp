@@ -55,10 +55,10 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
+extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -78,7 +78,7 @@ extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] (DOS 0x1657bc) */
 extern int g_ai_all_units[];  /**< DOS 0x1657bc */

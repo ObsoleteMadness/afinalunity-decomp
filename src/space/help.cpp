@@ -79,7 +79,7 @@ extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Cheat enable flag, copied from g_flight_cheat_menu_active state. [inf] (DOS 0x20fb70) */
 extern int g_cheat_enabled;  /**< DOS 0x20fb70 */
@@ -171,7 +171,7 @@ extern double g_screen_aspect;  /**< DOS 0x2114b0 */
 
 
 /** Framebuffer address of the help viewport. [inf] (DOS 0x2114ac) */
-extern int g_screen_pixels;  /**< DOS 0x2114ac */
+extern char *g_screen_pixels;  /**< DOS 0x2114ac */
 
 extern "C" {
 struct Object3D;
@@ -1133,7 +1133,7 @@ void help_setup_viewport(void)
   g_canvas_width = g_space_view.width;
   g_canvas_height = g_space_view.height;
   g_screen_aspect = 1.0;
-  g_screen_pixels = (int)g_frame_buffer + g_space_view.pixel_offset;
+  g_screen_pixels = (char *)((int)g_frame_buffer + g_space_view.pixel_offset);
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

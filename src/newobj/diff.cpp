@@ -190,7 +190,7 @@ void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
                  int object, int entry, int response);
-extern dword g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
+extern int g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
 extern byte g_sprite_list[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
 
 #if defined(PLATFORM_MAC)

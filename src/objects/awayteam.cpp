@@ -151,10 +151,10 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern int g_replay_recording;  /**< DOS 0x1683c0 */
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
-extern byte g_sound_enabled;  /**< DOS 0x189558 */
+extern char g_sound_enabled;  /**< DOS 0x189558 */
 
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
-extern byte g_ambient_enabled;  /**< DOS 0x189559 */
+extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
 extern DosSample *g_sound_button;  /**< DOS 0x21092c */

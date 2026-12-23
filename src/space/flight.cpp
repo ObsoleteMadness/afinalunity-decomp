@@ -36,10 +36,10 @@ extern signed char g_departure_movie;  /**< DOS 0x159ebc: how many of the warp m
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern byte g_space_redraw;  /**< DOS 0x210e04 */
+extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
+extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 typedef struct FlightShipPos {
   char pad[0x12c];

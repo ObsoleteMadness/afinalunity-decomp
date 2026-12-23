@@ -70,7 +70,7 @@ extern int g_music_volume;  /**< DOS 0x102ac0 */
 extern int g_admin_slot;  /**< DOS 0x18952c */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-extern byte g_voices_on;  /**< DOS 0x18955a */
+extern char g_voices_on;  /**< DOS 0x18955a */
 
 /** Word whose high byte (at +2) selects the title screen variant. [inf] (DOS 0x189554) */
 extern int g_sound_driver_id;  /**< DOS 0x189554 */
@@ -128,7 +128,7 @@ struct CharClass {
 };
 extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
-extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
+extern char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Menu sounds: click in the panel, choice of an entry, option button (DOS 0x210924, 0x210930, 0x21092c). */
 extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 extern DosSample *g_sound_select;  /**< DOS 0x210930 */
@@ -884,7 +884,7 @@ int adminmnu_run(int in_game)
   g_admin_slot = 0;
   awaycurs_cursor_stack(1);
   sounds_enable_ambient(0);
-  ambient = g_ambient_enabled;
+  ambient = (signed char)g_ambient_enabled;
   g_ambient_enabled = 0;
   clock = g_game_clock;
   int result = newwins_run_window_events(g_admin_sprite,RUN_LOOP_RESTING);

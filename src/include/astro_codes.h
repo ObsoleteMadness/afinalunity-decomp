@@ -42,6 +42,7 @@ enum BoxFilter { BOX_INHABITED = 1, BOX_LISTED = 2, BOX_STARBASE = 4 };
 #include "angles.h"
 
 #define CELL_LIGHT_YEARS 20             /**< the side of a sector */
+#define GALAXY_CELLS 0xa0                /**< the side of the galaxy map: 8 sectors of 20 */
 #define SECTOR_COUNT 512                /**< 8 x 8 x 8 */
 #define START_SECTOR 0x124
 #define START_CELL 90                   /**< the Enterprise starts at 90, 90, 90 */

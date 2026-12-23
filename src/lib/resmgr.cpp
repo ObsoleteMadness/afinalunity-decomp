@@ -16,6 +16,10 @@
 #include "protos_loose.h"
 #include "resmgr.h"
 
+/* The background reader reads whole sectors of the CD. */
+#define CD_SECTOR_BYTES 0x800
+#define CD_SECTOR_SHIFT 11
+
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
 extern char g_cd_path[];  /**< DOS 0x1895f0 */
 
@@ -207,11 +211,11 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
     return 1;
   }
   if (g_bg_ticks_per_2k == -1) {
-    if (g_bg_remaining < 0x800) {
+    if (g_bg_remaining < CD_SECTOR_BYTES) {
       chunk_bytes = g_bg_remaining;
       is_done = 1;
     } else {
-      chunk_bytes = 0x800;
+      chunk_bytes = CD_SECTOR_BYTES;
       bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
         FATAL_ERROR("Bad read in BG res reader", "..\\lib\\resmgr.cpp", 0x1b6);
@@ -223,7 +227,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
     if (blocks_2k == 0) {
       blocks_2k = 1;
     }
-    chunk_bytes = blocks_2k << 11;
+    chunk_bytes = blocks_2k << CD_SECTOR_SHIFT;
     if (chunk_bytes >= g_bg_remaining) {
       chunk_bytes = g_bg_remaining;
       is_done = 1;

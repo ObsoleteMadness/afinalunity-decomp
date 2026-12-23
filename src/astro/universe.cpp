@@ -19,6 +19,12 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "trigger.h"
+
+/* A place in a system is written as degrees, minutes and seconds. */
+#define SECONDS_A_DEGREE 0xe10
+#define SECONDS_A_MINUTE 0x3c
+#define WIDEST_MOON_SPACING 0x3f        /**< seconds between two moons */
+#define LAST_PLANET 0xe                 /**< number of the outermost planet a system can have [inf] */
 /** True in `percent` of 100 cases (a roll from 0 to 99).  The second form is for the places where the original cuts the roll to 16 bits. */
 #define PERCENT_CHANCE(percent) (diff_random(99) >= 100 - (percent))
 #define PERCENT_CHANCE_16(percent) ((diff_random(99) & 0xffff) >= 100 - (percent))
@@ -170,16 +176,16 @@ void universe_load(AstroSector **out)
 
   *out = (AstroSector *)resmgr_load("astro.db", &size);
   sectors = *out;
-  sys = (AstroSystem *)&sectors[0x200];
+  sys = (AstroSystem *)&sectors[SECTOR_COUNT];
   sec = sectors;
-  for (i = 0; i < 0x200; i++) {
+  for (i = 0; i < SECTOR_COUNT; i++) {
     sec->systems = sys;
     sys += sec->system_count;
     sec++;
   }
   sec = sectors;
   body = (AstroBody *)sys;
-  for (i = 0; i < 0x200; i++) {
+  for (i = 0; i < SECTOR_COUNT; i++) {
     sec->bodies = body;
     body += sec->body_count;
     sec++;
@@ -209,7 +215,7 @@ void universe_load(AstroSector **out)
   }
   strings = st2;
   sec = sectors;
-  for (i = 0; i < 0x200; i++) {
+  for (i = 0; i < SECTOR_COUNT; i++) {
     sys = sec->systems;
     for (j = 0; j < sec->system_count; j++) {
       sys->name += (long)strings;
@@ -1045,8 +1051,8 @@ long universe_combine_coords(AstroPoint pos)
 {
   long v;
 
-  v = pos.z * 0xe10;
-  v += pos.y * 0x3c;
+  v = pos.z * SECONDS_A_DEGREE;
+  v += pos.y * SECONDS_A_MINUTE;
   v += pos.x;
   v <<= 10;
   v /= 0x1f2;
@@ -1103,10 +1109,10 @@ void universe_orbit_position(AstroPoint *out, short scale, short orbit)
 
   v = g_orbit_distances[orbit] * scale;
   v /= 10;
-  out->z = (short)(v / 0xe10);
-  v -= out->z * 0xe10;
-  out->y = (short)(v / 0x3c);
-  v -= out->y * 0x3c;
+  out->z = (short)(v / SECONDS_A_DEGREE);
+  v -= out->z * SECONDS_A_DEGREE;
+  out->y = (short)(v / SECONDS_A_MINUTE);
+  v -= out->y * SECONDS_A_MINUTE;
   out->x = (short)v;
 }
 
@@ -1119,29 +1125,29 @@ void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, 
   short off;
   unsigned long spacing;
 
-  if (planet == 0xe) {
-    spacing = 0x3f;
+  if (planet == LAST_PLANET) {
+    spacing = WIDEST_MOON_SPACING;
   } else {
     AstroPoint next;
     universe_orbit_position(&next, scale, planet + 1);
-    unsigned long a = next.x + (next.z * 0xe10 + next.y * 0x3c);
-    unsigned long b = pos.x + (pos.z * 0xe10 + pos.y * 0x3c);
+    unsigned long a = next.x + (next.z * SECONDS_A_DEGREE + next.y * SECONDS_A_MINUTE);
+    unsigned long b = pos.x + (pos.z * SECONDS_A_DEGREE + pos.y * SECONDS_A_MINUTE);
     spacing = a - b;
     spacing -= spacing / 10;
     spacing >>= 2;
   }
-  if (spacing > 0x3f || spacing == 0)
-    spacing = 0x3f;
+  if (spacing > WIDEST_MOON_SPACING || spacing == 0)
+    spacing = WIDEST_MOON_SPACING;
   unsigned long half = spacing >> 1;
   off = diff_random(half);
   off += half;
-  unsigned long d = pos.x + (pos.z * 0xe10 + pos.y * 0x3c);
+  unsigned long d = pos.x + (pos.z * SECONDS_A_DEGREE + pos.y * SECONDS_A_MINUTE);
   d += moon * spacing;
   d += off;
-  out->z = (short)(d / 0xe10);
-  d -= out->z * 0xe10;
-  out->y = (short)(d / 0x3c);
-  d -= out->y * 0x3c;
+  out->z = (short)(d / SECONDS_A_DEGREE);
+  d -= out->z * SECONDS_A_DEGREE;
+  out->y = (short)(d / SECONDS_A_MINUTE);
+  d -= out->y * SECONDS_A_MINUTE;
   out->x = (short)d;
 }
 
@@ -1377,7 +1383,7 @@ short universe_sector_music(short sector)
 
   if (sector == -1) {
     music = g_sector_music[g_music_index];
-    if (g_music_index + 1 >= 0x200)
+    if (g_music_index + 1 >= SECTOR_COUNT)
       g_music_index = 0;
     else
       g_music_index++;
@@ -1412,7 +1418,7 @@ int universe_sector_index(int x, int y, int z)
   index = x;
   index += y << 3;
   index += z << 6;
-  if (index < 0 || index >= 0x200)
+  if (index < 0 || index >= SECTOR_COUNT)
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   return index;
 }
@@ -1474,8 +1480,8 @@ unsigned long universe_dms_value(unsigned short deg, unsigned short min, unsigne
 {
   unsigned long v;
 
-  v = deg * 0xe10;
-  v += min * 0x3c;
+  v = deg * SECONDS_A_DEGREE;
+  v += min * SECONDS_A_MINUTE;
   v += sec;
   return v;
 }
@@ -1486,10 +1492,10 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
 {
   unsigned long r;
 
-  *deg = v / 0xe10;
-  r = v - *deg * 0xe10;
-  *min = r / 0x3c;
-  r -= *min * 0x3c;
+  *deg = v / SECONDS_A_DEGREE;
+  r = v - *deg * SECONDS_A_DEGREE;
+  *min = r / SECONDS_A_MINUTE;
+  r -= *min * SECONDS_A_MINUTE;
   *sec = r;
 }
 

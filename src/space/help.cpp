@@ -60,11 +60,8 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
@@ -100,10 +97,10 @@ extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
 extern DosSample *g_warning_sample[];  /**< DOS 0x211498 */
 
-/** Copy of g_sound_button made by f1_help_screen. [inf] (DOS 0x21149c) */
+/** Copy of g_bridge_sounds[SOUND_BUTTON] made by f1_help_screen. [inf] (DOS 0x21149c) */
 extern DosSample *g_help_saved_button_sound;  /**< DOS 0x21149c */
 
-/** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
+/** Copy of g_bridge_sounds[SOUND_CLICK] made by f1_help_screen. [inf] (DOS 0x2114a0) */
 extern DosSample *g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 
 /** The 16 key bindings. */
@@ -224,8 +221,8 @@ void f1_help_screen(void)
     g_cheat_enabled = 0;
     memcpy(saved_palette,g_palette,sizeof(saved_palette));
     g_warning_sample[0] = sound_load_sample("WARNINGC.MAC",0,0);
-    g_help_saved_button_sound = g_sound_button;
-    g_help_saved_click_sound = g_sound_click;
+    g_help_saved_button_sound = g_bridge_sounds[SOUND_BUTTON];
+    g_help_saved_click_sound = g_bridge_sounds[SOUND_CLICK];
     screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
     help_draw_screen();
     memset(g_scanner_line_prev,0,sizeof(g_scanner_line_prev));

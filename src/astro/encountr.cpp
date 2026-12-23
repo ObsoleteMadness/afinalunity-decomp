@@ -6,6 +6,7 @@
 #define NOPROTO_trigger_create_dynamic
 #define NOPROTO_trigger_remove_all_dynamic
 #include "platform.h"
+#include "map_picture.h"
 #include "types.h"
 #include "astro_codes.h"
 #include <ctype.h>
@@ -109,7 +110,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
   }
   sector = sectors;
   sensor_percent = damage_shield_rating(0);
-  for (sector_index = 0; sector_index < 512; sector_index++) {
+  for (sector_index = 0; sector_index < SECTOR_COUNT; sector_index++) {
     int required_radius;
     int scaled_radius;
     int body_kind;
@@ -326,7 +327,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
   height = g_fractal_roughness * (crt_rand() - 0x3fff);
   height *= abs(x0 - x1) + abs(y0 - y1);
   height >>= g_fractal_level;
-  height += (FRACTAL_MAP[(y0 << 8) + x0] + FRACTAL_MAP[(y1 << 8) + x1] + 1) >> 1;
+  height += (FRACTAL_MAP[MAP_ROW(y0) + x0] + FRACTAL_MAP[MAP_ROW(y1) + x1] + 1) >> 1;
   if (height < 1) {
     height = 1;
   }
@@ -334,12 +335,12 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
     height = g_fractal_random_range - 1;
   }
   if (g_fractal_width - 1 == x && g_fractal_width / 2 >= y) {
-    height = FRACTAL_MAP[y << 8];
+    height = FRACTAL_MAP[MAP_ROW(y)];
   }
   else if (x == 0 && g_fractal_width / 2 <= y) {
-    height = FRACTAL_MAP[(unsigned)(y << 8) + g_fractal_width - 1];
+    height = FRACTAL_MAP[(unsigned)MAP_ROW(y) + g_fractal_width - 1];
   }
-  FRACTAL_MAP[(y << 8) + x] = height;
+  FRACTAL_MAP[MAP_ROW(y) + x] = height;
   return height;
 }
 
@@ -356,29 +357,29 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
     return;
   mid_x = (x0 + x1) >> 1;
   mid_y = (y0 + y1) >> 1;
-  height = FRACTAL_MAP[(y0 << 8) + mid_x];
+  height = FRACTAL_MAP[MAP_ROW(y0) + mid_x];
   if (height == 0)
     height = encountr_fractal_midpoint(x0,y0,mid_x,y0,x1,y0);
   sum = height;
-  height = FRACTAL_MAP[(mid_y << 8) + x1];
+  height = FRACTAL_MAP[MAP_ROW(mid_y) + x1];
   if (height == 0)
     height = encountr_fractal_midpoint(x1,y0,x1,mid_y,x1,y1);
   sum += height;
-  height = FRACTAL_MAP[(y1 << 8) + mid_x];
+  height = FRACTAL_MAP[MAP_ROW(y1) + mid_x];
   if (height == 0)
     height = encountr_fractal_midpoint(x0,y1,mid_x,y1,x1,y1);
   sum += height;
-  height = FRACTAL_MAP[(mid_y << 8) + x0];
+  height = FRACTAL_MAP[MAP_ROW(mid_y) + x0];
   if (height == 0)
     height = encountr_fractal_midpoint(x0,y0,x0,mid_y,x0,y1);
   sum += height;
-  if (FRACTAL_MAP[(mid_y << 8) + mid_x] == 0) {
+  if (FRACTAL_MAP[MAP_ROW(mid_y) + mid_x] == 0) {
     if (g_fractal_width - 1 == mid_x && g_fractal_width / 2 >= mid_y)
-      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[mid_y << 8];
+      FRACTAL_MAP[MAP_ROW(mid_y) + mid_x] = FRACTAL_MAP[MAP_ROW(mid_y)];
     else if (mid_x == 0 && g_fractal_width / 2 <= mid_y)
-      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) - 1 + g_fractal_width];
+      FRACTAL_MAP[MAP_ROW(mid_y) + mid_x] = FRACTAL_MAP[MAP_ROW(mid_y) - 1 + g_fractal_width];
     else
-      FRACTAL_MAP[(mid_y << 8) + mid_x] = (sum + 2) >> 2;
+      FRACTAL_MAP[MAP_ROW(mid_y) + mid_x] = (sum + 2) >> 2;
   }
   encountr_fractal_subdivide(x0,y0,mid_x,mid_y);
   encountr_fractal_subdivide(mid_x,y0,x1,mid_y);

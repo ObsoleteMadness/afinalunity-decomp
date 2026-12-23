@@ -66,14 +66,9 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
 extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
@@ -166,7 +161,7 @@ int computer_on_list_up(void)
     g_computer_screen->list_scroll -= 1;
   }
   g_computer_screen->list_children();
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_computer_hilite_entry->flags |= WIN_REDRAW;
   return EVENT_REPEAT_PRESS;
 }
@@ -179,7 +174,7 @@ int computer_on_list_down(void)
     g_computer_screen->list_scroll += 1;
   }
   g_computer_screen->list_children();
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_computer_hilite_entry->flags |= WIN_REDRAW;
   return EVENT_REPEAT_PRESS;
 }
@@ -390,7 +385,7 @@ int computer_on_set_course(void)
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
 int computer_on_text_up(void)
 {
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   if (g_computer_screen->text_scroll > 0) {
     g_computer_screen->text_scroll -= 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
@@ -412,7 +407,7 @@ int computer_on_text_up(void)
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
 int computer_on_text_down(void)
 {
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
     g_computer_screen->text_scroll += 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
@@ -1177,9 +1172,9 @@ int saveio_compstat(FILE *stream,int size)
  *  @note [asm] DOS VA 0x57574. */
 void Computer::load_sounds()
 {
-  this->sound_18 = g_sound_click;
+  this->sound_18 = g_bridge_sounds[SOUND_CLICK];
   this->select_sound = sound_load_sample("level2.mac",0,0);
-  this->exit_sound = g_sound_select;
+  this->exit_sound = g_bridge_sounds[SOUND_SELECT];
 }
 
 /** @brief Resolves a database entry pointer by index from the offset table.

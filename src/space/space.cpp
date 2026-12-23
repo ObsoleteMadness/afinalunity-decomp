@@ -68,14 +68,9 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
 extern int g_space_target_id;  /**< DOS 0x166430 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
@@ -768,9 +763,9 @@ bool space_combat_open(void)
   if (g_space_env->sounds == 0) {
     FATAL_ERROR("Couldn\'t create a table of sound pointers", "..\\space\\space.cpp", 0x277);
   }
-  g_space_env->sounds[1] = g_sound_click;
-  g_space_env->sounds[2] = g_sound_select;
-  g_space_env->sounds[3] = g_sound_button;
+  g_space_env->sounds[1] = g_bridge_sounds[SOUND_CLICK];
+  g_space_env->sounds[2] = g_bridge_sounds[SOUND_SELECT];
+  g_space_env->sounds[3] = g_bridge_sounds[SOUND_BUTTON];
   g_space_env->sounds[0] = sound_load_sample("beep1.mac",0,0);
   g_space_env->sounds[4] = sound_load_sample("photonto.mac",0,0);
   g_space_env->sounds[5] = sound_load_sample("klingon1.mac",0,0);

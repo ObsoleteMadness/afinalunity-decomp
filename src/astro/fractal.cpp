@@ -6,6 +6,7 @@
 #define NOPROTO_fractal_euler_matrix
 
 #include "math3d.h"
+#include "map_picture.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -47,10 +48,10 @@ void PlanetGlobe::plasma()
   g_fractal_roughness = g_fractal_scale * 8.0f;
   g_fractal_level = 0x12;
   *g_fractal_map = FRACTAL_RANDOM() + 1;
-  g_fractal_map[(this->width << 8) - 0x100] = FRACTAL_RANDOM() + 1;
+  g_fractal_map[MAP_ROW(this->width) - 0x100] = FRACTAL_RANDOM() + 1;
   g_fractal_map[this->width - 1] = *g_fractal_map;
-  g_fractal_map[(this->width << 8) + this->width - 0x101] =
-      g_fractal_map[(this->width << 8) - 0x100];
+  g_fractal_map[MAP_ROW(this->width) + this->width - 0x101] =
+      g_fractal_map[MAP_ROW(this->width) - 0x100];
   awayteam_pump(1);
   encountr_fractal_subdivide(0, 0, this->width - 1, this->width - 1);
   awayteam_pump(1);
@@ -451,8 +452,8 @@ void PlanetGlobe::erode_walk(short start_x, short start_y, short unused, short s
   x = start_x;
   y = start_y;
   for (i = 0; i < steps; i++) {
-    if (g_fractal_map[(y << 8) + x] >= 4)
-      g_fractal_map[(y << 8) + x] -= 4;
+    if (g_fractal_map[MAP_ROW(y) + x] >= 4)
+      g_fractal_map[MAP_ROW(y) + x] -= 4;
     r = rand();
     if ((short)(r & 1))
       x++;
@@ -471,7 +472,7 @@ void PlanetGlobe::erode_walk(short start_x, short start_y, short unused, short s
  *  @note DOS VA 0x59967 [asm]. */
 void fractal_fill_row(short row, short count, short value)
 {
-  memset(g_fractal_map + (row << 8), value, count);
+  memset(g_fractal_map + MAP_ROW(row), value, count);
 }
 
 /** Draw a cratered (kind 'm') surface: the height map is filled with 0xf0, then up to 59 large, 80 middle and 1200
@@ -540,7 +541,7 @@ void PlanetGlobe::draw_craters()
       dy = 2;
       if (y >= this->height - 2)
         dy -= this->height;
-      neighbour = g_fractal_map[(y + dy << 8) + x + dx];
+      neighbour = g_fractal_map[MAP_ROW(y + dy) + x + dx];
       rise = neighbour - here;
       if (rise > 0)
         rise >>= 1;
@@ -573,18 +574,18 @@ void PlanetGlobe::blur_rows(unsigned char *dst)
       x1 = x + 2;
       if (x1 >= this->width)
         x1 -= this->width;
-      sum = g_fractal_map[(y << 8) + x1];
+      sum = g_fractal_map[MAP_ROW(y) + x1];
       x1--;
       if (x1 < 0)
         x1 += this->width;
-      sum += g_fractal_map[(y << 8) + x1];
+      sum += g_fractal_map[MAP_ROW(y) + x1];
       x1--;
       if (x1 < 0)
         x1 += this->width;
-      sum += g_fractal_map[x1 + (y << 8)];
+      sum += g_fractal_map[x1 + MAP_ROW(y)];
       if (x1 < 0)
         x1 += this->width;
-      sum += g_fractal_map[x1 + (y << 8)];
+      sum += g_fractal_map[x1 + MAP_ROW(y)];
       *out++ = sum >> 2;
     }
   }
@@ -606,13 +607,13 @@ void PlanetGlobe::smooth(unsigned char *dst)
   for (y = 0; y < this->height - 1; y++) {
     for (x = 0; x < this->width; x++) {
       x1 = x;
-      sum = g_fractal_map[(y << 8) + x1];
-      sum += g_fractal_map[(y << 8) + x1 + 0x100];
+      sum = g_fractal_map[MAP_ROW(y) + x1];
+      sum += g_fractal_map[MAP_ROW(y) + x1 + 0x100];
       x1++;
       if (x1 == this->width)
         x1 -= this->width;
-      sum += g_fractal_map[(y << 8) + x1];
-      sum += g_fractal_map[x1 + (y << 8) + 0x100];
+      sum += g_fractal_map[MAP_ROW(y) + x1];
+      sum += g_fractal_map[x1 + MAP_ROW(y) + 0x100];
       *out++ = sum >> 2;
     }
   }
@@ -642,7 +643,7 @@ void PlanetGlobe::streak(unsigned char *dst)
   out = dst;
   step = 3;
   for (y = 0; y < this->height - 1; y++) {
-    row = g_fractal_map + (y << 8);
+    row = g_fractal_map + MAP_ROW(y);
     for (x = 0; x < this->width; x++) {
       sx = x;
       sum = row[sx];
@@ -906,7 +907,7 @@ void PlanetGlobe::build_globe_tables()
 
 /** Draws one row of the turned globe; the rest of the picture stays. */
 #define GLOBE_ROW_OVER() \
-  line = this->pixels + ((row << 8) + 4); \
+  line = this->pixels + (MAP_ROW(row) + 4); \
   for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) { \
     u = *src++; \
     if (u != -1) { \
@@ -920,7 +921,7 @@ void PlanetGlobe::build_globe_tables()
 
 /** Draws one row of the turned globe; the rest gets the background. */
 #define GLOBE_ROW() \
-  line = this->pixels + ((row << 8) + 4); \
+  line = this->pixels + (MAP_ROW(row) + 4); \
   for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) { \
     u = *src++; \
     if (u != -1) { \

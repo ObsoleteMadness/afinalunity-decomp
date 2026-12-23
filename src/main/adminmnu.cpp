@@ -128,10 +128,7 @@ struct CharClass {
 extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
-/** Menu sounds: click in the panel, choice of an entry, option button (DOS 0x210924, 0x210930, 0x21092c). */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
-extern DosSample *g_sound_select;  /**< DOS 0x210930 */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
+#include "bridge_sounds.h"
 
 /** Name of the title screen music track. [inf] (DOS 0xf0390) */
 extern char g_title_music_name[];  /**< DOS 0xf0390 */
@@ -318,7 +315,7 @@ int adminmnu_toggle_text(NewwinsButton *button)
   void *down;
 
   self = button;
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_speech_text_enabled = !g_speech_text_enabled;
   if (g_speech_text_enabled) {
     up = g_admin_images->entry(0xe);
@@ -361,7 +358,7 @@ int adminmnu_cycle_difficulty(NewwinsButton *button)
   void *down;
 
   self = button;
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_difficulty = (*&g_difficulty + 1) % 3;
   DIFFICULTY_IMAGES(up, down);
   self->swap_images(&up,&down,0);
@@ -375,7 +372,7 @@ int adminmnu_resume(void)
 
 {
   
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   return 0;
 }
 
@@ -383,7 +380,7 @@ int adminmnu_start_new_game(void)
 
 {
   
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Start new game";
   g_admin_sprite->set_animation(3);
   g_admin_mode = ADMIN_NEW_GAME;
@@ -394,7 +391,7 @@ int adminmnu_quit_game(void)
 
 {
   
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Quit game";
   g_admin_sprite->set_animation(4);
   g_admin_mode = ADMIN_QUIT;
@@ -406,7 +403,7 @@ int adminmnu_quit_game(void)
  *  @note [asm] DOS VA 0x10793, 126 bytes. */
 int adminmnu_select_sound_volume(void)
 {
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Select sound volume";
   if (g_admin_mode == (char)4) {
     g_admin_sprite->set_animation(0);
@@ -424,7 +421,7 @@ int adminmnu_select_game_load(void)
 
 {
   
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Select game to load";
   g_admin_sprite->set_animation(1);
   g_admin_mode = ADMIN_CHOOSE_LOAD;
@@ -435,7 +432,7 @@ int adminmnu_select_slot_save(void)
 
 {
   
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Select slot to save";
   g_admin_sprite->set_animation(2);
   g_admin_mode = ADMIN_SAVE;
@@ -476,7 +473,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
   case ADMIN_CHOOSE_LOAD: {
     int picked;
 
-    sound_play(g_sound_click,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (event->event == WIN_PRESS) {
       picked = 0;
       for (slot = 0; slot < SAVE_SLOTS; ++slot) {
@@ -501,7 +498,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     break;
   }
   case ADMIN_NEW_GAME:
-    sound_play(g_sound_click,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (MOUSE_ON_YES(mouse)) {
         screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
@@ -515,7 +512,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     }
     break;
   case ADMIN_QUIT:
-    sound_play(g_sound_click,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (MOUSE_ON_YES(mouse)) {
         screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
@@ -542,7 +539,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
         g_music_volume = 0;
       saved_volume = g_sound_volume;
       g_sound_volume = g_music_volume;
-      sound_play(g_sound_click,sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
       g_sound_volume = saved_volume;
     }
     else if (MOUSE_ON_SOUND_SLIDER(mouse)) {
@@ -551,7 +548,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
         g_sound_volume = 0;
       else
         g_voices_on = 1;
-      sound_play(g_sound_click,sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
       mono_print("%d\n",g_sound_volume);
     }
     g_admin_panel->flags |= WIN_REDRAW;

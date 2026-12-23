@@ -11,6 +11,13 @@
 #include "globals.h"
 #include "runtime.h"
 
+/* The calendar of a journey: every month has 30 days. */
+#define SECONDS_A_MINUTE 60
+#define MINUTES_AN_HOUR 60
+#define HOURS_A_DAY 24
+#define DAYS_A_MONTH 30
+#define MONTHS_A_YEAR 12
+
 /** @brief Integer power as a double: @p base to the power @p exponent by repeated multiplication.  [dec] 0x644cf */
 double astro_warp_integer_power(int /*unused*/, int base, int exponent)
 {
@@ -322,24 +329,24 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
       duration = remaining_distance / distance_per_unit;
       astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
     }
-    if (*seconds >= 60) {
-      *seconds = *seconds + -0x3c;
+    if (*seconds >= SECONDS_A_MINUTE) {
+      *seconds = *seconds + -SECONDS_A_MINUTE;
       *minutes = *minutes + 1;
     }
-    if (*minutes >= 60) {
-      *minutes = *minutes + -0x3c;
+    if (*minutes >= MINUTES_AN_HOUR) {
+      *minutes = *minutes + -MINUTES_AN_HOUR;
       *hours = *hours + 1;
     }
-    if (*hours >= 24) {
-      *hours = *hours + -0x18;
+    if (*hours >= HOURS_A_DAY) {
+      *hours = *hours + -HOURS_A_DAY;
       *days = *days + 1;
     }
-    if (*days >= 30) {
-      *days = *days + -0x1e;
+    if (*days >= DAYS_A_MONTH) {
+      *days = *days + -DAYS_A_MONTH;
       *months = *months + 1;
     }
-    if (*months >= 12) {
-      *months = *months + -0xc;
+    if (*months >= MONTHS_A_YEAR) {
+      *months = *months + -MONTHS_A_YEAR;
       *years = *years + 1;
     }
   }

@@ -138,6 +138,7 @@
 
 #include <stdio.h>
 #include "colors.h"
+#include "map_picture.h"
 #include "codes.h"
 #include "astro_codes.h"
 #include "platform.h"
@@ -267,18 +268,11 @@ extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
-/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern DosSample *g_sound_select;  /**< DOS 0x210930 */
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
+#include "bridge_sounds.h"
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
 /** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
 extern int g_course_warp;  /**< DOS 0x210354 */
-/** Sample "beep1.mac". [dec] (DOS 0x21093c) */
-extern DosSample *g_bridge_beep1;  /**< DOS 0x21093c */
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
 extern char *g_bridge_pending_log_text;  /**< DOS 0x210334 */
 /** Astrogation resource block freed on exit. [inf] (DOS 0x210764) */
@@ -332,7 +326,7 @@ extern byte g_astro_ambient_track;  /**< DOS 0xf4c43 */
 extern NewwinsButton *g_astro_engage_button;  /**< DOS 0x2106b8 */
 /** Set to 1 while a journey is in progress. [inf] (DOS 0x21066d) */
 extern byte g_astro_journey_flag;  /**< DOS 0x21066d */
-/** Copy of g_sound_select. [inf] (DOS 0x21068c) */
+/** Copy of g_bridge_sounds[SOUND_SELECT]. [inf] (DOS 0x21068c) */
 extern DosSample *g_astro_saved_select_sound;  /**< DOS 0x21068c */
 /** AstroPoint template for the cursor cube. [inf] (DOS 0x15a0fc) */
 extern AstroPoint g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
@@ -358,7 +352,8 @@ extern MrgFile *g_astro_mrg;  /**< DOS 0x210670: astro.mrg */
 /** astro.mrg entry pointers. (DOS 0x210668) */
 extern void **g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
 extern AstroSector *g_sectors;  /**< DOS 0x210694: the sector table */
-extern AstroKnownPlace g_known_places[23];  /**< DOS 0x159f38: fixed places of the story */
+#define KNOWN_PLACE_COUNT 23
+extern AstroKnownPlace g_known_places[KNOWN_PLACE_COUNT];  /**< DOS 0x159f38: fixed places of the story */
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
 extern AstroBox g_astro_skip_place;  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
 /** sector.ast, loaded by astro_sector_name. (DOS 0x210330) */
@@ -369,7 +364,8 @@ extern long g_speed_click;  /**< DOS 0x210768: game time of the last speed-butto
 extern long g_speed_delay;  /**< DOS 0x15a0f8: clock units until the next speed-button step (100 .. 24) */
 /* Crew remarks on astrogation (astro_pick_remark): six short tables laid end to end at DOS 0x15a12c. */
 /** 16 place ids; place i owns trigger 0xd0+i. (DOS 0x15a128) */
-extern short g_remark_places[];  /**< DOS 0x15a12c: 16 place ids; place i owns trigger 0xd0+i */
+#define REMARK_PLACE_COUNT 16
+extern short g_remark_places[REMARK_PLACE_COUNT];  /**< DOS 0x15a12c: 16 place ids; place i owns trigger 0xd0+i */
 /** 5 trigger ids (event 1). (DOS 0x15a14a) */
 extern short g_remark_engage[];  /**< DOS 0x15a14c: 5 trigger ids (event 1) */
 /** 4 trigger ids (event 2, flag 0x5f0605 clear). (DOS 0x15a154) */
@@ -2378,10 +2374,10 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     astro_sensor_entry(&g_selected.loc,kind,g_place_name);
     g_astro_skip_place = g_selected;
   }
-  g_astro_cursor_sound = g_sound_click;
-  g_astro_button_sound = g_sound_button;
-  g_astro_saved_select_sound = g_sound_select;
-  g_astro_refusal_sound = g_bridge_beep1;
+  g_astro_cursor_sound = g_bridge_sounds[SOUND_CLICK];
+  g_astro_button_sound = g_bridge_sounds[SOUND_BUTTON];
+  g_astro_saved_select_sound = g_bridge_sounds[SOUND_SELECT];
+  g_astro_refusal_sound = g_bridge_sounds[SOUND_BEEP_1];
   sounds_set_master_volume(FULL_VOLUME);
   sounds_load_ambient_track("astro.rac",1,0x1b140,FULL_VOLUME * 3 / 4);
   WinHandler idle;
@@ -2985,8 +2981,8 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
   g_astro_drawn_planet_image = image;
   if (regenerate) {
     g_globe_gen_params.set_kind((signed char)kind);
-    g_globe_gen_params.set_system((short)((image & 0xf00) >> 8));
-    g_globe_gen_params.set_picture((short)(image & 0xff));
+    g_globe_gen_params.set_system((short)PICTURE_SYSTEM(image));
+    g_globe_gen_params.set_picture((short)PICTURE_NUMBER(image));
     g_globe_gen_params.stale = 1;
     g_globe_gen_params.outdated = 1;
   }
@@ -4872,7 +4868,7 @@ void astro_set_ship_place(long cell)
 {
   unsigned int i;
 
-  for (i = 0; i < 0x17; i++) {
+  for (i = 0; i < KNOWN_PLACE_COUNT; i++) {
     if (cell == g_known_places[i].cell) {
       g_course_place.sector = g_known_places[i].sector;
       g_course_place.system = g_known_places[i].system;
@@ -5179,7 +5175,7 @@ void astro_pick_remark(int event,int place)
   int r;
   Trigger *trig;
 
-  for (i = 0; i < 0x10; i++) {
+  for (i = 0; i < REMARK_PLACE_COUNT; i++) {
     if (g_remark_places[i] == place) {
       trig = trigger_find_by_id(i + TRIGGER_ENCOUNTERS);
       if (trig == NULL)
@@ -5260,7 +5256,7 @@ bool astro_at_location(int x,int y,int z)
   long cell;
 
   cell = x * 1000000 + y * 1000 + z;
-  for (i = 0; i < 0x17; i++) {
+  for (i = 0; i < KNOWN_PLACE_COUNT; i++) {
     if (cell == g_known_places[i].cell) {
       if (g_known_places[i].planet != -1) {
         if (g_ast->origin.planet == g_known_places[i].planet) {

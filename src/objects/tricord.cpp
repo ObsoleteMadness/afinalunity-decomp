@@ -37,11 +37,8 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
 extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
@@ -136,7 +133,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
                    g_tricord_active != 0 ? g_tricord_resource->entry(1) : g_tricord_resource->entry(0));
   }
   else {
-    sound_play(g_sound_click,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (g_tricord_topics != 0x0) {
       univrtns_free_lines(g_tricord_topics);
     }
@@ -185,7 +182,7 @@ int tricord_page_up(void)
     int n;
     int pages;
 
-    sound_play(g_sound_button,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     g_tricord_page_top--;
     item = g_tricord_topics;
     n = 0;
@@ -222,7 +219,7 @@ int tricord_page_down(void)
     rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
-    sound_play(g_sound_button,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     while (rows-- != 0) {
       g_tricord_page_item++;
     }
@@ -269,7 +266,7 @@ int tricord_log_prev(void)
     return EVENT_PASS_ON;
   }
   g_tricord_scroll--;
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   SHOW_LOG_ENTRY();
   g_tricord_log_window->flags |= WIN_REDRAW;
   return EVENT_PASS_ON;
@@ -282,7 +279,7 @@ int tricord_log_next(void)
 {
   
   if (g_tricord_scroll < g_tricord_last_index) {
-    sound_play(g_sound_button,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     g_tricord_scroll++;
     SHOW_LOG_ENTRY();
     g_tricord_log_window->flags |= WIN_REDRAW;

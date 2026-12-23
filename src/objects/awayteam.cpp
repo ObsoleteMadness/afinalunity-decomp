@@ -156,8 +156,7 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
+#include "bridge_sounds.h"
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
 extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
@@ -666,7 +665,7 @@ void awayteam_redraw_inventory(void)
 int awayteam_inventory_scroll_down(void)
 {
   if (g_away_first_item + 6U < g_away_items_used) {
-    sound_play(g_sound_button, sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON], sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
@@ -2125,7 +2124,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
 int awayteam_inventory_scroll_up(void)
 {
   if (g_away_first_item > 0) {
-    sound_play(g_sound_button, sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON], sound_get_volume());
     g_away_first_item--;
     awayteam_redraw_inventory();
   }

@@ -8,6 +8,8 @@
 
 #include <stddef.h>
 #include "platform.h"
+#include "astro_codes.h"
+#include "map_picture.h"
 #include "types.h"
 #include <ctype.h>
 #include <math.h>
@@ -254,16 +256,16 @@ int astromap_find_system_images(int x,int y,int z)
   int cell;
   char unused;
 
-  if (x < 0 || x >= 0xa0) {
+  if (x < 0 || x >= GALAXY_CELLS) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  if (y < 0 || y >= 0xa0) {
+  if (y < 0 || y >= GALAXY_CELLS) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  if (z < 0 || z >= 0xa0) {
+  if (z < 0 || z >= GALAXY_CELLS) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  cell = x / 20 + y / 20 * 8 + z / 20 * 64;
+  cell = x / CELL_LIGHT_YEARS + y / CELL_LIGHT_YEARS * 8 + z / CELL_LIGHT_YEARS * 64;
   file = resmgr_stream_open("astromap.db",&size);
   resmgr_stream_seek(file,cell << 2,0);
   resmgr_stream_read(file,&first,4);
@@ -399,8 +401,8 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
     g_globe_gen_params.set_kind(planet->size);
-    g_globe_gen_params.set_system((short)((planet->picture & 0xf00) >> 8));
-    g_globe_gen_params.set_picture((short)(planet->picture & 0xff));
+    g_globe_gen_params.set_system((short)PICTURE_SYSTEM(planet->picture));
+    g_globe_gen_params.set_picture((short)PICTURE_NUMBER(planet->picture));
     g_globe_gen_params.stale = 1;
     g_globe_gen_params.outdated = 1;
     g_globe_gen_params.generate(1);
@@ -452,8 +454,8 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
       g_globe_gen_params.set_kind(moon->size);
-      g_globe_gen_params.set_system((short)((moon->picture & 0xf00) >> 8));
-      g_globe_gen_params.set_picture((short)(moon->picture & 0xff));
+      g_globe_gen_params.set_system((short)PICTURE_SYSTEM(moon->picture));
+      g_globe_gen_params.set_picture((short)PICTURE_NUMBER(moon->picture));
       g_globe_gen_params.stale = 1;
       g_globe_gen_params.outdated = 1;
       g_globe_gen_params.generate(1);

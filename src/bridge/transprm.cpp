@@ -114,14 +114,9 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 /** Set when Crusher on a pad brought the medical tricorder. (DOS 0x210abc) */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
-/** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern DosSample *g_bridge_level_sample;  /**< DOS 0x210938 */
 
 /** Counter of active transporter operations (decremented as they finish). [inf] (DOS 0x210a8c) */
 extern int g_transporter_crew_count;  /**< DOS 0x210a8c */
@@ -581,12 +576,12 @@ int transprm_selection_up(void)
   if (g_transp_list_mode == TRANSP_PANEL_CREW) {
     if (g_transporter_crew_sel == g_transporter_crew_scroll) {
       if (g_transporter_crew_scroll > 0) {
-        click_sound = g_sound_button;
+        click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_crew_sel = g_transporter_crew_sel - 1;
         g_transporter_crew_scroll = g_transporter_crew_scroll - 1;
       }
     } else {
-      click_sound = g_sound_button;
+      click_sound = g_bridge_sounds[SOUND_BUTTON];
       g_transporter_crew_sel = g_transporter_crew_sel - 1;
     }
   } else {
@@ -596,12 +591,12 @@ int transprm_selection_up(void)
     }
     if (g_transporter_src_sel == g_transporter_src_scroll) {
       if (g_transporter_src_scroll > 0) {
-        click_sound = g_sound_button;
+        click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_src_sel = g_transporter_src_sel - 1;
         g_transporter_src_scroll = g_transporter_src_scroll - 1;
       }
     } else {
-      click_sound = g_sound_button;
+      click_sound = g_bridge_sounds[SOUND_BUTTON];
       g_transporter_src_sel = g_transporter_src_sel - 1;
     }
   }
@@ -622,12 +617,12 @@ int transprm_selection_down(void)
   if (g_transp_list_mode == TRANSP_PANEL_CREW) {
     if (g_transporter_crew_scroll + 4 == g_transporter_crew_sel) {
       if (g_transporter_crew_sel < g_transporter_crew_count - 1) {
-        click_sound = g_sound_button;
+        click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_crew_sel = g_transporter_crew_sel + 1;
         g_transporter_crew_scroll = g_transporter_crew_scroll + 1;
       }
     } else if (g_transporter_crew_sel < g_transporter_crew_count - 1) {
-      click_sound = g_sound_button;
+      click_sound = g_bridge_sounds[SOUND_BUTTON];
       g_transporter_crew_sel = g_transporter_crew_sel + 1;
     }
   } else {
@@ -637,12 +632,12 @@ int transprm_selection_down(void)
     }
     if (g_transporter_src_scroll + 4 == g_transporter_src_sel) {
       if (g_transporter_src_sel < g_transporter_src_count - 1) {
-        click_sound = g_sound_button;
+        click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_src_sel = g_transporter_src_sel + 1;
         g_transporter_src_scroll = g_transporter_src_scroll + 1;
       }
     } else if (g_transporter_src_sel < g_transporter_src_count - 1) {
-      click_sound = g_sound_button;
+      click_sound = g_bridge_sounds[SOUND_BUTTON];
       g_transporter_src_sel = g_transporter_src_sel + 1;
     }
   }
@@ -717,7 +712,7 @@ int transprm_scroll_destinations_up(void)
 {
   
   if (0 < g_transporter_dst_scroll) {
-    sound_play(g_sound_button,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     g_transporter_dst_scroll = g_transporter_dst_scroll + -1;
     transprm_redraw_destination_slots();
   }
@@ -731,7 +726,7 @@ int transprm_scroll_destinations_down(void)
 {
   
   if (g_transporter_dst_scroll < g_transporter_dst_count + -8) {
-    sound_play(g_sound_button,sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     g_transporter_dst_scroll = g_transporter_dst_scroll + 1;
     transprm_redraw_destination_slots();
   }
@@ -748,7 +743,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
   if (control->arg >= g_transporter_src_count) {
     return EVENT_PASS_ON;
   }
-  sound_play(g_sound_click, sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_CLICK], sound_get_volume());
   if (g_transp_list_mode != TRANSP_PANEL_EQUIPMENT) {
     g_transp_list_mode = TRANSP_PANEL_EQUIPMENT;
   }
@@ -782,7 +777,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
   if (control->arg >= g_transporter_crew_count) {
     return EVENT_PASS_ON;
   }
-  sound_play(g_sound_click, sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_CLICK], sound_get_volume());
   if (g_transp_list_mode != TRANSP_PANEL_CREW) {
     g_transp_list_mode = TRANSP_PANEL_CREW;
   }
@@ -912,7 +907,7 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
   if (selected_slot == -1 || selected_slot >= g_transporter_dst_count) {
     return EVENT_PASS_ON;
   }
-  sound_play(g_sound_click, sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_CLICK], sound_get_volume());
   if ((g_game_clock - g_transporter_destination_click_time) < DOUBLE_CLICK_TICKS) {
     speeches_item_return(g_transporter_dst_scroll + selected_slot, 0);
     g_transporter_destination_click_time = -1;
@@ -1169,7 +1164,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   void *btn_right_art;
 
   if (play_click != 0) {
-    sound_play(g_bridge_level_sample, sound_get_volume());
+    sound_play(g_bridge_sounds[SOUND_LEVEL], sound_get_volume());
   }
   sound_stop(g_transporter_loop_sound);
   g_transporter_enabled = control->arg;

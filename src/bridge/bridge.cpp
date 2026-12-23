@@ -92,14 +92,9 @@ extern int g_course_pending;  /**< DOS 0x210350 */
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
 extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
-/** Sample "beep11.mac". [dec] (DOS 0x210928) */
-extern DosSample *g_bridge_beep_sample;  /**< DOS 0x210928 */
+#include "bridge_sounds.h"
 
-/** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern DosSample *g_bridge_level_sample;  /**< DOS 0x210938 */
 
-/** Sample "beep1.mac". [dec] (DOS 0x21093c) */
-extern DosSample *g_bridge_beep1;  /**< DOS 0x21093c */
 
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
@@ -176,14 +171,6 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
 int bridge_viewscreen_session(signed char mode, int target);
 
 // Module-local names for the generated DOS globals used by the bridge.
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click[];  /**< DOS 0x210924 */
-/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern DosSample *g_sound_select;  /**< DOS 0x210930 */
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
-/** Global bridge tactical sample. [inf] (DOS 0x210934) */
-extern DosSample *g_bridge_tactical_sample;  /**< DOS 0x210934 */
 /** Global bridge right door. [inf] (DOS 0x210940) */
 extern Sprite *g_bridge_right_door;  /**< DOS 0x210940 */
 /** Global bridge left door. [inf] (DOS 0x210944) */
@@ -227,13 +214,13 @@ extern DosSample *g_bridge_sector_cue;  /**< DOS 0x21096c */
  */
 void bridge_load_sounds(void)
 {
-  g_sound_click[0] = sound_load_sample("beep14.mac",0,0);
-  g_sound_button = sound_load_sample("softbop.mac",0,0);
-  g_bridge_beep_sample = sound_load_sample("beep11.mac",0,0);
-  g_sound_select = sound_load_sample("beep7.mac",0,0);
-  g_bridge_tactical_sample = sound_load_sample("tactical.mac",0,0);
-  g_bridge_level_sample = sound_load_sample("level21.mac",0,0);
-  g_bridge_beep1 = sound_load_sample("beep1.mac",0,0);
+  g_bridge_sounds[SOUND_CLICK] = sound_load_sample("beep14.mac",0,0);
+  g_bridge_sounds[SOUND_BUTTON] = sound_load_sample("softbop.mac",0,0);
+  g_bridge_sounds[SOUND_BEEP_11] = sound_load_sample("beep11.mac",0,0);
+  g_bridge_sounds[SOUND_SELECT] = sound_load_sample("beep7.mac",0,0);
+  g_bridge_sounds[SOUND_TACTICAL] = sound_load_sample("tactical.mac",0,0);
+  g_bridge_sounds[SOUND_LEVEL] = sound_load_sample("level21.mac",0,0);
+  g_bridge_sounds[SOUND_BEEP_1] = sound_load_sample("beep1.mac",0,0);
   return;
 }
 
@@ -245,10 +232,10 @@ void bridge_free_sounds(void)
 {
   int sampleIndex;
 
-  for (sampleIndex = 0; sampleIndex < 7; sampleIndex++) {
-    if (g_sound_click[sampleIndex] != 0) {
-      sound_free_sample(g_sound_click[sampleIndex]);
-      g_sound_click[sampleIndex] = 0;
+  for (sampleIndex = 0; sampleIndex < BRIDGE_SOUND_COUNT; sampleIndex++) {
+    if (g_bridge_sounds[sampleIndex] != 0) {
+      sound_free_sample(g_bridge_sounds[sampleIndex]);
+      g_bridge_sounds[sampleIndex] = 0;
     }
   }
   return;
@@ -338,8 +325,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
 
   viewButton = button;
   if (event->event == WIN_PRESS) {
-    sound_play(g_sound_select,sound_get_volume());
-    while (sound_is_playing(g_sound_select)) {
+    sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
+    while (sound_is_playing(g_bridge_sounds[SOUND_SELECT])) {
       sounds_service();
     }
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
@@ -659,16 +646,16 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
   result = hotspot->action;
   switch (hotspot->action) {
     case SCREEN_TACTICAL:
-      sound_play(g_bridge_tactical_sample, sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_TACTICAL], sound_get_volume());
       break;
     case SCREEN_ASTRO:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_SELECT], sound_get_volume());
       break;
     case SCREEN_COMPUTER:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_SELECT], sound_get_volume());
       break;
     case SCREEN_VIEWSCREEN:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play(g_bridge_sounds[SOUND_SELECT], sound_get_volume());
       result = bridge_choose_occupant(WORLD_ENTERPRISE, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
       object_save_all_diffs();
       break;
@@ -758,9 +745,9 @@ int bridge_course_scroll_up(void)
 {
   int row;
 
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_travel_cursor = g_travel_cursor + -1;
-  for (row = 0; row < 3; row = row + 1) {
+  for (row = 0; row < BRIDGE_NAVIGATION; row = row + 1) {
     g_bridge_course_windows[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
@@ -774,9 +761,9 @@ int bridge_course_scroll_down(void)
 {
   int row;
 
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_travel_cursor = g_travel_cursor + 1;
-  for (row = 0; row < 3; row = row + 1) {
+  for (row = 0; row < BRIDGE_NAVIGATION; row = row + 1) {
     g_bridge_course_windows[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
@@ -790,7 +777,7 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
 {
   ListNode *entry;
 
-  sound_play(g_sound_select,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   if ((event->arg + g_travel_cursor) < lists_count(g_travel_history)) {
     entry = lists_nth(g_travel_history,event->arg + g_travel_cursor);
     TravelEntry *destination = (TravelEntry *)entry->data;

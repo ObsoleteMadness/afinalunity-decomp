@@ -76,8 +76,7 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
+#include "bridge_sounds.h"
 
 /** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
 extern char g_speech_text_enabled;  /**< DOS 0x102abc */
@@ -1691,7 +1690,7 @@ void TalkWindow::stop_talking()
   }
   else {
     this->portrait.set_animation(1);
-    if (this->speaker < 0x10) {
+    if (this->speaker < CREW_ID_LIMIT) {
       if (g_turned_sprite != 0) {
         object = g_turned_sprite->get_object();
         if (object != 0 && object->id == this->speaker) {
@@ -1812,7 +1811,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   else {
     this->portrait.flags |= WIN_MASKED | WIN_OPAQUE;
     this->portrait.set_animation(2);
-    if (this->speaker < 0x10) {
+    if (this->speaker < CREW_ID_LIMIT) {
       if (g_turned_sprite != 0) {
         object = g_turned_sprite->get_object();
         if (object != 0 && object->id == this->speaker) {
@@ -2008,7 +2007,7 @@ int newwins_scroll_up(NewwinsButton *button)
       scroll->first_line = 0;
     }
   }
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   scroll->flags |= WIN_REDRAW;
   scroll->mark_overlapped(WIN_REDRAW,&scroll->rect,0);
   return EVENT_REPEAT_PRESS;
@@ -2034,7 +2033,7 @@ int newwins_scroll_down(NewwinsButton *button)
   else {
     scroll->first_line = scroll->first_line + 1;
   }
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   scroll->flags |= WIN_REDRAW;
   scroll->mark_overlapped(WIN_REDRAW,&scroll->rect,0);
   return EVENT_REPEAT_PRESS;

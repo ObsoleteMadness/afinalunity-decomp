@@ -76,11 +76,8 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
 extern int g_space_flags;  /**< DOS 0x210df4 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+#include "bridge_sounds.h"
 
-/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
 extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
@@ -982,8 +979,8 @@ void * mech_load_bitmaps(char *file_name)
   for (i = 0; i < count; i++) {
     images[i] = g_engineering_mrg->entry(i);
   }
-  g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = g_sound_button;
-  g_engineering_env->sounds[ENG_SOUND_BUTTON] = g_sound_click;
+  g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = g_bridge_sounds[SOUND_BUTTON];
+  g_engineering_env->sounds[ENG_SOUND_BUTTON] = g_bridge_sounds[SOUND_CLICK];
   return images;
 }
 

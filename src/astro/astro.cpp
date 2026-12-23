@@ -154,6 +154,11 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
 #include "astro_art.h"
+#define PIXEL_OUTSIDE 0x80               /**< the colour round a globe: not drawn */
+#define SECTOR_VIEW_SCALE 210
+#define TITLE_BYTES 101
+#define ENGAGE_REMARKS 5                 /**< triggers to choose from when a course begins */
+#define OTHER_REMARKS 6
 #define KM_PER_UNIT 87600000.0           /**< of the galaxy, as the course panel counts */
 #define IMPULSE_RANGE 512000.0
 /* Travel times count years of twelve months of 30 days. */
@@ -2671,7 +2676,7 @@ void astro_draw_info_panel(void)
     if (class_name == 0)
       screen_draw_text(x,y,name);
     else {
-      char *title = (char *)util_alloc_zeroed_array((size_t)0x65,(char *)ASTRO_FILE,(int)0xde8);
+      char *title = (char *)util_alloc_zeroed_array((size_t)TITLE_BYTES,(char *)ASTRO_FILE,(int)0xde8);
       strcpy(title,name);
       strcat(title," ( ");
       strcat(title,class_name);
@@ -2931,7 +2936,7 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
     g_globe_gen_params.generate(0);
     g_globe_gen_params.outdated = 0;
   }
-  g_globe_gen_params.render(0x80);
+  g_globe_gen_params.render(PIXEL_OUTSIDE);
   screen_draw_image(GLOBE_PLACE,(void *)(g_globe_gen_params.image_pixels()));
   screen_mark_dirty(PLANET_PICTURE);
   screen_update_frame();
@@ -3352,7 +3357,7 @@ void astro_draw_sector_view(void)
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
   origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
   origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
-  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,ScreenPoint(screen_pt),0xd2);
+  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,ScreenPoint(screen_pt),SECTOR_VIEW_SCALE);
   origin.x -= 10;
   origin.y -= 10;
   origin.z -= SECTOR_UNITS_PER_CELL / 2;
@@ -5132,7 +5137,7 @@ void astro_pick_remark(int event,int place)
   case REMARK_ENGAGE:
     if (flag1) {
       r = crt_rand();
-      r %= 5;
+      r %= ENGAGE_REMARKS;
       trig = trigger_find_by_id(g_remark_engage[r]);
     }
     break;
@@ -5155,7 +5160,7 @@ void astro_pick_remark(int event,int place)
   case REMARK_OTHER:
     if (flag2) {
       r = crt_rand();
-      r %= 6;
+      r %= OTHER_REMARKS;
       trig = trigger_find_by_id(g_remark_event3[r]);
     }
     break;

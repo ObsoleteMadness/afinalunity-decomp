@@ -356,7 +356,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   image->radius = image->radius * star_radius_variation / PER_MILLE;
   MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
   if (system->star_class / STAR_SUBCLASSES < 0 ||
-      system->star_class / STAR_SUBCLASSES > 6) {
+      system->star_class / STAR_SUBCLASSES > STAR_M / STAR_SUBCLASSES) {
     sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   int *star_picture = (int *)stars_archive->entry(system->star_class / STAR_SUBCLASSES);

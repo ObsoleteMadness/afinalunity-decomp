@@ -12,7 +12,7 @@ void speeches_item_return(int index, int silent);
 void speeches_item_return_by_id(int item_id);
 void speeches_item_take(int index, int silent);
 void speeches_item_take_by_id(int item_id);
-void speeches_say_line(char *speaker, char unused1, short unused2, int text);
+void speeches_say_line(char *text, char unused1, short unused2, int speaker);
 int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
 void speeches_transporter_close(void);
 int speeches_transporter_mode(void);

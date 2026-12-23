@@ -560,7 +560,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
         }
       }
       if (count == 0) {
-        talk_dispatch_line(WORLD_ENTERPRISE, 0, 4, emptyMessage, voiceGroup, (short)voiceSubgroup, voiceLine);
+        talk_dispatch_line(WORLD_ENTERPRISE, 0, CREW_WORF, emptyMessage, voiceGroup, (short)voiceSubgroup, voiceLine);
         result = EVENT_DONE;
       }
       else {
@@ -945,7 +945,7 @@ void bridge_previous_conversation(void)
     }
   }
   else {
-    speeches_say_line("No records", UNUSED_PLACE, 4);
+    speeches_say_line("No records", UNUSED_PLACE, CREW_WORF);
   }
 }
 

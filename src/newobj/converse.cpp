@@ -490,7 +490,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 int talk = -1;
                 int idle = -1;
                 if (responder->sprite != 0 && responder->spriteKind == GAME_SPRITE) {
-                    talk = 2;
+                    talk = 2 /* the animation numbers of a face */;
                     idle = 0;
                     int state = responder->sprite->get_state_flags();
                     if (state & SCRIPT_IDLE_IS_3) {

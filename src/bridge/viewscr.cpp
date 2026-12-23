@@ -151,7 +151,7 @@ void viewscr_hail(int target_id)
   Object *contact = object_find(target_id);
 
   if (contact == 0) {
-    speeches_say_line("We've lost their signal, sir", UNUSED_PLACE, 4);
+    speeches_say_line("We've lost their signal, sir", UNUSED_PLACE, CREW_WORF);
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     contact_sprite->set_animation(0);

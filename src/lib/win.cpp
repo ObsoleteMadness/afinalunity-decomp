@@ -957,7 +957,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     }
     window->fields = lists_append(window->fields,field);
     if (entries[i].type == 0 && entries[i].count > 1) {
-      field->bind_value(8,(char *)(offset + (int)data));
+      field->bind_value(MONO_STRING,(char *)(offset + (int)data));
     }
     else if (entries[i].type == MONO_STRING) {
       field->bind_value(entries[i].type,*(char **)(offset + (int)data));

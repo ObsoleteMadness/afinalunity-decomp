@@ -148,14 +148,14 @@ int speeches_announce_hail(void)
   }
 }
 
-/** @brief Display a bridge speech string using speaker ID 0x5f (bridge voice).
+/** @brief Shows a line of text spoken by an object, without a voice.
  *  @note Mac TrekGame.ppc: 0x17ccf4.
  *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
-void speeches_say_line(char *speaker, char unused1, short unused2, int text)
+void speeches_say_line(char *text, char unused1, short unused2, int speaker)
 {
   unused1;
   unused2;
-  talk_dispatch_line(WORLD_ENTERPRISE, 0, text, speaker, -1, -1, -1);
+  talk_dispatch_line(WORLD_ENTERPRISE, 0, speaker, text, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.

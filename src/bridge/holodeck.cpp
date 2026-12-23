@@ -145,7 +145,7 @@ int holodeck_run(void)
             }
             movie_play(movieName);
             sound_play(soundOff, sound_get_volume());
-            cpputils_delay(3);
+            cpputils_delay(3 /* tenths of a second */);
             cpputils_show_palette();
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         }

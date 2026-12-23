@@ -61,6 +61,7 @@ extern "C" {
 #include "cues.h"
 #include "combat_art.h"
 #include <stddef.h>
+#define TRAIL_STEPS 30                   /**< places of a trail that move back when a new one comes */
 #define HALF_TURN_F 8192.0F
 #define FULL_TURN_F 16384.0F
 #define MOST_TURN 128.0F                 /**< most a ship steers at a time, in angle units */
@@ -1508,7 +1509,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   vec_to_renderer((float *)(ship_address->model), motion->position);
   object_set_angles(ship_address->model, motion->angles[0], motion->angles[1], motion->angles[2]);
   motion->last_update_tick = g_game_clock;
-  memmove(&ship_address->trail[1], &ship_address->trail[0], 30 * sizeof(ship_address->trail[0]));
+  memmove(&ship_address->trail[1], &ship_address->trail[0], TRAIL_STEPS * sizeof(ship_address->trail[0]));
   ship_address->trail[0].position[0] = ship_address->motion.position[0];
   ship_address->trail[0].position[1] = ship_address->motion.position[1];
   ship_address->trail[0].position[2] = ship_address->motion.position[2];

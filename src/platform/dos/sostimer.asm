@@ -113,21 +113,35 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   _bTIMERDPMI:BYTE
-                EXTRN   _bTIMERInstalled:BYTE
-                EXTRN   _lpSOSOldTimer:BYTE
-                EXTRN   _lpSOSOldTimer_selector:BYTE
-                EXTRN   _sosTIMERDRVBusy:BYTE
-                EXTRN   _sosTIMERDRVCallback:BYTE
-                EXTRN   _sosTIMERDRVCallback_selector:BYTE
-                EXTRN   _sosTIMERDRVDataSelector:BYTE
-                EXTRN   _sosTIMERDRVSavedStack:BYTE
-                EXTRN   _sosTIMERDRVSavedStack_selector:BYTE
-                EXTRN   _sosTIMERDRVStack:BYTE
-                EXTRN   _sosTIMERDRVStack_selector:BYTE
                 EXTRN   fvf_restore_ds:NEAR
 
 DGROUP          GROUP   _DATA
+_TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
+_TEXT           ENDS
+
+;; The module's own variables, in the original's order.  (Before the code: WASM then finds every short branch.)
+_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
+                PUBLIC  _lpSOSOldTimer, _lpSOSOldTimer_selector, _sosTIMERDRVCallback, _sosTIMERDRVCallback_selector
+                PUBLIC  _sosTIMERDRVDataSelector, _sosTIMERDRVStack, _sosTIMERDRVStack_selector, _sosTIMERDRVSavedStack
+                PUBLIC  _sosTIMERDRVSavedStack_selector, _sosTIMERDRVBusy, _bTIMERInstalled, _bTIMERDPMI
+                PUBLIC  _sosDIGIData1_Start, _sosDIGIData1_End      ; what lies between is locked in memory
+                ALIGN   4
+_sosDIGIData1_Start dd  0
+_lpSOSOldTimer  dd      0
+_lpSOSOldTimer_selector db      8 dup (0)
+_sosTIMERDRVCallback dd      0
+_sosTIMERDRVCallback_selector dd      0
+_sosTIMERDRVDataSelector dw      0
+_sosTIMERDRVStack dd      offset _sosTIMERDRVBusy
+_sosTIMERDRVStack_selector dd      0
+_sosTIMERDRVSavedStack dd      0
+_sosTIMERDRVSavedStack_selector db      4100 dup (0)
+_sosTIMERDRVBusy dw      0
+_bTIMERInstalled dd      0
+_bTIMERDPMI     dd      0
+_sosDIGIData1_End dd    0
+_DATA           ENDS
+
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  _sosDIGITimer_Start
@@ -479,6 +493,4 @@ Lc6b15:         ret
 ;; [dec]
 _sosDIGITimer_End: ret
 _TEXT           ENDS
-_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
-_DATA           ENDS
                 END

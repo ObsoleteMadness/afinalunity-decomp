@@ -67,15 +67,15 @@ struct FvfCodec {
 #pragma pack()
 
 /* ---- what this file needs from the rest of the game ---- */
-extern FvfCodec  *g_fvf;                    /**< DOS 0x2117f8 */
-extern FvfRegion  g_fvf_regions[6];         /**< DOS 0x2117b0 */
-extern short      g_fvf_offs_row;           /**< DOS 0x2117fc: block row being filled by fvf_fill_*_offsets */
-extern short      g_fvf_offs_count;         /**< DOS 0x2117fe: entries written so far */
-extern short      g_fvf_offs_half;          /**< DOS 0x211800: nonzero: half-width rows */
-extern signed char g_fvf_luma_row[16];      /**< DOS 0x168a54: row of each block within a 16-block group */
-extern signed char g_fvf_luma_col[16];      /**< DOS 0x168a64: column offset of each block */
-extern signed char g_fvf_colour_row[16];    /**< DOS 0x168a74 */
-extern signed char g_fvf_colour_col[16];    /**< DOS 0x168a84 */
+FvfCodec  *g_fvf;                    /**< DOS 0x2117f8 */
+FvfRegion  g_fvf_regions[6];         /**< DOS 0x2117b0 */
+short      g_fvf_offs_row;           /**< DOS 0x2117fc: block row being filled by fvf_fill_*_offsets */
+short      g_fvf_offs_count;         /**< DOS 0x2117fe: entries written so far */
+short      g_fvf_offs_half;          /**< DOS 0x211800: nonzero: half-width rows */
+signed char g_fvf_luma_row[16] = {0, 0, 4, 4, 0, 0, 4, 4, 8, 8, 12, 12, 8, 8, 12, 12};      /**< DOS 0x168a54: row of each block within a 16-block group */
+signed char g_fvf_luma_col[16] = {0, 4, 0, 4, 8, 12, 8, 12, 0, 4, 0, 4, 8, 12, 8, 12};      /**< DOS 0x168a64: column offset of each block */
+signed char g_fvf_colour_row[16] = {0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 3, 3};    /**< DOS 0x168a74 */
+signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2, 3};    /**< DOS 0x168a84 */
 
 void *fvf_locked_alloc(long size, int tag);         /**< DOS 0x178b8: the game's DPMI-locked allocator (fvf_locked_alloc) */
 void  fvf_locked_free(void *p);                     /**< DOS 0x178ec (fvf_locked_free) */

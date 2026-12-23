@@ -113,19 +113,30 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   _sosDRVEnvString:BYTE
-                EXTRN   _sosDRVEnvTable:BYTE
-                EXTRN   _sosDRVEnvTable_selector:BYTE
-                EXTRN   _sosDRVEnvValues:BYTE
-                EXTRN   _sosDRVEnvValues_selector:BYTE
-                EXTRN   _sosDRVFreeMemoryInfo:BYTE
-                EXTRN   _sosDRVRealRegs:BYTE
-                EXTRN   wDetectDMA:BYTE
-                EXTRN   wDetectIRQ:BYTE
-                EXTRN   wDetectParam:BYTE
-                EXTRN   wDetectPort:BYTE
 
 DGROUP          GROUP   _DATA
+_TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
+_TEXT           ENDS
+
+;; The module's own variables, in the original's order.  (Before the code: WASM then finds every short branch.)
+_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
+                PUBLIC  _sosDRVEnvString, _sosDRVEnvTable, _sosDRVEnvTable_selector, _sosDRVEnvValues
+                PUBLIC  _sosDRVEnvValues_selector, _sosDRVFreeMemoryInfo, _sosDRVRealRegs, wDetectPort
+                PUBLIC  wDetectDMA, wDetectIRQ, wDetectParam
+                ALIGN   4
+_sosDRVEnvString db      80 dup (0)
+_sosDRVEnvTable dd      0
+_sosDRVEnvTable_selector dd      0
+_sosDRVEnvValues dd      0
+_sosDRVEnvValues_selector dd      0
+_sosDRVFreeMemoryInfo db      60 dup (0)
+_sosDRVRealRegs db      80 dup (0)
+wDetectPort     dd      0
+wDetectDMA      dd      0
+wDetectIRQ      dd      0
+wDetectParam    dd      0
+_DATA           ENDS
+
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  _sosDIGIDrv_Start
@@ -1404,6 +1415,4 @@ _sosUnLockLinearRegion: push    ebp
 ;; [dec]
 _sosDIGIDrv_End: ret
 _TEXT           ENDS
-_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
-_DATA           ENDS
                 END

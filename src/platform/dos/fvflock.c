@@ -31,7 +31,7 @@ enum SvgaChipset {
 enum { VESA_WIN_EXISTS = 1, VESA_WIN_READABLE = 2, VESA_WIN_WRITEABLE = 4 };
 
 
-extern short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
+short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
 extern unsigned char g_fvd_luma_row_skip[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
 extern unsigned char g_fvd_luma_blocks_wide[];      /**< DOS 0x17139d: codec data (bank plan and blitter tables) */
 extern unsigned char g_fvf_luma_offsets[];  /**< DOS 0x177180: block id -> luma offset */
@@ -144,17 +144,17 @@ typedef struct {
 } DpmiRealRegs;
 #pragma pack()
 
-extern char *g_svga_chipset_name;           /**< DOS 0x21170c: name of the selected chipset */
-extern void *g_svga_bank_fn;                /**< DOS 0x211708: the selected bank-switch routine */
-extern short g_svga_bank_step;              /**< DOS 0x168a4e: chipset bank step (8 for 4K-granular chipsets) [inf] */
-extern short g_svga_second_window_step;            /**< DOS 0x168a4c: second-window bank step [inf] */
-extern short g_vesa_no_winfunc;             /**< DOS 0x186970: nonzero: the mode has no window function, svga_bank_vesa uses int 10h */
-extern unsigned long g_vesa_winfunc;        /**< DOS 0x18692c: the mode's real-mode window function (far pointer) */
+char *g_svga_chipset_name;           /**< DOS 0x21170c: name of the selected chipset */
+void *g_svga_bank_fn;                /**< DOS 0x211708: the selected bank-switch routine */
+short g_svga_bank_step;              /**< DOS 0x168a4e: chipset bank step (8 for 4K-granular chipsets) [inf] */
+short g_svga_second_window_step;            /**< DOS 0x168a4c: second-window bank step [inf] */
+short g_vesa_no_winfunc;             /**< DOS 0x186970: nonzero: the mode has no window function, svga_bank_vesa uses int 10h */
+unsigned long g_vesa_winfunc;        /**< DOS 0x18692c: the mode's real-mode window function (far pointer) */
 /** The part of the VBE mode information block that is copied. */
 #define VBE_COPIED_BYTES 0x6d
-extern VBE_modeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
-extern DpmiRealRegs g_vesa_rm_regs;         /**< DOS 0x211710: real-mode registers of the 4F01h call */
-extern unsigned long g_vesa_dos_buffer;     /**< DOS 0x211704: linear address of the DOS buffer the BIOS fills */
+VBE_modeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
+DpmiRealRegs g_vesa_rm_regs;         /**< DOS 0x211710: real-mode registers of the 4F01h call */
+unsigned long g_vesa_dos_buffer;     /**< DOS 0x211704: linear address of the DOS buffer the BIOS fills */
 extern unsigned char g_vesa_win_a_usable;   /**< DOS 0x186973: 3 when window A is readable and writable or present, else 0 */
 extern unsigned char g_vesa_win_b_usable;   /**< DOS 0x186974: same for window B */
 extern unsigned char g_vesa_gran_shift;     /**< DOS 0x186975: 64 KB / granularity as a shift (64 KB 0 ... 1 KB 6) */

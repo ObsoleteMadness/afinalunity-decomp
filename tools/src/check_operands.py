@@ -106,9 +106,10 @@ def main():
                 seg = max(i for i, x in enumerate(base) if x <= b)
                 print(f"{r['file']} {r['name']}+{f:#x}: {what} {a:x} in the original, {(DATA + b - base[1]) if seg == 1 else b:x} here" + (f" {old.text(a)[:30]!r} / {new.text(b)[:30]!r}" if seg == 2 else ""))
     known = sorted(set(va_of.values())); wrong = total = 0
+    byte_arrays = {m[1]: int(m[2]) for m in re.finditer(r"(?m)^[0-9a-f]+ (\w+)\s+char\[(\d+)\]", (R / "tools/src/globals.txt").read_text("utf-8"))}    # unnamed constants may follow these
     for i, (b, n) in enumerate(syms):                                       # the initial values
         if n not in va_of or i + 1 == len(syms): continue
-        a = va_of[n]; k = bisect.bisect_right(known, a); size = min(syms[i + 1][0] - b, (known[k] if k < len(known) else a + 4) - a); j = 0; total += 1
+        a = va_of[n]; k = bisect.bisect_right(known, a); size = min(syms[i + 1][0] - b, (known[k] if k < len(known) else a + 4) - a, byte_arrays.get(n, 1 << 30)); j = 0; total += 1
         while j < size:
             step = 4 if a + j in old.fix or b + j in new.fix else 1
             if not (a + j in old.fix) == (b + j in new.fix) and size - j >= 4 or not (step == 4 and old.fix.get(a + j, 0) < DATA and a + j in old.fix) and not same_value(a + j, b + j, step):

@@ -113,9 +113,18 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   g_pm_saved_ds:BYTE
 
 DGROUP          GROUP   _DATA
+_TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
+_TEXT           ENDS
+
+;; The module's own variables, in the original's order.  (Before the code: WASM then finds every short branch.)
+_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
+                PUBLIC  g_pm_saved_ds
+                ALIGN   4
+g_pm_saved_ds   dd      0
+_DATA           ENDS
+
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  _PM_getByte
@@ -1132,6 +1141,4 @@ _PM_saveDS:     db      8ch,1dh   ; mov word ptr [0x16cf68], ds
                 dd      g_pm_saved_ds
                 db      0c3h
 _TEXT           ENDS
-_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
-_DATA           ENDS
                 END

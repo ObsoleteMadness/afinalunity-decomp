@@ -90,21 +90,21 @@ typedef struct {
     struct { unsigned short segment, offset; } pointers2[6];
 } UniVbeDriver;
 
-extern unsigned g_uv_driver_selector;
-extern unsigned g_uv_driver_offset;
-extern unsigned g_uv_driver_real_segment;
-extern unsigned g_uv_driver_real_offset;
-extern long     g_uv_old_int10;
-extern int      g_uv_bios_check_key;
-extern unsigned g_uv_vbe_buffer_selector;
-extern unsigned g_uv_vbe_buffer_offset;
-extern unsigned g_uv_vbe_buffer_segment;
-extern unsigned g_uv_vbe_buffer_real_offset;
-extern UniVbeHeader g_uv_installed_header;
-extern char    *g_uv_copyright;
-extern char    *g_uv_major_version;
-extern char    *g_uv_minor_version;
-extern char    *g_uv_release_date;
+unsigned g_uv_driver_selector;
+unsigned g_uv_driver_offset;
+unsigned g_uv_driver_real_segment;
+unsigned g_uv_driver_real_offset;
+long     g_uv_old_int10;
+int      g_uv_bios_check_key;
+unsigned g_uv_vbe_buffer_selector;
+unsigned g_uv_vbe_buffer_offset;
+unsigned g_uv_vbe_buffer_segment;
+unsigned g_uv_vbe_buffer_real_offset;
+UniVbeHeader g_uv_installed_header;
+char    *g_uv_copyright = "Copyright (C) 1993-95 SciTech Software, All Rights Reserved.";
+char    *g_uv_major_version = "5";
+char    *g_uv_minor_version = "1a";
+char    *g_uv_release_date = "May 06 1995";
 
 long  crt_ftell(FILE *file);
 int   crt_fseek(FILE *file, long offset, int from);

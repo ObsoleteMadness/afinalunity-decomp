@@ -140,53 +140,56 @@ typedef char CheckMovie[sizeof(FvfMovie) == MovieStateBytes ? 1 : -1];
 typedef char CheckTotalFrames[offsetof(FvfMovie, video) + offsetof(FvfVideoHeader, total_frames) == 0x23e ? 1 : -1];
 
 /* ---- variables of this module: initialised data 0x102cbc..0x102d68, the rest 0x18973c..0x1897d8 ---- */
-extern byte   g_fvf_default_palette[];  /**< DOS 0x102cbc: fixed colours used when the caller gives none */
-extern int    g_fvf_frame_count;        /**< DOS 0x102cec: frames shown so far; -1 before the first */
-extern byte   g_fvf_data_lock_start;    /**< DOS 0x102cf0: first byte of the initialised data the driver callback needs locked */
-extern _SOS_START_SAMPLE g_fvf_sos_sample;      /**< DOS 0x102cf4: the movie's sample record */
-extern byte   g_fvf_data_lock_end;      /**< DOS 0x102d68 */
-extern byte   g_fvf_bss_lock_start;     /**< DOS 0x18973c: first byte of the other variables to lock */
-extern dword  g_fvf_ring_bytes;         /**< DOS 0x189740: size of the PCM ring */
-extern "C" dword  g_fvf_16bit;              /**< DOS 0x189744: nonzero: the card takes 16-bit samples */
-extern int g_fvf_use_vbe;            /**< DOS 0x189748: nonzero: the frame goes through the VBE blitter */
-extern dword  g_fvf_bytes_per_frame;    /**< DOS 0x18974c: PCM bytes per video frame (22050 Hz, 15 fps) */
-extern long   g_fvf_codec_result;       /**< DOS 0x189750: display page returned by the codec */
-extern word   g_fvf_audio_state;        /**< DOS 0x189754: AudioState */
-extern FvfChunk g_fvf_frame;            /**< DOS 0x189758: the frame handed to the codec */
-extern FvfSettings g_fvf_settings;      /**< DOS 0x189768: codec settings */
-extern FvfVideoParams *g_fvf_params_ptr; /**< DOS 0x189784: the caller's setup record */
-extern dword *g_fvf_pcm;                /**< DOS 0x189788: sample count and PCM of the current frame, or 0 */
-extern int    g_fvf_frame_delay;        /**< DOS 0x18978c: milliseconds per frame */
-extern dword  g_fvf_start_clock;        /**< DOS 0x189790: game clock when playback started */
-extern word   g_fvf_high_water;         /**< DOS 0x189794: buffered samples wanted above the frame size */
-extern word   g_fvf_low_water;          /**< DOS 0x189796: buffered samples wanted below it */
-extern word   g_fvf_audio_pending;      /**< DOS 0x189798: start the sound after the next decoded frame */
-extern volatile word   g_fvf_cleared_only;          /**< DOS 0x18979a: only ever cleared */
-extern byte   g_fvf_is_open;            /**< DOS 0x18979c */
-extern word   g_fvf_stopped;            /**< DOS 0x18979e: playback stopped or not yet started */
-extern word   g_fvf_use_palette;        /**< DOS 0x1897a0: 8-bit mode: frames may change the palette */
-extern FvfMovie *g_fvf_state;           /**< DOS 0x1897a4: the open movie */
-extern "C" byte  *g_fvf_ring;               /**< DOS 0x1897a8: PCM ring, 0 when the movie is silent */
-extern dword  g_fvf_ring_read;          /**< DOS 0x1897ac: ring position of the driver, in samples */
-extern "C" dword  g_fvf_ring_write;         /**< DOS 0x1897b0: ring position of fvf_queue_pcm, in samples */
-extern "C" dword  g_fvf_ring_free;          /**< DOS 0x1897b4: free samples in the ring */
-extern _SOS_START_SAMPLE *g_fvf_sample;         /**< DOS 0x1897b8: record given to the driver */
-extern int    g_fvf_driver;             /**< DOS 0x1897bc: sound driver handle */
-extern int    g_fvf_sample_handle;      /**< DOS 0x1897c0: the playing sample */
-extern int    g_fvf_blocks_played;      /**< DOS 0x1897c4: blocks started or finished; 0: not playing */
-extern dword  g_fvf_next_bytes;         /**< DOS 0x1897c8: size of the chunk being read */
-extern dword  g_fvf_read_offset;        /**< DOS 0x1897cc: bytes of it already in memory */
-extern dword  g_fvf_read_bytes;         /**< DOS 0x1897d0: size of the current disk read */
-extern int    g_fvf_reading;            /**< DOS 0x1897d4: a chunk is partly read */
-extern byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
+byte   g_fvf_default_palette[] = {
+    0, 0, 0, 0, 0, 40, 0, 40, 0, 0, 40, 40,
+    24, 40, 63, 40, 0, 40, 40, 40, 0, 31, 31, 31,
+    64, 64, 64, 50, 40, 40, 55, 40, 40, 60, 40, 40,
+    50, 45, 40, 55, 45, 40, 60, 45, 40, 0, 0, 0};  /**< DOS 0x102cbc: fixed colours used when the caller gives none */
+int    g_fvf_frame_count = -1;        /**< DOS 0x102cec: frames shown so far; -1 before the first */
+byte   g_fvf_data_lock_start = 0xff;    /**< DOS 0x102cf0: first byte of the initialised data the driver callback needs locked */
+_SOS_START_SAMPLE g_fvf_sos_sample = {0, 0, 0, _CENTER_CHANNEL, 0x7fff, 0x800};      /**< DOS 0x102cf4: the movie's sample record */
+byte   g_fvf_data_lock_end = 0xff;      /**< DOS 0x102d68 */
+byte   g_fvf_bss_lock_start;     /**< DOS 0x18973c: first byte of the other variables to lock */
+dword  g_fvf_ring_bytes;         /**< DOS 0x189740: size of the PCM ring */
+extern "C" { dword  g_fvf_16bit; }              /**< DOS 0x189744: nonzero: the card takes 16-bit samples */
+int    g_fvf_use_vbe;           /**< DOS 0x189748: nonzero: the frame goes through the VBE blitter */
+dword  g_fvf_bytes_per_frame;    /**< DOS 0x18974c: PCM bytes per video frame (22050 Hz, 15 fps) */
+long   g_fvf_codec_result;       /**< DOS 0x189750: display page returned by the codec */
+word   g_fvf_audio_state;        /**< DOS 0x189754: AudioState */
+FvfChunk g_fvf_frame;            /**< DOS 0x189758: the frame handed to the codec */
+FvfSettings g_fvf_settings;      /**< DOS 0x189768: codec settings */
+FvfVideoParams *g_fvf_params_ptr; /**< DOS 0x189784: the caller's setup record */
+dword *g_fvf_pcm;                /**< DOS 0x189788: sample count and PCM of the current frame, or 0 */
+int    g_fvf_frame_delay;        /**< DOS 0x18978c: milliseconds per frame */
+dword  g_fvf_start_clock;        /**< DOS 0x189790: game clock when playback started */
+word   g_fvf_high_water;         /**< DOS 0x189794: buffered samples wanted above the frame size */
+word   g_fvf_low_water;          /**< DOS 0x189796: buffered samples wanted below it */
+word   g_fvf_audio_pending;      /**< DOS 0x189798: start the sound after the next decoded frame */
+volatile word   g_fvf_cleared_only;          /**< DOS 0x18979a: only ever cleared */
+byte   g_fvf_is_open;            /**< DOS 0x18979c */
+word   g_fvf_stopped;            /**< DOS 0x18979e: playback stopped or not yet started */
+word   g_fvf_use_palette;        /**< DOS 0x1897a0: 8-bit mode: frames may change the palette */
+FvfMovie *g_fvf_state;           /**< DOS 0x1897a4: the open movie */
+extern "C" { byte  *g_fvf_ring; }               /**< DOS 0x1897a8: PCM ring, 0 when the movie is silent */
+dword  g_fvf_ring_read;          /**< DOS 0x1897ac: ring position of the driver, in samples */
+extern "C" { dword  g_fvf_ring_write; }         /**< DOS 0x1897b0: ring position of fvf_queue_pcm, in samples */
+extern "C" { dword  g_fvf_ring_free; }          /**< DOS 0x1897b4: free samples in the ring */
+_SOS_START_SAMPLE *g_fvf_sample;         /**< DOS 0x1897b8: record given to the driver */
+int    g_fvf_driver;             /**< DOS 0x1897bc: sound driver handle */
+int    g_fvf_sample_handle;      /**< DOS 0x1897c0: the playing sample */
+int    g_fvf_blocks_played;      /**< DOS 0x1897c4: blocks started or finished; 0: not playing */
+dword  g_fvf_next_bytes;         /**< DOS 0x1897c8: size of the chunk being read */
+dword  g_fvf_read_offset;        /**< DOS 0x1897cc: bytes of it already in memory */
+dword  g_fvf_read_bytes;         /**< DOS 0x1897d0: size of the current disk read */
+int    g_fvf_reading;            /**< DOS 0x1897d4: a chunk is partly read */
+byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
 
 extern "C" int  g_game_clock;
 /** Master sound volume, 0..0x7fff (INI VolSound). [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] (DOS 0x189554) */
 extern int g_sound_driver_id;  /**< DOS 0x189554 */
-/** Bits per sample of the sound card's mode. [inf] (DOS 0x18eec8) */
-extern uint g_sound_driver_bits;  /**< DOS 0x18eec8 */
+extern _SOS_CAPABILITIES g_sound_caps;    /**< DOS 0x18eea4: what the sound card can do */
 /** Sound driver handle for movies. [asm] (DOS 0x20ef34) */
 extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 
@@ -445,7 +448,7 @@ void fvf_audio_open(void)
     g_fvf_sos_sample.wSampleFlags = 0;
     g_fvf_16bit = 0;
     g_fvf_bytes_per_frame = 22050 / 15;
-    if (g_sound_driver_bits > 8) {
+    if (g_sound_caps.wBitsPerSample > 8) {
         g_fvf_16bit = 1;
         g_fvf_bytes_per_frame = 22050 / 15 * 2;
     }

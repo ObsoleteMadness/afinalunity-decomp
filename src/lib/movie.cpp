@@ -538,7 +538,6 @@ void *g_frame_buffer = (void *)"";
 int g_vesa_banks_per_window;
 signed char g_movies_enabled;
 signed char g_vbe_enabled;
-int g_fvf_use_vbe;
 signed char g_teaser_prompted;
 FvfVideoParams g_fvf_params;
 int g_movie_count;

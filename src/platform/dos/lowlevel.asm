@@ -136,188 +136,342 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   g_rle_run_writer:BYTE
-                EXTRN   g_blit_clip_left:BYTE
-                EXTRN   g_blit_clip_top:BYTE
-                EXTRN   g_blit_clip_right:BYTE
-                EXTRN   g_blit_clip_bottom:BYTE
-                EXTRN   g_blit_transparent_color:BYTE
-                EXTRN   g_scaled_source:BYTE
-                EXTRN   g_scaled_width_256:BYTE
-                EXTRN   g_scaled_height_256:BYTE
-                EXTRN   g_scaled_first_col_step:BYTE
-                EXTRN   g_scaled_first_row_step:BYTE
-                EXTRN   g_scaled_row_start:BYTE
-                EXTRN   g_blit_src_skip_x:BYTE
-                EXTRN   g_blit_src_skip_y:BYTE
-                EXTRN   g_blit_visible_width:BYTE
-                EXTRN   g_blit_visible_height:BYTE
-                EXTRN   g_blit_left:BYTE
-                EXTRN   g_blit_top:BYTE
-                EXTRN   g_blit_right:BYTE
-                EXTRN   g_blit_bottom:BYTE
-                EXTRN   g_scaled_src_width:BYTE
-                EXTRN   g_scaled_src_height:BYTE
-                EXTRN   g_scaled_visible_width:BYTE
-                EXTRN   g_scaled_visible_height:BYTE
-                EXTRN   g_scaled_x:BYTE
-                EXTRN   g_scaled_y:BYTE
-                EXTRN   g_scaled_origin_x:BYTE
-                EXTRN   g_scaled_origin_y:BYTE
-                EXTRN   g_scaled_width:BYTE
-                EXTRN   g_scaled_height:BYTE
-                EXTRN   g_scaled_skip_cols:BYTE
-                EXTRN   g_scaled_skip_rows:BYTE
-                EXTRN   g_scaled_col_steps:BYTE
-                EXTRN   g_scaled_row_steps:BYTE
-                EXTRN   g_palette_mono_default:BYTE
                 EXTRN   g_current_font:BYTE
                 EXTRN   g_font_table:BYTE
-                EXTRN   g_font_saved:BYTE
-                EXTRN   g_text_char_x:BYTE
-                EXTRN   g_text_color:BYTE
-                EXTRN   g_text_shadow_color:BYTE
-                EXTRN   g_text_style_flags:BYTE
-                EXTRN   g_text_draw_color:BYTE
-                EXTRN   g_text_saved_style_flags:BYTE
-                EXTRN   g_text_saved_color:BYTE
-                EXTRN   g_text_saved_shadow_color:BYTE
-                EXTRN   g_font_char_stride:BYTE
-                EXTRN   g_text_char_width:BYTE
-                EXTRN   g_text_char_width_raw:BYTE
-                EXTRN   g_font_header:BYTE
-                EXTRN   g_font_height:BYTE
-                EXTRN   g_font_first_char:BYTE
-                EXTRN   g_font_char_size:BYTE
-                EXTRN   g_font_max_width:BYTE
                 EXTRN   g_screen_width:BYTE
                 EXTRN   g_screen_height:BYTE
-                EXTRN   g_screen_page_size:BYTE
                 EXTRN   g_screen_row_table:BYTE
                 EXTRN   g_vesa_banks_per_window:BYTE
-                EXTRN   g_cursor_drawn:BYTE
                 EXTRN   g_display_busy:BYTE
                 EXTRN   g_palette_fade:BYTE
-                EXTRN   g_cursor_draw_x:BYTE
-                EXTRN   g_cursor_draw_y:BYTE
-                EXTRN   g_cursor_draw_width:BYTE
-                EXTRN   g_cursor_draw_height:BYTE
-                EXTRN   g_cursor_draw_image:BYTE
-                EXTRN   g_cursor_save_skip:BYTE
-                EXTRN   g_cursor_image_skip:BYTE
-                EXTRN   g_dirty_row_left:BYTE
-                EXTRN   g_dirty_row_right:BYTE
-                EXTRN   g_cursor_background:BYTE
-                EXTRN   g_vesa_bank:BYTE
-                EXTRN   g_vesa_bank_step:BYTE
-                EXTRN   g_vesa_window_bytes:BYTE
-                EXTRN   g_vesa_window_end:BYTE
-                EXTRN   g_vesa_dos_selector:BYTE
-                EXTRN   g_vesa_write_window:BYTE
-                EXTRN   g_vesa_set_window_arg:BYTE
-                EXTRN   g_vesa_read_window:BYTE
-                EXTRN   g_vesa_real_regs:BYTE
-                EXTRN   g_vesa_real_regs_ecx:BYTE
-                EXTRN   g_vesa_real_regs_eax:BYTE
-                EXTRN   g_vesa_real_regs_es:BYTE
-                EXTRN   g_vesa_real_regs_sp:BYTE
-                EXTRN   g_vesa_real_regs_ss:BYTE
-                EXTRN   g_vesa_row_address:BYTE
-                EXTRN   g_vesa_row_bank:BYTE
                 EXTRN   g_mouse_x:BYTE
                 EXTRN   g_mouse_y:BYTE
-                EXTRN   g_mouse_driver_x:BYTE
-                EXTRN   g_mouse_driver_y:BYTE
                 EXTRN   g_mouse_buttons:BYTE
-                EXTRN   g_cursor_moved:BYTE
-                EXTRN   g_mouse_last_press_time:BYTE
-                EXTRN   g_mouse_previous_press_time:BYTE
                 EXTRN   g_cursor_width:BYTE
                 EXTRN   g_cursor_height:BYTE
                 EXTRN   g_cursor_hotspot_x:BYTE
                 EXTRN   g_cursor_hotspot_y:BYTE
-                EXTRN   g_mouse_present:BYTE
-                EXTRN   g_mouse_hide_count:BYTE
-                EXTRN   g_mouse_left_button:BYTE
-                EXTRN   g_mouse_right_button:BYTE
-                EXTRN   g_mouse_last_pressed:BYTE
-                EXTRN   g_mouse_last_released:BYTE
-                EXTRN   g_mouse_press_time:BYTE
-                EXTRN   g_mouse_release_time:BYTE
-                EXTRN   g_vesa_row_address_15bit:BYTE
-                EXTRN   g_vesa_row_bank_15bit:BYTE
-                EXTRN   g_display_original_mode:BYTE
-                EXTRN   g_line_step_minor:BYTE
-                EXTRN   g_line_step_major:BYTE
-                EXTRN   g_line_saved_color:BYTE
-                EXTRN   g_line_clip_left:BYTE
-                EXTRN   g_line_clip_top:BYTE
-                EXTRN   g_line_clip_right:BYTE
-                EXTRN   g_line_clip_bottom:BYTE
-                EXTRN   g_line_pixels_left:BYTE
-                EXTRN   g_line_dash_color:BYTE
-                EXTRN   g_line_saved_dash_color:BYTE
-                EXTRN   g_line_gap_color:BYTE
-                EXTRN   g_line_saved_gap_color:BYTE
-                EXTRN   g_line_color:BYTE
-                EXTRN   g_timer_installed:BYTE
                 EXTRN   g_game_clock:BYTE
-                EXTRN   g_timer_bios_divider:BYTE
-                EXTRN   g_timer_callback:BYTE
-                EXTRN   g_timer_rate:BYTE
-                EXTRN   g_timer_old_vector_selector:BYTE
-                EXTRN   g_timer_old_real_vector:BYTE
-                EXTRN   g_critical_old_vector:BYTE
-                EXTRN   g_critical_old_vector_selector:BYTE
-                EXTRN   g_movie_double_source:BYTE
-                EXTRN   g_movie_double_line_buffer:BYTE
-                EXTRN   g_movie_double_window:BYTE
-                EXTRN   g_movie_double_first_bank:BYTE
-                EXTRN   g_movie_double_bank:BYTE
-                EXTRN   g_movie_double_bank_step:BYTE
-                EXTRN   g_movie_double_runs:BYTE
-                EXTRN   g_movie_double_code_lock:BYTE
-                EXTRN   g_movie_double_code_lock_high:BYTE
-                EXTRN   g_movie_double_code_lock_size:BYTE
-                EXTRN   g_movie_double_code_lock_size_high:BYTE
-                EXTRN   g_movie_double_data_lock:BYTE
-                EXTRN   g_movie_double_data_lock_high:BYTE
-                EXTRN   g_movie_double_data_lock_size:BYTE
-                EXTRN   g_movie_double_data_lock_size_high:BYTE
-                EXTRN   g_keyboard_old_vector:BYTE
-                EXTRN   g_keyboard_old_vector_selector:BYTE
-                EXTRN   g_ctrl_break_old_vector:BYTE
-                EXTRN   g_ctrl_break_old_vector_selector:BYTE
-                EXTRN   g_keypad_down_mask:BYTE
-                EXTRN   g_keypad_pressed_mask:BYTE
-                EXTRN   g_keyboard_data_selector:BYTE
-                EXTRN   g_keypad_capture:BYTE
-                EXTRN   g_keyboard_map_plain:BYTE
-                EXTRN   g_keyboard_map_shift:BYTE
-                EXTRN   g_keyboard_scan_code:BYTE
-                EXTRN   g_keyboard_previous_scan_code:BYTE
-                EXTRN   g_keypad_held_codes:BYTE
-                EXTRN   g_keyboard_saved_locks:BYTE
-                EXTRN   g_keyboard_saved_leds:BYTE
-                EXTRN   g_keyboard_leds_saved:BYTE
                 EXTRN   g_frame_buffer:BYTE
                 EXTRN   g_cursor_shape:BYTE
-                EXTRN   g_display_driver_detect:BYTE
-                EXTRN   g_display_driver_free:BYTE
-                EXTRN   g_display_driver_set_mode:BYTE
-                EXTRN   g_display_driver_copy_row:BYTE
-                EXTRN   g_display_driver_set_bank:BYTE
-                EXTRN   g_display_driver_cursor_row:BYTE
-                EXTRN   g_display_driver_restore_row:BYTE
-                EXTRN   g_display_movie_modes:BYTE
-                EXTRN   g_movie_double_present:BYTE
-                EXTRN   g_timer_old_vector:BYTE
-                EXTRN   switchdataD_00103f88:BYTE
-                EXTRN   switchdataD_00104088:BYTE
-                EXTRN   switchdataD_00104188:BYTE
-                EXTRN   switchdataD_00104198:BYTE
 
-DGROUP          GROUP   _DATA
+DGROUP          GROUP   _DATA, _BSS
+_TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
+_TEXT           ENDS
+
+;; The module's own variables, in the original's order.  (Before the code: WASM then finds every short branch.)
+_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
+                PUBLIC  g_rle_run_writer, g_rle_fill_entries, g_rle_clipped_fill_entries, g_rle_image_ops
+                PUBLIC  g_rle_screen_ops, g_blit_clip_left, g_blit_clip_top, g_blit_clip_right
+                PUBLIC  g_blit_clip_bottom, g_blit_transparent_color, g_scaled_source, g_scaled_width_256
+                PUBLIC  g_scaled_height_256, g_scaled_first_col_step, g_scaled_first_row_step, g_scaled_row_start
+                PUBLIC  g_blit_src_skip_x, g_blit_src_skip_y, g_blit_visible_width, g_blit_visible_height
+                PUBLIC  g_blit_left, g_blit_top, g_blit_right, g_blit_bottom
+                PUBLIC  g_scaled_src_width, g_scaled_src_height, g_scaled_visible_width, g_scaled_visible_height
+                PUBLIC  g_scaled_x, g_scaled_y, g_scaled_origin_x, g_scaled_origin_y
+                PUBLIC  g_scaled_width, g_scaled_height, g_scaled_skip_cols, g_scaled_skip_rows
+                PUBLIC  g_scaled_col_steps, g_scaled_row_steps, g_palette_mono_default, g_font_saved
+                PUBLIC  g_text_char_x, g_text_color, g_text_shadow_color, g_text_style_flags
+                PUBLIC  g_text_draw_color, g_text_saved_style_flags, g_text_saved_color, g_text_saved_shadow_color
+                PUBLIC  g_font_char_stride, g_text_char_width, g_text_char_width_raw, g_font_header
+                PUBLIC  g_font_height, g_font_first_char, g_font_char_size, g_font_max_width
+                PUBLIC  g_screen_page_size, g_cursor_drawn, g_cursor_draw_x, g_cursor_draw_y
+                PUBLIC  g_cursor_draw_width, g_cursor_draw_height, g_cursor_draw_image, g_cursor_save_skip
+                PUBLIC  g_cursor_image_skip, g_dirty_row_left, g_dirty_row_right, g_cursor_background
+                PUBLIC  g_display_driver_detect, g_display_driver_free, g_display_driver_set_mode, g_display_driver_copy_row
+                PUBLIC  g_display_driver_set_bank, g_display_driver_cursor_row, g_display_driver_restore_row, g_vesa_bank
+                PUBLIC  g_vesa_bank_step, g_vesa_window_bytes, g_vesa_window_end, g_vesa_dos_selector
+                PUBLIC  g_vesa_write_window, g_vesa_set_window_arg, g_vesa_read_window, g_vesa_real_regs
+                PUBLIC  g_vesa_real_regs_ecx, g_vesa_real_regs_eax, g_vesa_real_regs_es, g_vesa_real_regs_sp
+                PUBLIC  g_vesa_real_regs_ss, g_vesa_row_address, g_vesa_row_bank, g_mouse_driver_x
+                PUBLIC  g_mouse_driver_y, g_cursor_moved, g_mouse_last_press_time, g_mouse_previous_press_time
+                PUBLIC  g_mouse_present, g_mouse_hide_count, g_mouse_left_button, g_mouse_right_button
+                PUBLIC  g_mouse_last_pressed, g_mouse_last_released, g_mouse_press_time, g_mouse_release_time
+                PUBLIC  g_vesa_row_address_15bit, g_vesa_row_bank_15bit, g_display_original_mode, g_display_movie_modes
+                PUBLIC  g_line_step_minor, g_line_step_major, g_line_saved_color, g_line_clip_left
+                PUBLIC  g_line_clip_top, g_line_clip_right, g_line_clip_bottom, g_line_pixels_left
+                PUBLIC  g_line_dash_color, g_line_saved_dash_color, g_line_gap_color, g_line_saved_gap_color
+                PUBLIC  g_line_color, g_timer_installed, g_timer_bios_divider, g_timer_callback
+                PUBLIC  g_timer_rate, g_timer_old_vector, g_timer_old_vector_selector, g_timer_old_real_vector
+                PUBLIC  g_critical_old_vector, g_critical_old_vector_selector, g_movie_double_present, g_movie_double_source
+                PUBLIC  g_movie_double_line_buffer, g_movie_double_window, g_movie_double_first_bank, g_movie_double_bank
+                PUBLIC  g_movie_double_bank_step, g_movie_double_runs, g_movie_double_code_lock, g_movie_double_code_lock_high
+                PUBLIC  g_movie_double_code_lock_size, g_movie_double_code_lock_size_high, g_movie_double_data_lock, g_movie_double_data_lock_high
+                PUBLIC  g_movie_double_data_lock_size, g_movie_double_data_lock_size_high, g_keyboard_old_vector, g_keyboard_old_vector_selector
+                PUBLIC  g_ctrl_break_old_vector, g_ctrl_break_old_vector_selector, g_keypad_down_mask, g_keypad_pressed_mask
+                PUBLIC  g_keyboard_data_selector, g_keypad_capture, g_keyboard_map_plain, g_keyboard_map_shift
+                PUBLIC  g_keyboard_scan_code, g_keyboard_previous_scan_code, g_keypad_held_codes, g_keyboard_saved_locks
+                PUBLIC  g_keyboard_saved_leds, g_keyboard_leds_saved
+                ALIGN   4
+g_rle_run_writer dd      0
+g_rle_fill_entries dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
+                dd      offset L33570, offset L33570, offset L33570, offset L33570
+                dd      offset L33570, offset L33570, offset L33570, offset L33570
+                dd      offset L33570, offset L33570, offset L33570, offset L33570
+                dd      offset L33570, offset L33570, offset L33570, offset L33570
+                dd      offset L33535, offset L33535, offset L33535, offset L33535
+                dd      offset L33535, offset L33535, offset L33535, offset L33535
+                dd      offset L3350e, offset L3350e, offset L3350e, offset L3350e
+                dd      offset L334ca, offset L334ca, offset L3348f, offset L33471
+g_rle_clipped_fill_entries dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
+                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
+                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
+                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
+                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
+                dd      offset L3394a, offset L3394a, offset L3394a, offset L3394a
+                dd      offset L3394a, offset L3394a, offset L3394a, offset L3394a
+                dd      offset L3392b, offset L3392b, offset L3392b, offset L3392b
+                dd      offset L338f7, offset L338f7, offset L338c4, offset L338ae
+g_rle_image_ops dd      offset rle_image_long_run, offset rle_image_pixel, offset rle_image_short_run, offset rle_image_run
+g_rle_screen_ops dd      offset rle_screen_skip_run, offset rle_screen_pixel, offset rle_screen_short_run, offset rle_screen_run
+g_blit_clip_left dw      0
+g_blit_clip_top dw      0
+g_blit_clip_right dw      27fh
+g_blit_clip_bottom dw      1dfh
+g_blit_transparent_color dd      0
+g_scaled_source dd      0
+g_scaled_width_256 dd      0
+g_scaled_height_256 dd      0
+g_scaled_first_col_step dd      0
+g_scaled_first_row_step dd      0
+g_scaled_row_start dd      0
+g_blit_src_skip_x dw      0
+g_blit_src_skip_y dw      0
+g_blit_visible_width dw      0
+g_blit_visible_height dw      0
+g_blit_left     dw      0
+g_blit_top      dw      0
+g_blit_right    dw      0
+g_blit_bottom   dw      0
+g_scaled_src_width dw      0
+g_scaled_src_height dw      0
+g_scaled_visible_width dw      0
+g_scaled_visible_height dw      0
+g_scaled_x      dw      0
+g_scaled_y      dw      0
+g_scaled_origin_x dw      0
+g_scaled_origin_y dw      0
+g_scaled_width  dw      0
+g_scaled_height dw      0
+g_scaled_skip_cols dw      0
+g_scaled_skip_rows dw      0
+                ALIGN   4
+g_palette_mono_default db      0, 0, 0, 0, 0, 2ah, 0, 2ah, 0, 0, 2ah, 2ah, 2ah, 0, 0, 2ah
+                db      0, 2ah, 2ah, 15h, 0, 2ah, 2ah, 2ah, 15h, 15h, 15h, 15h, 15h, 3fh, 15h, 3fh
+                db      15h, 15h, 3fh, 3fh, 3fh, 15h, 15h, 3fh, 15h, 3fh, 3fh, 3fh, 15h, 3fh, 3fh, 3fh
+                db      3bh, 3bh, 3bh, 37h, 37h, 37h, 34h, 34h, 34h, 30h, 30h, 30h, 2dh, 2dh, 2dh, 2ah
+                db      2ah, 2ah, 26h, 26h, 26h, 23h, 23h, 23h, 1fh, 1fh, 1fh, 1ch, 1ch, 1ch, 19h, 19h
+                db      19h, 15h, 15h, 15h, 12h, 12h, 12h, 0eh, 0eh, 0eh, 0bh, 0bh, 0bh, 5, 5, 5
+                db      3fh, 0, 0, 3bh, 0, 0, 38h, 0, 0, 35h, 0, 0, 32h, 0, 0, 2fh
+                db      0, 0, 2ch, 0, 0, 29h, 0, 0, 26h, 0, 0, 22h, 0, 0, 1fh, 0
+                db      0, 1ch, 0, 0, 19h, 0, 0, 16h, 0, 0, 13h, 0, 0, 10h, 0, 0
+                db      3fh, 36h, 36h, 3fh, 2eh, 2eh, 3fh, 27h, 27h, 3fh, 1fh, 1fh, 3fh, 17h, 17h, 3fh
+                db      10h, 10h, 3fh, 8, 8, 3fh, 0, 0, 3fh, 2ah, 17h, 3fh, 26h, 10h, 3fh, 22h
+                db      8, 3fh, 1eh, 0, 39h, 1bh, 0, 33h, 18h, 0, 2dh, 15h, 0, 27h, 13h, 0
+                db      3fh, 3fh, 36h, 3fh, 3fh, 2eh, 3fh, 3fh, 27h, 3fh, 3fh, 1fh, 3fh, 3eh, 17h, 3fh
+                db      3dh, 10h, 3fh, 3dh, 8, 3fh, 3dh, 0, 39h, 36h, 0, 33h, 31h, 0, 2dh, 2bh
+                db      0, 27h, 27h, 0, 21h, 21h, 0, 1ch, 1bh, 0, 16h, 15h, 0, 10h, 10h, 0
+                db      34h, 3fh, 17h, 31h, 3fh, 10h, 2dh, 3fh, 8, 28h, 3fh, 0, 24h, 39h, 0, 20h
+                db      33h, 0, 1dh, 2dh, 0, 18h, 27h, 0, 36h, 3fh, 36h, 2fh, 3fh, 2eh, 27h, 3fh
+                db      27h, 20h, 3fh, 1fh, 18h, 3fh, 17h, 10h, 3fh, 10h, 8, 3fh, 8, 0, 3fh, 0
+                db      0, 3fh, 0, 0, 3bh, 0, 0, 38h, 0, 0, 35h, 0, 1, 32h, 0, 1
+                db      2fh, 0, 1, 2ch, 0, 1, 29h, 0, 1, 26h, 0, 1, 22h, 0, 1, 1fh
+                db      0, 1, 1ch, 0, 1, 19h, 0, 1, 16h, 0, 1, 13h, 0, 1, 10h, 0
+                db      36h, 3fh, 3fh, 2eh, 3fh, 3fh, 27h, 3fh, 3fh, 1fh, 3fh, 3eh, 17h, 3fh, 3fh, 10h
+                db      3fh, 3fh, 8, 3fh, 3fh, 0, 3fh, 3fh, 0, 39h, 39h, 0, 33h, 33h, 0, 2dh
+                db      2dh, 0, 27h, 27h, 0, 21h, 21h, 0, 1ch, 1ch, 0, 16h, 16h, 0, 10h, 10h
+                db      0, 0, 0, 3, 3, 3, 7, 7, 7, 0ch, 0ch, 0ch, 10h, 10h, 10h, 14h
+                db      14h, 14h, 18h, 18h, 18h, 1dh, 1dh, 1dh, 21h, 21h, 21h, 25h, 25h, 25h, 29h, 29h
+                db      29h, 2eh, 2eh, 2eh, 32h, 32h, 32h, 36h, 36h, 36h, 3ah, 3ah, 3ah, 3fh, 3fh, 3fh
+                db      1ah, 38h, 3fh, 13h, 30h, 37h, 0eh, 2dh, 36h, 0ah, 2ah, 34h, 0ch, 26h, 2fh, 0eh
+                db      22h, 2ah, 12h, 1dh, 21h, 13h, 17h, 18h, 11h, 13h, 14h, 28h, 27h, 1fh, 39h, 37h
+                db      27h, 31h, 2fh, 21h, 2bh, 2ah, 20h, 24h, 24h, 1eh, 1eh, 1eh, 1bh, 18h, 18h, 17h
+                db      7, 1, 1, 12h, 3, 3, 1eh, 5, 5, 29h, 7, 7, 35h, 9, 9, 38h
+                db      0dh, 0dh, 3bh, 11h, 11h, 3fh, 16h, 16h, 1, 5, 8, 3, 0bh, 11h, 4, 11h
+                db      1bh, 6, 17h, 24h, 7, 1dh, 2eh, 8, 23h, 38h, 11h, 28h, 3bh, 1bh, 2fh, 3fh
+                db      1fh, 12h, 0dh, 27h, 17h, 11h, 2fh, 1dh, 17h, 37h, 24h, 1ch, 3fh, 2bh, 23h, 3fh
+                db      2eh, 27h, 3fh, 31h, 2bh, 3fh, 34h, 2fh, 9, 5, 3, 14h, 0bh, 8, 24h, 1eh
+                db      1eh, 21h, 24h, 1eh, 1fh, 1fh, 25h, 34h, 1fh, 3fh, 34h, 1fh, 3fh, 34h, 1fh, 3fh
+                db      0, 6, 3, 0, 0eh, 7, 0, 15h, 0bh, 0, 1ch, 0fh, 0, 24h, 13h, 2
+                db      2ah, 16h, 5, 31h, 1ah, 0ah, 38h, 1eh, 3fh, 3fh, 0, 3fh, 36h, 2, 3fh, 2eh
+                db      5, 3fh, 27h, 8, 3fh, 22h, 0ch, 3fh, 1dh, 0fh, 3fh, 19h, 12h, 3fh, 16h, 16h
+                db      2fh, 1eh, 12h, 2dh, 1ch, 11h, 2ah, 1ah, 10h, 28h, 19h, 0fh, 27h, 18h, 0eh, 24h
+                db      17h, 0dh, 22h, 16h, 0ch, 20h, 14h, 0bh, 1dh, 13h, 0ah, 1bh, 12h, 9, 17h, 10h
+                db      8, 15h, 0fh, 7, 12h, 0eh, 6, 10h, 0ch, 6, 0eh, 0bh, 5, 0ah, 8, 3
+                db      16 dup (0)
+                db      0, 0, 0, 0, 0, 0, 0, 0, 31h, 0ah, 0ah, 31h, 13h, 0ah, 31h, 1dh
+                db      0ah, 31h, 27h, 0ah, 31h, 31h, 0ah, 27h, 31h, 0ah, 1dh, 31h, 0ah, 13h, 31h, 0ah
+                db      0ah, 31h, 0ch, 0ah, 31h, 17h, 0ah, 31h, 22h, 0ah, 31h, 2dh, 0ah, 2ah, 31h, 0ah
+                db      1fh, 31h, 0ah, 14h, 31h, 0bh, 0ah, 31h, 16h, 0ah, 31h, 21h, 0ah, 31h, 2ch, 0ah
+                db      31h, 31h, 0ah, 2bh, 31h, 0ah, 20h, 31h, 0ah, 15h, 31h, 0ah, 0ah, 3fh, 3fh, 3fh
+                ALIGN   4
+g_font_saved    dd      0
+g_text_char_x   dd      0
+g_text_color    db      0
+g_text_shadow_color db      0
+g_text_style_flags db      0
+g_text_draw_color db      0
+g_text_saved_style_flags db      0
+g_text_saved_color db      0
+g_text_saved_shadow_color dw      0
+g_font_char_stride db      0
+g_text_char_width db      0
+g_text_char_width_raw dw      0
+g_font_header   db      0
+g_font_height   db      0
+g_font_first_char dw      0
+g_font_char_size dw      0
+g_font_max_width dw      0
+                ALIGN   4
+g_screen_page_size dd      0
+                ALIGN   4
+g_cursor_drawn  dd      0
+                ALIGN   4
+g_cursor_draw_x dd      0
+g_cursor_draw_y dd      0
+g_cursor_draw_width dd      0
+g_cursor_draw_height dd      0
+g_cursor_draw_image dd      0
+g_cursor_save_skip dd      0
+g_cursor_image_skip dd      0
+g_display_driver_detect dd      offset vesa_detect_mode
+g_display_driver_free dd      offset vesa_free_dos_memory
+g_display_driver_set_mode dd      offset vesa_set_mode
+g_display_driver_copy_row dd      offset vesa_copy_row_dwords
+g_display_driver_set_bank dd      offset vesa_set_write_bank, offset vesa_set_bank
+g_display_driver_cursor_row dd      offset vesa_draw_cursor_row
+g_display_driver_restore_row dd      offset vesa_copy_row
+g_vesa_bank     dd      0
+g_vesa_bank_step dd      0
+g_vesa_window_bytes dd      0
+g_vesa_window_end dd      0
+g_vesa_dos_selector dw      0
+g_vesa_write_window dw      0
+g_vesa_set_window_arg dw      0
+g_vesa_read_window dw      0
+g_vesa_real_regs db      24 dup (0)
+g_vesa_real_regs_ecx dd      0
+g_vesa_real_regs_eax db      6 dup (0)
+g_vesa_real_regs_es db      12 dup (0)
+g_vesa_real_regs_sp dw      0
+g_vesa_real_regs_ss db      6 dup (0)
+                ALIGN   4
+g_mouse_driver_x dd      0
+g_mouse_driver_y dd      0
+                ALIGN   4
+g_cursor_moved  dd      0
+g_mouse_last_press_time dd      0
+g_mouse_previous_press_time dd      0
+                ALIGN   4
+g_mouse_present dd      0
+g_mouse_hide_count dd      1
+g_mouse_left_button dd      1
+g_mouse_right_button dd      2
+g_mouse_last_pressed dw      0
+g_mouse_last_released dw      0
+g_mouse_press_time db      12 dup (0)
+g_mouse_release_time db      12 dup (0)
+                ALIGN   4
+g_display_original_mode dd      0
+g_display_movie_modes dd      offset display_mode_320x200x256, offset display_mode_640x480x256, offset display_mode_320x200x32k, offset display_mode_640x480x32k
+                dd      offset display_mode_320x200x64k, offset display_mode_640x480x64k, offset display_mode_320x200x16m, offset display_mode_640x480x16m
+g_line_step_minor dd      1
+g_line_step_major dd      0
+g_line_saved_color dd      0
+g_line_clip_left dw      0
+g_line_clip_top dw      0
+g_line_clip_right dw      0
+g_line_clip_bottom dw      0
+g_line_pixels_left dw      0
+g_line_dash_color db      6
+g_line_saved_dash_color db      6
+g_line_gap_color db      3
+g_line_saved_gap_color db      3
+g_line_color    dd      0
+                dw      0
+                db      'Unable to initialize mouse driver', 0
+                db      2 dup (0)
+g_timer_installed dd      0
+                ALIGN   4
+g_timer_bios_divider dd      0
+g_timer_callback dd      0
+g_timer_rate    dd      0
+g_timer_old_vector dd      0
+g_timer_old_vector_selector dd      0
+g_timer_old_real_vector dd      0
+g_critical_old_vector dd      0ffffffffh
+g_critical_old_vector_selector dd      0ffffh
+g_movie_double_present dd      offset movie_double_8bit_split
+g_movie_double_source dd      0
+g_movie_double_line_buffer dd      0
+g_movie_double_window dd      0
+g_movie_double_first_bank dw      0
+g_movie_double_bank dw      0
+g_movie_double_bank_step dw      0
+g_movie_double_runs db      66 dup (0)
+g_movie_double_code_lock dw      0ffffh
+g_movie_double_code_lock_high dw      0ffffh
+g_movie_double_code_lock_size dw      0
+g_movie_double_code_lock_size_high dw      0
+g_movie_double_data_lock dw      0ffffh
+g_movie_double_data_lock_high dw      0ffffh
+g_movie_double_data_lock_size dw      0
+g_movie_double_data_lock_size_high dw      0
+g_keyboard_old_vector dd      0ffffffffh
+g_keyboard_old_vector_selector dw      0ffffh
+g_ctrl_break_old_vector dd      0ffffffffh
+g_ctrl_break_old_vector_selector dw      0ffffh
+g_keypad_down_mask dd      0
+g_keypad_pressed_mask dd      0
+g_keyboard_data_selector dw      0
+g_keypad_capture dw      0
+g_keyboard_map_plain dw      0, 11bh, 231h, 332h, 433h, 534h, 635h, 736h, 837h, 938h, 0a39h, 0b30h
+                dw      0c2dh, 0d3dh, 0e08h, 0f09h, 1071h, 1177h, 1265h, 1372h, 1474h, 1579h, 1675h, 1769h
+                dw      186fh, 1970h, 1a5bh, 1b5dh, 1c0dh, 0, 1e61h, 1f73h, 2064h, 2166h, 2267h, 2368h
+                dw      246ah, 256bh, 266ch, 273bh, 2827h, 2960h, 0, 2b5ch, 2c7ah, 2d78h, 2e63h, 2f76h
+                dw      3062h, 316eh, 326dh, 332ch, 342eh, 352fh, 0, 372ah, 0, 3920h, 0, 3b00h
+                dw      3c00h, 3d00h, 3e00h, 3f00h, 4000h, 4100h, 4200h, 4300h, 4400h, 0, 0, 4700h
+                dw      4800h, 4900h, 4a2dh, 4b00h, 4c00h, 4d00h, 4e00h, 4f00h, 5000h, 5100h, 5200h, 5300h
+g_keyboard_map_shift dw      0, 11bh, 221h, 340h, 423h, 524h, 625h, 75eh, 826h, 92ah, 0a28h, 0b29h
+                dw      0c5fh, 0d2bh, 0e08h, 0f00h, 1051h, 1157h, 1245h, 1352h, 1454h, 1559h, 1655h, 1749h
+                dw      184fh, 1950h, 1a7bh, 1b7dh, 1c0dh, 0, 1e41h, 1f53h, 2044h, 2146h, 2247h, 2348h
+                dw      244ah, 254bh, 264ch, 273ah, 2822h, 297eh, 0, 2b7ch, 2c5ah, 2d58h, 2e43h, 2f56h
+                dw      3042h, 314eh, 324dh, 333ch, 343eh, 353fh, 0, 372ah, 0, 3920h, 0, 3b00h
+                dw      3c00h, 3d00h, 3e00h, 3f00h, 4000h, 4100h, 4200h, 4300h, 4400h, 0, 0, 4737h
+                dw      4838h, 4939h, 4a2dh, 4b34h, 4c35h, 4d36h, 4e2bh, 4f31h, 5032h, 5133h, 5230h, 532eh
+g_keyboard_scan_code db      0
+g_keyboard_previous_scan_code db      0
+g_keypad_held_codes db      14 dup (0)
+g_keyboard_saved_locks db      0
+g_keyboard_saved_leds db      0
+g_keyboard_leds_saved dw      0
+_DATA           ENDS
+_BSS            SEGMENT DWORD PUBLIC USE32 'BSS'
+g_scaled_col_steps db      2048 dup (?)
+g_scaled_row_steps db      1540 dup (?)
+g_dirty_row_left db      4096 dup (?)
+g_dirty_row_right db      4096 dup (?)
+g_cursor_background db      4468 dup (?)
+g_vesa_row_address db      1920 dup (?)
+g_vesa_row_bank db      1920 dup (?)
+g_vesa_row_address_15bit db      1920 dup (?)
+g_vesa_row_bank_15bit db      1920 dup (?)
+_BSS            ENDS
+
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  screen_draw_image_clipped
@@ -1255,7 +1409,7 @@ L332a1:         mov     dword ptr [ebp-4], ebx
                 mov_r   ebx, esi
                 shr     ebx, 1ch
                 and     ebx, 0fffffffch
-                jmp     dword ptr [ebx+switchdataD_00104188]
+                jmp     dword ptr [ebx+g_rle_image_ops]
 
 ;; rle_image_long_run  (DOS VA 0x332b2, 34 bytes)
 rle_image_long_run:   mov_r   ecx, esi
@@ -1428,8 +1582,8 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 18h
                 and     esi, 0fffffffch
-                jmp     dword ptr [esi+switchdataD_00103f88]
-                mov     ecx, dword ptr [ebp+8]
+                jmp     dword ptr [esi+g_rle_fill_entries]
+L33471:         mov     ecx, dword ptr [ebp+8]
                 sub     dword ptr [ebp-10h], ecx
                 mov     eax, dword ptr [ebp-18h]
                 mov     dword ptr [ebp-14h], eax
@@ -1437,7 +1591,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 sub     dword ptr [ebp-8], 7
                 push    offset L33430
                 jmp     rle_fill_run
-                mov     eax, dword ptr [ebp-4]
+L3348f:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 0ah
                 and     eax, 0ffh
                 inc     eax
@@ -1455,7 +1609,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 sub     dword ptr [ebp-8], 16h
                 push    offset L33430
                 jmp     rle_fill_run
-                mov     eax, dword ptr [ebp-4]
+L334ca:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 10h
                 and     eax, 0fh
                 inc     eax
@@ -1478,7 +1632,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 mov     dword ptr [edi+0ch], eax
                 add_r   edi, ecx
                 jmp     L33430
-                mov     eax, dword ptr [ebp-4]
+L3350e:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 17h
                 and     eax, 1fh
                 inc     eax
@@ -1490,7 +1644,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 sub     dword ptr [ebp-8], 9
                 push    offset L33430
                 jmp     rle_fill_run
-                mov     eax, dword ptr [ebp-4]
+L33535:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 15h
                 and     eax, 1
                 inc     eax
@@ -1510,7 +1664,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 mov     dword ptr [edi], eax
                 add_r   edi, ecx
                 jmp     L33430
-                mov     eax, dword ptr [ebp-4]
+L33570:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 19h
                 and     eax, 7
                 inc     eax
@@ -1538,7 +1692,7 @@ L3359b:         mov_r8  ah, al
                 mov     dword ptr [edi+4], eax
                 add_r   edi, ecx
                 jmp     L33430
-                dec     dword ptr [ebp-10h]
+L335bc:         dec     dword ptr [ebp-10h]
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 1ch
                 and     eax, 7
@@ -1598,7 +1752,7 @@ L3368c:         mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 1ch
                 and     esi, 0fffffffch
-                jmp     dword ptr [esi+switchdataD_00104198]
+                jmp     dword ptr [esi+g_rle_screen_ops]
 
 ;; rle_screen_skip_run  (DOS VA 0x336a1, 33 bytes)
 rle_screen_skip_run:   mov     eax, dword ptr [ebp-4]
@@ -1784,14 +1938,14 @@ L33899:         mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 18h
                 and     esi, 0fffffffch
-                jmp     dword ptr [esi+switchdataD_00104088]
-                mov     ecx, dword ptr [ebp+10h]
+                jmp     dword ptr [esi+g_rle_clipped_fill_entries]
+L338ae:         mov     ecx, dword ptr [ebp+10h]
                 mov     eax, dword ptr [ebp-14h]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
                 jmp     L339f4
-                mov     eax, dword ptr [ebp-4]
+L338c4:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 0ah
                 and     eax, 0ffh
                 inc     eax
@@ -1807,7 +1961,7 @@ L33899:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 16h
                 sub     dword ptr [ebp-8], 16h
                 jmp     L339f4
-                mov     eax, dword ptr [ebp-4]
+L338f7:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 10h
                 and     eax, 0fh
                 inc     eax
@@ -1824,7 +1978,7 @@ L33899:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 10h
                 sub     dword ptr [ebp-8], 10h
                 jmp     L339f4
-                mov     eax, dword ptr [ebp-4]
+L3392b:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 17h
                 and     eax, 1fh
                 inc     eax
@@ -1834,7 +1988,7 @@ L33899:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 9
                 sub     dword ptr [ebp-8], 9
                 jmp     L339f4
-                mov     eax, dword ptr [ebp-4]
+L3394a:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 15h
                 and     eax, 1
                 inc     eax
@@ -1851,7 +2005,7 @@ L33899:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 0bh
                 sub     dword ptr [ebp-8], 0bh
                 jmp     short L339f4
-                mov     eax, dword ptr [ebp-4]
+L3397b:         mov     eax, dword ptr [ebp-4]
                 shr     eax, 19h
                 and     eax, 7
                 inc     eax
@@ -1875,7 +2029,7 @@ L339a3:         mov_r8  ah, al
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
                 jmp     short L339f4
-                mov     ecx, 1
+L339ba:         mov     ecx, 1
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 1ch
                 and     eax, 7
@@ -6417,6 +6571,4 @@ L36e41:         in      al, 61h
 ctrl_break_interrupt: iretd
                 db      0
 _TEXT           ENDS
-_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
-_DATA           ENDS
                 END

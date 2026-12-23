@@ -17,16 +17,16 @@
 
 #define PM_INT_STUB_BYTES 11
 
-extern unsigned g_pm_bios_selector;
-extern long g_pm_color_text_selector;
-extern long g_pm_mono_text_selector;
-extern long g_pm_graphics_selector;
-extern unsigned g_pm_real_memory_selector;
-extern unsigned char g_pm_int_stub_code[PM_INT_STUB_BYTES];     /* sti; call far cs:[0]; iret, after the address to call */
-extern unsigned g_pm_int_stub_selector;
-extern unsigned g_pm_int_stub_offset;
-extern unsigned g_pm_int_stub_real_segment;
-extern unsigned g_pm_int_stub_real_offset;
+unsigned g_pm_bios_selector;
+long g_pm_color_text_selector;
+long g_pm_mono_text_selector;
+long g_pm_graphics_selector;
+unsigned g_pm_real_memory_selector;
+unsigned char g_pm_int_stub_code[PM_INT_STUB_BYTES] = {0, 0, 0, 0, 0xfb, 0x2e, 0xff, 0x1e, 0, 0, 0xcf};     /* sti; call far cs:[0]; iret, after the address to call */
+unsigned g_pm_int_stub_selector;
+unsigned g_pm_int_stub_offset;
+unsigned g_pm_int_stub_real_segment;
+unsigned g_pm_int_stub_real_offset;
 
 void *crt_memset(void *to, int value, unsigned bytes);
 

@@ -113,101 +113,156 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   g_fvd_movie_colors:BYTE
-                EXTRN   g_fvd_flood_queue:BYTE
-                EXTRN   g_fvd_fixed_colors:BYTE
-                EXTRN   g_fvd_movie_color_end:BYTE
-                EXTRN   g_fvd_pass_color_end:BYTE
-                EXTRN   g_fvd_fixed_color_end:BYTE
-                EXTRN   g_fvd_fixed_color_count:BYTE
-                EXTRN   g_fvd_movie_color_first:BYTE
-                EXTRN   g_fvd_movie_color_count:BYTE
-                EXTRN   g_fvd_fixed_color_first:BYTE
-                EXTRN   g_fvd_palette_rgb555:BYTE
-                EXTRN   g_fvd_luma_row_skip:BYTE
-                EXTRN   g_fvd_colour_row_skip:BYTE
-                EXTRN   g_fvd_screen_row_skip:BYTE
-                EXTRN   g_fvd_screen_line_gap:BYTE
-                EXTRN   g_fvd_screen_pixel_bytes:BYTE
-                EXTRN   g_fvd_block_screen_bytes:BYTE
-                EXTRN   g_fvf_blitter_index:BYTE
-                EXTRN   g_fvd_grey_base:BYTE
-                EXTRN   g_fvf_bank_switch:BYTE
-                EXTRN   g_fvd_block_screen_width:BYTE
-                EXTRN   g_fvf_pitch:BYTE
-                EXTRN   g_fvd_split_block_bytes:BYTE
-                EXTRN   g_fvd_block_lines:BYTE
-                EXTRN   g_fvd_movie_line_bytes:BYTE
-                EXTRN   g_fvd_banked:BYTE
-                EXTRN   g_fvd_status_row_skip:BYTE
-                EXTRN   g_fvd_movie_blocks_wide:BYTE
-                EXTRN   g_fvd_split_row:BYTE
-                EXTRN   g_fvd_split_row_pos:BYTE
-                EXTRN   g_fvd_screen_offset:BYTE
-                EXTRN   g_fvd_bank_count:BYTE
-                EXTRN   g_fvd_plan_offset:BYTE
-                EXTRN   g_fvd_plan_rows_left:BYTE
-                EXTRN   g_fvd_plan_line_rest:BYTE
-                EXTRN   g_fvd_banks_left:BYTE
-                EXTRN   g_fvd_block_index:BYTE
-                EXTRN   g_fvd_bank_plan:BYTE
-                EXTRN   g_fvd_bank_plan_head_bytes:BYTE
-                EXTRN   g_fvd_bank_plan_head_lines:BYTE
-                EXTRN   g_fvd_bank_plan_rows:BYTE
-                EXTRN   g_fvd_bank_plan_tail_lines:BYTE
-                EXTRN   g_fvd_bank_plan_tail_bytes:BYTE
-                EXTRN   g_fvd_bank_plan_next:BYTE
-                EXTRN   g_fvd_bank_plan_next_head_bytes:BYTE
-                EXTRN   g_fvd_bank_plan_next_head_lines:BYTE
-                EXTRN   g_fvd_blit_bank:BYTE
-                EXTRN   g_fvd_blit_rows_left:BYTE
-                EXTRN   g_fvd_blit_columns_left:BYTE
-                EXTRN   g_fvd_plane_count:BYTE
-                EXTRN   g_fvd_luma_blocks_wide:BYTE
-                EXTRN   g_fvd_colour_blocks_high:BYTE
-                EXTRN   g_fvd_colour_blocks_wide:BYTE
-                EXTRN   g_fvd_op_byte_a:BYTE
-                EXTRN   g_fvd_component_count:BYTE
-                EXTRN   g_fvd_component:BYTE
-                EXTRN   g_fvd_colour_status_base:BYTE
-                EXTRN   g_fvd_colour_dest_selector:BYTE
-                EXTRN   g_fvd_colour_source_selector:BYTE
-                EXTRN   g_fvd_block_table_end:BYTE
-                EXTRN   g_fvd_op_byte_b:BYTE
-                EXTRN   g_fvd_luma_page:BYTE
-                EXTRN   g_fvd_colour_page:BYTE
-                EXTRN   g_fvd_block_number:BYTE
-                EXTRN   g_fvf_luma_offsets:BYTE
-                EXTRN   g_fvf_block_table:BYTE
-                EXTRN   g_fvd_brightness:BYTE
-                EXTRN   g_fvf_block_status:BYTE
-                EXTRN   g_fvd_colour_block_status:BYTE
-                EXTRN   g_svga16_mode_info:BYTE
-                EXTRN   g_svga16_window_function:BYTE
-                EXTRN   g_svga16_window_function_segment:BYTE
-                EXTRN   g_vesa_win_a_usable:BYTE
-                EXTRN   g_vesa_win_b_usable:BYTE
-                EXTRN   g_vesa_gran_shift:BYTE
-                EXTRN   g_fvd_block_rows:BYTE
-                EXTRN   g_fvd_plane_height:BYTE
-                EXTRN   g_fvd_plane_width:BYTE
-                EXTRN   g_fvd_movie_width:BYTE
-                EXTRN   g_fvd_colour_width:BYTE
-                EXTRN   g_fvd_line_bytes:BYTE
-                EXTRN   g_fvd_luma_blocks_high:BYTE
-                EXTRN   g_fvf_bytes_per_pixel:BYTE
                 EXTRN   g_fvf:BYTE
-                EXTRN   g_fvf_blitters:BYTE
-                EXTRN   g_fvf_opcode_table:BYTE
-                EXTRN   switchdataD_001868d0:BYTE
-                EXTRN   switchdataD_00186910:BYTE
 
 EXTRN g_fvf_16bit:DWORD
 EXTRN g_fvf_ring:DWORD
 EXTRN g_fvf_ring_write:DWORD
 EXTRN g_fvf_ring_free:DWORD
 
-DGROUP          GROUP   _DATA
+DGROUP          GROUP   _DATA, _BSS
+_TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
+_TEXT           ENDS
+
+;; The module's own variables, in the original's order.  (Before the code: WASM then finds every short branch.)
+_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
+                PUBLIC  g_fvd_movie_colors, g_fvd_flood_queue, g_fvd_fixed_colors, g_fvd_movie_color_end
+                PUBLIC  g_fvd_pass_color_end, g_fvd_fixed_color_end, g_fvd_fixed_color_count, g_fvd_movie_color_first
+                PUBLIC  g_fvd_movie_color_count, g_fvd_fixed_color_first, g_fvd_palette_rgb555, g_fvd_luma_row_skip
+                PUBLIC  g_fvd_colour_row_skip, g_fvd_screen_row_skip, g_fvd_screen_line_gap, g_fvd_screen_pixel_bytes
+                PUBLIC  g_fvd_block_screen_bytes, g_fvf_blitter_index, g_fvd_grey_base, g_fvf_bank_switch
+                PUBLIC  g_fvd_block_screen_width, g_fvf_pitch, g_fvd_split_block_bytes, g_fvd_block_lines
+                PUBLIC  g_fvd_movie_line_bytes, g_fvd_banked, g_fvd_status_row_skip, g_fvd_movie_blocks_wide
+                PUBLIC  g_fvd_split_row, g_fvd_split_row_pos, g_fvd_screen_offset, g_fvd_bank_count
+                PUBLIC  g_fvd_plan_offset, g_fvd_plan_rows_left, g_fvd_plan_line_rest, g_fvd_banks_left
+                PUBLIC  g_fvd_block_index, g_fvd_bank_plan, g_fvd_bank_plan_head_bytes, g_fvd_bank_plan_head_lines
+                PUBLIC  g_fvd_bank_plan_rows, g_fvd_bank_plan_tail_lines, g_fvd_bank_plan_tail_bytes, g_fvd_bank_plan_next
+                PUBLIC  g_fvd_bank_plan_next_head_bytes, g_fvd_bank_plan_next_head_lines, g_fvd_blit_bank, g_fvd_blit_rows_left
+                PUBLIC  g_fvd_blit_columns_left, g_fvf_blitters, g_fvd_plane_count, g_fvd_luma_blocks_wide
+                PUBLIC  g_fvd_colour_blocks_high, g_fvd_colour_blocks_wide, g_fvd_op_byte_a, g_fvd_component_count
+                PUBLIC  g_fvd_component, g_fvd_colour_status_base, g_fvd_colour_dest_selector, g_fvd_colour_source_selector
+                PUBLIC  g_fvd_block_table_end, g_fvd_op_byte_b, g_fvd_luma_page, g_fvd_colour_page
+                PUBLIC  g_fvd_block_number, g_fvf_luma_offsets, g_fvf_block_table, g_fvd_brightness
+                PUBLIC  g_fvf_block_status, g_fvd_colour_block_status, g_fvf_opcode_table, g_fvd_block_ops
+                PUBLIC  g_fvd_fill_ops, g_svga16_mode_info, g_svga16_window_function, g_svga16_window_function_segment
+                PUBLIC  g_vesa_win_a_usable, g_vesa_win_b_usable, g_vesa_gran_shift, g_fvd_block_rows
+                PUBLIC  g_fvd_plane_height, g_fvd_plane_width, g_fvd_movie_width, g_fvd_colour_width
+                PUBLIC  g_fvd_line_bytes, g_fvd_luma_blocks_high, g_fvf_bytes_per_pixel
+                ALIGN   4
+g_fvd_movie_colors dd      0
+g_fvd_flood_queue dd      0
+g_fvd_fixed_colors dd      0
+g_fvd_movie_color_end dd      0
+g_fvd_pass_color_end dd      0
+g_fvd_fixed_color_end dd      0
+g_fvd_fixed_color_count dd      0
+g_fvd_movie_color_first dd      0
+g_fvd_movie_color_count dd      0
+g_fvd_fixed_color_first dd      0
+g_fvd_palette_rgb555 db      520 dup (0)
+g_fvd_luma_row_skip dd      0
+g_fvd_colour_row_skip dd      0
+g_fvd_screen_row_skip dd      0
+g_fvd_screen_line_gap dd      0
+g_fvd_screen_pixel_bytes dd      0
+g_fvd_block_screen_bytes dd      0
+g_fvf_blitter_index dd      0
+g_fvd_grey_base dd      0
+g_fvf_bank_switch dd      0
+g_fvd_block_screen_width dd      0
+g_fvf_pitch     dd      0
+g_fvd_split_block_bytes dd      0
+g_fvd_block_lines dw      0
+g_fvd_movie_line_bytes dw      0
+g_fvd_banked    dw      0
+g_fvd_status_row_skip dw      0
+g_fvd_movie_blocks_wide dd      90909000h
+                ALIGN   4
+g_fvd_split_row_pos dd      0
+g_fvd_screen_offset dd      0
+g_fvd_bank_count dw      0
+g_fvd_plan_offset dw      0
+g_fvd_plan_rows_left dw      0
+g_fvd_plan_line_rest dw      0
+g_fvd_banks_left dw      0
+g_fvd_block_index dw      0
+g_fvd_bank_plan dw      0
+g_fvd_bank_plan_head_bytes dw      0
+g_fvd_bank_plan_head_lines dw      0
+g_fvd_bank_plan_rows dw      0
+g_fvd_bank_plan_tail_lines dw      0
+g_fvd_bank_plan_tail_bytes dw      0
+g_fvd_bank_plan_next dw      0
+g_fvd_bank_plan_next_head_bytes dw      0
+g_fvd_bank_plan_next_head_lines db      80 dup (0)
+g_fvd_blit_bank db      0
+g_fvd_blit_rows_left db      0
+g_fvd_blit_columns_left dw      9000h
+g_fvf_blitters  dd      offset fvf_blit_clut8, offset fvf_blit_rgb15, offset fvf_blit_bgr15, offset fvf_blit_rgb16
+                dd      offset fvf_blit_bgr16, offset fvf_blit_rgb24, offset fvf_blit_bgr24
+                dd      0
+                dd      offset fvf_blit_clut8_half, offset fvf_blit_rgb15_half, offset fvf_blit_bgr15_half, offset fvf_blit_rgb16_half
+                dd      offset fvf_blit_bgr16_half, offset fvf_blit_rgb24_half, offset fvf_blit_bgr24_half
+                dd      0
+                dd      offset fvf_blit_grey_clut8, offset fvf_blit_grey15, offset fvf_blit_grey15, offset fvf_blit_grey16
+                dd      offset fvf_blit_grey16, offset fvf_blit_grey24, offset fvf_blit_grey24
+                dd      0
+                dd      offset fvf_blit_grey_clut8_half, offset fvf_blit_grey15_half, offset fvf_blit_grey15_half, offset fvf_blit_grey16_half
+                dd      offset fvf_blit_grey16_half, offset fvf_blit_grey24_half, offset fvf_blit_grey24_half
+                dd      0, 0, 0, 0
+g_fvd_plane_count db      0
+g_fvd_luma_blocks_wide db      0
+g_fvd_colour_blocks_high db      0
+g_fvd_colour_blocks_wide db      0
+g_fvd_op_byte_a dd      90909000h
+g_fvd_component_count dw      0
+g_fvd_component dw      0
+g_fvd_colour_status_base dw      0
+g_fvd_colour_dest_selector dw      0
+g_fvd_colour_source_selector dd      90900000h
+g_fvd_block_table_end dd      0
+g_fvd_op_byte_b dd      0
+g_fvd_luma_page dd      0
+g_fvd_colour_page dd      0
+                ALIGN   4
+g_fvd_brightness db      512 dup (0)
+g_fvf_block_status db      80 dup (0)
+                ALIGN   4
+g_fvf_opcode_table dd      offset Le5b09, offset Le5812, offset Le590f, offset Le5a0c
+                dd      offset Le5c06, offset Le5ca2, offset Le5d88, offset Le5ddd
+g_fvd_block_ops dd      offset Le76d3, offset Le5dea, offset Le6179, offset Le6508
+                dd      offset Le6897, offset Le6c26, offset Le6fb5, offset Le7344
+                dd      0, 0, 0, 0
+                dd      offset fvf_decode_runs
+                dd      0, 0
+                dd      offset fvf_decode_plane_end
+g_fvd_fill_ops dd      offset Le7d66, offset Le7a93, offset Le7b84, offset Le7c75
+                dd      offset Le7e57, offset Le7eab, offset Le7ef9
+                ALIGN   4
+g_svga16_mode_info db      60 dup (0)
+g_svga16_window_function dw      0
+g_svga16_window_function_segment dw      0
+g_vesa_win_a_usable db      0
+g_vesa_win_b_usable db      0
+g_vesa_gran_shift db      3 dup (0)
+                ALIGN   4
+g_fvd_block_rows dd      0
+g_fvd_plane_height dw      0
+g_fvd_plane_width dw      0
+g_fvd_movie_width dw      0
+g_fvd_colour_width dw      0
+g_fvd_line_bytes dw      0
+g_fvd_luma_blocks_high db      0
+g_fvf_bytes_per_pixel db      1, 2, 2, 2, 2, 3, 3, 0, 0, 0, 0, 0, 0
+_DATA           ENDS
+_BSS            SEGMENT DWORD PUBLIC USE32 'BSS'
+g_fvd_split_row db      16384 dup (?)
+g_fvd_block_number db      24000 dup (?)
+g_fvf_luma_offsets db      24000 dup (?)
+g_fvf_block_table db      32768 dup (?)
+g_fvd_colour_block_status db      5920 dup (?)
+_BSS            ENDS
+
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  fvd_update_palette
@@ -2627,7 +2682,7 @@ Le5804:         mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
                 jmp     dword ptr [ebx*4+g_fvf_opcode_table]
-                add     edx, 3
+Le5812:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2681,7 +2736,7 @@ Le5804:         mov     ebx, dword ptr [edx]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                add     edx, 3
+Le590f:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2735,7 +2790,7 @@ Le5804:         mov     ebx, dword ptr [edx]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                add     edx, 3
+Le5a0c:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2789,7 +2844,7 @@ Le5804:         mov     ebx, dword ptr [edx]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                add     edx, 3
+Le5b09:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2843,7 +2898,7 @@ Le5804:         mov     ebx, dword ptr [edx]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                shr     ecx, 3
+Le5c06:         shr     ecx, 3
                 and     ecx, 1fh
                 inc     edx
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
@@ -2876,7 +2931,7 @@ Le5c44:         mov     al, byte ptr [g_fvd_plane_count]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                mov_r8  bl, cl
+Le5ca2:         mov_r8  bl, cl
                 shr     bl, 4
                 db      0fh,83h   ; jae 0xe5d1f
                 dd      Le5d1f-$-4
@@ -2924,7 +2979,7 @@ Le5d2a:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                inc     edx
+Le5d88:         inc     edx
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
@@ -2944,11 +2999,11 @@ Le5d2a:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-                mov_r   ebx, ecx
+Le5ddd:         mov_r   ebx, ecx
                 and     ebx, 78h
                 shr     ebx, 1
-                jmp     dword ptr [ebx+switchdataD_001868d0]
-                add     edx, 4
+                jmp     dword ptr [ebx+g_fvd_block_ops]
+Le5dea:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -3144,7 +3199,7 @@ Le5e14:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le6179:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -3340,7 +3395,7 @@ Le61a3:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le6508:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -3536,7 +3591,7 @@ Le6532:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le6897:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -3732,7 +3787,7 @@ Le68c1:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le6c26:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -3928,7 +3983,7 @@ Le6c50:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le6fb5:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -4124,7 +4179,7 @@ Le6fdf:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le7344:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -4320,7 +4375,7 @@ Le736e:         and     ecx, 3fffh
                 mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
-                add     edx, 4
+Le76d3:         add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
@@ -4527,8 +4582,8 @@ Le7a7b:         sub     edi, 10h
                 mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
-                jmp     dword ptr [ebx*4+switchdataD_00186910]
-                add     edx, 3
+                jmp     dword ptr [ebx*4+g_fvd_fill_ops]
+Le7a93:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4580,7 +4635,7 @@ Le7a7b:         sub     edi, 10h
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
-                add     edx, 3
+Le7b84:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4632,7 +4687,7 @@ Le7a7b:         sub     edi, 10h
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
-                add     edx, 3
+Le7c75:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4684,7 +4739,7 @@ Le7a7b:         sub     edi, 10h
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
-                add     edx, 3
+Le7d66:         add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4736,7 +4791,7 @@ Le7a7b:         sub     edi, 10h
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
-                inc     edx
+Le7e57:         inc     edx
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     al, byte ptr [ebx+g_fvf_block_status]
                 or      al, byte ptr [g_fvd_plane_count]
@@ -4751,7 +4806,7 @@ Le7a7b:         sub     edi, 10h
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[esi+3c0h], eax
                 jmp     Le7f3d
-                inc     edx
+Le7eab:         inc     edx
                 shr     ecx, 3
                 and     ecx, 1fh
                 movsx   ebx, word ptr [ecx+g_fvd_brightness]
@@ -4767,7 +4822,7 @@ Le7a7b:         sub     edi, 10h
                 mov     dword ptr es:[ebp+3c0h], eax
                 db      0e9h   ; jmp 0xe7f3d
                 dd      Le7f3d-$-4
-                inc     edx
+Le7ef9:         inc     edx
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
@@ -5679,6 +5734,4 @@ pcm_done:
     ret
 
 _TEXT           ENDS
-_DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
-_DATA           ENDS
                 END

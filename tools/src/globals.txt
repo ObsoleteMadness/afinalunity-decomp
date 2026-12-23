@@ -507,7 +507,7 @@
 16cf48 g_pm_color_text_selector ?   # [dec] selector of 0xb8000
 16cf4c g_pm_mono_text_selector ?   # [dec] selector of 0xb0000
 16cf50 g_pm_graphics_selector ?   # [dec] selector of 0xa0000
-16cf54 g_pm_int_stub_code ?   # [dec] 11 bytes of real-mode code copied to the stub
+16cf54 g_pm_int_stub_code char[11] # [dec] 11 bytes of real-mode code copied to the stub
 16cf60 g_pm_int_stub_selector ?   # [dec] real-mode stub of the callback routines
 16cf64 g_pm_real_memory_selector ?   # [dec] selector of the first megabyte
 16cf68 g_pm_saved_ds ?   # [dec] data selector kept by PM_saveDS

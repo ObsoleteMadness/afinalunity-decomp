@@ -9,6 +9,7 @@
 #include "platform.h"
 #include "types.h"
 #include "trace.h"
+#include "classes.h"
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
 extern byte g_palette;  /**< DOS 0x20f6e8 */
@@ -31,8 +32,6 @@ extern unsigned char g_palette, g_palette_c0_g, g_palette_c0_b, g_palette_c172_r
 /** Shield display mode compared with 7 in shields_update. [inf] (DOS 0x167744) */
 extern int g_ui_mode;  /**< DOS 0x167744 */
 
-/** Tail of Ship3D: only the shield-active flag at +0x710 is named so far. */
-struct ShipShieldFlag { char pad[0x710]; char active; };
 
 int   crt_rand(void);
 class T3DANIM;
@@ -42,39 +41,38 @@ struct Object3D;
 void  texture_bind_animation(Object3D *object, AnimTexture *texture, const char *name);
 int   texture_anim_step(AnimTexture *texture);
 void  texture_anim_free(AnimTexture *texture);
-struct Vec3i { int x, y, z; };
-void  texture_angles_to_point(unsigned *out, Vec3i pos, int x, int y, int z);
+void  texture_angles_to_point(unsigned *out, Vec3f from, Vec3f to);
 void  units_control_audio(const char *name, int a, int b, unsigned char c, int d);
 int   shiploop_get_sound_volume(void);
 struct CombatShip;
 void  camera_request(CombatShip *ship, int a, unsigned flags);
 void  palette_write(void *p, int a, int b);
-void  vec_to_renderer(int obj, void *pos);
-void  object_set_angles(int obj, unsigned a, unsigned b, unsigned c);
-void  object_draw(int obj);
+void  vec_to_renderer(Object3D *obj, void *pos);
+void  object_set_angles(Object3D *obj, unsigned a, unsigned b, unsigned c);
+void  object_draw(Object3D *obj);
 void  vec_from_angles(float *out, float a, unsigned b, unsigned c);
 
 /** @brief Creates the shield bubble on @p ship for side @p side when none is showing.  [dec] 0x93642
  *  @param ship the Ship3D; @param pos the hit position; @param side the shield side index. */
-void shields_start(CombatShip *ship, void *pos, int side)
+void shields_start(CombatShip *ship, float *pos, int side)
 {
-  int sys;
+  SHIPUNIT *sys;
 
-  if (*(int *)((char *)ship + 0x70c) != 0 && !((ShipShieldFlag *)ship)->active) {
-    *(unsigned char *)((char *)ship + 0x28) = *(unsigned char *)((char *)ship + 0x28) | 8;
-    sys = *(int *)((char *)ship + 0x564);
-    *(float *)((char *)(*(int *)((char *)ship + 0x70c)) + 4) = *(float *)((char *)ship + 300);
-    *(float *)((char *)(*(int *)((char *)ship + 0x70c)) + 8) = *(float *)((char *)ship + 0x130);
-    *(float *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xc) = *(float *)((char *)ship + 0x134);
-    if (0 < *(int *)((char *)(*(int *)((char *)sys + 0x20) + side * 0x9c) + 0x30)) {
-      *(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) = (int)texture_anim_create((T3DANIM *)(int *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x2c), "SHIELD");
-      if (*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) == 0) {
+  if (ship->shield_bubble != 0 && !ship->shield_shown) {
+    ship->flags |= 8;
+    sys = ship->systems;
+    ship->shield_bubble->position[0] = ship->position[0];
+    ship->shield_bubble->position[1] = ship->position[1];
+    ship->shield_bubble->position[2] = ship->position[2];
+    if (0 < sys->units[side].power) {
+      ship->shield_bubble->animation = texture_anim_create(ship->shield_bubble->source, "SHIELD");
+      if (ship->shield_bubble->animation == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {
         units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_sound_volume());
-        camera_request(ship, 3, *(int *)((char *)ship + 200) | 0x8000);
-        texture_bind_animation((Object3D *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0), (AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30), "SHIELD.LBM");
-        if ((*(int *)((char *)ship + 0x15) >> 0x18) == 2) if (crt_rand() < 0x4000) {
+        camera_request(ship, 3, ship->view_flags | 0x8000);
+        texture_bind_animation(ship->shield_bubble->object, ship->shield_bubble->animation, "SHIELD.LBM");
+        if (ship->ship_class == 2) if (crt_rand() < 0x4000) {
           g_palette = 0x20;
           g_palette_c0_g = 0x10;
           g_palette_c0_b = 0x10;
@@ -84,9 +82,9 @@ void shields_start(CombatShip *ship, void *pos, int side)
           palette_write(&g_palette, 1, 0);
           palette_write(&g_palette, 1, 0xac);
         }
-        *(int *)((*(int *)((*(int *)((char *)ship + 0x70c)) + 0x2c)) + 0x10) = 0;
-        *(int *)((*(int *)((char *)ship + 0x70c)) + 0x1c) = (int)pos;
-        *((char *)ship + 0x710) = 1;
+        ship->shield_bubble->source->frame = 0;
+        ship->shield_bubble->hit_position = (Vec3f *)pos;
+        ship->shield_shown = 1;
       }
     }
   }
@@ -98,30 +96,30 @@ void shields_update(CombatShip *ship)
 {
   float v[3];
   unsigned abc[3];
-  Vec3i q;
+  Vec3f q;
   int dummy;
 
-  q.x = *(int *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x1c);
-  q.y = *(int *)((char *)(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x1c)) + 4);
-  q.z = *(int *)((char *)(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x1c)) + 8);
-  texture_angles_to_point(abc, q, *(int *)((char *)ship + 300), *(int *)((char *)ship + 0x130), *(int *)((char *)ship + 0x134));
+  q.x = ship->shield_bubble->hit_position->x;
+  q.y = ship->shield_bubble->hit_position->y;
+  q.z = ship->shield_bubble->hit_position->z;
+  texture_angles_to_point(abc, q, *(Vec3f *)ship->position);
   abc[2] = abc[2] & 0x3fff;
   abc[1] = abc[1] & 0x3fff;
   abc[0] = abc[0] & 0x3fff;
-  vec_to_renderer(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xb0), (char *)ship + 300);
-  object_set_angles(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xb0), abc[0], abc[1], abc[2]);
-  dummy = *(int *)((char *)(*(int *)((char *)(*(int *)((char *)ship + 0xc4)) + 0x18)) + 8) + 0x10;
-  vec_from_angles(v, *(float *)((char *)ship + 0x2c), abc[0], abc[1]);
-  *(float *)((char *)*(int *)((char *)ship + 0x70c) + 4) = v[0] + *(float *)((char *)ship + 300);
-  *(float *)((char *)*(int *)((char *)ship + 0x70c) + 8) = v[1] + *(float *)((char *)ship + 0x130);
-  *(float *)(*(int *)((char *)ship + 0x70c) + 0xc) = v[2] + *(float *)((char *)ship + 0x134);
-  vec_to_renderer(*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0), (char *)*(int *)((char *)ship + 0x70c) + 4);
-  if (texture_anim_step((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30)) == 0) {
-    texture_anim_free((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30));
-    *(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) = 0;
-    *((char *)ship + 0x710) = 0;
+  vec_to_renderer(ship->shield_bubble->object, ship->position);
+  object_set_angles(ship->shield_bubble->object, abc[0], abc[1], abc[2]);
+  dummy = (int)ship->model->lods->model->centre;
+  vec_from_angles(v, ship->radius, abc[0], abc[1]);
+  ship->shield_bubble->position[0] = v[0] + ship->position[0];
+  ship->shield_bubble->position[1] = v[1] + ship->position[1];
+  ship->shield_bubble->position[2] = v[2] + ship->position[2];
+  vec_to_renderer(ship->shield_bubble->object, ship->shield_bubble->position);
+  if (texture_anim_step(ship->shield_bubble->animation) == 0) {
+    texture_anim_free(ship->shield_bubble->animation);
+    ship->shield_bubble->animation = 0;
+    ship->shield_shown = 0;
   } else if (g_ui_mode == 7) {
-    object_draw(*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0));
+    object_draw(ship->shield_bubble->object);
   }
   return;
 }

@@ -508,23 +508,23 @@ int space_run_combat(void)
   if (g_difficulty != g_last_difficulty) {
     switch (g_difficulty) {
       case DIFFICULTY_EASY:
-        *((char *)g_space_env + 0x75) = 1;
+        g_space_env->delegate_on = 1;
         break;
       case DIFFICULTY_NORMAL:
-        *((char *)g_space_env + 0x75) = 0;
+        g_space_env->delegate_on = 0;
         break;
       case DIFFICULTY_HARD:
-        *((char *)g_space_env + 0x75) = 0;
+        g_space_env->delegate_on = 0;
         break;
       default:
         break;
     }
     g_last_difficulty = g_difficulty;
   }
-  if (g_space_env != 0 && *(*(int * *)&g_space_env) == 0) {
-    mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
+  if (g_space_env != 0 && g_space_env->open == 0) {
+    mech_space_toggle_button(g_space_env->toggles);
   }
-  if (*((char *)g_space_env + 0x75) != '\0') {
+  if (g_space_env->delegate_on != (signed char)0) {
     if (g_combat_state != 0 && g_combat_state->ship_count > 1) {
       for (i = 1; i < g_combat_state->ship_count; i++) {
         if ((!(g_combat_state->ships[i]->flags & 0x8000000)) ? 1 : 0) {
@@ -532,16 +532,16 @@ int space_run_combat(void)
         }
       }
       if (other_ships != 0) {
-        int panel;
+        Gauge *panel;
 
         fx_raise_shields_full();
         g_weapons_armed = 0;
         anim_toggle_weapons();
         anim_sliders_full();
-        panel = *(int *)((*(int * *)&g_space_env)[10] + 0xe3c);
-        *(int *)(panel + 4) = 100;
-        panel = *(int *)((*(int * *)&g_space_env)[10] + 0xe90);
-        *(int *)(panel + 4) = 100;
+        panel = (Gauge *)g_space_env->panels[1].items[43].widget;
+        panel->value = 100;
+        panel = (Gauge *)g_space_env->panels[1].items[44].widget;
+        panel->value = 100;
         if (g_alert_level != 4) {
           fx_set_alert_level_quiet(4);
         }
@@ -566,8 +566,8 @@ int space_run_combat(void)
   scanner_queue_ship_texts();
   camera_reset_view();
   camera_cut_to(g_combat_state->player,0);
-  if (g_space_env != 0 && *(*(int * *)&g_space_env) == 0) {
-    mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
+  if (g_space_env != 0 && g_space_env->open == 0) {
+    mech_space_toggle_button(g_space_env->toggles);
   }
   anim_set_weapons(g_weapons_armed);
   anim_set_shields(g_shields_raised);
@@ -605,7 +605,7 @@ SpcEnv * space_environment_create(void)
     sttng_fatal_error(0,"Error: Couldn\'t create space combat environment!\n",config_error_exit_code());
   }
   env->open = 1;
-  env->unused_a8 = 0xcf;
+  env->signature = SPACE_ENV_SIGNATURE;
   env->art = 0;
   env->pictures = 0;
   env->tabs = 0;
@@ -631,15 +631,15 @@ bool space_environment_destroy(void)
   if (g_space_env == 0) {
     return 0;
   }
-  if (*(unsigned char *)((*(int * *)&g_space_env) + 0x2a) != 0xcf) {
+  if (g_space_env->signature != SPACE_ENV_SIGNATURE) {
     mono_print("%s\n","Space structure seems corrupt.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x198);
     sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
   }
-  if (*(*(int * *)&g_space_env) == 0) {
+  if (g_space_env->open == 0) {
     space_combat_close();
   }
-  *(byte *)((*(int * *)&g_space_env) + 0x2a) = 0;
+  g_space_env->signature = 0;
   mem_free((int)g_space_env,"..\\space\\space.cpp",0x19f);
   g_space_env = 0;
   return 1;
@@ -653,7 +653,7 @@ bool space_combat_close(void)
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
+  mem_free((int)g_space_env->labels[0].text,"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -684,25 +684,25 @@ bool space_combat_close(void)
   weapons_free_torpedoes();
   scanner_messages_free();
   fx_free_alert_levels();
-  if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x18) != 0) {
-    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x18)));
+  if (g_space_env->sounds[6] != 0) {
+    sound_free_sample((DosSample *)g_space_env->sounds[6]);
   }
-  if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x14) != 0) {
-    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x14)));
+  if (g_space_env->sounds[5] != 0) {
+    sound_free_sample((DosSample *)g_space_env->sounds[5]);
   }
-  if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x10) != 0) {
-    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x10)));
+  if (g_space_env->sounds[4] != 0) {
+    sound_free_sample((DosSample *)g_space_env->sounds[4]);
   }
-  if (*(int *)(*(int * *)&g_space_env)[0x29] != 0) {
-    sound_free_sample((DosSample *)(*(ListNode * *)(*(int * *)&g_space_env)[0x29]));
+  if (g_space_env->sounds[0] != 0) {
+    sound_free_sample((DosSample *)g_space_env->sounds[0]);
   }
-  *(int *)((*(int * *)&g_space_env)[0x29] + 0x18) = 0;
-  *(int *)((*(int * *)&g_space_env)[0x29] + 0x14) = 0;
-  *(int *)((*(int * *)&g_space_env)[0x29] + 0x10) = 0;
-  *(int *)(*(int * *)&g_space_env)[0x29] = 0;
-  *(int *)((*(int * *)&g_space_env)[0x29] + 0xc) = 0;
+  g_space_env->sounds[6] = 0;
+  g_space_env->sounds[5] = 0;
+  g_space_env->sounds[4] = 0;
+  g_space_env->sounds[0] = 0;
+  g_space_env->sounds[3] = 0;
   dbgmenu_tools_memory_sanity_check();
-  mem_free((*(int * *)&g_space_env)[0x29],"..\\space\\space.cpp",0x206);
+  mem_free((int)g_space_env->sounds,"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
     mem_free(((HelmPages *)g_space_env)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
@@ -714,7 +714,7 @@ bool space_combat_close(void)
   g_space_flags &= 0xf7;
   g_space_flags &= 0xfb;
   g_ai_active = 0;
-  *(*(int * *)&g_space_env) = 1;
+  g_space_env->open = 1;
   g_space_target_id = 0xffffffff;
   mono_print("SPACE COMBAT REDUCED.\n");
   return 1;
@@ -729,7 +729,7 @@ bool space_combat_open(void)
   bridge_cleanup_sprites(1);
   audio_init_stub();
   key_enable_held();
-  if ((g_space_env == 0) || ((*(unsigned char *)((*(int * *)&g_space_env) + 0x2a) & 0xff) != 0xcf)) {
+  if ((g_space_env == 0) || (g_space_env->signature != SPACE_ENV_SIGNATURE)) {
     mono_print("%s\n","Not a valid environment pointer!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);
     sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
@@ -743,7 +743,7 @@ bool space_combat_open(void)
   help_setup_viewport();
   light_set_ambient(0.55f);
   spcutil_load_bitmaps();
-  if ((*(int * *)&g_space_env)[3] == 0) {
+  if (g_space_env->art == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Initialization failed! Program is aborted.", "..\\space\\space.cpp",600);
     lib3d_shutdown();
     mono_print("%s\n","Combat initialization failed!\n");
@@ -752,19 +752,19 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  (*(int * *)&g_space_env)[0x29] = (int)mem_alloc(0x1c,"DosSample","..\\space\\space.cpp",0x274);
-  if ((*(int * *)&g_space_env)[0x29] == 0) {
+  g_space_env->sounds = (void **)mem_alloc(0x1c,"DosSample","..\\space\\space.cpp",0x274);
+  if (g_space_env->sounds == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
     sttng_fatal_error(0,"Couldn\'t create a table of sound pointers",config_error_exit_code());
   }
-  *(int *)((*(int * *)&g_space_env)[0x29] + 4) = g_sound_click;
-  *(int *)((*(int * *)&g_space_env)[0x29] + 8) = g_sound_select;
-  *(int *)((*(int * *)&g_space_env)[0x29] + 0xc) = g_sound_button;
-  *(int * *)(*(int * *)&g_space_env)[0x29] = sound_load_sample("beep1.mac",0,0);
-  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x10) = sound_load_sample("photonto.mac",0,0);
-  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x14) = sound_load_sample("klingon1.mac",0,0);
-  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x18) = sound_load_sample("computer.mac",0,0);
+  g_space_env->sounds[1] = (void *)g_sound_click;
+  g_space_env->sounds[2] = (void *)g_sound_select;
+  g_space_env->sounds[3] = (void *)g_sound_button;
+  g_space_env->sounds[0] = sound_load_sample("beep1.mac",0,0);
+  g_space_env->sounds[4] = sound_load_sample("photonto.mac",0,0);
+  g_space_env->sounds[5] = sound_load_sample("klingon1.mac",0,0);
+  g_space_env->sounds[6] = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | 4;
   g_space_view_scale = 0;
   g_space_init_mode = 3;
@@ -798,7 +798,7 @@ bool space_combat_open(void)
   weapons_shield_gauges_update(1);
   weapons_torpedo_gauges_update(1);
   g_space_flags = g_space_flags | 4;
-  *(*(int * *)&g_space_env) = 0;
+  g_space_env->open = 0;
   help_reset_bindings();
   help_load_options();
   g_shields_raised_full = 0;
@@ -1009,7 +1009,7 @@ void space_load_block(int file)
   crt_fread(&g_shields_raised,1,1,(void *)file);
   crt_fread(skipped_byte,1,1,(void *)file);
   crt_fread(skipped_byte,1,1,(void *)file);
-  crt_fread((*(int * *)&g_space_env) + 0x1d,1,1,(void *)file);
+  crt_fread(&g_space_env->full_view,1,1,(void *)file);
   crt_fread(&g_alert_level,4,1,(void *)file);
   fx_set_alert_level(g_alert_level);
   crt_fread(&marker,4,1,(void *)file);
@@ -1049,8 +1049,8 @@ void space_load_block(int file)
     default:
       break;
     }
-    if (*(*(int * *)&g_space_env) == 0) {
-      mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
+    if (g_space_env->open == 0) {
+      mech_space_toggle_button(g_space_env->toggles);
     }
   }
   g_countdown_deadline = 0;

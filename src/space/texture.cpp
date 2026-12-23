@@ -600,7 +600,7 @@ void texture_grid_draw(void)
   }
   texture_draw_tactical_grid(ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
-    texture_grid_place_ships(ships,count);
+    texture_grid_place_ships((CombatShip **)ships,count);
     texture_grid_plot_ships((TacticalMark **)ships,count);
     texture_grid_plot_torpedoes();
   }
@@ -644,7 +644,7 @@ void texture_draw_tactical_grid(void *view, int scene)
   frame.line_count = 0;
   frame.depth_inset = 0;
   frame.depth_row = 0;
-  texture_grid_erase_ships((int)view,scene);
+  texture_grid_erase_ships((CombatShip **)view,scene);
   cpputils_fill_rect(0x51,0x1c,0x111,0xdc,0x82);
   while (g_tactical_grid[frame.line_count].y != 0) {
     screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x82);
@@ -759,7 +759,7 @@ struct TacticalMark {
  *  size or rejected by texture_ship_is_cloaked is hidden (+0x7a4 = 0); otherwise its marker rectangle (+0x71c..+0x728) is set and
  *  it is shown only when that lies inside the grid area.
  *  @note DOS VA 0x89c4b [asm]. */
-void texture_grid_place_ships(char **ships, unsigned int count)
+void texture_grid_place_ships(CombatShip **ships, unsigned int count)
 {
   int depth_px;
   int height_px;
@@ -781,9 +781,9 @@ void texture_grid_place_ships(char **ships, unsigned int count)
   unsigned int i;
 
   for (i = 0; i < count; i++) {
-    dx = *(float *)(ships[i] + 0x12c) - g_grid_previous_position.x;
-    dy = *(float *)(ships[i] + 0x130) - g_grid_previous_position.y;
-    dz = *(float *)(ships[i] + 0x134) - g_grid_previous_position.z;
+    dx = ships[i]->position[0] - g_grid_previous_position.x;
+    dy = ships[i]->position[1] - g_grid_previous_position.y;
+    dz = ships[i]->position[2] - g_grid_previous_position.z;
     grid = &g_grid_view;
     half = grid->size >> 1;
     scale_x = grid->scale_x;
@@ -791,9 +791,9 @@ void texture_grid_place_ships(char **ships, unsigned int count)
     scale_height = grid->scale_height;
     scale_height2 = grid->scale_height2;
     if (half < TEXTURE_FABS(dz) || half < TEXTURE_FABS(dx) || half < TEXTURE_FABS(dy)) {
-      ships[i][0x7a4] = 0;
-    } else if (texture_ship_is_cloaked((CombatShip *)ships[i])) {
-      ships[i][0x7a4] = 0;
+      ships[i]->marker_visible = 0;
+    } else if (texture_ship_is_cloaked(ships[i])) {
+      ships[i]->marker_visible = 0;
     } else {
       depth_px = (half + dz) / scale_depth;
       height_px = dy / scale_height;
@@ -803,15 +803,15 @@ void texture_grid_place_ships(char **ships, unsigned int count)
       right = x_px + height_px + 0x8d;
       top = 0xf2 - (height2_px + depth_px);
       bottom = 0xf2 - height2_px;
-      *(int *)(ships[i] + 0x71c) = left;
-      *(int *)(ships[i] + 0x724) = right;
-      *(int *)(ships[i] + 0x720) = top;
-      *(int *)(ships[i] + 0x728) = bottom;
+      ships[i]->marker_x = left;
+      ships[i]->unused_724 = right;
+      ships[i]->marker_y = top;
+      ships[i]->marker_ground_y = bottom;
       if (left < 0xc || left > 0x133 || top < 0x1e || 0x120 - g_grid_view.icon_size * 2 < top ||
           bottom < 0x1e || bottom > 0x120 || bottom - g_grid_view.icon_size * 2 < top)
-        ships[i][0x7a4] = 0;
+        ships[i]->marker_visible = 0;
       else
-        ships[i][0x7a4] = 1;
+        ships[i]->marker_visible = 1;
     }
   }
 }
@@ -873,7 +873,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
 
 /** @brief Erases ship icon markers on the tactical grid for all visible ships.
  *  @note [asm] DOS VA 0x8a4a4, 315 bytes. */
-void texture_grid_erase_ships(int ships, uint count)
+void texture_grid_erase_ships(CombatShip **ships, uint count)
 {
   uint idx;
   int icon_sz;
@@ -882,12 +882,12 @@ void texture_grid_erase_ships(int ships, uint count)
   icon_sz = g_tex_ship_list;
   half_sz = g_tex_ship_list >> 1;
   for (idx = 0; idx < count; idx++) {
-    if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x7a4) != (signed char)'\0') {
-      if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x711) != (signed char)'\0') {
-        screen_draw_vline(*(int *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
-        cpputils_fill_rect(*(int *)(*(int *)(idx * 4 + ships) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, 0x82);
+    if ((signed char)ships[idx]->marker_visible != (signed char)'\0') {
+      if ((signed char)ships[idx]->marker_drawn != (signed char)'\0') {
+        screen_draw_vline(ships[idx]->marker_x, ships[idx]->marker_y + g_tex_ship_list, ships[idx]->marker_ground_y, 0x82);
+        cpputils_fill_rect(ships[idx]->marker_x - g_tex_ship_list, ships[idx]->marker_y - g_tex_ship_list, ships[idx]->marker_x + g_tex_ship_list, ships[idx]->marker_y + g_tex_ship_list, 0x82);
       }
-      *(byte *)(*(int *)(idx * 4 + ships) + 0x711) = 0;
+      ships[idx]->marker_drawn = 0;
     }
   }
 }
@@ -905,7 +905,7 @@ void texture_grid_zoom_out(void)
   if (g_grid_view.detail > 4) {
     if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
-      texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -943,7 +943,7 @@ void texture_grid_zoom_in(void)
   if (g_grid_view.detail < 0x40) {
     if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
-      texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
+      texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -1206,7 +1206,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
 #undef TACTICAL_HEADING_COORD
 
 extern int g_grid_dots[100];          /**< DOS 0x210f28: each torpedo's dot on the grid as x << 16 | y, 0 = none */
-extern char *g_torpedoes;              /**< DOS 0x210e98: 100 torpedo records of 0x58 bytes (byte +1 active, position +0x24) */
+extern TorpedoFlight *g_torpedoes;              /**< DOS 0x210e98: 100 torpedo records of 0x58 bytes (byte +1 active, position +0x24) */
 
 /** Plot the active torpedoes as dots on the tactical grid: erase each old dot (colour 0x82), then draw (0xa4) and
  *  remember the new one when the torpedo is within the grid and its dot inside the grid area.
@@ -1240,10 +1240,10 @@ void texture_grid_plot_torpedoes(void)
   do {
     if (g_grid_dots[i] != 0)
       screen_put_pixel(g_grid_dots[i] >> 16, g_grid_dots[i] & 0xffff, 0x82);
-    if (*(i * 0x58 + g_torpedoes + 1) != (char)0) {
-      dx = *(float *)(i * 0x58 + g_torpedoes + 0x24) - g_grid_previous_position.x;
-      dy = *(float *)(i * 0x58 + g_torpedoes + 0x28) - g_grid_previous_position.y;
-      dz = *(float *)(i * 0x58 + g_torpedoes + 0x2c) - g_grid_previous_position.z;
+    if ((signed char)g_torpedoes[i].active != (signed char)0) {
+      dx = g_torpedoes[i].position[0] - g_grid_previous_position.x;
+      dy = g_torpedoes[i].position[1] - g_grid_previous_position.y;
+      dz = g_torpedoes[i].position[2] - g_grid_previous_position.z;
       if (half < TEXTURE_FABS(dz) || half < TEXTURE_FABS(dx) || half < TEXTURE_FABS(dy)) {
         g_grid_dots[i] = 0;
         continue;

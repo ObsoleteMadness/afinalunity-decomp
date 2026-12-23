@@ -24,7 +24,8 @@ extern char *g_text_dorsal_fore;  /**< DOS 0x167f3c */
 #pragma pack(1)
 struct ScannerMessages {
   char text[15][51];
-  char reserved_2fd[7];
+  char reserved_2fd[3];
+  int scroll_tick;                  /* +0x300: when the next line is shown */
   int next;                         /* +0x304: line written next */
   int first;                        /* +0x308: oldest line */
 };
@@ -97,7 +98,7 @@ extern byte g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
 extern byte g_scanner_dorsal_label;  /**< DOS 0xfc77a */
 
 /** Message queue buffer ('MsgQ', 0x2184 bytes). [dec] (DOS 0x211370) */
-extern int g_scanner_msg_queue;  /**< DOS 0x211370 */
+extern ScannerMessages *g_scanner_msg_queue;  /**< DOS 0x211370 */
 
 /** Bit set of scanner flags (scanner_set_flag / scanner_clear_flag). [dec] (DOS 0x21137c) */
 extern int g_scanner_flags;  /**< DOS 0x21137c */
@@ -361,7 +362,7 @@ void scanner_draw_shields(void)
 void scanner_messages_create(void)
 
 {
-  g_scanner_msg_queue = (int)(mem_alloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
+  g_scanner_msg_queue = (ScannerMessages *)mem_alloc(11 * sizeof(ScannerMessages),"MsgQ","..\\space\\scanner.cpp",0x3d6);
   memset(g_scanner_msg_queue,0,4);
   return;
 }
@@ -371,7 +372,7 @@ void scanner_messages_create(void)
 void scanner_messages_free(void)
 
 {
-  mem_free(g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
+  mem_free((int)g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
   g_scanner_msg_queue = 0;
   return;
 }
@@ -385,7 +386,7 @@ void scanner_add_message(int ship,char *text)
     scanner_messages_create();
   }
   if ((g_scanner_flags & 1 << ship) == 0) {
-    log = (ScannerMessages *)(g_scanner_msg_queue + ship * 0x30c);
+    log = &g_scanner_msg_queue[ship];
     crt_strncpy(log->text[log->next],text,0x32);
     ++log->next;
     if (log->next >= 15) {
@@ -417,14 +418,14 @@ void scanner_draw_messages(int ship_index)
 
 {
   int wait;
-  int queue;
+  ScannerMessages *queue;
   int previous;
   int before_previous;
 
   if (g_scanner_msg_queue != 0) {
-    queue = g_scanner_msg_queue + ship_index * 0x30c;
-    previous = *(int *)(queue + 0x308) + -1;
-    before_previous = *(int *)(queue + 0x308) + -2;
+    queue = &g_scanner_msg_queue[ship_index];
+    previous = queue->first - 1;
+    before_previous = queue->first - 2;
     if (previous < 0) {
       previous += 0xf;
     }
@@ -433,35 +434,35 @@ void scanner_draw_messages(int ship_index)
     }
     screen_mark_dirty(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
-    if (*(signed char *)(*(int *)(queue + 0x308) * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1d0,(const char *)(*(int *)(queue + 0x308) * 0x33 + queue));
+    if (queue->text[queue->first][0] != (char)0) {
+      screen_draw_string(0x82,0x1d0,queue->text[queue->first]);
     }
-    if (*(signed char *)(previous * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1c4,(const char *)(previous * 0x33 + queue));
+    if (queue->text[previous][0] != (char)0) {
+      screen_draw_string(0x82,0x1c4,queue->text[previous]);
     }
-    if (*(signed char *)(before_previous * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1b8,(const char *)(before_previous * 0x33 + queue));
+    if (queue->text[before_previous][0] != (char)0) {
+      screen_draw_string(0x82,0x1b8,queue->text[before_previous]);
     }
-    if ((int)(*(int *)(queue + 0x300) - g_game_clock) > 0) {
-      wait = *(int *)(queue + 0x300) - g_game_clock;
+    if ((int)(queue->scroll_tick - g_game_clock) > 0) {
+      wait = queue->scroll_tick - g_game_clock;
     }
     else {
-      wait = -(*(int *)(queue + 0x300) - g_game_clock);
+      wait = -(queue->scroll_tick - g_game_clock);
     }
     if (0x8868 < wait) {
-      *(int *)(queue + 0x300) = g_game_clock;
+      queue->scroll_tick = g_game_clock;
     }
-    if ((int)g_game_clock > *(int *)(queue + 0x300)) {
-      *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 1;
-      if (((*(int *)(queue + 0x308) == 0xf) && (*(int *)(queue + 0x304) == 0)) || (*(int *)(queue + 0x308) == *(int *)(queue + 0x304))) {
-        *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + -1;
-        if (*(int *)(queue + 0x308) < 0) {
-          *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 0xf;
+    if ((int)g_game_clock > queue->scroll_tick) {
+      queue->first = queue->first + 1;
+      if (((queue->first == 0xf) && (queue->next == 0)) || (queue->first == queue->next)) {
+        queue->first = queue->first - 1;
+        if (queue->first < 0) {
+          queue->first = queue->first + 0xf;
         }
       }
-      *(int *)(queue + 0x300) = g_game_clock + 0x48;
-      if (*(int *)(queue + 0x308) >= 0xf) {
-        *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + -0xf;
+      queue->scroll_tick = g_game_clock + 0x48;
+      if (queue->first >= 0xf) {
+        queue->first = queue->first - 0xf;
       }
     }
   }

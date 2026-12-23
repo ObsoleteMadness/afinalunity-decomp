@@ -3556,13 +3556,13 @@ void texture_grid_draw(void);
 void texture_draw_tactical_grid(void *view, int scene);
 #endif
 #ifndef NOPROTO_texture_grid_place_ships
-void texture_grid_place_ships(char **ships, unsigned int count);
+void texture_grid_place_ships(CombatShip **ships, unsigned int count);
 #endif
 #ifndef NOPROTO_texture_grid_plot_ships
 void texture_grid_plot_ships(TacticalMark **ships, uint count);
 #endif
 #ifndef NOPROTO_texture_grid_erase_ships
-void texture_grid_erase_ships(int ships, uint count);
+void texture_grid_erase_ships(CombatShip **ships, uint count);
 #endif
 #ifndef NOPROTO_texture_grid_zoom_out
 void texture_grid_zoom_out(void);
@@ -3589,7 +3589,6 @@ void texture_grid_plot_torpedoes(void);
 void texture_move_billboard(ShipBillboard *board);
 #endif
 #ifndef NOPROTO_texture_angles_to_point
-struct Vec3f { float x, y, z; };   /* a point or vector, passed by value */
 void texture_angles_to_point(uint *angles, Vec3f from, Vec3f to);
 #endif
 #ifndef NOPROTO_texture_turn_towards
@@ -4072,7 +4071,7 @@ void weapons_gauge_init_tenths(Gauge *gauge, int unit);
 void weapons_torpedo_gauges_update(int init);
 #endif
 #ifndef NOPROTO_weapons_torpedo_find_target
-CombatShip *weapons_torpedo_find_target(char *torpedo);
+CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo);
 #endif
 #ifndef NOPROTO_weapons_torpedo_launcher_for
 int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target);

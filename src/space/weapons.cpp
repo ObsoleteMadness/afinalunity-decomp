@@ -46,7 +46,7 @@ extern int g_frame_seconds;  /**< DOS 0x210e00 */
 extern int g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Weapons state block (0x2260 bytes, allocated once). [dec] (DOS 0x210e98) */
-extern int g_torpedoes;  /**< DOS 0x210e98 */
+extern TorpedoFlight *g_torpedoes;  /**< DOS 0x210e98 */
 
 /** Float threshold of the converted value in weapons_fire_torpedo. [inf] (DOS 0xfbc73) */
 extern byte g_weapons_cloak_threshold;  /**< DOS 0xfbc73 */
@@ -384,13 +384,13 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (int)(util_alloc_zeroed_b((size_t)0x2260,"..\\space\\weapons.cpp",0x166));
+  g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_b(100 * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
   if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
     sttng_fatal_error(0,"Torpedo creation failed.\n",config_error_exit_code());
   }
-  memset(g_torpedoes,0,0x2260);
+  memset(g_torpedoes,0,100 * sizeof(TorpedoFlight));
   return;
 }
 
@@ -464,28 +464,6 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
   return;
 }
 
-/** Active flight record shared by the torpedo pool. */
-struct TorpedoFlight {
-  char lock_on;
-  char active;
-  char reserved_02[6];
-  int launch_offset;
-  unsigned int frame_index;
-  unsigned int frame_count;
-  int flight_range;
-  unsigned int launch_tick;
-  unsigned int impact_tick;
-  unsigned int expiry_tick;
-  float position[3];
-  char reserved_30[12];
-  unsigned int yaw;
-  unsigned int pitch;
-  unsigned int roll;
-  AnimTexture *animation;
-  CombatShip *firing_ship;
-  CombatShip *target_ship;
-  Object3D *weapon_model;
-};
 
 /** Bits of CombatShip::flags that a torpedo launch reads or sets. */
 enum FiringShipFlag {
@@ -601,11 +579,11 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               }
               g_torpedo_count += 1;
               for (slot = 0; slot < 100; slot++) {
-                if ((*(TorpedoFlight **)&g_torpedoes)[slot].active == (char)0) {
+                if (g_torpedoes[slot].active == (char)0) {
                   break;
                 }
               }
-              torpedo = &((TorpedoFlight *)g_torpedoes)[slot];
+              torpedo = &g_torpedoes[slot];
               torpedo->lock_on = target_lock;
               torpedo->active = 1;
               torpedo->firing_ship = ship;
@@ -736,9 +714,9 @@ void weapons_torpedoes_update(void)
   seen = 0;
   step = 0;
   do {
-    if ((signed char)(*(TorpedoFlight **)&g_torpedoes)[slot].active != (signed char)0) {
+    if ((signed char)g_torpedoes[slot].active != (signed char)0) {
       seen++;
-      torpedo = &(*(TorpedoFlight **)&g_torpedoes)[slot];
+      torpedo = &g_torpedoes[slot];
       if ((int)torpedo->launch_tick <= (int)g_game_clock) {
         offset[0] = torpedo->position[0];
         offset[1] = torpedo->position[1];
@@ -840,7 +818,7 @@ void weapons_torpedoes_update(void)
                 if (range > torpedo->target_ship->radius * *(float *)&g_weapons_range_scale) {
                   if (g_weapons_armed && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
                     if (g_weapons_armed) {
-                      found = weapons_torpedo_find_target((char *)torpedo);
+                      found = weapons_torpedo_find_target(torpedo);
                       if (found != 0) {
                         torpedo->target_ship = found;
                       }
@@ -968,7 +946,7 @@ void weapons_torpedo_gauges_update(int init)
  *  @return the ship, or 0.
  *  @note DOS VA 0x87185 [asm].
  *  @note DOS VA 0x87185, 267 bytes. */
-CombatShip *weapons_torpedo_find_target(char *torpedo)
+CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
 {
   CombatShip *ship;
   int dpitch;
@@ -979,14 +957,14 @@ CombatShip *weapons_torpedo_find_target(char *torpedo)
   for (i = 0; i < g_combat_state->ship_count; i++) {
     ship = g_combat_state->ships[i];
     if (ship->ship_class != SHIP_ENTERPRISE) {
-      texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->position, *(Vec3f *)(torpedo + 0x24));
-      dyaw = bearing[0] - *(int *)(torpedo + 0x3c);
-      dpitch = bearing[1] - *(int *)(torpedo + 0x40);
+      texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->position, *(Vec3f *)torpedo->position);
+      dyaw = bearing[0] - torpedo->yaw;
+      dpitch = bearing[1] - torpedo->pitch;
       dyaw &= 0x3fff;
       dpitch &= 0x3fff;
       if (dyaw < 0x564 || dyaw > 0x3b4c) {
         if (dpitch < 0x564 || dpitch > 0x3b4c) {
-          if (*(int *)(*(int *)(torpedo + 0x4c) + 0x1c) == 2)
+          if (torpedo->firing_ship->slot == 2)
             sound_cue_play(0x26, 0);
           return ship;
         }
@@ -1023,13 +1001,13 @@ void weapons_torpedoes_cancel_for(CombatShip *ship)
   int i;
 
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)g_torpedoes)[i];
+    torpedo = &g_torpedoes[i];
     if (torpedo->firing_ship == ship)
       torpedo->active = 0;
   }
   g_torpedo_count = 0;
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)g_torpedoes)[i];
+    torpedo = &g_torpedoes[i];
     if (torpedo->active != (char)0)
       g_torpedo_count++;
   }

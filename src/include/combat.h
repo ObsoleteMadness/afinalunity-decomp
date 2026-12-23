@@ -16,6 +16,9 @@ struct CombatShip;
 struct EngineeringUnit;
 
 
+/** A point or vector, passed by value. */
+struct Vec3f { float x, y, z; };
+
 /** An animated texture bound to a material ("ANIMTEXTURE"). */
 struct AnimTexture {   /* 0x20 bytes */
     T3DANIM *source;               /**< +0x00 the frames */
@@ -138,7 +141,8 @@ struct ShipBillboard {
     unsigned char reserved_02[2];
     float position[3];             /**< +0x04 */
     float velocity[3];             /**< +0x10 */
-    int reserved_1c[3];
+    Vec3f *hit_position;    /**< +0x1c where the hit on a shield came from */
+    int reserved_20[2];
     int appear_tick;               /**< +0x28 */
     T3DANIM *source;               /**< +0x2c the frames */
     AnimTexture *animation;        /**< +0x30 */
@@ -253,6 +257,29 @@ struct CombatShip {   /* 0x7ec bytes */
     int reserved_7d8[3];
     int morph_step;                /**< +0x7e4 0 to 6 */
     int morph_tick;                /**< +0x7e8 */
+};
+
+/** Active flight record shared by the torpedo pool. */
+struct TorpedoFlight {
+  char lock_on;
+  char active;
+  char reserved_02[6];
+  int launch_offset;
+  unsigned int frame_index;
+  unsigned int frame_count;
+  int flight_range;
+  unsigned int launch_tick;
+  unsigned int impact_tick;
+  unsigned int expiry_tick;
+  float position[3];
+  char reserved_30[12];
+  unsigned int yaw;
+  unsigned int pitch;
+  unsigned int roll;
+  AnimTexture *animation;
+  CombatShip *firing_ship;
+  CombatShip *target_ship;
+  Object3D *weapon_model;
 };
 
 /** The battle (g_combat_state). */

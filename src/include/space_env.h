@@ -29,9 +29,11 @@ public:
     PanelCheckbox *checkboxes;     /**< +0x9c */
     PanelTextButton *text_buttons; /**< +0xa0 the seven lines of the menu */
     void **sounds;                 /**< +0xa4 */
-    byte unused_a8;               /**< +0xa8 */
+    byte signature;                /**< +0xa8 SPACE_ENV_SIGNATURE while the record is valid */
     byte reserved_a9[3];
 };
+/** SpcEnv::signature of a valid record. */
+#define SPACE_ENV_SIGNATURE 0xcf
 #pragma pack()
 extern SpcEnv *g_space_env;   /**< DOS 0x1896a4 */
 #endif

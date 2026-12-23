@@ -12,6 +12,8 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
   `lib/win.cpp` includes `colors.h` and `cues.h` only for the register choice in `mono_debug_init`.
 - **`sounds_load_ambient_track` is game code** (`lib/sounds_opt.cpp`), although it lies in `lib/`; the figures have always counted it so.
 - **No class hierarchy with virtual functions in `object.cpp`:** the evidence is in `include/object.h`.
+- **Played in DOSBox** (full build): boot movie, bridge, computer, star map, engineering, combat, pause, saving and loading; the original was run beside it for the star map.
+  Not played: the transporter, plotting a course by hand, the system view, the credits.
 - **Unknown fields:** 92 `reserved_NN` and 85 `unused_NN` are left. Their values in the game's files are noted where they say something.
 
 ## 2026-12-23, seventh round: structs, macros, literals

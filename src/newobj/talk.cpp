@@ -14,9 +14,9 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "speech_window.h"
-extern void *g_recent_voice_file_a;  /**< DOS 0x1683b4 */
-extern void *g_recent_voice_file_b;  /**< DOS 0x1683b8 */
-extern void *g_recent_voice_file_c;  /**< DOS 0x1683bc */
+extern void *g_latest_voice_file;  /**< DOS 0x1683b4 */
+extern void *g_previous_voice_file;  /**< DOS 0x1683b8 */
+extern void *g_oldest_voice_file;  /**< DOS 0x1683bc */
 
 /** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] (DOS 0x2115c0) */
 extern Object *g_action_object;  /**< DOS 0x2115c0 */
@@ -47,7 +47,7 @@ struct StockFailEntry {
 /**
  * @brief Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null.
  * @note [asm] DOS VA 0xafc64
- */
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void Object::show_line(char *text, void *voice)
 {
   if (IS_CLEAR(this->flags.packed, 0x20)) {
@@ -256,10 +256,10 @@ byte * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int s
     else {
       sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, subgroup, (speaker_id <= 9) ? speaker_id : 0xff, line_id);
     }
-    dst = (char *)g_recent_voice_file_c;
-    g_recent_voice_file_c = g_recent_voice_file_b;
-    g_recent_voice_file_b = g_recent_voice_file_a;
-    g_recent_voice_file_a = dst;
+    dst = (char *)g_oldest_voice_file;
+    g_oldest_voice_file = g_previous_voice_file;
+    g_previous_voice_file = g_latest_voice_file;
+    g_latest_voice_file = dst;
     strcpy(dst, g_vac_filename);
     return (byte *)g_vac_filename;
   }

@@ -7,7 +7,6 @@
 #define NOPROTO_f1_help_screen
 #define NOPROTO_help_draw_screen
 #define NOPROTO_help_draw_bindings
-#define NOPROTO_help_run_flight_preview
 #define NOPROTO_help_draw_binding_row
 #define NOPROTO_help_bottom_buttons
 #define NOPROTO_help_option_switches

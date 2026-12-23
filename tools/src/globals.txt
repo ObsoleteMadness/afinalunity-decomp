@@ -40,7 +40,7 @@
 21170c g_svga_chipset_name   char*   # [asm] name of the chipset svga_select_bank_switch 0xb3248 chose ("Vesa", "TRIDENT", ...); trek/platform/dos/svgabank.c
 211708 g_svga_bank_fn        void*   # [asm] bank-switch routine svga_select_bank_switch chose (fvfcodec.asm 0xe8190-0xe83ec)
 168a4e g_svga_bank_step      short   # [asm] chipset bank step (Trident/Oak 8, Cirrus/Weitek 1) [inf meaning]
-168a4c g_svga_bank_step_b    short   # [asm] second bank step (Trident 8, Cirrus 1, Weitek 0) [inf meaning]
+168a4c g_svga_second_window_step    short   # [asm] second bank step (Trident 8, Cirrus 1, Weitek 0) [inf meaning]
 186970 g_vesa_no_winfunc     short   # [asm] 1: VBE mode has no window function, svga_bank_vesa uses int 10h 4F05h
 18692c g_vesa_winfunc        ulong   # [asm] VBE window function (real-mode far pointer) copied from the mode info
 211742 g_vesa_mode_info      VbeModeInfo # [asm] VBE 4F01h mode info block (0x6d bytes copied), vesa_get_mode_info 0xb350b
@@ -148,9 +148,9 @@
 24df84 g_base_r              uchar[256] # [asm] palette as given to palette_set
 24e084 g_base_g              uchar[256] # [asm]
 24e184 g_base_b              uchar[256] # [asm]
-23c584 g_r15                 ushort[256] # [asm] channel -> 5:5:5 part
-245d84 g_g15                 ushort[256] # [asm]
-245b84 g_b15                 ushort[256] # [asm]
+23c584 g_red_to_rgb15                 ushort[256] # [asm] channel -> 5:5:5 part
+245d84 g_green_to_rgb15                 ushort[256] # [asm]
+245b84 g_blue_to_rgb15                 ushort[256] # [asm]
 23db84 g_inverse             uchar[32768] # [asm] 5:5:5 -> palette index
 23d984 g_pal_hicolour        ushort[256] # [asm]
 245f84 g_shade_tables        ushort[16384] # [asm] [64][256]
@@ -873,3 +873,32 @@ fc22c g_escape_set_speed_loss ?   # [dec]
 20feb2 g_cursor_cur_height ?   # [dec]
 210e18 g_space_page ?   # [dec] The page of the tactical screen that is shown (SpacePage).
 210e94 g_torpedo_spread ?   # [dec] Spread of the torpedoes, 0x2e units a degree; the page shows it / 0x2e.
+2369ec g_part_texture_coords ?   # [dec]
+2369e0 g_part_vertex_light ?   # [dec]
+2369d8 g_part_colour_source ?   # [dec]
+2369cc g_part_vertex_normals ?   # [dec]
+20f6ea g_palette_first_blue ?   # [dec]
+20f6e9 g_palette_first_green ?   # [dec]
+20f6eb g_palette_second_colour ?   # [dec]
+20f8ec g_palette_shield_red ?   # [dec]
+20f8ed g_palette_shield_green ?   # [dec]
+20f8ee g_palette_shield_blue ?   # [dec]
+167768 g_axis_x ?   # [dec]
+167774 g_axis_z ?   # [dec]
+167750 g_camera_axis_x ?   # [dec]
+16775c g_camera_axis_z ?   # [dec]
+1683b4 g_latest_voice_file ?   # [dec]
+1683b8 g_previous_voice_file ?   # [dec]
+1683bc g_oldest_voice_file ?   # [dec]
+210928 g_bridge_beep_sample ?   # [dec]
+210938 g_bridge_level_sample ?   # [dec]
+210a3c g_transporter_preview_sprite ?   # [dec]
+159dc0 g_text_sector_aligned_with_federation ?   # [dec]
+159dc4 g_text_sector_aligned_with_romulans ?   # [dec]
+159dcc g_text_sector_in_z_tarnis_nebula ?   # [dec]
+159ea4 g_text_gas_supergiant_with_water ?   # [dec]
+103198 g_text_drive_with_care ?   # [dec]
+103194 g_text_subspace_distortion_danger ?   # [dec]
+103278 g_text_status_fully_operational ?   # [dec]
+1032a8 g_text_outpost_destroyed_by_aliens ?   # [dec]
+1896a8 g_player_systems ?   # [dec] The Enterprise's engineering systems.

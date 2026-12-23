@@ -32,7 +32,7 @@ class SCRIPT;
 int resmgr_load(char *name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
 void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
-void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
+void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void  mem_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
 void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
@@ -602,7 +602,7 @@ void converse_load_situation(Conversation *conv, int first)
                 size = sizeof(ResponseRecord);
                 ResponseRecord *record = (ResponseRecord *)p;
                 if (conv->situation_count <= situation) {
-                    sit = (ConvSituation *)util_alloc_zeroed_b((situation + 1) * sizeof(ConvSituation), CONVERSE_FILE, 0x284);
+                    sit = (ConvSituation *)util_alloc_zeroed_array((situation + 1) * sizeof(ConvSituation), CONVERSE_FILE, 0x284);
                     for (int i = 0; i <= situation; ++i) {
                         sit[i].response_count = 0;
                         sit[i].states = 0;
@@ -617,7 +617,7 @@ void converse_load_situation(Conversation *conv, int first)
                 }
                 sit = &conv->situations[situation];
                 if (record->id >= sit->response_count) {
-                    signed char *states = (signed char *)util_alloc_zeroed_b(record->id + 1, CONVERSE_FILE, 0x298);
+                    signed char *states = (signed char *)util_alloc_zeroed_array(record->id + 1, CONVERSE_FILE, 0x298);
                     memset(states, 0, record->id + 1);
                     if (sit->states != 0) {
                         memcpy(states, sit->states, sit->response_count);
@@ -630,7 +630,7 @@ void converse_load_situation(Conversation *conv, int first)
                     sit->states[record->id] = record->state;
                 Response *response = (Response *)util_alloc_zeroed(sizeof(Response), CONVERSE_FILE, 0x2a6);
                 response->id = record->id;
-                response->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x2a8);
+                response->text = (char *)util_alloc_zeroed_array(strlen(record->text) + 1, CONVERSE_FILE, 0x2a8);
                 strcpy(response->text, record->text);
                 response->voice = record->voice;
                 response->who = 0;
@@ -718,7 +718,7 @@ void converse_load_situation(Conversation *conv, int first)
                     size = NEXT_SHORT(p);
                     TextRecord *record = (TextRecord *)p;
                     ConvText *text = (ConvText *)util_alloc_zeroed(sizeof(ConvText), CONVERSE_FILE, 0x315);
-                    text->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x316);
+                    text->text = (char *)util_alloc_zeroed_array(strlen(record->text) + 1, CONVERSE_FILE, 0x316);
                     strcpy(text->text, record->text);
                     text->voice = record->voice;
                     text->next = 0;

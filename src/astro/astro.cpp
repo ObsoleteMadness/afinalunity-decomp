@@ -10,7 +10,7 @@
 
 
 /** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
-#define ScreenPoint_array_construct crt_wcpp_2_dtor_array
+#define ScreenPoint_array_destroy crt_wcpp_2_dtor_array
 
 
 
@@ -80,138 +80,43 @@
  *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
 
 #define NOPROTO_astro_load_state
-#define NOPROTO_sound_open_stream
-#define NOPROTO_astro_destroy_points8
-#define NOPROTO_astro_destroy_points3
 #define NOPROTO_astro_coord_pair_destroy_in_place
 #define NOPROTO_astro_coord_pair_init_defaults
 #define NOPROTO_astro_default_view_scale
 #define NOPROTO_astro_course_default_flag
 #define NOPROTO_astro_box_destructor
 #define NOPROTO_astro_coord_pair_destructor
-#define NOPROTO_astro_free_resource
 #define NOPROTO_saveio_aststat
 #define NOPROTO_voice_play
-#define NOPROTO_astro_update_max_warp
 #define NOPROTO_astro_open
 #define NOPROTO_astro_set_impulse_only
 #define NOPROTO_astro_idle_tick
-#define NOPROTO_astro_tab_clicked
 #define NOPROTO_astro_draw_screen_tabs
 #define NOPROTO_astro_draw_tab_image
-#define NOPROTO_astro_rotate_clicked
-#define NOPROTO_astro_cursor_moved
-#define NOPROTO_astro_cursor_moved
-#define NOPROTO_astro_cursor_next_x
-#define NOPROTO_astro_cursor_prev_x
-#define NOPROTO_astro_cursor_next_y
-#define NOPROTO_astro_cursor_prev_y
-#define NOPROTO_astro_cursor_next_z
-#define NOPROTO_astro_cursor_prev_z
 #define NOPROTO_astro_redraw_space_cells
-#define NOPROTO_astro_map_clicked
-#define NOPROTO_astro_map_clicked
 #define NOPROTO_astro_result_space
 #define NOPROTO_astro_result_sector
 #define NOPROTO_astro_result_system
-#define NOPROTO_astro_close_course_panel
-#define NOPROTO_astro_close_course_panel
-#define NOPROTO_astro_sensor_entry
-#define NOPROTO_astro_sensor_entry
-#define NOPROTO_astro_plot_course
-#define NOPROTO_astro_plot_course
 #define NOPROTO_astro_toggle_warp_impulse
-#define NOPROTO_astro_display_clicked
-#define NOPROTO_astro_draw_speed
-#define NOPROTO_astro_draw_speed
 #define NOPROTO_astro_speed_window_draw
-#define NOPROTO_astro_speed_up
-#define NOPROTO_astro_speed_up
-#define NOPROTO_astro_speed_down
-#define NOPROTO_astro_speed_down
 #define NOPROTO_astro_can_engage
 #define NOPROTO_astro_can_engage
-#define NOPROTO_astro_engage
 #define NOPROTO_astro_engage_pressed
 #define NOPROTO_astro_stop_pressed
-#define NOPROTO_astro_open_course_panel
-#define NOPROTO_astro_open_course_panel
-#define NOPROTO_astro_open_display_panel
-#define NOPROTO_astro_open_display_panel
-#define NOPROTO_astro_create_windows
-#define NOPROTO_astro_create_windows
-#define NOPROTO_astro_open_resources
-#define NOPROTO_astro_close_resources
-#define NOPROTO_astro_close_resources
 #define NOPROTO_astro_run
 #define NOPROTO_astro_run
 #define NOPROTO_astro_sector_name
 #define NOPROTO_astro_sector_name
-#define NOPROTO_astro_selection_to_cursor
-#define NOPROTO_astro_selection_to_cursor
-#define NOPROTO_astro_selection_position
-#define NOPROTO_astro_this_sector_aligned
-#define NOPROTO_astro_draw_info_panel
-#define NOPROTO_astro_find_at_point
-#define NOPROTO_astro_find_at_point
-#define NOPROTO_astro_selection_kind
-#define NOPROTO_astro_selection_kind
-#define NOPROTO_astro_update_distance
-#define NOPROTO_astro_update_distance
-#define NOPROTO_astro_get_zero_constant
-#define NOPROTO_astro_update_travel_time
-#define NOPROTO_astro_update_travel_time
-#define NOPROTO_astro_cell_offset
-#define NOPROTO_astro_point_key
-#define NOPROTO_astro_point_key
-#define NOPROTO_astro_draw_planet_image
-#define NOPROTO_astro_draw_cursor_cube
-#define NOPROTO_astro_draw_cursor_cube
-#define NOPROTO_astro_draw_distance_line
-#define NOPROTO_astro_draw_distance_line
-#define NOPROTO_astro_compare_sector_depth
 #define NOPROTO_astro_draw_sector_cursor
 #define NOPROTO_astro_draw_sector_view
-#define NOPROTO_astro_unscanned_star_system
-#define NOPROTO_astro_draw_system_view
-#define NOPROTO_astro_draw_station_panel
-#define NOPROTO_astro_draw_station_panel
-#define NOPROTO_astro_draw_course_line
-#define NOPROTO_astro_draw_course_line
-#define NOPROTO_astro_draw_space_map
-#define NOPROTO_astro_draw_space_map
 #define NOPROTO_astro_redraw_sector_grid
-#define NOPROTO_astro_box_of
-#define NOPROTO_astro_box_of
-#define NOPROTO_astro_place_kind
-#define NOPROTO_astro_place_kind
-#define NOPROTO_astro_place_size
-#define NOPROTO_astro_place_size
-#define NOPROTO_astro_place_picture
-#define NOPROTO_astro_place_picture
-#define NOPROTO_astro_draw_cursor_cell
-#define NOPROTO_astro_draw_cursor_cell
-#define NOPROTO_astro_draw_ship_cell
-#define NOPROTO_astro_draw_ship_cell
-#define NOPROTO_astro_asteroid_belt
-#define NOPROTO_astro_location_name
-#define NOPROTO_astro_allegiance_shown
-#define NOPROTO_astro_build_space_boxes
-#define NOPROTO_astro_build_sector_boxes
 #define NOPROTO_astro_build_system_boxes
-#define NOPROTO_astro_box_at
-#define NOPROTO_astro_box_at
 #define NOPROTO_astro_set_ship_place
 #define NOPROTO_astro_set_ship_place
-#define NOPROTO_astro_ship_text
-#define NOPROTO_astro_limit_speed
-#define NOPROTO_astro_limit_speed
 #define NOPROTO_astro_journey_tick
 #define NOPROTO_astro_journey_tick
-#define NOPROTO_astro_set_moving
 #define NOPROTO_astro_reset_status
 #define NOPROTO_astro_origin_kind
-#define NOPROTO_astro_set_static_position
 #define NOPROTO_astro_pick_remark
 #define NOPROTO_astro_pick_remark
 #define NOPROTO_astro_mark_body
@@ -254,7 +159,6 @@ void screen_draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 
 #define NOPROTO_astgrid_project
 #define NOPROTO_astgrid_project_with_depth
 #define NOPROTO_universe_sector_of
-#define NOPROTO_astgrid_drawgrids_screen_points
 #define NOPROTO_astgrid_renderpoints_transformed_buffer
 void *mem_alloc(unsigned size,const char *tag,const char *file,int line);   /**< DOS 0x276ec */   /**< DOS 0x54b5c: draws text centred at (x, y) [inf] */
 #include "astro.h"
@@ -296,10 +200,10 @@ extern char *g_text_accessing_astrogation_charts;  /**< DOS 0x159db0 */
 extern char *g_text_no_planets;  /**< DOS 0x159db4 */
 extern char *g_text_updating_records_per_sensor_log;  /**< DOS 0x159db8 */
 extern char *g_text_unscanned_star_system;  /**< DOS 0x159dbc */
-extern char *g_text_this_sector_is_aligned_with_the_f;  /**< DOS 0x159dc0 */
-extern char *g_text_this_sector_is_aligned_with_the_r;  /**< DOS 0x159dc4 */
+extern char *g_text_sector_aligned_with_federation;  /**< DOS 0x159dc0 */
+extern char *g_text_sector_aligned_with_romulans;  /**< DOS 0x159dc4 */
 extern char *g_text_this_sector_is_nonaligned;  /**< DOS 0x159dc8 */
-extern char *g_text_this_sector_is_in_the_z_tarnis_n;  /**< DOS 0x159dcc */
+extern char *g_text_sector_in_z_tarnis_nebula;  /**< DOS 0x159dcc */
 extern char *g_text_this_sector_is_in_the_neutral_zo;  /**< DOS 0x159dd0 */
 extern char *g_voice_systems_shown;  /**< DOS 0x159dd4 */
 extern char *g_voice_systems_hidden;  /**< DOS 0x159dd8 */
@@ -319,7 +223,7 @@ extern char *g_voice_engaging;  /**< DOS 0x159e48 */
 extern char *g_voice_too_far_for_impulse;  /**< DOS 0x159e4c */
 extern char *g_voice_too_far_warp_unavailable;  /**< DOS 0x159e60 */
 extern char *g_voice_max_warp_unavailable;  /**< DOS 0x159e64 */
-extern char *g_text_gas_supergiant_within_its_star_s;  /**< DOS 0x159ea4 */
+extern char *g_text_gas_supergiant_with_water;  /**< DOS 0x159ea4 */
 extern char *g_text_warpout1_fvf;  /**< DOS 0x159ea8 */
 extern int g_sector_grid_visible_word;  /**< DOS 0x2102ce */
 
@@ -1216,7 +1120,7 @@ void astro_cursor_moved(void)
     astro_selection_position();
   }
   else {
-    astromap_pos_clear_at2((char *)&g_selected);
+    astromap_selection_clear_places((char *)&g_selected);
     where.x = g_astro_screen.sector_cell.x + g_astro_screen.space_cell.x * 0x14;
     where.y = g_astro_screen.sector_cell.y + g_astro_screen.space_cell.y * 0x14;
     where.z = g_astro_screen.sector_cell.z + g_astro_screen.space_cell.z * 0x14;
@@ -2182,7 +2086,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     if (g_ending_requested || ((char *)&g_movie_pick_range)[3] == '\0') {
       g_ending_requested = 0;
       ++((signed char *)&g_movie_pick_range)[3];
-      movie_play((&g_text_gas_supergiant_within_its_star_s)[*&g_movie_pick_range >> 0x18]);
+      movie_play((&g_text_gas_supergiant_with_water)[*&g_movie_pick_range >> 0x18]);
     }
     else {
       movie_play((&g_text_warpout1_fvf)[(crt_rand() >> 3) % (*&g_movie_pick_range >> 0x18)]);
@@ -2458,7 +2362,7 @@ void astro_open_resources(void)
   count = (short)mrg_entry_count((int)g_astro_mrg);
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
   g_engine_sprite->hide_sprite();
-  g_astro_images = (int *)util_alloc_zeroed_b(size_t(count << 2), ASTRO_FILE, 0xac8);
+  g_astro_images = (int *)util_alloc_zeroed_array(size_t(count << 2), ASTRO_FILE, 0xac8);
   for (i = 0; i < count; i++)
     g_astro_images[i] = resmgr_entry_ptr(g_astro_mrg, i);
 }
@@ -3008,16 +2912,16 @@ void astro_draw_info_panel(void)
     memset(g_universe_text_buf,0,3000);
     switch (allegiance) {
     case ALLEGIANCE_FEDERATION:
-      strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_f);
+      strcpy(g_universe_text_buf,g_text_sector_aligned_with_federation);
       break;
     case ALLEGIANCE_ROMULAN:
-      strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_r);
+      strcpy(g_universe_text_buf,g_text_sector_aligned_with_romulans);
       break;
     case ALLEGIANCE_NONE:
       strcpy(g_universe_text_buf,g_text_this_sector_is_nonaligned);
       break;
     case ALLEGIANCE_ZTARNIS_NEBULA:
-      strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_z_tarnis_n);
+      strcpy(g_universe_text_buf,g_text_sector_in_z_tarnis_nebula);
       break;
     case ALLEGIANCE_NEUTRAL_ZONE:
       strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_neutral_zo);
@@ -3034,7 +2938,7 @@ void astro_draw_info_panel(void)
     if (class_name == 0)
       screen_draw_text(x,y,name);
     else {
-      char *title = (char *)util_alloc_zeroed_b((size_t)0x65,(char *)ASTRO_FILE,(int)0xde8);
+      char *title = (char *)util_alloc_zeroed_array((size_t)0x65,(char *)ASTRO_FILE,(int)0xde8);
       strcpy(title,name);
       strcat(title," ( ");
       strcat(title,class_name);
@@ -3781,7 +3685,7 @@ void astro_draw_sector_view(void)
   sector = &g_sectors[sector_idx];
   box = g_astro_screen.boxes;
   item_count = 0;
-  items = (SectorDrawItem *)util_alloc_zeroed_b(size_t((g_box_count + 1) * sizeof(SectorDrawItem)),
+  items = (SectorDrawItem *)util_alloc_zeroed_array(size_t((g_box_count + 1) * sizeof(SectorDrawItem)),
                                                ASTRO_FILE, 0x1177);
   cur = items;
   for (i = 0; i < g_box_count; i++) {
@@ -4852,7 +4756,7 @@ void astro_build_space_boxes(void)
       filter |= 2;
     }
     if ((filter & g_astro_screen.show_filter) != g_astro_screen.show_filter) {
-      astromap_pos_clear_at2((char *)&g_selected);
+      astromap_selection_clear_places((char *)&g_selected);
       ASTRO_REFRESH_SELECTION();
     }
   }
@@ -4860,7 +4764,7 @@ void astro_build_space_boxes(void)
     station = &sector->stations[g_selected.loc.station];
     filter = 0;
     if ((g_astro_screen.show_filter & filter) != 2) {
-      astromap_pos_clear_at2((char *)&g_selected);
+      astromap_selection_clear_places((char *)&g_selected);
       ASTRO_REFRESH_SELECTION();
     }
   }
@@ -4985,14 +4889,14 @@ void astro_build_sector_boxes(void)
     }
     if (i == -1) {
       if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE)
-        astromap_pos_clear_at2((char *)&g_selected);
+        astromap_selection_clear_places((char *)&g_selected);
       ASTRO_REFRESH_SELECTION();
     }
   }
   else {
     if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE &&
         !((unsigned char)g_ship_place.kind != 0xff && (bool)(g_ship_place.kind & 0x40)))
-      astromap_pos_clear_at2((char *)&g_selected);
+      astromap_selection_clear_places((char *)&g_selected);
     ASTRO_REFRESH_SELECTION();
   }
 }
@@ -5142,10 +5046,10 @@ void astro_build_system_boxes(void)
     if (g_box_count != 0) {
       i = astro_box_of((AstroLocation *)&g_selected, g_astro_screen.which_screen);
       if (i == -1)
-        astromap_pos_clear_at4((char *)&g_selected);
+        astromap_selection_clear_inside_sector((char *)&g_selected);
     }
     else {
-      astromap_pos_clear_at4((char *)&g_selected);
+      astromap_selection_clear_inside_sector((char *)&g_selected);
     }
   }
   universe_free_planets(system);
@@ -5605,22 +5509,22 @@ bool astro_at_location(int x,int y,int z)
 
 /* ---- Inline/COMDAT tail helpers emitted at the end of astro.cpp (DOS 0x50900-0x50b0c) ---- */
 
-int ScreenPoint_array_construct(void *points, int count, void *type);
+int ScreenPoint_array_destroy(void *points, int count, void *type);
 extern char ScreenPoint_typesig;
 int astro_coord_pair_destructor(int self,int delete_flag);
 
 /** @brief Array-destructor thunk for ScreenPoint[8] (passes count=8 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
-int astro_destroy_points8(int array_ptr)
+int astro_destroy_eight_points(int array_ptr)
 {
-  return ScreenPoint_array_construct((void *)array_ptr,8,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_destroy((void *)array_ptr,8,&astro_sector_screen_points_cb);
 }
 
 /** @brief Array-destructor thunk for ScreenPoint[3] (passes count=3 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50930, 45 bytes. */
-int astro_destroy_points3(int array_ptr)
+int astro_destroy_three_points(int array_ptr)
 {
-  return ScreenPoint_array_construct((void *)array_ptr,3,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_destroy((void *)array_ptr,3,&astro_sector_screen_points_cb);
 }
 
 /** @brief Copies the screen coordinates into a new point.

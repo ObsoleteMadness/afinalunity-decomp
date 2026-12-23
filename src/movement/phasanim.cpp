@@ -15,7 +15,7 @@
 #include "resmgr.h"
 #include "globe.h"
 
-/** Array form of the tagged allocator (util_alloc_zeroed_b). */
+/** Array form of the tagged allocator (util_alloc_zeroed_array). */
 void *operator new[](size_t size, const char *file, int line);
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
@@ -163,7 +163,7 @@ void phasanim_load_impact_images(PhaserBeam *self)
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   self->impact_image_count = mrg_entry_count((int)images);
-  self->impact_images = (ListNode **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
+  self->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
@@ -359,7 +359,8 @@ PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 }
 
 /** @brief Returns the number of entries of an .MRG archive.
- *  @note DOS VA 0x42d80, 32 bytes. */
+ *  @note DOS VA 0x42d80, 32 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 ushort mrg_entry_count(int archive)
 
 {
@@ -367,7 +368,8 @@ ushort mrg_entry_count(int archive)
 }
 
 /** @brief Copies a screen point.
- *  @note DOS VA 0x42da0, 54 bytes. */
+ *  @note DOS VA 0x42da0, 54 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 ushort * screen_point_assign(ushort *self,ListNode *other)
 
 {
@@ -377,7 +379,8 @@ ushort * screen_point_assign(ushort *self,ListNode *other)
 }
 
 /** @brief Sets the y of a screen point.
- *  @note DOS VA 0x42dd8, 27 bytes. */
+ *  @note DOS VA 0x42dd8, 27 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void screen_point_set_y(int self,int y)
 
 {
@@ -386,7 +389,8 @@ void screen_point_set_y(int self,int y)
 }
 
 /** @brief Sets the x of a screen point.
- *  @note DOS VA 0x42df4, 26 bytes. */
+ *  @note DOS VA 0x42df4, 26 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void screen_point_set_x(ushort *self,int x)
 
 {
@@ -396,7 +400,8 @@ void screen_point_set_x(ushort *self,int x)
 
 /** @brief Returns the y of a screen point.
  *  @relates Menu
- *  @note DOS VA 0x42e10, 32 bytes. */
+ *  @note DOS VA 0x42e10, 32 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 short screen_point_get_y(ListNode *self)
 
 {
@@ -405,7 +410,8 @@ short screen_point_get_y(ListNode *self)
 
 /** @brief Returns the x of a screen point.
  *  @relates Menu
- *  @note DOS VA 0x42e30, 31 bytes. */
+ *  @note DOS VA 0x42e30, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 short screen_point_get_x(ListNode *self)
 
 {
@@ -413,7 +419,8 @@ short screen_point_get_x(ListNode *self)
 }
 
 /** @brief Destructor of a screen point: does nothing and returns it.
- *  @note DOS VA 0x42e50, 28 bytes. */
+ *  @note DOS VA 0x42e50, 28 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int screen_point_destructor(void *self,int flags)
 
 {
@@ -421,7 +428,8 @@ int screen_point_destructor(void *self,int flags)
 }
 
 /** @brief Constructor of a screen point: (0,0).
- *  @note DOS VA 0x42e6c, 45 bytes. */
+ *  @note DOS VA 0x42e6c, 45 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 ushort * screen_point_init(ushort *self)
 
 {
@@ -431,7 +439,8 @@ ushort * screen_point_init(ushort *self)
 }
 
 /** @brief Returns the sprite's y on the screen.
- *  @note DOS VA 0x42e9c, 34 bytes. */
+ *  @note DOS VA 0x42e9c, 34 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_sprite_y()
 
 {
@@ -439,7 +448,8 @@ int Sprite::get_sprite_y()
 }
 
 /** @brief Returns the sprite's x on the screen.
- *  @note DOS VA 0x42ec0, 34 bytes. */
+ *  @note DOS VA 0x42ec0, 34 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_sprite_x()
 
 {

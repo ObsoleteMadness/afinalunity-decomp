@@ -5,14 +5,14 @@ abe6a	Object::record_diffs	newobj/diff.cpp
 ac2ed	Object::save_counters	newobj/diff.cpp	
 a8ae4	Object::unload	newobj/object.cpp	
 522e0	aststruc_free_buffer	astro/aststruc.cpp	
-52338	aststruc_identity_a	astro/aststruc.cpp	
-52354	aststruc_identity_b	astro/aststruc.cpp	
-52370	aststruc_zero_b0	astro/aststruc.cpp	
-52390	aststruc_zero_b1	astro/aststruc.cpp	
-523b0	aststruc_zero_b2	astro/aststruc.cpp	
-523d0	aststruc_zero_a0	astro/aststruc.cpp	
-523f0	aststruc_zero_a1	astro/aststruc.cpp	
-52410	aststruc_zero_a2	astro/aststruc.cpp	
+52338	aststruc_return_first_pointer	astro/aststruc.cpp	
+52354	aststruc_return_second_pointer	astro/aststruc.cpp	
+52370	aststruc_second_default_x	astro/aststruc.cpp	
+52390	aststruc_second_default_y	astro/aststruc.cpp	
+523b0	aststruc_second_default_z	astro/aststruc.cpp	
+523d0	aststruc_first_default_x	astro/aststruc.cpp	
+523f0	aststruc_first_default_y	astro/aststruc.cpp	
+52410	aststruc_first_default_z	astro/aststruc.cpp	
 52430	aststruc_static_init	astro/aststruc.cpp	
 13ab4	shiploop_default_body	main/shiploop.cpp	
 13ad4	shiploop_default_station	main/shiploop.cpp	
@@ -28,13 +28,13 @@ a8ae4	Object::unload	newobj/object.cpp
 13c73	boot_legal_pump	main/shiploop.cpp	
 1319a	main_loop	main/shiploop.cpp	
 50b28	astromap_coord2_init	astro/astromap.cpp	
-51e4c	astromap_coord3a_init	astro/astromap.cpp	
-51ed8	astromap_coord3b_init	astro/astromap.cpp	
+51e4c	astromap_sector_corner_init	astro/astromap.cpp	
+51ed8	astromap_place_corner_init	astro/astromap.cpp	
 51f64	astromap_pos_construct	astro/astromap.cpp	
 51f8c	astromap_pos_copy	astro/astromap.cpp	
 5204c	astromap_pos_clear	astro/astromap.cpp	
-520c9	astromap_pos_clear_at2	astro/astromap.cpp	
-5213e	astromap_pos_clear_at4	astro/astromap.cpp	
+520c9	astromap_selection_clear_places	astro/astromap.cpp	
+5213e	astromap_selection_clear_inside_sector	astro/astromap.cpp	
 51ad4	astromap_pos_from_defaults	astro/astromap.cpp	
 51b81	astromap_pos_set	astro/astromap.cpp	
 5223d	astromap_desc_init	astro/astromap.cpp	
@@ -138,8 +138,8 @@ ac623	object_free_diffs	newobj/diff.cpp	160680
 9ea9c	loader_alloc_entry	newobj/loader.cpp	1643fc
 9eb39	loader_load_object_file	newobj/loader.cpp	164494
 9ef55	loader_read_descriptions	newobj/loader.cpp	164998
-a02ee	loader_skip_result_a	newobj/loader.cpp	166170
-a030b	loader_skip_result_b	newobj/loader.cpp	166178
+a02ee	loader_skip_result_1119	newobj/loader.cpp	166170
+a030b	loader_skip_result_1121	newobj/loader.cpp	166178
 a0328	loader_read_object_header	newobj/loader.cpp	166180
 a06b9	loader_load_phaser_file	newobj/loader.cpp	1665e0
 a0a45	loader_load_phaser_map	newobj/loader.cpp	16695c
@@ -433,7 +433,7 @@ a780d	object_test_flags	newobj/object.cpp
 a78a5	object_who_can	newobj/object.cpp	
 a7be9	object_timer_tick	newobj/object.cpp	
 a7cad	object_move_in_galaxy	newobj/object.cpp	
-a89cc	object_nothing	newobj/object.cpp	
+a89cc	object_empty_stub	newobj/object.cpp	
 a89dd	object_create	newobj/object.cpp	
 a9143	object_any_has_flags	newobj/object.cpp	
 a91a0	object_debug_message	newobj/object.cpp	
@@ -444,8 +444,8 @@ ab0f9	object_first_crew	newobj/object.cpp
 ab1b7	object_has_flags	newobj/object.cpp	
 aadf9	vmstate_free	newobj/object.cpp	
 abca4	object_byte_1a	newobj/object.cpp	
-abcc4	object_sprite_70	newobj/object.cpp	
-abce4	object_address_a8	newobj/object.cpp	
+abcc4	object_sprite_frame_offset	newobj/object.cpp	
+abce4	object_sprite_last_position	newobj/object.cpp	
 aaf8e	object_talk_fallback	newobj/object.cpp	
 ab260	object_crew_hit_effect	newobj/object.cpp	
 ab389	Object::phaser_hit	newobj/object.cpp	
@@ -826,8 +826,8 @@ c8670	raster_reset_flag	3d/raster.c
 62b7c	Sprite::get_data	bridge/bridge.cpp	
 62b9c	Sprite::set_object	bridge/bridge.cpp	
 62bbc	Sprite::clear_field	bridge/bridge.cpp	
-50900	astro_destroy_points8	astro/astro.cpp	
-50930	astro_destroy_points3	astro/astro.cpp	
+50900	astro_destroy_eight_points	astro/astro.cpp	
+50930	astro_destroy_three_points	astro/astro.cpp	
 50960	ScreenPoint::ScreenPoint	astro/astro.cpp	
 50998	astro_coord_pair_destroy_in_place	astro/astro.cpp	
 509c8	astro_coord_pair_init_defaults	astro/astro.cpp	
@@ -1122,7 +1122,7 @@ c065c	inverse_build	3d/palette.c
 279a4	dbgmenu_tools_memory_sanity_check	lib/util_opt.cpp	
 279a8	util_alloc_zeroed	lib/util_opt.cpp	
 279d0	util_free	lib/util_opt.cpp	
-279e0	util_alloc_zeroed_b	lib/util_opt.cpp	
+279e0	util_alloc_zeroed_array	lib/util_opt.cpp	
 27a08	util_strdup	lib/util_opt.cpp	
 27a54	mono_mouse_reset	lib/util.cpp	
 27af4	mouse_wait_release	lib/util.cpp	
@@ -1415,17 +1415,17 @@ c065c	inverse_build	3d/palette.c
 50d03	astromap_find_system_images	astro/astromap.cpp	
 50ef5	astromap_free_images	astro/astromap.cpp	
 50f54	astromap_build_system_images	astro/astromap.cpp	
-51b4d	astromap_copy_point_a	astro/astromap.cpp	
+51b4d	astromap_copy_point_pair	astro/astromap.cpp	
 51bd7	astromap_box_from_corners	astro/astromap.cpp	
 51c4f	astromap_box_from_corner	astro/astromap.cpp	
-51caa	astromap_copy_point_b	astro/astromap.cpp	
+51caa	astromap_copy_point_pair_again	astro/astromap.cpp	
 51cde	astromap_box_set_first	astro/astromap.cpp	
 51d1b	astromap_box_set_second	astro/astromap.cpp	
 51d58	astromap_boxes_equal	astro/astromap.cpp	
 51db4	astromap_nop	astro/astromap.cpp	
 51dc5	astromap_read_box	astro/astromap.cpp	
-51e7a	astromap_corner_equal_a	astro/astromap.cpp	
-51f06	astromap_corner_equal_b	astro/astromap.cpp	
+51e7a	astromap_sector_corner_equal	astro/astromap.cpp	
+51f06	astromap_place_corner_equal	astro/astromap.cpp	
 521aa	astromap_ship_record_init	astro/astromap.cpp	
 52454	astgrid_drawgrids_screen_points	astro/astgrid.cpp	
 52dfd	astgrid_draw_projected_outline	astro/astgrid.cpp	
@@ -1569,7 +1569,7 @@ c065c	inverse_build	3d/palette.c
 5e59c	universe_sector_music	astro/universe.cpp	
 5e609	universe_sector_of	astro/universe.cpp	
 5e675	universe_sector_index	astro/universe.cpp	
-5e6ce	universe_low5	astro/universe.cpp	
+5e6ce	universe_low_five_bits	astro/universe.cpp	
 5e6ee	universe_dms_seed	astro/universe.cpp	
 5e73d	universe_star_value	astro/universe.cpp	
 5e7f8	universe_dms_value	astro/universe.cpp	
@@ -1720,17 +1720,17 @@ c065c	inverse_build	3d/palette.c
 75c38	ai_enemy_condition	engineer/ai.cpp	
 75d5e	ship_status_report	engineer/ai.cpp	
 76240	SHIPUNIT::hold_current_power	engineer/ai.cpp	
-762b2	ai_power_policy_0	engineer/ai.cpp	
-76308	ai_power_policy_1	engineer/ai.cpp	
-7635e	ai_power_policy_2	engineer/ai.cpp	
-7639d	ai_power_policy_3	engineer/ai.cpp	
-763dc	ai_power_policy_4	engineer/ai.cpp	
-76449	ai_power_policy_5	engineer/ai.cpp	
-764cd	ai_power_policy_6	engineer/ai.cpp	
-76551	ai_power_policy_7	engineer/ai.cpp	
-765ec	ai_power_policy_8	engineer/ai.cpp	
-766b5	ai_power_policy_9	engineer/ai.cpp	
-766dd	ai_power_policy_10	engineer/ai.cpp	
+762b2	ai_power_readiness_0	engineer/ai.cpp	
+76308	ai_power_readiness_10	engineer/ai.cpp	
+7635e	ai_power_readiness_20	engineer/ai.cpp	
+7639d	ai_power_readiness_30	engineer/ai.cpp	
+763dc	ai_power_readiness_40	engineer/ai.cpp	
+76449	ai_power_readiness_50	engineer/ai.cpp	
+764cd	ai_power_readiness_60	engineer/ai.cpp	
+76551	ai_power_readiness_70	engineer/ai.cpp	
+765ec	ai_power_readiness_80	engineer/ai.cpp	
+766b5	ai_power_readiness_90	engineer/ai.cpp	
+766dd	ai_power_readiness_100	engineer/ai.cpp	
 76705	ai_units_reduce_power	engineer/ai.cpp	
 76794	ai_units_raise_power	engineer/ai.cpp	
 76827	ai_units_hold_power	engineer/ai.cpp	
@@ -1861,7 +1861,7 @@ c065c	inverse_build	3d/palette.c
 7ff9c	tactics_when_position	space/space.cpp	
 802a0	tactics_when_waypoint	space/space.cpp	
 80700	tactics_when_orientation	space/space.cpp	
-809a0	tactics_when_orientation_old	space/space.cpp	
+809a0	tactics_when_orientation_stub	space/space.cpp	
 809d1	tactics_when_speed	space/space.cpp	
 80be4	tactics_when_proximity	space/space.cpp	
 80dbc	tactics_when_delay	space/space.cpp	
@@ -1982,8 +1982,8 @@ c065c	inverse_build	3d/palette.c
 90c97	camera_place_horizontal	space/camera.cpp	
 90e5f	camera_mode_hold	space/camera.cpp	
 90eaa	camera_mode_over_shoulder	space/camera.cpp	
-910df	camera_mode_static_a	space/camera.cpp	
-9112a	camera_mode_static_b	space/camera.cpp	
+910df	camera_mode_static_first	space/camera.cpp	
+9112a	camera_mode_static_second	space/camera.cpp	
 91175	camera_frame_all_ships	space/camera.cpp	
 91368	camera_bind_scanner_ship	space/camera.cpp	
 91770	camera_map_scanner_units	space/camera.cpp	

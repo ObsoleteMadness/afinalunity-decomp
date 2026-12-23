@@ -10,8 +10,6 @@
 #define NOPROTO_computer_on_text_down
 #define NOPROTO_computer_select_database_entry
 #define NOPROTO_computer_paint
-#define NOPROTO_computer_highlight_row
-#define NOPROTO_computer_set_entry_hidden
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_computer_index_page_lines
 #define NOPROTO_computer_draw_database_heading
@@ -47,7 +45,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
 extern int g_sound_click;  /**< DOS 0x210924 */
@@ -197,8 +195,8 @@ int computer_on_first_idle(void)
     g_computer_init_done = 1;
     g_computer_screen->play_greeting();
     awayteam_pump(1);
-    if (g_player_ship != 0) {
-      gl_update_ship_power(g_player_ship);
+    if (g_player_systems != 0) {
+      gl_update_ship_power(g_player_systems);
     }
     g_computer_init_done = 0;
   }
@@ -557,7 +555,7 @@ void Computer::load_bitmaps()
 
   this->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
   this->bitmap_count = mrg_entry_count((int)this->picture_archive);
-  this->bitmaps = (void **)util_alloc_zeroed_b(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
+  this->bitmaps = (void **)util_alloc_zeroed_array(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
   if (this->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
@@ -587,7 +585,7 @@ void Computer::load_database()
   int size;
 
   this->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
-  this->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
+  this->lines = (ComputerTextLine *)util_alloc_zeroed_array((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
   if (this->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
@@ -1081,7 +1079,7 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
     remaining -= length;
   }
   lines[count++] = 0;
-  result = util_alloc_zeroed_b(size_t(count * 4),"..\\astro\\computer.cpp",0x5f4);
+  result = util_alloc_zeroed_array(size_t(count * 4),"..\\astro\\computer.cpp",0x5f4);
   memcpy(result,lines,count * 4);
   return result;
 }

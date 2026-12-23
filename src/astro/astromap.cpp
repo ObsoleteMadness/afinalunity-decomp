@@ -12,12 +12,12 @@
 
 
 extern "C" {
-int    aststruc_zero_a0(void);
-int    aststruc_zero_a1(void);
-int    aststruc_zero_a2(void);
-int    aststruc_zero_b0(void);
-int    aststruc_zero_b1(void);
-int    aststruc_zero_b2(void);
+int    aststruc_first_default_x(void);
+int    aststruc_first_default_y(void);
+int    aststruc_first_default_z(void);
+int    aststruc_second_default_x(void);
+int    aststruc_second_default_y(void);
+int    aststruc_second_default_z(void);
 }
 
 /** A two-short coordinate.  [dec] */
@@ -35,7 +35,7 @@ Coord2 *astromap_coord2_init(Coord2 *self, int x, int y)
 struct Coord3 { short x, y, z; };
 
 /** @brief Fills a Coord3 (first kind).  [dec] 0x51e4c */
-void astromap_coord3a_init(Coord3 *self, int x, int y, int z)
+void astromap_sector_corner_init(Coord3 *self, int x, int y, int z)
 {
   self->x = x;
   self->y = y;
@@ -44,7 +44,7 @@ void astromap_coord3a_init(Coord3 *self, int x, int y, int z)
 
 /** @brief Fills a Coord3 (second kind, at +6 of a position record).  [dec] 0x51ed8
  *  The compiler emits it separately from the first kind, so it is a distinct class in the original. */
-void astromap_coord3b_init(Coord3 *self, int x, int y, int z)
+void astromap_place_corner_init(Coord3 *self, int x, int y, int z)
 {
   self->x = x;
   self->y = y;
@@ -105,7 +105,7 @@ void astromap_pos_clear(AstroPos *self)
 }
 
 /** @brief Clear for a record that starts 2 bytes into the structure (position fields from +2).  [dec] 0x520c9 */
-void astromap_pos_clear_at2(char *p)
+void astromap_selection_clear_places(char *p)
 {
   *(short *)(p + 0x10) = 0;
   *(short *)(p + 0x12) = 0;
@@ -120,8 +120,8 @@ void astromap_pos_clear_at2(char *p)
   *(long *)(p + 0xc) = 0xffffffff;
 }
 
-/** @brief As astromap_pos_clear_at2 without the first position short.  [dec] 0x5213e */
-void astromap_pos_clear_at4(char *p)
+/** @brief As astromap_selection_clear_places without the first position short.  [dec] 0x5213e */
+void astromap_selection_clear_inside_sector(char *p)
 {
   *(short *)(p + 0x10) = 0;
   *(short *)(p + 0x12) = 0;
@@ -138,8 +138,8 @@ void astromap_pos_clear_at4(char *p)
 /** @brief Position record from the default triples (aststruc zero stubs).  [dec] 0x51ad4 */
 AstroPos *astromap_pos_from_defaults(AstroPos *self)
 {
-  astromap_coord3a_init((Coord3 *)self, aststruc_zero_a2() & 0xffff, aststruc_zero_a1() & 0xffff, aststruc_zero_a0() & 0xffff);
-  astromap_coord3b_init((Coord3 *)((char *)self + 6), aststruc_zero_b2() & 0xffff, aststruc_zero_b1() & 0xffff, aststruc_zero_b0() & 0xffff);
+  astromap_sector_corner_init((Coord3 *)self, aststruc_first_default_z() & 0xffff, aststruc_first_default_y() & 0xffff, aststruc_first_default_x() & 0xffff);
+  astromap_place_corner_init((Coord3 *)((char *)self + 6), aststruc_second_default_z() & 0xffff, aststruc_second_default_y() & 0xffff, aststruc_second_default_x() & 0xffff);
   return self;
 }
 
@@ -148,8 +148,8 @@ AstroPos *astromap_pos_from_defaults(AstroPos *self)
  *  source (compiler-version noise, 74 against 86 bytes). */
 void astromap_pos_set(AstroPos *self, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f)
 {
-  astromap_coord3a_init((Coord3 *)self, (unsigned short)a, (unsigned short)b, (unsigned short)c);
-  astromap_coord3b_init((Coord3 *)((char *)self + 6), (unsigned short)d, (unsigned short)e, (unsigned short)f);
+  astromap_sector_corner_init((Coord3 *)self, (unsigned short)a, (unsigned short)b, (unsigned short)c);
+  astromap_place_corner_init((Coord3 *)((char *)self + 6), (unsigned short)d, (unsigned short)e, (unsigned short)f);
 }
 
 /** @brief Builds a star-chart description record (0x30 bytes) from sixteen parameters.  [dec] 0x5223d
@@ -189,7 +189,6 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
   return self;
 }
 
-#define NOPROTO_astromap_nop
 
 #include "platform.h"
 #include "types.h"
@@ -515,7 +514,7 @@ struct AstroPt6 { int a; short b; };
 struct AstroPt12 { AstroPt6 p; AstroPt6 q; };
 #pragma pack()
 /** @brief Copy constructor of a pair of points. */
-AstroPt12 *astromap_copy_point_a(AstroPt12 *dst, AstroPt12 *src)
+AstroPt12 *astromap_copy_point_pair(AstroPt12 *dst, AstroPt12 *src)
 {
   dst->p = src->p;
   dst->q = src->q;
@@ -527,8 +526,8 @@ AstroPt12 *astromap_copy_point_a(AstroPt12 *dst, AstroPt12 *src)
 void astromap_box_from_corners(int box,ushort *first,ushort *second)
 
 {
-  astromap_coord3a_init((void *)box,*first,first[1],first[2]);
-  astromap_coord3b_init((ushort *)(box + 6),*second,second[1],second[2]);
+  astromap_sector_corner_init((void *)box,*first,first[1],first[2]);
+  astromap_place_corner_init((ushort *)(box + 6),*second,second[1],second[2]);
   return;
 }
 
@@ -537,14 +536,14 @@ void astromap_box_from_corners(int box,ushort *first,ushort *second)
 void astromap_box_from_corner(int box,ushort *first)
 
 {
-  astromap_coord3a_init((void *)box,*first,first[1],first[2]);
-  astromap_coord3b_init((ushort *)(box + 6),0,0,0);
+  astromap_sector_corner_init((void *)box,*first,first[1],first[2]);
+  astromap_place_corner_init((ushort *)(box + 6),0,0,0);
   return;
 }
 
 /** @brief Copy constructor of a pair of points (second copy of the inline function).
  *  @note DOS VA 0x51caa, 52 bytes. */
-AstroPt12 *astromap_copy_point_b(AstroPt12 *dst, AstroPt12 *src)
+AstroPt12 *astromap_copy_point_pair_again(AstroPt12 *dst, AstroPt12 *src)
 {
   dst->p = src->p;
   dst->q = src->q;
@@ -556,7 +555,7 @@ AstroPt12 *astromap_copy_point_b(AstroPt12 *dst, AstroPt12 *src)
 int * astromap_box_set_first(int *box,int *corner)
 {
   *(Coord3 *)box = *(Coord3 *)corner;
-  astromap_coord3b_init((ushort *)((int)box + 6),0,0,0);
+  astromap_place_corner_init((ushort *)((int)box + 6),0,0,0);
   return box;
 }
 
@@ -565,18 +564,18 @@ int * astromap_box_set_first(int *box,int *corner)
 int astromap_box_set_second(int box,int *corner)
 {
   ((Coord3 *)box)[1] = *(Coord3 *)corner;
-  astromap_coord3a_init((void *)box,0,0,0);
+  astromap_sector_corner_init((void *)box,0,0,0);
   return box;
 }
 
-int astromap_corner_equal_a(short *a,short *b);
-int astromap_corner_equal_b(short *a,short *b);
+int astromap_sector_corner_equal(short *a,short *b);
+int astromap_place_corner_equal(short *a,short *b);
 /** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
 int astromap_boxes_equal(int a,int b)
 
 {
-  return astromap_corner_equal_a((short *)a,(short *)b) != 0 && astromap_corner_equal_b((short *)(a + 6),(short *)(b + 6)) != 0 ? 1 : 0;
+  return astromap_sector_corner_equal((short *)a,(short *)b) != 0 && astromap_place_corner_equal((short *)(a + 6),(short *)(b + 6)) != 0 ? 1 : 0;
 }
 
 /** @brief Does nothing (an empty inline function).
@@ -604,7 +603,7 @@ ushort * astromap_read_box(ushort *box,ushort *source)
 
 /** @brief Returns 1 when two (x,y,z) corners are the same.
  *  @note DOS VA 0x51e7a, 94 bytes. */
-int astromap_corner_equal_a(short *a,short *b)
+int astromap_sector_corner_equal(short *a,short *b)
 
 {
   int equal;
@@ -620,7 +619,7 @@ int astromap_corner_equal_a(short *a,short *b)
 
 /** @brief Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
  *  @note DOS VA 0x51f06, 94 bytes. */
-int astromap_corner_equal_b(short *a,short *b)
+int astromap_place_corner_equal(short *a,short *b)
 
 {
   int equal;
@@ -634,15 +633,15 @@ int astromap_corner_equal_b(short *a,short *b)
   return equal;
 }
 
-int *aststruc_identity_a(int *ptr);
-int *aststruc_identity_b(int *ptr);
+int *aststruc_return_first_pointer(int *ptr);
+int *aststruc_return_second_pointer(int *ptr);
 /** @brief Constructor of the ship record: no owner, all ids -1.
  *  @note DOS VA 0x521aa, 147 bytes. */
 int astromap_ship_record_init(int *self)
 {
   *self = 0;
-  self = aststruc_identity_a(self + 1) - 1;
-  self = aststruc_identity_b(self + 4) - 4;
+  self = aststruc_return_first_pointer(self + 1) - 1;
+  self = aststruc_return_second_pointer(self + 4) - 4;
   self[7] = -1;
   *(unsigned short *)((char *)self + 0x20) = 0xffff;
   *((unsigned char *)self + 0x22) = 0xff;

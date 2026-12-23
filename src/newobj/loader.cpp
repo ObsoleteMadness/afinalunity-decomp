@@ -289,8 +289,8 @@ TriggerR *loader_read_trigger(TriggerRecord *record);
 CommR *loader_read_communicate(CommunicateRecord *record);
 ChoiceR *loader_read_choice(ChoiceRecord *record);
 PlanetR *loader_read_planet(PlanetRecord *record);
-Result *loader_skip_result_a(void *record);
-Result *loader_skip_result_b(void *record);
+Result *loader_skip_result_1119(void *record);
+Result *loader_skip_result_1121(void *record);
 Object *loader_read_object_header(ObjectRecord *record);
 Desc *loader_read_descriptions(char *record);
 MajorOrd *loader_alloc_entry(char **cursor);
@@ -412,7 +412,7 @@ void MajorOrd::loader_read_entry(char **cursor)
         break;
     case RECORD_UNUSED_1119:
         size = NEXT_SHORT(p);
-        results = lists_append(results, loader_skip_result_a(p));
+        results = lists_append(results, loader_skip_result_1119(p));
         p += size;
         break;
     case RECORD_SKIPPED:
@@ -421,7 +421,7 @@ void MajorOrd::loader_read_entry(char **cursor)
         break;
     case RECORD_UNUSED_1121:
         size = NEXT_SHORT(p);
-        results = lists_append(results, loader_skip_result_b(p));
+        results = lists_append(results, loader_skip_result_1121(p));
         p += size;
         break;
     case RECORD_PLANET:
@@ -922,14 +922,14 @@ PlanetR *loader_read_planet(PlanetRecord *record)
 
 /** @brief Result tag 0x1119: not loaded.
  *  @note [asm] DOS 0xa02ee, Mac 0x166170. */
-Result *loader_skip_result_a(void *record)
+Result *loader_skip_result_1119(void *record)
 {
     return 0;
 }
 
 /** @brief Result tag 0x1121: not loaded.
  *  @note [asm] DOS 0xa030b, Mac 0x166178. */
-Result *loader_skip_result_b(void *record)
+Result *loader_skip_result_1121(void *record)
 {
     return 0;
 }

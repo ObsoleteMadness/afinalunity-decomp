@@ -28,7 +28,7 @@ struct Object3D;
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
 extern byte g_weapons_armed;  /**< DOS 0x210d60 */
@@ -164,8 +164,8 @@ void weapons_draw_star(int x,int y,int kind);
 bool texture_ship_is_cloaked(CombatShip *ship);
 /** Three floats copied as one value. */
 struct FloatTriple { float v[3]; };
-extern FloatTriple g_axis_a;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
-extern FloatTriple g_axis_b;   /**< DOS 0x167774: (0, 0, 256), the z axis */
+extern FloatTriple g_axis_x;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
+extern FloatTriple g_axis_z;   /**< DOS 0x167774: (0, 0, 256), the z axis */
 
 
 
@@ -322,8 +322,8 @@ void weapons_draw_star(int x,int y,int kind)
 
 /** @brief Turns the camera by a rotation relative to its base angles and stores the resulting angles.
  *  @note DOS VA 0x858a6, 172 bytes. */
-extern FloatTriple g_axis_x2;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
-extern FloatTriple g_axis_z2;   /**< DOS 0x16775c: (0, 0, 256) */
+extern FloatTriple g_camera_axis_x;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
+extern FloatTriple g_camera_axis_z;   /**< DOS 0x16775c: (0, 0, 256) */
 
 /** Turn the space camera by a relative rotation: its angles become those of (its base orientation, angles
  *  +4..+0xc) times (the rotation's angles, rot +4..+0xc, applied in camera order by euler_to_matrix_zxy).
@@ -336,8 +336,8 @@ void weapons_camera_rotate(Camera *rot)
   FloatTriple z;
   FloatTriple x;
 
-  x = g_axis_x2;
-  z = g_axis_z2;
+  x = g_camera_axis_x;
+  z = g_camera_axis_z;
   euler_to_matrix(g_camera->angle_x, g_camera->angle_y,
                   g_camera->angle_z, base);
   euler_to_matrix_zxy(rot->angle_x, rot->angle_y, rot->angle_z, rel);
@@ -347,7 +347,7 @@ void weapons_camera_rotate(Camera *rot)
 }
 
 /** Turn a rotation matrix into the camera's three 14-bit angles: transforms the two reference axes
- *  (g_axis_a, g_axis_b) by the matrix, takes heading and pitch from the second and roll from the first after
+ *  (g_axis_x, g_axis_z) by the matrix, takes heading and pitch from the second and roll from the first after
  *  undoing heading and pitch with euler_to_matrix_zxy.
  *  @note DOS VA 0x85952 [asm].
  *  @note DOS VA 0x85952, 287 bytes. */
@@ -358,8 +358,8 @@ void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll
   FloatTriple flat;
   FloatTriple axis_a;
 
-  axis_a = g_axis_a;
-  flat = g_axis_b;
+  axis_a = g_axis_x;
+  flat = g_axis_z;
   vec_mul_matrix(a, axis_a.v, m);
   vec_mul_matrix(b, flat.v, m);
   flat.v[0] = b[0];
@@ -380,7 +380,7 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_b(100 * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
+  g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_array(100 * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
   if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
@@ -889,7 +889,7 @@ void weapons_gauge_init_tenths(Gauge *gauge, int unit)
   EngineeringUnit *units;
   Gauge *unused;
 
-  units = g_player_ship->units;
+  units = g_player_systems->units;
   unused = units->power_gauge;
   gauge->marker = (float)units[unit].power / units[unit].max_power * 10.0;
   gauge->value = gauge->marker;
@@ -1567,7 +1567,7 @@ void weapons_gauge_init_percent(Gauge *gauge, int unit)
 {
   EngineeringUnit *units;
 
-  units = g_player_ship->units;
+  units = g_player_systems->units;
   gauge->marker = (float)units[unit].power / units[unit].max_power * 100.0;
   gauge->value = gauge->marker;
   gauge->unit = (EngineeringUnit *)units[unit].name;

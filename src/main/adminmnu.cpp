@@ -961,7 +961,8 @@ int adminmnu_run(int in_game)
 
 /** @brief Sets a window's or sprite's drawing layer (+0x10) and asks for the window list to be sorted again.
  *  @note Mac TrekGame.ppc: 0x193484.
- *  @note DOS VA 0x124b8, 33 bytes. */
+ *  @note DOS VA 0x124b8, 33 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void NewwinsWindow::set_layer(int layer)
 
 {
@@ -971,7 +972,8 @@ void NewwinsWindow::set_layer(int layer)
 }
 
 /** @brief Returns the sound effect volume.
- *  @note DOS VA 0x124dc, 30 bytes. */
+ *  @note DOS VA 0x124dc, 30 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int sound_get_volume(void)
 
 {

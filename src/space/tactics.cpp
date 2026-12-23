@@ -5,8 +5,6 @@
 #define NOPROTO_tactics_do_bearing
 #define NOPROTO_tactics_do_story
 #define NOPROTO_tactics_when_fired_upon
-#define NOPROTO_tactics_when_unknown
-#define NOPROTO_tactics_when_unknown
 #define NOPROTO_tactics_when_story
 
 #include "codes.h"

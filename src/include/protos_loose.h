@@ -222,38 +222,38 @@ int adminmnu_start_new_game(void);
 #ifndef NOPROTO_adminmnu_run
 int adminmnu_run(int in_game);
 #endif
-#ifndef NOPROTO_ai_power_policy_0
-void ai_power_policy_0(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_0
+void ai_power_readiness_0(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_1
-void ai_power_policy_1(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_10
+void ai_power_readiness_10(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_2
-void ai_power_policy_2(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_20
+void ai_power_readiness_20(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_3
-void ai_power_policy_3(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_30
+void ai_power_readiness_30(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_4
-void ai_power_policy_4(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_40
+void ai_power_readiness_40(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_5
-void ai_power_policy_5(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_50
+void ai_power_readiness_50(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_6
-void ai_power_policy_6(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_60
+void ai_power_readiness_60(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_7
-void ai_power_policy_7(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_70
+void ai_power_readiness_70(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_8
-void ai_power_policy_8(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_80
+void ai_power_readiness_80(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_9
-void ai_power_policy_9(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_90
+void ai_power_readiness_90(EngineeringUnit *self);
 #endif
-#ifndef NOPROTO_ai_power_policy_10
-void ai_power_policy_10(EngineeringUnit *self);
+#ifndef NOPROTO_ai_power_readiness_100
+void ai_power_readiness_100(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_units_reduce_power
 void ai_units_reduce_power(EngineeringUnit *base, void *list, float f);
@@ -546,11 +546,11 @@ void astro_load_state(void);
 #ifndef NOPROTO_astro_run
 int astro_run(short sector,short system,short planet,short moon,short station,short body);
 #endif
-#ifndef NOPROTO_astromap_coord3a_init
-void astromap_coord3a_init(void *self,unsigned short x,unsigned short y,unsigned short z);
+#ifndef NOPROTO_astromap_sector_corner_init
+void astromap_sector_corner_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
-#ifndef NOPROTO_astromap_coord3b_init
-void astromap_coord3b_init(void *self,unsigned short x,unsigned short y,unsigned short z);
+#ifndef NOPROTO_astromap_place_corner_init
+void astromap_place_corner_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
 #ifndef NOPROTO_astromap_pos_clear
 void astromap_pos_clear(AstroPos *self);
@@ -1236,11 +1236,11 @@ bool camera_mode_hold(void);
 #ifndef NOPROTO_camera_mode_over_shoulder
 bool camera_mode_over_shoulder(void);
 #endif
-#ifndef NOPROTO_camera_mode_static_a
-bool camera_mode_static_a(void);
+#ifndef NOPROTO_camera_mode_static_first
+bool camera_mode_static_first(void);
 #endif
-#ifndef NOPROTO_camera_mode_static_b
-bool camera_mode_static_b(void);
+#ifndef NOPROTO_camera_mode_static_second
+bool camera_mode_static_second(void);
 #endif
 #ifndef NOPROTO_camera_frame_all_ships
 void camera_frame_all_ships(void);
@@ -2110,11 +2110,11 @@ ScreenR *loader_read_screen(ScreenRecord *record);
 #ifndef NOPROTO_loader_read_trigger
 TriggerR *loader_read_trigger(TriggerRecord *record);
 #endif
-#ifndef NOPROTO_loader_skip_result_a
-Result *loader_skip_result_a(void *record);
+#ifndef NOPROTO_loader_skip_result_1119
+Result *loader_skip_result_1119(void *record);
 #endif
-#ifndef NOPROTO_loader_skip_result_b
-Result *loader_skip_result_b(void *record);
+#ifndef NOPROTO_loader_skip_result_1121
+Result *loader_skip_result_1121(void *record);
 #endif
 #ifndef NOPROTO_main_loop
 void main_loop(void);
@@ -2936,8 +2936,8 @@ void sounds_service(void);
 #ifndef NOPROTO_sound_stop
 void sound_stop(DosSample *handle);
 #endif
-#ifndef NOPROTO_tactics_when_orientation_old
-bool tactics_when_orientation_old(void);
+#ifndef NOPROTO_tactics_when_orientation_stub
+bool tactics_when_orientation_stub(void);
 #endif
 #ifndef NOPROTO_tactics_when_random
 bool tactics_when_random(int *args);
@@ -3659,8 +3659,8 @@ void toggle_draw_pressed(PanelToggle *button);
 #ifndef NOPROTO_util_alloc_zeroed
 void *util_alloc_zeroed(size_t bytes, int file, int line);
 #endif
-#ifndef NOPROTO_util_alloc_zeroed_b
-void *util_alloc_zeroed_b(size_t bytes, char *file, int line);
+#ifndef NOPROTO_util_alloc_zeroed_array
+void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
 #endif
 #ifndef NOPROTO_util_free
 void util_free(ListNode *ptr);
@@ -3955,13 +3955,13 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
 #ifndef NOPROTO_object_byte_1a
 byte object_byte_1a(byte *state);
 #endif
-/* tools/re/labels.txt name of object_sprite_70 */
-#ifndef NOPROTO_object_sprite_70
-byte *object_sprite_70(Sprite *sprite);
+/* tools/re/labels.txt name of object_sprite_frame_offset */
+#ifndef NOPROTO_object_sprite_frame_offset
+byte *object_sprite_frame_offset(Sprite *sprite);
 #endif
-/* tools/re/labels.txt name of object_address_a8 */
-#ifndef NOPROTO_object_address_a8
-byte *object_address_a8(Sprite *block);
+/* tools/re/labels.txt name of object_sprite_last_position */
+#ifndef NOPROTO_object_sprite_last_position
+byte *object_sprite_last_position(Sprite *block);
 #endif
 /* tools/re/labels.txt name of screen_point_init */
 /* tools/re/labels.txt name of screen_load_expected_objects */
@@ -3989,8 +3989,8 @@ int astromap_pos_from_defaults(int position);
 #ifndef NOPROTO_astromap_pos_set
 void astromap_pos_set(int self,char a,char b,char c,char d,char e,char f);
 #endif
-/* trek/MERGED.tsv name of astromap_coord3a_init */
-/* trek/MERGED.tsv name of astromap_coord3b_init */
+/* trek/MERGED.tsv name of astromap_sector_corner_init */
+/* trek/MERGED.tsv name of astromap_place_corner_init */
 /* trek/MERGED.tsv name of astromap_pos_construct */
 #ifndef NOPROTO_astromap_pos_construct
 AstroPos *astromap_pos_construct(AstroPos *self);
@@ -4000,13 +4000,13 @@ AstroPos *astromap_pos_construct(AstroPos *self);
 AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_clear */
-/* trek/MERGED.tsv name of astromap_pos_clear_at2 */
-#ifndef NOPROTO_astromap_pos_clear_at2
-void astromap_pos_clear_at2(char *p);
+/* trek/MERGED.tsv name of astromap_selection_clear_places */
+#ifndef NOPROTO_astromap_selection_clear_places
+void astromap_selection_clear_places(char *p);
 #endif
-/* trek/MERGED.tsv name of astromap_pos_clear_at4 */
-#ifndef NOPROTO_astromap_pos_clear_at4
-void astromap_pos_clear_at4(char *p);
+/* trek/MERGED.tsv name of astromap_selection_clear_inside_sector */
+#ifndef NOPROTO_astromap_selection_clear_inside_sector
+void astromap_selection_clear_inside_sector(char *p);
 #endif
 /* trek/MERGED.tsv name of config_return_to_ship */
 #ifndef NOPROTO_config_return_to_ship
@@ -4049,9 +4049,9 @@ void object_alert_free(int owner);
 #ifndef NOPROTO_object_test_flags
 int object_test_flags(int id, dword mask);
 #endif
-/* trek/MERGED.tsv name of object_nothing */
-#ifndef NOPROTO_object_nothing
-void object_nothing(void);
+/* trek/MERGED.tsv name of object_empty_stub */
+#ifndef NOPROTO_object_empty_stub
+void object_empty_stub(void);
 #endif
 /* trek/MERGED.tsv name of object_create */
 #ifndef NOPROTO_object_create

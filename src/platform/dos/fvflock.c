@@ -143,7 +143,7 @@ typedef struct {
 extern char *g_svga_chipset_name;           /**< DOS 0x21170c: name of the selected chipset */
 extern void *g_svga_bank_fn;                /**< DOS 0x211708: the selected bank-switch routine */
 extern short g_svga_bank_step;              /**< DOS 0x168a4e: chipset bank step (8 for 4K-granular chipsets) [inf] */
-extern short g_svga_bank_step_b;            /**< DOS 0x168a4c: second-window bank step [inf] */
+extern short g_svga_second_window_step;            /**< DOS 0x168a4c: second-window bank step [inf] */
 extern short g_vesa_no_winfunc;             /**< DOS 0x186970: nonzero: the mode has no window function, svga_bank_vesa uses int 10h */
 extern unsigned long g_vesa_winfunc;        /**< DOS 0x18692c: the mode's real-mode window function (far pointer) */
 extern VBE_modeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
@@ -210,7 +210,7 @@ void *svga_select_bank_switch(unsigned short chipset)
         break;
     case SVGA_TRIDENT:
         g_svga_bank_step = 8;
-        g_svga_bank_step_b = 8;
+        g_svga_second_window_step = 8;
         fn = svga_bank_trident;
         g_svga_chipset_name = "TRIDENT";
         break;
@@ -230,7 +230,7 @@ void *svga_select_bank_switch(unsigned short chipset)
     case SVGA_CIRRUS:
     case SVGA_CIRRUS_B:
         g_svga_bank_step = 1;
-        g_svga_bank_step_b = 1;
+        g_svga_second_window_step = 1;
         fn = svga_bank_paradise;
         g_svga_chipset_name = "Cirrus Logic";
         break;
@@ -255,7 +255,7 @@ void *svga_select_bank_switch(unsigned short chipset)
         break;
     case SVGA_WEITEK:
         g_svga_bank_step = 1;
-        g_svga_bank_step_b = 0;
+        g_svga_second_window_step = 0;
         fn = svga_bank_weitek;
         g_svga_chipset_name = "Weitek";
         break;

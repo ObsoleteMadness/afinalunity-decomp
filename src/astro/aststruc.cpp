@@ -30,29 +30,29 @@ int *aststruc_free_buffer(int *s, int /*delete_flag*/)
 /** @brief Identity helper returning its pointer argument unchanged.
  *  @param ptr  pointer to return.
  *  @note [asm] DOS VA 0x52338, 28 bytes. Referenced by astromap_near.cpp. */
-void *aststruc_identity_a(void *ptr) { return ptr; }
+void *aststruc_return_first_pointer(void *ptr) { return ptr; }
 
 /** @brief Second identity helper returning its pointer argument unchanged.
  *  @param ptr  pointer to return.
  *  @note [asm] DOS VA 0x52354, 28 bytes. Referenced by astromap_near.cpp. */
-void *aststruc_identity_b(void *ptr) { return ptr; }
+void *aststruc_return_second_pointer(void *ptr) { return ptr; }
 
 /** @name Zero defaults
  *  Six functions that return 0.  51ad4 calls them as the default (x, y, z) of two triples: 0x523d0/0x523f0/0x52410 for the first and
  *  0x52370/0x52390/0x523b0 for the second.  In the original source these were inline default-value accessors of a vector type.
  *  @{ */
 /** @brief Zero default, second triple, component 0. @note DOS VA 0x52370, 29 bytes. */
-int aststruc_zero_b0(void) { return 0; }
+int aststruc_second_default_x(void) { return 0; }
 /** @brief Zero default, second triple, component 1. @note DOS VA 0x52390, 29 bytes. */
-int aststruc_zero_b1(void) { return 0; }
+int aststruc_second_default_y(void) { return 0; }
 /** @brief Zero default, second triple, component 2. @note DOS VA 0x523b0, 29 bytes. */
-int aststruc_zero_b2(void) { return 0; }
+int aststruc_second_default_z(void) { return 0; }
 /** @brief Zero default, first triple, component 0. @note DOS VA 0x523d0, 29 bytes. */
-int aststruc_zero_a0(void) { return 0; }
+int aststruc_first_default_x(void) { return 0; }
 /** @brief Zero default, first triple, component 1. @note DOS VA 0x523f0, 29 bytes. */
-int aststruc_zero_a1(void) { return 0; }
+int aststruc_first_default_y(void) { return 0; }
 /** @brief Zero default, first triple, component 2. @note DOS VA 0x52410, 29 bytes. */
-int aststruc_zero_a2(void) { return 0; }
+int aststruc_first_default_z(void) { return 0; }
 /** @} */
 
 /** @brief Static initialiser: constructs the global point (both coordinates 0).

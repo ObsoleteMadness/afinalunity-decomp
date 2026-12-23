@@ -55,7 +55,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -88,10 +88,10 @@ extern int g_hail_target_id;  /**< DOS 0x21157c */
 extern int g_replay_list;  /**< DOS 0x2114f0 */
 
 /** Sample "beep11.mac". [dec] (DOS 0x210928) */
-extern int g_bridge_beep11;  /**< DOS 0x210928 */
+extern int g_bridge_beep_sample;  /**< DOS 0x210928 */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern int g_bridge_level21;  /**< DOS 0x210938 */
+extern int g_bridge_level_sample;  /**< DOS 0x210938 */
 
 /** Sample "beep1.mac". [dec] (DOS 0x21093c) */
 extern int g_bridge_beep1;  /**< DOS 0x21093c */
@@ -241,10 +241,10 @@ void bridge_load_sounds(void)
 {
   g_sound_click = (int)(sound_load_sample("beep14.mac",0,0));
   g_sound_button = (int)(sound_load_sample("softbop.mac",0,0));
-  g_bridge_beep11 = (int)sound_load_sample("beep11.mac",0,0);
+  g_bridge_beep_sample = (int)sound_load_sample("beep11.mac",0,0);
   g_sound_select = (int)(sound_load_sample("beep7.mac",0,0));
   g_bridge_tactical_sample = (int)(sound_load_sample("tactical.mac",0,0));
-  g_bridge_level21 = (int)(sound_load_sample("level21.mac",0,0));
+  g_bridge_level_sample = (int)(sound_load_sample("level21.mac",0,0));
   g_bridge_beep1 = (int)(sound_load_sample("beep1.mac",0,0));
   return;
 }
@@ -1195,8 +1195,8 @@ int bridge_dispatch_pending(void)
         break;
     }
   }
-  if (g_player_ship != 0) {
-    gl_update_ship_power(g_player_ship);
+  if (g_player_systems != 0) {
+    gl_update_ship_power(g_player_systems);
   }
   return 0xffffffff;
 }
@@ -1556,7 +1556,7 @@ void bridge_wait_ticks(int seconds)
 
 /** @brief Read the sprite data pointer stored at offset 0x40.
  *  @note [dec] DOS STTNG.OVL 0x62b7c.
- */
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_data()
 {
   return (int)this->file;
@@ -1564,7 +1564,7 @@ int Sprite::get_data()
 
 /** @brief Attach an object to the sprite at offset 0xa4.
  *  @note [dec] DOS STTNG.OVL 0x62b9c.
- */
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::set_object(Object *object)
 {
   this->object = object;
@@ -1573,7 +1573,7 @@ void Sprite::set_object(Object *object)
 
 /** @brief Reset the sprite field at offset 0x8c to the engine sentinel.
  *  @note [dec] DOS STTNG.OVL 0x62bbc.
- */
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::clear_field()
 {
   this->animation = 0xffffffff;

@@ -1,5 +1,5 @@
 /** @file palette.c
- *  @brief 3D renderer (lib3d): the palette and its colour tables.  The renderer works in 5:5:5 RGB: g_r15/g_g15/g_b15
+ *  @brief 3D renderer (lib3d): the palette and its colour tables.  The renderer works in 5:5:5 RGB: g_red_to_rgb15/g_green_to_rgb15/g_blue_to_rgb15
  *         turn an 8-bit channel into its part of a 15-bit colour, and in the 8-bit mode g_inverse turns a 15-bit colour
  *         back into the nearest palette index.  From the palette it builds the 50% blend table, the shade table (64
  *         levels), the fog table (17 steps to the fog colour) and the light table (33 levels, 0 to 2.0, clamped to the
@@ -18,9 +18,9 @@ extern unsigned char g_pal_b[256];          /**< DOS 0x23d884 */
 extern unsigned char g_base_r[256];         /**< DOS 0x24df84: the palette as palette_set was given it */
 extern unsigned char g_base_g[256];         /**< DOS 0x24e084 */
 extern unsigned char g_base_b[256];         /**< DOS 0x24e184 */
-extern unsigned short g_r15[256];           /**< DOS 0x23c584: red channel -> its part of a 5:5:5 colour */
-extern unsigned short g_g15[256];           /**< DOS 0x245d84 */
-extern unsigned short g_b15[256];           /**< DOS 0x245b84 */
+extern unsigned short g_red_to_rgb15[256];           /**< DOS 0x23c584: red channel -> its part of a 5:5:5 colour */
+extern unsigned short g_green_to_rgb15[256];           /**< DOS 0x245d84 */
+extern unsigned short g_blue_to_rgb15[256];           /**< DOS 0x245b84 */
 extern unsigned char g_inverse[32768];      /**< DOS 0x23db84: 5:5:5 colour -> nearest palette index (8-bit mode) */
 extern unsigned short g_pal_hicolour[256];  /**< DOS 0x23d984: palette index -> hi-colour pixel (or nearest index) */
 extern unsigned short g_shade_tables[64][256];   /**< DOS 0x245f84: colour at level/64, as a 5:5:5 colour */
@@ -386,8 +386,8 @@ void blend_build(void)
         gi = g_pal_g[i];
         bi = g_pal_b[i];
         for (j = 0; j < 256; j++)
-            *d++ = g_inverse[g_r15[(g_pal_r[j] + ri) >> 1] + g_g15[(gi + g_pal_g[j]) >> 1]
-                             + g_b15[(g_pal_b[j] + bi) >> 1]];
+            *d++ = g_inverse[g_red_to_rgb15[(g_pal_r[j] + ri) >> 1] + g_green_to_rgb15[(gi + g_pal_g[j]) >> 1]
+                             + g_blue_to_rgb15[(g_pal_b[j] + bi) >> 1]];
     }
 }
 
@@ -491,7 +491,7 @@ void shade15_build(void)
         p = col;
         col++;
         for (k = 0; k < 64; k++) {
-            *p = g_r15[ar >> 6] + g_g15[ag >> 6] + g_b15[ab >> 6];
+            *p = g_red_to_rgb15[ar >> 6] + g_green_to_rgb15[ag >> 6] + g_blue_to_rgb15[ab >> 6];
             p += 256;
             ar += r;
             ag += g;
@@ -539,7 +539,7 @@ int fog_mix(int level, int c)
         r += (g_fog_r - r) * level >> 16;
         g += (g_fog_g - g) * level >> 16;
         b += (g_fog_b - b) * level >> 16;
-        c = g_r15[r] + g_g15[g] + g_b15[b];
+        c = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
     }
     return c;
 }
@@ -563,7 +563,7 @@ void fog_set(int r, int g, int b)
     int dg;
     int db;
 
-    g_fog15 = g_r15[r] + g_g15[g] + g_b15[b];
+    g_fog15 = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
     g_fog_r = r;
     g_fog_g = g;
     g_fog_b = b;
@@ -584,7 +584,7 @@ void fog_set(int r, int g, int b)
             p = col;
             col++;
             for (k = 0; k < 17; k++) {
-                *p = g_inverse[g_r15[ar >> 16] + g_g15[ag >> 16] + g_b15[ab >> 16]];
+                *p = g_inverse[g_red_to_rgb15[ar >> 16] + g_green_to_rgb15[ag >> 16] + g_blue_to_rgb15[ab >> 16]];
                 p += 256;
                 ar += dr;
                 ag += dg;
@@ -633,7 +633,7 @@ void light_tables_build(void)
                 b = ab >> 16;
                 if (b > g_light_b)
                     b = g_light_b;
-                *p = g_inverse[g_r15[r] + g_g15[g] + g_b15[b]];
+                *p = g_inverse[g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b]];
                 p -= 256;
                 ab -= db;
                 ar -= dr;
@@ -659,9 +659,9 @@ void palette_load(signed char *pal)
             g_pal_g[i] = pal[1];
             g_pal_b[i] = pal[2];
             pal += 3;
-            g_r15[i] = (i >> 3) << 10;
-            g_b15[i] = i >> 3;
-            g_g15[i] = (i >> 3) << 5;
+            g_red_to_rgb15[i] = (i >> 3) << 10;
+            g_blue_to_rgb15[i] = i >> 3;
+            g_green_to_rgb15[i] = (i >> 3) << 5;
         }
         if (g_colour_mode == 0)
             dac_load();
@@ -673,9 +673,9 @@ void palette_load(signed char *pal)
             g_pal_b[i] = pal[2];
             g_pal_hicolour[i] = (((pal[0] >> 3) << 5 | pal[1] >> 3) << 5) | pal[2] >> 3;
             pal += 3;
-            g_r15[i] = (i >> 3) << 10;
-            g_b15[i] = i >> 3;
-            g_g15[i] = (i >> 3) << 5;
+            g_red_to_rgb15[i] = (i >> 3) << 10;
+            g_blue_to_rgb15[i] = i >> 3;
+            g_green_to_rgb15[i] = (i >> 3) << 5;
         }
         break;
     case COLOUR_16BIT:
@@ -685,9 +685,9 @@ void palette_load(signed char *pal)
             g_pal_b[i] = pal[2];
             g_pal_hicolour[i] = (((pal[0] >> 3) << 6 | pal[1] >> 2) << 5) | pal[2] >> 3;
             pal += 3;
-            g_r15[i] = (i >> 3) << 11;
-            g_b15[i] = i >> 3;
-            g_g15[i] = (i >> 3) << 5;
+            g_red_to_rgb15[i] = (i >> 3) << 11;
+            g_blue_to_rgb15[i] = i >> 3;
+            g_green_to_rgb15[i] = (i >> 3) << 5;
         }
         break;
     }

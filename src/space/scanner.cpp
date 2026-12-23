@@ -35,9 +35,9 @@ struct ScannerMessages {
 
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
@@ -298,7 +298,7 @@ void scanner_draw_shields(void)
     g_space_env->animations[7].frame = 2;
   }
   if (g_scanner_dorsal_active != 0) {
-    units = g_player_ship->units;
+    units = g_player_systems->units;
     if (units[ENT_DORSAL_PHASERS].damage != 0) {
       g_space_env->animations[0].frame = 1;
     }
@@ -343,7 +343,7 @@ void scanner_draw_shields(void)
     if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,(ListNode *)((&g_text_dorsal_fore)[facing]),0xa9);
-      units = g_player_ship->units;
+      units = g_player_systems->units;
       crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
       scanner_draw_text_cell(&rows[1],(ListNode *)text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");

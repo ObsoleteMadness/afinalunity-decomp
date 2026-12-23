@@ -1,6 +1,5 @@
 /** @file units.cpp */
 
-#define NOPROTO_sound_open_stream
 #define NOPROTO_sounds_load_ambient_track
 
 #include "codes.h"
@@ -19,7 +18,7 @@
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
 extern int g_music_volume;  /**< DOS 0x102ac0 */
@@ -52,7 +51,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
     return;
   }
-  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
+  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if ((int)g_game_clock > unit->next_tick) {
     if (unit->requested_power != 0 && unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
@@ -303,7 +302,7 @@ void units_free(SHIPUNIT *self)
 
 {
   if (self == 0) {
-    self = g_player_ship;
+    self = g_player_systems;
   }
   if (self->units != 0) {
     mem_free((int)self->units,"..\\engineer\\units.cpp",0x42);
@@ -398,7 +397,7 @@ void units_repair_all(SHIPUNIT *self)
   EngineeringUnit *units;
   
   if (self == 0) {
-    self = g_player_ship;
+    self = g_player_systems;
   }
   units = self->units;
   for (i = 1; i < self->unit_count; i++) {

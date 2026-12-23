@@ -114,7 +114,7 @@ Made exact (byte-identical after normalisation):
   builder per item kind fixed 19 functions. `sound_is_playing` must return `char` (a `bool` prototype adds a store).
 - `lists_remove` 0x2b76f (two-return form, `prev` declared before `node`), `lists_sort` 0x2b8eb (the swap
   temporaries are block-scoped inside the `if`, which puts the return temp above them).
-- `damage_leak_chance` 0x6eca1, `damage_shield_power_percent` 0x6f8d1, `astromap_ship_record_init`, `astromap_copy_point_a`, `astromap_copy_point_b`
+- `damage_leak_chance` 0x6eca1, `damage_shield_power_percent` 0x6f8d1, `astromap_ship_record_init`, `astromap_copy_point_pair`, `astromap_copy_point_pair_again`
   (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `mono_window_store_values` (a `switch` with the
   cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_alert_box_clicked`
   (typed `recs[i + 0x23]`), `universe_random_chance` (returns `char`, one block-scoped bool per branch),

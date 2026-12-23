@@ -10,7 +10,6 @@
 #define NOPROTO_fx_update_ship_explosions
 #define NOPROTO_fx_update_self_destruct
 #define NOPROTO_fx_morph_step
-#define NOPROTO_fx_free_damage_textures
 #define NOPROTO_units_control_audio
 
 #include "codes.h"
@@ -31,7 +30,7 @@ extern char *g_text_boom_spr;  /**< DOS 0x165874 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
 extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
@@ -48,7 +47,7 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
 extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
@@ -58,7 +57,7 @@ extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 extern byte g_fx_texture_table;  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern ListNode *g_fx_explosion_list;  /**< DOS 0x210d88 */
+extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
 
 /** Second linked list of effects freed by fx_free_tactics. [inf] (DOS 0x210dac) */
 extern ListNode *g_tactic_buttons;  /**< DOS 0x210dac */
@@ -198,11 +197,6 @@ struct ShipExplosion {
 };
 
 /** Linked-list entry for an active ship explosion. */
-struct ShipExplosionNode {
-  ShipExplosion *effect;
-  ShipExplosionNode *previous;
-  ShipExplosionNode *next;
-};
 
 
 /** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
@@ -219,7 +213,7 @@ void fx_free_ship_explosions(void)
   ListNode *node;
   int part;
   
-  for (node = g_fx_explosion_list; node != 0x0;
+  for (node = g_ship_explosions; node != 0x0;
       node = node->next) {
     explosion = (ShipExplosion *)node->data;
     for (part = 0; part < 6; part++) {
@@ -231,8 +225,8 @@ void fx_free_ship_explosions(void)
     }
     mem_free((int)explosion,"..\\space\\fx.cpp",0x414);
   }
-  lists_free(g_fx_explosion_list, 0);
-  g_fx_explosion_list = 0x0;
+  lists_free(g_ship_explosions, 0);
+  g_ship_explosions = 0x0;
   return;
 }
 
@@ -293,7 +287,7 @@ void fx_set_alert_level(int level)
   signed char digits [4];
   
   if (level >= 0 && level <= 4) {
-    if (g_player_ship != 0) {
+    if (g_player_systems != 0) {
       if (level != g_alert_level) {
       if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
         powers = *(int *)(&g_fx_texture_table + level * 4);
@@ -309,8 +303,8 @@ void fx_set_alert_level(int level)
         }
         powers = *(int *)(&g_fx_texture_table + level * 4);
       }
-      for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-        unit = &g_player_ship->units[i];
+      for (i = 0; i < (int)g_player_systems->unit_count; i++) {
+        unit = &g_player_systems->units[i];
         unit->requested_power = *(int *)(i * 4 + powers);
         unit->power_limit = *(int *)(i * 4 + powers);
       }
@@ -387,8 +381,8 @@ void fx_set_alert_level_quiet(int level)
       }
       powers = *(int *)(&g_fx_texture_table + level * 4);
     }
-    for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-      unit = &g_player_ship->units[i];
+    for (i = 0; i < (int)g_player_systems->unit_count; i++) {
+      unit = &g_player_systems->units[i];
       unit->requested_power = *(int *)(i * 4 + powers);
       unit->power_limit = *(int *)(i * 4 + powers);
     }
@@ -433,7 +427,7 @@ void fx_raise_shields_full(void)
   EngineeringUnit *unit;
   int idx;
 
-  ship = g_player_ship;
+  ship = g_player_systems;
   if (g_space_env != 0 && g_space_env->open == 0) {
     btn = (PanelButton *)g_space_env->panels[3].items[31].widget;
     btn->pressed = 1;
@@ -724,7 +718,6 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
 }
 
 
-extern ShipExplosionNode *active_ship_explosions; /* DOS 0x210d88 */
 extern const float debris_inherited_speed;        /* DOS 0xf9a82 */
 extern const double debris_velocity_offset;      /* DOS 0xf9a86 */
 extern unsigned int destruction_event_state;      /* DOS 0x211581 */
@@ -915,7 +908,7 @@ void fx_ship_destroyed(CombatShip *ship)
     effect->expire_tick = g_game_clock + SECONDS(10);
     effect->fade_count = ship->material_count;
     effect->ship = ship;
-    active_ship_explosions = (ShipExplosionNode *)lists_push_front(active_ship_explosions,effect);
+    g_ship_explosions = lists_push_front(g_ship_explosions,effect);
     audio_cue_schedule(0x6c,0x246,0);
     audio_cue_schedule(0x6d,0x369,0);
     audio_cue_schedule(0x6e,0x48c,1);
@@ -962,15 +955,15 @@ void fx_update_ship_explosions(void)
 {
   void sound_cue_play(int cue, unsigned char channel);
   Material *fade_mesh;
-  ShipExplosionNode *node;
+  ListNode *node;
   ShipExplosion *effect;
   unsigned int piece;
 
   fade_mesh = 0;
-  node = active_ship_explosions;
+  node = g_ship_explosions;
   for (; node != 0; node = node->next) {
 update_effect:
-      effect = node->effect;
+      effect = (ShipExplosion *)node->data;
       /* Move and rotate each fragment, then update its timed billboard. */
       for (piece = 0; piece < 6; piece++) {
         effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * g_frame_seconds);
@@ -1095,7 +1088,7 @@ update_effect:
         g_reactor_warning_active = 1;
       }
       node = node->next;
-      active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, effect);
+      g_ship_explosions = lists_remove(g_ship_explosions, effect);
       mem_free((int)effect,"..\\space\\fx.cpp",0x3f1);
       if (node != 0) goto update_effect;
       return;

@@ -5,7 +5,6 @@
 #define NOPROTO_dbgmenu_combat_enter_result
 #define NOPROTO_dbgmenu_break_out
 #define NOPROTO_combat_clear_view
-#define NOPROTO_awayteam_current_person
 #define NOPROTO_awayteam_next_person
 #define NOPROTO_awayteam_redraw_inventory
 #define NOPROTO_awayteam_inventory_scroll_down
@@ -47,18 +46,12 @@
 #define NOPROTO_awayteam_draw_health_bar
 #define NOPROTO_awayteam_object_at
 #define NOPROTO_awayteam_pick_object
-#define NOPROTO_awayteam_sprite_has_path
-#define NOPROTO_awayteam_describe_use
 #define NOPROTO_awayteam_current_person_set
 #define NOPROTO_newwins_icon_file
-#define NOPROTO_newwins_sprite_show
-#define NOPROTO_newwins_get_layer
-#define NOPROTO_newwins_add_item
 #define NOPROTO_newwins_run_window_events
 #define NOPROTO_object_perform_action
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_sound_load_sample
-#define NOPROTO_awayteam_enable_walk
 #define NOPROTO_awayteam_inventory_add
 #define NOPROTO_awayteam_unlock_cursor
 #define NOPROTO_awayteam_inventory_remove
@@ -71,10 +64,8 @@
 #define NOPROTO_gauge_draw_ten
 #define NOPROTO_gauge_draw_segments
 #define NOPROTO_gauge_draw
-#define NOPROTO_awayteam_walk_to
 #define NOPROTO_awayteam_label_region
 #define NOPROTO_awayteam_draw_path
-#define NOPROTO_awayteam_create_hud_windows
 #define NOPROTO_awayteam_say_fail_line
 #define NOPROTO_awaycurs_idle_cursor_timer
 #define NOPROTO_awayteam_draw_image_item
@@ -89,13 +80,9 @@
 #define NOPROTO_gauge_draw_wide
 #define NOPROTO_color_box_draw
 #define NOPROTO_awayteam_draw_panel_text
-#define NOPROTO_awayteam_show_panel_text
-#define NOPROTO_awayteam_select_person
 #define NOPROTO_awayteam_set_combadge_state
 #define NOPROTO_awayteam_pump
 #define NOPROTO_awayteam_draw_debug_label
-#define NOPROTO_awayteam_sprite_stop_walk
-#define NOPROTO_awayteam_sprite_pause_walk
 #define NOPROTO_panel_draw
 #include "codes.h"
 #include "platform.h"
@@ -367,7 +354,8 @@ void dbgmenu_break_out(void)
 }
 
 /** @brief Draws the visible items of a panel, each by its type: button, label, frame, gauge, lamp, image and so on.
- *  @note DOS VA 0x31144, 502 bytes. */
+ *  @note DOS VA 0x31144, 502 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_draw(Panel *panel)
 {
   unsigned i;
@@ -458,7 +446,8 @@ void awayteam_draw_image_pair(PanelSensor *pair)
 
 /** @brief Draws a panel button, up or pressed.
  *  @note Mac TrekGame.ppc: 0x185e80.
- *  @note DOS VA 0x315c7, 130 bytes. */
+ *  @note DOS VA 0x315c7, 130 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_button_draw(PanelButton *button)
 {
   if (button->pressed) {
@@ -477,7 +466,8 @@ void panel_button_draw(PanelButton *button)
 }
 
 /** @brief Draws a panel button with its text; the text moves right when there is an icon.
- *  @note DOS VA 0x31649, 262 bytes. */
+ *  @note DOS VA 0x31649, 262 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_button_draw_text(PanelTextButton *button)
 {
   cpputils_fill_rect(button->left + 1, button->top + 1, button->right, button->bottom, 0);
@@ -506,7 +496,8 @@ void panel_button_draw_text(PanelTextButton *button)
 }
 
 /** @brief Draws a slider with its knob at rest and marks it as not dragged.
- *  @note DOS VA 0x3174f, 117 bytes. */
+ *  @note DOS VA 0x3174f, 117 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_slider_reset(PanelToggle *slider)
 {
   screen_draw_transparent(slider->left, slider->top, slider->image);
@@ -798,14 +789,16 @@ void awayteam_draw_debug_label(char *text, int x, int y)
 }
 
 /** @brief Takes a sprite off its path. [inf]
- *  @note DOS VA 0x3cc74, 24 bytes. */
+ *  @note DOS VA 0x3cc74, 24 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::stop_walk()
 {
   *((byte *)this + 0x38) &= 0xdb;
 }
 
 /** @brief Holds a sprite on its path. [inf]
- *  @note DOS VA 0x3cc8c, 24 bytes. */
+ *  @note DOS VA 0x3cc8c, 24 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void Sprite::pause_walk()
 {
   *((byte *)this + 0x38) |= 4;
@@ -1418,7 +1411,8 @@ Object *awayteam_pick_object(WinInput *click)
  *         `-verb-preposition-`.
  *  @param tool    what is used
  *  @param target  what it is used on, or 0
- *  @note DOS VA 0x378c4, 326 bytes. */
+ *  @note DOS VA 0x378c4, 326 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void Object::describe_use(Object *target)
 {
   char verb_text[52];
@@ -2225,7 +2219,7 @@ void awayteam_inventory_add(int id)
   Sprite *icon;
 
   if (g_away_items_used >= g_away_items_size) {
-    items = (AwayItem *)util_alloc_zeroed_b(size_t((g_away_items_used + 10) * sizeof(AwayItem)), "..\\objects\\awayteam.cpp", 0x6b9);
+    items = (AwayItem *)util_alloc_zeroed_array(size_t((g_away_items_used + 10) * sizeof(AwayItem)), "..\\objects\\awayteam.cpp", 0x6b9);
     if (g_away_items_used != 0) {
       memcpy(items, g_away_items, g_away_items_used * sizeof(AwayItem));
     }
@@ -3031,7 +3025,8 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
 /** @brief Finds a path for a crew member and starts the walk.
  *  @param done  called at the end of the walk, or 0
  *  @return 0 when there is nowhere to go: no path, or the member is already there
- *  @note DOS VA 0x3c405, 265 bytes. */
+ *  @note DOS VA 0x3c405, 265 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 int Object::walk_to(Point16 *destination, void *done)
 {
   int count;
@@ -3239,7 +3234,8 @@ void awayteam_draw_object_origins(void)
 }
 
 /** @brief Whether a crew member's sprite is walking a path.
- *  @note DOS VA 0x3cc3c, 56 bytes. */
+ *  @note DOS VA 0x3cc3c, 56 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::has_path()
 {
   return this->path != 0 ? 1 : 0;

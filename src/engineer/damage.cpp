@@ -25,7 +25,7 @@ extern int g_frame_ticks;  /**< DOS 0x210e10 */
 extern byte g_unit_damage_deadlines;  /**< DOS 0x210b14 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 void units_control_audio(char *name, int a, int b, unsigned char c, int d);
@@ -400,7 +400,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   bool is_player = false;
 
   ship_obj = ship_ptr->ship;
-  if (ship_ptr == g_player_ship) {
+  if (ship_ptr == g_player_systems) {
     is_player = true;
   }
   if (check_fps != 0) {
@@ -565,7 +565,7 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
   EngineeringUnit *units;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   units = ship_ptr->units;
   if ((system_type > 0 && system_type < 0xe) || system_type == 0x100e) {
@@ -618,7 +618,7 @@ int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type)
   damage_sum = 0;
   avg_damage = 0;
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   units = ship_ptr->units;
   if (system_type == 0x100e) {
@@ -646,7 +646,7 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
   EngineeringUnit *unit;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   units = ship_ptr->units;
   unit = &units[unit_idx];
@@ -679,7 +679,7 @@ int damage_get_unit_damage(SHIPUNIT *ship_ptr, int unit_idx)
   EngineeringUnit *units;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   units = ship_ptr->units;
   if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
@@ -702,7 +702,7 @@ ListNode * damage_list_damaged_units(SHIPUNIT *self)
   
   list = 0x0;
   if (self == 0) {
-    self = g_player_ship;
+    self = g_player_systems;
   }
   units = self->units;
   for (i = 0; i < self->unit_count; i++) {
@@ -738,9 +738,9 @@ int damage_propulsion_rating(SHIPUNIT *ship_ptr)
   int aux_rating;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
-  if (ship_ptr == g_player_ship) {
+  if (ship_ptr == g_player_systems) {
     reactor_a = damage_unit_power_percent(&ship_ptr->units[ENT_WARP_CORE]);
     reactor_a += (reactor_a >> 2) + (reactor_a >> 3);
     control_a = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_WARP]);
@@ -774,7 +774,7 @@ int damage_shield_rating(SHIPUNIT *ship_ptr)
   int rating;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   rating = damage_unit_power_percent(&ship_ptr->units[ENT_LONG_RANGE_SENSOR]);
   rating <<= 2;
@@ -796,7 +796,7 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr)
   int u_c;
 
   if (ship_ptr == 0) {
-    ship_ptr = g_player_ship;
+    ship_ptr = g_player_systems;
   }
   u_a = damage_unit_power_percent(&ship_ptr->units[ENT_ENGINEERING_COMPUTER]);
   u_b = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_COMPUTER]);

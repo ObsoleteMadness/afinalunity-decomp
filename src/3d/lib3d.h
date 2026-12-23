@@ -90,10 +90,10 @@ extern char g_vert_used[];              /**< DOS 0x211f44: per vertex, nonzero w
 extern float g_cam_in_obj[3];           /**< DOS 0x236964: the camera in the current object's axes */
 extern Material *g_part_materials;         /**< DOS 0x236988: the drawn model's materials */
 extern int g_part_flags;                /**< DOS 0x2369dc: model_draw's flags | g_render_flags */
-extern TexCoord *g_part_p10;            /**< DOS 0x2369ec: the drawn part's texture coordinates (+0x10), one a vertex */
-extern short *g_part_p14;               /**< DOS 0x2369e0: its per-vertex light (+0x14), 8.8 */
-extern void *g_part_p18;                /**< DOS 0x2369d8: +0x18, the colour source of kind-4 faces */
-extern float *g_part_p20;               /**< DOS 0x2369cc: its vertex normals (+0x20), 3 floats a vertex */
+extern TexCoord *g_part_texture_coords;            /**< DOS 0x2369ec: the drawn part's texture coordinates (+0x10), one a vertex */
+extern short *g_part_vertex_light;               /**< DOS 0x2369e0: its per-vertex light (+0x14), 8.8 */
+extern void *g_part_colour_source;                /**< DOS 0x2369d8: +0x18, the colour source of kind-4 faces */
+extern float *g_part_vertex_normals;               /**< DOS 0x2369cc: its vertex normals (+0x20), 3 floats a vertex */
 extern PolyVertex g_poly_verts[];       /**< DOS 0x26184c: the polygon being drawn */
 extern ClipVertex g_clip_verts[];       /**< DOS 0x261dc4: the same polygon's camera-space points, for clipping */
 extern int g_clip_or;                   /**< DOS 0x2369bc: OR of the polygon's outcodes */

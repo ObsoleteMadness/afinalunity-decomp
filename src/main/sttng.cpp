@@ -14,7 +14,6 @@
 #include "globals.h"
 #include "sprite.h"
 #include "uvbelib.h"
-#define NOPROTO_lists_free_pools   /* declared below with its real (void) signature */
 #define NOPROTO_sttng_shutdown
 #define NOPROTO_mouse_set_range_x
 #define NOPROTO_mouse_set_range_y
@@ -33,7 +32,7 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
 extern byte g_cd_path;  /**< DOS 0x1895f0 */
@@ -167,8 +166,8 @@ void startup_init(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);
     sttng_fatal_error(0, "Couldn\'t create space combat.", config_error_exit_code());
   }
-  g_player_ship = gl_ship_create(0);
-  if (g_player_ship == 0) {
+  g_player_systems = gl_ship_create(0);
+  if (g_player_systems == 0) {
     mono_print("%s\n", "Couldn\'t create the enterprise engineering systems.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1b0);
     sttng_fatal_error(0, "Couldn\'t create the enterprise engineering systems.\n", config_error_exit_code());
@@ -192,8 +191,8 @@ void sttng_shutdown(void)
   bridge_free_sounds();
   trigger_free_all();
   vmstate_free();
-  if (g_player_ship != 0) {
-    g_player_ship->free_systems();
+  if (g_player_systems != 0) {
+    g_player_systems->free_systems();
   }
   object_free_diffs();
   newwins_free_images();
@@ -229,15 +228,17 @@ void sttng_fatal_error(int code, char *message, int unused)
   crt_exit(code);
 }
 
-/** @brief Returns the field at +0x44 of a sprite record (its stored end time).
- *  @note [asm] DOS VA 0x142a8, 31 bytes. */
+/** @brief Returns where a sprite is in its script (+0x44, the next block).
+ *  @note [asm] DOS VA 0x142a8, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_script_position()
 {
   return (int)this->cursor;
 }
 
 /** @brief Returns the field at +0x38 of a sprite record (its flag word).
- *  @note [asm] DOS VA 0x142c8, 31 bytes. */
+ *  @note [asm] DOS VA 0x142c8, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_flags()
 {
   return this->state;

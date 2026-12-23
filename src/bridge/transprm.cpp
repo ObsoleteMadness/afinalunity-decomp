@@ -1,6 +1,5 @@
 /** @file transprm.cpp */
 
-#define NOPROTO_awayteam_sprite_has_path
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_energize_run_sprite_effect
 #define NOPROTO_awaycurs_idle_cursor_timer
@@ -114,7 +113,7 @@ extern int g_sound_click;  /**< DOS 0x210924 */
 extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern int g_bridge_level21;  /**< DOS 0x210938 */
+extern int g_bridge_level_sample;  /**< DOS 0x210938 */
 
 /** Transporter pad slot table (stride 0x20), field at +0x0: x (hit-test left). [inf] (DOS 0x160f6c) */
 extern byte g_pad_slot_left;  /**< DOS 0x160f6c */
@@ -199,7 +198,7 @@ extern byte g_transporter_row_top;  /**< DOS 0x161280 */
 extern byte g_transporter_row_bottom;  /**< DOS 0x161284 */
 
 /** Non-zero while a beam is in progress. [inf] (DOS 0x210a3c) */
-extern Sprite *g_transporter_active_flag;  /**< DOS 0x210a3c */
+extern Sprite *g_transporter_preview_sprite;  /**< DOS 0x210a3c */
 
 /** Transporter button A (flag +0x15 |= 0x10). [inf] (DOS 0x210a54) */
 extern NewwinsButton *g_transporter_selection_up_button;  /**< DOS 0x210a54 */
@@ -534,11 +533,11 @@ int transprm_draw_panels(void)
           preview_sprite = (Sprite *)list_node[1];
           if (preview_sprite != 0) {
             preview_sprite->place_at(0xeb, 0x159, 0);
-            if (g_transporter_active_flag != 0) {
-              g_transporter_active_flag->hide_sprite();
+            if (g_transporter_preview_sprite != 0) {
+              g_transporter_preview_sprite->hide_sprite();
             }
             preview_sprite->show_sprite();
-            g_transporter_active_flag = preview_sprite;
+            g_transporter_preview_sprite = preview_sprite;
           }
         }
         screen_select_font(3);
@@ -560,11 +559,11 @@ int transprm_draw_panels(void)
           preview_sprite = (Sprite *)list_node[1];
           if (preview_sprite != 0) {
             preview_sprite->place_at(0xe7, 0x159, 0);
-            if (g_transporter_active_flag != 0) {
-              g_transporter_active_flag->hide_sprite();
+            if (g_transporter_preview_sprite != 0) {
+              g_transporter_preview_sprite->hide_sprite();
             }
             preview_sprite->show_sprite();
-            g_transporter_active_flag = preview_sprite;
+            g_transporter_preview_sprite = preview_sprite;
             awayteam_draw_health_bar(0xff, 0x126,
                            (crew_record->phaser->health * 100) /
                                crew_record->phaser->max_health,
@@ -1246,7 +1245,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   int btn_right_art;
 
   if (play_click != 0) {
-    sound_play((DosSample *)g_bridge_level21, sound_get_volume());
+    sound_play((DosSample *)g_bridge_level_sample, sound_get_volume());
   }
   sound_stop((DosSample *)g_transporter_loop_sound);
   g_transporter_enabled = control->arg;
@@ -1581,7 +1580,7 @@ int transporter_room_loop(void)
   g_transporter_crew_sel = 0;
   g_transporter_dst_scroll = 0;
   g_transporter_dst_count = 0;
-  g_transporter_active_flag = 0;
+  g_transporter_preview_sprite = 0;
   g_transporter_anim_state = 3;
   g_transporter_medkit_taken = 0;
   g_transporter_medtricorder_taken = 0;
@@ -1982,7 +1981,8 @@ void transprm_take_equipment(void)
 }
 
 /** @brief Returns the sprite's current animation frame (+0x90).
- *  @note DOS VA 0x6a910, 34 bytes. */
+ *  @note DOS VA 0x6a910, 34 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_frame()
 
 {

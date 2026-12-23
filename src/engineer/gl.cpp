@@ -2,8 +2,6 @@
 
 #define NOPROTO_gl_reset_all_damage
 #define NOPROTO_mech_draw_unit_info
-#define NOPROTO_gl_debug_stub_a
-#define NOPROTO_gl_debug_stub_b
 #define NOPROTO_gl_debug_stub_c
 #define NOPROTO_gl_palette_flush
 #define NOPROTO_gl_palette_queue_init
@@ -19,7 +17,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "engineering_env.h"
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern byte g_pal_queue_buf;  /**< DOS 0x210b38 */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
@@ -32,10 +30,10 @@ extern int g_mouse_x;  /**< DOS 0x158384 */
 extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
@@ -50,7 +48,7 @@ extern byte g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 extern byte g_gl_slot_table;  /**< DOS 0x161388 */
 
 /** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] (DOS 0x20f6eb) */
-extern byte g_palette_c1;  /**< DOS 0x20f6eb */
+extern byte g_palette_second_colour;  /**< DOS 0x20f6eb */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
 extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
@@ -129,7 +127,7 @@ int ship_shield_percent(SHIPUNIT *ship)
   int maximum;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   power = units->power;
   maximum = units->max_power;
@@ -154,7 +152,7 @@ int ship_power_percent(SHIPUNIT *ship)
   int maximum;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   FIRST_POWER(ENT_POWER_GRID);
   ADD_POWER(ENT_FUSION_REACTOR);
@@ -173,7 +171,7 @@ int ship_weapons_percent(SHIPUNIT *ship)
   int maximum;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   FIRST_POWER(ENT_DORSAL_PHASERS);
   ADD_POWER(ENT_VENTRAL_PHASERS);
@@ -195,7 +193,7 @@ int ship_engines_percent(SHIPUNIT *ship)
   int maximum;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   FIRST_POWER(ENT_PORT_WARP);
   ADD_POWER(ENT_STARBOARD_WARP);
@@ -216,7 +214,7 @@ int ship_sensors_percent(SHIPUNIT *ship)
   int maximum;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   FIRST_POWER(ENT_LATERAL_SENSOR);
   ADD_POWER(ENT_LONG_RANGE_SENSOR);
@@ -240,7 +238,7 @@ int ship_total_power_percent(SHIPUNIT *ship)
   power = 0;
   maximum = 0;
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   for (i = 0; i < (int)ship->unit_count; i++) {
     power += units[i].power;
@@ -263,7 +261,7 @@ void ship_set_power_requests(SHIPUNIT *ship)
   int type;
 
   if (ship == 0)
-    ship = g_player_ship;
+    ship = g_player_systems;
   units = ship->units;
   pools = &ship->power;
   for (i = 0; i < (int)ship->unit_count; i++) {
@@ -287,11 +285,11 @@ void ship_set_power_requests(SHIPUNIT *ship)
 void gl_reset_all_damage(void)
 
 {
-  if (g_player_ship != 0) {
-    memcpy(g_player_ship->units, enterprise_unit_defaults, g_player_ship->unit_count * 0x9c);
+  if (g_player_systems != 0) {
+    memcpy(g_player_systems->units, enterprise_unit_defaults, g_player_systems->unit_count * 0x9c);
   }
-  gl_reset_timers(g_player_ship);
-  gl_init_power_block(g_player_ship,&g_player_ship->power);
+  gl_reset_timers(g_player_systems);
+  gl_init_power_block(g_player_systems,&g_player_systems->power);
   mono_print("\n\n\n\nDAMAGE RESET\n\n\n\n");
   fx_set_alert_level_quiet(0);
   g_space_redraw = 1;
@@ -320,7 +318,7 @@ void SHIPUNIT::link_gauges()
 
   units = this->units;
   gauges = (Gauge *)g_unit_gauges;
-  if (this->ship == 0 || this == g_player_ship) {
+  if (this->ship == 0 || this == g_player_systems) {
     for (i = 0; i < this->unit_count; i++) {
       if (i <= 7)
         unit = g_shield_unit_order[i];
@@ -364,7 +362,7 @@ void SHIPUNIT::unlink_gauges()
   EngineeringUnit *units;
   
   units = this->units;
-  if ((this->ship == 0) || (this == g_player_ship)) {
+  if ((this->ship == 0) || (this == g_player_systems)) {
     for (i = 0; i < this->unit_count; i++) {
       power_gauge = units[i].power_gauge;
       damage_gauge = units[i].damage_gauge;
@@ -393,8 +391,8 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
 
   int is_new = 1;
   if ((ship == 0) || (ship->ship_class == SHIP_ENTERPRISE)) {
-    if (g_player_ship != 0) {
-      self = g_player_ship;
+    if (g_player_systems != 0) {
+      self = g_player_systems;
       is_new = 0;
     }
     else {
@@ -724,7 +722,7 @@ void SHIPUNIT::build_zone_lists()
 void SHIPUNIT::free_zone_lists()
 
 {
-  if ((this->ship == 0) || (this == g_player_ship)) {
+  if ((this->ship == 0) || (this == g_player_systems)) {
     FREE_ZONE(0);
     FREE_ZONE(6);
     FREE_ZONE(1);
@@ -756,7 +754,7 @@ void gl_reset_timers(SHIPUNIT *self)
   int i;
   
   if (self == 0x0) {
-    self = g_player_ship;
+    self = g_player_systems;
   }
   if (self != 0x0) {
     for (i = 0; i < (int)self->unit_count; i++) {
@@ -876,12 +874,12 @@ void gl_update_diagram_colors(Panel *page)
         }
         color *= 3;
         (&g_palette)[unit->index * 3] = (&g_palette)[color];
-        (&g_palette_c0_g)[unit->index * 3] = (&g_palette_c0_g)[color];
-        (&g_palette_c0_b)[unit->index * 3] = (&g_palette_c0_b)[color];
+        (&g_palette_first_green)[unit->index * 3] = (&g_palette_first_green)[color];
+        (&g_palette_first_blue)[unit->index * 3] = (&g_palette_first_blue)[color];
       }
     }
   }
-  gl_palette_queue(1,0xc,(char *)&g_palette_c1);
+  gl_palette_queue(1,0xc,(char *)&g_palette_second_colour);
 }
 
 /** @brief Stores a unit's palette slot in the diagram.
@@ -981,14 +979,14 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   int battery;
   
   if (self == 0x0) {
-    self = g_player_ship;
+    self = g_player_systems;
   }
   units = self->units;
   for (i = 0; i < (int)self->unit_count; i++) {
     units[i].drain_rate = 0;
     units[i].drain_tick = 0;
   }
-  if (self == g_player_ship) {
+  if (self == g_player_systems) {
     reactor_a = 0x21;
     reactor_b = 0x22;
     battery = 0x20;
@@ -1150,7 +1148,7 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
   float scaled;
   float frac;
 
-  if (ship == g_player_ship)
+  if (ship == g_player_systems)
     unit_index = 0x20;
   else
     unit_index = 0x11;
@@ -1332,7 +1330,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   ship->power.surplus = 0;
   ship->power.used = 0;
   if (ship->alarm_tick < (int)g_game_clock) {
-    if (ship != g_player_ship || g_engineering_env->delegate_on) {
+    if (ship != g_player_systems || g_engineering_env->delegate_on) {
       if (ship->ship != 0) {
         ai_update_ship_condition(ship);
       }
@@ -1340,7 +1338,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
         ship_status_report(ship, 0);
       }
     }
-    else if (ship == g_player_ship) {
+    else if (ship == g_player_systems) {
       ship_status_report(ship, 0);
     }
     ship->alarm_tick = g_game_clock + SECONDS(5);
@@ -1389,7 +1387,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
       break;
     }
   }
-  if (ship == g_player_ship) {
+  if (ship == g_player_systems) {
     unit = &ship->units[ENT_LIFE_SUPPORT];
     int life_support_percent = (int)((double)unit->power / unit->max_power * 100.0);
     if (life_support_percent <= g_life_support_last) {
@@ -1481,7 +1479,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
 
   frame.wear = 0;
   frame.enterprise = 0;
-  if (ship_address == g_player_ship) {
+  if (ship_address == g_player_systems) {
     frame.reserve_index = 0x20;
     frame.primary_index = 0x22;
     frame.secondary_index = 0x21;
@@ -1536,7 +1534,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
     if (frame.wear) {
-      if (ship_address == g_player_ship) {
+      if (ship_address == g_player_systems) {
         if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
           reactor_warning(0, frame.efficiency, frame.system->stability);
         }
@@ -1591,7 +1589,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
     if (frame.wear) {
       if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
-        if (ship_address == g_player_ship) {
+        if (ship_address == g_player_systems) {
           reactor_warning(1, frame.efficiency, frame.system->stability);
         }
       }
@@ -1672,9 +1670,9 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   pools = &ship->power;
   gauge = unit->damage_gauge;
   power_gauge = unit->power_gauge;
-  if (ship == g_player_ship)
+  if (ship == g_player_systems)
     player = 1;
-  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
+  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if (unit->repair_target != unit->damage) {
     unit->damage_shown > unit->repair_target ? unit->damage_shown-- :
       unit->damage_shown < unit->repair_target ? unit->damage_shown++ : unit->damage_shown;
@@ -1753,7 +1751,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     }
     return;
   }
-  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0) {
+  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0) {
     if ((int)g_game_clock > unit->next_tick) {
       if (unit->requested_power != unit->power) {
         if (unit->power_limit != 0)
@@ -1821,7 +1819,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   player = 0;
   pools = &ship->power;
   gauge = unit->power_gauge;
-  if (ship == g_player_ship)
+  if (ship == g_player_systems)
     player = 1;
   if (unit->damage > 0) {
     if (gauge != 0) {
@@ -1847,7 +1845,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
       unit->drain_tick = g_game_clock;
     }
   }
-  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
+  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if ((int)g_game_clock > unit->next_tick) {
     if (unit->requested_power != unit->power) {
       if (unit->power_limit != 0)

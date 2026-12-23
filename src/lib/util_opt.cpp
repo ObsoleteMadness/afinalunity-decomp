@@ -6,13 +6,10 @@
 #pragma inline_depth(0)
 
 #define NOPROTO_mem_alloc
-#define NOPROTO_mem_check
 #define NOPROTO_dbgmenu_tools_memory_usage
 #define NOPROTO_util_heap_check_stub
-#define NOPROTO_util_heap_print_header
 #define NOPROTO_dbgmenu_tools_memory_sanity_check
 #define NOPROTO_dbgmenu_tools_memory_avail
-#define NOPROTO_util_check_heap_block
 #define NOPROTO_dbgmenu_tools_memory_dump
 
 #include "platform.h"
@@ -247,7 +244,7 @@ void util_free(ListNode *ptr)
 
 /** @brief Allocate zero-initialized memory for array C++ `new[](__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279e0, 40 bytes. */
-void *util_alloc_zeroed_b(size_t bytes, char *file, int line)
+void *util_alloc_zeroed_array(size_t bytes, char *file, int line)
 {
   void *ptr = crt_malloc(bytes);
   if (ptr != 0) {

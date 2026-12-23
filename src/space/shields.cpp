@@ -1,7 +1,7 @@
 /** @file shields.cpp
  *  @brief space\shields.cpp: the shield bubble drawn around a ship in space combat.
  *
- *  DOS STTNG.OVL 0x93642-0x93a0c.  A ship (struct Ship3D, offsets below) owns a shield effect record at +0x70c holding a 3D position, the
+ *  DOS STTNG.OVL 0x93642-0x93a0c.  A CombatShip owns a shield effect record at +0x70c holding a 3D position, the
  *  texture of the bubble ("SHIELD.LBM") and the 3D object (+0xb0).  shields_start builds the effect when a hit lands on a shielded side;
  *  shields_update moves it with the ship and drops it when the texture animation has finished.  Compiled with Watcom 10.0a
  *  `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac (3D calls go through the renderer layer). */
@@ -16,19 +16,19 @@
 extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
 
 /** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern byte g_palette_c172_r;  /**< DOS 0x20f8ec */
+extern byte g_palette_shield_red;  /**< DOS 0x20f8ec */
 
 /** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern byte g_palette_c172_g;  /**< DOS 0x20f8ed */
+extern byte g_palette_shield_green;  /**< DOS 0x20f8ed */
 
 /** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
-extern unsigned char g_palette, g_palette_c0_g, g_palette_c0_b, g_palette_c172_r, g_palette_c172_g, g_palette_c172_b;  /**< DOS 0x20f8ee */
+extern unsigned char g_palette, g_palette_first_green, g_palette_first_blue, g_palette_shield_red, g_palette_shield_green, g_palette_shield_blue;  /**< DOS 0x20f8ee */
 
 /** Shield display mode compared with 7 in shields_update. [inf] (DOS 0x167744) */
 extern int g_ui_mode;  /**< DOS 0x167744 */
@@ -75,11 +75,11 @@ void shields_start(CombatShip *ship, float *pos, int side)
         texture_bind_animation(ship->shield_bubble->object, ship->shield_bubble->animation, "SHIELD.LBM");
         if (ship->ship_class == SHIP_ENTERPRISE) if (crt_rand() < 0x4000) {
           g_palette = 0x20;
-          g_palette_c0_g = 0x10;
-          g_palette_c0_b = 0x10;
-          g_palette_c172_r = 0;
-          g_palette_c172_g = 0;
-          g_palette_c172_b = 0;
+          g_palette_first_green = 0x10;
+          g_palette_first_blue = 0x10;
+          g_palette_shield_red = 0;
+          g_palette_shield_green = 0;
+          g_palette_shield_blue = 0;
           palette_write(&g_palette, 1, 0);
           palette_write(&g_palette, 1, 0xac);
         }

@@ -37,7 +37,7 @@ extern byte g_movies_enabled;  /**< DOS 0x18955b */
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
 extern int g_alert_level;  /**< DOS 0x210d5c */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Double threshold compared in menu_update_pickup. [inf] (DOS 0xfd1a7) */
@@ -556,7 +556,8 @@ void menu_draw_list(void)
 
 
 /** @brief Engage commands of the combat UI: 0 stop, 1 engage, 2 pause, 3 resume.
- *  @note [asm] DOS VA 0x97545, 613 bytes. */
+ *  @note [asm] DOS VA 0x97545, 613 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void exit_engage_command(int cmd)
 {
   PanelTextButton *engage_button;
@@ -615,7 +616,8 @@ void exit_engage_command(int cmd)
 
 
 /** @brief Clears the seven space menu button slots and frees the menu lists.
- *  @note [asm] DOS VA 0x977aa, 301 bytes. */
+ *  @note [asm] DOS VA 0x977aa, 301 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void exit_reset(void)
 {
   PanelTextButton *button;

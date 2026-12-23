@@ -3,15 +3,10 @@
  */
 
 #define NOPROTO_sprite_free_names
-#define NOPROTO_sprite_free_sounds
 #define NOPROTO_dbgmenu_tools_start_frame_grabs
-#define NOPROTO_sprite_debug_stub_a
-#define NOPROTO_sprite_debug_stub_b
 #define NOPROTO_screen_update_frame
 #define NOPROTO_sprite_load_names
 #define NOPROTO_sprite_draw
-#define NOPROTO_newwins_add_item
-#define NOPROTO_newwins_mark_overlapped
 #define NOPROTO_newwins_window_init
 #define NOPROTO_newwins_window_destroy
 #define NOPROTO_sound_is_playing
@@ -19,7 +14,6 @@
 #define NOPROTO_sound_name
 #define NOPROTO_awaycurs_depth_scale_at
 #define NOPROTO_cpputils_set_palette
-#define NOPROTO_sprite_debug_stub_c
 
 #include "codes.h"
 #include "platform.h"
@@ -445,7 +439,7 @@ void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
   path = this->path;
   path->x = this->x - SPRITE_SCALE(this, this->offset_x);
   path->y = this->y - SPRITE_SCALE(this, this->offset_y);
-  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b(size_t(count * sizeof(SpriteWaypoint)),"..\\lib\\sprite.cpp",0x1b3);
+  path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_array(size_t(count * sizeof(SpriteWaypoint)),"..\\lib\\sprite.cpp",0x1b3);
   memcpy(path->waypoints,points,count * sizeof(SpriteWaypoint));
   path->next_waypoint = 1;
   path->waypoint_count = count;
@@ -1383,7 +1377,8 @@ void sprite_debug_stub_b(void)
 
 /** @brief Copies the changed parts of the screen to the display.
  *  @note Mac TrekGame.ppc: 0x1876f4.
- *  @note DOS VA 0x2769f, 22 bytes. */
+ *  @note DOS VA 0x2769f, 22 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void screen_update_frame(void)
 
 {

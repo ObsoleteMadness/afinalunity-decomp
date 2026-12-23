@@ -3,7 +3,6 @@
  */
 
 #define NOPROTO_astgrid_draw_centered_text
-#define NOPROTO_astgrid_point_along_line
 
 #include "platform.h"
 #include "types.h"
@@ -35,10 +34,10 @@ extern int g_astgrid_origin_z;  /**< DOS 0x2107ac */
 extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 /** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
-#define ScreenPoint_array_construct crt_wcpp_2_dtor_array
+#define ScreenPoint_array_destroy crt_wcpp_2_dtor_array
 void astgrid_draw_centered_text(int center_x, int y, ListNode *label);
 
-int ScreenPoint_array_construct(void *points, int count, void *type);
+int ScreenPoint_array_destroy(void *points, int count, void *type);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
 
 void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2);
@@ -85,7 +84,7 @@ struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
 void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_cells, short z_cells,
                                      short cell_size, AstroPoint origin, void *clip_rect)
 {
-  void *util_alloc_zeroed_b(size_t bytes, char *file, int line);
+  void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
   void astgrid_renderpoints_transformed_buffer(int count, ListNode *world, ListNode *screen);
   void util_free(ListNode *memory);
   int line_index;
@@ -108,7 +107,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
 
   world_points = 0;
   point_count = (short)((z_cells + x_cells + 2 + (x_cells + y_cells + 2 + (z_cells + y_cells + 2))) * 2);
-  world_points = (AstroPoint *)util_alloc_zeroed_b(size_t(point_count * sizeof(AstroPoint)),
+  world_points = (AstroPoint *)util_alloc_zeroed_array(size_t(point_count * sizeof(AstroPoint)),
                                                         "..\astro\astgrid.cpp", 0x58);
   if (world_points == 0) {
     sttng_fatal_error(6, "DRAWGRIDS() - COORDINATES", config_error_exit_code());
@@ -327,7 +326,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   short xz_end;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
-  world_points = (AstroPoint *)util_alloc_zeroed_b(size_t(point_count * sizeof(AstroPoint)), "..\\astro\\astgrid.cpp", 0x153);
+  world_points = (AstroPoint *)util_alloc_zeroed_array(size_t(point_count * sizeof(AstroPoint)), "..\\astro\\astgrid.cpp", 0x153);
   if (!world_points) {
     sttng_fatal_error(6, "DRAWSELGRIDS() - COORDINATES", config_error_exit_code());
   }
@@ -646,7 +645,7 @@ void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, Lis
 
   scale = 0x20;
   rotated = 0;
-  rotated = (ListNode *)(util_alloc_zeroed_b(size_t(count * 0xc), "..\\astro\\astgrid.cpp", 0x308));
+  rotated = (ListNode *)(util_alloc_zeroed_array(size_t(count * 0xc), "..\\astro\\astgrid.cpp", 0x308));
   if (rotated == 0) {
     sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
@@ -910,7 +909,7 @@ int astgrid_construct_outline_points(int outline_points)
 
 {
   
-  return ScreenPoint_array_construct((void *)outline_points,0x18,&ScreenPoint_typesig);
+  return ScreenPoint_array_destroy((void *)outline_points,0x18,&ScreenPoint_typesig);
 }
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.

@@ -1,7 +1,7 @@
 /** @file space.cpp */
 
-#define NOPROTO_tactics_when_orientation_old
-#define NOPROTO_tactics_when_orientation_old
+#define NOPROTO_tactics_when_orientation_stub
+#define NOPROTO_tactics_when_orientation_stub
 #define NOPROTO_space_run_combat
 #define NOPROTO_space_environment_create
 #define NOPROTO_space_environment_destroy
@@ -27,7 +27,7 @@
 #include "engineering_env.h"
 #include "results.h"
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
@@ -69,7 +69,7 @@ extern int g_sound_button;  /**< DOS 0x21092c */
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
@@ -87,7 +87,7 @@ extern "C" int lib3d_init(void);
 extern "C" void lib3d_shutdown(void);
 extern "C" void light_set_ambient(float level);
 extern "C" int light_add_dir(float x, float y, float z);
-bool tactics_when_orientation_old(void);
+bool tactics_when_orientation_stub(void);
 int space_run_combat(void);
 SpcEnv * space_environment_create(void);
 bool space_environment_destroy(void);
@@ -108,7 +108,8 @@ struct TacticPositionCondition {
 /** Evaluate a tactics position trigger: one coordinate of the ship's position against a value, or against the same
  *  coordinate of the ship itself (25) or its target (24, 26); a zero value takes the subject's coordinate.  Relation 1
  *  ">", 2 ">=", 3 "=", 4 "<", 5 "<=", 6 "!=".
- *  @note DOS VA 0x7ff9c [asm]. */
+ *  @note DOS VA 0x7ff9c [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_position(TacticPositionCondition *condition)
 {
   float *ship_position;
@@ -204,7 +205,8 @@ struct TacticWayCondition {
  *  its distance from the waypoint against the value (relation 1 ">", 2 ">=", 3 "=" within 0.0005, 4 "<", 5 "<=",
  *  6 "!=" by 0.0005).  For the X axis the original stores the distance in the value instead of the measure, so the
  *  measure is unset; kept as the original.
- *  @note DOS VA 0x802a0 [asm]. */
+ *  @note DOS VA 0x802a0 [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_waypoint(TacticWayCondition *condition)
 {
   float dx;
@@ -278,7 +280,8 @@ struct TacticOrientationCondition {
 
 /** Evaluate a tactics orientation trigger: one of the ship's orientation angles against a value or another ship's
  *  angle.  Unknown subjects, axes or relations print an error (and an unknown relation is false).
- *  @note DOS VA 0x80700 [asm]. */
+ *  @note DOS VA 0x80700 [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_orientation(TacticOrientationCondition *condition)
 {
   int *ship_angles;
@@ -357,8 +360,9 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
 }
 
 /** An old "when orientation" trigger handler: only the trace line, never true.
- *  @note DOS VA 0x809a0 [asm]. */
-bool tactics_when_orientation_old(void)
+ *  @note DOS VA 0x809a0 [asm].
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
+bool tactics_when_orientation_stub(void)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> When Orientation\n");
@@ -374,7 +378,8 @@ struct TacticSpeedCondition {
 
 /** Evaluate a tactics speed trigger: the subject's speed against the ship's own speed (float at +0x190).  Relation 1
  *  is "value < ship speed", 2 "<=", 3 "==", 4 ">", 5 ">=".  Unknown subjects or relations print an error.
- *  @note DOS VA 0x809d1 [asm]. */
+ *  @note DOS VA 0x809d1 [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_speed(TacticSpeedCondition *condition)
 {
   int speed;
@@ -432,7 +437,8 @@ struct TacticProximityCondition {
 /** Evaluate a tactics proximity trigger: the distance from the ship to its target against the condition's distance.
  *  The comparison for each relation is the original's (1 is "distance <= value", 2 ">", 3 ">=", 4 "==", 5 "<"), one
  *  step off the trace names.  Unknown relations print an error and are false.
- *  @note DOS VA 0x80be4 [asm]. */
+ *  @note DOS VA 0x80be4 [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_proximity(TacticProximityCondition *condition)
 {
   float *ship_position;
@@ -470,7 +476,8 @@ struct TacticDeltaCondition {
 };
 
 /** Evaluate a tactics delay trigger: arm it on first use, true (and disarmed) once the game clock reaches the deadline.
- *  @note DOS VA 0x80dbc [asm]. */
+ *  @note DOS VA 0x80dbc [asm].
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_delay(TacticDeltaCondition *condition)
 {
   if (g_tactic_trace) {
@@ -487,7 +494,8 @@ bool tactics_when_delay(TacticDeltaCondition *condition)
 }
 
 /** @brief Returns true once in n times, at random.
- *  @note DOS VA 0x80e37, 60 bytes. */
+ *  @note DOS VA 0x80e37, 60 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_random(int *args)
 
 {
@@ -819,17 +827,17 @@ void space_save_block(int file)
   crt_fwrite(&marker,4,1,(void *)file);
   crt_fwrite(&g_ai_active,4,1,(void *)file);
   crt_fwrite(&g_viewscr_trigger_arg,4,1,(void *)file);
-  if (g_player_ship != 0) {
+  if (g_player_systems != 0) {
     marker = 0xa0a0a0a;
     crt_fwrite(&marker,4,1,(void *)file);
-    crt_fwrite(g_player_ship,0x1e,1,(void *)file);
-    crt_fwrite(&g_player_ship->unit_count,4,1,(void *)file);
-    crt_fwrite(&g_player_ship->ship_class,4,1,(void *)file);
-    crt_fwrite(&g_player_ship->power,0x68,1,(void *)file);
-    crt_fwrite(&g_player_ship->report,0x38,1,(void *)file);
-    g_player_ship->link_gauges();
-    for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-      unit = &g_player_ship->units[i];
+    crt_fwrite(g_player_systems,0x1e,1,(void *)file);
+    crt_fwrite(&g_player_systems->unit_count,4,1,(void *)file);
+    crt_fwrite(&g_player_systems->ship_class,4,1,(void *)file);
+    crt_fwrite(&g_player_systems->power,0x68,1,(void *)file);
+    crt_fwrite(&g_player_systems->report,0x38,1,(void *)file);
+    g_player_systems->link_gauges();
+    for (i = 0; i < (int)g_player_systems->unit_count; i++) {
+      unit = &g_player_systems->units[i];
       crt_fwrite(&unit->power,4,1,(void *)file);
       crt_fwrite(&unit->power_setting,4,1,(void *)file);
       crt_fwrite(&unit->max_power,4,1,(void *)file);
@@ -873,7 +881,7 @@ void space_save_block(int file)
       }
       crt_fwrite(&value,4,1,(void *)file);
     }
-    g_player_ship->unlink_gauges();
+    g_player_systems->unlink_gauges();
     marker = 0xa0a0a0a0;
     crt_fwrite(&marker,4,1,(void *)file);
   }
@@ -913,9 +921,9 @@ void space_load_block(int file)
     g_combat_state->ship_slot = 0xffffffff;
     g_combat_state->unused_3c = 0xffffffff;
   }
-  if (g_player_ship != 0) {
-    g_player_ship->free_systems();
-    g_player_ship = 0x0;
+  if (g_player_systems != 0) {
+    g_player_systems->free_systems();
+    g_player_systems = 0x0;
   }
   crt_fread(&marker,4,1,(void *)file);
   if (marker != 0x8080808) {
@@ -927,23 +935,23 @@ void space_load_block(int file)
   crt_fread(&g_viewscr_trigger_arg,4,1,(void *)file);
   crt_fread(&marker,4,1,(void *)file);
   if (marker == 0xa0a0a0a) {
-    if (g_player_ship == 0) {
-      g_player_ship = (SHIPUNIT *)(int(gl_ship_create(0)));
+    if (g_player_systems == 0) {
+      g_player_systems = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
-    crt_fread(g_player_ship,0x1e,1,(void *)file);
-    crt_fread(&g_player_ship->unit_count,4,1,(void *)file);
-    crt_fread(&g_player_ship->ship_class,4,1,(void *)file);
-    reactor_a_unit = g_player_ship->power.reactors[0].unit;
-    reactor_b_unit = g_player_ship->power.reactors[1].unit;
-    battery_unit = g_player_ship->power.battery_unit;
-    crt_fread(&g_player_ship->power,0x68,1,(void *)file);
-    g_player_ship->power.reactors[0].unit = reactor_a_unit;
-    g_player_ship->power.reactors[1].unit = reactor_b_unit;
-    g_player_ship->power.battery_unit = battery_unit;
-    crt_fread(&g_player_ship->report,0x38,1,(void *)file);
-    g_player_ship->link_gauges();
-    for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-      unit = &g_player_ship->units[i];
+    crt_fread(g_player_systems,0x1e,1,(void *)file);
+    crt_fread(&g_player_systems->unit_count,4,1,(void *)file);
+    crt_fread(&g_player_systems->ship_class,4,1,(void *)file);
+    reactor_a_unit = g_player_systems->power.reactors[0].unit;
+    reactor_b_unit = g_player_systems->power.reactors[1].unit;
+    battery_unit = g_player_systems->power.battery_unit;
+    crt_fread(&g_player_systems->power,0x68,1,(void *)file);
+    g_player_systems->power.reactors[0].unit = reactor_a_unit;
+    g_player_systems->power.reactors[1].unit = reactor_b_unit;
+    g_player_systems->power.battery_unit = battery_unit;
+    crt_fread(&g_player_systems->report,0x38,1,(void *)file);
+    g_player_systems->link_gauges();
+    for (i = 0; i < (int)g_player_systems->unit_count; i++) {
+      unit = &g_player_systems->units[i];
       crt_fread(&unit->power,4,1,(void *)file);
       crt_fread(&unit->power_setting,4,1,(void *)file);
       crt_fread(skipped,4,1,(void *)file);
@@ -989,14 +997,14 @@ void space_load_block(int file)
         }
       }
     }
-    g_player_ship->unlink_gauges();
+    g_player_systems->unlink_gauges();
     crt_fread(&marker,4,1,(void *)file);
     if (marker != -0x5f5f5f60) {
       mono_print("Bad file load in LoadSpaceCombat().\n");
     }
   }
-  else if (g_player_ship == 0) {
-    g_player_ship = gl_ship_create(0);
+  else if (g_player_systems == 0) {
+    g_player_systems = gl_ship_create(0);
   }
   crt_fread(&marker,4,1,(void *)file);
   if (marker != 0xb0b0b0b) {

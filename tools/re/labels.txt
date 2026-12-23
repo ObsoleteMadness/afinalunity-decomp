@@ -199,8 +199,8 @@ af290 saveio_objects  # [data] block 6 handler
 9ffea loader_read_communicate # [dec] docs/engine/vm-functions.md: reads a COMMUNICATE result (commR)
 a00e3 loader_read_choice # [dec] docs/engine/vm-functions.md: reads a CHOICE result and its two branches
 a021f loader_read_planet # [dec] docs/engine/vm-functions.md: reads a PLANET result (planetR)
-a02ee loader_skip_result_a # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
-a030b loader_skip_result_b # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
+a02ee loader_skip_result_1119 # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
+a030b loader_skip_result_1121 # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
 a0328 loader_read_object_header # [dec] docs/engine/vm-functions.md: reads an object header (object)
 a06b9 loader_load_phaser_file # [dec] docs/engine/vm-functions.md: loads p_%06x.bst (PhaserData)
 a0a45 loader_load_phaser_map # [dec] docs/engine/vm-functions.md: loads the phaser map: which objects have a p_ file
@@ -325,7 +325,7 @@ afd5f talk_dispatch_line # [dec] docs/engine/vm-functions.md: interprets an obje
 27714 mem_free               # [dec] (ptr, __FILE__, line): frees a block from the allocator pair of 0x276ec sprite_alloc
 279d0 util_free                 # [dec] one-line wrapper around the 0xb2ba2 free
 279a8 util_alloc_zeroed         # [dec] malloc(size) then memset 0 (size, __FILE__, line)
-279e0 util_alloc_zeroed_b       # [dec] identical body to util_alloc_zeroed (second copy for another translation unit)
+279e0 util_alloc_zeroed_array       # [dec] identical body to util_alloc_zeroed (second copy for another translation unit)
 14a94 cpputils_fill_rect        # [dec] memset of each row of an 8-bit framebuffer (PTR_DAT_0010534c, pitch DAT_00105340): x1,y1,x2,y2,colour
 33d84 screen_save_text_state  # [dec] copies DAT_001052f8, 10532e, 10532c, 10532d into the saved slots
 33db1 screen_restore_text_state # [dec] inverse of 0x33d84
@@ -349,12 +349,12 @@ afd5f talk_dispatch_line # [dec] docs/engine/vm-functions.md: interprets an obje
 34e62 awayteam_clip_rect_contains # [inf] tests two points against the clip rectangle DAT_00159518..0015951e
 23940 sounds_fade  # [asm] (direction 1 in / 2 out, what: bit 0 sound volume, bit 1 palette): runs both fades to the end, one step per 2 clock ticks
 522e0 aststruc_free_buffer     # [dec] frees *s with sprite_free("..\astro\aststruc.cpp", 0x177), returns s (destructor shape)
-52370 aststruc_zero_b0         # [dec] 29-byte `return 0` frame; default component of the second triple in 0x51ad4
-52390 aststruc_zero_b1         # [dec] same, component 1
-523b0 aststruc_zero_b2         # [dec] same, component 2
-523d0 aststruc_zero_a0         # [dec] default component of the first triple in 0x51ad4
-523f0 aststruc_zero_a1         # [dec] same, component 1
-52410 aststruc_zero_a2         # [dec] same, component 2
+52370 aststruc_second_default_x         # [dec] 29-byte `return 0` frame; default component of the second triple in 0x51ad4
+52390 aststruc_second_default_y         # [dec] same, component 1
+523b0 aststruc_second_default_z         # [dec] same, component 2
+523d0 aststruc_first_default_x         # [dec] default component of the first triple in 0x51ad4
+523f0 aststruc_first_default_y         # [dec] same, component 1
+52410 aststruc_first_default_z         # [dec] same, component 2
 52430 aststruc_static_init     # [dec] calls 0x42e6c on the global at 0x2107b0 (zeroes two shorts); referenced from the start-up table at 0x189486
 # compile flags evidence [dec] 2026-12-13: Watcom 10.0a `-3s -od -s` + `int f(void){return 0;}` reproduces the 29-byte stubs at 0x52370.. except the epilogue (10.0a: leave c9; original: mov esp,ebp / pop ebp 89 ec 5d), i.e. the original used an older Watcom
 # [asm] -d2 is also required: the original passes arguments as `mov eax,[ebp+x]; push eax`, which 10.0a emits only with -d2 (otherwise `push [ebp+x]`)
@@ -398,14 +398,14 @@ b775f sin                     # [asm] Watcom runtime: fld [esp+4]; call fsin stu
 a7748 object_alert_add          # [asm] trek/newobj/object.cpp (byte-identical): allocates a 0xc-byte ObjectAlert and links it on g_alerts (0x2115b4)
 a77b4 object_alert_free         # [asm] frees the alert list
 a780d object_test_flags         # [asm] finds an object by id and tests its flags against a mask
-a89cc object_nothing            # [asm] empty function, never called
+a89cc object_empty_stub            # [asm] empty function, never called
 a89dd object_create             # [asm] allocates a zeroed 0x108-byte Object (tag "OBJECT", signature 0x424f214a) for an unused id
 a9143 object_any_has_flags      # [asm] true when any loaded object has the given flag bits
 a91a0 object_debug_message      # [asm] mono-window debug message
 ab1b7 object_has_flags          # [asm] object_find(id) then (flags & mask) ? 1 : 0; never called
 abca4 object_byte_1a            # [asm] returns byte +0x1a of a structure (the phaser beam's "still drawing" flag)
-abcc4 object_sprite_70          # [asm] returns the address of +0x70 of a sprite (its origin point)
-abce4 object_address_a8         # [asm] returns the address of +0xa8 of a structure
+abcc4 object_sprite_frame_offset          # [asm] returns the address of +0x70 of a sprite (its origin point)
+abce4 object_sprite_last_position         # [asm] returns the address of +0xa8 of a structure
 3c405 awayteam_walk_to          # [inf] starts a walk of an away-team member to a {short x, y} point with an end-of-walk callback; 0 when already there (object_perform_action)
 3db6a awaycurs_set_busy         # [inf] shows/hides the busy cursor around the outermost object_perform_action
 3fa61 awaycurs_region_at        # [inf] (mode, x, y, &region, &scale): mode 1 enters the region at x,y; mode 2 returns its sprite scale (object_rebuild_presence)
@@ -763,8 +763,8 @@ bfb70 pcx_read_row # [asm] Decode one RLE PCX row. (trek/3d/image.c)
 3d1f6 awaycurs_idle_chatter     # [asm] periodic idle chatter trigger for away-team members
 4af4e astro_draw_sector_cursor  # [asm] draws 3D wireframe cursor (XY/YZ/XZ squares + crosshairs) in sector view
 4b746 astro_draw_sector_view    # [asm] projects sector grid, depth-sorts and draws sector bodies/ship and selection
-52338 aststruc_identity_a       # [asm] 28-byte identity helper returning its argument
-52354 aststruc_identity_b       # [asm] second 28-byte identity helper returning its argument
+52338 aststruc_return_first_pointer       # [asm] 28-byte identity helper returning its argument
+52354 aststruc_return_second_pointer       # [asm] second 28-byte identity helper returning its argument
 6773f transprm_scroll_callback  # [asm] transporter crew/equipment list scroll callback
 7ca4d fx_detonation_countdown   # [asm] ship detonation timer check and 7/5/3/1s scanner warnings
 b6fd1 getch                     # [asm] Watcom C runtime getch() (clib3s.lib)
@@ -813,7 +813,7 @@ c065c inverse_build # [asm] 5:5:5 -> nearest palette index table (trek/3d/palett
 7e66a tactics_do_return # [asm] RETURN instruction: last pushed address or idle page (trek/space/tactics.cpp)
 7f9f5 tactics_do_engage # [asm] ENGAGE action: LOCK/UNLOCK tracking (trek/space/tactics.cpp)
 7d458 tactics_run # [asm] run a ship's tactic script for one frame (trek/space/tactics.cpp)
-809a0 tactics_when_orientation_old # [asm] old tactics trigger stub, never true (trek/space/space.cpp)
+809a0 tactics_when_orientation_stub # [asm] old tactics trigger stub, never true (trek/space/space.cpp)
 80dbc tactics_when_delay # [asm] tactics trigger: delay elapsed (trek/space/space.cpp)
 826a4 space_panels_hide # [asm] hide the six space-screen panels (trek/space/space.cpp)
 826ff space_panels_show # [asm] show the six space-screen panels (trek/space/space.cpp)
@@ -882,7 +882,7 @@ c065c inverse_build # [asm] 5:5:5 -> nearest palette index table (trek/3d/palett
 5dcce universe_set_inhabited [asm] roll whether a planet (and its first moon) is inhabited
 5ba01 universe_nplanets [asm] roll a system's planet count
 5d980 universe_combine_coords [asm] position -> seed (z*3600+y*60+x)*1024/498
-5e6ce universe_low5 [asm] byte & 0x1f
+5e6ce universe_low_five_bits [asm] byte & 0x1f
 5bf33 universe_free_text [asm] free a place's description lines
 5e10b universe_mark_system [asm] mark system body state 0xc past threshold
 5e609 universe_sector_of [asm] sector index of a galaxy position
@@ -1471,8 +1471,8 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 43b17 astro_draw_screen_tabs   # [dec]
 4a017 astro_get_zero_constant   # [dec] Returns the double constant at DOS 0x210288.
 4d80b astro_redraw_sector_grid   # [dec] Redraws the sector cells of the space screen.
-50900 astro_destroy_points8   # [dec]
-50930 astro_destroy_points3   # [dec]
+50900 astro_destroy_eight_points   # [dec]
+50930 astro_destroy_three_points   # [dec]
 509fc astro_set_record_text   # [dec]
 50a18 astro_get_record_text   # [dec]
 50a38 astro_default_view_scale   # [dec]
@@ -1496,17 +1496,17 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 50318 astro_set_static_position   # [dec] Sets the fixed star map position: sector, system, planet, moon, station and body.
 50d03 astromap_find_system_images   # [dec] Reads the sector that holds a cell from astromap.db and builds the images of the system at that cell; 0 when there is none.
 50ef5 astromap_free_images   # [dec] Frees a list of system images with their bitmaps.
-51b4d astromap_copy_point_a   # [dec] Copy constructor of a pair of points.
+51b4d astromap_copy_point_pair   # [dec] Copy constructor of a pair of points.
 51bd7 astromap_box_from_corners   # [dec] Builds a box from two corners.
 51c4f astromap_box_from_corner   # [dec] Builds a box from its first corner; the second is (0,0,0).
-51caa astromap_copy_point_b   # [dec] Copy constructor of a pair of points (second copy of the inline function).
+51caa astromap_copy_point_pair_again   # [dec] Copy constructor of a pair of points (second copy of the inline function).
 51cde astromap_box_set_first   # [dec] Copies the first corner and clears the second.
 51d1b astromap_box_set_second   # [dec] Copies the second corner and clears the first.
 51d58 astromap_boxes_equal   # [dec] Returns 1 when both corners of two boxes are the same.
 51db4 astromap_nop   # [dec] Does nothing (an empty inline function).
 51dc5 astromap_read_box   # [dec] Reads the six shorts of a box and returns the address after them.
-51e7a astromap_corner_equal_a   # [dec] Returns 1 when two (x,y,z) corners are the same.
-51f06 astromap_corner_equal_b   # [dec] Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
+51e7a astromap_sector_corner_equal   # [dec] Returns 1 when two (x,y,z) corners are the same.
+51f06 astromap_place_corner_equal   # [dec] Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
 521aa astromap_ship_record_init   # [dec] Constructor of the ship record: no owner, all ids -1.
 54cef computer_has_reading   # [dec]
 588b0 encountr_globe_params_init   # [dec] Constructor of the globe picture parameters.
@@ -1571,17 +1571,17 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 638c7 viewscr_refresh   # [dec]
 638dd viewscr_range_init   # [dec]
 76240 ai_hold_current_power   # [dec] Makes each unit's present power its commanded level.
-762b2 ai_power_policy_0   # [dec] Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
-76308 ai_power_policy_1   # [dec] Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
-7635e ai_power_policy_2   # [dec] Automatic power, readiness 20-29%: cuts the reserve, drive and weapon units by 80%.
-7639d ai_power_policy_3   # [dec] Automatic power, readiness 30-39%: full power to the shields and the main weapons.
-763dc ai_power_policy_4   # [dec] Automatic power, readiness 40-49%: full power to shields, weapons, impulse engines and secondary weapons.
-76449 ai_power_policy_5   # [dec] Automatic power, readiness 50-59%: full power to shields, weapons, impulse and warp engines.
-764cd ai_power_policy_6   # [dec] Automatic power, readiness 60-69%: shields 80%, weapons 100%, impulse 70%, warp and secondary weapons 60%.
-76551 ai_power_policy_7   # [dec] Automatic power, readiness 70-79%: like policy 6 with full shields and the reserve units on.
-765ec ai_power_policy_8   # [dec] Automatic power, readiness 80-89%: nearly full power everywhere.
-766b5 ai_power_policy_9   # [dec] Automatic power, readiness 90-99%: full power to every unit.
-766dd ai_power_policy_10   # [dec] Automatic power, readiness 100%: full power to every unit.
+762b2 ai_power_readiness_0   # [dec] Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
+76308 ai_power_readiness_10   # [dec] Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
+7635e ai_power_readiness_20   # [dec] Automatic power, readiness 20-29%: cuts the reserve, drive and weapon units by 80%.
+7639d ai_power_readiness_30   # [dec] Automatic power, readiness 30-39%: full power to the shields and the main weapons.
+763dc ai_power_readiness_40   # [dec] Automatic power, readiness 40-49%: full power to shields, weapons, impulse engines and secondary weapons.
+76449 ai_power_readiness_50   # [dec] Automatic power, readiness 50-59%: full power to shields, weapons, impulse and warp engines.
+764cd ai_power_readiness_60   # [dec] Automatic power, readiness 60-69%: shields 80%, weapons 100%, impulse 70%, warp and secondary weapons 60%.
+76551 ai_power_readiness_70   # [dec] Automatic power, readiness 70-79%: like policy 6 with full shields and the reserve units on.
+765ec ai_power_readiness_80   # [dec] Automatic power, readiness 80-89%: nearly full power everywhere.
+766b5 ai_power_readiness_90   # [dec] Automatic power, readiness 90-99%: full power to every unit.
+766dd ai_power_readiness_100   # [dec] Automatic power, readiness 100%: full power to every unit.
 76705 ai_units_reduce_power   # [dec] Lowers the commanded power of the listed units by a fraction. The list holds unit indices and ends with 0x23.
 76794 ai_units_raise_power   # [dec] Sets the commanded power of the listed units to a fraction of their maximum, never below the reserved level.
 76827 ai_units_hold_power   # [dec] Sets the commanded power of the listed units to their current power, never below the reserved level.
@@ -1805,8 +1805,8 @@ b09df talk_parse_reference   # [dec]
 90c97 camera_place_horizontal   # [dec]
 90e5f camera_mode_hold   # [dec]
 90eaa camera_mode_over_shoulder   # [dec]
-910df camera_mode_static_a   # [dec]
-9112a camera_mode_static_b   # [dec]
+910df camera_mode_static_first   # [dec]
+9112a camera_mode_static_second   # [dec]
 91175 camera_frame_all_ships   # [dec]
 91368 camera_bind_scanner_ship   # [dec]
 91770 camera_map_scanner_units   # [dec]
@@ -2172,13 +2172,13 @@ df0e2 crt_dos_read   # [dec]
 50b28 astromap_coord2_init   # [dec]
 51ad4 astromap_pos_from_defaults   # [dec]
 51b81 astromap_pos_set   # [dec]
-51e4c astromap_coord3a_init   # [dec]
-51ed8 astromap_coord3b_init   # [dec]
+51e4c astromap_sector_corner_init   # [dec]
+51ed8 astromap_place_corner_init   # [dec]
 51f64 astromap_pos_construct   # [dec]
 51f8c astromap_pos_copy   # [dec]
 5204c astromap_pos_clear   # [dec]
-520c9 astromap_pos_clear_at2   # [dec]
-5213e astromap_pos_clear_at4   # [dec]
+520c9 astromap_selection_clear_places   # [dec]
+5213e astromap_selection_clear_inside_sector   # [dec]
 5223d astromap_desc_init   # [dec]
 36f51 awayteam_current_person_set   # [dec]
 12517 config_read   # [dec]

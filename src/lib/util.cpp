@@ -23,14 +23,10 @@
 #define NOPROTO_checkbox_switch_on
 #define NOPROTO_button_release_if_due
 #define NOPROTO_button_press
-#define NOPROTO_menu_button_release_if_due
-#define NOPROTO_menu_button_draw_released
 #define NOPROTO_menu_button_press
 #define NOPROTO_toggle_release_if_due
 #define NOPROTO_toggle_draw_released
 #define NOPROTO_toggle_draw_pressed
-#define NOPROTO_toggle_debug_option
-#define NOPROTO_toggle_add_click_areas
 #define NOPROTO_mono_mouse_reset
 #define NOPROTO_button_draw_released
 #include "platform.h"
@@ -813,7 +809,8 @@ void button_press(PanelButton *button)
 
 /** @brief Draws a lit menu button released when its time is over, and redraws its menu.
  *  @return 1 when it was redrawn
- *  @note [asm] DOS VA 0x28e39, 214 bytes. */
+ *  @note [asm] DOS VA 0x28e39, 214 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool menu_button_release_if_due(PanelTextButton *button)
 {
   int wait;
@@ -841,7 +838,8 @@ bool menu_button_release_if_due(PanelTextButton *button)
 }
 
 /** @brief Draws a menu button released, with its text.
- *  @note [asm] DOS VA 0x28f0f, 255 bytes. */
+ *  @note [asm] DOS VA 0x28f0f, 255 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void menu_button_draw_released(PanelTextButton *button)
 {
   int wait;
@@ -863,7 +861,8 @@ void menu_button_draw_released(PanelTextButton *button)
 }
 
 /** @brief Presses a menu button: opens its menu, or selects it (and blinks it when it is locked).
- *  @note [asm] DOS VA 0x2900e, 702 bytes. */
+ *  @note [asm] DOS VA 0x2900e, 702 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void menu_button_press(PanelTextButton *button)
 {
   int wait;

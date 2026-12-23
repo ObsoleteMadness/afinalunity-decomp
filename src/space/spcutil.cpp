@@ -1,4 +1,3 @@
-#define NOPROTO_vec_distance
 /** @file spcutil.cpp */
 
 #define NOPROTO_spcutil_clear_panel
@@ -47,19 +46,19 @@ extern int g_frame_ticks;  /**< DOS 0x210e10 */
 extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_first_green;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_first_blue;  /**< DOS 0x20f6ea */
 
 /** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern byte g_palette_c172_r;  /**< DOS 0x20f8ec */
+extern byte g_palette_shield_red;  /**< DOS 0x20f8ec */
 
 /** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern byte g_palette_c172_g;  /**< DOS 0x20f8ed */
+extern byte g_palette_shield_green;  /**< DOS 0x20f8ed */
 
 /** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
-extern byte g_palette_c172_b;  /**< DOS 0x20f8ee */
+extern byte g_palette_shield_blue;  /**< DOS 0x20f8ee */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
@@ -76,14 +75,14 @@ extern byte g_space_flags;  /**< DOS 0x210df4 */
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern int g_ship_explosions;  /**< DOS 0x210d88 */
+extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
 extern int g_view_width;  /**< DOS 0x16839c */
@@ -289,11 +288,11 @@ int spcutil_combat_loop(void)
       screen_update_frame();
       if (g_palette) {
         g_palette = 0;
-        g_palette_c0_g = 0;
-        g_palette_c0_b = 0;
-        g_palette_c172_r = 7;
-        g_palette_c172_g = 0x1d;
-        g_palette_c172_b = 0x2e;
+        g_palette_first_green = 0;
+        g_palette_first_blue = 0;
+        g_palette_shield_red = 7;
+        g_palette_shield_green = 0x1d;
+        g_palette_shield_blue = 0x2e;
         palette_write(&g_palette,1,0);
         palette_write(&g_palette,1,0xac);
       }
@@ -346,11 +345,11 @@ void spcutil_combat_step(void)
   }
   if (g_palette) {
     g_palette = 0;
-    g_palette_c0_g = 0;
-    g_palette_c0_b = 0;
-    g_palette_c172_r = 7;
-    g_palette_c172_g = 0x1d;
-    g_palette_c172_b = 0x2e;
+    g_palette_first_green = 0;
+    g_palette_first_blue = 0;
+    g_palette_shield_red = 7;
+    g_palette_shield_green = 0x1d;
+    g_palette_shield_blue = 0x2e;
     palette_write(&g_palette,1,0);
     palette_write(&g_palette,1,0xac);
   }

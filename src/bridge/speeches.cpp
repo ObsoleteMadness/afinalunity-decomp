@@ -11,11 +11,9 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_awayteam_sprite_has_path
 #define NOPROTO_sensor_add_entry
 #define NOPROTO_speeches_announce_hail
 #define NOPROTO_speeches_say_line
-#define NOPROTO_speeches_confirm_dialog
 #define NOPROTO_speeches_toggle_team_cursor
 #define NOPROTO_speeches_transporter_mode
 #define NOPROTO_speeches_transporter_open

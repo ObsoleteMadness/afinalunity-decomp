@@ -2,7 +2,6 @@
 
 #define NOPROTO_texture_load_file
 #define NOPROTO_flight_smooth_value
-#define NOPROTO_texture_nop
 #define NOPROTO_texture_grid_init
 #define NOPROTO_texture_grid_draw
 #define NOPROTO_texture_grid_zoom_out
@@ -48,7 +47,7 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
@@ -59,7 +58,7 @@ extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
 extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
@@ -1817,7 +1816,8 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   }
 }
 
-/** @brief Updates the player's steering and throttle from the current flight commands. */
+/** @brief Updates the player's steering and throttle from the current flight commands.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void space_flight_keys(FlightControlState *controls)
 {
   int binding_slot;
@@ -2070,11 +2070,11 @@ void space_flight_keys(FlightControlState *controls)
           break;
         case KEY_F:
           mono_print("Fix\n");
-          if (g_player_ship != 0) {
+          if (g_player_systems != 0) {
             int control_index;
 
-            for (control_index = 0; control_index < (int)g_player_ship->unit_count; control_index++) {
-              EngineeringUnit *control = &g_player_ship->units[control_index];
+            for (control_index = 0; control_index < (int)g_player_systems->unit_count; control_index++) {
+              EngineeringUnit *control = &g_player_systems->units[control_index];
               control->power = control->max_power;
               control->damage = 0;
             }

@@ -32,7 +32,7 @@ extern EngEnv *g_engineering_env;
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
@@ -176,7 +176,7 @@ EngEnv * mech_engineering_create(void)
 bool mech_engineering_close(void)
 {
   mech_engineering_free();
-  g_player_ship->unlink_gauges();
+  g_player_systems->unlink_gauges();
   g_space_flags &= ~2;
   g_space_flags &= ~1;
   *(char *)g_engineering_env = 1;
@@ -211,7 +211,7 @@ bool mech_engineering_open(void)
   cpputils_show_picture("eng00a.pic",0x21);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
-  g_player_ship->link_gauges();
+  g_player_systems->link_gauges();
   mouse_wait_release(&g_engineering_env->mouse);
   g_space_flags |= 1;
   *(char *)g_engineering_env = 0;
@@ -410,13 +410,13 @@ uint mech_run_engineering_panels(void)
         screen_update_frame();
         panel_done = '\x01';
       }
-      gl_draw_power_columns(&g_player_ship->power);
-      gl_update_ship_power(g_player_ship);
+      gl_draw_power_columns(&g_player_systems->power);
+      gl_update_ship_power(g_player_systems);
       gl_draw_changed_gauges(&g_engineering_env->panels[panel_index]);
       if (panel_index == 1) {
         SHIPUNIT *ship_engineering;
 
-        ship_engineering = (SHIPUNIT *)((char *)g_player_ship + 0x58);
+        ship_engineering = (SHIPUNIT *)((char *)g_player_systems + 0x58);
         crt_sprintf(reactor_display,"%d",*(int *)((char *)ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
@@ -479,7 +479,7 @@ uint mech_run_engineering_panels(void)
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag(g_player_ship,&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
+          gl_gauge_drag(g_player_systems,&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
           panel_done = 1;
           break;
           default:
@@ -1132,8 +1132,8 @@ int mech_check_game_over(int code)
     code = 0x1fe;
     g_reactor_warning_active = 1;
   }
-  if (g_player_ship != 0) {
-    if (g_player_ship->units[ENT_LIFE_SUPPORT].power <= 0) {
+  if (g_player_systems != 0) {
+    if (g_player_systems->units[ENT_LIFE_SUPPORT].power <= 0) {
       code = 0x1fe;
       g_reactor_warning_active = 1;
     }

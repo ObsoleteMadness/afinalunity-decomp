@@ -27,14 +27,14 @@ void  anim_tactical_ai_disable(void);
 struct Star;
 void  weapons_camera_rotate(int *rot);
 void  weapons_draw_starfield(Star *stars);
-void *util_alloc_zeroed_b(int size, const char *file, int line);
+void *util_alloc_zeroed_array(int size, const char *file, int line);
 void  util_free(void *p);
 unsigned util_random_below(unsigned n);
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 
 
-extern SHIPUNIT *g_player_ship;     /**< 0x1896a8: the Enterprise's engineering systems */
+extern SHIPUNIT *g_player_systems;     /**< 0x1896a8: the Enterprise's engineering systems */
 extern Camera    *g_camera;         /**< 0x211344 */
 extern char       g_ship_explosion_active;       /**< 0x167f90 */
 extern char       g_space_resume_requested;     /**< 0x210d54 */
@@ -61,7 +61,7 @@ void stars_save_level_file(int level)
   if (f == 0) {
     mono_message("Couldn't create file.");
   } else {
-    units = g_player_ship;
+    units = g_player_systems;
     for (i = 0; i < (int)units->unit_count; i++) {
       crt_fwrite(&units->units[i].power_setting, 4, 1, f);
     }
@@ -102,7 +102,7 @@ void stars_class_cue(void)
 /** @brief Allocates and fills the star field; fatal if there is no memory.  [dec] 0x85210 */
 void stars_enough_memory_star(void)
 {
-  g_stars = (unsigned *)util_alloc_zeroed_b(18000, "..\\space\\stars.cpp", 0x8c);
+  g_stars = (unsigned *)util_alloc_zeroed_array(18000, "..\\space\\stars.cpp", 0x8c);
   srand(0x4bc);
   if (g_stars == 0) {
     trace("%s\n", "Not enough memory for star field.\n");

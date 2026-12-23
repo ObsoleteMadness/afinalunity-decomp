@@ -959,9 +959,9 @@ void model_draw(Model *m, int flags)
     g_part_flags = flags | g_render_flags;
     while (n-- != 0) {
         if (*skip++ == 0) {
-            g_part_p14 = p->opt[1];
-            g_part_p10 = p->opt[0];
-            g_part_p18 = p->opt[2];
+            g_part_vertex_light = p->opt[1];
+            g_part_texture_coords = p->opt[0];
+            g_part_colour_source = p->opt[2];
             switch (p->type) {
             case PART_POINTS:
                 break;
@@ -972,7 +972,7 @@ void model_draw(Model *m, int flags)
                     k = -k;
                 lib3d_memset(g_vert_used, 0, k);
                 g_part_normals = p->opt[5];
-                g_part_p20 = p->opt[4];
+                g_part_vertex_normals = p->opt[4];
                 g_part_planes = p->opt[6];
                 part_cull(p);
                 mesh_transform_used(p);
@@ -1172,8 +1172,8 @@ void part_draw(ModelPoly *p)
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
-                                sv->u = g_part_p10[i].u * umax;
-                                sv->v = g_part_p10[i].v * vmax;
+                                sv->u = g_part_texture_coords[i].u * umax;
+                                sv->v = g_part_texture_coords[i].v * vmax;
                                 sv++;
                                 cv++;
                             }
@@ -1182,8 +1182,8 @@ void part_draw(ModelPoly *p)
                                 i = *f++;
                                 COPY_CORNER();
                                 DEPTH_FADE(sv->fade, cv->p.v);
-                                sv->u = g_part_p10[i].u * umax;
-                                sv->v = g_part_p10[i].v * vmax;
+                                sv->u = g_part_texture_coords[i].u * umax;
+                                sv->v = g_part_texture_coords[i].v * vmax;
                                 sv++;
                                 cv++;
                             }
@@ -1201,8 +1201,8 @@ void part_draw(ModelPoly *p)
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
-                                sv->u = g_part_p10[i].u * umax;
-                                sv->v = g_part_p10[i].v * vmax;
+                                sv->u = g_part_texture_coords[i].u * umax;
+                                sv->v = g_part_texture_coords[i].v * vmax;
                                 sv->light = light;
                                 sv++;
                                 cv++;
@@ -1211,9 +1211,9 @@ void part_draw(ModelPoly *p)
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
-                                sv->u = g_part_p10[i].u * umax;
-                                sv->v = g_part_p10[i].v * vmax;
-                                sv->light = light_level(&g_part_p20[i * 3]);
+                                sv->u = g_part_texture_coords[i].u * umax;
+                                sv->v = g_part_texture_coords[i].v * vmax;
+                                sv->light = light_level(&g_part_vertex_normals[i * 3]);
                                 sv++;
                                 cv++;
                             }
@@ -1231,8 +1231,8 @@ void part_draw(ModelPoly *p)
                             i = *f++;
                             COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
-                            sv->u = g_part_p10[i].u * umax;
-                            sv->v = g_part_p10[i].v * vmax;
+                            sv->u = g_part_texture_coords[i].u * umax;
+                            sv->v = g_part_texture_coords[i].v * vmax;
                             sv->light = light;
                             sv++;
                             cv++;
@@ -1242,9 +1242,9 @@ void part_draw(ModelPoly *p)
                             i = *f++;
                             COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
-                            sv->u = g_part_p10[i].u * umax;
-                            sv->v = g_part_p10[i].v * vmax;
-                            sv->light = light_level(&g_part_p20[i * 3]);
+                            sv->u = g_part_texture_coords[i].u * umax;
+                            sv->v = g_part_texture_coords[i].v * vmax;
+                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
                             sv++;
                             cv++;
                         }
@@ -1259,7 +1259,7 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            sv->light = light_level(&g_part_p20[i * 3]);
+                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
                             sv++;
                             cv++;
                         }
@@ -1269,7 +1269,7 @@ void part_draw(ModelPoly *p)
                             i = *f++;
                             COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
-                            sv->light = light_level(&g_part_p20[i * 3]);
+                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
                             sv++;
                             cv++;
                         }
@@ -1278,8 +1278,8 @@ void part_draw(ModelPoly *p)
                 }
                 goto flat;
             case SHADE_VERTEX_LIGHTS:
-                if (g_part_p18 != 0) {
-                    src = g_part_p18;
+                if (g_part_colour_source != 0) {
+                    src = g_part_colour_source;
                     while (k-- != 0) {
                         i = *f++;
                         xv = &g_xverts[i];
@@ -1288,7 +1288,7 @@ void part_draw(ModelPoly *p)
                         cv->code = xv->code;
                         g_clip_and &= xv->code;
                         g_clip_or |= xv->code;
-                        sv->light = g_part_p14[i] << 16;
+                        sv->light = g_part_vertex_light[i] << 16;
                         sv++;
                         cv++;
                     }
@@ -1409,8 +1409,8 @@ void poly_flush(int n)
         }
         goto flat;
     case SHADE_VERTEX_LIGHTS:
-        if (g_part_p18 != 0) {
-            src = g_part_p18;
+        if (g_part_colour_source != 0) {
+            src = g_part_colour_source;
             break;
         }
     flat:

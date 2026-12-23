@@ -43,7 +43,7 @@
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
@@ -66,7 +66,7 @@ extern byte g_space_flags;  /**< DOS 0x210df4 */
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
@@ -148,7 +148,7 @@ int anim_weakest_shield(SHIPUNIT *ship_eng)
   if (ship_eng == 0) {
     return -1;
   }
-  if (ship_eng == g_player_ship) {
+  if (ship_eng == g_player_systems) {
     for (idx = 0; idx <= 7; idx++) {
       section = &ship_eng->units[idx];
       if (section->power < min_power) {
@@ -215,7 +215,7 @@ int anim_strongest_shield(SHIPUNIT *ship_eng)
   if (ship_eng == 0) {
     return -1;
   }
-  if (ship_eng == g_player_ship) {
+  if (ship_eng == g_player_systems) {
     for (idx = 0; idx <= 7; idx++) {
       section = &ship_eng->units[idx];
       if (section->power > max_power) {

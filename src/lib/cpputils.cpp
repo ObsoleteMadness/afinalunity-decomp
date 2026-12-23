@@ -10,7 +10,6 @@
 #include "classes.h"
 #include "globals.h"
 #define NOPROTO_univrtns_wrap_text
-#define NOPROTO_sound_open_stream
 #include "protos_loose.h"
 #include "draft_compat.h"
 

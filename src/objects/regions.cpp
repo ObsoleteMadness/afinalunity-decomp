@@ -221,7 +221,8 @@ int saveio_screen_regions(int f, int size)
 }
 
 /** @brief Returns the field at +0xac of a record.
- *  @note [asm] DOS VA 0x4015c, 34 bytes. */
+ *  @note [asm] DOS VA 0x4015c, 34 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_region()
 {
   return this->region;

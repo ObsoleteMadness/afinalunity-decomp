@@ -30,8 +30,8 @@
 #define NOPROTO_camera_place_horizontal
 #define NOPROTO_camera_mode_hold
 #define NOPROTO_camera_mode_over_shoulder
-#define NOPROTO_camera_mode_static_a
-#define NOPROTO_camera_mode_static_b
+#define NOPROTO_camera_mode_static_first
+#define NOPROTO_camera_mode_static_second
 #define NOPROTO_camera_frame_all_ships
 
 #include "codes.h"
@@ -68,7 +68,7 @@ extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
 extern byte g_space_flags;  /**< DOS 0x210df4 */
 
-/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+/** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
@@ -224,8 +224,8 @@ bool camera_mode_user_orbit(void);
 void camera_place_horizontal(CombatShip *ship, uint angle, float dist);
 bool camera_mode_hold(void);
 bool camera_mode_over_shoulder(void);
-bool camera_mode_static_a(void);
-bool camera_mode_static_b(void);
+bool camera_mode_static_first(void);
+bool camera_mode_static_second(void);
 void camera_frame_all_ships(void);
 
 /** @brief Takes the ship out of the battle at warp when engines, reactors and hull allow it; otherwise reports the failure.
@@ -1226,7 +1226,7 @@ bool camera_mode_over_shoulder(void)
 
 /** @brief Commits the current static camera transform (slot 1).
  *  @note [asm] DOS VA 0x910df, 75 bytes. */
-bool camera_mode_static_a(void)
+bool camera_mode_static_first(void)
 {
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -1235,7 +1235,7 @@ bool camera_mode_static_a(void)
 
 /** @brief Commits the current static camera transform (slot 2).
  *  @note [asm] DOS VA 0x9112a, 75 bytes. */
-bool camera_mode_static_b(void)
+bool camera_mode_static_second(void)
 {
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);

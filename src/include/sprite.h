@@ -113,7 +113,7 @@ public:
     char *get_pixels();   /**< DOS 0x3dc90: Returns the address of the sprite's picture (+0x58). */
     int get_region();   /**< DOS 0x4015c: Returns the field at +0xac of a record. */
     int get_scale();   /**< DOS 0x275f4: The scale of a sprite in 256ths. */
-    int get_script_position();   /**< DOS 0x142a8: Returns the field at +0x44 of a sprite record (its stored end time). */
+    int get_script_position();   /**< DOS 0x142a8: Returns where a sprite is in its script (+0x44, the next block). */
     int get_width();   /**< DOS 0x2763c: The width of a sprite on the screen. */
     int get_sprite_x();   /**< DOS 0x42ec0: Returns the sprite's x on the screen. */
     int get_sprite_y();   /**< DOS 0x42e9c: Returns the sprite's y on the screen. */

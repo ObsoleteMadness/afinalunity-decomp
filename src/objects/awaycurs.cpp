@@ -6,8 +6,6 @@
 #define NOPROTO_awaycurs_free_cursors
 #define NOPROTO_awaycurs_load_cursors
 
-#define NOPROTO_awaycurs_search_regions
-#define NOPROTO_awayteam_sprite_has_path
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -646,7 +644,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    self = (ListNode *)util_alloc_zeroed_b(size_t(CURSOR_H * CURSOR_W + 0x14),"..\\objects\\awaycurs.cpp",0x147);
+    self = (ListNode *)util_alloc_zeroed_array(size_t(CURSOR_H * CURSOR_W + 0x14),"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(CURSOR_W,CURSOR_H,pixels,self);
     image_to_masked_words(self,(void *)g_cursor_installed);
     awaycurs_set_cursor((int *)&g_cursor_cur);
@@ -693,7 +691,8 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 }
 
 /** @brief Returns the address of the sprite's picture (+0x58).
- *  @note DOS VA 0x3dc90, 31 bytes. */
+ *  @note DOS VA 0x3dc90, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 char *Sprite::get_pixels()
 
 {
@@ -701,7 +700,8 @@ char *Sprite::get_pixels()
 }
 
 /** @brief Returns the address of the sprite's hot spot (+0x64).
- *  @note DOS VA 0x3dcb0, 31 bytes. */
+ *  @note DOS VA 0x3dcb0, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 short *Sprite::get_hot_spot()
 
 {

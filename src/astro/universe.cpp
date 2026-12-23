@@ -6,7 +6,6 @@
 #define NOPROTO_universe_describe_phenomenon
 #define NOPROTO_universe_describe_moon
 #define NOPROTO_universe_describe_station
-#define NOPROTO_universe_roll_rarity
 
 #include "codes.h"
 #include "platform.h"
@@ -26,8 +25,8 @@ extern char *g_text_distortion_danger_avoid;  /**< DOS 0x103184 */
 extern char *g_text_reduced_sensor_range_hull_ero;  /**< DOS 0x103188 */
 extern char *g_text_danger_use_caution_possibl;  /**< DOS 0x10318c */
 extern char *g_text_damage_in_high_gradient_areas;  /**< DOS 0x103190 */
-extern char *g_text_subspace_distortion_danger_u;  /**< DOS 0x103194 */
-extern char *g_text_drive_with_care_strong_warp_d;  /**< DOS 0x103198 */
+extern char *g_text_subspace_distortion_danger;  /**< DOS 0x103194 */
+extern char *g_text_drive_with_care;  /**< DOS 0x103198 */
 extern char *g_text_stress_possible_coil_failure;  /**< DOS 0x10319c */
 extern char *g_text_extreme_radiation_subspace;  /**< DOS 0x1031a8 */
 extern char *g_text_nebula_danger_avoid;  /**< DOS 0x1031ac */
@@ -57,7 +56,7 @@ extern char *g_text_this_star_system_has_an_asteroid;  /**< DOS 0x10320c */
 extern char *g_text_moon_is_a_class;  /**< DOS 0x10326c */
 extern char *g_text_moon;  /**< DOS 0x103270 */
 extern char *g_text_this_is_a_federation;  /**< DOS 0x103274 */
-extern char *g_text_current_status_of_this_unit_is_f;  /**< DOS 0x103278 */
+extern char *g_text_status_fully_operational;  /**< DOS 0x103278 */
 extern char *g_text_current_status_of_this_unit_is;  /**< DOS 0x10327c */
 extern char *g_text_fully_operational;  /**< DOS 0x103280 */
 extern char *g_text_operational_awaiting_resupply;  /**< DOS 0x103284 */
@@ -69,7 +68,7 @@ extern char *g_text_it_possesses;  /**< DOS 0x103298 */
 extern char *g_text_neither;  /**< DOS 0x10329c */
 extern char *g_text_relay_destroyed_by_romulan_fleet;  /**< DOS 0x1032a0 */
 extern char *g_text_outpost_destroyed_by_romulan_fle;  /**< DOS 0x1032a4 */
-extern char *g_text_federation_outpost_destroyed_by_a;  /**< DOS 0x1032a8 */
+extern char *g_text_outpost_destroyed_by_aliens;  /**< DOS 0x1032a8 */
 extern char *g_voice_uncalled_line_2;  /**< DOS 0x159e50 */
 extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
 extern char *g_voice_uncalled_line_1;  /**< DOS 0x159e58 */
@@ -126,7 +125,7 @@ int crt_rand(void);
 void crt_srand(uint seed);
 void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_arg);
 void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg);
-void universe_describe_station(AstroStation *station,int width,int font,int text_arg,AstroSystem *planet);
+void universe_describe_station(AstroStation *station,int width,int font,int text_arg,AstroSystem *system);
 int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
@@ -303,7 +302,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
     universe_nplanets(sys);
     if (sys->planet_count != 0) {
       universe_set_text_defaults(sys);
-      made = (AstroPlanet *)util_alloc_zeroed_b(size_t(sys->planet_count * 0x34), "..\\astro\\universe.cpp", 0x157);
+      made = (AstroPlanet *)util_alloc_zeroed_array(size_t(sys->planet_count * 0x34), "..\\astro\\universe.cpp", 0x157);
       sys->planets = made;
       for (i = 0; i < sys->planet_count; ++i) {
         made->index = i;
@@ -447,8 +446,8 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
       strcat(g_universe_text_buf,g_text_damage_in_high_gradient_areas);
     }
     else if (kind == 'E') {
-      strcat(g_universe_text_buf,g_text_subspace_distortion_danger_u);
-      strcat(g_universe_text_buf,g_text_drive_with_care_strong_warp_d);
+      strcat(g_universe_text_buf,g_text_subspace_distortion_danger);
+      strcat(g_universe_text_buf,g_text_drive_with_care);
       strcat(g_universe_text_buf,g_text_stress_possible_coil_failure);
     }
     else if (kind == 'B') {
@@ -612,15 +611,15 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 }
 
 /** @brief Builds a station's description text once: its type and its state. */
-void universe_describe_station(AstroStation *station,short width,short font,int text_arg,AstroSystem *planet)
+void universe_describe_station(AstroStation *station,short width,short font,int text_arg,AstroSystem *system)
 {
   if (station->text == 0) {
     *(short *)&g_universe_text_arg = text_arg;
     crt_srand(station->seed);
     memset(g_universe_text_buf,0,3000);
-    if (planet != 0 && planet->string_38 != 0 && *planet->string_38 == 'm' &&
-        (((bool)((*(short **)&g_body_visited_flags)[planet->id] & 0x10)) ? 1 : 0)) {
-      strcpy(g_universe_text_buf,planet->string_38 + 2);
+    if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
+        (((bool)((*(short **)&g_body_visited_flags)[system->id] & 0x10)) ? 1 : 0)) {
+      strcpy(g_universe_text_buf,system->string_38 + 2);
       station->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
       return;
     }
@@ -629,7 +628,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     strcat(g_universe_text_buf,".  ");
     if (!(((bool)(*(*(short **)&g_body_visited_flags + station->id) & 0x10)) ? 1 : 0)) {
       if (station->kind == 0x83 || station->kind == 0x84 || station->kind == 0x80) {
-        strcat(g_universe_text_buf,g_text_current_status_of_this_unit_is_f);
+        strcat(g_universe_text_buf,g_text_status_fully_operational);
       }
       else {
         strcat(g_universe_text_buf,g_text_current_status_of_this_unit_is);
@@ -658,7 +657,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     }
     else if (station->kind == 0x84) {
       if (station->id == 0xf4a) {
-        strcat(g_universe_text_buf,g_text_federation_outpost_destroyed_by_a);
+        strcat(g_universe_text_buf,g_text_outpost_destroyed_by_aliens);
       }
       else {
         strcat(g_universe_text_buf,g_text_outpost_destroyed_by_romulan_fle);
@@ -839,7 +838,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     if (g_moon_budget < planet->moon_count)
       planet->moon_count = g_moon_budget;
     g_moon_budget -= planet->moon_count;
-    planet->moons = (AstroMoon *)util_alloc_zeroed_b(size_t(planet->moon_count * 0x28), "..\\astro\\universe.cpp", 0x42d);
+    planet->moons = (AstroMoon *)util_alloc_zeroed_array(size_t(planet->moon_count * 0x28), "..\\astro\\universe.cpp", 0x42d);
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
       universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, i, &planet->moons[i].pos);
@@ -1409,7 +1408,7 @@ int universe_sector_index(int x, int y, int z)
 
 /** The low five bits of a byte.
  *  @note DOS VA 0x5e6ce [asm]. */
-unsigned short universe_low5(unsigned char value)
+unsigned short universe_low_five_bits(unsigned char value)
 {
   return value & 0x1f;
 }
@@ -1483,7 +1482,8 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
   *sec = r;
 }
 
-/** @brief Returns the text for a type of space station. */
+/** @brief Returns the text for a type of space station.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 byte * univrtns_station_type_text(unsigned char type)
 
 {

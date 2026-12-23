@@ -4,7 +4,6 @@
 #define NOPROTO_newwins_free_images
 #define NOPROTO_newwins_restore_saved
 #define NOPROTO_newwins_compare_order
-#define NOPROTO_newwins_restore_background
 #define NOPROTO_newwins_button_draw
 #define NOPROTO_newwins_button_press
 #define NOPROTO_newwins_button_hover
@@ -29,11 +28,9 @@
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_sound_is_playing
 
-#define NOPROTO_newwins_dispatch
 #define NOPROTO_newwins_icon_file
 #define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_load_sample
-#define NOPROTO_newwins_get_layer
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -807,7 +804,7 @@ void newwins_refresh_and_paint(int *result)
           old_top = -1;
           if (window->saved->capacity < needed_bytes) {
             util_free(window->saved);
-            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2e5);
+            window->saved = (WindowBackingStore *)util_alloc_zeroed_array((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2e5);
             window->saved->width = 0;
           }
           else {
@@ -817,7 +814,7 @@ void newwins_refresh_and_paint(int *result)
           }
         }
         else {
-          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2f1);
+          window->saved = (WindowBackingStore *)util_alloc_zeroed_array((size_t)needed_bytes, "..\\lib\\newwins.cpp", 0x2f1);
           window->saved->width = 0;
         }
         window->saved->left = window->rect.left;
@@ -1117,7 +1114,7 @@ int NewwinsWindow::add_item(WinHandler *item)
   WinHandler *dst;
 
   self = (ListNode *)this->handlers;
-  dst = (WinHandler *)util_alloc_zeroed_b(size_t((this->handler_count + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
+  dst = (WinHandler *)util_alloc_zeroed_array(size_t((this->handler_count + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
   if (self != 0x0) {
     if (this->handler_count != 0) {
       memcpy(dst,self,this->handler_count * 0x14);
@@ -1623,7 +1620,7 @@ PopupMenuWindow *newwins_build_popup_menu(PopupMenuWindow *self, int left, int t
   frame->right_margin = frame->left_margin;
   frame->top_margin = frame->line_height / 4;
   frame->bottom_margin = frame->line_height / 4;
-  self->rows = (PopupMenuRow *)util_alloc_zeroed_b(size_t(row_count * sizeof(PopupMenuRow)), "..\\lib\\newwins.cpp", 0x6a3);
+  self->rows = (PopupMenuRow *)util_alloc_zeroed_array(size_t(row_count * sizeof(PopupMenuRow)), "..\\lib\\newwins.cpp", 0x6a3);
   memcpy(self->rows, rows, row_count * sizeof(PopupMenuRow));
   self->row_count = row_count;
   theme = (WindowBorderTheme *)&g_popup_theme;
@@ -2326,7 +2323,7 @@ ScrollTextWindow *newwins_create_scrolling_text(ScrollTextWindow *self, int left
   frame->bottom_margin = self->line_height * 3 / 4;
   frame->line_gap = self->line_height / 3;
   self->hover = -1;
-  self->paragraphs = (char ***)util_alloc_zeroed_b(size_t(count * 4 + 4), "..\\lib\\newwins.cpp", 0x93b);
+  self->paragraphs = (char ***)util_alloc_zeroed_array(size_t(count * 4 + 4), "..\\lib\\newwins.cpp", 0x93b);
   self->paragraphs[count] = 0;
   paragraph = paragraphs;
   self->first_line = 0;
@@ -2781,7 +2778,8 @@ int *newwins_question_close(QuestionFrame *self, int)
 }
 
 /** @brief The object a sprite stands for (+0xa4).
- *  @note DOS VA 0x20cec, 34 bytes. */
+ *  @note DOS VA 0x20cec, 34 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 Object *Sprite::get_object()
 
 {
@@ -2789,7 +2787,8 @@ Object *Sprite::get_object()
 }
 
 /** @brief A sprite's animation flags (+0x3c).
- *  @note DOS VA 0x20d10, 31 bytes. */
+ *  @note DOS VA 0x20d10, 31 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::get_state_flags()
 
 {
@@ -2797,7 +2796,8 @@ int Sprite::get_state_flags()
 }
 
 /** @brief Shows a sprite again (undoes sprite_hide) and has it drawn.
- *  @note DOS VA 0x20d30, 40 bytes. */
+ *  @note DOS VA 0x20d30, 40 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void Sprite::show_sprite()
 
 {

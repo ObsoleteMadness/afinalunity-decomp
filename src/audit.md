@@ -28,7 +28,7 @@ All 13 formerly unmeasured callable entries now have indexed source and saved as
 | `0x7ca4d` | `fx_detonation_countdown` in [space/fx.cpp](space/fx.cpp) | Exact |
 | `0x6773f` | `transprm_scroll_callback` in [bridge/transprm.cpp](bridge/transprm.cpp) | Exact |
 | `0x276ec` | `mem_alloc` in [lib/util_opt.cpp](lib/util_opt.cpp) | Exact |
-| `0x52338`, `0x52354` | `aststruc_identity_a`, `aststruc_identity_b` in [astro/aststruc.cpp](astro/aststruc.cpp) | Exact |
+| `0x52338`, `0x52354` | `aststruc_return_first_pointer`, `aststruc_return_second_pointer` in [astro/aststruc.cpp](astro/aststruc.cpp) | Exact |
 
 The old byte sweep also found the sprite allocation lookup at `0x2772c`, the heap check at `0x278cc`, and the allocation stub at `0x276e4`. All three are now indexed in `lib/util_opt.cpp`. The saved lookup is 69.57% similar. The 216-byte heap check body, its separately indexed one-byte return at `0x279a4`, and the six-byte stub are normalized exact. The 212-byte sprite dispatch table at `0x260ac` is excluded from the standalone function denominator and remains within a copied range in the saved hybrid. The original code-object lead-in and the astrogation type and constant records also appear in that build's range list. [Source index](MERGED.tsv) · [Catalog exclusions](MATCH.md#excluded-catalog-entries)
 
@@ -923,9 +923,9 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x50d03` | `astromap_find_system_images` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 498/480 | 0.7917 | +0x15 `+0x12 cmp dword ptr [ebp + 0x14], 0xa0 [81 7d 14 a0 00 00 00]` → `+0x12 cmp dword ptr [ebp + 0x14], 0x9f [81 7d 14 9f 00 00 00]` | alternate |
 | `0x50ef5` | `astromap_free_images` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 95/89 | 0.8056 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x50f54` | `astromap_50f54` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 2893/3177 | 0.6212 | +0x8 `+0x6 sub esp, 0x7c [81 ec 7c 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` | alternate |
-| `0x51b4d` | `astromap_copy_point_a` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51b4d` | `astromap_copy_point_pair` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x51c4f` | `astromap_box_from_corner` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 91/88 | 0.8767 | +0x3e `+0x3e xor eax, eax [31 c0]` → `+0x3e push 0 [6a 00]` | alternate |
-| `0x51caa` | `astromap_copy_point_b` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51caa` | `astromap_copy_point_pair_again` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x51cde` | `astromap_box_set_first` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/73 | 0.6557 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x51d1b` | `astromap_box_set_second` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/71 | 0.6333 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x51d58` | `astromap_boxes_equal` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 92/84 | 0.9014 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
@@ -1402,8 +1402,8 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x90c97` | `camera_place_horizontal` | [space/camera_near.cpp](space/camera_near.cpp) | 456/454 | 0.7863 | +0xc `+0xc and dword ptr [ebp + 0x18], 0x3fff [81 65 18 ff 3f 00 00]` → `+0xc lea eax, [ebp - 0x48] [8d 45 b8]` | alternate |
 | `0x90e5f` | `camera_mode_hold` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
 | `0x90eaa` | `camera_mode_over_shoulder` | [space/camera_near.cpp](space/camera_near.cpp) | 565/565 | 0.8081 | +0x19 `+0x17 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x17 mov dword ptr [ebp - 0xc], eax [89 45 f4]` | alternate |
-| `0x910df` | `camera_mode_static_a` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
-| `0x9112a` | `camera_mode_static_b` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
+| `0x910df` | `camera_mode_static_first` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
+| `0x9112a` | `camera_mode_static_second` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
 | `0x91175` | `camera_frame_all_ships` | [space/camera_near.cpp](space/camera_near.cpp) | 484/484 | 0.8421 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
 | `0x91368` | `camera_bind_scanner_ship` | [space/camera_near.cpp](space/camera_near.cpp) | 1032/1017 | 0.9600 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x91770` | `camera_map_scanner_units` | [space/camera_near.cpp](space/camera_near.cpp) | 281/229 | 0.8608 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |

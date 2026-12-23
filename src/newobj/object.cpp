@@ -197,8 +197,8 @@ bool diff_object_has_any(int id);
 /* Defined later in this file, in the original link order. */
 bool object_is_required(int id);
 byte object_byte_1a(byte *state);
-byte *object_sprite_70(Sprite *sprite);
-byte *object_address_a8(Sprite *block);
+byte *object_sprite_frame_offset(Sprite *sprite);
+byte *object_sprite_last_position(Sprite *block);
 
 /** @brief Adds an alert for `owner` and returns its flag.
  *  @note [asm] DOS 0xa7748. Never called in the DOS build. */
@@ -592,7 +592,7 @@ void Object::rebuild_presence()
 
 /** @brief Does nothing.
  *  @note [asm] DOS 0xa89cc. Never called in the DOS build. */
-void object_nothing()
+void object_empty_stub()
 {
 }
 
@@ -1595,7 +1595,7 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     SpriteAnim *anim;
     short *origin;
 
-    origin = (short *)object_address_a8(sprite);
+    origin = (short *)object_sprite_last_position(sprite);
     sprite->free_path();
     if (abs(origin[0] - sprite->get_sprite_x()) < 10 && abs(origin[1] - sprite->get_sprite_y()) < 10) {
         sprite->place_at(origin[0], origin[1], 0);
@@ -1693,7 +1693,7 @@ void Object::fire_phaser(Object *target)
     x = -1;
     if (target->sprite && target->spriteKind == 1) {
         hot = target->sprite->get_hot_spot();
-        origin = (short *)object_sprite_70(target->sprite);
+        origin = (short *)object_sprite_frame_offset(target->sprite);
         if (hot[0] || hot[1]) {
             ox = SPRITE_SCALED(target->sprite, hot[0]);
             oy = SPRITE_SCALED(target->sprite, hot[1]);
@@ -1803,14 +1803,14 @@ byte object_byte_1a(byte *state)
 
 /** @brief Returns the address of +0x70 of a sprite (called by object_fire_phaser).
  *  @note [asm] DOS 0xabcc4. Probably an inline accessor, as object_byte_1a. */
-byte *object_sprite_70(Sprite *sprite)
+byte *object_sprite_frame_offset(Sprite *sprite)
 {
     return (unsigned char *)&sprite->offset_x;
 }
 
 /** @brief Returns the address of +0xa8 of a block (called by object_crew_hit_effect).
  *  @note [asm] DOS 0xabce4. Probably an inline accessor, as object_byte_1a. */
-byte *object_address_a8(Sprite *block)
+byte *object_sprite_last_position(Sprite *block)
 {
     return (unsigned char *)&block->last_x;
 }

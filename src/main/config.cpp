@@ -51,7 +51,8 @@ extern char g_install_path;                 /**< 0x189560 */
 extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** @brief Initialize option entry 13 target pointer to the screen-doubling flag.
- *  @note [asm] DOS VA 0x124fc, 27 bytes. */
+ *  @note [asm] DOS VA 0x124fc, 27 bytes.
+ *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void adminmnu_bind_doubling_option(void)
 {
   g_options[13].target = &g_screen_double_flag;

@@ -39,7 +39,7 @@ struct AiShipReport {
 
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -138,7 +138,7 @@ void ai_update_ship_condition(SHIPUNIT *units)
   char is_player = 0;
   if (units != 0) {
     report = (AiShipReport *)units->report;
-    if (units == g_player_ship) {
+    if (units == g_player_systems) {
       is_player = 1;
     }
     ship = units->ship;
@@ -396,7 +396,8 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
 /** @brief Makes each unit's present power its commanded level.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x11e6d0.
- *  @note DOS VA 0x76240, 114 bytes. */
+ *  @note DOS VA 0x76240, 114 bytes.
+ *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void SHIPUNIT::hold_current_power()
 
 {
@@ -415,7 +416,7 @@ void SHIPUNIT::hold_current_power()
 
 /** @brief Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
  *  @note DOS VA 0x762b2, 86 bytes. */
-void ai_power_policy_0(EngineeringUnit *self)
+void ai_power_readiness_0(EngineeringUnit *self)
 
 {
   ai_units_reduce_power(self,&g_ai_reserve_units,1.0f);
@@ -426,7 +427,7 @@ void ai_power_policy_0(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
  *  @note DOS VA 0x76308, 86 bytes. */
-void ai_power_policy_1(EngineeringUnit *self)
+void ai_power_readiness_10(EngineeringUnit *self)
 
 {
   ai_units_reduce_power(self,&g_ai_reserve_units,1.0f);
@@ -437,7 +438,7 @@ void ai_power_policy_1(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 20-29%: cuts the reserve, drive and weapon units by 80%.
  *  @note DOS VA 0x7635e, 63 bytes. */
-void ai_power_policy_2(EngineeringUnit *self)
+void ai_power_readiness_20(EngineeringUnit *self)
 
 {
   ai_units_reduce_power(self,&g_ai_reserve_units,0.8f);
@@ -447,7 +448,7 @@ void ai_power_policy_2(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 30-39%: full power to the shields and the main weapons.
  *  @note DOS VA 0x7639d, 63 bytes. */
-void ai_power_policy_3(EngineeringUnit *self)
+void ai_power_readiness_30(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,1.0f);
@@ -457,7 +458,7 @@ void ai_power_policy_3(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 40-49%: full power to shields, weapons, impulse engines and secondary weapons.
  *  @note DOS VA 0x763dc, 109 bytes. */
-void ai_power_policy_4(EngineeringUnit *self)
+void ai_power_readiness_40(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,1.0f);
@@ -469,7 +470,7 @@ void ai_power_policy_4(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 50-59%: full power to shields, weapons, impulse and warp engines.
  *  @note DOS VA 0x76449, 132 bytes. */
-void ai_power_policy_5(EngineeringUnit *self)
+void ai_power_readiness_50(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,1.0f);
@@ -482,7 +483,7 @@ void ai_power_policy_5(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 60-69%: shields 80%, weapons 100%, impulse 70%, warp and secondary weapons 60%.
  *  @note DOS VA 0x764cd, 132 bytes. */
-void ai_power_policy_6(EngineeringUnit *self)
+void ai_power_readiness_60(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,0.8f);
@@ -495,7 +496,7 @@ void ai_power_policy_6(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 70-79%: like policy 6 with full shields and the reserve units on.
  *  @note DOS VA 0x76551, 155 bytes. */
-void ai_power_policy_7(EngineeringUnit *self)
+void ai_power_readiness_70(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,1.0f);
@@ -509,7 +510,7 @@ void ai_power_policy_7(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 80-89%: nearly full power everywhere.
  *  @note DOS VA 0x765ec, 201 bytes. */
-void ai_power_policy_8(EngineeringUnit *self)
+void ai_power_readiness_80(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_shield_units,1.0f);
@@ -525,7 +526,7 @@ void ai_power_policy_8(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 90-99%: full power to every unit.
  *  @note DOS VA 0x766b5, 40 bytes. */
-void ai_power_policy_9(EngineeringUnit *self)
+void ai_power_readiness_90(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_all_units,1.0f);
@@ -534,7 +535,7 @@ void ai_power_policy_9(EngineeringUnit *self)
 
 /** @brief Automatic power, readiness 100%: full power to every unit.
  *  @note DOS VA 0x766dd, 40 bytes. */
-void ai_power_policy_10(EngineeringUnit *self)
+void ai_power_readiness_100(EngineeringUnit *self)
 
 {
   ai_units_raise_power(self,&g_ai_all_units,1.0f);

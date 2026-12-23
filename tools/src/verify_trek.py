@@ -185,7 +185,8 @@ def verify_module(f, names, obj, le, fixes, sizes, args, compiled=None):
             counts["unchecked"] = len(names)
             return counts
         text, mask = omf_text(obj)
-        fl = omf_publics(obj) if f.endswith(".asm") else [(o, n.strip("_")) for o, n in omf_publics(obj)] if f.endswith(".c") else disasm_funcs(obj)
+        plain = {n.strip("_"): n for n in names}      # C symbols carry an underscore after (stack call) or before (cdecl) the name
+        fl = omf_publics(obj) if f.endswith(".asm") else [(o, plain.get(n.strip("_"), n.strip("_"))) for o, n in omf_publics(obj)] if f.endswith(".c") else disasm_funcs(obj)
     except (OSError, RuntimeError, struct.error, IndexError) as error:
         print(f"{f:28} OBJECT ERROR: {error}")
         counts["unchecked"] = len(names)

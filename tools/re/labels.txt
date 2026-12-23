@@ -947,35 +947,35 @@ b1ccc UVisInstalled [inf] SciTech UVBELib UVisInstalled: 4F00h OEM signature che
 b1e60 VBEdetectInt [inf] SciTech UVBELib VBEdetectInt: VBE version with the Boca Vortex 'VORT' fix-up
 b1f48 FATAL_noVBE [inf] SciTech UVBELib FATAL_noVBE: missing-VBE message
 b2050 disableLowResModes [inf] SciTech UVBELib/Lite disableLowResModes: strips modes from the driver for the Lite build
-b2534 UV_getCopyrightStr [inf] SciTech UVBELib UV_getCopyrightStr
-b253c UV_getMajorVersion [inf] SciTech UVBELib UV_getMajorVersion
-b2544 UV_getMinorVersion [inf] SciTech UVBELib UV_getMinorVersion
-b254c UV_getReleaseDate [inf] SciTech UVBELib UV_getReleaseDate (May 06 1995)
+b2534 _UV_getCopyrightStr [inf] SciTech UVBELib UV_getCopyrightStr
+b253c _UV_getMajorVersion [inf] SciTech UVBELib UV_getMajorVersion
+b2544 _UV_getMinorVersion [inf] SciTech UVBELib UV_getMinorVersion
+b254c _UV_getReleaseDate [inf] SciTech UVBELib UV_getReleaseDate (May 06 1995)
 b1fc8 UVsetDACWidth [inf] SciTech UVBELib: VBE AX=4F08h set DAC width (not in the later uvbelib.c; name ours)
-b2038 UV_exit [asm] SciTech UVBELib UV_exit
-b20b4 UV_install [asm] SciTech UVBELib UV_install(char *driverDir, bool ignoreVBE)
-c1fd0 PM_getBIOSSelector [inf] SciTech PM/Lite (pmlite.c): selector with base 0x400
-c208c PM_int386 [asm] SciTech PM/Lite PM_int386 (exact vs PM/Lite 2.1 source, 10.0a -5s -ox)
-c20b8 _PM_getRMvect [asm] SciTech PM/Lite _PM_getRMvect
-c2100 _PM_setRMvect [inf] SciTech PM/Lite _PM_setRMvect
+b2038 _UV_exit [asm] SciTech UVBELib UV_exit
+b20b4 _UV_install [asm] SciTech UVBELib UV_install(char *driverDir, bool ignoreVBE)
+c1fd0 _PM_getBIOSSelector [inf] SciTech PM/Lite (pmlite.c): selector with base 0x400
+c208c _PM_int386 [asm] SciTech PM/Lite PM_int386 (exact vs PM/Lite 2.1 source, 10.0a -5s -ox)
+c20b8 __PM_getRMvect [asm] SciTech PM/Lite _PM_getRMvect
+c2100 __PM_setRMvect [inf] SciTech PM/Lite _PM_setRMvect
 c2144 DPMI_mapPhysicalToLinear [inf] SciTech PM/Lite DPMI 0800h
 c21b4 DPMI_setSelectorBase [inf] SciTech PM/Lite DPMI 0007h
 c2240 DPMI_setSelectorLimit [inf] SciTech PM/Lite DPMI 0008h
 c22e4 DPMI_createSelector [asm] SciTech PM/Lite DPMI_createSelector (exact vs 2.1 source)
-c252c PM_mapRealPointer [inf] SciTech PM/Lite PM_mapRealPointer
-c2568 PM_allocRealSeg [asm] SciTech PM/Lite PM_allocRealSeg (exact vs 2.1 source)
-c2600 PM_int86 [asm] SciTech PM/Lite PM_int86 (exact vs 2.1 source)
-c26ec PM_int86x [asm] SciTech PM/Lite PM_int86x (exact vs 2.1 source)
-c2810 PM_createSelector [asm] SciTech PM/Lite PM_createSelector (exact vs 2.1 source)
-c2859 PM_getLong [asm] SciTech PM/Lite _pmlite.asm PM_getLong
-c2880 PM_setWord [asm] SciTech PM/Lite _pmlite.asm PM_setWord
-c28ac PM_memcpynf [asm] SciTech PM/Lite _pmlite.asm PM_memcpynf
-c28d2 PM_memcpyfn [asm] SciTech PM/Lite _pmlite.asm PM_memcpyfn
-c28f8 PM_segread [inf] SciTech PM/Lite _pmlite.asm PM_segread
-c1ff8 PM_getVGASelector [inf] SciTech PM/Lite: selector for the current BIOS video mode (text colour/mono or graphics); missed by Ghidra
-c2014 PM_getVGAColorTextSelector [inf] SciTech PM/Lite: cached selector for 0xb8000
-c203c PM_getVGAMonoTextSelector [inf] SciTech PM/Lite: cached selector for 0xb0000
-c2064 PM_getVGAGraphSelector [inf] SciTech PM/Lite: cached selector for 0xa0000
+c252c _PM_mapRealPointer [inf] SciTech PM/Lite PM_mapRealPointer
+c2568 _PM_allocRealSeg [asm] SciTech PM/Lite PM_allocRealSeg (exact vs 2.1 source)
+c2600 _PM_int86 [asm] SciTech PM/Lite PM_int86 (exact vs 2.1 source)
+c26ec _PM_int86x [asm] SciTech PM/Lite PM_int86x (exact vs 2.1 source)
+c2810 _PM_createSelector [asm] SciTech PM/Lite PM_createSelector (exact vs 2.1 source)
+c2859 _PM_getLong [asm] SciTech PM/Lite _pmlite.asm PM_getLong
+c2880 _PM_setWord [asm] SciTech PM/Lite _pmlite.asm PM_setWord
+c28ac _PM_memcpynf [asm] SciTech PM/Lite _pmlite.asm PM_memcpynf
+c28d2 _PM_memcpyfn [asm] SciTech PM/Lite _pmlite.asm PM_memcpyfn
+c28f8 _PM_segread [inf] SciTech PM/Lite _pmlite.asm PM_segread
+c1ff8 _PM_getVGASelector [inf] SciTech PM/Lite: selector for the current BIOS video mode (text colour/mono or graphics); missed by Ghidra
+c2014 _PM_getVGAColorTextSelector [inf] SciTech PM/Lite: cached selector for 0xb8000
+c203c _PM_getVGAMonoTextSelector [inf] SciTech PM/Lite: cached selector for 0xb0000
+c2064 _PM_getVGAGraphSelector [inf] SciTech PM/Lite: cached selector for 0xa0000
 c2388 DPMI_freeSelector [inf] SciTech PM/Lite: DPMI 0006h get segment base address
 c6a2c _sosTIMERDRVEnable [asm] HMI SOS 3.x _sosTIMERDRVEnable (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
 c6a00 _sosTIMERDRVDisable [asm] HMI SOS 3.x _sosTIMERDRVDisable (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
@@ -1028,22 +1028,22 @@ c5bab sosDIGIDetectInit [inf] HMI SOS 3.x function missed by Ghidra (resembles s
 c5ceb sosDIGIDetectUnInit [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectUnInit, 0.71)
 c4cef _sosGetDS [inf] HMI SOS 3.x function missed by Ghidra
 c4cf3 _sosGetCS [inf] HMI SOS 3.x function missed by Ghidra
-b2008 UV_getDirectory [inf] SciTech UVBELib function missed by Ghidra
-c2200 DPMI_readSelectorBase [inf] SciTech PM/Lite function missed by Ghidra
+b2008 _UV_getDirectory [inf] SciTech UVBELib function missed by Ghidra
+c2200 DPMI_getSelectorBase [inf] SciTech PM/Lite function missed by Ghidra
 c228c DPMI_mapPhysicalAddr [inf] SciTech PM/Lite function missed by Ghidra
 
-c2510 PM_mapPhysicalAddr [inf] SciTech PM/Lite function missed by Ghidra
-c25d8 PM_freeRealSeg [inf] SciTech PM/Lite function missed by Ghidra
-c2824 PM_freeSelector [inf] SciTech PM/Lite function missed by Ghidra
-c2832 PM_getByte [inf] SciTech PM/Lite function missed by Ghidra
-c2846 PM_getWord [inf] SciTech PM/Lite function missed by Ghidra
-c286b PM_setByte [inf] SciTech PM/Lite function missed by Ghidra
-c2897 PM_setLong [inf] SciTech PM/Lite function missed by Ghidra
-c23b4 PM_callRealMode [inf] SciTech PM/Lite function missed by Ghidra
+c2510 _PM_mapPhysicalAddr [inf] SciTech PM/Lite function missed by Ghidra
+c25d8 _PM_freeRealSeg [inf] SciTech PM/Lite function missed by Ghidra
+c2824 _PM_freeSelector [inf] SciTech PM/Lite function missed by Ghidra
+c2832 _PM_getByte [inf] SciTech PM/Lite function missed by Ghidra
+c2846 _PM_getWord [inf] SciTech PM/Lite function missed by Ghidra
+c286b _PM_setByte [inf] SciTech PM/Lite function missed by Ghidra
+c2897 _PM_setLong [inf] SciTech PM/Lite function missed by Ghidra
+c23b4 _PM_callRealMode [inf] SciTech PM/Lite function missed by Ghidra
 c2918 PM_intStubs [asm] SciTech PM/Lite: 256 x {int N; ret; nop} stubs; PM_genInt calls base + N*4 (one 1024-byte unit; must move as a whole)
-c2d18 PM_genInt [asm] SciTech PM/Lite: replaces its return address with PM_intStubs + N*4 (issue interrupt N)
-c2d2e PM_callInt386x [inf] SciTech PM/Lite _pmlite.asm: load REGS/SREGS, run interrupt through PM_genInt, store results (int386x for PM/Lite)
-c2dc1 PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf68], ds)
+c2d18 _PM_genInt [asm] SciTech PM/Lite: replaces its return address with PM_intStubs + N*4 (issue interrupt N)
+c2d2e _PM_int386x [inf] SciTech PM/Lite _pmlite.asm: load REGS/SREGS, run interrupt through PM_genInt, store results (int386x for PM/Lite)
+c2dc1 _PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf68], ds)
 25029 sprite_run_script [asm] sprite animation script interpreter: 26 four-char opcodes (switch at 0x26180, table 0x260ac)
 87ec7 weapons_fire_beams [asm] aim beam effects at the target, roll hits, apply shield damage per weapon slot
 88af2 weapons_beam_hit_roll [asm] beam hit chance (18000-range)/18000*(6000-evasion)/6000*100 vs random

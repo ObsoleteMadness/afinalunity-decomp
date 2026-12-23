@@ -754,7 +754,7 @@ bool mech_build_controls(void)
   g_engineering_env->panels[PANEL_SENSORS].count = SENSOR_ITEMS;
   g_engineering_env->panels[PANEL_OTHER].count = OTHER_ITEMS;
   for (panel = 0; panel < ENGINEERING_PANELS; panel++) {
-    g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
+    g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Screen","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
       crt_exit(-1);

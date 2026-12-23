@@ -196,7 +196,7 @@
 210800 g_fractal_level       int # [asm]
 15a4c8 g_fractal_random_range int # [data] 256
 15c4f4 g_quarter_sine        float[0x1001] # [data] quarter-wave sine table
-160458 g_body_encounters     long[] # [asm] per open-space body type, copied to AstroBody+0x24 by universe_load
+16055c g_body_encounters     TriggerHandlerFunction[5] # [asm] by body kind from 0x41 on, copied to AstroBody+0x24 by universe_load
 1604f8 g_planet_budget       signed char # [asm] planet-class budget while a system's planets are made (0x22 each)
 21084e g_gen_orbit           signed char # [asm] next orbit slot while a system's planets are made
 21084f g_moon_budget         signed char # [asm] moons left for the system (10)
@@ -828,3 +828,9 @@ f0873 g_transporter_empty_title ?   # [dec]
 102f74 g_scroll_buttons      Point16 # [asm]
 15a288 g_computer_reading_table  int[]  # [asm]
 210098 g_tricord_entries     TricordEntry[]  # [asm]
+15a14c g_remarks_neutral_zone ?   # [dec]
+15a156 g_remarks_romulan_space ?   # [dec]
+15a15e g_remarks_romulan_invasion ?   # [dec]
+15a166 g_remarks_nebula ?   # [dec]
+15a172 g_remarks_federation ?   # [dec]
+15a12c g_remark_allegiances ?   # [dec]

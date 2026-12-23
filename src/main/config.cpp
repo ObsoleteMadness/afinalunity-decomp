@@ -239,7 +239,7 @@ void config_write_defaults(void)
     case CONFIG_PATH:
       value = g_options[opt].path;
       if (*(signed char *)value == 0) {
-        value = "";
+        value = ".";
       }
       break;
     }

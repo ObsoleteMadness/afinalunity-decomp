@@ -816,7 +816,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     } else {                                /* full size: the same for 320 x 200 */
         switch (g_fvf_settings.screen_height) {
         case LINES_320x200:
-            g_fvf_frame.x = g_fvf_frame.y = 0;
+            g_fvf_frame.y = g_fvf_frame.x = 0;
             break;
         case LINES_640x400:
             if (params->x > 319 || params->y > 199) {

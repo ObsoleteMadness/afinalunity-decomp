@@ -157,8 +157,8 @@ extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #define PIXEL_OUTSIDE 0x80               /**< the colour round a globe: not drawn */
 #define SECTOR_VIEW_SCALE 210
 #define TITLE_BYTES 101
-#define ENGAGE_REMARKS 5                 /**< triggers to choose from when a course begins */
-#define OTHER_REMARKS 6
+#define NEUTRAL_ZONE_REMARKS 5           /**< triggers to choose from when the ship enters the neutral zone */
+#define NEBULA_REMARKS 6
 #define KM_PER_UNIT 87600000.0           /**< of the galaxy, as the course panel counts */
 #define IMPULSE_RANGE 512000.0
 /* Travel times count years of twelve months of 30 days. */
@@ -366,20 +366,14 @@ extern char *g_sector_names;  /**< DOS 0x210330: sector.ast, loaded by astro_sec
 extern long g_speed_click;  /**< DOS 0x210768: game time of the last speed-button step */
 /** clock units until the next speed-button step (100 .. 24). (DOS 0x15a0f8) */
 extern long g_speed_delay;  /**< DOS 0x15a0f8: clock units until the next speed-button step (100 .. 24) */
-/* Crew remarks on astrogation (astro_pick_remark): six short tables laid end to end at DOS 0x15a12c. */
-/** 16 place ids; place i owns trigger 0xd0+i. (DOS 0x15a128) */
-#define REMARK_PLACE_COUNT 16
-extern short g_remark_places[REMARK_PLACE_COUNT];  /**< DOS 0x15a12c: 16 place ids; place i owns trigger 0xd0+i */
-/** 5 trigger ids (event 1). (DOS 0x15a14a) */
-extern short g_remark_engage[];  /**< DOS 0x15a14c: 5 trigger ids (event 1) */
-/** 4 trigger ids (event 2, flag 0x5f0605 clear). (DOS 0x15a154) */
-extern short g_remark_arrive[];  /**< DOS 0x15a156: 4 trigger ids (event 2, flag 0x5f0605 clear) */
-/** 4 trigger ids (event 2, flag set). (DOS 0x15a15c) */
-extern short g_remark_arrive2[];  /**< DOS 0x15a15e: 4 trigger ids (event 2, flag set) */
-/** 6 trigger ids (event 3, flag 0x5f0606). (DOS 0x15a164) */
-extern short g_remark_event3[];  /**< DOS 0x15a166: 6 trigger ids (event 3, flag 0x5f0606) */
-/** 2 trigger ids (event 0). (DOS 0x15a170) */
-extern short g_remark_event0[];  /**< DOS 0x15a172: 2 trigger ids (event 0) */
+/* The crew's remarks when the ship enters a sector of another allegiance (astro_pick_remark): six tables, end to end. */
+#define CREW_REMARKS 16
+extern short g_remark_allegiances[CREW_REMARKS];   /**< DOS 0x15a12c: the Allegiance that the remark of trigger 0xd0 + i is about */
+extern short g_remarks_neutral_zone[];             /**< DOS 0x15a14c: 5 trigger ids */
+extern short g_remarks_romulan_space[];            /**< DOS 0x15a156: 4 trigger ids, before the Romulan invasion */
+extern short g_remarks_romulan_invasion[];         /**< DOS 0x15a15e: 4 trigger ids, in Romulan space after it */
+extern short g_remarks_nebula[];                   /**< DOS 0x15a166: 6 trigger ids */
+extern short g_remarks_federation[];               /**< DOS 0x15a172: 2 trigger ids */
 /** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
 extern AstroBox g_selected;  /**< DOS 0x2102f0 */
 /** the destination's name (astro_plot_course). (DOS 0x2106c8) */
@@ -2516,9 +2510,10 @@ void astro_selection_position(void)
         universe_free_planets(system);
       }
     }
-    g_astro_screen.selected_system.z = pos.z;
+    /* the place is kept with x and z exchanged; astro_update_distance allows for it */
+    g_astro_screen.selected_system.x = pos.z;
     g_astro_screen.selected_system.y = pos.y;
-    g_astro_screen.selected_system.x = pos.x;
+    g_astro_screen.selected_system.z = pos.x;
   }
 }
 
@@ -5099,23 +5094,23 @@ void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort 
   return;
 }
 
-/** @brief Crew remark on an astrogation event. Disables the remark trigger (0xd0 + i) of every entry of
- *  g_remark_places equal to place, then enables one random trigger from the event's table: event 1 needs the state
- *  of object 0x5f0605; event 2 always fires away from place 1 and one time in four at it, choosing the table by
- *  0x5f0605's state; event 3 needs 0x5f0606; event 0 needs 0x5f0605. The trigger's timer restarts (last = 0).
- *  @note [asm] DOS 0x5036d; called from bridge.cpp. */
-void astro_pick_remark(int event,int place)
+/** @brief A crew remark when the ship enters a sector of another allegiance.  Turns off the remarks for the allegiance that it
+ *  leaves (trigger 0xd0 + i for entry i of g_remark_allegiances), then turns on one at random for the one that it enters: Romulan
+ *  space always when coming from elsewhere and one time in four inside it, with other remarks after the Romulan invasion;
+ *  federation space and the neutral zone only after the Romulan invasion, the nebula only after the Chodak invasion.
+ *  @note [asm] DOS 0x5036d; called by bridge_on_arrival. */
+void astro_pick_remark(int allegiance,int previous)
 {
-  unsigned char flag1;
-  unsigned char flag2;
+  unsigned char romulan_invasion;
+  unsigned char chodak_invasion;
   char chance;
   Object *obj;
   int i;
   int r;
   Trigger *trig;
 
-  for (i = 0; i < REMARK_PLACE_COUNT; i++) {
-    if (g_remark_places[i] == place) {
+  for (i = 0; i < CREW_REMARKS; i++) {
+    if (g_remark_allegiances[i] == previous) {
       trig = trigger_find_by_id(i + TRIGGER_ENCOUNTERS);
       if (trig == NULL)
         sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
@@ -5126,23 +5121,23 @@ void astro_pick_remark(int event,int place)
   obj = (Object *)object_find(OBJECT_DID_ROMULAN_INVASION);
   if (obj == NULL)
     sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
-  flag1 = obj->state;
+  romulan_invasion = obj->state;
   obj = (Object *)object_find(OBJECT_DID_CHODAK_INVASION);
   if (obj == NULL)
     sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
-  flag2 = obj->state;
+  chodak_invasion = obj->state;
   chance = 0;
   trig = NULL;
-  switch (event) {
-  case REMARK_ENGAGE:
-    if (flag1) {
+  switch (allegiance) {
+  case ALLEGIANCE_NEUTRAL_ZONE:
+    if (romulan_invasion) {
       r = crt_rand();
-      r %= ENGAGE_REMARKS;
-      trig = trigger_find_by_id(g_remark_engage[r]);
+      r %= NEUTRAL_ZONE_REMARKS;
+      trig = trigger_find_by_id(g_remarks_neutral_zone[r]);
     }
     break;
-  case REMARK_ARRIVE:
-    if (place != 1)
+  case ALLEGIANCE_ROMULAN:
+    if (previous != ALLEGIANCE_ROMULAN)
       chance = 1;
     else {
       int roll = crt_rand() & 3;
@@ -5151,24 +5146,24 @@ void astro_pick_remark(int event,int place)
     }
     if (chance) {
       r = crt_rand() % 4;
-      if (!flag1)
-        trig = trigger_find_by_id(g_remark_arrive[r]);
+      if (!romulan_invasion)
+        trig = trigger_find_by_id(g_remarks_romulan_space[r]);
       else
-        trig = trigger_find_by_id(g_remark_arrive2[r]);
+        trig = trigger_find_by_id(g_remarks_romulan_invasion[r]);
     }
     break;
-  case REMARK_OTHER:
-    if (flag2) {
+  case ALLEGIANCE_ZTARNIS_NEBULA:
+    if (chodak_invasion) {
       r = crt_rand();
-      r %= OTHER_REMARKS;
-      trig = trigger_find_by_id(g_remark_event3[r]);
+      r %= NEBULA_REMARKS;
+      trig = trigger_find_by_id(g_remarks_nebula[r]);
     }
     break;
-  case REMARK_NONE:
-    if (flag1) {
+  case ALLEGIANCE_FEDERATION:
+    if (romulan_invasion) {
       r = crt_rand();
       r %= 2;
-      trig = trigger_find_by_id(g_remark_event0[r]);
+      trig = trigger_find_by_id(g_remarks_federation[r]);
     }
     break;
   }

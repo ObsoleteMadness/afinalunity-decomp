@@ -19,6 +19,7 @@
 #define BRIDGE_CREW 5                   /**< people who sit or stand on the bridge */
 #define COURSE_ROWS 4                   /**< windows of the course panel */
 #include "astro.h"
+#include "astro_codes.h"
 #include "panel.h"
 #include "clip_rect.h"
 #include "runtime.h"
@@ -1373,7 +1374,7 @@ void bridge_on_arrival(int *nextEvent)
     universe_mark_sector(g_bridge_current_sector);
     g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
     short music = universe_sector_music(sector);
-    if (music != g_bridge_music || music == 1) {
+    if (music != g_bridge_music || music == ALLEGIANCE_ROMULAN) {
       astro_pick_remark(music, g_bridge_music);
     }
     if (music != g_bridge_music) {

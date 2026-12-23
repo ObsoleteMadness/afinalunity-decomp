@@ -151,7 +151,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   world_points = 0;
   point_count = (short)((z_cells + x_cells + 2 + (x_cells + y_cells + 2 + (z_cells + y_cells + 2))) * 2);
   world_points = (AstroPoint *)util_alloc_zeroed_array(size_t(point_count * sizeof(AstroPoint)),
-                                                        "..\astro\astgrid.cpp", 0x58);
+                                                        "..\\astro\\astgrid.cpp", 0x58);
   if (world_points == 0) {
     sttng_fatal_error(EXIT_OUT_OF_MEMORY, "DRAWGRIDS() - COORDINATES", config_error_exit_code());
   }

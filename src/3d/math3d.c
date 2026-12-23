@@ -198,7 +198,7 @@ float angle_to_radians(int a)
 /** @brief Convert a 14-bit angle to degrees.  @note DOS VA 0xb7f00 [asm]. */
 float angle_to_degrees(int a)
 {
-    return a * 0.02197265625; /* 360 / 0x4000 */
+    return a * 0.021972656; /* 360 / 0x4000, cut to nine digits in the original */
 }
 
 /** @brief arctan of y/x for 0 <= y, x, as an angle 0..0x1000.

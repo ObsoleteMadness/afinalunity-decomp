@@ -1139,7 +1139,7 @@ void weapons_fire_phasers(CombatShip *ship)
         else {
           launcher->end_time = g_game_clock + SECONDS(3) + util_random_below(g_difficulty * SECONDS(2));
         }
-        launcher->effect = texture_anim_create(ship->beam_frames,"Fp->txtr");
+        launcher->effect = texture_anim_create(ship->beam_frames,"p->txtr");
         if (launcher->effect != 0) {
           texture_bind_animation(launcher->object,launcher->effect,"PHASER1.LBM");
         }

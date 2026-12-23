@@ -46,9 +46,6 @@ enum AstroPanel { ASTRO_PANEL_INFO = 0, ASTRO_PANEL_COURSE = 1, ASTRO_PANEL_DISP
 /** Buttons that turn the space view. */
 enum AstroRotateButton { ASTRO_TURN_UP = 0, ASTRO_TURN_DOWN = 1, ASTRO_TURN_RIGHT = 2, ASTRO_TURN_LEFT = 3, ASTRO_TURN_STOP = 4 };
 
-/** astro_pick_remark. */
-enum RemarkEvent { REMARK_NONE = 0, REMARK_ENGAGE = 1, REMARK_ARRIVE = 2, REMARK_OTHER = 3 };
-
 /** The picture of a star: 0x20 + its class / 10. */
 enum StarImage {
     STAR_PICTURE_O = 0x20, STAR_PICTURE_B = 0x21, STAR_PICTURE_A = 0x22, STAR_PICTURE_F = 0x23, STAR_PICTURE_G = 0x24,

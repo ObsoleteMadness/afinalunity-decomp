@@ -47,7 +47,7 @@ void shields_start(CombatShip *ship, float *pos, int side)
     ship->shield_bubble->position[1] = ship->motion.position[1];
     ship->shield_bubble->position[2] = ship->motion.position[2];
     if (0 < sys->units[side].power) {
-      ship->shield_bubble->animation = texture_anim_create(ship->shield_bubble->source, "SHIELD");
+      ship->shield_bubble->animation = texture_anim_create(ship->shield_bubble->source, "sheild");
       if (ship->shield_bubble->animation == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {

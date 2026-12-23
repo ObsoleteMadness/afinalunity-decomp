@@ -462,15 +462,15 @@ bool tactics_when_proximity(TacticProximityCondition *condition)
     mono_print("TACTIC> val       =  %f\n", (double)condition->distance);
   }
   switch (condition->relation) {
-  case REL_GREATER:
-    return vec_distance(ship_position, target_position) <= condition->distance;
-  case REL_GREATER_EQUAL:
-    return vec_distance(ship_position, target_position) > condition->distance;
-  case REL_EQUAL:
-    return vec_distance(ship_position, target_position) >= condition->distance;
-  case REL_LESS:
-    return vec_distance(ship_position, target_position) == condition->distance;
   case REL_LESS_EQUAL:
+    return vec_distance(ship_position, target_position) <= condition->distance;
+  case REL_GREATER:
+    return vec_distance(ship_position, target_position) > condition->distance;
+  case REL_GREATER_EQUAL:
+    return vec_distance(ship_position, target_position) >= condition->distance;
+  case REL_EQUAL:
+    return vec_distance(ship_position, target_position) == condition->distance;
+  case REL_LESS:
     return vec_distance(ship_position, target_position) < condition->distance;
   default:
     mono_print("TACTIC> *ERROR* Unknown relationship for PROXIMITY\n");
@@ -763,7 +763,7 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  g_space_env->sounds = (DosSample **)mem_alloc(SPACE_SOUNDS * sizeof(DosSample *),"DosSample","..\\space\\space.cpp",0x274);
+  g_space_env->sounds = (DosSample **)mem_alloc(SPACE_SOUNDS * sizeof(DosSample *),"SndPtr","..\\space\\space.cpp",0x274);
   if (g_space_env->sounds == 0) {
     FATAL_ERROR("Couldn\'t create a table of sound pointers", "..\\space\\space.cpp", 0x277);
   }

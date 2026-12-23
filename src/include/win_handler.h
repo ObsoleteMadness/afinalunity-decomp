@@ -31,7 +31,7 @@ struct WinHandler {
     WinEventType event;            /**< +0x00 */
     byte _pad01[3];
     long id;                       /**< +0x04 number given by newwins_add_item, for newwins_remove_item */
-    long reserved_08;
+    long untouched_after_id;   /**< +0x08 */
     long arg;                      /**< +0x0c */
     void *callback;                /**< +0x10 */
 };

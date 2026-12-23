@@ -16,7 +16,7 @@ struct PlanetGlobe {   /* 0x30c bytes */
     short depth;                   /**< +0x0e 3 */
     int seed;                      /**< +0x10 its high byte is the planet class */
     unsigned char *pixels;                  /**< +0x14 the map after a 4-byte size, then at +0xa804 the picture of the globe */
-    short reserved_18;
+    short untouched_after_pixels;   /**< +0x18 */
     short rotation;                /**< +0x1a */
     short surface_rows[60];        /**< +0x1c the map row for each row of the upper half */
     short *texture_rows[60];       /**< +0x94 for each of them the map column of its 120 pixels, -1 off the globe */

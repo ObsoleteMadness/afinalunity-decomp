@@ -71,6 +71,26 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 #include "bridge_sounds.h"
+/** Pictures of the computer screen (Computer::bitmaps). */
+enum ComputerPicture {
+  PIC_ROW_UNMARKED, PIC_ROW_MARKED, PIC_UP, PIC_UP_PRESSED,
+  PIC_DOWN, PIC_DOWN_PRESSED, PIC_BRIDGE, PIC_BRIDGE_PRESSED,
+  PIC_ASTROGATION, PIC_ASTROGATION_PRESSED, PIC_TACTICAL, PIC_TACTICAL_PRESSED,
+  PIC_UP_DISABLED, PIC_DOWN_DISABLED
+};
+#define LIST_ROW_HEIGHT 23
+#define LIST_TOP 0x37
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define LIST_UP_BUTTON 0x3d, 0x19c, 0x76, 0x1b8
+#define LIST_DOWN_BUTTON 0x3d, 0x1b8, 0x76, 0x1d4
+#define TEXT_UP_BUTTON 0xd9, 0x19c, 0x112, 0x1b8
+#define TEXT_DOWN_BUTTON 0xd9, 0x1b8, 0x112, 0x1d4
+#define BRIDGE_BUTTON 0x1ea, 0x172, 0x25a, 0x190
+#define ASTROGATION_BUTTON 0x1ea, 0x192, 0x25a, 0x1b0
+#define TACTICAL_BUTTON 0x1ea, 0x1b2, 0x25a, 0x1d0
+#define LIST_AREA 0xf, 0x37, 0xa7, 0x18e
+#define TEXT_AREA 0xc0, 0x37, 0x280, 0x166
 #define LIST_ROWS 15                    /**< rows of the topic list */
 #define COMPUTER_LINES 1024             /**< lines of text of one entry */
 enum { CP437_C_CEDILLA_CAPITAL = 0x80, CP437_A_DIAERESIS_CAPITAL = 0x8e, CP437_O_DIAERESIS_CAPITAL = 0x99, CP437_U_DIAERESIS_CAPITAL = 0x9a };
@@ -419,7 +439,7 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
 {
   
   sound_play(g_computer_screen->select_sound,sound_get_volume());
-  screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,g_computer_screen->bitmaps[0]);
+  screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,g_computer_screen->bitmaps[PIC_ROW_UNMARKED]);
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
   g_computer_screen->select_row(selection->arg);
   g_computer_hilite_entry->flags |= WIN_REDRAW;
@@ -435,16 +455,16 @@ void computer_create_buttons(NewwinsWindow *window)
   int i;
 
   for (i = 0; i < LIST_ROWS; i++) {
-    button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
+    button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * LIST_ROW_HEIGHT + 0x38,0x9e,i * LIST_ROW_HEIGHT + 0x4d,0);
     ADD_HANDLER(button, event, WIN_PRESS, i, computer_select_database_entry);
   }
-  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,g_computer_screen->bitmaps[2],g_computer_screen->bitmaps[3],g_computer_screen->bitmaps[12],computer_on_list_up);
-  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,g_computer_screen->bitmaps[4],g_computer_screen->bitmaps[5],g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,g_computer_screen->bitmaps[2],g_computer_screen->bitmaps[3],g_computer_screen->bitmaps[12],computer_on_text_up);
-  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,0xd9,0x1b8,0x112,0x1d4,g_computer_screen->bitmaps[4],g_computer_screen->bitmaps[5],g_computer_screen->bitmaps[13],computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,0x1ea,0x172,0x25a,0x190,g_computer_screen->bitmaps[6],g_computer_screen->bitmaps[7],0,computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,0x1ea,0x192,0x25a,0x1b0,g_computer_screen->bitmaps[8],g_computer_screen->bitmaps[9],0,computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,g_computer_screen->bitmaps[10],g_computer_screen->bitmaps[11],0,computer_on_tactical);
+  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,LIST_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],computer_on_list_up);
+  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,LIST_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],computer_on_list_down);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,TEXT_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],computer_on_text_up);
+  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,TEXT_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,BRIDGE_BUTTON,g_computer_screen->bitmaps[PIC_BRIDGE],g_computer_screen->bitmaps[PIC_BRIDGE_PRESSED],0,computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,ASTROGATION_BUTTON,g_computer_screen->bitmaps[PIC_ASTROGATION],g_computer_screen->bitmaps[PIC_ASTROGATION_PRESSED],0,computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,TACTICAL_BUTTON,g_computer_screen->bitmaps[PIC_TACTICAL],g_computer_screen->bitmaps[PIC_TACTICAL_PRESSED],0,computer_on_tactical);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
@@ -610,13 +630,13 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
     }
   }
   if (item->has_children && item->is_child) {
-    bottom = (short)row * 0x17 + 0x44;
+    bottom = (short)row * LIST_ROW_HEIGHT + 0x44;
     screen_draw_line(0xa1,bottom,0xa4,bottom - 3,COLOR_WHITE_LAST);
     screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,COLOR_WHITE_LAST);
   }
   width = 0xa1 - left - 2;
   string_fit_width(title,width);
-  screen_draw_text(left,(short)row * 0x17 + 0x3d,title);
+  screen_draw_text(left,(short)row * LIST_ROW_HEIGHT + 0x3d,title);
   screen_restore_text_state();
 }
 
@@ -662,8 +682,8 @@ void Computer::draw_list()
   screen_mark_dirty(SEARCH_LINE);
   screen_set_clip(&g_computer_view_clip);
   for (i = 0; i < (short)LIST_ROWS; i++) {
-    cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,COLOR_BLACK);
-    screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
+    cpputils_fill_rect(0xf,i * LIST_ROW_HEIGHT + LIST_TOP,0xa7,i * LIST_ROW_HEIGHT + 0x4c,COLOR_BLACK);
+    screen_mark_dirty(0xf,i * LIST_ROW_HEIGHT + LIST_TOP,0xa7,i * LIST_ROW_HEIGHT + 0x4c);
     row = &this->rows[i];
     if (row->visible) {
       if (!(*(int *)((char *)row->entry + 2) & 0xc)) {
@@ -708,7 +728,7 @@ void Computer::draw_list()
     DISABLE_BUTTON(g_computer_text_up_button);
     DISABLE_BUTTON(g_computer_text_down_button);
   }
-  screen_mark_dirty(0xf,0x37,0xa7,0x18e);
+  screen_mark_dirty(LIST_AREA);
 }
 
 /** Lists the visible children of an entry from row next on, and sets how far the list can scroll. */
@@ -844,7 +864,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     i++;
   }
   screen_restore_text_state();
-  screen_mark_dirty(0xc0,0x37,0x280,0x166);
+  screen_mark_dirty(TEXT_AREA);
 }
 
 /** A heading's line starts at its next letter. */
@@ -1028,12 +1048,12 @@ void Computer::highlight_row(short row,char highlighted)
   void *unused_bitmap;
 
   if (highlighted) {
-    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,this->bitmaps[1]);
+    screen_draw_image_clipped(0x58,row * LIST_ROW_HEIGHT + 0x42,this->bitmaps[PIC_ROW_MARKED]);
   }
   else {
-    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,this->bitmaps[0]);
+    screen_draw_image_clipped(0x58,row * LIST_ROW_HEIGHT + 0x42,this->bitmaps[PIC_ROW_UNMARKED]);
   }
-  unused_bitmap = this->bitmaps[1];
+  unused_bitmap = this->bitmaps[PIC_ROW_MARKED];
 }
 
 /** @brief Refills the list rows below the heading path with the open folder's children, from the scroll position.

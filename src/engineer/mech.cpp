@@ -94,6 +94,19 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "engineering_art.h"
 #include "combat_art.h"
 
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define UNIT_NAME 100, 0x18d
+#define MAXIMUM_POWER 100, 0x19d
+#define MAXIMUM_POWER_UNIT 0x86, 0x19d
+#define PRESENT_POWER 100, 0x1a9
+#define PRESENT_POWER_UNIT 0x86, 0x1a9
+#define CHARGE_TIME 100, 0x1b5
+#define CHARGE_TIME_UNIT 0x86, 0x1b5
+#define DISCHARGE_TIME 100, 0x1c2
+#define DISCHARGE_TIME_UNIT 0x86, 0x1c2
+#define UNIT_STATUS 100, 0x1d3
+#define REACTOR_OUTPUT 0x15e, 0x150
+
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
 extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
@@ -402,7 +415,7 @@ uint mech_run_engineering_panels(void)
         power = &g_player_systems->power;
         crt_sprintf(reactor_display,"%d",power->torpedoes);
         cpputils_fill_rect(TORPEDO_COUNT,0);
-        awayteam_draw_panel_text(0x15e,0x150,reactor_display);
+        awayteam_draw_panel_text(REACTOR_OUTPUT,reactor_display);
         screen_mark_dirty(TORPEDO_COUNT);
       }
       screen_update_frame();
@@ -1006,52 +1019,52 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   screen_select_font(FONT_SMALL);
   BLANK_UNIT_ROWS();
   screen_set_text_colors(COLOR_BLUE_5,COLOR_RED_1);
-  screen_draw_string(100,0x18d,(const char *)unit);
+  screen_draw_string(UNIT_NAME,(const char *)unit);
   if (unit->damage != 0) {
     screen_set_text_colors(COLOR_WHITE_LAST,COLOR_BLUE_1);
     minutes = *&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
-    screen_draw_string(100,0x1d3,text);
+    screen_draw_string(UNIT_STATUS,text);
   }
   else {
     screen_set_text_colors(COLOR_BLUE_5,0);
     if (unit->type != UNIT_TORPEDO) {
       crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
-      screen_draw_string(100,0x19d,text);
-      screen_draw_string(0x86,0x19d,"MW");
+      screen_draw_string(MAXIMUM_POWER,text);
+      screen_draw_string(MAXIMUM_POWER_UNIT,"MW");
       crt_sprintf(text,"%3.2f",*&g_mech_drawn_unit_power / 1.334);
-      screen_draw_string(100,0x1a9,text);
-      screen_draw_string(0x86,0x1a9,"MW");
+      screen_draw_string(PRESENT_POWER,text);
+      screen_draw_string(PRESENT_POWER_UNIT,"MW");
       ratio = unit->charge_interval / 291.0f;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
-      screen_draw_string(100,0x1b5,text);
-      screen_draw_string(0x86,0x1b5,"sec");
+      screen_draw_string(CHARGE_TIME,text);
+      screen_draw_string(CHARGE_TIME_UNIT,"sec");
       ratio = unit->discharge_interval / 291.0f;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
-      screen_draw_string(100,0x1c2,text);
-      screen_draw_string(0x86,0x1c2,"sec");
+      screen_draw_string(DISCHARGE_TIME,text);
+      screen_draw_string(DISCHARGE_TIME_UNIT,"sec");
       screen_set_text_colors(COLOR_RED_3,COLOR_BLUE_1);
-      screen_draw_string(100,0x1d3,"100% OPERATIONAL");
+      screen_draw_string(UNIT_STATUS,"100% OPERATIONAL");
     }
     else {
       crt_sprintf(text,"%d",unit->max_power);
-      screen_draw_string(100,0x19d,text);
-      screen_draw_string(0x86,0x19d,"torps");
+      screen_draw_string(MAXIMUM_POWER,text);
+      screen_draw_string(MAXIMUM_POWER_UNIT,"torps");
       crt_sprintf(text,"%d",g_mech_drawn_unit_power);
-      screen_draw_string(100,0x1a9,text);
-      screen_draw_string(0x86,0x1a9,"loaded");
+      screen_draw_string(PRESENT_POWER,text);
+      screen_draw_string(PRESENT_POWER_UNIT,"loaded");
       ratio = unit->charge_interval / 291.0f;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
-      screen_draw_string(100,0x1b5,text);
-      screen_draw_string(0x86,0x1b5,"sec");
+      screen_draw_string(CHARGE_TIME,text);
+      screen_draw_string(CHARGE_TIME_UNIT,"sec");
       strcpy(text,"2.35");
-      screen_draw_string(100,0x1c2,text);
-      screen_draw_string(0x86,0x1c2,"sec");
+      screen_draw_string(DISCHARGE_TIME,text);
+      screen_draw_string(DISCHARGE_TIME_UNIT,"sec");
       screen_set_text_colors(COLOR_RED_3,COLOR_BLUE_1);
-      screen_draw_string(100,0x1d3,"100% OPERATIONAL");
+      screen_draw_string(UNIT_STATUS,"100% OPERATIONAL");
     }
   }
   screen_mark_dirty(UNIT_PANEL);

@@ -95,6 +95,23 @@ extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
 
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define COURSE_ROW_1 0xab, 0x1a7, 0x1d1, 0x1b6   /**< the list of courses */
+#define COURSE_ROW_2 0xab, 0x1bb, 0x1d1, 0x1ca
+#define COURSE_ROW_3 0xab, 0x1cf, 0x1d1, 0x1de
+#define NAVIGATION_LINE 3, 0x183, 0x1d2, 0x1a0
+#define SECTOR_FIELD 5, 0x187, 0xa1, 0x19a
+#define WARP_FIELD 0xa4, 0x187, 0xf8, 0x19a
+#define DESTINATION_FIELD 0xfb, 0x187, 0x1d2, 0x19a
+#define SECTOR_TEXT 9, 0x18b
+#define WARP_TEXT 0xa8, 0x18b
+#define DESTINATION_TEXT 0xff, 0x18b
+#define ADMIN_BUTTON 3, 0x1a5, 0x30, 0x1df
+#define VIEWSCREEN_BUTTON 0x1e4, 0x1aa, 0x25c, 0x1d3
+#define COURSE_UP_BUTTON 0x75, 0x1aa, 0xa4, 0x1c1
+#define COURSE_DOWN_BUTTON 0x75, 0x1c2, 0xa4, 0x1d9
+#define DOOR_MENU 0x1bf, 0x55
+
 /** Pictures that the bridge borrows from the transporter room's archive. */
 enum BridgeTransporterPicture {
   PIC_COURSE_UP, PIC_COURSE_UP_PRESSED, PIC_COURSE_UP_DISABLED, PIC_COURSE_DOWN, PIC_COURSE_DOWN_PRESSED,
@@ -680,7 +697,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
     }
     case HOTSPOT_TURBOLIFT_DOOR: {
       PLAY_DOOR_OPENING(g_bridge_right_door);
-      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, g_bridge_door_menu, 3);
+      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(DOOR_MENU, g_bridge_door_menu, 3);
       result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
       delete menu;
       if (result == EVENT_CLOSE) {
@@ -838,12 +855,12 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   }
   screen_save_text_state();
   screen_select_font(FONT_BLUE);
-  cpputils_fill_rect(5,0x187,0xa1,0x19a,COLOR_BLACK);
-  cpputils_fill_rect(0xa4,0x187,0xf8,0x19a,COLOR_BLACK);
-  cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,COLOR_BLACK);
+  cpputils_fill_rect(SECTOR_FIELD,COLOR_BLACK);
+  cpputils_fill_rect(WARP_FIELD,COLOR_BLACK);
+  cpputils_fill_rect(DESTINATION_FIELD,COLOR_BLACK);
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
-  screen_draw_text(9,0x18b,statusText);
+  screen_draw_text(SECTOR_TEXT,statusText);
   if (g_bridge_course_blink != (unsigned short)0) {
     crt_sprintf(statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
   }
@@ -855,7 +872,7 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
       crt_sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / BRIDGE_IMPULSE_DIVISOR);
     }
   }
-  screen_draw_text(0xa8,0x18b,statusText);
+  screen_draw_text(WARP_TEXT,statusText);
   if (!!g_bridge_status_shown) {
     if (g_ast_stat->moving != (signed char)'\0') {
       strcpy(statusText,"DEST: ");
@@ -866,7 +883,7 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
     strcat(statusText,g_ast_stat->destination_name);
     string_fit_width(statusText,0xd0);
     if (g_ast_stat->destination_name[0] != '\0') {
-      screen_draw_text(0xff,0x18b,statusText);
+      screen_draw_text(DESTINATION_TEXT,statusText);
     }
   }
   screen_mark_dirty (statusWindow->rect.left,statusWindow->rect.top, statusWindow->rect.right,statusWindow->rect.bottom);
@@ -966,13 +983,13 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     ADD_HANDLER(window, handler, WIN_PRESS, &g_bridge_hotspots[hotspotIndex], bridge_room_empty);
     ADD_HANDLER(window, handler, WIN_LEAVE, 0x0, bridge_update_hover_label);
   }
-  window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
+  window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, ADMIN_BUTTON,
       g_bridge_transporter_resources->entry(PIC_ADMIN), g_bridge_transporter_resources->entry(PIC_ADMIN_PRESSED), 0, bridge_admin_pressed);
-  g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton(bridgeWindow, 0x1e4, 0x1aa, 0x25c, 0x1d3,
+  g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton(bridgeWindow, VIEWSCREEN_BUTTON,
       g_bridge_panel_resources->entry(PIC_VIEWSCREEN), g_bridge_panel_resources->entry(PIC_VIEWSCREEN_PRESSED), 0, bridge_toggle_viewscreen);
-  g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton(bridgeWindow, 0x75, 0x1aa, 0xa4, 0x1c1,
+  g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton(bridgeWindow, COURSE_UP_BUTTON,
       g_bridge_transporter_resources->entry(PIC_COURSE_UP), g_bridge_transporter_resources->entry(PIC_COURSE_UP_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_UP_DISABLED), bridge_course_scroll_up);
-  g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton(bridgeWindow, 0x75, 0x1c2, 0xa4, 0x1d9,
+  g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton(bridgeWindow, COURSE_DOWN_BUTTON,
       g_bridge_transporter_resources->entry(PIC_COURSE_DOWN), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_DISABLED), bridge_course_scroll_down);
   if (g_bridge_advice_sprite == 0) {
     g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
@@ -981,16 +998,16 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     g_bridge_advice_sprite->show_sprite();
   }
   g_bridge_advice_sprite->set_layer(LAYER_CONTACT);
-  g_bridge_course_windows[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
+  g_bridge_course_windows[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,COURSE_ROW_1,0);
   ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_PRESS, 0x0, bridge_course_select);
-  g_bridge_course_windows[1] = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
+  g_bridge_course_windows[1] = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,COURSE_ROW_2,0);
   ADD_HANDLER(g_bridge_course_windows[1], handler, WIN_DRAW, 0x1, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_course_windows[1], handler, WIN_PRESS, 0x1, bridge_course_select);
-  g_bridge_course_windows[2] = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow(bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
+  g_bridge_course_windows[2] = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow(bridgeWindow,COURSE_ROW_3,0);
   ADD_HANDLER(g_bridge_course_windows[2], handler, WIN_DRAW, 0x2, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_course_windows[2], handler, WIN_PRESS, 0x2, bridge_course_select);
-  g_bridge_course_windows[BRIDGE_NAVIGATION] = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow(bridgeWindow,3,0x183,0x1d2,0x1a0,0);
+  g_bridge_course_windows[BRIDGE_NAVIGATION] = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow(bridgeWindow,NAVIGATION_LINE,0);
   ADD_HANDLER(g_bridge_course_windows[BRIDGE_NAVIGATION], handler, WIN_DRAW, 0x3, bridge_draw_navigation);
   return;
 }

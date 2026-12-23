@@ -27,7 +27,7 @@ struct AwayVerbButton {
     void *selected_image;          /**< +0x08 drawn for the current verb */
 };
 
-struct PathPoint { int x, y, reserved_08, reserved_0c; };
+struct PathPoint { int x, y, untouched_after_y, untouched_after_y_2; };   /**< +0x08 */
 #include "clip_rect.h"
 
 #include "regions.h"
@@ -35,7 +35,7 @@ struct PathPoint { int x, y, reserved_08, reserved_0c; };
 /** An entry of the object queue (g_away_object_list): something a crew member is still doing. */
 struct QueuedAction {
     unsigned char type;            /**< +0x00 4: walking */
-    byte reserved_01[0xb];
+    byte untouched_after_type[0xb];   /**< +0x01 */
     int object;                    /**< +0x0c who */
     short x;                       /**< +0x10 where to */
     short unused_x_high;           /**< the other half of x: some store it as an int [inf] */

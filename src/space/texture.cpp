@@ -60,6 +60,10 @@ extern "C" {
 #include "mouse_state.h"
 #include "cues.h"
 #include "combat_art.h"
+#define WALL_LEFT 0x51                   /**< the back wall of the tactical grid */
+#define WALL_TOP 0x1c
+#define WALL_RIGHT 0x111
+#define WALL_BOTTOM 0xdc
 /* The tactical grid on the screen; outside it a ship has no marker. */
 #define GRID_LEFT 0xc
 #define GRID_TOP 0x1e
@@ -373,8 +377,8 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, const char *tag)
   anim->frame = 0;
   anim->frame_tick = 0;
   anim->bitmap->unused_zero = 0;
-  anim->bitmap->reserved_04 = 0;
-  anim->bitmap->reserved_08 = 0;
+  anim->bitmap->unused_zero_b = 0;
+  anim->bitmap->unused_zero_c = 0;
   anim->bitmap->width = sprt->width;
   anim->bitmap->height = sprt->height;
   anim->bitmap->pixels = anim->source->frames[0];
@@ -589,7 +593,7 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
   frame.depth_inset = 0;
   frame.depth_row = 0;
   texture_grid_erase_ships(ships,count);
-  cpputils_fill_rect(0x51,0x1c,0x111,0xdc,COLOR_GREY_2);
+  cpputils_fill_rect(WALL_LEFT,WALL_TOP,WALL_RIGHT,WALL_BOTTOM,COLOR_GREY_2);
   while (g_tactical_grid[frame.line_count].y != 0) {
     screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_2);
     frame.line_count++;
@@ -627,8 +631,8 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
     g_grid_pixel_y = g_grid_offset_y;
     g_grid_pixel_depth = g_grid_offset_depth;
     for (unsigned int index = 0; index < frame.cell_count; index++) {
-      screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,COLOR_GREY_3);
-      screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,COLOR_GREY_3);
+      screen_draw_vline(index * frame.spacing + WALL_LEFT + g_grid_pixel_x,WALL_TOP,WALL_BOTTOM,COLOR_GREY_3);
+      screen_draw_hline(index * frame.spacing + WALL_TOP + g_grid_pixel_y,WALL_LEFT,WALL_RIGHT,COLOR_GREY_3);
     }
     frame.line_count = 0;
     for (index = 0; index < (frame.cell_count >> 1); index++) {
@@ -652,10 +656,10 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
     g_tactical_grid[frame.line_count].y = 0;
     g_tactical_grid[frame.line_count].left = 0;
     g_tactical_grid[frame.line_count].right = 0;
-    screen_draw_vline(0x51,0x1c,0xdc,COLOR_GREY_3);
-    screen_draw_vline(0x111,0x1c,0xdc,COLOR_GREY_3);
-    screen_draw_hline(0x1c,0x51,0x111,COLOR_GREY_3);
-    screen_draw_hline(0xdc,0x51,0x111,COLOR_GREY_3);
+    screen_draw_vline(WALL_LEFT,WALL_TOP,WALL_BOTTOM,COLOR_GREY_3);
+    screen_draw_vline(WALL_RIGHT,WALL_TOP,WALL_BOTTOM,COLOR_GREY_3);
+    screen_draw_hline(WALL_TOP,WALL_LEFT,WALL_RIGHT,COLOR_GREY_3);
+    screen_draw_hline(WALL_BOTTOM,WALL_LEFT,WALL_RIGHT,COLOR_GREY_3);
     screen_draw_line(0x50,0xdd,6,0x10a,COLOR_GREY_3);
     screen_draw_line(0xc6,0x10a,0x110,0xdd,COLOR_GREY_3);
     screen_draw_line(5,0x4a,0x50,0x1d,COLOR_GREY_3);

@@ -71,7 +71,7 @@ struct ShieldHitState {
   EngineeringUnit *feedback_unit;
   EngineeringUnit *damaged_unit;
   ListNode *units;
-  int reserved_14;
+  int unused_zero;   /**< +0x14 */
   int shield_number;
   int unit_group;
   CombatShip *ship;
@@ -109,7 +109,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
   state.feedback_unit = 0;
   state.damaged_unit = 0;
   state.units = 0;
-  state.reserved_14 = 0;
+  state.unused_zero = 0;
   state.shield_number = 0;
   state.play_audio = 0;
   state.ship = this->ship;

@@ -95,18 +95,18 @@ struct CreatedDiff : DiffHeader {
 /** Core records extend creation records with the rest of the persistent fields. */
 struct CoreDiff : CreatedDiff {
     int unused_value_a, unused_value_b;
-    byte screen, exit_cursor, exit_flags, reserved_3f;
+    byte screen, exit_cursor, exit_flags, untouched_after_exit_flags;   /**< +0x3f */
     int voice_id, voice_group;
     short voice_subgroup, width, height;
     char name[20], talk[100];
     byte unused_exit_byte_a, unused_exit_byte_b;
     dword region;
     char unused_byte;
-    byte walk_type, reserved_ce[2];
+    byte walk_type, untouched_after_walk_type[2];   /**< +0xce */
     dword transition;
     short skills;
     short timer;
-    byte reserved_d8[4];
+    byte untouched_after_timer[4];   /**< +0xd8 */
     short unused_short;
     byte _padde[2];
     dword remaining_time;

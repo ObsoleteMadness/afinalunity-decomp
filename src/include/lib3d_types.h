@@ -19,8 +19,8 @@ typedef struct Image {
 /** @brief A texture's pixels, 0x1c bytes [asm: texture_load]. */
 typedef struct Bitmap {
     int unused_zero;      /**< zeroed, never read */
-    int reserved_04;
-    int reserved_08;
+    int unused_zero_b;   /**< +0x04 */
+    int unused_zero_c;   /**< +0x08 */
     int width;          /**< +0x0c */
     int height;         /**< +0x10 */
     void *pixels;       /**< +0x14 */
@@ -79,7 +79,7 @@ typedef struct Model {
     ModelPoly *polys;       /**< +0x08 */
     struct Material *materials;    /**< +0x0c: its materials (material_load); released by material_lib_release */
     float centre[3];        /**< +0x10: tested for visibility by object_draw */
-    int reserved_1c[3];
+    int untouched_after_centre[3];   /**< +0x1c */
     void **blocks;          /**< +0x28 */
 } Model;
 

@@ -66,7 +66,7 @@ int mem_check(void);
 /** Tracked heap allocation record linked from g_mem_alloc_list (DOS 0x20fa4c). */
 struct MemAllocBlock {
   MemAllocBlock *next;   /**< +0x00 next tracked allocation in list */
-  unsigned int reserved_04;   /**< +0x04 */
+  unsigned int untouched_after_next;   /**< +0x04 */
   char tag[20];          /**< +0x08 caller allocation tag / source label */
   int size;              /**< +0x1c requested payload size in bytes */
   void *payload;         /**< +0x20 pointer returned to caller */

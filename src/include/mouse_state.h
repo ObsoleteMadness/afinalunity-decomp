@@ -7,13 +7,13 @@ struct MouseState {
   char active;           /**< +0x01 a button is down or was pressed */
   char double_click;     /**< +0x02 */
   char double_click_armed; /**< +0x03 */
-  char reserved_04;
+  char untouched_after_double_click_armed;   /**< +0x04 */
   char always_one;
   short _pad06;
   int last_press_time;            /**< +0x08 */
   int x;                          /**< +0x0c */
   int y;                          /**< +0x10 */
-  int reserved_14[2];
+  int untouched_after_y[2];   /**< +0x14 */
   int buttons;                    /**< +0x1c */
   int left_presses;               /**< +0x20 */
   int left_releases;              /**< +0x24 */

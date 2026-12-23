@@ -21,6 +21,10 @@
 #include "movie.h"
 #include "sounds.h"
 
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define CANCEL_BUTTON 0x1e4, 0x1aa, 0x25c, 0x1d3 /**< where the bridge has VIEWSCREEN */
+#define PROGRAM_LIST 0x78, 0x28
+
 class SHIPUNIT;
 struct DosSample;
 struct HoloProgram {
@@ -53,7 +57,7 @@ int holodeck_menu_cancel(void)
 void holodeck_create_exit_button(NewwinsWindow *parent)
 {
     NewwinsButton *button = new (HOLODECK_FILE, 0x37) NewwinsButton(
-        parent, 0x1e4, 0x1aa, 0x25c, 0x1d3,
+        parent, CANCEL_BUTTON,
         g_sensor_mrg->entry(1),
         g_sensor_mrg->entry(0),
         0, holodeck_menu_cancel);
@@ -100,7 +104,7 @@ int holodeck_run(void)
     for (index = 0; index < count; ++index) {
         titles[index] = programs[index].title;
     }
-    ScrollTextWindow *menu = new (HOLODECK_FILE, 0x78) ScrollTextWindow(0x78, 0x28, titles, count);
+    ScrollTextWindow *menu = new (HOLODECK_FILE, 0x78) ScrollTextWindow(PROGRAM_LIST, titles, count);
     menu->line_gap = 0;
     menu->flags &= ~WIN_MODAL;
 
@@ -143,7 +147,7 @@ int holodeck_run(void)
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         }
         if (menu == 0) {
-            menu = new (HOLODECK_FILE, 0xb3) ScrollTextWindow(0x78, 0x28, titles, count);
+            menu = new (HOLODECK_FILE, 0xb3) ScrollTextWindow(PROGRAM_LIST, titles, count);
             menu->line_gap = 0;
             menu->flags &= ~WIN_MODAL;
         }

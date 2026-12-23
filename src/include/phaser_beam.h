@@ -41,7 +41,7 @@ struct PhaserBeam {
   int dirty_width;
   int dirty_height;
   int impact_blend;
-  char reserved_50[8];
+  char untouched_after_impact_blend[8];   /**< +0x50 */
   ClipRect clipping_bounds;
   bool skip_next_draw;
   void load_impact_images();   /**< DOS 0x41f14: Loads the impact images from phaser.anm, once. */

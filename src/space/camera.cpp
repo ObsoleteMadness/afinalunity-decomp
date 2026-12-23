@@ -66,7 +66,7 @@ extern CameraShot *g_camera_shots;  /**< DOS 0x211340 */
 
 struct CameraLifetime {
   int duration;
-  int reserved_04;
+  int untouched_after_duration;   /**< +0x04 */
 };
 extern CameraLifetime g_camera_lifetimes[];  /**< DOS 0x167df8 */
 

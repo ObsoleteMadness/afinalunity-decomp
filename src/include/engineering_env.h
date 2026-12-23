@@ -18,7 +18,7 @@ public:
     Panel panels[5];               /**< +0x34 */
     void **images;                 /**< +0x84 the entries of eng01b.mrg */
     DosSample *sounds[5];               /**< +0x88 EngineeringSound */
-    byte reserved_9c[0x10];
+    byte untouched_after_sounds[0x10];   /**< +0x9c */
     signed char delegate_on;       /**< +0xac power is shared out automatically */
     byte _padad[3];
     PanelImage *pictures;          /**< +0xb0 */

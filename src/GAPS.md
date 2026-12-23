@@ -6,8 +6,8 @@
 - **Movie headers:** all 27 `.FVF` files were read. The first word of each header is its own size, the audio header's second word is the sample format (we had called it the channels), and a chunk also holds the size of the one before it. [data]
 - **Wrong names corrected:** `BridgeCrewSprite::animation` is the sprite's layer, and the two numbers before it a place on the screen; a torpedo's `launch_offset` is its speed; the `font` that the star map passes to the text wrapper is a margin, which the wrapper ignores.
 - **Not a struct:** `g_computer_reading_table` is a plain int table. Indexing a struct of three ints compiles differently.
-- **Unknown fields:** 68 `reserved_NN` are left. No code touches them and no file or table fills them with anything telling, so the binary cannot say what they were for.
-- **Plain numbers:** what is left was listed and read through, except about 1,900 arguments of drawing calls (screen places), which were only sorted out by the call they are in. The rest: buffer sizes, loop counts, bit packing, random ranges and tuning values.
+- **Unknown fields:** the last `reserved_NN` are now `untouched_after_x` (or `untouched_at_start`): the name says where the gap is, because no code reads or writes it and the binary cannot say what it was for. Four that the code does set to 0 are `unused_zero`.
+- **Plain numbers:** every drawing call was read too: about 170 button, window and text places have names, and the key list, grid, gauges and list rows are built from named sizes. What is left are small offsets inside a widget (`left + 1`), one-off places, buffer sizes, loop counts, bit packing, random ranges and tuning values.
 - **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `trek/`.
 
 ## 2026-12-23, ninth round: unused fields, pictures, animations

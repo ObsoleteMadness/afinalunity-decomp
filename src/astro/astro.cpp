@@ -153,6 +153,65 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
 #include "astro_art.h"
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define WARP_SIDE 0x18b, 0x5d, 0x1dd, 0x99       /**< course panel: chooses warp */
+#define IMPULSE_SIDE 0x228, 0x5d, 0x27d, 0x99    /**< course panel: chooses impulse */
+#define SPEED_UP_BUTTON 0x1de, 0x5d, 0x21d, 0x78
+#define SPEED_DOWN_BUTTON 0x1de, 0x79, 0x21d, 0x96
+#define ENGAGE_BUTTON 0x188, 0xa1, 0x27c, 0xbc
+#define DISENGAGE_BUTTON 0x188, 0xbd, 0x27c, 0xd8
+#define SPACE_VIEW_BUTTON 0x7c, 0x178, 0xab, 0x197 /**< the galaxy */
+#define SECTOR_VIEW_BUTTON 0x7c, 0x198, 0xab, 0x1b7
+#define SYSTEM_VIEW_BUTTON 0x7c, 0x1b8, 0xab, 0x1d7
+#define X_UP_BUTTON 0xbf, 0x174, 0xdb, 0x191     /**< the arrows of the cell's three numbers */
+#define X_DOWN_BUTTON 0xbf, 0x1bd, 0xdb, 0x1da
+#define Y_UP_BUTTON 0xdf, 0x174, 0xfb, 0x191
+#define Y_DOWN_BUTTON 0xdf, 0x1bd, 0xfb, 0x1da
+#define Z_UP_BUTTON 0xff, 0x174, 0x11b, 0x191
+#define Z_DOWN_BUTTON 0xff, 0x1bd, 0x11b, 0x1da
+#define BRIDGE_BUTTON 0x1ea, 0x171, 0x260, 0x191
+#define COMPUTER_BUTTON 0x1ea, 0x191, 0x260, 0x1b0
+#define ENGINEERING_BUTTON 0x1ea, 0x1b0, 0x260, 0x1d4
+#define INFO_TAB 0x185, 0x31, 0x1cc, 0x49
+#define COURSE_TAB 0x1df, 0x31, 0x227, 0x49
+#define DISPLAY_TAB 0x237, 0x31, 0x27f, 0x49
+#define MAP_WINDOW 10, 0x13, 0x17f, 0x16e
+#define INFO_PANEL 0x180, 0x18
+#define INFO_TEXT 0x187, 0x5b, 0x27d, 0x168
+#define INFO_AREA 0x168, 0x17, 0x27d, 0x168
+#define DISPLAY_PANEL 0x185, 0x1c
+#define DISPLAY_FILTERS 0x185, 0xa4
+#define STARS_LABEL 0x210, 0x66
+#define GRID_LABEL 0x210, 0x7e
+#define FEDERATION_LABEL 0x210, 0xa9
+#define ROMULAN_LABEL 0x210, 0xc1
+#define NEUTRAL_LABEL 0x210, 0xd9
+#define NEBULA_LABEL 0x210, 0xf1
+#define NONALIGNED_LABEL 0x210, 0x109
+#define INHABITED_LABEL 0x210, 0x134
+#define STARBASES_LABEL 0x210, 0x14c
+#define ACCESSING_MESSAGE 0x50, 0x8c
+#define UPDATING_MESSAGE 0x49, 0x8c
+#define UPDATING_AREA 0x49, 0x8c, 0x157, 0xa0
+#define GLOBE_PLACE 0x8c, 0xb0
+#define UNCHARTED_MESSAGE 0x92, 0x83
+#define STATION_PICTURE 0x62, 0x7f
+#define STATION_AREA 0x62, 0x7f, 0x114, 0x14c
+#define MAP_MESSAGE 0xc3, 0xb9                   /**< centre of a line in the middle of the map */
+#define MAP_MESSAGE_AREA 100, 0xb9, 300, 0xcd
+#define STATION_NAME 0xc3, 0x136
+#define SECTOR_NAME 0x65, 1
+#define ELEVATION_TEXT 0x10, 0x158
+#define AZIMUTH_TEXT 0x145, 0x158
+#define CURSOR_X 0xc5, 0x1a1                     /**< the three numbers of the chosen cell */
+#define CURSOR_Y 0xe5, 0x1a1
+#define CURSOR_Z 0x105, 0x1a1
+#define SHIP_CELL 0x13b, 0x19d, 0x193, 0x1b2
+#define SHIP_CELL_AREA 0x13b, 0x19d, 0x194, 0x1b3
+#define SHIP_X 0x13e, 0x1a1                      /**< and of the ship's */
+#define SHIP_Y 0x15e, 0x1a1
+#define SHIP_Z 0x17e, 0x1a1
 #define MAP_CENTRE 0xc2,0xb8            /**< of the space and sector views */
 #define INFO_MARGIN 0xd                 /**< the text of the info panel; nothing uses the margin and the lines */
 #define INFO_WIDTH 0xdf
@@ -756,7 +815,7 @@ int astro_idle_tick(void)
   else if (!g_globe_gen_params.outdated) {
     g_globe_gen_params.spin();
     g_globe_gen_params.render(0);
-    screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
+    screen_draw_image(GLOBE_PLACE,(void *)(g_globe_gen_params.image_pixels()));
     screen_mark_dirty(PLANET_PICTURE);
   }
   if (g_astro_idle_enabled == 0) {
@@ -1160,9 +1219,9 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
     g_astro_display_panel = 0;
   }
   g_astro_screen.which_panel = ASTRO_PANEL_INFO;
-  screen_draw_image(0x180,0x18,g_astro_images[MAP_ART_INFO_PANEL]);
-  cpputils_fill_rect(0x187,0x5b,0x27d,0x168,COLOR_BLACK);
-  screen_mark_dirty(0x168,0x17,0x27d,0x168);
+  screen_draw_image(INFO_PANEL,g_astro_images[MAP_ART_INFO_PANEL]);
+  cpputils_fill_rect(INFO_TEXT,COLOR_BLACK);
+  screen_mark_dirty(INFO_AREA);
   astro_draw_info_panel();
   return EVENT_PASS_ON;
 }
@@ -1840,22 +1899,22 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
 
   if (g_astro_course_panel == 0) {
     g_astro_course_panel = new (ASTRO_FILE,0x9ce) NewwinsWindow(&g_main_window,0,0,1,1,0);
-    mode = new (ASTRO_FILE,0x9d0) NewwinsWindow(g_astro_course_panel,0x18b,0x5d,0x1dd,0x99,0);
+    mode = new (ASTRO_FILE,0x9d0) NewwinsWindow(g_astro_course_panel,WARP_SIDE,0);
     ADD_HANDLER(mode, handler, WIN_PRESS, 0, astro_toggle_warp_impulse);
-    mode = new (ASTRO_FILE,0x9d3) NewwinsWindow(g_astro_course_panel,0x228,0x5d,0x27d,0x99,0);
+    mode = new (ASTRO_FILE,0x9d3) NewwinsWindow(g_astro_course_panel,IMPULSE_SIDE,0);
     ADD_HANDLER(mode, handler, WIN_PRESS, 1, astro_toggle_warp_impulse);
-    g_astro_warp_impulse_button = new (ASTRO_FILE,0x9d6) NewwinsButton(g_astro_course_panel,0x1de,0x5d,0x21d,0x78,
+    g_astro_warp_impulse_button = new (ASTRO_FILE,0x9d6) NewwinsButton(g_astro_course_panel,SPEED_UP_BUTTON,
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP] : g_astro_images[MAP_ART_IMPULSE_UP],
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP_PRESSED] : g_astro_images[MAP_ART_IMPULSE_UP_PRESSED],
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP] : g_astro_images[MAP_ART_IMPULSE_UP],
         astro_speed_up);
     g_astro_warp_impulse_button->flags |= WIN_REDRAW;
     ADD_HANDLER(g_astro_warp_impulse_button, handler, WIN_DRAW, 0, astro_speed_window_draw);
-    g_astro_speed_button = new (ASTRO_FILE,0x9df) NewwinsButton(g_astro_course_panel,0x1de,0x79,0x21d,0x96,
+    g_astro_speed_button = new (ASTRO_FILE,0x9df) NewwinsButton(g_astro_course_panel,SPEED_DOWN_BUTTON,
         g_astro_images[MAP_ART_SPEED_DOWN],g_astro_images[MAP_ART_SPEED_DOWN_PRESSED],g_astro_images[MAP_ART_SPEED_DOWN],astro_speed_down);
-    g_astro_course_window = new (ASTRO_FILE,0x9e5) NewwinsButton(g_astro_course_panel,0x188,0xa1,0x27c,0xbc,
+    g_astro_course_window = new (ASTRO_FILE,0x9e5) NewwinsButton(g_astro_course_panel,ENGAGE_BUTTON,
         g_astro_images[MAP_ART_ENGAGE],g_astro_images[MAP_ART_ENGAGE_PRESSED],g_astro_images[MAP_ART_ENGAGE],astro_engage_pressed);
-    g_astro_engage_button = new (ASTRO_FILE,0x9eb) NewwinsButton(g_astro_course_panel,0x188,0xbd,0x27c,0xd8,
+    g_astro_engage_button = new (ASTRO_FILE,0x9eb) NewwinsButton(g_astro_course_panel,DISENGAGE_BUTTON,
         g_astro_images[MAP_ART_DISENGAGE],g_astro_images[MAP_ART_DISENGAGE_PRESSED],g_astro_images[MAP_ART_DISENGAGE],astro_stop_pressed);
     if (!g_ast->moving)
       DISABLE_BUTTON(g_astro_engage_button);
@@ -1915,17 +1974,17 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   g_astro_screen.which_panel = ASTRO_PANEL_DISPLAY;
   screen_save_text_state();
   screen_select_font(FONT_LARGE_BLUE);
-  screen_draw_image(0x185,0x1c,g_astro_images[MAP_ART_DISPLAY_PANEL]);
-  screen_draw_image(0x185,0xa4,g_astro_images[MAP_ART_DISPLAY_FILTERS]);
-  screen_draw_text(0x210,0x66,g_text_stars);
-  screen_draw_text(0x210,0x7e,g_text_grid);
-  screen_draw_text(0x210,0xa9,g_text_federation);
-  screen_draw_text(0x210,0xc1,g_text_romulan);
-  screen_draw_text(0x210,0xd9,g_text_neutral);
-  screen_draw_text(0x210,0xf1,g_text_nebula);
-  screen_draw_text(0x210,0x109,g_text_nonaligned);
-  screen_draw_text(0x210,0x134,g_text_inhabited);
-  screen_draw_text(0x210,0x14c,g_text_starbases);
+  screen_draw_image(DISPLAY_PANEL,g_astro_images[MAP_ART_DISPLAY_PANEL]);
+  screen_draw_image(DISPLAY_FILTERS,g_astro_images[MAP_ART_DISPLAY_FILTERS]);
+  screen_draw_text(STARS_LABEL,g_text_stars);
+  screen_draw_text(GRID_LABEL,g_text_grid);
+  screen_draw_text(FEDERATION_LABEL,g_text_federation);
+  screen_draw_text(ROMULAN_LABEL,g_text_romulan);
+  screen_draw_text(NEUTRAL_LABEL,g_text_neutral);
+  screen_draw_text(NEBULA_LABEL,g_text_nebula);
+  screen_draw_text(NONALIGNED_LABEL,g_text_nonaligned);
+  screen_draw_text(INHABITED_LABEL,g_text_inhabited);
+  screen_draw_text(STARBASES_LABEL,g_text_starbases);
   DRAW_FEATURE_BUTTON(FEATURE_SYSTEMS, SYSTEMS_BUTTON);
   DRAW_FEATURE_BUTTON(FEATURE_GRID, GRID_BUTTON);
   for (feature = 0; feature < 5; feature++) {
@@ -1965,15 +2024,15 @@ void astro_create_windows(NewwinsWindow *parent)
   NewwinsWindow *window;
   int i;
   
-  window = new("..\\astro\\astro.cpp",0xa77) NewwinsWindow(parent,0x7c,0x178,0xab,0x197,0);
+  window = new("..\\astro\\astro.cpp",0xa77) NewwinsWindow(parent,SPACE_VIEW_BUTTON,0);
   g_screen_tabs[0] = window;
   ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_tab_clicked);
   ADD_HANDLER(window, handler, WIN_DRAW, 0, astro_draw_screen_tabs);
-  window = new("..\\astro\\astro.cpp",0xa7d) NewwinsWindow(parent,0x7c,0x198,0xab,0x1b7,0);
+  window = new("..\\astro\\astro.cpp",0xa7d) NewwinsWindow(parent,SECTOR_VIEW_BUTTON,0);
   g_screen_tabs[1] = window;
   ADD_HANDLER(window, handler, WIN_PRESS, 1, astro_tab_clicked);
   ADD_HANDLER(window, handler, WIN_DRAW, 1, astro_draw_screen_tabs);
-  window = new("..\\astro\\astro.cpp",0xa83) NewwinsWindow(parent,0x7c,0x1b8,0xab,0x1d7,0);
+  window = new("..\\astro\\astro.cpp",0xa83) NewwinsWindow(parent,SYSTEM_VIEW_BUTTON,0);
   g_screen_tabs[2] = window;
   ADD_HANDLER(window, handler, WIN_PRESS, 2, astro_tab_clicked);
   ADD_HANDLER(window, handler, WIN_DRAW, 2, astro_draw_screen_tabs);
@@ -1983,22 +2042,22 @@ void astro_create_windows(NewwinsWindow *parent)
     ADD_HANDLER(window, handler, WIN_DRAW, i, astro_draw_tab_image);
     ADD_HANDLER(window, handler, WIN_PRESS, i, astro_rotate_clicked);
   }
-  window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,0xbf,0x174,0xdb,0x191, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_x);
-  window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,0xbf,0x1bd,0xdb,0x1da, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_x);
-  window = new("..\\astro\\astro.cpp",0xa9b) NewwinsButton(parent,0xdf,0x174,0xfb,0x191, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_y);
-  window = new("..\\astro\\astro.cpp",0xa9d) NewwinsButton(parent,0xdf,0x1bd,0xfb,0x1da, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_y);
-  window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,0xff,0x174,0x11b,0x191, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_z);
-  window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,0xff,0x1bd,0x11b,0x1da, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_z);
-  g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,0x1ea,0x171,0x260,0x191, g_astro_images[MAP_ART_BRIDGE], g_astro_images[MAP_ART_BRIDGE_PRESSED],0,astro_result_space);
-  g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[MAP_ART_COMPUTER], g_astro_images[MAP_ART_COMPUTER_PRESSED],0,astro_open_computer);
-  g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[MAP_ART_ENGINEERING],g_astro_images[MAP_ART_ENGINEERING_PRESSED] ,0,astro_open_engineering);
-  window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,0x185,0x31,0x1cc,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,X_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_x);
+  window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,X_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_x);
+  window = new("..\\astro\\astro.cpp",0xa9b) NewwinsButton(parent,Y_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_y);
+  window = new("..\\astro\\astro.cpp",0xa9d) NewwinsButton(parent,Y_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_y);
+  window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,Z_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_z);
+  window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,Z_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_z);
+  g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,BRIDGE_BUTTON, g_astro_images[MAP_ART_BRIDGE], g_astro_images[MAP_ART_BRIDGE_PRESSED],0,astro_result_space);
+  g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,COMPUTER_BUTTON, g_astro_images[MAP_ART_COMPUTER], g_astro_images[MAP_ART_COMPUTER_PRESSED],0,astro_open_computer);
+  g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,ENGINEERING_BUTTON, g_astro_images[MAP_ART_ENGINEERING],g_astro_images[MAP_ART_ENGINEERING_PRESSED] ,0,astro_open_engineering);
+  window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,INFO_TAB,0);
   ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_close_course_panel);
-  window = new("..\\astro\\astro.cpp",0xaae) NewwinsWindow(parent,0x1df,0x31,0x227,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xaae) NewwinsWindow(parent,COURSE_TAB,0);
   ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_open_course_panel);
-  window = new("..\\astro\\astro.cpp",0xab1) NewwinsWindow(parent,0x237,0x31,0x27f,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xab1) NewwinsWindow(parent,DISPLAY_TAB,0);
   ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_open_display_panel);
-  g_astro_map_window = new("..\\astro\\astro.cpp",0xab5) NewwinsWindow(parent,10,0x13,0x17f,0x16e,0);
+  g_astro_map_window = new("..\\astro\\astro.cpp",0xab5) NewwinsWindow(parent,MAP_WINDOW,0);
   ADD_HANDLER(g_astro_map_window, handler, WIN_PRESS, 1, astro_map_clicked);
   ADD_HANDLER(g_astro_map_window, handler, WIN_DRAW, 1, astro_redraw_space_cells);
   return;
@@ -2066,14 +2125,14 @@ short astro_run(short sector,short system,short planet,short moon,short station,
   cpputils_show_picture("astropnl.ast",PICTURE_PALETTE | PICTURE_128_COLOURS);
   screen_save_text_state();
   screen_select_font(FONT_LARGE_BLUE);
-  screen_draw_text(0x50,0x8c,g_text_accessing_astrogation_charts);
+  screen_draw_text(ACCESSING_MESSAGE,g_text_accessing_astrogation_charts);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   screen_update_frame();
   universe_load(&g_sectors);
   g_universe_text_buf = (char *)mem_alloc(UNIVERSE_TEXT_BYTES,"astcom",ASTRO_FILE,0xb3e);
   astro_open_resources();
-  screen_draw_text(0x49,0x8c,g_text_updating_records_per_sensor_log);
-  screen_mark_dirty(0x49,0x8c,0x157,0xa0);
+  screen_draw_text(UPDATING_MESSAGE,g_text_updating_records_per_sensor_log);
+  screen_mark_dirty(UPDATING_AREA);
   screen_update_frame();
   g_globe_gen_params.alloc_surface();
   if (g_astro_screen.fresh) {
@@ -2805,7 +2864,7 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
 {
   if (kind == g_astro_drawn_planet_kind && image == g_astro_drawn_planet_image)
     return;
-  cpputils_fill_rect(0x8c,0xb0,0xa0,0x128,COLOR_BLACK);
+  cpputils_fill_rect(GLOBE_PLACE,0xa0,0x128,COLOR_BLACK);
   screen_mark_dirty(PLANET_PICTURE);
   g_astro_drawn_planet_kind = kind;
   g_astro_drawn_planet_image = image;
@@ -2821,7 +2880,7 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
     g_globe_gen_params.outdated = 0;
   }
   g_globe_gen_params.render(0x80);
-  screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
+  screen_draw_image(GLOBE_PLACE,(void *)(g_globe_gen_params.image_pixels()));
   screen_mark_dirty(PLANET_PICTURE);
   screen_update_frame();
 }
@@ -3531,7 +3590,7 @@ void astro_draw_system_view(void)
   if (!(((unsigned short)(g_body_states[system->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? 1 : 0)) {
     screen_select_font(FONT_LARGE_BLUE);
     char *uncharted = "UNCHARTED";
-    screen_draw_text(0x92,0x83,uncharted);
+    screen_draw_text(UNCHARTED_MESSAGE,uncharted);
   }
   if (g_astro_screen.boxes) {
     universe_gen_planets(system,g_selected.loc.sector);
@@ -3651,12 +3710,12 @@ void astro_draw_system_view(void)
           g_astro_drawn_planet_kind = -1;
           g_astro_drawn_planet_image = -1;
           if (kind == ASTRO_KIND_STARBASE) {
-            screen_draw_image(0x62,0x7f,g_astro_images[MAP_ART_STARBASE_LARGE]);
+            screen_draw_image(STATION_PICTURE,g_astro_images[MAP_ART_STARBASE_LARGE]);
           }
           else if (kind == ASTRO_KIND_OUTPOST) {
-            screen_draw_image(0x62,0x7f,g_astro_images[MAP_ART_OUTPOST_LARGE]);
+            screen_draw_image(STATION_PICTURE,g_astro_images[MAP_ART_OUTPOST_LARGE]);
           }
-          screen_mark_dirty(0x62,0x7f,0x114,0x14c);
+          screen_mark_dirty(STATION_AREA);
         }
       }
     }
@@ -3665,10 +3724,10 @@ void astro_draw_system_view(void)
     screen_save_text_state();
     screen_select_font(FONT_LARGE_BLUE);
     if (!(((bool)(g_body_states[system->id] & BODY_SCANNED)) ? 1 : 0)) {
-      astgrid_draw_centered_text(0xc3,0xb9,g_text_unscanned_star_system);
+      astgrid_draw_centered_text(MAP_MESSAGE,g_text_unscanned_star_system);
     }
     else {
-      astgrid_draw_centered_text(0xc3,0xb9,g_text_no_planets);
+      astgrid_draw_centered_text(MAP_MESSAGE,g_text_no_planets);
     }
     screen_restore_text_state();
   }
@@ -3710,7 +3769,7 @@ void astro_draw_station_panel(void)
   w = *p++;
   h = *p;
   screen_draw_image((short)(0xc3 - w / 2),(short)(0x128 - h),picture);
-  astgrid_draw_centered_text(0xc3,0x136,station->name);
+  astgrid_draw_centered_text(STATION_NAME,station->name);
   screen_restore_text_state();
 }
 
@@ -3892,7 +3951,7 @@ void astro_redraw_sector_grid(void)
   strcpy(text,astro_sector_name(g_selected.loc.sector));
   crt_sprintf(text,"%s %d-%d-%d",astro_sector_name(g_selected.loc.sector),g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
   string_to_upper(text);
-  screen_draw_text(0x65,1,text);
+  screen_draw_text(SECTOR_NAME,text);
   screen_select_font(FONT_BLUE);
   if (g_selected.loc.sector != -1 && g_astro_screen.which_screen != ASTRO_VIEW_SYSTEM) {
     astro_location_name(&g_selected.loc,text);
@@ -3904,11 +3963,11 @@ void astro_redraw_sector_grid(void)
   cpputils_fill_rect(ELEVATION_NUMBER,COLOR_BLACK);
   screen_mark_dirty(ELEVATION_NUMBER);
   crt_sprintf(text,"@E: %03d",g_astro_screen.elevation);
-  screen_draw_text(0x10,0x158,text);
+  screen_draw_text(ELEVATION_TEXT,text);
   cpputils_fill_rect(AZIMUTH_NUMBER,COLOR_BLACK);
   screen_mark_dirty(AZIMUTH_NUMBER);
   crt_sprintf(text,"@A: %03d",g_astro_screen.azimuth);
-  screen_draw_text(0x145,0x158,text);
+  screen_draw_text(AZIMUTH_TEXT,text);
   screen_restore_text_state();
   switch (g_astro_screen.which_screen) {
   case ASTRO_VIEW_SPACE:
@@ -3931,8 +3990,8 @@ void astro_redraw_sector_grid(void)
       return;
     }
     else {
-      astgrid_draw_centered_text(0xc3,0xb9,g_text_no_planets);
-      screen_mark_dirty(100,0xb9,300,0xcd);
+      astgrid_draw_centered_text(MAP_MESSAGE,g_text_no_planets);
+      screen_mark_dirty(MAP_MESSAGE_AREA);
       screen_restore_text_state();
     }
   }
@@ -4111,19 +4170,19 @@ void astro_draw_cursor_cell(void)
   screen_select_font(FONT_BLUE);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     crt_sprintf(text,"%02d",g_astro_screen.space_cell.x);
-    screen_draw_text(0xc5,0x1a1,text);
+    screen_draw_text(CURSOR_X,text);
     crt_sprintf(text,"%02d",g_astro_screen.space_cell.y);
-    screen_draw_text(0xe5,0x1a1,text);
+    screen_draw_text(CURSOR_Y,text);
     crt_sprintf(text,"%02d",g_astro_screen.space_cell.z);
-    screen_draw_text(0x105,0x1a1,text);
+    screen_draw_text(CURSOR_Z,text);
   }
   else {
     crt_sprintf(text,"%02d",g_astro_screen.sector_cell.x);
-    screen_draw_text(0xc5,0x1a1,text);
+    screen_draw_text(CURSOR_X,text);
     crt_sprintf(text,"%02d",g_astro_screen.sector_cell.y);
-    screen_draw_text(0xe5,0x1a1,text);
+    screen_draw_text(CURSOR_Y,text);
     crt_sprintf(text,"%02d",g_astro_screen.sector_cell.z);
-    screen_draw_text(0x105,0x1a1,text);
+    screen_draw_text(CURSOR_Z,text);
   }
   screen_restore_text_state();
 }
@@ -4135,7 +4194,7 @@ void astro_draw_ship_cell(void)
 {
   char text[4];
 
-  cpputils_fill_rect(0x13b,0x19d,0x193,0x1b2,COLOR_BLACK);
+  cpputils_fill_rect(SHIP_CELL,COLOR_BLACK);
   screen_save_text_state();
   screen_select_font(FONT_BLUE);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
@@ -4146,11 +4205,11 @@ void astro_draw_ship_cell(void)
     y = g_ast->current_space.y / CELL_LIGHT_YEARS;
     z = g_ast->current_space.z / CELL_LIGHT_YEARS;
     crt_sprintf(text,"%02d",x);
-    screen_draw_text(0x13e,0x1a1,text);
+    screen_draw_text(SHIP_X,text);
     crt_sprintf(text,"%02d",y);
-    screen_draw_text(0x15e,0x1a1,text);
+    screen_draw_text(SHIP_Y,text);
     crt_sprintf(text,"%02d",z);
-    screen_draw_text(0x17e,0x1a1,text);
+    screen_draw_text(SHIP_Z,text);
   }
   else {
     long x;
@@ -4160,14 +4219,14 @@ void astro_draw_ship_cell(void)
     y = g_ast->current_space.y % CELL_LIGHT_YEARS;
     z = g_ast->current_space.z % CELL_LIGHT_YEARS;
     crt_sprintf(text,"%02d",x);
-    screen_draw_text(0x13e,0x1a1,text);
+    screen_draw_text(SHIP_X,text);
     crt_sprintf(text,"%02d",y);
-    screen_draw_text(0x15e,0x1a1,text);
+    screen_draw_text(SHIP_Y,text);
     crt_sprintf(text,"%02d",z);
-    screen_draw_text(0x17e,0x1a1,text);
+    screen_draw_text(SHIP_Z,text);
   }
   screen_restore_text_state();
-  screen_mark_dirty(0x13b,0x19d,0x194,0x1b3);
+  screen_mark_dirty(SHIP_CELL_AREA);
 }
 
 /** @note DOS VA 0x4e329. */

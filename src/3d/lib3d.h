@@ -14,8 +14,8 @@
  *  [asm: mesh_transform]. */
 typedef struct Mesh {
     int count;
-    int reserved_04;
-    int reserved_08;
+    int untouched_after_count;   /**< +0x04 */
+    int untouched_after_count_2;   /**< +0x08 */
     float *points;          /**< +0x0c: count x 3 floats */
 } Mesh;
 
@@ -305,7 +305,7 @@ typedef struct TexStep {
 
 /** @brief The polygon filler's state [asm: poly_fill, tri_setup, 0xbd12c]. */
 typedef struct FillState {
-    int reserved_00;
+    int untouched_at_start;   /**< +0x00 */
     void *src;              /**< +0x04: texture bitmap or colour source */
     int mode;               /**< +0x08: bits 0-4 the shading, 0x20 depth-shaded, 0x40 set by 0xbd12c */
     int dy;                 /**< +0x0c */

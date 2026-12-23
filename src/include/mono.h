@@ -49,7 +49,7 @@ struct MonoWindow {
   int thumb_x;                    /**< +0x2c position of the scroll bars' thumbs */
   int thumb_y;
   int active;                     /**< +0x34 it is the front window */
-  int reserved_38;
+  int untouched_after_active;   /**< +0x38 */
   char minimized;                 /**< +0x3c */
   char changed;                   /**< +0x3d a value was edited */
   signed char kind;               /**< +0x3e MonoWindowKind */

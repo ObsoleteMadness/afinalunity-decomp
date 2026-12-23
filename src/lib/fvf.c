@@ -55,7 +55,7 @@ struct FvfCodec {
     short          last_height;     /**< +0x2c -1 */
     char           state;           /**< +0x2e 2 frame shown, 3 frame shown and buffers swapped */
     char           page;            /**< +0x2f bit 1: which DAC half holds the current movie palette */
-    unsigned char  reserved_30[10];  /**< +0x30 */
+    unsigned char  untouched_after_page[10];  /**< +0x30 */
     void          *allocs[16];      /**< +0x3a every allocation, for fvf_free */
     short          nallocs;         /**< +0x7a */
     short          nlocked;         /**< +0x7c regions locked in g_fvf_regions */

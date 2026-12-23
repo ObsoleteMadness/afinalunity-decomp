@@ -36,6 +36,10 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "texture.h"
+#define COLUMN_FOOT 0x163                /**< the three power columns */
+#define SUPPLY_COLUMN 0x9d,0xb1
+#define RESERVE_COLUMN 0xb4,0xcf
+#define SURPLUS_COLUMN 0xd2,0xe6
 #define PANEL_LIGHTS 12                 /**< palette colours 1 to 12 are lights of the engineering panels */
 #define LIGHT_OFF 0x20                  /**< the grey of a light that is off: each component */
 #define BLEED_STEP 25                   /**< power taken from one source at a time */
@@ -419,7 +423,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     gl_init_power_block(self,&self->power);
     self->alarm_tick = 0;
     self->report.state = 0;
-    self->report.reserved_04 = 0;
+    self->report.unused_zero = 0;
     self->report.reported = 0;
     self->report.unused_marker_value = 0;
     self->report.marker_exit_cursor = 0;
@@ -1012,13 +1016,13 @@ void gl_draw_power_columns(ShipPower *self)
       height = (int)(value / 2400.0f * 100.0);
       for (row = 0; row < height; row++) {
         if (((row & 1) != 0) && (row < 100)) {
-          screen_draw_hline(0x163 - row,0x9d,0xb1,ENG_BLUE);
+          screen_draw_hline(COLUMN_FOOT - row,SUPPLY_COLUMN,ENG_BLUE);
         }
       }
-      screen_draw_string(0xa0,0x159 - height,text);
+      screen_draw_string(0xa0,COLUMN_FOOT - 10 - height,text);
     }
     else {
-      screen_draw_string(0xa0,0x159,text);
+      screen_draw_string(0xa0,COLUMN_FOOT - 10,text);
     }
     value = self->reserve - self->used;
     if (value > STARTING_RESERVE) {
@@ -1042,13 +1046,13 @@ void gl_draw_power_columns(ShipPower *self)
       }
       for (row = 0; row < height; row++) {
         if (((row & 1) != 0) && (row < 100)) {
-          screen_draw_hline(0x163 - row,0xb4,0xcf,ENG_RED);
+          screen_draw_hline(COLUMN_FOOT - row,RESERVE_COLUMN,ENG_RED);
         }
       }
-      screen_draw_string(0xb8,0x159 - height,text);
+      screen_draw_string(0xb8,COLUMN_FOOT - 10 - height,text);
     }
     else {
-      screen_draw_string(0xb8,0x159,text);
+      screen_draw_string(0xb8,COLUMN_FOOT - 10,text);
     }
     screen_set_text_colors(ENG_GREEN,0);
     if (self->surplus < 0) {
@@ -1063,13 +1067,13 @@ void gl_draw_power_columns(ShipPower *self)
       for (row = 0; (row < height && (row < 100));
           row++) {
         if ((row & 1) != 0) {
-          screen_draw_hline(0x163 - row,0xd2,0xe6,ENG_GREEN);
+          screen_draw_hline(COLUMN_FOOT - row,SURPLUS_COLUMN,ENG_GREEN);
         }
       }
-      screen_draw_string(0xd2,0x159 - height,text);
+      screen_draw_string(0xd2,COLUMN_FOOT - 10 - height,text);
     }
     else {
-      screen_draw_string(0xd2,0x159,text);
+      screen_draw_string(0xd2,COLUMN_FOOT - 10,text);
     }
     screen_mark_dirty(POWER_GRAPH);
     screen_restore_text_state();

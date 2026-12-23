@@ -36,14 +36,26 @@
 #include "phaser_beam.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
+#define DIGIT_WIDTH 8
 #define PAGE_NUMBER 0x32, 0xa5, 0x46, 0xb6
-#define PREVIOUS_NUMBER 0x32, 0x104, 0x46, 0x115
+#define PAGE_COUNT 0x32, 0x104, 0x46, 0x115
 struct TricordPicture;
 extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 #include "bridge_sounds.h"
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define PAGE_UP_BUTTON 0x30, 0x76, 0x4a, 0x9c
+#define PAGE_DOWN_BUTTON 0x30, 0xc0, 0x4a, 0xe6
+#define READING_BACK_BUTTON 0xb3, 0x145, 0xd8, 0x160
+#define READING_ON_BUTTON 0x103, 0x145, 0x128, 0x160
+#define RESUME_BUTTON 0x100, 0x1b3, 0x178, 0x1dc
+#define MODE_SWITCH 0x31, 0x12a, 0x48, 0x169     /**< A or B */
+#define READING_NUMBER 0xe2, 0x149, 0xf6, 0x15a
+#define READING_COUNT 0x14e, 0x149, 0x162, 0x15a
+#define TEXT_WINDOW 0x79, 0x61, 0x157, 0x11f
 
 /** Pictures of the tricorder's archive. */
 enum TricorderPicture {
@@ -340,11 +352,11 @@ int tricord_draw_page(void)
   crt_sprintf(text,"%d",g_tricord_page_top + 1);
   screen_select_font(FONT_GREY);
   half_width = (g_tricord_numbers[TRICORD_PAGE]->rect.right - g_tricord_numbers[TRICORD_PAGE]->rect.left) / 2;
-  screen_draw_text(g_tricord_numbers[TRICORD_PAGE]->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_numbers[TRICORD_PAGE]->rect.top + 3,text);
+  screen_draw_text(g_tricord_numbers[TRICORD_PAGE]->rect.left + half_width - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_PAGE]->rect.top + 3,text);
   crt_sprintf(text,"%d",g_tricord_page_prev + 1);
-  screen_draw_text(half_width + g_tricord_numbers[TRICORD_PAGES]->rect.left - (strlen(text) * 8) / 2,g_tricord_numbers[TRICORD_PAGES]->rect.top + 3,text);
+  screen_draw_text(half_width + g_tricord_numbers[TRICORD_PAGES]->rect.left - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_PAGES]->rect.top + 3,text);
   screen_mark_dirty(PAGE_NUMBER);
-  screen_mark_dirty(PREVIOUS_NUMBER);
+  screen_mark_dirty(PAGE_COUNT);
   if (g_tricord_page_top == 0) {
     DISABLE_BUTTON(g_tricord_buttons[TRICORD_PAGE_UP]);
   }
@@ -358,9 +370,9 @@ int tricord_draw_page(void)
     ENABLE_BUTTON(g_tricord_buttons[TRICORD_PAGE_DOWN]);
   }
   crt_sprintf(text,"%d",g_tricord_scroll + 1);
-  screen_draw_text(g_tricord_numbers[TRICORD_ENTRY]->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_numbers[TRICORD_ENTRY]->rect.top + 3,text);
+  screen_draw_text(g_tricord_numbers[TRICORD_ENTRY]->rect.left + half_width - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_ENTRY]->rect.top + 3,text);
   crt_sprintf(text,"%d",g_tricord_last_index + 1);
-  screen_draw_text(half_width + g_tricord_numbers[TRICORD_ENTRIES]->rect.left - (strlen(text) * 8) / 2,g_tricord_numbers[TRICORD_ENTRIES]->rect.top + 3,text);
+  screen_draw_text(half_width + g_tricord_numbers[TRICORD_ENTRIES]->rect.left - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_ENTRIES]->rect.top + 3,text);
   screen_mark_dirty(g_tricord_numbers[TRICORD_ENTRY]->rect.left,g_tricord_numbers[TRICORD_ENTRY]->rect.top,g_tricord_numbers[TRICORD_ENTRY]->rect.right,g_tricord_numbers[TRICORD_ENTRY]->rect.bottom);
   screen_mark_dirty(g_tricord_numbers[TRICORD_ENTRIES]->rect.left,g_tricord_numbers[TRICORD_ENTRIES]->rect.top,g_tricord_numbers[TRICORD_ENTRIES]->rect.right,g_tricord_numbers[TRICORD_ENTRIES]->rect.bottom);
   if (g_tricord_scroll == 0) {
@@ -385,24 +397,24 @@ void tricord_create_controls(NewwinsWindow *parent)
 {
   NewwinsWindow *title;
 
-  g_tricord_buttons[TRICORD_PAGE_UP] = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(PIC_PAGE_UP),g_tricord_resource->entry(PIC_PAGE_UP_PRESSED),g_tricord_resource->entry(PIC_PAGE_UP_DISABLED),tricord_page_up);
-  g_tricord_buttons[TRICORD_PAGE_DOWN] = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,g_tricord_resource->entry(PIC_PAGE_DOWN),g_tricord_resource->entry(PIC_PAGE_DOWN_PRESSED),g_tricord_resource->entry(PIC_PAGE_DOWN_DISABLED),tricord_page_down);
-  g_tricord_buttons[TRICORD_LOG_BACK] = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,g_tricord_resource->entry(PIC_LOG_BACK),g_tricord_resource->entry(PIC_LOG_BACK_PRESSED),g_tricord_resource->entry(PIC_LOG_BACK_DISABLED),tricord_log_prev);
-  g_tricord_buttons[TRICORD_LOG_ON] = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,g_tricord_resource->entry(PIC_LOG_ON),g_tricord_resource->entry(PIC_LOG_ON_PRESSED),g_tricord_resource->entry(PIC_LOG_ON_DISABLED),tricord_log_next);
-  g_tricord_buttons[TRICORD_RESUME] = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,g_tricord_resource->entry(PIC_RESUME),g_tricord_resource->entry(PIC_RESUME_PRESSED),0,tricord_result_close);
+  g_tricord_buttons[TRICORD_PAGE_UP] = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,PAGE_UP_BUTTON,g_tricord_resource->entry(PIC_PAGE_UP),g_tricord_resource->entry(PIC_PAGE_UP_PRESSED),g_tricord_resource->entry(PIC_PAGE_UP_DISABLED),tricord_page_up);
+  g_tricord_buttons[TRICORD_PAGE_DOWN] = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,PAGE_DOWN_BUTTON,g_tricord_resource->entry(PIC_PAGE_DOWN),g_tricord_resource->entry(PIC_PAGE_DOWN_PRESSED),g_tricord_resource->entry(PIC_PAGE_DOWN_DISABLED),tricord_page_down);
+  g_tricord_buttons[TRICORD_LOG_BACK] = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,READING_BACK_BUTTON,g_tricord_resource->entry(PIC_LOG_BACK),g_tricord_resource->entry(PIC_LOG_BACK_PRESSED),g_tricord_resource->entry(PIC_LOG_BACK_DISABLED),tricord_log_prev);
+  g_tricord_buttons[TRICORD_LOG_ON] = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,READING_ON_BUTTON,g_tricord_resource->entry(PIC_LOG_ON),g_tricord_resource->entry(PIC_LOG_ON_PRESSED),g_tricord_resource->entry(PIC_LOG_ON_DISABLED),tricord_log_next);
+  g_tricord_buttons[TRICORD_RESUME] = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,RESUME_BUTTON,g_tricord_resource->entry(PIC_RESUME),g_tricord_resource->entry(PIC_RESUME_PRESSED),0,tricord_result_close);
   WinHandler handler;
-  title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
+  title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,MODE_SWITCH,0);
   ADD_HANDLER(title, handler, WIN_PRESS, 0, tricord_mode_switch);
   ADD_HANDLER(title, handler, WIN_DRAW, 0, tricord_mode_switch);
   g_tricord_numbers[TRICORD_PAGE] = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,PAGE_NUMBER,0);
-  g_tricord_numbers[TRICORD_PAGES] = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,PREVIOUS_NUMBER,0);
-  g_tricord_numbers[TRICORD_ENTRY] = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,0xe2,0x149,0xf6,0x15a,0);
-  g_tricord_numbers[TRICORD_ENTRIES] = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,0x14e,0x149,0x162,0x15a,0);
+  g_tricord_numbers[TRICORD_PAGES] = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,PAGE_COUNT,0);
+  g_tricord_numbers[TRICORD_ENTRY] = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,READING_NUMBER,0);
+  g_tricord_numbers[TRICORD_ENTRIES] = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,READING_COUNT,0);
   for (int i = 0; i <= 3; ++i) {
     g_tricord_buttons[i]->flags |= WIN_DISABLED | WIN_OPAQUE;
     g_tricord_numbers[i]->flags |= WIN_OPAQUE;
   }
-  g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow(parent,0x79,0x61,0x157,0x11f,0);
+  g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow(parent,TEXT_WINDOW,0);
   g_tricord_log_window->flags |= WIN_OPAQUE;
   ADD_HANDLER(g_tricord_log_window, handler, WIN_DRAW, 0, tricord_draw_page);
 }

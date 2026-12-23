@@ -58,25 +58,25 @@ typedef struct {
     short          lite3;
     unsigned char  major;
     unsigned char  minor;
-    char           reserved_12b[0x158 - 0x12b];
+    char           untouched_after_minor[0x158 - 0x12b];   /**< +0x12b */
     unsigned short segment1;            /* the image's own real mode segment, wherever its code needs it */
     unsigned short dacFlags;
-    char           reserved_15c[4];
+    char           untouched_after_dacFlags[4];   /**< +0x15c */
     unsigned short segment2;
     unsigned short memoryBlocks;        /* video memory in units of 64 KB */
-    char           reserved_164[0x172 - 0x164];
+    char           untouched_after_memoryBlocks[0x172 - 0x164];   /**< +0x164 */
     unsigned short chipset;
-    char           reserved_174[2];
+    char           untouched_after_chipset[2];   /**< +0x174 */
     unsigned short memoryKB;
-    char           reserved_178[0x17e - 0x178];
+    char           untouched_after_memoryKB[0x17e - 0x178];   /**< +0x178 */
     unsigned short needsVBE;            /* the driver only extends the card's own VBE */
-    char           reserved_180[0x18c - 0x180];
+    char           untouched_after_needsVBE[0x18c - 0x180];   /**< +0x180 */
     unsigned short segment3;
     unsigned short int10Entry;
     long           oldInt10;
     unsigned short modes[(0x864 - 0x194) / 2];
     struct { unsigned short segment, offset; } pointers1[13];
-    char           reserved_898[0x8b4 - 0x898];
+    char           untouched_after_pointers1[0x8b4 - 0x898];   /**< +0x898 */
     struct { unsigned short segment, offset; } pointers2[6];
 } UniVbeDriver;
 

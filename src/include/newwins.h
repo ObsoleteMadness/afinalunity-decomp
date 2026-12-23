@@ -20,11 +20,11 @@ struct Point16 { short x, y; };
 /** What a window's event callback gets as its third argument: a MouseState, or for a key event a KeyState. */
 struct WinInput {
     long key;                      /**< +0x00 the key of a key event; 1 while a conversation pumps the events [inf] */
-    long reserved_04;
+    long untouched_after_key;   /**< +0x04 */
     long last_press_time;          /**< +0x08 as in MouseState, which is copied over this */
     long x;                        /**< +0x0c the mouse */
     long y;                        /**< +0x10 */
-    long reserved_14[2];
+    long untouched_after_y[2];   /**< +0x14 */
     long buttons;                  /**< +0x1c not 0 while a button is down */
     long left_presses, left_releases;     /**< +0x20 */
     long right_presses, right_releases;   /**< +0x28 */
@@ -50,7 +50,7 @@ public:
     int drag_x, drag_y;            /**< +0x40 where the mouse took hold of the border, -1 when never dragged */
     int drag_dx, drag_dy;          /**< +0x48 how far the outline is */
     WindowBorderTheme *theme;      /**< +0x50 */
-    long reserved_54;
+    long untouched_after_theme;   /**< +0x54 */
     int font;                      /**< +0x58 */
     int margin;                    /**< +0x5c about the width of a letter */
     int line_height;               /**< +0x60 */

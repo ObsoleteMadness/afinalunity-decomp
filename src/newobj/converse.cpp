@@ -37,6 +37,9 @@
 #include "sttng.h"
 #include "talk.h"
 #include "util.h"
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define DIALOG_CENTRE 0x140, 200                 /**< of the text windows */
 #define MOST_RESPONSES 100              /**< places for the answers on offer; not checked */
 /* A replay record, one conversation: its length, then its lines, then two bytes 0xff. */
 #define REPLAY_LENGTH_BYTES 4           /**< the length at the start: a record that is no longer than this has no lines */
@@ -344,7 +347,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     int choice;
     if (count > 1) {
-        ScrollTextWindow *window = new (CONVERSE_FILE, 0x122) ScrollTextWindow(0x140, 200, texts, count);
+        ScrollTextWindow *window = new (CONVERSE_FILE, 0x122) ScrollTextWindow(DIALOG_CENTRE, texts, count);
         choice = (short)newwins_run_window_events(window, RUN_LOOP_RESTING_B);
         delete window;
         response = responses[choice];
@@ -414,7 +417,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         if (speaker_object != 0)
             sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
         newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
-        TalkWindow *bubble = new (CONVERSE_FILE, 0x17e) TalkWindow(0x140, 200, texts[choice], speaker,
+        TalkWindow *bubble = new (CONVERSE_FILE, 0x17e) TalkWindow(DIALOG_CENTRE, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
         newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
         delete bubble;
@@ -497,7 +500,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder != 0)
                     sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
                 newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
-                TalkWindow *bubble = new (CONVERSE_FILE, 0x1fa) TalkWindow(0x140, 200, reply, who,
+                TalkWindow *bubble = new (CONVERSE_FILE, 0x1fa) TalkWindow(DIALOG_CENTRE, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
                 newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
                 delete bubble;

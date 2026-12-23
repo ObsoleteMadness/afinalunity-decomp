@@ -106,6 +106,37 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
+#define GAUGE_BOXES 10                   /**< of the gauges GAUGE_WIDE and GAUGE_TEN */
+#define WIDE_BOX 12
+#define TEN_BOX 10
+#define SEGMENTS 20                      /**< of a per cent gauge, five per cent each */
+#define SEGMENT_PERCENT 5
+#define SEGMENT_WIDTH 6
+#define BAR_HEIGHT 15
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define CONTROL_PANEL 0, 400, 639, 479           /**< everything below the picture */
+#define ADMIN_BUTTON 0, 0x1a5, 0x2d, 0x1df
+#define PORTRAIT 0x32, 0x1aa, 0x62, 0x1dd
+#define LOOK_BUTTON 0x6c, 0x1a8, 0x93, 0x1c2
+#define TALK_BUTTON 0x6c, 0x1c3, 0x93, 0x1dc
+#define USE_BUTTON 0x94, 0x1a8, 0xbc, 0x1c2
+#define WALK_BUTTON 0x94, 0x1c3, 0xbc, 0x1dc
+#define COMMUNICATOR_BUTTON 0xbf, 0x1ab, 0xe7, 0x1da
+#define ITEM_1 0xf2, 0x1ab, 0x125, 0x1da         /**< the inventory bar */
+#define ITEM_2 0x128, 0x1ab, 0x15b, 0x1da
+#define ITEM_3 0x15e, 0x1ab, 0x191, 0x1da
+#define ITEM_4 0x1da, 0x1ab, 0x20d, 0x1da
+#define ITEM_5 0x210, 0x1ab, 0x243, 0x1da
+#define ITEM_6 0x246, 0x1ab, 0x279, 0x1da
+#define ITEMS_BACK_BUTTON 0x19d, 0x1ab, 0x1b5, 0x1db
+#define ITEMS_ON_BUTTON 0x1b6, 0x1ab, 0x1ce, 0x1db
+#define STATUS_LINE 0, 0x192, 0x199, 0x1a2
+#define LEFT_PICTURE 0x86, 0x13a
+#define LEFT_PICTURE_AREA 0x86, 0x13a, 0xf5, 0x1a2
+#define RIGHT_PICTURE 0xfe, 0x13a
+#define RIGHT_PICTURE_AREA 0xfe, 0x13a, 0x16d, 0x1a2
+#define DIALOG_CENTRE 0x140, 200
 #define CTYPE_ALPHANUMERIC 0xe0         /**< upper case, lower case and digit of the C library's character classes */
 #define ITEM_WINDOWS 6                  /**< places of the inventory bar */
 
@@ -338,10 +369,10 @@ void awayteam_draw_lamp(PanelLamp *lamp)
 void awayteam_draw_image_pair(PanelSensor *pair)
 {
   if (pair->left_image != 0 && pair->right_image != 0) {
-    screen_draw_transparent(0x86, 0x13a, pair->left_image);
-    screen_mark_dirty(0x86, 0x13a, 0xf5, 0x1a2);
-    screen_draw_transparent(0xfe, 0x13a, pair->right_image);
-    screen_mark_dirty(0xfe, 0x13a, 0x16d, 0x1a2);
+    screen_draw_transparent(LEFT_PICTURE, pair->left_image);
+    screen_mark_dirty(LEFT_PICTURE_AREA);
+    screen_draw_transparent(RIGHT_PICTURE, pair->right_image);
+    screen_mark_dirty(RIGHT_PICTURE_AREA);
   }
 }
 
@@ -791,25 +822,25 @@ void Gauge::draw_wide()
 {
   unsigned i;
 
-  if (this->marker > 10) {
-    this->marker = 10;
+  if (this->marker > GAUGE_BOXES) {
+    this->marker = GAUGE_BOXES;
   }
   if (this->marker < 0) {
     this->marker = 0;
   }
-  CLAMP_GAUGE(10);
+  CLAMP_GAUGE(GAUGE_BOXES);
   if (this->image != 0) {
     screen_draw_transparent(this->left, this->top, this->image);
   }
-  for (i = this->marker; i < 10; i++) {
-    cpputils_fill_rect(this->left + 2 + i * 12, this->top + 2, this->left + 10 + i * 12, this->top + 0x14, COLOR_GREY_2);
+  for (i = this->marker; i < GAUGE_BOXES; i++) {
+    cpputils_fill_rect(this->left + 2 + i * WIDE_BOX, this->top + 2, this->left + 10 + i * WIDE_BOX, this->top + 0x14, COLOR_GREY_2);
   }
   if (this->value != 0) {
     for (i = 0; i < this->value; i++) {
-      screen_draw_vline(this->left + i * 12, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
-      screen_draw_vline(this->left + (i + 1) * 12, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
-      screen_draw_hline(this->top + 1, this->left + i * 12, this->left + (i + 1) * 12, COLOR_BLUE_7);
-      screen_draw_hline(this->top + 0x16, this->left + i * 12, this->left + (i + 1) * 12, COLOR_BLUE_7);
+      screen_draw_vline(this->left + i * WIDE_BOX, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
+      screen_draw_vline(this->left + (i + 1) * WIDE_BOX, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
+      screen_draw_hline(this->top + 1, this->left + i * WIDE_BOX, this->left + (i + 1) * WIDE_BOX, COLOR_BLUE_7);
+      screen_draw_hline(this->top + 0x16, this->left + i * WIDE_BOX, this->left + (i + 1) * WIDE_BOX, COLOR_BLUE_7);
     }
   }
 }
@@ -820,27 +851,27 @@ void Gauge::draw_ten()
 {
   unsigned i;
 
-  if (this->marker > 10) {
-    this->marker = 10;
+  if (this->marker > GAUGE_BOXES) {
+    this->marker = GAUGE_BOXES;
   }
   if (this->marker < 0) {
     this->marker = 0;
   }
-  CLAMP_GAUGE(10);
+  CLAMP_GAUGE(GAUGE_BOXES);
   if (this->image != 0) {
     screen_draw_transparent(this->left, this->top, this->image);
   }
-  for (i = this->value; i < 10; i++) {
-    cpputils_fill_rect(this->left + 1 + i * 10, this->top + 1, this->left + 9 + i * 10, this->top + 0x11, COLOR_GREY_4);
-    cpputils_fill_rect(this->left + 2 + i * 10, this->top + 2, this->left + 8 + i * 10, this->top + 0x10, COLOR_GREY_7);
-    cpputils_fill_rect(this->left + 3 + i * 10, this->top + 3, this->left + 7 + i * 10, this->top + 0xf, COLOR_GREY_5);
+  for (i = this->value; i < GAUGE_BOXES; i++) {
+    cpputils_fill_rect(this->left + 1 + i * TEN_BOX, this->top + 1, this->left + 9 + i * TEN_BOX, this->top + 0x11, COLOR_GREY_4);
+    cpputils_fill_rect(this->left + 2 + i * TEN_BOX, this->top + 2, this->left + 8 + i * TEN_BOX, this->top + 0x10, COLOR_GREY_7);
+    cpputils_fill_rect(this->left + 3 + i * TEN_BOX, this->top + 3, this->left + 7 + i * TEN_BOX, this->top + 0xf, COLOR_GREY_5);
   }
   if (this->marker != this->value && this->marker > 0) {
     i = this->marker - 1;
-    screen_draw_vline(this->left + i * 10, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
-    screen_draw_vline(this->left + (i + 1) * 10, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
-    screen_draw_hline(this->top + 1, this->left + i * 10, this->left + (i + 1) * 10, COLOR_BLUE_5);
-    screen_draw_hline(this->top + 0x12, this->left + i * 10, this->left + (i + 1) * 10, COLOR_BLUE_5);
+    screen_draw_vline(this->left + i * TEN_BOX, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_vline(this->left + (i + 1) * TEN_BOX, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_hline(this->top + 1, this->left + i * TEN_BOX, this->left + (i + 1) * TEN_BOX, COLOR_BLUE_5);
+    screen_draw_hline(this->top + 0x12, this->left + i * TEN_BOX, this->left + (i + 1) * TEN_BOX, COLOR_BLUE_5);
   }
 }
 
@@ -853,18 +884,18 @@ void Gauge::draw_segments()
 
   cpputils_fill_rect(this->left, this->top, this->left + 0x79, this->top + 0x13, 0);
   if (this->value != 0) {
-    count = this->value / 5;
+    count = this->value / SEGMENT_PERCENT;
     for (i = 0; i < count; i++) {
-      cpputils_fill_rect(this->left + i * 6, this->top, this->left + 6 + i * 6, this->top + 0x11, COLOR_BLUE_7);
+      cpputils_fill_rect(this->left + i * SEGMENT_WIDTH, this->top, this->left + 6 + i * SEGMENT_WIDTH, this->top + 0x11, COLOR_BLUE_7);
     }
   }
-  count = this->marker / 5;
+  count = this->marker / SEGMENT_PERCENT;
   for (i = 0; i < count; i++) {
-    cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, COLOR_BLUE_5);
+    cpputils_fill_rect(this->left + 1 + i * SEGMENT_WIDTH, this->top + 1, this->left + 5 + i * SEGMENT_WIDTH, this->top + 0x10, COLOR_BLUE_5);
   }
-  if (count < 20) {
-    for (i = count; i < 20; i++) {
-      cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, COLOR_GREY_4);
+  if (count < SEGMENTS) {
+    for (i = count; i < SEGMENTS; i++) {
+      cpputils_fill_rect(this->left + 1 + i * SEGMENT_WIDTH, this->top + 1, this->left + 5 + i * SEGMENT_WIDTH, this->top + 0x10, COLOR_GREY_4);
     }
   }
 }
@@ -901,29 +932,29 @@ void Gauge::draw()
     screen_mark_dirty(this->left, this->top, this->left + 0x65, this->top + 0x13);
   }
   else {
-    screen_draw_vline(this->left - 4, this->top, this->top + 15, COLOR_BLUE_5);
-    screen_draw_vline(this->left - 3, this->top, this->top + 15, COLOR_BLUE_5);
+    screen_draw_vline(this->left - 4, this->top, this->top + BAR_HEIGHT, COLOR_BLUE_5);
+    screen_draw_vline(this->left - 3, this->top, this->top + BAR_HEIGHT, COLOR_BLUE_5);
     if (this->flags & GAUGE_ICONS) {
       this->draw_icons();
       screen_mark_dirty(this->left, this->top, this->left + 0x6c, this->top + 0x13);
     }
     else {
       screen_draw_transparent(this->left, this->top, this->image);
-      full = this->value / 5;
-      rest = this->value % 5;
-      if (full < 20) {
-        for (i = full + 1; i < 20; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top, this->left + 4 + i * 6, this->top + 15, COLOR_GREY_4);
+      full = this->value / SEGMENT_PERCENT;
+      rest = this->value % SEGMENT_PERCENT;
+      if (full < SEGMENTS) {
+        for (i = full + 1; i < SEGMENTS; i++) {
+          cpputils_fill_rect(this->left + i * SEGMENT_WIDTH, this->top, this->left + 4 + i * SEGMENT_WIDTH, this->top + BAR_HEIGHT, COLOR_GREY_4);
         }
         if (rest >= 0) {
-          for (i = rest; i < 5; i++) {
-            screen_draw_vline(this->left + full * 6 + i, this->top, this->top + 15, COLOR_GREY_4);
+          for (i = rest; i < SEGMENT_PERCENT; i++) {
+            screen_draw_vline(this->left + full * SEGMENT_WIDTH + i, this->top, this->top + BAR_HEIGHT, COLOR_GREY_4);
           }
         }
       }
       if (this->value == 0) {
-        screen_draw_vline(this->left - 2, this->top, this->top + 15, 0);
-        screen_draw_vline(this->left - 1, this->top, this->top + 15, 0);
+        screen_draw_vline(this->left - 2, this->top, this->top + BAR_HEIGHT, 0);
+        screen_draw_vline(this->left - 1, this->top, this->top + BAR_HEIGHT, 0);
       }
       if (this->marker != 0) {
         length = this->marker / 100.0;
@@ -954,15 +985,15 @@ void Gauge::draw()
       if (this->flags & GAUGE_TARGET) if (this->unit != 0) {
         target = this->unit;
         cpputils_fill_rect(this->left, this->top + 0x13, this->left + 4, this->top + 0x17, ENG_BLUE);
-        end = target->stability / 5;
+        end = target->stability / SEGMENT_PERCENT;
         if (end < 1) {
           end = 1;
         }
         for (i = 1; i <= end; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, ENG_GREEN);
+          cpputils_fill_rect(this->left + i * SEGMENT_WIDTH, this->top + 0x13, this->left + 4 + i * SEGMENT_WIDTH, this->top + 0x17, ENG_GREEN);
         }
-        for (i = end; i < 20; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, ENG_RED);
+        for (i = end; i < SEGMENTS; i++) {
+          cpputils_fill_rect(this->left + i * SEGMENT_WIDTH, this->top + 0x13, this->left + 4 + i * SEGMENT_WIDTH, this->top + 0x17, ENG_RED);
         }
         screen_mark_dirty(this->left, this->top + 0x13, this->left + 0x77, this->top + 0x1a);
       }
@@ -1494,7 +1525,7 @@ struct AwayActionFrame {
   int menu_tool_id;
   int switch_target_id;
   unsigned char tool_mode;
-  unsigned char reserved_mode[3];
+  unsigned char untouched_after_tool_mode[3];
   AwayActionPoint *hit_event;
   int hit_tool_id;
   Object *hit_object;
@@ -1788,7 +1819,7 @@ int awayteam_contact_ship(void)
   sound_play(g_away_combadge_sound, sound_get_volume());
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
-      QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, OBJECT_COMMUNICATOR, 0);
+      QuestionWindow(DIALOG_CENTRE, "Do you wish to contact the ship?", g_away_contact_answers, OBJECT_COMMUNICATOR, 0);
   answer = newwins_run_window_events(question, RUN_LOOP_RESTING);
   delete question;
   }
@@ -2165,7 +2196,7 @@ struct AwayPanelBuild {
   int *left_control;
   int *lower_left_hotspot;
   WinHandler handler;
-  int reserved_after_handler;
+  int untouched_after_handler;
   unsigned index;
   int *background_candidate;
   int *current_window;
@@ -2247,42 +2278,42 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   ADD_HANDLER(screen, handler, WIN_RIGHT_PRESS, 0xff, awayteam_key);
   ADD_HANDLER(screen, handler, WIN_KEY, 0, awayteam_key);
   ADD_HANDLER(screen, handler, WIN_DRAG, 0, awayteam_screen_drag);
-  g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
+  g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, CONTROL_PANEL, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, g_away_images->entry(PIC_PERSON_PANEL));
-  window = new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
+  window = new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, ADMIN_BUTTON,
       g_away_images->entry(PIC_ADMIN), g_away_images->entry(PIC_ADMIN_PRESSED), g_away_images->entry(PIC_ADMIN), awayteam_open_admin_menu);
-  g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, 0x32, 0x1aa, 0x62, 0x1dd, 0);
+  g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, PORTRAIT, 0);
   g_away_small_window->rect = g_away_small_window->inner;
   ADD_HANDLER(g_away_small_window, handler, WIN_PRESS, 0, awayteam_next_person);
-  g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, 0x6c, 0x1a8, 0x93, 0x1c2, 0);
+  g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, LOOK_BUTTON, 0);
   g_away_verb_buttons[VERB_LOOK].image = g_away_images->entry(PIC_LOOK);
   g_away_verb_buttons[VERB_LOOK].selected_image = g_away_images->entry(PIC_LOOK_SELECTED);
   ADD_HANDLER(g_away_verb_buttons[VERB_LOOK].window, handler, WIN_PRESS, VERB_LOOK, awayteam_verb_click);
   ADD_HANDLER(g_away_verb_buttons[VERB_LOOK].window, handler, WIN_DRAW, VERB_LOOK, awayteam_draw_verbs);
-  g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, 0x6c, 0x1c3, 0x93, 0x1dc, 0);
+  g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, TALK_BUTTON, 0);
   g_away_verb_buttons[VERB_TALK].image = g_away_images->entry(PIC_TALK);
   g_away_verb_buttons[VERB_TALK].selected_image = g_away_images->entry(PIC_TALK_SELECTED);
   ADD_HANDLER(g_away_verb_buttons[VERB_TALK].window, handler, WIN_PRESS, VERB_TALK, awayteam_verb_click);
   ADD_HANDLER(g_away_verb_buttons[VERB_TALK].window, handler, WIN_DRAW, VERB_TALK, awayteam_draw_verbs);
-  g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, 0x94, 0x1a8, 0xbc, 0x1c2, 0);
+  g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, USE_BUTTON, 0);
   g_away_verb_buttons[VERB_USE].image = g_away_images->entry(PIC_USE);
   g_away_verb_buttons[VERB_USE].selected_image = g_away_images->entry(PIC_USE_SELECTED);
   ADD_HANDLER(g_away_verb_buttons[VERB_USE].window, handler, WIN_PRESS, VERB_USE, awayteam_verb_click);
   ADD_HANDLER(g_away_verb_buttons[VERB_USE].window, handler, WIN_DRAW, VERB_USE, awayteam_draw_verbs);
-  g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, 0x94, 0x1c3, 0xbc, 0x1dc, 0);
+  g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, WALK_BUTTON, 0);
   g_away_verb_buttons[VERB_WALK].image = g_away_images->entry(PIC_WALK);
   g_away_verb_buttons[VERB_WALK].selected_image = g_away_images->entry(PIC_WALK_SELECTED);
   ADD_HANDLER(g_away_verb_buttons[VERB_WALK].window, handler, WIN_PRESS, VERB_WALK, awayteam_verb_click);
   ADD_HANDLER(g_away_verb_buttons[VERB_WALK].window, handler, WIN_DRAW, VERB_WALK, awayteam_draw_verbs);
-  window = new ("..\\objects\\awayteam.cpp", 0x762) NewwinsWindow(screen, 0xbf, 0x1ab, 0xe7, 0x1da, 0);
+  window = new ("..\\objects\\awayteam.cpp", 0x762) NewwinsWindow(screen, COMMUNICATOR_BUTTON, 0);
   ADD_HANDLER(window, handler, WIN_PRESS, 0, awayteam_contact_ship);
   i = 0;
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x767) NewwinsWindow(screen, 0xf2, 0x1ab, 0x125, 0x1da, 0);
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x768) NewwinsWindow(screen, 0x128, 0x1ab, 0x15b, 0x1da, 0);
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x769) NewwinsWindow(screen, 0x15e, 0x1ab, 0x191, 0x1da, 0);
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76a) NewwinsWindow(screen, 0x1da, 0x1ab, 0x20d, 0x1da, 0);
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76b) NewwinsWindow(screen, 0x210, 0x1ab, 0x243, 0x1da, 0);
-  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76c) NewwinsWindow(screen, 0x246, 0x1ab, 0x279, 0x1da, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x767) NewwinsWindow(screen, ITEM_1, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x768) NewwinsWindow(screen, ITEM_2, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x769) NewwinsWindow(screen, ITEM_3, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76a) NewwinsWindow(screen, ITEM_4, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76b) NewwinsWindow(screen, ITEM_5, 0);
+  g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76c) NewwinsWindow(screen, ITEM_6, 0);
   for (i = 0; i < sizeof(g_away_item_windows) / sizeof(g_away_item_windows[0]); ++i) {
     ADD_HANDLER(g_away_item_windows[i], handler, WIN_PRESS, i, awayteam_inventory_click);
     ADD_HANDLER(g_away_item_windows[i], handler, WIN_RELEASE, i, awayteam_inventory_click);
@@ -2294,9 +2325,9 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
       g_away_item_windows[0]->inner.left - 1, g_screen_height - 1, 0);
   ADD_HANDLER(window, handler, WIN_ENTER, 0, awayteam_phaser_hover);
   ADD_HANDLER(window, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
-  g_away_scroll_up = new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
+  g_away_scroll_up = new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, ITEMS_BACK_BUTTON,
       g_away_images->entry(PIC_ITEMS_UP), g_away_images->entry(PIC_ITEMS_UP_PRESSED), g_away_images->entry(PIC_ITEMS_UP_DISABLED), awayteam_inventory_scroll_up);
-  g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
+  g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, ITEMS_ON_BUTTON,
       g_away_images->entry(PIC_ITEMS_DOWN), g_away_images->entry(PIC_ITEMS_DOWN_PRESSED), g_away_images->entry(PIC_ITEMS_DOWN_DISABLED), awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, PHASER_PANEL, 0);
@@ -2315,7 +2346,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   if (g_away_phaser_slider == 0) {
     screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(PIC_PHASER_PANEL));
   }
-  g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, 0, 0x192, 0x199, 0x1a2, 0);
+  g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, STATUS_LINE, 0);
   ADD_HANDLER(g_away_status_window, handler, WIN_DRAW, &g_away_status_text, awayteam_draw_status_line);
 }
 

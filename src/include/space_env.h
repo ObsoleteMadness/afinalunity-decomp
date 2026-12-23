@@ -11,9 +11,9 @@ struct DosSample;
 class SpcEnv {   /* 0xac bytes */
 public:
     int open;                      /**< +0x00 */
-    byte reserved_04[8];
+    byte untouched_after_open[8];   /**< +0x04 */
     void **art;                    /**< +0x0c pictures of the panels, by number */
-    int reserved_10;
+    int untouched_after_art;   /**< +0x10 */
     Panel panels[6];               /**< +0x14 the first 29 items are common to all */
     signed char full_view;         /**< +0x74 the view takes the whole screen */
     signed char delegate_on;       /**< +0x75 tactical is delegated */

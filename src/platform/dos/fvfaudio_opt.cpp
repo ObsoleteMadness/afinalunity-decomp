@@ -65,7 +65,7 @@ struct MovieChunk {
     ChunkHeader *buffer;            /**< +0x08 locked, ChunkBufferBytes long */
     FrameHeader *frame;             /**< +0x0c next frame to take */
     word         state;             /**< +0x10 ChunkState */
-    dword        reserved_12;
+    dword        untouched_after_state;   /**< +0x12 */
 };
 
 /** FVF file header. */
@@ -116,7 +116,7 @@ struct FvfMovie {
     MovieChunk     chunks[20];
     int            chunk_count;     /**< +0x1b8 */
     int            file;            /**< +0x1bc resource handle */
-    dword          reserved_1c0;
+    dword          untouched_after_file;   /**< +0x1c0 */
     MovieChunk    *reader;          /**< +0x1c4 chunk the player takes frames from */
     MovieChunk    *writer;          /**< +0x1c8 last chunk filled from disk */
     FvfFileHeader  header;          /**< +0x1cc */

@@ -63,7 +63,7 @@ public:
     int tracing;                         /**< +0x1c print what it does on the mono monitor */
     int ship_slot;                     /**< +0x20 */
     CombatShip *ship;                  /**< +0x24 */
-    int reserved_28;
+    int untouched_after_ship;   /**< +0x28 */
     ListNode *queues[10];              /**< +0x2c the waiting WHEN statements; PUSH and POP change the queue */
     unsigned int queue;                /**< +0x54 */
     int running;                       /**< +0x58 it runs from the image, not from the queue */

@@ -26,6 +26,14 @@
 #include "sttng.h"
 #include "util.h"
 
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define SAVED_AREA 0x6e, 0x38, 0x1a4, 0x120
+#define QUESTION_AREA 0x71, 0x3b, 0x20f, 0x155
+#define QUESTION_CENTRE 0x140, 200
+#define YES_CENTRE 0xce, 0x137
+#define NO_CENTRE 0x1b3, 0x137
+#define SAVED_PLACE 0x6e, 0x38
+
 /** Indexes of g_exit_art. */
 enum ExitArt { EXIT_ART_QUESTION, EXIT_ART_YES, EXIT_ART_YES_PRESSED, EXIT_ART_NO, EXIT_ART_NO_PRESSED };
 
@@ -76,16 +84,16 @@ bool exit_esc_menu(void)
   blit_set_transparent_color(0);
   exit_load_art();
   saved = (short *)mem_alloc(2 * sizeof(short) + 0x1a4 * 0x120, "WinBuffer", "..\\space\\exit.cpp", 0x66);
-  screen_grab_rect(0x6e, 0x38, 0x1a4, 0x120, saved + 2, 0);
+  screen_grab_rect(SAVED_AREA, saved + 2, 0);
   saved2 = saved;
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
-  cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
-  screen_draw_image_clipped(0x140, 200, g_exit_art[EXIT_ART_QUESTION]);
+  cpputils_fill_rect(QUESTION_AREA, 0);
+  screen_draw_image_clipped(QUESTION_CENTRE, g_exit_art[EXIT_ART_QUESTION]);
   screen_mark_dirty(QUESTION_BOX);
-  screen_draw_image_clipped(0xce, 0x137, g_exit_art[EXIT_ART_YES]);
+  screen_draw_image_clipped(YES_CENTRE, g_exit_art[EXIT_ART_YES]);
   screen_mark_dirty(YES_BUTTON);
-  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO]);
+  screen_draw_image_clipped(NO_CENTRE, g_exit_art[EXIT_ART_NO]);
   screen_mark_dirty(NO_BUTTON);
   screen_update_frame();
   do {
@@ -100,21 +108,21 @@ bool exit_esc_menu(void)
     }
     if (mouse.active != '\0') {
       if (MOUSE_OUTSIDE_BOX(mouse)) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO_PRESSED]);
+        screen_draw_image_clipped(NO_CENTRE, g_exit_art[EXIT_ART_NO_PRESSED]);
         screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 0;
       }
       if (MOUSE_ON_YES(mouse)) {
-        screen_draw_image_clipped(0xce, 0x137, g_exit_art[EXIT_ART_YES_PRESSED]);
+        screen_draw_image_clipped(YES_CENTRE, g_exit_art[EXIT_ART_YES_PRESSED]);
         screen_mark_dirty(YES_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 1;
       }
       if (MOUSE_ON_NO(mouse)) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO_PRESSED]);
+        screen_draw_image_clipped(NO_CENTRE, g_exit_art[EXIT_ART_NO_PRESSED]);
         screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;
@@ -126,7 +134,7 @@ bool exit_esc_menu(void)
     }
     audio_update();
   } while (escape == 0);
-  screen_draw_image(0x6e, 0x38, saved);
+  screen_draw_image(SAVED_PLACE, saved);
   screen_mark_dirty(QUESTION_BOX);
   mem_free(saved, "..\\space\\exit.cpp", 0xc9);
   delete (MrgFile *)g_exit_mrg;

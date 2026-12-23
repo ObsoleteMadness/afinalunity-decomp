@@ -55,7 +55,7 @@ struct TravelEntry {
   short  sector, system, planet;
   short flags;
   short  body;
-  short  reserved_26;
+  short  untouched_after_body;   /**< +0x26 */
 };
 
 /** What every place of the galaxy starts with: a system, a planet, a moon, a station or a body in open space.
@@ -330,12 +330,12 @@ struct AstroStat {
     byte globe_palette[128][3];    /**< +0xbc of the last planet that was shown (PlanetGlobe::palette) */
     byte flags[2];                 /**< +0x23c */
     signed char impulse;           /**< +0x23e travelling at impulse */
-    byte reserved_23f;                 /**< +0x23f */
+    byte untouched_after_impulse;                 /**< +0x23f */
     long journey_distance;         /**< +0x240 straight-line distance origin to destination (fistp: an integer) */
     AstroLocation selected;        /**< +0x244 the place last chosen on the astrogation screen (copy of 0x2102f0) */
-    byte reserved_250;              /**< +0x250 */
+    byte untouched_after_selected;              /**< +0x250 */
     byte lab_cowardice_raised;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
-    short reserved_252[5];          /**< +0x252 */
+    short untouched_after_lab_cowardice_raised[5];          /**< +0x252 */
     AstroScreenSaved screen;       /**< +0x25c the astrogation screen's settings, copied to g_astro_screen */
     /* +0x2e0: where each sector's bodies start (513 shorts, g_sector_body_base), +0x6e2: the body states (g_body_states). */
 };

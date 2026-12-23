@@ -31,7 +31,7 @@ struct ComputerDbEntry {
   unsigned char hidden : 1;        /**< Not listed (undiscovered, or lost to computer damage). */
   unsigned char has_picture : 1;
   unsigned char has_position : 1;  /**< `picture` is the text of a map position ("set course"). */
-  unsigned char reserved_08 : 1;
+  unsigned char never_set : 1;     /**< 8: no record has it; draw_list tests it, to no effect [data] */
   char flags_hi;
   char *title;
   char *heading;
@@ -73,7 +73,7 @@ public:
   DosSample *click_sound;
   DosSample *select_sound;
   DosSample *exit_sound;
-  int reserved_24;
+  int untouched_after_exit_sound;   /**< +0x24 */
   int *database;           /**< computer.db as loaded. */
   char *entries;           /**< Start of the entry records; entry offsets are relative to it. */
   short text_y;
@@ -82,16 +82,16 @@ public:
   short _pad36;
   int entry_count;
   int *entry_offsets;
-  int reserved_40;
+  int untouched_after_entry_offsets;   /**< +0x40 */
   ComputerTextLine *lines; /**< Heading lines, then body lines, of the shown entry. */
-  char reserved_48[0x68];
+  char untouched_after_lines[0x68];   /**< +0x48 */
   MrgFile *picture_archive; /**< Open compute1.pic archive. */
   ComputerRow rows[15];
   unsigned char hidden[0x100]; /**< One bit per entry: hidden from the player. */
   int reading_count;
   ComputerReading readings[35];
-  int reserved_348;
-  int reserved_34c;
+  int untouched_after_readings;   /**< +0x348 */
+  int untouched_after_readings_2;   /**< +0x34c */
   signed char greeted;            /**< The access greeting has been played. */
   char _pad351[3];
   int damage_percent;      /**< Computer system condition, 0-100. */

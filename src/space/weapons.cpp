@@ -48,6 +48,10 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define FORE_TUBE_COUNT 0x10c, 0x164
+#define AFT_TUBE_COUNT 0x10c, 0x19e
 #define SHIELD_GAUGES 6                 /**< gauges of a small ship's shields */
 enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 #define TORPEDO_LIFE 0x2d81            /**< clock units a torpedo flies at most: 40 seconds */
@@ -898,7 +902,7 @@ extern char g_torpedo_gauge_text[];    /**< DOS 0x210e58: number text for the to
 
 /** Set (init != 1) or refresh (init == 1) the two torpedo launcher gauges, combat-panel gauges 6 and 7, from
  *  their units' levels. A refresh redraws a gauge whose level changed and prints its previous value (+4) as "%d"
- *  at (0x10c, 0x164) and (0x10c, 0x19e).
+ *  at (FORE_TUBE_COUNT) and (AFT_TUBE_COUNT).
  *  @note DOS VA 0x86fac [asm]. */
 void weapons_torpedo_gauges_update(int init)
 {
@@ -919,7 +923,7 @@ void weapons_torpedo_gauges_update(int init)
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(FORE_TORPEDO_COUNT, 0);
     screen_mark_dirty(FORE_TORPEDO_COUNT);
-    awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
+    awayteam_draw_panel_text(FORE_TUBE_COUNT, g_torpedo_gauge_text);
     gauge = &g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER];
     unit = gauge->unit;
     gauge->marker = unit->power;
@@ -929,7 +933,7 @@ void weapons_torpedo_gauges_update(int init)
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(AFT_TORPEDO_COUNT, 0);
     screen_mark_dirty(AFT_TORPEDO_COUNT);
-    awayteam_draw_panel_text(0x10c, 0x19e, g_torpedo_gauge_text);
+    awayteam_draw_panel_text(AFT_TUBE_COUNT, g_torpedo_gauge_text);
   }
 }
 

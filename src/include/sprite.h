@@ -42,7 +42,7 @@ struct Object;
 struct SpriteWaypoint {
     int x, y;
     short direction;               /**< +0x08 one of the 12 walking animations [inf] */
-    short reserved_0a;
+    short untouched_after_direction;   /**< +0x0a */
     short region;                  /**< +0x0c */
     short scale;                   /**< +0x0e 256ths */
 };
@@ -62,7 +62,7 @@ struct SpritePath {
 /** An unpacked image kept for drawing. */
 struct SpriteCache {
     int capacity;
-    int reserved_04;
+    int untouched_after_capacity;   /**< +0x04 */
     short width, height;
     byte pixels[4];
 };

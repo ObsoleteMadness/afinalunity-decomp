@@ -1,7 +1,7 @@
 /** @file combat.h  The records of a space battle: the ships, their engineering units, the battle itself and the camera.
  *
  *  Sizes come from the allocations (ENTITY 0x7ec in geoload.cpp, SHIP UNIT 0xf8 and Units n * 0x9c in gl.cpp, combat 0x40, Camera 0x2c);
- *  members from the code that reads and writes them. [asm]  `reserved_NN` is never used by trek/, `unused_NN` is only set or cleared. */
+ *  members from the code that reads and writes them. [asm]  `untouched_after_x` is a gap behind member x that no code reads or writes, `unused_NN` is only set or cleared. */
 #ifndef COMBAT_H
 #define COMBAT_H
 #include "lib3d_types.h"
@@ -87,7 +87,7 @@ struct ShipPower {   /* 0x68 bytes */
     EngineeringUnit *battery_unit; /**< +0x44 */
     int torpedoes;                 /**< +0x48 */
     int unused_counts[2];              /**< +0x4c set to 0 and 2, never read */
-    int reserved_54[3];
+    int untouched_after_counts[3];   /**< +0x54 */
     int used;                      /**< +0x60 what the units draw */
     int surplus;                   /**< +0x64 what is left of the reactors' output */
 };
@@ -96,7 +96,7 @@ struct ShipPower {   /* 0x68 bytes */
 /** What the last status check of a ship found, and which events were reported. */
 struct ShipReport {   /* 0x38 bytes */
     int state;                     /**< +0x00 1 its beam hit, 2 it was hit [inf] */
-    int reserved_04;
+    int unused_zero;   /**< +0x04 */
     unsigned reported;             /**< +0x08 one bit per event whose script ran */
     int unused_marker_value, marker_exit_cursor, marker_exit_flags, unused_value;
     int damage, damage_capacity;   /**< +0x1c sums over the units */
@@ -110,7 +110,7 @@ public:
     EngineeringUnit *units;        /**< +0x20 */
     unsigned int unit_count;       /**< +0x24 35 for the Enterprise, 20 for the others */
     ListNode *zones[8];            /**< +0x28 its units by zone */
-    int reserved_48;
+    int untouched_after_zones;   /**< +0x48 */
     CombatShip *ship;              /**< +0x4c */
     int ship_class;                /**< +0x50 */
     int alarm_tick;                /**< +0x54 */
@@ -171,14 +171,14 @@ struct ShipMotion {   /* 0x8c bytes */
     int angle_deltas[3];           /**< +0x18 the turn of this frame */
     int angles[3];                 /**< +0x24 yaw, pitch, roll */
     ShipSteering steering;         /**< +0x30 */
-    int reserved_48[6];
+    int untouched_after_steering[6];   /**< +0x48 */
     int unused_zero;
     float desired_speed;           /**< +0x64 */
     float speed;                   /**< +0x68 */
     int unused_zeros[4];
     float max_speed;               /**< +0x7c */
     float default_speed;           /**< +0x80 */
-    int reserved_84;
+    int untouched_after_default_speed;   /**< +0x84 */
     int last_update_tick;          /**< +0x88 */
 };
 
@@ -200,13 +200,13 @@ struct ShipBeam {   /* 0x3c bytes */
 
 /** A textured panel that always faces the camera (explosion, shield bubble). */
 struct ShipBillboard {
-    unsigned char reserved_00;
+    unsigned char untouched_at_start;   /**< +0x00 */
     unsigned char visible;         /**< +0x01 */
     unsigned char _pad02[2];
     float position[3];             /**< +0x04 */
     float velocity[3];             /**< +0x10 */
     Vec3f *hit_position;    /**< +0x1c where the hit on a shield came from */
-    int reserved_20[2];
+    int untouched_after_hit_position[2];   /**< +0x20 */
     int appear_tick;               /**< +0x28 */
     T3DANIM *source;               /**< +0x2c the frames */
     AnimTexture *animation;        /**< +0x30 */
@@ -283,13 +283,13 @@ struct CombatShip {   /* 0x7ec bytes */
     Damage *damage_effects;        /**< +0x11c */
     DosSample *phaser_sound;          /**< +0x120 */
     DosSample *torpedo_sound;         /**< +0x124 */
-    int reserved_128;
+    int untouched_after_torpedo_sound;   /**< +0x128 */
     ShipMotion motion;             /**< +0x12c where it is and how it moves */
     float waypoint[3];             /**< +0x1b8 */
     unsigned char has_waypoint;    /**< +0x1c4 */
     unsigned char _pad1c5[3];
     ShipPose trail[31];            /**< +0x1c8 the newest first */
-    int reserved_4b0[6];
+    int untouched_after_trail[6];   /**< +0x4b0 */
     float steering_samples[32];    /**< +0x4c8 */
     CombatShip *target;            /**< +0x548 */
     int think_count;               /**< +0x54c */
@@ -300,7 +300,7 @@ struct CombatShip {   /* 0x7ec bytes */
     T3DANIM *torpedo_frames;       /**< +0x55c */
     AnimTexture *torpedo_animation;    /**< +0x560 */
     SHIPUNIT *systems;             /**< +0x564 */
-    int reserved_568;
+    int untouched_after_systems;   /**< +0x568 */
     float weapon_mounts[3][3];     /**< +0x56c where the beams leave the hull */
     unsigned int beam_count;       /**< +0x590 */
     int beams_firing;              /**< +0x594 */
@@ -324,18 +324,18 @@ struct CombatShip {   /* 0x7ec bytes */
     unsigned char marker_visible;  /**< +0x7a4 */
     unsigned char _pad7a5[3];
     int explode_tick;              /**< +0x7a8 */
-    int reserved_7ac;
+    int untouched_after_explode_tick;   /**< +0x7ac */
     int next_trail_tick;           /**< +0x7b0 */
     int assessment_tick;           /**< +0x7b4 */
     int advice_tick;               /**< +0x7b8 */
     int tactics_resume_tick;       /**< +0x7bc */
     int countdown_tick;            /**< +0x7c0 */
     int cutscene_tick;             /**< +0x7c4 */
-    int reserved_7c8;
+    int untouched_after_cutscene_tick;   /**< +0x7c8 */
     int tactics_tick;              /**< +0x7cc */
     int combat_update_tick;        /**< +0x7d0 */
     int cripple_tick;              /**< +0x7d4 */
-    int reserved_7d8[3];
+    int untouched_after_cripple_tick[3];   /**< +0x7d8 */
     int morph_step;                /**< +0x7e4 0 to 6 */
     int morph_tick;                /**< +0x7e8 */
 };
@@ -344,7 +344,7 @@ struct CombatShip {   /* 0x7ec bytes */
 struct TorpedoFlight {
   char lock_on;
   char active;
-  char reserved_02[6];
+  char untouched_after_active[6];   /**< +0x02 */
   int speed;                      /**< distance a second */
   unsigned int frame_index;
   unsigned int frame_count;
@@ -353,7 +353,7 @@ struct TorpedoFlight {
   unsigned int impact_tick;
   unsigned int expiry_tick;
   float position[3];
-  char reserved_30[12];
+  char untouched_after_position[12];   /**< +0x30 */
   unsigned int yaw;
   unsigned int pitch;
   unsigned int roll;

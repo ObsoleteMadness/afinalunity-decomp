@@ -108,6 +108,23 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
 #include "object_codes.h"
+#define LIST_ROW_HEIGHT 23
+#define SLIDER_LEFT 0x1a6                /**< of the three energize sliders */
+#define SLIDER_SPACING 0x2e
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define MAP_RIGHT_BUTTON 7, 0x47, 0x34, 0x86
+#define MAP_LEFT_BUTTON 7, 0xc, 0x34, 0x4b
+#define SCROLL_BUTTONS 0xd0, 5, 0x104, 0x39
+#define SCROLL_AREA 0xcb, 7, 0xff, 0x38
+#define SELECTION_UP_BUTTON 0xd2, 0x47, 0x101, 0x5e
+#define SELECTION_DOWN_BUTTON 0xd2, 0x5f, 0x101, 0x76
+#define ENERGIZE_BAR 0x1a2, 3, 0x21e, 0x77
+#define PAD_ITEM_ROW 0x47, 0x88, 0x23a, 0xb7     /**< what is beamed down */
+#define ITEMS_LEFT_BUTTON 0x129, 0x88, 0x140, 0xbc
+#define ITEMS_RIGHT_BUTTON 0x141, 0x88, 0x15a, 0xbc
+#define LISTS_AREA 0x32, 300, 0x1a1, 0x19e
+#define DOOR_MENU 0, 0x6f
 #define LIST_ROWS 5                     /**< rows of the crew list and of the inventory */
 #define PAD_ITEMS 8                     /**< places for what is beamed down */
 
@@ -519,7 +536,7 @@ int transprm_draw_panels(void)
   }
   g_transporter_selection_up_button->flags |= WIN_REDRAW;
   g_transporter_selection_down_button->flags |= WIN_REDRAW;
-  screen_mark_dirty(0x32, 300, 0x1a1, 0x19e);
+  screen_mark_dirty(LISTS_AREA);
   screen_update_frame();
   screen_restore_text_state();
   return EVENT_PASS_ON;
@@ -1038,7 +1055,7 @@ int transprm_exit_menu(void)
   PopupMenuWindow *menu;
 
   speeches_transporter_open();
-  menu = new ("..\\bridge\\transprm.cpp",0x5e7) PopupMenuWindow(0, 0x6f, g_transporter_door_menu, 3);
+  menu = new ("..\\bridge\\transprm.cpp",0x5e7) PopupMenuWindow(DOOR_MENU, g_transporter_door_menu, 3);
   choice = (short)newwins_run_window_events(menu, RUN_LOOP_RESTING);
   delete menu;
   if (choice == EVENT_CLOSE) {
@@ -1221,31 +1238,31 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   control_pane = new ("..\\bridge\\transprm.cpp",0x6ca) NewwinsWindow(screen_window,0,0x120,g_screen_width - 1,g_screen_height - 1,0);
   g_transporter_panel = new ("..\\bridge\\transprm.cpp",0x6d3) NewwinsWindow(control_pane,1,0x120,2,0x121,0);
   ADD_HANDLER(g_transporter_panel, handler, WIN_DRAW, 0, transprm_draw_panels);
-  g_transporter_map_right_button = new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow(control_pane,7,0x47,0x34,0x86,0);
+  g_transporter_map_right_button = new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow(control_pane,MAP_RIGHT_BUTTON,0);
   ADD_HANDLER(g_transporter_map_right_button, handler, WIN_PRESS, 1, transprm_toggle_map);
-  g_transporter_map_left_button = new ("..\\bridge\\transprm.cpp",0x6d9) NewwinsWindow(control_pane,7,0xc,0x34,0x4b,0);
+  g_transporter_map_left_button = new ("..\\bridge\\transprm.cpp",0x6d9) NewwinsWindow(control_pane,MAP_LEFT_BUTTON,0);
   ADD_HANDLER(g_transporter_map_left_button, handler, WIN_PRESS, 0, transprm_toggle_map);
-  for (i = 0; i < 5; ++i) {
-    child = new ("..\\bridge\\transprm.cpp",0x6dd) NewwinsWindow(control_pane,0x3c,i * 0x17 + 0xc,0xc4,i * 0x17 + 0x22 ,0);
+  for (i = 0; i < LIST_ROWS; ++i) {
+    child = new ("..\\bridge\\transprm.cpp",0x6dd) NewwinsWindow(control_pane,0x3c,i * LIST_ROW_HEIGHT + 0xc,0xc4,i * LIST_ROW_HEIGHT + 0x22 ,0);
     ADD_HANDLER(child, handler, WIN_PRESS, i, transprm_equipment_clicked);
-    child = new ("..\\bridge\\transprm.cpp",0x6df) NewwinsWindow(control_pane,0x107,i * 0x17 + 0xc,399,i * 0x17 + 0x22 ,0);
+    child = new ("..\\bridge\\transprm.cpp",0x6df) NewwinsWindow(control_pane,0x107,i * LIST_ROW_HEIGHT + 0xc,399,i * LIST_ROW_HEIGHT + 0x22 ,0);
     ADD_HANDLER(child, handler, WIN_PRESS, i, transprm_crew_clicked);
   }
-  child = new ("..\\bridge\\transprm.cpp",0x6e2) NewwinsWindow(control_pane,0xd0,5,0x104,0x39,0);
+  child = new ("..\\bridge\\transprm.cpp",0x6e2) NewwinsWindow(control_pane,SCROLL_BUTTONS,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_scroll_callback);
-  child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,0xcb,7,0xff,0x38,0);
-  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,g_transp_mrg->entry(PIC_SELECTION_UP),g_transp_mrg->entry(PIC_SELECTION_UP_PRESSED),g_transp_mrg->entry(PIC_SELECTION_UP_DISABLED), transprm_selection_up);
-  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,g_transp_mrg->entry(PIC_SELECTION_DOWN),g_transp_mrg->entry(PIC_SELECTION_DOWN_PRESSED),g_transp_mrg->entry(PIC_SELECTION_DOWN_DISABLED), transprm_selection_down);
+  child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,SCROLL_AREA,0);
+  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,SELECTION_UP_BUTTON,g_transp_mrg->entry(PIC_SELECTION_UP),g_transp_mrg->entry(PIC_SELECTION_UP_PRESSED),g_transp_mrg->entry(PIC_SELECTION_UP_DISABLED), transprm_selection_up);
+  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,SELECTION_DOWN_BUTTON,g_transp_mrg->entry(PIC_SELECTION_DOWN),g_transp_mrg->entry(PIC_SELECTION_DOWN_PRESSED),g_transp_mrg->entry(PIC_SELECTION_DOWN_DISABLED), transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
-  child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,0x1a2,3,0x21e,0x77,0);
+  child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,ENERGIZE_BAR,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_energize_bar_mouse);
   ADD_HANDLER(child, handler, WIN_ENTER, 0, transprm_energize_bar_mouse);
   ADD_HANDLER(child, handler, WIN_LEAVE, 0, transprm_energize_bar_mouse);
   ADD_HANDLER(child, handler, WIN_DRAG, 0, transprm_energize_bar_mouse);
-  g_transporter_pad_window = new ("..\\bridge\\transprm.cpp",0x6fd) NewwinsWindow(control_pane,0x47,0x88,0x23a,0xb7,0);
+  g_transporter_pad_window = new ("..\\bridge\\transprm.cpp",0x6fd) NewwinsWindow(control_pane,PAD_ITEM_ROW,0);
   ADD_HANDLER(g_transporter_pad_window, handler, WIN_PRESS, i, transprm_destination_clicked);
-  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,g_transp_mrg->entry(PIC_DESTINATIONS_UP),g_transp_mrg->entry(PIC_DESTINATIONS_UP_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_UP_DISABLED), transprm_scroll_destinations_up);
-  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(PIC_DESTINATIONS_DOWN),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_DISABLED), transprm_scroll_destinations_down);
+  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,ITEMS_LEFT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_UP),g_transp_mrg->entry(PIC_DESTINATIONS_UP_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_UP_DISABLED), transprm_scroll_destinations_up);
+  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,ITEMS_RIGHT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_DOWN),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_DISABLED), transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
   g_transporter_room_door = new ("..\\bridge\\transprm.cpp",0x70e) Sprite("tdoor.spr",0);
   g_transporter_room_door->set_layer(LAYER_DOOR);
@@ -1291,9 +1308,9 @@ void transprm_animate_sliders(void)
   while (slider_y > 0x124) {
     if (next_tick < g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
-        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, g_transp_mrg->entry(PIC_SLIDER));
+        screen_draw_image(slider_idx * SLIDER_SPACING + SLIDER_LEFT, slider_y, g_transp_mrg->entry(PIC_SLIDER));
       }
-      screen_mark_dirty(0x1a6, slider_y, 0x230, slider_y + 3);
+      screen_mark_dirty(SLIDER_LEFT, slider_y, 0x230, slider_y + 3);
       slider_y -= 3;
       if (slider_y < 0x169 && slider_y > 0x15a) {
         slider_y = 0x15a;

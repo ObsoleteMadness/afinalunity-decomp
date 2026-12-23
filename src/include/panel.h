@@ -9,7 +9,7 @@ struct EngineeringUnit;
 struct ListNode;
 /** Operands of the tactics actions MENU and BUTTON, which add or remove a heading or a button of the open one. */
 struct TacticMenu {
-    int reserved_00;
+    int untouched_at_start;   /**< +0x00 */
     int id;                        /**< +0x04 of a button: the number of the page that it runs */
     int offset;                    /**< +0x08 of a button: the place of that page in the script */
     int shown;                     /**< +0x0c add it, or remove it */
@@ -106,7 +106,7 @@ struct PanelItem {   /* 0x54 bytes */
 struct Panel {   /* 0x10 bytes */
     unsigned count;
     PanelItem *items;              /**< +0x04 */
-    int reserved_08[2];
+    int untouched_after_items[2];   /**< +0x08 */
 };
 
 /** A button with two pictures. */

@@ -11,7 +11,7 @@ void util_free(void *ptr);
 /** An open .MRG archive: a table of offsets followed by the entries, mostly images. */
 class MrgFile {
 public:
-    int reserved_00;
+    int untouched_at_start;   /**< +0x00 */
     short entry_count;
     short _pad06;
     int unused_zero;

@@ -72,6 +72,37 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 #include "bridge_sounds.h"
 #include "combat_art.h"
+/** The three upright lines of the key list. */
+#define DRAW_KEY_LIST_LINES() \
+  screen_draw_vline(KEY_LIST_LEFT,KEY_LIST_HIGH,COLOR_BLUE_2); \
+  screen_draw_vline(KEY_LIST_RIGHT,KEY_LIST_HIGH,COLOR_BLUE_2); \
+  screen_draw_vline(KEY_LIST_MIDDLE,KEY_LIST_HIGH,COLOR_BLUE_2)
+#define KEY_LIST_LEFT 0x55
+#define KEY_LIST_MIDDLE 0x78             /**< between the key and what it does */
+#define KEY_LIST_RIGHT 0xff
+#define KEY_LIST_TOP 0x74
+#define KEY_LIST_BOTTOM 0x154
+#define KEY_ROW_HEIGHT 14
+#define KEY_ACTION_WIDTH 0x87
+#define SWITCH_LEFT 0x116                /**< the three two-way switches */
+#define SWITCH_MIDDLE 0x144
+#define SWITCH_RIGHT 0x174
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define KEY_COLUMN 0x55, 0x74, 0x77, 0x154
+#define PREVIEW_INSIDE 399, 0x80, 0x222, 0x10d
+#define DETAIL_FIELD 0x19b, 0x12a, 0x219, 0x136
+#define DETAIL_TEXT 0x1b6, 300
+#define DETAIL_NOTES 0x193, 0x13c, 0x21d, 0x152  /**< what the detail level includes */
+#define DETAIL_NOTES_AREA 0x193, 0x13c, 0x21d, 0x153
+#define SHADING_NOTE 0x198, 0x13c
+#define TEXTURE_NOTE 0x198, 0x148
+#define MESSAGE_TEXT 0x57, 0x15a
+#define STARS_SWITCH 0x82, 0x90                  /**< top and bottom */
+#define SCALE_SWITCH 0xac, 0xba
+#define MENU_SWITCH 0xd6, 0xe4
+#define KEY_LIST_WIDE 0x55, 0xff
+#define KEY_LIST_HIGH 0x74, 0x154
 #define KEY_REPEAT_UNITS 0x14          /**< clock units before a held key counts again in the key list */
 
 
@@ -266,17 +297,15 @@ void help_draw_screen(void)
   newwins_run_window_events(&g_main_window,RUN_ONCE);
   screen_mark_dirty(WHOLE_SCREEN);
   delete background;
-  cpputils_fill_rect(0x55,0x74,0x77,0x154,COLOR_BLUE_0);
-  for (i = 0; i < 0x11; i++) {
-    screen_draw_hline(i * 0xe + 0x74,0x55,0xff,COLOR_BLUE_2);
+  cpputils_fill_rect(KEY_COLUMN,COLOR_BLUE_0);
+  for (i = 0; i < COMMAND_COUNT + 1; i++) {
+    screen_draw_hline(i * KEY_ROW_HEIGHT + KEY_LIST_TOP,KEY_LIST_WIDE,COLOR_BLUE_2);
   }
-  screen_draw_hline(0x74,0x55,0xff,COLOR_BLUE_2);
-  screen_draw_hline(0x154,0x55,0xff,COLOR_BLUE_2);
-  cpputils_fill_rect(399,0x80,0x222,0x10d,0);
+  screen_draw_hline(KEY_LIST_TOP,KEY_LIST_WIDE,COLOR_BLUE_2);
+  screen_draw_hline(KEY_LIST_BOTTOM,KEY_LIST_WIDE,COLOR_BLUE_2);
+  cpputils_fill_rect(PREVIEW_INSIDE,0);
   help_draw_bindings();
-  screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
-  screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
-  screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
+  DRAW_KEY_LIST_LINES();
   g_space_view.left = 399;
   g_space_view.top = 0x80;
   g_space_view.right = 0x223;
@@ -304,9 +333,7 @@ void help_draw_bindings(void)
       help_draw_binding_row(idx, label, g_text_pitch_down[idx], 0);
     }
   }
-  screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
-  screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
-  screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
+  DRAW_KEY_LIST_LINES();
   screen_mark_dirty(0x55,0x74,0xff,0x154);
   cpputils_fill_rect(KEY_LIST_FOOT,0);
   screen_mark_dirty(KEY_LIST_FOOT);
@@ -410,27 +437,27 @@ void help_run_flight_preview(void)
   switch (g_help_ship_value) {
   case DETAIL_FLAGS_HIGH:
     g_help_detail_level = DETAIL_HIGH;
-    screen_draw_string(0x1b6, 300, "High");
+    screen_draw_string(DETAIL_TEXT, "High");
     break;
   case DETAIL_FLAGS_MEDIUM:
     g_help_detail_level = DETAIL_MEDIUM;
-    screen_draw_string(0x1b6, 300, "Medium");
+    screen_draw_string(DETAIL_TEXT, "Medium");
     break;
   case DETAIL_FLAGS_LOW:
     g_help_detail_level = DETAIL_LOW;
-    screen_draw_string(0x1b6, 300, "Low");
+    screen_draw_string(DETAIL_TEXT, "Low");
     break;
   default:
     g_help_detail_level = DETAIL_HIGH;
-    screen_draw_string(0x1b6, 300, "High");
+    screen_draw_string(DETAIL_TEXT, "High");
     break;
   }
 
   help_draw_detail_status();
   screen_mark_dirty(DETAIL_STATUS);
-  help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
+  help_draw_switch(STARS_SWITCH,g_help_gouraud_on,"Off","On");
   help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,"1x","2x");
-  help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
+  help_draw_switch(MENU_SWITCH,g_help_saved_menu_enabled,"Off","On");
   previous_tick = g_game_clock;
   do {
     frame_ticks = previous_tick - g_game_clock;
@@ -494,20 +521,20 @@ void help_run_flight_preview(void)
     if (next_flash_tick) {
       if (next_flash_tick < g_game_clock) {
         ((flash_active == 1) ? (flash_active = 0) : (flash_active = 1));
-        column_x = 0x78;
-        row_y = (selected_binding * 0xe) + 0x74;
+        column_x = KEY_LIST_MIDDLE;
+        row_y = (selected_binding * KEY_ROW_HEIGHT) + KEY_LIST_TOP;
         if (flash_active != 0) {
           screen_set_text_colors(COLOR_BLUE_1,COLOR_BLUE_4);
-          cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,COLOR_BLUE_4);
-          screen_draw_string(0x5a,row_y + 3,"????");
+          cpputils_fill_rect(KEY_LIST_LEFT + 1, row_y + 1,column_x + -1,row_y + (KEY_ROW_HEIGHT - 1),COLOR_BLUE_4);
+          screen_draw_string(KEY_LIST_LEFT + 5,row_y + 3,"????");
           screen_set_text_colors(COLOR_BLUE_0,COLOR_BLUE_6);
           screen_draw_string(column_x + 5,row_y + 3,g_text_pitch_down[selected_binding]) ;
         }
         else {
-          cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, COLOR_BLUE_4);
-          cpputils_fill_rect(column_x + 1,row_y + 1,column_x + 0x87,row_y + 0xd,COLOR_BLUE_6);
+          cpputils_fill_rect(KEY_LIST_LEFT + 1, row_y + 1, column_x - 1, row_y + (KEY_ROW_HEIGHT - 1), COLOR_BLUE_4);
+          cpputils_fill_rect(column_x + 1,row_y + 1,column_x + KEY_ACTION_WIDTH,row_y + (KEY_ROW_HEIGHT - 1),COLOR_BLUE_6);
         }
-        screen_mark_dirty(0x55,row_y,0xff,row_y + 0xe);
+        screen_mark_dirty(KEY_LIST_LEFT,row_y,KEY_LIST_RIGHT,row_y + KEY_ROW_HEIGHT);
         next_flash_tick = g_game_clock + SECOND_PART(4);
       }
     }
@@ -527,9 +554,7 @@ void help_run_flight_preview(void)
             help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
         }
-        screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
-        screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
-        screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
+        DRAW_KEY_LIST_LINES();
         next_flash_tick = g_game_clock;
       }
       else {
@@ -555,7 +580,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(COLOR_RED_7,0);
           cpputils_fill_rect(KEY_MESSAGE,0);
-          screen_draw_string(0x57,0x15a,"ERROR: F1 cannot be reassigned.");
+          screen_draw_string(MESSAGE_TEXT,"ERROR: F1 cannot be reassigned.");
           screen_mark_dirty(KEY_LIST);
           break;
         }
@@ -563,16 +588,14 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(COLOR_RED_7,0);
           cpputils_fill_rect(KEY_MESSAGE,0);
-          screen_draw_string(0x57,0x15a,"ERROR: ESC cannot be reassigned.");
+          screen_draw_string(MESSAGE_TEXT,"ERROR: ESC cannot be reassigned.");
           screen_mark_dirty(KEY_LIST);
           break;
         }
         if ((int)command == g_help_bindings_default[index]) {
           g_help_bindings[selected_binding] = (int)(command);
           help_draw_bindings();
-          screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
-          screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
-          screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
+          DRAW_KEY_LIST_LINES();
           binding_conflict = 0;
           next_flash_tick = 0;
           break;
@@ -649,9 +672,7 @@ void help_run_flight_preview(void)
           if (binding_label != 0x0) {
             help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
-          screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
-          screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
-          screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
+          DRAW_KEY_LIST_LINES();
         }
       }
     }
@@ -701,26 +722,26 @@ void help_draw_binding_row(int row,char *key_text,char *action_text,unsigned cha
   int col_x;
   int row_y;
 
-  row_y = row * 0xe + 0x74;
-  col_x = 0x78;
+  row_y = row * KEY_ROW_HEIGHT + KEY_LIST_TOP;
+  col_x = KEY_LIST_MIDDLE;
   if (highlighted) {
-    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, COLOR_BLUE_4);
-    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, COLOR_BLUE_6);
+    cpputils_fill_rect(KEY_LIST_LEFT, row_y, col_x - 1, row_y + KEY_ROW_HEIGHT, COLOR_BLUE_4);
+    cpputils_fill_rect(col_x, row_y, col_x + KEY_ACTION_WIDTH, row_y + KEY_ROW_HEIGHT, COLOR_BLUE_6);
     screen_set_text_colors(COLOR_BLUE_1, COLOR_BLUE_4);
-    screen_draw_string(0x5a, row_y + 3, key_text);
+    screen_draw_string(KEY_LIST_LEFT + 5, row_y + 3, key_text);
     screen_set_text_colors(COLOR_BLUE_0, COLOR_BLUE_6);
     screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   else {
-    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, COLOR_BLUE_0);
-    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, COLOR_BLUE_1);
+    cpputils_fill_rect(KEY_LIST_LEFT, row_y, col_x - 1, row_y + KEY_ROW_HEIGHT, COLOR_BLUE_0);
+    cpputils_fill_rect(col_x, row_y, col_x + KEY_ACTION_WIDTH, row_y + KEY_ROW_HEIGHT, COLOR_BLUE_1);
     screen_set_text_colors(COLOR_BLUE_4, COLOR_BLUE_0);
-    screen_draw_string(0x5a, row_y + 3, key_text);
+    screen_draw_string(KEY_LIST_LEFT + 5, row_y + 3, key_text);
     screen_set_text_colors(COLOR_BLUE_5, COLOR_BLUE_1);
     screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
-  screen_draw_hline(row_y, 0x55, 0xff, COLOR_BLUE_2);
-  screen_draw_hline(row_y + 0xe, 0x55, 0xff, COLOR_BLUE_2);
+  screen_draw_hline(row_y, KEY_LIST_WIDE, COLOR_BLUE_2);
+  screen_draw_hline(row_y + KEY_ROW_HEIGHT, KEY_LIST_WIDE, COLOR_BLUE_2);
 }
 
 /** @brief Restores the 3D view of the tactical screen, small or full, and redraws it. */
@@ -817,7 +838,7 @@ bool help_find_duplicates(void)
     help_mark_duplicate(i);
     help_mark_duplicate(j);
     screen_set_text_colors(COLOR_RED_7, 0);
-    screen_draw_string(0x57, 0x15a, "ERROR: Duplicates not allowed.");
+    screen_draw_string(MESSAGE_TEXT, "ERROR: Duplicates not allowed.");
     screen_mark_dirty(KEY_LIST);
     return 1;
   }
@@ -835,12 +856,12 @@ void help_mark_duplicate(int row)
 
   key = g_help_bindings[row];
   label = help_key_label(key);
-  row_y = row * 0xe + 0x74;
-  col_x = 0x78;
-  cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, COLOR_RED_2);
-  cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, COLOR_RED_7);
+  row_y = row * KEY_ROW_HEIGHT + KEY_LIST_TOP;
+  col_x = KEY_LIST_MIDDLE;
+  cpputils_fill_rect(KEY_LIST_LEFT + 1, row_y + 1, col_x - 1, row_y + (KEY_ROW_HEIGHT - 1), COLOR_RED_2);
+  cpputils_fill_rect(col_x + 1, row_y + 1, col_x + KEY_ACTION_WIDTH, row_y + (KEY_ROW_HEIGHT - 1), COLOR_RED_7);
   screen_set_text_colors(COLOR_RED_4, COLOR_RED_2);
-  screen_draw_string(0x5a, row_y + 3, label);
+  screen_draw_string(KEY_LIST_LEFT + 5, row_y + 3, label);
   screen_set_text_colors(COLOR_RED_2, COLOR_RED_7);
   screen_draw_string(col_x + 5, row_y + 3, g_text_pitch_down[row]);
 }
@@ -855,14 +876,14 @@ void help_option_switches(MouseState *mouse)
     g_help_deadline = g_game_clock;
   }
   on = 0;
-  if (mouse->x > 0x116 && mouse->x < 0x174) {
-    if (mouse->x > 0x144) {
+  if (mouse->x > SWITCH_LEFT && mouse->x < SWITCH_RIGHT) {
+    if (mouse->x > SWITCH_MIDDLE) {
       on = 1;
     }
     if (mouse->y > 0x82 && mouse->y < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
-      help_draw_switch(0x82,0x90,on,"Off","On");
+      help_draw_switch(STARS_SWITCH,on,"Off","On");
       if (g_help_gouraud_on != 0) {
         sound_cue_play(CUE_STARS_ON,0);
       }
@@ -874,12 +895,12 @@ void help_option_switches(MouseState *mouse)
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
-      help_draw_switch(0xac,0xba,on,"1x","2x");
+      help_draw_switch(SCALE_SWITCH,on,"1x","2x");
     }
     if (mouse->y > 0xd6 && mouse->y < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
-      help_draw_switch(0xd6,0xe4,on,"Off","On");
+      help_draw_switch(MENU_SWITCH,on,"Off","On");
     }
   }
   else if (mouse->x > 0x19a && mouse->x < 0x21a && mouse->y > 0x119 && mouse->y < 0x137) {
@@ -891,21 +912,21 @@ void help_option_switches(MouseState *mouse)
       if (g_help_detail_level > DETAIL_LOW) {
         g_help_detail_level = DETAIL_HIGH;
       }
-      cpputils_fill_rect(0x19b,0x12a,0x219,0x136,COLOR_BLUE_1);
+      cpputils_fill_rect(DETAIL_FIELD,COLOR_BLUE_1);
       screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
       switch (g_help_detail_level) {
         case DETAIL_HIGH:
-          screen_draw_string(0x1b6,300,"High");
+          screen_draw_string(DETAIL_TEXT,"High");
           g_help_saved_render_flags = DETAIL_FLAGS_HIGH;
           *render_flags = g_help_saved_render_flags;
           break;
         case DETAIL_MEDIUM:
-          screen_draw_string(0x1b6,300,"Medium");
+          screen_draw_string(DETAIL_TEXT,"Medium");
           g_help_saved_render_flags = DETAIL_FLAGS_MEDIUM;
           *render_flags = g_help_saved_render_flags;
           break;
         case DETAIL_LOW:
-          screen_draw_string(0x1b6,300,"Low");
+          screen_draw_string(DETAIL_TEXT,"Low");
           g_help_saved_render_flags = DETAIL_FLAGS_LOW;
           *render_flags = g_help_saved_render_flags;
           break;
@@ -920,23 +941,23 @@ void help_option_switches(MouseState *mouse)
 void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *right_text)
 
 {
-  cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,COLOR_BLUE_0);
+  cpputils_fill_rect(SWITCH_LEFT + 1,top + 1,SWITCH_RIGHT - 1,bottom + -1,COLOR_BLUE_0);
   if (right_chosen != 0) {
-    cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,COLOR_BLUE_1);
+    cpputils_fill_rect(SWITCH_MIDDLE + 1,top + 1,SWITCH_RIGHT - 1,bottom + -1,COLOR_BLUE_1);
     screen_set_text_colors(COLOR_BLUE_4,COLOR_BLUE_0);
-    screen_draw_string(0x11e,top + 3,left_text);
+    screen_draw_string(SWITCH_LEFT + 8,top + 3,left_text);
     screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
-    screen_draw_string(0x14c,top + 3,right_text);
+    screen_draw_string(SWITCH_MIDDLE + 8,top + 3,right_text);
   }
   else {
-    cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,COLOR_BLUE_1);
+    cpputils_fill_rect(SWITCH_LEFT + 1,top + 1,SWITCH_MIDDLE - 1,bottom + -1,COLOR_BLUE_1);
     screen_set_text_colors(COLOR_BLUE_4,COLOR_BLUE_0);
-    screen_draw_string(0x14c,top + 3,right_text);
+    screen_draw_string(SWITCH_MIDDLE + 8,top + 3,right_text);
     screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
-    screen_draw_string(0x11e,top + 3,left_text);
+    screen_draw_string(SWITCH_LEFT + 8,top + 3,left_text);
   }
-  screen_draw_vline(0x144,top,bottom,COLOR_BLUE_2);
-  screen_mark_dirty(0x116,top,0x174,bottom);
+  screen_draw_vline(SWITCH_MIDDLE,top,bottom,COLOR_BLUE_2);
+  screen_mark_dirty(SWITCH_LEFT,top,SWITCH_RIGHT,bottom);
   return;
 }
 
@@ -945,22 +966,22 @@ void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *
 void help_draw_detail_status(void)
 {
   screen_set_text_colors(COLOR_BLUE_4,0);
-  cpputils_fill_rect(0x193,0x13c,0x21d,0x152,COLOR_BLUE_0);
+  cpputils_fill_rect(DETAIL_NOTES,COLOR_BLUE_0);
   switch (g_help_detail_level) {
   case DETAIL_HIGH:
-    screen_draw_string(0x198,0x13c,"Gouraud Shading On");
-    screen_draw_string(0x198,0x148,"Texture Mapping On");
+    screen_draw_string(SHADING_NOTE,"Gouraud Shading On");
+    screen_draw_string(TEXTURE_NOTE,"Texture Mapping On");
     break;
   case DETAIL_MEDIUM:
-    screen_draw_string(0x198,0x13c,"Gouraud Shading On");
-    screen_draw_string(0x198,0x148,"Texture Mapping Off");
+    screen_draw_string(SHADING_NOTE,"Gouraud Shading On");
+    screen_draw_string(TEXTURE_NOTE,"Texture Mapping Off");
     break;
   case DETAIL_LOW:
-    screen_draw_string(0x198,0x13c,"Gouraud Shading Off");
-    screen_draw_string(0x198,0x148,"Texture Mapping Off");
+    screen_draw_string(SHADING_NOTE,"Gouraud Shading Off");
+    screen_draw_string(TEXTURE_NOTE,"Texture Mapping Off");
     break;
   }
-  screen_mark_dirty(0x193,0x13c,0x21d,0x153);
+  screen_mark_dirty(DETAIL_NOTES_AREA);
 }
 
 /** @brief Plays a debounced help-screen UI sound cue by slot index.

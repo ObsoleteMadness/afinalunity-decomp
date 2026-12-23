@@ -31,6 +31,13 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
+
+/* Places on the screen: left, top, right, bottom (or left, top). */
+#define SHIELD_POWER_UNIT 0x23e, 0x140
+#define SPEED_UNIT 0x233, 0x161
+/** The lamps of the sensor page (SpcEnv::animations): where the target is, or which weapon is damaged. */
+enum { LAMP_ABOVE, LAMP_BELOW, LAMP_AHEAD, LAMP_ASTERN, LAMP_PORT, LAMP_STARBOARD, LAMP_FORE_TUBE, LAMP_AFT_TUBE };
+#define MESSAGE_LEFT 0x82
 #define SENSOR_GAUGES 11                /**< gauges of a target on the sensor page */
 #define MESSAGE_LINES 15                /**< in the ring of messages */
 
@@ -270,33 +277,33 @@ void scanner_draw_shields(void)
   target = g_combat_state->target;
   own = g_combat_state->player;
   if (target == 0 || own == 0) {
-    g_space_env->animations[0].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[1].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[2].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[3].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[4].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[5].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[6].frame = PANEL_FRAME_OFF;
-    g_space_env->animations[7].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_ABOVE].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_BELOW].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_AHEAD].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_ASTERN].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_PORT].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_STARBOARD].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_FORE_TUBE].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[LAMP_AFT_TUBE].frame = PANEL_FRAME_OFF;
   }
   if (g_scanner_dorsal_active != 0) {
     units = g_player_systems->units;
-    DAMAGE_LIGHT(ENT_DORSAL_PHASERS, 0);
-    DAMAGE_LIGHT(ENT_VENTRAL_PHASERS, 1);
-    DAMAGE_LIGHT(ENT_FORE_PHASERS, 2);
-    DAMAGE_LIGHT(ENT_AFT_PHASERS, 3);
-    DAMAGE_LIGHT(ENT_PORT_PHASERS, 4);
-    DAMAGE_LIGHT(ENT_STARBOARD_PHASERS, 5);
-    DAMAGE_LIGHT(ENT_FORE_TORPEDO, 6);
-    DAMAGE_LIGHT(ENT_AFT_TORPEDO, 7);
+    DAMAGE_LIGHT(ENT_DORSAL_PHASERS, LAMP_ABOVE);
+    DAMAGE_LIGHT(ENT_VENTRAL_PHASERS, LAMP_BELOW);
+    DAMAGE_LIGHT(ENT_FORE_PHASERS, LAMP_AHEAD);
+    DAMAGE_LIGHT(ENT_AFT_PHASERS, LAMP_ASTERN);
+    DAMAGE_LIGHT(ENT_PORT_PHASERS, LAMP_PORT);
+    DAMAGE_LIGHT(ENT_STARBOARD_PHASERS, LAMP_STARBOARD);
+    DAMAGE_LIGHT(ENT_FORE_TORPEDO, LAMP_FORE_TUBE);
+    DAMAGE_LIGHT(ENT_AFT_TORPEDO, LAMP_AFT_TUBE);
     awayteam_draw_animated_image(g_space_env->animations);
-    awayteam_draw_animated_image(&g_space_env->animations[1]);
-    awayteam_draw_animated_image(&g_space_env->animations[2]);
-    awayteam_draw_animated_image(&g_space_env->animations[3]);
-    awayteam_draw_animated_image(&g_space_env->animations[4]);
-    awayteam_draw_animated_image(&g_space_env->animations[5]);
-    awayteam_draw_animated_image(&g_space_env->animations[6]);
-    awayteam_draw_animated_image(&g_space_env->animations[7]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_BELOW]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_AHEAD]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_ASTERN]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_PORT]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_STARBOARD]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_FORE_TUBE]);
+    awayteam_draw_animated_image(&g_space_env->animations[LAMP_AFT_TUBE]);
     panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_PHASERS].button);
     panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_TORPEDO].button);
     panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_ALL].button);
@@ -312,13 +319,13 @@ void scanner_draw_shields(void)
       units = g_player_systems->units;
       crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / SCANNER_DORSAL_DIVISOR);
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
-      screen_draw_string(0x23e,0x140,"MW");
+      screen_draw_string(SHIELD_POWER_UNIT,"MW");
     }
     scanner_draw_number_cell(&rows[2],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
     scanner_draw_number_cell(&rows[3],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
     scanner_draw_text_cell(&rows[4],text,COLOR_BLUE_1);
-    screen_draw_string(0x233,0x161,"c");
+    screen_draw_string(SPEED_UNIT,"c");
     screen_restore_text_state();
   }
 }
@@ -401,13 +408,13 @@ void scanner_draw_messages(int ship_index)
     screen_mark_dirty(MESSAGE_ROWS);
     cpputils_fill_rect(MESSAGE_ROWS,0);
     if (queue->text[queue->first][0] != (char)0) {
-      screen_draw_string(0x82,0x1d0,queue->text[queue->first]);
+      screen_draw_string(MESSAGE_LEFT,0x1d0,queue->text[queue->first]);
     }
     if (queue->text[previous][0] != (char)0) {
-      screen_draw_string(0x82,0x1c4,queue->text[previous]);
+      screen_draw_string(MESSAGE_LEFT,0x1c4,queue->text[previous]);
     }
     if (queue->text[before_previous][0] != (char)0) {
-      screen_draw_string(0x82,0x1b8,queue->text[before_previous]);
+      screen_draw_string(MESSAGE_LEFT,0x1b8,queue->text[before_previous]);
     }
     if ((queue->scroll_tick - g_game_clock) > 0) {
       wait = queue->scroll_tick - g_game_clock;
@@ -489,45 +496,45 @@ uint scanner_show_target_side(void)
   }
   g_scanner_last_value = side;
   g_space_env->animations->frame = PANEL_FRAME_OFF;
-  g_space_env->animations[1].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[2].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[3].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[4].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[5].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[6].frame = PANEL_FRAME_OFF;
-  g_space_env->animations[7].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_BELOW].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_AHEAD].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_ASTERN].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_PORT].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_STARBOARD].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_FORE_TUBE].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[LAMP_AFT_TUBE].frame = PANEL_FRAME_OFF;
   switch(side) {
   case SIDE_DORSAL_FORE:
     g_space_env->animations->frame = 0;
-    g_space_env->animations[2].frame = 0;
-    g_space_env->animations[6].frame = 0;
+    g_space_env->animations[LAMP_AHEAD].frame = 0;
+    g_space_env->animations[LAMP_FORE_TUBE].frame = 0;
     break;
   case SIDE_VENTRAL_FORE:
-    g_space_env->animations[1].frame = 0;
-    g_space_env->animations[2].frame = 0;
-    g_space_env->animations[6].frame = 0;
+    g_space_env->animations[LAMP_BELOW].frame = 0;
+    g_space_env->animations[LAMP_AHEAD].frame = 0;
+    g_space_env->animations[LAMP_FORE_TUBE].frame = 0;
     break;
   case SIDE_NACELLE_PORT:
-    g_space_env->animations[4].frame = 0;
+    g_space_env->animations[LAMP_PORT].frame = 0;
     break;
   case SIDE_LATERAL:
   case SIDE_ENGINEERING:
-    g_space_env->animations[1].frame = 0;
-    g_space_env->animations[3].frame = 0;
-    g_space_env->animations[7].frame = 0;
+    g_space_env->animations[LAMP_BELOW].frame = 0;
+    g_space_env->animations[LAMP_ASTERN].frame = 0;
+    g_space_env->animations[LAMP_AFT_TUBE].frame = 0;
     break;
   case SIDE_NACELLE_STARBOARD:
-    g_space_env->animations[5].frame = 0;
+    g_space_env->animations[LAMP_STARBOARD].frame = 0;
     break;
   case SIDE_DORSAL_AFT:
     g_space_env->animations->frame = 0;
-    g_space_env->animations[3].frame = 0;
-    g_space_env->animations[7].frame = 0;
+    g_space_env->animations[LAMP_ASTERN].frame = 0;
+    g_space_env->animations[LAMP_AFT_TUBE].frame = 0;
     break;
   case SIDE_VENTRAL_AFT:
-    g_space_env->animations[1].frame = 0;
-    g_space_env->animations[3].frame = 0;
-    g_space_env->animations[7].frame = 0;
+    g_space_env->animations[LAMP_BELOW].frame = 0;
+    g_space_env->animations[LAMP_ASTERN].frame = 0;
+    g_space_env->animations[LAMP_AFT_TUBE].frame = 0;
     break;
   }
   return side;

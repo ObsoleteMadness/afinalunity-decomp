@@ -13,7 +13,7 @@ enum { THROTTLE_DECAY_SLOW = 1, THROTTLE_DECAY_FAST = 2 };
 
 /** Steering, throttle and keyboard repeat state stored in the player ship. */
 struct FlightControlState {
-  unsigned reserved_00;
+  unsigned untouched_at_start;   /**< +0x00 */
   float axes[3];                 /**< Yaw, pitch and roll input. */
   float throttle;
   unsigned brake_requested;

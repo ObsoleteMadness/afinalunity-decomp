@@ -27,7 +27,7 @@ struct ListNode;
 /** The 0x14 bytes every loaded condition and result starts with. */
 struct Result {
     int object;                  /**< +0x00 the owning object; the top byte is ScummVM's counter1 */
-    dword reserved_04;
+    dword untouched_after_object;   /**< +0x04 */
     signed char counter2;        /**< +0x08 */
     byte counter3;
     signed char counter4;        /**< +0x0a the order the results of an entry run in */
@@ -167,7 +167,7 @@ struct PathStep {
  *  header's padding, so the header is spelled out. */
 struct PathR {
     int object;                  /**< +0x00 */
-    dword reserved_04;
+    dword untouched_after_object;   /**< +0x04 */
     signed char counter2;        /**< +0x08 */
     byte counter3;
     signed char counter4;        /**< +0x0a */
@@ -180,7 +180,7 @@ struct PathR {
     signed char enable[4];       /**< +0x13 walk regions to enable, -1 = none */
     signed char disable[4];      /**< +0x17 walk regions to disable */
     byte _pad1b;
-    PathStep steps[16];          /**< +0x1c ends at a step whose reserved_00 is -1 */
+    PathStep steps[16];          /**< +0x1c ends at a step that starts with -1 */
 };
 
 /** GENERAL: movies and other one-off actions (allocator tag `generalR`). */
@@ -202,9 +202,9 @@ struct ConvR : Result {
 /** BEAMDOWN (allocator tag `beamR`). */
 struct BeamR : Result {
     short world_id;              /**< +0x14 0 = clear the beam-down point, -1 = unchanged */
-    byte reserved_16[0x10];
+    byte untouched_after_world_id[0x10];   /**< +0x16 */
     short screen_id;             /**< +0x26 */
-    byte reserved_28[0x30];
+    byte untouched_after_screen_id[0x30];   /**< +0x28 */
 };
 
 /** TRIGGER: enables or disables a trigger (allocator tag `triggerR`). */
@@ -228,7 +228,7 @@ struct ChoiceR : Result {
     char choice[2][16];          /**< +0x7c */
     int target;                  /**< +0x9c */
     ListNode *branches[2];           /**< +0xa0 the result lists of the two answers */
-    byte reserved_a8[4];
+    byte untouched_after_branches[4];   /**< +0xa8 */
 };
 
 /** PLANET (allocator tag `planetR`). */
@@ -258,9 +258,9 @@ class MajorOrd {
 public:
     Cond *condition;             /**< +0x00 */
     ListNode *results;               /**< +0x04 list of Result*, sorted by Result::counter4 */
-    byte reserved_08[4];
+    byte untouched_after_results[4];   /**< +0x08 */
     int id;                      /**< +0x0c the entry an ALTER result's entry change names */
-    byte reserved_10[8];
+    byte untouched_after_id[8];   /**< +0x10 */
     void loader_read_entry(char **cursor);
 };
 

@@ -70,10 +70,10 @@ struct Trigger {
 struct TriggerHandler;
 typedef void (*TriggerHandlerFunction)(TriggerHandler *handler);
 struct TriggerHandler {
-    byte reserved_00[0x23];
+    byte untouched_at_start[0x23];   /**< +0x00 */
     byte done;                     /**< +0x23 the encounter is over [inf] */
     byte active;                   /**< +0x24 [inf] */
-    byte reserved_25[7];
+    byte untouched_after_active[7];   /**< +0x25 */
     TriggerHandlerFunction run;    /**< +0x2c or 0 */
 };
 #pragma pack()

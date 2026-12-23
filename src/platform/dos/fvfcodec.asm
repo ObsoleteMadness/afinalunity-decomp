@@ -120,7 +120,7 @@ EXTRN g_fvf_ring:DWORD
 EXTRN g_fvf_ring_write:DWORD
 EXTRN g_fvf_ring_free:DWORD
 
-DGROUP          GROUP   _DATA, _BSS
+DGROUP          GROUP   _DATA, _BSS, FVF_TABLES
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
 _TEXT           ENDS
 
@@ -226,7 +226,6 @@ g_fvd_luma_page dd      0
 g_fvd_colour_page dd      0
                 ALIGN   4
 g_fvd_brightness db      512 dup (0)
-g_fvf_block_status db      80 dup (0)
                 ALIGN   4
 g_fvf_opcode_table dd      offset Le5b09, offset Le5812, offset Le590f, offset Le5a0c
                 dd      offset Le5c06, offset Le5ca2, offset Le5d88, offset Le5ddd
@@ -259,9 +258,14 @@ _BSS            SEGMENT DWORD PUBLIC USE32 'BSS'
 g_fvd_split_row db      16384 dup (?)
 g_fvd_block_number db      24000 dup (?)
 g_fvf_luma_offsets db      24000 dup (?)
-g_fvf_block_table db      32768 dup (?)
-g_fvd_colour_block_status db      5920 dup (?)
 _BSS            ENDS
+;; a segment of their own: WASM cuts the offset of a public symbol to 16 bits, so none may lie beyond 64 KB
+FVF_TABLES      SEGMENT DWORD PUBLIC USE32 'BSS'
+;; one table for the code: fvd_clear_display_flag clears both parts at once, so they must stay together
+g_fvf_block_status db      80 dup (?)
+g_fvd_colour_block_status db      5920 dup (?)
+g_fvf_block_table db      32768 dup (?)
+FVF_TABLES      ENDS
 
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP

@@ -54,7 +54,7 @@ void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
 int util_control_get_value(PanelLamp *control);
 void util_gauge_drag_percent(Gauge *gauge);
 void util_gauge_drag_speed(Gauge *gauge);
-void util_heap_check_stub(void);
+void util_heap_check_stub(...);   /* some callers pass an argument, which it ignores */
 unsigned util_random_below(unsigned limit);
 char *util_strdup(char *str);
 void util_tabs_clear(PanelLamp *tabs,uint count);

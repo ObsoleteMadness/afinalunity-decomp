@@ -3,6 +3,7 @@
  */
 
 
+#include "screen_size.h"
 #include "exit_codes.h"
 #include "newwins.h"
 #include "codes.h"
@@ -534,7 +535,8 @@ int g_sound_irq = 5;
 int g_sound_dma = 1;
 int g_video_mode = 1;
 byte g_movie_palette_data;
-void *g_frame_buffer = (void *)"";
+unsigned char g_frame_pixels[SCREEN_WIDTH * SCREEN_HEIGHT] = {0};   /**< the picture that the game draws in; DOS 0x105350 */
+void *g_frame_buffer = g_frame_pixels;
 int g_vesa_banks_per_window;
 signed char g_movies_enabled;
 signed char g_vbe_enabled;

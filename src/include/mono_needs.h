@@ -7,7 +7,7 @@
 #include "script_context.h"
 #include "mono.h"
 
-void *mem_alloc(size_t size, const char *tag, const char *file, int line);
+extern "C" void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 void ai_run_destroyed_script(CTX *event);
 void ai_run_damaged_script(CTX *event);
 void ai_run_battle_script(CombatShip *ship,int number);
@@ -26,16 +26,16 @@ void dbgmenu_tools_start_frame_grabs(void);
 uint key_read(void);
 void load_screen(int screen,char reload);
 void mono_mouse_reset(MouseState *mouse);
-void mono_print(char *format,...);
-void mouse_hide(void);
+extern "C" void mono_print(const char *format, ...);
+extern "C" void mouse_hide(void);
 void mouse_poll(MouseState *state);
-void mouse_show(void);
+extern "C" void mouse_show(void);
 Object *object_find(int id);
 Object *object_load(int id);
 bool mem_free(void *ptr, char *file, int line);
 void sttng_fatal_error(int code, char *message, int unused);
 void util_heap_check_stub(...);
-void mouse_wait_release(void *mouse);
+void mouse_wait_release(MouseState *mouse);
 char *mono_pool_alloc(unsigned size);
 void stars_save_level_file(int level);
 

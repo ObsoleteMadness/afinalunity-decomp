@@ -210,7 +210,7 @@ void mouse_state_hide(MouseState *state)
 
 /** @brief printf to the monochrome debug monitor (or its RAM copy) at the text cursor, scrolling as needed.
  *  @note [asm] DOS VA 0x27eac, 347 bytes. */
-void mono_print(char *format,...)
+extern "C" void mono_print(const char *format,...)
 {
   va_list args;
   unsigned char *cell;

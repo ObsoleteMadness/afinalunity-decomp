@@ -163,7 +163,7 @@ int dbgmenu_tools_memory_avail(void)
 
 /** @brief No-op heap debug hook in release builds.
  *  @note [asm] DOS VA 0x278a4, 1 byte. */
-void util_heap_check_stub(void)
+void util_heap_check_stub(...)
 {
 }
 

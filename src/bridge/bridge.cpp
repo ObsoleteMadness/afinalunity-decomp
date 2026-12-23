@@ -499,7 +499,6 @@ void bridge_refresh_viewscreen_ship(void)
 }
 
 
-void object_unload(Object *object);
 /** @brief Select a hail target from the objects in a room.
  *  @note [dec] DOS STTNG.OVL 0x5fe31.
  *  @note Mac TrekGame.ppc reference 0x177c04.
@@ -549,15 +548,15 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
               count++;
             }
             else if (loaded) {
-              object_unload(object);
+              object->unload();
             }
           }
           else if (loaded) {
-            object_unload(object);
+            object->unload();
           }
         }
         else if (loaded) {
-          object_unload(object);
+          object->unload();
         }
       }
       if (count == 0) {
@@ -586,7 +585,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
         delete menu;
         for (i = 0; i < count; ++i) {
           if (unload[i] != 0) {
-            object_unload(unload[i]);
+            unload[i]->unload();
           }
         }
         if (choice != EVENT_CLOSE) {

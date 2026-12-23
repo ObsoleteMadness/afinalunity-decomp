@@ -79,7 +79,7 @@
 2369f0 g_poly_kind           int # [asm] poly_flush shading kind
 2369e4 g_poly_colour         int # [asm]
 2369d0 g_poly_fill           int # [asm] filler colour argument
-236e14 g_fill                FillState # [asm] triangle fill state (0xf0 bytes)
+236e14 g_fill                FillState # [asm] triangle fill state (0xf8 bytes)
 236f50 g_fill_cur            FillState* # [asm]
 245f84 g_shade_tables        uchar[] # [asm]
 236f2c g_tri_top               PolyVertex* # [asm] top vertex after tri_setup
@@ -113,14 +113,14 @@
 250484 g_blend               uchar[65536] # [asm] colour blend, index (a<<8)|b
 16cb88 g_left_switch_fns     fn[12] # [asm]
 16cbb8 g_left_step_fns       fn[12] # [asm]
-1888ac g_spans_z_shade_1x    fn[48] # [asm]
-18896c g_spans_z_1x          fn[48] # [asm]
-188a2c g_spans_z_shade_2x    fn[48] # [asm]
-188aec g_spans_z_2x          fn[48] # [asm]
-188bac g_spans_shade_1x      fn[48] # [asm]
-188c6c g_spans_1x            fn[48] # [asm]
-188d2c g_spans_shade_2x      fn[48] # [asm]
-188dec g_spans_2x            fn[48] # [asm]
+1888ac g_spans_z_blend_x1    fn[48] # [asm]
+18896c g_spans_z_x1          fn[48] # [asm]
+188a2c g_spans_z_blend_x2    fn[48] # [asm]
+188aec g_spans_z_x2          fn[48] # [asm]
+188bac g_spans_blend_x1      fn[48] # [asm]
+188c6c g_spans_x1            fn[48] # [asm]
+188d2c g_spans_blend_x2      fn[48] # [asm]
+188dec g_spans_x2            fn[48] # [asm]
 2370a4 g_left_step           fn # [asm]
 2370a8 g_left_switch         fn # [asm]
 2370b0 g_edge_step           fn # [asm]
@@ -382,6 +382,7 @@
 105344 g_screen_height ?   # [dec] rows of the back buffer
 105348 g_screen_page_size ?   # [dec] bytes of one screen page
 10534c g_frame_buffer ?   # [dec] pointer to the back buffer
+105350 g_frame_pixels char[307200]   # [data] the 640 x 480 picture that g_frame_buffer points to
 150350 g_screen_row_table ?   # [dec] address of each back buffer row
 151354 g_cursor_drawn ?   # [dec] nonzero: the pointer is on the screen
 15135c g_palette_fade ?   # [dec] nonzero: display_update does nothing
@@ -764,7 +765,7 @@ f0873 g_transporter_empty_title ?   # [dec]
 2102a0 g_astro_space_cursor_z ?   # [dec]
 2102f0 g_selected ?   # [dec]
 210310 g_astro_skip_place ?   # [dec]
-1888a8 g_raster_unused_flag ?   # [dec]
+1888a8 g_model_setting_count ?   # [dec]
 159dd4 g_voice_systems_shown ?   # [dec]
 159dd8 g_voice_systems_hidden ?   # [dec]
 159ddc g_voice_grid_shown ?   # [dec]
@@ -1563,10 +1564,16 @@ f9a82 debris_inherited_speed ?
 236a00 g_dirty_x1 ?
 236a04 g_dirty_y0 ?
 236a08 g_dirty ?
-236f04 g_shade_near2 ?
-236f08 g_shade_far2 ?
 236f10 g_shade_far ?
 236f14 g_shade_near ?
 2370f4 g_pcx_header ?
 238174 g_lbm_pbm ?
 238176 g_pcx_row_bytes ?
+260644 g_model_settings ?   # [asm]
+260964 g_model_stack ?   # [asm]
+260fa4 g_model_hidden ?   # [asm]
+260fa8 g_model_variables ?   # [asm]
+260fac g_model_program ?   # [asm]
+260fb4 g_clip_clipped ?   # [asm]
+2612d4 g_poly_clipped ?   # [asm]
+2620e4 g_clip_all ?   # [asm]

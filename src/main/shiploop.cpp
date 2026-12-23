@@ -1,7 +1,7 @@
 /** @file shiploop.cpp
  *  @brief Program entry and the top-level mode loop of A Final Unity (original source "..\main\shiploop.cpp").
  *
- *  `boot_main` is the C `main` (called straight from the runtime start-up, no arguments are read).  After start-up it plays the
+ *  `main` is the C `main` (called straight from the runtime start-up, no arguments are read).  After start-up it plays the
  *  teaser and title movies and enters `main_loop`, which calls one "mode" function after another.  Every mode returns a code:
  *  low byte = next screen, byte 1 = entrance or argument.
  *
@@ -54,7 +54,6 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 /** Second empty string literal (sounds_load_ambient_track after the transporter room). [inf] (DOS 0xf0873) */
 extern NewwinsWindow g_main_window;  
 
-void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 class NewwinsWindow;
 
 extern Computer *g_computer_screen;
@@ -79,7 +78,7 @@ void main_loop(void)
   done = 0;
   lead = 0;
   g_computer_screen = new("..\\main\\shiploop.cpp", 0xc4) Computer();
-  seed_random(time(0));
+  crt_srand(time(0));
   astro_reset_status();
   lastMode = 0;
   g_vmstate->world = WORLD_ENTERPRISE;
@@ -256,7 +255,7 @@ int shiploop_default_topic(void) { return 0; }
 
 /** @brief The program's `main`: banner, start-up, intro, game, shut-down.
  *  @note [asm] DOS VA 0x13bd4, 90 bytes. */
-void boot_main(int argc, int argv)
+void main(int argc, int argv)
 {
   char banner[] = "\nStar Trek: The Next Generation, \"A Final Unity\", IBM Version 1.01a";
   char *copyright = "  Copyright (c) 1995, Spectrum HoloByte, Inc.\n";

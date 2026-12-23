@@ -14,6 +14,7 @@
  *  middle vertex the left edge changes, and g_left_switch reloads the shading from the middle vertex. */
 
 #include "lib3d.h"
+#include "fill_steps.h"
 
 /** The left edge passes the middle vertex: its texture coordinates go on with the lower edge. */
 #define SWITCH_TEXTURE(f) \
@@ -37,9 +38,6 @@
   f->fade_frac0 = f->fade_frac1; \
   f->fade_top = f->fade_mid;
 
-/** Rasterizer state flag, cleared by raster_reset_flag. [asm] (DOS 0x1888a8) */
-extern int g_raster_unused_flag;  /**< DOS 0x1888a8 */
-
 typedef void (*SpanFn)(void);
 typedef int (*EdgeFn)(void);
 
@@ -49,14 +47,14 @@ extern unsigned char g_blend[65536];         /**< DOS 0x250484: 256 x 256 colour
 
 extern SpanFn g_left_switch_fns[12];    /**< DOS 0x16cb88: g_left_switch by shading kind */
 extern SpanFn g_left_step_fns[12];      /**< DOS 0x16cbb8: g_left_step by shading kind */
-extern SpanFn g_spans_z_shade_1x[48];   /**< DOS 0x1888ac: per-pixel-buffer spans, depth-shaded, render scale 1 */
-extern SpanFn g_spans_z_1x[48];         /**< DOS 0x18896c */
-extern SpanFn g_spans_z_shade_2x[48];   /**< DOS 0x188a2c: other render scales */
-extern SpanFn g_spans_z_2x[48];         /**< DOS 0x188aec */
-extern SpanFn g_spans_shade_1x[48];     /**< DOS 0x188bac: spans without the per-pixel buffer */
-extern SpanFn g_spans_1x[48];           /**< DOS 0x188c6c */
-extern SpanFn g_spans_shade_2x[48];     /**< DOS 0x188d2c */
-extern SpanFn g_spans_2x[48];           /**< DOS 0x188dec */
+extern SpanFn g_spans_z_blend_x1[48];   /**< DOS 0x1888ac: spans with the depth buffer that blend with the picture, render scale 1 */
+extern SpanFn g_spans_z_x1[48];         /**< DOS 0x18896c */
+extern SpanFn g_spans_z_blend_x2[48];   /**< DOS 0x188a2c: other render scales */
+extern SpanFn g_spans_z_x2[48];         /**< DOS 0x188aec */
+extern SpanFn g_spans_blend_x1[48];     /**< DOS 0x188bac: spans without the per-pixel buffer */
+extern SpanFn g_spans_x1[48];           /**< DOS 0x188c6c */
+extern SpanFn g_spans_blend_x2[48];     /**< DOS 0x188d2c */
+extern SpanFn g_spans_x2[48];           /**< DOS 0x188dec */
 
 extern SpanFn g_left_step;              /**< DOS 0x2370a4: step the left edge's shading a row */
 extern SpanFn g_left_switch;            /**< DOS 0x2370a8: start the lower left edge at the middle vertex */
@@ -76,30 +74,6 @@ int edge_step_r(void);                               /**< DOS 0xbe304 */
 int edge_step_l(void);                               /**< DOS 0xbe3a8 */
 int edge_step_rz(void);                              /**< DOS 0xbe43c */
 int edge_step_lz(void);                              /**< DOS 0xbe504 */
-
-/** @brief Add a 32.32 left-edge step to a table-row pointer's fraction: frac += step.lo, and the result is step.hi
- *         plus one table row (0x100) on the carry [asm: left_step_lfu]. */
-int edge_carry(int *frac, Fix64 *step);
-#pragma aux edge_carry = \
-    "mov edx,[ecx]" \
-    "mov eax,0" \
-    "add [ebx],edx" \
-    "adc ah,al" \
-    "add eax,[ecx+4]" \
-    parm [ebx] [ecx] value [eax] modify exact [eax edx];
-
-/** @brief The texel step of the left edge: u's fraction with u.lo, v's with v.lo; the result is v.hi (u's and v's
- *         whole steps, folded), plus one texel on u's carry and one texture row (v.w) on v's [asm: left_step_lfu]. */
-int uv_carry(int *frac, int ulo, TexStep *v);
-#pragma aux uv_carry = \
-    "mov eax,[ecx+4]" \
-    "add [ebx],edx" \
-    "mov edx,[ecx]" \
-    "adc eax,0" \
-    "add [ebx+4],edx" \
-    0x73 0x03 \
-    "add eax,[ecx+8]" \
-    parm [ebx] [edx] [ecx] value [eax] modify exact [eax edx];
 
 /** @brief A blend-table index: the two colours in its low two bytes [asm: screen_double]. */
 typedef union BlendIndex {
@@ -260,7 +234,7 @@ void screen_double(void)
         idx += 2
 
 /** @brief Fill the current triangle (g_fill_cur) with the per-pixel buffer: set up the span globals and run the
- *         span routine for the shading kind, whether light and fade change across a row, the depth shading (mode
+ *         span routine for the shading kind, whether light and fade change across a row, blending (mode
  *         0x20) and the render scale.
  *  @note DOS VA 0xbde24 [asm]. */
 void fill_rows_z(int rows)
@@ -309,14 +283,14 @@ void fill_rows_z(int rows)
     g_span_rows = rows;
     if (g_render_scale == 1) {
         if (g_fill_cur->mode & 0x20)
-            g_spans_z_shade_1x[idx]();
+            g_spans_z_blend_x1[idx]();
         else
-            g_spans_z_1x[idx]();
+            g_spans_z_x1[idx]();
     } else {
         if (g_fill_cur->mode & 0x20)
-            g_spans_z_shade_2x[idx]();
+            g_spans_z_blend_x2[idx]();
         else
-            g_spans_z_2x[idx]();
+            g_spans_z_x2[idx]();
     }
 }
 
@@ -368,14 +342,14 @@ void fill_rows(int rows)
     g_span_rows = rows;
     if (g_render_scale == 1) {
         if (g_fill_cur->mode & 0x20)
-            g_spans_shade_1x[idx]();
+            g_spans_blend_x1[idx]();
         else
-            g_spans_1x[idx]();
+            g_spans_x1[idx]();
     } else {
         if (g_fill_cur->mode & 0x20)
-            g_spans_shade_2x[idx]();
+            g_spans_blend_x2[idx]();
         else
-            g_spans_2x[idx]();
+            g_spans_x2[idx]();
     }
 }
 
@@ -614,12 +588,6 @@ void left_step_l(void)
 }
 
 
-/** @brief Clears the rasterizer state flag at DOS 0x1888a8.  @note DOS VA 0xc8670 [asm], 9 bytes. */
-void raster_reset_flag(void)
-{
-    g_raster_unused_flag = 0;
-}
-
 /** @brief Flat: nothing to step.  @note DOS VA 0xbe9ec [asm]. */
 void left_step(void)
 {
@@ -633,7 +601,6 @@ SpanFn g_left_switch_fns[12] = {(SpanFn)left_switch, (SpanFn)left_switch_ulf, (S
 SpanFn g_left_step_fns[12] = {(SpanFn)left_step, (SpanFn)left_step_lfu, (SpanFn)left_step_lfu, (SpanFn)left_step_fl,
     (SpanFn)left_step_l, (SpanFn)left_step_lu, (SpanFn)left_step_lu, (SpanFn)left_step_l, (SpanFn)left_step_fu, (SpanFn)left_step_fu,
     (SpanFn)left_step_u, (SpanFn)left_step_u};
-int g_raster_unused_flag;
 SpanFn g_left_step;
 SpanFn g_left_switch;
 int g_span_du;

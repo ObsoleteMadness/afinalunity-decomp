@@ -19,6 +19,7 @@ float angle_to_degrees(int a);
 int atan_ratio(float y, float x);
 void sin_cos(float *s, float *c, int a);
 int angle_atan2(float y, float x);
+void vec_from_angles(float *out, float length, int yaw, int pitch);
 float vec_distance(float *a, float *b);
 float vec_length(float *v);
 void vec_normalize(float *v, float *out);

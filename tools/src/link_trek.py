@@ -1,7 +1,7 @@
 """Compile every trek/ source for the MS-DOS target and link it with wlink (system dos4g, Watcom 10.0a clib3s/plib3s/math).
 
-Prints compile failures and the list of unresolved externals (grouped by referencing object), so the remaining
-work to get a DOS executable is visible.   python tools/src/link_trek.py [--jobs N]"""
+Everything in the executable comes from trek/ and Watcom's own libraries; no original executable is read.  trek/platform/dos/watcom.lnk
+gives the runtime functions the names that the game calls them by.  Prints compile failures and unresolved externals.   python tools/src/link_trek.py [--jobs N]"""
 import argparse, concurrent.futures as cf, os, pathlib, re, subprocess, sys
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools/src"))
@@ -10,7 +10,6 @@ OUT = R / "build/dos_link"
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=8); ap.add_argument("--extra", nargs="*", default=[])
-    ap.add_argument("--no-image", action="store_true", help="link without build/dos_link/orig_image.obj (tools/src/image_obj.py)")
     ap.add_argument("--no-compile", action="store_true", help="reuse the objects already in build/dos_link")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -33,16 +32,14 @@ def main():
         errs = [l for l in log.splitlines() if "Error" in l]
         print("COMPILE FAIL %s (%d errors) %s" % (s.relative_to(R), len(errs), errs[:2]))
     if srcs and not a.extra:         # wlink hangs (no CPU, no output) in the process that ran the compilers, so link from a new one
-        cmd = [sys.executable, __file__, "--no-compile"] + (["--no-image"] if a.no_image else [])
+        cmd = [sys.executable, __file__, "--no-compile"]
         sys.stdout.flush(); sys.exit(subprocess.run(cmd, stdin=subprocess.DEVNULL).returncode or bool(bad))
     lnk = OUT / "trek.lnk"
     W = vt.W
-    lines = ["system dos4g", "option stub=%s" % (W / "binb/wstub.exe"), "option map=%s" % (OUT / "trek.map"), "option caseexact", "option quiet", "option nodefaultlibs", "option undefsok", "name %s" % (OUT / "trek.exe")]
-    if not a.no_image and (OUT / "orig_image.obj").exists():      # first: its definitions win (image_obj.py --orig)
-        lines += ["file %s" % (OUT / "orig_image.obj"), "@%s" % (OUT / "aliases.lnk")]
+    lines = ["system dos4g", "option stub=%s" % (W / "binb/wstub.exe"), "option map=%s" % (OUT / "trek.map"), "option caseexact", "option quiet", "option nodefaultlibs", "option undefsok", "option stack=64k", "name %s" % (OUT / "trek.exe")]
     lines += ["file %s" % o for o in objs]
-    if not a.no_image: lines += ["alias '___wcpp_2_data_module_dtor_ref_'='__wcpp_2_mod_register_'"]     # only forces a module of plib3s in
-    if a.no_image: lines += ["library clib3s", "library plib3s", "library math387s", "library emu387"]
+    lines += ["@%s" % (R / "trek/platform/dos/watcom.lnk")]
+    lines += ["library clib3s", "library plib3s", "library math387s", "library emu387"]
     lines += ["libpath %s" % (W / "lib386/dos"), "libpath %s" % (W / "lib386")]
     lnk.write_text("\n".join(lines) + "\n")
     env = dict(os.environ, WATCOM=str(W)); env["PATH"] = str(W / "binnt") + os.pathsep + env["PATH"]
@@ -62,7 +59,7 @@ def main():
         # Watcom can append a source filename to the object path.
         obj = re.sub(r"(\.obj|\.lib)\(.*\)$", r"\1", module, flags=re.IGNORECASE)
         und.setdefault(symbol.rstrip(), set()).add(pathlib.Path(obj).stem)
-    print("compiled %d/%d, link rc=%d, undefined symbols %d" % (len(objs), len(srcs), p.returncode, len(und)))
+    print("compiled: %d objects, link rc=%d, undefined symbols %d" % (len(objs), p.returncode, len(und)))
     with open(OUT / "undefined.tsv", "w") as f:
         for k in sorted(und): f.write("%s\t%s\n" % (k, ",".join(sorted(und[k]))))
     other = [l for l in log.splitlines() if "undefined symbol" not in l and l.strip()]

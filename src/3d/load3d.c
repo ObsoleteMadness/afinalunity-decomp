@@ -219,7 +219,7 @@ void lib3d_reset(void)
     g_models = 0;
     g_lib3d_blocks = 0;
     g_textures = 0;
-    raster_reset_flag();
+    model_settings_clear();
 }
 
 /** @brief Free every loaded block, model, material file, shared texture and texture record.  @note DOS VA 0xba098 [asm]. */
@@ -842,7 +842,7 @@ void object_draw(Object3D *obj)
             break;
         }
     }
-    raster_reset_flag();
+    model_settings_clear();
 }
 
 /** @brief Renderer axes (x, -z, y) to world axes.  @note DOS VA 0xbb638 [asm]. */
@@ -1499,5 +1499,3 @@ int g_dirty_x0;
 int g_dirty_x1;
 int g_dirty_y0;
 int g_dirty;
-PolyVertex g_poly_verts[50];
-ClipVertex g_clip_verts[50];

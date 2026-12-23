@@ -44,5 +44,4 @@ int astro_estimate_warp_power(const WarpFuelState *state, int speed,
 #include "types.h"
 
 /* functions of warp */
-WarpFuelState *warp_state_init(WarpFuelState *state);
 #endif

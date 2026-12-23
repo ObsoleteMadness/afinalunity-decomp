@@ -193,7 +193,6 @@ extern int g_camera_yaw_orbit_angle;  /**< DOS 0x211334 */
 
 #define CAMERA_OVERVIEW_HEIGHT 5.0f
 
-void vec_from_angles(float *vec, float radius, int yaw, int pitch);
 
 /** @brief Takes the ship out of the battle at warp when engines, reactors and hull allow it; otherwise reports the failure.
  *  @note DOS VA 0x8ef28, 716 bytes. */

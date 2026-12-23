@@ -118,5 +118,4 @@ CounterDiff *object_find_counter(Diff *diff, int order, int slot);
 void object_read_diff_chunks(FILE *file);
 void object_write_diff(FILE *file);
 dword saveio_objects(FILE *file, int mode);
-void diff_record_phaser(Object *object);
 #endif

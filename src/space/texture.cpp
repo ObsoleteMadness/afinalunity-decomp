@@ -219,7 +219,6 @@ struct KeyState;
 
 void texture_nop(void);
 
-void vec_from_angles(float *out, float length, int yaw, int pitch);
 void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering);
 
 /** |x|, written out with x evaluated again in each branch (as the original). */
@@ -1002,7 +1001,6 @@ bool texture_ship_is_cloaked(CombatShip *ship)
 
 #define TACTICAL_DIRECTION_SCALE 10.0f
 #define TACTICAL_MINIMUM_DIRECTION 200.0
-void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 
 /** Redraws up to five tactical track points and the ship's heading marker.
@@ -1064,7 +1062,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   i = TRACK_POINTS * 2;
   body = &ship->motion;
   heading_length = body->speed * TACTICAL_DIRECTION_SCALE > TACTICAL_MINIMUM_DIRECTION ? body->speed * TACTICAL_DIRECTION_SCALE : 200.0;
-  vec_from_angles(&offset, heading_length, body->angles[0], body->angles[1]);
+  vec_from_angles(&offset.x, heading_length, body->angles[0], body->angles[1]);
   x = body->position[0] + offset.x - g_grid_previous_position.x;
   y = body->position[1] + offset.y - g_grid_previous_position.y;
   z = body->position[2] + offset.z - g_grid_previous_position.z;
@@ -1499,11 +1497,11 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   if (flight_smooth_value(&motion->speed, motion->max_speed, motion->desired_speed))
     flight_update_engine_draw(ship_address);
   travel_distance = motion->speed * elapsed;
-  vec_from_angles(&displacement, travel_distance, motion->angles[0], motion->angles[1]);
+  vec_from_angles(&displacement.x, travel_distance, motion->angles[0], motion->angles[1]);
   motion->position[0] += displacement.x;
   motion->position[1] += displacement.y;
   motion->position[2] += displacement.z;
-  vec_from_angles(&displacement, motion->speed, motion->angles[0], motion->angles[1]);
+  vec_from_angles(&displacement.x, motion->speed, motion->angles[0], motion->angles[1]);
   motion->velocity[0] = displacement.x;
   motion->velocity[1] = displacement.y;
   motion->velocity[2] = displacement.z;

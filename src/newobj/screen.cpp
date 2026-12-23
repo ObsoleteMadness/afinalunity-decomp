@@ -61,10 +61,8 @@ extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
 extern "C" int g_screen_width;               /**< DOS 0x105340 */
 extern "C" int g_screen_height;              /**< DOS 0x105344 */
 
-void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 class Sprite;
 class NewwinsWindow;
-void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
 extern signed char g_step_directions[3];                   /**< DOS 0x1683c8 -1, 0, 1 [inf] */
 
 
@@ -272,7 +270,7 @@ void load_screen(int screen, char reload)
         while (g_vmstate->lists[L_STUNNED] != 0) {
             object = (Object *)(g_vmstate->lists[L_STUNNED])->data;
             g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
-            object_unload(object);
+            object->unload();
         }
         g_vmstate->lists[L_STUNNED] = 0;
         if (g_vmstate->screens != 0) {
@@ -516,7 +514,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 member->y = y;
                 if (member->id > CREW_ID_LIMIT) {
                     member->dirty |= OBJ_DIRTY_CORE;
-                    object_record_diffs(member);
+                    member->record_diffs();
                 }
             }
             if (member->sprite == 0) {
@@ -639,7 +637,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
         object = object_find_loaded(entry->objects[i]);
         if (object != 0) {
             world = OBJECT_WORLD(object->id);
-            object_unload(object);
+            object->unload();
         } else {
             trace("Couldn't find expected object %lx\n", entry->objects[i]);
         }
@@ -651,7 +649,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
                 object->sprite->hide_sprite();
             }
         } else if (object != 0) {
-            object_unload(object);
+            object->unload();
         }
     }
 }

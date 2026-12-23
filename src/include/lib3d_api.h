@@ -25,6 +25,7 @@ void object_set_angles(Object3D *obj, int a, int b, int c);
 void palette_set(signed char *pal);
 void render_flags_set(int f);
 void screen_double(void);
+void vec_from_angles(float *out, float length, int yaw, int pitch);
 void vec_from_renderer(float *in, float *out);
 void vec_to_renderer(float *out, float *in);
 int zbuf_alloc(void);

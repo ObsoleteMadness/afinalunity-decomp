@@ -1693,7 +1693,7 @@ void transprm_sprite_obj(void)
         if (crew->phaser->health > crew->phaser->max_health) {
           crew->phaser->health = crew->phaser->max_health;
         }
-        diff_record_phaser(crew);
+        crew->diff_record_phaser();
       }
       crew->phaser->last_recovery_time = g_game_clock;
     }

@@ -9,6 +9,6 @@ void viewscr_hail(int target_id);
 char *viewscr_pick_sprite(int obj_id);
 void viewscr_refresh(void);
 void viewscr_run_transmission(int unused_target);
-void warp_state_reset(void);
+void viewscr_static_init(void);
 
 #endif

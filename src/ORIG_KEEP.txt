@@ -1,2 +1,0 @@
-# Functions that still come from the original image for the game to boot (dos_bisect.py reduce, 2026-12-22).
-# Everything else in trek/ links and boots. Remove an entry once trek's version is verified to boot.

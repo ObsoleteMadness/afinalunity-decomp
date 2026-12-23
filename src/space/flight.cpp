@@ -78,7 +78,6 @@ typedef struct FlightCombat {
   FlightShipPos *ships[16];
 } FlightCombat;
 
-void vec_from_angles(Vec3f *out, float dist, int yaw, int pitch);
 
 /** @brief Smooths a ship control/speed value over a 3-sample history and clamps it.
  *  @note [asm] DOS VA 0x8dbbf, 246 bytes. */
@@ -435,7 +434,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   {
     Vec3f warpOffset;
 
-    vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->motion.angles[0], ship->motion.angles[1]);
+    vec_from_angles(&warpOffset.x, warpDist + (warpDist >> 2), ship->motion.angles[0], ship->motion.angles[1]);
     ship->motion.position[0] += warpOffset.x;
     ship->motion.position[1] += warpOffset.y;
     ship->motion.position[2] += warpOffset.z;

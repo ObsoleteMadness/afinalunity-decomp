@@ -33,31 +33,6 @@ def base_name(sym):
         return m.group(1)
     return sym.rstrip("_") if sym.endswith("_") and not sym.startswith("_") else sym
 
-def image_publics():
-    """{symbol: VA} of the PUBDEF records of build/dos_link/orig_image.obj."""
-    p = R / "build/dos_link/orig_image.obj"; out = {}
-    if not p.exists(): return out
-    d = p.read_bytes(); i = 0; lnames = [""]; base = [None]
-    def idx(b, j): return ((b[j] & 0x7f) << 8 | b[j + 1], j + 2) if b[j] & 0x80 else (b[j], j + 1)
-    while i < len(d):
-        t = d[i]; ln = struct.unpack("<H", d[i + 1:i + 3])[0]; b = d[i + 3:i + 2 + ln]; i += 3 + ln; j = 0
-        if t == 0x96:
-            while j < len(b): lnames.append(b[j + 1:j + 1 + b[j]].decode("latin1")); j += 1 + b[j]
-        elif t in (0x98, 0x99):
-            j = 5 if t == 0x99 else 3
-            if (b[0] >> 5) == 0: j += 3
-            n = lnames[idx(b, j)[0]]; m = re.match(r"ORIG[LF](?:N_?)?([0-9A-Fa-f]{5,8})$", n)
-            base.append(CODE_END if n == "ORIGDATA" else 0xB0ACC if n == "ORIGLIB" else int(m[1], 16) if m else None)
-        if t not in (0x90, 0x91): continue
-        g, j = idx(b, j); sg, j = idx(b, j)
-        if not sg: j += 2
-        while j < len(b):
-            n = b[j]; nm = b[j + 1:j + 1 + n].decode("latin1"); j += 1 + n
-            o = struct.unpack("<I" if t == 0x91 else "<H", b[j:j + (4 if t == 0x91 else 2)])[0]; j += 4 if t == 0x91 else 2
-            _, j = idx(b, j)
-            if base[sg] is not None: out[nm] = base[sg] + o
-    return out
-
 class Names:
     """name -> VA for functions and globals."""
     def __init__(self):
@@ -98,11 +73,10 @@ class Names:
             q = l.split("\t")
             if len(q) > 2 and q[2].startswith("__") and int(q[0], 16) >= RT_LO:
                 self.helpers.add(int(q[0], 16))
-        self.alias = {}                             # linker aliases (ctors, dtors, operators, renamed types): build/dos_link/aliases.lnk
-        p = R / "build/dos_link/aliases.lnk"
+        self.alias = {}                             # linker aliases (ctors, dtors, operators, renamed types): trek/platform/dos/watcom.lnk
+        p = R / "trek/platform/dos/watcom.lnk"
         if p.exists():
             self.alias = dict(re.findall(r"^alias '(.+?)'='(.+?)'\s*$", p.read_text("latin1"), re.M))
-        self.image = image_publics()                # symbols that the linker takes from the original image: exact addresses
         self.gstart = []
         for l in (R / "build/dos/globals_ghidra.tsv").read_text("utf-8").splitlines():
             q = l.split("\t")
@@ -112,12 +86,10 @@ class Names:
         self.gstart.sort()
 
     def va(self, sym):
-        if sym in self.image: return self.image[sym]
         for _ in range(4):
             if sym not in self.alias: break
             sym = self.alias[sym]
-            if sym in self.image: return self.image[sym]
-        if re.match(r"W\?\$(?:nw|nwn)", sym): sym = "util_alloc_zeroed"
+            if re.match(r"W\?\$(?:nw|nwn)", sym): sym = "util_alloc_zeroed"
         n = base_name(sym)
         m = re.fullmatch(r"(?:runtime|FUN|DAT)_0*([0-9a-f]{5,8})", n)
         if m:                                      # the address is in the name (src/labels.tsv reuses some of these for other functions)

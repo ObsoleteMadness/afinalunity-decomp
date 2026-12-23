@@ -66,7 +66,7 @@
 void astgrid_project(AstroPoint p,ScreenPoint &out);
 /** Projects a grid point to the screen and returns depth (astgrid.cpp). DOS 0x5402d. */
 void astgrid_project_with_depth(AstroPoint p,ScreenPoint &out,float &depth);
-long universe_sector_of(AstroPoint p);   /**< DOS 0x5e609: the sector index of a galaxy position */
+int universe_sector_of(AstroPoint p);   /**< DOS 0x5e609: the sector index of a galaxy position */
 #define g_ast ((AstroStat *)g_ast_stat)   /**< DOS 0x210764: ast_stat.dat */
 #include "resmgr.h"
 #include "sprite.h"
@@ -3301,6 +3301,7 @@ struct SectorProjection {
 };
 
 extern char ScreenPoint_typesig;
+#pragma aux ScreenPoint_typesig "W?$Wts0fn$ScreenPoint$$$nx[]uc"
 
 /* Construct the 4-byte screen points using the original Watcom type record. */
 extern "C" void *construct_sector_screen_points(void *array, int count, const void *type);
@@ -5208,7 +5209,9 @@ bool astro_at_location(int x,int y,int z)
 /* ---- Inline/COMDAT tail helpers emitted at the end of astro.cpp (DOS 0x50900-0x50b0c) ---- */
 
 int ScreenPoint_array_destroy(void *points, int count, void *type);
+#pragma aux crt_wcpp_2_dtor_array "__wcpp_2_dtor_array_"
 extern char ScreenPoint_typesig;
+#pragma aux ScreenPoint_typesig "W?$Wts0fn$ScreenPoint$$$nx[]uc"
 
 /** @brief Array-destructor thunk for ScreenPoint[8] (passes count=8 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
@@ -5415,4 +5418,3 @@ int g_ast_stat_script;
 AstroStat *g_ast_stat;
 long g_speed_click;
 AstroPoint g_ship_pos;
-WarpFuelState g_warp_state;

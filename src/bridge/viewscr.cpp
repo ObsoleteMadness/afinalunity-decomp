@@ -165,12 +165,8 @@ void viewscr_hail(int target_id)
   }
 }
 
-/** @brief Gives the ship full power and fuel.
- *  @note [asm] DOS VA 0x638a8, 31 bytes. */
-void warp_state_reset(void)
-{
-  warp_state_init(&g_warp_state);
-}
+/** The ship's drive: power, fuel and course.  The module's start-up code (DOS VA 0x638a8, 31 bytes) constructs it.  DOS 0x210980 */
+WarpFuelState g_warp_state;
 
 /** @brief Refresh the astrogation viewscreen state.
  *  @note [asm] DOS VA 0x638c7, 22 bytes. */

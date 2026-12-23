@@ -44,7 +44,6 @@ struct ListNode;
 
 class Sprite;
 Sprite *sprite_init(int *storage, int data, int flags);
-Sprite *sprite_destroy(int sprite, int flags);
 class NewwinsWindow;
 
 
@@ -233,7 +232,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
             beam->target->set_animation(beam->animation);
             beam->target->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
             if (beam->overlay)
-                util_free(sprite_destroy((int)beam->overlay, 0));  // closer to the original than `delete`
+                delete beam->overlay;
             util_free(beam->original_bitmap);
             util_free(beam->work_bitmap);
         }

@@ -164,7 +164,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosDIGIHandleVDS
                 PUBLIC  _sosDIGIInitForWindows
                 PUBLIC  _sosDIGIUnInitForWindows
-                PUBLIC  sosDetDRVEnvStringInit
+                PUBLIC  _sosDetDRVEnvStringInit
                 PUBLIC  _sosDetDRVGetEnvString
                 PUBLIC  _sosDetDRVSetEnvString
                 PUBLIC  _sosDRVSetupCallFunctions
@@ -935,8 +935,8 @@ Lc49d6:         pop     es
                 pop     ebp
                 ret
 
-;; sosDetDRVEnvStringInit  (DOS VA 0xc49e1, 63 bytes)
-sosDetDRVEnvStringInit: push    ebp
+;; _sosDetDRVEnvStringInit  (DOS VA 0xc49e1, 63 bytes)
+_sosDetDRVEnvStringInit: push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi

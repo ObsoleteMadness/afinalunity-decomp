@@ -1,17 +1,14 @@
 """Build the ./trek tree with Watcom (10.0a) into a DOS executable and launch it under DOSBox.
 
 Pipeline (all steps reuse tools/src, so flags/compilers match verify_trek.py):
-  1. tools/src/link_trek.py            compile every trek/ source, link build/dos_link/trek.exe
-  2. tools/src/image_obj.py            (default on) emit orig_image.obj: original data + not-yet-recovered code
-  3. tools/src/link_trek.py            relink with that object (skip with --no-image)
-  4. stage build/dos_run/              copy the original install (STTNGINS) + trek.exe + DOS/4GW
-  5. launch DOSBox(-X)                 mount build/dos_run as C:, original/stunity/cd as D:, run TREK.EXE
+  1. tools/src/link_trek.py            compile every trek/ source, link build/dos_link/trek.exe with Watcom's libraries
+  2. stage build/dos_run/              copy the original install (STTNGINS) + trek.exe + DOS/4GW
+  3. launch DOSBox(-X)                 mount build/dos_run as C:, original/stunity/cd as D:, run TREK.EXE
 
 Usage:
     python tools/build_trek_dos.py                # build + run
     python tools/build_trek_dos.py --build-only   # build + stage, no emulator
     python tools/build_trek_dos.py --run-only     # skip compile, stage + launch the last build
-    python tools/build_trek_dos.py --no-image     # link trek/ code only (will not run; checks the link)
     python tools/build_trek_dos.py --dosbox C:/DOSBox-X/dosbox-x.exe --cycles max
 
 DOSBox is located via --dosbox, $DOSBOX, tools/local_paths.json ("dosbox"), PATH, then common install folders.
@@ -50,18 +47,13 @@ def run(cmd, **kw):
     return subprocess.run([str(c) for c in cmd], cwd=R, **kw)
 
 
-def build(use_image):
+def build():
     """Compile + link; returns True when build/dos_link/trek.exe exists afterwards."""
     OUT.mkdir(parents=True, exist_ok=True)
     for stale in OUT.glob("trek_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
         stale.unlink()
-    if run([PY, "tools/src/link_trek.py", "--no-image"]).returncode not in (0, 1):
+    if run([PY, "tools/src/link_trek.py"]).returncode not in (0, 1):
         return False
-    if use_image:
-        if run([PY, "tools/src/image_obj.py"]).returncode != 0:
-            print("image_obj.py failed: the executable would lack the original data segment", file=sys.stderr)
-            return False
-        run([PY, "tools/src/link_trek.py", "--no-compile"])
     exe = OUT / "trek.exe"
     if not exe.is_file():
         print("link produced no trek.exe: see build/dos_link/link.log and undefined.tsv", file=sys.stderr)
@@ -181,7 +173,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build-only", action="store_true", help="build and stage, do not launch DOSBox")
     ap.add_argument("--run-only", action="store_true", help="skip the build; stage and launch the last build")
-    ap.add_argument("--no-image", action="store_true", help="skip image_obj.py (link trek/ code only)")
     ap.add_argument("--dosbox", help="path to dosbox / dosbox-x")
     ap.add_argument("--cycles", default="max", help="DOSBox cycles setting (default: max)")
     ap.add_argument("--exe", default="TREK.EXE", help="executable to run in the staged dir (e.g. STTNG.EXE for the original)")
@@ -193,7 +184,7 @@ def main():
         import check_globals
         if check_globals.main():
             sys.exit("two original variables share a name (above): they would share storage, rename one")
-        if not build(not a.no_image):
+        if not build():
             return 1
     if not (OUT / "trek.exe").is_file() and a.exe.upper() == "TREK.EXE":
         sys.exit("no build/dos_link/trek.exe: run without --run-only first")

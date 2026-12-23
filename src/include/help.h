@@ -25,10 +25,10 @@ void help_save_options(void);
 void help_setup_viewport(void);
 int key_to_binding_slot(int key);
 extern "C" {
-void help_fatal_exit(void);
+extern "C" void help_fatal_exit(void);
 void help_format_float(char *out,char *format,float value);
 void help_format_int(char *out,char *format,int value);
-void help_format_string(char *out,char *format,char *text);
+extern "C" void help_format_string(char *out,char *format,char *text);
 }
 
 #endif

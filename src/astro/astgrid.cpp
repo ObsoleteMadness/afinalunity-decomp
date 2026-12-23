@@ -82,6 +82,8 @@ extern ScreenPoint g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 int ScreenPoint_array_destroy(void *points, int count, void *type);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
+#pragma aux ScreenPoint_typesig "W?$Wts0fn$ScreenPoint$$$nx[]uc"
+#pragma aux crt_wcpp_2_dtor_array "__wcpp_2_dtor_array_"
 
 void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2);
 void astgrid_draw_galaxy_bound_faces(char draw_far_faces);
@@ -121,10 +123,11 @@ struct GridSurfaceState {
 
 /** The faces of the grid box to draw. */
 struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
+#define GRID_PLANES(flags) ((GridPlanes *)&flags)
 
 /** @brief Projects grid lines on the selected XY, XZ, and YZ faces.
  *  @note DOS VA 0x52454, 2473 bytes. */
-void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_cells, short z_cells,
+void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_cells, short z_cells,
                                      short cell_size, AstroPoint origin, ClipRect *clip_rect)
 {
   void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
@@ -248,15 +251,15 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
 
   astgrid_renderpoints_transformed_buffer(point_count, world_points, screen_points);
   screen_set_clip(clip_rect);
-  if (planes.xy) {
+  if (GRID_PLANES(planes)->xy) {
     DRAW_CUBE_FACE_LINES(yz_begin, yz_y_lines);
     DRAW_CUBE_FACE_LINES(yz_y_lines, xz_begin);
   }
-  if (planes.yz) {
+  if (GRID_PLANES(planes)->yz) {
     DRAW_CUBE_FACE_LINES(xy_begin, xy_y_lines);
     DRAW_CUBE_FACE_LINES(xy_y_lines, yz_begin);
   }
-  if (planes.xz) {
+  if (GRID_PLANES(planes)->xz) {
     DRAW_CUBE_FACE_LINES(xz_begin, xz_z_lines);
     DRAW_CUBE_FACE_LINES(xz_z_lines, xz_end);
   }
@@ -534,35 +537,35 @@ void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, S
 
 /** @brief Rotates one world point and projects it onto the astrogation display.
  *  @note [asm] DOS VA 0x53f9c, 145 bytes. */
-void astgrid_project(int world_x, int world_y, int world_z, ScreenPoint *screen_point)
+void astgrid_project(AstroPoint world, ScreenPoint &screen_point)
 {
   Vec3f rotated;
   float view[3];
   int scale;
 
   scale = VIEW_UNITS;
-  view[0] = ((short)world_x - (int)g_astgrid_origin.x) * scale;
-  view[1] = ((int)g_astgrid_origin.y - (short)world_y) * scale;
-  view[2] = ((short)world_z - (int)g_astgrid_origin.z) * scale;
+  view[0] = ((short)world.x - (int)g_astgrid_origin.x) * scale;
+  view[1] = ((int)g_astgrid_origin.y - (short)world.y) * scale;
+  view[2] = ((short)world.z - (int)g_astgrid_origin.z) * scale;
   fractal_vec_mul_matrix(&rotated.x, view, g_astgrid_view_matrix);
-  astgrid_project_rotated_points(1, &rotated, screen_point);
+  astgrid_project_rotated_points(1, &rotated, &screen_point);
 }
 
 /** @brief Projects a world point and also returns its rotated depth.
  *  @note [asm] DOS VA 0x5402d, 145 bytes. */
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoint *screen_point, float *depth)
+void astgrid_project_with_depth(AstroPoint world, ScreenPoint &screen_point, float &depth)
 {
   Vec3f rotated;
   float view[3];
   int scale;
 
   scale = VIEW_UNITS;
-  view[0] = (world_x - (int)g_astgrid_origin.x) * scale;
-  view[1] = ((int)g_astgrid_origin.y - world_y) * scale;
-  view[2] = (world_z - (int)g_astgrid_origin.z) * scale;
+  view[0] = (world.x - (int)g_astgrid_origin.x) * scale;
+  view[1] = ((int)g_astgrid_origin.y - world.y) * scale;
+  view[2] = (world.z - (int)g_astgrid_origin.z) * scale;
   fractal_vec_mul_matrix(&rotated.x, view, g_astgrid_view_matrix);
-  *depth = rotated.z;
-  astgrid_project_rotated_points(1, &rotated, screen_point);
+  depth = rotated.z;
+  astgrid_project_rotated_points(1, &rotated, &screen_point);
 }
 
 #define ASTGRID_FOCAL_SCALE 80.0f   /**< 80.0, multiplies the focal constant 32.0 in the projection */

@@ -127,6 +127,9 @@ extern int g_render_flags;              /**< DOS 0x236980: renderer option bits 
 extern SharedTexture *g_shared_textures;    /**< DOS 0x236998: textures shared by materials, newest first */
 
 /* the game's glue, trek/3d/sttng3d.cpp and the debug monitor */
+#ifdef __cplusplus
+extern "C" {
+#endif
 void sttng3d_debug_enter_stub(void);                            /**< DOS 0x9a767 */
 void sttng3d_mono_print_wrapper(const char *s);      /**< DOS 0x9a744 */
 int bios_key_wait(void);                             /**< DOS 0x9a660 */
@@ -136,6 +139,9 @@ void help_format_string(char *buf, char *fmt, char *arg);    /**< DOS 0x9a5b8: s
 unsigned sttng3d_read(void *dest, unsigned count);   /**< DOS 0x9a9ce */
 unsigned sttng3d_getc(void);                         /**< DOS 0x9a950: next byte of the open file, 0xffffffff at its end */
 void *sttng3d_alloc(unsigned size);                  /**< DOS 0x9a789 */
+#ifdef __cplusplus
+}
+#endif
 /** @brief A light [asm: light_add_dir, lights_to_object]. */
 typedef struct Light {
     int directional;        /**< +0x00: 1 directional, 0 a point light */
@@ -175,7 +181,7 @@ int texture_share(char *path, Material *m);          /**< DOS 0xbb2b8 */
 void bitmap_free(Bitmap *bm);                        /**< DOS 0xbb430 */
 void shared_texture_add(Bitmap *bm, char *path);     /**< DOS 0xbb384 */
 
-void raster_reset_flag(void);                              /**< DOS 0xc8670 */
+void model_settings_clear(void);                           /**< DOS 0xc8670 */
 int sphere_is_visible(float *pos, float *centre);          /**< DOS 0xc86c0: visibility test [inf] */
 void vertex_project(ScreenVertex *v);                   /**< DOS 0xc87b8: project [inf] */
 void model_draw(Model *m, int flags);                /**< DOS 0xbb7ec */
@@ -205,7 +211,7 @@ int sttng3d_compare_names(char *a, char *b);                 /**< DOS 0x9ab62: s
 unsigned sttng3d_seek(unsigned offset, unsigned whence);    /**< DOS 0x9aae3 */
 void help_format_float(char *buf, char *fmt, float arg);    /**< DOS 0x9a5dd: sprintf with one float argument */
 void help_format_int(char *buf, char *fmt, int arg);      /**< DOS 0x9a607: sprintf with one int argument */
-void model_commands_run(void **blocks, int flag);           /**< DOS 0xc7d84 */
+void model_commands_run(void **blocks, int draw);           /**< DOS 0xc7d84 */
 
 /** @brief memset as an inline `rep stosd` / `rep stosb` sequence, the form in model_load [asm 0xba93f]; Watcom 10.0a's
  *  own memset intrinsic (`#pragma intrinsic(memset)`) is a `rep stosw` sequence instead. */
@@ -286,6 +292,7 @@ enum FillKind {
     FILL_FLAT = 0, FILL_TEXTURE_LIGHT_FADE = 1, FILL_TEXTURE2_LIGHT_FADE = 2, FILL_SMOOTH_FADE = 3, FILL_VERTEX_LIGHTS = 4,
     FILL_TEXTURE_LIGHT = 5, FILL_TEXTURE2_LIGHT = 6, FILL_SMOOTH = 7, FILL_TEXTURE_FADE = 8, FILL_TEXTURE2_FADE = 9, FILL_TEXTURE = 10, FILL_TEXTURE2 = 11
 };
+enum { FILL_KIND_MASK = 0x1f };
 /** The shading a material asks for; part_draw turns it into a FillKind. */
 enum ShadeKind { SHADE_FLAT = 0, SHADE_TEXTURE = 1, SHADE_TEXTURE2 = 2, SHADE_SMOOTH = 3, SHADE_VERTEX_LIGHTS = 4 };
 /** ModelPoly::type.  Type 1 is accepted by model_draw but part_cull shows nothing of it [inf: points]. */
@@ -307,7 +314,7 @@ typedef struct TexStep {
 typedef struct FillState {
     int untouched_at_start;   /**< +0x00 */
     void *src;              /**< +0x04: texture bitmap or colour source */
-    int mode;               /**< +0x08: bits 0-4 the shading, 0x20 depth-shaded, 0x40 set by 0xbd12c */
+    int mode;               /**< +0x08: bits 0-4 the shading, 0x20 blended with the picture, 0x40 the middle vertex is on the right */
     int dy;                 /**< +0x0c */
     int dy2;                /**< +0x10 */
     int x0;                 /**< +0x14: left edge x, 16.16 */
@@ -344,6 +351,8 @@ typedef struct FillState {
     TexStep v_e2;           /**< +0xdc */
     char *tex_top;          /**< +0xe8: texel at the top vertex */
     char *tex_mid;          /**< +0xec: at the middle vertex */
+    unsigned short *screen_shades;  /**< +0xf0: blending: 5:5:5 colour of what is on the screen, weakened */
+    unsigned short *fill_shades;    /**< +0xf4: and of the new colour */
 } FillState;
 
 extern FillState g_fill;                /**< DOS 0x236e14 */

@@ -8,13 +8,13 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1764/1832 | 90.3% | 99.4% | 99.7% |
-| runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 330/1129 | 29.2% | 32.3% | 35.7% |
+| runtime library | 1129 | 213186 | 583/1129 (51.6%) | 78.4% | 335/1129 | 29.5% | 32.4% | 49.8% |
 
 ## By module (game code), worst first
 
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 71.2% |
+| energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 65.2% |
 | sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 85.1% | 93.0% |
 | dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.2% |
 | menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 13/14 | 77.0% | 100.0% | 99.4% |
@@ -90,8 +90,8 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 
 | address | function | source | original bytes | similarity |
 |---|---|---|---:|---:|
+| `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 65.24% |
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 53.41% |
-| `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 71.20% |
 | `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.49% |
 | `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 86.60% |
 | `0x162b0` | `zip_add_file` | [lib/dounzip.cpp](lib/dounzip.cpp) | 188 | 70.51% |

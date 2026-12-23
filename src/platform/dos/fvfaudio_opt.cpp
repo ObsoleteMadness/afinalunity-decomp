@@ -673,7 +673,7 @@ void __far __pascal fvf_audio_callback(void)
 
 /** @brief Allocate zeroed, DPMI-locked memory; the size is kept in front of the block for fvf_locked_free.
  *  @note [asm] DOS VA 0x178b8, 51 bytes. */
-void *fvf_locked_alloc(int bytes)
+extern "C" void *fvf_locked_alloc(long bytes, int)
 {
     int *block = (int *)mem_alloc(bytes + 4, "fvf", "..\\lib\\fvfaudio.cpp", 0x360);
 
@@ -684,7 +684,7 @@ void *fvf_locked_alloc(int bytes)
 
 /** @brief Unlock and free a block of fvf_locked_alloc.
  *  @note [asm] DOS VA 0x178ec, 41 bytes. */
-void fvf_locked_free(void *data)
+extern "C" void fvf_locked_free(void *data)
 {
     int *block = (int *)data - 1;
 

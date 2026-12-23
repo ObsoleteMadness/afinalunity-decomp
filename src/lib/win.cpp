@@ -103,7 +103,7 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
     mono_message("ERROR: Target is already dead."); \
   }
 char *mono_pool_alloc(unsigned size);
-void load_world(int world,char keep);
+bool load_world(int world, char reload);
 MonoWindow *mono_window_at_pointer(void);
 /** Frame characters of dialogs and of other windows. [data] DOS 0x103374, 0x103388. */
 extern MonoFrameChars g_double_frame;  /**< DOS 0x103374 */
@@ -140,16 +140,16 @@ extern char *g_mono_status_cell;  /**< DOS 0x20fc50 */
 extern MonoTemplate g_window_template[];  /**< DOS 0x1034bc */
 extern MonoTemplate g_field_template[];  /**< DOS 0x103504 */
 
-int crt_sprintf(char *text, const char *format, ...);
+extern "C" int crt_sprintf(char *text, const char *format, ...);
 /** Size of a block of the debug windows' own memory pool. */
 #define MONO_POOL_BYTES 0x400
 /** Characters in a line of a message box. */
 #define MESSAGE_WIDTH 30
 
-FILE *crt_fopen(const char *path, const char *mode);
-int crt_fclose(FILE *file);
-char *crt_fgets(char *line, int size, FILE *file);
-int crt_atoi(const char *text);
+extern "C" FILE *crt_fopen(const char *path, const char *mode);
+extern "C" int crt_fclose(FILE *file);
+extern "C" char *crt_fgets(char *line, int size, FILE *file);
+extern "C" int crt_atoi(const char *text);
 extern "C" int getch(void); /**< DOS 0xb6fd1 (clib3s.lib): DOS int 21h/AH=08h read char without echo */
 void mono_debug_shutdown(void);
 void mono_draw_background(void);
@@ -168,11 +168,11 @@ void dbgmenu_combat_target_kill(void);
 void dbgmenu_combat_enterprise_table(void);
 void dbgmenu_combat_enterprise_stun(void);
 
-int crt_fprintf(FILE *file, const char *format, ...);
-int crt_sscanf(const char *text, const char *format, ...);
-double crt_atof(const char *text);
-int crt_outp(int port, int value);
-int crt_inp(int port);
+extern "C" int crt_fprintf(FILE *file, const char *format, ...);
+extern "C" int crt_sscanf(const char *text, const char *format, ...);
+extern "C" double crt_atof(const char *text);
+extern "C" int crt_outp(int port, int value);
+extern "C" int crt_inp(int port);
 void mono_debug_init(void);
 void mono_redraw_all(void);
 byte mono_menu_modal_loop(void);

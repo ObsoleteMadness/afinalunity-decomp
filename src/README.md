@@ -16,14 +16,14 @@ Byte-identical to the original `STTNG.OVL`, counted by whole functions:
 | Code | Watcom 10.0a as released: bytes | functions | 10.0a with one byte changed: bytes | functions |
 |---|---:|---:|---:|---:|
 | **Game code** | 587,113 / 650,490 (90.3%) | 1,764 / 1,832 (96.3%) | 620,596 / 650,490 (95.4%) | 1,805 / 1,832 (98.5%) |
-| Library code | 65,868 / 86,476 (76.2%) | 373 / 420 (88.8%) | 65,868 / 86,476 (76.2%) | 373 / 420 (88.8%) |
-| Total | 652,981 / 736,966 (88.6%) | 2,137 / 2,252 (94.9%) | 686,464 / 736,966 (93.1%) | 2,178 / 2,252 (96.7%) |
+| Library code | 66,413 / 174,524 (38.1%) | 378 / 640 (59.1%) | 66,413 / 174,524 (38.1%) | 378 / 640 (59.1%) |
+| Total | 653,526 / 825,014 (79.2%) | 2,142 / 2,472 (86.7%) | 687,009 / 825,014 (83.3%) | 2,183 / 2,472 (88.3%) |
 
 - **Game code** is the figure that matters for behaving like the original, bugs included.
 - **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.
 - The changed byte is our reconstruction of a later 10.0 patch level, not a Watcom release (`tools/src/watcom_neg.py`).
-- Assembly modules are included: 163 game functions (17,906 bytes) and 114 library functions (24,493 bytes). They are written out from the original's code, so they match by construction.
-- Not counted: the Watcom C runtime, about 760 functions (133,120 bytes), which is linked from the compiler's own libraries.
+- Assembly modules are included: 163 game functions (17,906 bytes) and 116 library functions (24,724 bytes). They are written out from the original's code, so they match by construction.
+- Not counted: the Watcom C runtime, about 540 functions (45,072 bytes), which is linked from the compiler's own libraries.
 <!-- /match-figures -->
 
 The target is 100% normalized byte matches for game code. Library code may use a different Watcom release

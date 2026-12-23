@@ -32,7 +32,7 @@ extern char *g_3d_next;            /**< 0x2114d0: next unread byte in the buffer
 extern int   g_3d_left;            /**< 0x2114d4: unread bytes left in the buffer */
 
 /** @brief Prints a message line to the debug monitor.  [dec] 0x9a744 */
-void sttng3d_mono_print_wrapper(int message)
+void sttng3d_mono_print_wrapper(const char *message)
 {
   mono_print("%s\n", message);
   return;
@@ -80,7 +80,7 @@ int sttng3d_open(char *path, char *mode)
     name++;
   }
   if (g_3d_handle >= 0 || mode == 0) {
-    sttng3d_mono_print_wrapper((int)"File handle has already been used!\n");
+    sttng3d_mono_print_wrapper("File handle has already been used!\n");
     return 0;
   }
   g_3d_handle = resmgr_stream_open(name, &size);

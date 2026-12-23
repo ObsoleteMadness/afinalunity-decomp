@@ -5,7 +5,6 @@
 #include "types.h"
 
 void boot_legal_pump(int unused);
-void boot_main(int argc, int argv);
 void boot_sequence(void);
 void main_loop(void);
 int shiploop_default_body(void);

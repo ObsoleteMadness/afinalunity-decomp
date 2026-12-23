@@ -6,7 +6,7 @@
 
 int bios_key_poll(void);
 extern "C" {
-int bios_key_wait(void);
+extern "C" int bios_key_wait(void);
 }
 
 #endif

@@ -1376,16 +1376,16 @@ short universe_sector_music(short sector)
 
 /** The sector index of a galaxy position (cells of 20 units).
  *  @note DOS VA 0x5e609 [asm]. */
-int universe_sector_of(int x, int y, int z)
+int universe_sector_of(AstroPoint position)
 {
   int index;
   int cx;
   int cy;
   int cz;
 
-  cx = x / 0x14;
-  cy = y / 0x14;
-  cz = z / SECTOR_UNITS;
+  cx = position.x / 0x14;
+  cy = position.y / 0x14;
+  cz = position.z / SECTOR_UNITS;
   index = universe_sector_index(cx, cy, cz);
   return index;
 }

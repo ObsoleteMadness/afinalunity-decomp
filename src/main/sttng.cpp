@@ -1,5 +1,5 @@
 /** @file sttng.cpp
- *  @brief main\sttng.cpp: start-up and shut-down of the game (called from boot_main in shiploop.cpp).
+ *  @brief main\sttng.cpp: start-up and shut-down of the game (called from main in shiploop.cpp).
  *
  *  DOS STTNG.OVL 0x13c99-0x142e7.  `startup_init` brings up the debug monitor, config, the resource archive STTNG.ZIP, the timer, the VESA
  *  driver and the mouse, shows the legal screen, creates the engineering, space-combat and ship-unit environments and the VM state, and

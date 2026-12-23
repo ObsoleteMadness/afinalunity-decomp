@@ -297,6 +297,26 @@ int angle_atan2(float y, float x)
     return r;
 }
 
+/** @brief A vector of a length in a direction.
+ *  @param out x, y and height
+ *  @param length how long
+ *  @param yaw heading, 14-bit angle
+ *  @param pitch elevation
+ *  @note DOS VA 0xb8190 [asm]. */
+void vec_from_angles(float *out, float length, int yaw, int pitch)
+{
+    double reach;
+    float yaw_sin, yaw_cos, pitch_cos, pitch_sin;
+
+    sin_cos(&yaw_sin, &yaw_cos, yaw);
+    sin_cos(&pitch_sin, &pitch_cos, pitch);
+    reach = length;
+    out[2] = pitch_sin * reach;
+    reach *= pitch_cos;
+    out[0] = yaw_sin * reach;
+    out[1] = yaw_cos * reach;
+}
+
 /** @brief Distance between two points.  @note DOS VA 0xb81ec [asm]. */
 float vec_distance(float *a, float *b)
 {

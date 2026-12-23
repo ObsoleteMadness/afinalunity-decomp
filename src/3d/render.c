@@ -11,8 +11,6 @@
 extern unsigned short g_shade_tables[64][256];           /**< DOS 0x245f84: 64 colour tables of 0x200 bytes, by depth shade */
 extern char *g_shade_near;              /**< DOS 0x236f14: the table for the polygon's shade */
 extern char *g_shade_far;               /**< DOS 0x236f10: the table for 0x40 minus it */
-extern char *g_shade_near2;             /**< DOS 0x236f04: copy of g_shade_near for the span code */
-extern char *g_shade_far2;              /**< DOS 0x236f08 */
 extern PolyVertex *g_tri_top;             /**< DOS 0x236f2c: the triangle being filled; tri_setup sorts it top first */
 extern PolyVertex *g_tri_middle;             /**< DOS 0x236f28 */
 extern PolyVertex *g_tri_bottom;             /**< DOS 0x236f24 */
@@ -445,9 +443,9 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
     first = v;
     g_fill.mode = mode;
     g_fill.src = src;
-    g_shade_far2 = g_shade_far;
+    g_fill.fill_shades = (unsigned short *)g_shade_far;
     v++;
-    g_shade_near2 = g_shade_near;
+    g_fill.screen_shades = (unsigned short *)g_shade_near;
     do {
         g_tri_middle = v;
         v++;
@@ -489,9 +487,9 @@ void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
     v++;
     g_fill.mode = mode;
     g_fill.src = src;
-    g_shade_far2 = g_shade_far;
+    g_fill.screen_shades = (unsigned short *)g_shade_near;
     n -= 3;
-    g_shade_near2 = g_shade_near;
+    g_fill.fill_shades = (unsigned short *)g_shade_far;
     do {
         g_tri_middle = v;
         v++;
@@ -518,8 +516,6 @@ int g_zbuf_external;
 int g_triangles_drawn;
 char g_line_flags[1024];
 FillState g_fill;
-char *g_shade_near2;
-char *g_shade_far2;
 void *g_zbuf_cur;
 char *g_shade_far;
 char *g_shade_near;

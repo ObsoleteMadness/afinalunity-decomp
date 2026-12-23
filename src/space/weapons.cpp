@@ -192,7 +192,6 @@ extern FloatTriple g_phaser_bank_h_primary[];  /**< DOS 0x167abc */
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
 extern FloatTriple g_phaser_bank_h_secondary[];  /**< DOS 0x167a74 */
 
-void vec_from_angles(float *out, float radius, int yaw, int pitch);
 
 
 extern float g_star_field_half_x;   /**< DOS 0x167748: 960, half the sky width */

@@ -32,7 +32,6 @@ class T3DANIM;
 struct AnimTexture;
 struct Object3D;
 struct CombatShip;
-void  vec_from_angles(float *out, float a, unsigned b, unsigned c);
 
 /** @brief Creates the shield bubble on @p ship for side @p side when none is showing.  [dec] 0x93642
  *  @param ship the Ship3D; @param pos the hit position; @param side the shield side index. */

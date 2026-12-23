@@ -113,7 +113,7 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   fvf_restore_ds:NEAR
+                EXTRN   __GETDS:NEAR
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
@@ -162,7 +162,7 @@ _sosDIGITimer_Start: ret
 ;; _sosTIMERDRVInterrupt  (DOS VA 0xc6871, 114 bytes)
 ;; [dec]
 _sosTIMERDRVInterrupt: push    ds
-                call    fvf_restore_ds
+                call    __GETDS
                 cmp     word ptr [_sosTIMERDRVBusy], 1
                 pop     ds
                 je      short Lc68dc
@@ -179,7 +179,7 @@ _sosTIMERDRVInterrupt: push    ds
                 mov     dx, 20h
                 mov     al, 20h
                 out     dx, al
-                call    fvf_restore_ds
+                call    __GETDS
                 push    ds
                 pop     es
                 mov     word ptr [_sosTIMERDRVBusy], 1

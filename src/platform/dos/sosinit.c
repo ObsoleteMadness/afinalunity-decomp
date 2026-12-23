@@ -19,14 +19,14 @@ WORD sosDIGILockMemory(VOID)
     sosDRVLockMemory((DWORD)sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
     sosDRVLockMemory((DWORD)sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
     sosDRVLockMemory((DWORD)sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
-    sosDRVLockMemory((DWORD)sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
-    sosDRVLockMemory((DWORD)sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
-    sosDRVLockMemory((DWORD)sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);
-    sosDRVLockMemory((DWORD)sosDIGITmr_Start, (DWORD)sosDIGITmr_End - (DWORD)sosDIGITmr_Start);
-    sosDRVLockMemory((DWORD)sosDIGICntl_Start, (DWORD)sosDIGICntl_End - (DWORD)sosDIGICntl_Start);
-    sosDRVLockMemory((DWORD)sosDIGIDetec_Start, (DWORD)sosDIGIDetec_End - (DWORD)sosDIGIDetec_Start);
-    sosDRVLockMemory((DWORD)sosDIGITimer_Start, (DWORD)sosDIGITimer_End - (DWORD)sosDIGITimer_Start);
-    sosDRVLockMemory((DWORD)sosDIGIDrv_Start, (DWORD)sosDIGIDrv_End - (DWORD)sosDIGIDrv_Start);
+    sosDRVLockMemory(sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
+    sosDRVLockMemory(sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
+    sosDRVLockMemory(sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);
+    sosDRVLockMemory(sosDIGITmr_Start, (DWORD)sosDIGITmr_End - (DWORD)sosDIGITmr_Start);
+    sosDRVLockMemory(sosDIGICntl_Start, (DWORD)sosDIGICntl_End - (DWORD)sosDIGICntl_Start);
+    sosDRVLockMemory(sosDIGIDetec_Start, (DWORD)sosDIGIDetec_End - (DWORD)sosDIGIDetec_Start);
+    sosDRVLockMemory(sosDIGITimer_Start, (DWORD)sosDIGITimer_End - (DWORD)sosDIGITimer_Start);
+    sosDRVLockMemory(sosDIGIDrv_Start, (DWORD)sosDIGIDrv_End - (DWORD)sosDIGIDrv_Start);
     sosDRVLockMemory((DWORD)&_sosDIGIData_Start, (DWORD)&_sosDIGIData_End - (DWORD)&_sosDIGIData_Start);
     sosDRVLockMemory((DWORD)&_sosDIGIData1_Start, (DWORD)&_sosDIGIData1_End - (DWORD)&_sosDIGIData1_Start);
 }
@@ -39,14 +39,14 @@ WORD sosDIGIUnLockMemory(VOID)
     sosDRVUnLockMemory((DWORD)sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
     sosDRVUnLockMemory((DWORD)sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
     sosDRVUnLockMemory((DWORD)sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGITmr_Start, (DWORD)sosDIGITmr_End - (DWORD)sosDIGITmr_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGICntl_Start, (DWORD)sosDIGICntl_End - (DWORD)sosDIGICntl_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIDetec_Start, (DWORD)sosDIGIDetec_End - (DWORD)sosDIGIDetec_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGITimer_Start, (DWORD)sosDIGITimer_End - (DWORD)sosDIGITimer_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIDrv_Start, (DWORD)sosDIGIDrv_End - (DWORD)sosDIGIDrv_Start);
+    sosDRVUnLockMemory(sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
+    sosDRVUnLockMemory(sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
+    sosDRVUnLockMemory(sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);
+    sosDRVUnLockMemory(sosDIGITmr_Start, (DWORD)sosDIGITmr_End - (DWORD)sosDIGITmr_Start);
+    sosDRVUnLockMemory(sosDIGICntl_Start, (DWORD)sosDIGICntl_End - (DWORD)sosDIGICntl_Start);
+    sosDRVUnLockMemory(sosDIGIDetec_Start, (DWORD)sosDIGIDetec_End - (DWORD)sosDIGIDetec_Start);
+    sosDRVUnLockMemory(sosDIGITimer_Start, (DWORD)sosDIGITimer_End - (DWORD)sosDIGITimer_Start);
+    sosDRVUnLockMemory(sosDIGIDrv_Start, (DWORD)sosDIGIDrv_End - (DWORD)sosDIGIDrv_Start);
     sosDRVUnLockMemory((DWORD)&_sosDIGIData_Start, (DWORD)&_sosDIGIData_End - (DWORD)&_sosDIGIData_Start);
     sosDRVUnLockMemory((DWORD)&_sosDIGIData1_Start, (DWORD)&_sosDIGIData1_End - (DWORD)&_sosDIGIData1_Start);
 }
@@ -208,7 +208,7 @@ WORD sosDIGIInitDriver(WORD wDriverID, _SOS_HARDWARE far *lpHardware, _SOS_INIT_
         _lpSOSFillHandler[hDriver] = (VOID (far *)(VOID))_sSOSFillInfo.lpFillHandler;
         _lpSOSDMAFillCount[hDriver] = _sSOSFillInfo.lpDMAFillCount;
         lpSampleList = _sSOSFillInfo.lpSampleList;
-        sosFillSampleStructs((PSTR)&_lpSOSSampleList[hDriver][0], lpSampleList);
+        sosFillSampleStructs(&_lpSOSSampleList[hDriver][0], lpSampleList);
     }
     else
         _lpSOSFillHandler[hDriver] = _NULL;
@@ -220,7 +220,7 @@ WORD sosDIGIInitDriver(WORD wDriverID, _SOS_HARDWARE far *lpHardware, _SOS_INIT_
     wIRQ = lpHardware->wIRQ;
     wDMA = lpHardware->wDMA;
     wHardwareParam = lpHardware->wParam;
-    _bSOSDMAChannel[hDriver] = (BYTE)wDMA;
+    _bSOSDMAChannel[hDriver] = wDMA;
     sosDRVInit(lpDriverCS, lpDriver, wPort, wIRQ, wDMA, wParam, dwParam, wHardwareParam);
     sosDRVSetAction(lpDriverCS, lpDriver);
     sosDRVSetRate(lpDriverCS, lpDriver, wSampleRate);
@@ -299,10 +299,10 @@ LPSTR sosDIGIAllocateBuffer(WORD wSize, WORD *lpPhysical, WORD *lpRealSeg)
         *lpRealSeg = wRealSeg;
         return lpBuffer;
     }
-    sosRealAlloc((wSize >> 4) + 4, (int *)&wLinear, (int *)&wSelector);
+    sosRealAlloc((wSize >> 4) + 4, &wLinear, &wSelector);
     *lpPhysical = wLinear;
     while ((wLinear & 0xffff) > 0xffff - wSize) {
-        sosRealAlloc((wSize >> 4) + 4, (int *)&wLinear, (int *)&wSelector);
+        sosRealAlloc((wSize >> 4) + 4, &wLinear, &wSelector);
         *lpPhysical = wLinear;
     }
     return MK_FP(wSelector, 0);

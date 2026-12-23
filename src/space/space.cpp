@@ -585,10 +585,10 @@ int space_run_combat(void)
     g_combat_state->target = g_combat_state->player->target;
   }
   spcutil_combat_loop();
-  if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
+  if ((g_space_flags & 1) && !(g_space_flags & 2)) {
     mech_engineering_close();
   }
-  if ((bool)(g_space_flags & 2)) {
+  if (g_space_flags & 2) {
     if (g_space_mode == 9) {
       return g_space_mode;
     }

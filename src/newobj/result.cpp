@@ -1551,7 +1551,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                         }
                     } else {
                         int held = object->flags.packed & 0x40;
-                        int ok = check->status ? held : (held == 0 ? 1 : 0);
+                        int ok = check->status ? held : (held == 0);
 
                         if (ok == 0) {
                             trace("> [%lx] RESULT FAIL: inventory check.\n", ctx->my->id);

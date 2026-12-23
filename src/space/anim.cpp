@@ -254,7 +254,7 @@ void anim_sudden_impact(CombatShip *ship)
     weapons_fire_torpedo((int)ship, 1, 0);
   } else {
     ship->desired_speed = 0.0f;
-    if ((((ship->target->flags & 0x8000000) == 0) ? 1 : 0) != 0) {
+    if ((((ship->target->flags & 0x8000000) == 0)) != 0) {
       weapons_fire_torpedo((int)ship, 1, 0);
       weapons_fire_phasers(ship);
     }
@@ -686,7 +686,7 @@ void anim_set_shields(char raise)
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
-    if ((((g_combat_state->player->flags & 0x4000000) == 0) ? 1 : 0) != 0) {
+    if ((((g_combat_state->player->flags & 0x4000000) == 0)) != 0) {
       if (g_engineering_env->delegate_on) {
         first_raise = 1;
         g_combat_state->player->flags |= 0x4000000;
@@ -747,8 +747,8 @@ void anim_set_weapons(char arm)
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
-    if ((((flags & 0x800000) != 0) ? 1 : 0) != 0 ||
-        (((flags & 0x1000000) != 0) ? 1 : 0) != 0 ||
+    if ((((flags & 0x800000) != 0)) != 0 ||
+        (((flags & 0x1000000) != 0)) != 0 ||
         g_combat_state->ship_count <= 1) {
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
@@ -1035,7 +1035,7 @@ void anim_hail_target(void)
   hailed = '\0';
   if (g_combat_state->target == 0 ||
       g_combat_state->target->destroyed != 0 ||
-      (((g_combat_state->target->flags & 0x80) != 0) ? 1 : 0) != 0) {
+      (((g_combat_state->target->flags & 0x80) != 0)) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
     if (g_pending_hail.type != -1) {

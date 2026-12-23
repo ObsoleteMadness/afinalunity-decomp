@@ -148,7 +148,7 @@ int speeches_announce_hail(void)
     choice = newwins_run_window_events((NewwinsWindow *)dlg, 1);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
-    return ((short)choice == 0) ? 1 : 0;
+    return ((short)choice == 0);
   }
 }
 

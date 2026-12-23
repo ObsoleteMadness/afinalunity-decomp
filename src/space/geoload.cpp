@@ -784,7 +784,7 @@ ShipBillboard *geoload_base_name(char *name)
     sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
   }
   board->object = (Object3D *)((int)board + 0x34);
-  model = (Model *)model_load((char *)model_file);
+  model = model_load((char *)model_file);
   if (model == 0x0) {
     mem_free((int)board,"..\\space\\geoload.cpp",0x494);
     lib3d_shutdown();
@@ -1107,7 +1107,7 @@ void geoload_load_combat_screen(int room_id)
                      marker->layer == 0) {
               entity->cloak_level = 0;
             }
-            if (marker->phaser != (void *)0x0) {
+            if (marker->phaser != 0x0) {
               strength_scale = marker->phaser->initial_stun_health;
               effect_scale = strength_scale / combat_hull_divisor;
               entity->max_strength = (int)(strength_scale * effect_scale);

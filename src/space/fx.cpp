@@ -1212,13 +1212,13 @@ void fx_update_self_destruct(void)
     g_countdown_deadline = 0;
     crt_sprintf((char *)digits, "%08d", 0);
   }
-  if (secs < (g_destruct_band1_max_seconds) && secs > g_destruct_band1_min_seconds) {
+  if (secs < g_destruct_band1_max_seconds && secs > g_destruct_band1_min_seconds) {
     audio_cue_schedule(0x58, 0x123, 0);
   }
-  if (secs < (g_destruct_band2_max_seconds) && secs > g_destruct_band2_min_seconds) {
+  if (secs < g_destruct_band2_max_seconds && secs > g_destruct_band2_min_seconds) {
     sound_cue_play(0x57, 0);
   }
-  if (secs < (g_destruct_band3_max_seconds) && secs > g_destruct_band3_min_seconds) {
+  if (secs < g_destruct_band3_max_seconds && secs > g_destruct_band3_min_seconds) {
     sound_cue_play(0x59, 0);
   }
   if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {

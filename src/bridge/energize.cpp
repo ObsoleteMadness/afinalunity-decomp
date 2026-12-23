@@ -110,8 +110,8 @@ static void drawEffect(BeamSprite &beam, int phase)
 {
     memcpy(beam.work_bitmap, beam.original_bitmap, beam.bitmap_bytes);
     const int width = (short)beam.work_bitmap[0];
-    const int height = (short)beam.work_bitmap[1];
-    byte *pixels = (byte *)(beam.work_bitmap + 2);
+    const int height = beam.work_bitmap[1];
+    byte *pixels = beam.work_bitmap + 2;
     const unsigned pixelCount = beam.bitmap_bytes - 4;
     for (int y = 0; y < height; y += 4) {
         for (int x = 0; x < width; x += 4) {

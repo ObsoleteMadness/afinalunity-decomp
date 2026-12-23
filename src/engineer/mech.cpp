@@ -976,7 +976,7 @@ void * mech_load_bitmaps(char *file_name)
     mono_print("Oops! Could not create bitmap lookup table!");
   }
   for (i = 0; i < count; i++) {
-    images[i] = resmgr_entry_ptr((void *)g_mech_create_failed,(short)i);
+    images[i] = resmgr_entry_ptr(g_mech_create_failed,(short)i);
   }
   g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = (void *)g_sound_button;
   g_engineering_env->sounds[ENG_SOUND_BUTTON] = (void *)g_sound_click;

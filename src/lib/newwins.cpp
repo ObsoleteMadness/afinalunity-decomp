@@ -294,7 +294,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
     if (window->handler_count != 0) {
       if (!(event == WIN_DRAW || event == WIN_IDLE || event == WIN_KEY || event == WIN_POLL)) {
         outside = (window->rect.left > mouse->x || window->rect.right < mouse->x || window->rect.top > mouse->y ||
-                   window->rect.bottom < mouse->y) ? 1 : 0;
+                   window->rect.bottom < mouse->y);
       }
       if (window->events & (1 << event)) {
         for (i = 0; i < window->handler_count; ++i) {
@@ -2207,7 +2207,7 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover)
   left = x;
   top = y;
   while (1) {
-    fits = window->inner.bottom - (frame->line_height + frame->bottom_margin + g_window_theme_default.bottom.height) > y ? 1 : 0;
+    fits = window->inner.bottom - (frame->line_height + frame->bottom_margin + g_window_theme_default.bottom.height) > y;
     lines = self->paragraphs[paragraph];
     text = lines[row];
     if (fits == 0 || text == 0) {

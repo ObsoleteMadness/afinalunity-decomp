@@ -439,7 +439,7 @@ unsigned char spcutil_handle_input(Panel *list)
 
         switch (i) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to engineering */
           case 0:
-            if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
+            if ((g_space_flags & 1) && !(g_space_flags & 2)) {
               mech_engineering_close();
             }
             g_reactor_warning_active = 1;
@@ -453,14 +453,14 @@ unsigned char spcutil_handle_input(Panel *list)
               leave = 1;
               break;
             }
-            if ((bool)(g_space_flags & 2)) {
+            if (g_space_flags & 2) {
               g_reactor_warning_active = 1;
               g_space_mode = 9;
               leave = 1;
             }
             else {
               g_space_flags |= 8;
-              if ((bool)(g_space_flags & 1)) {
+              if (g_space_flags & 1) {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("eng00a.pic",0x61);
                 screen_mark_dirty(0,0,0x27f,0x1df);
@@ -795,7 +795,7 @@ void spcutil_load_bitmaps(void)
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)((int)g_space_env->art + i * 4) = resmgr_entry_ptr((void *)g_space_mrg,(short)i);
+    *(int *)((int)g_space_env->art + i * 4) = resmgr_entry_ptr(g_space_mrg,(short)i);
   }
 }
 

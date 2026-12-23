@@ -425,7 +425,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     x += 20;
     point_index++;
   }
-  astgrid_renderpoints_transformed_buffer(point_count, (AstroPoint *)world_points, (ListNode *)screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, world_points, (ListNode *)screen_points);
   screen_set_clip(clip_rect);
   point_index = yz_start;
   lines = (yz_second - point_index) / 2;

@@ -2039,13 +2039,13 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
 {
   float distance;
 
-  if ((g_astro_dest_flags) != 0.0f || g_astro_dest_valid != 0) {
+  if (g_astro_dest_flags != 0.0f || g_astro_dest_valid != 0) {
     sound_play((DosSample *)g_astro_button_sound,sound_get_volume());
   }
   else {
     sound_play((DosSample *)g_astro_refusal_sound,sound_get_volume());
   }
-  memcpy(g_ast_stat->globe_palette,(void *)astro_globe_palette(&g_globe_gen_params),sizeof(g_ast_stat->globe_palette));
+  memcpy(g_ast_stat->globe_palette,astro_globe_palette(&g_globe_gen_params),sizeof(g_ast_stat->globe_palette));
   if (g_ast_stat->moving != (signed char)0) {
     if (astro_engage(1)) {
       voice_play(g_voice_engaging,1);
@@ -2224,7 +2224,7 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   }
   for (feature = 0; feature < 5; feature++) {
     y = feature * 0x18 + 0xa9;
-    if ((int)g_astro_screen.show_systems & 1 << feature) {
+    if (g_astro_screen.show_systems & 1 << feature) {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
     }
     else {

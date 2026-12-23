@@ -573,7 +573,7 @@ int astromap_place_corner_equal(short *a,short *b);
 int astromap_boxes_equal(int a,int b)
 
 {
-  return astromap_sector_corner_equal((short *)a,(short *)b) != 0 && astromap_place_corner_equal((short *)(a + 6),(short *)(b + 6)) != 0 ? 1 : 0;
+  return astromap_sector_corner_equal((short *)a,(short *)b) != 0 && astromap_place_corner_equal((short *)(a + 6),(short *)(b + 6)) != 0;
 }
 
 /** @brief Does nothing (an empty inline function).

@@ -499,10 +499,10 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       strcat(g_universe_text_buf,univrtns_format_fixed(sister_magnitude));
       strcat(g_universe_text_buf,". ");
     }
-    if ((((bool)((g_body_visited_flags)[system->id] & 4) ? 1 : 0) == 0) && (((bool)((g_body_visited_flags)[system->id] & 8) ? 1 : 0) == 0)) {
+    if ((((bool)(g_body_visited_flags[system->id] & 4) ? 1 : 0) == 0) && (((bool)(g_body_visited_flags[system->id] & 8) ? 1 : 0) == 0)) {
       strcat(g_universe_text_buf,g_text_this_star_is_currently_unscanned);
     }
-    else if (((bool)((g_body_visited_flags)[system->id] & 8) ? 1 : 0) != 0) {
+    else if (((bool)(g_body_visited_flags[system->id] & 8) ? 1 : 0) != 0) {
       universe_gen_planets(system,unused_arg);
       crt_srand(system->seed);
       if (system->planet_count == 0) {
@@ -575,8 +575,8 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
 {
   int number;
 
-  if (body->text == 0) if (((bool)((g_body_visited_flags)[system->id] & 8)) ? 1 : 0) {
-    if (system->string_38 != 0 && *system->string_38 != 'm' && (((bool)((g_body_visited_flags)[system->id] & 0x10)) ? 1 : 0)) {
+  if (body->text == 0) if (((bool)(g_body_visited_flags[system->id] & 8)) ? 1 : 0) {
+    if (system->string_38 != 0 && *system->string_38 != 'm' && (((bool)(g_body_visited_flags[system->id] & 0x10)) ? 1 : 0)) {
       number = (signed char)*system->string_38 - '0';
       if (number < 0 || number >= system->planet_count) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -620,7 +620,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     crt_srand(station->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
-        (((bool)((g_body_visited_flags)[system->id] & 0x10)) ? 1 : 0)) {
+        (((bool)(g_body_visited_flags[system->id] & 0x10)) ? 1 : 0)) {
       strcpy(g_universe_text_buf,system->string_38 + 2);
       station->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
       return;
@@ -787,7 +787,7 @@ int universe_count_inhabited(AstroSystem *system)
   }
   if (count == 0) {
     int position = system->pos.x * 1000000 + system->pos.y * 1000 + system->pos.z;
-    if (position == 0x53f7631 && ((bool)((g_body_visited_flags)[system->id] & 0x10) ? 1 : 0)) {
+    if (position == 0x53f7631 && ((bool)(g_body_visited_flags[system->id] & 0x10) ? 1 : 0)) {
       count = 1;
     }
   }
@@ -1158,21 +1158,21 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
       inhabited = 1;
     }
     else if (planet->size == 0xf) {
-      inhabited = diff_random(99) >= 0x32 ? 1 : 0;
+      inhabited = diff_random(99) >= 0x32;
     }
     else if (planet->size == 0 || planet->size == 7) {
-      inhabited = diff_random(99) >= 0x50 ? 1 : 0;
+      inhabited = diff_random(99) >= 0x50;
     }
     else if (planet->size == 2 || planet->size == 4 || planet->size == 5 || planet->size == 6 || planet->size == 10) {
-      inhabited = diff_random(99) >= 0x5a ? 1 : 0;
+      inhabited = diff_random(99) >= 0x5a;
     }
     else {
-      inhabited = diff_random(99) >= 0x5f ? 1 : 0;
+      inhabited = diff_random(99) >= 0x5f;
     }
     if (inhabited) {
       planet->bits.inhabited = 1;
       if (planet->moon_count != 0) {
-        inhabited = diff_random(99) >= 0x5f ? 1 : 0;
+        inhabited = diff_random(99) >= 0x5f;
         if (inhabited) {
           planet->moons->moon_flags |= 0x10;
         }

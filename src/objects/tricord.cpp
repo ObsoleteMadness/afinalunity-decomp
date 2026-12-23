@@ -345,7 +345,7 @@ int tricord_draw_page(void)
     width = picture->width;
     height = picture->height;
     x = (g_tricord_log_window->rect.left + g_tricord_log_window->rect.right - width) / 2;
-    screen_draw_image(x,y - 2,(void *)g_tricord_picture);
+    screen_draw_image(x,y - 2,g_tricord_picture);
     y += height + 6;
     rows = g_tricord_visible_rows;
   }

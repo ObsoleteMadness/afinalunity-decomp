@@ -188,7 +188,7 @@ WORD sosDIGIGetSampleHandle(WORD hDriver, WORD wID)
         if (_lpSOSSampleList[hDriver][hSample]->sampleID == wID)
             return hSample;
     }
-    return (WORD)-1;
+    return -1;
 }
 
 /** @brief Sets the volume of the whole driver, in the word after its fill count. */

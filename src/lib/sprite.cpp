@@ -1072,7 +1072,7 @@ void sprite_update_all(void * /* table */, int mode)
   else {
     g_sprite_update_depth = 0;
   }
-  ignore_fast_forward = (mode != 1 && mode != 6) ? 1 : 0;
+  ignore_fast_forward = (mode != 1 && mode != 6);
   sprite = g_sprite_head;
   while (sprite != 0) {
     path = sprite->path;

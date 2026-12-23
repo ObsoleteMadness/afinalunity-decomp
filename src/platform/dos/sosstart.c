@@ -31,7 +31,7 @@ WORD sosDIGIStartSample(WORD hDriver, _SOS_START_SAMPLE far *lpStart)
             if (!(_lpSOSSampleList[hDriver][wIndex]->sampleFlags & _ACTIVE)) {
                 _lpSOSSampleList[hDriver][wIndex]->samplePtr = lpStart->lpSamplePtr;
                 _lpSOSSampleList[hDriver][wIndex]->sampleData = lpStart->lpSamplePtr;
-                _lpSOSSampleList[hDriver][wIndex]->sampleLoopPtr = (LPSTR)((HPSTR)lpStart->lpSamplePtr + lpStart->dwSampleLoopPoint);
+                _lpSOSSampleList[hDriver][wIndex]->sampleLoopPtr = (HPSTR)lpStart->lpSamplePtr + lpStart->dwSampleLoopPoint;
                 if (lpStart->wSampleFlags & _STAGE_LOOP) {
                     _lpSOSSampleList[hDriver][wIndex]->sampleLength = lpStart->dwSampleLoopPoint;
                     _lpSOSSampleList[hDriver][wIndex]->sampleIndex = lpStart->dwSampleLoopPoint;
@@ -104,7 +104,7 @@ WORD sosDIGIContinueSample(WORD hDriver, WORD hSample, _SOS_START_SAMPLE far *lp
     else {
         _lpSOSSampleList[hDriver][hSample]->samplePtr = lpStart->lpSamplePtr;
         _lpSOSSampleList[hDriver][hSample]->sampleData = lpStart->lpSamplePtr;
-        _lpSOSSampleList[hDriver][hSample]->sampleLoopPtr = (LPSTR)((HPSTR)lpStart->lpSamplePtr + lpStart->dwSampleLoopPoint);
+        _lpSOSSampleList[hDriver][hSample]->sampleLoopPtr = (HPSTR)lpStart->lpSamplePtr + lpStart->dwSampleLoopPoint;
         _lpSOSSampleList[hDriver][hSample]->sampleByteLength = lpStart->dwSampleSize;
         if (lpStart->wSampleFlags & _STAGE_LOOP) {
             _lpSOSSampleList[hDriver][hSample]->sampleLength = lpStart->dwSampleLoopPoint;

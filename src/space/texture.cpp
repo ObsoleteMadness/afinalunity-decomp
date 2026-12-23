@@ -1865,7 +1865,7 @@ void space_flight_keys(FlightControlState *controls)
     yaw_fraction = 0.01;
   }
   if (controls->last_roll_tick != 0) {
-    roll_fraction = (float)(int)(g_game_clock - controls->last_roll_tick) / SECONDS(3.0f);
+    roll_fraction = (int)(g_game_clock - controls->last_roll_tick) / SECONDS(3.0f);
   }
   else {
     roll_fraction = 0.01;
@@ -1928,7 +1928,7 @@ void space_flight_keys(FlightControlState *controls)
         axes[2] = 0.0f;
         break;
       case FLIGHT_PHASERS:
-        if ((int)g_flight_phaser_key_deadline < (int)g_game_clock) {
+        if (g_flight_phaser_key_deadline < (int)g_game_clock) {
           weapons_fire_phasers(g_combat_state->player);
           g_flight_phaser_key_deadline = g_game_clock + SECONDS(1);
         }
@@ -1939,7 +1939,7 @@ void space_flight_keys(FlightControlState *controls)
         }
         break;
       case FLIGHT_TORPEDO:
-        if ((int)g_flight_torpedo_key_deadline < (int)g_game_clock) {
+        if (g_flight_torpedo_key_deadline < (int)g_game_clock) {
           weapons_fire_torpedo((int)g_combat_state->player,0,0);
           g_flight_torpedo_key_deadline = g_game_clock + SECONDS(1);
         }
@@ -1972,7 +1972,7 @@ void space_flight_keys(FlightControlState *controls)
         }
         break;
       case FLIGHT_FULL_VIEW:
-        if ((int)g_flight_full_view_key_deadline < (int)g_game_clock) {
+        if (g_flight_full_view_key_deadline < (int)g_game_clock) {
           anim_toggle_full_view(0);
           g_flight_full_view_key_deadline = g_game_clock + SECONDS(1);
         }
@@ -2056,10 +2056,10 @@ void space_flight_keys(FlightControlState *controls)
       screen_select_font(0);
       screen_set_text_colors(0xad,0);
       cpputils_fill_rect(10,0x113,0x109,0x122,0);
-      screen_draw_string(10,0x113,(const char *)((ListNode *)"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed"));
+      screen_draw_string(10,0x113,"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed");
       g_flight_cheat_menu_drawn = '\x01';
       screen_mark_dirty(10,0x113,0x109,0x122);
-      if (((int)g_flight_cheat_menu_deadline > (int)g_game_clock) && ((int)g_flight_cheat_key_deadline < (int)g_game_clock)) {
+      if ((g_flight_cheat_menu_deadline > (int)g_game_clock) && (g_flight_cheat_key_deadline < (int)g_game_clock)) {
         switch (command) {
         case KEY_D:
           mono_print("Destroy");
@@ -2123,7 +2123,7 @@ void space_flight_keys(FlightControlState *controls)
           break;
         }
       }
-      if ((g_flight_cheat_menu_active == 0) || ((int)g_flight_cheat_menu_deadline < (int)g_game_clock)) {
+      if ((g_flight_cheat_menu_active == 0) || (g_flight_cheat_menu_deadline < (int)g_game_clock)) {
         g_flight_cheat_menu_active = 0;
         g_flight_cheat_menu_deadline = 0;
         g_flight_cheat_key_deadline = 0;

@@ -278,7 +278,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   line = (char *)awaycurs_find_section((int)g_vmstate->advice,g_away_cursor_mode,end);
   if (line != 0) {
     *seconds = crt_atoi(line);
-    skip = level == 2 ? 1 : 0;
+    skip = level == 2;
     if (awaycurs_skip_line(&line,end) != 0) {
       i = 0;
       while (i != skip) {

@@ -2115,7 +2115,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!((g_away_items[i].sprite)->get_flags() & 1)) {
+            if (!(g_away_items[i].sprite->get_flags() & 1)) {
               g_away_items[i].sprite->show_sprite();
             }
           }
@@ -2646,9 +2646,9 @@ void away_ui_build(void)
   }
   if (g_away_debug_menu == 0 && g_mono_screen != 0) {
     g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = (MonoMenu *)mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu);
-    g_away_objs_label = (MonoMenu *)mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu);
-    g_away_bitmaps_label = (MonoMenu *)mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu);
+    g_away_polys_label = mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu);
+    g_away_objs_label = mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu);
+    g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu);
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
@@ -3241,5 +3241,5 @@ void awayteam_draw_object_origins(void)
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 int Sprite::has_path()
 {
-  return this->path != 0 ? 1 : 0;
+  return this->path != 0;
 }

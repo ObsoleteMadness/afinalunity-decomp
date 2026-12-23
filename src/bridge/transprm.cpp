@@ -1055,9 +1055,9 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
           object_id = *(int *)node->data;
           break;
       }
-      Sprite *sprite = new ("..\\bridge\\transprm.cpp",0x589) Sprite((void *)newwins_icon_file(object_id),0);
+      Sprite *sprite = new ("..\\bridge\\transprm.cpp",0x589) Sprite(newwins_icon_file(object_id),0);
       sprite_update_all(&g_sprite_list,1);
-      awaycurs_install_cursor(sprite,(int)object_id);
+      awaycurs_install_cursor(sprite,object_id);
       delete sprite;
       g_transporter_click_handled = 1;
     }
@@ -1205,7 +1205,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
  *  @note [asm] DOS VA 0x6830c, 73 bytes. */
 int transprm_map_swallow_click(void)
 {
-  return (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & 1) != 0) ? (int)EVENT_DONE : (int)EVENT_PASS_ON;
+  return (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & 1) != 0) ? EVENT_DONE : (int)EVENT_PASS_ON;
 }
 
 /** @brief Switches the transporter console between the crew/equipment roster and the destination map view.

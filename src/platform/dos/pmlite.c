@@ -53,7 +53,7 @@ unsigned cdecl PM_getVGAColorTextSelector(void)
 {
     if (!g_pm_color_text_selector)
         g_pm_color_text_selector = PM_createSelector(0xB8000L,0xFFFF);
-    return (unsigned)g_pm_color_text_selector;
+    return g_pm_color_text_selector;
 }
 
 /** @brief Returns a selector of 0xb0000. */
@@ -61,7 +61,7 @@ unsigned cdecl PM_getVGAMonoTextSelector(void)
 {
     if (!g_pm_mono_text_selector)
         g_pm_mono_text_selector = PM_createSelector(0xB0000L,0xFFFF);
-    return (unsigned)g_pm_mono_text_selector;
+    return g_pm_mono_text_selector;
 }
 
 /** @brief Returns a selector of 0xa0000. */
@@ -69,7 +69,7 @@ unsigned cdecl PM_getVGAGraphSelector(void)
 {
     if (!g_pm_graphics_selector)
         g_pm_graphics_selector = PM_createSelector(0xA0000L,0xFFFF);
-    return (unsigned)g_pm_graphics_selector;
+    return g_pm_graphics_selector;
 }
 
 /** @brief Issues a protected mode interrupt with the current segment registers. */
@@ -120,7 +120,7 @@ long DPMI_mapPhysicalToLinear(long physAddr,long limit)
     PM_int386(0x31, &r, &r);
     if (r.x.cflag)
         return 0;
-    return ((long)r.x.bx << 16) + r.x.cx;
+    return (r.x.bx << 16) + r.x.cx;
 }
 
 /** @brief Sets the linear base of a selector. */
@@ -146,7 +146,7 @@ long DPMI_getSelectorBase(int sel)
     r.x.ax = 6;                     /* DPMI get selector base address */
     r.x.bx = sel;
     PM_int386(0x31, &r, &r);
-    return ((long)r.x.cx << 16) + r.x.dx;
+    return (r.x.cx << 16) + r.x.dx;
 }
 
 /** @brief Sets the limit of a selector. */
@@ -180,7 +180,7 @@ void * DPMI_mapPhysicalAddr(long base,long limit)
         return NULL;
 
     /* Now return the base address of the memory into the default DS */
-    return (void *)(linAddr - DPMI_getSelectorBase(sregs.ds));
+    return linAddr - DPMI_getSelectorBase(sregs.ds);
 }
 
 /** @brief Allocates a selector for a physical address.  @return 0 on failure */

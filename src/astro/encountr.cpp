@@ -135,7 +135,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       distance_units = distance + encounter_distance_rounding;
       scaled_radius = (scaled_radius * sensor_percent) / 100;
       if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
-        if (required_radius < scaled_radius && !((ushort)((g_body_states)[body->id] & 1) == (ushort)1 ? 1 : 0)) {
+        if (required_radius < scaled_radius && !((ushort)(g_body_states[body->id] & 1) == (ushort)1 ? 1 : 0)) {
           AstroPoint local_position = encounter_local_position;
           AstroPoint body_position = body->pos;
           Trigger *trigger;
@@ -143,7 +143,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
               body->type_value,-1,sector_index,body->type,body_index,-1,
-              (ushort)((g_body_states)[body->id] & 1) == (ushort)1 ? (signed char)1 : (signed char)0,1);
+              (ushort)(g_body_states[body->id] & 1) == (ushort)1 ? (signed char)1 : (signed char)0,1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);
           trigger->kind = TRIGGER_PROXIMITY;

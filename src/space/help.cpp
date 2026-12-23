@@ -433,7 +433,7 @@ void help_run_flight_preview(void)
     stars[index] = (util_random_below(g_view_width) + 399) * 0x10000 | util_random_below(g_view_height) + 0x80;
   }
   g_help_view_scale = g_space_view_scale;
-  g_help_gouraud_on = g_stars_disabled == 0 ? 1 : 0;
+  g_help_gouraud_on = g_stars_disabled == 0;
   g_help_saved_render_flags = g_combat_model_render_flags;
   g_help_saved_menu_enabled = g_space_menu_enabled;
   switch (g_help_ship_value) {
@@ -834,7 +834,7 @@ bool help_bottom_buttons(MousePollState *mouse)
       g_combat_state->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
     }
     g_space_view_scale = g_help_view_scale;
-    g_stars_disabled = (g_help_gouraud_on == 0) ? 1 : 0;
+    g_stars_disabled = (g_help_gouraud_on == 0);
     g_combat_model_render_flags = g_help_saved_render_flags;
     g_space_menu_enabled = g_help_saved_menu_enabled;
     help_play_sound(2);

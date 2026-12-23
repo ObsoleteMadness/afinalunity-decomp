@@ -284,10 +284,10 @@ void camera_try_warp_out(CombatShip *ship)
     cpputils_show_palette();
     g_course_pending = 1;
     g_course_warp = 0x2da;
-    if ((bool)(g_space_flags & 4)) {
+    if (g_space_flags & 4) {
       space_panels_show();
     }
-    if ((bool)(g_space_flags & 1)) {
+    if (g_space_flags & 1) {
       mech_panels_show();
     }
     g_space_mode = 0x104;

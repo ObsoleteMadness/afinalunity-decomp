@@ -365,7 +365,7 @@ int computer_on_set_course(void)
     int pos_y;
     char *text;
 
-    text = (char *)g_computer_screen->entry->picture;
+    text = g_computer_screen->entry->picture;
     sector_x = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
@@ -500,7 +500,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   g_computer_hilite_entry = new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   event.type = 8;
   event.arg = 0;
-  event.handler = (void *)computer_paint;
+  event.handler = computer_paint;
   g_computer_hilite_entry->add_item((WinHandler *)&event);
   this->load_bitmaps();
   cpputils_show_picture("compupnl.ast",3);
@@ -513,7 +513,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   this->reset_list(unused_a,unused_b);
   event.type = 10;
   event.arg = 0;
-  event.handler = (void *)computer_on_first_idle;
+  event.handler = computer_on_first_idle;
   idle_item = g_computer_hilite_entry->add_item((WinHandler *)&event);
   this->draw_entry(this->rows[0].entry);
   this->greeted = 0;

@@ -774,7 +774,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     g_fvf_settings.codec = 0;
     if (g_fvf_settings.colour == 0)
         g_fvf_settings.mode |= 2;
-    g_fvf_use_palette = (!((bool)(g_fvf_settings.mode & 2)) && g_fvf_settings.format == 0) ? 1 : 0;
+    g_fvf_use_palette = (!((bool)(g_fvf_settings.mode & 2)) && g_fvf_settings.format == 0);
     if (g_fvf_settings.format == 0) {
         if ((bool)(g_fvf_settings.mode & 2)) {
             g_fvf_settings.pal_first = 0xbf;

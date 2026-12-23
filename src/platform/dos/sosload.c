@@ -36,9 +36,9 @@ WORD sosDIGILoadDriver(WORD wDriverID, WORD hDriver, LPSTR far *lplpDriverCS, LP
         return _ERR_DRIVER_LOADED;
     if (wDriverID < _SOUND_BLASTER_8_MONO || wDriverID > _LAST_DRIVER_ID)
         return _ERR_INVALID_DRIVER_ID;
-    crt_strcpy((PSTR)_pSOSTempDriverPath, (PSTR)_pSOSDriverPath);
-    crt_strcat((PSTR)_pSOSTempDriverPath, _SOS_DRIVER_FILE);
-    hFile = crt_open((PSTR)_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+    crt_strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
+    crt_strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
+    hFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (hFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
     crt_read(hFile, &sLOADFileHeader, wFileHeaderSize);
@@ -99,9 +99,9 @@ WORD sosDIGILoadTimer(WORD wTimerID, WORD hDriver, LPSTR far *lplpTimerCS, LPSTR
 
     if (wTimerID < _TIMER_8_MONO || wTimerID > _TIMER_8_GENERAL_PORT_REC)
         return _ERR_INVALID_DRIVER_ID;
-    crt_strcpy((PSTR)_pSOSTempDriverPath, (PSTR)_pSOSDriverPath);
-    crt_strcat((PSTR)_pSOSTempDriverPath, _SOS_DRIVER_FILE);
-    hFile = crt_open((PSTR)_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+    crt_strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
+    crt_strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
+    hFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (hFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
     crt_read(hFile, &sLOADFileHeader, wFileHeaderSize);

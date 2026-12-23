@@ -27,12 +27,12 @@ WORD sosDIGIDetectInit(LPSTR lpDriverPath)
         return _ERR_DETECT_INITIALIZED;
     wFileHeaderSize = sizeof(_FILEHEADER);
     if (lpDriverPath != _NULL) {
-        crt_strcpy((PSTR)_pSOSTempDriverPath, (PSTR)lpDriverPath);
-        crt_strcat((PSTR)_pSOSTempDriverPath, _SOS_DETECT_FILE);
+        crt_strcpy(_pSOSTempDriverPath, lpDriverPath);
+        crt_strcat(_pSOSTempDriverPath, _SOS_DETECT_FILE);
     }
     else
-        crt_strcpy((PSTR)_pSOSTempDriverPath, _SOS_DETECT_FILE);
-    _hDETFile = crt_open((PSTR)_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+        crt_strcpy(_pSOSTempDriverPath, _SOS_DETECT_FILE);
+    _hDETFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (_hDETFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
     crt_read(_hDETFile, &_sDETFileHeader, wFileHeaderSize);

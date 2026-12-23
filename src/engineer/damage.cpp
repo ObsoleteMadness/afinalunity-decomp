@@ -29,6 +29,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
+enum LeakScale { LEAK_FULL, LEAK_HALF, LEAK_QUARTER };   /* how much a shield lets through; only LEAK_FULL is ever asked for */
 #define ROLLED_UNDER(percent) ((int)util_random_below(100) < (percent))
 
 /* The command of damage_modify_system is a DamageCommand, or a damage level with a bit that says so. */
@@ -152,7 +153,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(3);
       }
-      if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->power)) {
+      if ((int)util_random_below(100) < damage_leak_chance(LEAK_FULL, state.shield->power)) {
         state.units = units_filter_by_zone(this->zones[state.shield_index], 0);
         state.feedback_unit = damage_unit_concussion(state.units);
         if (state.feedback_unit && state.play_audio)
@@ -536,16 +537,16 @@ int damage_leak_chance(unsigned int mode, int value)
 {
   float r;
   float v = value;
-  switch (mode) {   /* plain numbers: 0 lets the most through; the only caller passes 0 */
-  case 0:
+  switch (mode) {
+  case LEAK_FULL:
     r = (80.0 - v) * 0.3125;
     r = r + 25.0f;
     break;
-  case 1:
+  case LEAK_HALF:
     r = (80.0 - v) * 0.15625;
     r = r + 12.5f;
     break;
-  case 2:
+  case LEAK_QUARTER:
     r = (80.0 - v) * 0.078125;
     break;
   }

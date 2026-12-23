@@ -54,6 +54,7 @@
 #include "space_view.h"
 #include "combat_art.h"
 #include "screen_size.h"
+enum FirstButtons { BUTTON_TO_BRIDGE, BUTTON_TO_ENGINEERING };   /* the first two controls of every tactical panel */
 
 /** Ends the white flash of an explosion: the background black again, the shield colour back.  The original sends colour 0
  *  the second time too, not the shield colour just set. [asm] */
@@ -407,8 +408,8 @@ unsigned char spcutil_handle_input(Panel *list)
       if (button_release_if_due(list->items[i].button)) {
         int result;
 
-        switch (i) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to engineering */
-          case 0:
+        switch (i) {
+          case BUTTON_TO_BRIDGE:
             if ((g_space_flags & ENGINEERING_LOADED) && !(g_space_flags & TACTICAL_FROM_ENGINEERING)) {
               mech_engineering_close();
             }
@@ -416,7 +417,7 @@ unsigned char spcutil_handle_input(Panel *list)
             g_space_mode = SCREEN_BRIDGE;
             leave = 1;
             break;
-          case 1:
+          case BUTTON_TO_ENGINEERING:
             if (g_combat_state->player == 0 || g_combat_state->player->destroyed != 0) {
               g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
               g_reactor_warning_active = 1;

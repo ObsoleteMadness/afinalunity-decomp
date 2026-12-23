@@ -38,6 +38,15 @@
 #include "tricord.h"
 #include "util.h"
 #include "win.h"
+/** Bits of Object::abilities. The only caller of object_who_can asks for OBJ_ACTIVE and loader.cpp clears every ability,
+ *  so the binary does not say what they stood for. */
+enum ObjectAbility {
+    ABILITY_NONE = 0,
+    ABILITY_1 = 0x100, ABILITY_2 = 0x200, ABILITY_3 = 0x400, ABILITY_4 = 0x800,
+    ABILITY_5 = 0x1000, ABILITY_6 = 0x2000, ABILITY_7 = 0x4000, ABILITY_8 = 0x8000,
+    ABILITY_9 = 0x10000, ABILITY_10 = 0x20000, ABILITY_11 = 0x40000, ABILITY_12 = 0x80000,
+    ABILITY_13 = 0x100000
+};
 #define HIGHEST_OBJECT_ID 0x610000
 #define CREW_SPEAKERS 15                /**< speakers of a crew conversation */
 #define CREW_RANKS 9                    /**< entries of g_crew_rank */
@@ -219,26 +228,26 @@ ListNode *object_who_can(dword ability)
     }
     for (node = g_loaded_objects; node; node = node->next) {
         object = (Object *)node->data;
-        switch (ability) {   /* plain numbers: 0x20 is a bit of Object::flags (active), the others are bits of Object::abilities */
+        switch (ability) { /* OBJ_ACTIVE is a bit of Object::flags, the others are bits of Object::abilities */
         case OBJ_ACTIVE:
             if (object->flags.packed & ability) {
                 list = lists_push_front(list, object);
             }
             break;
-        case 0:
-        case 0x100:
-        case 0x200:
-        case 0x400:
-        case 0x800:
-        case 0x1000:
-        case 0x2000:
-        case 0x4000:
-        case 0x8000:
-        case 0x10000:
-        case 0x20000:
-        case 0x40000:
-        case 0x80000:
-        case 0x100000:
+        case ABILITY_NONE:
+        case ABILITY_1:
+        case ABILITY_2:
+        case ABILITY_3:
+        case ABILITY_4:
+        case ABILITY_5:
+        case ABILITY_6:
+        case ABILITY_7:
+        case ABILITY_8:
+        case ABILITY_9:
+        case ABILITY_10:
+        case ABILITY_11:
+        case ABILITY_12:
+        case ABILITY_13:
         default:
             if (object->abilities & ability) {
                 list = lists_push_front(list, object);

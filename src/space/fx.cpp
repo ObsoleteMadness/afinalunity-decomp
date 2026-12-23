@@ -52,6 +52,7 @@
 #include "results.h"
 #include "cues.h"
 #include "combat_art.h"
+enum DetonationCall { CALL_AT_7_SECONDS = 7, CALL_AT_5_SECONDS = 5, CALL_AT_3_SECONDS = 3, CALL_AT_1_SECOND = 1 };
 #define DEBRIS_SPIN 2688                 /**< range of the spin of a piece of wreck, */
 #define DEBRIS_SPIN_BACK 1380            /**< which can go either way */
 #define DEBRIS_SPEED 500                 /**< range of the speed added to the ship's own */
@@ -170,17 +171,17 @@ void fx_detonation_countdown(CombatShip *ship)
   }
   ship_label = ship->slot;
   ticks_remaining = ticks_remaining / FX_TICKS_PER_SECOND;
-  switch (ticks_remaining) {   /* plain numbers: seconds left */
-  case 7:
+  switch (ticks_remaining) {
+  case CALL_AT_7_SECONDS:
     scanner_add_message(ship_label, "7 seconds until detonation");
     break;
-  case 5:
+  case CALL_AT_5_SECONDS:
     scanner_add_message(ship_label, "5 seconds until detonation");
     break;
-  case 3:
+  case CALL_AT_3_SECONDS:
     scanner_add_message(ship_label, "3 seconds until detonation");
     break;
-  case 1:
+  case CALL_AT_1_SECOND:
     scanner_add_message(ship_label, "1 seconds until detonation");
     break;
   default:

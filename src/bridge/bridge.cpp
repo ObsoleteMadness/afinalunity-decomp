@@ -94,6 +94,7 @@ extern int g_course_pending;  /**< DOS 0x210350 */
 extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
+enum CourseRow { COURSE_ROW_TOP, COURSE_ROW_MIDDLE, COURSE_ROW_BOTTOM };   /* the list of places on the bridge */
 #define SECTOR_UNITS 20                  /**< galaxy units along one side of a sector */
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
@@ -804,8 +805,8 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
     cpputils_fill_rect(rowWindow->rect.left,rowWindow->rect.top, rowWindow->rect.right,rowWindow->rect.bottom,COLOR_BLACK);
     screen_save_text_state();
     screen_select_font(FONT_BLUE);
-    switch (event->arg) {   /* plain numbers: the rows of the list from the top */
-    case 0:
+    switch (event->arg) {
+    case COURSE_ROW_TOP:
       if (g_travel_cursor == 0) {
         DISABLE_BUTTON(g_bridge_course_up_button);
       }
@@ -814,10 +815,10 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
         g_bridge_course_up_button->flags &= ~WIN_DISABLED;
       }
       break;
-    case 1:
+    case COURSE_ROW_MIDDLE:
       break;
-    case 2:
-      if (lists_nth(g_travel_history,g_travel_cursor + 3) == 0) {
+    case COURSE_ROW_BOTTOM:
+      if (lists_nth(g_travel_history,g_travel_cursor + (COURSE_ROW_BOTTOM + 1)) == 0) {
         DISABLE_BUTTON(g_bridge_course_down_button);
       }
       else {

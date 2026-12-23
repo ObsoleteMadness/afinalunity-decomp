@@ -106,6 +106,9 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
+#include "rooms.h"
+
+enum AnimationFrame { FRAME_FIRST, FRAME_SECOND, FRAME_THIRD };   /* PanelAnimation::frame */
 #define GAUGE_BOXES 10                   /**< of the gauges GAUGE_WIDE and GAUGE_TEN */
 #define WIDE_BOX 12
 #define TEN_BOX 10
@@ -766,14 +769,14 @@ void dbgmenu_combat_toggle_debug(void)
 void awayteam_draw_animated_image(PanelAnimation *image)
 {
   if (image->frames[0] != 0 && image->frames[1] != 0 && image->frames[2] != 0) {
-    switch (image->frame) {   /* plain numbers: the three frames */
-    case 0:
+    switch (image->frame) {
+    case FRAME_FIRST:
       screen_draw_transparent(image->left, image->top, image->frames[0]);
       break;
-    case 1:
+    case FRAME_SECOND:
       screen_draw_transparent(image->left, image->top, image->frames[1]);
       break;
-    case 2:
+    case FRAME_THIRD:
       screen_draw_transparent(image->left, image->top, image->frames[2]);
       break;
     default:
@@ -2444,27 +2447,27 @@ void awayteam_load_room_ambience(void)
   g_ambience_room_loaded = 1;
   switch (g_vmstate->world) {
   case WORLD_ALLANOR:
-    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
-    case 1:
-    case 2:
+    switch (room) {
+    case ALLANOR_ARRIVAL_ZONE:
+    case ALLANOR_ROOM_2:
       sounds_load_ambient_track("adamb01.rac", 1, 0xab40, VOLUME_PERCENT(25));
       return;
-    case 3:
+    case ALLANOR_WATER_ROOM:
       sounds_load_ambient_track("adamb03.rac", 1, 0xae80, VOLUME_PERCENT(20));
       return;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case ALLANOR_MAINTENANCE:
+    case ALLANOR_BIG_DOOR:
+    case ALLANOR_ROBOT_CHARGER:
+    case ALLANOR_CHODAK_MEETING:
       sounds_load_ambient_track("adamb04.rac", 1, 0xcbc0, VOLUME_PERCENT(25));
       return;
-    case 8:
-    case 9:
-    case 10:
-    case 12:
+    case ALLANOR_TRANSPORTER:
+    case ALLANOR_HALLWAY:
+    case ALLANOR_SECURITY_CHAMBER:
+    case ALLANOR_MAIN_COMPUTER:
       sounds_load_ambient_track("adamb08.rac", 1, 0xa1c0, VOLUME_PERCENT(20));
       return;
-    case 11:
+    case ALLANOR_HALL_OF_RECORDS:
       sounds_load_ambient_track("adamb11.rac", 1, 0xab40, VOLUME_PERCENT(20));
       return;
     default:
@@ -2473,30 +2476,30 @@ void awayteam_load_room_ambience(void)
     }
     break;
   case WORLD_MORASSIA:
-    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
-    case 1:
-    case 2:
-    case 5:
-    case 9:
+    switch (room) {
+    case MORASSIA_LEFT_PATHWAYS:
+    case MORASSIA_RIGHT_PATHWAYS:
+    case MORASSIA_SHUTTLE_DOCK:
+    case MORASSIA_QUARANTINE_SHELTER:
       sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, MORASSIA_VOLUME);
       return;
-    case 3:
-    case 10:
+    case MORASSIA_CONSTABLES_OFFICE:
+    case MORASSIA_BANTER_FLAGS:
       sounds_load_ambient_track("zootree.rac", 1, 0x548e, MORASSIA_VOLUME);
       return;
-    case 4:
+    case MORASSIA_LABORATORY:
       sounds_load_ambient_track("zoolab.rac", 1, 0x5b9c, MORASSIA_VOLUME);
       return;
-    case 6:
+    case MORASSIA_CANYON_BIOTOPE:
       sounds_load_ambient_track("zoodesrt.rac", 1, 0x8b82, MORASSIA_VOLUME);
       return;
-    case 7:
+    case MORASSIA_BOGFOREST_BIOTOPE:
       sounds_load_ambient_track("zooswamp.rac", 1, 0x5c08, MORASSIA_VOLUME);
       return;
-    case 8:
+    case MORASSIA_MARINE_BIOTOPE:
       sounds_load_ambient_track("zoosulfr.rac", 1, 0x419c, MORASSIA_VOLUME);
       return;
-    case 16:
+    case MORASSIA_POWER_GRID:
       sounds_load_ambient_track("powersta.rac", 1, 0xad80, MORASSIA_VOLUME);
       return;
     default:
@@ -2505,13 +2508,13 @@ void awayteam_load_room_ambience(void)
     }
     break;
   case WORLD_MERTENS:
-    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
-    case 2:
-    case 3:
-    case 4:
+    switch (room) {
+    case MERTENS_AMPHITHEATER_LEFT:
+    case MERTENS_UPPER_SHAFT:
+    case MERTENS_AMPHITHEATER_RIGHT:
       sounds_load_ambient_track("lbbigfar.rac", 1, 0x3160, AMBIENT_VOLUME);
       return;
-    case 6: {
+    case MERTENS_LOWER_SHAFT: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
       Object *probe = object_find(OBJECT_STATION_PROBE);
       if (probe->flags.packed & OBJ_ACTIVE) {
@@ -2528,43 +2531,43 @@ void awayteam_load_room_ambience(void)
       }
       return;
     }
-    case 1:
-    case 5:
-    case 10:
-    case 11:
+    case MERTENS_TRANSPORTER:
+    case MERTENS_STATION_ADMIN:
+    case MERTENS_TRANSPORTER_PANEL:
+    case MERTENS_LIFE_SUPPORT_PANEL:
       sounds_load_ambient_track("lbctrfar.rac", 1, 0x4e9c, AMBIENT_VOLUME);
       return;
-    case 8:
-    case 7:
-    case 12:
-    case 13:
+    case MERTENS_ENGINEERING_LEFT:
+    case MERTENS_ENGINEERING_RIGHT:
+    case MERTENS_POWER_SHUTOFF_PANEL:
+    case MERTENS_CORE_JETTISON_PANEL:
     default:
       sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, AMBIENT_VOLUME);
       return;
     }
     break;
   case WORLD_FRIGIS:
-    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
-    case 1:
-    case 2:
+    switch (room) {
+    case FRIGIS_TWIN_PYRAMIDS:
+    case FRIGIS_FAR_PYRAMID:
       sounds_load_ambient_track("s5amb01.rac", 1, 0xa7c0, VOLUME_PERCENT(25));
       return;
-    case 3:
+    case FRIGIS_DISCIPLINE_TEMPLE:
       sounds_load_ambient_track("s5amb03.rac", 1, 0xeb80, VOLUME_PERCENT(25));
       return;
-    case 4:
+    case FRIGIS_FLOOR_PUZZLE:
       sounds_load_ambient_track("s5amb04.rac", 1, 0xb778, VOLUME_PERCENT(25));
       return;
-    case 5:
+    case FRIGIS_FIFTH_SCROLL_ROOM:
       sounds_load_ambient_track("s5amb05.rac", 1, 0x9a00, VOLUME_PERCENT(25));
       return;
-    case 6:
+    case FRIGIS_CHANTER_TEMPLE:
       sounds_load_ambient_track("s5amb06.rac", 1, 0xb0c0, VOLUME_PERCENT(25));
       return;
-    case 7:
+    case FRIGIS_SEEKER_TEMPLE:
       sounds_load_ambient_track("s5amb07.rac", 1, 0xb980, VOLUME_PERCENT(25));
       return;
-    case 8:
+    case FRIGIS_ADVICE:
       sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, VOLUME_PERCENT(25));
       return;
     default:
@@ -2573,20 +2576,20 @@ void awayteam_load_room_ambience(void)
     }
     break;
   case WORLD_UNITY_DEVICE:
-    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
-    case 1:
+    switch (room) {
+    case UNITY_EXTERIOR_BAY:
       sounds_load_ambient_track("udamb01.rac", 1, 0x4c00, UNITY_DEVICE_VOLUME);
       return;
-    case 2:
+    case UNITY_INTERIOR_BAY:
       sounds_load_ambient_track("udamb02.rac", 1, 0x6c32, UNITY_DEVICE_VOLUME);
       return;
-    case 6:
+    case UNITY_TESTING_CHAMBER:
       sounds_load_ambient_track("udamb06.rac", 1, 0x7a40, UNITY_DEVICE_VOLUME);
       return;
-    case 9:
+    case UNITY_CONTROL_TOWER:
       sounds_load_ambient_track("udamb09.rac", 1, 0x62c0, UNITY_DEVICE_VOLUME);
       return;
-    case 12:
+    case UNITY_FIELD_GENERATOR:
       sounds_load_ambient_track("udamb12.rac", 1, 0x5c80, UNITY_DEVICE_VOLUME);
       return;
     default:

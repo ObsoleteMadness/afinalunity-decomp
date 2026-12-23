@@ -158,6 +158,16 @@ void SHIPUNIT::set_target_by_type(int key, int amount)
 
 
 #include "audio_cue.h"
+/** Seconds left before the core breaches, when the computer speaks. */
+enum BreachStage {
+    BREACH_FIRST_WARNING = 30, BREACH_REACTORS_FAILING = 20, BREACH_EJECT_SOON = 15, BREACH_REACTORS_CRITICAL = 10,
+    BREACH_EJECT_STARTS = 5, BREACH_INTERLOCKS = 3, BREACH_EJECT_UNDERWAY = 1
+};
+/** The labels of a second and its two neighbours, so that a late check still speaks [inf]. */
+#define CASE_ABOUT(second) case (second) - 1: case second: case (second) + 1
+
+/* Reactor levels in percent at which the computer names them: a band around 50, one around 25, and one near the end. */
+enum { LEVEL_50_TOP = 52, LEVEL_50_BOTTOM = 47, LEVEL_25_TOP = 27, LEVEL_25_BOTTOM = 23, LEVEL_FAILING_TOP = 14, LEVEL_FAILING_BOTTOM = 10 };
 
 /** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
  *  game (g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1)); the countdown value adds the "time to breach" line for side 1 or the other side.  Two of
@@ -165,47 +175,39 @@ void SHIPUNIT::set_target_by_type(int key, int amount)
  *  @note DOS VA 0x7435b [asm]. */
 void reactor_warning(int side, int countdown, unsigned int stage)
 {
-  switch (stage) {   /* plain numbers: seconds left */
-  case 29:
-  case 30:
-  case 31:
+  switch (stage) {
+  CASE_ABOUT(BREACH_FIRST_WARNING):
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     if (side == 1)
       sound_cue_queue(CUE_CORE_BREACH_IMMINENT, 0);
     break;
-  case 19:
-  case 20:
-  case 21:
+  CASE_ABOUT(BREACH_REACTORS_FAILING):
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_REACTORS_FAILING, 0);
     break;
-  case 14:
-  case 15:
-  case 16:
+  CASE_ABOUT(BREACH_EJECT_SOON):
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_CORE_EJECT_30_SECONDS, 0);
     break;
-  case 9:
-  case 10:
-  case 11:
+  CASE_ABOUT(BREACH_REACTORS_CRITICAL):
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_REACTORS_CRITICAL, 0);
     break;
-  case 5:
-  case 6:
+  case BREACH_EJECT_STARTS:
+  case BREACH_EJECT_STARTS + 1:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_CORE_EJECT_STARTING, 0);
     break;
-  case 3:
+  case BREACH_INTERLOCKS:
     sound_cue_play(CUE_WARNING, 0);
     sound_cue_queue(CUE_SAFETY_INTERLOCKS, 0);
     break;
-  case 1:
+  case BREACH_EJECT_UNDERWAY:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_CORE_EJECT_UNDERWAY, 0);
@@ -215,19 +217,19 @@ void reactor_warning(int side, int countdown, unsigned int stage)
   default:
     break;
   }
-  if (countdown <= 52 && countdown > 47) {
+  if (countdown <= LEVEL_50_TOP && countdown > LEVEL_50_BOTTOM) {
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_50, 1);
     else
       sound_cue_play(CUE_WARP_CORE_50, 1);
-  } else if (countdown < 23 && countdown > 27) {   /* never true: a bug of the original, so the 25% warnings are never heard */
+  } else if (countdown < LEVEL_25_BOTTOM && countdown > LEVEL_25_TOP) {   /* never true: a bug of the original, so the 25% warnings are never heard */
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_25, 1);
     else
       sound_cue_play(CUE_WARP_CORE_25, 1);
-  } else if (countdown < 14 && countdown > 10) {
+  } else if (countdown < LEVEL_FAILING_TOP && countdown > LEVEL_FAILING_BOTTOM) {
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_FAILING, 1);

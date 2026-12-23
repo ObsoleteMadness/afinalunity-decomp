@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "scitech/pmode.h"
+#define BIOS_VIDEO_MODE 0x49            /* BIOS data area: the current video mode, */
+#define BIOS_COLOR_TEXT 0x3             /* 80 x 25 in colour */
+#define BIOS_MONO_TEXT 0x7              /* 80 x 25 on a monochrome card */
 
 #pragma pack(1)
 
@@ -38,10 +41,10 @@ unsigned cdecl PM_getBIOSSelector(void)
 /** @brief Returns a selector of the video memory of the current mode (colour text, mono text or graphics). */
 unsigned cdecl PM_getVGASelector(void)
 {
-    switch (PM_getByte(PM_getBIOSSelector(),0x49)) {        /* plain numbers: BIOS video modes */
-        case 0x3:
+    switch (PM_getByte(PM_getBIOSSelector(),BIOS_VIDEO_MODE)) {
+        case BIOS_COLOR_TEXT:
             return PM_getVGAColorTextSelector();
-        case 0x7:
+        case BIOS_MONO_TEXT:
             return PM_getVGAMonoTextSelector();
         default:
             return PM_getVGAGraphSelector();

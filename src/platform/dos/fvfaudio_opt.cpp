@@ -21,6 +21,8 @@
 #include "lowlevel.h"
 #include "resmgr.h"
 #include "util.h"
+enum BitsPerPixel { BPP_PALETTE = 8, BPP_RGB555 = 15, BPP_RGB565 = 16, BPP_RGB888 = 24 };
+enum ScreenLines { LINES_320x200 = 200, LINES_640x400 = 400, LINES_640x480 = 480, LINES_800x600 = 600 };
 /** g_fvf_settings.format: what the codec writes. */
 enum FvfFormat { FVF_PALETTE = 0, FVF_RGB555 = 1, FVF_RGB565 = 3, FVF_RGB888 = 5, FVF_RGB888_ASKED = 6 };
 
@@ -360,20 +362,20 @@ int fvf_set_video_mode(FvfVideoParams *params)
         if (bank == 0)
             return 1;
     }
-    switch (params->bpp) {   /* plain numbers: bits per pixel */
-    case 8:
+    switch (params->bpp) {
+    case BPP_PALETTE:
         g_fvf_settings.format = FVF_PALETTE;
         g_fvf_use_palette = 1;
         break;
-    case 15:
+    case BPP_RGB555:
         g_fvf_settings.format = FVF_RGB555;
         g_fvf_use_palette = 0;
         break;
-    case 16:
+    case BPP_RGB565:
         g_fvf_settings.format = FVF_RGB565;
         g_fvf_use_palette = 0;
         break;
-    case 24:
+    case BPP_RGB888:
         g_fvf_settings.format = FVF_RGB888_ASKED;
         g_fvf_use_palette = 0;
         break;
@@ -785,26 +787,26 @@ short fvf_open(char *filename, FvfVideoParams *params)
     if (params->audio_vol)
         g_fvf_audio_state = AudioWanted;
     if (g_fvf_settings.mode == 1) {         /* half-size output: centre a 160 x 100 picture when the given place is off screen */
-        switch (g_fvf_settings.screen_height) {   /* plain numbers: pixels */
-        case 200:
+        switch (g_fvf_settings.screen_height) {
+        case LINES_320x200:
             if (params->x > 159 || params->y > 99) {
                 g_fvf_frame.x = 80;
                 g_fvf_frame.y = 50;
             }
             break;
-        case 400:
+        case LINES_640x400:
             if (params->x > 479 || params->y > 299) {
                 g_fvf_frame.x = 240;
                 g_fvf_frame.y = 150;
             }
             break;
-        case 480:
+        case LINES_640x480:
             if (params->x > 479 || params->y > 379) {
                 g_fvf_frame.x = 240;
                 g_fvf_frame.y = 180;
             }
             break;
-        case 600:
+        case LINES_800x600:
             if (params->x > 639 || params->y > 499) {
                 g_fvf_frame.x = 320;
                 g_fvf_frame.y = 250;
@@ -812,23 +814,23 @@ short fvf_open(char *filename, FvfVideoParams *params)
             break;
         }
     } else {                                /* full size: the same for 320 x 200 */
-        switch (g_fvf_settings.screen_height) {   /* plain numbers: pixels */
-        case 200:
+        switch (g_fvf_settings.screen_height) {
+        case LINES_320x200:
             g_fvf_frame.x = g_fvf_frame.y = 0;
             break;
-        case 400:
+        case LINES_640x400:
             if (params->x > 319 || params->y > 199) {
                 g_fvf_frame.x = 160;
                 g_fvf_frame.y = 100;
             }
             break;
-        case 480:
+        case LINES_640x480:
             if (params->x > 319 || params->y > 279) {
                 g_fvf_frame.x = 160;
                 g_fvf_frame.y = 140;
             }
             break;
-        case 600:
+        case LINES_800x600:
             if (params->x > 479 || params->y > 399) {
                 g_fvf_frame.x = 240;
                 g_fvf_frame.y = 200;

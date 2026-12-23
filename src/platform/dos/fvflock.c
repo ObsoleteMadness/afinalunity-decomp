@@ -16,6 +16,10 @@
 #include <i86.h>
 #include "fvd_codec.h"
 #include "vesa_vbe.h"
+enum BankGranularity {                   /* how finely a video card can move its 64K window */
+    GRANULARITY_1K = 1, GRANULARITY_2K = 2, GRANULARITY_4K = 4, GRANULARITY_8K = 8, GRANULARITY_16K = 16,
+    GRANULARITY_32K = 32, GRANULARITY_64K = 64
+};
 
 /** Display chipset ids (svga_select_bank_switch). */
 enum SvgaChipset {
@@ -325,14 +329,14 @@ short vesa_get_mode_info(unsigned short mode)
 
     g_vesa_gran_shift = g_vesa_mode_info.WinGranularity;
     g_vesa_gran_shift = 0;
-    switch (g_vesa_mode_info.WinGranularity) {   /* plain numbers: kilobytes */
-    case 1:  g_vesa_gran_shift = 6; break;
-    case 2:  g_vesa_gran_shift = 5; break;
-    case 4:  g_vesa_gran_shift = 4; break;
-    case 8:  g_vesa_gran_shift = 3; break;
-    case 16: g_vesa_gran_shift = 2; break;
-    case 32: g_vesa_gran_shift = 1; break;
-    case 64: g_vesa_gran_shift = 0; break;
+    switch (g_vesa_mode_info.WinGranularity) {
+    case GRANULARITY_1K:  g_vesa_gran_shift = 6; break;
+    case GRANULARITY_2K:  g_vesa_gran_shift = 5; break;
+    case GRANULARITY_4K:  g_vesa_gran_shift = 4; break;
+    case GRANULARITY_8K:  g_vesa_gran_shift = 3; break;
+    case GRANULARITY_16K: g_vesa_gran_shift = 2; break;
+    case GRANULARITY_32K: g_vesa_gran_shift = 1; break;
+    case GRANULARITY_64K: g_vesa_gran_shift = 0; break;
     }
     g_vesa_mode_info.WinAAttributes &= 7;
     g_vesa_win_a_usable = 0;

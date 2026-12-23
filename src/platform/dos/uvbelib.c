@@ -9,6 +9,16 @@
 #include <string.h>
 #include "scitech/pmode.h"
 #include "uvbelib.h"
+enum LowResolutionMode {
+    VBE_320x200_RGB555 = 0x10d, VBE_320x200_RGB565 = 0x10e, VBE_320x200_RGB888 = 0x10f,
+    /* UniVBE's own modes; the names of the 256-colour ones are from RealTech's _VESA.H */
+    UV_320x200 = 0x153, UV_320x240, UV_320x400, UV_360x200, UV_360x240, UV_360x400,
+    /* and those in more colours: no header we have gives their sizes */
+    UV_LOW_12D = 0x12d,
+    UV_LOW_12E, UV_LOW_12F, UV_LOW_130, UV_LOW_131, UV_LOW_132, UV_LOW_133, UV_LOW_134,
+    UV_LOW_135, UV_LOW_136, UV_LOW_137, UV_LOW_138, UV_LOW_139, UV_LOW_13A, UV_LOW_13B,
+    UV_LOW_13C, UV_LOW_13D, UV_LOW_13E, UV_LOW_13F, UV_LOW_140, UV_LOW_141
+};
 
 #pragma pack(1)
 
@@ -239,15 +249,15 @@ void disableLowResModes(UniVbeDriver *driver)
 
     mode = driver->modes;
     while (*mode != UV_LAST_MODE) {
-        switch (*mode) {       /* plain numbers: VBE modes 10dh-10fh (320x200 in high colour) and the same kind among UniVBE's own */
+        switch (*mode) {
             default:
                 mode++;
                 break;
-            case 0x10d: case 0x10e: case 0x10f:
-            case 0x12d: case 0x12e: case 0x12f: case 0x130: case 0x131: case 0x132: case 0x133:
-            case 0x134: case 0x135: case 0x136: case 0x137: case 0x138: case 0x139: case 0x13a:
-            case 0x13b: case 0x13c: case 0x13d: case 0x13e: case 0x13f: case 0x140: case 0x141:
-            case 0x153: case 0x154: case 0x155: case 0x156: case 0x157: case 0x158:
+            case VBE_320x200_RGB555: case VBE_320x200_RGB565: case VBE_320x200_RGB888:
+            case UV_LOW_12D: case UV_LOW_12E: case UV_LOW_12F: case UV_LOW_130: case UV_LOW_131: case UV_LOW_132: case UV_LOW_133:
+            case UV_LOW_134: case UV_LOW_135: case UV_LOW_136: case UV_LOW_137: case UV_LOW_138: case UV_LOW_139: case UV_LOW_13A:
+            case UV_LOW_13B: case UV_LOW_13C: case UV_LOW_13D: case UV_LOW_13E: case UV_LOW_13F: case UV_LOW_140: case UV_LOW_141:
+            case UV_320x200: case UV_320x240: case UV_320x400: case UV_360x200: case UV_360x240: case UV_360x400:
                 for (next = mode; next[1] != UV_LAST_MODE; next++)
                     next[0] = next[1];
                 *next = UV_LAST_MODE;

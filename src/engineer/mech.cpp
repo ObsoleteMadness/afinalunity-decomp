@@ -93,6 +93,7 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "bridge_sounds.h"
 #include "engineering_art.h"
 #include "combat_art.h"
+enum FirstButtons { BUTTON_TO_BRIDGE, BUTTON_TO_TACTICAL };   /* the first two controls of every engineering panel */
 /* The runs of palette colours that turn for the moving lights of the engineering panel: from, to. */
 #define LIGHTS_FORWARD_A 0x77, 0x7f
 #define LIGHTS_BACKWARD 0x72, 0x68
@@ -496,8 +497,8 @@ uint mech_run_engineering_panels(void)
       for (item_index = 0; item_index < panel->count; item_index++) {
         if (panel->items[item_index].type == PANEL_BUTTON) {
           if (button_release_if_due(panel->items[item_index].button)) {
-          switch (item_index) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to the tactical screen */
-          case 0:
+          switch (item_index) {
+          case BUTTON_TO_BRIDGE:
           if (((g_space_flags & TACTICAL_LOADED) != 0) && ((g_space_flags & ENGINEERING_FROM_TACTICAL) == 0)) {
             space_combat_close();
           }
@@ -505,7 +506,7 @@ uint mech_run_engineering_panels(void)
           engineering_open = 0;
           g_space_mode = SCREEN_BRIDGE;
           break;
-          case 1:
+          case BUTTON_TO_TACTICAL:
           if ((g_space_flags & ENGINEERING_FROM_TACTICAL) != 0) {
             panel_done = '\x01';
             engineering_open = 0;

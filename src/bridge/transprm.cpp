@@ -108,6 +108,7 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
 #include "object_codes.h"
+enum TransporterPadPlace { PAD_FAR_LEFT, PAD_FAR_RIGHT, PAD_INNER_LEFT, PAD_INNER_RIGHT };   /* index of g_transp_pads */
 #define LIST_ROW_HEIGHT 23
 #define SLIDER_LEFT 0x1a6                /**< of the three energize sliders */
 #define SLIDER_SPACING 0x2e
@@ -387,23 +388,23 @@ void transprm_walk_crew(int slot, char entering)
   if (entering != '\0') {
     g_pad_enter_path[5].x = g_transp_pads[slot].center_x;
     g_pad_enter_path[5].y = g_transp_pads[slot].center_y;
-    switch (slot) {   /* plain numbers: the four pads */
-    case 0:
+    switch (slot) {
+    case PAD_FAR_LEFT:
       g_pad_enter_path[3].direction = 0;
       g_pad_enter_path[4].direction = WALK_TO_LEFT;
       g_pad_enter_path[5].direction = WALK_TO_LEFT;
       break;
-    case 1:
+    case PAD_FAR_RIGHT:
       g_pad_enter_path[3].direction = WALK_TO_RIGHT;
       g_pad_enter_path[4].direction = WALK_TO_RIGHT;
       g_pad_enter_path[5].direction = WALK_TO_RIGHT;
       break;
-    case 2:
+    case PAD_INNER_LEFT:
       g_pad_enter_path[3].direction = 0;
       g_pad_enter_path[4].direction = WALK_TO_LEFT;
       g_pad_enter_path[5].direction = WALK_TO_LEFT;
       break;
-    case 3:
+    case PAD_INNER_RIGHT:
       g_pad_enter_path[3].direction = WALK_TO_RIGHT;
       g_pad_enter_path[4].direction = WALK_TO_RIGHT;
       g_pad_enter_path[5].direction = WALK_TO_RIGHT;
@@ -422,7 +423,7 @@ void transprm_walk_crew(int slot, char entering)
     g_pad_exit_path[0].x = g_transp_pads[slot].center_x;
     g_pad_exit_path[0].y = g_transp_pads[slot].center_y;
     g_pad_exit_path[0].scale = (byte)g_transp_pads[slot].scale;
-    if (slot == 1 || slot == 3) {
+    if (slot == PAD_FAR_RIGHT || slot == PAD_INNER_RIGHT) {
       g_pad_exit_path[1].direction = WALK_TO_LEFT;
     } else {
       g_pad_exit_path[1].direction = WALK_TO_RIGHT;

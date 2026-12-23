@@ -492,16 +492,16 @@ Trigger *trigger_create_dynamic(int kind, int payload)
     trigger = 0;
     switch (kind) {
     case TRIGGER_NORMAL:
-        trigger = (Trigger *)mem_alloc(payload + 0x18, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2ad);
+        trigger = (Trigger *)mem_alloc(payload + offsetof(Trigger, timer) + sizeof(int), "DynTrggr", "..\\newobj\\trigger.cpp", 0x2ad);
         break;
     case TRIGGER_TIMER:
-        trigger = (Trigger *)mem_alloc(payload + 0x20, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b1);
+        trigger = (Trigger *)mem_alloc(payload + offsetof(Trigger, timer) + sizeof(trigger->timer), "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b1);
         break;
     case TRIGGER_PROXIMITY:
-        trigger = (Trigger *)mem_alloc(payload + 0x28, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b5);
+        trigger = (Trigger *)mem_alloc(payload + sizeof(Trigger), "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b5);
         break;
     case TRIGGER_NEVER:
-        trigger = (Trigger *)mem_alloc(payload + 0x1c, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b9);
+        trigger = (Trigger *)mem_alloc(payload + offsetof(Trigger, timer) + sizeof(trigger->never), "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b9);
         break;
     }
     if (trigger) {

@@ -5,6 +5,8 @@
 #include "lists.h"
 /** The monochrome adapter's text page: 25 rows of 80 characters, each with its attribute. */
 #define MONO_PAGE 0xb0000
+/** The part of its title a minimized window shows. */
+#define MONO_ICON_CHARS 16
 #define MONO_ROW_BYTES (80 * 2)
 
 /** The window system: the open windows, front window last, and the memory pools for field values. */

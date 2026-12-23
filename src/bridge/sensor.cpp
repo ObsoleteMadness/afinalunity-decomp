@@ -60,7 +60,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   if (mode == 1) {
     size += 0xe;
   }
-  e = (TravelEntry *)mem_alloc(size + 0x28, "sensor", "..\\bridge\\sensor.cpp", 0x2e);
+  e = (TravelEntry *)mem_alloc(size + sizeof(TravelEntry), "sensor", "..\\bridge\\sensor.cpp", 0x2e);
   if (e == 0) {
     trace("%s\n", "No mem");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\bridge\\sensor.cpp", 0x2f);
@@ -68,13 +68,13 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   }
   if (mode == 0 && state != 0) {
     hdr = (TravelEntry *)((char *)e + 8);
-    copy = (char *)e + 0x28;
+    copy = (char *)e + sizeof(TravelEntry);
     e->name = copy + 0x30;
     encountr_copy_description((int *)copy, (int *)state);
     hdr->shownName = copy;
     ((short *)hdr)[1] = 0x10;
   } else {
-    e->name = (char *)e + 0x28;
+    e->name = (char *)e + sizeof(TravelEntry);
   }
   e->text = e->name + strlen(name) + 1;
   strcpy(e->name, name);
@@ -126,7 +126,7 @@ int saveio_travel_history(FILE *f, int size)
     if (fputc(0, f) != -1) {
       for (node = g_travel_history; node != 0; node = *(void **)((char *)node + 8)) {
         e = *(TravelEntry **)node;
-        hdrSize = 0x28;
+        hdrSize = sizeof(TravelEntry);
         if (e->kind == (short)0x10) {
           hdrSize += 0x30;
         }
@@ -161,10 +161,10 @@ int saveio_travel_history(FILE *f, int size)
         if (crt_fread(e, len, 1, f) != 1) break;
         size -= len;
         if (e->kind == (short)0x10) {
-          char *copy = (char *)e + 0x28;
+          char *copy = (char *)e + sizeof(TravelEntry);
           e->name = copy + 0x30;
         } else {
-          e->name = (char *)e + 0x28;
+          e->name = (char *)e + sizeof(TravelEntry);
         }
         if (e->text != 0) {
           e->text = e->name;

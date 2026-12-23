@@ -394,6 +394,12 @@ void awaycurs_set_cursor(CursorImage *record)
   return;
 }
 
+/** cursor.dat: 12 pictures of 23 x 37; waitcurs.dat: 15 of 32 x 32.  Each has a 4-byte size, then one byte per pixel; unpacked it is two. */
+#define CURSOR_COUNT 12
+#define CURSOR_PIXELS (23 * 37)
+#define WAIT_CURSOR_COUNT 15
+#define WAIT_CURSOR_PIXELS (32 * 32)
+
 /** @brief Copies the current cursor (hot spot, size and picture) to a cursor record.
  *  @note DOS VA 0x3d42f, 84 bytes. */
 void awaycurs_save_cursor(CursorImage *record)
@@ -416,29 +422,29 @@ void awaycurs_load_cursors(void)
   ListNode *file;
   ListNode *picture;
   
-  g_cursor_bitmaps = (int)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
+  g_cursor_bitmaps = (int)(mem_alloc((CURSOR_COUNT * CURSOR_PIXELS + WAIT_CURSOR_COUNT * WAIT_CURSOR_PIXELS) * sizeof(short),"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
     words = (void *)(g_cursor_bitmaps);
     file = (ListNode *)resmgr_load("cursor.dat",(SCRIPT *)size);
     picture = file;
-    for (slot = 0; slot < 0xc; slot++) {
+    for (slot = 0; slot < CURSOR_COUNT; slot++) {
       g_cursor_images[slot].pixels = words;
       image_to_masked_words(picture,g_cursor_images[slot].pixels);
-      picture = (ListNode *)((char *)picture + 0x357);
-      words = (void *)((int)words + 0x6a6);
+      picture = (ListNode *)((char *)picture + 2 * sizeof(short) + CURSOR_PIXELS);
+      words = (void *)((int)words + CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
     file = (ListNode *)resmgr_load("waitcurs.dat",(SCRIPT *)size);
     picture = file;
-    for (slot = 0; slot < 0xf; slot++) {
+    for (slot = 0; slot < WAIT_CURSOR_COUNT; slot++) {
       g_cursor_idle_images[slot].pixels = words;
       g_cursor_idle_images[slot].w = 0x20;
       g_cursor_idle_images[slot].h = 0x20;
       g_cursor_idle_images[slot].hot_x = 0x10;
       g_cursor_idle_images[slot].hot_y = 0x10;
       image_to_masked_words(picture,g_cursor_idle_images[slot].pixels);
-      picture = (ListNode *)((char *)picture + 0x404);
-      words = (void *)((int)words + 0x800);
+      picture = (ListNode *)((char *)picture + 2 * sizeof(short) + WAIT_CURSOR_PIXELS);
+      words = (void *)((int)words + WAIT_CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
     g_cursor_arrow.w = g_cursor_width;

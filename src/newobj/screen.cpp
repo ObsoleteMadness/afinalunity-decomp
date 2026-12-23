@@ -204,7 +204,7 @@ WorldScreenNode *screen_load_world_tables(int world)
                             object += 0x128;
                         }
                     }
-                    entry = (WorldScreen *)mem_alloc(count * 4 + 0x30, "slist", "..\\newobj\\screen.cpp", 0x109);
+                    entry = (WorldScreen *)mem_alloc(count * sizeof(int) + sizeof(WorldScreen), "slist", "..\\newobj\\screen.cpp", 0x109);
                     if (entry == 0) {
                         screen_fatal("Can't allocate memory", 0x10c);
                     }

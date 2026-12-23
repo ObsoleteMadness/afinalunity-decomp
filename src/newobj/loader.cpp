@@ -292,6 +292,7 @@ PlanetR *loader_read_planet(PlanetRecord *record);
 Result *loader_skip_result_1119(void *record);
 Result *loader_skip_result_1121(void *record);
 Object *loader_read_object_header(ObjectRecord *record);
+#define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
 Desc *loader_read_descriptions(char *record);
 MajorOrd *loader_alloc_entry(char **cursor);
 void *loader_read_entry_list(char **cursor);
@@ -571,14 +572,15 @@ Object *loader_load_object_file(const char *filename)
 
 /** @brief Allocates a description and copies its text; the context fields start as "none".
  *  @note [asm] DOS 0x9ef55, Mac 0x164998. Both copy 0xf bytes and then 0x96 bytes. */
+#define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
 Desc *loader_read_descriptions(char *record)
 {
     Desc *description = (Desc *)loader_alloc(sizeof(Desc), "desc", 0x214, 0x2e5);
     if (description == 0) {
         loader_fatal("malloc failed", 0x215);
     }
-    memcpy(description, record, 15);
-    memcpy(description->text + 15, record + 15, sizeof(description->text) - 15);
+    memcpy(description, record, DESC_FIRST_BYTES);
+    memcpy(description->text + DESC_FIRST_BYTES, record + DESC_FIRST_BYTES, sizeof(description->text) - DESC_FIRST_BYTES);
     description->context = -1;
     description->condition = 0xffffffff;
     description->detail = 0xffff;

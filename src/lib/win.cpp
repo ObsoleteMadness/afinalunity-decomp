@@ -640,7 +640,7 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
   window->kind = 0;
   window->fields = 0;
   if (title == 0) {
-    memset(window->title,0,18);
+    memset(window->title,0,18);   /* 18 of its 21 bytes [asm] */
   }
   else {
     strcpy(window->title,title);
@@ -772,8 +772,8 @@ void MonoWindow::draw_framed(int active)
   }
   if (this->minimized != (char)0) {
     icon[0] = '[';
-    memcpy(&icon[1],this->title,16);
-    icon[17] = 0;
+    memcpy(&icon[1],this->title,MONO_ICON_CHARS);
+    icon[MONO_ICON_CHARS + 1] = 0;
     strcat(icon,"]");
     g_mono_attr = 0x70;
     mono_draw_text(g_mono_icon_x,g_mono_icon_y,icon);

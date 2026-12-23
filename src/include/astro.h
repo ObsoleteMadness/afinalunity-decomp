@@ -43,6 +43,7 @@ struct TravelEntry {
   short  sector, system, planet;
   short flags;
   short  body;
+    short  reserved_26;
 };
 
 /** A moon (0x28 bytes; AstroPlanet::moons). */

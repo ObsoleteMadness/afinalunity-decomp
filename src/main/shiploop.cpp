@@ -98,8 +98,8 @@ void main_loop(void)
     sounds_load_ambient_track("", 0, 0, 0);
     sounds_set_master_volume(FULL_VOLUME);
     while (awaycurs_cursor_stack(0) > 0) { }
-    screen = next & 0xff;
-    arg = (short)((int)(next & 0xff00) >> 8);
+    screen = SCREEN_CODE(next);
+    arg = (short)((int)SCREEN_ARG_BITS(next) >> 8);
     if (arg == SCREEN_ARG_RESUME) {
       arg = 0;
       switch (screen) {
@@ -179,8 +179,8 @@ void main_loop(void)
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
       sounds_load_ambient_track((char *)&g_transporter_empty_title, 0, 0, 0);
-      screen = next & 0xff;
-      arg = (int)(next & 0xff00) >> 8;
+      screen = SCREEN_CODE(next);
+      arg = (int)SCREEN_ARG_BITS(next) >> 8;
       if (screen == TRANSPORTER_BEAM_DOWN) {
         lastMode = 0;
         bridge_cleanup_sprites(1);

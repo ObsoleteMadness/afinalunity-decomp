@@ -760,7 +760,7 @@ void fx_ship_destroyed(CombatShip *ship)
       MajorOrd *destroyed_script;
 
       script_result = 0;
-      event_index = 0xb;
+      event_index = BATTLE_SHIP_DESTROYED;
       if ((ship->object != 0) && (ship->scripts[event_index] != 0)) {
         report = &ship->systems->report;
         event_bit = 1U << event_index;

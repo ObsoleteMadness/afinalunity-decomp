@@ -175,7 +175,7 @@ uint cpputils_end_game(char *speech_tag)
   g_bubble_position = saved_bounds;
   do {
     menu_result = adminmnu_run(0);
-  } while (menu_result != ADMIN_CLOSED && (menu_result & 0xff00) == 0);
+  } while (menu_result != ADMIN_CLOSED && SCREEN_ARG_BITS(menu_result) == 0);
   return menu_result;
 }
 

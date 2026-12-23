@@ -53,7 +53,10 @@ enum { RESPONSE_SET = 1, RESPONSE_ENABLED = 2, RESPONSE_DISABLED = 3, RESPONSE_L
 
 /** The directions of a walk, as on a clock face; a step uses the animation of its direction (SpriteWaypoint::direction).
  *  [data: the transporter pads' paths, awaycurs_find_path ends every path with 6] */
-enum WalkDirection { WALK_TO_RIGHT = 3, WALK_TO_VIEWER = 6, WALK_TO_LEFT = 9 };
+enum WalkDirection {
+    WALK_AWAY = 0, WALK_AWAY_RIGHT = 2, WALK_TO_RIGHT = 3, WALK_NEAR_RIGHT = 5, WALK_TO_VIEWER = 6, WALK_NEAR_LEFT = 7,
+    WALK_TO_LEFT = 9, WALK_AWAY_LEFT = 10
+};
 
 #define NO_SCREEN 0xff                  /**< Object::screen of a person who is not on a screen (byte) */
 #define SPRITE_FROM_ANIM -2             /**< Object::spriteId: no picture of its own [inf] */
@@ -61,6 +64,8 @@ enum WalkDirection { WALK_TO_RIGHT = 3, WALK_TO_VIEWER = 6, WALK_TO_LEFT = 9 };
 #define DYNAMIC_TRIGGER_ID 0x60ffff     /**< the id of a trigger that the game itself makes */
 
 #define ANIM_SETS_SPRITE 31000          /**< an ALTER animation from here on is a new sprite number */
+#define ANIM_NEGATIVE_FROM 29000        /**< from here on a script means a negative animation: 30000 is subtracted */
+#define ANIM_NEGATIVE_BIAS 30000
 #define ANIM_GET_UP_A 0x39              /**< getting up after a stun: two animations, for the two ways to lie */
 #define ANIM_GET_UP_B 0x3a
 #define ANIM_FIRST_LYING_B 0x42

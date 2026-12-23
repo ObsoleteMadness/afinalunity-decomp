@@ -728,8 +728,8 @@ void anim_set_weapons(char arm)
       }
       sound_cue_queue(CUE_LOCKING_WEAPONS, 0);
       if (g_combat_state->target != 0) {
-        if (g_combat_state->target->scripts[0] != 0) {
-          ai_run_battle_script(g_combat_state->target, 0);
+        if (g_combat_state->target->scripts[BATTLE_WEAPONS_LOCKED] != 0) {
+          ai_run_battle_script(g_combat_state->target, BATTLE_WEAPONS_LOCKED);
         }
       }
     }

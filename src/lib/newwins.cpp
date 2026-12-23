@@ -1662,7 +1662,7 @@ void TalkWindow::stop_talking()
       object = object_find(this->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
-          if (object->sprite->get_state_flags() & 1) {
+          if (object->sprite->get_state_flags() & SCRIPT_CAN_SPEAK) {
             sprite = object->sprite;
           }
         }
@@ -1785,7 +1785,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
       object = object_find(this->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
-          if (object->sprite->get_state_flags() & 1) {
+          if (object->sprite->get_state_flags() & SCRIPT_CAN_SPEAK) {
             sprite = object->sprite;
             this->talk_animation = talk_animation;
             this->rest_animation = rest_animation;

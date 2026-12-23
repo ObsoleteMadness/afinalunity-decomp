@@ -68,7 +68,21 @@ struct SpriteCache {
 };
 
 /** Animations of a person's sprite (.spt).  A walk is animation_group * 12 + the direction of the step. */
-enum PersonAnimation { ANIM_ON_PAD = 0x18, ANIM_STANDING = 0x4e };
+enum PersonAnimation {
+    ANIM_AIMS = 0xc,               /**< plus a WalkDirection: fires a phaser that way */
+    ANIM_ON_PAD = 0x18,
+    ANIM_TALK = 0x1e, ANIM_TALK_IDLE = 0x20, ANIM_TALK_END = 0x4d,
+    ANIM_TURN_RIGHT = 0x29, ANIM_TALK_RIGHT = 0x25, ANIM_IDLE_RIGHT = 0x24, ANIM_TURN_BACK_FROM_RIGHT = 0x21,
+    ANIM_TURN_LEFT = 0x2a, ANIM_TALK_LEFT = 0x2f, ANIM_IDLE_LEFT = 0x2e, ANIM_TURN_BACK_FROM_LEFT = 0x1b,
+    ANIM_STANDING = 0x4e
+};
+#define ANIMATION_GROUP 12              /**< animations in a group: one for each direction of a clock face */
+
+/** Bits of Sprite::script_flags: the script sets and clears them. */
+#define SCRIPT_CAN_SPEAK 1              /**< talks with its own animations */
+#define SCRIPT_IDLE_IS_3 2              /**< a speaker of a conversation rests with animation 3 */
+#define SCRIPT_IDLE_IS_1 4              /**< with animation 1 */
+#define SCRIPT_OF_PERSON 0x10           /**< stands or walks as a person: PersonAnimation */
 
 /** NewwinsWindow::layer of some sprites: the window list is sorted by it. */
 enum SpriteLayer {

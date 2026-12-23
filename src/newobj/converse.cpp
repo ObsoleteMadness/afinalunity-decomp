@@ -309,15 +309,15 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & SPRITE_SHOWN)) {
                         if (g_turned_sprite->get_object()->y >= responder->y - 3) {
                             if (g_turned_sprite->get_object()->x < responder->x) {
-                                animation = 0x29;
-                                g_turned_idle = 0x21;
-                                g_talk_animation = 0x25;
-                                g_idle_animation = 0x24;
+                                animation = ANIM_TURN_RIGHT;
+                                g_turned_idle = ANIM_TURN_BACK_FROM_RIGHT;
+                                g_talk_animation = ANIM_TALK_RIGHT;
+                                g_idle_animation = ANIM_IDLE_RIGHT;
                             } else {
-                                animation = 0x2a;
-                                g_turned_idle = 0x1b;
-                                g_talk_animation = 0x2f;
-                                g_idle_animation = 0x2e;
+                                animation = ANIM_TURN_LEFT;
+                                g_turned_idle = ANIM_TURN_BACK_FROM_LEFT;
+                                g_talk_animation = ANIM_TALK_LEFT;
+                                g_idle_animation = ANIM_IDLE_LEFT;
                             }
                             g_turned_sprite->set_animation(animation);
                             while (g_turned_sprite->get_animation() == animation) {
@@ -325,9 +325,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                                 screen_update_frame();
                             }
                         } else {
-                            g_turned_idle = 0x4d;
-                            g_talk_animation = 0x1e;
-                            g_idle_animation = 0x20;
+                            g_turned_idle = ANIM_TALK_END;
+                            g_talk_animation = ANIM_TALK;
+                            g_idle_animation = ANIM_TALK_IDLE;
                         }
                     }
                 }
@@ -353,10 +353,10 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     switch (response->voice.group) {
     case VOICE_TURN_LEFT:
-        animation = 0x2a;
-        g_turned_idle = 0x1b;
-        g_talk_animation = 0x2f;
-        g_idle_animation = 0x2e;
+        animation = ANIM_TURN_LEFT;
+        g_turned_idle = ANIM_TURN_BACK_FROM_LEFT;
+        g_talk_animation = ANIM_TALK_LEFT;
+        g_idle_animation = ANIM_IDLE_LEFT;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
         g_turned_sprite->set_animation(animation);
@@ -366,10 +366,10 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         }
         break;
     case VOICE_TURN_RIGHT:
-        animation = 0x29;
-        g_turned_idle = 0x21;
-        g_talk_animation = 0x25;
-        g_idle_animation = 0x24;
+        animation = ANIM_TURN_RIGHT;
+        g_turned_idle = ANIM_TURN_BACK_FROM_RIGHT;
+        g_talk_animation = ANIM_TALK_RIGHT;
+        g_idle_animation = ANIM_IDLE_RIGHT;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
         g_turned_sprite->set_animation(animation);
@@ -477,18 +477,18 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     talk = 2;
                     idle = 0;
                     int state = responder->sprite->get_state_flags();
-                    if (state & 2) {
+                    if (state & SCRIPT_IDLE_IS_3) {
                         idle = 3;
-                    } else if (state & 4) {
+                    } else if (state & SCRIPT_IDLE_IS_1) {
                         idle = 1;
-                    } else if (state & 0x10) {
+                    } else if (state & SCRIPT_OF_PERSON) {
                         int current = responder->sprite->get_animation();
                         talk = -1;
                         idle = -1;
-                        if (current > 0xc || (current > 3 && current < 9)) {
+                        if (current > ANIM_AIMS || (current > WALK_TO_RIGHT && current < WALK_TO_LEFT)) {
                             if (g_turned_sprite == 0 || responder->id != g_turned_sprite->get_object()->id) {
-                                talk = 0x1e;
-                                idle = 0x20;
+                                talk = ANIM_TALK;
+                                idle = ANIM_TALK_IDLE;
                             }
                         }
                     }
@@ -976,7 +976,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
             }
             if (g_turned_sprite != 0 && g_turned_idle != -1) {
                 g_turned_sprite->set_animation(g_turned_idle);
-                if (g_turned_idle > 0xb) {
+                if (g_turned_idle > ANIMATION_GROUP - 1) {
                     if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & SPRITE_SHOWN)) {
                         while (g_turned_sprite->get_animation() == g_turned_idle) {
                             newwins_run_window_events(g_turned_sprite, RUN_ONCE_SPRITES_3);

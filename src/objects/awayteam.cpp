@@ -1754,7 +1754,7 @@ int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInpu
   DESELECT_ITEM();
   choice = adminmnu_run(1);
   if (choice != ADMIN_CLOSED) {
-    if (choice & 0xff00) {
+    if (SCREEN_ARG_BITS(choice)) {
       return choice;
     }
     return EVENT_DONE;
@@ -2674,10 +2674,10 @@ int away_mission_loop(int beam_in)
       }
     }
     result = newwins_run_window_events(g_away_hud_window, RUN_LOOP);
-    if ((result & 0xff) == SCREEN_ENDING) {
+    if (SCREEN_CODE(result) == SCREEN_ENDING) {
       break;
     }
-  } while ((result & 0xff00) && g_vmstate->world < LAST_AWAY_WORLD + 1);
+  } while (SCREEN_ARG_BITS(result) && g_vmstate->world < LAST_AWAY_WORLD + 1);
   if (g_away_combadge_sound != 0) {
     sound_free_sample(g_away_combadge_sound);
     g_away_combadge_sound = 0;

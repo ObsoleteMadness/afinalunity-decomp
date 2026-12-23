@@ -24,6 +24,8 @@ enum Screen {
 /** A next screen with an argument for it in the second byte: for SCREEN_ASTRO 1 = show the course that waits
  *  (g_course_*), for SCREEN_ENDING the ending code. */
 #define SCREEN_WITH_ARG(screen, arg) ((arg) << 8 | (screen))
+#define SCREEN_CODE(next) ((next) & 0xff)
+#define SCREEN_ARG_BITS(next) ((next) & 0xff00)
 
 #define SCREEN_ARG_RESUME 0xff          /**< the argument of SCREEN_AWAY_RESUME */
 

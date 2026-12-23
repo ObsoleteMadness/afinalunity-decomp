@@ -1508,7 +1508,7 @@ int transporter_room_loop(void)
     transprm_free_previews(g_transporter_dst_list);
     transprm_free_previews(g_transporter_src_list);
     /* Preserve the DOS cancellation check before merging the inventories. */
-    if ((result_code & 0xff) != 0xff00) {
+    if (SCREEN_CODE(result_code) != 0xff00) {   /* always true, a slip of the original: the mask leaves no such value */
       g_vmstate->crewAboard = lists_concat(g_transporter_crew_list,g_transporter_crew_away);
       g_vmstate->lists[L_SHIP_INVENTORY] = lists_concat(g_transporter_src_list,g_transporter_dst_list);
     }

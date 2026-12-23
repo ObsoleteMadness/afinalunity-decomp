@@ -851,14 +851,14 @@ int adminmnu_run(int in_game)
   g_ambient_enabled = 0;
   clock = g_game_clock;
   int result = newwins_run_window_events(g_admin_sprite,RUN_LOOP_RESTING);
-  if ((result & 0xff00) == 0) {
+  if (SCREEN_ARG_BITS(result) == 0) {
     int elapsed;
 
     elapsed = g_game_clock - clock;
     g_game_clock = clock;
     g_sprite_table.shift_clock(elapsed);
     g_ambient_enabled = ambient;
-    if ((result & 0xff) != SCREEN_ENDING) {
+    if (SCREEN_CODE(result) != SCREEN_ENDING) {
       sounds_enable_ambient(1);
     }
   }

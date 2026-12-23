@@ -284,7 +284,7 @@ int result_alter(CTX *ctx, AlterR *result)
         } else {
             object->timer = result->flags.fields.timer;
             object->timerDeadline = g_game_clock + SECONDS(object->timer);
-            if (IS_SET(object->flags.packed, 0x20) && object->screen == g_vmstate->screen) {
+            if (IS_SET(object->flags.packed, OBJ_ACTIVE) && object->screen == g_vmstate->screen) {
                 if (lists_find_node(g_vmstate->lists[L_TIMED], object) == 0) {
                     g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], object);
                 }
@@ -298,8 +298,8 @@ int result_alter(CTX *ctx, AlterR *result)
         if (anim >= ANIM_SETS_SPRITE) {
             object->spriteId = result->anim - ANIM_SETS_SPRITE;
         } else {
-            if (anim >= 29000) {
-                anim -= 30000;
+            if (anim >= ANIM_NEGATIVE_FROM) {
+                anim -= ANIM_NEGATIVE_BIAS;
             }
             object->anim = anim;
             if (object->sprite != 0) {
@@ -345,7 +345,7 @@ int result_alter(CTX *ctx, AlterR *result)
                     who = ctx->who;
                 }
                 talk_dispatch_line(OBJECT_WORLD(ctx->my->id), ctx->my, who, result->hail + 1, ctx->my->voiceGroup, ctx->my->voiceSubgroup, ctx->my->voiceId);
-            } else if (IS_SET(object->flags.packed, 0x20)) {
+            } else if (IS_SET(object->flags.packed, OBJ_ACTIVE)) {
                 talk_dispatch_line(OBJECT_WORLD(ctx->my->id), ctx->my, result->target, result->hail + 1, result->voice_group,
                             result->voice_subgroup, result->voice_id);
             }

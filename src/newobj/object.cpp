@@ -367,7 +367,7 @@ void object_move_in_galaxy()
  *  @note [asm] DOS 0xa7eac. */
 void Object::rebuild_presence()
 {
-    if (this->walkType == WALK_ACTION_SQUARE && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)) {
+    if (this->walkType == WALK_ACTION_SQUARE && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, OBJ_ACTIVE)) {
         if (!lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], this)) {
             trace("Object %lx added to action square list\n", this->id);
             g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], this);
@@ -389,7 +389,7 @@ void Object::rebuild_presence()
             }
         }
     }
-    if (IS_SET(this->flags.packed, 0x8000)) {
+    if (IS_SET(this->flags.packed, OBJ_STUNNED)) {
         if (!lists_find_node(g_vmstate->lists[L_STUNNED], this)) {
             g_vmstate->lists[L_STUNNED] = lists_append(g_vmstate->lists[L_STUNNED], this);
         }
@@ -398,7 +398,7 @@ void Object::rebuild_presence()
             g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], this);
         }
     }
-    if (OBJECT_WORLD(this->id) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
+    if (OBJECT_WORLD(this->id) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, OBJ_ACTIVE)
         && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
         if (this->sprite == 0 && this->id > 0xf) {
             if (this->spriteId != -1 && this->spriteId != SPRITE_FROM_ANIM && this->x != -1) {
@@ -525,7 +525,7 @@ void Object::rebuild_presence()
         }
     }
     if (this->timer != -1) {
-        if (IS_SET(this->flags.packed, 0x20) && this->screen == g_vmstate->screen) {
+        if (IS_SET(this->flags.packed, OBJ_ACTIVE) && this->screen == g_vmstate->screen) {
             if (this->timer) {
                 this->timerDeadline = g_game_clock + SECONDS(this->timer);
                 if (!lists_find_node(g_vmstate->lists[L_TIMED], this)) {
@@ -1197,7 +1197,7 @@ void Object::queue_op(int op)
                 unsigned result;
 
                 result = object_perform_action(entry->my, entry->action, entry->who, entry->other, entry->x, entry->y);
-                if (IS_SET(result, 4)) {
+                if (IS_SET(result, FAIL_TOO_FAR)) {
                     node = g_delayed_actions;
                     while (node) {
                         other = (CTX *)node->data;
@@ -1646,30 +1646,30 @@ void Object::fire_phaser(Object *target)
         }
         if (y > this->y) {
             if (this->x - this->width / 2 > x) {
-                direction = 7;
+                direction = WALK_NEAR_LEFT;
             } else if (this->width / 2 + this->x > x) {
-                direction = 6;
+                direction = WALK_TO_VIEWER;
             } else {
-                direction = 5;
+                direction = WALK_NEAR_RIGHT;
             }
         } else if (this->y - this->height / 2 > y) {
             if (this->x - this->width / 2 > x) {
-                direction = 10;
+                direction = WALK_AWAY_LEFT;
             } else if (this->width / 2 + this->x > x) {
-                direction = 0;
+                direction = WALK_AWAY;
             } else {
-                direction = 2;
+                direction = WALK_AWAY_RIGHT;
             }
         } else if (this->x - this->width / 2 > x) {
-            direction = 9;
+            direction = WALK_TO_LEFT;
         } else if (this->width / 2 + this->x > x) {
-            direction = 6;
+            direction = WALK_TO_VIEWER;
         } else {
-            direction = 5;
+            direction = WALK_NEAR_RIGHT;
         }
         if (this->sprite && this->spriteKind == GAME_SPRITE) {
             this->sprite->clear_field();
-            this->sprite->set_animation(direction + 0xc);
+            this->sprite->set_animation(direction + ANIM_AIMS);
         } else {
             trace("User of phaser does not have correct sprite.\n");
             return;

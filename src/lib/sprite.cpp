@@ -445,7 +445,7 @@ void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
       }
     }
   }
-  this->set_animation(path->animation_group * 12 + path->waypoints[1].direction);
+  this->set_animation(path->animation_group * ANIMATION_GROUP + path->waypoints[1].direction);
 }
 
 /** @brief Ends a sprite's walk.
@@ -1088,7 +1088,7 @@ void SpriteTable::update_all(int mode)
         }
         // An idle sprite also uses the animation for its pending waypoint.
       case SPRITES_FACE_PATH:
-        sprite->set_animation(path->animation_group * WALK_DIRECTIONS + path->waypoints[path->next_waypoint].direction);
+        sprite->set_animation(path->animation_group * ANIMATION_GROUP + path->waypoints[path->next_waypoint].direction);
         sprite = sprite->next_sprite;
         continue;
       default:
@@ -1247,7 +1247,7 @@ void SpriteTable::update_all(int mode)
               }
               else {
                 int pending_frames = sprite->frame;
-                int animation = path->animation_group * WALK_DIRECTIONS + path->waypoints[path->next_waypoint].direction;
+                int animation = path->animation_group * ANIMATION_GROUP + path->waypoints[path->next_waypoint].direction;
                 if (sprite->get_animation() != animation) {
                   sprite->set_animation(animation);
                   do {

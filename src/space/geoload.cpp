@@ -364,10 +364,10 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     mono_print("Looks friendly. (%s)\n",entity);
   }
   if (ship_type == SHIP_ENTERPRISE) {
-    entity->view_flags = 4;
+    entity->view_flags = CAMERA_SHIP_PLAYER;
   }
   else {
-    entity->view_flags = 1;
+    entity->view_flags = CAMERA_SHIP_OTHER;
   }
   entity->object = 0;
   memset(entity->scripts,0,sizeof(entity->scripts));
@@ -517,7 +517,7 @@ void geoload_remove_ship(CombatShip *ship)
           g_space_resume_requested = 1;
         }
       }
-      if (ship->ship_class == 10) {
+      if (ship->ship_class == SHIP_CLASS_10) {
         if (g_cheat_ship_letter != '\0') {
           g_cheat_ship_letter = 0;
         }
@@ -688,12 +688,12 @@ CombatShip *geoload_select_target(int slot)
       }
       else {
         if (g_combat_state->target != 0) {
-          g_combat_state->target->view_flags = 1;
+          g_combat_state->target->view_flags = CAMERA_SHIP_OTHER;
         }
         g_combat_state->ship_slot = slot;
         g_combat_state->target =
              g_combat_state->ships[slot];
-        g_combat_state->target->view_flags = 2;
+        g_combat_state->target->view_flags = CAMERA_SHIP_TARGET;
         camera_bind_scanner_ship(g_combat_state->target);
         if (g_combat_state->player != 0) {
           g_combat_state->player->target =

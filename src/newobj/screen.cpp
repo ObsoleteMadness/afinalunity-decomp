@@ -623,7 +623,7 @@ void screen_free_sprites(ListNode *list)
             object->sprite = 0;
         }
         object->spriteKind = NO_SPRITE;
-        object->screen = 0xff;
+        object->screen = NO_SCREEN;
     }
 }
 

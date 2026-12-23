@@ -16,6 +16,8 @@
 #include "dos_audio.h"
 #include "fvd_codec.h"
 #include "fvf_video.h"
+/** g_fvf_settings.format: what the codec writes. */
+enum FvfFormat { FVF_PALETTE = 0, FVF_RGB555 = 1, FVF_RGB565 = 3, FVF_RGB888 = 5, FVF_RGB888_ASKED = 6 };
 
 #if defined(PLATFORM_DOS)
 
@@ -366,19 +368,19 @@ int fvf_set_video_mode(FvfVideoParams *params)
     }
     switch (params->bpp) {   /* plain numbers: bits per pixel */
     case 8:
-        g_fvf_settings.format = 0;
+        g_fvf_settings.format = FVF_PALETTE;
         g_fvf_use_palette = 1;
         break;
     case 15:
-        g_fvf_settings.format = 1;
+        g_fvf_settings.format = FVF_RGB555;
         g_fvf_use_palette = 0;
         break;
     case 16:
-        g_fvf_settings.format = 3;
+        g_fvf_settings.format = FVF_RGB565;
         g_fvf_use_palette = 0;
         break;
     case 24:
-        g_fvf_settings.format = 6;
+        g_fvf_settings.format = FVF_RGB888_ASKED;
         g_fvf_use_palette = 0;
         break;
     }
@@ -390,8 +392,8 @@ int fvf_set_video_mode(FvfVideoParams *params)
         g_fvf_settings.bank = bank;
     params->blit_callback = g_fvf_settings.bank;
     g_fvf_settings.stride = params->stride;
-    if (g_fvf_settings.format == 6)
-        g_fvf_settings.format = 5;
+    if (g_fvf_settings.format == FVF_RGB888_ASKED)
+        g_fvf_settings.format = FVF_RGB888;
     return 0;
 }
 

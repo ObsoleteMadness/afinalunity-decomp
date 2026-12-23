@@ -3732,7 +3732,7 @@ void astro_draw_system_view(void)
       }
       else {
         remaining--;
-        cls = planet->size;
+        cls = planet->planet_class;
         if (remaining != (short)0) {
           screen_draw_hline(0x4c,line_x,box->x + g_planet_sizes[cls].radius,COLOR_GREY_6);
           line_x = box->x + g_planet_sizes[cls].radius;
@@ -4221,10 +4221,10 @@ short astro_place_size(AstroLocation *loc)
         if (loc->moon != -1) {
           AstroMoon *moon;
           moon = &planet->moons[loc->moon];
-          size = moon->size;
+          size = moon->planet_class;
         }
         else {
-          size = planet->size;
+          size = planet->planet_class;
         }
         universe_free_planets(system);
       }
@@ -4732,7 +4732,7 @@ void astro_build_system_boxes(void)
     planet = system->planets;
     box = g_astro_screen.boxes;
     for (i = 0; i < system->planet_count; i++) {
-      size = planet->size;
+      size = planet->planet_class;
       orbit = planet->orbit;
       gap = orbit - prev_orbit - 1;
       prev_orbit = orbit;

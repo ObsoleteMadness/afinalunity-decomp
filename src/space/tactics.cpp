@@ -10,6 +10,7 @@
 #include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
+#define QUEUE_DEPTH 9                  /**< the levels of a script's event queue */
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -682,9 +683,9 @@ void SCRIPT::do_push()
   if (g_tactic_trace)
     mono_print("TACTIC> Queue pushed. (%s)\n", g_tactic_owner);
   this->queue++;
-  if (this->queue >= 9) {
+  if (this->queue >= QUEUE_DEPTH) {
     mono_print("TACTIC> *ERROR* Event queue stack overflow attempted! (%s)\n", g_tactic_owner);
-    this->queue = 9;
+    this->queue = QUEUE_DEPTH;
   }
   if (TACTIC_QUEUE(this) != 0)
     lists_free(TACTIC_QUEUE(this), 0);
@@ -1283,7 +1284,7 @@ void SCRIPT::do_switch()
   if (choice < 0 || choice >= sw->total) {
     FATAL_ERROR("Bad tactic branch address.", "..\\space\\tactics.cpp", 0x905);
   }
-  if (sw->mode == 0x21)
+  if (sw->mode == TACTIC_GOSUB)
     this->push_return();
   this->current = (char *)((int)this->image + sw->offsets[choice]);
 }

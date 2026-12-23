@@ -62,7 +62,7 @@ enum HailType {
 /** CombatShip::ship_class, by the model's file name (geoload_classify_combat_model). */
 enum ShipClass {
     SHIP_CHODAK = 0, SHIP_ROMULAN = 1, SHIP_ENTERPRISE = 2, SHIP_KLINGON = 3, SHIP_PROBE = 4, SHIP_FERENGI = 5,
-    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9
+    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9, SHIP_CLASS_10 = 10   /* no model has it */
 };
 
 /** The balance of a battle as ai_battle_report_number sees it: the number of the battle script that the ships run
@@ -307,7 +307,8 @@ enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /
 enum World {
     WORLD_NONE = 0,                /**< the bridge, before a mission */
     WORLD_ALLANOR = 2, WORLD_MORASSIA = 3, WORLD_MERTENS = 4, WORLD_FRIGIS = 5, WORLD_UNITY_DEVICE = 6, WORLD_HORST_III = 7,
-    WORLD_FRIGIS_2 = 8, WORLD_COMBAT = 0x10, WORLD_ENTERPRISE = 0x5f
+    WORLD_FRIGIS_2 = 8,
+    LAST_AWAY_WORLD = 9, WORLD_COMBAT = 0x10, WORLD_ENTERPRISE = 0x5f
 };
 
 /** What sprite_update_all does with the sprites that walk (g_window_sprite_mode); 5 and 6 walk like 1. */
@@ -353,6 +354,8 @@ enum CameraMode {
 };
 /** What happened to a ship that the camera may want to show: the index into g_camera_mode_params (DOS 0x167da4), which gives the CameraMode. */
 enum CameraEvent { CAMERA_ON_SHIP_FIRES = 0, CAMERA_ON_SHIP_DESTROYED = 2, CAMERA_ON_SHIP_HIT = 3, CAMERA_ON_SHIP_STEERS = 4, CAMERA_ON_SHIP_CLOAKS = 5 };
+/** How much a ship matters to the camera: CombatShip::view_flags. */
+enum CameraShip { CAMERA_SHIP_OTHER = 1, CAMERA_SHIP_TARGET = 2, CAMERA_SHIP_PLAYER = 4 };
 /** How much such a shot matters; CombatShip::view_flags gives the low bits. */
 enum CameraRank {
     CAMERA_RANK_STEERS = 0x2000, CAMERA_RANK_FIRES = 0x4000, CAMERA_RANK_HIT = 0x8000, CAMERA_RANK_CLOAKS = 0x10000, CAMERA_RANK_DESTROYED = 0x40000,

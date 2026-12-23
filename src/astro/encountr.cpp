@@ -20,6 +20,7 @@
 #include "trigger.h"
 #include "globe.h"
 #include "codes.h"
+#include "object_codes.h"
 
 
 
@@ -155,7 +156,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
           trigger->proximity.y = body_position.y;
           trigger->proximity.z = body_position.z;
           trigger->proximity.radius = body->influence;
-          trigger->id = 0x60ffff;
+          trigger->id = DYNAMIC_TRIGGER_ID;
           *payload = *course;
           payload->name = (char *)(payload + 1);
           strcpy(payload->name,course->name);

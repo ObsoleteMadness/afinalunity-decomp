@@ -396,11 +396,11 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       image->position.x = (long)(planet_distance * cos(planet_angle * 3.1415962 / 180.0));
       image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
-    image->radius = astromap_body_radii[planet->size];
+    image->radius = astromap_body_radii[planet->planet_class];
     int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    g_globe_gen_params.set_kind(planet->size);
+    g_globe_gen_params.set_kind(planet->planet_class);
     g_globe_gen_params.set_system((short)PICTURE_SYSTEM(planet->picture));
     g_globe_gen_params.set_picture((short)PICTURE_NUMBER(planet->picture));
     g_globe_gen_params.stale = 1;
@@ -449,11 +449,11 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       }
       image->position.x += planet_position.x;
       image->position.y += planet_position.y;
-      image->radius = astromap_body_radii[moon->size];
+      image->radius = astromap_body_radii[moon->planet_class];
       int moon_radius_variation = crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      g_globe_gen_params.set_kind(moon->size);
+      g_globe_gen_params.set_kind(moon->planet_class);
       g_globe_gen_params.set_system((short)PICTURE_SYSTEM(moon->picture));
       g_globe_gen_params.set_picture((short)PICTURE_NUMBER(moon->picture));
       g_globe_gen_params.stale = 1;

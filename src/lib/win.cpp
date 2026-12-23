@@ -24,6 +24,8 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 #include "mono.h"
+#define MONO_ACCEPT 1                  /**< MonoField::button of a button that closes the window with its values */
+#define MONO_CANCEL 2
 /** Draws a pressed button of a text window as released, after a moment. */
 #define RELEASE_FIELD() \
   g_mono_attr = 7; \
@@ -2103,11 +2105,11 @@ int mono_dialog_wait(void)
       }
       field = window->field_at_pointer();
       if (field != 0) {
-        if (field->button == 1) {
+        if (field->button == MONO_ACCEPT) {
           RELEASE_FIELD();
           return 1;
         }
-        if (field->button == 2) {
+        if (field->button == MONO_CANCEL) {
           RELEASE_FIELD();
           return 0;
         }
@@ -2216,12 +2218,12 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
       else {
         field = window->field_at_pointer();
         if (field != 0) {
-          if (field->button == 1) {
+          if (field->button == MONO_ACCEPT) {
             RELEASE_FIELD();
             done = 1;
             accepted = 1;
           }
-          if (field->button == 2) {
+          if (field->button == MONO_CANCEL) {
             RELEASE_FIELD();
             done = 1;
             accepted = 0;

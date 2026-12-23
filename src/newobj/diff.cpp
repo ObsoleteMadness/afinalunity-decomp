@@ -1264,7 +1264,7 @@ void diff_load(FILE *file)
         mem_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
     }
     g_vmstate->phaser_map = loader_load_phaser_map(0);
-    if (g_vmstate->teamLeadId != -1 && g_vmstate->world < 10) {
+    if (g_vmstate->teamLeadId != -1 && g_vmstate->world < LAST_AWAY_WORLD + 1) {
         g_vmstate->teamLead = object_find(g_vmstate->teamLeadId);
     } else {
         g_vmstate->teamLead = 0;
@@ -1272,7 +1272,7 @@ void diff_load(FILE *file)
     load_screen(g_vmstate->screen, 1);
     diff_fix_list_pointers(file);
     g_vmstate->selectedId = selected;
-    if (selected != -1 && g_vmstate->world < 10) {
+    if (selected != -1 && g_vmstate->world < LAST_AWAY_WORLD + 1) {
         g_vmstate->selected = object_find(selected);
     } else {
         g_vmstate->selected = 0;

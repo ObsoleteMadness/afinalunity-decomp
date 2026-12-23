@@ -69,7 +69,7 @@ struct AstroMoon {
     char *name;                    /**< +0x1c */
     byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
     byte reserved_21;
-    signed char size;              /**< +0x22 index into g_planet_sizes */
+    signed char planet_class;/**< +0x22 PlanetClass; also the index into g_planet_sizes */
     byte _pad23;
     char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
 };
@@ -95,7 +95,7 @@ struct AstroPlanet {
         } bits;
     };
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
-    signed char size;              /**< +0x24 index into g_planet_sizes */
+    signed char planet_class;/**< +0x24 PlanetClass; also the index into g_planet_sizes */
     byte _pad25[3];
     long moon_count;               /**< +0x28 */
     char *class_name;              /**< +0x2c */
@@ -325,7 +325,7 @@ public:
 void *operator new[](size_t size, const char *file, int line);
 void operator delete[](void *p);
 
-/** A planet size's picture metrics (DOS 0x159ef6, indexed by AstroPlanet::size). */
+/** A planet size's picture metrics (DOS 0x159ef6, indexed by AstroPlanet::planet_class). */
 struct PlanetSize {
     short radius;                  /**< +0 the planet's box is radius*2 square */
     short spacing;                 /**< +2 the room its orbit slot takes */

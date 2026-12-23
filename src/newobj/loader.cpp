@@ -582,7 +582,7 @@ Desc *loader_read_descriptions(char *record)
     memcpy(description->text + DESC_FIRST_BYTES, record + DESC_FIRST_BYTES, sizeof(description->text) - DESC_FIRST_BYTES);
     description->context = -1;
     description->condition = -1;
-    description->detail = 0xffff;
+    description->detail = (unsigned short)-1;
     return description;
 }
 

@@ -25,6 +25,7 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 #define TORPEDO_LIFE 0x2d81            /**< clock units a torpedo flies at most: 40 seconds */
 #define UNGUIDED_TORPEDO_FLIGHT 0x640  /**< clock units before a torpedo without a lock can hit: 5.5 seconds */
 #define TORPEDO_SLOTS 100               /**< torpedoes that can be in flight */
@@ -462,8 +463,8 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
     } \
     ship->flags |= SHIP_ATTACKING; \
   } \
-  ship->systems->report.state = 1; \
-  ship->target->systems->report.state = 2; \
+  ship->systems->report.state = REPORT_FIRED; \
+  ship->target->systems->report.state = REPORT_HIT; \
   if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) { \
     ship->flags &= ~SHIP_FRIENDLY; \
   } \

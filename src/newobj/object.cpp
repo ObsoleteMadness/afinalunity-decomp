@@ -99,7 +99,7 @@ extern Object *g_action_object;                        /**< DOS 0x2115c0 the obj
 /** True when an object id's world (its high word) has its scripts run in the current world: its own world, world 0 (the
  *  ship), 0x5f (the crew), or any world while on the ship (0) or past the away missions (above 9). */
 #define IN_SCRIPT_WORLD(id) \
-    (((id) >> 16) == g_vmstate->world || g_vmstate->world == 0 || g_vmstate->world > 9 || ((id) >> 16) == 0 || ((id) >> 16) == 0x5f)
+    (((id) >> 16) == g_vmstate->world || g_vmstate->world == 0 || g_vmstate->world > LAST_AWAY_WORLD || ((id) >> 16) == 0 || ((id) >> 16) == WORLD_ENTERPRISE)
 
 /** Prints an action context on the debug monitor. */
 #define TRACE_CTX(context)                                        \
@@ -420,7 +420,7 @@ void Object::rebuild_presence()
     if ((this->id >> 16) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
         && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
         if (this->sprite == 0 && this->id > 0xf) {
-            if (this->spriteId != -1 && this->spriteId != -2 && this->x != -1) {
+            if (this->spriteId != -1 && this->spriteId != SPRITE_FROM_ANIM && this->x != -1) {
                 this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(g_sprite_table.file_name(this->spriteId, 0), 1);
                 if (this->sprite == 0) {
                     trace("Couldn't construct sprite!\n");

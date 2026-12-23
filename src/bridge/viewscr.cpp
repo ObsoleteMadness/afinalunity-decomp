@@ -28,6 +28,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 #include "sprite_table.h"
+#include "object_codes.h"
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -101,7 +102,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
 char *viewscr_pick_sprite(int obj_id)
 {
   Object *obj = object_find(obj_id);
-  if (obj != 0 && obj->spriteId != -1 && obj->spriteId != -2) {
+  if (obj != 0 && obj->spriteId != -1 && obj->spriteId != SPRITE_FROM_ANIM) {
     obj->x = 0x140;
     obj->y = 0xf0;
     return g_sprite_table.file_name(obj->spriteId, 0);

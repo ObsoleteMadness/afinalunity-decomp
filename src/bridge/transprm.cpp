@@ -115,6 +115,7 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
+#include "object_codes.h"
 #define SCAN_FRAME_UNITS 0x14          /**< clock units between two steps of the target scan, 15 a second */
 
 
@@ -415,23 +416,23 @@ void transprm_walk_crew(int slot, char entering)
     switch (slot) {   /* plain numbers: the four pads */
     case 0:
       g_pad_enter_path[3].direction = 0;
-      g_pad_enter_path[4].direction = 9;
-      g_pad_enter_path[5].direction = 9;
+      g_pad_enter_path[4].direction = WALK_TO_LEFT;
+      g_pad_enter_path[5].direction = WALK_TO_LEFT;
       break;
     case 1:
-      g_pad_enter_path[3].direction = 3;
-      g_pad_enter_path[4].direction = 3;
-      g_pad_enter_path[5].direction = 3;
+      g_pad_enter_path[3].direction = WALK_TO_RIGHT;
+      g_pad_enter_path[4].direction = WALK_TO_RIGHT;
+      g_pad_enter_path[5].direction = WALK_TO_RIGHT;
       break;
     case 2:
       g_pad_enter_path[3].direction = 0;
-      g_pad_enter_path[4].direction = 9;
-      g_pad_enter_path[5].direction = 9;
+      g_pad_enter_path[4].direction = WALK_TO_LEFT;
+      g_pad_enter_path[5].direction = WALK_TO_LEFT;
       break;
     case 3:
-      g_pad_enter_path[3].direction = 3;
-      g_pad_enter_path[4].direction = 3;
-      g_pad_enter_path[5].direction = 3;
+      g_pad_enter_path[3].direction = WALK_TO_RIGHT;
+      g_pad_enter_path[4].direction = WALK_TO_RIGHT;
+      g_pad_enter_path[5].direction = WALK_TO_RIGHT;
       break;
     }
     g_pad_enter_path[5].scale = (short)(byte)g_transp_pads[slot].scale;
@@ -448,9 +449,9 @@ void transprm_walk_crew(int slot, char entering)
     g_pad_exit_path[0].y = g_transp_pads[slot].center_y;
     g_pad_exit_path[0].scale = (byte)g_transp_pads[slot].scale;
     if (slot == 1 || slot == 3) {
-      g_pad_exit_path[1].direction = 9;
+      g_pad_exit_path[1].direction = WALK_TO_LEFT;
     } else {
-      g_pad_exit_path[1].direction = 3;
+      g_pad_exit_path[1].direction = WALK_TO_RIGHT;
     }
     pad_sprite->place_at(g_pad_exit_path[0].x, g_pad_exit_path[0].y, 0);
     pad_sprite->set_path(4, g_pad_exit_path, 0);

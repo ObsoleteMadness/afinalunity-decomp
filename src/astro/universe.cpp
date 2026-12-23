@@ -400,7 +400,7 @@ bool universe_system_uninhabited(AstroSystem *system)
   if (system->bits.white_dwarf) {
     return 0;
   }
-  if (system->star_class >= 0x3c) {
+  if (system->star_class >= STAR_M) {
     return 0;
   }
   return 1;
@@ -582,7 +582,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     g_universe_phrase = text_arg;
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
-    strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->size]);
+    strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->planet_class]);
     body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
   }
 }
@@ -596,7 +596,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
     crt_srand(moon->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
-    strcat(g_universe_text_buf,univrtns_class_letter(moon->size));
+    strcat(g_universe_text_buf,univrtns_class_letter(moon->planet_class));
     strcat(g_universe_text_buf,g_text_moon);
     moon->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
   }
@@ -798,7 +798,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
   planet->picture = diff_random(0xffff);
   planet->orbit = g_gen_orbit;
   universe_orbit_position(&planet->pos, sys->orbit_scale, planet->orbit);
-  planet->size = universe_planet_class(sys, planet);
+  planet->planet_class = universe_planet_class(sys, planet);
   int ring = sys->bits.has_station ? 0 : PERCENT_CHANCE(40);
   if (ring)
     planet->bits.bit_02 = 1;
@@ -840,7 +840,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
         strcat(name, " ");
       strcat(name, g_moon_letters[i]);
       planet->moons[i].name = util_strdup(name);
-      planet->moons[i].size = universe_moon_class(sys, planet->moons[i].pos, planet->size);
+      planet->moons[i].planet_class = universe_moon_class(sys, planet->moons[i].pos, planet->planet_class);
     }
   }
   planet->bits.bit_01 = 0;
@@ -866,7 +866,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
     zone = universe_star_value(sys->star_class, seed);
     if (zone >= 1 && zone <= 3) {
       if (PERCENT_CHANCE(55)) {
-        if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
+        if (sys->star_class <= STAR_A + 5 || !sys->bits.bit_10) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {
@@ -886,7 +886,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
         }
       }
       if (PERCENT_CHANCE(7)) {
-        if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
+        if (sys->star_class <= STAR_A + 5 || !sys->bits.bit_10) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {
@@ -1126,7 +1126,7 @@ void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, 
 }
 
 /** Decide whether a planet is inhabited (sets its 0x10 bit; then a 5% chance for its first moon too).  With
- *  roll 0 it simply is; else the chance depends on its class (12/13 always, 15 50%, 0/7 20%, 2/4/5/6/10 10%,
+ *  roll 0 it simply is; else the chance depends on its class (M and N always, T 50%, A and H 20%, C, E, F, G and K 10%,
  *  others 5%).  The random generator is reseeded afterwards from a roll taken first, so the result does not
  *  disturb the rest of the system.  Returns whether it was made inhabited (or the moon roll when it has moons).
  *  @note DOS VA 0x5dcce [asm]; universe_gen_planets calls it. */
@@ -1143,16 +1143,16 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
     inhabited = 1;
   }
   else {
-    if (planet->size == 0xc || planet->size == 0xd) {
+    if (planet->planet_class == CLASS_M || planet->planet_class == CLASS_N) {
       inhabited = 1;
     }
-    else if (planet->size == 0xf) {
+    else if (planet->planet_class == CLASS_T) {
       inhabited = PERCENT_CHANCE(50);
     }
-    else if (planet->size == 0 || planet->size == 7) {
+    else if (planet->planet_class == CLASS_A || planet->planet_class == CLASS_H) {
       inhabited = PERCENT_CHANCE(20);
     }
-    else if (planet->size == 2 || planet->size == 4 || planet->size == 5 || planet->size == 6 || planet->size == 10) {
+    else if (planet->planet_class == CLASS_C || planet->planet_class == CLASS_E || planet->planet_class == CLASS_F || planet->planet_class == CLASS_G || planet->planet_class == CLASS_K) {
       inhabited = PERCENT_CHANCE(10);
     }
     else {
@@ -1435,7 +1435,7 @@ short universe_star_value(short star_class, unsigned long seed)
     zone = seed >> 12;
   else if (star_class <= 0xf)
     zone = seed / 0xa00;
-  else if (star_class <= 0x19)
+  else if (star_class <= STAR_A + 5)
     zone = seed / 0x600;
   else if (star_class <= 0x23)
     zone = seed / 0x300;

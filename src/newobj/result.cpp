@@ -1522,7 +1522,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     }
                 }
                 if ((object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) {
-                    if (check->screen != -1 && check->screen == -2) {
+                    if (check->screen != -1 && check->screen == ANY_SCREEN) {
                         return status;
                     }
                     if (!checked) {

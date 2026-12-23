@@ -20,6 +20,7 @@
 #include "palette.h"
 #include <ctype.h>
 #include <string.h>
+#define ADPCM_CODEC 7                  /**< SOS's number for its 4-bit ADPCM [inf] */
 
 /** ADPCM decoder state; also tells the decoder the output format. */
 struct SampleDecoderState {
@@ -317,7 +318,7 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
     resmgr_stream_read(resource, packed, size);
     size *= 4;
     state[0].flags = 0;
-    state[0].codec = 7;
+    state[0].codec = ADPCM_CODEC;
     state[0].reserved = 0;
     state[0].padding = 0;
     state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
@@ -698,7 +699,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     }
     resmgr_stream_read(resource, packed, file_size);
     sample->decode.flags = 0;
-    sample->decode.codec = 7;
+    sample->decode.codec = ADPCM_CODEC;
     sample->decode.reserved = 0;
     sample->decode.padding = 0;
     sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
@@ -973,7 +974,7 @@ void sounds_start_stream(DosSample *sample, char state)
     request->wSamplePort = 0;
     if (sample->format & FormatAdpcm) {
         sample->decode.flags = 0;
-        sample->decode.codec = 7;
+        sample->decode.codec = ADPCM_CODEC;
         sample->decode.reserved = 0;
         sample->decode.padding = 0;
         sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;

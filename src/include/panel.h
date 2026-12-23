@@ -166,6 +166,7 @@ struct PanelAnimation : PanelRect {   /* 0x40 bytes */
     void *frames[3];               /**< +0x30 */
     unsigned frame;                /**< +0x3c */
 };
+enum { PANEL_FRAME_OFF = 2 };      /**< PanelAnimation::frame of the sensor lamps: nothing in that direction */
 
 /** The sensor view of a ship: two pictures side by side. */
 struct PanelSensor {   /* 0x68 bytes */

@@ -16,6 +16,7 @@
 #include "trace.h"
 #include "object.h"
 #include "sprite.h"
+#include "object_codes.h"
 #define OPTION_COUNT 18                 /**< the options that a configuration file can set */
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
@@ -282,7 +283,7 @@ void config_return_to_ship(int world)
   for (n = g_vmstate->crewAboard; n != 0; n = n->next) {
     o = (Object *)n->data;
     n->extra = 0;
-    o->screen = 0xff;
+    o->screen = NO_SCREEN;
     if (o->sprite != 0) {
       delete o->sprite;
       o->sprite = 0;
@@ -315,7 +316,7 @@ void config_return_to_ship(int world)
     n->extra = 0;
     if (o->id >> 0x10 != 0) {
       o->diff_record_screen_move(0xff);
-      o->screen = 0xff;
+      o->screen = NO_SCREEN;
       o->flags.packed &= ~OBJ_CARRIED;
     }
   }

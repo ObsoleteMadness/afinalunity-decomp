@@ -12,6 +12,15 @@ enum ObjectSpriteKind { NO_SPRITE = -1, WINDOW_SPRITE = 0, GAME_SPRITE = 1 };
 #define ACTOR_ID 0x20                   /**< the target of a COMMAND result: whoever did the action (0x10: ANYBODY_ID, the selected person) */
 #define GALAXY_EDGE 0x9f                /**< the galaxy map is 160 light years to a side */
 
+/** The directions of a walk, as on a clock face; a step uses the animation of its direction (SpriteWaypoint::direction).
+ *  [data: the transporter pads' paths, awaycurs_find_path ends every path with 6] */
+enum WalkDirection { WALK_TO_RIGHT = 3, WALK_TO_VIEWER = 6, WALK_TO_LEFT = 9 };
+
+#define NO_SCREEN 0xff                  /**< Object::screen of a person who is not on a screen (byte) */
+#define SPRITE_FROM_ANIM -2             /**< Object::spriteId: no picture of its own [inf] */
+#define ANY_SCREEN -2                   /**< a script's screen number: whatever the screen is [inf] */
+#define DYNAMIC_TRIGGER_ID 0x60ffff     /**< the id of a trigger that the game itself makes */
+
 #define ANIM_SETS_SPRITE 31000          /**< an ALTER animation from here on is a new sprite number */
 #define ANIM_GET_UP_A 0x39              /**< getting up after a stun: two animations, for the two ways to lie */
 #define ANIM_GET_UP_B 0x3a

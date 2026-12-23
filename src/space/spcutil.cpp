@@ -23,6 +23,7 @@
 #include "resmgr.h"
 #include "engineering_env.h"
 #include "panel.h"
+#define COMMON_CONTROLS 29             /**< the controls that all six tactical panels start with */
 #include "space_view.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -667,7 +668,7 @@ bool spcutil_init_panels(void)
     g_space_env->panels[frame.control_index].items[27].sound = g_space_env->sounds[0];
   }
   // The first 29 controls are common to all six panels.
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_buttons(&g_space_env->panels[0],2,3,&frame.next_control);
   screenio_add_gauges(&g_space_env->panels[0],0,5,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[0],9,&frame.next_control);
@@ -678,7 +679,7 @@ bool spcutil_init_panels(void)
   g_space_env->gauges[3].init_percent(ENT_AFT_PHASERS);
   g_space_env->gauges[4].init_percent(ENT_PORT_PHASERS);
   g_space_env->gauges[5].init_percent(ENT_STARBOARD_PHASERS);
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_picture(&g_space_env->panels[1],1,&frame.next_control);
   screenio_add_text(&g_space_env->panels[1],9,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[1],2,&frame.next_control);
@@ -688,11 +689,11 @@ bool spcutil_init_panels(void)
   g_space_env->gauges[6].init_tenths(ENT_FORE_TORPEDO);
   g_space_env->gauges[7].init_tenths(ENT_AFT_TORPEDO);
   screenio_link_ring(&g_space_env->panels[1],0x21,0x2a);
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_sensor(&g_space_env->panels[2],1,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[2],4,&frame.next_control);
   screenio_add_live_texts(&g_space_env->panels[2],5,7,&frame.next_control);
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_picture(&g_space_env->panels[3],5,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[3],6,&frame.next_control);
   screenio_add_button(&g_space_env->panels[3],0x12,&frame.next_control);
@@ -704,11 +705,11 @@ bool spcutil_init_panels(void)
   screenio_add_picture(&g_space_env->panels[3],8,&frame.next_control);
   g_space_env->panels[3].items[33].sound = g_space_env->sounds[6];
   screenio_link_ring(&g_space_env->panels[3],0x23,0x27);
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_picture(&g_space_env->panels[4],7,&frame.next_control);
   screenio_add_text_buttons(&g_space_env->panels[4],0,6,&frame.next_control);
   screenio_add_buttons(&g_space_env->panels[4],0x15,0x17,&frame.next_control);
-  frame.next_control = 0x1d;
+  frame.next_control = COMMON_CONTROLS;
   screenio_add_sensor(&g_space_env->panels[5],0,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[5],4,&frame.next_control);
   screenio_add_live_texts(&g_space_env->panels[5],5,8,&frame.next_control);

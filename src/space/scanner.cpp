@@ -280,14 +280,14 @@ void scanner_draw_shields(void)
   target = g_combat_state->target;
   own = g_combat_state->player;
   if (target == 0 || own == 0) {
-    g_space_env->animations[0].frame = 2;
-    g_space_env->animations[1].frame = 2;
-    g_space_env->animations[2].frame = 2;
-    g_space_env->animations[3].frame = 2;
-    g_space_env->animations[4].frame = 2;
-    g_space_env->animations[5].frame = 2;
-    g_space_env->animations[6].frame = 2;
-    g_space_env->animations[7].frame = 2;
+    g_space_env->animations[0].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[1].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[2].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[3].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[4].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[5].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[6].frame = PANEL_FRAME_OFF;
+    g_space_env->animations[7].frame = PANEL_FRAME_OFF;
   }
   if (g_scanner_dorsal_active != 0) {
     units = g_player_systems->units;
@@ -498,14 +498,14 @@ uint scanner_show_target_side(void)
     mono_print("<%d>\n",side);
   }
   g_scanner_last_value = side;
-  g_space_env->animations->frame = 2;
-  g_space_env->animations[1].frame = 2;
-  g_space_env->animations[2].frame = 2;
-  g_space_env->animations[3].frame = 2;
-  g_space_env->animations[4].frame = 2;
-  g_space_env->animations[5].frame = 2;
-  g_space_env->animations[6].frame = 2;
-  g_space_env->animations[7].frame = 2;
+  g_space_env->animations->frame = PANEL_FRAME_OFF;
+  g_space_env->animations[1].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[2].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[3].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[4].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[5].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[6].frame = PANEL_FRAME_OFF;
+  g_space_env->animations[7].frame = PANEL_FRAME_OFF;
   switch(side) {
   case SIDE_DORSAL_FORE:
     g_space_env->animations->frame = 0;

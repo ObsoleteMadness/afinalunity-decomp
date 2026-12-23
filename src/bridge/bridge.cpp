@@ -526,7 +526,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
           selectable = 0;
         }
         if (selectable) {
-          if (filter == 0 || object->spriteId != -1 || object->spriteId == -2) {
+          if (filter == 0 || object->spriteId != -1 || object->spriteId == SPRITE_FROM_ANIM) {
             if (count < MOST_OCCUPANTS) {
               items[count].label = object->name;
               items[count].command = object->id;

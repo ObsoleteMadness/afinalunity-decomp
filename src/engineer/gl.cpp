@@ -375,7 +375,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     if (self == 0x0) {
       FATAL_ERROR("Could not create global enterprise system.", "..\\engineer\\gl.cpp", 0xf2);
     }
-    self->ship_class = 2;
+    self->ship_class = SHIP_ENTERPRISE;
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(35 * sizeof(EngineeringUnit),"Units","..\\engineer\\gl.cpp",0xf9);

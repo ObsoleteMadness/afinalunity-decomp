@@ -225,7 +225,7 @@ void main_loop(void)
           screen_place_away_team(&alone, 0, 1, slot);
         }
         int prevWorld = g_vmstate->world;
-        next = away_mission_loop(g_vmstate->world != 6 ? (signed char)1 : (signed char)0);
+        next = away_mission_loop(g_vmstate->world != WORLD_UNITY_DEVICE ? (signed char)1 : (signed char)0);
         if (next != SCREEN_QUIT) {
           config_return_to_ship(prevWorld);
         } else {

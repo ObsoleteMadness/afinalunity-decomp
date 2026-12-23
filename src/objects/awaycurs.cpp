@@ -17,6 +17,7 @@
 #include "draft_compat.h"
 #include "regions.h"
 #include "screen_point.h"
+#include "object_codes.h"
 #define NO_PATH_LENGTH 999999999        /**< longer than any path */
 #define FULL_SCALE 0x100
 extern void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
@@ -1186,7 +1187,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       work[*length].x = from_x;
       work[*length].y = from_y;
       work[*length].region = (signed char)source->id;
-      work[*length].direction = 6;
+      work[*length].direction = WALK_TO_VIEWER;
       *length = *length + 1;
       if (source->shape->count >= 0) {
         awaycurs_search_regions(source,target,1,length,work,to_x,to_y,walker->id);

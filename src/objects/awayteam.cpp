@@ -2804,7 +2804,7 @@ int away_mission_loop(int beam_in)
     if ((result & 0xff) == SCREEN_ENDING) {
       break;
     }
-  } while ((result & 0xff00) && g_vmstate->world < 10);
+  } while ((result & 0xff00) && g_vmstate->world < LAST_AWAY_WORLD + 1);
   if (g_away_combadge_sound != 0) {
     sound_free_sample(g_away_combadge_sound);
     g_away_combadge_sound = 0;

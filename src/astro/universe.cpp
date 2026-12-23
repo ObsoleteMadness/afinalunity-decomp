@@ -1163,7 +1163,7 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
       if (planet->moon_count != 0) {
         inhabited = PERCENT_CHANCE(5);
         if (inhabited) {
-          planet->moons->moon_flags |= 0x10;
+          planet->moons->moon_flags |= PLANET_INHABITED;
         }
       }
     }

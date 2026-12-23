@@ -26,6 +26,20 @@
 #define COMMON_CONTROLS 29             /**< the controls that all six tactical panels start with */
 #include "space_view.h"
 
+/** Ends the white flash of an explosion: the background black again, the shield colour back.  The original sends colour 0
+ *  the second time too, not the shield colour just set. [asm] */
+#define END_EXPLOSION_FLASH() \
+  if (g_palette[0].r) { \
+    g_palette[0].r = 0; \
+    g_palette[0].g = 0; \
+    g_palette[0].b = 0; \
+    g_palette[PALETTE_SHIELD].r = 7; \
+    g_palette[PALETTE_SHIELD].g = 0x1d; \
+    g_palette[PALETTE_SHIELD].b = 0x2e; \
+    palette_write(g_palette,1,0); \
+    palette_write(g_palette, 1, PALETTE_SHIELD); \
+  }
+
 /* Rectangles of the screen: left, top, right, bottom. */
 #define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
 #define GRID_MESSAGE 0, 0x10a, 0x133, 0x125   /**< the message line under the tactical grid */
@@ -233,16 +247,7 @@ int spcutil_combat_loop(void)
         scanner_draw_shields();
       }
       screen_update_frame();
-      if (g_palette[0].r) {
-        g_palette[0].r = 0;
-        g_palette[0].g = 0;
-        g_palette[0].b = 0;
-        g_palette[PALETTE_SHIELD].r = 7;
-        g_palette[PALETTE_SHIELD].g = 0x1d;
-        g_palette[PALETTE_SHIELD].b = 0x2e;
-        palette_write(g_palette,1,0);
-        palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
-      }
+      END_EXPLOSION_FLASH();
       if (!leave && player_alive != 0) {
         leave = spcutil_handle_input(buttons);
       }
@@ -290,16 +295,7 @@ void spcutil_combat_step(void)
   if (g_torpedo_count != 0) {
     weapons_torpedoes_update();
   }
-  if (g_palette[0].r) {
-    g_palette[0].r = 0;
-    g_palette[0].g = 0;
-    g_palette[0].b = 0;
-    g_palette[PALETTE_SHIELD].r = 7;
-    g_palette[PALETTE_SHIELD].g = 0x1d;
-    g_palette[PALETTE_SHIELD].b = 0x2e;
-    palette_write(g_palette,1,0);
-    palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
-  }
+  END_EXPLOSION_FLASH();
   if (g_countdown_deadline != 0) if (g_countdown_deadline < g_game_clock && player_alive != 0) {
     fx_ship_destroyed(g_combat_state->player);
   }

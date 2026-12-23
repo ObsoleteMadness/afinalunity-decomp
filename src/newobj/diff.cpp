@@ -1044,6 +1044,15 @@ Diff *diff_find(int object_id, int kind)
     return 0;
 }
 
+/** Saves the people of a list, each with what changed of him, and an end mark. */
+#define SAVE_PEOPLE(list) \
+  for (node = (list); node != 0; node = node->next) { \
+      ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record); \
+      fwrite(&record, sizeof(record), 1, file); \
+  } \
+  record.id = -1; \
+  fwrite(&record, sizeof(record), 1, file)
+
 /** @brief Writes the object and world state for save-game block 6.
  *  @note [dec] DOS 0xad94e, Mac 0x161858. The block order, markers,
  *  native record layouts and write lengths agree in both builds.
@@ -1076,24 +1085,9 @@ void diff_save(FILE *file)
 
     tag = SAVE_MARK_CREW;
     fwrite(&tag, sizeof(tag), 1, file);
-    for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
-        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
-        fwrite(&record, sizeof(record), 1, file);
-    }
-    record.id = -1;
-    fwrite(&record, sizeof(record), 1, file);
-    for (node = g_vmstate->stunnedCrew; node != 0; node = node->next) {
-        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
-        fwrite(&record, sizeof(record), 1, file);
-    }
-    record.id = -1;
-    fwrite(&record, sizeof(record), 1, file);
-    for (node = g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
-        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
-        fwrite(&record, sizeof(record), 1, file);
-    }
-    record.id = -1;
-    fwrite(&record, sizeof(record), 1, file);
+    SAVE_PEOPLE(g_vmstate->awayTeam);
+    SAVE_PEOPLE(g_vmstate->stunnedCrew);
+    SAVE_PEOPLE(g_vmstate->lists[L_ORIGINAL_TEAM]);
 
     tag = SAVE_MARK_LISTS;
     fwrite(&tag, sizeof(tag), 1, file);
@@ -1210,6 +1204,22 @@ void diff_unload_before_load()
     g_vmstate->unused_b4 = 0;
 }
 
+/** Loads what SAVE_PEOPLE wrote. */
+#define LOAD_PEOPLE(list) \
+  do { \
+      n = fread(&record, sizeof(record), 1, file); \
+      if (record.id != -1) { \
+          object = object_find(record.id); \
+          if (object != 0) { \
+              if (!lists_find_node((list), object)) { \
+                  (list) = lists_append((list), object); \
+              } \
+              object->diff_read_lists(&record); \
+              object->diff_apply_screen(); \
+          } \
+      } \
+  } while (record.id != -1 && n == 1)
+
 /** @brief Restores save-game block 6 (the world state) and rebuilds the away-team presentation: frees the screen's sprites and
  *  objects, reads the object diffs, the world state block, the crew lists and object lists, reloads the saved screen, re-creates
  *  the sprites of stunned crew members, then restores the triggers and the talk log.
@@ -1286,45 +1296,9 @@ void diff_load(FILE *file)
         trace("Didn't find correct chunk id.\n");
         return;
     }
-    do {
-        n = fread(&record, sizeof(record), 1, file);
-        if (record.id != -1) {
-            object = object_find(record.id);
-            if (object != 0) {
-                if (!lists_find_node(g_vmstate->awayTeam, object)) {
-                    g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
-                }
-                object->diff_read_lists(&record);
-                object->diff_apply_screen();
-            }
-        }
-    } while (record.id != -1 && n == 1);
-    do {
-        n = fread(&record, sizeof(record), 1, file);
-        if (record.id != -1) {
-            object = object_find(record.id);
-            if (object != 0) {
-                if (!lists_find_node(g_vmstate->stunnedCrew, object)) {
-                    g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, object);
-                }
-                object->diff_read_lists(&record);
-                object->diff_apply_screen();
-            }
-        }
-    } while (record.id != -1 && n == 1);
-    do {
-        n = fread(&record, sizeof(record), 1, file);
-        if (record.id != -1) {
-            object = object_find(record.id);
-            if (object != 0) {
-                if (!lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], object)) {
-                    g_vmstate->lists[L_ORIGINAL_TEAM] = lists_append(g_vmstate->lists[L_ORIGINAL_TEAM], object);
-                }
-                object->diff_read_lists(&record);
-                object->diff_apply_screen();
-            }
-        }
-    } while (record.id != -1 && n == 1);
+    LOAD_PEOPLE(g_vmstate->awayTeam);
+    LOAD_PEOPLE(g_vmstate->stunnedCrew);
+    LOAD_PEOPLE(g_vmstate->lists[L_ORIGINAL_TEAM]);
     fread(&n, sizeof(n), 1, file);
     if (n != SAVE_MARK_LISTS) {
         trace("Didn't find correct chunk id.\n");
@@ -1605,6 +1579,25 @@ void Object::diff_read_lists(const CoreDiff *diff)
     RESTORE_CORE();
 }
 
+/** Saves a queue of actions: how many, then each with its object as an id. */
+#define SAVE_QUEUE(queue) \
+  count = 0; \
+  for (node = (queue); node != 0; node = node->next, count++) \
+      ; \
+  fwrite(&count, sizeof(count), 1, file); \
+  if (count != 0) { \
+      for (node = (queue); node != 0; node = node->next) { \
+          action = (DelayedAction *)node->data; \
+          record.object_id = action->object != 0 ? action->object->id : -1; \
+          record.kind = action->kind; \
+          record.parameters[0] = action->parameters[0]; \
+          record.parameters[1] = action->parameters[1]; \
+          record.parameters[2] = action->parameters[2]; \
+          record.parameters[3] = action->parameters[3]; \
+          fwrite(&record, sizeof(record), 1, file); \
+      } \
+  }
+
 /** @brief Saves the walk and action queues with object IDs in place of pointers.
  *  @note [dec] DOS 0xaf75b, Mac 0x1634b8. Both write a tag and count,
  *  followed by 24 bytes per item. The three unused bytes are written
@@ -1619,40 +1612,10 @@ void diff_write_lists(FILE *file)
 
     tag = SAVE_WALK_QUEUE;
     fwrite(&tag, sizeof(tag), 1, file);
-    count = 0;
-    for (node = g_delayed_actions; node != 0; node = node->next, count++)
-        ;
-    fwrite(&count, sizeof(count), 1, file);
-    if (count != 0) {
-        for (node = g_delayed_actions; node != 0; node = node->next) {
-            action = (DelayedAction *)node->data;
-            record.object_id = action->object != 0 ? action->object->id : -1;
-            record.kind = action->kind;
-            record.parameters[0] = action->parameters[0];
-            record.parameters[1] = action->parameters[1];
-            record.parameters[2] = action->parameters[2];
-            record.parameters[3] = action->parameters[3];
-            fwrite(&record, sizeof(record), 1, file);
-        }
-    }
+    SAVE_QUEUE(g_delayed_actions);
     tag = SAVE_ACTION_QUEUE;
     fwrite(&tag, sizeof(tag), 1, file);
-    count = 0;
-    for (node = g_action_queue; node != 0; node = node->next, count++)
-        ;
-    fwrite(&count, sizeof(count), 1, file);
-    if (count != 0) {
-        for (node = g_action_queue; node != 0; node = node->next) {
-            action = (DelayedAction *)node->data;
-            record.object_id = action->object != 0 ? action->object->id : -1;
-            record.kind = action->kind;
-            record.parameters[0] = action->parameters[0];
-            record.parameters[1] = action->parameters[1];
-            record.parameters[2] = action->parameters[2];
-            record.parameters[3] = action->parameters[3];
-            fwrite(&record, sizeof(record), 1, file);
-        }
-    }
+    SAVE_QUEUE(g_action_queue);
 }
 
 /** @brief Rebuilds the walk and action queues, resolving saved IDs to live objects.

@@ -834,6 +834,18 @@ bool menu_button_release_if_due(PanelTextButton *button)
   return 1;
 }
 
+/** The text of a menu button; it moves right when an icon stands before it. */
+#define DRAW_MENU_BUTTON_TEXT() \
+  if (button->text != 0) { \
+    screen_select_font(FONT_BLUE); \
+    if (button->selectable != 0) { \
+      screen_draw_string(button->text_x + 0xf,button->text_y,button->text); \
+    } \
+    else { \
+      screen_draw_string(button->text_x,button->text_y,button->text); \
+    } \
+  }
+
 /** @brief Draws a menu button released, with its text.
  *  @note [asm] DOS VA 0x28f0f, 255 bytes.
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
@@ -843,19 +855,17 @@ void menu_button_draw_released(PanelTextButton *button)
 
   LIMIT_RELEASE_TIME(button);
   screen_draw_transparent(button->picture.left,button->picture.top,button->image);
-  if (button->text != 0) {
-    screen_select_font(FONT_BLUE);
-    if (button->selectable != 0) {
-      screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
-    }
-    else {
-      screen_draw_string(button->text_x,button->text_y,button->text);
-    }
-  }
+  DRAW_MENU_BUTTON_TEXT();
   screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
   button->time = g_clock + SECOND_PART(4);
   button->pressed = 0;
 }
+
+/** Shows a button pressed. */
+#define DRAW_BUTTON_PRESSED() \
+  screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image); \
+  screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom); \
+  button->pressed = 1
 
 /** @brief Presses a menu button: opens its menu, or selects it (and blinks it when it is locked).
  *  @note [asm] DOS VA 0x2900e, 702 bytes.
@@ -874,15 +884,7 @@ void menu_button_press(PanelTextButton *button)
         menu_heading_open(button->menu);
       }
       screen_draw_transparent(button->picture.left,button->picture.top,button->image);
-      if (button->text != 0) {
-        screen_select_font(FONT_BLUE);
-        if (button->selectable != 0) {
-          screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
-        }
-        else {
-          screen_draw_string(button->text_x,button->text_y,button->text);
-        }
-      }
+      DRAW_MENU_BUTTON_TEXT();
       button->time = g_clock + SECOND_PART(4);
       button->pressed = 0;
       screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
@@ -899,26 +901,14 @@ void menu_button_press(PanelTextButton *button)
           exit_engage_command(0);
         }
         else {
-          screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
-          screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
-          button->pressed = 1;
+          DRAW_BUTTON_PRESSED();
         }
       }
     }
     else {
-      screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
-      screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
-      button->pressed = 1;
+      DRAW_BUTTON_PRESSED();
     }
-    if (button->text != 0) {
-      screen_select_font(FONT_BLUE);
-      if (button->selectable != 0) {
-        screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
-      }
-      else {
-        screen_draw_string(button->text_x,button->text_y,button->text);
-      }
-    }
+    DRAW_MENU_BUTTON_TEXT();
     button->time = g_clock + SECOND_PART(4);
     g_menu_selected = button->item;
   }

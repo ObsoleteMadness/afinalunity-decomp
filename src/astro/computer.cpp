@@ -860,6 +860,25 @@ void Computer::draw_entry(ComputerDbEntry *entry)
   screen_mark_dirty(0xc0,0x37,0x280,0x166);
 }
 
+/** A heading's line starts at its next letter. */
+#define SKIP_BLANKS() \
+  while (*line == ' ' || (signed char)*line == '\r') { \
+    line++; \
+    remaining--; \
+  }
+
+/** Goes on behind the line just taken. */
+#define NEXT_LINE() \
+  line += length; \
+  remaining -= length
+
+/** A line that is full ends after its last whole word. */
+#define BACK_TO_WORD_END() \
+  while (*scan != ' ' && (signed char)*scan != 0) { \
+    scan--; \
+    length--; \
+  }
+
 /** @brief Splits an entry's heading and description into lines of at most 53 characters (broken at a space), as pointers into the entry.
  *
  *  A word longer than a line is never split: the backward scan for a space has no lower bound, as in the original.
@@ -881,10 +900,7 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
   remaining = strlen(heading);
   line = heading;
   while (remaining != 0 && this->heading_lines < (short)0x400) {
-    while (*line == ' ' || (signed char)*line == '\r') {
-      line++;
-      remaining--;
-    }
+    SKIP_BLANKS();
     scan = line;
     length = 0;
     if (*scan) {
@@ -894,15 +910,11 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
       } while ((signed char)*scan != '\r' && length < LINE_LETTERS && (signed char)*scan != 0);
     }
     if (length == LINE_LETTERS) {
-      while (*scan != ' ' && (signed char)*scan != 0) {
-        scan--;
-        length--;
-      }
+      BACK_TO_WORD_END();
     }
     this->lines[this->heading_lines].length = length;
     this->lines[this->heading_lines++].text = line;
-    line += length;
-    remaining -= length;
+    NEXT_LINE();
   }
   body = entry->description;
   line = body;
@@ -921,10 +933,7 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
         scan++;
       } while ((signed char)*scan != '\r' && length < LINE_LETTERS && (signed char)*scan != 0);
       if (length == LINE_LETTERS) {
-        while (*scan != ' ' && (signed char)*scan != 0) {
-          scan--;
-          length--;
-        }
+        BACK_TO_WORD_END();
       }
     }
     else if ((signed char)line[1] == '\r') {
@@ -935,10 +944,15 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
     }
     this->lines[this->heading_lines + this->body_lines].length = length;
     this->lines[this->body_lines++ + this->heading_lines].text = line;
-    line += length;
-    remaining -= length;
+    NEXT_LINE();
   }
 }
+
+/** Copies a line of the text to the list. */
+#define TAKE_LINE() \
+  crt_strncpy(buffer,line,length); \
+  buffer[length] = 0; \
+  lines[count++] = util_strdup(buffer)
 
 /** @brief Splits an entry's heading and description into freshly allocated line strings for the tricorder display.
  *  @param pixel_width text width; a character is 8 pixels wide.
@@ -963,10 +977,7 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
   remaining = strlen(heading);
   line = heading;
   while (remaining != 0) {
-    while (*line == ' ' || (signed char)*line == '\r') {
-      line++;
-      remaining--;
-    }
+    SKIP_BLANKS();
     scan = line;
     length = 0;
     if (*scan) {
@@ -976,16 +987,10 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
       } while ((signed char)*scan != '\r' && length < pixel_width / 8 && (signed char)*scan != 0);
     }
     if (length == pixel_width / 8) {
-      while (*scan != ' ' && (signed char)*scan != 0) {
-        scan--;
-        length--;
-      }
+      BACK_TO_WORD_END();
     }
-    crt_strncpy(buffer,line,length);
-    buffer[length] = 0;
-    lines[count++] = util_strdup(buffer);
-    line += length;
-    remaining -= length;
+    TAKE_LINE();
+    NEXT_LINE();
   }
   body = entry->description;
   line = body;
@@ -1020,11 +1025,8 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
     else {
       length = 1;
     }
-    crt_strncpy(buffer,line,length);
-    buffer[length] = 0;
-    lines[count++] = util_strdup(buffer);
-    line += length;
-    remaining -= length;
+    TAKE_LINE();
+    NEXT_LINE();
   }
   lines[count++] = 0;
   result = util_alloc_zeroed_array(size_t(count * 4),"..\\astro\\computer.cpp",0x5f4);

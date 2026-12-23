@@ -1446,7 +1446,7 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,universe_moon_name(moon));
             course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
                                                       g_selected.loc.system,g_selected.loc.planet,
-                                                      moon->flags & WIN_UNCOVERED,astro_course_default_flag());
+                                                      moon->flags & MOON_KNOWN,astro_course_default_flag());
             universe_describe_moon(moon,0xd,0xdf,0x14);
             g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
             universe_free_text(moon);
@@ -4672,6 +4672,19 @@ void astro_build_sector_boxes(void)
   }
 }
 
+/** The place and size of a box of the star map. */
+#define SET_BOX_AREA(px, py, pw, ph) \
+  box->x = px; \
+  box->y = py; \
+  box->w = pw; \
+  box->h = ph
+
+/** What a box of the system view stands for: planet i, or something at it. */
+#define SET_BOX_PLANET() \
+  box->loc.sector = sector->index; \
+  box->loc.system = system->index; \
+  box->loc.planet = i
+
 /** @brief Builds the system view's click boxes (g_astro_screen.boxes, g_box_count of them): one per planet, one per
  *  moon (a column above it), one for the system's station beside its planet and one for a planet's ring.  Planets that
  *  fail the display filter get none.  The selection is cleared when nothing on the screen matches it.
@@ -4718,7 +4731,7 @@ void astro_build_system_boxes(void)
     planet = system->planets;
     for (i = 0; i < system->planet_count; i++) {
       g_box_count += planet->moon_count;
-      if ((bool)(planet->flags & WIN_ENTERED))
+      if ((bool)(planet->flags & PLANET_HAS_RING))
         g_box_count++;
       planet++;
     }
@@ -4742,31 +4755,21 @@ void astro_build_system_boxes(void)
       filter = 0;
       if ((bool)(g_body_states[planet->id] & BODY_LISTED) ? 1 : 0)
         filter |= BOX_LISTED;
-      if ((bool)(planet->flags & WIN_CAPTURE))
+      if ((bool)(planet->flags & PLANET_INHABITED))
         filter |= BOX_INHABITED;
       if ((bool)(system->flags & SYSTEM_HAS_STARBASE))
         filter |= BOX_STARBASE;
       if ((filter & g_astro_screen.show_filter) == g_astro_screen.show_filter) {
-        box->x = centre;
-        box->y = 0x4c;
-        box->w = g_planet_sizes[size].radius * 2;
-        box->h = g_planet_sizes[size].radius * 2;
-        box->loc.sector = sector->index;
-        box->loc.system = system->index;
-        box->loc.planet = i;
+        SET_BOX_AREA(centre, 0x4c, g_planet_sizes[size].radius * 2, g_planet_sizes[size].radius * 2);
+        SET_BOX_PLANET();
         box++;
         g_box_count++;
         moon_count = planet->moon_count;
         x = centre - 3;
         y = 0x4c - g_planet_sizes[size].radius - 9;
         for (moon = 0; moon < moon_count; moon++) {
-          box->x = x;
-          box->y = y;
-          box->w = 6;
-          box->h = 6;
-          box->loc.sector = sector->index;
-          box->loc.system = system->index;
-          box->loc.planet = i;
+          SET_BOX_AREA(x, y, 6, 6);
+          SET_BOX_PLANET();
           box->loc.moon = moon;
           box++;
           g_box_count++;
@@ -4783,27 +4786,17 @@ void astro_build_system_boxes(void)
             h = 0x12;
             break;
           }
-          box->x = x;
-          box->y = y;
-          box->w = w;
-          box->h = h;
-          box->loc.sector = sector->index;
-          box->loc.system = system->index;
-          box->loc.planet = i;
+          SET_BOX_AREA(x, y, w, h);
+          SET_BOX_PLANET();
           box->loc.station = 0;
           box++;
           g_box_count++;
         }
-        if ((bool)(planet->flags & WIN_ENTERED)) {
+        if ((bool)(planet->flags & PLANET_HAS_RING)) {
           x = centre + g_planet_sizes[size].radius + 4;
           y = 0x4c;
-          box->x = x;
-          box->y = y;
-          box->w = 4;
-          box->h = 100;
-          box->loc.sector = sector->index;
-          box->loc.system = system->index;
-          box->loc.planet = i;
+          SET_BOX_AREA(x, y, 4, 100);
+          SET_BOX_PLANET();
           box->loc.body = 0;
           box++;
           g_box_count++;

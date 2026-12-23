@@ -30,6 +30,10 @@ enum SystemFlag {
     SYSTEM_WHITE_DWARF = 1, SYSTEM_BINARY = 2, SYSTEM_HAS_STATION = 4, SYSTEM_HAS_STARBASE = 8, SYSTEM_INHABITED = 0x10
 };
 
+/** Bits of AstroPlanet::flags; a moon keeps the second in AstroMoon::moon_flags. */
+enum PlanetFlag { PLANET_HAS_RING = 1, PLANET_INHABITED = 0x10 };
+enum { MOON_KNOWN = 2 };                /* AstroMoon::flags: passed on as the course's "known" [inf] */
+
 /** Bits of a click box's filter. */
 enum BoxFilter { BOX_INHABITED = 1, BOX_LISTED = 2, BOX_STARBASE = 4 };
 

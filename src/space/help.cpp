@@ -338,6 +338,19 @@ void help_draw_bindings(void)
   screen_mark_dirty(KEY_LIST_FOOT);
 }
 
+/** Puts the preview ship at the origin and the camera in front of it, a little further than its radius. */
+#define PLACE_PREVIEW_SHIP() \
+  camera_position[2] = 0; \
+  camera_position[1] = camera_position[2]; \
+  camera_position[0] = camera_position[1]; \
+  vec_to_renderer(model->pos, camera_position); \
+  object_set_angles(model, pitch, yaw, roll); \
+  camera_position[0] = model->pos[0]; \
+  camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2; \
+  camera_position[2] = model->pos[2]; \
+  camera_set_position(camera_position); \
+  camera_set_angles(0, 0, 0)
+
 // The combat record holds the current ship count and an array of ship pointers.
 
 
@@ -412,16 +425,7 @@ void help_run_flight_preview(void)
   model = preview_ship->model;
   g_help_ship_value = g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
   memcpy(g_help_bindings_backup,g_help_bindings,KEY_BINDING_BYTES);
-  camera_position[2] = 0;
-  camera_position[1] = camera_position[2];
-  camera_position[0] = camera_position[1];
-  vec_to_renderer(model->pos, camera_position);
-  object_set_angles(model, pitch, yaw, roll);
-  camera_position[0] = model->pos[0];
-  camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
-  camera_position[2] = model->pos[2];
-  camera_set_position(camera_position);
-  camera_set_angles(0, 0, 0);
+  PLACE_PREVIEW_SHIP();
   for (index = 0; (int)index < PREVIEW_STARS; index++) {
     stars[index] = (util_random_below(g_space_view.width) + 399) * 0x10000 | util_random_below(g_space_view.height) + 0x80;
   }
@@ -640,16 +644,7 @@ void help_run_flight_preview(void)
               mesh_part++;
             }
           }
-          camera_position[2] = 0;
-          camera_position[1] = camera_position[2];
-          camera_position[0] = camera_position[1];
-          vec_to_renderer(model->pos, camera_position);
-          object_set_angles(model, pitch, yaw, roll);
-          camera_position[0] = model->pos[0];
-          camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
-          camera_position[2] = model->pos[2];
-          camera_set_position(camera_position);
-          camera_set_angles(0, 0, 0);
+          PLACE_PREVIEW_SHIP();
           // Selecting another ship also advances to the next binding.
         case KEY_DOWN:
           next_key_tick = g_game_clock + KEY_REPEAT_UNITS;

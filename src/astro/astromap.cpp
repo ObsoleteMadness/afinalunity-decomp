@@ -19,7 +19,6 @@ int    aststruc_zero_b0(void);
 int    aststruc_zero_b1(void);
 int    aststruc_zero_b2(void);
 }
-void *astromap_dup_string(...);
 
 /** A two-short coordinate.  [dec] */
 struct Coord2 { short x, y; };
@@ -634,15 +633,15 @@ int astromap_corner_equal_b(short *a,short *b)
   return equal;
 }
 
-int aststruc_identity_a(...);
-int aststruc_identity_b(...);
+int *aststruc_identity_a(int *ptr);
+int *aststruc_identity_b(int *ptr);
 /** @brief Constructor of the ship record: no owner, all ids -1.
  *  @note DOS VA 0x521aa, 147 bytes. */
 int astromap_ship_record_init(int *self)
 {
   *self = 0;
-  self = (int *)(aststruc_identity_a(self + 1) - 4);
-  self = (int *)(aststruc_identity_b((int)self + 0x10) - 0x10);
+  self = aststruc_identity_a(self + 1) - 1;
+  self = aststruc_identity_b(self + 4) - 4;
   self[7] = -1;
   *(unsigned short *)((char *)self + 0x20) = 0xffff;
   *((unsigned char *)self + 0x22) = 0xff;

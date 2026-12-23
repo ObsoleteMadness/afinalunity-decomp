@@ -16,7 +16,8 @@
 class SHIPUNIT;
 int   damage_best_computer_core(SHIPUNIT *systemId);
 void  voice_play(const char *name, int mode);
-void *sound_open_stream(int id, const char *name, char loop, int pan, int volume);
+struct DosSample;
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
 void *sound_load_sample(const char *name, char mode, char flags);
 char  sound_is_playing(void *sample);
 void  sounds_service(void);

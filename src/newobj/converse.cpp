@@ -46,7 +46,8 @@ void  screen_update_frame();
 void  sprite_update_all(void *table, int mode);
 int   sprite_get_flags(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
 void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
-void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+struct DosSample;
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
 char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
 void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
 int   key_read();                                                    /**< DOS 0x283d0 */

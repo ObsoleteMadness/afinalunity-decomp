@@ -448,7 +448,6 @@ extern unsigned int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
 /** Index (0..2) of the channel new queued cues chain onto. [asm] (DOS 0x164be0) */
 extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 
-void *sound_open_stream(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
 void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);
 
 /** Play, replace, or release audio in the shared unit sound slots.

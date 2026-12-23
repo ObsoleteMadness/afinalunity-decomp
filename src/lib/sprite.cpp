@@ -810,7 +810,7 @@ void sprite_run_script(Sprite *sprite)
       }
       if (g_admin_sprite == 0) {
         if (sprite->sound == 0) {
-          sprite->sound = sound_open_stream(0,&block->data[2],*(signed char *)&block->data[1],0,(block->data[0] * 0x7fff) / 100);
+          sprite->sound = sound_open_stream(0,(char *)&block->data[2],*(signed char *)&block->data[1],0,(block->data[0] * 0x7fff) / 100);
         }
         else {
           sound_stop((DosSample *)sprite->sound);

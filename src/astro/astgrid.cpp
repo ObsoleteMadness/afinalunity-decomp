@@ -41,7 +41,6 @@ void astgrid_draw_centered_text(int center_x, int y, ListNode *label);
 int ScreenPoint_array_construct(void *points, int count, void *type);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
 
-int crt_wcpp_2_ctor_array(...);
 void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2);
 void astgrid_draw_galaxy_bound_faces(char draw_far_faces);
 

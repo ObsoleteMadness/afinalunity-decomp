@@ -288,7 +288,6 @@ int crt_strcmp(const char *a, const char *b);
 int crt_atoi(const char *text);
 int crt_sscanf(const char *text, const char *format, ...);
 int crt_abs(int value);
-int crt_atan(...);
 char *crt_itoa(int value, char *text, int radix);
 void awayteam_update_crew(void);
 int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);

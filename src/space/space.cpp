@@ -94,8 +94,8 @@ extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, f
 extern "C" void render_flags_set(int f);
 extern "C" int lib3d_init(void);
 extern "C" void lib3d_shutdown(void);
-int light_set_ambient(...);
-int light_add_dir(...);
+extern "C" void light_set_ambient(float level);
+extern "C" int light_add_dir(float x, float y, float z);
 bool tactics_when_orientation_old(void);
 int space_run_combat(void);
 SpcEnv * space_environment_create(void);
@@ -750,7 +750,7 @@ bool space_combat_open(void)
     sttng_fatal_error(0,"Not enough memory! Program is aborted.",config_error_exit_code());
   }
   help_setup_viewport();
-  light_set_ambient(0x3f0ccccd);
+  light_set_ambient(0.55f);
   spcutil_load_bitmaps();
   if ((*(int * *)&g_space_env)[3] == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Initialization failed! Program is aborted.", "..\\space\\space.cpp",600);
@@ -799,7 +799,7 @@ bool space_combat_open(void)
   }
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   render_flags_set(0x4000);
-  light_add_dir(0,0xbf800000,0x3f800000);
+  light_add_dir(0.0f, -1.0f, 1.0f);
   weapons_create_torpedoes();
   texture_grid_init();
   fx_load_explosions();

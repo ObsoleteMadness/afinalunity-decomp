@@ -20,7 +20,6 @@ bool fractal_no_fade(void);
 
 int crt_rand(void);
 void crt_srand(uint seed);
-int crt_atan(...);
 void fractal_generate_planet(int planet, char show);
 void fractal_render_globe(int planet, char background);
 void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);

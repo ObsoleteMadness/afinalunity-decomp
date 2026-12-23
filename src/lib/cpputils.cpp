@@ -31,7 +31,6 @@ char *crt_strchr(const char *s, int c);
 }
 
 char **univrtns_wrap_text(char *text, short font, short width);
-ListNode *sound_open_stream(int id, char *name, unsigned char loop, int flags, int volume);
 
 struct BubbleBounds {
   short top;
@@ -55,7 +54,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int res_size;
   char *raw_text;
   char *tab_pos;
-  ListNode *sample;
+  DosSample *sample;
   int page_deadline;
   int unused_flag;
   char *cur_line;

@@ -45,7 +45,6 @@ extern ushort g_astro_skip_pos;  /**< DOS 0x210310 */
 extern byte g_static_coord_pair;  /**< DOS 0x210338 */
 
 int crt_wcpp_2_mod_register(void *module);
-int crt_wcpp_2_ctor_array(...);
 void phasanim_static_init(void);
 
 /** Screen coordinates and animation state for an active phaser beam. */
@@ -162,7 +161,7 @@ void phasanim_load_impact_images(PhaserBeam *self)
     return;
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
-  self->impact_image_count = mrg_entry_count(images);
+  self->impact_image_count = mrg_entry_count((int)images);
   self->impact_images = (ListNode **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());

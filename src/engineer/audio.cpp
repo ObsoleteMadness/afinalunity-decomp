@@ -71,7 +71,6 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 #define COMBAT_IS_PAUSED() \
   (((*(unsigned *)(*(int *)&g_combat_state->player + 0x28) & 0x80) != 0) ? 1 : 0)
 
-int *sound_open_stream(int, char *, unsigned char, int, int);
 
 void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags);
 void audio_cue_stop_speaker(int cue_id);

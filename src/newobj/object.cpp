@@ -220,7 +220,8 @@ void tricord_phaser_origin(void *sprite, Object *shooter, ScreenPoint *muzzle, i
 int transprm_sprite_frame(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
 void newwins_run_window_events(void *window, int mode);
 void screen_update_frame();
-void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+struct DosSample;
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
 char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_sound_volume;                           /**< DOS 0x102ac4 */

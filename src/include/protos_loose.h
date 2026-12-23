@@ -2726,7 +2726,7 @@ struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
 #ifndef NOPROTO_mrg_entry_count
-ushort mrg_entry_count(...);
+ushort mrg_entry_count(int archive);
 #endif
 #ifndef NOPROTO_screen_point_assign
 ushort *screen_point_assign(ushort *self,ListNode *other);
@@ -3082,8 +3082,7 @@ char sound_is_playing(DosSample *handle);
 #ifndef NOPROTO_sound_load_sample
 int * sound_load_sample(char *filename,char decode,char loop);
 #endif
-int *
-sound_open_stream(...);
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
 #ifndef NOPROTO_sounds_savegame_exists
 bool sounds_savegame_exists(int filename);
 #endif
@@ -3920,7 +3919,7 @@ int univrtns_wrap_text(char *text,int x,short y);
 byte *univrtns_station_type_text(unsigned char type);
 #endif
 #ifndef NOPROTO_util_heap_check_stub
-void util_heap_check_stub(...);
+void util_heap_check_stub(...);   /* empty: the debug menu calls it with an argument, the game without */
 #endif
 #ifndef NOPROTO_util_strdup
 char *util_strdup(char *str);
@@ -4396,7 +4395,7 @@ ushort * astromap_coord2_init(ushort *self,char x,char y);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_from_defaults */
 #ifndef NOPROTO_astromap_pos_from_defaults
-int astromap_pos_from_defaults(...);
+int astromap_pos_from_defaults(int position);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_set */
 #ifndef NOPROTO_astromap_pos_set

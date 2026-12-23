@@ -567,7 +567,7 @@ void sound_set_pan(DosSample *handle, uint pan)
  *  @param cue not used. @param loop nonzero: repeat from loop_offset. @param volume 0..0x7fff.
  *  @return the sample, or 0.
  *  @note [asm] DOS VA 0x22708, 285 bytes. */
-DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, int volume)
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume)
 {
     DosSample *sample;
     int resource;

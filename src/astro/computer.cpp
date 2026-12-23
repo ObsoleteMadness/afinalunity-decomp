@@ -634,7 +634,7 @@ void computer_load_bitmaps(Computer *self)
   short i;
 
   self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
-  self->bitmap_count = mrg_entry_count(self->picture_archive);
+  self->bitmap_count = mrg_entry_count((int)self->picture_archive);
   self->bitmaps = (void **)util_alloc_zeroed_b(size_t(self->bitmap_count << 2),(int)("..\\astro\\computer.cpp"),0x2bf);
   if (self->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());

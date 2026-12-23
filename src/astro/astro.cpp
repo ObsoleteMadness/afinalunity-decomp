@@ -247,7 +247,6 @@
 #include "trigger.h"
 #include "newwins.h"
 
-void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 void astgrid_draw_centered_text(short x,short y,char *text);
 #define NOPROTO_screen_draw_line
 void screen_draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 (lowlevel.asm), clipped to 0x159518 */
@@ -578,10 +577,7 @@ int crt_rand(void);
 int crt_sprintf(char *text, const char *format, ...);
 int crt_strcmp(const char *a, const char *b);
 char *crt_itoa(int value, char *text, int radix);
-int crt_wcpp_2_ctor_array(...);
-int crt_wcpp_2_dtor_array_store(...);
 /* qsort() (DOS 0xb720d, clib3s.lib) is declared extern "C" in <stdlib.h>. */
-int crt_wcpp_2_ctor_array_storage_g(...);
 void astro_load_state(void);
 void astro_update_max_warp(void);
 void astro_open(void);
@@ -2524,7 +2520,7 @@ void astro_open_resources(void)
   int count;
 
   g_astro_mrg = new (ASTRO_FILE, 0xac1) MrgFile("astro.mrg");
-  count = (short)mrg_entry_count(g_astro_mrg);
+  count = (short)mrg_entry_count((int)g_astro_mrg);
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
   sprite_hide(g_engine_sprite);
   g_astro_images = (int *)util_alloc_zeroed_b(size_t(count << 2), (int)ASTRO_FILE, 0xac8);

@@ -182,7 +182,6 @@ uint bridge_key_pressed(int unusedWindow,char *event,int *eventKey);
 int bridge_dispatch_pending(void);
 uint bridge_tick(int unusedWindow,int unusedEvent,int *idleMode);
 void bridge_create_crew_sprites(void);
-int *sound_open_stream(int id, char *name, char loop, int flags, int volume);
 int resmgr_entry_ptr(int archive, short entry);
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 int bridge_viewscreen_session(signed char mode, int target);

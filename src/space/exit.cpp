@@ -26,7 +26,7 @@ void tactics_reset(SCRIPT *tactics);
 void tactics_delegate(SCRIPT *tactics);
 void mouse_wait_release(void *mouse);
 void audio_update(void);
-short mrg_entry_count(...);
+short mrg_entry_count(int archive);
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
 void screen_update_frame(void);
 void mem_free(void *data, const char *file, int line);

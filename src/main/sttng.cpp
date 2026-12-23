@@ -65,7 +65,6 @@ int crt_sprintf(char *text, const char *format, ...);
 int crt_stat(const char *path, void *info);
 int crt_fprintf(void *file, const char *format, ...);
 void crt_exit(int code);
-int timer(...);
 
 /** @brief Start-up: debug monitor, config, STTNG.ZIP, timer, VESA, mouse, legal screen, engineering/space/ship environments, VM state,
  *  trigger table.

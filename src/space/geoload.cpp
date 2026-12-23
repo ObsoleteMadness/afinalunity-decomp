@@ -392,7 +392,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   return entity;
 }
 
-int object_unload(...);
+void object_unload(Object *object);
 /** @brief Removes a ship from the battle and frees what no other ship uses.
  *  @note DOS VA 0x945f9, 1483 bytes. */
 void geoload_remove_ship(CombatShip *ship)

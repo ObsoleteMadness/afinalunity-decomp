@@ -28,7 +28,7 @@ extern unsigned char g_light_tables[33][256];           /**< DOS 0x24e384: light
 extern unsigned char g_fade_tables[17][256];            /**< DOS 0x23c784: depth-fade tables, 0x100 bytes a level */
 extern int g_tri_cross;                 /**< DOS 0x236f1c: twice the signed area */
 extern char *g_fill_dst;                /**< DOS 0x236f54: the triangle's first screen row */
-extern int *g_fill_zbuf;                /**< DOS 0x236f58: its first per-pixel buffer row */
+extern unsigned *g_fill_zbuf;            /**< DOS 0x236f58: its first per-pixel buffer row */
 extern char *g_fill_lines;              /**< DOS 0x236f5c: its first g_line_flags byte */
 extern int g_rb_pitch;                  /**< DOS 0x211f14 */
 
@@ -456,7 +456,7 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
             tri_grad_z();
             y = g_tri_top->s.y;
             if (g_tri_bottom->s.y > y) {
-                g_fill_zbuf = (int *)g_zbuf_cur + g_rb_width2 * y;
+                g_fill_zbuf = (unsigned *)g_zbuf_cur + g_rb_width2 * y;
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
                 g_fill_lines = &g_line_flags[y];
                 fill_rows_z(g_tri_bottom->s.y - y + 1);
@@ -535,5 +535,5 @@ int g_dx_tm;
 int g_grad_dx;
 FillState *g_fill_cur;
 char *g_fill_dst;
-int *g_fill_zbuf;
+unsigned *g_fill_zbuf;
 char *g_fill_lines;

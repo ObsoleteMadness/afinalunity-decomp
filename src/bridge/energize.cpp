@@ -31,7 +31,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 #if defined(PLATFORM_DOS)
 /* the second byte of the flags: closer to the original's code here */
-#define SORT_MAIN_WINDOW() ((byte *)&g_main_window.flags)[1] |= WIN_SORT >> 8
+#define SORT_MAIN_WINDOW() BYTE_OF(g_main_window.flags, 1) |= WIN_SORT >> 8
 #else
 #define SORT_MAIN_WINDOW() g_main_window.flags |= WIN_SORT
 #endif

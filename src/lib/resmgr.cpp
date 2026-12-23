@@ -270,6 +270,13 @@ MrgFile::MrgFile(const char *name)
     int *offset_table = (int *)(raw_data + 2);
     this->entry_count = *count_ptr;
     this->offsets = offset_table;
+#if defined(TREK_BIG_ENDIAN)
+    this->entry_count = FILE_16(this->entry_count);
+    layout_swap(offset_table, this->entry_count * sizeof(int), "i*");
+    for (int i = 0; i < this->entry_count; i++) {
+      layout_swap(raw_data + offset_table[i], 2 * sizeof(short), "h2");     /* a picture: width, height, pixels */
+    }
+#endif
   }
 }
 

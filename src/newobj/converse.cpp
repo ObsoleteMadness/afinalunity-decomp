@@ -78,12 +78,9 @@ void mac_fatal_error(int code, char *message);
 #endif
 #define CONVERSE_FILE "..\\newobj\\converse.cpp"
 
-/** Reads the next short of a byte cursor and advances it (as loader.cpp; the Mac build swaps the bytes). */
-#if defined(PLATFORM_MAC)
-#define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
-#else
-#define LE16(v) (v)
-#endif
+/** Reads the next short of a byte cursor and advances it (as loader.cpp). */
+#define LE16(v) FILE_16(v)
+#define LE32(v) FILE_32(v)
 #define NEXT_SHORT(p) LE16(*(*(short **)&(p))++)
 
 /** Record tags of a conversation file. */
@@ -105,6 +102,7 @@ struct ConvVoice {
     int group;                   /**< +0x04 */
     short subgroup;              /**< +0x08 */
 };
+#define CONV_VOICE_FIELDS "i2 h"
 
 /** A change-act of a response: sets the state of another response of the same conversation. */
 struct ChangeAct {
@@ -625,33 +623,34 @@ void converse_load_situation(Conversation *conv, int first)
                     conv->situation_count = situation + 1;
                 }
                 sit = &conv->situations[situation];
-                if (record->id >= sit->response_count) {
-                    signed char *states = (signed char *)util_alloc_zeroed_array(record->id + 1, CONVERSE_FILE, 0x298);
-                    memset(states, 0, record->id + 1);
+                if (LE16(record->id) >= sit->response_count) {
+                    signed char *states = (signed char *)util_alloc_zeroed_array(LE16(record->id) + 1, CONVERSE_FILE, 0x298);
+                    memset(states, 0, LE16(record->id) + 1);
                     if (sit->states != 0) {
                         memcpy(states, sit->states, sit->response_count);
                         util_free(sit->states);
                     }
                     sit->states = states;
-                    sit->response_count = record->id + 1;
+                    sit->response_count = LE16(record->id) + 1;
                 }
                 if (first != 0)
-                    sit->states[record->id] = record->state;
+                    sit->states[LE16(record->id)] = record->state;
                 Response *response = (Response *)util_alloc_zeroed(sizeof(Response), CONVERSE_FILE, 0x2a6);
-                response->id = record->id;
+                response->id = LE16(record->id);
                 response->text = (char *)util_alloc_zeroed_array(strlen(record->text) + 1, CONVERSE_FILE, 0x2a8);
                 strcpy(response->text, record->text);
                 response->voice = record->voice;
+                FILE_NUMBERS(&response->voice, sizeof(ConvVoice), CONV_VOICE_FIELDS);
                 response->who = 0;
-                response->unused_who_value = record->unused_who_value;
-                response->next_situation = record->next_situation;
+                response->unused_who_value = LE16(record->unused_who_value);
+                response->next_situation = LE16(record->next_situation);
                 response->disables = 0;
                 response->sets = 0;
                 response->enables = 0;
                 response->locks = 0;
                 response->results = 0;
-                response->responder = record->responder;
-                response->unused_responder_value = record->unused_responder_value;
+                response->responder = LE32(record->responder);
+                response->unused_responder_value = LE16(record->unused_responder_value);
                 response->texts = 0;
                 response->next = conv->situations[situation].responses;
                 conv->situations[situation].responses = response;
@@ -662,14 +661,14 @@ void converse_load_situation(Conversation *conv, int first)
                 for (;;) {
                     size = NEXT_SHORT(p);
                     int *who = (int *)p;
-                    if (*who == SPEAKER_ANY) {
+                    if (LE32(*who) == SPEAKER_ANY) {
                         conv->situations[situation]; /* the original computes this index and discards it */
                         conv->situations[situation].responses->who = -1;
                     }
                     else
-                        conv->situations[situation].responses->who |= 1 << *who;
+                        conv->situations[situation].responses->who |= 1 << LE32(*who);
                     p += size;
-                    if (*(short *)p == CONV_END) {
+                    if (LE16(*(short *)p) == CONV_END) {
                         NEXT_SHORT(p);
                         break;
                     }
@@ -682,13 +681,13 @@ void converse_load_situation(Conversation *conv, int first)
             case CONV_SET:
             case CONV_ENABLE:
             case CONV_LOCK: {
-                int kind = ((short *)p)[-1];
+                int kind = LE16(((short *)p)[-1]);
                 for (;;) {
                     size = NEXT_SHORT(p);
                     short *record = (short *)p;
                     ChangeAct *act = (ChangeAct *)util_alloc_zeroed(sizeof(ChangeAct), CONVERSE_FILE, 0x2e4);
-                    act->situation = record[0];
-                    act->response = record[1];
+                    act->situation = LE16(record[0]);
+                    act->response = LE16(record[1]);
                     act->next = 0;
                     switch (kind) {
                     case CONV_DISABLE:
@@ -709,7 +708,7 @@ void converse_load_situation(Conversation *conv, int first)
                         break;
                     }
                     p += size;
-                    if (*(short *)p == CONV_END) {
+                    if (LE16(*(short *)p) == CONV_END) {
                         NEXT_SHORT(p);
                         break;
                     }
@@ -730,13 +729,14 @@ void converse_load_situation(Conversation *conv, int first)
                     text->text = (char *)util_alloc_zeroed_array(strlen(record->text) + 1, CONVERSE_FILE, 0x316);
                     strcpy(text->text, record->text);
                     text->voice = record->voice;
+                    FILE_NUMBERS(&text->voice, sizeof(ConvVoice), CONV_VOICE_FIELDS);
                     text->next = 0;
                     ConvText **link = &conv->situations[situation].responses->texts;
                     while (*link != 0)
                         link = &(*link)->next;
                     *link = text;
                     p += size;
-                    if (*(short *)p == CONV_END) {
+                    if (LE16(*(short *)p) == CONV_END) {
                         NEXT_SHORT(p);
                         break;
                     }
@@ -746,7 +746,7 @@ void converse_load_situation(Conversation *conv, int first)
                 }
                 break;
             case CONV_END:
-                if (*(short *)p == CONV_END || p >= end)
+                if (LE16(*(short *)p) == CONV_END || p >= end)
                     more = 0;
                 break;
             default:

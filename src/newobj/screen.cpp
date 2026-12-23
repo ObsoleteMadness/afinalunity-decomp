@@ -88,6 +88,7 @@ struct StartupRecord {
     byte unread_bytes[0x13];
 };
 #pragma pack()
+#define STARTUP_FIELDS "h2 b2 h i b i2 h2 b20"      /* in a file (file_layout.h) */
 
 /** @brief Makes `world` the loaded world: frees the previous world's entrance and advice tables and loads its screen list.
  *  World 0 only loads the crew screen and leaves the VM in world 0x5f (the ship).
@@ -161,7 +162,11 @@ ListNode *screen_load_world_tables(int world)
             table->screens[i].entrances = (ScreenEntrances *)((int)table + *offset);
         }
 #else
-        g_vmstate->screens = (WorldEntrances *)regions_unpack_table(g_vmstate->screens, length);
+        table = g_vmstate->screens = (WorldEntrances *)regions_unpack_table(g_vmstate->screens, length);
+        for (i = 0; i < table->count; ++i) {
+            ScreenEntrances *entrances = table->screens[i].entrances;
+            FILE_NUMBERS(entrances->entrances, entrances->count * sizeof(EntrancePlaces), "b2 h8");
+        }
 #endif
         sprintf(filename, "w%03da000.dat", world);
         if ((g_vmstate->advice = resmgr_load(filename, &g_vmstate->adviceLength)) == 0) {
@@ -173,6 +178,7 @@ ListNode *screen_load_world_tables(int world)
     if (startups == 0) {
         screen_fatal("Can't open screen startup file", 0xe3);
     }
+    FILE_NUMBERS(startups, length, STARTUP_FIELDS);
     sprintf(filename, "w_%02xscrn.bst", world);
     screens = (char *)resmgr_load(filename, &length);
     if (screens != 0) {
@@ -182,8 +188,8 @@ ListNode *screen_load_world_tables(int world)
             int *id;
 
             id = (int *)(screen + 2);
-            if (*id != -1) {
-                sprintf(filename, "w%02x%02xobj.bst", world, *id);
+            if (FILE_32(*id) != -1) {
+                sprintf(filename, "w%02x%02xobj.bst", world, FILE_32(*id));
                 objects = (char *)resmgr_load(filename, &length);
                 if (objects != 0) {
                     int count;
@@ -195,7 +201,7 @@ ListNode *screen_load_world_tables(int world)
                     count = 0;
                     while (object < objects_end) {
                         object_id = (int *)(object + 2);
-                        if (*object_id != -1) {
+                        if (FILE_32(*object_id) != -1) {
                             count++;
                             object += OBJECT_ENTRY_BYTES;
                         }
@@ -204,26 +210,26 @@ ListNode *screen_load_world_tables(int world)
                     if (entry == 0) {
                         screen_fatal("Can't allocate memory", 0x10c);
                     }
-                    entry->screen = *id;
+                    entry->screen = FILE_32(*id);
                     entry->count = count;
-                    entry->startup.screen = startups[*id].screen;
-                    entry->startup.target = startups[*id].target;
-                    entry->startup.action = startups[*id].action;
-                    entry->startup.actor = startups[*id].actor;
-                    entry->startup.other = startups[*id].other;
-                    entry->startup.x = startups[*id].x;
-                    entry->startup.y = startups[*id].y;
-                    entry->startup.advice_id = startups[*id].advice_id;
-                    entry->startup.advice_timer = startups[*id].advice_timer;
-                    entry->startup.no_walking = startups[*id].no_walking;
-                    entry->startup.can_call_ship = startups[*id].can_call_ship;
-                    entry->startup.events_hidden = startups[*id].events_hidden;
+                    entry->startup.screen = startups[FILE_32(*id)].screen;
+                    entry->startup.target = startups[FILE_32(*id)].target;
+                    entry->startup.action = startups[FILE_32(*id)].action;
+                    entry->startup.actor = startups[FILE_32(*id)].actor;
+                    entry->startup.other = startups[FILE_32(*id)].other;
+                    entry->startup.x = startups[FILE_32(*id)].x;
+                    entry->startup.y = startups[FILE_32(*id)].y;
+                    entry->startup.advice_id = startups[FILE_32(*id)].advice_id;
+                    entry->startup.advice_timer = startups[FILE_32(*id)].advice_timer;
+                    entry->startup.no_walking = startups[FILE_32(*id)].no_walking;
+                    entry->startup.can_call_ship = startups[FILE_32(*id)].can_call_ship;
+                    entry->startup.events_hidden = startups[FILE_32(*id)].events_hidden;
                     count = 0;
                     object = objects;
                     while (object < objects_end) {
                         object_id = (int *)(object + 2);
-                        if (*object_id != -1) {
-                            entry->objects[count++] = *object_id;
+                        if (FILE_32(*object_id) != -1) {
+                            entry->objects[count++] = FILE_32(*object_id);
                             object += OBJECT_ENTRY_BYTES;
                         }
                     }

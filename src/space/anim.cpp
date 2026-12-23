@@ -377,7 +377,7 @@ bool T3DANIM::parse_frames()
   int frame_count;
 
   frame_count = 0;
-  if (*this->data != 'SPRT') {
+  if (FILE_32(*this->data) != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
@@ -387,15 +387,15 @@ bool T3DANIM::parse_frames()
   cursor = (uint *)(this->data + FILE_HEADER_WORDS);
   while (cursor < this->data_end && chunk_size != 0) {
     reader = cursor;
-    chunk_tag = *reader++;
-    chunk_size = *reader++;
+    chunk_tag = FILE_32(*reader++);
+    chunk_size = FILE_32(*reader++);
     switch (chunk_tag) {
     case 'LIST':
       cursor += LIST_HEADER_WORDS;
       break;
     case 'COMP':
-      this->width = *reader++;
-      this->height = *reader++;
+      this->width = FILE_32(*reader++);
+      this->height = FILE_32(*reader++);
       this->frames[frame_count] = reader;
       cursor = (uint *)((char *)cursor + chunk_size);
       ++frame_count;

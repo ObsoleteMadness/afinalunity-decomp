@@ -77,8 +77,7 @@ struct Cond : Result {
 union AlterFlags {
     dword packed;
     struct {
-        word bits;               /**< +0x18 ALTER_* */
-        short timer;             /**< +0x1a seconds; 0 stops the object's timer, -1 = unchanged */
+        LOW_FIRST(word bits, short timer)    /**< +0x18 ALTER_*; +0x1a seconds: 0 stops the object's timer, -1 = unchanged */
     } fields;
 };
 
@@ -144,7 +143,7 @@ struct ScreenR : Result {
     signed char new_screen;      /**< +0x16 -1 = unchanged; -2 also skips awayteam_set_combadge_state(0, 1) */
     union {
         signed char new_entrance;  /**< +0x17 -1 for none */
-        struct { unsigned char place : 6, gather_first : 1; } entrance_bits;   /**< gather_first: the away team gathers at the lead first */
+        struct { BITS_2(unsigned char, place : 6, gather_first : 1, : 1) } entrance_bits;   /**< gather_first: the away team gathers at the lead first */
     };
     signed char advice_screen;   /**< +0x18 the screen whose startup advice changes, -1 = a temporary change */
     byte _pad19;

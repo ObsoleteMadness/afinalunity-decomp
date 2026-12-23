@@ -107,6 +107,9 @@ void regions_load_screen(int world, int screen)
     }
 #else
     table = g_vmstate->screenData = (ScreenRegions *)regions_unpack_table(g_vmstate->screenData, info);
+    for (i = 0; i < table->count; ++i) {
+      FILE_NUMBERS(table->regions[i].shape->points, table->regions[i].shape->count * sizeof(RegionPoint), "h*");
+    }
 #endif
     for (node = g_vmstate->regionList; node != 0; node = node->next) {
       rf = (RegionFlags *)node->data;

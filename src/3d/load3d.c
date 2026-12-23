@@ -14,12 +14,18 @@
 #include "lib3d.h"
 #include "file_layout.h"
 
+#if defined(PLATFORM_DOS)
+#define WAIT_FOR_KEY() bios_key_wait();
+#else
+#define WAIT_FOR_KEY()      /* the platform shows the message when the program has ended */
+#endif
+
 /** @brief The library's fatal error: print, wait for a key on the debug monitor, and exit [asm: object_list_load]. */
 #define LIB3D_FATAL(print) {                                                \
     sttng3d_debug_enter_stub();                                                        \
     print;                                                                  \
     sttng3d_mono_print_wrapper("\nPress any key to continue...\n");         \
-    bios_key_wait();                                                        \
+    WAIT_FOR_KEY()                                                          \
     sttng3d_mono_print_wrapper("\nProgram is terminated!\n");               \
     sttng3d_debug_leave_stub();                                                        \
     help_fatal_exit();                                                           \
@@ -55,6 +61,24 @@ static void read_records(void *list, const char *fields, int count)
     sttng3d_free(image);
 }
 
+#if defined(TREK_BIG_ENDIAN)
+/** @brief Gives the tables of a model's parts the computer's byte order.  The parts' pointers are still offsets in the body. */
+static void model_tables_to_native(char *body, ModelPoly *part, int count)
+{
+    for (; count > 0; count--, part++) {
+        int vertices = abs(part->count);
+
+        layout_swap(body + (intptr)part->data, vertices * 3 * sizeof(float), "i*");
+        if (part->opt[0]) layout_swap(body + (intptr)part->opt[0], vertices * sizeof(TexCoord), "i*");
+        if (part->opt[1]) layout_swap(body + (intptr)part->opt[1], vertices * sizeof(short), "h*");
+        if (part->opt[3]) layout_swap(body + (intptr)part->opt[3], part->faces * (part->type + 2) * sizeof(short), "h*");
+        if (part->opt[4]) layout_swap(body + (intptr)part->opt[4], vertices * 3 * sizeof(float), "i*");
+        if (part->opt[5]) layout_swap(body + (intptr)part->opt[5], part->faces * 3 * sizeof(float), "i*");
+        if (part->opt[6]) layout_swap(body + (intptr)part->opt[6], part->faces * sizeof(float), "i*");
+    }
+}
+#endif
+
 /** @brief Gives the structures of a model file the computer's layout: a new block with the model, its parts and its four block pointers,
  *  then the file, to which all offsets stay relative.
  *  @param file the file's body, which is freed  @param model_file set to its new place */
@@ -75,6 +99,11 @@ static Model *model_unpack(char *file, unsigned size, intptr *model_file)
     body = (char *)(blocks + 4);
     memcpy(body, file, size);
     layout_load(polys, file + (intptr)header.polys, MODEL_POLY_FIELDS, count);
+#if defined(TREK_BIG_ENDIAN)
+    model_tables_to_native(body, polys, count);
+    if (header.count < 0)
+        LIB3D_FATAL(sttng3d_mono_print_wrapper("Model programs are not converted to this byte order.\n"))      /* no model of the game has one */
+#endif
     if (header.count < 0) {
         layout_load(blocks, file + (intptr)header.blocks, "p4", 1);
         header.blocks = (void **)((char *)blocks - body);

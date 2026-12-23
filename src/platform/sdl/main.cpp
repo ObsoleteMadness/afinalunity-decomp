@@ -4,12 +4,14 @@
 #define SDL_MAIN_HANDLED
 #include "sdl_platform.h"
 #include "script.h"
+#include "crash.h"
 #include <SDL3/SDL_main.h>
 
 /** The game's `main` (main/shiploop.cpp; compat.h names it so). */
 extern void trek_main(int argc, int argv);
 void crt_set_main_thread(void);
 int crt_exit_code(void);
+std::string crt_error_text(void);
 extern "C" void crt_exit(int code);
 extern "C" FILE *crt_fopen(const char *path, const char *mode);
 extern "C" int crt_stat(const char *path, void *info);
@@ -20,7 +22,7 @@ const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
     "  trek [GAME DIRECTORY] [--save DIRECTORY] [--script FILE] [--show-mono]\n"
     "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies); without one, the current directory.\n"
-    "Options and saved games are kept in the --save directory.\n"
+    "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
 /** The options of a first start.  The paths are DOS paths (files.cpp). */
@@ -30,6 +32,7 @@ const char OPTIONS[] =
     "VolSound=0x7fff\nDialogs=OFF\nScale=ON\nDPixel=ON\nPath=C:\\STTNG\\\nCD=D:\\\nUniVESA=OFF\n";
 
 int SDLCALL game_thread(void *) {
+    crash_enter_thread();
     trek_main(0, 0);
     crt_exit(0);
     return 0;
@@ -46,6 +49,7 @@ int fail(const char *what, const char *why) {
 int main(int argc, char **argv) {
     enum { GAME_STACK_BYTES = 8 << 20 };
     std::string game = ".", save;
+    if (argc == 3 && strcmp(argv[1], "--crash-report") == 0) return crash_show_report(argv[2]);
     for (int i = 1; i < argc; i++) {
         std::string option = argv[i];
         if (option == "--save" && i + 1 < argc) save = argv[++i];
@@ -61,6 +65,7 @@ int main(int argc, char **argv) {
         SDL_free(path);
     }
     SDL_CreateDirectory(save.c_str());
+    crash_install(argv[0], save, script_running());
     files_set_directories(save, game);
     crt_set_main_thread();
     if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Start the program with the directory of the game's CD.");
@@ -76,6 +81,7 @@ int main(int argc, char **argv) {
     if (!SDL_CreateThreadWithProperties(thread)) return fail("The game cannot be started", SDL_GetError());
     video_run();
     timer_stop_thread();
+    if (std::string error = crt_error_text(); !error.empty()) crash_show_fatal_error(crt_exit_code(), error.c_str());
     fflush(0);
     _exit(crt_exit_code());         /* the game's thread is still in the middle of something: no destructors */
 }

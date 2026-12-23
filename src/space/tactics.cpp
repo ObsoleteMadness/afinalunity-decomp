@@ -114,6 +114,39 @@ void tactics_detach(CombatShip *ship)
 }
 
 /** Ghidra artifact, not a real global: absolute low-memory addresses 4 and 8 used by tactics_detach (the decompile lost a base pointer, probably this+4 / this+8). DOS 0x4 / 0x8. */
+#if defined(TREK_BIG_ENDIAN)
+/** @brief Gives the numbers of a tactics script the computer's byte order; its texts stay. */
+static void tactics_to_native(char *insn, char *end)
+{
+  while (insn < end) {
+    TacticInstruction *header = (TacticInstruction *)insn;
+    char *operands = insn + sizeof(TacticInstruction);
+    const char *fields = "i*";
+
+    layout_swap(header, sizeof(TacticInstruction), "i3");
+    switch (header->kind) {
+    case TACTIC_PAGE:
+      fields = "i2 b*";
+      break;
+    case TACTIC_BRANCH:
+      if (header->code == TACTIC_BUTTON)
+        fields = "i4 b*";
+      break;
+    case TACTIC_ACTION:
+      if (header->code == TACTIC_PRINT || header->code == TACTIC_MESSAGE)
+        fields = "i b*";
+      else if (header->code == TACTIC_MENU)
+        fields = "i4 b*";
+      break;
+    }
+    layout_swap(operands, header->size, fields);
+    insn = operands + header->size;
+  }
+}
+#else
+#define tactics_to_native(insn, end)
+#endif
+
 /** Load a tactic script file: a 0x70-byte SCRIPT (size +0, base +4, end +8, current +0xc, kernel page +0x14, cached flag
  *  +0x18, queue heads +0x2c, queue +0x54, running +0x58, name +0x5c, returns +0x6c) over the file's "TACTICS" image,
  *  added to the global script list.  The first page named "kernel" sets +0x14.  The copy-from-cache branch can never
@@ -158,6 +191,7 @@ SCRIPT *tactics_load(char *name)
         script->current[4] == (int)'I' && script->current[5] == (int)'C' &&
         script->current[6] == (int)'S') {
       script->current += TACTIC_HEADER_BYTES;
+      tactics_to_native(script->current, script->end);
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
       for (i = 0; i < BAD_FILE_WORDS; i++) {

@@ -252,6 +252,26 @@ FvfMovie::~FvfMovie()
     }
 }
 
+#if defined(TREK_BIG_ENDIAN)
+/** @brief Gives the headers of a whole chunk and its frames, and the sample counts, the computer's byte order. */
+static void chunk_to_native(ChunkHeader *chunk)
+{
+    byte *frame = (byte *)(chunk + 1);
+
+    layout_swap(chunk, sizeof(ChunkHeader), "h2 i3");
+    for (int i = 0; i < chunk->frames; i++) {
+        FrameHeader *header = (FrameHeader *)frame;
+
+        layout_swap(header, sizeof(FrameHeader), "h i4");
+        if (header->audio)
+            layout_swap(frame + header->audio, sizeof(dword), "i");
+        frame += header->bytes;
+    }
+}
+#else
+#define chunk_to_native(chunk)
+#endif
+
 /** @brief Open an FVF file, read its headers and the first two chunks' data. Returns 0, or -1 on a short read.
  *  @note [asm] DOS VA 0x16aa8, 559 bytes. */
 int fvf_open_file(FvfMovie *movie, char *name)
@@ -263,12 +283,15 @@ int fvf_open_file(FvfMovie *movie, char *name)
     movie->file = resmgr_stream_open(name, &size);
     if (resmgr_stream_read(movie->file, &movie->header, sizeof(FvfFileHeader)) != sizeof(FvfFileHeader))
         return -1;
+    FILE_NUMBERS(&movie->header, sizeof(FvfFileHeader), "i h2 i6 b*");
     resmgr_stream_seek(movie->file, movie->header.video_header, 0);
     if (resmgr_stream_read(movie->file, &movie->video, sizeof(FvfVideoHeader)) != sizeof(FvfVideoHeader))
         return -1;
+    FILE_NUMBERS(&movie->video, sizeof(FvfVideoHeader), "h b4 h2 i4 h b2 i b*");
     resmgr_stream_seek(movie->file, movie->header.audio_header, 0);
     if (resmgr_stream_read(movie->file, &movie->audio, sizeof(FvfAudioHeader)) != sizeof(FvfAudioHeader))
         return -1;
+    FILE_NUMBERS(&movie->audio, sizeof(FvfAudioHeader), "h5 b*");
     resmgr_stream_seek(movie->file, movie->video.palette_offset, 0);
     bytes = movie->video.palette_count * 3;
     if (resmgr_stream_read(movie->file, movie->palette, bytes) != bytes)
@@ -278,7 +301,7 @@ int fvf_open_file(FvfMovie *movie, char *name)
     if (resmgr_stream_read(movie->file, buffer, sizeof(ChunkHeader)) != sizeof(ChunkHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.first_chunk, 0);
-    bytes = buffer->bytes;
+    bytes = FILE_32(buffer->bytes);
     if (resmgr_stream_read(movie->file, buffer, bytes) != bytes)
         return -1;
     buffer = movie->chunks[0].buffer;
@@ -286,10 +309,11 @@ int fvf_open_file(FvfMovie *movie, char *name)
     if (resmgr_stream_read(movie->file, buffer, sizeof(ChunkHeader)) != sizeof(ChunkHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.second_chunk, 0);
-    bytes = buffer->bytes;
+    bytes = FILE_32(buffer->bytes);
     if (resmgr_stream_read(movie->file, buffer, bytes) != bytes)
         return -1;
     buffer = movie->chunks[0].buffer;
+    chunk_to_native(buffer);
     movie->chunks[0].state = ChunkReading;
     movie->chunks[0].frame = (FrameHeader *)(buffer + 1);
     return 0;
@@ -340,6 +364,7 @@ void fvf_read_ahead(FvfMovie *movie)
         g_fvf_reading = 0;
     }
     if (g_fvf_next_bytes == g_fvf_read_offset) {
+        chunk_to_native(chunk->buffer);
         chunk->state = ChunkReady;
         chunk->frame = (FrameHeader *)(chunk->buffer + 1);
         movie->writer = chunk;

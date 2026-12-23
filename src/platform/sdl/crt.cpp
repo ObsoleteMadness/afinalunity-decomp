@@ -34,6 +34,10 @@ template <class List> int print_list(char *text, const char *format, void *args)
 bool writes(const char *mode) { return strchr(mode, 'w') || strchr(mode, 'a') || strchr(mode, '+'); }
 
 std::atomic<int> exit_code(0);
+std::mutex error_lock;
+std::string error_text;             /**< what the game printed about its errors, the last ERROR_TEXT_BYTES */
+std::atomic<bool> error_is_fatal(false);
+enum { ERROR_TEXT_BYTES = 600 };
 SDL_ThreadID main_thread;
 
 }  // namespace
@@ -42,8 +46,29 @@ std::string files_find_for_writing(const char *dos_path);
 
 void crt_set_main_thread(void) { main_thread = SDL_GetCurrentThreadID(); }
 int crt_exit_code(void) { return exit_code; }
+/** What to tell the player when the game has ended; empty when it ended without an error. */
+std::string crt_error_text(void) {
+    std::lock_guard<std::mutex> lock(error_lock);
+    if (!error_is_fatal && exit_code == 0) return "";
+    return error_text.empty() ? "(no message)" : error_text;
+}
 
 extern "C" {
+
+void platform_error_text(const char *text) {
+    std::lock_guard<std::mutex> lock(error_lock);
+    error_text += text;
+    if (error_text.size() > ERROR_TEXT_BYTES) error_text.erase(0, error_text.size() - ERROR_TEXT_BYTES);
+}
+void platform_error_place(const char *file, int line) {
+    char text[200];
+    snprintf(text, sizeof text, "\n%s, line %d: ", file, line);
+    platform_error_text(text);
+}
+void platform_fatal_error(const char *message) {
+    platform_error_text(message);
+    error_is_fatal = true;
+}
 
 FILE *crt_fopen(const char *path, const char *mode) {
     return fopen((writes(mode) ? files_find_for_writing(path) : files_find(path)).c_str(), mode);

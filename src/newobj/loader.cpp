@@ -40,15 +40,13 @@ class SCRIPT;
 void mac_fatal_error(int code, char *message);
 #define loader_fatal(message, line) mac_fatal_error(1, (message))
 #define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "loader.cpp", (mac_line))
-/* The resources are little-endian. */
-#define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
-#define LE32(v) ((((v) & 0xff) << 24) | (((v) & 0xff00) << 8) | (((v) >> 8) & 0xff00) | (((v) >> 24) & 0xff))
 #else
 #define loader_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\loader.cpp", line)
 #define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "..\\newobj\\loader.cpp", (dos_line))
-#define LE16(v) (v)
-#define LE32(v) (v)
 #endif
+/* The resources are little-endian. */
+#define LE16(v) FILE_16(v)
+#define LE32(v) FILE_32(v)
 
 /** Reads the next little-endian short of a byte cursor and advances it (`*((short *)p)++`). */
 #define NEXT_SHORT(p) LE16(*(*(short **)&(p))++)
@@ -265,7 +263,7 @@ struct DescriptionContextRecord {
 
 /** Copies the fields that every result has from its file record. */
 #define COPY_RESULT_HEADER(result, record) \
-    result->object = record->header.object; \
+    result->object = LE32(record->header.object); \
     result->counter2 = record->header.counter2; \
     result->counter3 = record->header.counter3; \
     result->counter4 = record->header.counter4; \
@@ -601,10 +599,10 @@ Cond *loader_read_condition(ConditionRecord *record)
     condition->stop_here = record->header.stop_here;
     condition->response_counter = LE16(record->header.response_counter);
     condition->state_counter = LE16(record->header.state_counter);
-    condition->target = record->target;
-    condition->who_can = record->who_can;
+    condition->target = LE32(record->target);
+    condition->who_can = LE32(record->who_can);
     for (i = 0; i < CONDITION_CHECKS; ++i) {
-        condition->checks[i].object = record->checks[i].object;
+        condition->checks[i].object = LE32(record->checks[i].object);
         condition->checks[i].x = LE16(record->checks[i].x);
         condition->checks[i].y = LE16(record->checks[i].y);
         condition->checks[i].z = LE16(record->checks[i].z);
@@ -645,7 +643,7 @@ AlterR *loader_read_alter(AlterRecord *record)
     COPY_RESULT_HEADER(result, record);
     result->response_counter = LE16(record->header.response_counter);
     result->state_counter = LE16(record->header.state_counter);
-    result->target = record->target;
+    result->target = LE32(record->target);
     result->flags.fields.bits = LE16(record->flags);
     result->flags.fields.timer = LE16(record->timer);
     result->entry_change = LE16(record->entry_change);
@@ -682,7 +680,7 @@ ReactR *loader_read_reaction(ReactionRecord *record)
     }
     result->type = RESULT_REACTION;
     COPY_RESULT_HEADER(result, record);
-    result->target = record->dest;
+    result->target = LE32(record->dest);
     result->dest_world = LE16(record->target_type);
     result->dest_screen = LE16(record->action_type);
     result->dest_entrance = LE16(record->damage_amount);
@@ -709,9 +707,9 @@ CommandR *loader_command_record(CommandRecord *record)
     }
     result->type = RESULT_COMMAND;
     COPY_RESULT_HEADER(result, record);
-    result->target[0] = record->target[0];
-    result->target[1] = record->target[1];
-    result->target[2] = record->target[2];
+    result->target[0] = LE32(record->target[0]);
+    result->target[1] = LE32(record->target[1]);
+    result->target[2] = LE32(record->target[2]);
     result->target_x = LE16(record->target_x);
     result->target_y = LE16(record->target_y);
     switch (record->command_id) {
@@ -878,7 +876,7 @@ CommR *loader_read_communicate(CommunicateRecord *record)
     }
     result->type = RESULT_COMMUNICATE;
     COPY_RESULT_HEADER(result, record);
-    result->target = record->target;
+    result->target = LE32(record->target);
     result->conversation_id = LE16(record->conversation_id);
     result->situation_id = LE16(record->situation_id);
     result->hail_type = record->hail_type;
@@ -900,7 +898,7 @@ ChoiceR *loader_read_choice(ChoiceRecord *record)
     strcpy(result->question, record->question);
     strcpy(result->choice[0], record->choice[0]);
     strcpy(result->choice[1], record->choice[1]);
-    result->target = record->object;
+    result->target = LE32(record->object);
     return result;
 }
 

@@ -80,7 +80,7 @@ static void scale_steps(unsigned short *steps, int from, int to, int skip, int c
 /** Draws the pixels of a picture that differ from `transparent`; -1: all of them. */
 static void draw_pixels(int x, int y, const unsigned char *image, int transparent)
 {
-    int width = READ_16(image), height = READ_16(image + 2), row, column;
+    int width = PICTURE_WIDTH(image), height = PICTURE_HEIGHT(image), row, column;
     image += 4;
     for (row = 0; row < height; row++)
         for (column = 0; column < width; column++, image++)
@@ -96,7 +96,7 @@ void screen_draw_image_clipped(int x, int y, void *image)
     screen_draw_image_clipped_asm();
 #else
     const unsigned char *from = (const unsigned char *)image;
-    int width = READ_16(from), height = READ_16(from + 2), row, column;
+    int width = PICTURE_WIDTH(from), height = PICTURE_HEIGHT(from), row, column;
     int left = (short)x - width / 2, top = (short)y - height / 2;
     from += 4;
     for (row = 0; row < height; row++)
@@ -125,7 +125,7 @@ void screen_draw_scaled(int x, int y, void *image, int size, int scale, int orig
 #else
     static unsigned short column_steps[SCREEN_WIDTH], row_steps[SCREEN_HEIGHT];
     const unsigned char *from = (const unsigned char *)image, *line;
-    int width = READ_16(from), height = READ_16(from + 2);
+    int width = PICTURE_WIDTH(from), height = PICTURE_HEIGHT(from);
     int columns = width * (short)scale / 256, rows = height * (short)scale / 256;
     int left, top, hidden_columns = 0, hidden_rows = 0, row, column, scaled_width = columns, scaled_height = rows;
     from += 4;
@@ -174,19 +174,18 @@ void screen_grab_rect(short x, short y, short width, short height, void *pixels,
 }
 
 /** @brief Turns a cursor picture into words: the low byte is ANDed with the screen, the high byte ORed.
- *  The words have no header. */
+ *  The words have no header.  The picture is as in its file: this is the only function that reads one before its size is in the computer's
+ *  byte order. */
 void image_to_masked_words(void *image, void *masked)
 {
 #if defined(PLATFORM_DOS)
     image_to_masked_words_asm();
 #else
     const unsigned char *from = (const unsigned char *)image;
-    unsigned char *to = (unsigned char *)masked;
+    unsigned short *to = (unsigned short *)masked;
     int pixels = READ_16(from) * READ_16(from + 2);
-    for (from += 4; pixels > 0; pixels--, from++, to += 2) {
-        to[0] = *from == TRANSPARENT_COLOR ? 0xff : 0;
-        to[1] = *from == TRANSPARENT_COLOR ? 0 : *from;
-    }
+    for (from += 4; pixels > 0; pixels--, from++, to++)
+        *to = *from == TRANSPARENT_COLOR ? 0xff : *from << 8;
 #endif
 }
 

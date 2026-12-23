@@ -4,6 +4,7 @@
 
 #include "platform.h"
 #include "types.h"
+#include "file_layout.h"
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
@@ -59,7 +60,7 @@ void mouse_poll(MouseState *state)
   state->active = 0;
 
   left_presses = 0;
-  left_presses = mouse_press_info(1, (ushort *)&left_x, (ushort *)&left_y, (int *)&left_time);
+  left_presses = mouse_press_info(1, LOW_HALF(left_x), LOW_HALF(left_y), (int *)&left_time);
   if (left_presses != 0) {
     press_time = left_time;
     press_x = left_x;
@@ -67,7 +68,7 @@ void mouse_poll(MouseState *state)
   }
 
   right_presses = 0;
-  right_presses = mouse_press_info(2, (ushort *)&right_x, (ushort *)&right_y, (int *)&right_time);
+  right_presses = mouse_press_info(2, LOW_HALF(right_x), LOW_HALF(right_y), (int *)&right_time);
   if (right_presses != 0) {
     if (left_presses != 0) {
       if ((int)right_time > (int)left_time) {
@@ -83,9 +84,9 @@ void mouse_poll(MouseState *state)
     }
   }
 
-  state->left_releases = mouse_release_info(1, (ushort *)&left_x, (ushort *)&left_y, (int *)&left_time);
+  state->left_releases = mouse_release_info(1, LOW_HALF(left_x), LOW_HALF(left_y), (int *)&left_time);
   state->left_presses = left_presses;
-  state->right_releases = mouse_release_info(2, (ushort *)&right_x, (ushort *)&right_y, (int *)&right_time);
+  state->right_releases = mouse_release_info(2, LOW_HALF(right_x), LOW_HALF(right_y), (int *)&right_time);
   state->right_presses = right_presses;
 
   if ((g_mouse_buttons == 3) && (g_mono_menu_in == 0)) {

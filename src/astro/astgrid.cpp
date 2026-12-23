@@ -122,7 +122,7 @@ struct GridSurfaceState {
 };
 
 /** The faces of the grid box to draw. */
-struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
+struct GridPlanes { BITS_4(unsigned char, xy:1, yz:1, xz:1, : 1, : 4) };
 #define GRID_PLANES(flags) ((GridPlanes *)&flags)
 
 /** @brief Projects grid lines on the selected XY, XZ, and YZ faces.

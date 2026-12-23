@@ -34,6 +34,9 @@ extern int   g_3d_left;            /**< 0x2114d4: unread bytes left in the buffe
 /** @brief Prints a message line to the debug monitor.  [dec] 0x9a744 */
 void sttng3d_mono_print_wrapper(const char *message)
 {
+#if !defined(PLATFORM_DOS)
+  platform_error_text(message);
+#endif
   mono_print("%s\n", message);
   return;
 }

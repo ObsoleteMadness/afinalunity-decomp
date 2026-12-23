@@ -622,6 +622,7 @@ static int *computer_unpack_database(char *file,int size)
     if (entry->heading != 0) entry->heading += headers;
     if (entry->description != 0) entry->description += headers;
     if (entry->picture != 0) entry->picture += headers;
+    if (entry->has_picture) FILE_NUMBERS(entries + (intptr)entry->picture,2 * sizeof(short),"h2");
     for (k = 0; k < entry->child_count; k++) {
       int child;
 
@@ -685,7 +686,7 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
   }
   p = title;
   while (*p) {
-    if (*(int *)p & 0x80) {
+    if (FILE_32(*(int *)p) & 0x80) {
       switch (*p) {
       case CP437_E_ACUTE: *p++ = 'E'; break;
       case CP437_E_GRAVE: *p++ = 'E'; break;
@@ -741,7 +742,7 @@ void Computer::reset_list(int unused_a,int unused_b)
     child = root->children[i];
     if (!child->hidden) {
       this->rows[row].entry = root->children[i];
-      this->rows[row].has_children = *(char *)child;
+      this->rows[row].has_children = BYTE_OF(child->child_count, 0);
       this->rows[row].visible = 1;
       this->rows[row++].is_child = 1;
     }
@@ -765,7 +766,7 @@ void Computer::draw_list()
     screen_mark_dirty(0xf,i * LIST_ROW_HEIGHT + LIST_TOP,0xa7,i * LIST_ROW_HEIGHT + 0x4c);
     row = &this->rows[i];
     if (row->visible) {
-      if (!(*(int *)((char *)row->entry + 2) & 0xc)) {
+      if (!(FILE_32(*(int *)((char *)row->entry + 2)) & 0xc)) {
         title = row->entry->title;
       }
       else {
@@ -824,7 +825,7 @@ void Computer::draw_list()
       if (!child->hidden) { \
         this->rows[next].entry = entry->children[i]; \
         this->rows[next].visible = 1; \
-        this->rows[next].has_children = *(char *)child; \
+        this->rows[next].has_children = BYTE_OF(child->child_count, 0); \
         this->rows[next++].is_child = 1; \
       } \
     } \
@@ -1166,7 +1167,7 @@ void Computer::list_children()
       if (!child->hidden) {
         this->rows[next].entry = folder->children[index];
         this->rows[next].visible = 1;
-        this->rows[next].has_children = *(char *)child;
+        this->rows[next].has_children = BYTE_OF(child->child_count, 0);
         this->rows[next++].is_child = 1;
       }
     }

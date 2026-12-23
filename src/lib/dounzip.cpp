@@ -213,6 +213,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         close(savefd);
         return PK_MEM;
     }
+    FILE_NUMBERS(&ecrec, sizeof(ecrec), "h4 i2 h");
     z->count = 0;
     n = ecrec.total_entries_central_dir;
     z->capacity = n + SPARE_ENTRIES;

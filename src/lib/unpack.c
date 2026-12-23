@@ -202,8 +202,9 @@ void image_unpack(int width, int height, void *packed, void *image)
     open_packed(&reader, (const unsigned char *)packed, width);
     if (reader.kind == PACKED_RAW && READ_16((const unsigned char *)packed + 2) == PACKED_BEFORE) return;   /* the original does not know this case */
     if (reader.kind != PACKED_DELTAS && reader.kind != PACKED_RUNS && reader.kind != PACKED_RAW) return;
-    *to++ = width; *to++ = width >> 8;
-    *to++ = height; *to++ = height >> 8;
+    PICTURE_WIDTH(to) = width;
+    PICTURE_HEIGHT(to) = height;
+    to += 4;
     if (reader.kind == PACKED_RAW) {
         for (; pixels > 0; pixels--, to++, reader.next++) if (*reader.next != reader.background) *to = *reader.next;
         return;

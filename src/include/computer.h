@@ -28,10 +28,12 @@ struct ComputerRow {
 /** A computer.db entry. The four pointers are file offsets until computer_link_database relocates them. */
 struct ComputerDbEntry {
   short child_count;       /**< Number of child pointers after the header. */
-  unsigned char hidden : 1;        /**< Not listed (undiscovered, or lost to computer damage). */
-  unsigned char has_picture : 1;
-  unsigned char has_position : 1;  /**< `picture` is the text of a map position ("set course"). */
-  unsigned char never_set : 1;     /**< 8: no record has it; draw_list tests it, to no effect [data] */
+  BITS_4(unsigned char,
+    hidden : 1,                    /**< Not listed (undiscovered, or lost to computer damage). */
+    has_picture : 1,
+    has_position : 1,              /**< `picture` is the text of a map position ("set course"). */
+    never_set : 1,                 /**< 8: no record has it; draw_list tests it, to no effect [data] */
+    : 4)
   char flags_hi;
   char *title;
   char *heading;

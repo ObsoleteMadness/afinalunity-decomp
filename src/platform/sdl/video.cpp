@@ -5,6 +5,7 @@
  *  second the main thread turns `screen` into the window's picture through the palette, as the card does, and draws the pointer on it. */
 #if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
+#include "crash.h"
 #include "config.h"
 #include "lowlevel.h"
 #include "palette.h"
@@ -40,15 +41,15 @@ void clean_rows(void) {
 }
 
 void compose_cursor(void) {
-    const unsigned char *shape = g_cursor_shape;
+    const unsigned short *shape = (const unsigned short *)g_cursor_shape;
     if (!shape || !mouse_is_visible()) return;
     int width = g_cursor_width, height = g_cursor_height, left = g_mouse_x - g_cursor_hotspot_x, top = g_mouse_y - g_cursor_hotspot_y;
     for (int row = 0; row < height; row++)
-        for (int column = 0; column < width; column++, shape += 2) {
+        for (int column = 0; column < width; column++, shape++) {
             int x = left + column, y = top + row;
             if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) continue;
             int at = y * SCREEN_WIDTH + x;
-            window_picture[at] = colors[(screen[at] & shape[0]) | shape[1]];
+            window_picture[at] = colors[(screen[at] & *shape & 0xff) | *shape >> 8];
         }
 }
 
@@ -165,6 +166,7 @@ int display_set_movie_mode(int mode) {
  *  A changed picture waits for its turn: the window cannot show more.  With nothing to show it returns at once, because the game also calls
  *  it from its loading loops (once for each of the thousands of files of sttng.zip). */
 void display_update(void) {
+    crash_if_requested();
     static uint64_t shown;
     const uint64_t frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
     bool changed = false;

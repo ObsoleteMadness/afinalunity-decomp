@@ -31,11 +31,15 @@
 #if defined(TREK_NEEDS_SDL) && defined(__cplusplus)     /* the files of platform/sdl: before the names below change */
 #include <algorithm>
 #include <atomic>
+#include <cxxabi.h>
+#include <exception>
 #include <filesystem>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 #include <type_traits>
+#include <typeinfo>
 #include <vector>
 #include <SDL3/SDL.h>
 #endif

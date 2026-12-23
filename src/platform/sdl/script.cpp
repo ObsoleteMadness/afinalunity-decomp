@@ -3,6 +3,7 @@
 #if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
 #include "script.h"
+#include "crash.h"
 
 namespace {
 
@@ -99,6 +100,8 @@ void script_step(const unsigned *picture, int width, int height) {
             int mono_width, mono_height;
             const unsigned *mono = mono_picture(&mono_width, &mono_height);
             save_picture(command.text, mono, mono_width, mono_height);
+        } else if (command.name == "crash") {
+            if (!crash_request(command.text.c_str())) fprintf(stderr, "script: no crash %s\n", command.text.c_str());
         } else if (command.name == "quit") {
             video_stop();
         } else {

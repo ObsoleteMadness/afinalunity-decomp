@@ -42,18 +42,18 @@
 
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
 #define TREK_BIG_ENDIAN 1
-#define SWAP_16(value) ((((value) & 0xff) << 8) | (((value) >> 8) & 0xff))
-#define SWAP_32(value) ((((value) & 0xffu) << 24) | (((value) & 0xff00u) << 8) | (((value) >> 8) & 0xff00u) | (((value) >> 24) & 0xffu))
-#define FILE_16(value) ((short)SWAP_16(value))
-#define FILE_32(value) ((int)SWAP_32((unsigned)(value)))
+#define FILE_16(value) (CHECK_BYTES(value, 2), (short)__builtin_bswap16(value))
+#define FILE_32(value) (CHECK_BYTES(value, 4), (int)__builtin_bswap32(value))
 #define FILE_NUMBERS(data, bytes, fields) layout_swap(data, bytes, fields)
 #define FILE_ORDER(number) ((number) = FILE_32(number))
 #else
-#define FILE_16(value) (value)
-#define FILE_32(value) (value)
+#define FILE_16(value) (CHECK_BYTES(value, 2), (value))
+#define FILE_32(value) (CHECK_BYTES(value, 4), (value))
 #define FILE_NUMBERS(data, bytes, fields)
 #define FILE_ORDER(number)
 #endif
+/** Does not compile when a number of a file has another size than its reader says. */
+#define CHECK_BYTES(value, bytes) ((void)sizeof(char[sizeof(value) == (bytes) ? 1 : -1]))
 #define LAYOUT_SPACE(bytes) ((bytes) * sizeof(void *) / 4)
 
 #ifdef __cplusplus
@@ -115,6 +115,25 @@ template <class T> inline size_t record_read(T *data, size_t size, size_t count,
 }
 #endif
 
+#endif
+
+/* Parts of a number that the game also uses as a whole.  The lowest part comes first in memory on the PC, last on a big-endian computer. */
+#if defined(TREK_BIG_ENDIAN)
+#define LOW_FIRST(low, high) high; low;
+#define BITS_1(type, a, rest) type rest; type a;
+#define BITS_2(type, a, b, rest) type rest; type b; type a;
+#define BITS_4(type, a, b, c, d, rest) type rest; type d; type c; type b; type a;
+#define BITS_5(type, a, b, c, d, e, rest) type rest; type e; type d; type c; type b; type a;
+#define BYTE_OF(number, n) ((unsigned char *)&(number))[sizeof(number) - 1 - (n)]
+#define LOW_HALF(number) ((unsigned short *)&(number) + 1)      /* where the low 16 bits of an int are */
+#else
+#define LOW_FIRST(low, high) low; high;
+#define BITS_1(type, a, rest) type a;
+#define BITS_2(type, a, b, rest) type a; type b;
+#define BITS_4(type, a, b, c, d, rest) type a; type b; type c; type d;
+#define BITS_5(type, a, b, c, d, e, rest) type a; type b; type c; type d; type e;
+#define BYTE_OF(number, n) ((unsigned char *)&(number))[n]
+#define LOW_HALF(number) ((unsigned short *)&(number))
 #endif
 
 #endif

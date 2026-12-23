@@ -249,10 +249,7 @@ enum ShipFlag {
 
 /** Two of the ship flags that ai.cpp sets as bit fields. */
 struct ShipFlagBits {
-    unsigned int low : 21;
-    unsigned int no_shields : 1;
-    unsigned int no_engines : 1;
-    unsigned int high : 9;
+    BITS_4(unsigned int, low : 21, no_shields : 1, no_engines : 1, high : 8, highest : 1)
     ShipFlagBits &shields_down(int down) { no_shields = down; return *this; }
     ShipFlagBits &engines_down(int down) { no_engines = down; return *this; }
 };

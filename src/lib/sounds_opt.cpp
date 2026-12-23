@@ -1267,11 +1267,11 @@ AudioSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   }
   data = chunk;
   data++;
-  channels = *data++;
-  volume = *data++;
+  channels = FILE_32(*data++);
+  volume = FILE_32(*data++);
   volume = volume * MaxVolume;
   volume = volume / 100;
-  loop = *data;
+  loop = FILE_32(*data);
   data += 2;
   bytes = sizeof(AudioSample);
   channel = -1;

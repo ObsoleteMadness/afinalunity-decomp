@@ -165,7 +165,7 @@ void fx_detonation_countdown(CombatShip *ship)
   int ship_label;
 
   if (ship->explode_tick < g_game_clock) {
-    ((byte *)&ship->flags)[2] |= FX_SHIP_FLAG_DESTROYED;
+    BYTE_OF(ship->flags, 2) |= FX_SHIP_FLAG_DESTROYED;
     fx_ship_destroyed(ship);
     return;
   }
@@ -304,8 +304,8 @@ void fx_free_tactics(void)
   } \
   for (i = 0; i < (int)g_player_systems->unit_count; i++) { \
     unit = &g_player_systems->units[i]; \
-    unit->requested_power = powers[i]; \
-    unit->power_limit = powers[i]; \
+    unit->requested_power = FILE_32(powers[i]); \
+    unit->power_limit = FILE_32(powers[i]); \
   }
 
 /** @brief Changes to an alert level: loads its unit powers, plays its cue, raises shields for level 4 and lights its box. */
@@ -551,7 +551,7 @@ Damage * fx_load_damage_textures(char *file_name)
   Damage *damage;
   void *buffer;
   int i;
-  size_t size;
+  int size;
   int count;
 
   count = 0;

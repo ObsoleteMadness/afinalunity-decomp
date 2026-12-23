@@ -12,6 +12,10 @@ extern int g_screen_height;                 /**< DOS 0x105344 */
 #define READ_16(p) ((p)[0] | (p)[1] << 8)
 #define READ_32(p) (READ_16(p) | (unsigned)READ_16((p) + 2) << 16)
 
+/** The size of a picture in memory, in the computer's byte order. */
+#define PICTURE_WIDTH(picture) ((unsigned short *)(picture))[0]
+#define PICTURE_HEIGHT(picture) ((unsigned short *)(picture))[1]
+
 #define IS_INSIDE(area, x, y) ((x) >= (area).left && (x) <= (area).right && (y) >= (area).top && (y) <= (area).bottom)
 
 /** Writes one pixel.  As on DOS an x outside the screen lands in a neighbouring row; only writes outside the buffer are left out. */

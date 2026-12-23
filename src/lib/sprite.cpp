@@ -105,7 +105,7 @@ void sprite_load_names(void)
 
   g_sprite_lst = (int *)resmgr_load("SPRITE.LST",resource_size_unused());
   name = (char *)g_sprite_lst;
-  g_sprite_name_count = *g_sprite_lst;
+  g_sprite_name_count = FILE_32(*g_sprite_lst);
   name += sizeof(int);
   g_sprite_name_table = (char **)mem_alloc(g_sprite_name_count * sizeof(char *),"SprName","..\\lib\\sprite.cpp",0x3d);
   if (g_sprite_name_table == 0) {
@@ -132,16 +132,16 @@ void sprite_free_names(void)
 
 /** Reads the head of a .SPR file: its mark, the list of animations when it has one, and where the script starts. */
 #define READ_SPRITE_HEADER(data) \
-  if (*data != 'SPRT') { \
+  if (FILE_32(*data) != 'SPRT') { \
     sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code()); \
   } \
   *data++; \
   data += 2; \
   this->animations = 0; \
   this->animation_count = 0; \
-  if (*data == 'LIST') { \
+  if (FILE_32(*data) == 'LIST') { \
     data += 2; \
-    this->animation_count = *data++; \
+    this->animation_count = FILE_32(*data++); \
     this->animations = data; \
     this->cursor = (char *)(data + this->animation_count); \
   } \
@@ -322,7 +322,7 @@ void Sprite::set_animation(int animation)
         this->flags |= WIN_MOVED;
       }
       this->animation = animation;
-      this->cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + this->animations[animation];
+      this->cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + FILE_32(this->animations[animation]);
       this->update_object();
     }
   }
@@ -556,15 +556,15 @@ void Sprite::run_script()
       path->y = this->y - SPRITE_SCALE(this, this->offset_y);
     }
     block = (SpriteBlock *)cursor;
-    length = block->length;
-    switch (block->type) {
+    length = FILE_32(block->length);
+    switch (FILE_32(block->type)) {
     case 'EXIT':
     case 'PAUS':
       this->state |= SPRITE_STOPPED;
       this->cursor = cursor;
       return;
     case 'TIME':
-      this->wake_time = (block->data[0] >> 4) + g_game_clock;
+      this->wake_time = (FILE_32(block->data[0]) >> 4) + g_game_clock;
       this->state |= SPRITE_WAITING;
       cursor += length;
       this->cursor = cursor;
@@ -573,7 +573,7 @@ void Sprite::run_script()
       {
         Object *object = this->object;
         if (object != 0) {
-          object->state = block->data[0];
+          object->state = FILE_32(block->data[0]);
         }
       }
       cursor += length;
@@ -590,45 +590,45 @@ void Sprite::run_script()
       this->cursor = cursor;
       return;
     case 'UNSE':
-      if (block->data[0] > SPRITE_FLAG_LAST) {
+      if (FILE_32(block->data[0]) > SPRITE_FLAG_LAST) {
         FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x281);
       }
       else {
-        switch (block->data[0]) {
+        switch (FILE_32(block->data[0])) {
         case SPRITE_FLAG_HIDDEN:
           this->flags &= ~WIN_HIDDEN;
           break;
         default:
-          this->script_flags &= ~(1 << block->data[0]);
+          this->script_flags &= ~(1 << FILE_32(block->data[0]));
           break;
         }
       }
       cursor += length;
       break;
     case 'SETF':
-      if (block->data[0] > SPRITE_FLAG_LAST) {
+      if (FILE_32(block->data[0]) > SPRITE_FLAG_LAST) {
         FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x295);
       }
       else {
-        switch (block->data[0]) {
+        switch (FILE_32(block->data[0])) {
         case SPRITE_FLAG_HIDDEN:
           this->flags |= WIN_HIDDEN;
           break;
         default:
-          this->script_flags |= 1 << block->data[0];
+          this->script_flags |= 1 << FILE_32(block->data[0]);
           break;
         }
       }
       cursor += length;
       break;
     case 'MPOS':
-      this->mouth_x = block->data[0];
-      this->mouth_y = block->data[1];
+      this->mouth_x = FILE_32(block->data[0]);
+      this->mouth_y = FILE_32(block->data[1]);
       cursor += length;
       break;
     case 'RAND':
-      this->wake_time = block->data[1] >> 4;
-      this->wake_time += (crt_rand() >> 4) % (block->data[0] >> 4) + g_game_clock;
+      this->wake_time = FILE_32(block->data[1]) >> 4;
+      this->wake_time += (crt_rand() >> 4) % (FILE_32(block->data[0]) >> 4) + g_game_clock;
       this->state |= SPRITE_WAITING;
       cursor += length;
       this->cursor = cursor;
@@ -652,8 +652,8 @@ void Sprite::run_script()
       break;
     case 'SCOM':
       if (this->mark_image != 0) {
-        this->speech_width = block->data[0];
-        this->speech_height = block->data[1];
+        this->speech_width = FILE_32(block->data[0]);
+        this->speech_height = FILE_32(block->data[1]);
         if ((this->state & SPRITE_SPEAKING) == 0) {
           COPY_PAIR(this->speech_x, this->x);
         }
@@ -690,7 +690,7 @@ void Sprite::run_script()
         this->frame += 1;
         this->image = (byte *)&block->data[2];
         cursor += length;
-        if (*(long *)cursor == 'COMP' || *(long *)cursor == 'SCOM') {
+        if (FILE_32(*(long *)cursor) == 'COMP' || FILE_32(*(long *)cursor) == 'SCOM') {
           this->wake_time = g_game_clock;
           this->state |= SPRITE_WAITING;
           this->cursor = cursor;
@@ -703,8 +703,8 @@ void Sprite::run_script()
       break;
     case 'COMP':
       this->state &= ~SPRITE_SPEAKING;
-      this->image_width = block->data[0];
-      this->image_height = block->data[1];
+      this->image_width = FILE_32(block->data[0]);
+      this->image_height = FILE_32(block->data[1]);
       if (this->state & SPRITE_IS_SCALED) {
         this->width = SPRITE_SCALE(this, this->image_width);
         this->height = SPRITE_SCALE(this, this->image_height);
@@ -731,7 +731,7 @@ void Sprite::run_script()
       this->image = (byte *)&block->data[2];
       cursor += length;
       this->update_object();
-      if (*(long *)cursor == 'COMP' || *(long *)cursor == 'SCOM') {
+      if (FILE_32(*(long *)cursor) == 'COMP' || FILE_32(*(long *)cursor) == 'SCOM') {
         this->wake_time = g_game_clock;
         this->state |= SPRITE_WAITING;
         this->cursor = cursor;
@@ -748,9 +748,9 @@ void Sprite::run_script()
       cursor += length;
       break;
     case 'JUMP':
-      if (this->animations[block->data[0]] != 0) {
-        cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + this->animations[block->data[0]];
-        this->animation = block->data[0];
+      if (this->animations[FILE_32(block->data[0])] != 0) {
+        cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + FILE_32(this->animations[FILE_32(block->data[0])]);
+        this->animation = FILE_32(block->data[0]);
       }
       else {
         cursor += length;
@@ -791,7 +791,7 @@ void Sprite::run_script()
       }
       if (g_admin_sprite == 0) {
         if (this->sound == 0) {
-          this->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * FULL_VOLUME) / 100);
+          this->sound = sound_open_stream(0,(char *)&block->data[2],FILE_32(*&block->data[1]),0,(FILE_32(block->data[0]) * FULL_VOLUME) / 100);
         }
         else {
           sound_stop(this->sound);
@@ -832,7 +832,7 @@ void Sprite::run_script()
       cursor += length;
       break;
     case 'LIST':
-      this->animation_count = block->data[0];
+      this->animation_count = FILE_32(block->data[0]);
       this->animations = (int *)&block->data[1];
       this->animation = -1;
       this->frame = 0;
@@ -841,24 +841,24 @@ void Sprite::run_script()
       break;
     case 'POSN':
       if (this->state & SPRITE_SPEAKING) {
-        if (this->speech_x != block->data[0] || this->speech_y != block->data[1]) {
+        if (this->speech_x != FILE_32(block->data[0]) || this->speech_y != FILE_32(block->data[1])) {
           this->flags |= WIN_MOVED;
         }
-        this->speech_x = block->data[0];
-        this->speech_y = block->data[1];
+        this->speech_x = FILE_32(block->data[0]);
+        this->speech_y = FILE_32(block->data[1]);
       }
       else {
-        if (this->x != block->data[0] || this->y != block->data[1]) {
+        if (this->x != FILE_32(block->data[0]) || this->y != FILE_32(block->data[1])) {
           this->flags |= WIN_MOVED;
         }
-        this->x = block->data[0];
-        this->y = block->data[1];
+        this->x = FILE_32(block->data[0]);
+        this->y = FILE_32(block->data[1]);
       }
       cursor += length;
       break;
     case 'RPOS':
-      this->offset_x = block->data[0];
-      this->offset_y = block->data[1];
+      this->offset_x = FILE_32(block->data[0]);
+      this->offset_y = FILE_32(block->data[1]);
       if (this->state & SPRITE_SPEAKING) {
         this->speech_x += SPRITE_SCALE(this, this->offset_x);
         this->speech_y += SPRITE_SCALE(this, this->offset_y);
@@ -872,8 +872,8 @@ void Sprite::run_script()
       break;
     case 'MOVE':
       {
-        int x = (block->data[0] * this->scale + 0x80) / 0x100;
-        int y = (block->data[1] * this->scale + 0x80) / 0x100;
+        int x = (FILE_32(block->data[0]) * this->scale + 0x80) / 0x100;
+        int y = (FILE_32(block->data[1]) * this->scale + 0x80) / 0x100;
         if (this->state & SPRITE_SPEAKING) {
           this->speech_x = x;
           this->speech_y = y;

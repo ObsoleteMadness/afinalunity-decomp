@@ -65,8 +65,7 @@ struct PhaserData {
 union ObjectFlags {
     dword packed;
     struct {
-        byte low, high;
-        short _pad06;
+        LOW_FIRST(LOW_FIRST(byte low, byte high), short _pad06)
     } fields;
 };
 
@@ -105,7 +104,7 @@ struct Object {
     signed char exitCursor;         /**< +0x31 exit cursor number [inf] 0x37b64 */
     union {
         signed char exitFlags;     /**< +0x32 >0: an exit */
-        struct { unsigned char walkable : 1; } exit_bits;   /**< the WALK verb can use it [inf] 0x37b64 */
+        struct { BITS_1(unsigned char, walkable : 1, : 7) } exit_bits;   /**< the WALK verb can use it [inf] 0x37b64 */
     };
     byte _pad33;
     int   voiceId, voiceGroup;         /**< +0x34 */

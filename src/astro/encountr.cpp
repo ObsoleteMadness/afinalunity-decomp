@@ -248,7 +248,7 @@ double encountr_project_route_point(double *start, double *destination, double *
   *along_route = projection;
   squared_distance = encountr_dot_product(to_body,to_body) - projection * projection;
   if (0.0 > squared_distance)
-    ((unsigned char *)&squared_distance)[7] ^= 0x80;
+    BYTE_OF(squared_distance, 7) ^= 0x80;
   return sqrt(squared_distance);
 }
 
@@ -266,7 +266,7 @@ double encountr_normalize_course(double *start, double *destination, double *dir
   squared_length = encountr_dot_product(direction,direction);
   if (0.0 > squared_length) {
     mono_print("bad dot.\n");
-    ((unsigned char *)&squared_length)[7] ^= 0x80;
+    BYTE_OF(squared_length, 7) ^= 0x80;
   }
   length = sqrt(squared_length);
   if (length < MINIMUM_COURSE_VECTOR) {

@@ -70,7 +70,11 @@ struct AstroThing {   /* 0x20 bytes */
     long index;                    /**< +0x00 its index in the sector or the system */
     union {
         short id;                  /**< +0x04 index into the body-state table (g_body_states) */
+#if defined(TREK_BIG_ENDIAN)
+        struct { byte _high_id, id_flags; };
+#else
         byte id_flags;             /**< of a moon: MOON_KNOWN */
+#endif
     };
     unsigned char kind;            /**< +0x06 a body's 'A', 'B', 'D' or 'E' (which voice line it gets), a station's ASTRO_KIND_*, a system's ' ' */
     byte _pad07;
@@ -93,13 +97,24 @@ struct AstroMoon : AstroThing {
 struct AstroPlanet : AstroThing {
     union {
         short packed;
+#if defined(TREK_BIG_ENDIAN)
+      struct {                     /* the flags are the low byte of `packed` */
+        byte _high_flags;
+      union {
+#endif
         byte flags;                /**< +0x20 PlanetFlag: 1 before an asteroid belt, 0x10 inhabited (system-view filter bit 1) */
         struct {
-            unsigned char before_belt : 1; /**< 1: an asteroid belt lies beyond it (30% of the systems have one) */
-            unsigned char ringed : 1;      /**< 2: has a ring [inf]; set by universe_planet_init's 40% roll (never with a station) */
-            unsigned char : 2;             /**< never used */
-            unsigned char inhabited : 1;   /**< 0x10 */
+            BITS_4(unsigned char,
+                before_belt : 1,           /**< 1: an asteroid belt lies beyond it (30% of the systems have one) */
+                ringed : 1,                /**< 2: has a ring [inf]; set by universe_planet_init's 40% roll (never with a station) */
+                : 2,                       /**< never used */
+                inhabited : 1,             /**< 0x10 */
+                : 3)
         } bits;
+#if defined(TREK_BIG_ENDIAN)
+      };
+      };
+#endif
     };
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
     signed char planet_class;/**< +0x24 PlanetClass; also the index into g_planet_sizes */
@@ -134,11 +149,13 @@ struct AstroSystem : AstroThing {
     union {
         byte flags;                /**< +0x20 1 white dwarf, 2 binary, 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
         struct {
-            unsigned char white_dwarf : 1; /**< 1 */
-            unsigned char binary : 1;      /**< 2: it has a companion star */
-            unsigned char has_station : 1; /**< 4 (universe_load) */
-            unsigned char starbase : 1;    /**< 8: its station is a starbase (kind 0x83) */
-            unsigned char inhabited : 1;   /**< 0x10: big hot stars here get planet classes 12/13 */
+            BITS_5(unsigned char,
+                white_dwarf : 1,           /**< 1 */
+                binary : 1,                /**< 2: it has a companion star */
+                has_station : 1,           /**< 4 (universe_load) */
+                starbase : 1,              /**< 8: its station is a starbase (kind 0x83) */
+                inhabited : 1,             /**< 0x10: big hot stars here get planet classes 12/13 */
+                : 3)
         } bits;                    /**< the original tests these as bit fields (test byte) */
     };
     byte _pad21;

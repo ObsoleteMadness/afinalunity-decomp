@@ -8,6 +8,7 @@
  *  are defined last, so the compiler inlines them into every caller. */
 
 #include "lib3d.h"
+#include "file_layout.h"
 
 /** @brief A GIF's logical screen descriptor, after the 6-byte signature [asm: image_read_img]. */
 typedef struct GifScreen {
@@ -17,10 +18,12 @@ typedef struct GifScreen {
     union {
         unsigned char flags;
         struct {
-            unsigned char bits : 3;     /**< colour-table bits - 1 */
-            unsigned char sorted : 1;
-            unsigned char res : 3;
-            unsigned char global : 1;   /**< a global colour table follows */
+            BITS_4(unsigned char,
+                bits : 3,               /**< colour-table bits - 1 */
+                sorted : 1,
+                res : 3,
+                global : 1,             /**< a global colour table follows */
+                : 0)
         } f;
     } u;
     unsigned char background;
@@ -36,11 +39,13 @@ typedef struct GifImage {
     union {
         unsigned char flags;
         struct {
-            unsigned char bits : 3;     /**< local colour-table bits - 1 */
-            unsigned char res : 2;
-            unsigned char sorted : 1;
-            unsigned char interlaced : 1;
-            unsigned char local : 1;    /**< a local colour table follows */
+            BITS_5(unsigned char,
+                bits : 3,               /**< local colour-table bits - 1 */
+                res : 2,
+                sorted : 1,
+                interlaced : 1,
+                local : 1,              /**< a local colour table follows */
+                : 0)
         } f;
     } u;
 } GifImage;
@@ -198,6 +203,7 @@ short image_read_img(Image *img)
 
     if (sttng3d_read(&hdr, 13) != 13 || memcmp(hdr.sig, "GIF", 3) != 0)
         return 1;
+    FILE_NUMBERS(&hdr, sizeof(hdr), "b6 h2 b3");
     img->width = hdr.width;
     img->height = hdr.height;
     img->bpp = (hdr.u.flags & 7) + 1;
@@ -220,6 +226,7 @@ short image_read_img(Image *img)
                 sttng3d_free(img->palette);
                 return 2;
             }
+            FILE_NUMBERS(&desc, sizeof(desc), "h4 b");
             img->width = desc.width;
             img->height = desc.height;
             img->pixels = sttng3d_alloc(img->width * img->height);
@@ -636,13 +643,21 @@ void lbm_planar(signed char *src, unsigned char *dst)
 /** @brief Big-endian long to the machine's order.  @note DOS VA 0xbf9c4 [asm]; inlined into its callers. */
 long swap32(long x)
 {
+#if defined(TREK_BIG_ENDIAN)
+    return x;
+#else
     return ((x & 0xff000000) >> 24) + ((x & 0xff0000) >> 8) + ((x & 0xff00) << 8) + ((x & 0xff) << 24);
+#endif
 }
 
 /** @brief Big-endian short to the machine's order.  @note DOS VA 0xbf9fc [asm]; inlined into its callers. */
 short swap16(short x)
 {
+#if defined(TREK_BIG_ENDIAN)
+    return x;
+#else
     return ((x & 0xff00) >> 8) | ((x & 0xff) << 8);
+#endif
 }
 
 /** @brief Read a version-5 PCX with its 256-colour palette at the end.  Returns 0, 2 not one or a read error, or 6
@@ -654,6 +669,7 @@ short image_read_pcx(Image *img)
     unsigned char *dst;
 
     if (sttng3d_read(&g_pcx_header, 0x80) == 0x80 && g_pcx_header.manufacturer == (char)10 && g_pcx_header.version == (char)5) {
+        FILE_NUMBERS(&g_pcx_header, sizeof(g_pcx_header), "b4 h6 b50 h2 b*");
         img->bpp = 8;
         if (sttng3d_seek(-0x301, 2) == 0) {
             img->palette = sttng3d_alloc(0x300);

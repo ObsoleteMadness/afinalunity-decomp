@@ -234,6 +234,9 @@ void sttng_shutdown(void)
  *  @note [asm] DOS VA 0x1422c, 46 bytes. */
 void sttng_fatal_error(int code, char *message, int unused)
 {
+#if !defined(PLATFORM_DOS)
+  platform_fatal_error(message);
+#endif
   sttng_shutdown();
   puts(message);
   crt_exit(code);

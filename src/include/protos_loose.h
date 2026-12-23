@@ -311,23 +311,11 @@ void ai_warp_out_if_target_alive(CombatShip *ship);
 #ifndef NOPROTO_ai_aim_beside_target
 void ai_aim_beside_target(CombatShip *ship, int amount);
 #endif
-#ifndef NOPROTO_ai_enemy_condition
-int ai_enemy_condition(SHIPUNIT *units);
-#endif
-#ifndef NOPROTO_ai_update_ship_condition
-void ai_update_ship_condition(SHIPUNIT *units);
-#endif
 #ifndef NOPROTO_ai_set_delegate
 void ai_set_delegate(uint screen,char enabled);
 #endif
-#ifndef NOPROTO_anim_weakest_shield
-int anim_weakest_shield(SHIPUNIT *ship_eng);
-#endif
 #ifndef NOPROTO_anim_face_strongest_shield
 void anim_face_strongest_shield(CombatShip *ship);
-#endif
-#ifndef NOPROTO_anim_strongest_shield
-int anim_strongest_shield(SHIPUNIT *ship_eng);
 #endif
 #ifndef NOPROTO_anim_sudden_impact
 void anim_sudden_impact(CombatShip *ship);
@@ -398,17 +386,11 @@ void anim_toggle_full_view(int unused_arg);
 #ifndef NOPROTO_anim_alert_box_clicked
 void anim_alert_box_clicked(void);
 #endif
-#ifndef NOPROTO_anim_decompress_frames
-void anim_decompress_frames(T3DANIM *anim, size_t tag);
-#endif
 #ifndef NOPROTO_anim_load
 T3DANIM *anim_load(char *file_name);
 #endif
 #ifndef NOPROTO_anim_hail_target
 void anim_hail_target(void);
-#endif
-#ifndef NOPROTO_anim_free
-bool anim_free(T3DANIM *anim);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
 void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
@@ -503,26 +485,11 @@ void astro_pick_remark(int event,int place);
 #ifndef NOPROTO_astro_mark_body
 void astro_mark_body(int i);
 #endif
-#ifndef NOPROTO_warp_state_set_course
-void warp_state_set_course(WarpFuelState *state,AstroCourse *course);
-#endif
-#ifndef NOPROTO_warp_state_course
-AstroCourse *warp_state_course(WarpFuelState *state);
-#endif
 #ifndef NOPROTO_astro_default_view_scale
 int astro_default_view_scale(void);
 #endif
 #ifndef NOPROTO_astro_globe_palette
 int astro_globe_palette(void *obj);
-#endif
-#ifndef NOPROTO_astro_set_globe_picture
-void astro_set_globe_picture(PlanetGlobe *globe,int value);
-#endif
-#ifndef NOPROTO_astro_set_globe_system
-void astro_set_globe_system(PlanetGlobe *globe,int value);
-#endif
-#ifndef NOPROTO_astro_set_globe_kind
-void astro_set_globe_kind(PlanetGlobe *globe,int value);
 #endif
 #ifndef NOPROTO_astro_course_default_flag
 bool astro_course_default_flag(void);
@@ -693,23 +660,8 @@ void label_draw(PanelLabel *label);
 #ifndef NOPROTO_label_draw_highlighted
 void label_draw_highlighted(PanelLabel *label);
 #endif
-#ifndef NOPROTO_gauge_draw_icons
-void gauge_draw_icons(Gauge *gauge);
-#endif
-#ifndef NOPROTO_gauge_draw_wide
-void gauge_draw_wide(Gauge *gauge);
-#endif
-#ifndef NOPROTO_gauge_draw_ten
-void gauge_draw_ten(Gauge *gauge);
-#endif
 #ifndef NOPROTO_color_box_draw
 void color_box_draw(PanelCheckbox *box);
-#endif
-#ifndef NOPROTO_gauge_draw_segments
-void gauge_draw_segments(Gauge *gauge);
-#endif
-#ifndef NOPROTO_gauge_draw
-void gauge_draw(Gauge *gauge);
 #endif
 #ifndef NOPROTO_combat_clear_view
 void combat_clear_view(void);
@@ -1395,23 +1347,8 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr);
 #ifndef NOPROTO_damage_play_unit_alert
 void damage_play_unit_alert(EngineeringUnit *unit_ptr);
 #endif
-#ifndef NOPROTO_damage_shield_power_percent
-int damage_shield_power_percent(SHIPUNIT *ship);
-#endif
-#ifndef NOPROTO_damage_reactor_power_percent
-int damage_reactor_power_percent(SHIPUNIT *ship);
-#endif
 #ifndef NOPROTO_damage_get_system_average
 int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type);
-#endif
-#ifndef NOPROTO_damage_apply_beam_hit
-void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int hit_power);
-#endif
-#ifndef NOPROTO_damage_roll_system_failures
-void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps);
-#endif
-#ifndef NOPROTO_damage_apply_torpedo_hit
-void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg);
 #endif
 #ifndef NOPROTO_damage_unit_concussion
 EngineeringUnit *damage_unit_concussion(ListNode *slot);
@@ -1611,15 +1548,6 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
 #ifndef NOPROTO_flight_combined_reactor_output
 void flight_combined_reactor_output(CombatShip *ship);
 #endif
-#ifndef NOPROTO_fractal_shade_terrain
-void fractal_shade_terrain(PlanetGlobe *texture);
-#endif
-#ifndef NOPROTO_fractal_free_buffer
-void fractal_free_buffer(PlanetGlobe *globe);
-#endif
-#ifndef NOPROTO_fractal_image_pixels
-int fractal_image_pixels(PlanetGlobe *globe);
-#endif
 #ifndef NOPROTO_fractal_no_fade
 bool fractal_no_fade(void);
 #endif
@@ -1776,9 +1704,6 @@ void fx_ship_destroyed(CombatShip *ship);
 #ifndef NOPROTO_fx_load_damage_textures
 Damage *fx_load_damage_textures(char *file_name);
 #endif
-#ifndef NOPROTO_gl_gauge_drag
-void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge);
-#endif
 #ifndef NOPROTO_geoload_load_shield_animation
 void geoload_load_shield_animation(CombatShip *ship,char *file_name);
 #endif
@@ -1839,9 +1764,6 @@ void geoload_print_settings(void);
 #ifndef NOPROTO_geoload_tactics_file
 const char * geoload_tactics_file(Object *);
 #endif
-#ifndef NOPROTO_gl_units_scale_power
-void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent);
-#endif
 #ifndef NOPROTO_gl_reset_timers
 void gl_reset_timers(SHIPUNIT *self);
 #endif
@@ -1875,26 +1797,14 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power);
 #ifndef NOPROTO_gl_draw_power_columns
 void gl_draw_power_columns(ShipPower *self);
 #endif
-#ifndef NOPROTO_gl_update_ship_power
-void gl_update_ship_power(SHIPUNIT *ship);
-#endif
 #ifndef NOPROTO_gl_draw_changed_gauges
 void gl_draw_changed_gauges(Panel *page);
-#endif
-#ifndef NOPROTO_gl_unit_damage_tick
-void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit);
-#endif
-#ifndef NOPROTO_gl_unit_power_tick
-void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_gl_ship_create
 SHIPUNIT *gl_ship_create(CombatShip *ship);
 #endif
 #ifndef NOPROTO_gl_reset_all_damage
 void gl_reset_all_damage(void);
-#endif
-#ifndef NOPROTO_gl_unit_power_step
-void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_help_reset_bindings
 void help_reset_bindings(void);
@@ -2468,21 +2378,14 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to);
 #ifndef NOPROTO_phasanim_beam_ctor
 PhaserBeam *phasanim_beam_ctor(PhaserBeam *self);
 #endif
-#ifndef NOPROTO_phasanim_start_beam
-void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to);
-#endif
 #ifndef NOPROTO_phasanim_draw_beam
 struct PhaserBeam;
-void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
 #ifndef NOPROTO_screen_point_destructor
 int screen_point_destructor(void *self,int flags);
 #endif
 #ifndef NOPROTO_phasanim_static_init
 void phasanim_static_init(void);
-#endif
-#ifndef NOPROTO_phasanim_load_impact_images
-void phasanim_load_impact_images(PhaserBeam *self);
 #endif
 #ifndef NOPROTO_reactor_warning
 void reactor_warning(int side, int countdown, unsigned int stage);
@@ -2712,14 +2615,8 @@ void shields_start(CombatShip *ship, void *pos, int side);
 #ifndef NOPROTO_ship_power_percent
 int ship_power_percent(SHIPUNIT *ship);
 #endif
-#ifndef NOPROTO_ship_reactor_tick
-void ship_reactor_tick(SHIPUNIT *ship_address);
-#endif
 #ifndef NOPROTO_ship_shield_percent
 int ship_shield_percent(SHIPUNIT *ship);
-#endif
-#ifndef NOPROTO_ship_status_report
-int ship_status_report(SHIPUNIT *systems, char update_display);
 #endif
 #ifndef NOPROTO_shiploop_default_body
 int shiploop_default_body(void);
@@ -3356,9 +3253,6 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file);
 #ifndef NOPROTO_trigger_write_static
 void trigger_write_static(Trigger *trigger, int op, FILE *file);
 #endif
-#ifndef NOPROTO_units_update_reactor
-void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit);
-#endif
 #ifndef NOPROTO_units_update_power_gauge
 void units_update_power_gauge(EngineeringUnit *unit, Gauge *gauge);
 #endif
@@ -3511,9 +3405,6 @@ void key_enable_held(void);
 #ifndef NOPROTO_key_disable_held
 void key_disable_held(void);
 #endif
-#ifndef NOPROTO_util_control_init
-void util_control_init(PanelItem *control);
-#endif
 #ifndef NOPROTO_util_control_get_value
 int util_control_get_value(PanelLamp *control);
 #endif
@@ -3620,9 +3511,6 @@ int weapons_turn_step(int angle);
 #ifndef NOPROTO_weapons_ship_hardpoint
 void weapons_ship_hardpoint(CombatShip *ship, float *out, int index);
 #endif
-#ifndef NOPROTO_weapons_gauge_init_tenths
-void weapons_gauge_init_tenths(Gauge *gauge, int unit);
-#endif
 #ifndef NOPROTO_weapons_torpedo_gauges_update
 void weapons_torpedo_gauges_update(int init);
 #endif
@@ -3646,9 +3534,6 @@ void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount);
 #endif
 #ifndef NOPROTO_weapons_free_phasers
 void weapons_free_phasers(CombatShip *ship,int keep_model);
-#endif
-#ifndef NOPROTO_weapons_gauge_init_percent
-void weapons_gauge_init_percent(Gauge *gauge, int unit);
 #endif
 #ifndef NOPROTO_weapons_shield_gauges_update
 void weapons_shield_gauges_update(int init);
@@ -3849,18 +3734,6 @@ void converse_apply_change_act(int world, int conversation, int situation, int r
 #ifndef NOPROTO_object_perform_action
 unsigned object_perform_action(Object *object, char action, int who, unsigned other, unsigned x, int y);
 #endif
-/* tools/re/labels.txt name of object_byte_1a */
-#ifndef NOPROTO_object_byte_1a
-byte object_byte_1a(byte *state);
-#endif
-/* tools/re/labels.txt name of object_sprite_frame_offset */
-#ifndef NOPROTO_object_sprite_frame_offset
-byte *object_sprite_frame_offset(Sprite *sprite);
-#endif
-/* tools/re/labels.txt name of object_sprite_last_position */
-#ifndef NOPROTO_object_sprite_last_position
-byte *object_sprite_last_position(Sprite *block);
-#endif
 /* tools/re/labels.txt name of screen_point_init */
 /* tools/re/labels.txt name of screen_load_expected_objects */
 #ifndef NOPROTO_screen_unload_objects
@@ -4039,60 +3912,6 @@ void camera_own_system_gauges(EngineeringUnit *ship,float *gauges);
 #ifndef NOPROTO_camera_unit_group_gauge
 void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out);
 #endif
-#ifndef NOPROTO_fractal_plasma
-void fractal_plasma(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_set_color
-void fractal_set_color(PlanetGlobe *planet, short index, short red, short green, short blue);
-#endif
-#ifndef NOPROTO_fractal_build_palette
-void fractal_build_palette(PlanetGlobe *planet, short detail);
-#endif
-#ifndef NOPROTO_fractal_halve_heights
-void fractal_halve_heights(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_crater
-void fractal_crater(PlanetGlobe *planet, short x, short y, short radius, short depth);
-#endif
-#ifndef NOPROTO_fractal_mound
-void fractal_mound(PlanetGlobe *planet, short x, short y, short radius, short height);
-#endif
-#ifndef NOPROTO_fractal_erode_walk
-void fractal_erode_walk(PlanetGlobe *planet, short start_x, short start_y, short unused, short steps);
-#endif
-#ifndef NOPROTO_fractal_draw_craters
-void fractal_draw_craters(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_blur_rows
-void fractal_blur_rows(PlanetGlobe *planet, unsigned char *dst);
-#endif
-#ifndef NOPROTO_fractal_smooth
-void fractal_smooth(PlanetGlobe *planet, unsigned char *dst);
-#endif
-#ifndef NOPROTO_fractal_soft_bands
-void fractal_soft_bands(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_banded
-void fractal_banded(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_eroded_bands
-void fractal_eroded_bands(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_draw_clouds
-void fractal_draw_clouds(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_build_globe_tables
-void fractal_build_globe_tables(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_spin
-void fractal_spin(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_alloc_surface
-void fractal_alloc_surface(PlanetGlobe *planet);
-#endif
-#ifndef NOPROTO_fractal_remap_surface
-void fractal_remap_surface(PlanetGlobe *planet);
-#endif
 #ifndef NOPROTO_fractal_sin_cos
 void fractal_sin_cos(float *sine, float *cosine, short angle);
 #endif
@@ -4101,12 +3920,6 @@ void fractal_vec_mul_matrix(float *out, float *v, float *m);
 #endif
 #ifndef NOPROTO_fractal_fill_row
 void fractal_fill_row(short row, short count, short value);
-#endif
-#ifndef NOPROTO_other_ship_weapons_percent
-int other_ship_weapons_percent(SHIPUNIT *ship);
-#endif
-#ifndef NOPROTO_other_ship_engines_percent
-int other_ship_engines_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_weapons_percent
 int ship_weapons_percent(SHIPUNIT *ship);
@@ -4162,11 +3975,5 @@ int weapons_beam_damage(int range, int power);
 #endif
 #ifndef NOPROTO_fractal_euler_matrix
 void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
-#endif
-#ifndef NOPROTO_fractal_render_globe
-short * fractal_render_globe(PlanetGlobe *planet,char background);
-#endif
-#ifndef NOPROTO_fractal_generate_planet
-void fractal_generate_planet(PlanetGlobe *planet,char show);
 #endif
 #endif

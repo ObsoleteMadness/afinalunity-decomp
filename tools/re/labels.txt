@@ -403,9 +403,9 @@ a89dd object_create             # [asm] allocates a zeroed 0x108-byte Object (ta
 a9143 object_any_has_flags      # [asm] true when any loaded object has the given flag bits
 a91a0 object_debug_message      # [asm] mono-window debug message
 ab1b7 object_has_flags          # [asm] object_find(id) then (flags & mask) ? 1 : 0; never called
-abca4 object_byte_1a            # [asm] returns byte +0x1a of a structure (the phaser beam's "still drawing" flag)
-abcc4 object_sprite_frame_offset          # [asm] returns the address of +0x70 of a sprite (its origin point)
-abce4 object_sprite_last_position         # [asm] returns the address of +0xa8 of a structure
+abca4 PhaserBeam::is_active            # [asm] returns byte +0x1a of a structure (the phaser beam's "still drawing" flag)
+abcc4 Sprite::get_frame_offset          # [asm] returns the address of +0x70 of a sprite (its origin point)
+abce4 Sprite::get_last_position         # [asm] returns the address of +0xa8 of a structure
 3c405 awayteam_walk_to          # [inf] starts a walk of an away-team member to a {short x, y} point with an end-of-walk callback; 0 when already there (object_perform_action)
 3db6a awaycurs_set_busy         # [inf] shows/hides the busy cursor around the outermost object_perform_action
 3fa61 awaycurs_region_at        # [inf] (mode, x, y, &region, &scale): mode 1 enters the region at x,y; mode 2 returns its sprite scale (object_rebuild_presence)

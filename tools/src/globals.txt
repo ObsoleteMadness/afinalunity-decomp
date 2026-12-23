@@ -895,3 +895,4 @@ fc22c g_escape_set_speed_loss ?   # [dec]
 21002c g_walk_work_path ?   # [dec]
 102c8c g_credits_ramp_colours uchar[24] # [data] blue ramp for palette colours 120-127, credits
 210af0 g_engineering_mrg ?   # [dec] The open archive of the engineering screen's pictures
+210d64 g_alert_level_powers ?   # [dec]

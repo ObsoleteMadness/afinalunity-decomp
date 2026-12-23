@@ -596,7 +596,7 @@ bool spcutil_init_panels(void)
     }
     for (frame.control_index = 0; frame.control_index < g_space_env->panels[frame.panel_index].count;
         frame.control_index++) {
-      util_control_init(&g_space_env->panels[frame.panel_index].items[frame.control_index]);
+      g_space_env->panels[frame.panel_index].items[frame.control_index].init();
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
@@ -709,12 +709,12 @@ bool spcutil_init_panels(void)
   screenio_debug_gauge(&g_space_env->panels[0],0,5,&frame.next_control);
   screenio_debug_pic(&g_space_env->panels[0],9,&frame.next_control);
   screenio_add_texts(&g_space_env->panels[0],10,0xf,&frame.next_control);
-  weapons_gauge_init_percent(g_space_env->gauges,0xd);
-  weapons_gauge_init_percent(&g_space_env->gauges[1],0xe);
-  weapons_gauge_init_percent(&g_space_env->gauges[2],0xf);
-  weapons_gauge_init_percent(&g_space_env->gauges[3],0x10);
-  weapons_gauge_init_percent(&g_space_env->gauges[4],0x11);
-  weapons_gauge_init_percent(&g_space_env->gauges[5],0x12);
+  g_space_env->gauges->init_percent(0xd);
+  g_space_env->gauges[1].init_percent(0xe);
+  g_space_env->gauges[2].init_percent(0xf);
+  g_space_env->gauges[3].init_percent(0x10);
+  g_space_env->gauges[4].init_percent(0x11);
+  g_space_env->gauges[5].init_percent(0x12);
   frame.next_control = 0x1d;
   screenio_debug_pic(&g_space_env->panels[1],1,&frame.next_control);
   screenio_add_text(&g_space_env->panels[1],9,&frame.next_control);
@@ -722,8 +722,8 @@ bool spcutil_init_panels(void)
   screenio_debug_pic(&g_space_env->panels[1],3,&frame.next_control);
   screenio_add_buttons(&g_space_env->panels[1],4,0xd,&frame.next_control);
   screenio_debug_gauge(&g_space_env->panels[1],6,7,&frame.next_control);
-  weapons_gauge_init_tenths(&g_space_env->gauges[6],0x13);
-  weapons_gauge_init_tenths(&g_space_env->gauges[7],0x14);
+  g_space_env->gauges[6].init_tenths(0x13);
+  g_space_env->gauges[7].init_tenths(0x14);
   screenio_link_ring(&g_space_env->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
   screenio_debug_sensor(&g_space_env->panels[2],1,&frame.next_control);

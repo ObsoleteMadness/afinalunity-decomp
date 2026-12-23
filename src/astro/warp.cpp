@@ -76,16 +76,16 @@ double astro_warp_fuel_cost(WarpFuelState * /*unused*/, int warp_factor,
 /** @brief Checks whether deuterium (+0x08) and antimatter (+0x0c) tanks can cover the warp fuel cost.
  *  @return Bitmask: bit 0 = deuterium insufficient, bit 1 = antimatter insufficient.
  *  @note [asm] DOS VA 0x6469c, 145 bytes. */
-unsigned int astro_warp_check_fuel(WarpFuelState *state, int warp_factor,
+unsigned int WarpFuelState::check_fuel(int warp_factor,
                                   int years, int months, int days, int hours, int minutes, int seconds)
 {
   unsigned int flags = 0;
-  double cost = astro_warp_fuel_cost(state, warp_factor, years, months, days, hours, minutes, seconds);
+  double cost = astro_warp_fuel_cost(this, warp_factor, years, months, days, hours, minutes, seconds);
   if (cost > 0.0) {
-    if (state->deuterium - cost <= 0.0) {
+    if (this->deuterium - cost <= 0.0) {
       flags = 1;
     }
-    if (state->antimatter - cost <= 0.0) {
+    if (this->antimatter - cost <= 0.0) {
       flags |= 2;
     }
   }
@@ -95,37 +95,37 @@ unsigned int astro_warp_check_fuel(WarpFuelState *state, int warp_factor,
 /** @brief Evaluates all power and fuel constraints for a proposed warp/impulse trip.
  *  @return Bitmask: bit 0/1 = fuel low, bit 2 = impulse power low, bit 3 = warp power low.
  *  @note [asm] DOS VA 0x6472d, 186 bytes. */
-unsigned int astro_warp_check_limits(WarpFuelState *state, int warp_factor,
+unsigned int WarpFuelState::check_limits(int warp_factor,
                                         int years, int months, int days, int hours, int minutes, int seconds)
 {
   unsigned int flags = 0;
-  if (astro_estimate_impulse_power(state, warp_factor, years, months, days, hours, minutes, seconds) <= 0) {
+  if (astro_estimate_impulse_power(this, warp_factor, years, months, days, hours, minutes, seconds) <= 0) {
     flags |= 4;
   }
   if (warp_factor == 0 || warp_factor > 10) {
-    if (astro_estimate_warp_power(state, warp_factor, years, months, days, hours, minutes, seconds) <= 0) {
+    if (astro_estimate_warp_power(this, warp_factor, years, months, days, hours, minutes, seconds) <= 0) {
       flags |= 8;
     }
-    flags |= astro_warp_check_fuel(state, warp_factor, years, months, days, hours, minutes, seconds);
+    flags |= this->check_fuel(warp_factor, years, months, days, hours, minutes, seconds);
   }
   return flags;
 }
 
 /** @brief Returns 1 if all four propulsion/fuel reserves (warp, impulse, deuterium, antimatter) are non-zero.
  *  @note [asm] DOS VA 0x647e7, 100 bytes. */
-int astro_warp_systems_ready(WarpFuelState *state)
+int WarpFuelState::systems_ready()
 {
-  if (state->impulse_power == 0) return 0;
-  if (state->warp_power == 0)    return 0;
-  if (state->deuterium == 0)     return 0;
-  if (state->antimatter == 0)    return 0;
+  if (this->impulse_power == 0) return 0;
+  if (this->warp_power == 0)    return 0;
+  if (this->deuterium == 0)     return 0;
+  if (this->antimatter == 0)    return 0;
   return 1;
 }
 
 /** @brief Searches downwards from @p target_speed for the highest warp/impulse speed that satisfies
  *  all power and fuel limits for @p distance.
  *  @note [asm] DOS VA 0x6484b, 587 bytes. */
-int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double distance)
+int WarpFuelState::find_max_speed(int target_speed, double distance)
 {
   int whole_warp;
   int speed;
@@ -137,8 +137,8 @@ int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double dis
   if (target_speed != 0 && target_speed <= 10) {
     while (speed > 0) {
       speed--;
-      astro_estimate_travel_time(state, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
-      if (astro_warp_check_limits(state, speed, years, months, days, hours, minutes, seconds) == 0) {
+      astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
+      if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
         return speed;
       }
     }
@@ -148,8 +148,8 @@ int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double dis
   if (target_speed > 900) {
     while (speed > 900) {
       speed -= 10;
-      astro_estimate_travel_time(state, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
-      if (astro_warp_check_limits(state, speed, years, months, days, hours, minutes, seconds) == 0) {
+      astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
+      if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
         return speed;
       }
     }
@@ -159,8 +159,8 @@ int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double dis
   speed = (short)(whole_warp * 100);
   while (speed > 100) {
     speed -= 100;
-    astro_estimate_travel_time(state, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
-    if (astro_warp_check_limits(state, speed, years, months, days, hours, minutes, seconds) == 0) {
+    astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
+    if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
       return speed;
     }
   }
@@ -168,8 +168,8 @@ int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double dis
   speed = 11;
   while (speed > 0) {
     speed--;
-    astro_estimate_travel_time(state, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
-    if (astro_warp_check_limits(state, speed, years, months, days, hours, minutes, seconds) == 0) {
+    astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
+    if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
       return speed;
     }
   }
@@ -180,31 +180,31 @@ int astro_warp_find_max_speed(WarpFuelState *state, int target_speed, double dis
  *  in g_ast_stat (+0x10) and deducts the resulting power and deuterium/antimatter fuel costs.
  *  @return 0 on success, or the constraint failure bitmask from astro_warp_check_limits().
  *  @note [asm] DOS VA 0x64a96, 421 bytes. */
-int astro_warp_commit_trip(WarpFuelState *state, int speed, double distance)
+int WarpFuelState::commit_trip(int speed, double distance)
 {
   long years, months, days, hours, minutes, seconds;
   int limits;
 
-  astro_estimate_travel_time(state, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
-  limits = astro_warp_check_limits(state, speed, years, months, days, hours, minutes, seconds);
+  astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
+  limits = this->check_limits(speed, years, months, days, hours, minutes, seconds);
   if (limits != 0) {
     return limits;
   }
 
   g_ast_stat->speed = speed;
   {
-    int remaining_power = astro_estimate_impulse_power(state, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
-    state->impulse_power = (int)(remaining_power * 2000000000.0 / 100000.0);
-    remaining_power = astro_estimate_warp_power(state, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
-    state->warp_power = (int)(remaining_power * 200000000.0 / 100000.0);
+    int remaining_power = astro_estimate_impulse_power(this, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
+    this->impulse_power = (int)(remaining_power * 2000000000.0 / 100000.0);
+    remaining_power = astro_estimate_warp_power(this, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
+    this->warp_power = (int)(remaining_power * 200000000.0 / 100000.0);
   }
   {
     double fuel_cost;
 
-    fuel_cost = astro_warp_fuel_cost(state, speed, years, months, days, hours, minutes, seconds);
+    fuel_cost = astro_warp_fuel_cost(this, speed, years, months, days, hours, minutes, seconds);
     if (fuel_cost > 0.0) {
-      state->deuterium -= fuel_cost;
-      state->antimatter -= fuel_cost;
+      this->deuterium -= fuel_cost;
+      this->antimatter -= fuel_cost;
     }
   }
   return 0;

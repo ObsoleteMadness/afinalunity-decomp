@@ -593,29 +593,29 @@ void cheat_word_matcher(int key)
 
 /** @brief Clears a panel control and enables it.
  *  @note DOS VA 0x28834, 203 bytes. */
-void util_control_init(PanelItem *control)
+void PanelItem::init()
 
 {
-  control->visible = 1;
-  control->left = 0;
-  control->top = 0;
-  control->right = 0;
-  control->bottom = 0;
-  control->type = 0;
-  control->widget = 0;
-  control->sound = 0;
-  control->enabled = 0;
-  control->unused_2d = 0;
-  control->help_text = 0;
-  control->on_over = 0;
-  control->on_press = 0;
-  control->on_click = 0;
-  control->on_release = 0;
-  control->next_in_ring = 0;
-  control->unused_50 = 0;
-  control->next_click = 0;
-  control->has_draw = 0;
-  control->draw = 0;
+  this->visible = 1;
+  this->left = 0;
+  this->top = 0;
+  this->right = 0;
+  this->bottom = 0;
+  this->type = 0;
+  this->widget = 0;
+  this->sound = 0;
+  this->enabled = 0;
+  this->unused_2d = 0;
+  this->help_text = 0;
+  this->on_over = 0;
+  this->on_press = 0;
+  this->on_click = 0;
+  this->on_release = 0;
+  this->next_in_ring = 0;
+  this->unused_50 = 0;
+  this->next_click = 0;
+  this->has_draw = 0;
+  this->draw = 0;
   return;
 }
 
@@ -697,7 +697,7 @@ void util_gauge_drag_percent(Gauge *gauge)
     t = a / 113.0 * 100.0;
     gauge->value = t;
   }
-  gauge_draw(gauge);
+  gauge->draw();
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 113 pixels. */
@@ -717,7 +717,7 @@ void util_gauge_drag_speed(Gauge *gauge)
     t = a / 113.0 * 10.0;
     gauge->value = t;
   }
-  gauge_draw(gauge);
+  gauge->draw();
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 95 pixels.
@@ -738,7 +738,7 @@ void util_gauge_drag_impulse(Gauge *gauge)
     t = a / 95.0 * 10.0;
     gauge->value = t;
   }
-  gauge_draw(gauge);
+  gauge->draw();
 }
 
 /** @brief Draws a flashing button released when its time is over.

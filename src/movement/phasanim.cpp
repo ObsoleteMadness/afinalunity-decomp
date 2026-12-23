@@ -15,6 +15,7 @@
 #include "newwins.h"
 #include "resmgr.h"
 #include "globe.h"
+#include "phaser_beam.h"
 
 /** Array form of the tagged allocator (util_alloc_zeroed_array). */
 void *operator new[](size_t size, const char *file, int line);
@@ -51,42 +52,6 @@ extern AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
 int crt_wcpp_2_mod_register(void *module);
 void phasanim_static_init(void);
 
-/** Screen coordinates and animation state for an active phaser beam. */
-struct PhaserBeam {
-  PhaserBeam();                   /**< DOS 0x41eb9 */
-  ~PhaserBeam();                  /**< DOS 0x42d34 */
-  short start_x;                  /**< +0x00 source end of the beam */
-  short start_y;
-  short end_x;                    /**< +0x04 target end */
-  short end_y;
-  short offset_x;                 /**< +0x08 step to the parallel side lines: one pixel across the longer axis */
-  short offset_y;
-  short pad_0c;
-  short sample_count;             /**< +0x0e points on the line less one: 8 to 0x40 by length */
-  char image_initialized;         /**< +0x10 */
-  char pad_11[3];
-  ListNode **impact_images;
-  short impact_image_count;
-  bool active;
-  unsigned char reserved_1b;
-  ScreenPoint source;
-  ScreenPoint target;
-  ScreenPoint *samples;
-  unsigned int start_tick;
-  int pulse;
-  int cycle;
-  int dirty_left;
-  int dirty_top;
-  int dirty_bottom;
-  int dirty_right;
-  int dirty_width;
-  int dirty_height;
-  int impact_blend;
-  char reserved_50[8];
-  int clipping_bounds[4];
-  bool skip_next_draw;
-};
-typedef char CheckPhaserBeamSize[sizeof(PhaserBeam) == 0x69 ? 1 : -1];
 
 /** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around the target) and hooks its redraw.
  *  @return the window.
@@ -152,195 +117,195 @@ PhaserBeam::PhaserBeam()
 
 /** @brief Loads the impact images from phaser.anm, once.
  *  @note [asm] DOS VA 0x41f14, 266 bytes (PhaserAnimCl::Initialize). */
-void phasanim_load_impact_images(PhaserBeam *self)
+void PhaserBeam::load_impact_images()
 {
   MrgFile *images;
   short i;
 
-  if (self->image_initialized) {
+  if (this->image_initialized) {
     return;
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
-  self->impact_image_count = images->count();
-  self->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
-  if (self->impact_images == 0) {
+  this->impact_image_count = images->count();
+  this->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(this->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
+  if (this->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
-  for (i = 0; i < self->impact_image_count; i++) {
-    self->impact_images[i] = (ListNode *)images->entry(i);
+  for (i = 0; i < this->impact_image_count; i++) {
+    this->impact_images[i] = (ListNode *)images->entry(i);
   }
-  self->image_initialized = 1;
+  this->image_initialized = 1;
 }
 
 /** @brief Aims the phaser beam: stores both ends, the dirty rectangle, the side-line offset and the sample points along the line, and starts it.
  *  @note [asm] DOS VA 0x4201e, 907 bytes (PhaserAnimCl). */
-void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
+void PhaserBeam::start(ScreenPoint *from,ScreenPoint *to)
 {
-  self->clipping_bounds[0] = 0;
-  self->clipping_bounds[1] = 0;
-  self->clipping_bounds[2] = g_screen_width - 1;
-  self->clipping_bounds[3] = g_screen_height - 1;
-  screen_set_clip(self->clipping_bounds);
+  this->clipping_bounds[0] = 0;
+  this->clipping_bounds[1] = 0;
+  this->clipping_bounds[2] = g_screen_width - 1;
+  this->clipping_bounds[3] = g_screen_height - 1;
+  screen_set_clip(this->clipping_bounds);
   {
-    self->source = *from;
-    self->target = *to;
-    self->start_x = self->source.get_x();
+    this->source = *from;
+    this->target = *to;
+    this->start_x = this->source.get_x();
     short i;
 
     {
       short length;
 
-      self->start_y = self->source.get_y();
-      self->end_x = self->target.get_x();
-      self->end_y = self->target.get_y();
-      if (self->start_x < self->end_x) {
-        length = self->end_x - self->start_x;
-        self->dirty_left = self->start_x;
-        self->dirty_right = self->end_x;
+      this->start_y = this->source.get_y();
+      this->end_x = this->target.get_x();
+      this->end_y = this->target.get_y();
+      if (this->start_x < this->end_x) {
+        length = this->end_x - this->start_x;
+        this->dirty_left = this->start_x;
+        this->dirty_right = this->end_x;
       }
       else {
-        length = self->start_x - self->end_x;
-        self->dirty_left = self->end_x;
-        self->dirty_right = self->start_x;
+        length = this->start_x - this->end_x;
+        this->dirty_left = this->end_x;
+        this->dirty_right = this->start_x;
       }
-      if (self->start_y < self->end_y) {
-        length += self->end_y - self->start_y;
-        self->dirty_top = self->start_y;
-        self->dirty_bottom = self->end_y;
-      }
-      else {
-        length += self->start_y - self->end_y;
-        self->dirty_top = self->end_y;
-        self->dirty_bottom = self->start_y;
-      }
-      self->dirty_width = self->dirty_right - self->dirty_left;
-      self->dirty_height = self->dirty_bottom - self->dirty_top;
-      if (self->dirty_width > self->dirty_height) {
-        self->offset_x = 0;
-        self->offset_y = 1;
+      if (this->start_y < this->end_y) {
+        length += this->end_y - this->start_y;
+        this->dirty_top = this->start_y;
+        this->dirty_bottom = this->end_y;
       }
       else {
-        self->offset_x = 1;
-        self->offset_y = 0;
+        length += this->start_y - this->end_y;
+        this->dirty_top = this->end_y;
+        this->dirty_bottom = this->start_y;
+      }
+      this->dirty_width = this->dirty_right - this->dirty_left;
+      this->dirty_height = this->dirty_bottom - this->dirty_top;
+      if (this->dirty_width > this->dirty_height) {
+        this->offset_x = 0;
+        this->offset_y = 1;
+      }
+      else {
+        this->offset_x = 1;
+        this->offset_y = 0;
       }
       if (length > 0x1e0) {
-        self->sample_count = 0x40;
+        this->sample_count = 0x40;
       }
       else if (length > 0xf0) {
-        self->sample_count = 0x20;
+        this->sample_count = 0x20;
       }
       else if (length > 0x78) {
-        self->sample_count = 0x10;
+        this->sample_count = 0x10;
       }
       else {
-        self->sample_count = 8;
+        this->sample_count = 8;
       }
-      self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
-      for (i = 0; i <= self->sample_count; i++) {
-        self->samples[i].set_x(self->start_x + i * (self->end_x - self->start_x) / self->sample_count);
-        self->samples[i].set_y(self->start_y + i * (self->end_y - self->start_y) / self->sample_count);
+      this->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[this->sample_count + 1];
+      for (i = 0; i <= this->sample_count; i++) {
+        this->samples[i].set_x(this->start_x + i * (this->end_x - this->start_x) / this->sample_count);
+        this->samples[i].set_y(this->start_y + i * (this->end_y - this->start_y) / this->sample_count);
       }
-      self->pulse = 0;
-      self->cycle = 0;
-      self->start_tick = g_game_clock;
-      self->active = 1;
+      this->pulse = 0;
+      this->cycle = 0;
+      this->start_tick = g_game_clock;
+      this->active = 1;
     }
   }
 }
 
 /** Draw one phaser pulse and advance its four-step beam and impact animation.
  *  @note DOS VA 0x423a9, 2366 bytes. */
-void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
+void PhaserBeam::draw(char defer_next_draw)
 {
   short impact_frame;
   int segment;
 
-  if (beam->active) {
-    if (beam->skip_next_draw) {
-      beam->skip_next_draw = 0;
+  if (this->active) {
+    if (this->skip_next_draw) {
+      this->skip_next_draw = 0;
     }
     else {
-      screen_set_clip(beam->clipping_bounds);
+      screen_set_clip(this->clipping_bounds);
       /* Alternate solid beam strokes and offset highlights every pulse. */
-      switch (beam->pulse) {   /* plain numbers: the four steps of the flicker */
+      switch (this->pulse) {   /* plain numbers: the four steps of the flicker */
         case 0:
           screen_draw_line(
-          beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
-          beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
+          this->start_x - this->offset_x, - this->offset_y + this->start_y,
+          this->end_x - this->offset_x, this->end_y - this->offset_y, 0xa6);
           screen_draw_line(
-          beam->start_x, beam->start_y,
-          beam->end_x, beam->end_y, 0xcd);
+          this->start_x, this->start_y,
+          this->end_x, this->end_y, 0xcd);
           screen_draw_line(
-          beam->start_x + beam->offset_x, beam->start_y + beam->offset_y,
-          beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
-          for (segment = 0; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+          this->start_x + this->offset_x, this->start_y + this->offset_y,
+          this->end_x + this->offset_x, this->end_y + this->offset_y, 0xa6);
+          for (segment = 0; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
-            beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
-            beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
+            this->samples[(short)segment].get_x() - this->offset_x, this->samples[(short)segment].get_y() - this->offset_y,
+            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, 0xa7);
             screen_draw_line(
-            beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
-            beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-            screen_draw_line(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+            this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
+            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,0xa7);
           }
           break;
         case 1:
           screen_draw_line(
-          beam->start_x, beam->start_y,
-          beam->end_x, beam->end_y, 0xcd);
-          for (segment = 1; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+          this->start_x, this->start_y,
+          this->end_x, this->end_y, 0xcd);
+          for (segment = 1; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
-            beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
-            beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
+            this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
           }
           break;
         case 2:
           screen_draw_line(
-          beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
-          beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
+          this->start_x - this->offset_x, - this->offset_y + this->start_y,
+          this->end_x - this->offset_x, this->end_y - this->offset_y, 0xa6);
           screen_draw_line(
-          beam->start_x, beam->start_y,
-          beam->end_x, beam->end_y, 0xcd);
+          this->start_x, this->start_y,
+          this->end_x, this->end_y, 0xcd);
           screen_draw_line(
-          beam->start_x + beam->offset_x, beam->start_y + beam->offset_y,
-          beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
-          for (segment = 2; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+          this->start_x + this->offset_x, this->start_y + this->offset_y,
+          this->end_x + this->offset_x, this->end_y + this->offset_y, 0xa6);
+          for (segment = 2; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
-            beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
-            beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
+            this->samples[(short)segment].get_x() - this->offset_x, this->samples[(short)segment].get_y() - this->offset_y,
+            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, 0xa7);
             screen_draw_line(
-            beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
-            beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-            screen_draw_line(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+            this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
+            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,0xa7);
           }
           break;
         case 3:
           screen_draw_line(
-          beam->start_x, beam->start_y,
-          beam->end_x, beam->end_y, 0xcd);
-          for (segment = 3; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+          this->start_x, this->start_y,
+          this->end_x, this->end_y, 0xcd);
+          for (segment = 3; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
-            beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
-            beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
+            this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
           }
           break;
       }
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
-      impact_frame = (beam->cycle * 4 + beam->pulse) * beam->impact_image_count / 16;
+      impact_frame = (this->cycle * 4 + this->pulse) * this->impact_image_count / 16;
       cpputils_update_rect(0,0,g_screen_width - 1,g_screen_height - 1);
-      screen_draw_scaled(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
-      screen_mark_dirty (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);
-      screen_mark_dirty(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
+      screen_draw_scaled(this->start_x,this->start_y,this->impact_images[(short)impact_frame], this->impact_blend,0x80, -0x38, -0x30);
+      screen_mark_dirty (this->start_x + -0x38,this->start_y + -0x30,this->start_x + 0x38, this->start_y + 0x30);
+      screen_mark_dirty(this->dirty_left,this->dirty_top,this->dirty_right,this->dirty_bottom);
       if (defer_next_draw) {
-        beam->skip_next_draw = 1;
+        this->skip_next_draw = 1;
       }
-      ++beam->pulse;
-      if (beam->pulse >= 4) {
-        beam->pulse = 0;
-        ++beam->cycle;
+      ++this->pulse;
+      if (this->pulse >= 4) {
+        this->pulse = 0;
+        ++this->cycle;
       }
-      if (beam->cycle >= 4) {
-        beam->active = 0;
-        util_free(beam->samples);
+      if (this->cycle >= 4) {
+        this->active = 0;
+        util_free(this->samples);
       }
     }
   }

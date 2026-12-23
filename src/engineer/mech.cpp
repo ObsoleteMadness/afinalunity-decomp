@@ -404,7 +404,7 @@ uint mech_run_engineering_panels(void)
         panel_done = '\x01';
       }
       gl_draw_power_columns(&g_player_systems->power);
-      gl_update_ship_power(g_player_systems);
+      g_player_systems->update_power();
       gl_draw_changed_gauges(&g_engineering_env->panels[panel_index]);
       if (panel_index == 1) {
         ShipPower *power;
@@ -472,7 +472,7 @@ uint mech_run_engineering_panels(void)
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag(g_player_systems,&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
+          g_player_systems->gauge_drag(&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
           panel_done = 1;
           break;
           default:
@@ -740,7 +740,7 @@ bool mech_build_controls(void)
       crt_exit(-1);
     }
     for (i = 0; i < g_engineering_env->panels[panel].count; i++) {
-      util_control_init(&g_engineering_env->panels[panel].items[i]);
+      g_engineering_env->panels[panel].items[i].init();
     }
   }
   dbgmenu_tools_memory_sanity_check();

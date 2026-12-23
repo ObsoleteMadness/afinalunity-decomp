@@ -521,7 +521,7 @@ void fx_load_explosions(void)
     if (g_explosion_anim_table[idx] == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames(g_explosion_anim_table[idx], size_t("EXPLODE"));
+    g_explosion_anim_table[idx]->decompress_frames(size_t("EXPLODE"));
   }
 }
 
@@ -534,7 +534,7 @@ void fx_free_explosions(void)
   fx_free_ship_explosions();
   for (idx = 0; idx < 4; idx++) {
     if (g_explosion_anim_table[idx] != 0) {
-      anim_free(g_explosion_anim_table[idx]);
+      g_explosion_anim_table[idx]->free_frames();
     }
     g_explosion_anim_table[idx] = 0;
   }
@@ -926,9 +926,9 @@ void fx_ship_destroyed(CombatShip *ship)
         distance = vec_distance(ship->position,ship->target->position);
         distance >>= 1;
         shield_damage = weapons_beam_damage(distance,ship_total_power_percent(ship->systems) << 6);
-        damage_apply_beam_hit(target_systems,shield_index,shield_damage);
-        damage_apply_beam_hit(target_systems,shield_index,shield_damage);
-        damage_apply_beam_hit(target_systems,shield_index,shield_damage);
+        target_systems->apply_beam_hit(shield_index,shield_damage);
+        target_systems->apply_beam_hit(shield_index,shield_damage);
+        target_systems->apply_beam_hit(shield_index,shield_damage);
       }
     }
     scanner_add_message(ship->slot,"SHIP DESTROYED");

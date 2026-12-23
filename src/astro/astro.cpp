@@ -941,9 +941,9 @@ int astro_idle_tick(void)
     }
   }
   else if (!g_globe_gen_ready) {
-    fractal_spin(&g_globe_gen_params);
-    fractal_render_globe(&g_globe_gen_params,0);
-    screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels(&g_globe_gen_params)));
+    g_globe_gen_params.spin();
+    g_globe_gen_params.render(0);
+    screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
     screen_mark_dirty(0x8c,0xb0,0x104,0x128);
   }
   if (g_astro_idle_enabled == 0) {
@@ -1370,7 +1370,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
     g_astro_skip_place.loc.body = -1;
   }
   else {
-    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,warp_state_course(&g_warp_state),loc,(signed char)kind);
+    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,g_warp_state.get_course(),loc,(signed char)kind);
     if (g_bridge_pending_log_text != 0) {
       mem_free(g_bridge_pending_log_text,"..\\astro\\astro.cpp",0x674);
       g_bridge_pending_log_text = 0;
@@ -1531,7 +1531,7 @@ void astro_plot_course(signed char under_way)
       }
     }
     if (under_way) {
-      warp_state_set_course(&g_warp_state,course);
+      g_warp_state.set_course(course);
       encountr_schedule_route_triggers(&g_ast->current_space,course,g_sectors,g_astro_screen.warp);
     }
     (*g_ast).origin_space = g_ast->current_space;
@@ -2279,7 +2279,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   screen_draw_text(0x49,0x8c,g_text_updating_records_per_sensor_log);
   screen_mark_dirty(0x49,0x8c,0x157,0xa0);
   screen_update_frame();
-  fractal_alloc_surface(&g_globe_gen_params);
+  g_globe_gen_params.alloc_surface();
   if (g_astro_screen.fresh) {
     memset(&g_astro_screen,0,sizeof(AstroScreenSaved));
     g_astro_screen.rotating = 1;
@@ -2497,7 +2497,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   }
   sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   sounds_enable_ambient(0);
-  fractal_free_buffer(&g_globe_gen_params);
+  g_globe_gen_params.free_buffer();
   astro_close_resources();
   resmgr_free(g_sectors);
   mem_free(g_universe_text_buf,ASTRO_FILE,0xc84);
@@ -3042,18 +3042,18 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
   g_astro_drawn_planet_kind = kind;
   g_astro_drawn_planet_image = image;
   if (regenerate) {
-    astro_set_globe_kind(&g_globe_gen_params,(signed char)kind);
-    astro_set_globe_system(&g_globe_gen_params,(short)((image & 0xf00) >> 8));
-    astro_set_globe_picture(&g_globe_gen_params,(short)(image & 0xff));
+    g_globe_gen_params.set_kind((signed char)kind);
+    g_globe_gen_params.set_system((short)((image & 0xf00) >> 8));
+    g_globe_gen_params.set_picture((short)(image & 0xff));
     g_globe_gen_params.stale = 1;
     g_globe_gen_ready = 1;
   }
   if (g_globe_gen_ready) {
-    fractal_generate_planet(&g_globe_gen_params,0);
+    g_globe_gen_params.generate(0);
     g_globe_gen_ready = 0;
   }
-  fractal_render_globe(&g_globe_gen_params,0x80);
-  screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels(&g_globe_gen_params)));
+  g_globe_gen_params.render(0x80);
+  screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
   screen_mark_dirty(0x8c,0xb0,0x104,0x128);
   screen_update_frame();
 }
@@ -5382,16 +5382,16 @@ AstroPlace::AstroPlace()
 
 /** @brief Sets the course the ship flies.
  *  @note [asm] DOS VA 0x509fc, 26 bytes. */
-void warp_state_set_course(WarpFuelState *state,AstroCourse *course)
+void WarpFuelState::set_course(AstroCourse *course)
 {
-  state->course = course;
+  this->course = course;
 }
 
 /** @brief Returns the course the ship flies.
  *  @note [asm] DOS VA 0x50a18, 31 bytes. */
-AstroCourse *warp_state_course(WarpFuelState *state)
+AstroCourse *WarpFuelState::get_course()
 {
-  return state->course;
+  return this->course;
 }
 
 /** How large the space view is drawn: the distance of the projection plane. */
@@ -5413,23 +5413,23 @@ int astro_globe_palette(void *obj)
 
 /** @brief Sets the short field at offset +0x08 (e.g. planet index).
  *  @note [asm] DOS VA 0x50a7c, 27 bytes. */
-void astro_set_globe_picture(PlanetGlobe *globe,int value)
+void PlanetGlobe::set_picture(int value)
 {
-  globe->picture = value;
+  this->picture = value;
 }
 
 /** @brief Sets the short field at offset +0x06 (e.g. system index).
  *  @note [asm] DOS VA 0x50a98, 27 bytes. */
-void astro_set_globe_system(PlanetGlobe *globe,int value)
+void PlanetGlobe::set_system(int value)
 {
-  globe->system = value;
+  this->system = value;
 }
 
 /** @brief Sets the signed short field at offset +0x04 from a signed char argument (e.g. sector index).
  *  @note [asm] DOS VA 0x50ab4, 29 bytes. */
-void astro_set_globe_kind(PlanetGlobe *globe,int value)
+void PlanetGlobe::set_kind(int value)
 {
-  globe->kind = (signed char)value;
+  this->kind = (signed char)value;
 }
 
 /** @brief Default stub returning 0.

@@ -92,13 +92,13 @@ extern const byte other_ship_unit_defaults[20 * 0x9c];  /**< DOS 0x163f7c */
 
 /** Another ship's phasers and torpedoes in percent: their power (+0x30) against their maximum (+0x38).
  *  @note DOS VA 0x6fa2b [asm]. */
-int other_ship_weapons_percent(SHIPUNIT *ship)
+int SHIPUNIT::other_weapons_percent()
 {
   EngineeringUnit *units;
   int power;
   int maximum;
 
-  units = ship->units;
+  units = this->units;
   FIRST_POWER(SHIP_FORE_PHASERS);
   ADD_POWER(SHIP_AFT_PHASERS);
   ADD_POWER(SHIP_FORE_TORPEDO);
@@ -108,13 +108,13 @@ int other_ship_weapons_percent(SHIPUNIT *ship)
 
 /** Another ship's warp and impulse engines in percent: their power (+0x30) against their maximum (+0x38).
  *  @note DOS VA 0x6facf [asm]. */
-int other_ship_engines_percent(SHIPUNIT *ship)
+int SHIPUNIT::other_engines_percent()
 {
   EngineeringUnit *units;
   int power;
   int maximum;
 
-  units = ship->units;
+  units = this->units;
   FIRST_POWER(SHIP_WARP);
   ADD_POWER(SHIP_IMPULSE);
   RETURN_PERCENT(power, maximum);
@@ -434,15 +434,15 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
 
 /** Scale the selected units' current and maximum power by a percentage.
  *  @note DOS VA 0x708ba. */
-void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent)
+void SHIPUNIT::scale_power(int unit_type, int percent)
 {
   EngineeringUnit *unit;
   float scale;
   unsigned i;
 
   scale = percent / 100.0;
-  for (i = 0; i < ship->unit_count; i++) {
-    unit = &ship->units[i];
+  for (i = 0; i < this->unit_count; i++) {
+    unit = &this->units[i];
     if (unit_type == 0x100e || unit->type == unit_type) {
       unit->power = unit->power * scale;
       unit->max_power = unit->max_power * scale;
@@ -454,14 +454,14 @@ void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent)
 
 /** @brief Sets power, maximum and nominal power of all units of a type (0x100e: every type).
  *  @note DOS VA 0x7095c, 112 bytes. */
-void gl_units_set_power(SHIPUNIT *self,int type,int nominal,int maximum,int power)
+void SHIPUNIT::set_unit_power(int type,int nominal,int maximum,int power)
 
 {
   uint i;
   EngineeringUnit *unit;
   
-  for (i = 0; i < self->unit_count; i++) {
-    unit = (EngineeringUnit *)self->units[i].name;
+  for (i = 0; i < this->unit_count; i++) {
+    unit = (EngineeringUnit *)this->units[i].name;
     if ((type == 0x100e) || (unit->type == type)) {
       unit->power = power;
       unit->max_power = maximum;
@@ -473,14 +473,14 @@ void gl_units_set_power(SHIPUNIT *self,int type,int nominal,int maximum,int powe
 
 /** @brief Sets damage and its limits for all units of a type (0x100e: every type).
  *  @note DOS VA 0x709cc, 112 bytes. */
-void gl_units_set_damage(SHIPUNIT *self,int type,int limit_low,int limit_high,int damage)
+void SHIPUNIT::set_unit_damage(int type,int limit_low,int limit_high,int damage)
 
 {
   uint i;
   EngineeringUnit *unit;
   
-  for (i = 0; i < self->unit_count; i++) {
-    unit = (EngineeringUnit *)self->units[i].name;
+  for (i = 0; i < this->unit_count; i++) {
+    unit = (EngineeringUnit *)this->units[i].name;
     if ((type == 0x100e) || (unit->type == type)) {
       unit->damage = damage;
       unit->damage_capacity = limit_high;
@@ -1094,7 +1094,7 @@ void mech_draw_unit_info(char *unit, char redraw);   /**< DOS 0x6d22c: second ar
  *  ship power, the panel and the pool, blinks three panel lights every 0x12 ticks and updates the screen.
  *  A gauge with +0x18 bit 0x800 is fixed.
  *  @note DOS VA 0x72440 [asm]. */
-void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
+void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
 {
   EngineeringUnit *unit;
   ShipPower *pool;
@@ -1108,15 +1108,15 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
   float scaled;
   float frac;
 
-  if (ship == g_player_systems)
+  if (this == g_player_systems)
     unit_index = 0x20;
   else
     unit_index = 0x11;
   next_blink = 0;
   if ((gauge->flags & 0x800) == 0) {
-    pool = &ship->power;
+    pool = &this->power;
     unit = gauge->unit;
-    if (&ship->units[unit_index] == unit)
+    if (&this->units[unit_index] == unit)
       avail = pool->reactors[1].delta + pool->reactors[0].delta;
     else
       avail = pool->reserve - pool->used;
@@ -1193,7 +1193,7 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
           gauge->marker = value;
         unit->power_setting = value;
       }
-      gl_update_ship_power(ship);
+      this->update_power();
       gl_draw_changed_gauges(panel);
       gl_draw_power_columns(pool);
       if (next_blink < g_game_clock) {
@@ -1227,7 +1227,7 @@ struct ShipPowerFrame {
 
 /** Update engineering power totals, ship status, and life-support warnings.
  *  @note DOS VA 0x727c6, 1580 bytes. */
-void gl_update_ship_power(SHIPUNIT *ship)
+void SHIPUNIT::update_power()
 {
   ShipReport *totals;
   ShipPower *reactor;
@@ -1240,8 +1240,8 @@ void gl_update_ship_power(SHIPUNIT *ship)
   if (CLOCK_DISTANCE(g_power_pause_deadline) > SECONDS(15)) {
     g_power_pause_deadline = g_game_clock;
   }
-  reactor = &ship->power;
-  totals = &ship->report;
+  reactor = &this->power;
+  totals = &this->report;
   if (g_power_screen_active && g_ui_mode == 9) {
     cpputils_fill_rect(0x94, 0xe6, 0xed, 0xf4, 0);
     screen_draw_hline(0xe6, 0x94, 0xed, 0x10);
@@ -1260,8 +1260,8 @@ void gl_update_ship_power(SHIPUNIT *ship)
     }
     screen_mark_dirty(0x94, 0xe6, 0xed, 0xf4);
     reactor->used = 0;
-    for (index = 0; index < ship->unit_count; index++) {
-      unit = ship->units + index;
+    for (index = 0; index < this->unit_count; index++) {
+      unit = this->units + index;
       switch (unit->type) {
         case UNIT_TORPEDO:
         case UNIT_FUSION_REACTOR:
@@ -1277,69 +1277,69 @@ void gl_update_ship_power(SHIPUNIT *ship)
     return;
   }
 
-  ship_reactor_tick(ship);
-  ship->power.surplus = 0;
-  ship->power.used = 0;
-  if (ship->alarm_tick < g_game_clock) {
-    if (ship != g_player_systems || g_engineering_env->delegate_on) {
-      if (ship->ship != 0) {
-        ai_update_ship_condition(ship);
+  this->reactor_tick();
+  this->power.surplus = 0;
+  this->power.used = 0;
+  if (this->alarm_tick < g_game_clock) {
+    if (this != g_player_systems || g_engineering_env->delegate_on) {
+      if (this->ship != 0) {
+        this->update_condition();
       }
       else {
-        ship_status_report(ship, 0);
+        this->status_report(0);
       }
     }
-    else if (ship == g_player_systems) {
-      ship_status_report(ship, 0);
+    else if (this == g_player_systems) {
+      this->status_report(0);
     }
-    ship->alarm_tick = g_game_clock + SECONDS(5);
+    this->alarm_tick = g_game_clock + SECONDS(5);
   }
   else {
-    if ((ship->alarm_tick - g_game_clock > 0 ? ship->alarm_tick - g_game_clock : -(ship->alarm_tick - g_game_clock)) > SECONDS(15)) {
-      ship->alarm_tick = g_game_clock;
+    if ((this->alarm_tick - g_game_clock > 0 ? this->alarm_tick - g_game_clock : -(this->alarm_tick - g_game_clock)) > SECONDS(15)) {
+      this->alarm_tick = g_game_clock;
     }
   }
   totals->damage_capacity = 0;
   totals->damage = 0;
   totals->maximum_power = 0;
   totals->power = 0;
-  for (index = 0; index < ship->unit_count; index++) {
-    unit = ship->units + index;
+  for (index = 0; index < this->unit_count; index++) {
+    unit = this->units + index;
     switch (unit->type) {
     case UNIT_TORPEDO:
       totals->damage_capacity += unit->damage_capacity;
       totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
       totals->power += unit->power;
-      gl_unit_power_tick(ship, unit);
-      gl_unit_damage_tick(ship, unit);
+      this->unit_power_tick(unit);
+      this->unit_damage_tick(unit);
       break;
     case UNIT_FUSION_REACTOR:
     case UNIT_WARP_CORE:
       totals->damage_capacity += unit->damage_capacity;
       totals->damage += unit->damage;
-      units_update_reactor(ship, unit);
-      gl_unit_damage_tick(ship, unit);
+      this->update_reactor(unit);
+      this->unit_damage_tick(unit);
       break;
     case UNIT_POWER_GRID:
       totals->damage_capacity += unit->damage_capacity;
       totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
       totals->power += unit->power;
-      gl_unit_damage_tick(ship, unit);
+      this->unit_damage_tick(unit);
       break;
     default:
       totals->damage_capacity += unit->damage_capacity;
       totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
       totals->power += unit->power;
-      gl_unit_power_step(ship, unit);
-      gl_unit_damage_tick(ship, unit);
+      this->unit_power_step(unit);
+      this->unit_damage_tick(unit);
       break;
     }
   }
-  if (ship == g_player_systems) {
-    unit = &ship->units[ENT_LIFE_SUPPORT];
+  if (this == g_player_systems) {
+    unit = &this->units[ENT_LIFE_SUPPORT];
     int life_support_percent = (int)((double)unit->power / unit->max_power * 100.0);
     if (life_support_percent <= g_life_support_last) {
       g_life_support_last = life_support_percent;
@@ -1424,13 +1424,13 @@ void reactor_warning(int channel, int efficiency, unsigned int condition);
 
 /** Update the reactor feeds, reserve, and damage from elapsed game ticks.
  *  @note DOS VA 0x72df2, 1470 bytes. */
-void ship_reactor_tick(SHIPUNIT *ship_address)
+void SHIPUNIT::reactor_tick()
 {
   ReactorTickFrame frame;
 
   frame.wear = 0;
   frame.enterprise = 0;
-  if (ship_address == g_player_systems) {
+  if (this == g_player_systems) {
     frame.reserve_index = 0x20;
     frame.primary_index = 0x22;
     frame.secondary_index = 0x21;
@@ -1441,7 +1441,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.primary_index = 0x13;
     frame.secondary_index = 0x12;
   }
-  frame.state = &ship_address->power;
+  frame.state = &this->power;
   /* Integrate the primary feed and adjust its condition under load. */
   frame.tick_delta = g_game_clock - frame.state->reactors[0].tick;
   frame.elapsed = frame.tick_delta;
@@ -1451,7 +1451,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       frame.elapsed = 1.0f;
     }
     frame.state->reactors[0].tick = g_game_clock;
-    frame.system = ship_address->units + frame.primary_index;
+    frame.system = this->units + frame.primary_index;
     frame.load = frame.system->power / (float)frame.system->max_power;
     frame.condition = frame.system->stability / reactor_primary_condition_scale;
     if (frame.load >= reactor_primary_load_threshold) {
@@ -1485,7 +1485,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
     if (frame.wear) {
-      if (ship_address == g_player_systems) {
+      if (this == g_player_systems) {
         if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
           reactor_warning(0, frame.efficiency, frame.system->stability);
         }
@@ -1504,7 +1504,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       frame.elapsed = 1.0f;
     }
     frame.state->reactors[1].tick = g_game_clock;
-    frame.system = ship_address->units + frame.secondary_index;
+    frame.system = this->units + frame.secondary_index;
     frame.load = frame.system->power / (float)frame.system->max_power;
     frame.condition = frame.system->stability / reactor_secondary_condition_scale;
     if (frame.load >= reactor_secondary_load_threshold) {
@@ -1540,7 +1540,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
     if (frame.wear) {
       if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
-        if (ship_address == g_player_systems) {
+        if (this == g_player_systems) {
           reactor_warning(1, frame.efficiency, frame.system->stability);
         }
       }
@@ -1550,7 +1550,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.state->reactors[1].delta = 0;
   }
   /* Blend the two feeds and cap the reserve by the damage-adjusted capacity. */
-  frame.system = ship_address->units + frame.reserve_index;
+  frame.system = this->units + frame.reserve_index;
   frame.damage = frame.system->damage;
   frame.damage_capacity = frame.system->damage_capacity;
   if (frame.system->damage) {
@@ -1593,7 +1593,7 @@ void gl_draw_changed_gauges(Panel *page)
     if (page->items[i].type == 4) {
       gauge = (Gauge *)page->items[i].widget;
       if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((gauge->flags & GAUGE_TARGET) != 0)) {
-        gauge_draw(gauge);
+        gauge->draw();
       }
       gauge->drawn_marker = gauge->marker;
       gauge->drawn_value = gauge->value;
@@ -1609,7 +1609,7 @@ void gl_draw_changed_gauges(Panel *page)
  *  +0x58: +0x38, +4, +0x20), and an undamaged unit's power gauge (+0x88) shows +0x34 against +0x38.  The displayed
  *  damage is added to the ship totals (+0xbc, +0xb8).
  *  @note DOS VA 0x73452 [asm]. */
-void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
+void SHIPUNIT::unit_damage_tick(EngineeringUnit *unit)
 {
   Gauge *gauge;
   Gauge *power_gauge;
@@ -1618,12 +1618,12 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   char player;
 
   player = 0;
-  pools = &ship->power;
+  pools = &this->power;
   gauge = unit->damage_gauge;
   power_gauge = unit->power_gauge;
-  if (ship == g_player_systems)
+  if (this == g_player_systems)
     player = 1;
-  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
+  if (this != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if (unit->repair_target != unit->damage) {
     unit->damage_shown > unit->repair_target ? unit->damage_shown-- :
       unit->damage_shown < unit->repair_target ? unit->damage_shown++ : unit->damage_shown;
@@ -1688,12 +1688,12 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
  *  is +0x40 game ticks away (half that when lowering). The unit's gauge (+0x88) shows power and setting in tenths
  *  of the maximum.
  *  @note DOS VA 0x7382e [asm]. */
-void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
+void SHIPUNIT::unit_power_tick(EngineeringUnit *unit)
 {
   Gauge *gauge;
   ShipPower *pool;
 
-  pool = &ship->power;
+  pool = &this->power;
   gauge = unit->power_gauge;
   if (unit->damage > 0) {
     if (gauge != 0) {
@@ -1702,7 +1702,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     }
     return;
   }
-  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0) {
+  if (this != g_player_systems || (char)g_engineering_env->delegate_on != (char)0) {
     if (g_game_clock > unit->next_tick) {
       if (unit->requested_power != unit->power) {
         if (unit->power_limit != 0)
@@ -1760,7 +1760,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
  *  to or from the free pool (a lowered level may first draw on the unit at pools +0x44).  The ship totals (+0xb8,
  *  +0xbc) get the difference and the level.
  *  @note DOS VA 0x73afc [asm]. */
-void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
+void SHIPUNIT::unit_power_step(EngineeringUnit *unit)
 {
   Gauge *gauge;
   ShipPower *pools;
@@ -1768,9 +1768,9 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   char player;
 
   player = 0;
-  pools = &ship->power;
+  pools = &this->power;
   gauge = unit->power_gauge;
-  if (ship == g_player_systems)
+  if (this == g_player_systems)
     player = 1;
   if (unit->damage > 0) {
     if (gauge != 0) {
@@ -1796,7 +1796,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
       unit->drain_tick = g_game_clock;
     }
   }
-  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
+  if (this != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != unit->power) {
       if (unit->power_limit != 0)

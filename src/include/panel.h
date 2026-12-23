@@ -65,6 +65,7 @@ struct PanelItem {   /* 0x54 bytes */
     code *draw;                    /**< +0x4c drawn while the pointer is on it */
     short unused_50;
     short reserved_52;
+    void init();   /**< DOS 0x28834: Clears a panel control and enables it. */
 };
 
 /** A panel: its items, counted. */
@@ -159,6 +160,13 @@ struct Gauge {   /* 0x30 bytes */
     int unused_24;
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     EngineeringUnit *unit;         /**< +0x2c the unit it shows */
+    void draw_icons();   /**< DOS 0x319a4: Draws a gauge of ten icons (GAUGE_ICONS): the image once a point, a border, and a... */
+    void draw_wide();   /**< DOS 0x31c7e: Draws a gauge of ten wide boxes (GAUGE_WIDE): those past the marker are greyed, those... */
+    void draw_ten();   /**< DOS 0x31e3a: Draws a gauge of ten boxes (GAUGE_TEN) over its image: the boxes past the value are... */
+    void draw_segments();   /**< DOS 0x32116: Draws a per cent gauge of twenty segments (GAUGE_SEGMENTS): the value behind, the... */
+    void draw();   /**< DOS 0x3228c: Draws a gauge in the style its flags ask for. The plain one is a 120 pixel per cent... */
+    void init_tenths(int unit);   /**< DOS 0x86f39:  */
+    void init_percent(int unit);   /**< DOS 0x888b2:  */
 };
 /** Gauge::flags. */
 enum {

@@ -1127,7 +1127,7 @@ int bridge_dispatch_pending(void)
     }
   }
   if (g_player_systems != 0) {
-    gl_update_ship_power(g_player_systems);
+    g_player_systems->update_power();
   }
   return EVENT_PASS_ON;
 }

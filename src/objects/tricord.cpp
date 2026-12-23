@@ -26,11 +26,11 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "computer.h"
+#include "phaser_beam.h"
 struct TricordPicture;
 extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
-extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
 extern DosSample *g_sound_click;  /**< DOS 0x210924 */
@@ -567,7 +567,7 @@ void tricord_static_init(void)
   void *tmp_b;
 
   crt_wcpp_2_mod_register(&g_tricord_static_obj);
-  tmp_a = phasanim_beam_ctor((PhaserBeam *)&g_phaser_beam);
+  tmp_a = phasanim_beam_ctor(&g_phaser_beam);
   tmp_b = tmp_a;
   g_tricord_beam_constructed = 1;
 }
@@ -577,7 +577,7 @@ void tricord_static_init(void)
 int tricord_draw_phaser_beam(void)
 
 {
-  phasanim_draw_beam((PhaserBeam *)&g_phaser_beam, true);
+  g_phaser_beam.draw(true);
   return EVENT_PASS_ON;
 }
 

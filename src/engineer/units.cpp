@@ -40,7 +40,7 @@ extern struct AudioListNode *g_delayed_cues;  /**< DOS 0x210d4c */
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
  *  @note DOS VA 0x73f02, 658 bytes. */
-void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
+void SHIPUNIT::update_reactor(EngineeringUnit *unit)
 {
   Gauge *gauge;
   int step;
@@ -53,7 +53,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
     return;
   }
-  if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
+  if (this != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
   if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != 0 && unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
@@ -87,15 +87,15 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
   }
 }
 
-void units_command_power_by_type(SHIPUNIT *sys, int key, int amount)
+void SHIPUNIT::command_power_by_type(int key, int amount)
 {
   EngineeringUnit *u;
   int v;
   int i;
   float f;
   f = (float)(double)amount / 100.0;
-  for (i = 0; i < (int)sys->unit_count; i++) {
-    u = &sys->units[i];
+  for (i = 0; i < (int)this->unit_count; i++) {
+    u = &this->units[i];
     if (u->type == key) {
       do {
         if (u->damage == 0)
@@ -108,7 +108,7 @@ void units_command_power_by_type(SHIPUNIT *sys, int key, int amount)
           u->requested_power = v;
         }
         ++i;
-        u = &sys->units[i];
+        u = &this->units[i];
       } while (u->type == key);
       break;
     }
@@ -117,7 +117,7 @@ void units_command_power_by_type(SHIPUNIT *sys, int key, int amount)
 
 /** @brief Sets the target power of all units of a type to a percentage of their maximum.
  *  @note DOS VA 0x74283, 216 bytes. */
-void units_set_target_by_type(SHIPUNIT *sys, int key, int amount)
+void SHIPUNIT::set_target_by_type(int key, int amount)
 {
   EngineeringUnit *u;
   int t;
@@ -125,8 +125,8 @@ void units_set_target_by_type(SHIPUNIT *sys, int key, int amount)
   float f;
   int v;
   f = (float)(double)amount / 100.0;
-  for (i = 0; i < (int)sys->unit_count; i++) {
-    u = &sys->units[i];
+  for (i = 0; i < (int)this->unit_count; i++) {
+    u = &this->units[i];
     if (u->type == key) {
       do {
         if (u->damage != 0) {
@@ -138,7 +138,7 @@ void units_set_target_by_type(SHIPUNIT *sys, int key, int amount)
           u->repair_target = v;
         }
         ++i;
-        u = &sys->units[i];
+        u = &this->units[i];
       } while (u->type == key);
       break;
     }
@@ -410,7 +410,7 @@ void units_repair_all(SHIPUNIT *self)
 
 /** @brief Fires up to two phaser banks on a ship, optionally draining bank energy, and returns total damage / 4.
  *  @note [asm] DOS VA 0x74aa0, 263 bytes. */
-int units_fire_phaser_banks(SHIPUNIT *self,float fraction,int distance,char drain)
+int SHIPUNIT::fire_phaser_banks(float fraction,int distance,char drain)
 {
   int i;
   float need;
@@ -423,8 +423,8 @@ int units_fire_phaser_banks(SHIPUNIT *self,float fraction,int distance,char drai
   total = 0;
   need = 0;
   i = 0;
-  for (; i < self->unit_count; i++) {
-    u = (EngineeringUnit *)self->units[i].name;
+  for (; i < this->unit_count; i++) {
+    u = (EngineeringUnit *)this->units[i].name;
     if (u->type == 1) {
       need = u->discharge_interval * fraction;
       if (u->power < need) {

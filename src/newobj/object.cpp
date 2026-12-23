@@ -18,6 +18,7 @@
 #include "trace.h"
 #include "screen_point.h"
 #include "newwins.h"
+#include "phaser_beam.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -156,12 +157,9 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
 char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_sound_volume;                           /**< DOS 0x102ac4 */
-extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the phaser beam's state (byte +0x1a: still drawing) */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
-void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 struct PhaserBeam;
-void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 void sprite_update_all(void *table, int unused);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
@@ -172,9 +170,6 @@ bool diff_object_has_any(int id);
 
 /* Defined later in this file, in the original link order. */
 bool object_is_required(int id);
-byte object_byte_1a(byte *state);
-byte *object_sprite_frame_offset(Sprite *sprite);
-byte *object_sprite_last_position(Sprite *block);
 
 /** @brief Adds an alert for `owner` and returns its flag.
  *  @note [asm] DOS 0xa7748. Never called in the DOS build. */
@@ -1571,7 +1566,7 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     SpriteAnim *anim;
     short *origin;
 
-    origin = (short *)object_sprite_last_position(sprite);
+    origin = sprite->get_last_position();
     sprite->free_path();
     if (abs(origin[0] - sprite->get_sprite_x()) < 10 && abs(origin[1] - sprite->get_sprite_y()) < 10) {
         sprite->place_at(origin[0], origin[1], 0);
@@ -1669,7 +1664,7 @@ void Object::fire_phaser(Object *target)
     x = -1;
     if (target->sprite && target->spriteKind == 1) {
         hot = target->sprite->get_hot_spot();
-        origin = (short *)object_sprite_frame_offset(target->sprite);
+        origin = target->sprite->get_frame_offset();
         if (hot[0] || hot[1]) {
             ox = SPRITE_SCALED(target->sprite, hot[0]);
             oy = SPRITE_SCALED(target->sprite, hot[1]);
@@ -1736,7 +1731,7 @@ void Object::fire_phaser(Object *target)
     from.set_y(y);
     to.set_x(muzzle.get_x());
     to.set_y(muzzle.get_y());
-    phasanim_start_beam(g_phaser_beam, &from, &to);
+    g_phaser_beam.start(&from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
         beam->set_layer(target->sprite->get_layer() - 10);
@@ -1747,13 +1742,13 @@ void Object::fire_phaser(Object *target)
         this->sprite->pause_walk();
     }
     next = g_game_clock;
-    while (object_byte_1a(g_phaser_beam)) {
+    while (g_phaser_beam.is_active()) {
         if (next + 6 <= g_game_clock) {
             next += 6;
             beam->flags |= WIN_RESTORE;
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
-            phasanim_draw_beam((PhaserBeam *)g_phaser_beam, 0);
+            g_phaser_beam.draw(0);
         }
     }
     delete beam;
@@ -1770,23 +1765,23 @@ void Object::fire_phaser(Object *target)
     sprite_update_all(g_game_sprites, 2);
 }
 
-/** @brief Returns the byte at +0x1a of a state block (called with DOS 0x2101c0 by object_fire_phaser).
- *  @note [asm] DOS 0xabca4. Probably an inline accessor of a class, emitted as a function by this unoptimised build. */
-byte object_byte_1a(byte *state)
+/** @brief Tells whether the beam is still being drawn.
+ *  @note [asm] DOS 0xabca4. An inline accessor in the original, as the two below: this unoptimised build emits them as functions here. */
+byte PhaserBeam::is_active()
 {
-    return state[0x1a];
+    return this->active;
 }
 
-/** @brief Returns the address of +0x70 of a sprite (called by object_fire_phaser).
- *  @note [asm] DOS 0xabcc4. Probably an inline accessor, as object_byte_1a. */
-byte *object_sprite_frame_offset(Sprite *sprite)
+/** @brief Returns the address of the sprite's frame offset (+0x70).
+ *  @note [asm] DOS 0xabcc4. */
+short *Sprite::get_frame_offset()
 {
-    return (unsigned char *)&sprite->offset_x;
+    return &this->offset_x;
 }
 
-/** @brief Returns the address of +0xa8 of a block (called by object_crew_hit_effect).
- *  @note [asm] DOS 0xabce4. Probably an inline accessor, as object_byte_1a. */
-byte *object_sprite_last_position(Sprite *block)
+/** @brief Returns the address of the place the sprite stood at before its last step (+0xa8).
+ *  @note [asm] DOS 0xabce4. */
+short *Sprite::get_last_position()
 {
-    return (unsigned char *)&block->last_x;
+    return &this->last_x;
 }

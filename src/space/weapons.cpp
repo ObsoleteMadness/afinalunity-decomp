@@ -427,7 +427,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
   ship->torpedo_frames = anim_load(anim_file);
-  anim_decompress_frames(ship->torpedo_frames, size_t("TORPEDO"));
+  ship->torpedo_frames->decompress_frames(size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1a7);
   }
@@ -444,7 +444,7 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
 
 {
   weapons_torpedoes_cancel_for(ship);
-  anim_free(ship->torpedo_frames);
+  ship->torpedo_frames->free_frames();
   texture_anim_free(ship->torpedo_animation);
   if (keep_model == 0) {
     model_release(ship->torpedo_object->lods->model);
@@ -746,7 +746,7 @@ void weapons_torpedoes_update(void)
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
                 shields_start(torpedo->target_ship, torpedo->position, side);
               }
-              damage_apply_torpedo_hit(torpedo->target_ship->systems, side, 1);
+              torpedo->target_ship->systems->apply_torpedo_hit(side, 1);
               torpedo->active = 0;
               g_torpedo_count--;
               continue;
@@ -882,16 +882,16 @@ void weapons_ship_hardpoint(CombatShip *ship, float *out, int index)
  *  (current / maximum * 10), with the previous value equal so it is not redrawn as a change.
  *  @note DOS VA 0x86f39 [asm].
  *  @note DOS VA 0x86f39, 115 bytes. */
-void weapons_gauge_init_tenths(Gauge *gauge, int unit)
+void Gauge::init_tenths(int unit)
 {
   EngineeringUnit *units;
   Gauge *unused;
 
   units = g_player_systems->units;
   unused = units->power_gauge;
-  gauge->marker = (float)units[unit].power / units[unit].max_power * 10.0;
-  gauge->value = gauge->marker;
-  gauge->unit = (EngineeringUnit *)units[unit].name;
+  this->marker = (float)units[unit].power / units[unit].max_power * 10.0;
+  this->value = this->marker;
+  this->unit = (EngineeringUnit *)units[unit].name;
 }
 
 extern int g_torpedo_gauge_level[2];   /**< DOS 0x210e50: launcher units' levels last shown (gauges 6 and 7) */
@@ -915,7 +915,7 @@ void weapons_torpedo_gauges_update(int init)
     unit = gauge->unit;
     gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[0])
-      gauge_draw(gauge);
+      gauge->draw();
     g_torpedo_gauge_level[0] = unit->power;
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
@@ -925,7 +925,7 @@ void weapons_torpedo_gauges_update(int init)
     unit = gauge->unit;
     gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[1])
-      gauge_draw(gauge);
+      gauge->draw();
     g_torpedo_gauge_level[1] = unit->power;
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(0x10c, 0x19e, 0x122, 0x1b2, 0);
@@ -1365,12 +1365,12 @@ void weapons_fire_beams(CombatShip *ship)
         vec[0] = tgt[0] - pt[0];
         vec[1] = pt[2] - tgt[2];
         vec[2] = tgt[1] - pt[1];
-        damage_apply_beam_hit(ship->target->systems, side, damage);
+        ship->target->systems->apply_beam_hit(side, damage);
       }
       if (ship->ship_class == SHIP_STARBASE) {
-        damage_apply_beam_hit(ship->target->systems, 0, 0x2ee);
-        damage_apply_beam_hit(ship->target->systems, 3, 0x2ee);
-        damage_apply_beam_hit(ship->target->systems, 5, 0x2ee);
+        ship->target->systems->apply_beam_hit(0, 0x2ee);
+        ship->target->systems->apply_beam_hit(3, 0x2ee);
+        ship->target->systems->apply_beam_hit(5, 0x2ee);
       }
       if (g_ui_mode == 7) {
         object_draw(weap->object);
@@ -1500,7 +1500,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   if (ship->beam_frames == 0) {
     FATAL_ERROR("Could not load phaser animation", "..\\space\\weapons.cpp", 2000);
   }
-  anim_decompress_frames(ship->beam_frames, size_t("PHASER"));
+  ship->beam_frames->decompress_frames(size_t("PHASER"));
   return 1;
 }
 
@@ -1513,7 +1513,7 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
   
   dbgmenu_tools_memory_sanity_check();
   if (ship->beam_frames != 0) {
-    anim_free(ship->beam_frames);
+    ship->beam_frames->free_frames();
   }
   ship->beam_frames = 0;
   dbgmenu_tools_memory_sanity_check();
@@ -1535,14 +1535,14 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
 /** As weapons_gauge_init_tenths, with the level as a percentage (current / maximum * 100).
  *  @note DOS VA 0x888b2 [asm].
  *  @note DOS VA 0x888b2, 103 bytes. */
-void weapons_gauge_init_percent(Gauge *gauge, int unit)
+void Gauge::init_percent(int unit)
 {
   EngineeringUnit *units;
 
   units = g_player_systems->units;
-  gauge->marker = (float)units[unit].power / units[unit].max_power * 100.0;
-  gauge->value = gauge->marker;
-  gauge->unit = (EngineeringUnit *)units[unit].name;
+  this->marker = (float)units[unit].power / units[unit].max_power * 100.0;
+  this->value = this->marker;
+  this->unit = (EngineeringUnit *)units[unit].name;
 }
 
 extern int g_shield_gauge_unit_level[6];  /**< DOS 0x210e60: each shield's unit level last shown */
@@ -1582,7 +1582,7 @@ void weapons_shield_gauges_update(int init)
         text = g_space_env->labels[i + 10].text;
         crt_sprintf(text, "%3d %%", gauge->marker);
         label_draw(&g_space_env->labels[i + 10]);
-        gauge_draw(gauge);
+        gauge->draw();
       }
     }
   }

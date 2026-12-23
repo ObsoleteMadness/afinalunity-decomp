@@ -264,11 +264,11 @@ void camera_try_warp_out(CombatShip *ship)
   if ((ship->flags & 0x100000) ? 1 : 0) {
     failed = 1;
   }
-  percent = damage_reactor_power_percent(units);
+  percent = units->reactor_power_percent();
   if (percent < 75) {
     failed = 1;
   }
-  percent = other_ship_engines_percent(units);
+  percent = units->other_engines_percent();
   if (percent < 50) {
     failed = 1;
   }

@@ -187,7 +187,7 @@ int computer_on_first_idle(void)
     g_computer_screen->play_greeting();
     awayteam_pump(1);
     if (g_player_systems != 0) {
-      gl_update_ship_power(g_player_systems);
+      g_player_systems->update_power();
     }
     g_computer_init_done = 0;
   }

@@ -354,11 +354,11 @@ void flight_combined_reactor_output(CombatShip *ship)
     }
   }
   else {
-    reactorPct = damage_reactor_power_percent(shipData);
+    reactorPct = shipData->reactor_power_percent();
     if (reactorPct < 25) {
       failed = 1;
     }
-    drivePct = other_ship_engines_percent(shipData);
+    drivePct = shipData->other_engines_percent();
     if (drivePct < 25) {
       failed = 1;
     }

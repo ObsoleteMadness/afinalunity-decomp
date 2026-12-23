@@ -23,6 +23,34 @@ struct PlanetGlobe {   /* 0x30c bytes */
     unsigned char palette[128][3]; /**< +0x184 red, green, blue */
     char *height_map;              /**< +0x304 */
     char *work_map;                /**< +0x308 */
+    void set_picture(int value);   /**< DOS 0x50a7c: Sets the short field at offset +0x08 (e.g. planet index). */
+    void set_system(int value);   /**< DOS 0x50a98: Sets the short field at offset +0x06 (e.g. system index). */
+    void set_kind(int value);   /**< DOS 0x50ab4: Sets the signed short field at offset +0x04 from a signed char argument (e.g. sector... */
+    void plasma();   /**< DOS 0x588fb:  */
+    void generate(char show);   /**< DOS 0x58a35:  */
+    void set_color(short index, short red, short green, short blue);   /**< DOS 0x58d9e:  */
+    void build_palette(short detail);   /**< DOS 0x58de8:  */
+    void shade_terrain();   /**< DOS 0x59224:  */
+    void halve_heights();   /**< DOS 0x59642:  */
+    void crater(short x, short y, short radius, short depth);   /**< DOS 0x596aa:  */
+    void mound(short x, short y, short radius, short height);   /**< DOS 0x59767:  */
+    void erode_walk(short start_x, short start_y, short unused, short steps);   /**< DOS 0x59880:  */
+    void draw_craters();   /**< DOS 0x5999a:  */
+    void blur_rows(unsigned char *dst);   /**< DOS 0x59d67:  */
+    void smooth(unsigned char *dst);   /**< DOS 0x59eb5:  */
+    void streak(unsigned char *dst);   /**< DOS 0x59fcb:  */
+    void soft_bands();   /**< DOS 0x5a182:  */
+    void banded();   /**< DOS 0x5a2ff:  */
+    void eroded_bands();   /**< DOS 0x5a569:  */
+    void draw_clouds();   /**< DOS 0x5a6e9:  */
+    void build_globe_tables();   /**< DOS 0x5a9ea:  */
+    void render(char background);   /**< DOS 0x5abf4:  */
+    void spin();   /**< DOS 0x5af40:  */
+    void alloc_surface();   /**< DOS 0x5af61:  */
+    void free_buffer();   /**< DOS 0x5afc1: Frees the generator's work buffer. */
+    int image_pixels();   /**< DOS 0x5affe: Returns the finished picture inside the work buffer (+0xa804). */
+    void advance_rotation(short amount);   /**< DOS 0x5b022: Adds an amount to the globe's rotation. */
+    void remap_surface();   /**< DOS 0x5b03d:  */
 };
 typedef char check_sizeof_PlanetGlobe[sizeof(PlanetGlobe) == 0x30c ? 1 : -1];
 

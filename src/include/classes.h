@@ -105,6 +105,12 @@ public:
     unsigned char packed;              /**< +0x84 */
     unsigned char reserved_85[0x3];
     bool parse_frames();   /**< DOS 0x78830: Parses a loaded SPRT animation buffer into per-frame pointers and dimensions. */
+    bool free_frames();   /**< DOS 0x789b4: Validates and frees a 3D animation object and its backing file buffer. */
+    bool draw_frame(int x, int y);   /**< DOS 0x78ab5: Draws the current frame of a 3D animation at (x, y) and advances its frame counter on... */
+    void reset();   /**< DOS 0x78bf0: Resets a 3D animation back to frame 0. */
+    int get_frame(int frame_idx);   /**< DOS 0x78c0b: Returns the frame data pointer for a given frame index, or NULL if out of range. */
+    void decompress_frames(size_t tag);   /**< DOS 0x78c4a: Decompresses all RLE frames of a 3D animation into a flat memory buffer. */
+    void copy_frame(void *pixels, int frame_idx);   /**< DOS 0x78ddd: Copies raw pixel data into a decompressed animation frame slot. */
 };
 
 #pragma pack()

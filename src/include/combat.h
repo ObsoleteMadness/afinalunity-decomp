@@ -119,6 +119,32 @@ public:
     void build_zone_lists();   /**< DOS 0x70a96: Makes the eight lists of units that belong with this one [inf]; ships of kind 2 (or... */
     void free_zone_lists();   /**< DOS 0x71750: Frees the eight zone lists of a ship. */
     void hold_current_power();   /**< DOS 0x76240: Makes each unit's present power its commanded level. */
+    void update_condition();   /**< DOS 0x75adc: Works out a ship's condition; an enemy that cannot flee starts its self-destruct when... */
+    int enemy_condition();   /**< DOS 0x75c38: Returns the condition of an enemy ship in percent. */
+    int status_report(char update_display);   /**< DOS 0x75d5e:  */
+    void apply_beam_hit(int shield_number, int hit_power);   /**< DOS 0x6d830: Absorbs a hit with the selected shield and distributes any damage that gets through. */
+    void apply_torpedo_hit(int shield_num, int unused_arg);   /**< DOS 0x6def7: Apply a photon torpedo hit to a ship shield, handling repulsion, penetration, and... */
+    void roll_system_failures(int check_fps);   /**< DOS 0x6e650: Roll for catastrophic system failures (shields, phasers, all systems, reactors, or... */
+    int ship_condition();   /**< DOS 0x6f5b9:  */
+    int shield_power_percent();   /**< DOS 0x6f8d1: Returns the power of the first six units (the shields) as a percentage of their maximum. */
+    int reactor_power_percent();   /**< DOS 0x6f99f: Returns the power of units 17-19 (battery, fusion and antimatter reactor of an... */
+    int other_weapons_percent();   /**< DOS 0x6fa2b:  */
+    int other_engines_percent();   /**< DOS 0x6facf:  */
+    void scale_power(int unit_type, int percent);   /**< DOS 0x708ba:  */
+    void set_unit_power(int type,int nominal,int maximum,int power);   /**< DOS 0x7095c: Sets power, maximum and nominal power of all units of a type (0x100e: every type). */
+    void set_unit_damage(int type,int limit_low,int limit_high,int damage);   /**< DOS 0x709cc: Sets damage and its limits for all units of a type (0x100e: every type). */
+    void gauge_drag(Panel *panel, Gauge *gauge);   /**< DOS 0x72440:  */
+    void update_power();   /**< DOS 0x727c6:  */
+    void reactor_tick();   /**< DOS 0x72df2:  */
+    void unit_damage_tick(EngineeringUnit *unit);   /**< DOS 0x73452:  */
+    void unit_power_tick(EngineeringUnit *unit);   /**< DOS 0x7382e:  */
+    void unit_power_step(EngineeringUnit *unit);   /**< DOS 0x73afc:  */
+    void update_reactor(EngineeringUnit *unit);   /**< DOS 0x73f02: Moves a reactor unit's power one step towards its target and updates its gauge. */
+    void command_power_by_type(int key, int amount);   /**< DOS 0x74194: Moves a reactor unit's power one step towards its target and updates its gauge. */
+    void set_target_by_type(int key, int amount);   /**< DOS 0x74283: Sets the target power of all units of a type to a percentage of their maximum. */
+    int fire_phaser_banks(float fraction,int distance,char drain);   /**< DOS 0x74aa0: Fires up to two phaser banks on a ship, optionally draining bank energy, and returns... */
+    int weakest_shield();   /**< DOS 0x78046: Finds the weakest shield index on a ship (8 shields for player, 2 for enemy). */
+    int strongest_shield();   /**< DOS 0x7821d: Finds the strongest shield index on a ship (8 shields for player, 2 for enemy). */
 };
 
 /** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */

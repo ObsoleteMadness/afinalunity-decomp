@@ -365,7 +365,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   system->name = 0;
   system->string_34 = 0;
   universe_gen_planets(system, sector_index);
-  fractal_alloc_surface(&g_globe_gen_params);
+  g_globe_gen_params.alloc_surface();
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
     image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
@@ -400,14 +400,14 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    astro_set_globe_kind(&g_globe_gen_params, planet->size);
-    astro_set_globe_system(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
-    astro_set_globe_picture(&g_globe_gen_params, (short)(planet->picture & 0xff));
+    g_globe_gen_params.set_kind(planet->size);
+    g_globe_gen_params.set_system((short)((planet->picture & 0xf00) >> 8));
+    g_globe_gen_params.set_picture((short)(planet->picture & 0xff));
     g_globe_gen_params.stale = 1;
     g_globe_gen_ready = 1;
-    fractal_generate_planet(&g_globe_gen_params, 1);
-    fractal_render_globe(&g_globe_gen_params, 0xd);
-    memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 2 * sizeof(short) + 120 * 120);
+    g_globe_gen_params.generate(1);
+    g_globe_gen_params.render(0xd);
+    memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
@@ -453,21 +453,21 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       int moon_radius_variation = crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      astro_set_globe_kind(&g_globe_gen_params, moon->size);
-      astro_set_globe_system(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
-      astro_set_globe_picture(&g_globe_gen_params, (short)(moon->picture & 0xff));
+      g_globe_gen_params.set_kind(moon->size);
+      g_globe_gen_params.set_system((short)((moon->picture & 0xf00) >> 8));
+      g_globe_gen_params.set_picture((short)(moon->picture & 0xff));
       g_globe_gen_params.stale = 1;
       g_globe_gen_ready = 1;
-      fractal_generate_planet(&g_globe_gen_params, 1);
-      fractal_render_globe(&g_globe_gen_params, 0xd);
-      memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 2 * sizeof(short) + 120 * 120);
+      g_globe_gen_params.generate(1);
+      g_globe_gen_params.render(0xd);
+      memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();
       images = lists_push_front(images, image);
     }
   }
-  fractal_free_buffer(&g_globe_gen_params);
+  g_globe_gen_params.free_buffer();
   universe_free_planets(system);
   return images;
 }

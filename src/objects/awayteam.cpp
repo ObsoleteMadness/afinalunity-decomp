@@ -212,10 +212,6 @@ void awayteam_inventory_remove(int id);
 int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 void awayteam_create_hud_windows(NewwinsWindow *screen);
 void awayteam_draw_animated_image(PanelAnimation *image);
-void gauge_draw_icons(Gauge *gauge);
-void gauge_draw_ten(Gauge *gauge);
-void gauge_draw_segments(Gauge *gauge);
-void gauge_draw(Gauge *gauge);
 void dbgmenu_combat_toggle_debug(void);
 void awayteam_say_fail_line(int result, int action);
 int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, WinInput *input);
@@ -239,7 +235,6 @@ void panel_slider_reset(PanelToggle *slider);
 void awayteam_draw_frame(ShortRect *rect);
 void label_draw(PanelLabel *label);
 void label_draw_highlighted(PanelLabel *label);
-void gauge_draw_wide(Gauge *gauge);
 void color_box_draw(PanelCheckbox *box);
 void combat_clear_view(void);
 void awayteam_draw_panel_text(int x, int y, char *text);
@@ -384,7 +379,7 @@ void panel_draw(Panel *panel)
         awayteam_draw_frame((ShortRect *)panel->items[i].widget);
         break;
       case PANEL_GAUGE:
-        gauge_draw((Gauge *)panel->items[i].widget);
+        ((Gauge *)panel->items[i].widget)->draw();
         break;
       case PANEL_IMAGE:
         awayteam_draw_image_item((PanelImage *)panel->items[i].widget);
@@ -868,130 +863,130 @@ void awayteam_draw_animated_image(PanelAnimation *image)
 
 /** @brief Draws a gauge of ten icons (GAUGE_ICONS): the image once a point, a border, and a frame around the marker.
  *  @note DOS VA 0x319a4, 730 bytes. */
-void gauge_draw_icons(Gauge *gauge)
+void Gauge::draw_icons()
 {
   unsigned i;
 
-  if (gauge->value > 10) {
-    gauge->value = 10;
+  if (this->value > 10) {
+    this->value = 10;
   }
-  if (gauge->value < 0) {
-    gauge->value = 0;
+  if (this->value < 0) {
+    this->value = 0;
   }
-  for (i = 0; i < gauge->value; i++) {
-    screen_draw_transparent(gauge->left + i * 10, gauge->top, gauge->image);
-    screen_draw_vline(gauge->left + 1 + i * 10, gauge->top, gauge->top + 0x12, 0);
-    screen_draw_vline(gauge->left + 11 + i * 10, gauge->top, gauge->top + 0x12, 0);
+  for (i = 0; i < this->value; i++) {
+    screen_draw_transparent(this->left + i * 10, this->top, this->image);
+    screen_draw_vline(this->left + 1 + i * 10, this->top, this->top + 0x12, 0);
+    screen_draw_vline(this->left + 11 + i * 10, this->top, this->top + 0x12, 0);
   }
-  screen_draw_hline(gauge->top - 1, gauge->left, gauge->left + 0x67, 0);
-  screen_draw_hline(gauge->top - 2, gauge->left, gauge->left + 0x67, 0);
-  screen_draw_hline(gauge->top, gauge->left, gauge->left + 0x67, 0);
-  screen_draw_hline(gauge->top + 0x12, gauge->left, gauge->left + 0x67, 0);
-  screen_draw_hline(gauge->top + 0x11, gauge->left, gauge->left + 0x67, 0);
-  if (gauge->value < 10) {
-    for (i = gauge->value; i < 10; i++) {
-      cpputils_fill_rect(gauge->left + i * 10, gauge->top, gauge->left + 9 + i * 10, gauge->top + 15, 0);
-      cpputils_fill_rect(gauge->left + 1 + i * 10, gauge->top, gauge->left + 8 + i * 10, gauge->top + 14, 0x84);
+  screen_draw_hline(this->top - 1, this->left, this->left + 0x67, 0);
+  screen_draw_hline(this->top - 2, this->left, this->left + 0x67, 0);
+  screen_draw_hline(this->top, this->left, this->left + 0x67, 0);
+  screen_draw_hline(this->top + 0x12, this->left, this->left + 0x67, 0);
+  screen_draw_hline(this->top + 0x11, this->left, this->left + 0x67, 0);
+  if (this->value < 10) {
+    for (i = this->value; i < 10; i++) {
+      cpputils_fill_rect(this->left + i * 10, this->top, this->left + 9 + i * 10, this->top + 15, 0);
+      cpputils_fill_rect(this->left + 1 + i * 10, this->top, this->left + 8 + i * 10, this->top + 14, 0x84);
     }
   }
-  if (gauge->marker != 0) {
-    screen_draw_vline(gauge->left + gauge->marker * 10, gauge->top, gauge->top + 0x11, 0xad);
-    screen_draw_vline(gauge->left - 9 + gauge->marker * 10, gauge->top, gauge->top + 0x11, 0xad);
-    screen_draw_hline(gauge->top, gauge->left - 9 + gauge->marker * 10, gauge->left + gauge->marker * 10, 0xad);
-    screen_draw_hline(gauge->top + 0x11, gauge->left - 9 + gauge->marker * 10, gauge->left + gauge->marker * 10, 0xad);
+  if (this->marker != 0) {
+    screen_draw_vline(this->left + this->marker * 10, this->top, this->top + 0x11, 0xad);
+    screen_draw_vline(this->left - 9 + this->marker * 10, this->top, this->top + 0x11, 0xad);
+    screen_draw_hline(this->top, this->left - 9 + this->marker * 10, this->left + this->marker * 10, 0xad);
+    screen_draw_hline(this->top + 0x11, this->left - 9 + this->marker * 10, this->left + this->marker * 10, 0xad);
   }
 }
 
 /** @brief Draws a gauge of ten wide boxes (GAUGE_WIDE): those past the marker are greyed, those up to the value framed.
  *  @note DOS VA 0x31c7e, 444 bytes. */
-void gauge_draw_wide(Gauge *gauge)
+void Gauge::draw_wide()
 {
   unsigned i;
 
-  if (gauge->marker > 10) {
-    gauge->marker = 10;
+  if (this->marker > 10) {
+    this->marker = 10;
   }
-  if (gauge->marker < 0) {
-    gauge->marker = 0;
+  if (this->marker < 0) {
+    this->marker = 0;
   }
-  if (gauge->value > 10) {
-    gauge->value = 10;
+  if (this->value > 10) {
+    this->value = 10;
   }
-  if (gauge->value < 0) {
-    gauge->value = 0;
+  if (this->value < 0) {
+    this->value = 0;
   }
-  if (gauge->image != 0) {
-    screen_draw_transparent(gauge->left, gauge->top, gauge->image);
+  if (this->image != 0) {
+    screen_draw_transparent(this->left, this->top, this->image);
   }
-  for (i = gauge->marker; i < 10; i++) {
-    cpputils_fill_rect(gauge->left + 2 + i * 12, gauge->top + 2, gauge->left + 10 + i * 12, gauge->top + 0x14, 0x82);
+  for (i = this->marker; i < 10; i++) {
+    cpputils_fill_rect(this->left + 2 + i * 12, this->top + 2, this->left + 10 + i * 12, this->top + 0x14, 0x82);
   }
-  if (gauge->value != 0) {
-    for (i = 0; i < gauge->value; i++) {
-      screen_draw_vline(gauge->left + i * 12, gauge->top + 1, gauge->top + 0x16, 0xaf);
-      screen_draw_vline(gauge->left + (i + 1) * 12, gauge->top + 1, gauge->top + 0x16, 0xaf);
-      screen_draw_hline(gauge->top + 1, gauge->left + i * 12, gauge->left + (i + 1) * 12, 0xaf);
-      screen_draw_hline(gauge->top + 0x16, gauge->left + i * 12, gauge->left + (i + 1) * 12, 0xaf);
+  if (this->value != 0) {
+    for (i = 0; i < this->value; i++) {
+      screen_draw_vline(this->left + i * 12, this->top + 1, this->top + 0x16, 0xaf);
+      screen_draw_vline(this->left + (i + 1) * 12, this->top + 1, this->top + 0x16, 0xaf);
+      screen_draw_hline(this->top + 1, this->left + i * 12, this->left + (i + 1) * 12, 0xaf);
+      screen_draw_hline(this->top + 0x16, this->left + i * 12, this->left + (i + 1) * 12, 0xaf);
     }
   }
 }
 
 /** @brief Draws a gauge of ten boxes (GAUGE_TEN) over its image: the boxes past the value are greyed, the marker's box framed.
  *  @note DOS VA 0x31e3a, 569 bytes. */
-void gauge_draw_ten(Gauge *gauge)
+void Gauge::draw_ten()
 {
   unsigned i;
 
-  if (gauge->marker > 10) {
-    gauge->marker = 10;
+  if (this->marker > 10) {
+    this->marker = 10;
   }
-  if (gauge->marker < 0) {
-    gauge->marker = 0;
+  if (this->marker < 0) {
+    this->marker = 0;
   }
-  if (gauge->value > 10) {
-    gauge->value = 10;
+  if (this->value > 10) {
+    this->value = 10;
   }
-  if (gauge->value < 0) {
-    gauge->value = 0;
+  if (this->value < 0) {
+    this->value = 0;
   }
-  if (gauge->image != 0) {
-    screen_draw_transparent(gauge->left, gauge->top, gauge->image);
+  if (this->image != 0) {
+    screen_draw_transparent(this->left, this->top, this->image);
   }
-  for (i = gauge->value; i < 10; i++) {
-    cpputils_fill_rect(gauge->left + 1 + i * 10, gauge->top + 1, gauge->left + 9 + i * 10, gauge->top + 0x11, 0x84);
-    cpputils_fill_rect(gauge->left + 2 + i * 10, gauge->top + 2, gauge->left + 8 + i * 10, gauge->top + 0x10, 0x87);
-    cpputils_fill_rect(gauge->left + 3 + i * 10, gauge->top + 3, gauge->left + 7 + i * 10, gauge->top + 0xf, 0x85);
+  for (i = this->value; i < 10; i++) {
+    cpputils_fill_rect(this->left + 1 + i * 10, this->top + 1, this->left + 9 + i * 10, this->top + 0x11, 0x84);
+    cpputils_fill_rect(this->left + 2 + i * 10, this->top + 2, this->left + 8 + i * 10, this->top + 0x10, 0x87);
+    cpputils_fill_rect(this->left + 3 + i * 10, this->top + 3, this->left + 7 + i * 10, this->top + 0xf, 0x85);
   }
-  if (gauge->marker != gauge->value && gauge->marker > 0) {
-    i = gauge->marker - 1;
-    screen_draw_vline(gauge->left + i * 10, gauge->top + 1, gauge->top + 0x11, 0xad);
-    screen_draw_vline(gauge->left + (i + 1) * 10, gauge->top + 1, gauge->top + 0x11, 0xad);
-    screen_draw_hline(gauge->top + 1, gauge->left + i * 10, gauge->left + (i + 1) * 10, 0xad);
-    screen_draw_hline(gauge->top + 0x12, gauge->left + i * 10, gauge->left + (i + 1) * 10, 0xad);
+  if (this->marker != this->value && this->marker > 0) {
+    i = this->marker - 1;
+    screen_draw_vline(this->left + i * 10, this->top + 1, this->top + 0x11, 0xad);
+    screen_draw_vline(this->left + (i + 1) * 10, this->top + 1, this->top + 0x11, 0xad);
+    screen_draw_hline(this->top + 1, this->left + i * 10, this->left + (i + 1) * 10, 0xad);
+    screen_draw_hline(this->top + 0x12, this->left + i * 10, this->left + (i + 1) * 10, 0xad);
   }
 }
 
 /** @brief Draws a per cent gauge of twenty segments (GAUGE_SEGMENTS): the value behind, the marker's segments in front.
  *  @note DOS VA 0x32116, 374 bytes. */
-void gauge_draw_segments(Gauge *gauge)
+void Gauge::draw_segments()
 {
   unsigned i;
   int count;
 
-  cpputils_fill_rect(gauge->left, gauge->top, gauge->left + 0x79, gauge->top + 0x13, 0);
-  if (gauge->value != 0) {
-    count = gauge->value / 5;
+  cpputils_fill_rect(this->left, this->top, this->left + 0x79, this->top + 0x13, 0);
+  if (this->value != 0) {
+    count = this->value / 5;
     for (i = 0; i < count; i++) {
-      cpputils_fill_rect(gauge->left + i * 6, gauge->top, gauge->left + 6 + i * 6, gauge->top + 0x11, 0xaf);
+      cpputils_fill_rect(this->left + i * 6, this->top, this->left + 6 + i * 6, this->top + 0x11, 0xaf);
     }
   }
-  count = gauge->marker / 5;
+  count = this->marker / 5;
   for (i = 0; i < count; i++) {
-    cpputils_fill_rect(gauge->left + 1 + i * 6, gauge->top + 1, gauge->left + 5 + i * 6, gauge->top + 0x10, 0xad);
+    cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, 0xad);
   }
   if (count < 20) {
     for (i = count; i < 20; i++) {
-      cpputils_fill_rect(gauge->left + 1 + i * 6, gauge->top + 1, gauge->left + 5 + i * 6, gauge->top + 0x10, 0x84);
+      cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, 0x84);
     }
   }
 }
@@ -999,7 +994,7 @@ void gauge_draw_segments(Gauge *gauge)
 /** @brief Draws a gauge in the style its flags ask for.  The plain one is a 120 pixel per cent bar with a pointer at the marker,
  *         and under it, with GAUGE_TARGET, a second bar for its target.
  *  @note DOS VA 0x3228c, 1520 bytes. */
-void gauge_draw(Gauge *gauge)
+void Gauge::draw()
 {
   unsigned i;
   unsigned end;
@@ -1008,97 +1003,97 @@ void gauge_draw(Gauge *gauge)
   float length;
   EngineeringUnit *target;
 
-  if (gauge->value > 100) {
-    gauge->value = 100;
+  if (this->value > 100) {
+    this->value = 100;
   }
-  if (gauge->value < 0) {
-    gauge->value = 0;
+  if (this->value < 0) {
+    this->value = 0;
   }
-  if (gauge->marker > 100) {
-    gauge->marker = 100;
+  if (this->marker > 100) {
+    this->marker = 100;
   }
-  if (gauge->marker < 0) {
-    gauge->marker = 0;
+  if (this->marker < 0) {
+    this->marker = 0;
   }
-  if (gauge->flags & GAUGE_SEGMENTS) {
-    gauge_draw_segments(gauge);
-    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x77, gauge->top + 0x13);
+  if (this->flags & GAUGE_SEGMENTS) {
+    this->draw_segments();
+    screen_mark_dirty(this->left, this->top, this->left + 0x77, this->top + 0x13);
   }
-  else if (gauge->flags & GAUGE_WIDE) {
-    gauge_draw_wide(gauge);
-    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x7d, gauge->top + 0x19);
+  else if (this->flags & GAUGE_WIDE) {
+    this->draw_wide();
+    screen_mark_dirty(this->left, this->top, this->left + 0x7d, this->top + 0x19);
   }
-  else if (gauge->flags & GAUGE_TEN) {
-    gauge_draw_ten(gauge);
-    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x65, gauge->top + 0x13);
+  else if (this->flags & GAUGE_TEN) {
+    this->draw_ten();
+    screen_mark_dirty(this->left, this->top, this->left + 0x65, this->top + 0x13);
   }
   else {
-    screen_draw_vline(gauge->left - 4, gauge->top, gauge->top + 15, 0xad);
-    screen_draw_vline(gauge->left - 3, gauge->top, gauge->top + 15, 0xad);
-    if (gauge->flags & GAUGE_ICONS) {
-      gauge_draw_icons(gauge);
-      screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x6c, gauge->top + 0x13);
+    screen_draw_vline(this->left - 4, this->top, this->top + 15, 0xad);
+    screen_draw_vline(this->left - 3, this->top, this->top + 15, 0xad);
+    if (this->flags & GAUGE_ICONS) {
+      this->draw_icons();
+      screen_mark_dirty(this->left, this->top, this->left + 0x6c, this->top + 0x13);
     }
     else {
-      screen_draw_transparent(gauge->left, gauge->top, gauge->image);
-      full = gauge->value / 5;
-      rest = gauge->value % 5;
+      screen_draw_transparent(this->left, this->top, this->image);
+      full = this->value / 5;
+      rest = this->value % 5;
       if (full < 20) {
         for (i = full + 1; i < 20; i++) {
-          cpputils_fill_rect(gauge->left + i * 6, gauge->top, gauge->left + 4 + i * 6, gauge->top + 15, 0x84);
+          cpputils_fill_rect(this->left + i * 6, this->top, this->left + 4 + i * 6, this->top + 15, 0x84);
         }
         if (rest >= 0) {
           for (i = rest; i < 5; i++) {
-            screen_draw_vline(gauge->left + full * 6 + i, gauge->top, gauge->top + 15, 0x84);
+            screen_draw_vline(this->left + full * 6 + i, this->top, this->top + 15, 0x84);
           }
         }
       }
-      if (gauge->value == 0) {
-        screen_draw_vline(gauge->left - 2, gauge->top, gauge->top + 15, 0);
-        screen_draw_vline(gauge->left - 1, gauge->top, gauge->top + 15, 0);
+      if (this->value == 0) {
+        screen_draw_vline(this->left - 2, this->top, this->top + 15, 0);
+        screen_draw_vline(this->left - 1, this->top, this->top + 15, 0);
       }
-      if (gauge->marker != 0) {
-        length = gauge->marker / 100.0;
+      if (this->marker != 0) {
+        length = this->marker / 100.0;
         length = length * 118.0;
-        end = (int)length + gauge->left;
-        if (end > gauge->left) {
+        end = (int)length + this->left;
+        if (end > this->left) {
           for (i = 0; i < 7; i++) {
-            screen_draw_hline(gauge->top + i, gauge->left - 2, end, 0xad);
+            screen_draw_hline(this->top + i, this->left - 2, end, 0xad);
           }
-          if (gauge->left + 4 <= end) {
-            screen_draw_hline(gauge->top + 6, gauge->left - 2, end - 5, 0xa9);
+          if (this->left + 4 <= end) {
+            screen_draw_hline(this->top + 6, this->left - 2, end - 5, 0xa9);
           }
-          if (gauge->left + 3 < end) {
-            screen_draw_hline(gauge->top + 6, end - 4, end, 0xad);
+          if (this->left + 3 < end) {
+            screen_draw_hline(this->top + 6, end - 4, end, 0xad);
           }
-          if (gauge->left + 2 < end) {
-            screen_draw_hline(gauge->top + 7, end - 3, end, 0xad);
+          if (this->left + 2 < end) {
+            screen_draw_hline(this->top + 7, end - 3, end, 0xad);
           }
-          if (gauge->left + 1 < end) {
-            screen_draw_hline(gauge->top + 8, end - 2, end, 0xad);
+          if (this->left + 1 < end) {
+            screen_draw_hline(this->top + 8, end - 2, end, 0xad);
           }
-          if (end > gauge->left) {
-            screen_draw_hline(gauge->top + 9, end - 1, end, 0xad);
+          if (end > this->left) {
+            screen_draw_hline(this->top + 9, end - 1, end, 0xad);
           }
         }
-        screen_draw_vline(end, gauge->top, gauge->top + 10, 0xae);
+        screen_draw_vline(end, this->top, this->top + 10, 0xae);
       }
-      if (gauge->flags & GAUGE_TARGET) if (gauge->unit != 0) {
-        target = gauge->unit;
-        cpputils_fill_rect(gauge->left, gauge->top + 0x13, gauge->left + 4, gauge->top + 0x17, 0xd);
+      if (this->flags & GAUGE_TARGET) if (this->unit != 0) {
+        target = this->unit;
+        cpputils_fill_rect(this->left, this->top + 0x13, this->left + 4, this->top + 0x17, 0xd);
         end = target->stability / 5;
         if (end < 1) {
           end = 1;
         }
         for (i = 1; i <= end; i++) {
-          cpputils_fill_rect(gauge->left + i * 6, gauge->top + 0x13, gauge->left + 4 + i * 6, gauge->top + 0x17, 0x23);
+          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, 0x23);
         }
         for (i = end; i < 20; i++) {
-          cpputils_fill_rect(gauge->left + i * 6, gauge->top + 0x13, gauge->left + 4 + i * 6, gauge->top + 0x17, 0x10);
+          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, 0x10);
         }
-        screen_mark_dirty(gauge->left, gauge->top + 0x13, gauge->left + 0x77, gauge->top + 0x1a);
+        screen_mark_dirty(this->left, this->top + 0x13, this->left + 0x77, this->top + 0x1a);
       }
-      screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x77, gauge->top + 0x11);
+      screen_mark_dirty(this->left, this->top, this->left + 0x77, this->top + 0x11);
     }
   }
 }

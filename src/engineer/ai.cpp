@@ -120,27 +120,27 @@ extern "C" void vec_mul_matrix(float *out, float *v, float *m);
 byte ai_handle_pending_screen(void);
 
 /** @brief Works out a ship's condition; an enemy that cannot flee starts its self-destruct when it falls below 20%. */
-void ai_update_ship_condition(SHIPUNIT *units)
+void SHIPUNIT::update_condition()
 {
   CombatShip *ship;
   ShipReport *report;
   int health;
 
   char is_player = 0;
-  if (units != 0) {
-    report = &units->report;
-    if (units == g_player_systems) {
+  if (this != 0) {
+    report = &this->report;
+    if (this == g_player_systems) {
       is_player = 1;
     }
-    ship = units->ship;
+    ship = this->ship;
     if (ship == 0) {
       FATAL_ERROR("Entity pointer within system is null.", "..\\engineer\\ai.cpp", 0x1a2);
     }
     if (is_player) {
-      health = ship_status_report(units,1);
+      health = this->status_report(1);
     }
     else {
-      health = ai_enemy_condition(units);
+      health = this->enemy_condition();
     }
     if (!is_player && ship->max_speed == 0.0f) {
       if (health < 0x14 && ship->explode_tick == 0) {
@@ -159,7 +159,7 @@ void ai_update_ship_condition(SHIPUNIT *units)
 
 /** @brief Returns the condition of an enemy ship in percent.
  *  @note DOS VA 0x75c38, 294 bytes. */
-int ai_enemy_condition(SHIPUNIT *units)
+int SHIPUNIT::enemy_condition()
 {
   int shields;
   int weapons;
@@ -168,11 +168,11 @@ int ai_enemy_condition(SHIPUNIT *units)
   int health;
   CombatShip *ship;
 
-  ship = units->ship;
-  shields = damage_shield_power_percent(units);
-  weapons = damage_reactor_power_percent(units);
-  engines = other_ship_weapons_percent(units);
-  hull = other_ship_engines_percent(units);
+  ship = this->ship;
+  shields = this->shield_power_percent();
+  weapons = this->reactor_power_percent();
+  engines = this->other_weapons_percent();
+  hull = this->other_engines_percent();
   shields > 0 ? (ship->flag_bits.no_shields = 0, ship->flags) : (ship->flag_bits.no_shields = 1, ship->flags);
   engines > 0 ? (ship->flag_bits.no_engines = 0, ship->flags) : (ship->flag_bits.no_engines = 1, ship->flags);
   if (texture_ship_is_cloaked(ship)) {
@@ -229,14 +229,14 @@ extern ReadinessDisplayUpdate display_status_bands[]; /* DOS 0x1656a8 */
 /** Computes overall ship readiness and refreshes the damage and engineering display state.
  *  @note DOS VA 0x75d5e, 1250 bytes.
  */
-int ship_status_report(SHIPUNIT *systems, char update_display)
+int SHIPUNIT::status_report(char update_display)
 {
   ShipStatusFrame frame;
 
-  frame.dashboard = systems->units;
-  frame.subsystem_status = &systems->power;
-  frame.report = &systems->report;
-  frame.ship = systems->ship;
+  frame.dashboard = this->units;
+  frame.subsystem_status = &this->power;
+  frame.report = &this->report;
+  frame.ship = this->ship;
   frame.damage_percent = (int)((double)frame.report->damage /
                             frame.report->damage_capacity * readiness_percent);
   frame.power_percent = (int)((double)frame.report->power /
@@ -244,10 +244,10 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   frame.condition = 50 - (frame.damage_percent >> 1) + (frame.power_percent >> 1);
   frame.report->damage_percent = frame.damage_percent;
   frame.report->power_percent = frame.power_percent;
-  frame.shield = ship_shield_percent(systems);
-  frame.power = ship_power_percent(systems);
-  frame.weapon = ship_weapons_percent(systems);
-  frame.propulsion = ship_engines_percent(systems);
+  frame.shield = ship_shield_percent(this);
+  frame.power = ship_power_percent(this);
+  frame.weapon = ship_weapons_percent(this);
+  frame.propulsion = ship_engines_percent(this);
   if (frame.ship != 0) {
     if (frame.shield > 0) {
       frame.ship->flags &= ~0x200000;
@@ -1275,7 +1275,7 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
   {
     {
       if (!texture_ship_is_cloaked(t)) {
-        bits = anim_weakest_shield(t->systems);
+        bits = t->systems->weakest_shield();
         if (bits & 1) {
           v[0] = amount;
         }

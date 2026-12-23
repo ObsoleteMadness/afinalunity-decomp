@@ -136,7 +136,6 @@ extern "C" void lib3d_shutdown(void);
 extern "C" void palette_set(signed char *pal);
 void geoload_create_combat(void);
 void geoload_update_ship_map_cells(void);
-void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent);
 
 extern float g_world_units_per_cell; /**< DOS 0xfd0d3: world units per tactical-map cell */
 extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to choose resource suffixes. */
@@ -150,7 +149,7 @@ void geoload_load_shield_animation(CombatShip *ship,char *file_name)
   ship->shield_bubble->source = anim_load(file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
-    anim_decompress_frames(ship->shield_bubble->source,size_t("SHIELD"));
+    ship->shield_bubble->source->decompress_frames(size_t("SHIELD"));
     ship->shield_bubble->source->frame_delay = 0x48;
   }
   return;
@@ -162,7 +161,7 @@ void geoload_free_ship_animation(CombatShip *ship)
 
 {
   if (ship->shield_bubble->source != 0) {
-    anim_free(ship->shield_bubble->source);
+    ship->shield_bubble->source->free_frames();
   }
   return;
 }
@@ -579,7 +578,7 @@ void geoload_update_ship(CombatShip *ship)
       menu_update_pickup(ship);
     }
     if (ship->systems != 0) {
-      gl_update_ship_power(ship->systems);
+      ship->systems->update_power();
     }
     if (ship->explode_tick != 0) {
       fx_detonation_countdown(ship);
@@ -1120,7 +1119,7 @@ void geoload_load_combat_screen(int room_id)
                   break;
               }
               if (strength_scale != 100) {
-                gl_units_scale_power(entity->systems,0x100e,strength_scale);
+                entity->systems->scale_power(0x100e,strength_scale);
                 mono_print("Scaled ship system %d\n",strength_scale);
               }
             }

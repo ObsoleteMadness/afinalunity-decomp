@@ -132,6 +132,8 @@ public:
     void step_script();   /**< DOS 0x2619f: Runs a sprite's script to the next stop. */
     void update_object();   /**< DOS 0x24f2f: Gives the object of a sprite its position and size. */
     int get_frame();   /**< DOS 0x6a910: Returns the sprite's current animation frame (+0x90). */
+    short *get_frame_offset();   /**< DOS 0xabcc4: Returns the address of offset_x, offset_y. */
+    short *get_last_position();   /**< DOS 0xabce4: Returns the address of last_x, last_y. */
 };
 
 typedef char check_sizeof_Sprite[sizeof(Sprite) == 0xb8 ? 1 : -1];

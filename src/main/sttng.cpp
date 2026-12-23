@@ -22,6 +22,7 @@
 #include "protos_loose.h"
 #include "engineering_env.h"
 #include "space_env.h"
+#include "phaser_beam.h"
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
 extern int g_screen_double_flag;  /**< DOS 0x158398 */
@@ -39,7 +40,6 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
-extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
 extern FILE g_crt_stderr;  /**< DOS 0x168838 */
@@ -154,7 +154,7 @@ void startup_init(void)
   blit_set_transparent_color(0xd);
   astro_load_state();
   newwins_icon_map();
-  phasanim_load_impact_images((PhaserBeam *)&g_phaser_beam);
+  g_phaser_beam.load_impact_images();
   g_engineering_env = mech_engineering_create();
   if (g_engineering_env == 0) {
     FATAL_ERROR("Couldn\'t create engineering.", "..\\main\\sttng.cpp", 0x1a6);

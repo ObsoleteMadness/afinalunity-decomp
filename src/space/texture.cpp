@@ -1402,16 +1402,16 @@ void texture_avoid_collision(CombatShip *ship)
       if (frame.collision_radius > frame.separation) {
         scanner_add_message(ship->slot,"Collision Imminent");
         if (!!(texture_ship_is_cloaked(ship))) {
-          damage_apply_beam_hit(ship->systems,util_random_below(5),util_random_below(2000) + 2000);
+          ship->systems->apply_beam_hit(util_random_below(5),util_random_below(2000) + 2000);
         }
         else {
-          damage_apply_beam_hit(ship->systems,util_random_below(5),util_random_below(200) + 200);
+          ship->systems->apply_beam_hit(util_random_below(5),util_random_below(200) + 200);
         }
         if (!!texture_ship_is_cloaked(ship->target)) {
-          damage_apply_beam_hit(ship->target->systems,util_random_below(5),util_random_below(2000) + 2000);
+          ship->target->systems->apply_beam_hit(util_random_below(5),util_random_below(2000) + 2000);
         }
         else {
-          damage_apply_beam_hit(ship->target->systems,util_random_below(5),util_random_below(200) + 200);
+          ship->target->systems->apply_beam_hit(util_random_below(5),util_random_below(200) + 200);
         }
         if (frame.collision_radius > frame.separation * 2.0) {
           if (util_random_below(5) == 2) {

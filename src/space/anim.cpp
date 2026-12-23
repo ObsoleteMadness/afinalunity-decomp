@@ -136,7 +136,7 @@ void anim_alert_box_clicked(void);
 
 /** @brief Finds the weakest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x78046, 241 bytes. */
-int anim_weakest_shield(SHIPUNIT *ship_eng)
+int SHIPUNIT::weakest_shield()
 {
   EngineeringUnit *section;
   int idx;
@@ -145,12 +145,12 @@ int anim_weakest_shield(SHIPUNIT *ship_eng)
 
   min_power = 9999;
   best_idx = -1;
-  if (ship_eng == 0) {
+  if (this == 0) {
     return -1;
   }
-  if (ship_eng == g_player_systems) {
+  if (this == g_player_systems) {
     for (idx = 0; idx <= 7; idx++) {
-      section = &ship_eng->units[idx];
+      section = &this->units[idx];
       if (section->power < min_power) {
         min_power = section->power;
         best_idx = idx;
@@ -158,14 +158,14 @@ int anim_weakest_shield(SHIPUNIT *ship_eng)
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = &ship_eng->units[idx];
+      section = &this->units[idx];
       if (section->power < min_power) {
         min_power = section->power;
         best_idx = idx;
       }
     }
   }
-  mono_print("%s is targeting weak shield %s\n", ship_eng, ship_eng->units[best_idx].name);
+  mono_print("%s is targeting weak shield %s\n", this, this->units[best_idx].name);
   return best_idx;
 }
 
@@ -181,7 +181,7 @@ void anim_face_strongest_shield(CombatShip *ship)
   rot_cmd = ship->steering.axis;
   if (target != 0 && target->destroyed == 0 &&
       (((target->flags & 0x80) != 0) ? 1 : 0) == 0) {
-    shield_diff = anim_strongest_shield(ship->systems);
+    shield_diff = ship->systems->strongest_shield();
     shield_diff ^= texture_ship_side_of_point(ship, target->position);
     if ((shield_diff & 1) != 0) {
       rot_cmd[1] = 75.0f;
@@ -203,7 +203,7 @@ void anim_face_strongest_shield(CombatShip *ship)
 
 /** @brief Finds the strongest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x7821d, 256 bytes. */
-int anim_strongest_shield(SHIPUNIT *ship_eng)
+int SHIPUNIT::strongest_shield()
 {
   EngineeringUnit *section;
   int idx;
@@ -212,12 +212,12 @@ int anim_strongest_shield(SHIPUNIT *ship_eng)
 
   max_power = 0;
   best_idx = -1;
-  if (ship_eng == 0) {
+  if (this == 0) {
     return -1;
   }
-  if (ship_eng == g_player_systems) {
+  if (this == g_player_systems) {
     for (idx = 0; idx <= 7; idx++) {
-      section = &ship_eng->units[idx];
+      section = &this->units[idx];
       if (section->power > max_power) {
         max_power = section->power;
         best_idx = idx;
@@ -225,7 +225,7 @@ int anim_strongest_shield(SHIPUNIT *ship_eng)
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = &ship_eng->units[idx];
+      section = &this->units[idx];
       if (section->power > max_power) {
         max_power = section->power;
         best_idx = idx;
@@ -235,7 +235,7 @@ int anim_strongest_shield(SHIPUNIT *ship_eng)
   if (best_idx == -1) {
     return 0;
   }
-  mono_print("%s is projecting strong shield %s\n", ship_eng, ship_eng->units[best_idx].name);
+  mono_print("%s is projecting strong shield %s\n", this, this->units[best_idx].name);
   return best_idx;
 }
 
@@ -440,46 +440,46 @@ int anim_load_resource(char *file_name,int *out_size)
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
-bool anim_free(T3DANIM *anim)
+bool T3DANIM::free_frames()
 {
-  if (anim == (T3DANIM *)(int *)0 || anim->tag != 'SPRT') {
+  if (this == (T3DANIM *)(int *)0 || this->tag != 'SPRT') {
     FATAL_ERROR("Tried to delete a nonexistent Anim!\n", "..\\space\\anim.cpp", 0xbf);
     return 0;
   }
-  anim->tag = 0;
-  if (anim->data == 0) {
+  this->tag = 0;
+  if (this->data == 0) {
     FATAL_ERROR("Anim file buffer seems corrupt!\n", "..\\space\\anim.cpp", 199);
     return 0;
   }
-  resmgr_free(anim->data);
-  anim->data = 0;
-  mem_free(anim, "..\\space\\anim.cpp", 0xcf);
+  resmgr_free(this->data);
+  this->data = 0;
+  mem_free(this, "..\\space\\anim.cpp", 0xcf);
   return 1;
 }
 
 /** @brief Draws the current frame of a 3D animation at (x, y) and advances its frame counter on schedule.
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
-bool anim_draw_frame(T3DANIM *anim, int x, int y)
+bool T3DANIM::draw_frame(int x, int y)
 {
-  if (anim->tag != 'SPRT' || anim->frame_count < 1) {
+  if (this->tag != 'SPRT' || this->frame_count < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);
     return 0;
   }
-  if (anim->frame < 0 || anim->frame > anim->frame_count) {
-    anim->frame = 0;
+  if (this->frame < 0 || this->frame > this->frame_count) {
+    this->frame = 0;
   }
-  if (anim->packed) {
-    screen_draw_packed(x, y, anim->width, anim->height, anim->frames[anim->frame]);
+  if (this->packed) {
+    screen_draw_packed(x, y, this->width, this->height, this->frames[this->frame]);
   } else {
-    screen_draw_image(x, y, anim->frames[anim->frame]);
+    screen_draw_image(x, y, this->frames[this->frame]);
   }
-  screen_mark_dirty(x, y, x + anim->width, y + anim->height);
-  if (anim->next_tick + anim->frame_delay < g_game_clock) {
-    anim->frame++;
-    anim->next_tick = g_game_clock;
+  screen_mark_dirty(x, y, x + this->width, y + this->height);
+  if (this->next_tick + this->frame_delay < g_game_clock) {
+    this->frame++;
+    this->next_tick = g_game_clock;
   }
-  if (anim->frame >= anim->frame_count) {
-    anim->frame = 0;
+  if (this->frame >= this->frame_count) {
+    this->frame = 0;
     return 0;
   }
   return 1;
@@ -487,66 +487,66 @@ bool anim_draw_frame(T3DANIM *anim, int x, int y)
 
 /** @brief Resets a 3D animation back to frame 0.
  *  @note [asm] DOS VA 0x78bf0, 27 bytes. */
-void anim_reset(T3DANIM *anim)
+void T3DANIM::reset()
 {
-  anim->frame = 0;
+  this->frame = 0;
 }
 
 /** @brief Returns the frame data pointer for a given frame index, or NULL if out of range.
  *  @note [asm] DOS VA 0x78c0b, 63 bytes. */
-int anim_get_frame(T3DANIM *anim, int frame_idx)
+int T3DANIM::get_frame(int frame_idx)
 {
-  if (frame_idx < 0 || frame_idx >= anim->frame_count) {
+  if (frame_idx < 0 || frame_idx >= this->frame_count) {
     return 0;
   }
-  return (int)(anim->frames - 1)[frame_idx];
+  return (int)(this->frames - 1)[frame_idx];
 }
 
 /** @brief Decompresses all RLE frames of a 3D animation into a flat memory buffer.
  *  @note [asm] DOS VA 0x78c4a, 403 bytes. */
-void anim_decompress_frames(T3DANIM *anim, size_t tag)
+void T3DANIM::decompress_frames(size_t tag)
 {
   size_t total_bytes;
   ListNode *buffer;
   ListNode *cursor;
   int frame_idx;
 
-  if (anim->data != 0) {
-    if (anim->tag != 'SPRT') {
+  if (this->data != 0) {
+    if (this->tag != 'SPRT') {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x121);
-    } else if (!anim->packed) {
+    } else if (!this->packed) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation is already decompressed.\n", "..\\space\\anim.cpp", 0x127);
     } else {
-      total_bytes = (anim->width * anim->height + 0x10) * anim->frame_count + anim->frame_count * 4;
+      total_bytes = (this->width * this->height + 0x10) * this->frame_count + this->frame_count * 4;
       if (tag != 0) {
         buffer = (ListNode *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
       } else {
         buffer = (ListNode *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
       }
       cursor = buffer;
-      for (frame_idx = 0; frame_idx < anim->frame_count; frame_idx++) {
-        image_unpack(anim->width, anim->height, anim->frames[frame_idx], cursor);
-        anim->frames[frame_idx] = (unsigned int *)((char *)cursor + 4);
-        cursor = (ListNode *)((char *)cursor + anim->width * anim->height + 0x10);
+      for (frame_idx = 0; frame_idx < this->frame_count; frame_idx++) {
+        image_unpack(this->width, this->height, this->frames[frame_idx], cursor);
+        this->frames[frame_idx] = (unsigned int *)((char *)cursor + 4);
+        cursor = (ListNode *)((char *)cursor + this->width * this->height + 0x10);
       }
-      mem_free(anim->data, "..\\space\\anim.cpp", 0x13b);
-      anim->data = (int *)buffer;
-      anim->data_end = (unsigned int *)((char *)buffer + total_bytes);
-      anim->packed = 0;
+      mem_free(this->data, "..\\space\\anim.cpp", 0x13b);
+      this->data = (int *)buffer;
+      this->data_end = (unsigned int *)((char *)buffer + total_bytes);
+      this->packed = 0;
     }
   }
 }
 
 /** @brief Copies raw pixel data into a decompressed animation frame slot.
  *  @note [asm] DOS VA 0x78ddd, 163 bytes. */
-void anim_copy_frame(T3DANIM *anim, void *pixels, int frame_idx)
+void T3DANIM::copy_frame(void *pixels, int frame_idx)
 {
-  if (anim->tag != 'SPRT') {
+  if (this->tag != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x149);
-  } else if (!anim->packed) {
+  } else if (!this->packed) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation must be decompressed.\n", "..\\space\\anim.cpp", 0x14f);
-  } else if (frame_idx >= 0 && frame_idx < anim->frame_count) {
-    memcpy(anim->frames[frame_idx], pixels, anim->width * anim->height);
+  } else if (frame_idx >= 0 && frame_idx < this->frame_count) {
+    memcpy(this->frames[frame_idx], pixels, this->width * this->height);
   }
 }
 

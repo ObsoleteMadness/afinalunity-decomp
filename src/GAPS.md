@@ -9,6 +9,9 @@
   (`PLACEHOLDER_CTORS` in `tools/src/image_obj.py`).
 - `'\0'` and `0` compile differently in about 50 comparisons of a `char`: do not swap them without a byte check.
 - `energize_run_sprite_effect`: `delete beam->overlay` scores lower (0.69) than the explicit destructor call (0.717), so the call stays.
+- **Played in DOSBox** (full recompile of `17b6f5cd`): boot movies, menu, bridge, dialog choice, computer, star map (all three views and tabs), engineering, tactical in a
+  fight (phasers, sensors, damage, tactics), a hail, and an away room with a four-man crew: walking, scaling, the tricorder and its RESUME. The original was run through the same
+  opening fight as a control: the SENSORS range, heading and closure boxes start blank there too. Not played: the transporter effect, a beam-down, plotting and flying a course.
 - **When a type changes, check with `verify_trek.py`, not only that it compiles:** `*(int *)(i * 4 + p)` with `p` retyped to `int *` still compiles and is wrong.
 
 ## 2026-12-23, second round: the functions with the most differing bytes

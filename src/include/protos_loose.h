@@ -870,11 +870,14 @@ void critical_error_install(void);
 #ifndef NOPROTO_critical_error_remove
 void critical_error_remove(void);
 #endif
-#ifndef NOPROTO_movie_double_page_address
-void movie_double_page_address(...);
-#endif
 #ifndef NOPROTO_movie_double_present
 int movie_double_present(void);
+#endif
+#ifndef NOPROTO_diff_record_phaser
+void diff_record_phaser(Object *object);
+#endif
+#ifndef NOPROTO_movie_double_page_address
+void movie_double_page_address(void);
 #endif
 #ifndef NOPROTO_movie_double_init
 int movie_double_init(int bits_per_pixel, int top, int banks_per_window, void *frame);
@@ -1631,12 +1634,6 @@ void debug_save_alert_level(void);
 #ifndef NOPROTO_diff_add_object_to_screen
 dword diff_add_object_to_screen(int screen, int world);
 #endif
-#ifndef NOPROTO_diff_apply_core
-void diff_apply_core(...);
-#endif
-#ifndef NOPROTO_diff_apply_phaser
-void diff_apply_phaser(...);
-#endif
 #ifndef NOPROTO_diff_apply_screen
 void diff_apply_screen(Object *object);
 #endif
@@ -1664,15 +1661,6 @@ bool diff_object_has_any(int object_id);
 #ifndef NOPROTO_diff_random
 unsigned short diff_random(unsigned short range);
 #endif
-#ifndef NOPROTO_diff_read_lists
-void diff_read_lists(...);
-#endif
-#ifndef NOPROTO_diff_record_core
-void diff_record_core(...);
-#endif
-#ifndef NOPROTO_diff_record_phaser
-void diff_record_phaser(...);
-#endif
 #ifndef NOPROTO_diff_record_screen_move
 void diff_record_screen_move(Object *object, int screen);
 #endif
@@ -1688,9 +1676,6 @@ void diff_save(FILE *file);
 #ifndef NOPROTO_diff_unload_before_load
 void diff_unload_before_load(void);
 #endif
-#ifndef NOPROTO_diff_update_core
-void diff_update_core(...);
-#endif
 #ifndef NOPROTO_diff_write_chain
 void diff_write_chain(const Object *object, CoreDiff *record);
 #endif
@@ -1702,9 +1687,6 @@ void diff_write_lists(FILE *file);
 #endif
 #ifndef NOPROTO_readbyte
 int readbyte(void);
-#endif
-#ifndef NOPROTO_flush
-int flush(...);
 #endif
 #ifndef NOPROTO_encountr_schedule_route_triggers
 struct AstroPoint;
@@ -1809,9 +1791,6 @@ void fvf_audio_retry(void);
 #endif
 #ifndef NOPROTO_fvf_audio_create_ring
 int fvf_audio_create_ring(void);
-#endif
-#ifndef NOPROTO_fvf_audio_set_sample
-void fvf_audio_set_sample(...);
 #endif
 #ifndef NOPROTO_fvf_audio_open
 void fvf_audio_open(void);
@@ -2281,9 +2260,6 @@ ConvR *loader_read_conversation(ConversationRecord *record);
 #ifndef NOPROTO_loader_read_descriptions
 Desc *loader_read_descriptions(char *record);
 #endif
-#ifndef NOPROTO_loader_read_entry
-void loader_read_entry(...);
-#endif
 #ifndef NOPROTO_loader_read_entry_list
 void *loader_read_entry_list(char **cursor);
 #endif
@@ -2502,9 +2478,6 @@ bool movie_play_cinematic_sequence(int filename);
 #endif
 #ifndef NOPROTO_newwins_free_images
 void newwins_free_images(void);
-#endif
-#ifndef NOPROTO_newwins_dispatch
-int newwins_dispatch(...);
 #endif
 #ifndef NOPROTO_newwins_window_init
 int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
@@ -3197,9 +3170,6 @@ int sounds_fill_playback_buffer(DosSample *sample);
 #endif
 #ifndef NOPROTO_sounds_start_stream
 void sounds_start_stream(DosSample *sample, char state);
-#endif
-#ifndef NOPROTO_sounds_stream_callback
-void sounds_stream_callback(...);
 #endif
 #ifndef NOPROTO_sounds_lock_timer
 void sounds_lock_timer(void);
@@ -4400,9 +4370,6 @@ ZipEntry *zip_find(ZipDir *z, char *name);
 void zip_set_path(ZipDir *z, char *path);
 #endif
 /* tools/re/labels.txt name of zip_add_entry */
-#ifndef NOPROTO_zip_add_entry
-int zip_add_entry(...);
-#endif
 /* tools/re/labels.txt name of zip_add_file */
 #ifndef NOPROTO_zip_add_file
 int zip_add_file(...);
@@ -4433,9 +4400,6 @@ uint zip_fread(...);
 /* tools/re/labels.txt name of inflate */
 /* tools/re/labels.txt name of inflate_free */
 /* tools/re/labels.txt name of memset */
-#ifndef NOPROTO_huft_build
-int huft_build(...);
-#endif
 /* tools/re/labels.txt name of memset */
 #ifndef NOPROTO_universe_system_text
 void universe_system_text(int system,int unused_arg,int width,int font, int text_arg);

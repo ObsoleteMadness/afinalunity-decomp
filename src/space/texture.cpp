@@ -222,11 +222,6 @@ extern int g_flight_yaw_release_time;  /**< DOS 0x2112b8 */
 /** Flight key state flag D. [inf] (DOS 0x2112c0) */
 extern int g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 
-/** Runtime helper (float compare/convert) called by texture_update_ship_motion/8c405. [inf] (DOS 0xbb658) */
-#define texture_motion_helper_a vec_to_renderer
-
-/** Second runtime helper called by texture_update_ship_motion/8c405. [inf] (DOS 0xbb69c) */
-#define texture_motion_helper_b object_set_angles
 }
 
 bool exit_esc_menu(void);
@@ -1720,8 +1715,6 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
 
 
 
-int texture_motion_helper_a(...);
-int texture_motion_helper_b(...);
 /** @brief Syncs a ship's position and Euler angles into its 3D render object.
  *  @note [asm] DOS VA 0x8c405, 86 bytes. */
 void texture_sync_ship_model(int ship)
@@ -1729,8 +1722,8 @@ void texture_sync_ship_model(int ship)
   int motion;
 
   motion = ship + 300;
-  texture_motion_helper_a(*(int *)(ship + 0xc4), motion);
-  texture_motion_helper_b(*(int *)(ship + 0xc4), *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
+  vec_to_renderer(*(float **)(ship + 0xc4), (float *)motion);
+  object_set_angles(*(Object3D **)(ship + 0xc4), *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
 }
 
 /** @brief Moves a billboard by its velocity.
@@ -1741,7 +1734,7 @@ void texture_move_billboard(ShipBillboard *board)
   board->position[0] = board->velocity[0] + board->position[0];
   board->position[1] = board->velocity[1] + board->position[1];
   board->position[2] = board->velocity[2] + board->position[2];
-  vec_to_renderer(board->object,board->position);
+  vec_to_renderer((float *)board->object,board->position);
   return;
 }
 

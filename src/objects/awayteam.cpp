@@ -1328,7 +1328,7 @@ void awayteam_update_crew(void)
             person->state = 1;
             continue;
           }
-          diff_record_phaser(person);
+          ((Object *)person)->diff_record_phaser();
         }
       }
       entry = entry->next;

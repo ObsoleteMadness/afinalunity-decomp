@@ -827,7 +827,7 @@ void converse_free_situation(Conversation *conv)
 
 /** @brief Loads a situation if needed, runs the conversation from it until it ends (when @p record is set), then unloads it.
  *  @note [asm] DOS 0x9ccb4, Mac 0x15e5ac.  With @p record clear it only makes sure the states are loaded. */
-int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first)
+int converse_open_situation(Conversation *conv, int situation, void *speaker, char run, int *first)
 {
     int loaded;
     int start;
@@ -848,7 +848,7 @@ int converse_open_situation(Conversation *conv, int situation, int speaker, char
         loaded = 1;
     }
     while (run) {
-        situation = converse_run_situation(&conv, situation, speaker, first);
+        situation = converse_run_situation(&conv, situation, (int)speaker, first);
         if (situation < 0)
             run = 0;
     }
@@ -898,7 +898,7 @@ void converse_replay_close()
         while ((node = lists_nth(g_replay_list, 9)) != 0) {
             oldest = node->data;
             g_replay_list = lists_remove(g_replay_list, oldest);
-            mem_free(oldest, CONVERSE_FILE, 0x3ef);
+            mem_free(oldest, (char *)CONVERSE_FILE, 0x3ef);
         }
         g_replay_list = lists_push_front(g_replay_list, g_replay_record);
         g_replay_record = 0;
@@ -988,13 +988,13 @@ Conversation *converse_run(int world, int conversation, int situation, void *spe
         conv = &g_conversations[i];
         CONV_LINK(conv, situation);
     }
-    converse_open_situation(conv, situation, (int)speaker, record, &first);
+    converse_open_situation(conv, situation, (void *)speaker, record, &first);
     g_converse_active = was_active;
     *ran = 1;
     if (record) {
         if (g_converse_active == 0) {
             if (g_replay_used == 4) {
-                mem_free(g_replay_record, CONVERSE_FILE, 0x45a);
+                mem_free(g_replay_record, (char *)CONVERSE_FILE, 0x45a);
                 g_replay_record = 0;
                 *ran = 0;
             } else {
@@ -1181,17 +1181,17 @@ int saveio_conversations(FILE *file, int mode)
         if (fgetc(file))
             return -1;
         if (g_response_states != 0)
-            mem_free(g_response_states, CONVERSE_FILE, 0x52e);
+            mem_free(g_response_states, (char *)CONVERSE_FILE, 0x52e);
         g_response_states = 0;
         g_state_capacity = 0;
         g_state_count = 0;
         if (g_situations != 0)
-            mem_free(g_situations, CONVERSE_FILE, 0x534);
+            mem_free(g_situations, (char *)CONVERSE_FILE, 0x534);
         g_situations = 0;
         g_situation_capacity = 0;
         g_situation_count = 0;
         if (g_conversations != 0)
-            mem_free(g_conversations, CONVERSE_FILE, 0x53a);
+            mem_free(g_conversations, (char *)CONVERSE_FILE, 0x53a);
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;

@@ -490,10 +490,10 @@ void awaycurs_free_cursors(void)
 
 {
   if (g_cursor_bitmaps != 0) {
-    mem_free(g_cursor_bitmaps,(int)("..\\objects\\awaycurs.cpp"),0xae);
+    mem_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
     g_cursor_bitmaps = 0;
     if (g_cursor_installed != 0) {
-      mem_free(g_cursor_installed,(int)("..\\objects\\awaycurs.cpp"),0xb3);
+      mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
       g_cursor_installed = 0;
     }
     awaycurs_set_cursor((int *)&g_cursor_cur_width);
@@ -613,7 +613,7 @@ void awaycurs_install_cursor(int sprite,int locked_item)
         *(int *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
     }
-    mem_free(g_cursor_installed,(int)("..\\objects\\awaycurs.cpp"),0x12e);
+    mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
     g_cursor_installed = 0;
   }
   g_away_locked_cursor = locked_item;
@@ -1411,7 +1411,7 @@ void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,
 }
 
 /** Evaluate the region's depth plane at the sprite's position. DOS 0x3f888 [asm]. */
-int awaycurs_region_depth(int coordinates, int count, int x, int y)
+int awaycurs_region_depth(void *coordinates, int count, int x, int y)
 {
   int i;
   RoomPlane plane;
@@ -1428,8 +1428,8 @@ int awaycurs_region_depth(int coordinates, int count, int x, int y)
   sum.y = 0;
   sum.z = 0;
   for (i = 0; i < count; ++i) {
-    a = (RoomCorner *)(coordinates + i * 0xc);
-    b = (RoomCorner *)(coordinates + (i + 1) % count * 0xc);
+    a = (RoomCorner *)((int)coordinates + i * 0xc);
+    b = (RoomCorner *)((int)coordinates + (i + 1) % count * 0xc);
     normal.x += (a->y - b->y) * (a->z + b->z);
     normal.y += (a->z - b->z) * (a->x + b->x);
     normal.z += (a->x - b->x) * (a->y + b->y);
@@ -1483,7 +1483,7 @@ int awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *sca
         corners[i].y = region->outline->corners[i][1];
         corners[i].z = region->outline->corners[i][2];
       }
-      depth = awaycurs_region_depth((int)corners,region->outline->count,x,y);
+      depth = awaycurs_region_depth((void *)corners,region->outline->count,x,y);
       if (depth > 300) {
         depth = 0x100;
       }

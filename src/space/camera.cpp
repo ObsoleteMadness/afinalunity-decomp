@@ -339,10 +339,10 @@ void camera_free(void)
 
 {
   if (g_camera_shots != 0) {
-    mem_free(g_camera_shots,(int)("..\\space\\camera.cpp"),0x14e);
+    mem_free(g_camera_shots,"..\\space\\camera.cpp",0x14e);
     g_camera_shots = 0;
     if (g_camera != 0x0) {
-      mem_free((int)g_camera,(int)("..\\space\\camera.cpp"),0x154);
+      mem_free((int)g_camera,"..\\space\\camera.cpp",0x154);
       g_camera = 0x0;
     }
   }

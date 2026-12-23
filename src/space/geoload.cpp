@@ -132,7 +132,7 @@ extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to ch
 void geoload_load_shield_animation(CombatShip *ship,char *file_name)
 
 {
-  ship->shield_bubble->source = anim_load((int)file_name);
+  ship->shield_bubble->source = anim_load((char *)file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
     anim_decompress_frames((int *)ship->shield_bubble->source,size_t("SHIELD"));
@@ -508,7 +508,7 @@ void geoload_remove_ship(CombatShip *ship)
       else {
         mono_print("Instance skipped.\n");
       }
-      mem_free((int)ship->model->lods,(int)("..\\space\\geoload.cpp"),0x34b);
+      mem_free((int)ship->model->lods,"..\\space\\geoload.cpp",0x34b);
       if (g_combat_state->ship_count <= 1) {
         g_combat_state->target = 0;
         g_space_resume_requested = 0;
@@ -527,7 +527,7 @@ void geoload_remove_ship(CombatShip *ship)
           *((char *)&g_geoload_flag_block + 3) = 0;
         }
       }
-      mem_free((int)ship,(int)("..\\space\\geoload.cpp"),0x365);
+      mem_free((int)ship,"..\\space\\geoload.cpp",0x365);
     }
   }
 }
@@ -781,7 +781,7 @@ ShipBillboard *geoload_base_name(char *name)
   *(int *)((char *)board + 0xb0) = (int)board + 0x34;
   model = (int *)(model_load((char *)model_file));
   if (model == 0x0) {
-    mem_free((int)board,(int)("..\\space\\geoload.cpp"),0x494);
+    mem_free((int)board,"..\\space\\geoload.cpp",0x494);
     lib3d_shutdown();
     mono_print("%s\n","Can not load object file!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x496);
@@ -823,8 +823,8 @@ void geoload_free_billboard(ShipBillboard *billboard,int keep_geometry)
       model_release(billboard->object->lods->model);
     }
     --g_billboard_count;
-    mem_free((int)billboard->object->lods,(int)("..\\space\\geoload.cpp"),0x4d5);
-    mem_free((int)billboard,(int)("..\\space\\geoload.cpp"),0x4d6);
+    mem_free((int)billboard->object->lods,"..\\space\\geoload.cpp",0x4d5);
+    mem_free((int)billboard,"..\\space\\geoload.cpp",0x4d6);
   }
   return;
 }
@@ -835,7 +835,7 @@ void geoload_create_combat(void)
 {
   
   if (g_combat_state != 0x0) {
-    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),0x4e9);
+    mem_free((int)g_combat_state,"..\\space\\geoload.cpp",0x4e9);
   }
   g_combat_state = (Combat *)(mem_alloc(0x40,"combat","..\\space\\geoload.cpp",0x4eb));
   if (g_combat_state == 0x0) {
@@ -868,7 +868,7 @@ void geoload_free_combat(void)
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     lists_free(g_geoload_sprites, (ListRelease)mem_free);
     g_geoload_sprites = 0x0;
-    mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),0x50b);
+    mem_free((int)g_combat_state,"..\\space\\geoload.cpp",0x50b);
     g_combat_state = 0x0;
     (*((char *)&g_geoload_flag_block + 3)) = 0;
   }

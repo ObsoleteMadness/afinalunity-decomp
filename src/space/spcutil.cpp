@@ -864,7 +864,7 @@ void spcutil_load_bitmaps(void)
 void spcutil_free_bitmaps(void)
 {
   if (g_space_env->art != 0) {
-    mem_free((int)g_space_env->art,(int)("..\\space\\spcutil.cpp"),0x556);
+    mem_free((int)g_space_env->art,"..\\space\\spcutil.cpp",0x556);
   }
   g_space_env->art = 0;
   if (g_space_mrg != 0) {

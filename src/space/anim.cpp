@@ -360,7 +360,7 @@ void anim_tactical_ai_disable(void)
 }
 
 /** @brief Loads and parses an animation (SPRT) file. */
-T3DANIM * anim_load(int file_name)
+T3DANIM * anim_load(char *file_name)
 
 {
   T3DANIM *self;
@@ -465,7 +465,7 @@ bool anim_free(T3DANIM *anim)
   }
   resmgr_free((ListNode *)anim->data);
   anim->data = 0;
-  mem_free((int)anim, (int)("..\\space\\anim.cpp"), 0xcf);
+  mem_free((int)anim, "..\\space\\anim.cpp", 0xcf);
   return 1;
 }
 
@@ -541,7 +541,7 @@ void anim_decompress_frames(int *anim, size_t tag)
         anim[frame_idx + 7] = (int)((char *)cursor + 4);
         cursor = (ListNode *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
-      mem_free(anim[0x1f], (int)("..\\space\\anim.cpp"), 0x13b);
+      mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
       anim[0x1f] = (int)buffer;
       anim[0x20] = (int)((char *)buffer + total_bytes);
       *(byte *)(anim + 0x21) = 0;

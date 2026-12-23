@@ -319,7 +319,7 @@ void computer_record_indexed_reading(int computer,int script_index)
   
   reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
   reading_sprite = computer_record_reading((Computer *)computer,reading_id);
-  mem_free((int)reading_sprite,(int)("..\\astro\\computer.cpp"),0x67f);
+  mem_free((int)reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
 
 /** @brief Frees the selection sound loaded by computer_load_sounds.

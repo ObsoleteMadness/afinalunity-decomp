@@ -649,7 +649,7 @@ bool space_environment_destroy(void)
     space_combat_close();
   }
   *(byte *)((*(int * *)&g_space_env) + 0x2a) = 0;
-  mem_free((int)g_space_env,(int)("..\\space\\space.cpp"),0x19f);
+  mem_free((int)g_space_env,"..\\space\\space.cpp",0x19f);
   g_space_env = 0;
   return 1;
 }
@@ -662,7 +662,7 @@ bool space_combat_close(void)
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free((int)(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10)),(int)("..\\space\\space.cpp"),(int)0x1ae);
+  mem_free((int)(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10)),"..\\space\\space.cpp",(int)0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -711,9 +711,9 @@ bool space_combat_close(void)
   *(int *)(*(int * *)&g_space_env)[0x29] = 0;
   *(int *)((*(int * *)&g_space_env)[0x29] + 0xc) = 0;
   dbgmenu_tools_memory_sanity_check();
-  mem_free((*(int * *)&g_space_env)[0x29],(int)("..\\space\\space.cpp"),0x206);
+  mem_free((*(int * *)&g_space_env)[0x29],"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
-    mem_free(((HelmPages *)g_space_env)->pages[i].buttons,(int)("..\\space\\space.cpp"),0x20f);
+    mem_free(((HelmPages *)g_space_env)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
   spcutil_free_bitmaps();
   geoload_update_ship_map_cells();

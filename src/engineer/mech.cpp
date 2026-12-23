@@ -226,7 +226,7 @@ bool mech_engineering_destroy(void)
 {
   if (g_engineering_env == 0)
     return false;
-  mem_free((int)g_engineering_env, (int)("..\\engineer\\mech.cpp"), 0x1a3);
+  mem_free((int)g_engineering_env, "..\\engineer\\mech.cpp", 0x1a3);
   g_engineering_env = 0;
   mono_print("Engineering destroyed.\n");
   return true;
@@ -970,10 +970,10 @@ void mech_engineering_free(void)
 
   for (i = 0; i < 5; i++) {
     if (g_eng_images->panels[i].image != 0)
-      mem_free(g_eng_images->panels[i].image, (int)("..\\engineer\\mech.cpp"), 0x57f);
+      mem_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
     g_eng_images->panels[i].image = 0;
   }
-  mem_free((int)g_engineering_env->images, (int)("..\\engineer\\mech.cpp"), 0x584);
+  mem_free((int)g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;

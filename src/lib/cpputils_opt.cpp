@@ -244,7 +244,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     }
     *capacity = count;
     if (*array != 0) {
-      mem_free((int)(*array),(int)("..\\lib\\cpputils.cpp"),0xf9);
+      mem_free((int)(*array),"..\\lib\\cpputils.cpp",0xf9);
     }
     *array = grown;
   }

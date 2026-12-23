@@ -429,7 +429,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   list[1].model = model;
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
-  ship->torpedo_frames = anim_load((int)anim_file);
+  ship->torpedo_frames = anim_load((char *)anim_file);
   anim_decompress_frames((int *)ship->torpedo_frames, size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
@@ -456,8 +456,8 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
   if (keep_model == 0) {
     model_release(ship->torpedo_object->lods->model);
   }
-  mem_free((int)ship->torpedo_object->lods,(int)("..\\space\\weapons.cpp"),0x1be);
-  mem_free((int)ship->torpedo_object,(int)("..\\space\\weapons.cpp"),0x1bf);
+  mem_free((int)ship->torpedo_object->lods,"..\\space\\weapons.cpp",0x1be);
+  mem_free((int)ship->torpedo_object,"..\\space\\weapons.cpp",0x1bf);
   ship->torpedo_object = 0;
   ship->torpedo_frames = 0;
   ship->torpedo_animation = 0;
@@ -1548,7 +1548,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
     ship->beams[i].unit = &((EngineeringUnit *)unit)[i];
     ship->beams[i].effect = 0;
   }
-  ship->beam_frames = anim_load((int)anim_name);
+  ship->beam_frames = anim_load((char *)anim_name);
   if (ship->beam_frames == 0) {
     mono_print("%s\n", "Could not load phaser animation");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
@@ -1580,8 +1580,8 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
     if (keep_model == 0) {
       model_release(ship->beams[beam].object->lods->model );
     }
-    mem_free((int)(ship->beams[beam].object->lods), (int)("..\\space\\weapons.cpp"),0x7fb);
-    mem_free((int)(ship->beams[beam].object),(int)("..\\space\\weapons.cpp"),0x7fc);
+    mem_free((int)(ship->beams[beam].object->lods), "..\\space\\weapons.cpp",0x7fb);
+    mem_free((int)(ship->beams[beam].object),"..\\space\\weapons.cpp",0x7fc);
   }
   return;
 }

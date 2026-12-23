@@ -114,7 +114,7 @@ void sprite_load_names(void)
 void sprite_free_names(void)
 {
   if (g_sprite_name_table != 0) {
-    mem_free((int)g_sprite_name_table,(int)("..\\lib\\sprite.cpp"),0x4f);
+    mem_free((int)g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
   }
   if (g_sprite_lst != 0) {
     resmgr_free((ListNode *)g_sprite_lst);
@@ -278,7 +278,7 @@ int *sprite_destroy(Sprite *sprite,int)
     resmgr_free((ListNode *)sprite->file);
   }
   if (sprite->cache != 0) {
-    mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),0xf6);
+    mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0xf6);
   }
   sprite = (Sprite *)newwins_window_destroy((NewwinsWindow *)sprite,1);
   return (int *)sprite;
@@ -393,7 +393,7 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
       pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
       image_unpack(sprite->image_width,sprite->image_height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,pixels);
       screen_draw_scaled(sprite->saved->left,sprite->saved->top,pixels,size,sprite->scale,0,0);
-      mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),0x177);
+      mem_free((int)pixels,"..\\lib\\sprite.cpp",0x177);
     }
     else {
       screen_draw_packed(sprite->saved->left,sprite->saved->top,sprite->saved->width,sprite->saved->height,
@@ -932,7 +932,7 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
   if (image != sprite->cached_image) {
     if (*type != 0xd) if (always == 0) {
       if (sprite->cache != 0) {
-        mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),0x3da);
+        mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0x3da);
       }
       sprite->cache = 0;
       sprite->cached_image = 0;
@@ -944,14 +944,14 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
       if (cache == 0 || cache->capacity < size) {
         if (size > 0x10000) if (always == 0) {
           if (cache != 0) {
-            mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),0x3e9);
+            mem_free((int)cache,"..\\lib\\sprite.cpp",0x3e9);
             sprite->cache = 0;
             sprite->cached_image = 0;
           }
           return;
         }
         if (cache != 0) {
-          mem_free((int)cache,(int)("..\\lib\\sprite.cpp"),0x3f1);
+          mem_free((int)cache,"..\\lib\\sprite.cpp",0x3f1);
         }
         sprite->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
         cache = sprite->cache;
@@ -1030,7 +1030,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
           if (speech_width > 2 && speech_height > 2) {
             screen_draw_scaled(sprite->speech_x - speech_width / 2,sprite->speech_y - speech_height,pixels,size,sprite->scale,0,0);
           }
-          mem_free((int)pixels,(int)("..\\lib\\sprite.cpp"),0x456);
+          mem_free((int)pixels,"..\\lib\\sprite.cpp",0x456);
         }
         else {
           screen_draw_packed(sprite->speech_x - sprite->speech_width / 2,sprite->speech_y - sprite->speech_height,sprite->speech_width,

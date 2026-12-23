@@ -323,10 +323,10 @@ Bitmap *texture_load_file(char *file)
   if (error == 0) {
     texture = (Bitmap *)mem_alloc(0x1c,file,"..\\space\\texture.cpp",0x94);
     if (texture == 0) {
-      mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),0x98);
+      mem_free((int)image.palette,"..\\space\\texture.cpp",0x98);
       return 0;
     }
-    mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),0x9c);
+    mem_free((int)image.palette,"..\\space\\texture.cpp",0x9c);
     texture->unused_00 = 0;
     texture->width = image.width;
     texture->height = image.height;
@@ -343,10 +343,10 @@ void texture_free(int texture)
 
 {
   if (*(int *)(texture + 0x14) != 0) {
-    mem_free(*(int *)(texture + 0x14),(int)("..\\space\\texture.cpp"),0xae);
+    mem_free(*(int *)(texture + 0x14),"..\\space\\texture.cpp",0xae);
   }
   *(int *)(texture + 0x14) = 0;
-  mem_free(texture,(int)("..\\space\\texture.cpp"),0xb2);
+  mem_free(texture,"..\\space\\texture.cpp",0xb2);
   return;
 }
 
@@ -434,7 +434,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
   anim[2] = (int)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
   if (anim[2] == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
-    mem_free((int)anim, (int)("..\\space\\texture.cpp"), 0x182);
+    mem_free((int)anim, "..\\space\\texture.cpp", 0x182);
     return 0;
   }
   *anim = (int)sprt;
@@ -510,13 +510,13 @@ void texture_anim_free(AnimTexture *texture)
   }
   else {
     if (texture->pixels != 0) {
-      mem_free((int)texture->pixels,(int)("..\\space\\texture.cpp"),0x1eb);
+      mem_free((int)texture->pixels,"..\\space\\texture.cpp",0x1eb);
     }
     if (texture->bitmap != 0) {
-      mem_free((int)texture->bitmap,(int)("..\\space\\texture.cpp"),0x1ee);
+      mem_free((int)texture->bitmap,"..\\space\\texture.cpp",0x1ee);
     }
     texture->bitmap = 0;
-    mem_free((int)texture,(int)("..\\space\\texture.cpp"),0x1f2);
+    mem_free((int)texture,"..\\space\\texture.cpp",0x1f2);
   }
   return;
 }
@@ -854,7 +854,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
       }
       screen_mark_dirty (ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->ground_y);
       ships[i]->drawn = 1;
-      texture_draw_tactical_track((int)ships[i],(int)ships[i]->trail, ships[i]->color_byte);
+      texture_draw_tactical_track((void *)ships[i],(void *)ships[i]->trail, ships[i]->color_byte);
       if (ships[i]->next_trail_tick < (int)g_game_clock) {
         memmove(&ships[i]->trail[0], &ships[i]->trail[1],0x30);
         ships[i]->trail[4].x = ships[i]->position.x;
@@ -1100,9 +1100,9 @@ param points the five new positions in space.
     return;
 note DOS VA 0x8acd7, 1781 bytes.
  */
-void texture_draw_tactical_track(int ship, int points, unsigned char color)
+void texture_draw_tactical_track(void *ship, void *points, unsigned char color)
 {
-  int *track = (int *)(ship + 0x768);
+  int *track = (int *)((int)ship + 0x768);
   const TacticalProjection *projection = &tactical_projection;
   int half_range = projection->range >> 1;
   float x_divisor = projection->x_divisor;
@@ -1129,12 +1129,12 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
   for (i = 0; i < 5; i++) {
     pixel = (*(char **)&g_frame_buffer) + track[i * 2 + 1] * g_screen_width + track[i * 2];
     screen_put_pixel(track[i * 2], track[i * 2 + 1], 0x82);
-    if (((Vec3f *)points)[i].x == 0.0 && ((Vec3f *)points)[i].y == 0.0) {
+    if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
       continue;
     }
-    x = ((Vec3f *)points)[i].x - tactical_origin_x;
-    y = ((Vec3f *)points)[i].y - tactical_origin_y;
-    z = ((Vec3f *)points)[i].z - tactical_origin_z;
+    x = ((Vec3f *)(int)points)[i].x - tactical_origin_x;
+    y = ((Vec3f *)(int)points)[i].y - tactical_origin_y;
+    z = ((Vec3f *)(int)points)[i].z - tactical_origin_z;
     if (TACTICAL_ABS(z) <= half_range && TACTICAL_ABS(x) <= half_range && TACTICAL_ABS(y) <= half_range) {
       vertical_depth = (half_range + z) / z_divisor;
       horizontal_skew = y / y_horizontal_divisor;
@@ -1152,7 +1152,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
   }
   // The heading line occupies the four words after the five track points.
   i = 10;
-  body = (FlightBody *)(ship + 300);
+  body = (FlightBody *)((int)ship + 300);
   heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
   vec_from_angles(&offset, heading_length, body->yaw, body->pitch);
   x = body->x + offset.x - tactical_origin_x;

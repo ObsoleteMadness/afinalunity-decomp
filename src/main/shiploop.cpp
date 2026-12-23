@@ -81,7 +81,7 @@ extern int g_reactor_warning_active;             /**< 0x210df8 */
 void  main_loop(void);
 void  boot_sequence(void);
 void movie_play(char *filename);
-void movie_mark_seen(int filename);
+void movie_mark_seen(char *filename);
 void cpputils_show_palette(void);
 int newwins_run_window_events(int context, int mode);
 void screen_update_frame(void);
@@ -310,7 +310,7 @@ void boot_sequence(void)
 {
   movie_play("teaser.fvf");
   movie_play("title.fvf");
-  movie_mark_seen((int)("shiptour.fvf"));
+  movie_mark_seen("shiptour.fvf");
   cpputils_show_palette();
   main_loop();
 }

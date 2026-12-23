@@ -817,12 +817,12 @@ int zip_fopen(ZipDir *z, char *name, ulg *size)
 void zip_fclose(ZipDir *z, int slot)
 {
     if (z->open[slot].fd == -1)
-        mem_free(z->open[slot].data, DOUNZIP_FILE, 1431);
+        mem_free(z->open[slot].data, (char *)DOUNZIP_FILE, 1431);
     else if (z->open[slot].base == 0)
         close(z->open[slot].fd);
     z->open[slot].size = 0;
     if (z->open[slot].name != NULL)
-        mem_free(z->open[slot].name, DOUNZIP_FILE, 1440);
+        mem_free(z->open[slot].name, (char *)DOUNZIP_FILE, 1440);
 }
 
 /** @brief Moves a slot's read position (SEEK_SET / SEEK_CUR; SEEK_END moves back from the current position).

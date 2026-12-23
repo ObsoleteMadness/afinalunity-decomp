@@ -558,10 +558,10 @@ void gl_ship_free(SHIPUNIT *self)
 {
   if (self != 0x0) {
     if (self->units != 0) {
-      mem_free((int)self->units,(int)("..\\engineer\\gl.cpp"),0x188);
+      mem_free((int)self->units,"..\\engineer\\gl.cpp",0x188);
     }
     self->units = 0;
-    mem_free((int)self,(int)("..\\engineer\\gl.cpp"),0x18c);
+    mem_free((int)self,"..\\engineer\\gl.cpp",0x18c);
   }
   return;
 }

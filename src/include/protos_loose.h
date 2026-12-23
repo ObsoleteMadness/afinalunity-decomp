@@ -397,7 +397,7 @@ void anim_alert_box_clicked(void);
 void anim_decompress_frames(int *anim, size_t tag);
 #endif
 #ifndef NOPROTO_anim_load
-T3DANIM *anim_load(int file_name);
+T3DANIM *anim_load(char *file_name);
 #endif
 #ifndef NOPROTO_anim_hail_target
 void anim_hail_target(void);
@@ -675,7 +675,7 @@ int awaycurs_point_in_polygon(int *polygon,int x,int y);
 short * awaycurs_find_region_at(int x, int y, signed char mode);
 #endif
 #ifndef NOPROTO_awaycurs_region_depth
-int awaycurs_region_depth(int coordinates, int count, int x, int y);
+int awaycurs_region_depth(void *coordinates, int count, int x, int y);
 #endif
 #ifndef NOPROTO_awaycurs_depth_scale_at
 signed char awaycurs_depth_scale_at(int kind, int x, int y, int *region_id, int *scale);
@@ -1429,7 +1429,7 @@ void converse_free_situation(Conversation *conv);
 #ifndef NOPROTO_converse_load_situation
 void converse_load_situation(Conversation *conv, int first);
 #endif
-int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first);
+int converse_open_situation(Conversation *conv, int situation, void *speaker, char run, int *first);
 #ifndef NOPROTO_converse_replay_add_line
 void converse_replay_add_line(Object *speaker, char *text);
 #endif
@@ -2417,7 +2417,7 @@ void movie_play_by_id(int movie_id);
 void movie_static_init(void);
 #endif
 #ifndef NOPROTO_movie_mark_seen
-void movie_mark_seen(int filename);
+void movie_mark_seen(char *filename);
 #endif
 #ifndef NOPROTO_movie_table_load
 void movie_table_load(void);
@@ -3349,7 +3349,7 @@ void screen_update_frame(void);
 int *sprite_destroy(Sprite *sprite,int);
 #endif
 #ifndef NOPROTO_mem_free
-bool mem_free(int ptr, int file, int line);
+bool mem_free(int ptr, char *file, int line);
 #endif
 #ifndef NOPROTO_sprite_load_names
 void sprite_load_names(void);
@@ -3577,7 +3577,7 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point);
 bool texture_ship_is_cloaked(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_track
-void texture_draw_tactical_track(int ship, int points, unsigned char color);
+void texture_draw_tactical_track(void *ship, void *points, unsigned char color);
 #endif
 #ifndef NOPROTO_texture_grid_plot_torpedoes
 void texture_grid_plot_torpedoes(void);
@@ -3668,7 +3668,7 @@ int transprm_map_swallow_click(void);
 int transprm_toggle_map(int play_click, int control, int unused_event);
 #endif
 #ifndef NOPROTO_transprm_build_room_controls
-void transprm_build_room_controls(int screen_window);
+void transprm_build_room_controls(void *screen_window);
 #endif
 #ifndef NOPROTO_transprm_beam_out
 void transprm_beam_out(void);

@@ -193,9 +193,9 @@ void fx_free_ship_explosions(void)
       *(int *)(part * 4 + explosion + 0x2e8) = 0;
       *(int *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
       model_release((Model *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8)));
-      mem_free(*(int *)(part * 0x7c + explosion + 0x18),(int)("..\\space\\fx.cpp"),0x411);
+      mem_free(*(int *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
     }
-    mem_free(explosion,(int)("..\\space\\fx.cpp"),0x414);
+    mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
   lists_free((ListNode *)g_fx_explosion_list, 0);
   g_fx_explosion_list = 0x0;
@@ -493,7 +493,7 @@ void fx_load_explosions(void)
   uint idx;
 
   for (idx = 0; idx < 4; idx++) {
-    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((int)((&g_text_boom_spr)[idx]));
+    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((char *)((&g_text_boom_spr)[idx]));
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
@@ -565,7 +565,7 @@ Damage * fx_load_damage_textures(char *file_name)
         *(int *)((int)damage->texture_pointers + i * 4) = 0;
       }
     }
-    mem_free((int)buffer,(int)("..\\space\\fx.cpp"),0x16d);
+    mem_free((int)buffer,"..\\space\\fx.cpp",0x16d);
     dbgmenu_tools_memory_sanity_check();
   }
   return damage;
@@ -647,10 +647,10 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose)
         texture_free(*(int *)((int)dmg_tex->good_textures + idx * 4));
       }
     }
-    mem_free((int)dmg_tex->good_textures, (int)("..\\space\\fx.cpp"), 0x1c9);
-    mem_free((int)dmg_tex->bad_textures, (int)("..\\space\\fx.cpp"), 0x1ca);
-    mem_free((int)dmg_tex->texture_pointers, (int)("..\\space\\fx.cpp"), 0x1cb);
-    mem_free((int)dmg_tex, (int)("..\\space\\fx.cpp"), 0x1cc);
+    mem_free((int)dmg_tex->good_textures, "..\\space\\fx.cpp", 0x1c9);
+    mem_free((int)dmg_tex->bad_textures, "..\\space\\fx.cpp", 0x1ca);
+    mem_free((int)dmg_tex->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
+    mem_free((int)dmg_tex, "..\\space\\fx.cpp", 0x1cc);
   }
 }
 
@@ -1058,7 +1058,7 @@ update_effect:
           *(int *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
           model_release((Model *)(*(int *)(effect->parts[piece].sprite + 8)));
         }
-        mem_free(effect->parts[piece].sprite,(int)("..\\space\\fx.cpp"),0x3a1);
+        mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
       }
       if (g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);
@@ -1117,7 +1117,7 @@ update_effect:
       }
       node = node->next;
       active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, effect);
-      mem_free((int)effect,(int)("..\\space\\fx.cpp"),0x3f1);
+      mem_free((int)effect,"..\\space\\fx.cpp",0x3f1);
       if (node != 0) goto update_effect;
       return;
       }

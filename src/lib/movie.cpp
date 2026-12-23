@@ -153,7 +153,7 @@ void movie_table_load(void)
 void movie_table_free(void)
 {
   if (g_movie_entries != 0) {
-    mem_free((int)g_movie_entries,(int)("..\\lib\\movie.cpp"),0x9e);
+    mem_free((int)g_movie_entries,"..\\lib\\movie.cpp",0x9e);
     g_movie_entries = 0;
   }
 }
@@ -228,7 +228,7 @@ void movie_play_by_id(int movie_id)
 
 /** @brief Mark a movie as seen by case-insensitive filename match.
  *  @note [asm] DOS VA 0x19f1d, 97 bytes. */
-void movie_mark_seen(int filename)
+void movie_mark_seen(char *filename)
 {
   int i;
 
@@ -358,7 +358,7 @@ void movie_play(char *filename)
   int y_offset;
   short status;
 
-  movie_mark_seen((int)filename);
+  movie_mark_seen((char *)filename);
   sounds_set_master_volume(0x7fff);
   g_fvf_use_vbe = 0;
   if (!g_movies_enabled) {
@@ -509,7 +509,7 @@ void movie_play(char *filename)
     g_fvf_params.stride = pitch;
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free((int)blit_buf, (int)("..\\lib\\movie.cpp"), (int)0x221);
+      mem_free((int)blit_buf, "..\\lib\\movie.cpp", (int)0x221);
     }
   }
 done_blit_setup:
@@ -546,7 +546,7 @@ done_blit_setup:
     movie_double_close();
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free((int)blit_buf, (int)("..\\lib\\movie.cpp"), (int)0x2fe);
+      mem_free((int)blit_buf, "..\\lib\\movie.cpp", (int)0x2fe);
     }
   }
   mouse_set_range_x(0, g_screen_width - 1);

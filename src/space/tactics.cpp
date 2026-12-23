@@ -56,10 +56,10 @@ void tactics_free(SCRIPT *tactics)
     tactics->queues[i] = 0;
   }
   if (tactics->cached == '\0') {
-    mem_free((int)tactics->image,(int)("..\\space\\tactics.cpp"),0x1e6);
+    mem_free((int)tactics->image,"..\\space\\tactics.cpp",0x1e6);
   }
   tactics->idle_page = 0;
-  mem_free((int)tactics,(int)("..\\space\\tactics.cpp"),0x1ea);
+  mem_free((int)tactics,"..\\space\\tactics.cpp",0x1ea);
   return;
 }
 
@@ -137,7 +137,7 @@ SCRIPT *tactics_load(char *name)
   } else {
     *(int *)(script + 4) = resmgr_load((char *)name, (SCRIPT *)script);
     if (*(int *)(script + 4) == 0) {
-      mem_free((int)script, (int)("..\\space\\tactics.cpp"), (int)0x25e);
+      mem_free((int)script, "..\\space\\tactics.cpp", (int)0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }

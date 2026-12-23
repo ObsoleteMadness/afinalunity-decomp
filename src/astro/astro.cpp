@@ -1534,7 +1534,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
   else {
     sensor_add_entry((char *)window,(char *)g_bridge_pending_log_text,0,astro_get_record_text((int)&g_viewscr_record),(short *)loc,(signed char)kind);
     if (g_bridge_pending_log_text != 0) {
-      mem_free(g_bridge_pending_log_text,(int)("..\\astro\\astro.cpp"),0x674);
+      mem_free(g_bridge_pending_log_text,"..\\astro\\astro.cpp",0x674);
       g_bridge_pending_log_text = 0;
     }
   }
@@ -2809,7 +2809,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   fractal_free_buffer((int)&g_globe_gen_params);
   astro_close_resources();
   resmgr_free((ListNode *)g_sectors);
-  mem_free(g_universe_text_buf,(int)ASTRO_FILE,0xc84);
+  mem_free(g_universe_text_buf,(char *)ASTRO_FILE,0xc84);
   screen_restore_text_state();
   delete window;
   util_heap_check_stub();

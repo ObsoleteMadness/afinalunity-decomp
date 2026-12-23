@@ -316,7 +316,7 @@ int astromap_find_system_images(int x,int y,int z)
     }
     system++;
   }
-  mem_free((int)sector,(int)("..\\astro\\astromap.cpp"),0xbe);
+  mem_free((int)sector,"..\\astro\\astromap.cpp",0xbe);
   return 0;
 }
 
@@ -329,7 +329,7 @@ void astromap_free_images(ListNode *images)
 
   for (node = (int *)images; node != 0; node = (int *)node[2]) {
     entry = *node;
-    mem_free(*(int *)(entry + 0x10),(int)("..\\astro\\astromap.cpp"),0xcb);
+    mem_free(*(int *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
   lists_free(images, (ListRelease)mem_free);
 }

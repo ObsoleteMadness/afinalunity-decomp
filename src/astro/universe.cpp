@@ -375,12 +375,12 @@ void universe_free_planets(AstroSystem *system)
       if (planet->moon_count != 0) {
         moon = planet->moons;
         for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
-          mem_free((int)moon->name, (int)("..\\astro\\universe.cpp"), 0x1ba);
+          mem_free((int)moon->name, "..\\astro\\universe.cpp", 0x1ba);
           moon++;
         }
         util_free((ListNode *)planet->moons);
       }
-      mem_free((int)planet->name, (int)("..\\astro\\universe.cpp"), 0x1bf);
+      mem_free((int)planet->name, "..\\astro\\universe.cpp", 0x1bf);
       planet++;
     }
     util_free((ListNode *)system->planets);

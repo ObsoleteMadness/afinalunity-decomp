@@ -164,7 +164,7 @@ void resmgr_free(ListNode *res_buf)
   if (res_buf == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  mem_free((int)res_buf, (int)("..\\lib\\resmgr.cpp"), 0x14a);
+  mem_free((int)res_buf, "..\\lib\\resmgr.cpp", 0x14a);
 }
 
 /** @brief Open a streaming resource handle inside STTNG.ZIP.

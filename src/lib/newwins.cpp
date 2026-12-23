@@ -268,7 +268,7 @@ void newwins_free_images(void)
     g_dialog_images = 0;
   }
   if (g_icon_map != 0) {
-    mem_free((int)g_icon_map, (int)("..\\lib\\newwins.cpp"), 0xc4);
+    mem_free((int)g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
     g_icon_map = 0;
   }
 }

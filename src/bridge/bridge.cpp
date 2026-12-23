@@ -982,7 +982,7 @@ void bridge_previous_conversation(void)
         ChoiceWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ChoiceWindow(320, 200, lines, 1);
         newwins_run_window_events((int)window, 1);
         delete window;
-        mem_free((int)transcript, (int)("..\\bridge\\bridge.cpp"), 0x459);
+        mem_free((int)transcript, "..\\bridge\\bridge.cpp", 0x459);
       }
     }
   }
@@ -1524,7 +1524,7 @@ void bridge_on_arrival(int *nextEvent)
       *(byte *)((&g_bridge_row_buttons)[i] + 0x14) |= 4;
     }
     if (g_bridge_pending_log_text != 0) {
-      mem_free(g_bridge_pending_log_text, (int)("..\\bridge\\bridge.cpp"), 0x6e2);
+      mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
       g_bridge_pending_log_text = 0;
     }
     if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags(g_bridge_viewscreen_frame) & 1) != 0) {

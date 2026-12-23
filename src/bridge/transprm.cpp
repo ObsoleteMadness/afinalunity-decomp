@@ -1342,7 +1342,7 @@ void *resmgr_entry_ptr(MrgArchive *archive, short entry_index);
 
 /** Build the transporter room's panes, hotspots, list buttons, and door sprites.
  *  @note DOS VA 0x688b0, 3115 bytes. */
-void transprm_build_room_controls(int screen_window)
+void transprm_build_room_controls(void *screen_window)
 {
   WinHandler handler;
   NewwinsWindow *child;
@@ -1354,17 +1354,17 @@ void transprm_build_room_controls(int screen_window)
   handler.event = WIN_DRAG;
   handler.arg = 0;
   handler.callback = transprm_window_mouse;
-  newwins_add_item(screen_window,(byte *)&handler);
+  newwins_add_item((int)screen_window,(byte *)&handler);
   handler.event = WIN_RELEASE;
   handler.arg = 0;
   handler.callback = transprm_window_mouse;
-  newwins_add_item(screen_window,(byte *)&handler);
+  newwins_add_item((int)screen_window,(byte *)&handler);
   handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = transprm_map_tick;
-  newwins_add_item(screen_window,(byte *)&handler);
+  newwins_add_item((int)screen_window,(byte *)&handler);
   /* Create the upper pane and the four transporter pad hotspots. */
-  pad_pane = new ("..\\bridge\\transprm.cpp",0x6c0) NewwinsWindow((void *)screen_window,0,0,g_screen_width - 1,0x11f,0);
+  pad_pane = new ("..\\bridge\\transprm.cpp",0x6c0) NewwinsWindow((void *)(int)screen_window,0,0,g_screen_width - 1,0x11f,0);
   for (i = 0; i < 4; ++i) {
     child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow(pad_pane, *(int *)(&g_pad_slot_left + i * 0x20), *(int *)(&g_pad_slot_top + i * 0x20), *(int *)(&g_pad_slot_left + i * 0x20) + 0x32, *(int *)(&g_pad_slot_top + i * 0x20) + 0x91, 0);
     handler.event = WIN_PRESS;
@@ -1373,7 +1373,7 @@ void transprm_build_room_controls(int screen_window)
     newwins_add_item((int)child,(byte *)&handler);
   }
   /* Create the lower pane with list selectors, rows, and scroll controls. */
-  control_pane = new ("..\\bridge\\transprm.cpp",0x6ca) NewwinsWindow((void *)screen_window,0,0x120,g_screen_width - 1,g_screen_height - 1,0);
+  control_pane = new ("..\\bridge\\transprm.cpp",0x6ca) NewwinsWindow((void *)(int)screen_window,0,0x120,g_screen_width - 1,g_screen_height - 1,0);
   g_transporter_panel = (int)new ("..\\bridge\\transprm.cpp",0x6d3) NewwinsWindow(control_pane,1,0x120,2,0x121,0);
   handler.event = WIN_DRAW;
   handler.arg = 0;
@@ -1631,7 +1631,7 @@ int transporter_room_loop(void)
     for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
       g_transp_sounds[slot].handle = (int)sound_load_sample(g_transp_sounds[slot].filename,0,g_transp_sounds[slot].flag);
     }
-    transprm_build_room_controls((int)screen_win);
+    transprm_build_room_controls((void *)screen_win);
     transprm_sprite_obj();
     away_ui_build();
     WinHandler event;
@@ -1815,7 +1815,7 @@ void transprm_sprite_obj(void)
         break;
       }
     }
-    mem_free((int)phaser_map, (int)("..\\bridge\\transprm.cpp"), (int)0x889);
+    mem_free((int)phaser_map, "..\\bridge\\transprm.cpp", (int)0x889);
   }
   if (hide_tricorder) {
     ListNode *tricorder = (ListNode *)object_find(0x7003);

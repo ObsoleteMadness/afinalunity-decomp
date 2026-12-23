@@ -12,6 +12,7 @@
 #define NOPROTO_space_panels_hide
 #define NOPROTO_space_panels_show
 
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -77,9 +78,9 @@ extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
-int crt_fwrite(const void *data, int size, int count, void *file);
+int crt_fwrite(const void *data, int size, int count, FILE *file);
 
-int crt_fread(void *data, int size, int count, void *file);
+int crt_fread(void *data, int size, int count, FILE *file);
 extern "C" float vec_distance(float *a, float *b);
 extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
 extern "C" void render_flags_set(int f);
@@ -486,7 +487,7 @@ bool tactics_when_delay(TacticDeltaCondition *condition)
   }
   if (condition->deadline == 0)
     condition->deadline = g_game_clock + condition->delay;
-  if (condition->deadline <= (int)g_game_clock) {
+  if (condition->deadline <= g_game_clock) {
     condition->deadline = 0;
     return true;
   }
@@ -815,7 +816,7 @@ bool space_combat_open(void)
 
 /** @brief Writes the ship and battle state to a saved game.
  *  @note DOS VA 0x81ab1, 1165 bytes. */
-void space_save_block(int file)
+void space_save_block(FILE *file)
 
 {
   EngineeringUnit *unit;
@@ -824,85 +825,85 @@ void space_save_block(int file)
   int marker;
   
   marker = 0x8080808;
-  crt_fwrite(&marker,sizeof(marker),1,(void *)file);
-  crt_fwrite(&g_ai_active,sizeof(g_ai_active),1,(void *)file);
-  crt_fwrite(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,(void *)file);
+  crt_fwrite(&marker,sizeof(marker),1,file);
+  crt_fwrite(&g_ai_active,sizeof(g_ai_active),1,file);
+  crt_fwrite(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
   if (g_player_systems != 0) {
     marker = 0xa0a0a0a;
-    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
-    crt_fwrite(g_player_systems,30 /* most of the name */,1,(void *)file);
-    crt_fwrite(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,(void *)file);
-    crt_fwrite(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,(void *)file);
-    crt_fwrite(&g_player_systems->power,sizeof(g_player_systems->power),1,(void *)file);
-    crt_fwrite(&g_player_systems->report,sizeof(g_player_systems->report),1,(void *)file);
+    crt_fwrite(&marker,sizeof(marker),1,file);
+    crt_fwrite(g_player_systems,30 /* most of the name */,1,file);
+    crt_fwrite(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);
+    crt_fwrite(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,file);
+    crt_fwrite(&g_player_systems->power,sizeof(g_player_systems->power),1,file);
+    crt_fwrite(&g_player_systems->report,sizeof(g_player_systems->report),1,file);
     g_player_systems->link_gauges();
     for (i = 0; i < (int)g_player_systems->unit_count; i++) {
       unit = &g_player_systems->units[i];
-      crt_fwrite(&unit->power,sizeof(unit->power),1,(void *)file);
-      crt_fwrite(&unit->power_setting,sizeof(unit->power_setting),1,(void *)file);
-      crt_fwrite(&unit->max_power,sizeof(unit->max_power),1,(void *)file);
-      crt_fwrite(&unit->nominal_draw,sizeof(unit->nominal_draw),1,(void *)file);
-      crt_fwrite(&unit->drain_rate,sizeof(unit->drain_rate),1,(void *)file);
-      crt_fwrite(&unit->damage,sizeof(unit->damage),1,(void *)file);
-      crt_fwrite(&unit->damage_shown,sizeof(unit->damage_shown),1,(void *)file);
-      crt_fwrite(&unit->unused_68,sizeof(unit->unused_68),1,(void *)file);
-      crt_fwrite(&unit->minimum_damage,sizeof(unit->minimum_damage),1,(void *)file);
-      crt_fwrite(&unit->damage_capacity,sizeof(unit->damage_capacity),1,(void *)file);
-      crt_fwrite(&unit->weight,sizeof(unit->weight),1,(void *)file);
-      crt_fwrite(&unit->power_limit,sizeof(unit->power_limit),1,(void *)file);
-      crt_fwrite(&unit->requested_power,sizeof(unit->requested_power),1,(void *)file);
-      crt_fwrite(&unit->repair_target,sizeof(unit->repair_target),1,(void *)file);
+      crt_fwrite(&unit->power,sizeof(unit->power),1,file);
+      crt_fwrite(&unit->power_setting,sizeof(unit->power_setting),1,file);
+      crt_fwrite(&unit->max_power,sizeof(unit->max_power),1,file);
+      crt_fwrite(&unit->nominal_draw,sizeof(unit->nominal_draw),1,file);
+      crt_fwrite(&unit->drain_rate,sizeof(unit->drain_rate),1,file);
+      crt_fwrite(&unit->damage,sizeof(unit->damage),1,file);
+      crt_fwrite(&unit->damage_shown,sizeof(unit->damage_shown),1,file);
+      crt_fwrite(&unit->unused_68,sizeof(unit->unused_68),1,file);
+      crt_fwrite(&unit->minimum_damage,sizeof(unit->minimum_damage),1,file);
+      crt_fwrite(&unit->damage_capacity,sizeof(unit->damage_capacity),1,file);
+      crt_fwrite(&unit->weight,sizeof(unit->weight),1,file);
+      crt_fwrite(&unit->power_limit,sizeof(unit->power_limit),1,file);
+      crt_fwrite(&unit->requested_power,sizeof(unit->requested_power),1,file);
+      crt_fwrite(&unit->repair_target,sizeof(unit->repair_target),1,file);
       if (unit->power_gauge != 0) {
         value = unit->power_gauge->marker;
       }
       else {
         value = 0xffffffff;
       }
-      crt_fwrite(&value,sizeof(value),1,(void *)file);
+      crt_fwrite(&value,sizeof(value),1,file);
       if (unit->power_gauge != 0) {
         value = unit->power_gauge->value;
       }
       else {
         value = 0xffffffff;
       }
-      crt_fwrite(&value,sizeof(value),1,(void *)file);
+      crt_fwrite(&value,sizeof(value),1,file);
       if (unit->damage_gauge != 0) {
         value = unit->damage_gauge->marker;
       }
       else {
         value = 0xffffffff;
       }
-      crt_fwrite(&value,sizeof(value),1,(void *)file);
+      crt_fwrite(&value,sizeof(value),1,file);
       if (unit->damage_gauge != 0) {
         value = unit->damage_gauge->value;
       }
       else {
         value = 0xffffffff;
       }
-      crt_fwrite(&value,sizeof(value),1,(void *)file);
+      crt_fwrite(&value,sizeof(value),1,file);
     }
     g_player_systems->unlink_gauges();
     marker = 0xa0a0a0a0;
-    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
+    crt_fwrite(&marker,sizeof(marker),1,file);
   }
   marker = 0xb0b0b0b;
-  crt_fwrite(&marker,sizeof(marker),1,(void *)file);
-  crt_fwrite(&g_weapons_armed,1,1,(void *)file);
-  crt_fwrite(&g_torpedo_spread,sizeof(g_torpedo_spread),1,(void *)file);
-  crt_fwrite(&g_shields_raised,1,1,(void *)file);
-  crt_fwrite(&g_engineering_env->delegate_on,1,1,(void *)file);
-  crt_fwrite(&g_space_env->delegate_on,1,1,(void *)file);
-  crt_fwrite(&g_space_env->full_view,1,1,(void *)file);
-  crt_fwrite(&g_alert_level,sizeof(g_alert_level),1,(void *)file);
+  crt_fwrite(&marker,sizeof(marker),1,file);
+  crt_fwrite(&g_weapons_armed,1,1,file);
+  crt_fwrite(&g_torpedo_spread,sizeof(g_torpedo_spread),1,file);
+  crt_fwrite(&g_shields_raised,1,1,file);
+  crt_fwrite(&g_engineering_env->delegate_on,1,1,file);
+  crt_fwrite(&g_space_env->delegate_on,1,1,file);
+  crt_fwrite(&g_space_env->full_view,1,1,file);
+  crt_fwrite(&g_alert_level,sizeof(g_alert_level),1,file);
   marker = 0xb0b0b0b0;
-  crt_fwrite(&marker,sizeof(marker),1,(void *)file);
+  crt_fwrite(&marker,sizeof(marker),1,file);
   marker = 0x80808080;
-  crt_fwrite(&marker,sizeof(marker),1,(void *)file);
+  crt_fwrite(&marker,sizeof(marker),1,file);
   return;
 }
 
 /** @brief Reads the ship and battle state from a saved game. */
-void space_load_block(int file)
+void space_load_block(FILE *file)
 
 {
   EngineeringUnit *reactor_a_unit;
@@ -925,72 +926,72 @@ void space_load_block(int file)
     g_player_systems->free_systems();
     g_player_systems = 0x0;
   }
-  crt_fread(&marker,sizeof(marker),1,(void *)file);
+  crt_fread(&marker,sizeof(marker),1,file);
   if (marker != 0x8080808) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x361);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  crt_fread(&g_ai_active,sizeof(g_ai_active),1,(void *)file);
-  crt_fread(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,(void *)file);
-  crt_fread(&marker,sizeof(marker),1,(void *)file);
+  crt_fread(&g_ai_active,sizeof(g_ai_active),1,file);
+  crt_fread(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
+  crt_fread(&marker,sizeof(marker),1,file);
   if (marker == 0xa0a0a0a) {
     if (g_player_systems == 0) {
       g_player_systems = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
-    crt_fread(g_player_systems,30 /* most of the name */,1,(void *)file);
-    crt_fread(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,(void *)file);
-    crt_fread(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,(void *)file);
+    crt_fread(g_player_systems,30 /* most of the name */,1,file);
+    crt_fread(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);
+    crt_fread(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,file);
     reactor_a_unit = g_player_systems->power.reactors[0].unit;
     reactor_b_unit = g_player_systems->power.reactors[1].unit;
     battery_unit = g_player_systems->power.battery_unit;
-    crt_fread(&g_player_systems->power,sizeof(g_player_systems->power),1,(void *)file);
+    crt_fread(&g_player_systems->power,sizeof(g_player_systems->power),1,file);
     g_player_systems->power.reactors[0].unit = reactor_a_unit;
     g_player_systems->power.reactors[1].unit = reactor_b_unit;
     g_player_systems->power.battery_unit = battery_unit;
-    crt_fread(&g_player_systems->report,sizeof(g_player_systems->report),1,(void *)file);
+    crt_fread(&g_player_systems->report,sizeof(g_player_systems->report),1,file);
     g_player_systems->link_gauges();
     for (i = 0; i < (int)g_player_systems->unit_count; i++) {
       unit = &g_player_systems->units[i];
-      crt_fread(&unit->power,sizeof(unit->power),1,(void *)file);
-      crt_fread(&unit->power_setting,sizeof(unit->power_setting),1,(void *)file);
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(&unit->drain_rate,sizeof(unit->drain_rate),1,(void *)file);
+      crt_fread(&unit->power,sizeof(unit->power),1,file);
+      crt_fread(&unit->power_setting,sizeof(unit->power_setting),1,file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(&unit->drain_rate,sizeof(unit->drain_rate),1,file);
       unit->drain_tick = 0;
       unit->next_tick = 0;
       unit->repair_tick = 0;
-      crt_fread(&unit->damage,sizeof(unit->damage),1,(void *)file);
-      crt_fread(&unit->damage_shown,sizeof(unit->damage_shown),1,(void *)file);
+      crt_fread(&unit->damage,sizeof(unit->damage),1,file);
+      crt_fread(&unit->damage_shown,sizeof(unit->damage_shown),1,file);
       if (unit->damage != 0) {
         unit->power = 0;
       }
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(skipped,sizeof(skipped),1,(void *)file);
-      crt_fread(&unit->power_limit,sizeof(unit->power_limit),1,(void *)file);
-      crt_fread(&unit->requested_power,sizeof(unit->requested_power),1,(void *)file);
-      crt_fread(&unit->repair_target,sizeof(unit->repair_target),1,(void *)file);
-      crt_fread(&value,sizeof(value),1,(void *)file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(skipped,sizeof(skipped),1,file);
+      crt_fread(&unit->power_limit,sizeof(unit->power_limit),1,file);
+      crt_fread(&unit->requested_power,sizeof(unit->requested_power),1,file);
+      crt_fread(&unit->repair_target,sizeof(unit->repair_target),1,file);
+      crt_fread(&value,sizeof(value),1,file);
       if (value != -1) {
         if (unit->power_gauge != 0) {
           unit->power_gauge->marker = value;
         }
       }
-      crt_fread(&value,sizeof(value),1,(void *)file);
+      crt_fread(&value,sizeof(value),1,file);
       if (value != -1) {
         if (unit->power_gauge != 0) {
           unit->power_gauge->value = value;
         }
       }
-      crt_fread(&value,sizeof(value),1,(void *)file);
+      crt_fread(&value,sizeof(value),1,file);
       if (value != -1) {
         if (unit->damage_gauge != 0) {
           unit->damage_gauge->marker = value;
         }
       }
-      crt_fread(&value,sizeof(value),1,(void *)file);
+      crt_fread(&value,sizeof(value),1,file);
       if (value != -1) {
         if (unit->damage_gauge != 0) {
           unit->damage_gauge->value = value;
@@ -998,7 +999,7 @@ void space_load_block(int file)
       }
     }
     g_player_systems->unlink_gauges();
-    crt_fread(&marker,sizeof(marker),1,(void *)file);
+    crt_fread(&marker,sizeof(marker),1,file);
     if (marker != -0x5f5f5f60) {
       mono_print("Bad file load in LoadSpaceCombat().\n");
     }
@@ -1006,27 +1007,27 @@ void space_load_block(int file)
   else if (g_player_systems == 0) {
     g_player_systems = gl_ship_create(0);
   }
-  crt_fread(&marker,sizeof(marker),1,(void *)file);
+  crt_fread(&marker,sizeof(marker),1,file);
   if (marker != 0xb0b0b0b) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3c9);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  crt_fread(&g_weapons_armed,1,1,(void *)file);
-  crt_fread(&g_torpedo_spread,sizeof(g_torpedo_spread),1,(void *)file);
-  crt_fread(&g_shields_raised,1,1,(void *)file);
-  crt_fread(skipped_byte,1,1,(void *)file);
-  crt_fread(skipped_byte,1,1,(void *)file);
-  crt_fread(&g_space_env->full_view,1,1,(void *)file);
-  crt_fread(&g_alert_level,sizeof(g_alert_level),1,(void *)file);
+  crt_fread(&g_weapons_armed,1,1,file);
+  crt_fread(&g_torpedo_spread,sizeof(g_torpedo_spread),1,file);
+  crt_fread(&g_shields_raised,1,1,file);
+  crt_fread(skipped_byte,1,1,file);
+  crt_fread(skipped_byte,1,1,file);
+  crt_fread(&g_space_env->full_view,1,1,file);
+  crt_fread(&g_alert_level,sizeof(g_alert_level),1,file);
   fx_set_alert_level(g_alert_level);
-  crt_fread(&marker,sizeof(marker),1,(void *)file);
+  crt_fread(&marker,sizeof(marker),1,file);
   if (marker != -0x4f4f4f50) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3dc);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  crt_fread(&marker,sizeof(marker),1,(void *)file);
+  crt_fread(&marker,sizeof(marker),1,file);
   if (marker != -0x7f7f7f80) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3e1);
@@ -1095,7 +1096,7 @@ void space_panels_show(void)
   g_space_redraw = 1;
 }
 
-int saveio_enterprise(int file,int loading)
+int saveio_enterprise(FILE *file,int loading)
 
 {
   if (loading != 0) {

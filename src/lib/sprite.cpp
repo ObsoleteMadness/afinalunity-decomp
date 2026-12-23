@@ -1079,7 +1079,7 @@ void sprite_update_all(void * /* table */, int mode)
     if ((modifiers == 0 || path == 0) || ignore_fast_forward) {
       if ((sprite->state & SPRITE_STOPPED) == 0) if (sprite->state & SPRITE_SHOWN) {
         if (sprite->state & SPRITE_WAITING) {
-          if ((int)g_game_clock >= sprite->wake_time) {
+          if (g_game_clock >= sprite->wake_time) {
             sprite->state &= ~SPRITE_WAITING;
             sprite->run_script();
           }

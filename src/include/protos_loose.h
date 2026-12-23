@@ -2308,7 +2308,7 @@ void movie_table_load(void);
 void movie_play(char *filename);
 #endif
 #ifndef NOPROTO_movie_play_cinematic_sequence
-bool movie_play_cinematic_sequence(int filename);
+bool movie_play_cinematic_sequence(char *filename);
 #endif
 #ifndef NOPROTO_newwins_free_images
 void newwins_free_images(void);
@@ -2596,10 +2596,10 @@ bool resmgr_exists(char *res_name);
 int resmgr_load(char *res_name, SCRIPT *out_size);
 #endif
 #ifndef NOPROTO_resmgr_stream_open
-int resmgr_stream_open(int res_name, int out_size);
+int resmgr_stream_open(char *res_name, int *out_size);
 #endif
 #ifndef NOPROTO_resmgr_stream_read
-uint resmgr_stream_read(int handle, int dst_buf, int byte_count);
+uint resmgr_stream_read(int handle, void *dst_buf, int byte_count);
 #endif
 #ifndef NOPROTO_resmgr_stream_seek
 void resmgr_stream_seek(int handle, int offset, int origin);
@@ -2680,16 +2680,16 @@ int result_trigger(CTX *ctx, TriggerR *result);
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);
 #endif
 #ifndef NOPROTO_saveio_aststat
-int saveio_aststat(int stream,int size);
+int saveio_aststat(FILE *stream,int size);
 #endif
 #ifndef NOPROTO_saveio_compstat
-int saveio_compstat(int stream,int size);
+int saveio_compstat(FILE *stream,int size);
 #endif
 #ifndef NOPROTO_saveio_conversations
 int saveio_conversations(FILE *file, int mode);
 #endif
 #ifndef NOPROTO_saveio_enterprise
-int saveio_enterprise(int file,int loading);
+int saveio_enterprise(FILE *file,int loading);
 #endif
 #ifndef NOPROTO_saveio_globals
 int saveio_globals(FILE *file, int mode);
@@ -2698,7 +2698,7 @@ int saveio_globals(FILE *file, int mode);
 dword saveio_objects(FILE *file, int mode);
 #endif
 #ifndef NOPROTO_saveio_screen_regions
-int saveio_screen_regions(int f, int size);
+int saveio_screen_regions(FILE *f, int size);
 #endif
 #ifndef NOPROTO_saveio_travel_history
 int saveio_travel_history(FILE *f, int size);
@@ -2954,7 +2954,7 @@ bool tactics_when_random(int *args);
 int space_run_combat(void);
 #endif
 #ifndef NOPROTO_space_save_block
-void space_save_block(int file);
+void space_save_block(FILE *file);
 #endif
 #ifndef NOPROTO_space_panels_hide
 void space_panels_hide(void);
@@ -2963,7 +2963,7 @@ void space_panels_hide(void);
 void space_panels_show(void);
 #endif
 #ifndef NOPROTO_space_load_block
-void space_load_block(int file);
+void space_load_block(FILE *file);
 #endif
 #ifndef NOPROTO_space_environment_create
 SpcEnv *space_environment_create(void);

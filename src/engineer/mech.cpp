@@ -334,7 +334,7 @@ uint mech_run_engineering_panels(void)
   }
   while (engineering_open && g_reactor_warning_active == 0) {
     panel = &g_engineering_env->panels[panel_index];
-    panel_entry_tick = ((int)g_game_clock + 0x48) >> 1;
+    panel_entry_tick = (g_game_clock + 0x48) >> 1;
     util_tabs_clear(g_engineering_env->tabs,5);
     for (item_index = 5; item_index < 10; item_index++) {
       panel->items[item_index].next_click = panel->items[item_index].next_click > panel_entry_tick ? panel->items[item_index].next_click : panel_entry_tick;
@@ -353,7 +353,7 @@ uint mech_run_engineering_panels(void)
         if (!(g_space_flags & 4)) {
           goto after_simulation;
         }
-        if ((int)g_game_clock <= simulation_tick) {
+        if (g_game_clock <= simulation_tick) {
           goto after_simulation;
         }
         spcutil_combat_step();
@@ -361,13 +361,13 @@ uint mech_run_engineering_panels(void)
       }
     after_simulation:
       if (g_countdown_deadline != 0) {
-        if ((int)g_game_clock > g_countdown_deadline) {
+        if (g_game_clock > g_countdown_deadline) {
           engineering_open = '\0';
           g_space_mode = 0x1fe;
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)(((float)g_countdown_deadline - (double)(int)g_game_clock) / engineering_ticks_per_second);
+          countdown_seconds = (int)(((float)g_countdown_deadline - (double)g_game_clock) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(0x58,0);
           }
@@ -380,12 +380,12 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (highlight != 0) {
-        if (highlight_tick < (int)g_game_clock) {
+        if (highlight_tick < g_game_clock) {
           highlight_on == 0 ? (highlight_on = 1) : (highlight_on = 0);
           highlight_tick = g_game_clock + 0x24;
         }
       }
-      if ((redraw_tick < (int)g_game_clock) && (g_reactor_warning_active == 0)) {
+      if ((redraw_tick < g_game_clock) && (g_reactor_warning_active == 0)) {
         gl_palette_rotate(0x77,0x7f);
         gl_palette_rotate(0x72,0x68);
         gl_palette_rotate(0x48,0x52);
@@ -425,7 +425,7 @@ uint mech_run_engineering_panels(void)
       hovered = 0;
       hover_index = 0xffffffff;
       for (item_index = 0; item_index < panel->count; item_index++) {
-        if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < (int)g_game_clock || panel->items[item_index].type == 4)) {
+        if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == 4)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->type == 4) {
@@ -454,7 +454,7 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (hovered) {
-        if (hovered->next_click < (int)g_game_clock || hovered->type == 4) {
+        if (hovered->next_click < g_game_clock || hovered->type == 4) {
         if (g_engineering_env->mouse.double_click || g_engineering_env->mouse.active) {
           if (hovered->sound != 0) {
             units_control_audio((char *)hovered->sound,1,8,0,shiploop_get_sound_volume());

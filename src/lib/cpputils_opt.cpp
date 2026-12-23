@@ -28,7 +28,7 @@
 #include "draft_compat.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
-extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tick counter */
+extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */

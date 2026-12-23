@@ -642,7 +642,7 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
     }
     break;
   case IDLE_CURSOR_CHECK:
-    if (g_window_item_busy != 0 && g_window_item_busy < (int)g_game_clock && mouse_is_visible()) {
+    if (g_window_item_busy != 0 && g_window_item_busy < g_game_clock && mouse_is_visible()) {
           if ((char)g_cursor_hidden == (char)0) {
             awaycurs_save_cursor(&g_cursor_idle_anim);
             g_cursor_hidden = 1;

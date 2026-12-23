@@ -244,7 +244,7 @@ void movie_mark_seen(char *filename)
 extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Set once the teaser has been offered/shown. [inf] (DOS 0x18a5fc) */
 extern signed char g_teaser_prompted;  /**< DOS 0x18a5fc */
-#define g_clock            (int)g_game_clock
+#define g_clock            g_game_clock
 
 class MoviePromptWindow {
 public:
@@ -257,7 +257,7 @@ public:
 
 /** @brief Ensure the CD-ROM containing a cinematic file is inserted, prompting the user if needed.
  *  @note [asm] DOS VA 0x19f7e, 584 bytes. */
-bool movie_play_cinematic_sequence(int filename)
+bool movie_play_cinematic_sequence(char *filename)
 {
   char *buttons[3];
   int handle;
@@ -267,12 +267,12 @@ bool movie_play_cinematic_sequence(int filename)
   int size;
   MoviePromptWindow *win;
 
-  handle = resmgr_stream_open(filename, (int)&size);
+  handle = resmgr_stream_open(filename, &size);
   if (handle >= 0) {
     resmgr_stream_close(handle);
     return 1;
   }
-  if (stricmp("teaser.fvf", (const char *)filename) == 0 && !g_teaser_prompted) {
+  if (stricmp("teaser.fvf", filename) == 0 && !g_teaser_prompted) {
     g_teaser_prompted = 1;
     return 0;
   }
@@ -289,7 +289,7 @@ bool movie_play_cinematic_sequence(int filename)
     choice = (short)newwins_run_window_events((NewwinsWindow *)win, 6);
     delete win;
     if (choice == 1) {
-      handle = resmgr_stream_open(filename, (int)&size);
+      handle = resmgr_stream_open(filename, &size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
       }
@@ -297,7 +297,7 @@ bool movie_play_cinematic_sequence(int filename)
       g_ambient_enabled = saved_flag;
       return 0;
     }
-    handle = resmgr_stream_open(filename, (int)&size);
+    handle = resmgr_stream_open(filename, &size);
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
@@ -308,7 +308,7 @@ bool movie_play_cinematic_sequence(int filename)
     else {
       resmgr_stream_close(handle);
       cpputils_open_data_file();
-      handle = resmgr_stream_open(filename, (int)&size);
+      handle = resmgr_stream_open(filename, &size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
         g_ambient_enabled = saved_flag;
@@ -358,7 +358,7 @@ void movie_play(char *filename)
   int y_offset;
   short status;
 
-  movie_mark_seen((char *)filename);
+  movie_mark_seen(filename);
   sounds_set_master_volume(0x7fff);
   g_fvf_use_vbe = 0;
   if (!g_movies_enabled) {
@@ -526,7 +526,7 @@ done_blit_setup:
   if (status) {
     sttng_fatal_error(5, "FVF_Video_Params", status);
   }
-  status = fvf_open((char *)(int)filename, &g_fvf_params);
+  status = fvf_open(filename, &g_fvf_params);
   if (status && status != -1) {
     sttng_fatal_error(5, "INIT_FVF_PLAY", status);
   }

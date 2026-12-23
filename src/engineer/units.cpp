@@ -52,7 +52,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     return;
   }
   if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
-  if ((int)g_game_clock > unit->next_tick) {
+  if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != 0 && unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
         unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
@@ -63,9 +63,9 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   if (unit->power_setting > unit->power) {
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
     if (unit->power < unit->max_power) {
-      step = (int)(((int)g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
+      step = (int)((g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
       ++step;
       step = step < 5 ? step : 5;
       unit->power += step;
@@ -73,7 +73,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
     }
   } else if (unit->power_setting < unit->power) {
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
       unit->power--;
       unit->next_tick = g_game_clock + unit->charge_interval;
     }
@@ -574,7 +574,7 @@ void sound_cue_play(int cue, unsigned char flags)
   if (g_unit_audio_enabled)
     if (cue >= 0 && cue <= 0x83) {
       c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
-      if (c->next_time <= (int)g_game_clock)
+      if (c->next_time <= g_game_clock)
         if (!audio_speaker_is_busy(c->id)) {
           if (c->sample != 0)
             units_control_audio(c->sample, 1, c->id, flags, shiploop_get_sound_volume());

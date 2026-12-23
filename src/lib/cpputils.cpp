@@ -100,7 +100,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         screen_update_frame();
         sounds_fade(1, 2);
         skipped = 0;
-        while ((int)g_game_clock < page_deadline) {
+        while (g_game_clock < page_deadline) {
           sounds_service();
           if ((int)key_read() > 0) {
             skipped = 1;

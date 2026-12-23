@@ -401,14 +401,14 @@ void camera_request(CombatShip *ship, int mode, int priority)
     return;
   }
   ship_slot = ship->slot;
-  if (((int *)&g_camera_cooldowns)[ship_slot] > (int)g_game_clock) {
+  if (((int *)&g_camera_cooldowns)[ship_slot] > g_game_clock) {
     if (((int *)&g_camera_priorities)[ship_slot] < priority) {
       return;
     }
   }
   for (idx = 0; idx < 0x32; idx++) {
     candidate = &g_camera_shots[idx];
-    if (candidate->expires < (int)g_game_clock) {
+    if (candidate->expires < g_game_clock) {
       found_idx = idx;
       free_slot = candidate;
       break;
@@ -489,7 +489,7 @@ void camera_pick_from_stack(void)
     if (CLOCK_DISTANCE(slot->expires) > SECONDS(60)) {
       slot->expires = g_game_clock;
     }
-    if (slot->expires > (int)g_game_clock && best_prio < slot->priority) {
+    if (slot->expires > g_game_clock && best_prio < slot->priority) {
       best_prio = slot->priority;
       best_slot = slot;
     }
@@ -576,7 +576,7 @@ void camera_auto_cycle(void)
 
   ship = 0;
   attempts = 0;
-  if (g_camera_cut_deadline > (int)g_game_clock) {
+  if (g_camera_cut_deadline > g_game_clock) {
     if (CLOCK_DISTANCE(g_camera_cut_deadline) > SECONDS(15)) {
       g_camera_cut_deadline = g_game_clock;
     }
@@ -656,7 +656,7 @@ void camera_step_orbit(int delta_angle)
   if (CLOCK_DISTANCE(g_camera_hold_deadline) > SECONDS(15)) {
     g_camera_hold_deadline = g_game_clock;
   }
-  if (g_camera_held_ship == delta_angle && g_camera_hold_deadline > (int)g_game_clock) {
+  if (g_camera_held_ship == delta_angle && g_camera_hold_deadline > g_game_clock) {
     return;
   }
   g_camera_time_accum += delta_angle;

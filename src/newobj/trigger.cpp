@@ -63,7 +63,7 @@ extern dword g_pause_time;               /**< DOS 0x21159c the clock when the tr
 extern TriggerTest g_trigger_tests[];    /**< DOS 0x168420 the test of each TriggerKind */
 struct AstroStat;
 extern AstroStat *g_ast_stat;                 /**< DOS 0x210764 ast_stat.dat; byte +0x0c [inf] the ship is at the location */
-extern dword g_game_clock;               /**< DOS 0x159554 0x123 units = 1 second */
+extern int g_game_clock;               /**< DOS 0x159554 0x123 units = 1 second */
 
 /** @brief Tests the enabled triggers of this mode and fires the first that passes.
  *  A static trigger performs its target object's action; a dynamic one runs its handler and is freed.

@@ -146,7 +146,7 @@ void fx_detonation_countdown(CombatShip *ship)
   int ticks_remaining;
   int ship_label;
 
-  if (ship->explode_tick < (int)g_game_clock) {
+  if (ship->explode_tick < g_game_clock) {
     ((byte *)&ship->flags)[2] |= FX_SHIP_FLAG_DESTROYED;
     fx_ship_destroyed(ship);
     return;
@@ -988,12 +988,12 @@ update_effect:
             }
           }
         }
-        else if (effect->billboards[piece]->appear_tick < (int)g_game_clock) {
+        else if (effect->billboards[piece]->appear_tick < g_game_clock) {
           effect->billboards[piece]->visible = true;
           audio_cue_schedule(0x6e,0x48,1);
         }
       }
-      if (effect->fade_tick < (int)g_game_clock) {
+      if (effect->fade_tick < g_game_clock) {
         fade_mesh = effect->parts[0].lods->model->materials;
         if (fade_mesh != 0) {
           for (piece = 0; piece < effect->fade_count; piece++) {
@@ -1008,7 +1008,7 @@ update_effect:
         }
       }
       /* Retire parts once their effect expires, then notify targeting and AI. */
-      if (effect->expire_tick < (int)g_game_clock) {
+      if (effect->expire_tick < g_game_clock) {
       unsigned int preserve_model;
       int ship_role;
 
@@ -1174,7 +1174,7 @@ void fx_cloak_expire(CombatShip *ship)
   EngineeringUnit *unit;
   uint idx;
 
-  if (ship->countdown_tick <= (int)g_game_clock) {
+  if (ship->countdown_tick <= g_game_clock) {
     fx_decloak_begin(ship);
     eng = ship->systems;
     for (idx = 0; idx < eng->unit_count; idx++) {
@@ -1206,7 +1206,7 @@ void fx_update_self_destruct(void)
   } else {
     crt_sprintf((char *)digits, "0%02.05f", secs);
   }
-  if ((int)g_game_clock > g_countdown_deadline) {
+  if (g_game_clock > g_countdown_deadline) {
     g_combat_state->player->flags |= 0x80000;
     fx_ship_destroyed(g_combat_state->player);
     g_countdown_deadline = 0;
@@ -1245,9 +1245,9 @@ void fx_morph_step(CombatShip *ship, char reverse)
     if (ship->morph_step < 0 || ship->morph_step > 6) {
       ship->morph_step = 0;
     }
-    if (ship->morph_tick <= (int)g_game_clock) {
+    if (ship->morph_tick <= g_game_clock) {
       camera_cut_to(ship, 0xc);
-      ship->morph_tick = ((int)g_game_clock + 0x91) >> 1;
+      ship->morph_tick = (g_game_clock + 0x91) >> 1;
       if (reverse == 0) {
         if (ship->morph_step == 6) {
           ship->flags &= ~0x10000000;

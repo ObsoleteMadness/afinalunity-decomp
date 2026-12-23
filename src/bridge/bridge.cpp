@@ -1501,7 +1501,7 @@ void bridge_on_arrival(int *nextEvent)
       g_viewscr_trigger_arg = 0xffffffff;
     }
     g_bridge_journey_started = 1;
-    if (g_bridge_journey_tick_deadline < (int)g_game_clock) {
+    if (g_bridge_journey_tick_deadline < g_game_clock) {
       g_bridge_navigation_window->flags |= 4;
       g_bridge_journey_tick_deadline = g_game_clock + SECONDS(2);
       g_bridge_speed_setting = g_bridge_speed_setting == (unsigned short)0;
@@ -1537,7 +1537,7 @@ void bridge_wait_ticks(int seconds)
 
   ticks = SECONDS(seconds);
   deadline = g_game_clock + ticks;
-  while ((int)g_game_clock < deadline) {
+  while (g_game_clock < deadline) {
     newwins_run_window_events(&g_main_window,RUN_ONCE);
     screen_update_frame();
   }

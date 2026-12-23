@@ -98,7 +98,7 @@ extern int g_menu_scroll;  /**< DOS 0x2113d4 */
 extern int g_menu_selected;  /**< DOS 0x1680f0 */
 
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
-extern dword g_game_clock;  /**< DOS 0x159554 */
+extern int g_game_clock;  /**< DOS 0x159554 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
 extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
@@ -484,7 +484,7 @@ bool anim_draw_frame(T3DANIM *anim, int x, int y)
     screen_draw_image(x, y, anim->frames[anim->frame]);
   }
   screen_mark_dirty(x, y, x + anim->width, y + anim->height);
-  if (anim->next_tick + anim->frame_delay < (int)g_game_clock) {
+  if (anim->next_tick + anim->frame_delay < g_game_clock) {
     anim->frame++;
     anim->next_tick = g_game_clock;
   }

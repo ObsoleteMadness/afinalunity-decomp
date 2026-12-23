@@ -445,7 +445,7 @@ void scanner_draw_messages(int ship_index)
     if (SECONDS(120) < wait) {
       queue->scroll_tick = g_game_clock;
     }
-    if ((int)g_game_clock > queue->scroll_tick) {
+    if (g_game_clock > queue->scroll_tick) {
       queue->first = queue->first + 1;
       if (((queue->first == 0xf) && (queue->next == 0)) || (queue->first == queue->next)) {
         queue->first = queue->first - 1;

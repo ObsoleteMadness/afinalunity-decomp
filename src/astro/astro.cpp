@@ -140,6 +140,7 @@
 #define NOPROTO_trigger_resume_after_pause
 #define NOPROTO_trigger_save
 
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -457,8 +458,8 @@ extern short g_allegiance_colours[];  /**< DOS 0x159ed0: a colour per sector all
   }
 /** engine.spr. (DOS 0x210674) */
 extern Sprite *g_engine_sprite;  /**< DOS 0x210674: engine.spr */
-int crt_fread(void *data, int size, int count, void *file);
-int crt_fwrite(const void *data, int size, int count, void *file);
+int crt_fread(void *data, int size, int count, FILE *file);
+int crt_fwrite(const void *data, int size, int count, FILE *file);
 void astro_free_resource(void);
 int astro_redraw_space_cells(void);
 int astro_result_space(void);
@@ -571,7 +572,7 @@ void astro_set_moving(signed char moving);
 /* Forward declarations, so that the functions can stay in address order. */
 void astro_load_state(void);
 void astro_free_resource(void);
-int saveio_aststat(int stream,int size);
+int saveio_aststat(FILE *stream,int size);
 void voice_play(char *name,int wait);
 void astro_update_max_warp(void);
 void astro_open(void);
@@ -680,7 +681,7 @@ void astro_free_resource(void)
 }
 
 /** @note DOS VA 0x42ffe. */
-int saveio_aststat(int stream,int size)
+int saveio_aststat(FILE *stream,int size)
 
 {
   int result;
@@ -694,12 +695,12 @@ int saveio_aststat(int stream,int size)
     g_ast_stat->selected.station = g_selected.loc.station;
     g_ast_stat->selected.body = g_selected.loc.body;
     *(AstroScreenSaved *)(g_ast_stat_regs) = *(AstroScreenSaved *)(&g_astro_screen);
-    if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,(void *)stream) == 1) {
+    if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,stream) == 1) {
       result = g_ast_stat_script;
     }
   }
   else if (size == g_ast_stat_script) {
-    if (crt_fread(g_ast_stat,size,1,(void *)stream) == 1) {
+    if (crt_fread(g_ast_stat,size,1,stream) == 1) {
       result = size;
     }
     g_ast_stat->flags[0] = 1;

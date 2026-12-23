@@ -1004,7 +1004,7 @@ void fractal_render_globe(PlanetGlobe *planet, char background)
  *  @note DOS VA 0x5af40 [asm]. */
 void fractal_spin(PlanetGlobe *planet)
 {
-  planet->rotation = (int)g_game_clock >> 4;
+  planet->rotation = g_game_clock >> 4;
 }
 
 /** Allocate a planet's surface buffer (+0x14): a 256 x 168 image header and 0x10000 bytes.

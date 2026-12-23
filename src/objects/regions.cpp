@@ -6,6 +6,7 @@
  *  8-byte entries {id, offset}) and creates, on first visit, a block of per-region flag bytes kept in WorldObj::regionList so that
  *  scripts can switch regions on and off (ENABLE/DISABLE results).  Logic identical on DOS and Mac; no platform code. */
 
+#include <stdio.h>
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
@@ -22,8 +23,8 @@ void  cpputils_show_picture(int a, int b);
 int   resmgr_load(char *index, void *info);
 bool mem_free(void *ptr, char *file, int line);
 
-unsigned crt_fread(void *ptr, unsigned size, unsigned count, int f);   /* fread */
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
+unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 
@@ -173,7 +174,7 @@ void regions_disable(int id)
 
 /** @brief Save-game block 3: the region flags.
  *  @note [asm] DOS VA 0x3ff9c, 433 bytes. */
-int saveio_screen_regions(int f, int size)
+int saveio_screen_regions(FILE *f, int size)
 {
   RegionFlags *rf;
   int *node;

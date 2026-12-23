@@ -178,7 +178,7 @@ void dbgmenu_combat_target_kill(void);
 void dbgmenu_combat_enterprise_table(void);
 void dbgmenu_combat_enterprise_stun(void);
 
-int crt_fprintf(void *file, const char *format, ...);
+int crt_fprintf(FILE *file, const char *format, ...);
 int crt_sscanf(const char *text, const char *format, ...);
 double crt_atof(const char *text);
 int crt_outp(int port, int value);

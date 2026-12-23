@@ -108,7 +108,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
       state.shield->power -= hit_power;
       if (state.play_audio)
         sound_cue_play(0x7e, 1);
-      if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
+      if (shield_scanner_deadlines[g_scanner_channel] < g_game_clock) {
         crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
                      state.shield->power / g_shield_power_divisor);
         scanner_add_message(g_scanner_channel, state.message);
@@ -138,7 +138,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
       hit_power -= state.shield->power;
       state.shield->power = 0;
       state.shield->power_setting = 0;
-      if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
+      if (shield_scanner_deadlines[g_scanner_channel] < g_game_clock) {
         crt_sprintf(state.message, "Shield %s penetrated.", state.shield->name);
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
@@ -252,7 +252,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
   }
   if (shield_unit->power < 0x14) {
     int roll;
-    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
+    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
       scanner_add_message(g_scanner_channel, msg_buf);
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
@@ -346,7 +346,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     camera_request(ship_obj, 3, ship_obj->view_flags | 0x8000);
   } else {
     shield_unit->power -= 0x19;
-    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
+    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);

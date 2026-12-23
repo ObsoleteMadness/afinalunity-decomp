@@ -5,6 +5,7 @@
  *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
  *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac, no platform code. */
 
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -17,9 +18,9 @@ extern "C" {
 char *itoa(int value, char *buf, int radix);          /* 0xb70af */
 void  srand(unsigned seed);                           /* 0xb1b79 */
 }
-int   crt_fopen(const char *name, const char *mode);   /* fopen */
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
-int   crt_fclose(int f);                           /* fclose */
+FILE *crt_fopen(const char *name, const char *mode);   /* fopen */
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
+int   crt_fclose(FILE *f);                           /* fclose */
 void mono_message(char *message);
 void stars_randomize(void);
 void  sound_cue_play(int cue, unsigned char flag);
@@ -49,7 +50,7 @@ extern float      g_star_field_half_y;  /**< 0x16774c */
 /** @brief Writes `level<N>.dat`, the first dword of every engineering unit (a debug dump).  [dec] 0x85057 */
 void stars_save_level_file(int level)
 {
-  int f;
+  FILE *f;
   char name[16];
   int i;
   SHIPUNIT *units;

@@ -280,7 +280,7 @@ void awayteam_load_room_ambience(void);
 void dbgmenu_combat_enterprise_kill(void)
 
 {
-  byte text [60];
+  char text [60];
   byte event_kind [4];
   Object *event_object;
   int event_other;
@@ -303,8 +303,8 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else if (g_combat_state->player->object->phaser == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf((char *)text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
-      mono_message((char *)text);
+      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
+      mono_message(text);
     }
     else {
       event_kind[0] = 6;
@@ -739,7 +739,7 @@ void awayteam_set_combadge_state(int hidden, int can_call_ship)
 void awayteam_start_arrival_track(void)
 
 {
-  byte track_name [144];
+  char track_name [144];
   int world_index;
   int offset;
   int count;
@@ -750,8 +750,8 @@ void awayteam_start_arrival_track(void)
   }
   count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
   offset = crt_rand() % count;
-  crt_sprintf((char *)track_name,(const char *)(*(int *)(&g_away_range_fmt + world_index * 0xc)), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
-  sounds_load_ambient_track((char *)(track_name),0,0,0x3fff);
+  crt_sprintf(track_name,(const char *)(*(int *)(&g_away_range_fmt + world_index * 0xc)), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
+  sounds_load_ambient_track(track_name,0,0,0x3fff);
   g_ambience_arrival_started = 1;
   return;
 }
@@ -2861,7 +2861,7 @@ int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *i
     g_away_in_tick = 0;
   }
   if (g_away_phaser_slider != 0) {
-    if (g_away_phaser_redraw_time < (int)g_game_clock) {
+    if (g_away_phaser_redraw_time < g_game_clock) {
       g_away_phaser_slider->flags |= WIN_REDRAW;
       g_away_phaser_redraw_time = g_game_clock + 0x32;
     }

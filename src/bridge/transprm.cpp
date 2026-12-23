@@ -1152,7 +1152,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
 
   scan_complete = 0;
   if (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & 1) != 0) {
-    if (g_transporter_anim_deadline < (int)g_game_clock) {
+    if (g_transporter_anim_deadline < g_game_clock) {
       if (g_transporter_src_pos < g_transporter_src_target) {
         g_transporter_src_sprite->place_at(0xeb, g_transporter_src_pos, 0);
         g_transporter_src_pos = g_transporter_src_pos + 2;
@@ -1449,7 +1449,7 @@ void transprm_animate_sliders(void)
   next_tick = g_game_clock + 3;
   slider_y = 0x18c;
   while (slider_y > 0x124) {
-    if (next_tick < (int)g_game_clock) {
+    if (next_tick < g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
         screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, (void *)(resmgr_entry_ptr(g_transp_mrg, 0xc)));
       }

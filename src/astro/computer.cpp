@@ -15,6 +15,7 @@
 #define NOPROTO_computer_draw_database_heading
 #define NOPROTO_computer_wrap_tricorder_text
 
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -105,8 +106,8 @@ int computer_on_list_down(void);
 int computer_on_first_idle(void);
 
 int crt_rand(void);
-int crt_fread(void *data, int size, int count, void *file);
-int crt_fwrite(const void *data, int size, int count, void *file);
+int crt_fread(void *data, int size, int count, FILE *file);
+int crt_fwrite(const void *data, int size, int count, FILE *file);
 void crt_srand(uint seed);
 char *crt_strncpy(char *to, const char *from, int count);
 int crt_atoi(const char *text);
@@ -1205,18 +1206,18 @@ void Computer::link_database()
 
 /** @brief Reads or writes the 0x21c-byte COMPSTAT computer visibility table in a savegame stream.
  *  @note [asm] DOS VA 0x574ee, 134 bytes. */
-int saveio_compstat(int stream,int size)
+int saveio_compstat(FILE *stream,int size)
 {
   int result;
 
   result = -1;
   if (size == 0) {
-    if (crt_fwrite(&g_computer_screen->hidden, COMPUTER_SAVED_BYTES, 1, (void *)stream) == 1) {
+    if (crt_fwrite(&g_computer_screen->hidden, COMPUTER_SAVED_BYTES, 1, stream) == 1) {
       result = COMPUTER_SAVED_BYTES;
     }
   }
   else if (size == COMPUTER_SAVED_BYTES) {
-    if (crt_fread(&g_computer_screen->hidden, size, 1, (void *)stream) == 1) {
+    if (crt_fread(&g_computer_screen->hidden, size, 1, stream) == 1) {
       result = size;
     }
   }
@@ -1282,15 +1283,15 @@ void *Computer::record_reading(int reading_id)
     }
     this->readings[0].id = reading_id;
   }
-  file = resmgr_stream_open((int)("computer.db"),(int)&size);
-  resmgr_stream_read(file,(int)(&this->entry_count),4);
+  file = resmgr_stream_open(("computer.db"),&size);
+  resmgr_stream_read(file,&this->entry_count,4);
   resmgr_stream_seek(file,entry_id * 4 + 4,0);
-  resmgr_stream_read(file,(int)&start,4);
-  resmgr_stream_read(file,(int)&end,4);
+  resmgr_stream_read(file,&start,4);
+  resmgr_stream_read(file,&end,4);
   size = end - start;
   entry = (char *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
   resmgr_stream_seek(file,(this->entry_count + 1) * 4 + 4 + start,0);
-  resmgr_stream_read(file,(int)entry,size);
+  resmgr_stream_read(file,entry,size);
   resmgr_stream_close(file);
   if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;
   if (((int *)entry)[2] != 0) ((int *)entry)[2] += (int)entry - start;

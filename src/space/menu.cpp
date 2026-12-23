@@ -100,17 +100,17 @@ void menu_draw_list(void);
  *  @note [asm] DOS VA 0x9677d, 463 bytes. */
 void menu_update_pickup(CombatShip *obj)
 {
-  byte movie_name[16];
+  char movie_name[16];
 
-  if (obj->tactics_tick <= (int)g_game_clock) {
+  if (obj->tactics_tick <= g_game_clock) {
     obj->tactics_tick = g_game_clock + 0x12;
     obj->angles[0] += 0x10;
     if (vec_distance(obj->position, g_combat_state->player->position) < g_menu_threshold) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(2, 2);
-        movie_filename_by_id(0x13, (char *)movie_name);
-        movie_play((char *)movie_name);
+        movie_filename_by_id(0x13, movie_name);
+        movie_play(movie_name);
         if (!g_movies_enabled) {
           crt_sleep(3);
         }

@@ -297,14 +297,14 @@ int astromap_find_system_images(int x,int y,int z)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   cell = x / 20 + y / 20 * 8 + z / 20 * 64;
-  file = resmgr_stream_open((int)("astromap.db"),(int)&size);
+  file = resmgr_stream_open(("astromap.db"),&size);
   resmgr_stream_seek(file,cell << 2,0);
-  resmgr_stream_read(file,(int)&first,4);
-  resmgr_stream_read(file,(int)&next,4);
+  resmgr_stream_read(file,&first,4);
+  resmgr_stream_read(file,&next,4);
   size = next - first;
   sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_stream_seek(file,first,0);
-  resmgr_stream_read(file,(int)sector,size);
+  resmgr_stream_read(file,sector,size);
   resmgr_stream_close(file);
   unused = 0;
   system = (AstroSystem *)(sector + 1);

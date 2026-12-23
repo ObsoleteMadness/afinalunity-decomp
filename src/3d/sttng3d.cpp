@@ -21,8 +21,8 @@ extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 bool mem_free(void *ptr, char *file, int line);
-int resmgr_stream_open(int res_name, int out_size);          /* open a resource by name, returns handle or <0 */
-uint resmgr_stream_read(int handle, int dst_buf, int byte_count);          /* read bytes from a resource handle */
+int resmgr_stream_open(char *res_name, int *out_size);          /* open a resource by name, returns handle or <0 */
+uint resmgr_stream_read(int handle, void *dst_buf, int byte_count);          /* read bytes from a resource handle */
 void resmgr_stream_seek(int handle, int offset, int origin);          /* seek a resource handle */
 void resmgr_stream_close(int handle);          /* close a resource handle */
 int config_error_exit_code(void);
@@ -73,7 +73,7 @@ void sttng3d_free(void *p)
  *  @note NEAR (273 against 270 bytes): the original keeps one stack slot fewer and loads `name` before incrementing it. */
 int sttng3d_open(char *path, char *mode)
 {
-  char info[4];
+  int size;
   char *name;
 
   name = strrchr(path, 0x5c);
@@ -86,7 +86,7 @@ int sttng3d_open(char *path, char *mode)
     sttng3d_mono_print_wrapper((int)"File handle has already been used!\n");
     return 0;
   }
-  g_3d_handle = resmgr_stream_open((int)name, (int)info);
+  g_3d_handle = resmgr_stream_open(name, &size);
   if (g_3d_handle < 0) {
     return 0;
   }
@@ -119,7 +119,7 @@ unsigned sttng3d_getc(void)
   unsigned char c;
 
   if (g_3d_left-- < 1) {
-    g_3d_left = resmgr_stream_read(g_3d_handle, (int)g_3d_buffer, IO_BUFFER_BYTES);
+    g_3d_left = resmgr_stream_read(g_3d_handle, g_3d_buffer, IO_BUFFER_BYTES);
     if (g_3d_left < 0) {
       return READ_FAILED;
     }
@@ -151,7 +151,7 @@ unsigned sttng3d_read(void *dest, int count)
     g_3d_left = 0;
     while (remaining != 0) {
       chunk = remaining < IO_BUFFER_BYTES ? remaining : IO_BUFFER_BYTES;
-      got = resmgr_stream_read(g_3d_handle, (int)dst, chunk);
+      got = resmgr_stream_read(g_3d_handle, dst, chunk);
       if (got < 0) {
         return READ_FAILED;
       }

@@ -25,6 +25,7 @@
 #define NOPROTO_adminmnu_run
 #define NOPROTO_adminmnu_create_windows
 #define NOPROTO_adminmnu_show_answer
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -72,7 +73,7 @@ struct AdminClick { char reserved_00[12]; int x; int y; };
 /** Width and height at the start of a bitmap. */
 struct ImageSize { short width; short height; };
 /** One section of a saved game: its tag and the function that reads (size > 0) or writes (0) it. */
-struct SaveSection { int tag; int (*io)(int file,int size); };
+struct SaveSection { int tag; int (*io)(FILE *file,int size); };
 
 /** The nine sections of a saved game (DOS 0x102a60). */
 extern SaveSection g_save_sections[];  /**< DOS 0x102a60 */
@@ -121,9 +122,9 @@ extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 /** Name of the title screen music track. [inf] (DOS 0xf0390) */
 extern byte g_title_music_name;  /**< DOS 0xf0390 */
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(const char *path, const char *mode);
-int crt_fread(void *data, int size, int count, void *file);
-int crt_fclose(void *file);
+FILE *crt_fopen(const char *path, const char *mode);
+int crt_fread(void *data, int size, int count, FILE *file);
+int crt_fclose(FILE *file);
 void adminmnu_load_slot_names(void);
 int adminmnu_resume(void);
 int adminmnu_start_new_game(void);
@@ -136,8 +137,8 @@ void config_write_defaults(void);
 int crt_memcmp(const void *a, const void *b, int bytes);
 int resmgr_entry_ptr(MrgFile *file,short index);
 void awaycurs_idle_cursor_timer(char show);
-int crt_fwrite(const void *data, int size, int count, void *file);
-int crt_fseek(void *file, int offset, int origin);
+int crt_fwrite(const void *data, int size, int count, FILE *file);
+int crt_fseek(FILE *file, int offset, int origin);
 int load_savegame(int slot);
 void write_savegame(int slot);
 int adminmnu_toggle_text(NewwinsButton *button);
@@ -159,14 +160,14 @@ void adminmnu_bind_doubling_option(void);
 void adminmnu_load_slot_names(void)
 
 {
-  byte file_name [256];
-  int file;
+  char file_name [256];
+  FILE *file;
   
-  crt_sprintf((char *)file_name,"%ssavegame\\savegame.idx",&g_install_path);
-  file = crt_fopen((const char *)file_name,"rb");
+  crt_sprintf(file_name,"%ssavegame\\savegame.idx",&g_install_path);
+  file = crt_fopen(file_name,"rb");
   if (file != 0) {
-    crt_fread(g_save_names[0],SAVE_NAMES_BYTES,1,(void *)file);
-    crt_fclose((void *)file);
+    crt_fread(g_save_names[0],SAVE_NAMES_BYTES,1,file);
+    crt_fclose(file);
   }
   return;
 }
@@ -179,7 +180,7 @@ int load_savegame(int slot)
 {
   char header[256];
   char path[256];
-  int file;
+  FILE *file;
   int tag;
   int size;
   unsigned section;
@@ -192,10 +193,10 @@ int load_savegame(int slot)
   if (file != 0) {
     bridge_cleanup_sprites(1);
     sounds_fade(2,3);
-    if (crt_fread(header,sizeof("STTNG_GAME"),1,(void *)file) == 1) {
+    if (crt_fread(header,sizeof("STTNG_GAME"),1,file) == 1) {
       if (crt_memcmp(header,"STTNG_GAME",0xb) == 0) {
         for (section = 0; section < 9; ++section) {
-          if (crt_fread(&tag,sizeof(tag),1,(void *)file) != 1) {
+          if (crt_fread(&tag,sizeof(tag),1,file) != 1) {
             mono_print("Failed to read iotype!\n");
             break;
           }
@@ -203,7 +204,7 @@ int load_savegame(int slot)
             mono_print("Not cookie we expect!\n");
             break;
           }
-          if (crt_fread(&size,sizeof(size),1,(void *)file) != 1) {
+          if (crt_fread(&size,sizeof(size),1,file) != 1) {
             mono_print("Read size of block in error!\n");
             break;
           }
@@ -218,7 +219,7 @@ int load_savegame(int slot)
         }
       }
     }
-    crt_fclose((void *)file);
+    crt_fclose(file);
   }
   awaycurs_idle_cursor_timer(0);
   if (loaded == 0) {
@@ -233,7 +234,7 @@ int load_savegame(int slot)
  *  @note [asm] DOS VA 0x10265, 600 bytes. */
 void write_savegame(int slot)
 {
-  int file;
+  FILE *file;
   char path[256];
   int saved;
   int start;
@@ -247,14 +248,14 @@ void write_savegame(int slot)
 
   file = crt_fopen(path,"wb");
   if (file != 0) {
-    if (crt_fwrite("STTNG_GAME",sizeof("STTNG_GAME"),1,(void *)file) == 1) {
+    if (crt_fwrite("STTNG_GAME",sizeof("STTNG_GAME"),1,file) == 1) {
       for (section = 0; section < 9; ++section) {
-        if (crt_fwrite(&g_save_sections[section].tag,sizeof(g_save_sections[section].tag),1,(void *)file) != 1) {
+        if (crt_fwrite(&g_save_sections[section].tag,sizeof(g_save_sections[section].tag),1,file) != 1) {
           mono_print("Failed to write IO type\n");
           break;
         }
-        start = ftell((FILE *)file);
-        if (crt_fwrite(&start,sizeof(start),1,(void *)file) != 1) {
+        start = ftell(file);
+        if (crt_fwrite(&start,sizeof(start),1,file) != 1) {
           mono_print("Failed to write filler\n");
           break;
         }
@@ -262,20 +263,20 @@ void write_savegame(int slot)
           mono_print("FuncPtr return error code\n");
           break;
         }
-        end = ftell((FILE *)file);
+        end = ftell(file);
         size = end - start;
-        crt_fseek((void *)file,start,0);
-        if (crt_fwrite(&size,sizeof(size),1,(void *)file) != 1) {
+        crt_fseek(file,start,0);
+        if (crt_fwrite(&size,sizeof(size),1,file) != 1) {
           mono_print("Block size incorrect\n");
           break;
         }
-        crt_fseek((void *)file,end,0);
+        crt_fseek(file,end,0);
       }
       if (section >= 9) {
         saved = 1;
       }
     }
-    crt_fclose((void *)file);
+    crt_fclose(file);
   }
   }
   if (saved == 0) {
@@ -283,13 +284,13 @@ void write_savegame(int slot)
   }
   else if (slot != -1) {
     char index_path[256];
-    int index_file;
+    FILE *index_file;
 
     crt_sprintf(index_path,"%ssavegame\\savegame.idx",&g_install_path);
     index_file = crt_fopen(index_path,"wb");
     if (index_file != 0) {
-      crt_fwrite(g_save_names[0],SAVE_NAMES_BYTES,1,(void *)index_file);
-      crt_fclose((void *)index_file);
+      crt_fwrite(g_save_names[0],SAVE_NAMES_BYTES,1,index_file);
+      crt_fclose(index_file);
     }
   }
 }
@@ -809,7 +810,7 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
  *  @note [asm] DOS VA 0x11e06, 64 bytes. */
 int adminmnu_tick(void)
 {
-  if (g_lights_next_tick < (int)g_game_clock) {
+  if (g_lights_next_tick < g_game_clock) {
     g_lights_next_tick = g_game_clock + 0x14;
     g_admin_lights->flags |= 4;
   }

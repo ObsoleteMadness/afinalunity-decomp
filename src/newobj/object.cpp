@@ -61,7 +61,7 @@ struct ObjectAlert {
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-extern dword g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
+extern int g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
 extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
@@ -343,7 +343,7 @@ void object_timer_tick()
     if (g_vmstate->lists[L_TIMED]) {
         for (i = 0; (node = lists_nth(g_vmstate->lists[L_TIMED], i)) != 0; ++i) {
             object = (Object *)node->data;
-            if ((int)g_game_clock >= object->timerDeadline) {
+            if (g_game_clock >= object->timerDeadline) {
                 trace("Executing timed result on object %lx\n", object->id);
                 object->timerDeadline = g_game_clock + SECONDS(object->timer);
                 object_perform_action(object, 3, g_vmstate->selectedId, -1, -1, -1);
@@ -1758,7 +1758,7 @@ void Object::fire_phaser(Object *target)
     }
     next = g_game_clock;
     while (object_byte_1a(g_phaser_beam)) {
-        if (next + 6 <= (int)g_game_clock) {
+        if (next + 6 <= g_game_clock) {
             next += 6;
             beam->flags |= 8;
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);

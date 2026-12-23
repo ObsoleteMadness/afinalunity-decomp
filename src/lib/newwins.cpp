@@ -1849,7 +1849,7 @@ int newwins_talk_tick(TalkWindow *window)
     done = !sound_is_playing((int)self->voice);
   }
   else {
-    done = (int)g_game_clock > self->close_time;
+    done = g_game_clock > self->close_time;
   }
   if (done) {
     if (g_speech_text_enabled) {

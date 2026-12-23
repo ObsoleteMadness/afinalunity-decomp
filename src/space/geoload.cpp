@@ -587,7 +587,7 @@ void geoload_update_ship(CombatShip *ship)
       fx_detonation_countdown(ship);
     }
     if (ship->cutscene_tick != 0) {
-      if (ship->cutscene_tick < (int)g_game_clock) {
+      if (ship->cutscene_tick < g_game_clock) {
         fx_ship_destroyed(ship);
       }
     }

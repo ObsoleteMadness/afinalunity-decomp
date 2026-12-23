@@ -720,7 +720,7 @@ void weapons_torpedoes_update(void)
     if ((signed char)g_torpedoes[slot].active != (signed char)0) {
       seen++;
       torpedo = &g_torpedoes[slot];
-      if ((int)torpedo->launch_tick <= (int)g_game_clock) {
+      if ((int)torpedo->launch_tick <= g_game_clock) {
         offset[0] = torpedo->position[0];
         offset[1] = torpedo->position[1];
         offset[2] = torpedo->position[2];
@@ -761,7 +761,7 @@ void weapons_torpedoes_update(void)
               continue;
             }
           }
-          if ((int)g_game_clock > (int)torpedo->expiry_tick || torpedo->target_ship->destroyed != 0) {
+          if (g_game_clock > (int)torpedo->expiry_tick || torpedo->target_ship->destroyed != 0) {
             torpedo->active = 0;
             g_torpedo_count--;
             if (torpedo->firing_ship->slot == 2) {
@@ -781,7 +781,7 @@ void weapons_torpedoes_update(void)
             if (torpedo->launch_offset < 900) {
               torpedo->launch_offset += 0xf;
             }
-            if (range < torpedo->flight_range || (int)g_game_clock > (int)torpedo->impact_tick) {
+            if (range < torpedo->flight_range || g_game_clock > (int)torpedo->impact_tick) {
               homing = 1;
               if ((int)torpedo->pitch > 0x1000 && (int)torpedo->pitch < 0x3000) {
                 torpedo->yaw += 0x2000;
@@ -1279,7 +1279,7 @@ void weapons_beams_update(CombatShip *ship)
             beam->drain->unit->power = beam->drain->unit->max_power * (beam->drain->marker / 100.0);
           else
             beam->drain->unit->power = 0;
-          if (beam->drain->marker == 0 || beam->drain->value == 0 || ((char)beam->timed != (char)0 && beam->end_time < (int)g_game_clock)) {
+          if (beam->drain->marker == 0 || beam->drain->value == 0 || ((char)beam->timed != (char)0 && beam->end_time < g_game_clock)) {
             beam->drain->value = beam->restore;
             beam->start_time = 0;
             beam->end_time = 0;
@@ -1289,7 +1289,7 @@ void weapons_beams_update(CombatShip *ship)
             ship->beams_firing--;
           }
         }
-        else if ((int)g_game_clock > beam->end_time) {
+        else if (g_game_clock > beam->end_time) {
           beam->active = 0;
           beam->start_time = 0;
           beam->end_time = 0;

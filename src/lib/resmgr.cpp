@@ -43,7 +43,7 @@ extern char *g_bg_write_ptr;  /**< DOS 0x18ee68 */
 extern int g_bg_remaining;  /**< DOS 0x18ee6c */
 /** Non-zero once the background load has finished. [inf] (DOS 0x18ee70) */
 extern int g_bg_loaded;  /**< DOS 0x18ee70 */
-#define g_clock_signed    (int)g_game_clock
+#define g_clock_signed    g_game_clock
 
 /** Registers a directory of the CD or the installation under a number of LooseFileDir. */
 #define REGISTER_DIRECTORY(root, name, id) \
@@ -139,9 +139,9 @@ void resmgr_free(void *res_buf)
 /** @brief Open a streaming resource handle inside STTNG.ZIP.
  *  @note Mac TrekGame.ppc: 0x190bfc.
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
-int resmgr_stream_open(int res_name, int out_size)
+int resmgr_stream_open(char *res_name, int *out_size)
 {
-  int handle = zip_fopen((ZipDir *)&g_resource_zip, (char *)res_name, (unsigned long *)out_size);
+  int handle = zip_fopen((ZipDir *)&g_resource_zip, res_name, (unsigned long *)out_size);
   if (handle < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -150,9 +150,9 @@ int resmgr_stream_open(int res_name, int out_size)
 
 /** @brief Read bytes from an open streaming resource handle.
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
-uint resmgr_stream_read(int handle, int dst_buf, int byte_count)
+uint resmgr_stream_read(int handle, void *dst_buf, int byte_count)
 {
-  uint bytes_read = zip_fread((ZipDir *)&g_resource_zip, handle, (void *)dst_buf, byte_count);
+  uint bytes_read = zip_fread((ZipDir *)&g_resource_zip, handle, dst_buf, byte_count);
   if ((int)bytes_read < 0) {
     /* Debug trace compiled out in release build. */
   }

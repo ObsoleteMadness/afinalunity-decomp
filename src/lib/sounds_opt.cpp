@@ -79,7 +79,7 @@ struct SoundCue { int id; char *name; };
 /* ---- settings from STTNG.INI ---- */
 extern "C" {
 }
-extern dword g_game_clock;
+extern int g_game_clock;
 extern int g_sound_port;  /**< DOS 0x102aac: Port= */
 extern int g_sound_irq;  /**< DOS 0x102ab0: IRQ= */
 extern int g_sound_dma;  /**< DOS 0x102ab4: DMA= */

@@ -41,7 +41,7 @@ void  movie_list_seen(int *count, HoloProgram *programs, int maxCount);
 void  movie_filename_by_id(int movieId, char *name);
 char  movie_play_cinematic_sequence(char *name);
 void  movie_play(char *name);
-int   resmgr_stream_open(char *name, char *info);
+int   resmgr_stream_open(char *name, int *info);
 void  resmgr_stream_close(int handle);
 int   resmgr_entry_ptr(MrgFile *archive, unsigned char index);
 class NewwinsWindow;
@@ -141,8 +141,8 @@ int holodeck_run(void)
         }
         char movieName[128];
         movie_filename_by_id(choice, movieName);
-        char resourceInfo[4];
-        int handle = resmgr_stream_open(movieName, resourceInfo);
+        int movieSize;
+        int handle = resmgr_stream_open(movieName, &movieSize);
         if (handle >= 0) {
             resmgr_stream_close(handle);
         } else {

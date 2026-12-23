@@ -13,7 +13,7 @@
 struct AstroStat;
 class Sprite;
 class NewwinsWindow;
-extern dword g_game_clock;                 /**< DOS 0x159554: the game clock, 0x123 units a second */
+extern int g_game_clock;                 /**< DOS 0x159554: the game clock, 0x123 units a second */
 extern int g_mouse_buttons;          /**< DOS 0x158394: the mouse buttons held down */
 extern WorldObj *g_vmstate;                 /**< DOS 0x2115b8: the script VM's world state (screen, world, inventory, flags) */
 extern AstroStat *g_ast_stat;               /**< DOS 0x210764: the astrogation state record */

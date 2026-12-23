@@ -167,7 +167,7 @@ extern byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
 
 extern "C" {
 }
-extern dword  g_game_clock;
+extern int  g_game_clock;
 /** Master sound volume, 0..0x7fff (INI VolSound). [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] (DOS 0x189554) */

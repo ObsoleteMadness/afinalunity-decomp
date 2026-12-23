@@ -17,6 +17,7 @@
 #define NOPROTO_help_setup_viewport
 #define NOPROTO_units_control_audio
 
+#include <stdio.h>
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -182,9 +183,9 @@ void lib3d_present_double(void);
 void screen_double(void);
 }
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(const char *path, const char *mode);
-int crt_fclose(void *file);
-int crt_fwrite(const void *data, int size, int count, void *file);
+FILE *crt_fopen(const char *path, const char *mode);
+int crt_fclose(FILE *file);
+int crt_fwrite(const void *data, int size, int count, FILE *file);
 void crt_exit(int code);
 extern "C" void lib3d_shutdown(void);
 void help_reset_bindings(void);
@@ -192,7 +193,7 @@ void help_save_options(void);
 void help_format_float(int out,int format,float value);
 void help_fatal_exit(void);
 
-int crt_fread(void *data, int size, int count, void *file);
+int crt_fread(void *data, int size, int count, FILE *file);
 extern "C" void camera_set_scale(int scale);
 extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
 extern "C" int zbuf_alloc(void);
@@ -478,24 +479,24 @@ void help_run_flight_preview(void)
     }
     if (g_help_saved_menu_enabled != 0) {
       screen_draw_image_clipped(sprite_x,0x105,g_space_env->art[135]);
-      if (next_x_step_tick < (int)g_game_clock) {
+      if (next_x_step_tick < g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
         sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
         sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
       }
       screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[133]);
-      if (next_y_step_tick < (int)g_game_clock) {
+      if (next_y_step_tick < g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;
         sprite_y = sprite_y > 0x88 ? sprite_y : 0x88;
         sprite_y = sprite_y < 0x105 ? sprite_y : 0x105;
       }
-      if (next_x_direction_tick < (int)g_game_clock) {
+      if (next_x_direction_tick < g_game_clock) {
         ((int)util_random_below(100) > 0x32) ? (x_step = -2) : (x_step = 2);
         next_x_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
-      if (next_y_direction_tick < (int)g_game_clock) {
+      if (next_y_direction_tick < g_game_clock) {
         ((int)util_random_below(100) > 0x32) ? (y_step = -2) : (y_step = 2);
         next_y_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
@@ -508,20 +509,20 @@ void help_run_flight_preview(void)
     mouse_poll(&mouse);
     if (((last_mouse_x - (int)mouse.x) > 0 ? (last_mouse_x - (int)mouse.x) : 0 - (last_mouse_x - (int)mouse.x)) < 10 &&
         ((last_mouse_y - (int)mouse.y) > 0 ? (last_mouse_y - (int)mouse.y) : 0 - (last_mouse_y - (int)mouse.y)) < 10) {
-      if (mouse_pause_tick > (int)g_game_clock) {
+      if (mouse_pause_tick > g_game_clock) {
         mouse.active = '\0';
         last_mouse_x = mouse.x;
         last_mouse_y = mouse.y;
       }
       else {
-        if (SECONDS(15) < ((mouse_pause_tick - (int)g_game_clock) > 0 ? (mouse_pause_tick - (int)g_game_clock) : 0 - (mouse_pause_tick - (int)g_game_clock))) {
+        if (SECONDS(15) < ((mouse_pause_tick - g_game_clock) > 0 ? (mouse_pause_tick - g_game_clock) : 0 - (mouse_pause_tick - g_game_clock))) {
           mouse_pause_tick = g_game_clock;
         }
       }
     }
 
     if (next_flash_tick) {
-      if (next_flash_tick < (int)g_game_clock) {
+      if (next_flash_tick < g_game_clock) {
         ((flash_active == 1) ? (flash_active = 0) : (flash_active = 1));
         column_x = 0x78;
         row_y = (selected_binding * 0xe) + 0x74;
@@ -609,7 +610,7 @@ void help_run_flight_preview(void)
       }
     }
     else {
-      if (next_key_tick < (int)g_game_clock) {
+      if (next_key_tick < g_game_clock) {
         int redraw_selection;
 
         redraw_selection = 0;
@@ -933,7 +934,7 @@ void help_option_switches(MousePollState *mouse)
     }
   }
   else if ((int)mouse->x > 0x19a && (int)mouse->x < 0x21a && (int)mouse->y > 0x119 && (int)mouse->y < 0x137) {
-    if (g_help_deadline <= (int)g_game_clock) {
+    if (g_help_deadline <= g_game_clock) {
       help_play_sound(1);
       render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
       g_help_deadline = g_game_clock + 0x48;
@@ -1017,11 +1018,11 @@ void help_draw_detail_status(void)
  *  @note [asm] DOS VA 0x9a1f3, 132 bytes. */
 void help_play_sound(int sound)
 {
-  if (*(int *)(&g_help_deadlines + sound * 4) < (int)g_game_clock) {
+  if (*(int *)(&g_help_deadlines + sound * 4) < g_game_clock) {
     units_control_audio((char *)(&g_warning_sample)[sound],1,8,0,shiploop_get_sound_volume());
     *(int *)(&g_help_deadlines + sound * 4) = g_game_clock + 0x48;
   }
-  else if (*(int *)(&g_help_deadlines + sound * 4) - (int)g_game_clock > 0x48) {
+  else if (*(int *)(&g_help_deadlines + sound * 4) - g_game_clock > 0x48) {
     *(int *)(&g_help_deadlines + sound * 4) = 0;
   }
 }
@@ -1030,22 +1031,22 @@ void help_play_sound(int sound)
 void help_save_options(void)
 
 {
-  byte file_name [256];
-  int file;
+  char file_name [256];
+  FILE *file;
   int marker;
   
   marker = 0x41322314;
-  crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen((const char *)file_name,"wb");
+  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = crt_fopen(file_name,"wb");
   if (file != 0) {
-    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
-    crt_fwrite(&g_help_view_scale,sizeof(g_help_view_scale),1,(void *)file);
-    crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,(void *)file);
-    crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,(void *)file);
-    crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,(void *)file);
-    crt_fwrite(&g_help_bindings,4,0x10,(void *)file);
-    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
-    crt_fclose((void *)file);
+    crt_fwrite(&marker,sizeof(marker),1,file);
+    crt_fwrite(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
+    crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
+    crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
+    crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
+    crt_fwrite(&g_help_bindings,4,0x10,file);
+    crt_fwrite(&marker,sizeof(marker),1,file);
+    crt_fclose(file);
   }
   else {
     mono_print("Could not save to %s\n",file_name);
@@ -1057,39 +1058,39 @@ void help_save_options(void)
 void help_load_options(void)
 
 {
-  byte message [256];
-  byte file_name [256];
+  char message [256];
+  char file_name [256];
   int i;
   int marker;
   int failed;
-  int file;
+  FILE *file;
 
   failed = 0;
-  crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen((const char *)file_name,"rb");
+  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = crt_fopen(file_name,"rb");
   if (file != 0) {
-    crt_fread(&marker,sizeof(marker),1,(void *)file);
+    crt_fread(&marker,sizeof(marker),1,file);
     if (marker != 0x41322314) {
       failed = 1;
     }
     else {
-      crt_fread(&g_help_view_scale,sizeof(g_help_view_scale),1,(void *)file);
-      crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,(void *)file);
-      crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,(void *)file);
-      crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,(void *)file);
-      crt_fread(&g_help_bindings,4,0x10,(void *)file);
-      crt_fread(&marker,sizeof(marker),1,(void *)file);
+      crt_fread(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
+      crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
+      crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
+      crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
+      crt_fread(&g_help_bindings,4,0x10,file);
+      crt_fread(&marker,sizeof(marker),1,file);
       if (marker != 0x41322314) {
         failed = 1;
       }
     }
-    crt_fclose((void *)file);
+    crt_fclose(file);
   }
   if (failed != 0) {
-    crt_sprintf((char *)message,"%s is unreadable.  Please delete it before retrying.",file_name);
+    crt_sprintf(message,"%s is unreadable.  Please delete it before retrying.",file_name);
     mono_print("%s\n",message);
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\help.cpp",0x6d7);
-    sttng_fatal_error(0,(char *)message,config_error_exit_code());
+    sttng_fatal_error(0,message,config_error_exit_code());
   }
   g_space_view_scale = g_help_view_scale;
   g_stars_disabled = g_help_gouraud_on == 0;

@@ -282,7 +282,7 @@ int spcutil_combat_loop(void)
         leave = spcutil_handle_input(buttons);
       }
       mono_show_frame_rate(g_frame_ticks);
-      if (g_countdown_deadline != 0) if (g_countdown_deadline < (int)g_game_clock && player_alive != 0) {
+      if (g_countdown_deadline != 0) if (g_countdown_deadline < g_game_clock && player_alive != 0) {
         fx_ship_destroyed(g_combat_state->player);
       }
       audio_update();
@@ -335,7 +335,7 @@ void spcutil_combat_step(void)
     palette_write(g_palette,1,0);
     palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
   }
-  if (g_countdown_deadline != 0) if (g_countdown_deadline < (int)g_game_clock && player_alive != 0) {
+  if (g_countdown_deadline != 0) if (g_countdown_deadline < g_game_clock && player_alive != 0) {
     fx_ship_destroyed(g_combat_state->player);
   }
 }
@@ -373,7 +373,7 @@ unsigned char spcutil_handle_input(Panel *list)
   }
   if (g_space_mouse_double_click || g_space_mouse_active) {
     if (hit != 0) {
-      if ((int)g_game_clock > hit->next_click) {
+      if (g_game_clock > hit->next_click) {
         if (hit->sound != 0) {
           units_control_audio((char *)hit->sound,1,8,0,shiploop_get_sound_volume());
         }

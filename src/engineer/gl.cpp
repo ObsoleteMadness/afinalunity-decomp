@@ -1197,7 +1197,7 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
       gl_update_ship_power(ship);
       gl_draw_changed_gauges(panel);
       gl_draw_power_columns(pool);
-      if (next_blink < (int)g_game_clock) {
+      if (next_blink < g_game_clock) {
         gl_palette_rotate(0x77, 0x7f);
         gl_palette_rotate(0x72, 0x68);
         gl_palette_rotate(0x48, 0x52);
@@ -1249,7 +1249,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     screen_draw_hline(0xf4, 0x94, 0xed, 0x10);
     screen_draw_vline(0x94, 0xe6, 0xf4, 0x10);
     screen_draw_vline(0xed, 0xe6, 0xf4, 0x10);
-    if (g_power_pause_deadline < (int)g_game_clock) {
+    if (g_power_pause_deadline < g_game_clock) {
       g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
       g_power_pause_deadline = g_game_clock + 0x48;
     }
@@ -1281,7 +1281,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   ship_reactor_tick(ship);
   ship->power.surplus = 0;
   ship->power.used = 0;
-  if (ship->alarm_tick < (int)g_game_clock) {
+  if (ship->alarm_tick < g_game_clock) {
     if (ship != g_player_systems || g_engineering_env->delegate_on) {
       if (ship->ship != 0) {
         ai_update_ship_condition(ship);
@@ -1296,7 +1296,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     ship->alarm_tick = g_game_clock + SECONDS(5);
   }
   else {
-    if ((ship->alarm_tick - (int)g_game_clock > 0 ? ship->alarm_tick - (int)g_game_clock : -(ship->alarm_tick - (int)g_game_clock)) > SECONDS(15)) {
+    if ((ship->alarm_tick - g_game_clock > 0 ? ship->alarm_tick - g_game_clock : -(ship->alarm_tick - g_game_clock)) > SECONDS(15)) {
       ship->alarm_tick = g_game_clock;
     }
   }
@@ -1364,7 +1364,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
         }
         else {
           sound_cue_play(0x6b, 0);
-          if ((int)g_game_clock > g_life_support_timer) {
+          if (g_game_clock > g_life_support_timer) {
             g_space_mode = 0x1fe;
             g_reactor_warning_active = 1;
           }
@@ -1460,7 +1460,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.state->reactors[0].delta = (int)(frame.load * reactor_primary_delta_scale * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
-      if (frame.state->reactors[0].step_tick < (int)g_game_clock) {
+      if (frame.state->reactors[0].step_tick < g_game_clock) {
         if (frame.state->reactors[0].override_level == 100) {
           frame.state->reactors[0].override_level = 99;
           frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5);
@@ -1476,7 +1476,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       }
     }
     else if (frame.load * reactor_primary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
-      if (frame.state->reactors[0].step_tick < (int)g_game_clock) {
+      if (frame.state->reactors[0].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
@@ -1513,7 +1513,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.state->reactors[1].delta = (int)(frame.load * reactor_secondary_delta_scale * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
-      if (frame.state->reactors[1].step_tick < (int)g_game_clock) {
+      if (frame.state->reactors[1].step_tick < g_game_clock) {
         if (frame.state->reactors[1].override_level == 100) {
           frame.state->reactors[1].override_level = 99;
           frame.state->reactors[1].step_tick = g_game_clock + SECONDS(5);
@@ -1530,7 +1530,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       }
     }
     else if (frame.load * reactor_secondary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
-      if (frame.state->reactors[1].step_tick < (int)g_game_clock) {
+      if (frame.state->reactors[1].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
@@ -1564,7 +1564,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
   frame.state->reserve = frame.state->reserve < frame.reserve_capacity ? frame.state->reserve : frame.reserve_capacity;
   frame.state->reserve = frame.state->reserve > 0 ? frame.state->reserve : 0;
   if (frame.system->damage && frame.system->damage_shown) {
-    if ((int)g_game_clock > frame.state->grid_tick) {
+    if (g_game_clock > frame.state->grid_tick) {
       if (frame.state->reactors[1].delta + frame.state->reactors[0].delta > 0 || frame.state->reserve) {
         --frame.system->damage;
         --frame.system->damage_shown;
@@ -1647,7 +1647,7 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     unit->damage_shown = unit->damage;
   }
   if (unit->damage_shown > 0) {
-    if ((int)g_game_clock > unit->repair_tick &&
+    if (g_game_clock > unit->repair_tick &&
         (pools->reserve > 0 || pools->reactors[0].delta > 0 || pools->reactors[1].delta > 0)) {
       step = (int)(g_game_clock - unit->repair_tick) / 291.3f + 0.5;
       ++step;
@@ -1704,7 +1704,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     return;
   }
   if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0) {
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
       if (unit->requested_power != unit->power) {
         if (unit->power_limit != 0)
           unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
@@ -1716,7 +1716,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   }
   if (unit->power_setting > unit->power) {
     if (pool->torpedoes > 0) {
-      if ((int)g_game_clock > unit->next_tick) {
+      if (g_game_clock > unit->next_tick) {
         if (pool->reserve >= 0x19) {
           pool->torpedoes--;
           pool->reserve -= 0x19;
@@ -1739,7 +1739,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   else if (unit->power_setting < unit->power) {
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
       pool->torpedoes++;
       pool->reserve += 0x14;
       unit->power--;
@@ -1798,7 +1798,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   if (ship != g_player_systems || (char)g_engineering_env->delegate_on != (char)0)
-  if ((int)g_game_clock > unit->next_tick) {
+  if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
         unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
@@ -1812,7 +1812,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   }
   if (unit->power_setting > unit->power) {
     if (pools->reserve > 0)
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
       step = (int)(g_game_clock - unit->next_tick) / (float)unit->charge_interval + 0.5;
       ++step;
       step = step < 5 ? step : 5;
@@ -1821,7 +1821,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
       unit->next_tick = g_game_clock + unit->charge_interval;
     }
   } else if (unit->power_setting < unit->power) {
-    if ((int)g_game_clock > unit->next_tick) {
+    if (g_game_clock > unit->next_tick) {
       if (pools->battery_unit != 0) {
         EngineeringUnit *donor = pools->battery_unit;
         if (donor->damage != 0 && donor->damage_shown != 0) {

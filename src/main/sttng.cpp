@@ -41,7 +41,7 @@ extern byte g_cd_path;  /**< DOS 0x1895f0 */
 extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
-extern byte g_crt_stderr;  /**< DOS 0x168838 */
+extern FILE g_crt_stderr;  /**< DOS 0x168838 */
 
 /** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
 extern char g_univbe_install;  /**< DOS 0x189681 */
@@ -60,7 +60,7 @@ void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
 void config_read(void);
 int crt_sprintf(char *text, const char *format, ...);
 int crt_stat(const char *path, void *info);
-int crt_fprintf(void *file, const char *format, ...);
+int crt_fprintf(FILE *file, const char *format, ...);
 void crt_exit(int code);
 
 /** @brief Start-up: debug monitor, config, STTNG.ZIP, timer, VESA, mouse, legal screen, engineering/space/ship environments, VM state,

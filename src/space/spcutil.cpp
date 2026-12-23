@@ -787,7 +787,7 @@ void spcutil_load_bitmaps(void)
     g_space_mrg = 0;
   }
   g_space_mrg = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
-  count = (short)mrg_entry_count((MrgArchive *)g_space_mrg);
+  count = g_space_mrg->count();
   g_space_env->art = (void **)mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (g_space_env->art == 0) {
     mono_print("%s\n","Out of memory!");
@@ -795,7 +795,7 @@ void spcutil_load_bitmaps(void)
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)((int)g_space_env->art + i * 4) = resmgr_entry_ptr(g_space_mrg,(short)i);
+    g_space_env->art[i] = g_space_mrg->entry(i);
   }
 }
 

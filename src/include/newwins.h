@@ -112,7 +112,7 @@ public:
 class NewwinsButton : public NewwinsWindow {
 public:
     /** DOS 0x1c959 (newwins_button_init). */
-    NewwinsButton(void *parent,int left,int top,int right,int bottom,long up,long down,long off,void *callback);   /**< DOS 0x1c959 */
+    NewwinsButton(void *parent,int left,int top,int right,int bottom,void *up,void *down,void *off,void *callback);   /**< DOS 0x1c959 */
     ~NewwinsButton();                                   /**< DOS 0x1cad6 newwins_button_destroy */
     void operator delete(void *p) { util_free(p); }
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }

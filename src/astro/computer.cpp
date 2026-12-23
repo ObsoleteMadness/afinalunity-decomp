@@ -10,7 +10,6 @@
 #define NOPROTO_computer_on_text_down
 #define NOPROTO_computer_select_database_entry
 #define NOPROTO_computer_paint
-#define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_computer_index_page_lines
 #define NOPROTO_computer_draw_database_heading
 #define NOPROTO_computer_wrap_tricorder_text
@@ -116,7 +115,6 @@ int computer_on_text_up(void);
 int computer_on_text_down(void);
 int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
 int computer_paint(void);
-void *resmgr_entry_ptr(int res, short idx);
 
 
 /** Handler record passed to newwins_add_item (3 click, 8 paint, 10 idle). */
@@ -467,13 +465,13 @@ void computer_create_buttons(NewwinsWindow *window)
     event.handler = computer_select_database_entry;
     button->add_item((WinHandler *)&event);
   }
-  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_list_up);
-  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = new("..\\astro\\computer.cpp",COMPUTER_SAVED_BYTES) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
-  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_tactical);
+  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,g_computer_screen->bitmaps[2],g_computer_screen->bitmaps[3],g_computer_screen->bitmaps[12],computer_on_list_up);
+  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,g_computer_screen->bitmaps[4],g_computer_screen->bitmaps[5],g_computer_screen->bitmaps[13],computer_on_list_down);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,g_computer_screen->bitmaps[2],g_computer_screen->bitmaps[3],g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,0xd9,0x1b8,0x112,0x1d4,g_computer_screen->bitmaps[4],g_computer_screen->bitmaps[5],g_computer_screen->bitmaps[13],computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,0x1ea,0x172,0x25a,0x190,g_computer_screen->bitmaps[6],g_computer_screen->bitmaps[7],0,computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,0x1ea,0x192,0x25a,0x1b0,g_computer_screen->bitmaps[8],g_computer_screen->bitmaps[9],0,computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,g_computer_screen->bitmaps[10],g_computer_screen->bitmaps[11],0,computer_on_tactical);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
@@ -555,13 +553,13 @@ void Computer::load_bitmaps()
   short i;
 
   this->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
-  this->bitmap_count = mrg_entry_count((MrgArchive *)this->picture_archive);
+  this->bitmap_count = this->picture_archive->count();
   this->bitmaps = (void **)util_alloc_zeroed_array(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
   if (this->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
   for (i = 0; i < this->bitmap_count; i++) {
-    this->bitmaps[i] = resmgr_entry_ptr((int)this->picture_archive,i);
+    this->bitmaps[i] = this->picture_archive->entry(i);
   }
 }
 
@@ -1257,7 +1255,7 @@ void *Computer::record_reading(int reading_id)
   int folder_id;
   int i;
   int size;
-  char *entry;
+  int *entry;
   char known;
 
   if (reading_id == -1) {
@@ -1289,13 +1287,13 @@ void *Computer::record_reading(int reading_id)
   resmgr_stream_read(file,&start,4);
   resmgr_stream_read(file,&end,4);
   size = end - start;
-  entry = (char *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
+  entry = (int *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
   resmgr_stream_seek(file,(this->entry_count + 1) * 4 + 4 + start,0);
   resmgr_stream_read(file,entry,size);
   resmgr_stream_close(file);
-  if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;
-  if (((int *)entry)[2] != 0) ((int *)entry)[2] += (int)entry - start;
-  if (((int *)entry)[3] != 0) ((int *)entry)[3] += (int)entry - start;
-  if (((int *)entry)[4] != 0) ((int *)entry)[4] += (int)entry - start;
+  if ((entry)[1] != 0) (entry)[1] += (int)entry - start;
+  if ((entry)[2] != 0) (entry)[2] += (int)entry - start;
+  if ((entry)[3] != 0) (entry)[3] += (int)entry - start;
+  if ((entry)[4] != 0) (entry)[4] += (int)entry - start;
   return entry;
 }

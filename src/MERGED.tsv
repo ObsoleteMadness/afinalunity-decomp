@@ -1047,9 +1047,9 @@ c065c	inverse_build	3d/palette.c
 2175d	resmgr_background_start	lib/resmgr.cpp	
 21880	resmgr_background_read	lib/resmgr.cpp	
 21a7a	resmgr_background_finish	lib/resmgr.cpp	
-21aa9	resmgr_mrg_open	lib/resmgr.cpp	
-21b24	resmgr_mrg_close	lib/resmgr.cpp	
-21b52	resmgr_entry_ptr	lib/resmgr.cpp	
+21aa9	MrgFile::MrgFile	lib/resmgr.cpp	
+21b24	MrgFile::~MrgFile	lib/resmgr.cpp	
+21b52	MrgFile::entry	lib/resmgr.cpp	
 21bab	sounds_savegame_exists	lib/sounds.cpp	
 21c24	sounds_lock_streamer	lib/sounds_opt.cpp	
 21c58	sounds_unlock_streamer	lib/sounds_opt.cpp	
@@ -1400,7 +1400,7 @@ c065c	inverse_build	3d/palette.c
 4201e	phasanim_start_beam	movement/phasanim.cpp	
 423a9	phasanim_draw_beam	movement/phasanim.cpp	
 42d34	phasanim_beam_dtor	movement/phasanim.cpp	
-42d80	mrg_entry_count	movement/phasanim.cpp	
+42d80	MrgFile::count	movement/phasanim.cpp	
 42da0	screen_point_assign	movement/phasanim.cpp	
 42dd8	screen_point_set_y	movement/phasanim.cpp	
 42df4	screen_point_set_x	movement/phasanim.cpp	

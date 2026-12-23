@@ -43,7 +43,6 @@ char  movie_play_cinematic_sequence(char *name);
 void  movie_play(char *name);
 int   resmgr_stream_open(char *name, int *info);
 void  resmgr_stream_close(int handle);
-int   resmgr_entry_ptr(MrgFile *archive, unsigned char index);
 class NewwinsWindow;
 int   newwins_run_window_events(NewwinsWindow *window, int mode);
 extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
@@ -73,8 +72,8 @@ void holodeck_create_exit_button(NewwinsWindow *parent)
 {
     NewwinsButton *button = new (HOLODECK_FILE, 0x37) NewwinsButton(
         parent, 0x1e4, 0x1aa, 0x25c, 0x1d3,
-        resmgr_entry_ptr(g_sensor_mrg, 1),
-        resmgr_entry_ptr(g_sensor_mrg, 0),
+        g_sensor_mrg->entry(1),
+        g_sensor_mrg->entry(0),
         0, holodeck_menu_cancel);
 }
 

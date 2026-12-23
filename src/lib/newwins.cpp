@@ -25,7 +25,6 @@
 #define NOPROTO_newwins_scroll_draw
 #define NOPROTO_newwins_scroll_key
 #define NOPROTO_newwins_draw_answer
-#define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_sound_is_playing
 
 #define NOPROTO_newwins_icon_file
@@ -180,7 +179,6 @@ int newwins_compare_order(int *first,int *second);
 int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
 int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
 int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
-void *resmgr_entry_ptr(MrgFile *res, short idx);
 unsigned char sound_is_playing(int sample);
 
 int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
@@ -1221,7 +1219,7 @@ int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event)
 /** @brief Constructs a button window with normal/pressed/disabled sprites and click/hover handlers.
  *  @note [asm] Mac TrekGame.ppc: 0x18c788; DOS VA 0x1c959, 260 bytes. */
 NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top,
-                  int right,int bottom,int normal_image,int pressed_image,int disabled_image,
+                  int right,int bottom,void *normal_image,void *pressed_image,void *disabled_image,
                   int on_click)
 {
   self = (NewwinsButton *)newwins_window_init(self,parent,left,top,right,bottom,0);
@@ -1376,9 +1374,9 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
                         theme->top.width / 2;
        position <= end; position += theme->top.width) {
     screen_draw_image_clipped(position, theme->top.height / 2 + window->rect.top,
-                   resmgr_entry_ptr(g_dialog_images, theme->top.sprite));
+                   g_dialog_images->entry(theme->top.sprite));
     screen_draw_image_clipped(position, window->rect.bottom - theme->bottom.height / 2 + 1,
-                   resmgr_entry_ptr(g_dialog_images, theme->bottom.sprite));
+                   g_dialog_images->entry(theme->bottom.sprite));
   }
   end = window->rect.bottom - theme->bottom.height -
               theme->left.height / 2 + 1;
@@ -1386,18 +1384,18 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
                         theme->left.height / 2;
        position <= end; position += theme->left.height) {
     screen_draw_image_clipped(theme->left.width / 2 + window->rect.left, position,
-                   resmgr_entry_ptr(g_dialog_images, theme->left.sprite));
+                   g_dialog_images->entry(theme->left.sprite));
     screen_draw_image_clipped(window->rect.right - theme->right.width / 2 + 1, position,
-                   resmgr_entry_ptr(g_dialog_images, theme->right.sprite));
+                   g_dialog_images->entry(theme->right.sprite));
   }
-  screen_draw_image_clipped(window->rect.left + theme->upper_left.width / 2,theme->upper_left.height / 2 + window->rect.top,resmgr_entry_ptr(g_dialog_images,theme->upper_left.sprite));
-  screen_draw_image_clipped(window->rect.right - theme->upper_right.width / 2 + 1,window->rect.top + theme->upper_right.height / 2,resmgr_entry_ptr(g_dialog_images,theme->upper_right.sprite));
+  screen_draw_image_clipped(window->rect.left + theme->upper_left.width / 2,theme->upper_left.height / 2 + window->rect.top,g_dialog_images->entry(theme->upper_left.sprite));
+  screen_draw_image_clipped(window->rect.right - theme->upper_right.width / 2 + 1,window->rect.top + theme->upper_right.height / 2,g_dialog_images->entry(theme->upper_right.sprite));
   screen_draw_image_clipped(theme->lower_left.width / 2 + window->rect.left,
                  window->rect.bottom - theme->lower_left.height / 2,
-                 resmgr_entry_ptr(g_dialog_images, theme->lower_left.sprite));
+                 g_dialog_images->entry(theme->lower_left.sprite));
   screen_draw_image_clipped(window->rect.right - theme->lower_right.width / 2 + 1,
                  window->rect.bottom - theme->lower_right.height / 2,
-                 resmgr_entry_ptr(g_dialog_images, theme->lower_right.sprite));
+                 g_dialog_images->entry(theme->lower_right.sprite));
   screen_mark_dirty(window->rect.left, window->rect.top,
                              window->rect.right, window->rect.bottom);
   return EVENT_PASS_ON;
@@ -1750,7 +1748,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler)
   portrait = (Sprite *)handler->arg;
   y = window->rect.top + 0x3a;
   x = window->rect.left + 0x1d;
-  screen_draw_image_clipped(x, y - 0x1d, resmgr_entry_ptr(g_dialog_images, 8));
+  screen_draw_image_clipped(x, y - 0x1d, g_dialog_images->entry(8));
   portrait->place_at(x + 1, y - 4, 0);
   return EVENT_PASS_ON;
 }
@@ -2387,19 +2385,19 @@ ScrollTextWindow *newwins_create_scrolling_text(ScrollTextWindow *self, int left
   }
   if (g_scroll_area.left != -1) {
     self->up_button = new ("..\\lib\\newwins.cpp", 0x98b) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0x19), (long)resmgr_entry_ptr(g_dialog_images, 0x1a),
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0x1b), newwins_scroll_up);
+                                                           g_dialog_images->entry(0x19), g_dialog_images->entry(0x1a),
+                                                           g_dialog_images->entry(0x1b), newwins_scroll_up);
     self->down_button = new ("..\\lib\\newwins.cpp", 0x995) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0x1c), (long)resmgr_entry_ptr(g_dialog_images, 0x1d),
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0x1e), newwins_scroll_down);
+                                                           g_dialog_images->entry(0x1c), g_dialog_images->entry(0x1d),
+                                                           g_dialog_images->entry(0x1e), newwins_scroll_down);
   }
   else {
     self->up_button = new ("..\\lib\\newwins.cpp", 0x9a0) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0xb), (long)resmgr_entry_ptr(g_dialog_images, 0xc),
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0xd), newwins_scroll_up);
+                                                           g_dialog_images->entry(0xb), g_dialog_images->entry(0xc),
+                                                           g_dialog_images->entry(0xd), newwins_scroll_up);
     self->down_button = new ("..\\lib\\newwins.cpp", 0x9aa) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0xe), (long)resmgr_entry_ptr(g_dialog_images, 0xf),
-                                                           (long)resmgr_entry_ptr(g_dialog_images, 0x10), newwins_scroll_down);
+                                                           g_dialog_images->entry(0xe), g_dialog_images->entry(0xf),
+                                                           g_dialog_images->entry(0x10), newwins_scroll_down);
   }
   self->up_button->flags |= 0x2110;
   self->down_button->flags |= 0x2110;
@@ -2481,7 +2479,7 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
     x = 0;
   }
   x += window->rect.left;
-  screen_draw_image_clipped(x + 0xb, window->rect.top + 5, resmgr_entry_ptr(g_dialog_images, (lit != 0) ? (short)9 : (short)10));
+  screen_draw_image_clipped(x + 0xb, window->rect.top + 5, g_dialog_images->entry((lit != 0) ? (short)9 : (short)10));
   screen_draw_text(frame->margin / 2 + x + 0x16, window->rect.top, text);
   screen_mark_dirty(window->rect.left, window->rect.top - 4, window->rect.right, window->rect.bottom);
   screen_restore_text_state();

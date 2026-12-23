@@ -2338,7 +2338,7 @@ void dbgmenu_file_save_to_file(void)
 {
   FILE *file;
   MonoField *field;
-  char *cell;
+  signed char *cell;
   int column;
   int row;
   ListNode *node;
@@ -2369,8 +2369,8 @@ void dbgmenu_file_save_to_file(void)
       else if (window->kind == 2) {
         for (row = 0; row < 0x19; row++) {
           for (column = 0; column < 0x50; column++) {
-            cell = (char *)(g_mono_stdio_buf + (column * 2 + row * 0xa0));
-            crt_fprintf(file,"%c",*(signed char *)cell);
+            cell = (signed char *)(g_mono_stdio_buf + (column * 2 + row * 0xa0));
+            crt_fprintf(file,"%c",*cell);
           }
           crt_fprintf(file,"\n");
         }

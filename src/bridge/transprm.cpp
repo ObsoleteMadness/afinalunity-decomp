@@ -1,6 +1,5 @@
 /** @file transprm.cpp */
 
-#define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_energize_run_sprite_effect
 #define NOPROTO_awaycurs_idle_cursor_timer
 #define NOPROTO_transprm_scroll_callback
@@ -58,7 +57,7 @@ extern char *g_text_picard_spt;  /**< DOS 0x161324 */
 extern char *g_text_bridge;  /**< DOS 0x161348 */
 extern int g_transp_list_mode;
 extern int g_transporter_crew_sel;
-extern int g_transp_mrg;
+extern MrgFile *g_transp_mrg;
 extern ListNode *g_transporter_crew_list;
 extern ListNode *g_transporter_crew_away;
 extern int g_screen_width;
@@ -298,7 +297,6 @@ extern DosSample *g_transporter_slider_sound;  /**< DOS 0x161310 */
 /** Name buffer of the selected crew member. [inf] (DOS 0x2109e0) */
 extern byte g_transporter_name_buf;  /**< DOS 0x2109e0 */
 DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
-int resmgr_entry_ptr(int archive, short index);
 void energize_run_sprite_effect(int *sprites, int count, char beam_out, code *callback, char effect);
 void awaycurs_idle_cursor_timer(char enable);
 int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, WinInput *user_data);
@@ -705,7 +703,7 @@ void transprm_redraw_destination_slots(void)
     if (slot_idx == 4) {
       col = 5;
     }
-    screen_draw_image(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, (void *)(resmgr_entry_ptr(g_transp_mrg, 0xd)));
+    screen_draw_image(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, (void *)(g_transp_mrg->entry(0xd)));
     screen_mark_dirty(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8,
                                 *(int *)(&g_transporter_dst_icon_y + col * 4), 0x1d8);
     if (node != 0) {
@@ -1212,8 +1210,8 @@ int transprm_map_swallow_click(void)
  *  @note [asm] DOS VA 0x68355, 1371 bytes. */
 int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput *unused_event)
 {
-  int btn_left_art;
-  int btn_right_art;
+  void *btn_left_art;
+  void *btn_right_art;
 
   if (play_click != 0) {
     sound_play(g_bridge_level_sample, sound_get_volume());
@@ -1221,8 +1219,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   sound_stop(g_transporter_loop_sound);
   g_transporter_enabled = control->arg;
   if (g_transporter_enabled == 0) {
-    btn_left_art = resmgr_entry_ptr(g_transp_mrg, 0xf);
-    btn_right_art = resmgr_entry_ptr(g_transp_mrg, 0x10);
+    btn_left_art = g_transp_mrg->entry(0xf);
+    btn_right_art = g_transp_mrg->entry(0x10);
     if (g_transporter_map_sprite != 0) {
       g_transporter_src_sprite->hide_sprite();
       g_transporter_dst_sprite->hide_sprite();
@@ -1232,8 +1230,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     }
     g_transporter_panel->flags |= 2;
   } else {
-    btn_left_art = resmgr_entry_ptr(g_transp_mrg, 0xe);
-    btn_right_art = resmgr_entry_ptr(g_transp_mrg, 0x11);
+    btn_left_art = g_transp_mrg->entry(0xe);
+    btn_right_art = g_transp_mrg->entry(0x11);
     int world_idx = g_vmstate->beamWorld;
     if (world_idx == -1) {
       world_idx = 0;
@@ -1291,8 +1289,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       voice_play("fe0900b0.vac", 0);
     }
   }
-  screen_draw_image(g_transporter_map_left_button->rect.left, g_transporter_map_left_button->rect.top, (void *)btn_left_art);
-  screen_draw_image(g_transporter_map_right_button->rect.left, g_transporter_map_right_button->rect.top, (void *)btn_right_art);
+  screen_draw_image(g_transporter_map_left_button->rect.left, g_transporter_map_left_button->rect.top, btn_left_art);
+  screen_draw_image(g_transporter_map_right_button->rect.left, g_transporter_map_right_button->rect.top, btn_right_art);
   screen_mark_dirty(g_transporter_map_left_button->rect.left, g_transporter_map_left_button->rect.top,
                               g_transporter_map_left_button->rect.right, g_transporter_map_left_button->rect.bottom);
   screen_mark_dirty(g_transporter_map_right_button->rect.left, g_transporter_map_right_button->rect.top,
@@ -1300,8 +1298,6 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   return EVENT_DONE;
 }
 
-struct MrgArchive;
-void *resmgr_entry_ptr(MrgArchive *archive, short entry_index);
 
 /** Build the transporter room's panes, hotspots, list buttons, and door sprites.
  *  @note DOS VA 0x688b0, 3115 bytes. */
@@ -1370,8 +1366,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   handler.callback = transprm_scroll_callback;
   child->add_item(&handler);
   child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,0xcb,7,0xff,0x38,0);
-  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,resmgr_entry_ptr(g_transp_mrg, 0),resmgr_entry_ptr(g_transp_mrg, 1),resmgr_entry_ptr(g_transp_mrg, 2), transprm_selection_up);
-  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,resmgr_entry_ptr(g_transp_mrg, 3),resmgr_entry_ptr(g_transp_mrg, 4),resmgr_entry_ptr(g_transp_mrg, 5), transprm_selection_down);
+  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,g_transp_mrg->entry(0),g_transp_mrg->entry(1),g_transp_mrg->entry(2), transprm_selection_up);
+  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,g_transp_mrg->entry(3),g_transp_mrg->entry(4),g_transp_mrg->entry(5), transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
   child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,0x1a2,3,0x21e,0x77,0);
   handler.event = WIN_PRESS;
@@ -1395,8 +1391,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   handler.arg = i;
   handler.callback = transprm_destination_clicked;
   g_transporter_pad_window->add_item(&handler);
-  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,resmgr_entry_ptr(g_transp_mrg, 6),resmgr_entry_ptr(g_transp_mrg, 7),resmgr_entry_ptr(g_transp_mrg, 8), transprm_scroll_destinations_up);
-  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,resmgr_entry_ptr(g_transp_mrg, 9),resmgr_entry_ptr(g_transp_mrg, 10),resmgr_entry_ptr(g_transp_mrg, 0xb), transprm_scroll_destinations_down);
+  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,g_transp_mrg->entry(6),g_transp_mrg->entry(7),g_transp_mrg->entry(8), transprm_scroll_destinations_up);
+  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(9),g_transp_mrg->entry(10),g_transp_mrg->entry(0xb), transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
   g_transporter_room_door = new ("..\\bridge\\transprm.cpp",0x70e) Sprite("tdoor.spr",0);
   g_transporter_room_door->set_layer(0xfffffc18);
@@ -1451,7 +1447,7 @@ void transprm_animate_sliders(void)
   while (slider_y > 0x124) {
     if (next_tick < g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
-        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, (void *)(resmgr_entry_ptr(g_transp_mrg, 0xc)));
+        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, (void *)(g_transp_mrg->entry(0xc)));
       }
       screen_mark_dirty(0x1a6, slider_y, 0x230, slider_y + 3);
       slider_y -= 3;
@@ -1493,7 +1489,7 @@ struct TranspSoundEntry {
 /** Global transp sounds. [inf] (DOS 0x1612e4) */
 extern TranspSoundEntry g_transp_sounds[];  /**< DOS 0x1612e4 */
 /** opened transp.mrg resource archive. (DOS 0x210a20) */
-extern int g_transp_mrg;  /**< DOS 0x210a20: opened transp.mrg resource archive */
+extern MrgFile *g_transp_mrg;  /**< DOS 0x210a20: opened transp.mrg resource archive */
 /** crew remaining on ship. (DOS 0x210a80) */
 extern ListNode *g_transporter_crew_list;  /**< DOS 0x210a80: crew remaining on ship */
 /** crew selected for away team. (DOS 0x210aac) */
@@ -1523,7 +1519,7 @@ int transporter_room_loop(void)
 
   /* 1. Allocate the full-screen transporter window and open transp.mrg. */
   screen_win = new ("..\\bridge\\transprm.cpp",0x768) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
-  g_transp_mrg = (int)new ("..\\bridge\\transprm.cpp",0x76a) MrgFile("transp.mrg");
+  g_transp_mrg = new ("..\\bridge\\transprm.cpp",0x76a) MrgFile("transp.mrg");
   blit_set_transparent_color(0xd);
 
   /* 2. Reset transporter pads, scroll positions, and UI selection state. */
@@ -1723,7 +1719,7 @@ int transporter_room_loop(void)
     delete g_transporter_sprite;
   }
   if (g_transp_mrg != 0) {
-    delete (MrgFile *)g_transp_mrg;
+    delete g_transp_mrg;
     g_transp_mrg = 0;
   }
   delete screen_win;

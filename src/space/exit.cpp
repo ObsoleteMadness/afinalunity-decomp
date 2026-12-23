@@ -10,9 +10,9 @@
 #include "lists.h"
 #include "types.h"
 #include "trace.h"
+#include "resmgr.h"
 #include "mouse_state.h"
 struct MousePollState;
-struct MrgArchive;
 class SCRIPT;
 
 extern "C" {
@@ -25,8 +25,6 @@ void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag);
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
 void mouse_wait_release(void *mouse);
 void audio_update(void);
-struct MrgArchive;
-short mrg_entry_count(MrgArchive *archive);
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
 void screen_update_frame(void);
 bool mem_free(void *ptr, char *file, int line);
@@ -34,17 +32,7 @@ bool mem_free(void *ptr, char *file, int line);
 void *operator new(size_t size, const char *file, int line);
 void  operator delete(void *p);
 
-struct ExitMrg {
-  char data[0x10];
-  ExitMrg(const char *name); /**< DOS 0x21aa9 resmgr_mrg_open */
-  ~ExitMrg();                /**< DOS 0x21b24 resmgr_mrg_close */
-};
 
-void util_free(void *ptr);
-void *util_alloc_zeroed(int size, const char *file, int line);
-MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
-int resmgr_entry_ptr(void *archive, int entry_index);
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 void *key_read_struct(void);
 void mouse_poll(MousePollState *state);
 int config_error_exit_code(void);
@@ -53,8 +41,8 @@ void  exit_load_art(void);
 
 
 extern char  g_tactic_unlocked;
-extern int   g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
-extern int  *g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
+extern MrgFile *g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
+extern void **g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
 extern int   g_game_clock;               /**< DOS 0x159554 */
 extern char  g_mono_modal_flag;
 
@@ -86,11 +74,11 @@ bool exit_esc_menu(void)
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
-  screen_draw_image_clipped(0x140, 200, (void *)(*g_exit_art));
+  screen_draw_image_clipped(0x140, 200, g_exit_art[0]);
   screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
-  screen_draw_image_clipped(0xce, 0x137, (void *)g_exit_art[1]);
+  screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
   screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
-  screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[3]);
+  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
   screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
   screen_update_frame();
   do {
@@ -105,21 +93,21 @@ bool exit_esc_menu(void)
     }
     if (mouse.pressed != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
-        screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
         screen_update_frame();
         escape = 1;
         yes = 0;
       }
       if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        screen_draw_image_clipped(0xce, 0x137, (void *)g_exit_art[2]);
+        screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
         screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
         screen_update_frame();
         escape = 1;
         yes = 1;
       }
       if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
         screen_update_frame();
         escape = 1;
@@ -134,7 +122,7 @@ bool exit_esc_menu(void)
   screen_draw_image(0x6e, 0x38, saved);
   screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
   mem_free(saved, "..\\space\\exit.cpp", 0xc9);
-  delete (ExitMrg *)g_exit_mrg;
+  delete (MrgFile *)g_exit_mrg;
   g_exit_mrg = 0;
   blit_set_transparent_color(0xd);
   if (yes != 0) {
@@ -151,18 +139,18 @@ void exit_load_art(void)
   int count;
 
   if (g_exit_mrg != 0) {
-    delete (ExitMrg *)g_exit_mrg;
+    delete (MrgFile *)g_exit_mrg;
     g_exit_mrg = 0;
   }
-  g_exit_mrg = (int)new("..\\space\\exit.cpp", 0xf6) ExitMrg("EXIT.MRG");
-  count = mrg_entry_count((MrgArchive *)g_exit_mrg);
-  g_exit_art = (int *)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
+  g_exit_mrg = new("..\\space\\exit.cpp", 0xf6) MrgFile("EXIT.MRG");
+  count = g_exit_mrg->count();
+  g_exit_art = (void **)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
   if (g_exit_art == 0) {
     trace("%s\n", "Out of Memory!");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\exit.cpp", 0xfd);
     sttng_fatal_error(0, "Out of Memory!", config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    g_exit_art[i] = resmgr_entry_ptr((void *)g_exit_mrg, (short)i);
+    g_exit_art[i] = g_exit_mrg->entry(i);
   }
 }

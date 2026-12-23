@@ -162,13 +162,13 @@ void phasanim_load_impact_images(PhaserBeam *self)
     return;
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
-  self->impact_image_count = mrg_entry_count((MrgArchive *)images);
+  self->impact_image_count = images->count();
   self->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
   for (i = 0; i < self->impact_image_count; i++) {
-    self->impact_images[i] = (ListNode *)resmgr_entry_ptr(images,i);
+    self->impact_images[i] = (ListNode *)images->entry(i);
   }
   self->image_initialized = 1;
 }
@@ -361,10 +361,10 @@ PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 /** @brief Returns the number of entries of an .MRG archive.
  *  @note DOS VA 0x42d80, 32 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-ushort mrg_entry_count(MrgArchive *archive)
+short MrgFile::count()
 
 {
-  return archive->entry_count;
+  return this->entry_count;
 }
 
 /** @brief Copies a screen point.

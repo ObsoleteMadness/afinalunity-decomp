@@ -4,7 +4,7 @@
 
 struct DosSample;
 struct ComputerDbEntry;
-struct MrgFile;
+class MrgFile;
 
 /** One visible row of the database list on the left of the computer screen (8 bytes). */
 struct ComputerRow {

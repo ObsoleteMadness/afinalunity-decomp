@@ -9,7 +9,6 @@
 #include "globals.h"
 #include "resmgr.h"
 #define NOPROTO_mech_engineering_create
-#define NOPROTO_resmgr_mrg_close
 #define NOPROTO_mech_engineering_close
 #define NOPROTO_mech_engineering_open
 #define NOPROTO_mech_engineering_destroy
@@ -91,7 +90,7 @@ extern byte g_engineering_labels;  /**< DOS 0x162648 */
 
 
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
-extern MrgFile *g_mech_create_failed;  /**< DOS 0x210af0 */
+extern MrgFile *g_engineering_mrg;  /**< DOS 0x210af0 */
 
 /** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
 extern EngineeringUnit *g_mech_drawn_unit;  /**< DOS 0x210adc */
@@ -935,8 +934,6 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   dbgmenu_tools_memory_sanity_check();
 }
 
-struct MrgArchive;
-MrgArchive *resmgr_mrg_close(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
 
 /** Free the engineering screen's resources: the items of the five panels, the
  *  button image (+0x84) and the engineering archive (DOS 0x210af0), and clear the panel state at +0x88.
@@ -951,9 +948,9 @@ void mech_engineering_free(void)
     g_engineering_env->panels[i].items = 0;
   }
   mem_free(g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
-  if (g_mech_create_failed != 0) {
-    delete g_mech_create_failed;
-    g_mech_create_failed = 0;
+  if (g_engineering_mrg != 0) {
+    delete g_engineering_mrg;
+    g_engineering_mrg = 0;
   }
   memset(g_engineering_env->sounds, 0, sizeof(g_engineering_env->sounds));
 }
@@ -962,21 +959,21 @@ void mech_engineering_free(void)
 void * mech_load_bitmaps(char *file_name)
 {
   uint i;
-  int *images;
+  void **images;
   uint count;
 
-  if (g_mech_create_failed != 0) {
-    delete g_mech_create_failed;
-    g_mech_create_failed = 0;
+  if (g_engineering_mrg != 0) {
+    delete g_engineering_mrg;
+    g_engineering_mrg = 0;
   }
-  g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
-  count = (short)mrg_entry_count((MrgArchive *)g_mech_create_failed);
-  images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
+  g_engineering_mrg = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
+  count = g_engineering_mrg->count();
+  images = (void **)mem_alloc(count * sizeof(void *),"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
   for (i = 0; i < count; i++) {
-    images[i] = resmgr_entry_ptr(g_mech_create_failed,(short)i);
+    images[i] = g_engineering_mrg->entry(i);
   }
   g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = g_sound_button;
   g_engineering_env->sounds[ENG_SOUND_BUTTON] = g_sound_click;

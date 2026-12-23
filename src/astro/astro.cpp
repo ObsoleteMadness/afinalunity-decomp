@@ -386,7 +386,7 @@ inline long square(long v) { return v * v; }
 /** astro.mrg. (DOS 0x210670) */
 extern MrgFile *g_astro_mrg;  /**< DOS 0x210670: astro.mrg */
 /** astro.mrg entry pointers. (DOS 0x210668) */
-extern int *g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
+extern void **g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
 extern AstroSector *g_sectors;  /**< DOS 0x210694: the sector table */
 #define g_known_places ((AstroKnownPlace *)&g_location_table)  /**< DOS 0x159f38: 23 fixed places of the story */
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
@@ -819,7 +819,7 @@ void astro_open(void)
   astro_update_travel_time();
   object_move_in_galaxy();
   g_astro_drawn_planet_kind = 0xffffffff;
-  g_astro_drawn_planet_image = 0xffffffff;
+  g_astro_drawn_planet_image = -1;
   switch (g_astro_screen.which_screen) {
   case ASTRO_VIEW_SPACE:
     astro_build_space_boxes();
@@ -1000,7 +1000,7 @@ int astro_tab_clicked(NewwinsWindow *window, WinHandler *tab)
     g_globe_gen_params.stale = 1;
     g_globe_gen_ready = 1;
     g_astro_drawn_planet_kind = 0xffffffff;
-    g_astro_drawn_planet_image = 0xffffffff;
+    g_astro_drawn_planet_image = -1;
     break;
   }
   astro_draw_info_panel();
@@ -1018,7 +1018,7 @@ int astro_draw_screen_tabs(int window,int item,int event)
 
   for (i = 0; i < 3; ++i) {
     screen_draw_image(g_screen_tabs[i]->rect.left,g_screen_tabs[i]->rect.top,
-                   (void *)(g_astro_images[g_astro_screen.which_screen == i ? g_tab_on_images[i] : g_tab_off_images[i]]));
+                   g_astro_images[g_astro_screen.which_screen == i ? g_tab_on_images[i] : g_tab_off_images[i]]);
     screen_mark_dirty(g_screen_tabs[i]->rect.left,g_screen_tabs[i]->rect.top,g_screen_tabs[i]->rect.bottom,g_screen_tabs[i]->rect.bottom);
   }
   return EVENT_PASS_ON;
@@ -1028,7 +1028,7 @@ int astro_draw_screen_tabs(int window,int item,int event)
  *  @note DOS VA 0x43c0e, 206 bytes. */
 int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
 {
-  int image;
+  void *image;
 
   switch (item->arg) {
   case ASTRO_TURN_UP:
@@ -1047,7 +1047,7 @@ int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
     image = g_astro_images[18];
     break;
   }
-  screen_draw_image(window->rect.left,window->rect.top,(void *)image);
+  screen_draw_image(window->rect.left,window->rect.top,image);
   screen_mark_dirty(window->rect.left,window->rect.top,window->rect.right,window->rect.bottom);
   return EVENT_PASS_ON;
 }
@@ -1061,7 +1061,7 @@ int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
 long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
 {
   bool fast = (long)g_astro_rotate_clock + 0x3c > (long)g_game_clock ? (bool)1 : (bool)0;
-  long image;
+  void *image;
 
   sound_play(g_astro_button_sound,sound_get_volume());
   switch (ev->x) {
@@ -1140,7 +1140,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
   g_astro_screen.spin_start = g_game_clock;
   g_astro_screen.spin_azimuth = g_astro_screen.azimuth;
   g_astro_screen.spin_elevation = g_astro_screen.elevation;
-  screen_draw_image(window->rect.left,window->rect.top,(void *)image);
+  screen_draw_image(window->rect.left,window->rect.top,image);
   screen_mark_dirty(window->rect.left,window->rect.top,window->rect.right,window->rect.bottom);
   screen_update_frame();
   cpputils_delay(1);
@@ -1355,7 +1355,7 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
     g_astro_display_panel = 0;
   }
   g_astro_screen.which_panel = 0;
-  screen_draw_image(0x180,0x18,(void *)(g_astro_images[69]));
+  screen_draw_image(0x180,0x18,g_astro_images[69]);
   cpputils_fill_rect(0x187,0x5b,0x27d,0x168,0x80);
   screen_mark_dirty(0x168,0x17,0x27d,0x168);
   astro_draw_info_panel();
@@ -1610,22 +1610,22 @@ void astro_plot_course(signed char under_way)
 int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *event)
 
 {
-  int normal_image;
-  int pressed_image;
+  void *normal_image;
+  void *pressed_image;
   
   if (item->arg == 0) {
     g_engine_sprite->set_animation(0);
     g_astro_moving = 0;
     normal_image = g_astro_images[71];
     pressed_image = g_astro_images[72];
-    g_astro_warp_impulse_button->swap_images((void **)&normal_image,(void **)&pressed_image,0);
+    g_astro_warp_impulse_button->swap_images(&normal_image,&pressed_image,0);
   }
   else {
     g_engine_sprite->set_animation(2);
     g_astro_moving = 1;
     normal_image = g_astro_images[73];
     pressed_image = g_astro_images[74];
-    g_astro_warp_impulse_button->swap_images((void **)&normal_image,(void **)&pressed_image,0);
+    g_astro_warp_impulse_button->swap_images(&normal_image,&pressed_image,0);
   }
   g_astro_warp_impulse_button->flags |= 4;
   astro_update_distance();
@@ -1995,7 +1995,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     return EVENT_PASS_ON;
   }
   if ((&g_astro_screen)->which_panel == 1) {
-    screen_draw_image(button->rect.left,button->rect.top,(void *)(g_astro_images[70]));
+    screen_draw_image(button->rect.left,button->rect.top,g_astro_images[70]);
     screen_mark_dirty(button->rect.left,button->rect.top,button->rect.right,
                                 button->rect.bottom);
     screen_update_frame();
@@ -2140,8 +2140,8 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   g_astro_screen.which_panel = 2;
   screen_save_text_state();
   screen_select_font(4);
-  screen_draw_image(0x185,0x1c,(void *)g_astro_images[0x4d]);
-  screen_draw_image(0x185,0xa4,(void *)g_astro_images[0x4e]);
+  screen_draw_image(0x185,0x1c,g_astro_images[0x4d]);
+  screen_draw_image(0x185,0xa4,g_astro_images[0x4e]);
   screen_draw_text(0x210,0x66,g_text_stars);
   screen_draw_text(0x210,0x7e,g_text_grid);
   screen_draw_text(0x210,0xa9,g_text_federation);
@@ -2294,12 +2294,12 @@ void astro_open_resources(void)
   int count;
 
   g_astro_mrg = new (ASTRO_FILE, 0xac1) MrgFile("astro.mrg");
-  count = (short)mrg_entry_count((MrgArchive *)g_astro_mrg);
+  count = g_astro_mrg->count();
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
   g_engine_sprite->hide_sprite();
-  g_astro_images = (int *)util_alloc_zeroed_array(size_t(count << 2), ASTRO_FILE, 0xac8);
+  g_astro_images = (void **)util_alloc_zeroed_array(size_t(count << 2), ASTRO_FILE, 0xac8);
   for (i = 0; i < count; i++)
-    g_astro_images[i] = resmgr_entry_ptr(g_astro_mrg, i);
+    g_astro_images[i] = g_astro_mrg->entry(i);
 }
 
 /** @brief Frees the astrogation resources: astro.mrg, engine.spr and the resource table at 0x210668.
@@ -2429,7 +2429,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   astro_update_travel_time();
   object_move_in_galaxy();
   g_astro_drawn_planet_kind = 0xffffffff;
-  g_astro_drawn_planet_image = 0xffffffff;
+  g_astro_drawn_planet_image = -1;
   switch (g_astro_screen.which_screen) {
     case ASTRO_VIEW_SPACE:
       astro_build_space_boxes();
@@ -3281,13 +3281,13 @@ void astro_draw_distance_line(void)
   }
   screen_restore_text_state();
   if (!g_ast->moving) {
-    screen_draw_image_clipped(ship.get_x(),ship.get_y(),(void *)(g_astro_images[91]));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),g_astro_images[91]);
   }
   else {
     astgrid_project(g_ast->destination_space,dest);
     screen_draw_line(ship.get_x(),ship.get_y(),dest.get_x(),dest.get_y(),0xa7);
-    screen_draw_image_clipped(ship.get_x(),ship.get_y(),(void *)(g_astro_images[91]));
-    screen_draw_image_clipped(dest.get_x(),dest.get_y(),(void *)(g_astro_images[92]));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),g_astro_images[91]);
+    screen_draw_image_clipped(dest.get_x(),dest.get_y(),g_astro_images[92]);
     screen_save_text_state();
     screen_select_font(0);
     screen_set_text_colors(0xa7,0x80);
@@ -3304,7 +3304,7 @@ void astro_draw_distance_line(void)
 
 /** A depth-sorted sprite entry queued for rendering in the sector view (0x14 bytes). */
 struct SectorDrawItem {
-  int image;      /**< +0x00 astro.mrg image handle */
+  void *image;      /**< +0x00 astro.mrg image handle */
   short x;        /**< +0x04 projected screen X */
   short y;        /**< +0x06 projected screen Y */
   short base_x;   /**< +0x08 projected floor-plane X for vertical drop line */
@@ -3472,7 +3472,7 @@ struct SectorProjection {
   void *floor_result;
   AstroSystem *sys;
   void *point_result;
-  int image;
+  void *image;
   short screen_pt[2];
   void *box_result;
   SectorDrawItem *cur;
@@ -3534,7 +3534,7 @@ void astro_draw_sector_view(void)
   AstroBox temporary_box;
   bool grid_behind;
   ScreenPoint floor_tri[3];
-  int image;
+  void *image;
   float triangle_c_x;
   signed char grid_flag;
   SectorDrawItem *cur;
@@ -3775,7 +3775,7 @@ void astro_draw_system_view(void)
   short star_class;
   AstroPlanet *planet;
   short picture;
-  long image;
+  int image;
   int cls;
   AstroSector *sector;
   AstroBox *box;
@@ -3798,7 +3798,7 @@ void astro_draw_system_view(void)
   while (n == (short)0) {
     rem = star_class % 10;
     star_class /= 10;
-    screen_draw_image(x,0x4c - g_star_pictures[star_class].height,(void *)g_astro_images[picture]);
+    screen_draw_image(x,0x4c - g_star_pictures[star_class].height,g_astro_images[picture]);
     switch ((unsigned long)(star_class * 10)) {
       case STAR_O:
         strcpy(text,"O");
@@ -3873,20 +3873,20 @@ void astro_draw_system_view(void)
     for (i = 0; i < g_box_count; i++) {
       planet = &system->planets[box->loc.planet];
       if (box->loc.moon != -1) {
-        screen_draw_image_clipped(box->x,box->y,(void *)g_astro_images[0x1d]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1d]);
       }
       else if (box->loc.station != -1) {
         switch (system->station_kind) {
           case ASTRO_KIND_OUTPOST:
-            screen_draw_image_clipped(box->x,box->y,(void *)g_astro_images[0x33]);
+            screen_draw_image_clipped(box->x,box->y,g_astro_images[0x33]);
             break;
           case ASTRO_KIND_STARBASE:
-            screen_draw_image_clipped(box->x,box->y,(void *)g_astro_images[0x1b]);
+            screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1b]);
             break;
         }
       }
       else if (box->loc.body != -1) {
-        screen_draw_image_clipped(box->x,box->y,(void *)g_astro_images[0x1a]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1a]);
       }
       else {
         remaining--;
@@ -3898,7 +3898,7 @@ void astro_draw_system_view(void)
         else {
           screen_draw_hline(0x4c,line_x,box->x,0x86);
         }
-        screen_draw_image_clipped(box->x,box->y,(void *)g_astro_images[cls + 0x35]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[cls + 0x35]);
         switch (cls) {
           case CLASS_S:
             strcpy(text,"S");
@@ -3965,21 +3965,21 @@ void astro_draw_system_view(void)
       if (i != -1) {
         short kind = astro_place_kind(&g_selected.loc);
         if (!(kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST)) {
-          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,(void *)g_astro_images[0x1c]);
+          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
           cls = astro_place_size(&g_astro_screen.boxes[i].loc);
           image = astro_place_picture(&g_astro_screen.boxes[i].loc);
           astro_draw_planet_image(cls,image,1);
         }
         else {
-          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,(void *)g_astro_images[0x1c]);
+          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
           g_globe_gen_ready = 1;
           g_astro_drawn_planet_kind = 0xffffffff;
-          g_astro_drawn_planet_image = 0xffffffff;
+          g_astro_drawn_planet_image = -1;
           if (kind == ASTRO_KIND_STARBASE) {
-            screen_draw_image(0x62,0x7f,(void *)g_astro_images[0x34]);
+            screen_draw_image(0x62,0x7f,g_astro_images[0x34]);
           }
           else if (kind == ASTRO_KIND_OUTPOST) {
-            screen_draw_image(0x62,0x7f,(void *)g_astro_images[0x51]);
+            screen_draw_image(0x62,0x7f,g_astro_images[0x51]);
           }
           screen_mark_dirty(0x62,0x7f,0x114,0x14c);
         }
@@ -4176,7 +4176,7 @@ void astro_draw_space_map(void)
           screen_put_pixel(box->x,box->y,box->colour);
       }
       else {
-        screen_draw_image_clipped(box->x,box->y,(void *)(g_astro_images[90]));
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[90]);
         Object *obj = object_find(box->special);
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());

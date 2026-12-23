@@ -233,7 +233,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
     point_index++;
   }
 
-  astgrid_renderpoints_transformed_buffer(point_count, (AstroPoint *)world_points, (ListNode *)screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, world_points, (ListNode *)screen_points);
   screen_set_clip(clip_rect);
   if (planes.xy) {
     DRAW_CUBE_FACE_LINES(yz_begin, yz_y_lines);

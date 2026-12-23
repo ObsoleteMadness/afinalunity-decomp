@@ -914,7 +914,7 @@ void geoload_load_combat_screen(int room_id)
   int slot;
   int heading;
   char *scanner_sample;
-  byte *tactics;
+  char *tactics;
   CombatShip *entity;
 
   found = 0;
@@ -990,7 +990,7 @@ void geoload_load_combat_screen(int room_id)
         continue;
       }
           if (!((marker->flags.packed & 0x20) == 0 ? 1 : 0)) {
-            tactics = (byte *)geoload_tactics_file(marker);
+            tactics = (char *)geoload_tactics_file(marker);
             if ((-1 < ship_type) && (ship_type < 0xb)) {
               g_combat_ship_counts[ship_type] += 1;
             }
@@ -1000,7 +1000,7 @@ void geoload_load_combat_screen(int room_id)
               }
               else {
                 ship_flags = 0xde00;
-                g_combat_state->player = geoload_create_combat_ship(2,ship_flags,(char *)tactics,0);
+                g_combat_state->player = geoload_create_combat_ship(2,ship_flags,tactics,0);
                 g_combat_state->player->slot = 0;
                 g_combat_state->ships[0] =
                      g_combat_state->player;
@@ -1013,7 +1013,7 @@ void geoload_load_combat_screen(int room_id)
               }
             }
             else {
-              g_combat_state->target = geoload_create_combat_ship(ship_type,ship_flags,(char *)tactics,ship_count);
+              g_combat_state->target = geoload_create_combat_ship(ship_type,ship_flags,tactics,ship_count);
               g_combat_state->target->slot = ship_count;
               g_combat_state->ships[ship_count] = g_combat_state->target;
               entity = g_combat_state->target;

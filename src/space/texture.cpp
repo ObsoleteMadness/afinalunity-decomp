@@ -1833,7 +1833,7 @@ void space_flight_keys(FlightControlState *controls)
   float pitch_fraction;
   float yaw_fraction;
   float roll_fraction;
-  byte *key_event;
+  uint *key_event;
 
   // This declaration order preserves the original Watcom stack slots.
   yaw_active = false;
@@ -1842,8 +1842,8 @@ void space_flight_keys(FlightControlState *controls)
   manual_input = false;
   key_event = 0;
   axes = controls->axes;
-  key_event = key_read_struct();
-  command = (unsigned)key_to_command_code((uint *)key_event);
+  key_event = (uint *)key_read_struct();
+  command = (unsigned)key_to_command_code(key_event);
   if (command != 0 && (command != controls->previous_command || controls->last_command_tick == 0)) {
     throttle_fraction = 0.01;
   }
@@ -2142,7 +2142,7 @@ void space_flight_keys(FlightControlState *controls)
         g_flight_cheat_menu_drawn = '\0';
       }
     }
-    command = (unsigned)key_to_command_code((uint *)key_event);
+    command = (unsigned)key_to_command_code(key_event);
   } while (command != 0);
   if (!pitch_active) {
     if (g_flight_pitch_release_time == 0) {

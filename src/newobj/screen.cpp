@@ -150,7 +150,7 @@ WorldScreenNode *screen_load_world_tables(int world)
     char *objects;
     char *object;
     char *objects_end;
-    char *startups;
+    StartupRecord *startups;
     int i;
     int *offset;
     void *list;
@@ -173,7 +173,7 @@ WorldScreenNode *screen_load_world_tables(int world)
         }
     }
     sprintf(filename, "w_%02xstrt.bst", world);
-    startups = (char *)resmgr_load(filename, &length);
+    startups = (StartupRecord *)resmgr_load(filename, &length);
     if (startups == 0) {
         screen_fatal("Can't open screen startup file", 0xe3);
     }
@@ -210,18 +210,18 @@ WorldScreenNode *screen_load_world_tables(int world)
                     }
                     entry->screen = *id;
                     entry->count = count;
-                    entry->startup.screen = ((StartupRecord *)startups)[*id].screen;
-                    entry->startup.target = ((StartupRecord *)startups)[*id].target;
-                    entry->startup.action = ((StartupRecord *)startups)[*id].action;
-                    entry->startup.actor = ((StartupRecord *)startups)[*id].actor;
-                    entry->startup.other = ((StartupRecord *)startups)[*id].other;
-                    entry->startup.argument_14 = ((StartupRecord *)startups)[*id].x;
-                    entry->startup.argument_18 = ((StartupRecord *)startups)[*id].y;
-                    entry->startup.argument_1c = ((StartupRecord *)startups)[*id].advice_id;
-                    entry->startup.argument_1e = ((StartupRecord *)startups)[*id].advice_timer;
-                    entry->startup.argument_20 = ((StartupRecord *)startups)[*id].argument_20;
-                    entry->startup.argument_21 = ((StartupRecord *)startups)[*id].argument_21;
-                    entry->startup.argument_22 = ((StartupRecord *)startups)[*id].argument_22;
+                    entry->startup.screen = (startups)[*id].screen;
+                    entry->startup.target = (startups)[*id].target;
+                    entry->startup.action = (startups)[*id].action;
+                    entry->startup.actor = (startups)[*id].actor;
+                    entry->startup.other = (startups)[*id].other;
+                    entry->startup.argument_14 = (startups)[*id].x;
+                    entry->startup.argument_18 = (startups)[*id].y;
+                    entry->startup.argument_1c = (startups)[*id].advice_id;
+                    entry->startup.argument_1e = (startups)[*id].advice_timer;
+                    entry->startup.argument_20 = (startups)[*id].argument_20;
+                    entry->startup.argument_21 = (startups)[*id].argument_21;
+                    entry->startup.argument_22 = (startups)[*id].argument_22;
                     count = 0;
                     object = objects;
                     while (object < objects_end) {

@@ -9,7 +9,6 @@
 #define NOPROTO_tricord_log_next
 #define NOPROTO_tricord_draw_page
 #define NOPROTO_tricord_static_init
-#define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_univrtns_wrap_text
 
 #include "codes.h"
@@ -44,7 +43,7 @@ extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 /** Non-zero while the tricorder log screen is open. [inf] (DOS 0x21007c) */
 extern int g_tricord_active;  /**< DOS 0x21007c */
 
-/** Resource block of the tricorder screen (resmgr_entry_ptr index 1). [inf] (DOS 0x21004c) */
+/** Resource block of the tricorder screen (entry 1 of the archive). [inf] (DOS 0x21004c) */
 extern MrgFile *g_tricord_resource;  /**< DOS 0x21004c */
 
 /** Number of log rows visible in the window. [inf] (DOS 0x2101bc) */
@@ -128,7 +127,6 @@ int tricord_draw_phaser_beam(void);
 
 int crt_sprintf(char *text, const char *format, ...);
 int crt_wcpp_2_mod_register(void *module);
-int resmgr_entry_ptr(int res, short idx);
 void *univrtns_wrap_text(char *str, char font, short width);
 int tricord_mode_switch(NewwinsWindow *window,WinHandler *event);
 int tricord_page_up(void);
@@ -146,7 +144,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
 {
   if (event->event == WIN_DRAW) {
     screen_draw_image(window->rect.left, window->rect.top,
-                   (void *)(g_tricord_active != 0 ? resmgr_entry_ptr((int)g_tricord_resource, 1) : resmgr_entry_ptr((int)g_tricord_resource, 0)));
+                   (void *)(g_tricord_active != 0 ? g_tricord_resource->entry(1) : g_tricord_resource->entry(0)));
   }
   else {
     sound_play(g_sound_click,sound_get_volume());
@@ -413,11 +411,11 @@ void tricord_create_controls(NewwinsWindow *parent)
 {
   NewwinsWindow *title;
 
-  g_tricord_page_up_button = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr((int)g_tricord_resource,3),resmgr_entry_ptr((int)g_tricord_resource,4),resmgr_entry_ptr((int)g_tricord_resource,2),tricord_page_up);
-  g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr((int)g_tricord_resource,6),resmgr_entry_ptr((int)g_tricord_resource,7),resmgr_entry_ptr((int)g_tricord_resource,5),tricord_page_down);
-  g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr((int)g_tricord_resource,9),resmgr_entry_ptr((int)g_tricord_resource,10),resmgr_entry_ptr((int)g_tricord_resource,8),tricord_log_prev);
-  g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,resmgr_entry_ptr((int)g_tricord_resource,12),resmgr_entry_ptr((int)g_tricord_resource,13),resmgr_entry_ptr((int)g_tricord_resource,11),tricord_log_next);
-  g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr((int)g_tricord_resource,14),resmgr_entry_ptr((int)g_tricord_resource,15),0,tricord_result_close);
+  g_tricord_page_up_button = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(3),g_tricord_resource->entry(4),g_tricord_resource->entry(2),tricord_page_up);
+  g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,g_tricord_resource->entry(6),g_tricord_resource->entry(7),g_tricord_resource->entry(5),tricord_page_down);
+  g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,g_tricord_resource->entry(9),g_tricord_resource->entry(10),g_tricord_resource->entry(8),tricord_log_prev);
+  g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,g_tricord_resource->entry(12),g_tricord_resource->entry(13),g_tricord_resource->entry(11),tricord_log_next);
+  g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,g_tricord_resource->entry(14),g_tricord_resource->entry(15),0,tricord_result_close);
   WinHandler handler;
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
   handler.event = WIN_PRESS;

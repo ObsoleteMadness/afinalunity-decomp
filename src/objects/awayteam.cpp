@@ -50,7 +50,6 @@
 #define NOPROTO_newwins_icon_file
 #define NOPROTO_newwins_run_window_events
 #define NOPROTO_object_perform_action
-#define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_sound_load_sample
 #define NOPROTO_awayteam_inventory_add
 #define NOPROTO_awayteam_unlock_cursor
@@ -175,7 +174,6 @@ extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun 
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
 char *newwins_icon_file(int id);
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int scale);
-void *resmgr_entry_ptr(MrgFile *archive, short index);
 DosSample *sound_load_sample(char *filename, char decode, signed char loop);
 int newwins_run_window_events(NewwinsWindow *window, int count);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
@@ -1836,14 +1834,14 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
 void awayteam_enable_walk(char enabled)
 {
   if (enabled) {
-    g_away_verb_buttons[VERB_WALK].image = resmgr_entry_ptr(g_away_images, 0xf);
+    g_away_verb_buttons[VERB_WALK].image = g_away_images->entry(0xf);
     g_away_verb_buttons[VERB_WALK].window->flags &= ~WIN_DISABLED;
   }
   else {
     if (g_away_verb == VERB_WALK) {
       g_away_verb = VERB_LOOK;
     }
-    g_away_verb_buttons[VERB_WALK].image = g_away_verb_buttons[VERB_WALK].selected_image = resmgr_entry_ptr(g_away_images, 0x15);
+    g_away_verb_buttons[VERB_WALK].image = g_away_verb_buttons[VERB_WALK].selected_image = g_away_images->entry(0x15);
     g_away_verb_buttons[VERB_WALK].window->flags |= WIN_DISABLED | WIN_REDRAW;
   }
 }
@@ -1853,7 +1851,7 @@ void awayteam_enable_walk(char enabled)
 int awayteam_draw_phaser_slider(NewwinsWindow *window)
 {
   g_away_phaser_frame = (g_away_phaser_frame + 1) % 3;
-  screen_draw_image_clipped(window->rect.left + 8, window->rect.top + 10, resmgr_entry_ptr(g_away_images, g_away_phaser_frame + 3));
+  screen_draw_image_clipped(window->rect.left + 8, window->rect.top + 10, g_away_images->entry(g_away_phaser_frame + 3));
   return EVENT_PASS_ON;
 }
 
@@ -2176,7 +2174,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
       icon->hide_sprite();
     }
     else if (i - g_away_first_item == handler->arg) {
-      screen_draw_image(window->rect.left, window->rect.top, resmgr_entry_ptr(g_away_images, 0xc));
+      screen_draw_image(window->rect.left, window->rect.top, g_away_images->entry(0xc));
       if (icon != 0) {
         icon->place_at((window->rect.right - window->rect.left) / 2 + window->rect.left, window->rect.bottom + 1, 0);
         if (&g_away_items[i] != g_away_selected_item) {
@@ -2207,7 +2205,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
     g_away_scroll_down->flags |= WIN_DISABLED | WIN_REDRAW;
   }
   if (i == g_away_items_used || g_away_first_item + 5 == i) {
-    screen_draw_image(window->rect.left, window->rect.top, resmgr_entry_ptr(g_away_images, 0xc));
+    screen_draw_image(window->rect.left, window->rect.top, g_away_images->entry(0xc));
   }
   return EVENT_PASS_ON;
 }
@@ -2312,7 +2310,7 @@ void awayteam_inventory_remove(int id)
         g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x70f) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
         g_away_phaser_slider = 0;
         newwins_run_window_events(g_away_phaser_panel, RUN_PLACE_WINDOWS);
-        screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, resmgr_entry_ptr(g_away_images, 0x16));
+        screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(0x16));
       }
       break;
     }
@@ -2439,9 +2437,9 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_screen_drag;
   screen->add_item(&handler);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
-  screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, resmgr_entry_ptr(g_away_images, 0));
+  screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, g_away_images->entry(0));
   window = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
-      (long)resmgr_entry_ptr(g_away_images, 1), (long)resmgr_entry_ptr(g_away_images, 2), (long)resmgr_entry_ptr(g_away_images, 1), awayteam_open_admin_menu);
+      g_away_images->entry(1), g_away_images->entry(2), g_away_images->entry(1), awayteam_open_admin_menu);
   g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, 0x32, 0x1aa, 0x62, 0x1dd, 0);
   g_away_small_window->rect = g_away_small_window->inner;
   handler.event = WIN_PRESS;
@@ -2449,8 +2447,8 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_next_person;
   g_away_small_window->add_item(&handler);
   g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, 0x6c, 0x1a8, 0x93, 0x1c2, 0);
-  g_away_verb_buttons[VERB_LOOK].image = resmgr_entry_ptr(g_away_images, 0xd);
-  g_away_verb_buttons[VERB_LOOK].selected_image = resmgr_entry_ptr(g_away_images, 0xe);
+  g_away_verb_buttons[VERB_LOOK].image = g_away_images->entry(0xd);
+  g_away_verb_buttons[VERB_LOOK].selected_image = g_away_images->entry(0xe);
   handler.event = WIN_PRESS;
   handler.arg = VERB_LOOK;
   handler.callback = awayteam_verb_click;
@@ -2460,8 +2458,8 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_draw_verbs;
   g_away_verb_buttons[VERB_LOOK].window->add_item(&handler);
   g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, 0x6c, 0x1c3, 0x93, 0x1dc, 0);
-  g_away_verb_buttons[VERB_TALK].image = resmgr_entry_ptr(g_away_images, 0x11);
-  g_away_verb_buttons[VERB_TALK].selected_image = resmgr_entry_ptr(g_away_images, 0x12);
+  g_away_verb_buttons[VERB_TALK].image = g_away_images->entry(0x11);
+  g_away_verb_buttons[VERB_TALK].selected_image = g_away_images->entry(0x12);
   handler.event = WIN_PRESS;
   handler.arg = VERB_TALK;
   handler.callback = awayteam_verb_click;
@@ -2471,8 +2469,8 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_draw_verbs;
   g_away_verb_buttons[VERB_TALK].window->add_item(&handler);
   g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, 0x94, 0x1a8, 0xbc, 0x1c2, 0);
-  g_away_verb_buttons[VERB_USE].image = resmgr_entry_ptr(g_away_images, 0x13);
-  g_away_verb_buttons[VERB_USE].selected_image = resmgr_entry_ptr(g_away_images, 0x14);
+  g_away_verb_buttons[VERB_USE].image = g_away_images->entry(0x13);
+  g_away_verb_buttons[VERB_USE].selected_image = g_away_images->entry(0x14);
   handler.event = WIN_PRESS;
   handler.arg = VERB_USE;
   handler.callback = awayteam_verb_click;
@@ -2482,8 +2480,8 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_draw_verbs;
   g_away_verb_buttons[VERB_USE].window->add_item(&handler);
   g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, 0x94, 0x1c3, 0xbc, 0x1dc, 0);
-  g_away_verb_buttons[VERB_WALK].image = resmgr_entry_ptr(g_away_images, 0xf);
-  g_away_verb_buttons[VERB_WALK].selected_image = resmgr_entry_ptr(g_away_images, 0x10);
+  g_away_verb_buttons[VERB_WALK].image = g_away_images->entry(0xf);
+  g_away_verb_buttons[VERB_WALK].selected_image = g_away_images->entry(0x10);
   handler.event = WIN_PRESS;
   handler.arg = VERB_WALK;
   handler.callback = awayteam_verb_click;
@@ -2537,9 +2535,9 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = awayteam_phaser_hover;
   window->add_item(&handler);
   g_away_scroll_up = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
-      (long)resmgr_entry_ptr(g_away_images, 9), (long)resmgr_entry_ptr(g_away_images, 10), (long)resmgr_entry_ptr(g_away_images, 11), awayteam_inventory_scroll_up);
+      g_away_images->entry(9), g_away_images->entry(10), g_away_images->entry(11), awayteam_inventory_scroll_up);
   g_away_scroll_down = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
-      (long)resmgr_entry_ptr(g_away_images, 6), (long)resmgr_entry_ptr(g_away_images, 7), (long)resmgr_entry_ptr(g_away_images, 8), awayteam_inventory_scroll_down);
+      g_away_images->entry(6), g_away_images->entry(7), g_away_images->entry(8), awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);
   for (i = 0; i < g_away_items_used; ++i) {
@@ -2570,7 +2568,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
     }
   }
   if (g_away_phaser_slider == 0) {
-    screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, resmgr_entry_ptr(g_away_images, 0x16));
+    screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(0x16));
   }
   g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, 0, 0x192, 0x199, 0x1a2, 0);
   handler.event = WIN_DRAW;
@@ -2621,12 +2619,12 @@ void away_ui_build(void)
   WinInput mouse;
 
   if (g_away_person_window != 0) {
-    screen_draw_image(g_away_person_window->rect.left, g_away_person_window->rect.top, resmgr_entry_ptr(g_away_images, 0));
+    screen_draw_image(g_away_person_window->rect.left, g_away_person_window->rect.top, g_away_images->entry(0));
     if (g_away_phaser_slider != 0) {
       g_away_phaser_slider->flags |= 0x14;
     }
     else {
-      screen_draw_image(g_away_phaser_panel->rect.left + 1, g_away_phaser_panel->rect.top, resmgr_entry_ptr(g_away_images, 0x16));
+      screen_draw_image(g_away_phaser_panel->rect.left + 1, g_away_phaser_panel->rect.top, g_away_images->entry(0x16));
     }
     screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     awayteam_redraw_inventory();

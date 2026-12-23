@@ -97,7 +97,6 @@ struct MonoPool;
 struct MonoRect;
 struct MonoWindow;
 struct MovieChunk;
-struct MrgArchive;
 class NewwinsWindow;
 struct Object;
 struct ObjectRecord;
@@ -2347,7 +2346,7 @@ int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
 int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_button_init
-NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top, int right,int bottom,int normal_image,int pressed_image,int disabled_image, int on_click);
+NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top, int right,int bottom,void *normal_image,void *pressed_image,void *disabled_image, int on_click);
 #endif
 #ifndef NOPROTO_newwins_button_destroy
 NewwinsButton *newwins_button_destroy(NewwinsButton *self,int delete_flags);
@@ -2547,9 +2546,6 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
-#ifndef NOPROTO_mrg_entry_count
-ushort mrg_entry_count(MrgArchive *archive);
-#endif
 #ifndef NOPROTO_screen_point_assign
 ushort *screen_point_assign(ushort *self,ListNode *other);
 #endif
@@ -2613,23 +2609,14 @@ void *resmgr_background_start(char *res_name);
 #ifndef NOPROTO_resmgr_background_finish
 void resmgr_background_finish(void);
 #endif
-#ifndef NOPROTO_resmgr_mrg_open
-MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
-#endif
 #ifndef NOPROTO_resmgr_background_read
 int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 #endif
 #ifndef NOPROTO_resmgr_init
 void resmgr_init(void *cache_entries);
 #endif
-#ifndef NOPROTO_resmgr_entry_ptr
-int resmgr_entry_ptr(void *archive, int entry_index);
-#endif
 #ifndef NOPROTO_resmgr_free
 void resmgr_free(void *res_buf);
-#endif
-#ifndef NOPROTO_resmgr_mrg_close
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 #endif
 #ifndef NOPROTO_result_alter
 int result_alter(CTX *ctx, AlterR *result);

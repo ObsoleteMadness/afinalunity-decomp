@@ -510,7 +510,7 @@ uint scanner_show_target_side(void)
   if (g_combat_state->player != 0) {
     player = g_combat_state->player;
   }
-  side = texture_ship_side_of_point((CombatShip *)player,(float *)target_position);
+  side = texture_ship_side_of_point(player,(float *)target_position);
   if (g_scanner_last_value != side) {
     mono_print("<%d>\n",side);
   }

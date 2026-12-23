@@ -343,14 +343,12 @@ extern int astromap_star_radii[];  /**< DOS 0x15a18c */
 extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */
 
 
-struct MrgArchive;
 
 /** @brief Builds the image list for a star and its planets and moons.
  *  @note DOS VA 0x50f54, 2893 bytes. */
 ListNode *astromap_build_system_images(AstroSystem *system)
 {
   int resmgr_load(char *name, SCRIPT *size);
-  int resmgr_entry_ptr(int resource, int entry);
   void resmgr_free(ListNode *buffer);
   void universe_gen_planets(int system_address, int sector_index);
   int planet_index;
@@ -381,7 +379,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       system->star_class / 10 > 6) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  int *star_picture = (int *)resmgr_entry_ptr(stars_archive, (short)(system->star_class / 10));
+  int *star_picture = (int *)stars_archive->entry((short)(system->star_class / 10));
   memcpy(image->bitmap, star_picture, 2 * sizeof(short) + 100 * 100);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);

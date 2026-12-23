@@ -6,9 +6,6 @@
 #define NOPROTO_resmgr_close_archive
 #define NOPROTO_resmgr_background_finish
 #define NOPROTO_resmgr_background_read
-#define NOPROTO_resmgr_mrg_open
-#define NOPROTO_resmgr_mrg_close
-#define NOPROTO_resmgr_entry_ptr
 
 #include "platform.h"
 #include "types.h"
@@ -29,9 +26,6 @@ extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 void resmgr_close_archive(void);
 void resmgr_background_finish(void);
 int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
-MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
-void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
 /** Handle of the background file being streamed into memory by resmgr. [inf] (DOS 0x102f78) */
 extern int g_bg_handle;  /**< DOS 0x102f78 */
@@ -263,38 +257,36 @@ void resmgr_background_finish(void)
   g_bg_handle = -1;
 }
 
-/** @brief Construct an MrgArchive index wrapper by loading a .MRG table resource.
+/** @brief Opens a .MRG archive: loads the whole file. Without a name the archive is empty.
  *  @note [asm] DOS VA 0x21aa9, 123 bytes. */
-MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
+MrgFile::MrgFile(const char *name)
 {
-  if (res_name == 0) {
-    mrg->entry_count = 0;
-    mrg->unused_08 = 0;
-    mrg->offsets = 0;
+  if (name == 0) {
+    this->entry_count = 0;
+    this->unused_08 = 0;
+    this->offsets = 0;
   } else {
-    char *raw_data = (char *)resmgr_load((char *)res_name, (SCRIPT *)(resource_size_unused()));
+    char *raw_data = (char *)resmgr_load((char *)name, (SCRIPT *)(resource_size_unused()));
     short *count_ptr = (short *)raw_data;
     int *offset_table = (int *)(raw_data + 2);
-    mrg->entry_count = *count_ptr;
-    mrg->offsets = offset_table;
+    this->entry_count = *count_ptr;
+    this->offsets = offset_table;
   }
-  return mrg;
 }
 
-/** @brief Destroy an MrgArchive wrapper and free its underlying .MRG resource buffer.
+/** @brief Closes the archive: frees the loaded file.
  *  @note [asm] DOS VA 0x21b24, 46 bytes. */
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags)
+MrgFile::~MrgFile()
 {
-  resmgr_free((ListNode *)((char *)mrg->offsets - 2));
-  return mrg;
+  resmgr_free((char *)this->offsets - 2);
 }
 
-/** @brief Look up a pointer to an indexed entry inside a loaded .MRG resource table.
+/** @brief Returns the address of entry @p index; a bad index is a fatal error.
  *  @note [asm] DOS VA 0x21b52, 89 bytes. */
-void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index)
+void *MrgFile::entry(short index)
 {
-  if (entry_index >= mrg->entry_count) {
+  if (index >= this->entry_count) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  return (void *)(mrg->offsets[entry_index] + ((int)mrg->offsets - 2));
+  return (void *)(this->offsets[index] + ((int)this->offsets - 2));
 }

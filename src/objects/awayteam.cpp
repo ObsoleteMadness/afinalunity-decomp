@@ -83,6 +83,7 @@
 #define NOPROTO_awayteam_pump
 #define NOPROTO_awayteam_draw_debug_label
 #define NOPROTO_panel_draw
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -149,14 +150,16 @@ extern int g_away_bitmaps_on;  /**< DOS 0x20fccc */
 /** Debug menu entry "Toggle Bitmaps ON/OFF". [inf] (DOS 0x20fcd8) */
 extern MonoMenu *g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
 
-/** Table (stride 0xc) upper bound of a range. [inf] (DOS 0x1597ec) */
-extern byte g_away_range_hi;  /**< DOS 0x1597ec */
 
-/** Table (stride 0xc) lower bound of a range. [inf] (DOS 0x1597e8) */
-extern byte g_away_range_lo;  /**< DOS 0x1597e8 */
 
-/** Table (stride 0xc) format string of the range readout. [inf] (DOS 0x1597e4) */
-extern byte g_away_range_fmt;  /**< DOS 0x1597e4 */
+/** The music played on beaming down to a world: one of the tracks first..last. */
+struct ArrivalMusic {
+  char *file_format;             /**< the file name, with %d for the track */
+  int first;
+  int last;
+};
+/** The arrival music of worlds 1 to 7. */
+extern ArrivalMusic g_arrival_music[7];  /**< DOS 0x1597e4 */
 
 /** Click lock flag in awayteam_handle_action_event. [inf] (DOS 0x20fca8) */
 extern int g_away_click_lock;  /**< DOS 0x20fca8 */
@@ -746,9 +749,9 @@ void awayteam_start_arrival_track(void)
   if ((world_index < 0) || (6 < world_index)) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
+  count = g_arrival_music[world_index].last - g_arrival_music[world_index].first + 1;
   offset = crt_rand() % count;
-  crt_sprintf(track_name,(const char *)(*(int *)(&g_away_range_fmt + world_index * 0xc)), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
+  crt_sprintf(track_name,g_arrival_music[world_index].file_format, g_arrival_music[world_index].first + offset);
   sounds_load_ambient_track(track_name,0,0,AMBIENT_VOLUME);
   g_ambience_arrival_started = 1;
   return;
@@ -1153,9 +1156,7 @@ void awayteam_current_person_set(int next)
   }
   person = object_find(g_away_person);
   if (person == 0) {
-    mono_print("%s\n", "current person not set!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\awayteam.cpp", 0x135);
-    sttng_fatal_error(0, "current person not set!", config_error_exit_code());
+    FATAL_ERROR("current person not set!", "..\\objects\\awayteam.cpp", 0x135);
   }
   node = lists_find_node(g_vmstate->awayTeam, person);
   if (node == 0) {

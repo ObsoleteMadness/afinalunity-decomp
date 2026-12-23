@@ -8,6 +8,7 @@
 #define NOPROTO_geoload_update_ship_map_cells
 #define NOPROTO_gl_units_scale_power
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -26,7 +27,7 @@ enum { MODEL_UNKNOWN = -1, MODEL_MARKER = -2 };
 /** ...and the flags it gives the markers. */
 enum { MARKER_EXIT = 0x10000, MARKER_WARP = 0x20000, MARKER_ENTER = 0x40000 };
 
-extern char *g_text_chodak;  /**< DOS 0x167ff0 */
+extern char *g_text_chodak[];  /**< DOS 0x167ff0 */
 extern char *g_text_shield_spr;  /**< DOS 0x168074 */
 extern char *g_text_phaser_spr;  /**< DOS 0x168078 */
 extern char *g_text_photon_spr;  /**< DOS 0x16807c */
@@ -72,11 +73,19 @@ extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 /** Base render flags for combat ship models (second model ORs 0x3b00). [inf] (DOS 0x211388) */
 extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 
-/** Per-ship-type flags (stride 8; bit 0 and 2 tested). [inf] (DOS 0x168020) */
-extern byte g_ship_type_flags;  /**< DOS 0x168020 */
 
-/** Per-ship-type effect name (stride 8). [inf] (DOS 0x16801c) */
-extern byte g_ship_type_effect_name;  /**< DOS 0x16801c */
+/** The effects a type of ship has files of its own for: their names begin with its letter. */
+struct ShipTypeEffects {
+  char letter;                   /**< +0x00 */
+  char reserved_01[3];
+  unsigned int own;              /**< +0x04 OWN_* bits */
+};
+#define OWN_SHIELD_PICTURES 1
+#define OWN_PHASER_PICTURES 2
+#define OWN_TORPEDO_PICTURES 4
+#define OWN_PHASER_SOUND 8
+#define OWN_TORPEDO_SOUND 0x10
+extern ShipTypeEffects g_ship_type_effects[];  /**< DOS 0x16801c */
 
 /** Per-ship-class counters decremented when an instance is skipped. [inf] (DOS 0x21138c) */
 extern int g_combat_ship_counts[13];  /**< DOS 0x21138c */
@@ -198,9 +207,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
 
   model_count = 1;
   if ((ship_type <= -1) || (ship_type >= 11)) {
-    mono_print("%s\n","Unkown ship type");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x16e);
-    sttng_fatal_error(0,"Unkown ship type",config_error_exit_code());
+    FATAL_ERROR("Unkown ship type", "..\\space\\geoload.cpp", 0x16e);
   }
   strcpy(near_material_name,ship_asset_names[ship_type]);
   strcpy(far_material_name,ship_asset_names[ship_type]);
@@ -226,9 +233,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   entity = (CombatShip *)(mem_alloc(sizeof(CombatShip),"ENTITY","..\\space\\geoload.cpp",0x18b));
   if (entity == (CombatShip *)(char *)0x0) {
-    mono_print("%s\n","Could not create entity.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x18c);
-    sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
+    FATAL_ERROR("Could not create entity.", "..\\space\\geoload.cpp", 0x18c);
   }
   strcpy(entity,ship_asset_names[ship_type]);
   entity->model = (Object3D *)((char *)entity + 0x48);
@@ -236,9 +241,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   models = (ShipModelLod *)(mem_alloc(4 * sizeof(ShipModelLod),"OBJLIST","..\\space\\geoload.cpp",0x194));
   mesh = (int *)(model_load(near_mesh_name));
   if (mesh == 0x0) {
-    mono_print("%s\n","Can not load object file!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x19f);
-    sttng_fatal_error(0,"Can not load object file!",config_error_exit_code());
+    FATAL_ERROR("Can not load object file!", "..\\space\\geoload.cpp", 0x19f);
   }
   models[0].range = ship_model_ranges[ship_type].near_range;
   models[0].render_flags = g_combat_model_render_flags;
@@ -324,20 +327,16 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->dimensions[2] = dimensions[2];
   gl_ship_create(entity);
   if (entity->systems == 0) {
-    mono_print("%s\n","Couldn\'t create ship system.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x223);
-    sttng_fatal_error(0,"Couldn\'t create ship system.\n",config_error_exit_code());
+    FATAL_ERROR("Couldn\'t create ship system.\n", "..\\space\\geoload.cpp", 0x223);
   }
   entity->systems->link_gauges();
   entity->explosion = geoload_base_name("bboard");
   if (entity->explosion == 0) {
-    mono_print("%s\n","couldn\'t create billboard\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x22a);
-    sttng_fatal_error(0,"couldn\'t create billboard\n",config_error_exit_code());
+    FATAL_ERROR("couldn\'t create billboard\n", "..\\space\\geoload.cpp", 0x22a);
   }
   strcpy(effect_name,g_text_shield_spr);
-  if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 1) != 0) {
-    effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
+  if ((g_ship_type_effects[ship_type].own & OWN_SHIELD_PICTURES) != 0) {
+    effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
   /* Insert the ship-specific variant into the shield model resource name. */
   {
@@ -345,22 +344,20 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     shield_model[7] = shield_variant + '1';
     entity->shield_bubble = geoload_base_name(shield_model);
     if (entity->shield_bubble == 0) {
-      mono_print("%s\n","couldn\'t create shield\n");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x23e);
-      sttng_fatal_error(0,"couldn\'t create shield\n",config_error_exit_code());
+      FATAL_ERROR("couldn\'t create shield\n", "..\\space\\geoload.cpp", 0x23e);
     }
   }
   geoload_load_shield_animation(entity,effect_name);
   strcpy(effect_name,g_text_photon_spr);
-  if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 4) != 0) {
-    effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
+  if ((g_ship_type_effects[ship_type].own & OWN_TORPEDO_PICTURES) != 0) {
+    effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
   if (load_flags & 0x400 ? 1 : 0) {
     weapons_load_torpedo(entity,effect_name);
   }
   strcpy(effect_name,g_text_phaser_spr);
-  if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 2) != 0) {
-    effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
+  if ((g_ship_type_effects[ship_type].own & OWN_PHASER_PICTURES) != 0) {
+    effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
   if (load_flags & 0x200 ? 1 : 0) {
     weapons_load_phasers(entity,effect_name);
@@ -382,13 +379,13 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->object = 0;
   memset(entity->scripts,0,sizeof(entity->scripts));
   strcpy(effect_name,g_text_phaser_mac);
-  if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 8) != 0) {
-    effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
+  if ((g_ship_type_effects[ship_type].own & OWN_PHASER_SOUND) != 0) {
+    effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
   entity->phaser_sound = sound_load_sample(effect_name,0,0);
   strcpy(effect_name,g_text_photon_mac);
-  if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 0x10) != 0) {
-    effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
+  if ((g_ship_type_effects[ship_type].own & OWN_TORPEDO_SOUND) != 0) {
+    effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
   entity->torpedo_sound = sound_load_sample(effect_name,0,0);
   if (ship_type == SHIP_MOTHER) {
@@ -779,18 +776,14 @@ ShipBillboard *geoload_base_name(char *name)
   strcat(model_file,".3dv");
   board = (ShipBillboard *)mem_alloc(sizeof(ShipBillboard),"board","..\\space\\geoload.cpp",0x48a);
   if (board == 0x0) {
-    mono_print("%s\n","Could not create entity.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x48c);
-    sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
+    FATAL_ERROR("Could not create entity.", "..\\space\\geoload.cpp", 0x48c);
   }
   board->object = (Object3D *)((int)board + 0x34);
   model = model_load((char *)model_file);
   if (model == 0x0) {
     mem_free(board,"..\\space\\geoload.cpp",0x494);
     lib3d_shutdown();
-    mono_print("%s\n","Can not load object file!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x496);
-    sttng_fatal_error(0,"Can not load object file!",config_error_exit_code());
+    FATAL_ERROR("Can not load object file!", "..\\space\\geoload.cpp", 0x496);
   }
   levels = (ObjectRec *)(mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\geoload.cpp",0x49b));
   levels->distance = 0x3e800;
@@ -844,9 +837,7 @@ void geoload_create_combat(void)
   }
   g_combat_state = (Combat *)(mem_alloc(sizeof(Combat),"combat","..\\space\\geoload.cpp",0x4eb));
   if (g_combat_state == 0x0) {
-    mono_print("%s\n","Out of memory.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4ec);
-    sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
+    FATAL_ERROR("Out of memory.", "..\\space\\geoload.cpp", 0x4ec);
   }
   if (g_geoload_sprites != 0) {
     lists_free(g_geoload_sprites, (ListRelease)mem_free);
@@ -854,9 +845,7 @@ void geoload_create_combat(void)
   }
   g_geoload_sprites = (ListNode *)screen_load_world_tables(0x10);
   if (g_geoload_sprites == 0) {
-    mono_print("%s\n","Combat world not found in current beast data.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4f7);
-    sttng_fatal_error(0,"Combat world not found in current beast data.",config_error_exit_code());
+    FATAL_ERROR("Combat world not found in current beast data.", "..\\space\\geoload.cpp", 0x4f7);
   }
   g_combat_state->unused_3c = -1;
   g_combat_state->enter_marker = 0;
@@ -1153,9 +1142,7 @@ void geoload_load_combat_screen(int room_id)
            g_combat_state->player;
     }
     if (g_combat_state->ships[0] == 0) {
-      mono_print("%s\n","Screen has no enterprise alias.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x680);
-      sttng_fatal_error(0,"Screen has no enterprise alias.",config_error_exit_code());
+      FATAL_ERROR("Screen has no enterprise alias.", "..\\space\\geoload.cpp", 0x680);
     }
     sounds_service();
     palette_set((signed char *)g_combat_state->player->model->lods->model->palette);
@@ -1256,7 +1243,7 @@ void geoload_print_settings(void)
     mono_print(" number ships: %d\n",g_combat_state->ship_count);
     mono_print("---------------------\n");
     for (i = 0; i < g_combat_state->ship_count; i++) {
-      mono_print("[%d] type:%d name:%s\n",i + 1, g_combat_state->ships[i]->ship_class, (&g_text_chodak)[g_combat_state->ships[i]->ship_class]);
+      mono_print("[%d] type:%d name:%s\n",i + 1, g_combat_state->ships[i]->ship_class, g_text_chodak[g_combat_state->ships[i]->ship_class]);
     }
   }
   return;

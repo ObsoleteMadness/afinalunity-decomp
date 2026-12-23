@@ -5,6 +5,7 @@
  *  Types: 0 = on/off flag (or a number), 1 = number (hex accepted), 2 = choice from a name/value list, 3 = path string.  A missing INI file
  *  is created with the current values.  Logic identical on DOS and Mac; no platform code here (file I/O is stdio). */
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "lists.h"
@@ -81,9 +82,7 @@ void config_read(void)
     config_write_defaults();
     f = crt_fopen(g_ini_name, "r");
     if (f == 0) {
-      trace("%s\n", "Can't open config file");
-      trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0xaf);
-      sttng_fatal_error(0, "Can't open config file", config_error_exit_code());
+      FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0xaf);
     }
   }
   while (fgets(buf, 0x400, f) != 0) {
@@ -101,9 +100,7 @@ void config_read(void)
       if (crt_strnicmp(buf, g_options[opt].name, len) == 0) {
         if (buf[len] != '=') {
           trace("Bad option \"%s\"", g_options[opt].name);
-          trace("%s\n", "Can't open config file");
-          trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0xc5);
-          sttng_fatal_error(0, "Can't open config file", config_error_exit_code());
+          FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0xc5);
         }
         p = buf + len + 1;
         while ((bool)isspace(*p)) {
@@ -119,9 +116,7 @@ void config_read(void)
             *(char *)g_options[opt].target = crt_strtol(p, 0, 0);
           } else {
             trace("Bad value \"%s\"", p);
-            trace("%s\n", "Can't option value");
-            trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0xdc);
-            sttng_fatal_error(0, "Can't option value", config_error_exit_code());
+            FATAL_ERROR("Can't option value", "..\\main\\config.cpp", 0xdc);
           }
           break;
         case CONFIG_NUMBER:
@@ -148,9 +143,7 @@ void config_read(void)
             }
             if (j == count) {
               trace("Bad value \"%s\"", p);
-              trace("%s\n", "Bad option value");
-              trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0xf7);
-              sttng_fatal_error(0, "Bad option value", config_error_exit_code());
+              FATAL_ERROR("Bad option value", "..\\main\\config.cpp", 0xf7);
             }
           }
           break;
@@ -191,20 +184,14 @@ void config_write_defaults(void)
 
   f = crt_fopen(g_ini_name, "w");
   if (f == 0) {
-    trace("%s\n", "Can't open config file");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0x129);
-    sttng_fatal_error(0, "Can't open config file", config_error_exit_code());
+    FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0x129);
   }
   if (fputs("; Star Trek: The Next Generation, IBM Version.\n", f) == -1) {
-    trace("%s\n", "STDIO failure");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0x12d);
-    sttng_fatal_error(0, "STDIO failure", config_error_exit_code());
+    FATAL_ERROR("STDIO failure", "..\\main\\config.cpp", 0x12d);
   }
   for (opt = 0; opt < 0x12; ++opt) {
     if (crt_fprintf(f, "%s=", g_options[opt].name) < 0) {
-      trace("%s\n", "Can't write config file");
-      trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0x135);
-      sttng_fatal_error(0, "Can't write config file", config_error_exit_code());
+      FATAL_ERROR("Can't write config file", "..\\main\\config.cpp", 0x135);
     }
     switch (g_options[opt].type) {
     case CONFIG_FLAG:
@@ -252,9 +239,7 @@ void config_write_defaults(void)
       break;
     }
     if (crt_fprintf(f, "%s\n", value) < 0) {
-      trace("%s\n", "Can't write config file");
-      trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\config.cpp", 0x163);
-      sttng_fatal_error(0, "Can't write config file", config_error_exit_code());
+      FATAL_ERROR("Can't write config file", "..\\main\\config.cpp", 0x163);
     }
   }
   crt_fclose(f);

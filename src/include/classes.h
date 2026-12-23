@@ -22,6 +22,7 @@ class PlanetR;
 class ReactR;
 class SCRIPT;
 struct CombatShip;
+struct Bitmap;
 class SHIPUNIT;
 class ScreenR;
 class SpcEnv;
@@ -42,9 +43,9 @@ struct MonoScreen;
 class Damage {   /* 0x10 bytes */
 public:
     int count;                         /**< +0x00 */
-    void **good_textures;              /**< +0x04 */
-    void **bad_textures;               /**< +0x08 */
-    void **texture_pointers;           /**< +0x0c */
+    Bitmap **good_textures;            /**< +0x04 */
+    Bitmap **bad_textures;             /**< +0x08 */
+    Bitmap ***texture_pointers;         /**< +0x0c */
     void free_textures(char verbose);   /**< DOS 0x7af06: Restores swapped textures and frees a ship's damage-texture descriptor. */
 };
 

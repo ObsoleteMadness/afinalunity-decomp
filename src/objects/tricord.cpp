@@ -75,7 +75,7 @@ extern char **g_tricord_page_item;  /**< DOS 0x210084 */
 extern int g_tricord_page_prev;  /**< DOS 0x2101b0 */
 
 /** Title window of the tricorder screen. [inf] (DOS 0x210068) */
-extern NewwinsWindow *g_tricord_title_win;  /**< DOS 0x210068 */
+extern NewwinsWindow *g_tricord_title_win[];  /**< DOS 0x210068 */
 
 /** 'Previous' button window. [inf] (DOS 0x21006c) */
 extern NewwinsWindow *g_tricord_btn_prev_win;  /**< DOS 0x21006c */
@@ -87,7 +87,7 @@ extern NewwinsWindow *g_tricord_btn_next_win;  /**< DOS 0x210070 */
 extern NewwinsWindow *g_tricord_btn_close_win;  /**< DOS 0x210074 */
 
 /** Button record A (flags +0x14 |= 0x1004). [inf] (DOS 0x210054) */
-extern NewwinsButton *g_tricord_page_up_button;  /**< DOS 0x210054 */
+extern NewwinsButton *g_tricord_page_up_button[];  /**< DOS 0x210054 */
 
 /** Button record B. [inf] (DOS 0x210058) */
 extern NewwinsButton *g_tricord_page_down_button;  /**< DOS 0x210058 */
@@ -362,18 +362,18 @@ int tricord_draw_page(void)
   char text[12];
   crt_sprintf(text,"%d",g_tricord_page_top + 1);
   screen_select_font(3);
-  half_width = (g_tricord_title_win->rect.right - g_tricord_title_win->rect.left) / 2;
-  screen_draw_text(g_tricord_title_win->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_title_win->rect.top + 3,text);
+  half_width = (g_tricord_title_win[0]->rect.right - g_tricord_title_win[0]->rect.left) / 2;
+  screen_draw_text(g_tricord_title_win[0]->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_title_win[0]->rect.top + 3,text);
   crt_sprintf(text,"%d",g_tricord_page_prev + 1);
   screen_draw_text(half_width + g_tricord_btn_prev_win->rect.left - (strlen(text) * 8) / 2,g_tricord_btn_prev_win->rect.top + 3,text);
   screen_mark_dirty(0x32,0xa5,0x46,0xb6);
   screen_mark_dirty(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
-    g_tricord_page_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    g_tricord_page_up_button[0]->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_tricord_page_up_button->flags &= ~WIN_DISABLED;
-    g_tricord_page_up_button->flags |= WIN_REDRAW;
+    g_tricord_page_up_button[0]->flags &= ~WIN_DISABLED;
+    g_tricord_page_up_button[0]->flags |= WIN_REDRAW;
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
     g_tricord_page_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
@@ -412,7 +412,7 @@ void tricord_create_controls(NewwinsWindow *parent)
 {
   NewwinsWindow *title;
 
-  g_tricord_page_up_button = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(3),g_tricord_resource->entry(4),g_tricord_resource->entry(2),tricord_page_up);
+  g_tricord_page_up_button[0] = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(3),g_tricord_resource->entry(4),g_tricord_resource->entry(2),tricord_page_up);
   g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,g_tricord_resource->entry(6),g_tricord_resource->entry(7),g_tricord_resource->entry(5),tricord_page_down);
   g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,g_tricord_resource->entry(9),g_tricord_resource->entry(10),g_tricord_resource->entry(8),tricord_log_prev);
   g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,g_tricord_resource->entry(12),g_tricord_resource->entry(13),g_tricord_resource->entry(11),tricord_log_next);
@@ -421,13 +421,13 @@ void tricord_create_controls(NewwinsWindow *parent)
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
   ADD_HANDLER(title, handler, WIN_PRESS, 0, tricord_mode_switch);
   ADD_HANDLER(title, handler, WIN_DRAW, 0, tricord_mode_switch);
-  g_tricord_title_win = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,0x32,0xa5,0x46,0xb6,0);
+  g_tricord_title_win[0] = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,0x32,0xa5,0x46,0xb6,0);
   g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,0x32,0x104,0x46,0x115,0);
   g_tricord_btn_next_win = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,0xe2,0x149,0xf6,0x15a,0);
   g_tricord_btn_close_win = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,0x14e,0x149,0x162,0x15a,0);
   for (int i = 0; i <= 3; ++i) {
-    (&g_tricord_page_up_button)[i]->flags |= WIN_DISABLED | WIN_OPAQUE;
-    (&g_tricord_title_win)[i]->flags |= WIN_OPAQUE;
+    g_tricord_page_up_button[i]->flags |= WIN_DISABLED | WIN_OPAQUE;
+    g_tricord_title_win[i]->flags |= WIN_OPAQUE;
   }
   g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow(parent,0x79,0x61,0x157,0x11f,0);
   g_tricord_log_window->flags |= WIN_OPAQUE;
@@ -534,7 +534,7 @@ void tricord_run(int world_id, int entry)
     awaycurs_cursor_stack(0);
   }
   for (i = 0; i < 5; ++i) {
-    delete (&g_tricord_page_up_button)[i];
+    delete g_tricord_page_up_button[i];
   }
   delete g_tricord_resource;
   g_tricord_cursor->flags &= ~WIN_OPAQUE;

@@ -29,6 +29,7 @@
 #define NOPROTO_toggle_draw_pressed
 #define NOPROTO_mono_mouse_reset
 #define NOPROTO_button_draw_released
+#include "fatal.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -366,9 +367,7 @@ unsigned util_random_below(unsigned limit)
   value += 0x80;
   value >>= 8;
   if (value > limit) {
-    mono_print("%s\n","Rog was right, but...  we will never see this.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\util.cpp",0xd7);
-    sttng_fatal_error(0,"Rog was right, but...  we will never see this.",config_error_exit_code());
+    FATAL_ERROR("Rog was right, but...  we will never see this.", "..\\lib\\util.cpp", 0xd7);
   }
   return value;
 }

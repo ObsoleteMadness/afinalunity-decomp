@@ -74,7 +74,7 @@ extern char *g_voice_uncalled_line_2;  /**< DOS 0x159e50 */
 extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
 extern char *g_voice_uncalled_line_1;  /**< DOS 0x159e58 */
 extern char *g_voice_hazard_first_warning;  /**< DOS 0x159e5c */
-extern char *g_text_gas_supergiant_planet_within_its;  /**< DOS 0x159e68 */
+extern char *g_text_gas_supergiant_planet_within_its[];  /**< DOS 0x159e68 */
 extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
@@ -591,7 +591,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     g_universe_text_arg.phrase = text_arg;
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
-    strcpy(g_universe_text_buf,(&g_text_gas_supergiant_planet_within_its)[body->size]);
+    strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->size]);
     body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
   }
 }

@@ -82,7 +82,7 @@ extern byte g_speech_text_enabled;  /**< DOS 0x102abc */
 extern byte g_voices_on;  /**< DOS 0x18955a */
 
 /** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
-extern int g_screen_row_table;  /**< DOS 0x150350 */
+extern int g_screen_row_table[];  /**< DOS 0x150350 */
 
 /** Sprite mode saved by newwins_run_window_events. [inf] (DOS 0x18a63c) */
 extern int g_window_sprite_mode;  /**< DOS 0x18a63c */
@@ -535,7 +535,7 @@ void newwins_restore_saved(const WindowBackingStore *backing, const WindowRect *
   frame.bottom = frame.clipped_bottom;
   frame.span_width = frame.right - frame.left + 1;
   for (frame.y = frame.top; frame.y <= frame.bottom; ++frame.y) {
-    memcpy((&g_screen_row_table)[frame.y] + frame.left,
+    memcpy(g_screen_row_table[frame.y] + frame.left,
            backing->pixels + frame.source_y * backing->width + frame.source_x, frame.span_width);
     frame.source_y++;
   }

@@ -12,6 +12,7 @@
 #define NOPROTO_fx_morph_step
 #define NOPROTO_units_control_audio
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -26,7 +27,7 @@
 struct Model;
 struct Object3D;
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
-extern char *g_text_boom_spr;  /**< DOS 0x165874 */
+extern char *g_text_boom_spr[];  /**< DOS 0x165874 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
@@ -63,7 +64,7 @@ extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
 extern ListNode *g_tactic_buttons;  /**< DOS 0x210dac */
 
 /** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] (DOS 0x210d78) */
-extern byte g_explosion_anim_table;  /**< DOS 0x210d78 */
+extern T3DANIM *g_explosion_anim_table[];  /**< DOS 0x210d78 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
 extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
@@ -466,7 +467,7 @@ void fx_explosion_start(CombatShip *ship)
   if ((signed char)ship->exploding == (signed char)'\0') {
     ship->flags |= 8;
     ship->flags |= 0x10;
-    ship->explosion->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)), (size_t)"e->brd->txtr");
+    ship->explosion->animation = texture_anim_create((T3DANIM *)(g_explosion_anim_table[util_random_below(3)]), (size_t)"e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
@@ -515,11 +516,11 @@ void fx_load_explosions(void)
   uint idx;
 
   for (idx = 0; idx < 4; idx++) {
-    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((&g_text_boom_spr)[idx]);
-    if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
+    g_explosion_anim_table[idx] = anim_load(g_text_boom_spr[idx]);
+    if (g_explosion_anim_table[idx] == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames(*(T3DANIM **)(&g_explosion_anim_table + idx * 4), size_t("EXPLODE"));
+    anim_decompress_frames(g_explosion_anim_table[idx], size_t("EXPLODE"));
   }
 }
 
@@ -531,18 +532,24 @@ void fx_free_explosions(void)
 
   fx_free_ship_explosions();
   for (idx = 0; idx < 4; idx++) {
-    if (*(int *)(&g_explosion_anim_table + idx * 4) != 0) {
-      anim_free((T3DANIM *)(*(int *)(&g_explosion_anim_table + idx * 4)));
+    if (g_explosion_anim_table[idx] != 0) {
+      anim_free((T3DANIM *)(g_explosion_anim_table[idx]));
     }
-    *(int *)(&g_explosion_anim_table + idx * 4) = 0;
+    g_explosion_anim_table[idx] = 0;
   }
 }
+
+/** A material in a .3DR model file. */
+struct MaterialRecord {
+  char reserved_00[0x10];
+  char texture_name[0x14];       /**< +0x10 empty for a plain colour */
+};
 
 /** @brief Loads a ship's damaged-hull materials. */
 Damage * fx_load_damage_textures(char *file_name)
 
 {
-  void *materials;
+  MaterialRecord *materials;
   Damage *damage;
   void *buffer;
   int i;
@@ -560,31 +567,29 @@ Damage * fx_load_damage_textures(char *file_name)
     sttng3d_read(&size,4);
     buffer = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
     if (buffer == 0x0) {
-      mono_print("%s\n","Couldn\'t create buffer for material.\n");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x146);
-      sttng_fatal_error(0,"Couldn\'t create buffer for material.\n",config_error_exit_code());
+      FATAL_ERROR("Couldn\'t create buffer for material.\n", "..\\space\\fx.cpp", 0x146);
     }
     sttng3d_read(&count,4);
     sttng3d_read(&i,2);
     sttng3d_seek(0x1e,0);
     sttng3d_read(buffer,size);
     sttng3d_close();
-    materials = buffer;
+    materials = (MaterialRecord *)buffer;
     damage->count = count;
-    damage->good_textures = (void **)mem_alloc(count << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
-    damage->bad_textures = (void **)mem_alloc(count << 2,"BadTxt","..\\space\\fx.cpp",0x158);
-    damage->texture_pointers = (void **)mem_alloc(count << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
+    damage->good_textures = (Bitmap **)mem_alloc(count * sizeof(Bitmap *),"GoodTxt","..\\space\\fx.cpp",0x157);
+    damage->bad_textures = (Bitmap **)mem_alloc(count * sizeof(Bitmap *),"BadTxt","..\\space\\fx.cpp",0x158);
+    damage->texture_pointers = (Bitmap ***)mem_alloc(count * sizeof(Bitmap **),"TxtPtr","..\\space\\fx.cpp",0x159);
     for (i = 0; i < count; i++) {
-      if (*(signed char *)((int)materials + i * 0x24 + 0x10) != (signed char)'\0') {
-        *(int * *)((int)damage->good_textures + i * 4) = texture_load_file((char *)((int)materials + i * 0x24 + 0x10));
-        *(int *)((int)damage->bad_textures + i * 4) = 0;
-        *(int *)((int)damage->texture_pointers + i * 4) = 0;
-        mono_print("Texture info:   %d\n", **(int * *)((int)damage->good_textures + i * 4));
+      if ((signed char)materials[i].texture_name[0] != (signed char)'\0') {
+        damage->good_textures[i] = (Bitmap *)texture_load_file(materials[i].texture_name);
+        damage->bad_textures[i] = 0;
+        damage->texture_pointers[i] = 0;
+        mono_print("Texture info:   %d\n", *(int *)damage->good_textures[i]);
       }
       else {
-        *(int *)((int)damage->good_textures + i * 4) = 0;
-        *(int *)((int)damage->bad_textures + i * 4) = 0;
-        *(int *)((int)damage->texture_pointers + i * 4) = 0;
+        damage->good_textures[i] = 0;
+        damage->bad_textures[i] = 0;
+        damage->texture_pointers[i] = 0;
       }
     }
     mem_free(buffer,"..\\space\\fx.cpp",0x16d);
@@ -605,8 +610,8 @@ void fx_restore_textures(CombatShip *ship)
   if (ship->damage_effects != 0) {
     dmg_tex = ship->damage_effects;
     for (idx = 0; idx < dmg_tex->count; idx++) {
-      if (*(int *)((int)dmg_tex->bad_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[2][idx];
+      if (dmg_tex->bad_textures[idx] != 0 && dmg_tex->texture_pointers[idx] != 0) {
+        *dmg_tex->texture_pointers[idx] = dmg_tex->bad_textures[idx];
       }
     }
   }
@@ -630,17 +635,15 @@ void fx_apply_damage_textures(CombatShip *ship)
   if (ship->damage_effects != 0) {
     dmg_tex = ship->damage_effects;
     for (idx = 0; idx < dmg_tex->count; idx++) {
-      if (*(int *)((int)dmg_tex->good_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[1][idx];
+      if (dmg_tex->good_textures[idx] != 0 && dmg_tex->texture_pointers[idx] != 0) {
+        *dmg_tex->texture_pointers[idx] = dmg_tex->good_textures[idx];
       }
     }
   }
   if (ship->cloak_level != 0) {
     mat = ship->model->lods->model->materials;
     if (mat == 0) {
-      mono_print("%s\n", "No material.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\fx.cpp", 0x1a8);
-      sttng_fatal_error(0, "No material.", config_error_exit_code());
+      FATAL_ERROR("No material.", "..\\space\\fx.cpp", 0x1a8);
     }
     for (idx = 0; idx < ship->material_count; idx++) {
       if (mat != 0) {
@@ -662,11 +665,11 @@ void Damage::free_textures(char verbose)
       mono_print("Skipping instanced textures\n");
     }
     for (idx = 0; idx < this->count; idx++) {
-      if (*(int *)((int)this->bad_textures + idx * 4) != 0 && *(int *)((int)this->texture_pointers + idx * 4) != 0) {
-        **(int * *)((int)this->texture_pointers + idx * 4) = ((int **)this)[2][idx];
+      if (this->bad_textures[idx] != 0 && this->texture_pointers[idx] != 0) {
+        *this->texture_pointers[idx] = this->bad_textures[idx];
       }
-      if (*(int *)((int)this->good_textures + idx * 4) != 0) {
-        texture_free((Bitmap *)this->good_textures[idx]);
+      if (this->good_textures[idx] != 0) {
+        texture_free(this->good_textures[idx]);
       }
     }
     mem_free(this->good_textures, "..\\space\\fx.cpp", 0x1c9);
@@ -695,15 +698,13 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
   } else {
     mat = ship->model->lods->model->materials;
     if (mat == 0) {
-      mono_print("%s\n", "No material.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\fx.cpp", 0x1eb);
-      sttng_fatal_error(0, "No material.", config_error_exit_code());
+      FATAL_ERROR("No material.", "..\\space\\fx.cpp", 0x1eb);
     }
-    if (*(int *)((int)dmg_tex->good_textures + tex_idx * 4) != 0) {
-      if (*(int *)((int)dmg_tex->bad_textures + tex_idx * 4) == 0) {
-        *(int *)((int)dmg_tex->bad_textures + tex_idx * 4) = (unsigned long)mat[tex_idx].bitmap;
-        mat[tex_idx].bitmap = (Bitmap *)*(int *)((int)dmg_tex->good_textures + tex_idx * 4);
-        *(int *)((int)dmg_tex->texture_pointers + tex_idx * 4) = (int)&mat[tex_idx].bitmap;
+    if (dmg_tex->good_textures[tex_idx] != 0) {
+      if (dmg_tex->bad_textures[tex_idx] == 0) {
+        dmg_tex->bad_textures[tex_idx] = mat[tex_idx].bitmap;
+        mat[tex_idx].bitmap = dmg_tex->good_textures[tex_idx];
+        dmg_tex->texture_pointers[tex_idx] = &mat[tex_idx].bitmap;
         dbgmenu_tools_memory_sanity_check();
         mono_print("Swapped %s\n", mat[tex_idx].texture);
       }
@@ -844,9 +845,7 @@ void fx_ship_destroyed(CombatShip *ship)
         strcat(debris_file,".pcn");
         mesh_resource = (int *)(model_load(debris_file));
         if (mesh_resource == 0) {
-          mono_print("%s\n","No default damage file.");
-          mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2c1);
-          sttng_fatal_error(0,"No default damage file.",config_error_exit_code());
+          FATAL_ERROR("No default damage file.", "..\\space\\fx.cpp", 0x2c1);
         }
       }
       levels = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\fx.cpp",0x2c4);
@@ -862,9 +861,7 @@ void fx_ship_destroyed(CombatShip *ship)
            ship->model->lods->model->materials;
       }
       else {
-        mono_print("%s\n","No material.");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2d7);
-        sttng_fatal_error(0,"No material.",config_error_exit_code());
+        FATAL_ERROR("No material.", "..\\space\\fx.cpp", 0x2d7);
       }
       effect->spin[piece][0] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
@@ -887,7 +884,7 @@ void fx_ship_destroyed(CombatShip *ship)
         object_draw(&effect->parts[piece]);
       }
       effect->billboards[piece] = geoload_base_name("bboard");
-      effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
+      effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(g_explosion_anim_table[util_random_below(3)]),(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
       texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");

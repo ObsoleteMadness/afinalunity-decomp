@@ -5,6 +5,7 @@
  *  differences were the debug traces (see trace.h), addresses of globals, struct field access, and compiler temporaries.
  *  Evidence tags: [dec] read in the decompile of both builds. */
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "lists.h"
@@ -29,10 +30,7 @@ void sttng_fatal_error(int code, char *message, int unused);
 #define IS_SET(value, bits) (((value) & (bits)) ? 1 : 0)
 
 /** Logs a fatal error and stops the game, as each of object.cpp's checks does. */
-#define object_fatal(message, line)                                                \
-    trace("%s\n", message);                                                        \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\object.cpp", line); \
-    sttng_fatal_error(0, message, config_error_exit_code())
+#define object_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\object.cpp", line)
 
 /* ---- what this file needs from the rest of the engine ---- */
 void  result_free_entry_list(void *entries);           /**< 0xa50f3 */

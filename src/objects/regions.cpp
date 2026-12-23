@@ -6,6 +6,7 @@
  *  8-byte entries {id, offset}) and creates, on first visit, a block of per-region flag bytes kept in WorldObj::regionList so that
  *  scripts can switch regions on and off (ENABLE/DISABLE results).  Logic identical on DOS and Mac; no platform code. */
 
+#include "fatal.h"
 #include <stdio.h>
 #include "platform.h"
 #include "lists.h"
@@ -68,9 +69,7 @@ void regions_load_screen(int world, int screen)
   }
   if (index == 0) {
     trace("Couldn't find screen data\n");
-    trace("%s\n", "No screen");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\regions.cpp", 0x394);
-    sttng_fatal_error(0, "No screen", config_error_exit_code());
+    FATAL_ERROR("No screen", "..\\objects\\regions.cpp", 0x394);
   }
   cpputils_show_picture(index + 1, 3);
   if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load((char *)(index + 0xf), &info)) != 0) {

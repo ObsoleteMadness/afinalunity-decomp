@@ -12,6 +12,7 @@
  *  - the response states (one byte per response: 1 SET, 2 ENABLED, 3 DISABLED, 4 LOCKED).
  *  A loaded situation also has its responses (`Response`), built from the file and freed again by `converse_free_situation`.
  *  See docs/engine/conversations.md. */
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "lists.h"
@@ -61,10 +62,7 @@ void mac_fatal_error(int code, char *message);
 #else
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-#define converse_fatal(message, line) \
-    trace("%s\n", (message)); \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\converse.cpp", (line)); \
-    sttng_fatal_error(0, (message), config_error_exit_code())
+#define converse_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\converse.cpp", line)
 #endif
 #define CONVERSE_FILE "..\\newobj\\converse.cpp"
 

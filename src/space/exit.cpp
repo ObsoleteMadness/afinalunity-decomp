@@ -6,6 +6,7 @@
  *  program through sttng_fatal_error.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
  *  Logic identical on DOS and Mac; no platform code. */
 
+#include "fatal.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
@@ -146,9 +147,7 @@ void exit_load_art(void)
   count = g_exit_mrg->count();
   g_exit_art = (void **)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
   if (g_exit_art == 0) {
-    trace("%s\n", "Out of Memory!");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\exit.cpp", 0xfd);
-    sttng_fatal_error(0, "Out of Memory!", config_error_exit_code());
+    FATAL_ERROR("Out of Memory!", "..\\space\\exit.cpp", 0xfd);
   }
   for (i = 0; i < count; i++) {
     g_exit_art[i] = g_exit_mrg->entry(i);

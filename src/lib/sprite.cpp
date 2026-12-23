@@ -13,6 +13,7 @@
 #define NOPROTO_awaycurs_depth_scale_at
 #define NOPROTO_cpputils_set_palette
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -251,9 +252,7 @@ Sprite::~Sprite()
     }
   }
   if (found == 0) {
-    mono_print("%s\n","Couldn\'t find sprite to destroy");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0xec);
-    sttng_fatal_error(0,"Couldn\'t find sprite to destroy",config_error_exit_code());
+    FATAL_ERROR("Couldn\'t find sprite to destroy", "..\\lib\\sprite.cpp", 0xec);
   }
   if (this->sound != 0) {
     sound_free_sample(this->sound);
@@ -588,9 +587,7 @@ void Sprite::run_script()
       return;
     case 'UNSE':
       if (block->data[0] > 0x21) {
-        mono_print("%s\n","BAD UNSETF in sprite\n");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0x281);
-        sttng_fatal_error(0,"BAD UNSETF in sprite\n",config_error_exit_code());
+        FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x281);
       }
       else {
         switch (block->data[0]) {
@@ -606,9 +603,7 @@ void Sprite::run_script()
       break;
     case 'SETF':
       if (block->data[0] > 0x21) {
-        mono_print("%s\n","BAD UNSETF in sprite\n");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0x295);
-        sttng_fatal_error(0,"BAD UNSETF in sprite\n",config_error_exit_code());
+        FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x295);
       }
       else {
         switch (block->data[0]) {

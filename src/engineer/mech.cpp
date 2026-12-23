@@ -1,5 +1,6 @@
 /** @file mech.cpp */
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -152,9 +153,7 @@ EngEnv * mech_engineering_create(void)
   
   env = (EngEnv *)(mem_alloc(sizeof(EngEnv),"EngEnv","..\\engineer\\mech.cpp",0x143));
   if (env == 0x0) {
-    mono_print("%s\n","Could not create the engineering structure.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x146);
-    sttng_fatal_error(0,"Could not create the engineering structure.",config_error_exit_code());
+    FATAL_ERROR("Could not create the engineering structure.", "..\\engineer\\mech.cpp", 0x146);
   }
   env->images = 0;
   *(byte *)env = 1;
@@ -198,14 +197,10 @@ bool mech_engineering_open(void)
   unused_d = 0;
   g_space_resume_requested = 0;
   if (g_engineering_env == 0) {
-    mono_print("%s\n","Engineering structure seems awfully null");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x176);
-    sttng_fatal_error(0,"Engineering structure seems awfully null",config_error_exit_code());
+    FATAL_ERROR("Engineering structure seems awfully null", "..\\engineer\\mech.cpp", 0x176);
   }
   if (!mech_build_controls()) {
-    mono_print("%s\n","Bye");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x179);
-    sttng_fatal_error(0,"Bye",config_error_exit_code());
+    FATAL_ERROR("Bye", "..\\engineer\\mech.cpp", 0x179);
   }
   mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
   cpputils_show_picture("eng00a.pic",0x21);
@@ -723,9 +718,7 @@ bool mech_build_controls(void)
 
   g_engineering_env->images = (void **)mech_load_bitmaps("eng01b.mrg");
   if (g_engineering_env->images == 0) {
-    mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
-    sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
+    FATAL_ERROR("Could not load bitmaps in CycleEngEnv()!", "..\\engineer\\mech.cpp", 0x44e);
   }
   g_engineering_env->delegate_switch = (PanelToggle *)&g_engineering_mode_switches;
   g_engineering_env->buttons = (PanelButton *)&g_engineering_image_buttons;

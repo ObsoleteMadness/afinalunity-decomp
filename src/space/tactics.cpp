@@ -7,6 +7,7 @@
 #define NOPROTO_tactics_when_fired_upon
 #define NOPROTO_tactics_when_story
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -117,9 +118,7 @@ SCRIPT *tactics_load(char *name)
   cached = 0;
   script = (SCRIPT *)mem_alloc(sizeof(SCRIPT), "SCRIPT", "..\\space\\tactics.cpp", 0x233);
   if (script == 0) {
-    mono_print("%s\n", "Couldn't create buffer for tactic script!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x234);
-    sttng_fatal_error(0, "Couldn't create buffer for tactic script!", config_error_exit_code());
+    FATAL_ERROR("Couldn't create buffer for tactic script!", "..\\space\\tactics.cpp", 0x234);
   }
   script->kernel = 0;
   script->cached = 0;
@@ -740,9 +739,7 @@ void SCRIPT::do_pop()
     mono_print("TACTIC> Queue popped.\n");
   }
   if (9 < this->queue) {
-    mono_print("%s\n","Event queue.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\tactics.cpp",0x63a);
-    sttng_fatal_error(0,"Event queue.\n",config_error_exit_code());
+    FATAL_ERROR("Event queue.\n", "..\\space\\tactics.cpp", 0x63a);
   }
   if (this->queues[this->queue] != 0) {
     lists_free(this->queues[this->queue],0);
@@ -1355,9 +1352,7 @@ void SCRIPT::do_switch()
   if (sw->type == 0x16)
     choice = util_random_below(sw->total - 1);
   if (choice < 0 || choice >= sw->total) {
-    mono_print("%s\n", "Bad tactic branch address.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x905);
-    sttng_fatal_error(0, "Bad tactic branch address.", config_error_exit_code());
+    FATAL_ERROR("Bad tactic branch address.", "..\\space\\tactics.cpp", 0x905);
   }
   if (sw->mode == 0x21)
     this->push_return();

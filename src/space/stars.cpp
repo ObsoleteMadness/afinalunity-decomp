@@ -5,6 +5,7 @@
  *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
  *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac, no platform code. */
 
+#include "fatal.h"
 #include <stdio.h>
 #include "codes.h"
 #include "platform.h"
@@ -108,9 +109,7 @@ void stars_enough_memory_star(void)
   g_stars = (unsigned *)util_alloc_zeroed_array(STAR_COUNT * sizeof(Star), "..\\space\\stars.cpp", 0x8c);
   srand(0x4bc);
   if (g_stars == 0) {
-    trace("%s\n", "Not enough memory for star field.\n");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\stars.cpp", 0x91);
-    sttng_fatal_error(0, "Not enough memory for star field.\n", config_error_exit_code());
+    FATAL_ERROR("Not enough memory for star field.\n", "..\\space\\stars.cpp", 0x91);
   }
   stars_randomize();
   return;

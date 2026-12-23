@@ -5,6 +5,7 @@
  *  its strings from 0xffec8 ("TRIGGER.DAT") to 0x1004e8.  The static triggers come from TRIGGER.DAT and stay in that
  *  resource; dynamic triggers are allocated one by one ("DynTrggr").  A save holds the (id, enabled) state of each static
  *  trigger a TRIGGER result changed, then a copy of every dynamic trigger.  The records are declared in trigger.h. */
+#include "fatal.h"
 #include "platform.h"
 #include "lists.h"
 #include "object.h"
@@ -26,10 +27,7 @@ void univrtns_call_handler(TriggerHandler *handler);                            
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
 /** Logs a fatal error and stops the game, as each of trigger.cpp's checks does. */
-#define trigger_fatal(message, line)                                                \
-    trace("%s\n", message);                                                         \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\trigger.cpp", line); \
-    sttng_fatal_error(0, message, config_error_exit_code())
+#define trigger_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\trigger.cpp", line)
 
 /** Logs an error in a save and gives up reading it. */
 #define trigger_error(message, line) \

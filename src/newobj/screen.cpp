@@ -5,6 +5,7 @@
  *  strings from 0xfedf8 (after loader.cpp's pool) to 0xff3b0.  A world is the list of WorldScreen records (diff.h) that
  *  screen_load_world_tables builds; world 0 (the crew and the ship's inventory) is loaded once and kept.
  *  docs/engine/script-vm.md describes the screen startup action. */
+#include "fatal.h"
 #include "platform.h"
 #include "diff.h"
 #include "lists.h"
@@ -35,10 +36,7 @@ extern int g_loaded_screen;      /**< DOS 0x1683c4 the screen last loaded; -1 = 
 #define SCREEN_STARTUP_ACTIONS 1
 
 /** Logs a fatal error and stops the game, as each of screen.cpp's checks does. */
-#define screen_fatal(message, line)                                                 \
-    trace("%s\n", message);                                                         \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\screen.cpp", line); \
-    sttng_fatal_error(0, message, config_error_exit_code())
+#define screen_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\screen.cpp", line)
 
 extern WorldScreenNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen list (crew and ship's inventory), loaded once */
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */

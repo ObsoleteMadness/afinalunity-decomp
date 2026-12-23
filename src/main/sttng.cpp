@@ -7,6 +7,7 @@
  *  awayteam_* platform layer), so no `#if` is needed here: the call sequence is identical on Mac.  Compiled with Watcom 10.0a
  *  `-3s -od -d2 -s` and compared by tools/src/verify_trek.py. */
 
+#include "fatal.h"
 #include "platform.h"
 #include "types.h"
 #include <stdio.h>
@@ -156,21 +157,15 @@ void startup_init(void)
   phasanim_load_impact_images((PhaserBeam *)&g_phaser_beam);
   g_engineering_env = mech_engineering_create();
   if (g_engineering_env == 0) {
-    mono_print("%s\n", "Couldn\'t create engineering.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1a6);
-    sttng_fatal_error(0, "Couldn\'t create engineering.", config_error_exit_code());
+    FATAL_ERROR("Couldn\'t create engineering.", "..\\main\\sttng.cpp", 0x1a6);
   }
   g_space_env = space_environment_create();
   if (g_space_env == 0) {
-    mono_print("%s\n", "Couldn\'t create space combat.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);
-    sttng_fatal_error(0, "Couldn\'t create space combat.", config_error_exit_code());
+    FATAL_ERROR("Couldn\'t create space combat.", "..\\main\\sttng.cpp", 0x1ab);
   }
   g_player_systems = gl_ship_create(0);
   if (g_player_systems == 0) {
-    mono_print("%s\n", "Couldn\'t create the enterprise engineering systems.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1b0);
-    sttng_fatal_error(0, "Couldn\'t create the enterprise engineering systems.\n", config_error_exit_code());
+    FATAL_ERROR("Couldn\'t create the enterprise engineering systems.\n", "..\\main\\sttng.cpp", 0x1b0);
   }
   fx_set_alert_level_quiet(4);
   vmstate_create();

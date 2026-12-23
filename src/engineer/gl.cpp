@@ -6,6 +6,7 @@
 #define NOPROTO_gl_palette_flush
 #define NOPROTO_gl_palette_queue_init
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -47,8 +48,12 @@ extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 /** First data byte of the palette-change queue buffer. [inf] (DOS 0x210b39) */
 extern byte g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 
-/** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] (DOS 0x161388) */
-extern byte g_gl_slot_table;  /**< DOS 0x161388 */
+/** A record of the table that gl_reset_timers clears the first word of. */
+struct UnitTimer {
+  int deadline;                  /**< +0x00 [inf] */
+  char reserved_04[0x2c];
+};
+extern UnitTimer g_unit_timers[0x46];  /**< DOS 0x161388 */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
 extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
@@ -369,18 +374,14 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       self = (SHIPUNIT *)(mem_alloc(sizeof(SHIPUNIT),"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
     }
     if (self == 0x0) {
-      mono_print("%s\n","Could not create global enterprise system.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xf2);
-      sttng_fatal_error(0,"Could not create global enterprise system.",config_error_exit_code());
+      FATAL_ERROR("Could not create global enterprise system.", "..\\engineer\\gl.cpp", 0xf2);
     }
     self->ship_class = 2;
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(35 * sizeof(EngineeringUnit),"Units","..\\engineer\\gl.cpp",0xf9);
       if (units == 0x0) {
-        mono_print("%s\n","Could not create system units.");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
-        sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
+        FATAL_ERROR("Could not create system units.", "..\\engineer\\gl.cpp", 0xfa);
       }
       memcpy(units, enterprise_unit_defaults, self->unit_count * 0x9c);
       self->units = units;
@@ -390,15 +391,11 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   else {
     self = (SHIPUNIT *)(mem_alloc(sizeof(SHIPUNIT),"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
     if (self == 0x0) {
-      mono_print("%s\n","Could not create ship system.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x106);
-      sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
+      FATAL_ERROR("Could not create ship system.", "..\\engineer\\gl.cpp", 0x106);
     }
     units = (EngineeringUnit *)mem_alloc(20 * sizeof(EngineeringUnit),"GenUnits","..\\engineer\\gl.cpp",0x108);
     if (units == 0x0) {
-      mono_print("%s\n","Could not create system units.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
-      sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
+      FATAL_ERROR("Could not create system units.", "..\\engineer\\gl.cpp", 0x109);
     }
     self->ship_class = ship->ship_class;
     self->unit_count = 0x14;
@@ -733,7 +730,7 @@ void gl_reset_timers(SHIPUNIT *self)
       unit->repair_tick = 0;
     }
     for (i = 0; i < 0x46; i++) {
-      *(int *)(&g_gl_slot_table + i * 0x30) = 0;
+      g_unit_timers[i].deadline = 0;
     }
     self->alarm_tick = 0;
     self->power.reactors[0].tick = 0;

@@ -6,6 +6,7 @@
  *  result through the table at DOS 0x1683ec, in Result::type order. Each handler logs its
  *  name and the result's order and returns RESULT_STOP_HERE when the result ends the entry.
  *  The records are declared in results.h; docs/engine/script-vm.md describes what each result does. */
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "newwins.h"
@@ -170,10 +171,7 @@ struct Object;
 void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);
 
 /** The original's fatal-error idiom: logs the message, the file and line, and ends the game. */
-#define result_fatal(message, line)                                                 \
-    trace("%s\n", message);                                                         \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\result.cpp", line); \
-    sttng_fatal_error(0, message, config_error_exit_code())
+#define result_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\result.cpp", line)
 
 /* Defined below. */
 

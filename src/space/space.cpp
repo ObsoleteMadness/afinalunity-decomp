@@ -12,6 +12,7 @@
 #define NOPROTO_space_panels_hide
 #define NOPROTO_space_panels_show
 
+#include "fatal.h"
 #include "minmax.h"
 #include <stdio.h>
 #include "codes.h"
@@ -610,9 +611,7 @@ SpcEnv * space_environment_create(void)
   
   env = (SpcEnv *)(mem_alloc(sizeof(SpcEnv),"SpcEnv","..\\space\\space.cpp",0x16d));
   if (env == 0x0) {
-    mono_print("%s\n","Error: Couldn\'t create space combat environment!\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x16e);
-    sttng_fatal_error(0,"Error: Couldn\'t create space combat environment!\n",config_error_exit_code());
+    FATAL_ERROR("Error: Couldn\'t create space combat environment!\n", "..\\space\\space.cpp", 0x16e);
   }
   env->open = 1;
   env->signature = SPACE_ENV_SIGNATURE;
@@ -642,9 +641,7 @@ bool space_environment_destroy(void)
     return 0;
   }
   if (g_space_env->signature != SPACE_ENV_SIGNATURE) {
-    mono_print("%s\n","Space structure seems corrupt.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x198);
-    sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
+    FATAL_ERROR("Space structure seems corrupt.", "..\\space\\space.cpp", 0x198);
   }
   if (g_space_env->open == 0) {
     space_combat_close();
@@ -740,15 +737,11 @@ bool space_combat_open(void)
   audio_init_stub();
   key_enable_held();
   if ((g_space_env == 0) || (g_space_env->signature != SPACE_ENV_SIGNATURE)) {
-    mono_print("%s\n","Not a valid environment pointer!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);
-    sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
+    FATAL_ERROR("Not a valid environment pointer!", "..\\space\\space.cpp", 0x240);
   }
   camera_create();
   if (lib3d_init() != 0) {
-    mono_print("%s\n","Not enough memory! Program is aborted.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x24b);
-    sttng_fatal_error(0,"Not enough memory! Program is aborted.",config_error_exit_code());
+    FATAL_ERROR("Not enough memory! Program is aborted.", "..\\space\\space.cpp", 0x24b);
   }
   help_setup_viewport();
   light_set_ambient(0.55f);
@@ -756,17 +749,13 @@ bool space_combat_open(void)
   if (g_space_env->art == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Initialization failed! Program is aborted.", "..\\space\\space.cpp",600);
     lib3d_shutdown();
-    mono_print("%s\n","Combat initialization failed!\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x25c);
-    sttng_fatal_error(0,"Combat initialization failed!\n",config_error_exit_code());
+    FATAL_ERROR("Combat initialization failed!\n", "..\\space\\space.cpp", 0x25c);
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
   g_space_env->sounds = (DosSample **)mem_alloc(7 * sizeof(DosSample *),"DosSample","..\\space\\space.cpp",0x274);
   if (g_space_env->sounds == 0) {
-    mono_print("%s\n","Couldn\'t create a table of sound pointers");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
-    sttng_fatal_error(0,"Couldn\'t create a table of sound pointers",config_error_exit_code());
+    FATAL_ERROR("Couldn\'t create a table of sound pointers", "..\\space\\space.cpp", 0x277);
   }
   g_space_env->sounds[1] = g_sound_click;
   g_space_env->sounds[2] = g_sound_select;
@@ -779,9 +768,7 @@ bool space_combat_open(void)
   g_space_view_scale = 0;
   g_space_page = 3;
   if (!spcutil_init_panels()) {
-    mono_print("%s\n","LoadScreens failed");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x28d);
-    sttng_fatal_error(0,"LoadScreens failed",config_error_exit_code());
+    FATAL_ERROR("LoadScreens failed", "..\\space\\space.cpp", 0x28d);
   }
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
   geoload_create_combat();
@@ -929,9 +916,7 @@ void space_load_block(FILE *file)
   }
   crt_fread(&marker,sizeof(marker),1,file);
   if (marker != 0x8080808) {
-    mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x361);
-    sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
+    FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x361);
   }
   crt_fread(&g_ai_active,sizeof(g_ai_active),1,file);
   crt_fread(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
@@ -1010,9 +995,7 @@ void space_load_block(FILE *file)
   }
   crt_fread(&marker,sizeof(marker),1,file);
   if (marker != 0xb0b0b0b) {
-    mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3c9);
-    sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
+    FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3c9);
   }
   crt_fread(&g_weapons_armed,1,1,file);
   crt_fread(&g_torpedo_spread,sizeof(g_torpedo_spread),1,file);
@@ -1024,15 +1007,11 @@ void space_load_block(FILE *file)
   fx_set_alert_level(g_alert_level);
   crt_fread(&marker,sizeof(marker),1,file);
   if (marker != -0x4f4f4f50) {
-    mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3dc);
-    sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
+    FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3dc);
   }
   crt_fread(&marker,sizeof(marker),1,file);
   if (marker != -0x7f7f7f80) {
-    mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3e1);
-    sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
+    FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3e1);
   }
   if (g_engineering_env != 0) {
     if (g_difficulty == DIFFICULTY_HARD) {

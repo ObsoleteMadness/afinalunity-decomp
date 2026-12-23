@@ -2,6 +2,7 @@
  *  @brief Bridge hailing prompts, confirmation dialogs, and transporter room UI helpers.
  */
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "newwins.h"
@@ -131,9 +132,7 @@ int speeches_announce_hail(void)
   case HAIL_SHIPS_WARP_OUT:
     return 1;
   default:
-    mono_print("%s\n", "Unknown hail type");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\bridge\\speeches.cpp", 0x77);
-    sttng_fatal_error(0, "Unknown hail type", config_error_exit_code());
+    FATAL_ERROR("Unknown hail type", "..\\bridge\\speeches.cpp", 0x77);
     break;
   }
   {

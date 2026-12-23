@@ -22,6 +22,7 @@
 #define NOPROTO_anim_hail_target
 #define NOPROTO_anim_alert_box_clicked
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -366,24 +367,18 @@ T3DANIM * anim_load(char *file_name)
   
   self = (T3DANIM *)(mem_alloc(sizeof(T3DANIM),"3DANIM","..\\space\\anim.cpp",0x31));
   if (self == 0x0) {
-    mono_print("%s\n","Out of memory.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
-    sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
+    FATAL_ERROR("Out of memory.", "..\\space\\anim.cpp", 0x34);
   }
   self->data = (int *)resmgr_load(file_name,&size);
   if (self->data == 0x0) {
-    mono_print("%s\n","ERROR! Reading Anim failed.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
-    sttng_fatal_error(0,"ERROR! Reading Anim failed.",config_error_exit_code());
+    FATAL_ERROR("ERROR! Reading Anim failed.", "..\\space\\anim.cpp", 0x3a);
   }
   self->data_end = (uint *)((int)self->data + size);
   self->frame = 0;
   self->next_tick = 0;
   self->frame_delay = 0x1e;
   if (!(self->parse_frames())) {
-    mono_print("%s\n","Parsing Anim failed.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x49);
-    sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
+    FATAL_ERROR("Parsing Anim failed.", "..\\space\\anim.cpp", 0x49);
   }
   self->packed = 1;
   self->tag = 'SPRT';
@@ -427,9 +422,7 @@ bool T3DANIM::parse_frames()
     }
   }
   if (frame_count >= 0x18) {
-    mono_print("%s\n", "Too many frames in anim.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0x92);
-    sttng_fatal_error(0, "Too many frames in anim.", config_error_exit_code());
+    FATAL_ERROR("Too many frames in anim.", "..\\space\\anim.cpp", 0x92);
   }
   this->frame_count = frame_count;
   return 1;
@@ -449,16 +442,12 @@ int anim_load_resource(char *file_name,int *out_size)
 bool anim_free(T3DANIM *anim)
 {
   if (anim == (T3DANIM *)(int *)0 || anim->tag != 'SPRT') {
-    mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0xbf);
-    sttng_fatal_error(0, "Tried to delete a nonexistent Anim!\n", config_error_exit_code());
+    FATAL_ERROR("Tried to delete a nonexistent Anim!\n", "..\\space\\anim.cpp", 0xbf);
     return 0;
   }
   anim->tag = 0;
   if (anim->data == 0) {
-    mono_print("%s\n", "Anim file buffer seems corrupt!\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 199);
-    sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
+    FATAL_ERROR("Anim file buffer seems corrupt!\n", "..\\space\\anim.cpp", 199);
     return 0;
   }
   resmgr_free(anim->data);

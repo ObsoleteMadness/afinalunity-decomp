@@ -43,7 +43,7 @@
   speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0; \
   talk_dispatch_line(0x5f, speaker, 0, message, -1, -1, -1);
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
-extern char *g_voice_sector_alignment_lines;  /**< DOS 0x159e2c */
+extern char *g_voice_sector_alignment_lines[];  /**< DOS 0x159e2c */
 extern char *g_text_transporter;  /**< DOS 0x160c98 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -97,11 +97,9 @@ extern DosSample *g_bridge_level_sample;  /**< DOS 0x210938 */
 /** Sample "beep1.mac". [dec] (DOS 0x21093c) */
 extern DosSample *g_bridge_beep1;  /**< DOS 0x21093c */
 
-/** Hotspot table (stride 0x24): button record pointer at +0x14. [inf] (DOS 0x160ab0) */
-extern byte g_bridge_hotspot_button;  /**< DOS 0x160ab0 */
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
-extern NewwinsWindow *g_bridge_row_buttons;  /**< DOS 0x210908 */
+extern NewwinsWindow *g_bridge_row_buttons[];  /**< DOS 0x210908 */
 
 /** Non-zero once the warp/impulse status line has been shown. [inf] (DOS 0x21096a) */
 extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
@@ -115,20 +113,10 @@ extern double g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
 /** Double divisor for the "IMPL: %.1f" status. [inf] (DOS 0xf6a54) */
 extern double g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
 
-/** Hotspot table (stride 0x24): X at +0. [inf] (DOS 0x160a9c) */
-extern byte g_bridge_hotspot_x;  /**< DOS 0x160a9c */
 
-/** Hotspot table: Y at +4. [inf] (DOS 0x160aa0) */
-extern byte g_bridge_hotspot_y;  /**< DOS 0x160aa0 */
 
-/** Hotspot table: width at +8. [inf] (DOS 0x160aa4) */
-extern byte g_bridge_hotspot_w;  /**< DOS 0x160aa4 */
 
-/** Hotspot table: height at +0xc. [inf] (DOS 0x160aa8) */
-extern byte g_bridge_hotspot_h;  /**< DOS 0x160aa8 */
 
-/** Hotspot table: action id at +0x18. [inf] (DOS 0x160ab4) */
-extern byte g_bridge_hotspot_action;  /**< DOS 0x160ab4 */
 
 /** Bridge NewwinsWindow A (created at bridge.cpp:0x4cd). [dec] (DOS 0x21090c) */
 extern NewwinsWindow *g_bridge_course_row_window;  /**< DOS 0x21090c */
@@ -189,7 +177,7 @@ int bridge_viewscreen_session(signed char mode, int target);
 
 // Module-local names for the generated DOS globals used by the bridge.
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern DosSample *g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click[];  /**< DOS 0x210924 */
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
 extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
@@ -239,7 +227,7 @@ extern DosSample *g_bridge_sector_cue;  /**< DOS 0x21096c */
  */
 void bridge_load_sounds(void)
 {
-  g_sound_click = sound_load_sample("beep14.mac",0,0);
+  g_sound_click[0] = sound_load_sample("beep14.mac",0,0);
   g_sound_button = sound_load_sample("softbop.mac",0,0);
   g_bridge_beep_sample = sound_load_sample("beep11.mac",0,0);
   g_sound_select = sound_load_sample("beep7.mac",0,0);
@@ -258,9 +246,9 @@ void bridge_free_sounds(void)
   int sampleIndex;
 
   for (sampleIndex = 0; sampleIndex < 7; sampleIndex++) {
-    if ((&g_sound_click)[sampleIndex] != 0) {
-      sound_free_sample((&g_sound_click)[sampleIndex]);
-      (&g_sound_click)[sampleIndex] = 0;
+    if (g_sound_click[sampleIndex] != 0) {
+      sound_free_sample(g_sound_click[sampleIndex]);
+      g_sound_click[sampleIndex] = 0;
     }
   }
   return;
@@ -278,6 +266,8 @@ struct BridgeHotspot {
   NewwinsWindow *window;
   unsigned priority;
 };
+
+extern BridgeHotspot g_bridge_hotspots[11];   /**< DOS 0x160a94 */
 
 /** @brief Draw the label under the pointer and select its bridge cursor.
  *  @note [dec] DOS STTNG.OVL 0x5f459.
@@ -325,10 +315,10 @@ void bridge_enable_hotspots(int disabled)
 
   for (hotspotIndex = 0; hotspotIndex < 10; hotspotIndex = hotspotIndex + 1) {
     if (disabled != 0) {
-      *(byte *)(*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24) + 0x15) |= 0x10;
+      g_bridge_hotspots[hotspotIndex].window->flags |= WIN_DISABLED;
     }
     else {
-      *(byte *)(*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24) + 0x15) &= 0xef;
+      g_bridge_hotspots[hotspotIndex].window->flags &= ~WIN_DISABLED;
     }
   }
   return;
@@ -362,7 +352,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_viewscan_sprite->hide_sprite();
     g_bridge_viewscreen_image->hide_sprite();
     for (row = 0; row < 4; row = row + 1) {
-      (&g_bridge_row_buttons)[row]->flags |= WIN_REDRAW;
+      g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
     }
     cpputils_show_picture("bridge.rm", (transition != 0 ? 0x40 : 0) | 0x23);
     bridge_create_crew_sprites();
@@ -788,7 +778,7 @@ int bridge_course_scroll_up(void)
   sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + -1;
   for (row = 0; row < 3; row = row + 1) {
-    (&g_bridge_row_buttons)[row]->flags |= WIN_REDRAW;
+    g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
 }
@@ -804,7 +794,7 @@ int bridge_course_scroll_down(void)
   sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + 1;
   for (row = 0; row < 3; row = row + 1) {
-    (&g_bridge_row_buttons)[row]->flags |= WIN_REDRAW;
+    g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
 }
@@ -1016,15 +1006,15 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         bridgeWindow,
-        *(int *)(&g_bridge_hotspot_x + hotspotIndex * 0x24),
-        *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24),
-        *(int *)(&g_bridge_hotspot_x + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_w + hotspotIndex * 0x24) - 1,
-        *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_h + hotspotIndex * 0x24) - 1,
+        g_bridge_hotspots[hotspotIndex].x,
+        g_bridge_hotspots[hotspotIndex].y,
+        g_bridge_hotspots[hotspotIndex].x + g_bridge_hotspots[hotspotIndex].width - 1,
+        g_bridge_hotspots[hotspotIndex].y + g_bridge_hotspots[hotspotIndex].height - 1,
         0);
-    *(NewwinsWindow **)(&g_bridge_hotspot_button + hotspotIndex * 0x24) = window;
-    ((NewwinsWindow *)*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24))->set_layer(*(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
-    ADD_HANDLER(window, handler, WIN_ENTER, (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex], bridge_update_hover_label);
-    ADD_HANDLER(window, handler, WIN_PRESS, (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex], bridge_room_empty);
+    g_bridge_hotspots[hotspotIndex].window = window;
+    g_bridge_hotspots[hotspotIndex].window->set_layer(g_bridge_hotspots[hotspotIndex].priority);
+    ADD_HANDLER(window, handler, WIN_ENTER, (long)&g_bridge_hotspots[hotspotIndex], bridge_update_hover_label);
+    ADD_HANDLER(window, handler, WIN_PRESS, (long)&g_bridge_hotspots[hotspotIndex], bridge_room_empty);
     ADD_HANDLER(window, handler, WIN_LEAVE, 0x0, bridge_update_hover_label);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
@@ -1042,9 +1032,9 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     g_bridge_advice_sprite->show_sprite();
   }
   g_bridge_advice_sprite->set_layer(1000);
-  g_bridge_row_buttons = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
-  ADD_HANDLER(g_bridge_row_buttons, handler, WIN_DRAW, 0x0, bridge_draw_course_row);
-  ADD_HANDLER(g_bridge_row_buttons, handler, WIN_PRESS, 0x0, bridge_course_select);
+  g_bridge_row_buttons[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
+  ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
+  ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_PRESS, 0x0, bridge_course_select);
   g_bridge_course_row_window = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
   ADD_HANDLER(g_bridge_course_row_window, handler, WIN_DRAW, 0x1, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_course_row_window, handler, WIN_PRESS, 0x1, bridge_course_select);
@@ -1159,7 +1149,7 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
     g_bridge_tick_busy = 1;
     if (g_bridge_music_cur != g_bridge_music_requested) {
       for (int i = 0; i < 3; ++i) {
-        (&g_bridge_row_buttons)[i]->flags |= WIN_REDRAW;
+        g_bridge_row_buttons[i]->flags |= WIN_REDRAW;
       }
       g_bridge_music_cur = g_bridge_music_requested;
     }
@@ -1420,7 +1410,7 @@ void bridge_on_arrival(int *nextEvent)
         g_bridge_sector_cue = 0;
       }
       if ((signed char)g_ast_stat->flags[0] == (signed char)'\0') {
-        g_bridge_sector_cue = sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
+        g_bridge_sector_cue = sound_open_stream(0, g_voice_sector_alignment_lines[(short)music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE);
@@ -1460,7 +1450,7 @@ void bridge_on_arrival(int *nextEvent)
     g_bridge_journey_started = 0;
     g_bridge_speed_setting = 0;
     for (int i = 0; i < 4; i++) {
-      (&g_bridge_row_buttons)[i]->flags |= WIN_REDRAW;
+      g_bridge_row_buttons[i]->flags |= WIN_REDRAW;
     }
     if (g_bridge_pending_log_text != 0) {
       mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);

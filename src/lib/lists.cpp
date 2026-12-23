@@ -1,3 +1,4 @@
+#include "fatal.h"
 #include "platform.h"
 #include "diff.h"
 #include "lists.h"
@@ -93,9 +94,7 @@ void lists_add_pool()
 #if defined(PLATFORM_MAC)
         mac_fatal_error(1, "No memory for list pool.");
 #else
-        trace("%s\n", "No memory for list pool.");
-        trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", list_file, 0xad);
-        sttng_fatal_error(0, "No memory for list pool.", config_error_exit_code());
+        FATAL_ERROR("No memory for list pool.", list_file, 0xad);
 #endif
     }
     if (current_pool != 0) {

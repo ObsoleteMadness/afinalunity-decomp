@@ -34,6 +34,7 @@
 #define NOPROTO_camera_mode_static_second
 #define NOPROTO_camera_frame_all_ships
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -58,7 +59,7 @@
   g_camera->angle_x &= ANGLE_MASK; \
   g_camera->angle_y &= ANGLE_MASK; \
   g_camera->angle_z &= ANGLE_MASK;
-extern byte *g_camera_update_funcs;  /**< DOS 0x167e98 */
+extern byte *g_camera_update_funcs[];  /**< DOS 0x167e98 */
 extern byte *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
 extern CameraShot *g_camera_shots;  /**< DOS 0x211340 */
 
@@ -329,15 +330,11 @@ void camera_create(void)
   }
   g_camera_shots = (CameraShot *)mem_alloc(50 * sizeof(CameraShot),"Cameras","..\\space\\camera.cpp",0x134);
   if (g_camera_shots == 0) {
-    mono_print("%s\n","Out of memory.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x135);
-    sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
+    FATAL_ERROR("Out of memory.", "..\\space\\camera.cpp", 0x135);
   }
   g_camera = (Camera *)(mem_alloc(sizeof(Camera),"Camera","..\\space\\camera.cpp",0x137));
   if (g_camera == 0x0) {
-    mono_print("%s\n","Out of memory");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x138);
-    sttng_fatal_error(0,"Out of memory",config_error_exit_code());
+    FATAL_ERROR("Out of memory", "..\\space\\camera.cpp", 0x138);
   }
   g_camera->current_shot = 0;
   memset(g_camera,0,sizeof(Camera));
@@ -375,7 +372,7 @@ void camera_cut_to(CombatShip *ship, int mode)
       slot->mode = mode;
       slot->priority = 0xffffff;
       slot->started = 0;
-      slot->update = (code *)(&g_camera_update_funcs)[mode];
+      slot->update = (code *)g_camera_update_funcs[mode];
     }
   }
 }
@@ -431,10 +428,10 @@ void camera_request(CombatShip *ship, int mode, int priority)
   free_slot->priority = priority;
   free_slot->started = 0;
   if ((int)free_slot->mode <= -1 || (int)free_slot->mode >= 19) {
-    free_slot->update = (code *)(&g_camera_update_funcs)[0];
+    free_slot->update = (code *)g_camera_update_funcs[0];
   }
   else {
-    free_slot->update = (code *)(&g_camera_update_funcs)[free_slot->mode];
+    free_slot->update = (code *)g_camera_update_funcs[free_slot->mode];
   }
   ((int *)&g_camera_cooldowns)[ship_slot] = free_slot->expires;
   ((int *)&g_camera_priorities)[ship_slot] = priority;
@@ -502,7 +499,7 @@ void camera_pick_from_stack(void)
     best_slot->mode = 0;
     best_slot->priority = 1;
     best_slot->started = 0;
-    best_slot->update = (code *)(g_camera_update_funcs);
+    best_slot->update = (code *)(g_camera_update_funcs[0]);
   }
   g_camera->current_shot = best_slot;
   if (best_slot != (CameraShot *)(int *)0) {

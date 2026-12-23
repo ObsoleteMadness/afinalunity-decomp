@@ -7,6 +7,7 @@
 #define NOPROTO_resmgr_background_finish
 #define NOPROTO_resmgr_background_read
 
+#include "fatal.h"
 #include "minmax.h"
 #include "platform.h"
 #include "types.h"
@@ -53,9 +54,7 @@ void resmgr_init(void *cache_entries)
 
   crt_sprintf(path_buf, "%s%s", &g_cd_path, "sttng.zip");
   if (zip_open((ZipDir *)&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
-    mono_print("%s\n", "Cannot open resource file");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
-    sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
+    FATAL_ERROR("Cannot open resource file", "..\\lib\\resmgr.cpp", 0xb1);
   }
   REGISTER_DIRECTORY(g_cd_path, "MISC", 0x21);
   REGISTER_DIRECTORY(g_cd_path, "VOICE", 0x22);
@@ -181,18 +180,14 @@ void *resmgr_background_start(char *res_name)
   }
   handle = zip_fopen((ZipDir *)&g_resource_zip, res_name, (unsigned long *)&g_bg_remaining);
   if (handle < 0) {
-    mono_print("%s\n", "Couldn't open BG file");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x193);
-    sttng_fatal_error(0, "Couldn't open BG file", config_error_exit_code());
+    FATAL_ERROR("Couldn't open BG file", "..\\lib\\resmgr.cpp", 0x193);
   }
   g_bg_handle = handle;
   g_bg_loaded = 0;
   g_bg_ticks_per_2k = -1;
   g_bg_write_ptr = (char *)mem_alloc(g_bg_remaining, "bgload", "..\\lib\\resmgr.cpp", 0x199);
   if (g_bg_write_ptr == 0) {
-    mono_print("%s\n", "Couldn't allocate BG load memory");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x19a);
-    sttng_fatal_error(0, "Couldn't allocate BG load memory", config_error_exit_code());
+    FATAL_ERROR("Couldn't allocate BG load memory", "..\\lib\\resmgr.cpp", 0x19a);
   }
   return g_bg_write_ptr;
 }
@@ -219,9 +214,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       chunk_bytes = 0x800;
       bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
-        mono_print("%s\n", "Bad read in BG res reader");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1b6);
-        sttng_fatal_error(0, "Bad read in BG res reader", config_error_exit_code());
+        FATAL_ERROR("Bad read in BG res reader", "..\\lib\\resmgr.cpp", 0x1b6);
       }
       g_bg_ticks_per_2k = g_clock_signed - start_clock;
     }
@@ -237,9 +230,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
     }
     bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
     if (bytes_read < 0) {
-      mono_print("%s\n", "Bad read in BG res reader");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1c9);
-      sttng_fatal_error(0, "Bad read in BG res reader", config_error_exit_code());
+      FATAL_ERROR("Bad read in BG res reader", "..\\lib\\resmgr.cpp", 0x1c9);
     }
     g_bg_ticks_per_2k = (g_clock_signed - start_clock) / blocks_2k;
   }

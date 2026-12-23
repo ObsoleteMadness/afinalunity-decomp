@@ -5,6 +5,7 @@
 #define NOPROTO_ai_restore_combat_screen
 #define NOPROTO_ai_handle_pending_screen
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -132,9 +133,7 @@ void ai_update_ship_condition(SHIPUNIT *units)
     }
     ship = units->ship;
     if (ship == 0) {
-      mono_print("%s\n","Entity pointer within system is null.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\ai.cpp",0x1a2);
-      sttng_fatal_error(0,"Entity pointer within system is null.",config_error_exit_code());
+      FATAL_ERROR("Entity pointer within system is null.", "..\\engineer\\ai.cpp", 0x1a2);
     }
     if (is_player) {
       health = ship_status_report(units,1);

@@ -7,6 +7,7 @@
  *  identical on DOS and Mac; the save block is written with the C stdio routines on both.  Compiled with Watcom 10.0a
  *  `-3s -od -d2 -s`, compared by tools/src/verify_trek.py. */
 
+#include "fatal.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
@@ -62,9 +63,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   }
   e = (TravelEntry *)mem_alloc(size + sizeof(TravelEntry), "sensor", "..\\bridge\\sensor.cpp", 0x2e);
   if (e == 0) {
-    trace("%s\n", "No mem");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\bridge\\sensor.cpp", 0x2f);
-    sttng_fatal_error(0, "No mem", config_error_exit_code());
+    FATAL_ERROR("No mem", "..\\bridge\\sensor.cpp", 0x2f);
   }
   if (mode == 0 && state != 0) {
     hdr = (TravelEntry *)((char *)e + 8);

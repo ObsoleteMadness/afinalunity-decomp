@@ -24,7 +24,7 @@ extern double g_shield_power_divisor;  /**< DOS 0xf7e27 */
 extern int g_frame_ticks;  /**< DOS 0x210e10 */
 
 /** Per-scanner-channel deadline (dword array, +0x246 ticks after a unit hit). [asm] (DOS 0x210b14) */
-extern byte g_unit_damage_deadlines;  /**< DOS 0x210b14 */
+extern int g_unit_damage_deadlines[];  /**< DOS 0x210b14 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
@@ -253,10 +253,10 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
   }
   if (shield_unit->power < 0x14) {
     int roll;
-    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < g_game_clock) {
+    if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
       scanner_add_message(g_scanner_channel, msg_buf);
-      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
+      g_unit_damage_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
     }
     roll = util_random_below(100);
     if (shield_unit->damage_capacity * 2 < shield_unit->damage) {
@@ -347,10 +347,10 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     camera_request(ship_obj, 3, ship_obj->view_flags | 0x8000);
   } else {
     shield_unit->power -= 0x19;
-    if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < g_game_clock) {
+    if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
-      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
+      g_unit_damage_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
     }
     if (is_player) {
       if (CLOCK_NOW() & 1) {

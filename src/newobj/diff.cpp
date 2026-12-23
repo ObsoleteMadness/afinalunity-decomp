@@ -1,6 +1,8 @@
 /** @file diff.cpp
  *  @brief Object change lookup and save records. */
 
+#include "fatal.h"
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "lists.h"
@@ -242,9 +244,7 @@ void *object_diff_alloc(int bytes, const char *)
         ((DiffPoolNode *)g_diff_allocations)->pool->used + bytes + 4 >= ((DiffPoolNode *)g_diff_allocations)->pool->capacity) {
         pool = (DiffPool *)mem_alloc(DIFF_POOL_CAPACITY + sizeof(DiffPool), "diffpool", "..\\newobj\\diff.cpp", 0x7e);
         if (pool == 0) {
-            trace("%s\n", "Cannot allocated diff pool");
-            trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x7f);
-            sttng_fatal_error(0, "Cannot allocated diff pool", config_error_exit_code());
+            FATAL_ERROR("Cannot allocated diff pool", "..\\newobj\\diff.cpp", 0x7f);
         }
         pool->capacity = DIFF_POOL_CAPACITY;
         pool->used = 0;
@@ -594,9 +594,7 @@ void Object::diff_record_core()
     if (diff == 0) {
         diff = (CreatedDiff *)object_diff_alloc(sizeof(CreatedDiff), "Diff");
         if (diff == 0) {
-            trace("%s\n", "Not enough memory for differentials\n");
-            trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x222);
-            diff_fatal("Not enough memory for differentials\n");
+            FATAL_ERROR("Not enough memory for differentials\n", "..\\newobj\\diff.cpp", 0x222);
         }
         object_diff_chain_add((Diff *)diff);
     }
@@ -635,9 +633,7 @@ void Object::diff_update_core()
     if (diff == 0) {
         diff = (CoreDiff *)object_diff_alloc(sizeof(CoreDiff), "Diff");
         if (diff == 0) {
-            trace("%s\n", "Not enough memory for differentials\n");
-            trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x25c);
-            diff_fatal("Not enough memory for differentials\n");
+            FATAL_ERROR("Not enough memory for differentials\n", "..\\newobj\\diff.cpp", 0x25c);
         }
         object_diff_chain_add((Diff *)diff);
     }
@@ -765,9 +761,7 @@ void Object::diff_record_phaser()
         if (diff == 0) {
             diff = (PhaserDiff *)object_diff_alloc(sizeof(PhaserDiff), "Diff Phaser");
             if (diff == 0) {
-                trace("%s\n", "Not enough memory for phaser differentials\n");
-                trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x316);
-                diff_fatal("Not enough memory for phaser differentials\n");
+                FATAL_ERROR("Not enough memory for phaser differentials\n", "..\\newobj\\diff.cpp", 0x316);
             }
             object_diff_chain_add((Diff *)diff);
         }
@@ -942,9 +936,7 @@ void diff_record_startup(ScreenStartup *startup)
     if (diff == 0) {
         diff = (StartupDiff *)object_diff_alloc(sizeof(StartupDiff), "DiffSS");
         if (diff == 0) {
-            trace("%s\n", "No memory for diff");
-            trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x3f9);
-            diff_fatal("No memory for diff");
+            FATAL_ERROR("No memory for diff", "..\\newobj\\diff.cpp", 0x3f9);
         }
         diff->id = startup->screen;
         diff->kind = DIFF_STARTUP;
@@ -1751,9 +1743,7 @@ void diff_fix_list_pointers(FILE *file)
 
     fread(&tag, sizeof(tag), 1, file);
     if (tag != SAVE_WALK_QUEUE) {
-        trace("%s\n", "Chunk type <walk queue> not found.");
-        trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x817);
-        diff_fatal("Chunk type <walk queue> not found.");
+        FATAL_ERROR("Chunk type <walk queue> not found.", "..\\newobj\\diff.cpp", 0x817);
     }
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {
@@ -1772,9 +1762,7 @@ void diff_fix_list_pointers(FILE *file)
 
     fread(&tag, sizeof(tag), 1, file);
     if (tag != SAVE_ACTION_QUEUE) {
-        trace("%s\n", "Chunk type <walk queue> not found.");
-        trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x831);
-        diff_fatal("Chunk type <walk queue> not found.");
+        FATAL_ERROR("Chunk type <walk queue> not found.", "..\\newobj\\diff.cpp", 0x831);
     }
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {

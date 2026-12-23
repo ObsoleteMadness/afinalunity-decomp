@@ -234,8 +234,8 @@ extern char *g_voice_engaging;  /**< DOS 0x159e48 */
 extern char *g_voice_too_far_for_impulse;  /**< DOS 0x159e4c */
 extern char *g_voice_too_far_warp_unavailable;  /**< DOS 0x159e60 */
 extern char *g_voice_max_warp_unavailable;  /**< DOS 0x159e64 */
-extern char *g_text_gas_supergiant_with_water;  /**< DOS 0x159ea4 */
-extern char *g_text_warpout1_fvf;  /**< DOS 0x159ea8 */
+extern char *g_text_gas_supergiant_with_water[];  /**< DOS 0x159ea4 */
+extern char *g_text_warpout1_fvf[];  /**< DOS 0x159ea8 */
 extern int g_sector_grid_visible_word;  /**< DOS 0x2102ce */
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
@@ -2017,10 +2017,10 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     if (g_ending_requested || ((char *)&g_movie_pick_range)[3] == '\0') {
       g_ending_requested = 0;
       ++((signed char *)&g_movie_pick_range)[3];
-      movie_play((&g_text_gas_supergiant_with_water)[*&g_movie_pick_range >> 0x18]);
+      movie_play(g_text_gas_supergiant_with_water[*&g_movie_pick_range >> 0x18]);
     }
     else {
-      movie_play((&g_text_warpout1_fvf)[(crt_rand() >> 3) % (*&g_movie_pick_range >> 0x18)]);
+      movie_play(g_text_warpout1_fvf[(crt_rand() >> 3) % (*&g_movie_pick_range >> 0x18)]);
     }
     g_game_clock = clock;
   }

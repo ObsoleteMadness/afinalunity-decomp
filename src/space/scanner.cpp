@@ -18,8 +18,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
-extern char *g_text_chodak_warship;  /**< DOS 0x167ef0 */
-extern char *g_text_dorsal_fore;  /**< DOS 0x167f3c */
+extern char *g_text_chodak_warship[];  /**< DOS 0x167ef0 */
+extern char *g_text_dorsal_fore[];  /**< DOS 0x167f3c */
 
 #pragma pack(1)
 struct ScannerMessages {
@@ -83,7 +83,7 @@ extern byte g_scanner_speed_suffix;  /**< DOS 0xfc756 */
 extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
 /** Table of scanner grid cell indices (dword per cell). [dec] (DOS 0x167f1c) */
-extern byte g_scanner_grid_cells;  /**< DOS 0x167f1c */
+extern int g_scanner_grid_cells[];  /**< DOS 0x167f1c */
 
 /** Divisor in the '%4.2f' dorsal readout. [inf] (DOS 0xfc76d) */
 extern double g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
@@ -160,7 +160,7 @@ void scanner_draw_readout(int view)
     }
     units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
+    scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
   }
   else {
     target = g_combat_state->target;
@@ -179,14 +179,14 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
+        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
       }
       else {
         scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
+      scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),g_text_chodak_warship[target->ship_class],0);
     }
     if (cell >= 0 && cell <= 5) {
       crt_sprintf(text,"%s",units[cell].name);
@@ -335,9 +335,9 @@ void scanner_draw_shields(void)
     screen_set_text_colors(0xad,0);
     if (g_combat_state->target != 0 && g_combat_state->target->destroyed == 0) {
       facing = scanner_show_target_side();
-      scanner_draw_text_cell(rows,(&g_text_dorsal_fore)[facing],0xa9);
+      scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],0xa9);
       units = g_player_systems->units;
-      crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / g_scanner_dorsal_divisor);
+      crt_sprintf(text,"%4.2f",units[((int *)g_scanner_grid_cells)[facing]].power / g_scanner_dorsal_divisor);
       scanner_draw_text_cell(&rows[1],text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }
@@ -678,5 +678,5 @@ int scanner_grid_cell_value(CombatShip *ship,int other_ship)
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }
-  return *(int *)(&g_scanner_grid_cells + idx * 4);
+  return g_scanner_grid_cells[idx];
 }

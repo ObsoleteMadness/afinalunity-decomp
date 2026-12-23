@@ -6,6 +6,7 @@
 #define NOPROTO_weapons_torpedoes_update
 #define NOPROTO_texture_ship_is_cloaked
 
+#include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -389,9 +390,7 @@ void weapons_create_torpedoes(void)
   
   g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_array(100 * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
   if (g_torpedoes == 0) {
-    mono_print("%s\n","Torpedo creation failed.\n");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
-    sttng_fatal_error(0,"Torpedo creation failed.\n",config_error_exit_code());
+    FATAL_ERROR("Torpedo creation failed.\n", "..\\space\\weapons.cpp", 0x169);
   }
   memset(g_torpedoes,0,100 * sizeof(TorpedoFlight));
   return;
@@ -419,9 +418,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_object = (Object3D *)mem_alloc(sizeof(Object3D), "OBJECT", "..\\space\\weapons.cpp", 0x191);
   model = model_load("PHOTON.3DV");
   if (model == 0) {
-    mono_print("%s\n", "Can not load object file!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x194);
-    sttng_fatal_error(0, "Can not load object file!", config_error_exit_code());
+    FATAL_ERROR("Can not load object file!", "..\\space\\weapons.cpp", 0x194);
   }
   list = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x196);
   list->distance = 0x3e800;
@@ -435,15 +432,11 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_frames = anim_load(anim_file);
   anim_decompress_frames(ship->torpedo_frames, size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
-    mono_print("%s\n", "Torpedo billboard load failed!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1a7);
-    sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
+    FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1a7);
   }
   ship->torpedo_animation = texture_anim_create(ship->torpedo_frames, size_t("e->t_txtr"));
   if (ship->torpedo_animation == 0) {
-    mono_print("%s\n", "Torpedo billboard load failed!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1ac);
-    sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
+    FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1ac);
   }
   texture_bind_animation(ship->torpedo_object, ship->torpedo_animation, "PHOTON.LBM");
 }
@@ -1502,15 +1495,11 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   for (i = 0; i < ship->beam_count; i++) {
     ship->beams[i].object = (Object3D *)mem_alloc(sizeof(Object3D), "p->obj", "..\\space\\weapons.cpp", 0x7b0);
     if (ship->beams[i].object == 0) {
-      mono_print("%s\n", "No memory");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b1);
-      sttng_fatal_error(0, "No memory", config_error_exit_code());
+      FATAL_ERROR("No memory", "..\\space\\weapons.cpp", 0x7b1);
     }
     model = (Model *)(int *)model_load("PHASER.3DV");
     if (model == 0) {
-      mono_print("%s\n", "Couldn't load PHASER.3DV");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b4);
-      sttng_fatal_error(0, "Couldn't load PHASER.3DV", config_error_exit_code());
+      FATAL_ERROR("Couldn't load PHASER.3DV", "..\\space\\weapons.cpp", 0x7b4);
     }
     node = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x7b6);
     node->distance = 0x3e800;
@@ -1532,9 +1521,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   }
   ship->beam_frames = anim_load((char *)anim_name);
   if (ship->beam_frames == 0) {
-    mono_print("%s\n", "Could not load phaser animation");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
-    sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
+    FATAL_ERROR("Could not load phaser animation", "..\\space\\weapons.cpp", 2000);
   }
   anim_decompress_frames(ship->beam_frames, size_t("PHASER"));
   return 1;

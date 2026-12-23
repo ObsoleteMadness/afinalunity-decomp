@@ -7,6 +7,7 @@
  *  Mac (Mac TrekGame.ppc 0x19b140..); no platform code here.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by
  *  tools/src/verify_trek.py. */
 
+#include "fatal.h"
 #include "minmax.h"
 #include "platform.h"
 #include "types.h"
@@ -93,9 +94,7 @@ int sttng3d_open(char *path, char *mode)
   }
   g_3d_buffer = (char *)mem_alloc(IO_BUFFER_BYTES, "iobuf", "..\\3d\\sttng3d.cpp", 0x169);
   if (g_3d_buffer == 0) {
-    trace("%s\n", "no mem");
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\3d\\sttng3d.cpp", 0x16b);
-    sttng_fatal_error(0, "no mem", config_error_exit_code());
+    FATAL_ERROR("no mem", "..\\3d\\sttng3d.cpp", 0x16b);
   }
   g_3d_left = 0;
   return 1;

@@ -11,6 +11,7 @@
  *
  *  The resources are little-endian on both platforms. The DOS build reads the fields in place; the Mac build
  *  swaps them (LE16/LE32 below), which is the only platform difference in this file. */
+#include "fatal.h"
 #include "platform.h"
 #include "diff.h"
 #include "loader.h"
@@ -38,10 +39,7 @@ void mac_fatal_error(int code, char *message);
 #else
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-#define loader_fatal(message, line) \
-    trace("%s\n", (message)); \
-    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\loader.cpp", (line)); \
-    sttng_fatal_error(0, (message), config_error_exit_code())
+#define loader_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\loader.cpp", line)
 #define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "..\\newobj\\loader.cpp", (dos_line))
 #define LE16(v) (v)
 #define LE32(v) (v)

@@ -7,6 +7,7 @@
 #define NOPROTO_spcutil_free_bitmaps
 #define NOPROTO_spcutil_setup_screen
 
+#include "fatal.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -584,9 +585,7 @@ bool spcutil_init_panels(void)
     g_space_env->panels[frame.panel_index].items = (PanelItem *)mem_alloc(g_space_env->panels[frame.panel_index].count * sizeof(PanelItem),
                   "Screen","..\\space\\spcutil.cpp",0x3b3);
     if (g_space_env->panels[frame.panel_index].items == 0) {
-      mono_print("%s\n","Out of memory!");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x3b6);
-      sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+      FATAL_ERROR("Out of memory!", "..\\space\\spcutil.cpp", 0x3b6);
     }
     for (frame.control_index = 0; frame.control_index < g_space_env->panels[frame.panel_index].count;
         frame.control_index++) {
@@ -790,9 +789,7 @@ void spcutil_load_bitmaps(void)
   count = g_space_mrg->count();
   g_space_env->art = (void **)mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (g_space_env->art == 0) {
-    mono_print("%s\n","Out of memory!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
-    sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+    FATAL_ERROR("Out of memory!", "..\\space\\spcutil.cpp", 0x549);
   }
   for (i = 0; i < count; i++) {
     g_space_env->art[i] = g_space_mrg->entry(i);

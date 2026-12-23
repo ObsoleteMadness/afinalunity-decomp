@@ -48,15 +48,15 @@ struct StockFailEntry {
  * @brief Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null.
  * @note [asm] DOS VA 0xafc64
  */
-void talk_show_line(Object *self, char *text, void *voice)
+void Object::show_line(char *text, void *voice)
 {
-  if (IS_CLEAR(self->flags.packed, 0x20)) {
+  if (IS_CLEAR(this->flags.packed, 0x20)) {
     return;
   }
   if (text != 0) {
-    sound_set_pan(0, (self->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, (this->x - 0x140) * 0x4c + 0x8000);
     SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
-      g_screen_width >> 1, g_screen_height >> 1, text, self->id, voice, -1, -1);
+      g_screen_width >> 1, g_screen_height >> 1, text, this->id, voice, -1, -1);
     newwins_run_window_events((NewwinsWindow *)bubble, 1);
     delete bubble;
   }
@@ -114,7 +114,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line(actor, advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
+            actor->show_line(advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
             return;
           }
           p = advice_buf;

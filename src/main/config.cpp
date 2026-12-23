@@ -266,8 +266,6 @@ int config_error_exit_code(void)
   return 0xffffffff;
 }
 
-void  result_move_object(int id, int where);
-void  diff_record_screen_move(Object *o, int screen);
 char  load_world(int world, char reload);
 void  sounds_enable_ambient(unsigned char a);
 
@@ -284,7 +282,7 @@ void config_return_to_ship(int world)
   for (n = (int *)g_vmstate->stunnedCrew; n != 0; ) {
     o = (Object *)*n;
     n = (int *)n[2];
-    result_move_object((int)o, 0);
+    o->move_with_result(0);
   }
   g_vmstate->crewAboard = lists_concat(g_vmstate->crewAboard, g_vmstate->awayTeam);
   g_vmstate->awayTeam = 0;
@@ -323,7 +321,7 @@ void config_return_to_ship(int world)
     o = (Object *)*n;
     n[1] = 0;
     if (o->id >> 0x10 != 0) {
-      diff_record_screen_move(o, 0xff);
+      o->diff_record_screen_move(0xff);
       o->screen = 0xff;
       *(byte *)&o->flags.packed &= 0xbf;
     }

@@ -102,6 +102,12 @@ public:
     int alarm_tick;                /**< +0x54 */
     ShipPower power;          /**< +0x58 */
     int report[14];                /**< +0xc0 state, reported events and the totals of the last status check */
+    void link_gauges();   /**< DOS 0x70220:  */
+    void unlink_gauges();   /**< DOS 0x70430: Detaches the gauges from the ship's units and frees its zone lists. */
+    void free_systems();   /**< DOS 0x70a3c: Frees a ship's units and the ship's engineering record. */
+    void build_zone_lists();   /**< DOS 0x70a96: Makes the eight lists of units that belong with this one [inf]; ships of kind 2 (or... */
+    void free_zone_lists();   /**< DOS 0x71750: Frees the eight zone lists of a ship. */
+    void hold_current_power();   /**< DOS 0x76240: Makes each unit's present power its commanded level. */
 };
 
 /** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */

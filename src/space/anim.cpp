@@ -382,7 +382,7 @@ T3DANIM * anim_load(char *file_name)
   self->frame = 0;
   self->next_tick = 0;
   self->frame_delay = 0x1e;
-  if (!(anim_parse_frames(self))) {
+  if (!(self->parse_frames())) {
     mono_print("%s\n","Parsing Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x49);
     sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
@@ -394,7 +394,7 @@ T3DANIM * anim_load(char *file_name)
 
 /** @brief Parses a loaded SPRT animation buffer into per-frame pointers and dimensions.
  *  @note [asm] DOS VA 0x78830, 347 bytes. */
-bool anim_parse_frames(T3DANIM *self)
+bool T3DANIM::parse_frames()
 {
   uint *cursor;
   uint *reader;
@@ -403,12 +403,12 @@ bool anim_parse_frames(T3DANIM *self)
   int frame_count;
 
   frame_count = 0;
-  if (*self->data != 'SPRT') {
+  if (*this->data != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
-  cursor = (uint *)(self->data + 3);
-  while (cursor < self->data_end && chunk_size != 0) {
+  cursor = (uint *)(this->data + 3);
+  while (cursor < this->data_end && chunk_size != 0) {
     reader = cursor;
     chunk_tag = *reader++;
     chunk_size = *reader++;
@@ -417,9 +417,9 @@ bool anim_parse_frames(T3DANIM *self)
       cursor += 4;
       break;
     case 'COMP':
-      self->width = *reader++;
-      self->height = *reader++;
-      self->frames[frame_count] = reader;
+      this->width = *reader++;
+      this->height = *reader++;
+      this->frames[frame_count] = reader;
       cursor = (uint *)((char *)cursor + chunk_size);
       ++frame_count;
       break;
@@ -433,7 +433,7 @@ bool anim_parse_frames(T3DANIM *self)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0x92);
     sttng_fatal_error(0, "Too many frames in anim.", config_error_exit_code());
   }
-  self->frame_count = frame_count;
+  this->frame_count = frame_count;
   return 1;
 }
 
@@ -893,7 +893,7 @@ void anim_engage_menu_item(PanelTextButton *button)
       case MENU_ITEM_BUTTON:
         mono_print("Branch %s\n", item_widget->text);
         exit_engage_command(1);
-        tactics_do_user_branch(g_combat_state->player->tactics, (int *)entry->item);
+        g_combat_state->player->tactics->do_user_branch((int *)entry->item);
         g_combat_state->player->autopilot = 1;
         break;
       }

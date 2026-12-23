@@ -46,6 +46,7 @@ public:
     void **good_textures;              /**< +0x04 */
     void **bad_textures;               /**< +0x08 */
     void **texture_pointers;           /**< +0x0c */
+    void free_textures(char verbose);   /**< DOS 0x7af06: Restores swapped textures and frees a ship's damage-texture descriptor. */
 };
 
 /** @brief Allocator tag: doab. sizeof = 0x8. Globals: [00210088] */
@@ -76,6 +77,24 @@ public:
     int running;                       /**< +0x58 it runs from the image, not from the queue */
     char name[0x10];                   /**< +0x5c */
     ListNode *returns;                 /**< +0x6c the addresses GOSUB comes back to */
+    void release();   /**< DOS 0x7cf24: Frees a ship's tactics with its stacks and script. */
+    void run_script();   /**< DOS 0x7d458:  */
+    void delegate_control();   /**< DOS 0x7d55e: Restarts the tactics at the delegation page (kernel page). */
+    void step_instruction();   /**< DOS 0x7d59e:  */
+    void run_when_list();   /**< DOS 0x7d9b2:  */
+    void run_when();   /**< DOS 0x7dd74:  */
+    void push_return();   /**< DOS 0x7e0de:  */
+    void reset_script();   /**< DOS 0x7e149: Empties the tactics stacks and returns to the first page. */
+    void do_flush();   /**< DOS 0x7e28e:  */
+    void do_idle();   /**< DOS 0x7e443:  */
+    void do_user_branch(int *branch);   /**< DOS 0x7e500: Runs a branch chosen from the tactics menu; type 0x21 also pushes the return address. */
+    void do_push();   /**< DOS 0x7e5d1:  */
+    void do_return();   /**< DOS 0x7e66a:  */
+    void do_pop();   /**< DOS 0x7e719: Tactics action: goes back to the previous event queue. */
+    void do_switch();   /**< DOS 0x7f70c:  */
+    void do_button();   /**< DOS 0x7f8a7:  */
+    void do_goto();   /**< DOS 0x7facd:  */
+    void do_gosub();   /**< DOS 0x7fb86:  */
 };
 
 /** @brief Allocator tag: 3DANIM. sizeof = 0x88. Globals: [] */
@@ -93,6 +112,7 @@ public:
     unsigned int *data_end;            /**< +0x80 */
     unsigned char packed;              /**< +0x84 */
     unsigned char reserved_85[0x3];
+    bool parse_frames();   /**< DOS 0x78830: Parses a loaded SPRT animation buffer into per-frame pointers and dimensions. */
 };
 
 #pragma pack()

@@ -43,6 +43,8 @@ union ObjectFlags {
     } fields;
 };
 
+struct Point16;
+
 /** One object of the world database (loaded from o_<id>.bst).  [dec] 0x108 bytes. */
 struct Object {
     int   id;                 /**< +0x00 signed: compared with `jl` against 0x10 in object_record_diffs [asm] */
@@ -96,6 +98,28 @@ struct Object {
     void apply_diffs();            /**< DOS 0xabe0c, object_apply_diffs */
     void record_diffs();           /**< DOS 0xabe6a, object_record_diffs */
     void unload();                 /**< DOS 0xa8ae4, object_unload */
+    void rebuild_presence();   /**< DOS 0xa7eac: Brings an object's presence on the current screen up to date after a change: the... */
+    void queue_op(int op);   /**< DOS 0xaa4bf: Runs or drops queued actions (QueueOp). A delayed action that returns bit 4 drops the... */
+    char test_flag(dword mask);   /**< DOS 0xab186: Tests an object's flags against `mask`. */
+    void phaser_hit(int effect, int damage);   /**< DOS 0xab389: Applies a phaser hit of `damage` to an object's phaser data and runs its reaction: the... */
+    void fire_phaser(Object *target);   /**< DOS 0xab55e: A crew member (or another object) fires a phaser at `target`: turns the shooter... */
+    void alter_get();   /**< DOS 0xa5193: ALTER flag 8: the object goes into the inventory. */
+    void alter_drop();   /**< DOS 0xa5235: ALTER flag 4: the object leaves the inventory onto the current screen. */
+    void move_with_result(int stand);   /**< DOS 0xa52f8: Puts a crew member back on their feet in the away team (after a stun wears off or a... */
+    void reaction_beam();   /**< DOS 0xa5415: A crew member falls stunned: leaves the away team for the stunned crew. */
+    void alter_activate();   /**< DOS 0xa5546: ALTER flag 0x100: activates the object. */
+    void alter_deactivate();   /**< DOS 0xa557d: ALTER flag 0x80: deactivates the object and takes it off the timed, action and... */
+    void alter_walk_unsupported();   /**< DOS 0xa56a3: ALTER flag 2: not supported in the original. */
+    void stop_walking();   /**< DOS 0xa56c2: ALTER flag 0x40: stops the object's walk. */
+    void alter_stun();   /**< DOS 0xa570c: ALTER flag 0x20: stuns the object (a crew member stays in the away team). */
+    void alter_unstun();   /**< DOS 0xa57ad: ALTER flag 0x10: ends the object's stun. */
+    void queue_beam(short all);   /**< DOS 0xa5883: Queues an object to beam (the list at WorldObj +0xb0); a single beam is not supported. */
+    void diff_apply_screen();   /**< DOS 0xad042: Restores an object's saved phaser reactions and rebases their timers. */
+    void diff_record_screen_move(int screen);   /**< DOS 0xad301: Records an object's new screen, or removes a diff when it returns. */
+    void diff_write_chain(CoreDiff *record);   /**< DOS 0xaf2cd: Builds the core record to save for a member of a crew list. */
+    void show_line(char *text, void *voice);   /**< DOS 0xafc64: Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null. */
+    int walk_to(Point16 *destination, void *done);   /**< DOS 0x3c405: Finds a path for a crew member and starts the walk. */
+    void describe_use(Object *target);   /**< DOS 0x378c4: Puts "Use tricorder on door" into the status buffer. An object can bring its own... */
 };
 
 /** Indices into WorldObj::lists (object lists from +0x80). */

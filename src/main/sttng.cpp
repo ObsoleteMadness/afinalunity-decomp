@@ -54,8 +54,6 @@ extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 
 void sttng_shutdown(void);
 void sttng_fatal_error(int code, char *message, int unused);
-int sprite_get_script_position(Sprite *sprite);
-int sprite_get_flags(Sprite *sprite);
 void lists_free_pools();
 void blit_set_transparent_color(unsigned char mode);
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
@@ -127,8 +125,8 @@ void startup_init(void)
       resmgr_background_read(100, &stream_bytes);
     } while (stream_bytes < 64000);
     legal_sprite = new("..\\main\\sttng.cpp", 0x176) Sprite(0, 0);
-    sprite_set_file(legal_sprite, (char *)legal_res);
-    sprite_set_animation(legal_sprite, 0);
+    legal_sprite->set_file((char *)legal_res);
+    legal_sprite->set_animation(0);
   }
   resmgr_init(boot_legal_pump);
   sounds_init();
@@ -137,14 +135,14 @@ void startup_init(void)
     for (i = 0; i < 10; ++i) {
       resmgr_background_read(200, &stream_bytes);
     }
-    sprite_set_animation(legal_sprite, 1);
+    legal_sprite->set_animation(1);
     do {
       do {
         resmgr_background_read(200, &stream_bytes);
-      } while (sprite_get_script_position((Sprite *)legal_sprite) > (unsigned int)legal_res + stream_bytes);
+      } while (((Sprite *)legal_sprite)->get_script_position() > (unsigned int)legal_res + stream_bytes);
       if (key_read() == 0x1b) break;
       boot_legal_pump(0);
-    } while (!(sprite_get_flags((Sprite *)legal_sprite) & 4));
+    } while (!(((Sprite *)legal_sprite)->get_flags() & 4));
     mem_free((int)legal_res, "..\\main\\sttng.cpp", 0x18d);
     delete legal_sprite;
     resmgr_background_finish();
@@ -195,7 +193,7 @@ void sttng_shutdown(void)
   trigger_free_all();
   vmstate_free();
   if (g_player_ship != 0) {
-    gl_ship_free(g_player_ship);
+    g_player_ship->free_systems();
   }
   object_free_diffs();
   newwins_free_images();
@@ -233,14 +231,14 @@ void sttng_fatal_error(int code, char *message, int unused)
 
 /** @brief Returns the field at +0x44 of a sprite record (its stored end time).
  *  @note [asm] DOS VA 0x142a8, 31 bytes. */
-int sprite_get_script_position(Sprite *sprite)
+int Sprite::get_script_position()
 {
-  return (int)sprite->cursor;
+  return (int)this->cursor;
 }
 
 /** @brief Returns the field at +0x38 of a sprite record (its flag word).
  *  @note [asm] DOS VA 0x142c8, 31 bytes. */
-int sprite_get_flags(Sprite *sprite)
+int Sprite::get_flags()
 {
-  return sprite->state;
+  return this->state;
 }

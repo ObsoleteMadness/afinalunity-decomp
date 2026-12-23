@@ -222,9 +222,9 @@ int saveio_screen_regions(int f, int size)
 
 /** @brief Returns the field at +0xac of a record.
  *  @note [asm] DOS VA 0x4015c, 34 bytes. */
-int sprite_get_region(Sprite *sprite)
+int Sprite::get_region()
 {
-  return sprite->region;
+  return this->region;
 }
 
 extern int   g_tricord_page_top;       /**< 0x210080 */

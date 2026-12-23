@@ -323,7 +323,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x223);
     sttng_fatal_error(0,"Couldn\'t create ship system.\n",config_error_exit_code());
   }
-  gl_link_unit_gauges(entity->systems);
+  entity->systems->link_gauges();
   entity->explosion = geoload_base_name("bboard");
   if (entity->explosion == 0) {
     mono_print("%s\n","couldn\'t create billboard\n");
@@ -463,11 +463,11 @@ void geoload_remove_ship(CombatShip *ship)
         }
       }
       if (ship->ship_class != SHIP_ENTERPRISE) {
-        gl_ship_unlink_gauges(ship->systems);
-        gl_ship_free(ship->systems);
+        ship->systems->unlink_gauges();
+        ship->systems->free_systems();
       }
       else {
-        gl_ship_unlink_gauges(ship->systems);
+        ship->systems->unlink_gauges();
       }
       ship->systems = 0;
       camera_remove_ship(ship);
@@ -477,7 +477,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       ship->explosion->animation = 0;
       if (ship->damage_effects != 0) {
-        fx_free_damage_textures(ship->damage_effects,*&shared);
+        ship->damage_effects->free_textures(*&shared);
       }
       ship->damage_effects = 0;
       geoload_free_ship_animation(ship);
@@ -602,7 +602,7 @@ void geoload_update_ship(CombatShip *ship)
         }
         if ((signed char)ship->autopilot != (signed char)'\0') {
           if (ship->tactics != 0) {
-            tactics_run(ship->tactics);
+            ship->tactics->run_script();
           }
         }
       }

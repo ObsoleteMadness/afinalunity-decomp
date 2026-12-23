@@ -29,7 +29,7 @@ struct AwayVerbButton {
     void *selected_image;          /**< +0x08 drawn for the current verb */
 };
 
-struct ScreenPoint { short x, y; };
+#include "newwins.h"
 struct PathPoint { int x, y, reserved_08, reserved_0c; };
 struct ClipRect { int left, top, right, bottom; };
 

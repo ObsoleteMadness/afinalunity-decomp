@@ -41,8 +41,8 @@ a8ae4	Object::unload	newobj/object.cpp
 13c99	startup_init	main/sttng.cpp	
 14178	sttng_shutdown	main/sttng.cpp	
 1422c	sttng_fatal_error	main/sttng.cpp	
-142a8	sprite_get_script_position	main/sttng.cpp	
-142c8	sprite_get_flags	main/sttng.cpp	
+142a8	Sprite::get_script_position	main/sttng.cpp	
+142c8	Sprite::get_flags	main/sttng.cpp	
 9a744	sttng3d_mono_print_wrapper	3d/sttng3d.cpp	
 9a767	sttng3d_debug_enter_stub	3d/sttng3d.cpp	
 9a778	sttng3d_debug_leave_stub	3d/sttng3d.cpp	
@@ -80,7 +80,7 @@ a8ae4	Object::unload	newobj/object.cpp
 3ff40	regions_enable	objects/regions.cpp	
 3ff6e	regions_disable	objects/regions.cpp	
 3ff9c	saveio_screen_regions	objects/regions.cpp	
-4015c	sprite_get_region	objects/regions.cpp	
+4015c	Sprite::get_region	objects/regions.cpp	
 40180	regions_count_replay_pages	objects/regions.cpp	
 93642	shields_start	space/shields.cpp	
 93831	shields_update	space/shields.cpp	
@@ -100,10 +100,10 @@ ac8ab	Object::diff_update_core	newobj/diff.cpp	160904
 acb8c	Object::diff_apply_core	newobj/diff.cpp	160b30
 acdde	Object::diff_apply_phaser	newobj/diff.cpp	160d08
 aced6	Object::diff_record_phaser	newobj/diff.cpp	160df8
-ad042	diff_apply_screen	newobj/diff.cpp	160f94
+ad042	Object::diff_apply_screen	newobj/diff.cpp	160f94
 ad1a8	diff_remove_screen	newobj/diff.cpp	1610c8
 ad1e7	diff_add_object_to_screen	newobj/diff.cpp	16111c
-ad301	diff_record_screen_move	newobj/diff.cpp	161294
+ad301	Object::diff_record_screen_move	newobj/diff.cpp	161294
 ad435	diff_record_startup	newobj/diff.cpp	1613dc
 ad6d4	diff_apply_startup	newobj/diff.cpp	161608
 ad79a	diff_object_has_any	newobj/diff.cpp	1616b0
@@ -115,7 +115,7 @@ adf3d	diff_write_list_member	newobj/diff.cpp	161e78
 adfc6	diff_unload_before_load	newobj/diff.cpp	161f40
 ae294	diff_load	newobj/diff.cpp	1621f4
 af290	saveio_objects	newobj/diff.cpp	1630ec
-af2cd	diff_write_chain	newobj/diff.cpp	16313c
+af2cd	Object::diff_write_chain	newobj/diff.cpp	16313c
 af53a	Object::diff_read_lists	newobj/diff.cpp	16330c
 af75b	diff_write_lists	newobj/diff.cpp	1634b8
 af938	diff_fix_list_pointers	newobj/diff.cpp	1636d0
@@ -385,17 +385,17 @@ a4fe8	result_game	newobj/result.cpp
 a5047	result_planet	newobj/result.cpp	
 a50a6	result_encounter	newobj/result.cpp	
 a50f3	result_free_entry_list	newobj/result.cpp	
-a5193	result_alter_get_object	newobj/result.cpp	
-a5235	result_alter_drop_object	newobj/result.cpp	
-a52f8	result_move_object	newobj/result.cpp	
-a5415	result_reaction_beam	newobj/result.cpp	
-a5546	result_alter_activate	newobj/result.cpp	
-a557d	result_alter_deactivate	newobj/result.cpp	
-a56a3	result_alter_walk_unsupported	newobj/result.cpp	
-a56c2	result_stop_walking	newobj/result.cpp	
-a570c	result_alter_stun	newobj/result.cpp	
-a57ad	result_alter_unstun	newobj/result.cpp	
-a5883	result_queue_beam	newobj/result.cpp	
+a5193	Object::alter_get	newobj/result.cpp	
+a5235	Object::alter_drop	newobj/result.cpp	
+a52f8	Object::move_with_result	newobj/result.cpp	
+a5415	Object::reaction_beam	newobj/result.cpp	
+a5546	Object::alter_activate	newobj/result.cpp	
+a557d	Object::alter_deactivate	newobj/result.cpp	
+a56a3	Object::alter_walk_unsupported	newobj/result.cpp	
+a56c2	Object::stop_walking	newobj/result.cpp	
+a570c	Object::alter_stun	newobj/result.cpp	
+a57ad	Object::alter_unstun	newobj/result.cpp	
+a5883	Object::queue_beam	newobj/result.cpp	
 a58e2	result_within_distance	newobj/result.cpp	
 a40ec	result_screen	newobj/result.cpp	
 a32ca	result_reaction	newobj/result.cpp	
@@ -448,13 +448,13 @@ abcc4	object_sprite_70	newobj/object.cpp
 abce4	object_address_a8	newobj/object.cpp	
 aaf8e	object_talk_fallback	newobj/object.cpp	
 ab260	object_crew_hit_effect	newobj/object.cpp	
-ab389	object_phaser_hit	newobj/object.cpp	
+ab389	Object::phaser_hit	newobj/object.cpp	
 aa8fa	object_queue_delayed	newobj/object.cpp	
 aaa9c	vmstate_create	newobj/object.cpp	
-aa4bf	object_queue_op	newobj/object.cpp	
-ab55e	object_fire_phaser	newobj/object.cpp	
-a7eac	object_rebuild_presence	newobj/object.cpp	
-ab186	object_test_flag	newobj/object.cpp	
+aa4bf	Object::queue_op	newobj/object.cpp	
+ab55e	Object::fire_phaser	newobj/object.cpp	
+a7eac	Object::rebuild_presence	newobj/object.cpp	
+ab186	Object::test_flag	newobj/object.cpp	
 a92ee	object_perform_action	newobj/object.cpp	
 ad13a	diff_screen_move_direction	newobj/diff.cpp	
 afbf4	diff_run_triggers	newobj/diff.cpp	
@@ -562,7 +562,7 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 505e4	astro_mark_body	astro/astro.cpp	
 5060d	astro_at_location	astro/astro.cpp	
 62be4	energize_run_sprite_effect	bridge/energize.cpp	17b63c
-24d94	sprite_free_path	lib/sprite.cpp	19450c
+24d94	Sprite::free_path	lib/sprite.cpp	19450c
 21c8c	sounds_format_of_name	lib/sounds_opt.cpp	100000
 221b8	sound_free_sample	lib/sounds_opt.cpp	100684
 2232c	sound_name	lib/sounds_opt.cpp	1007a0
@@ -823,9 +823,9 @@ c8670	raster_reset_flag	3d/raster.c
 6231d	bridge_cleanup_sprites	bridge/bridge.cpp	
 625c7	bridge_on_arrival	bridge/bridge.cpp	
 628e0	bridge_wait_ticks	bridge/bridge.cpp	
-62b7c	bridge_sprite_get_data	bridge/bridge.cpp	
-62b9c	bridge_sprite_set_object	bridge/bridge.cpp	
-62bbc	bridge_sprite_clear_field	bridge/bridge.cpp	
+62b7c	Sprite::get_data	bridge/bridge.cpp	
+62b9c	Sprite::set_object	bridge/bridge.cpp	
+62bbc	Sprite::clear_field	bridge/bridge.cpp	
 50900	astro_destroy_points8	astro/astro.cpp	
 50930	astro_destroy_points3	astro/astro.cpp	
 50960	ScreenPoint::ScreenPoint	astro/astro.cpp	
@@ -849,7 +849,7 @@ c8670	raster_reset_flag	3d/raster.c
 64a96	astro_warp_commit_trip	astro/warp.cpp	
 27bff	mouse_poll	platform/dos/util.cpp	
 283d0	key_read	platform/dos/util.cpp	
-afc64	talk_show_line	newobj/talk.cpp	
+afc64	Object::show_line	newobj/talk.cpp	
 afd5f	talk_dispatch_line	newobj/talk.cpp	
 b04fb	talk_format_voice_name	newobj/talk.cpp	
 b0644	talk_show_text_overlay	newobj/talk.cpp	
@@ -925,7 +925,7 @@ c065c	inverse_build	3d/palette.c
 11e06	adminmnu_tick	main/adminmnu.cpp	
 11e46	adminmnu_key	main/adminmnu.cpp	
 1200d	adminmnu_run	main/adminmnu.cpp	
-124b8	newwins_set_layer	main/adminmnu.cpp	
+124b8	NewwinsWindow::set_layer	main/adminmnu.cpp	
 124dc	sound_get_volume	main/adminmnu.cpp	
 124fc	adminmnu_bind_doubling_option	main/config.cpp	
 142e8	cpputils_show_credits	lib/cpputils.cpp	
@@ -972,20 +972,20 @@ c065c	inverse_build	3d/palette.c
 1af91	newwins_window_destroy	lib/newwins.cpp	
 1b126	newwins_restore_saved	lib/newwins.cpp	
 1b2ba	newwins_window_list	lib/newwins.cpp	
-1b2e2	newwins_mark_overlapped	lib/newwins.cpp	
+1b2e2	NewwinsWindow::mark_overlapped	lib/newwins.cpp	
 1b598	newwins_compare_order	lib/newwins.cpp	
 1b5dd	newwins_sort	lib/newwins.cpp	
-1b6a1	newwins_restore_background	lib/newwins.cpp	
+1b6a1	NewwinsWindow::restore_background	lib/newwins.cpp	
 1b787	newwins_refresh_and_paint	lib/newwins.cpp	
 1bdea	newwins_discard_backgrounds	lib/newwins.cpp	
 1be4d	newwins_run_window_events	lib/newwins.cpp	
-1c63a	newwins_add_item	lib/newwins.cpp	
-1c6fc	newwins_remove_item	lib/newwins.cpp	
+1c63a	NewwinsWindow::add_item	lib/newwins.cpp	
+1c6fc	NewwinsWindow::remove_item	lib/newwins.cpp	
 1c7b5	newwins_button_draw	lib/newwins.cpp	
 1c889	newwins_button_press	lib/newwins.cpp	
 1c917	newwins_button_hover	lib/newwins.cpp	
 1c959	newwins_button_init	lib/newwins.cpp	
-1ca5d	newwins_button_swap_images	lib/newwins.cpp	
+1ca5d	NewwinsButton::swap_images	lib/newwins.cpp	
 1cad6	newwins_button_destroy	lib/newwins.cpp	
 1cb23	newwins_icon_file	lib/newwins.cpp	
 1cb84	newwins_frame_init	lib/newwins.cpp	
@@ -995,7 +995,7 @@ c065c	inverse_build	3d/palette.c
 1d339	newwins_frame_drop	lib/newwins.cpp	
 1d481	newwins_frame_grab	lib/newwins.cpp	
 1d575	newwins_return_arg	lib/newwins.cpp	
-1d5cb	newwins_frame_build	lib/newwins.cpp	
+1d5cb	FramedWindow::build_frame	lib/newwins.cpp	
 1d91a	newwins_popup_draw_row	lib/newwins.cpp	
 1d9f6	newwins_key_is_escape	lib/newwins.cpp	
 1da38	newwins_build_popup_menu	lib/newwins.cpp	
@@ -1004,7 +1004,7 @@ c065c	inverse_build	3d/palette.c
 1df75	newwins_talk_set_stand_in	lib/newwins.cpp	
 1df96	newwins_draw_lines	lib/newwins.cpp	
 1e070	newwins_draw_portrait	lib/newwins.cpp	
-1e0f6	newwins_talk_stop	lib/newwins.cpp	
+1e0f6	TalkWindow::stop_talking	lib/newwins.cpp	
 1e26d	newwins_dialog_event	lib/newwins.cpp	
 1e310	newwins_talk_tick	lib/newwins.cpp	
 1e3d0	newwins_talk_open	lib/newwins.cpp	
@@ -1024,14 +1024,14 @@ c065c	inverse_build	3d/palette.c
 20655	newwins_portrait_question_close	lib/newwins.cpp	
 206df	newwins_question_open	lib/newwins.cpp	
 20c2d	newwins_question_close	lib/newwins.cpp	
-20cec	newwins_sprite_get_object	lib/newwins.cpp	
-20d10	newwins_sprite_get_flags	lib/newwins.cpp	
-20d30	newwins_sprite_show	lib/newwins.cpp	
-20d58	newwins_frame_get_drag_x	lib/newwins.cpp	
-20d78	newwins_get_layer	lib/newwins.cpp	
-20d98	newwins_get_child	lib/newwins.cpp	
-20db8	newwins_get_next	lib/newwins.cpp	
-20dd8	newwins_get_parent	lib/newwins.cpp	
+20cec	Sprite::get_object	lib/newwins.cpp	
+20d10	Sprite::get_state_flags	lib/newwins.cpp	
+20d30	Sprite::show_sprite	lib/newwins.cpp	
+20d58	FramedWindow::get_drag_x	lib/newwins.cpp	
+20d78	NewwinsWindow::get_layer	lib/newwins.cpp	
+20d98	NewwinsWindow::get_child	lib/newwins.cpp	
+20db8	NewwinsWindow::get_next	lib/newwins.cpp	
+20dd8	NewwinsWindow::get_parent	lib/newwins.cpp	
 20df8	newwins_set_resource_path	lib/newwins.cpp	
 20e1b	newwins_register_directory	lib/newwins.cpp	
 20f11	newwins_register_resource	lib/newwins.cpp	
@@ -1079,31 +1079,31 @@ c065c	inverse_build	3d/palette.c
 23bcc	sprite_load_names	lib/sprite.cpp	
 23c9f	sprite_free_names	lib/sprite.cpp	
 23ce6	sprite_init	lib/sprite.cpp	
-23f6b	sprite_set_file	lib/sprite.cpp	
-24025	sprite_share_file	lib/sprite.cpp	
-24090	sprite_hide	lib/sprite.cpp	
+23f6b	Sprite::set_file	lib/sprite.cpp	
+24025	Sprite::share_file	lib/sprite.cpp	
+24090	Sprite::hide_sprite	lib/sprite.cpp	
 240f2	sprite_destroy	lib/sprite.cpp	
-2421e	sprite_place	lib/sprite.cpp	
-24492	sprite_set_animation	lib/sprite.cpp	
-24749	sprite_set_scale	lib/sprite.cpp	
-24809	sprite_grab_picture	lib/sprite.cpp	
-24ab5	sprite_set_image	lib/sprite.cpp	
-24b72	sprite_set_path	lib/sprite.cpp	
-24de3	sprite_set_path_callback	lib/sprite.cpp	
+2421e	Sprite::place_at	lib/sprite.cpp	
+24492	Sprite::set_animation	lib/sprite.cpp	
+24749	Sprite::set_scale	lib/sprite.cpp	
+24809	Sprite::grab_picture	lib/sprite.cpp	
+24ab5	Sprite::set_image	lib/sprite.cpp	
+24b72	Sprite::set_path	lib/sprite.cpp	
+24de3	Sprite::set_path_callback	lib/sprite.cpp	
 24e12	sprite_file_name	lib/sprite.cpp	
 24ed4	sprite_free_sounds	lib/sprite.cpp	
-24f2f	sprite_update_object	lib/sprite.cpp	
-25029	sprite_run_script	lib/sprite.cpp	
-2619f	sprite_step	lib/sprite.cpp	
-261bc	sprite_cache_image	lib/sprite.cpp	
+24f2f	Sprite::update_object	lib/sprite.cpp	
+25029	Sprite::run_script	lib/sprite.cpp	
+2619f	Sprite::step_script	lib/sprite.cpp	
+261bc	Sprite::cache_image	lib/sprite.cpp	
 26358	sprite_draw	lib/sprite.cpp	
 2678a	sprite_update_all	lib/sprite.cpp	
 2754c	sprite_shift_clock	lib/sprite.cpp	
 27589	sprite_wait_animation	lib/sprite.cpp	
-275d0	sprite_get_animation	lib/sprite.cpp	
-275f4	sprite_get_scale	lib/sprite.cpp	
-27618	sprite_get_height	lib/sprite.cpp	
-2763c	sprite_get_width	lib/sprite.cpp	
+275d0	Sprite::get_animation	lib/sprite.cpp	
+275f4	Sprite::get_scale	lib/sprite.cpp	
+27618	Sprite::get_height	lib/sprite.cpp	
+2763c	Sprite::get_width	lib/sprite.cpp	
 2766c	dbgmenu_tools_start_frame_grabs	lib/sprite.cpp	
 2767d	sprite_debug_stub_a	lib/sprite.cpp	
 2768e	sprite_debug_stub_b	lib/sprite.cpp	
@@ -1295,7 +1295,7 @@ c065c	inverse_build	3d/palette.c
 37263	awayteam_update_crew	objects/awayteam.cpp	
 37607	awayteam_object_at	objects/awayteam.cpp	
 37778	awayteam_pick_object	objects/awayteam.cpp	
-378c4	awayteam_describe_use	objects/awayteam.cpp	
+378c4	Object::describe_use	objects/awayteam.cpp	
 37a0a	awayteam_inventory_hover	objects/awayteam.cpp	
 37b64	awayteam_screen_hover	objects/awayteam.cpp	
 37dc9	awayteam_screen_drag	objects/awayteam.cpp	
@@ -1336,7 +1336,7 @@ c065c	inverse_build	3d/palette.c
 3bc6a	awayteam_screen_tick	objects/awayteam.cpp	
 3bcf1	away_mission_loop	objects/awayteam.cpp	
 3c31c	awayteam_facing_for_step	objects/awayteam.cpp	
-3c405	awayteam_walk_to	objects/awayteam.cpp	
+3c405	Object::walk_to	objects/awayteam.cpp	
 3c50e	dbgmenu_objects_display_object	objects/awayteam.cpp	
 3c59c	awayteam_draw_debug_label	objects/awayteam.cpp	
 3c5d9	awayteam_label_region	objects/awayteam.cpp	
@@ -1344,9 +1344,9 @@ c065c	inverse_build	3d/palette.c
 3c7ff	awayteam_draw_regions	objects/awayteam.cpp	
 3c99a	awayteam_draw_object_boxes	objects/awayteam.cpp	
 3cad9	awayteam_draw_object_origins	objects/awayteam.cpp	
-3cc3c	awayteam_sprite_has_path	objects/awayteam.cpp	
-3cc74	awayteam_sprite_stop_walk	objects/awayteam.cpp	
-3cc8c	awayteam_sprite_pause_walk	objects/awayteam.cpp	
+3cc3c	Sprite::has_path	objects/awayteam.cpp	
+3cc74	Sprite::stop_walk	objects/awayteam.cpp	
+3cc8c	Sprite::pause_walk	objects/awayteam.cpp	
 3cca4	awayteam_walk_speed	objects/awayteam.cpp	
 3ccc4	awaycurs_set_hint_timer	objects/awaycurs.cpp	
 3cdd5	awaycurs_get_hint_section	objects/awaycurs.cpp	
@@ -1363,8 +1363,8 @@ c065c	inverse_build	3d/palette.c
 3d791	awaycurs_cursor_stack	objects/awaycurs.cpp	
 3d89d	awaycurs_install_cursor	objects/awaycurs.cpp	
 3db6a	awaycurs_idle_cursor_timer	objects/awaycurs.cpp	
-3dc90	sprite_get_pixels	objects/awaycurs.cpp	
-3dcb0	sprite_get_hot_spot	objects/awaycurs.cpp	
+3dc90	Sprite::get_pixels	objects/awaycurs.cpp	
+3dcb0	Sprite::get_hot_spot	objects/awaycurs.cpp	
 3dcd0	awaycurs_dist_to_segment	objects/awaycurs.cpp	
 3de46	awaycurs_segment_intersect	objects/awaycurs.cpp	
 3df88	awaycurs_distance	objects/awaycurs.cpp	
@@ -1390,7 +1390,7 @@ c065c	inverse_build	3d/palette.c
 40d2c	tricord_create_controls	objects/tricord.cpp	
 4132a	tricord_show_reading	objects/tricord.cpp	
 4158d	tricord_run	objects/tricord.cpp	
-41abc	computer_entry_list	objects/tricord.cpp	
+41abc	Computer::reading_list	objects/tricord.cpp	
 41ae0	tricord_static_init	objects/tricord.cpp	
 41b22	tricord_draw_phaser_beam	objects/tricord.cpp	
 41b53	tricord_phaser_origin	objects/tricord.cpp	
@@ -1408,8 +1408,8 @@ c065c	inverse_build	3d/palette.c
 42e30	screen_point_get_x	movement/phasanim.cpp	
 42e50	screen_point_destructor	movement/phasanim.cpp	
 42e6c	screen_point_init	movement/phasanim.cpp	
-42e9c	sprite_get_y	movement/phasanim.cpp	
-42ec0	sprite_get_x	movement/phasanim.cpp	
+42e9c	Sprite::get_sprite_y	movement/phasanim.cpp	
+42ec0	Sprite::get_sprite_x	movement/phasanim.cpp	
 42ee4	phasanim_static_init	movement/phasanim.cpp	
 50b58	astromap_remap_image	astro/astromap.cpp	
 50d03	astromap_find_system_images	astro/astromap.cpp	
@@ -1442,7 +1442,7 @@ c065c	inverse_build	3d/palette.c
 54ba8	computer_entry_of_reading	astro/computer.cpp	
 54c15	computer_folder_of_reading	astro/computer.cpp	
 54c82	computer_reading_of_entry	astro/computer.cpp	
-54cef	computer_has_reading	astro/computer.cpp	
+54cef	Computer::has_reading	astro/computer.cpp	
 54d35	computer_init_state	astro/computer.cpp	
 54d8c	computer_on_exit	astro/computer.cpp	
 54dbf	computer_on_set_course	astro/computer.cpp	
@@ -1455,32 +1455,32 @@ c065c	inverse_build	3d/palette.c
 5524d	computer_create_buttons	astro/computer.cpp	
 55656	computer_paint	astro/computer.cpp	
 556ba	computer_on_first_idle	astro/computer.cpp	
-55723	computer_run	astro/computer.cpp	
-559c8	computer_load_bitmaps	astro/computer.cpp	
-55ace	computer_free_bitmaps	astro/computer.cpp	
-55b4f	computer_load_database	astro/computer.cpp	
-55bf5	computer_free_database	astro/computer.cpp	
-55c3e	computer_draw_database_heading	astro/computer.cpp	
-56011	computer_reset_list	astro/computer.cpp	
-56172	computer_draw_list	astro/computer.cpp	
-563b9	computer_select_row	astro/computer.cpp	
-567b9	computer_draw_entry	astro/computer.cpp	
-56aa6	computer_index_page_lines	astro/computer.cpp	
-56d4e	computer_wrap_tricorder_text	astro/computer.cpp	
-5707d	computer_highlight_row	astro/computer.cpp	
-570df	computer_list_children	astro/computer.cpp	
-57279	computer_set_entry_hidden	astro/computer.cpp	
-572c9	computer_show_indexed_entry	astro/computer.cpp	
-572f8	computer_hide_indexed_entry	astro/computer.cpp	
-5732a	computer_record_indexed_reading	astro/computer.cpp	
-57381	computer_link_database	astro/computer.cpp	
+55723	Computer::run_screen	astro/computer.cpp	
+559c8	Computer::load_bitmaps	astro/computer.cpp	
+55ace	Computer::free_bitmaps	astro/computer.cpp	
+55b4f	Computer::load_database	astro/computer.cpp	
+55bf5	Computer::free_database	astro/computer.cpp	
+55c3e	Computer::draw_database_heading	astro/computer.cpp	
+56011	Computer::reset_list	astro/computer.cpp	
+56172	Computer::draw_list	astro/computer.cpp	
+563b9	Computer::select_row	astro/computer.cpp	
+567b9	Computer::draw_entry	astro/computer.cpp	
+56aa6	Computer::index_page_lines	astro/computer.cpp	
+56d4e	Computer::wrap_tricorder_text	astro/computer.cpp	
+5707d	Computer::highlight_row	astro/computer.cpp	
+570df	Computer::list_children	astro/computer.cpp	
+57279	Computer::set_entry_hidden	astro/computer.cpp	
+572c9	Computer::show_indexed_entry	astro/computer.cpp	
+572f8	Computer::hide_indexed_entry	astro/computer.cpp	
+5732a	Computer::record_indexed_reading	astro/computer.cpp	
+57381	Computer::link_database	astro/computer.cpp	
 574ee	saveio_compstat	astro/computer.cpp	
-57574	computer_load_sounds	astro/computer.cpp	
-575b9	computer_free_sounds	astro/computer.cpp	
-575d8	computer_entry_ptr	astro/computer.cpp	
-5760f	computer_record_reading	astro/computer.cpp	
-5785a	computer_play_greeting	astro/computer.cpp	
-57915	computer_count_visible_children	astro/computer.cpp	
+57574	Computer::load_sounds	astro/computer.cpp	
+575b9	Computer::free_sounds	astro/computer.cpp	
+575d8	Computer::entry_ptr	astro/computer.cpp	
+5760f	Computer::record_reading	astro/computer.cpp	
+5785a	Computer::play_greeting	astro/computer.cpp	
+57915	Computer::count_visible_children	astro/computer.cpp	
 57b80	encountr_schedule_route_triggers	astro/encountr.cpp	
 5808f	encountr_limit_step	astro/encountr.cpp	
 580db	encountr_direction_step	astro/encountr.cpp	
@@ -1624,7 +1624,7 @@ c065c	inverse_build	3d/palette.c
 6a514	transprm_crew_name	bridge/transprm.cpp	
 6a559	transprm_apply_mission_team	bridge/transprm.cpp	
 6a7fe	transprm_take_equipment	bridge/transprm.cpp	
-6a910	transprm_sprite_frame	bridge/transprm.cpp	
+6a910	Sprite::get_frame	bridge/transprm.cpp	
 6a934	mech_engineering_create	engineer/mech.cpp	
 6aa01	mech_engineering_close	engineer/mech.cpp	
 6aa52	mech_engineering_open	engineer/mech.cpp	
@@ -1671,15 +1671,15 @@ c065c	inverse_build	3d/palette.c
 6ff5f	ship_total_power_percent	engineer/gl.cpp	
 6fffb	ship_set_power_requests	engineer/gl.cpp	
 70173	gl_reset_all_damage	engineer/gl.cpp	
-70220	gl_link_unit_gauges	engineer/gl.cpp	
-70430	gl_ship_unlink_gauges	engineer/gl.cpp	
+70220	SHIPUNIT::link_gauges	engineer/gl.cpp	
+70430	SHIPUNIT::unlink_gauges	engineer/gl.cpp	
 70513	gl_ship_create	engineer/gl.cpp	
 708ba	gl_units_scale_power	engineer/gl.cpp	
 7095c	gl_units_set_power	engineer/gl.cpp	
 709cc	gl_units_set_damage	engineer/gl.cpp	
-70a3c	gl_ship_free	engineer/gl.cpp	
-70a96	gl_build_zone_lists	engineer/gl.cpp	
-71750	gl_free_zone_lists	engineer/gl.cpp	
+70a3c	SHIPUNIT::free_systems	engineer/gl.cpp	
+70a96	SHIPUNIT::build_zone_lists	engineer/gl.cpp	
+71750	SHIPUNIT::free_zone_lists	engineer/gl.cpp	
 71968	gl_reset_timers	engineer/gl.cpp	
 71a4c	gl_palette_queue	engineer/gl.cpp	
 71ac8	gl_palette_flush	engineer/gl.cpp	
@@ -1719,7 +1719,7 @@ c065c	inverse_build	3d/palette.c
 75adc	ai_update_ship_condition	engineer/ai.cpp	
 75c38	ai_enemy_condition	engineer/ai.cpp	
 75d5e	ship_status_report	engineer/ai.cpp	
-76240	ai_hold_current_power	engineer/ai.cpp	
+76240	SHIPUNIT::hold_current_power	engineer/ai.cpp	
 762b2	ai_power_policy_0	engineer/ai.cpp	
 76308	ai_power_policy_1	engineer/ai.cpp	
 7635e	ai_power_policy_2	engineer/ai.cpp	
@@ -1757,7 +1757,7 @@ c065c	inverse_build	3d/palette.c
 785e7	anim_tactical_ai_enable	space/anim.cpp	
 7865d	anim_tactical_ai_disable	space/anim.cpp	
 786bc	anim_load	space/anim.cpp	
-78830	anim_parse_frames	space/anim.cpp	
+78830	T3DANIM::parse_frames	space/anim.cpp	
 7898b	anim_load_resource	space/anim.cpp	
 789b4	anim_free	space/anim.cpp	
 78ab5	anim_draw_frame	space/anim.cpp	
@@ -1797,7 +1797,7 @@ c065c	inverse_build	3d/palette.c
 7aa35	fx_load_damage_textures	space/fx.cpp	
 7acea	fx_restore_textures	space/fx.cpp	
 7adc9	fx_apply_damage_textures	space/fx.cpp	
-7af06	fx_free_damage_textures	space/fx.cpp	
+7af06	Damage::free_textures	space/fx.cpp	
 7b030	fx_apply_damage_texture	space/fx.cpp	
 7b1c7	fx_ship_destroyed	space/fx.cpp	
 7bd96	fx_update_ship_explosions	space/fx.cpp	
@@ -1813,25 +1813,25 @@ c065c	inverse_build	3d/palette.c
 7cd62	fx_morph_reset	space/fx.cpp	
 7cddc	fx_break_off_all_parts	space/fx.cpp	
 7ce40	fx_free_tactics	space/fx.cpp	
-7cf24	tactics_free	space/tactics.cpp	
+7cf24	SCRIPT::release	space/tactics.cpp	
 7cfdf	tactics_attach	space/tactics.cpp	
 7d070	tactics_detach	space/tactics.cpp	
 7d0c1	tactics_load	space/tactics.cpp	
-7d458	tactics_run	space/tactics.cpp	
-7d55e	tactics_delegate	space/tactics.cpp	
-7d59e	tactics_step	space/tactics.cpp	
-7d9b2	tactics_run_when_list	space/tactics.cpp	
-7dd74	tactics_run_when	space/tactics.cpp	
-7e0de	tactics_push_return	space/tactics.cpp	
-7e149	tactics_reset	space/tactics.cpp	
+7d458	SCRIPT::run_script	space/tactics.cpp	
+7d55e	SCRIPT::delegate_control	space/tactics.cpp	
+7d59e	SCRIPT::step_instruction	space/tactics.cpp	
+7d9b2	SCRIPT::run_when_list	space/tactics.cpp	
+7dd74	SCRIPT::run_when	space/tactics.cpp	
+7e0de	SCRIPT::push_return	space/tactics.cpp	
+7e149	SCRIPT::reset_script	space/tactics.cpp	
 7e20e	tactics_do_retreat	space/tactics.cpp	
-7e28e	tactics_do_flush	space/tactics.cpp	
+7e28e	SCRIPT::do_flush	space/tactics.cpp	
 7e409	tactics_do_clear_waypoint	space/tactics.cpp	
-7e443	tactics_do_idle	space/tactics.cpp	
-7e500	tactics_do_user_branch	space/tactics.cpp	
-7e5d1	tactics_do_push	space/tactics.cpp	
-7e66a	tactics_do_return	space/tactics.cpp	
-7e719	tactics_do_pop	space/tactics.cpp	
+7e443	SCRIPT::do_idle	space/tactics.cpp	
+7e500	SCRIPT::do_user_branch	space/tactics.cpp	
+7e5d1	SCRIPT::do_push	space/tactics.cpp	
+7e66a	SCRIPT::do_return	space/tactics.cpp	
+7e719	SCRIPT::do_pop	space/tactics.cpp	
 7e7f0	tactics_do_unknown	space/tactics.cpp	
 7e80f	tactics_do_bearing	space/tactics.cpp	
 7e837	tactics_do_oppose	space/tactics.cpp	
@@ -1847,13 +1847,13 @@ c065c	inverse_build	3d/palette.c
 7f5d3	tactics_do_cloak	space/tactics.cpp	
 7f62b	tactics_do_story	space/tactics.cpp	
 7f653	tactics_do_fire	space/tactics.cpp	
-7f70c	tactics_do_switch	space/tactics.cpp	
+7f70c	SCRIPT::do_switch	space/tactics.cpp	
 7f88c	tactics_do_enable	space/tactics.cpp	
-7f8a7	tactics_do_button	space/tactics.cpp	
+7f8a7	SCRIPT::do_button	space/tactics.cpp	
 7f97f	tactics_do_menu	space/tactics.cpp	
 7f9f5	tactics_do_engage	space/tactics.cpp	
-7facd	tactics_do_goto	space/tactics.cpp	
-7fb86	tactics_do_gosub	space/tactics.cpp	
+7facd	SCRIPT::do_goto	space/tactics.cpp	
+7fb86	SCRIPT::do_gosub	space/tactics.cpp	
 7fc29	tactics_when_fired_upon	space/tactics.cpp	
 7fc81	tactics_when_unknown	space/tactics.cpp	
 7fca9	tactics_when_story	space/tactics.cpp	

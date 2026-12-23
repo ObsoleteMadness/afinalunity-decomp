@@ -57,8 +57,6 @@ void screen_update_frame(void);
 char *crt_strchr(const char *text, int c);
 void sprite_load_names(void);
 int sprite_draw(NewwinsWindow *window,WinHandler *handler);
-int newwins_add_item(NewwinsWindow *window,WinHandler *handler);
-void newwins_mark_overlapped(void *window,unsigned flags,void *rect,int all);
 NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
 NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
 unsigned char sound_is_playing(void *sample);
@@ -67,10 +65,6 @@ void *sounds_play_sprite_sound(char *data,int length,char *name);
 char *sound_name(void *sample);
 int awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
 void cpputils_set_palette(void *colors,int count,int first,char fade);
-void sprite_free_path(Sprite *sprite);
-void sprite_update_object(Sprite *sprite);
-void sprite_run_script(Sprite *sprite);
-void sprite_set_animation(Sprite *sprite,int animation);
 extern int *g_sprite_lst;                  /**< DOS 0x20fa04 the file SPRITE.LST: the count, then the names */
 extern int g_sprite_name_count;            /**< DOS 0x20fa08 */
 extern char **g_sprite_name_table;         /**< DOS 0x20fa0c */
@@ -147,7 +141,7 @@ Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->mouth_x = 0;
   sprite->mouth_y = 0;
   sprite->script_flags = 0;
-  newwins_set_layer(sprite,0);
+  sprite->set_layer(0);
   sprite->object = 0;
   sprite->scale = 0;
   sprite->sound = 0;
@@ -179,7 +173,7 @@ Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
       sprite->cursor = (char *)data;
     }
     start = sprite->cursor;
-    sprite_run_script(sprite);
+    sprite->run_script();
     sprite->cursor = start;
     sprite->state = SPRITE_SHOWN;
   }
@@ -195,59 +189,59 @@ Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
   handler.event = WIN_DRAW;
   handler.arg = (long)sprite;
   handler.callback = sprite_draw;
-  newwins_add_item(sprite,&handler);
+  sprite->add_item(&handler);
   return sprite;
 }
 
 /** @brief Gives a sprite the data of a .SPR file in memory.
  *  @note DOS VA 0x23f6b, 186 bytes. */
-void sprite_set_file(Sprite *sprite,char *file)
+void Sprite::set_file(char *file)
 {
   int *data;
 
-  sprite->file = file;
-  data = (int *)sprite->file;
+  this->file = file;
+  data = (int *)this->file;
   if (*data != 'SPRT') {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   *data++;
   data += 2;
-  sprite->animations = 0;
-  sprite->animation_count = 0;
+  this->animations = 0;
+  this->animation_count = 0;
   if (*data == 'LIST') {
     data += 2;
-    sprite->animation_count = *data++;
-    sprite->animations = data;
-    sprite->cursor = (char *)(data + sprite->animation_count);
+    this->animation_count = *data++;
+    this->animations = data;
+    this->cursor = (char *)(data + this->animation_count);
   }
   else {
-    sprite->cursor = (char *)data;
+    this->cursor = (char *)data;
   }
 }
 
 /** @brief Gives a sprite the file, animations and place in the script of another.
  *  @note DOS VA 0x24025, 107 bytes. */
-void sprite_share_file(Sprite *sprite,Sprite *other)
+void Sprite::share_file(Sprite *other)
 {
-  sprite->file = other->file;
-  sprite->file_end = other->file_end;
-  sprite->animations = other->animations;
-  sprite->animation_count = other->animation_count;
-  sprite->animation = other->animation;
-  sprite->cursor = other->cursor;
+  this->file = other->file;
+  this->file_end = other->file_end;
+  this->animations = other->animations;
+  this->animation_count = other->animation_count;
+  this->animation = other->animation;
+  this->cursor = other->cursor;
 }
 
 /** @brief Hides a sprite and stops its sound.
  *  @note Mac TrekGame.ppc: 0x193aa8. DOS VA 0x24090, 98 bytes. */
-void sprite_hide(Sprite *sprite)
+void Sprite::hide_sprite()
 {
-  sprite->state &= ~SPRITE_SHOWN;
-  newwins_mark_overlapped(sprite,4,&sprite->rect.left,1);
-  sprite->flags |= 0x228;
-  if (sprite->sound != 0) {
-    sound_stop((DosSample *)sprite->sound);
+  this->state &= ~SPRITE_SHOWN;
+  this->mark_overlapped(4,&this->rect,1);
+  this->flags |= 0x228;
+  if (this->sound != 0) {
+    sound_stop((DosSample *)this->sound);
   }
-  sprite->animation = -1;
+  this->animation = -1;
 }
 
 /** @brief Destroys a sprite: takes it off the list, frees its path, sound, file and cache.
@@ -258,7 +252,7 @@ Sprite *sprite_destroy(Sprite *sprite,int)
   Sprite **link;
 
   found = 0;
-  sprite_free_path(sprite);
+  sprite->free_path();
   g_sprite_update_deferred = 1;
   for (link = &g_sprite_head; *link != 0; link = &(*link)->next_sprite) {
     if (*link == sprite) {
@@ -287,83 +281,83 @@ Sprite *sprite_destroy(Sprite *sprite,int)
 
 /** @brief Puts a sprite with its feet at (x, y), in the middle of the screen when either is not positive.
  *  @note [asm] DOS VA 0x2421e, 628 bytes. */
-void sprite_place(Sprite *sprite,int x,int y,int)
+void Sprite::place_at(int x,int y,int)
 {
   if (x <= 0 || y <= 0) {
     x = 0x140;
     y = 0xf0;
   }
-  if (sprite->state & SPRITE_SPEAKING) {
-    sprite->speech_x = x + SPRITE_SCALE(sprite, sprite->offset_x);
-    sprite->speech_y = y + SPRITE_SCALE(sprite, sprite->offset_y);
+  if (this->state & SPRITE_SPEAKING) {
+    this->speech_x = x + SPRITE_SCALE(this, this->offset_x);
+    this->speech_y = y + SPRITE_SCALE(this, this->offset_y);
   }
   else {
-    sprite->x = x + SPRITE_SCALE(sprite, sprite->offset_x);
-    sprite->y = y + SPRITE_SCALE(sprite, sprite->offset_y);
+    this->x = x + SPRITE_SCALE(this, this->offset_x);
+    this->y = y + SPRITE_SCALE(this, this->offset_y);
   }
-  if (sprite->state & SPRITE_IS_SCALED) {
-    sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
-    sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-    newwins_set_layer(sprite,-(sprite->y + sprite->offset_y));
+  if (this->state & SPRITE_IS_SCALED) {
+    this->width = SPRITE_SCALE(this, this->image_width);
+    this->height = SPRITE_SCALE(this, this->image_height);
+    this->set_layer(-(this->y + this->offset_y));
   }
-  sprite->inner.left = sprite->x - sprite->width / 2;
-  sprite->inner.top = sprite->y - sprite->height;
-  sprite->inner.right = sprite->inner.left + sprite->width - 1;
-  sprite->inner.bottom = sprite->y - 1;
-  sprite->rect = sprite->inner;
-  sprite->flags |= 0x1c;
+  this->inner.left = this->x - this->width / 2;
+  this->inner.top = this->y - this->height;
+  this->inner.right = this->inner.left + this->width - 1;
+  this->inner.bottom = this->y - 1;
+  this->rect = this->inner;
+  this->flags |= 0x1c;
 }
 
 /** @brief Starts another animation of a sprite, unless it is already running.
  *  @note [asm] DOS VA 0x24492, 695 bytes. */
-void sprite_set_animation(Sprite *sprite,int animation)
+void Sprite::set_animation(int animation)
 {
-  sprite->frame = 0;
-  if (animation >= 0 && animation < sprite->animation_count && sprite->animations[animation] != 0) {
-    if (sprite->animation != animation) {
-      sprite->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
-      if (sprite->state & SPRITE_SPEAKING) {
-        sprite->speech_x -= SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->speech_y -= SPRITE_SCALE(sprite, sprite->offset_y);
-        sprite->x -= SPRITE_SCALE(sprite, sprite->mark_offset_x);
-        sprite->y -= SPRITE_SCALE(sprite, sprite->mark_offset_y);
+  this->frame = 0;
+  if (animation >= 0 && animation < this->animation_count && this->animations[animation] != 0) {
+    if (this->animation != animation) {
+      this->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
+      if (this->state & SPRITE_SPEAKING) {
+        this->speech_x -= SPRITE_SCALE(this, this->offset_x);
+        this->speech_y -= SPRITE_SCALE(this, this->offset_y);
+        this->x -= SPRITE_SCALE(this, this->mark_offset_x);
+        this->y -= SPRITE_SCALE(this, this->mark_offset_y);
       }
       else {
-        sprite->x -= SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->y -= SPRITE_SCALE(sprite, sprite->offset_y);
+        this->x -= SPRITE_SCALE(this, this->offset_x);
+        this->y -= SPRITE_SCALE(this, this->offset_y);
       }
-      sprite->offset_x = 0;
-      sprite->offset_y = 0;
-      if (sprite->state & SPRITE_SHOWN) {
-        sprite->flags |= 0x1c;
+      this->offset_x = 0;
+      this->offset_y = 0;
+      if (this->state & SPRITE_SHOWN) {
+        this->flags |= 0x1c;
       }
-      sprite->animation = animation;
-      sprite->cursor = (char *)sprite->animations - 0xc + sprite->animations[animation];
-      sprite_update_object(sprite);
+      this->animation = animation;
+      this->cursor = (char *)this->animations - 0xc + this->animations[animation];
+      this->update_object();
     }
   }
 }
 
 /** @brief Sets the scale of a sprite in 256ths; anything not between 1 and 255 is full size.
  *  @note [asm] DOS VA 0x24749, 192 bytes. */
-void sprite_set_scale(Sprite *sprite,int scale)
+void Sprite::set_scale(int scale)
 {
   if (scale > 0 && scale < 256) {
-    sprite->scale = scale;
-    sprite->state |= SPRITE_IS_SCALED;
+    this->scale = scale;
+    this->state |= SPRITE_IS_SCALED;
   }
   else {
-    sprite->state &= ~SPRITE_IS_SCALED;
+    this->state &= ~SPRITE_IS_SCALED;
   }
-  sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
-  sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
+  this->width = SPRITE_SCALE(this, this->image_width);
+  this->height = SPRITE_SCALE(this, this->image_height);
 }
 
 /** @brief Copies what a sprite looks like to a picture, by drawing it on an empty rectangle and restoring the screen.
  *  @param picture  short width, height, then the pixels
  *  @param saved    set to the sprite's saved background
  *  @note [asm] DOS VA 0x24809, 684 bytes. */
-void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **saved)
+void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
 {
   byte *pixels;
   int size;
@@ -372,85 +366,85 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
   int height;
 
   out = picture;
-  out[0] = sprite_get_width(sprite);
-  out[1] = sprite_get_height(sprite);
-  if (sprite->saved == 0) {
-    sprite->flags |= 0x10;
+  out[0] = this->get_width();
+  out[1] = this->get_height();
+  if (this->saved == 0) {
+    this->flags |= 0x10;
     newwins_run_window_events(&g_main_window,RUN_ONCE_B);
   }
-  *saved = sprite->saved;
-  width = sprite->saved->width - 1;
-  height = sprite->saved->height - 1;
+  *saved = this->saved;
+  width = this->saved->width - 1;
+  height = this->saved->height - 1;
   if (width <= 0) {
     width = 1;
   }
   if (height <= 0) {
     height = 1;
   }
-  cpputils_fill_rect(sprite->saved->left,sprite->saved->top,sprite->saved->left + width,sprite->saved->top + height,0xd);
-  if ((sprite->state & SPRITE_FIXED_IMAGE) == 0) {
-    if (sprite->state & SPRITE_IS_SCALED) {
-      size = sprite->image_width * sprite->image_height + 4;
+  cpputils_fill_rect(this->saved->left,this->saved->top,this->saved->left + width,this->saved->top + height,0xd);
+  if ((this->state & SPRITE_FIXED_IMAGE) == 0) {
+    if (this->state & SPRITE_IS_SCALED) {
+      size = this->image_width * this->image_height + 4;
       pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
-      image_unpack(sprite->image_width,sprite->image_height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,pixels);
-      screen_draw_scaled(sprite->saved->left,sprite->saved->top,pixels,size,sprite->scale,0,0);
+      image_unpack(this->image_width,this->image_height,this->state & SPRITE_SPEAKING ? this->mark_image : this->image,pixels);
+      screen_draw_scaled(this->saved->left,this->saved->top,pixels,size,this->scale,0,0);
       mem_free((int)pixels,"..\\lib\\sprite.cpp",0x177);
     }
     else {
-      screen_draw_packed(sprite->saved->left,sprite->saved->top,sprite->saved->width,sprite->saved->height,
-                     sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image);
+      screen_draw_packed(this->saved->left,this->saved->top,this->saved->width,this->saved->height,
+                     this->state & SPRITE_SPEAKING ? this->mark_image : this->image);
     }
-    screen_grab_rect(sprite->saved->left,sprite->saved->top,sprite->width,sprite->height,picture + 2,0);
+    screen_grab_rect(this->saved->left,this->saved->top,this->width,this->height,picture + 2,0);
   }
-  screen_draw_image(sprite->saved->left,sprite->saved->top,&sprite->saved->width);
-  sprite->flags |= 0xc;
+  screen_draw_image(this->saved->left,this->saved->top,&this->saved->width);
+  this->flags |= 0xc;
 }
 
 /** @brief Has a sprite show a given image (short width, height, then pixels) instead of its animation; 0 to go back to that.
  *  @note DOS VA 0x24ab5, 189 bytes. */
-void sprite_set_image(Sprite *sprite,short *image)
+void Sprite::set_image(short *image)
 {
   int animation;
   short *size;
 
   if (image != 0) {
     size = image;
-    sprite->image = (byte *)image;
-    sprite->width = size[0];
-    sprite->height = size[1];
-    *(long *)&sprite->image_width = *(long *)&sprite->width;
-    sprite->state |= SPRITE_FIXED_IMAGE | SPRITE_STOPPED;
+    this->image = (byte *)image;
+    this->width = size[0];
+    this->height = size[1];
+    *(long *)&this->image_width = *(long *)&this->width;
+    this->state |= SPRITE_FIXED_IMAGE | SPRITE_STOPPED;
   }
   else {
-    sprite->image = 0;
-    sprite->width = 0;
-    sprite->height = 0;
-    sprite->image_width = 0;
-    sprite->image_height = 0;
-    sprite->state &= ~(SPRITE_FIXED_IMAGE | SPRITE_STOPPED | SPRITE_WAITING);
-    animation = sprite->animation;
-    sprite->animation = -1;
-    sprite_set_animation(sprite,animation);
+    this->image = 0;
+    this->width = 0;
+    this->height = 0;
+    this->image_width = 0;
+    this->image_height = 0;
+    this->state &= ~(SPRITE_FIXED_IMAGE | SPRITE_STOPPED | SPRITE_WAITING);
+    animation = this->animation;
+    this->animation = -1;
+    this->set_animation(animation);
   }
-  sprite->flags |= 0xc;
+  this->flags |= 0xc;
 }
 
 /** @brief Has a sprite walk along the given points, from its place to the first.
  *  @param perspective  nonzero: take the scale at each point from the screen's regions
  *  @note [asm] DOS VA 0x24b72, 546 bytes. */
-void sprite_set_path(Sprite *sprite,int count,SpriteWaypoint *points,int perspective)
+void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
 {
   int i;
   SpritePath *path;
 
-  if (sprite->path != 0) {
-    util_free(sprite->path->waypoints);
-    util_free(sprite->path);
+  if (this->path != 0) {
+    util_free(this->path->waypoints);
+    util_free(this->path);
   }
-  sprite->path = (SpritePath *)util_alloc_zeroed(0x20,"..\\lib\\sprite.cpp",0x1ae);
-  path = sprite->path;
-  path->x = sprite->x - SPRITE_SCALE(sprite, sprite->offset_x);
-  path->y = sprite->y - SPRITE_SCALE(sprite, sprite->offset_y);
+  this->path = (SpritePath *)util_alloc_zeroed(0x20,"..\\lib\\sprite.cpp",0x1ae);
+  path = this->path;
+  path->x = this->x - SPRITE_SCALE(this, this->offset_x);
+  path->y = this->y - SPRITE_SCALE(this, this->offset_y);
   path->waypoints = (SpriteWaypoint *)util_alloc_zeroed_b(size_t(count * sizeof(SpriteWaypoint)),"..\\lib\\sprite.cpp",0x1b3);
   memcpy(path->waypoints,points,count * sizeof(SpriteWaypoint));
   path->next_waypoint = 1;
@@ -465,30 +459,30 @@ void sprite_set_path(Sprite *sprite,int count,SpriteWaypoint *points,int perspec
         path->waypoints[i].scale = scale;
       }
       else {
-        path->waypoints[i].scale = sprite->scale;
+        path->waypoints[i].scale = this->scale;
       }
     }
   }
-  sprite_set_animation(sprite,path->animation_group * 12 + path->waypoints[1].direction);
+  this->set_animation(path->animation_group * 12 + path->waypoints[1].direction);
 }
 
 /** @brief Ends a sprite's walk.
  *  @note DOS 0x24d94 [asm], Mac 0x19450c [dec]. */
-void sprite_free_path(Sprite *sprite)
+void Sprite::free_path()
 {
-  if (sprite->path != 0) {
-    util_free(sprite->path->waypoints);
-    util_free(sprite->path);
-    sprite->path = 0;
+  if (this->path != 0) {
+    util_free(this->path->waypoints);
+    util_free(this->path);
+    this->path = 0;
   }
 }
 
 /** @brief Sets the function that is called when a sprite has walked its path.
  *  @note DOS VA 0x24de3, 47 bytes. */
-void sprite_set_path_callback(Sprite *sprite,int data,void (*on_complete)(Object *))
+void Sprite::set_path_callback(int data,void (*on_complete)(Object *))
 {
-  sprite->path->on_complete = on_complete;
-  sprite->path->callback_data = data;
+  this->path->on_complete = on_complete;
+  this->path->callback_data = data;
 }
 
 /** @brief The file name of sprite number id: its name of SPRITE.LST and .SPR, .SPC (kind 1) or .SPT (kind 2).
@@ -532,20 +526,20 @@ void sprite_free_sounds(void)
 
 /** @brief Gives the object of a sprite its position and size.
  *  @note DOS VA 0x24f2f, 250 bytes. */
-void sprite_update_object(Sprite *sprite)
+void Sprite::update_object()
 {
   Object *object;
 
-  object = sprite->object;
+  object = this->object;
   if (object != 0) {
-    object->x = sprite->x - SPRITE_SCALE(sprite, sprite->offset_x);
-    object->y = sprite->y - SPRITE_SCALE(sprite, sprite->offset_y);
+    object->x = this->x - SPRITE_SCALE(this, this->offset_x);
+    object->y = this->y - SPRITE_SCALE(this, this->offset_y);
     if (object->universeX == -1) {
       if (object->width != -1) {
-        object->width = sprite->width;
+        object->width = this->width;
       }
       if (object->height != -1) {
-        object->height = sprite->height;
+        object->height = this->height;
       }
     }
   }
@@ -557,53 +551,53 @@ void sprite_update_object(Sprite *sprite)
  *  goes to another animation and LIST has their offsets; DIGI, SNDF, PLAY, SNDW and SILE handle its sound; RGBP sets the palette;
  *  SETF and UNSE change script_flags, STAT, MASK and BSON how the background is kept, OBJS and SETI the object.
  *  @note DOS VA 0x25029 [asm], 4470 bytes (Ghidra split its switch cases into sprite_25105..sprite_26198). */
-void sprite_run_script(Sprite *sprite)
+void Sprite::run_script()
 {
   SpritePath *path;
   SpriteBlock *block;
   int length;
   char *cursor;
 
-  path = sprite->path;
-  cursor = sprite->cursor;
+  path = this->path;
+  cursor = this->cursor;
   while (1) {
     if (path != 0) {
-      path->x = sprite->x - SPRITE_SCALE(sprite, sprite->offset_x);
-      path->y = sprite->y - SPRITE_SCALE(sprite, sprite->offset_y);
+      path->x = this->x - SPRITE_SCALE(this, this->offset_x);
+      path->y = this->y - SPRITE_SCALE(this, this->offset_y);
     }
     block = (SpriteBlock *)cursor;
     length = block->length;
     switch (block->type) {
     case 'EXIT':
     case 'PAUS':
-      sprite->state |= SPRITE_STOPPED;
-      sprite->cursor = cursor;
+      this->state |= SPRITE_STOPPED;
+      this->cursor = cursor;
       return;
     case 'TIME':
-      sprite->wake_time = (block->data[0] >> 4) + g_game_clock;
-      sprite->state |= SPRITE_WAITING;
+      this->wake_time = (block->data[0] >> 4) + g_game_clock;
+      this->state |= SPRITE_WAITING;
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       return;
     case 'OBJS':
       {
-        Object *object = sprite->object;
+        Object *object = this->object;
         if (object != 0) {
           object->state = block->data[0];
         }
       }
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       return;
     case 'SETI':
       {
-        Object *object = sprite->object;
+        Object *object = this->object;
         if (object != 0) {
           object->anim = *(signed char *)block->data;
         }
       }
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       return;
     case 'UNSE':
       if (block->data[0] > 0x21) {
@@ -614,10 +608,10 @@ void sprite_run_script(Sprite *sprite)
       else {
         switch (block->data[0]) {
         case 0x20:
-          sprite->flags &= ~0x200;
+          this->flags &= ~0x200;
           break;
         default:
-          sprite->script_flags &= ~(1 << block->data[0]);
+          this->script_flags &= ~(1 << block->data[0]);
           break;
         }
       }
@@ -632,88 +626,88 @@ void sprite_run_script(Sprite *sprite)
       else {
         switch (block->data[0]) {
         case 0x20:
-          sprite->flags |= 0x200;
+          this->flags |= 0x200;
           break;
         default:
-          sprite->script_flags |= 1 << block->data[0];
+          this->script_flags |= 1 << block->data[0];
           break;
         }
       }
       cursor += length;
       break;
     case 'MPOS':
-      sprite->mouth_x = block->data[0];
-      sprite->mouth_y = block->data[1];
+      this->mouth_x = block->data[0];
+      this->mouth_y = block->data[1];
       cursor += length;
       break;
     case 'RAND':
-      sprite->wake_time = block->data[1] >> 4;
-      sprite->wake_time += (crt_rand() >> 4) % (block->data[0] >> 4) + g_game_clock;
-      sprite->state |= SPRITE_WAITING;
+      this->wake_time = block->data[1] >> 4;
+      this->wake_time += (crt_rand() >> 4) % (block->data[0] >> 4) + g_game_clock;
+      this->state |= SPRITE_WAITING;
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       return;
     case 'STAT':
-      sprite->flags &= ~WIN_SAVES_BACKGROUND;
+      this->flags &= ~WIN_SAVES_BACKGROUND;
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       break;
     case 'MASK':
-      sprite->flags |= 0x400;
-      sprite->flags &= ~WIN_SAVES_BACKGROUND;
+      this->flags |= 0x400;
+      this->flags &= ~WIN_SAVES_BACKGROUND;
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       break;
     case 'BSON':
-      sprite->flags |= WIN_SAVES_BACKGROUND;
-      sprite->flags &= ~0x400;
+      this->flags |= WIN_SAVES_BACKGROUND;
+      this->flags &= ~0x400;
       cursor += length;
-      sprite->cursor = cursor;
+      this->cursor = cursor;
       break;
     case 'SCOM':
-      if (sprite->mark_image != 0) {
-        sprite->speech_width = block->data[0];
-        sprite->speech_height = block->data[1];
-        if ((sprite->state & SPRITE_SPEAKING) == 0) {
-          *(long *)&sprite->speech_x = *(long *)&sprite->x;
+      if (this->mark_image != 0) {
+        this->speech_width = block->data[0];
+        this->speech_height = block->data[1];
+        if ((this->state & SPRITE_SPEAKING) == 0) {
+          *(long *)&this->speech_x = *(long *)&this->x;
         }
-        *(WindowRect *)&sprite->x = *(WindowRect *)&sprite->mark_x;
-        sprite->x += SPRITE_SCALE(sprite, sprite->mark_offset_x);
-        sprite->y += SPRITE_SCALE(sprite, sprite->mark_offset_y);
-        *(long *)&sprite->image_width = *(long *)&sprite->mark_image_width;
-        if (sprite->state & SPRITE_IS_SCALED) {
-          sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
-          sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
+        *(WindowRect *)&this->x = *(WindowRect *)&this->mark_x;
+        this->x += SPRITE_SCALE(this, this->mark_offset_x);
+        this->y += SPRITE_SCALE(this, this->mark_offset_y);
+        *(long *)&this->image_width = *(long *)&this->mark_image_width;
+        if (this->state & SPRITE_IS_SCALED) {
+          this->width = SPRITE_SCALE(this, this->image_width);
+          this->height = SPRITE_SCALE(this, this->image_height);
         }
         else {
-          sprite->width = sprite->image_width;
-          sprite->height = sprite->image_height;
+          this->width = this->image_width;
+          this->height = this->image_height;
         }
         if (path != 0) {
-          *(long *)&path->width = *(long *)&sprite->width;
+          *(long *)&path->width = *(long *)&this->width;
         }
-        sprite->state |= SPRITE_SPEAKING;
-        sprite->flags |= WIN_REDRAW;
-        newwins_mark_overlapped(sprite,4,&sprite->rect.left,0);
-        if (sprite->saved != 0) {
-          if (sprite->saved->width != sprite->mark_image_width || sprite->saved->height != sprite->mark_image_height ||
-              sprite->saved->left != sprite->mark_x || sprite->saved->top != sprite->mark_y) {
-            sprite->flags |= 0x18;
+        this->state |= SPRITE_SPEAKING;
+        this->flags |= WIN_REDRAW;
+        this->mark_overlapped(4,&this->rect,0);
+        if (this->saved != 0) {
+          if (this->saved->width != this->mark_image_width || this->saved->height != this->mark_image_height ||
+              this->saved->left != this->mark_x || this->saved->top != this->mark_y) {
+            this->flags |= 0x18;
           }
           else {
-            sprite->state |= SPRITE_SPEECH_ONLY;
+            this->state |= SPRITE_SPEECH_ONLY;
           }
         }
         else {
-          sprite->state |= SPRITE_SPEECH_ONLY;
+          this->state |= SPRITE_SPEECH_ONLY;
         }
-        sprite->frame += 1;
-        sprite->image = (byte *)&block->data[2];
+        this->frame += 1;
+        this->image = (byte *)&block->data[2];
         cursor += length;
         if (*(long *)cursor == 'COMP' || *(long *)cursor == 'SCOM') {
-          sprite->wake_time = g_game_clock;
-          sprite->state |= SPRITE_WAITING;
-          sprite->cursor = cursor;
+          this->wake_time = g_game_clock;
+          this->state |= SPRITE_WAITING;
+          this->cursor = cursor;
           return;
         }
       }
@@ -722,120 +716,120 @@ void sprite_run_script(Sprite *sprite)
       }
       break;
     case 'COMP':
-      sprite->state &= ~SPRITE_SPEAKING;
-      sprite->image_width = block->data[0];
-      sprite->image_height = block->data[1];
-      if (sprite->state & SPRITE_IS_SCALED) {
-        sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
-        sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
+      this->state &= ~SPRITE_SPEAKING;
+      this->image_width = block->data[0];
+      this->image_height = block->data[1];
+      if (this->state & SPRITE_IS_SCALED) {
+        this->width = SPRITE_SCALE(this, this->image_width);
+        this->height = SPRITE_SCALE(this, this->image_height);
       }
       else {
-        sprite->width = sprite->image_width;
-        sprite->height = sprite->image_height;
+        this->width = this->image_width;
+        this->height = this->image_height;
       }
       if (path != 0) {
-        path->width = sprite->width;
-        path->height = sprite->height;
+        path->width = this->width;
+        path->height = this->height;
       }
-      if (sprite->saved != 0) {
-        sprite->flags |= WIN_REDRAW;
-        if (sprite->saved->width != sprite->width || sprite->saved->height != sprite->height || sprite->saved->left != sprite->x ||
-            sprite->saved->top != sprite->y) {
-          sprite->flags |= 0x18;
+      if (this->saved != 0) {
+        this->flags |= WIN_REDRAW;
+        if (this->saved->width != this->width || this->saved->height != this->height || this->saved->left != this->x ||
+            this->saved->top != this->y) {
+          this->flags |= 0x18;
         }
       }
       else {
-        sprite->flags |= 0x14;
+        this->flags |= 0x14;
       }
-      sprite->frame += 1;
-      sprite->image = (byte *)&block->data[2];
+      this->frame += 1;
+      this->image = (byte *)&block->data[2];
       cursor += length;
-      sprite_update_object(sprite);
+      this->update_object();
       if (*(long *)cursor == 'COMP' || *(long *)cursor == 'SCOM') {
-        sprite->wake_time = g_game_clock;
-        sprite->state |= SPRITE_WAITING;
-        sprite->cursor = cursor;
+        this->wake_time = g_game_clock;
+        this->state |= SPRITE_WAITING;
+        this->cursor = cursor;
         return;
       }
       break;
     case 'MARK':
-      sprite->mark_image = sprite->image;
-      *(WindowRect *)&sprite->mark_x = *(WindowRect *)&sprite->x;
-      sprite->mark_x -= SPRITE_SCALE(sprite, sprite->offset_x);
-      sprite->mark_y -= SPRITE_SCALE(sprite, sprite->offset_y);
-      *(long *)&sprite->mark_offset_x = *(long *)&sprite->offset_x;
-      *(long *)&sprite->mark_image_width = *(long *)&sprite->image_width;
+      this->mark_image = this->image;
+      *(WindowRect *)&this->mark_x = *(WindowRect *)&this->x;
+      this->mark_x -= SPRITE_SCALE(this, this->offset_x);
+      this->mark_y -= SPRITE_SCALE(this, this->offset_y);
+      *(long *)&this->mark_offset_x = *(long *)&this->offset_x;
+      *(long *)&this->mark_image_width = *(long *)&this->image_width;
       cursor += length;
       break;
     case 'JUMP':
-      if (sprite->animations[block->data[0]] != 0) {
-        cursor = (char *)sprite->animations - 0xc + sprite->animations[block->data[0]];
-        sprite->animation = block->data[0];
+      if (this->animations[block->data[0]] != 0) {
+        cursor = (char *)this->animations - 0xc + this->animations[block->data[0]];
+        this->animation = block->data[0];
       }
       else {
         cursor += length;
       }
-      if (sprite->state & SPRITE_SPEAKING) {
-        sprite->speech_x -= SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->speech_y -= SPRITE_SCALE(sprite, sprite->offset_y);
+      if (this->state & SPRITE_SPEAKING) {
+        this->speech_x -= SPRITE_SCALE(this, this->offset_x);
+        this->speech_y -= SPRITE_SCALE(this, this->offset_y);
       }
       else {
-        sprite->x -= SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->y -= SPRITE_SCALE(sprite, sprite->offset_y);
+        this->x -= SPRITE_SCALE(this, this->offset_x);
+        this->y -= SPRITE_SCALE(this, this->offset_y);
       }
-      if (sprite->offset_x || sprite->offset_y) {
-        sprite->flags |= 0x1c;
+      if (this->offset_x || this->offset_y) {
+        this->flags |= 0x1c;
       }
-      sprite->frame = 0;
-      sprite->offset_x = 0;
-      sprite->offset_y = 0;
+      this->frame = 0;
+      this->offset_x = 0;
+      this->offset_y = 0;
       break;
     case 'DIGI':
-      if (sprite->sound != 0) {
-        sound_free_sample((DosSample *)sprite->sound);
+      if (this->sound != 0) {
+        sound_free_sample((DosSample *)this->sound);
       }
       if (g_admin_sprite == 0) {
-        sprite->sound = sounds_play_sprite_sound(cursor + 8,length - 8,sprite->file_end != 0 ? sprite->file_end : "hack");
+        this->sound = sounds_play_sprite_sound(cursor + 8,length - 8,this->file_end != 0 ? this->file_end : "hack");
       }
       else {
-        sprite->sound = 0;
+        this->sound = 0;
       }
       cursor += length;
       break;
     case 'SNDF':
-      if (sprite->sound != 0) {
-        if (crt_strcmp((const char *)(&block->data[2]),sound_name(sprite->sound)) != 0) {
-          sound_free_sample((DosSample *)sprite->sound);
-          sprite->sound = 0;
+      if (this->sound != 0) {
+        if (crt_strcmp((const char *)(&block->data[2]),sound_name(this->sound)) != 0) {
+          sound_free_sample((DosSample *)this->sound);
+          this->sound = 0;
         }
       }
       if (g_admin_sprite == 0) {
-        if (sprite->sound == 0) {
-          sprite->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * 0x7fff) / 100);
+        if (this->sound == 0) {
+          this->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * 0x7fff) / 100);
         }
         else {
-          sound_stop((DosSample *)sprite->sound);
-          sound_play((DosSample *)sprite->sound,sound_get_volume());
+          sound_stop((DosSample *)this->sound);
+          sound_play((DosSample *)this->sound,sound_get_volume());
         }
       }
       else {
-        if (sprite->sound != 0) {
-          sound_free_sample((DosSample *)sprite->sound);
+        if (this->sound != 0) {
+          sound_free_sample((DosSample *)this->sound);
         }
-        sprite->sound = 0;
+        this->sound = 0;
       }
       cursor += length;
       break;
     case 'PLAY':
-      if (sprite->sound != 0) {
-        sound_play((DosSample *)sprite->sound,sound_get_volume());
+      if (this->sound != 0) {
+        sound_play((DosSample *)this->sound,sound_get_volume());
       }
       cursor += length;
       break;
     case 'SILE':
-      if (sprite->sound != 0) {
-        sound_free_sample((DosSample *)sprite->sound);
-        sprite->sound = 0;
+      if (this->sound != 0) {
+        sound_free_sample((DosSample *)this->sound);
+        this->sound = 0;
       }
       cursor += length;
       break;
@@ -844,66 +838,66 @@ void sprite_run_script(Sprite *sprite)
       cursor += length;
       break;
     case 'SNDW':
-      if (sound_is_playing(sprite->sound)) {
-        sprite->wake_time = g_game_clock + 0x12;
-        sprite->state |= SPRITE_WAITING;
+      if (sound_is_playing(this->sound)) {
+        this->wake_time = g_game_clock + 0x12;
+        this->state |= SPRITE_WAITING;
         return;
       }
       cursor += length;
       break;
     case 'LIST':
-      sprite->animation_count = block->data[0];
-      sprite->animations = (int *)&block->data[1];
-      sprite->animation = -1;
-      sprite->frame = 0;
-      sprite->cursor = (char *)block + sprite->animation_count * 4 + 0xc;
-      cursor += (sprite->animation_count + 3) * 4;
+      this->animation_count = block->data[0];
+      this->animations = (int *)&block->data[1];
+      this->animation = -1;
+      this->frame = 0;
+      this->cursor = (char *)block + this->animation_count * 4 + 0xc;
+      cursor += (this->animation_count + 3) * 4;
       break;
     case 'POSN':
-      if (sprite->state & SPRITE_SPEAKING) {
-        if (sprite->speech_x != block->data[0] || sprite->speech_y != block->data[1]) {
-          sprite->flags |= 0x1c;
+      if (this->state & SPRITE_SPEAKING) {
+        if (this->speech_x != block->data[0] || this->speech_y != block->data[1]) {
+          this->flags |= 0x1c;
         }
-        sprite->speech_x = block->data[0];
-        sprite->speech_y = block->data[1];
+        this->speech_x = block->data[0];
+        this->speech_y = block->data[1];
       }
       else {
-        if (sprite->x != block->data[0] || sprite->y != block->data[1]) {
-          sprite->flags |= 0x1c;
+        if (this->x != block->data[0] || this->y != block->data[1]) {
+          this->flags |= 0x1c;
         }
-        sprite->x = block->data[0];
-        sprite->y = block->data[1];
+        this->x = block->data[0];
+        this->y = block->data[1];
       }
       cursor += length;
       break;
     case 'RPOS':
-      sprite->offset_x = block->data[0];
-      sprite->offset_y = block->data[1];
-      if (sprite->state & SPRITE_SPEAKING) {
-        sprite->speech_x += SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->speech_y += SPRITE_SCALE(sprite, sprite->offset_y);
+      this->offset_x = block->data[0];
+      this->offset_y = block->data[1];
+      if (this->state & SPRITE_SPEAKING) {
+        this->speech_x += SPRITE_SCALE(this, this->offset_x);
+        this->speech_y += SPRITE_SCALE(this, this->offset_y);
       }
       else {
-        sprite->x += SPRITE_SCALE(sprite, sprite->offset_x);
-        sprite->y += SPRITE_SCALE(sprite, sprite->offset_y);
+        this->x += SPRITE_SCALE(this, this->offset_x);
+        this->y += SPRITE_SCALE(this, this->offset_y);
       }
-      sprite->flags |= 0x1c;
+      this->flags |= 0x1c;
       cursor += length;
       break;
     case 'MOVE':
       {
-        int x = (block->data[0] * sprite->scale + 0x80) / 0x100;
-        int y = (block->data[1] * sprite->scale + 0x80) / 0x100;
-        if (sprite->state & SPRITE_SPEAKING) {
-          sprite->speech_x = x;
-          sprite->speech_y = y;
+        int x = (block->data[0] * this->scale + 0x80) / 0x100;
+        int y = (block->data[1] * this->scale + 0x80) / 0x100;
+        if (this->state & SPRITE_SPEAKING) {
+          this->speech_x = x;
+          this->speech_y = y;
         }
         else {
-          sprite->x = x;
-          sprite->y = y;
+          this->x = x;
+          this->y = y;
         }
       }
-      sprite->flags |= 0x1c;
+      this->flags |= 0x1c;
       cursor += length;
       break;
     default:
@@ -915,54 +909,54 @@ void sprite_run_script(Sprite *sprite)
 
 /** @brief Runs a sprite's script to the next stop.
  *  @note DOS VA 0x2619f, 29 bytes. */
-void sprite_step(Sprite *sprite)
+void Sprite::step_script()
 {
-  sprite_run_script(sprite);
+  this->run_script();
 }
 
 /** @brief Unpacks an image into the sprite's cache, unless it is there already or is packed in the way that is drawn directly.
  *  @param always  nonzero: also unpack those, and images over 64 KB
  *  @note [asm] DOS VA 0x261bc, 412 bytes. */
-void sprite_cache_image(Sprite *sprite,byte *image,int always)
+void Sprite::cache_image(byte *image,int always)
 {
   SpriteCache *cache;
   signed char *type;
   int size;
 
   type = (signed char *)image;
-  if (image != sprite->cached_image) {
+  if (image != this->cached_image) {
     if (*type != 0xd) if (always == 0) {
-      if (sprite->cache != 0) {
-        mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0x3da);
+      if (this->cache != 0) {
+        mem_free((int)this->cache,"..\\lib\\sprite.cpp",0x3da);
       }
-      sprite->cache = 0;
-      sprite->cached_image = 0;
+      this->cache = 0;
+      this->cached_image = 0;
       return;
     }
     {
-      size = sprite->image_width * sprite->image_height + 0xf;
-      cache = sprite->cache;
+      size = this->image_width * this->image_height + 0xf;
+      cache = this->cache;
       if (cache == 0 || cache->capacity < size) {
         if (size > 0x10000) if (always == 0) {
           if (cache != 0) {
             mem_free((int)cache,"..\\lib\\sprite.cpp",0x3e9);
-            sprite->cache = 0;
-            sprite->cached_image = 0;
+            this->cache = 0;
+            this->cached_image = 0;
           }
           return;
         }
         if (cache != 0) {
           mem_free((int)cache,"..\\lib\\sprite.cpp",0x3f1);
         }
-        sprite->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
-        cache = sprite->cache;
+        this->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
+        cache = this->cache;
         cache->capacity = size;
       }
-      cache->width = sprite->image_width;
-      cache->height = sprite->image_height;
-      image_unpack(sprite->image_width,sprite->image_height,image,&cache->width);
-      sprite->cache = cache;
-      sprite->cached_image = image;
+      cache->width = this->image_width;
+      cache->height = this->image_height;
+      image_unpack(this->image_width,this->image_height,image,&cache->width);
+      this->cache = cache;
+      this->cached_image = image;
     }
   }
 }
@@ -1006,12 +1000,12 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
         if (sprite->state & SPRITE_IS_SCALED) {
           size = sprite->image_width * sprite->image_height + 4;
           if (size > 8) {
-            sprite_cache_image(sprite,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,1);
+            sprite->cache_image(sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,1);
             screen_draw_scaled(left,top,&sprite->cache->width,size,sprite->scale,0,0);
           }
         }
         else {
-          sprite_cache_image(sprite,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,0);
+          sprite->cache_image(sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,0);
           if (sprite->cache != 0) {
             screen_draw_transparent(left,top,&sprite->cache->width);
           }
@@ -1085,16 +1079,16 @@ void sprite_update_all(void * /* table */, int mode)
         if (sprite->state & SPRITE_WAITING) {
           if ((int)g_game_clock >= sprite->wake_time) {
             sprite->state &= ~SPRITE_WAITING;
-            sprite_run_script(sprite);
+            sprite->run_script();
           }
         }
         else {
-          sprite_run_script(sprite);
+          sprite->run_script();
         }
       }
     }
     else {
-      sprite_run_script(sprite);
+      sprite->run_script();
       sprite->flags |= 4;
     }
     if ((path != 0 && (sprite->width && sprite->height)) &&
@@ -1103,20 +1097,20 @@ void sprite_update_all(void * /* table */, int mode)
       case 0: {
         Object *object = sprite->object;
         if (object != 0 && (object->id < 0x10 || (object->flags.packed & 0x8000))) {
-          sprite_set_animation(sprite, 0x4e);
+          sprite->set_animation(0x4e);
         }
         break;
       }
       case 4:
         break;
       case 3:
-        if (sprite_get_animation(sprite) >= 0xc) {
+        if (sprite->get_animation() >= 0xc) {
           sprite = sprite->next_sprite;
           continue;
         }
         // An idle sprite also uses the animation for its pending waypoint.
       case 2:
-        sprite_set_animation(sprite, path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction);
+        sprite->set_animation(path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction);
         sprite = sprite->next_sprite;
         continue;
       default:
@@ -1126,7 +1120,7 @@ void sprite_update_all(void * /* table */, int mode)
 
           difference_x = abs(path->waypoints[path->next_waypoint].x - path->x);
           difference_y = abs(path->waypoints[path->next_waypoint].y - path->y);
-          speed_divisor = (int)sprite_get_scale(sprite) < 0x96 ? 8 : 10;
+          speed_divisor = (int)sprite->get_scale() < 0x96 ? 8 : 10;
           if (difference_x >= difference_y) {
             if (difference_x == 0) {
               step_y = 0;
@@ -1217,7 +1211,7 @@ void sprite_update_all(void * /* table */, int mode)
           }
           sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
           sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-          newwins_set_layer(sprite,-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
+          sprite->set_layer(-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
           if (path->x - (sprite->width / 2) < 0 ||
               (sprite->width / 2) + path->x >= g_screen_width ||
               path->y - sprite->height < 0) {
@@ -1228,7 +1222,7 @@ void sprite_update_all(void * /* table */, int mode)
             }
           }
           if (sprite->saved != 0) {
-            newwins_mark_overlapped(sprite, 2, &sprite->rect.left, 0);
+            sprite->mark_overlapped(2, &sprite->rect, 0);
             screen_mark_dirty (sprite->inner.left,sprite->inner.top, sprite->inner.right,sprite->inner.bottom);
           }
           if (0 < path->next_waypoint) {
@@ -1237,15 +1231,15 @@ void sprite_update_all(void * /* table */, int mode)
           sprite->last_x = sprite->object->x;
           sprite->last_y = sprite->object->y;
           if (mode == 6) if (sprite->object != 0 && object_find_action_square(sprite->region)) {
-            sprite_set_animation(sprite,0x4e);
+            sprite->set_animation(0x4e);
             break;
           }
           {
             sprite->x = SPRITE_SCALE(sprite, sprite->offset_x) + path->x;
             sprite->y = SPRITE_SCALE(sprite, sprite->offset_y) + path->y;
-            sprite_update_object(sprite);
+            sprite->update_object();
             if (sprite->object != 0) {
-              newwins_sprite_get_object(sprite)->region = -1;
+              sprite->get_object()->region = -1;
             }
             if (sprite->x - (sprite->width / 2) < 0) {
               sprite->x =
@@ -1255,16 +1249,16 @@ void sprite_update_all(void * /* table */, int mode)
               sprite->y = sprite->height;
             }
             if ((path->y == path->waypoints[path->next_waypoint].y) && (path->x == path->waypoints[path->next_waypoint].x)) {
-              newwins_sprite_show(sprite);
+              sprite->show_sprite();
               path->next_waypoint++;
               if (path->next_waypoint >= path->waypoint_count) {
                 if (mode == 6) {
                   path->next_waypoint--;
-                  sprite_set_animation(sprite,0x4e);
+                  sprite->set_animation(0x4e);
                 }
                 else {
                   void (*on_complete)(Object *) = path->on_complete;
-                  sprite_free_path(sprite);
+                  sprite->free_path();
                   int previous_screen = g_vmstate->screen;
                   if (on_complete != 0) {
                     on_complete(sprite->object);
@@ -1276,13 +1270,13 @@ void sprite_update_all(void * /* table */, int mode)
               else {
                 int pending_frames = sprite->frame;
                 int animation = path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction;
-                if (sprite_get_animation(sprite) != animation) {
-                  sprite_set_animation(sprite, animation);
+                if (sprite->get_animation() != animation) {
+                  sprite->set_animation(animation);
                   do {
                     pending_frames += -1;
                     if (pending_frames <= 0)
                       break;
-                    sprite_run_script(sprite);
+                    sprite->run_script();
                   } while (true);
                 }
               }
@@ -1330,7 +1324,7 @@ void sprite_wait_animation(void *unused,Sprite *sprite)
 {
   
   while( true ) {
-    if ((sprite_get_flags((Sprite *)sprite) & 4) != 0) break;
+    if ((((Sprite *)sprite)->get_flags() & 4) != 0) break;
     newwins_run_window_events(&g_main_window,RUN_ONCE_SPRITES_6);
     screen_update_frame();
   }
@@ -1339,30 +1333,30 @@ void sprite_wait_animation(void *unused,Sprite *sprite)
 
 /** @brief The number of a sprite's animation.
  *  @note DOS VA 0x275d0, 34 bytes. */
-int sprite_get_animation(Sprite *sprite)
+int Sprite::get_animation()
 {
-  return sprite->animation;
+  return this->animation;
 }
 
 /** @brief The scale of a sprite in 256ths.
  *  @note DOS VA 0x275f4, 34 bytes. */
-int sprite_get_scale(Sprite *sprite)
+int Sprite::get_scale()
 {
-  return sprite->scale;
+  return this->scale;
 }
 
 /** @brief The height of a sprite on the screen.
  *  @note DOS VA 0x27618, 34 bytes. */
-int sprite_get_height(Sprite *sprite)
+int Sprite::get_height()
 {
-  return sprite->height;
+  return this->height;
 }
 
 /** @brief The width of a sprite on the screen.
  *  @note DOS VA 0x2763c, 34 bytes. */
-int sprite_get_width(Sprite *sprite)
+int Sprite::get_width()
 {
-  return sprite->width;
+  return this->width;
 }
 
 void dbgmenu_tools_start_frame_grabs(void)

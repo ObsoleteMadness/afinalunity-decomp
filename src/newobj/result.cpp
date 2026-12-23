@@ -9,6 +9,8 @@
 #include "codes.h"
 #include "platform.h"
 #include "choice_window.h"
+#include "computer.h"
+#include "newwins.h"
 #include "diff.h"
 #include "energize.h"
 #include "lists.h"
@@ -36,7 +38,6 @@ void util_free(void *data);
 
 void regions_enable(int region);
 void regions_disable(int region);
-void sprite_set_path(void *sprite, int count, PathStep *steps, int perspective);
 void movie_play_by_id(int movie);
 void cpputils_show_palette();
 void cpputils_clear_screen(int color);
@@ -47,9 +48,6 @@ void bridge_wait_ticks(int index);
 class SHIPUNIT;
 void damage_modify_system(SHIPUNIT *ship, int system, int command);
 void gl_reset_all_damage();
-void computer_record_indexed_reading(void *computer, int index);
-void computer_hide_indexed_entry(void *computer, int index);
-void computer_show_indexed_entry(void *computer, int index);
 int speeches_announce_hail();
 void talk_parse_reference(char *talk, short *conversation, short *situation);
 void converse_apply_change_act(int world, int conversation, int response, int state, int action);
@@ -57,7 +55,7 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
 
 extern char g_movies_enabled;    /**< DOS 0x18955b */
 extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
-extern void *g_computer_screen;         /**< DOS 0x2107d8 */
+extern Computer *g_computer_screen;         /**< DOS 0x2107d8 */
 extern int g_hail_target_id; /**< DOS 0x21157c */
 extern short g_hail_conversation;   /**< DOS 0x211580 */
 extern short g_hail_situation;   /**< DOS 0x211582 */
@@ -68,34 +66,21 @@ extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */
 #define RESULT_TRACE(name, result) trace(">   " name " result -- order: %d,%d\n", (result)->counter4, (result)->counter2)
 
 /* object.cpp, diff.cpp, awayteam.cpp */
-void object_rebuild_presence(Object *object);
-void object_queue_op(Object *object, int operation);
 void object_talk_fallback(int who, Object *object);
 void talk_dispatch_line(int world, Object *my, int who, char *text, int voice_group, int voice_subgroup, int voice_id);
 int diff_find_screen(int object_id);
 void diff_remove_screen(int object_id);
-void diff_record_screen_move(Object *object, int screen);
 void awayteam_inventory_add(int id);
 void awayteam_inventory_remove(int id);
 void awayteam_current_person_set(int next);
 void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
-void sprite_set_scale(void *sprite, int region);
-void sprite_place(void *sprite, int x, int y, int unused);
-void sprite_hide(void *sprite);
-void sprite_set_animation(void *sprite, int anim);
-void sprite_free_path(void *sprite);
-int sprite_get_animation(void *sprite);
 void screen_update_frame();
-int sprite_get_flags(Sprite *sprite);
 class Sprite;
-void newwins_sprite_show(Sprite *sprite);
 class NewwinsWindow;
-void newwins_set_layer(NewwinsWindow *sprite, int depth);
 void astro_set_ship_place(int position);
 void bridge_refresh_viewscreen_ship();
 
-void awayteam_walk_to(Object *member, short *position, int on_arrival);
 void awayteam_set_combadge_state(int hidden, int can_call_ship);
 void awaycurs_set_hint_timer(int advice, int timer);
 void sounds_fade(int channel, int mode);
@@ -185,9 +170,6 @@ int result_run_list(CTX *ctx, void *results)
 /** A sprite of sprite.cpp: only its destructor is called here. */
 
 struct Object;
-Object *newwins_sprite_get_object(Sprite *sprite);
-void object_phaser_hit(Object *object, int direction, int damage);
-void object_fire_phaser(Object *my, Object *target);
 void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);
 
 /** The original's fatal-error idiom: logs the message, the file and line, and ends the game. */
@@ -197,16 +179,6 @@ void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int 
     sttng_fatal_error(0, message, config_error_exit_code())
 
 /* Defined below. */
-void result_move_object(Object *object, int stand);
-void result_reaction_beam(Object *object);
-void result_alter_get_object(Object *object);
-void result_alter_drop_object(Object *object);
-void result_alter_activate(Object *object);
-void result_alter_deactivate(Object *object);
-void result_alter_walk_unsupported(Object *object);
-void result_stop_walking(Object *object);
-void result_alter_stun(Object *object);
-void result_alter_unstun(Object *object);
 
 /** A point in the galaxy. */
 struct Point3 {
@@ -255,11 +227,11 @@ int result_alter(CTX *ctx, AlterR *result)
                     short region;
 
                     awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &region);
-                    sprite_set_scale(object->sprite, region);
+                    object->sprite->set_scale(region);
                 } else {
                     object->region = -1;
                 }
-                sprite_place(object->sprite, result->x, result->y, 0);
+                object->sprite->place_at(result->x, result->y, 0);
             } else if (object->spriteKind == 0) {
                 trace("window move attempted");
             }
@@ -267,7 +239,7 @@ int result_alter(CTX *ctx, AlterR *result)
     }
     if (result->z != -1) {
         if (object->sprite != 0) {
-            newwins_set_layer(object->sprite, -result->z);
+            object->sprite->set_layer(-result->z);
         }
         object->layer = result->z;
     }
@@ -295,31 +267,31 @@ int result_alter(CTX *ctx, AlterR *result)
     }
     if (result->flags.fields.bits) {
         if (IS_SET(result->flags.packed, ALTER_GET)) {
-            result_alter_get_object(object);
+            object->alter_get();
         }
         if (IS_SET(result->flags.packed, ALTER_DROP)) {
-            result_alter_drop_object(object);
+            object->alter_drop();
         }
         if (IS_SET(result->flags.packed, ALTER_ACTIVATE)) {
-            result_alter_activate(object);
+            object->alter_activate();
         }
         if (IS_SET(result->flags.packed, ALTER_DEACTIVATE)) {
-            result_alter_deactivate(object);
+            object->alter_deactivate();
         }
         if (IS_SET(result->flags.packed, ALTER_USE_SELECTED)) {
             object_perform_action(ctx->my, 5, g_vmstate->selected->id, -1, -1, -1);
         }
         if (IS_SET(result->flags.packed, ALTER_STOP_WALKING)) {
-            result_stop_walking(object);
+            object->stop_walking();
         }
         if (IS_SET(result->flags.packed, ALTER_WALK)) {
-            result_alter_walk_unsupported(object);
+            object->alter_walk_unsupported();
         }
         if (IS_SET(result->flags.packed, ALTER_STUN)) {
-            result_alter_stun(object);
+            object->alter_stun();
         }
         if (IS_SET(result->flags.packed, ALTER_UNSTUN)) {
-            result_alter_unstun(object);
+            object->alter_unstun();
         }
     }
     if (result->voice_id != -1) {
@@ -364,25 +336,25 @@ int result_alter(CTX *ctx, AlterR *result)
             if (object->sprite != 0) {
                 if (object->spriteKind == 1) {
                     if (anim < 0) {
-                        sprite_hide(object->sprite);
+                        object->sprite->hide_sprite();
                     } else {
                         short width;
                         short height;
 
                         width = object->width;
                         height = object->height;
-                        newwins_sprite_show(object->sprite);
-                        sprite_set_animation(object->sprite, anim);
+                        object->sprite->show_sprite();
+                        object->sprite->set_animation(anim);
                         object->width = width;
                         object->height = height;
                         if (result->anim != anim) {
                             do {
                                 ((QuestionWindow *)&g_main_window)->run(9);
                                 screen_update_frame();
-                                if (sprite_get_flags(object->sprite) & 4) {
+                                if (object->sprite->get_flags() & 4) {
                                     break;
                                 }
-                            } while (sprite_get_animation(object->sprite) == anim && (sprite_get_flags(object->sprite) & 4) == 0);
+                            } while (object->sprite->get_animation() == anim && (object->sprite->get_flags() & 4) == 0);
                         }
                     }
                 } else {
@@ -472,7 +444,7 @@ int result_alter(CTX *ctx, AlterR *result)
 int result_reaction(CTX *ctx, ReactR *result)
 {
     Object *object;
-    void *sprites[8];
+    Sprite *sprites[8];
     ListNode *node;
     unsigned i;
     Object *target;
@@ -489,7 +461,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         if (object != 0) {
             if (object->sprite == 0) {
                 object->screen = g_vmstate->screen;
-                object_rebuild_presence(object);
+                object->rebuild_presence();
             }
             if (object->spriteKind == 1) {
                 count = 1;
@@ -546,7 +518,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         index = (rand() >> 8) % members;
         count = 1;
         sprites[0] = sprites[index];
-        newwins_sprite_get_object((Sprite *)sprites[0])->dirty |= OBJ_DIRTY_CORE;
+        sprites[0]->get_object()->dirty |= OBJ_DIRTY_CORE;
         break;
     }
     default:
@@ -559,18 +531,18 @@ int result_reaction(CTX *ctx, ReactR *result)
     }
     if (result->damage_amount) {
         for (i = 0; i < count; i++) {
-            target = newwins_sprite_get_object((Sprite *)sprites[i]);
+            target = sprites[i]->get_object();
             if (result->damage_amount != 0x7f) {
                 if (result->effect) {
-                    object_fire_phaser(ctx->my, target);
+                    ctx->my->fire_phaser(target);
                 }
-                object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, result->damage_amount);
+                target->phaser_hit(target->sprite->get_animation() % 12, result->damage_amount);
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    result_reaction_beam(target);
+                    target->reaction_beam();
                 }
             } else if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                 target->phaser->health = target->phaser->stun_health + 1;
-                result_move_object(target, 1);
+                target->move_with_result(1);
                 target->state = 1;
             }
         }
@@ -585,7 +557,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
                     for (i = 0; i < count; i++) {
                         if (result->dest_world == 0) {
-                            object = newwins_sprite_get_object((Sprite *)sprites[i]);
+                            object = sprites[i]->get_object();
                             g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
                             g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
                             g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
@@ -595,7 +567,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 object->screen = 0xff;
                                 object->region = 0xfe;
                             }
-                            delete (Sprite *)sprites[i];
+                            delete sprites[i];
                         }
                     }
                     if (result->target_type == REACT_AWAY_TEAM) {
@@ -615,53 +587,53 @@ int result_reaction(CTX *ctx, ReactR *result)
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
                             awaycurs_entrance_position(result->dest_screen, result->dest_entrance, i, &x, &y);
-                            sprite_place(sprites[i], x, y, 0);
+                            sprites[i]->place_at(x, y, 0);
                         } else {
                             x = 0x140;
                             y = 0xf0;
                         }
-                        sprite_hide(sprites[i]);
-                        object = newwins_sprite_get_object((Sprite *)sprites[i]);
+                        sprites[i]->hide_sprite();
+                        object = sprites[i]->get_object();
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             object->x = x;
                             object->y = y;
                             if (object->id < 0x10) {
-                                result_reaction_beam(object);
+                                object->reaction_beam();
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
                                     diff_remove_screen(object->id);
                                 }
-                                diff_record_screen_move(object, result->dest_screen);
+                                object->diff_record_screen_move(result->dest_screen);
                             }
-                            sprite_hide(object->sprite);
+                            object->sprite->hide_sprite();
                         }
                     }
                 } else {
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
                             awaycurs_entrance_position(g_vmstate->screen, result->dest_entrance, i, &x, &y);
-                            sprite_place(sprites[i], x, y, 0);
+                            sprites[i]->place_at(x, y, 0);
                         }
-                        object = newwins_sprite_get_object((Sprite *)sprites[i]);
+                        object = sprites[i]->get_object();
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
                                 awaycurs_depth_scale_at(2, x, y, &object->region, (short *)&region);
                             }
                             if (object->walkType == 1) {
-                                sprite_set_scale(object->sprite, region);
+                                object->sprite->set_scale(region);
                             }
                             if (object->id < 0x10) {
-                                result_move_object(object, 0);
+                                object->move_with_result(0);
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
                                     diff_remove_screen(object->id);
                                 }
-                                diff_record_screen_move(object, result->dest_screen);
+                                object->diff_record_screen_move(result->dest_screen);
                             }
                             if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
-                                result_reaction_beam(object);
+                                object->reaction_beam();
                             }
                         }
                     }
@@ -675,26 +647,26 @@ int result_reaction(CTX *ctx, ReactR *result)
             int moved_region;
 
             for (i = 0; i < count; i++) {
-                sprite_place(sprites[i], result->dest_x, result->dest_y, 0);
-                moved = newwins_sprite_get_object((Sprite *)sprites[i]);
+                sprites[i]->place_at(result->dest_x, result->dest_y, 0);
+                moved = sprites[i]->get_object();
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
                     awaycurs_depth_scale_at(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
                     if (moved->walkType == 1) {
-                        sprite_set_scale(moved->sprite, moved_region);
+                        moved->sprite->set_scale(moved_region);
                     }
                     moved->screen = g_vmstate->screen;
                     if (moved->id < 0x10) {
-                        result_move_object(moved, 0);
+                        moved->move_with_result(0);
                     } else {
                         if (diff_find_screen(moved->id) != -1) {
                             diff_remove_screen(moved->id);
                         }
-                        diff_record_screen_move(moved, g_vmstate->screen);
+                        moved->diff_record_screen_move(g_vmstate->screen);
                     }
                     if (moved->phaser != 0 && moved->phaser->health <= moved->phaser->stun_health) {
-                        result_reaction_beam(moved);
+                        moved->reaction_beam();
                     }
                 }
             }
@@ -704,32 +676,32 @@ int result_reaction(CTX *ctx, ReactR *result)
         }
         case REACT_STUN:
             for (i = 0; i < count; i++) {
-                target = newwins_sprite_get_object((Sprite *)sprites[i]);
+                target = sprites[i]->get_object();
                 trace("Stun object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->health > target->phaser->stun_health) {
                     if (result->effect) {
-                        object_fire_phaser(ctx->my, target);
+                        ctx->my->fire_phaser(target);
                     }
-                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12,
+                    target->phaser_hit(target->sprite->get_animation() % 12,
                                       target->phaser->health - target->phaser->stun_health + 1);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    result_reaction_beam(target);
+                    target->reaction_beam();
                 }
             }
             break;
         case REACT_KILL:
             for (i = 0; i < count; i++) {
-                target = newwins_sprite_get_object((Sprite *)sprites[i]);
+                target = sprites[i]->get_object();
                 trace("Kill object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->health) {
                     if (result->effect) {
-                        object_fire_phaser(ctx->my, target);
+                        ctx->my->fire_phaser(target);
                     }
-                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, target->phaser->health);
+                    target->phaser_hit(target->sprite->get_animation() % 12, target->phaser->health);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    result_reaction_beam(target);
+                    target->reaction_beam();
                 }
             }
             break;
@@ -795,7 +767,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 Object *lead;
                 ListNode *node;
                 Object *member;
-                short position[2];
+                Point16 position;
                 int deadline;
                 int now;
 
@@ -803,9 +775,9 @@ int result_screen(CTX *ctx, ScreenR *result)
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member != lead) {
-                        position[0] = lead->x;
-                        position[1] = lead->y;
-                        awayteam_walk_to(member, position, 0);
+                        position.x = lead->x;
+                        position.y = lead->y;
+                        member->walk_to(&position, 0);
                     }
                 }
                 deadline = g_game_clock + 0x61;
@@ -815,7 +787,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member->sprite != 0) {
-                        sprite_free_path(member->sprite);
+                        member->sprite->free_path();
                     }
                 }
             }
@@ -935,7 +907,7 @@ int result_path(CTX *ctx, PathR *result)
             steps++;
         }
         if (ctx->my->sprite != 0 && ctx->my->spriteKind == 1) {
-            sprite_set_path(ctx->my->sprite, steps, result->steps, 0);
+            ctx->my->sprite->set_path(steps, (SpriteWaypoint *)result->steps, 0);
         }
     }
     if (result->stop_here) {
@@ -980,7 +952,7 @@ int result_general(CTX *ctx, GeneralR *result)
         trace(">      Misc result: type is %d, index is %d.\n", type, index);
         switch (type) {
         case GENERAL_SHOW_ENTRY:
-            computer_show_indexed_entry(g_computer_screen, index);
+            g_computer_screen->show_indexed_entry(index);
             break;
         case GENERAL_END_GAME:
             g_ending_requested = 1;
@@ -999,10 +971,10 @@ int result_general(CTX *ctx, GeneralR *result)
             gl_reset_all_damage();
             break;
         case GENERAL_RECORD_READING:
-            computer_record_indexed_reading(g_computer_screen, index);
+            g_computer_screen->record_indexed_reading(index);
             break;
         case GENERAL_HIDE_ENTRY:
-            computer_hide_indexed_entry(g_computer_screen, index);
+            g_computer_screen->hide_indexed_entry(index);
             break;
         default:
             trace(">      Unknown Misc result: type is %d, index is %d.\n", type, index);
@@ -1252,183 +1224,183 @@ void result_free_entry_list(void *entries)
 
 /** @brief ALTER flag 8: the object goes into the inventory.
  *  @note [asm] DOS 0xa5193. */
-void result_alter_get_object(Object *object)
+void Object::alter_get()
 {
-    if ((object->flags.packed & 0x40) == 0) {
-        if (diff_find_screen(object->id) != -1) {
-            diff_remove_screen(object->id);
+    if ((this->flags.packed & 0x40) == 0) {
+        if (diff_find_screen(this->id) != -1) {
+            diff_remove_screen(this->id);
         }
-        object->screen = 0xff;
-        awayteam_inventory_add(object->id);
-        object->flags.fields.low |= 0x20;
-        object->flags.fields.low |= 0x40;
-        g_vmstate->lists[L_INVENTORY] = lists_push_front(g_vmstate->lists[L_INVENTORY], object);
-        trace("Got object %x\n", object->id);
-        object_rebuild_presence(object);
+        this->screen = 0xff;
+        awayteam_inventory_add(this->id);
+        this->flags.fields.low |= 0x20;
+        this->flags.fields.low |= 0x40;
+        g_vmstate->lists[L_INVENTORY] = lists_push_front(g_vmstate->lists[L_INVENTORY], this);
+        trace("Got object %x\n", this->id);
+        this->rebuild_presence();
     }
 }
 
 /** @brief ALTER flag 4: the object leaves the inventory onto the current screen.
  *  @note [asm] DOS 0xa5235. */
-void result_alter_drop_object(Object *object)
+void Object::alter_drop()
 {
-    if ((object->id >> 8 & 0xff) != g_vmstate->screen) {
-        diff_record_screen_move(object, g_vmstate->screen);
-    } else if (diff_find_screen(object->id) != -1) {
-        diff_remove_screen(object->id);
+    if ((this->id >> 8 & 0xff) != g_vmstate->screen) {
+        this->diff_record_screen_move(g_vmstate->screen);
+    } else if (diff_find_screen(this->id) != -1) {
+        diff_remove_screen(this->id);
     }
-    object->screen = g_vmstate->screen;
-    object->flags.fields.low &= 0xbf;
-    awayteam_inventory_remove(object->id);
-    g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
-    object_rebuild_presence(object);
-    trace("Object %x is Dropped\n", object->id);
+    this->screen = g_vmstate->screen;
+    this->flags.fields.low &= 0xbf;
+    awayteam_inventory_remove(this->id);
+    g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], this);
+    this->rebuild_presence();
+    trace("Object %x is Dropped\n", this->id);
 }
 
 /** @brief Puts a crew member back on their feet in the away team (after a stun wears off or a beam).
  *  @note [asm] DOS 0xa52f8. With `stand` set the sprite plays the get-up animation first. */
-void result_move_object(Object *object, int stand)
+void Object::move_with_result(int stand)
 {
-    if (object->id < 0x10) {
+    if (this->id < 0x10) {
         if (stand) {
-            sprite_set_animation(object->sprite, sprite_get_animation(object->sprite) < 0x42 ? 0x39 : 0x3a);
-            object->anim = 0x4e;
-            object->phaser->stunned = 0;
+            this->sprite->set_animation(this->sprite->get_animation() < 0x42 ? 0x39 : 0x3a);
+            this->anim = 0x4e;
+            this->phaser->stunned = 0;
         }
-        if (lists_find_node(g_vmstate->stunnedCrew, object) != 0) {
-            g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
+        if (lists_find_node(g_vmstate->stunnedCrew, this) != 0) {
+            g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, this);
         }
-        if (lists_find_node(g_vmstate->awayTeam, object) == 0) {
-            g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
+        if (lists_find_node(g_vmstate->awayTeam, this) == 0) {
+            g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, this);
         }
-        if (diff_find_screen(object->id) != -1) {
-            diff_remove_screen(object->id);
+        if (diff_find_screen(this->id) != -1) {
+            diff_remove_screen(this->id);
         }
-        object->diff_record_phaser();
-        object->dirty |= OBJ_DIRTY_CORE;
-        object->record_diffs();
+        this->diff_record_phaser();
+        this->dirty |= OBJ_DIRTY_CORE;
+        this->record_diffs();
     }
 }
 
 /** @brief A crew member falls stunned: leaves the away team for the stunned crew.
  *  @note [asm] DOS 0xa5415. */
-void result_reaction_beam(Object *object)
+void Object::reaction_beam()
 {
-    if (object->id < 0x10) {
-        if (lists_find_node(g_vmstate->stunnedCrew, object) == 0) {
-            g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, object);
+    if (this->id < 0x10) {
+        if (lists_find_node(g_vmstate->stunnedCrew, this) == 0) {
+            g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, this);
         }
-        if (lists_find_node(g_vmstate->awayTeam, object) != 0) {
-            g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
+        if (lists_find_node(g_vmstate->awayTeam, this) != 0) {
+            g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, this);
         }
-        if (object->sprite != 0 && object->spriteKind == 1) {
-            object_queue_op(object, 2);
-            sprite_free_path(object->sprite);
+        if (this->sprite != 0 && this->spriteKind == 1) {
+            this->queue_op(2);
+            this->sprite->free_path();
         }
-        if (diff_find_screen(object->id) != -1) {
-            diff_remove_screen(object->id);
+        if (diff_find_screen(this->id) != -1) {
+            diff_remove_screen(this->id);
         }
-        diff_record_screen_move(object, object->screen);
-        if (object->id == g_vmstate->selectedId) {
+        this->diff_record_screen_move(this->screen);
+        if (this->id == g_vmstate->selectedId) {
             awayteam_current_person_set(1);
         }
-        object->diff_record_phaser();
-        object->dirty |= OBJ_DIRTY_CORE;
-        object->record_diffs();
+        this->diff_record_phaser();
+        this->dirty |= OBJ_DIRTY_CORE;
+        this->record_diffs();
     }
 }
 
 /** @brief ALTER flag 0x100: activates the object.
  *  @note [asm] DOS 0xa5546. */
-void result_alter_activate(Object *object)
+void Object::alter_activate()
 {
-    object->flags.fields.low |= 0x20;
-    object_rebuild_presence(object);
-    trace("Object %x is Activated\n", object->id);
+    this->flags.fields.low |= 0x20;
+    this->rebuild_presence();
+    trace("Object %x is Activated\n", this->id);
 }
 
 /** @brief ALTER flag 0x80: deactivates the object and takes it off the timed, action and ship-inventory lists.
  *  @note [asm] DOS 0xa557d. */
-void result_alter_deactivate(Object *object)
+void Object::alter_deactivate()
 {
     bool held;
 
-    held = (object->flags.packed & 0x40) != 0;
-    object->flags.fields.low &= 0xdf;
-    object->flags.fields.low &= 0xbf;
-    if (lists_find_node(g_vmstate->lists[L_TIMED], object) != 0) {
-        g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], object);
+    held = (this->flags.packed & 0x40) != 0;
+    this->flags.fields.low &= 0xdf;
+    this->flags.fields.low &= 0xbf;
+    if (lists_find_node(g_vmstate->lists[L_TIMED], this) != 0) {
+        g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], object) != 0) {
-        g_vmstate->lists[L_ACTION_SQUARES] = lists_remove(g_vmstate->lists[L_ACTION_SQUARES], object);
+    if (lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], this) != 0) {
+        g_vmstate->lists[L_ACTION_SQUARES] = lists_remove(g_vmstate->lists[L_ACTION_SQUARES], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], object) != 0) {
-        g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], object);
+    if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], this) != 0) {
+        g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], this);
     }
-    trace("Object %x is Deactivated\n", object->id);
+    trace("Object %x is Deactivated\n", this->id);
     if (held) {
-        awayteam_inventory_remove(object->id);
+        awayteam_inventory_remove(this->id);
     }
-    object_rebuild_presence(object);
+    this->rebuild_presence();
 }
 
 /** @brief ALTER flag 2: not supported in the original.
  *  @note [asm] DOS 0xa56a3. */
-void result_alter_walk_unsupported(Object *object)
+void Object::alter_walk_unsupported()
 {
     trace("Walk Object not supported yet\n");
 }
 
 /** @brief ALTER flag 0x40: stops the object's walk.
  *  @note [asm] DOS 0xa56c2. */
-void result_stop_walking(Object *object)
+void Object::stop_walking()
 {
-    if (object->sprite != 0 && object->spriteKind == 1) {
-        object_queue_op(object, 2);
-        sprite_free_path(object->sprite);
+    if (this->sprite != 0 && this->spriteKind == 1) {
+        this->queue_op(2);
+        this->sprite->free_path();
     }
 }
 
 /** @brief ALTER flag 0x20: stuns the object (a crew member stays in the away team).
  *  @note [asm] DOS 0xa570c. */
-void result_alter_stun(Object *object)
+void Object::alter_stun()
 {
-    if (object->id < 0x10) {
-        if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], object) != 0) {
-            if (lists_find_node(g_vmstate->awayTeam, object) == 0) {
-                g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
+    if (this->id < 0x10) {
+        if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this) != 0) {
+            if (lists_find_node(g_vmstate->awayTeam, this) == 0) {
+                g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, this);
             }
         }
     } else {
-        object->flags.fields.high |= 0x80;
-        object_rebuild_presence(object);
+        this->flags.fields.high |= 0x80;
+        this->rebuild_presence();
     }
-    g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
+    g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], this);
 }
 
 /** @brief ALTER flag 0x10: ends the object's stun.
  *  @note [asm] DOS 0xa57ad. */
-void result_alter_unstun(Object *object)
+void Object::alter_unstun()
 {
-    object->flags.fields.high &= 0x7f;
-    if (lists_find_node(g_vmstate->awayTeam, object) != 0 || lists_find_node(g_vmstate->lists[L_STUNNED], object) != 0
-        || lists_find_node(g_vmstate->stunnedCrew, object) != 0) {
-        if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], object) == 0) {
-            g_vmstate->lists[L_ORIGINAL_TEAM] = lists_append(g_vmstate->lists[L_ORIGINAL_TEAM], object);
+    this->flags.fields.high &= 0x7f;
+    if (lists_find_node(g_vmstate->awayTeam, this) != 0 || lists_find_node(g_vmstate->lists[L_STUNNED], this) != 0
+        || lists_find_node(g_vmstate->stunnedCrew, this) != 0) {
+        if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this) == 0) {
+            g_vmstate->lists[L_ORIGINAL_TEAM] = lists_append(g_vmstate->lists[L_ORIGINAL_TEAM], this);
         }
     }
-    if (object->id < 0x10) {
-        g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
+    if (this->id < 0x10) {
+        g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, this);
     } else {
-        object_rebuild_presence(object);
+        this->rebuild_presence();
     }
 }
 
 /** @brief Queues an object to beam (the list at WorldObj +0xb0); a single beam is not supported.
  *  @note [asm] DOS 0xa5883. No caller in the DOS build. */
-void result_queue_beam(Object *object, short all)
+void Object::queue_beam(short all)
 {
-    g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, object);
+    g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, this);
     if (!all) {
         trace("Beam Single not supported yet\n");
     } else if (all < 0) {

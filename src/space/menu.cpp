@@ -574,7 +574,7 @@ void exit_engage_command(int cmd)
     g_combat_state->player->autopilot = 0;
     if (g_menu_engage_pending == 0) {
       if (g_combat_state->player->tactics != 0) {
-        tactics_reset(g_combat_state->player->tactics);
+        g_combat_state->player->tactics->reset_script();
       }
     }
     g_combat_state->player->steering.axis[0] = 0.0f;
@@ -593,7 +593,7 @@ void exit_engage_command(int cmd)
     g_combat_state->player->autopilot = 1;
     if (g_menu_engage_pending == 0) {
       if (g_combat_state->player->tactics != 0) {
-        tactics_reset(g_combat_state->player->tactics);
+        g_combat_state->player->tactics->reset_script();
       }
     }
     break;
@@ -603,7 +603,7 @@ void exit_engage_command(int cmd)
   case ENGAGE_UNLOCK:
     if (*(char *)&g_tactic_unlocked != '\0') {
       if (g_alert_level == ALERT_SHIELDS_UP) {
-        tactics_delegate(g_combat_state->player->tactics);
+        g_combat_state->player->tactics->delegate_control();
       }
     }
     g_menu_engage_pending = 0;

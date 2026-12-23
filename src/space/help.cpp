@@ -289,8 +289,8 @@ void help_draw_screen(void)
   Sprite *background;
 
   background = new ("..\\space\\help.cpp",0x214) Sprite("final.spr",0);
-  sprite_place(background,0x140,0x1a2,0x29a);
-  newwins_sprite_show(background);
+  background->place_at(0x140,0x1a2,0x29a);
+  background->show_sprite();
   newwins_run_window_events(&g_main_window,RUN_ONCE);
   screen_mark_dirty(0,0,0x27f,0x1df);
   delete background;

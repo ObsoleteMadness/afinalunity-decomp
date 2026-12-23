@@ -135,7 +135,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = tricord_draw_phaser_beam;
-  newwins_add_item(window,&item);
+  window->add_item(&item);
   return window;
 }
 
@@ -432,18 +432,18 @@ ushort * screen_point_init(ushort *self)
 
 /** @brief Returns the sprite's y on the screen.
  *  @note DOS VA 0x42e9c, 34 bytes. */
-int sprite_get_y(Sprite *sprite)
+int Sprite::get_sprite_y()
 
 {
-  return sprite->y;
+  return this->y;
 }
 
 /** @brief Returns the sprite's x on the screen.
  *  @note DOS VA 0x42ec0, 34 bytes. */
-int sprite_get_x(Sprite *sprite)
+int Sprite::get_sprite_x()
 
 {
-  return sprite->x;
+  return this->x;
 }
 
 /** @brief Compiler-generated static initialiser of the astro map module's global objects.

@@ -15,6 +15,8 @@
 #include "results.h"
 #include "sprite.h"
 #include "trace.h"
+#include "screen_point.h"
+#include "newwins.h"
 #include "game_window.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,8 +28,6 @@ void sttng_fatal_error(int code, char *message, int unused);
 
 /** 1 when any of `bits` is set in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_SET(value, bits) (((value) & (bits)) ? 1 : 0)
-void sprite_free_path(void *sprite);
-void sprite_set_animation(void *sprite, int anim);
 
 /** Logs a fatal error and stops the game, as each of object.cpp's checks does. */
 #define object_fatal(message, line)                                                \
@@ -36,7 +36,6 @@ void sprite_set_animation(void *sprite, int anim);
     sttng_fatal_error(0, message, config_error_exit_code())
 
 /* ---- what this file needs from the rest of the engine ---- */
-void  object_queue_op(Object *o, int op);              /**< 0xaa4bf */
 void  result_free_entry_list(void *entries);           /**< 0xa50f3 */
 void  mem_free(void *p, const char *file, int line);/**< 0x27714 */
 
@@ -81,16 +80,9 @@ struct GalaxyMove {
 
 extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
-char object_test_flag(Object *object, dword mask);
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
-void sprite_set_scale(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
-void sprite_place(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
-void sprite_hide(void *sprite);                       /**< DOS 0x24090 */
 class Sprite;
-void newwins_sprite_show(Sprite *sprite);                      /**< DOS 0x20d30 */
-void bridge_sprite_set_object(Sprite *sprite, Object *object);       /**< DOS 0x62b9c */
 class NewwinsWindow;
-void newwins_set_layer(NewwinsWindow *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
@@ -101,13 +93,10 @@ void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
 void object_queue_delayed(CTX *ctx, int queue);       /**< DOS 0xaa8fa */
 void object_talk_fallback(int speaker, Object *object);   /**< DOS 0xaaf8e */
-void object_fire_phaser(Object *shooter, Object *target); /**< DOS 0xab55e */
-void result_move_object(Object *object, int unknown);  /**< DOS 0xa52f8 */
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**< DOS 0xa58e2 */
 void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
 void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
-int awayteam_walk_to(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
 void load_screen(int screen, char restoring);          /**< DOS 0xa139a */
 void away_ui_build();                                  /**< DOS 0x3b13f */
 
@@ -115,10 +104,6 @@ extern int g_action_depth;                             /**< DOS 0x2115ac 1 while
 extern int g_action_who;                               /**< DOS 0x2115bc the actor of the outermost action */
 extern Object *g_action_object;                        /**< DOS 0x2115c0 the object of the outermost action */
 
-/** A walk target, as the walker (DOS 0x3c405) takes it. */
-struct WalkPoint {
-    short x, y;
-};
 
 /** True when an object id's world (its high word) has its scripts run in the current world: its own world, world 0 (the
  *  ship), 0x5f (the crew), or any world while on the ship (0) or past the away missions (above 9). */
@@ -180,36 +165,14 @@ struct SpriteAnim {
     int y;                /**< +0x14 */
 };
 
-int sprite_get_x(Sprite *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
-int sprite_get_y(Sprite *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
-void sprite_place(void *sprite, int x, int y, int region);
 struct Object;
-Object *newwins_sprite_get_object(Sprite *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
 void awayteam_current_person_set(int next);                      /**< DOS 0x36f51 */
 
-/** A screen point (phasanim.cpp); its members are out of line in this unoptimised build. */
-class ScreenPoint {
-public:
-    ScreenPoint();                                       /**< DOS 0x42e6c */
-    ~ScreenPoint() {}                                    /**< trivial: the original keeps each constructor's result beside the object */
-    void set_x(short x);                                 /**< DOS 0x42df4 */
-    void set_y(short y);                                 /**< DOS 0x42dd8 */
-    short get_x();                                       /**< DOS 0x42e30 */
-    short get_y();                                       /**< DOS 0x42e10 */
-    short x, y;
-};
 
-short *sprite_get_hot_spot(Sprite *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
-int sprite_get_flags(Sprite *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
-int sprite_get_scale(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
-int sprite_get_height(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
-int awayteam_sprite_has_path(Sprite *sprite);
-void bridge_sprite_clear_field(Sprite *sprite);
 void tricord_phaser_origin(Sprite *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
-int transprm_sprite_frame(Sprite *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
 void newwins_run_window_events(NewwinsWindow *window, int mode);
 void screen_update_frame();
 struct DosSample;
@@ -221,20 +184,15 @@ extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the pha
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
-void newwins_set_layer(NewwinsWindow *sprite, int depth);
-int newwins_get_layer(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
-void awayteam_sprite_pause_walk(void *sprite);
-void awayteam_sprite_stop_walk(void *sprite);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 void sprite_update_all(void *table, int unused);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
-    ((sprite_get_flags(sprite) & 2) ? ((value) * sprite_get_scale(sprite) + 0x80) / 256 : (value))
+    ((sprite->get_flags() & 2) ? ((value) * sprite->get_scale() + 0x80) / 256 : (value))
 
 bool diff_object_has_any(int id);
-void object_rebuild_presence(Object *object);
 
 /* Defined later in this file, in the original link order. */
 bool object_is_required(int id);
@@ -352,7 +310,7 @@ Object *object_load(int id)
 
     object = object_find_loaded(id);
     if (object) {
-        object_rebuild_presence(object);
+        object->rebuild_presence();
         return object;
     }
     sprintf(filename, "o_%06x.bst", id);
@@ -384,7 +342,7 @@ Object *object_load(int id)
         trace("Applying result counter diff to object %lx\n", object->id);
         object->restore_counters();
     }
-    object_rebuild_presence(object);
+    object->rebuild_presence();
     return object;
 }
 
@@ -457,176 +415,176 @@ void object_move_in_galaxy()
  *  0x90/0x94/0x9c/0xa0 and timed lists of the world state, and the object's sprite (a game sprite for an animated object, a
  *  window for a plain hot spot), which it creates, places or destroys.
  *  @note [asm] DOS 0xa7eac. */
-void object_rebuild_presence(Object *object)
+void Object::rebuild_presence()
 {
-    if (object->walkType == 3 && object->screen == g_vmstate->screen && IS_SET(object->flags.packed, 0x20)) {
-        if (!lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], object)) {
-            trace("Object %lx added to action square list\n", object->id);
-            g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], object);
+    if (this->walkType == 3 && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)) {
+        if (!lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], this)) {
+            trace("Object %lx added to action square list\n", this->id);
+            g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], this);
         }
         if (!g_vmstate->flag0) {
             Object *other;
             ListNode *node;
 
-            awaycurs_depth_scale_at(1, object->x, object->y, &object->region, 0);
+            awaycurs_depth_scale_at(1, this->x, this->y, &this->region, 0);
             for (node = (ListNode *)g_vmstate->awayTeam; node;) {
                 other = (Object *)node->data;
-                if (object->region == other->region) {
+                if (this->region == other->region) {
                     node = node->next;
-                    object_queue_op(other, 2);
-                    object_perform_action(object, 0, other->id, -1, -1, -1);
+                    other->queue_op(2);
+                    object_perform_action(this, 0, other->id, -1, -1, -1);
                 } else {
                     node = node->next;
                 }
             }
         }
     }
-    if (IS_SET(object->flags.packed, 0x8000)) {
-        if (!lists_find_node(g_vmstate->lists[L_STUNNED], object)) {
-            g_vmstate->lists[L_STUNNED] = lists_append(g_vmstate->lists[L_STUNNED], object);
+    if (IS_SET(this->flags.packed, 0x8000)) {
+        if (!lists_find_node(g_vmstate->lists[L_STUNNED], this)) {
+            g_vmstate->lists[L_STUNNED] = lists_append(g_vmstate->lists[L_STUNNED], this);
         }
     } else {
-        if (lists_find_node(g_vmstate->lists[L_STUNNED], object)) {
-            g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
+        if (lists_find_node(g_vmstate->lists[L_STUNNED], this)) {
+            g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], this);
         }
     }
-    if ((object->id >> 16) == g_vmstate->world && object->screen == g_vmstate->screen && IS_SET(object->flags.packed, 0x20)
-        && !object_test_flag(object, 0x40) && g_vmstate->world != -1) {
-        if (object->sprite == 0 && object->id > 0xf) {
-            if (object->spriteId != -1 && object->spriteId != -2 && object->x != -1) {
-                object->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_file_name(g_game_sprites, object->spriteId, 0), 1);
-                if (object->sprite == 0) {
+    if ((this->id >> 16) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
+        && !this->test_flag(0x40) && g_vmstate->world != -1) {
+        if (this->sprite == 0 && this->id > 0xf) {
+            if (this->spriteId != -1 && this->spriteId != -2 && this->x != -1) {
+                this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_file_name(g_game_sprites, this->spriteId, 0), 1);
+                if (this->sprite == 0) {
                     trace("Couldn't construct sprite!\n");
                 } else {
-                    object->spriteKind = 1;
+                    this->spriteKind = 1;
                 }
             }
-            int left = object->x - object->width / 2;
-            int top = object->y - object->height;
-            int right = object->x + object->width / 2;
-            int bottom = object->y;
+            int left = this->x - this->width / 2;
+            int top = this->y - this->height;
+            int right = this->x + this->width / 2;
+            int bottom = this->y;
 
-            if (left > 0 && top > 0 && right > 0 && bottom > 0 && object->sprite) {
-                ((short *)object->sprite)[0xc] = left;
-                ((short *)object->sprite)[0xd] = top;
-                ((short *)object->sprite)[0xe] = right;
-                ((short *)object->sprite)[0xf] = bottom;
+            if (left > 0 && top > 0 && right > 0 && bottom > 0 && this->sprite) {
+                ((short *)this->sprite)[0xc] = left;
+                ((short *)this->sprite)[0xd] = top;
+                ((short *)this->sprite)[0xe] = right;
+                ((short *)this->sprite)[0xf] = bottom;
             }
         }
-        if (object->sprite && object->spriteKind == 1) {
-            if (object->x != -1 && object->y != -1) {
-                if (object->walkType == 1 && !g_vmstate->flag0) {
+        if (this->sprite && this->spriteKind == 1) {
+            if (this->x != -1 && this->y != -1) {
+                if (this->walkType == 1 && !g_vmstate->flag0) {
                     int scale;
 
-                    if (awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &scale)) {
-                        sprite_set_scale(object->sprite, scale);
+                    if (awaycurs_depth_scale_at(2, this->x, this->y, &this->region, &scale)) {
+                        this->sprite->set_scale(scale);
                     }
                 } else {
-                    sprite_set_scale(object->sprite, 0x100);
+                    this->sprite->set_scale(0x100);
                 }
-                sprite_place(object->sprite, object->x, object->y, object->region);
+                this->sprite->place_at(this->x, this->y, this->region);
             }
-            if (!(object->flags.packed & 0xa0)) {
-                sprite_hide(object->sprite);
+            if (!(this->flags.packed & 0xa0)) {
+                this->sprite->hide_sprite();
             } else {
-                newwins_sprite_show(object->sprite);
+                this->sprite->show_sprite();
             }
-            if (object->anim != -1) {
-                if (object->anim >= 0) {
-                    sprite_set_animation(object->sprite, object->anim);
+            if (this->anim != -1) {
+                if (this->anim >= 0) {
+                    this->sprite->set_animation(this->anim);
                 } else {
-                    sprite_hide(object->sprite);
+                    this->sprite->hide_sprite();
                 }
             } else {
-                sprite_set_animation(object->sprite, 0);
+                this->sprite->set_animation(0);
             }
-            bridge_sprite_set_object(object->sprite, object);
-            if (object->layer == -1) {
-                newwins_set_layer(object->sprite, -object->y);
+            this->sprite->set_object(this);
+            if (this->layer == -1) {
+                this->sprite->set_layer(-this->y);
             } else {
-                newwins_set_layer(object->sprite, -object->layer);
+                this->sprite->set_layer(-this->layer);
             }
-        } else if (object->sprite == 0 && object->id > 0x10) {
-            if (object->x != -1 && object->width != -1) {
-                int left = object->x - (object->width >> 1);
-                int right = left + object->width;
-                int top = object->y - object->height;
-                int bottom = object->y;
+        } else if (this->sprite == 0 && this->id > 0x10) {
+            if (this->x != -1 && this->width != -1) {
+                int left = this->x - (this->width >> 1);
+                int right = left + this->width;
+                int top = this->y - this->height;
+                int bottom = this->y;
                 GameWindow *window = new ("..\\newobj\\object.cpp", 0x26b) GameWindow(&g_main_window, left, top, right, bottom, 0);
 
-                object->sprite = (Sprite *)window;
-                object->spriteKind = 0;
-                if (object->layer == -1) {
-                    newwins_set_layer((NewwinsWindow *)window, -object->y);
+                this->sprite = (Sprite *)window;
+                this->spriteKind = 0;
+                if (this->layer == -1) {
+                    ((NewwinsWindow *)window)->set_layer(-this->y);
                 } else {
-                    newwins_set_layer((NewwinsWindow *)window, -object->layer);
+                    ((NewwinsWindow *)window)->set_layer(-this->layer);
                 }
-                if (!(object->flags.packed & 0xa0)) {
+                if (!(this->flags.packed & 0xa0)) {
                     window->flags_15 |= 2;
                 }
             }
         }
     }
-    if (!(object->flags.packed & 0x20) || object_test_flag(object, 0x40) || object->screen != g_vmstate->screen) {
-        if (object->sprite) {
-            if (object->spriteKind == 1) {
-                delete object->sprite;
-            } else if (object->spriteKind == 0) {
-                delete (GameWindow *)object->sprite;
+    if (!(this->flags.packed & 0x20) || this->test_flag(0x40) || this->screen != g_vmstate->screen) {
+        if (this->sprite) {
+            if (this->spriteKind == 1) {
+                delete this->sprite;
+            } else if (this->spriteKind == 0) {
+                delete (GameWindow *)this->sprite;
             }
-            object->spriteKind = -1;
-            object->sprite = 0;
+            this->spriteKind = -1;
+            this->sprite = 0;
         }
-        if (!object_test_flag(object, 0x40)) {
-            if (lists_find_node(g_vmstate->lists[L_INVENTORY], object)) {
-                g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
+        if (!this->test_flag(0x40)) {
+            if (lists_find_node(g_vmstate->lists[L_INVENTORY], this)) {
+                g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], this);
             }
         }
     }
-    if (object->voiceGroup == 0x5f) {
-        if (object->flags.packed & 0x20) {
-            if (object->id != 0x5f0100) {
-                if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], object)) {
-                    g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], object);
+    if (this->voiceGroup == 0x5f) {
+        if (this->flags.packed & 0x20) {
+            if (this->id != 0x5f0100) {
+                if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
+                    g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], this);
                 }
             }
         }
     }
-    if ((object->flags.packed & 0x20) && object->screen == g_vmstate->screen) {
-        if (object->width != -1 && object->height != -1 && object->id > 0x10) {
-            if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
-                g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], object);
+    if ((this->flags.packed & 0x20) && this->screen == g_vmstate->screen) {
+        if (this->width != -1 && this->height != -1 && this->id > 0x10) {
+            if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], this)) {
+                g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], this);
             }
         }
-        if (!object->walkType && object->spriteId != -1) {
-            if (!lists_find_node(g_vmstate->lists[L_SPRITES], object)) {
-                g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], object);
+        if (!this->walkType && this->spriteId != -1) {
+            if (!lists_find_node(g_vmstate->lists[L_SPRITES], this)) {
+                g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], this);
             }
         }
-        if (object->id > 0x10 && object->walkType == 1) {
-            if (!lists_find_node(g_vmstate->lists[L_SCALED], object)) {
-                g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], object);
+        if (this->id > 0x10 && this->walkType == 1) {
+            if (!lists_find_node(g_vmstate->lists[L_SCALED], this)) {
+                g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], this);
             }
         }
     } else {
-        if (lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
-            g_vmstate->lists[L_ON_SCREEN] = lists_remove(g_vmstate->lists[L_ON_SCREEN], object);
+        if (lists_find_node(g_vmstate->lists[L_ON_SCREEN], this)) {
+            g_vmstate->lists[L_ON_SCREEN] = lists_remove(g_vmstate->lists[L_ON_SCREEN], this);
         }
-        if (lists_find_node(g_vmstate->lists[L_SCALED], object)) {
-            g_vmstate->lists[L_SCALED] = lists_remove(g_vmstate->lists[L_SCALED], object);
+        if (lists_find_node(g_vmstate->lists[L_SCALED], this)) {
+            g_vmstate->lists[L_SCALED] = lists_remove(g_vmstate->lists[L_SCALED], this);
         }
     }
-    if (object->timer != -1) {
-        if (IS_SET(object->flags.packed, 0x20) && object->screen == g_vmstate->screen) {
-            if (object->timer) {
-                object->timerDeadline = g_game_clock + object->timer * 0x123;
-                if (!lists_find_node(g_vmstate->lists[L_TIMED], object)) {
-                    g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], object);
+    if (this->timer != -1) {
+        if (IS_SET(this->flags.packed, 0x20) && this->screen == g_vmstate->screen) {
+            if (this->timer) {
+                this->timerDeadline = g_game_clock + this->timer * 0x123;
+                if (!lists_find_node(g_vmstate->lists[L_TIMED], this)) {
+                    g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], this);
                 }
             }
         } else {
-            if (lists_find_node(g_vmstate->lists[L_TIMED], object)) {
-                g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], object);
+            if (lists_find_node(g_vmstate->lists[L_TIMED], this)) {
+                g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], this);
             }
         }
     }
@@ -686,7 +644,7 @@ void object_save_all_diffs()
 void Object::unload()
 {
     if (this->sprite != 0 && this->spriteKind == 1) {
-        object_queue_op(this, 2);
+        this->queue_op(2);
     }
     if (lists_find_node(g_vmstate->lists[L_INVENTORY], this) || lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], this)) {
         return;
@@ -881,14 +839,14 @@ void object_walk_done(void *walker)
     Object *square;
 
     object = (Object *)walker;
-    sprite_set_animation(object->sprite, 0x4e);
+    object->sprite->set_animation(0x4e);
     awaycurs_depth_scale_at(2, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
-        object_queue_op(object, 2);
+        object->queue_op(2);
         object_perform_action(square, 0, object->id, -1, -1, -1);
     }
-    object_queue_op(object, 0);
+    object->queue_op(0);
     object->dirty |= OBJ_DIRTY_CORE;
     object->record_diffs();
 }
@@ -909,7 +867,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
     CTX *context;
     char text[40];
     dword transition;
-    WalkPoint to;
+    Point16 to;
     ListNode *node;
 
     status = 0;
@@ -957,7 +915,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 if (status & 0x804) {
                     break;
                 }
-                object_fire_phaser(shooter, ctx.my);
+                shooter->fire_phaser(ctx.my);
                 if (object->phaser->gtp_max_setting != -1 && object->phaser->gtp_max_setting >= g_vmstate->phaserSetting) {
                     if (object->phaser->entries[1]) {
                         status = result_run_entries(&ctx, object->phaser->entries[1]);
@@ -1028,7 +986,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
                         if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
-                            result_move_object(ctx.my, 1);
+                            ctx.my->move_with_result(1);
                         }
                         ctx.my->diff_record_phaser();
                     }
@@ -1045,7 +1003,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
                         if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
-                            result_move_object(ctx.my, 1);
+                            ctx.my->move_with_result(1);
                         }
                         ctx.my->diff_record_phaser();
                     }
@@ -1161,11 +1119,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 to.y = y;
             }
             walker->dirty |= 1;
-            if (!awayteam_walk_to(walker, &to, object_walk_done)) {
+            if (!walker->walk_to(&to, object_walk_done)) {
                 if (to.x != walker->x || to.y != walker->y) {
                     status |= 4;
                 } else {
-                    object_queue_op(walker, 0);
+                    walker->queue_op(0);
                 }
             } else {
                 ctx.my = walker;
@@ -1194,11 +1152,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 talker->dirty |= 1;
                 to.x = object->x + (ctx.my->x > talker->x ? -object->width : object->width);
                 to.y = object->y + 2;
-                if (!awayteam_walk_to(talker, &to, object_walk_done)) {
+                if (!talker->walk_to(&to, object_walk_done)) {
                     if (to.x != talker->x || to.y != talker->y) {
                         status |= 4;
                     } else {
-                        object_queue_op(talker, 0);
+                        talker->queue_op(0);
                     }
                 } else {
                     ctx.my = talker;
@@ -1269,7 +1227,7 @@ char object_queue_nonempty()
  *  same actor.
  *  @note [asm] DOS 0xaa4bf. QUEUE_RUN_DELAYED sets and at once restores the selected crew member, so the actor is never
  *  selected while its action runs (QUEUE_RUN does it correctly). */
-void object_queue_op(Object *object, int op)
+void Object::queue_op(int op)
 {
     CTX *entry;
     ListNode *node;
@@ -1286,7 +1244,7 @@ void object_queue_op(Object *object, int op)
         while (node) {
             for (; node; node = node->next) {
                 entry = (CTX *)node->data;
-                if (entry->who == object->id) {
+                if (entry->who == this->id) {
                     break;
                 }
             }
@@ -1332,16 +1290,16 @@ void object_queue_op(Object *object, int op)
         if (g_delayed_actions == 0) {
             break;
         }
-        if (object->sprite && object->spriteKind == 1) {
-            sprite_free_path(object->sprite);
-            if (object->id < 0x10 && object->state != 3 && object->state != 2) {
-                sprite_set_animation(object->sprite, 0x4e);
+        if (this->sprite && this->spriteKind == 1) {
+            this->sprite->free_path();
+            if (this->id < 0x10 && this->state != 3 && this->state != 2) {
+                this->sprite->set_animation(0x4e);
             }
         }
         for (;;) {
             for (node = (ListNode *)g_delayed_actions; node; node = node->next) {
                 entry = (CTX *)node->data;
-                if (entry->who == object->id) {
+                if (entry->who == this->id) {
                     break;
                 }
             }
@@ -1597,9 +1555,9 @@ int object_first_crew(ListNode *team)
 
 /** @brief Tests an object's flags against `mask`.
  *  @note [asm] DOS 0xab186. */
-char object_test_flag(Object *object, dword mask)
+char Object::test_flag(dword mask)
 {
-    return (object->flags.packed & mask) ? (char)1 : (char)0;
+    return (this->flags.packed & mask) ? (char)1 : (char)0;
 }
 
 /** @brief Tests an object's flags against `mask` (the object must exist).
@@ -1638,15 +1596,15 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     short *origin;
 
     origin = (short *)object_address_a8(sprite);
-    sprite_free_path(sprite);
-    if (abs(origin[0] - sprite_get_x(sprite)) < 10 && abs(origin[1] - sprite_get_y(sprite)) < 10) {
-        sprite_place(sprite, origin[0], origin[1], 0);
+    sprite->free_path();
+    if (abs(origin[0] - sprite->get_sprite_x()) < 10 && abs(origin[1] - sprite->get_sprite_y()) < 10) {
+        sprite->place_at(origin[0], origin[1], 0);
     }
-    anim = (SpriteAnim *)newwins_sprite_get_object(sprite);
+    anim = (SpriteAnim *)sprite->get_object();
     anim->x = origin[0];
     anim->y = origin[1];
     anim->frame = effect + 0x3c;
-    sprite_set_animation(sprite, anim->frame);
+    sprite->set_animation(anim->frame);
     if (g_crew_hurt_voice[crew] >= 0) {
         sprintf(name, "fe%02x%04x.vac", crew, g_crew_hurt_voice[crew]);
         voice_play(name, 0);
@@ -1657,63 +1615,63 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
  *  or below 0), the "hit" entries the first time health falls to the threshold, otherwise nothing.  Crew members also play
  *  their hit animation.
  *  @note [asm] DOS 0xab389. A negative `effect` means 6. */
-void object_phaser_hit(Object *object, int effect, char damage)
+void Object::phaser_hit(int effect, int damage)
 {
     CTX ctx;
 
-    if (object == 0 || object->phaser == 0) {
+    if (this == 0 || this->phaser == 0) {
         return;
     }
-    ctx.my = object;
+    ctx.my = this;
     ctx.action = 0;
     ctx.other = -1;
     ctx.who = -1;
     ctx.x = -1;
     ctx.y = -1;
-    object->phaser->health -= damage;
-    if (object->id < 0x10) {
+    this->phaser->health -= damage;
+    if (this->id < 0x10) {
         awayteam_current_person_set(0);
     }
     if (effect < 0) {
         effect = 6;
     }
-    if (object->phaser->health <= 0) {
-        if (object->phaser->health < 0) {
-            object->phaser->health = -1;
-            object->state = 3;
+    if (this->phaser->health <= 0) {
+        if (this->phaser->health < 0) {
+            this->phaser->health = -1;
+            this->state = 3;
         } else {
-            object->state = 2;
+            this->state = 2;
         }
-        if (object->phaser->entries[2]) {
-            result_run_entries(&ctx, object->phaser->entries[2]);
+        if (this->phaser->entries[2]) {
+            result_run_entries(&ctx, this->phaser->entries[2]);
         }
-        if (!object->phaser->stunned) {
-            if (object->id < 0x10) {
-                object_crew_hit_effect(object->sprite, object->id, effect);
+        if (!this->phaser->stunned) {
+            if (this->id < 0x10) {
+                object_crew_hit_effect(this->sprite, this->id, effect);
             }
-            object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
+            this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
         }
-    } else if (object->phaser->health <= object->phaser->stun_health && !object->phaser->stunned) {
-        if (object->phaser->entries[0]) {
-            result_run_entries(&ctx, object->phaser->entries[0]);
+    } else if (this->phaser->health <= this->phaser->stun_health && !this->phaser->stunned) {
+        if (this->phaser->entries[0]) {
+            result_run_entries(&ctx, this->phaser->entries[0]);
         }
-        object->state = 2;
-        object->phaser->stunned = 1;
-        object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
-        if (object->id < 0x10) {
-            object_crew_hit_effect(object->sprite, object->id, effect);
+        this->state = 2;
+        this->phaser->stunned = 1;
+        this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
+        if (this->id < 0x10) {
+            object_crew_hit_effect(this->sprite, this->id, effect);
         }
     } else {
-        object->state = 1;
+        this->state = 1;
     }
-    object->phaser->dirty |= 4;
-    object->diff_record_phaser();
+    this->phaser->dirty |= 4;
+    this->diff_record_phaser();
 }
 
 /** @brief A crew member (or another object) fires a phaser at `target`: turns the shooter towards the target, plays the draw
  *  animation and the phaser sound, draws the beam from the muzzle to the target's hot spot (or its centre) until it ends.
  *  @note [asm] DOS 0xab55e. */
-void object_fire_phaser(Object *shooter, Object *target)
+void Object::fire_phaser(Object *target)
 {
     short *hot;
     short *origin;
@@ -1734,62 +1692,62 @@ void object_fire_phaser(Object *shooter, Object *target)
 
     x = -1;
     if (target->sprite && target->spriteKind == 1) {
-        hot = sprite_get_hot_spot(target->sprite);
+        hot = target->sprite->get_hot_spot();
         origin = (short *)object_sprite_70(target->sprite);
         if (hot[0] || hot[1]) {
             ox = SPRITE_SCALED(target->sprite, hot[0]);
             oy = SPRITE_SCALED(target->sprite, hot[1]);
             hx = SPRITE_SCALED(target->sprite, origin[0]);
             hy = SPRITE_SCALED(target->sprite, origin[1]);
-            x = sprite_get_x(target->sprite) + ox - hx;
-            y = sprite_get_y(target->sprite) + oy - hy;
+            x = target->sprite->get_sprite_x() + ox - hx;
+            y = target->sprite->get_sprite_y() + oy - hy;
         }
     }
     if (x == -1) {
         int half;
 
-        half = target->height ? target->height / 2 : (target->sprite ? sprite_get_height(target->sprite) / 2 : 0);
+        half = target->height ? target->height / 2 : (target->sprite ? target->sprite->get_height() / 2 : 0);
         x = target->x;
         y = target->y - half;
     }
-    if (shooter->id < 0x10) {
-        if (awayteam_sprite_has_path(shooter->sprite)) {
-            sprite_free_path(shooter->sprite);
+    if (this->id < 0x10) {
+        if (this->sprite->has_path()) {
+            this->sprite->free_path();
         }
-        if (y > shooter->y) {
-            if (shooter->x - shooter->width / 2 > x) {
+        if (y > this->y) {
+            if (this->x - this->width / 2 > x) {
                 direction = 7;
-            } else if (shooter->width / 2 + shooter->x > x) {
+            } else if (this->width / 2 + this->x > x) {
                 direction = 6;
             } else {
                 direction = 5;
             }
-        } else if (shooter->y - shooter->height / 2 > y) {
-            if (shooter->x - shooter->width / 2 > x) {
+        } else if (this->y - this->height / 2 > y) {
+            if (this->x - this->width / 2 > x) {
                 direction = 10;
-            } else if (shooter->width / 2 + shooter->x > x) {
+            } else if (this->width / 2 + this->x > x) {
                 direction = 0;
             } else {
                 direction = 2;
             }
-        } else if (shooter->x - shooter->width / 2 > x) {
+        } else if (this->x - this->width / 2 > x) {
             direction = 9;
-        } else if (shooter->width / 2 + shooter->x > x) {
+        } else if (this->width / 2 + this->x > x) {
             direction = 6;
         } else {
             direction = 5;
         }
-        if (shooter->sprite && shooter->spriteKind == 1) {
-            bridge_sprite_clear_field(shooter->sprite);
-            sprite_set_animation(shooter->sprite, direction + 0xc);
+        if (this->sprite && this->spriteKind == 1) {
+            this->sprite->clear_field();
+            this->sprite->set_animation(direction + 0xc);
         } else {
             trace("User of phaser does not have correct sprite.\n");
             return;
         }
     }
-    tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
-    if (shooter->id < 0x10) {
-        while (transprm_sprite_frame(shooter->sprite) <= frame && !(sprite_get_flags(shooter->sprite) & 4)) {
+    tricord_phaser_origin(this->sprite, this, &muzzle, &frame, direction);
+    if (this->id < 0x10) {
+        while (this->sprite->get_frame() <= frame && !(this->sprite->get_flags() & 4)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
         }
@@ -1797,7 +1755,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     } else {
         sample = sound_open_stream(0, "c_phaser.mac", 0, 0, g_sound_volume);
     }
-    tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
+    tricord_phaser_origin(this->sprite, this, &muzzle, &frame, direction);
     from.set_x(x);
     from.set_y(y);
     to.set_x(muzzle.get_x());
@@ -1805,12 +1763,12 @@ void object_fire_phaser(Object *shooter, Object *target)
     phasanim_start_beam(g_phaser_beam, &from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        newwins_set_layer((NewwinsWindow *)beam, newwins_get_layer(target->sprite) - 10);
+        ((NewwinsWindow *)beam)->set_layer(target->sprite->get_layer() - 10);
     } else {
-        newwins_set_layer((NewwinsWindow *)beam, newwins_get_layer(shooter->sprite) - 10);
+        ((NewwinsWindow *)beam)->set_layer(this->sprite->get_layer() - 10);
     }
-    if (shooter->id < 0x10) {
-        awayteam_sprite_pause_walk(shooter->sprite);
+    if (this->id < 0x10) {
+        this->sprite->pause_walk();
     }
     next = g_game_clock;
     while (object_byte_1a(g_phaser_beam)) {
@@ -1830,8 +1788,8 @@ void object_fire_phaser(Object *shooter, Object *target)
         }
         sound_free_sample(sample);
     }
-    if (shooter->id < 0x10) {
-        awayteam_sprite_stop_walk(shooter->sprite);
+    if (this->id < 0x10) {
+        this->sprite->stop_walk();
     }
     sprite_update_all(g_game_sprites, 2);
 }

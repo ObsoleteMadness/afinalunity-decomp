@@ -43,13 +43,8 @@ class NewwinsWindow;
 short newwins_run_window_events(NewwinsWindow *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
 class Sprite;
 struct Object;
-Object *newwins_sprite_get_object(Sprite *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
-int   newwins_sprite_get_flags(Sprite *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
-void  sprite_set_animation(void *sprite, int animation);
-int   sprite_get_animation(void *sprite);
 void  screen_update_frame();
 void  sprite_update_all(void *table, int mode);
-int   sprite_get_flags(Sprite *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
 void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 struct DosSample;
 DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
@@ -328,9 +323,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             if ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10) {
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
-                    if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
-                        if (newwins_sprite_get_object(g_turned_sprite)->y >= responder->y - 3) {
-                            if (newwins_sprite_get_object(g_turned_sprite)->x < responder->x) {
+                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+                        if (g_turned_sprite->get_object()->y >= responder->y - 3) {
+                            if (g_turned_sprite->get_object()->x < responder->x) {
                                 animation = 0x29;
                                 g_turned_idle = 0x21;
                                 g_talk_animation = 0x25;
@@ -341,8 +336,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                                 g_talk_animation = 0x2f;
                                 g_idle_animation = 0x2e;
                             }
-                            sprite_set_animation(g_turned_sprite, animation);
-                            while (sprite_get_animation(g_turned_sprite) == animation) {
+                            g_turned_sprite->set_animation(animation);
+                            while (g_turned_sprite->get_animation() == animation) {
                                 newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
                                 screen_update_frame();
                             }
@@ -381,8 +376,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         g_idle_animation = 0x2e;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
-        sprite_set_animation(g_turned_sprite, animation);
-        while (sprite_get_animation(g_turned_sprite) == animation) {
+        g_turned_sprite->set_animation(animation);
+        while (g_turned_sprite->get_animation() == animation) {
             newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
             screen_update_frame();
         }
@@ -394,9 +389,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         g_idle_animation = 0x24;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
-        sprite_set_animation(g_turned_sprite, animation);
-        if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
-            while (sprite_get_animation(g_turned_sprite) == animation) {
+        g_turned_sprite->set_animation(animation);
+        if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+            while (g_turned_sprite->get_animation() == animation) {
                 newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
                 screen_update_frame();
             }
@@ -498,17 +493,17 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder->sprite != 0 && responder->spriteKind == 1) {
                     talk = 2;
                     idle = 0;
-                    int state = newwins_sprite_get_flags(responder->sprite);
+                    int state = responder->sprite->get_state_flags();
                     if (state & 2) {
                         idle = 3;
                     } else if (state & 4) {
                         idle = 1;
                     } else if (state & 0x10) {
-                        int current = sprite_get_animation(responder->sprite);
+                        int current = responder->sprite->get_animation();
                         talk = -1;
                         idle = -1;
                         if (current > 0xc || (current > 3 && current < 9)) {
-                            if (g_turned_sprite == 0 || responder->id != newwins_sprite_get_object(g_turned_sprite)->id) {
+                            if (g_turned_sprite == 0 || responder->id != g_turned_sprite->get_object()->id) {
                                 talk = 0x1e;
                                 idle = 0x20;
                             }
@@ -997,10 +992,10 @@ Conversation *converse_run(int world, int conversation, int situation, void *spe
                 converse_replay_close();
             }
             if (g_turned_sprite != 0 && g_turned_idle != -1) {
-                sprite_set_animation(g_turned_sprite, g_turned_idle);
+                g_turned_sprite->set_animation(g_turned_idle);
                 if (g_turned_idle > 0xb) {
-                    if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
-                        while (sprite_get_animation(g_turned_sprite) == g_turned_idle) {
+                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+                        while (g_turned_sprite->get_animation() == g_turned_idle) {
                             newwins_run_window_events(g_turned_sprite, RUN_ONCE_SPRITES_3);
                             screen_update_frame();
                         }

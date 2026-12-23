@@ -308,7 +308,7 @@ int adminmnu_toggle_text(NewwinsButton *button)
     up = resmgr_entry_ptr(g_admin_images,0xc);
     down = resmgr_entry_ptr(g_admin_images,0xd);
   }
-  newwins_button_swap_images(self,(void **)&up,(void **)&down,0);
+  self->swap_images((void **)&up,(void **)&down,0);
   g_options_changed = 1;
   return -2;
 }
@@ -340,7 +340,7 @@ int adminmnu_cycle_difficulty(NewwinsButton *button)
     down = resmgr_entry_ptr(g_admin_images,0xb);
     break;
   }
-  newwins_button_swap_images(self,(void **)&up,(void **)&down,0);
+  self->swap_images((void **)&up,(void **)&down,0);
   g_options_changed = 1;
   return -2;
 }
@@ -361,7 +361,7 @@ int adminmnu_start_new_game(void)
   
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   g_admin_title = "Start new game";
-  sprite_set_animation(g_admin_sprite,3);
+  g_admin_sprite->set_animation(3);
   g_admin_mode = 5;
   return 0xffffffff;
 }
@@ -372,7 +372,7 @@ int adminmnu_quit_game(void)
   
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   g_admin_title = "Quit game";
-  sprite_set_animation(g_admin_sprite,4);
+  g_admin_sprite->set_animation(4);
   g_admin_mode = 6;
   return 0xffffffff;
 }
@@ -385,12 +385,12 @@ int adminmnu_select_sound_volume(void)
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   g_admin_title = "Select sound volume";
   if (g_admin_mode == (char)4) {
-    sprite_set_animation(g_admin_sprite,0);
+    g_admin_sprite->set_animation(0);
     g_admin_mode = 0;
     g_admin_title = "Game paused";
   }
   else {
-    sprite_set_animation(g_admin_sprite,5);
+    g_admin_sprite->set_animation(5);
     g_admin_mode = 4;
   }
   return -1;
@@ -402,7 +402,7 @@ int adminmnu_select_game_load(void)
   
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   g_admin_title = "Select game to load";
-  sprite_set_animation(g_admin_sprite,1);
+  g_admin_sprite->set_animation(1);
   g_admin_mode = 1;
   return 0xffffffff;
 }
@@ -413,7 +413,7 @@ int adminmnu_select_slot_save(void)
   
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   g_admin_title = "Select slot to save";
-  sprite_set_animation(g_admin_sprite,2);
+  g_admin_sprite->set_animation(2);
   g_admin_mode = 3;
   g_admin_panel->flags |= 4;
   return 0xfffffffe;
@@ -429,7 +429,7 @@ void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
   screen_update_frame();
   cpputils_delay(1);
   adminmnu_load_slot_names();
-  sprite_set_animation(g_admin_sprite,0);
+  g_admin_sprite->set_animation(0);
   g_admin_title = "Game paused";
 }
 
@@ -461,7 +461,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
         if (top < mouse->y && bottom > mouse->y) {
           g_admin_slot = slot;
           g_admin_sprite->flags |= 4;
-          newwins_mark_overlapped((NewwinsWindow *)g_admin_sprite,4,&g_admin_sprite->rect,1);
+          ((NewwinsWindow *)g_admin_sprite)->mark_overlapped(4,&g_admin_sprite->rect,1);
           picked = 1;
           if (g_admin_mode == (char)1)
             g_admin_mode = 2;
@@ -711,29 +711,29 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_select_game_load;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
   if (in_game != 0) {
     area = new("..\\main\\adminmnu.cpp",0x33e) NewwinsWindow(parent,0x10f,0xfe,0x174,0x10f,0);
     item.event = WIN_PRESS;
     item.arg = 0;
     item.callback = adminmnu_select_slot_save;
-    newwins_add_item(area,&item);
+    area->add_item(&item);
   }
   area = new("..\\main\\adminmnu.cpp",0x342) NewwinsWindow(parent,0x2d,0x11c,0x92,0x12d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_start_new_game;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
   area = new("..\\main\\adminmnu.cpp",0x345) NewwinsWindow(parent,0x111,0x11c,0x176,0x12d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_quit_game;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
   area = new("..\\main\\adminmnu.cpp",0x348) NewwinsWindow(parent,0x22,0x141,0xb0,0x16b,0);
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_select_sound_volume;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
   if (g_speech_text_enabled) {
     up = resmgr_entry_ptr(g_admin_images,0xe);
     down = resmgr_entry_ptr(g_admin_images,0xf);
@@ -769,33 +769,33 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = adminmnu_draw_panel;
-  newwins_add_item(g_admin_panel,&item);
+  g_admin_panel->add_item(&item);
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_handle_panel_click;
-  newwins_add_item(g_admin_panel,&item);
+  g_admin_panel->add_item(&item);
   item.event = WIN_DRAG;
   item.arg = 0;
   item.callback = adminmnu_handle_panel_click;
-  newwins_add_item(g_admin_panel,&item);
+  g_admin_panel->add_item(&item);
   g_admin_panel->flags |= 0x404;
   area = new("..\\main\\adminmnu.cpp",0x37d) NewwinsWindow(parent,0xa6,0x10c,0x101,0x11d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = adminmnu_handle_panel_click;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
   g_admin_lights = new("..\\main\\adminmnu.cpp",0x380) NewwinsWindow(parent,5,5,10,10,0);
   g_admin_lights->flags |= 0x400;
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = adminmnu_draw_lights;
-  newwins_add_item(g_admin_lights,&item);
+  g_admin_lights->add_item(&item);
   area = new("..\\main\\adminmnu.cpp",0x384) NewwinsWindow(parent,0xd8,0x15,0x178,0x25,0);
   area->flags |= 0x400;
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = adminmnu_draw_title;
-  newwins_add_item(area,&item);
+  area->add_item(&item);
 }
 
 /** @brief Idle callback: redraws the running lights every 0x14 clock units.
@@ -890,7 +890,7 @@ int adminmnu_run(int in_game)
   g_admin_title = "Game paused";
   g_admin_sprite = new("..\\main\\adminmnu.cpp",0x3f0) Sprite("adminmnu.spr",1);
   g_admin_images = new("..\\main\\adminmnu.cpp",0x3f1) MrgFile("adminmnu.mrg");
-  newwins_set_layer(g_admin_sprite,-2000);
+  g_admin_sprite->set_layer(-2000);
   g_admin_sprite->flags |= 0x2800;
   screen_save_text_state();
   screen_select_font(2);
@@ -899,11 +899,11 @@ int adminmnu_run(int in_game)
   item.event = WIN_POLL;
   item.arg = 0;
   item.callback = adminmnu_tick;
-  newwins_add_item(g_admin_sprite,&item);
+  g_admin_sprite->add_item(&item);
   item.event = WIN_KEY;
   item.arg = 0;
   item.callback = adminmnu_key;
-  newwins_add_item(g_admin_sprite,&item);
+  g_admin_sprite->add_item(&item);
   memset(g_lights_top,0,0xb);
   g_lights_top[0] = 2;
   memset(g_lights_bottom,0,0xe);
@@ -941,7 +941,7 @@ int adminmnu_run(int in_game)
     sound_free_sample((DosSample *)hum);
   }
   g_admin_sprite->flags &= ~0x2000;
-  newwins_mark_overlapped(g_admin_sprite,4,&g_admin_sprite->rect,1);
+  g_admin_sprite->mark_overlapped(4,&g_admin_sprite->rect,1);
   for (i = 0; i < 3; ++i) {
     if (g_admin_buttons[i] != 0) {
       delete g_admin_buttons[i];
@@ -962,10 +962,10 @@ int adminmnu_run(int in_game)
 /** @brief Sets a window's or sprite's drawing layer (+0x10) and asks for the window list to be sorted again.
  *  @note Mac TrekGame.ppc: 0x193484.
  *  @note DOS VA 0x124b8, 33 bytes. */
-void newwins_set_layer(NewwinsWindow *window,int layer)
+void NewwinsWindow::set_layer(int layer)
 
 {
-  window->layer = layer;
+  this->layer = layer;
   g_main_window_flags = g_main_window_flags | 0x40;
   return;
 }

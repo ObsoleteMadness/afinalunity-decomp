@@ -403,14 +403,14 @@ void flight_combined_reactor_output(CombatShip *ship)
   cpputils_show_picture("cheap.pic", 0x21);
   screen_mark_dirty(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
-  newwins_set_layer(spr1, 0xfffff830);
-  newwins_sprite_show(spr1);
+  spr1->set_layer(0xfffff830);
+  spr1->show_sprite();
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
-  newwins_set_layer(spr2, 0xfffffa24);
-  newwins_sprite_show(spr2);
+  spr2->set_layer(0xfffffa24);
+  spr2->show_sprite();
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
-  newwins_set_layer(spr3, 0xfffffa24);
-  newwins_sprite_show(spr3);
+  spr3->set_layer(0xfffffa24);
+  spr3->show_sprite();
   endTime = g_game_clock + 0x369;
   do {
     newwins_run_window_events(&g_main_window, RUN_ONCE);

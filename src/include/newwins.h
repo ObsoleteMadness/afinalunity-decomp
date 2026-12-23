@@ -49,6 +49,8 @@ public:
     int line_gap;                  /**< +0x74 */
     WindowRect overhang;           /**< +0x78 how far the parts outside the frame (a portrait) stick out, for dragging */
     long opened;                   /**< +0x80 the game clock when it was opened, put back when it closes */
+    void build_frame(int *width, int *height, WindowBorderTheme *theme);   /**< DOS 0x1d5cb: Gives a framed window its border: rounds its size up to whole border tiles and adds... */
+    int get_drag_x();   /**< DOS 0x20d58: Where the mouse took hold of a frame, -1 when it was never dragged. */
 };
 
 /** A framed text spoken by someone (newwins_talk_open, 0x158 bytes). */
@@ -63,6 +65,7 @@ public:
     char **lines;                  /**< +0x148 the wrapped text, ended by 0 */
     NewwinsWindow *click_window;   /**< +0x14c covers the screen: a click anywhere closes the box */
     int talk_animation, rest_animation;   /**< +0x150 of the speaker's own sprite, -1 for none */
+    void stop_talking();   /**< DOS 0x1e0f6: Ends the speech of a talk box: frees the voice and puts the portrait and the speaker's... */
 };
 
 /** A question without a portrait (newwins_question_open, 0x88 bytes). */
@@ -115,6 +118,7 @@ public:
     void *up, *down, *off;         /**< +0x38 images: normal, pressed, disabled */
     int pressed;                   /**< +0x44 */
     int cursor_depth;              /**< +0x48 the cursor stack when it was made */
+    void swap_images(void **up, void **down, void **off);   /**< DOS 0x1ca5d: Exchanges the images of a button for others; 0 leaves one as it is. */
 };
 
 typedef char check_sizeof_NewwinsButton[sizeof(NewwinsButton) == 0x4c ? 1 : -1];

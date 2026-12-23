@@ -117,11 +117,8 @@ int computer_on_text_up(void);
 int computer_on_text_down(void);
 int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
 int computer_paint(void);
-void computer_highlight_row(void *computer,short row,char highlighted);
-void computer_set_entry_hidden(int computer,int entry_id,char hidden);
 void *resmgr_entry_ptr(int res, short idx);
 
-void computer_index_page_lines(Computer *self,ComputerDbEntry *entry);
 
 /** Handler record passed to newwins_add_item (3 click, 8 paint, 10 idle). */
 struct ComputerWindowEvent {
@@ -173,7 +170,7 @@ int computer_on_list_up(void)
   if (g_computer_screen->list_scroll > 0) {
     g_computer_screen->list_scroll -= 1;
   }
-  computer_list_children(g_computer_screen);
+  g_computer_screen->list_children();
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
@@ -186,7 +183,7 @@ int computer_on_list_down(void)
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
     g_computer_screen->list_scroll += 1;
   }
-  computer_list_children(g_computer_screen);
+  g_computer_screen->list_children();
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
@@ -198,7 +195,7 @@ int computer_on_first_idle(void)
 {
   if (g_computer_init_done == 0) {
     g_computer_init_done = 1;
-    computer_play_greeting(g_computer_screen);
+    g_computer_screen->play_greeting();
     awayteam_pump(1);
     if (g_player_ship != 0) {
       gl_update_ship_power(g_player_ship);
@@ -210,65 +207,65 @@ int computer_on_first_idle(void)
 
 /** @brief Frees the text line index and computer.db.
  *  @note [asm] DOS VA 0x55bf5. */
-void computer_free_database(Computer *self)
+void Computer::free_database()
 {
-  if (self->lines != 0) {
-    util_free(self->lines);
+  if (this->lines != 0) {
+    util_free(this->lines);
   }
-  if (self->database != 0) {
-    resmgr_free((ListNode *)self->database);
-    self->database = 0;
+  if (this->database != 0) {
+    resmgr_free((ListNode *)this->database);
+    this->database = 0;
   }
 }
 
 /** @brief Reveal the database entry selected by a script index.
  *  @note DOS VA 0x572c9, 47 bytes. */
-void computer_show_indexed_entry(int computer,int script_index)
+void Computer::show_indexed_entry(int script_index)
 {
-  computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,0);
+  this->set_entry_hidden(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,0);
 }
 
 /** @brief Hide the database entry selected by a script index.
  *  @note DOS VA 0x572f8, 50 bytes. */
-void computer_hide_indexed_entry(int computer,int script_index)
+void Computer::hide_indexed_entry(int script_index)
 {
-  computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,1);
+  this->set_entry_hidden(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,1);
 }
 
 /** @brief Record a script-selected reading and release its temporary sprite.
  *  @note DOS VA 0x5732a, 87 bytes. */
-void computer_record_indexed_reading(int computer,int script_index)
+void Computer::record_indexed_reading(int script_index)
 {
   int reading_id;
   void *reading_sprite;
   
   reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
-  reading_sprite = computer_record_reading((Computer *)computer,reading_id);
+  reading_sprite = this->record_reading(reading_id);
   mem_free((int)reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
 
 /** @brief Frees the selection sound loaded by computer_load_sounds.
  *  @note Mac TrekGame.ppc: 0x1151e8.
  *  @note [asm] DOS VA 0x575b9, 31 bytes. */
-void computer_free_sounds(Computer *self)
+void Computer::free_sounds()
 {
-  sound_free_sample((DosSample *)self->select_sound);
+  sound_free_sample((DosSample *)this->select_sound);
 }
 
 /** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
  *  @note [asm] DOS VA 0x5785a. */
-void computer_play_greeting(Computer *self)
+void Computer::play_greeting()
 {
-  if (*(signed char *)&self->greeted == (signed char)0) {
-    self->greeted = 1;
-    if (self->damage_percent != 0) {
+  if (*(signed char *)&this->greeted == (signed char)0) {
+    this->greeted = 1;
+    if (this->damage_percent != 0) {
       voice_play(g_voice_computer_damaged,1);
     }
     cpputils_wait_ticks(0x3c);
-    if (self->damage_percent == 100) {
+    if (this->damage_percent == 100) {
       voice_play(g_voice_computer_offline,1);
     }
-    else if (self->damage_percent == 0) {
+    else if (this->damage_percent == 0) {
       voice_play(g_voice_computer_ready,1);
     }
     else {
@@ -280,7 +277,7 @@ void computer_play_greeting(Computer *self)
 
 /** @brief Number of an entry's children that are not hidden.
  *  @note [asm] DOS VA 0x57915, 87 bytes. */
-int computer_count_visible_children(Computer *self,ComputerDbEntry *entry)
+int Computer::count_visible_children(ComputerDbEntry *entry)
 {
   int i;
   int count;
@@ -345,7 +342,7 @@ int computer_reading_of_entry(int entry_id)
 /** @brief Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x54cef, 70 bytes. */
-bool computer_has_reading(int computer,int reading)
+bool Computer::has_reading(int reading)
 {
   int idx;
 
@@ -401,7 +398,7 @@ int computer_on_text_up(void)
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll > 0) {
     g_computer_screen->text_scroll -= 1;
-    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
+    g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
       g_computer_text_up_button->flags |= 0x1004;
     }
@@ -425,7 +422,7 @@ int computer_on_text_down(void)
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
     g_computer_screen->text_scroll += 1;
-    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
+    g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
       g_computer_text_down_button->flags |= 0x1004;
     }
@@ -451,7 +448,7 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
   sound_play((DosSample *)(*(int *)((*(int *)&g_computer_screen) + 0x1c)),sound_get_volume());
   screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,(void *)(**(int **)((*(int *)&g_computer_screen) + 4)));
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
-  computer_select_row(g_computer_screen,*(short *)&selection->arg);
+  g_computer_screen->select_row(*(short *)&selection->arg);
   g_computer_hilite_entry->flags |= WIN_REDRAW;
   return 0xfffffffe;
 }
@@ -469,7 +466,7 @@ void computer_create_buttons(NewwinsWindow *window)
     event.type = 3;
     event.arg = i;
     event.handler = computer_select_database_entry;
-    newwins_add_item(button,(WinHandler *)&event);
+    button->add_item((WinHandler *)&event);
   }
   g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_list_up);
   g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
@@ -484,9 +481,9 @@ void computer_create_buttons(NewwinsWindow *window)
  *  @note [asm] DOS VA 0x55656, 100 bytes. */
 int computer_paint(void)
 {
-  computer_draw_list(g_computer_screen);
+  g_computer_screen->draw_list();
   if (g_computer_screen->entry != 0) {
-    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
+    g_computer_screen->draw_entry(g_computer_screen->entry);
   }
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   return 0xffffffff;
@@ -495,7 +492,7 @@ int computer_paint(void)
 /** @brief Runs the computer screen until a button closes it.
  *  @return the next screen: 0 exit, 4 or 0x104 astrogation (0x104 with a course set), 7, or 0x102.
  *  @note [asm] DOS VA 0x55723, 677 bytes. */
-short computer_run(Computer *self,int unused_a,int unused_b)
+short Computer::run_screen(int unused_a,int unused_b)
 {
   ComputerWindowEvent event;
   int result;
@@ -506,32 +503,32 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   event.type = 8;
   event.arg = 0;
   event.handler = (void *)computer_paint;
-  newwins_add_item(g_computer_hilite_entry,(WinHandler *)&event);
-  computer_load_bitmaps(self);
+  g_computer_hilite_entry->add_item((WinHandler *)&event);
+  this->load_bitmaps();
   cpputils_show_picture("compupnl.ast",3);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
-  self->damage_percent = damage_best_computer_core(0);
-  computer_load_sounds(self);
-  computer_load_database(self);
-  computer_link_database(self);
+  this->damage_percent = damage_best_computer_core(0);
+  this->load_sounds();
+  this->load_database();
+  this->link_database();
   computer_create_buttons(g_computer_hilite_entry);
-  computer_reset_list(self,unused_a,unused_b);
+  this->reset_list(unused_a,unused_b);
   event.type = 10;
   event.arg = 0;
   event.handler = (void *)computer_on_first_idle;
-  idle_item = newwins_add_item(g_computer_hilite_entry,(WinHandler *)&event);
-  computer_draw_entry(self,self->rows[0].entry);
-  self->greeted = 0;
+  idle_item = g_computer_hilite_entry->add_item((WinHandler *)&event);
+  this->draw_entry(this->rows[0].entry);
+  this->greeted = 0;
   start_clock = g_game_clock;
   result = newwins_run_window_events(g_computer_hilite_entry,RUN_LOOP);
   int elapsed = g_game_clock - start_clock;
   g_game_clock = start_clock;
   sprite_shift_clock(&g_sprite_list,elapsed);
-  newwins_remove_item(g_computer_hilite_entry,idle_item);
-  self->entry = 0;
-  computer_free_database(self);
-  computer_free_bitmaps(self);
-  computer_free_sounds(self);
+  g_computer_hilite_entry->remove_item(idle_item);
+  this->entry = 0;
+  this->free_database();
+  this->free_bitmaps();
+  this->free_sounds();
   sounds_fade(2,3);
   sounds_enable_ambient(0);
   delete g_computer_hilite_entry;
@@ -554,49 +551,49 @@ short computer_run(Computer *self,int unused_a,int unused_b)
 
 /** @brief LoadComputerBitmaps: opens compute1.pic and builds the bitmap pointer table.
  *  @note [asm] DOS VA 0x559c8, 262 bytes. */
-void computer_load_bitmaps(Computer *self)
+void Computer::load_bitmaps()
 {
   short i;
 
-  self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
-  self->bitmap_count = mrg_entry_count((int)self->picture_archive);
-  self->bitmaps = (void **)util_alloc_zeroed_b(size_t(self->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
-  if (self->bitmaps == 0) {
+  this->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
+  this->bitmap_count = mrg_entry_count((int)this->picture_archive);
+  this->bitmaps = (void **)util_alloc_zeroed_b(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
+  if (this->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
-  for (i = 0; i < self->bitmap_count; i++) {
-    self->bitmaps[i] = resmgr_entry_ptr((int)self->picture_archive,i);
+  for (i = 0; i < this->bitmap_count; i++) {
+    this->bitmaps[i] = resmgr_entry_ptr((int)this->picture_archive,i);
   }
 }
 
 /** @brief Frees the computer screen's bitmap archive and pointer table.
  *  @note [asm] DOS VA 0x55ace, 129 bytes. */
-void computer_free_bitmaps(Computer *self)
+void Computer::free_bitmaps()
 {
-  if (self->picture_archive != 0) {
-    delete self->picture_archive;
-    self->picture_archive = 0;
+  if (this->picture_archive != 0) {
+    delete this->picture_archive;
+    this->picture_archive = 0;
   }
-  if (self->bitmaps != 0) {
-    util_free(self->bitmaps);
-    self->bitmaps = 0;
+  if (this->bitmaps != 0) {
+    util_free(this->bitmaps);
+    this->bitmaps = 0;
   }
 }
 
 /** @brief Loads computer.db and allocates the text line index (0x400 lines).
  *  @note [asm] DOS VA 0x55b4f, 166 bytes. */
-void computer_load_database(Computer *self)
+void Computer::load_database()
 {
   int size;
 
-  self->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
-  self->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
-  if (self->lines == 0) {
+  this->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
+  this->lines = (ComputerTextLine *)util_alloc_zeroed_b((size_t)0x2000,"..\\astro\\computer.cpp",0x2ed);
+  if (this->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
-  self->entry_count = *self->database;
-  self->entry_offsets = self->database + 1;
-  self->entries = (char *)(self->database + 1) + (self->entry_count + 1) * 4;
+  this->entry_count = *this->database;
+  this->entry_offsets = this->database + 1;
+  this->entries = (char *)(this->database + 1) + (this->entry_count + 1) * 4;
 }
 
 /** @brief Draws a list row's title in upper case, clipped to the list width; the open folder's child marker is underlined.
@@ -604,7 +601,7 @@ void computer_load_database(Computer *self)
  *  A heading row uses the large font at text_y; a child row uses the compact font, indented by 5.
  *  Accented letters (code page 437) map to the few accented capitals the font has.
  *  @note [asm] DOS VA 0x55c3e, 979 bytes. */
-void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRow *item)
+void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
 {
   int width;
   int bottom;
@@ -615,12 +612,12 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   screen_save_text_state();
   strcpy(title,text);
   if (!item->is_child) {
-    self->text_y = row * 5 + 0x19;
-    left = self->text_y;
+    this->text_y = row * 5 + 0x19;
+    left = this->text_y;
     screen_select_font(2);
   }
   else {
-    left = self->text_y + 5;
+    left = this->text_y + 5;
     screen_select_font(3);
   }
   p = title;
@@ -661,35 +658,35 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
 
 /** @brief Shows the database root: row 0 is the root entry, the rows below list its visible children.
  *  @note [asm] DOS VA 0x56011, 353 bytes. */
-void computer_reset_list(Computer *self,int unused_a,int unused_b)
+void Computer::reset_list(int unused_a,int unused_b)
 {
   ComputerDbEntry *root;
   ComputerDbEntry *child;
   short i;
   short row;
 
-  self->selected_row = 0;
-  self->list_scroll = 0;
-  self->list_scroll_max = 0;
-  root = (ComputerDbEntry *)self->entries;
-  self->rows[0].entry = root;
-  self->rows[0].has_children = 1;
-  self->rows[0].visible = 1;
-  self->rows[0].is_child = 0;
+  this->selected_row = 0;
+  this->list_scroll = 0;
+  this->list_scroll_max = 0;
+  root = (ComputerDbEntry *)this->entries;
+  this->rows[0].entry = root;
+  this->rows[0].has_children = 1;
+  this->rows[0].visible = 1;
+  this->rows[0].is_child = 0;
   for (i = 1; i < (short)0xf; i++) {
-    self->rows[i].entry = 0;
-    self->rows[i].has_children = 0;
-    self->rows[i].visible = 0;
-    self->rows[i].is_child = 0;
+    this->rows[i].entry = 0;
+    this->rows[i].has_children = 0;
+    this->rows[i].visible = 0;
+    this->rows[i].is_child = 0;
   }
   row = 1;
   for (i = 0; i < root->child_count; i++) {
     child = root->children[i];
     if (!child->hidden) {
-      self->rows[row].entry = root->children[i];
-      self->rows[row].has_children = *(char *)child;
-      self->rows[row].visible = 1;
-      self->rows[row++].is_child = 1;
+      this->rows[row].entry = root->children[i];
+      this->rows[row].has_children = *(char *)child;
+      this->rows[row].visible = 1;
+      this->rows[row++].is_child = 1;
     }
   }
   g_computer_hilite_entry->flags |= 4;
@@ -697,7 +694,7 @@ void computer_reset_list(Computer *self,int unused_a,int unused_b)
 
 /** @brief Draws the 15 list rows, enables or disables the scroll buttons, and highlights the selected row.
  *  @note [asm] DOS VA 0x56172, 583 bytes. */
-void computer_draw_list(Computer *self)
+void Computer::draw_list()
 {
   char *title;
   ComputerRow *row;
@@ -709,7 +706,7 @@ void computer_draw_list(Computer *self)
   for (i = 0; i < (short)0xf; i++) {
     cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,0x80);
     screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
-    row = &self->rows[i];
+    row = &this->rows[i];
     if (row->visible) {
       if (!(*(int *)((char *)row->entry + 2) & 0xc)) {
         title = row->entry->title;
@@ -719,7 +716,7 @@ void computer_draw_list(Computer *self)
         entry = row->entry;
         title = entry->title;
       }
-      computer_draw_database_heading(self,i,title,row);
+      this->draw_database_heading(i,title,row);
     }
   }
   if (g_computer_screen->list_scroll == 0) {
@@ -736,8 +733,8 @@ void computer_draw_list(Computer *self)
   else {
     g_computer_list_down_button->flags |= 0x1004;
   }
-  if (self->selected_row != -1) {
-    computer_highlight_row(self,self->selected_row,1);
+  if (this->selected_row != -1) {
+    this->highlight_row(this->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
       g_computer_text_up_button->flags |= 0x1004;
     }
@@ -762,7 +759,7 @@ void computer_draw_list(Computer *self)
 
 /** @brief Selects a list row: a heading reopens that folder, a folder row opens it below the path, an entry row is highlighted. Shows the entry's text.
  *  @note [asm] DOS VA 0x563b9, 1024 bytes. */
-void computer_select_row(Computer *self,short row)
+void Computer::select_row(short row)
 {
   ComputerDbEntry *folder;
   ComputerDbEntry *child;
@@ -771,90 +768,90 @@ void computer_select_row(Computer *self,short row)
   int i;
   short parent;
 
-  if (self->rows[row].visible) {
-    if (self->selected_row != -1) {
-      computer_highlight_row(self,self->selected_row,0);
-      self->selected_row = -1;
+  if (this->rows[row].visible) {
+    if (this->selected_row != -1) {
+      this->highlight_row(this->selected_row,0);
+      this->selected_row = -1;
     }
-    if (!self->rows[row].is_child) {
-      self->selected_row = row;
-      self->list_scroll = 0;
+    if (!this->rows[row].is_child) {
+      this->selected_row = row;
+      this->list_scroll = 0;
       for (i = row + 1; i < 0xf; i++) {
-        self->rows[i].entry = 0;
-        self->rows[i].has_children = 0;
-        self->rows[i].visible = 0;
-        self->rows[i].is_child = 0;
+        this->rows[i].entry = 0;
+        this->rows[i].has_children = 0;
+        this->rows[i].visible = 0;
+        this->rows[i].is_child = 0;
       }
-      entry = self->rows[row].entry;
+      entry = this->rows[row].entry;
       next = row + 1;
-      if (computer_count_visible_children(self,entry) + next - 1 < 0xf) {
-        self->list_scroll_max = 0;
+      if (this->count_visible_children(entry) + next - 1 < 0xf) {
+        this->list_scroll_max = 0;
       }
       else {
-        self->list_scroll_max = next + computer_count_visible_children(self,entry) - 0xf;
+        this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
       }
       for (i = 0; i < entry->child_count; i++) {
         if (next < 0xf) {
           child = entry->children[i];
           if (!child->hidden) {
-            self->rows[next].entry = entry->children[i];
-            self->rows[next].visible = 1;
-            self->rows[next].has_children = *(char *)child;
-            self->rows[next++].is_child = 1;
+            this->rows[next].entry = entry->children[i];
+            this->rows[next].visible = 1;
+            this->rows[next].has_children = *(char *)child;
+            this->rows[next++].is_child = 1;
           }
         }
       }
     }
-    else if (self->rows[row].has_children) {
-      self->list_scroll = 0;
-      folder = self->rows[row].entry;
+    else if (this->rows[row].has_children) {
+      this->list_scroll = 0;
+      folder = this->rows[row].entry;
       parent = row;
-      while (self->rows[parent].is_child) parent--;
+      while (this->rows[parent].is_child) parent--;
       for (i = parent + 1; i < 0xf; i++) {
-        self->rows[i].entry = 0;
-        self->rows[i].has_children = 0;
-        self->rows[i].visible = 0;
-        self->rows[i].is_child = 0;
+        this->rows[i].entry = 0;
+        this->rows[i].has_children = 0;
+        this->rows[i].visible = 0;
+        this->rows[i].is_child = 0;
       }
       parent++;
-      self->selected_row = parent;
-      self->rows[parent].entry = folder;
-      self->rows[parent].has_children = 1;
-      self->rows[parent].visible = 1;
-      self->rows[parent].is_child = 0;
-      entry = self->rows[parent].entry;
+      this->selected_row = parent;
+      this->rows[parent].entry = folder;
+      this->rows[parent].has_children = 1;
+      this->rows[parent].visible = 1;
+      this->rows[parent].is_child = 0;
+      entry = this->rows[parent].entry;
       next = parent + 1;
-      if (computer_count_visible_children(self,entry) + next - 1 < 0xf) {
-        self->list_scroll_max = 0;
+      if (this->count_visible_children(entry) + next - 1 < 0xf) {
+        this->list_scroll_max = 0;
       }
       else {
-        self->list_scroll_max = next + computer_count_visible_children(self,entry) - 0xf;
+        this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
       }
       for (i = 0; i < entry->child_count; i++) {
         if (next < 0xf) {
           child = entry->children[i];
           if (!child->hidden) {
-            self->rows[next].entry = entry->children[i];
-            self->rows[next].visible = 1;
-            self->rows[next].has_children = *(char *)child;
-            self->rows[next++].is_child = 1;
+            this->rows[next].entry = entry->children[i];
+            this->rows[next].visible = 1;
+            this->rows[next].has_children = *(char *)child;
+            this->rows[next++].is_child = 1;
           }
         }
       }
     }
     else {
-      self->selected_row = row;
+      this->selected_row = row;
     }
-    entry = self->rows[self->selected_row].entry;
+    entry = this->rows[this->selected_row].entry;
     if (entry->heading != 0) {
-      computer_draw_entry(self,entry);
+      this->draw_entry(entry);
     }
   }
 }
 
 /** @brief Draws an entry's page: centred heading lines, the picture if it has one, then the body lines from the scroll position.
  *  @note [asm] DOS VA 0x567b9, 749 bytes. */
-void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
+void Computer::draw_entry(ComputerDbEntry *entry)
 {
   char line[256];
   char *text;
@@ -864,17 +861,17 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
 
   screen_save_text_state();
   screen_select_font(2);
-  if (entry != self->entry) {
-    self->entry = entry;
-    computer_index_page_lines(self,entry);
+  if (entry != this->entry) {
+    this->entry = entry;
+    this->index_page_lines(entry);
   }
   cpputils_fill_rect(0xc4,0x37,0x27f,0x164,0x80);
   screen_mark_dirty(0xc4,0x37,0x27f,0x164);
   y = 0x3e;
   i = 0;
-  while (i < self->heading_lines && y < 0x156) {
-    text = self->lines[i].text;
-    length = self->lines[i].length;
+  while (i < this->heading_lines && y < 0x156) {
+    text = this->lines[i].text;
+    length = this->lines[i].length;
     crt_strncpy(line,text,length);
     line[length] = 0;
     astgrid_draw_centered_text(0x19f,y,(ListNode *)line);
@@ -903,10 +900,10 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     g_computer_screen->text_rows = 0x10;
     y += 0x11;
   }
-  i = self->text_scroll;
-  while (i < self->body_lines && y < 0x156) {
-    text = self->lines[i + self->heading_lines].text;
-    length = self->lines[i + self->heading_lines].length;
+  i = this->text_scroll;
+  while (i < this->body_lines && y < 0x156) {
+    text = this->lines[i + this->heading_lines].text;
+    length = this->lines[i + this->heading_lines].length;
     crt_strncpy(line,text,length);
     line[length] = 0;
     screen_draw_text(200,y,line);
@@ -921,7 +918,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
  *
  *  A word longer than a line is never split: the backward scan for a space has no lower bound, as in the original.
  *  @note [asm] DOS VA 0x56aa6, 680 bytes. */
-void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
+void Computer::index_page_lines(ComputerDbEntry *entry)
 {
   char *body;
   char *line;
@@ -930,14 +927,14 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
   int remaining;
   short length;
 
-  self->text_scroll = 0;
-  self->body_lines = 0;
-  self->heading_lines = 0;
+  this->text_scroll = 0;
+  this->body_lines = 0;
+  this->heading_lines = 0;
   heading = entry->heading;
   line = heading;
   remaining = strlen(heading);
   line = heading;
-  while (remaining != 0 && self->heading_lines < (short)0x400) {
+  while (remaining != 0 && this->heading_lines < (short)0x400) {
     while (*line == ' ' || (signed char)*line == '\r') {
       line++;
       remaining--;
@@ -956,8 +953,8 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
         length--;
       }
     }
-    self->lines[self->heading_lines].length = length;
-    self->lines[self->heading_lines++].text = line;
+    this->lines[this->heading_lines].length = length;
+    this->lines[this->heading_lines++].text = line;
     line += length;
     remaining -= length;
   }
@@ -965,7 +962,7 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
   line = body;
   remaining = strlen(body);
   line = body;
-  while (remaining != 0 && self->body_lines + self->heading_lines < 0x400) {
+  while (remaining != 0 && this->body_lines + this->heading_lines < 0x400) {
     if ((signed char)*line != '\r') {
       while (*line == ' ') {
         line++;
@@ -990,8 +987,8 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
     else {
       length = 1;
     }
-    self->lines[self->heading_lines + self->body_lines].length = length;
-    self->lines[self->body_lines++ + self->heading_lines].text = line;
+    this->lines[this->heading_lines + this->body_lines].length = length;
+    this->lines[this->body_lines++ + this->heading_lines].text = line;
     line += length;
     remaining -= length;
   }
@@ -1001,7 +998,7 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
  *  @param pixel_width text width; a character is 8 pixels wide.
  *  @return a null-terminated array of lines (at most 320 with the terminator; the original does not check).
  *  @note [asm] DOS VA 0x56d4e, 815 bytes. */
-void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pixel_width)
+void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
 {
   char *body;
   char *line;
@@ -1048,7 +1045,7 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
   line = body;
   remaining = strlen(body);
   line = body;
-  while (remaining != 0 && self->body_lines + self->heading_lines < 0x400) {
+  while (remaining != 0 && this->body_lines + this->heading_lines < 0x400) {
     if ((signed char)*line != '\r') {
       while (*line == ' ') {
         line++;
@@ -1091,22 +1088,22 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
 
 /** @brief Draws a list row's button image, highlighted or not.
  *  @note [asm] DOS VA 0x5707d, 98 bytes. */
-void computer_highlight_row(void *computer,short row,char highlighted)
+void Computer::highlight_row(short row,char highlighted)
 {
   void *unused_bitmap;
 
   if (highlighted) {
-    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[1]);
+    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,this->bitmaps[1]);
   }
   else {
-    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[0]);
+    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,this->bitmaps[0]);
   }
-  unused_bitmap = ((Computer *)computer)->bitmaps[1];
+  unused_bitmap = this->bitmaps[1];
 }
 
 /** @brief Refills the list rows below the heading path with the open folder's children, from the scroll position.
  *  @note [asm] DOS VA 0x570df, 410 bytes. */
-void computer_list_children(Computer *self)
+void Computer::list_children()
 {
   int i;
   ComputerDbEntry *folder;
@@ -1115,31 +1112,31 @@ void computer_list_children(Computer *self)
   short index;
   short row;
 
-  if (self->selected_row != -1) {
-    if (self->rows[self->selected_row].is_child) {
-      computer_highlight_row(self,self->selected_row,0);
-      self->selected_row = -1;
+  if (this->selected_row != -1) {
+    if (this->rows[this->selected_row].is_child) {
+      this->highlight_row(this->selected_row,0);
+      this->selected_row = -1;
     }
   }
   row = 0xe;
-  while (self->rows[row].is_child) row--;
+  while (this->rows[row].is_child) row--;
   for (i = row + 1; i < 0xf; i++) {
-    self->rows[i].entry = 0;
-    self->rows[i].has_children = 0;
-    self->rows[i].visible = 0;
-    self->rows[i].is_child = 0;
+    this->rows[i].entry = 0;
+    this->rows[i].has_children = 0;
+    this->rows[i].visible = 0;
+    this->rows[i].is_child = 0;
   }
-  folder = self->rows[row].entry;
-  index = self->list_scroll;
+  folder = this->rows[row].entry;
+  index = this->list_scroll;
   next = row + 1;
   for (i = 0; i < folder->child_count; i++) {
     if (next < 0xf) {
       child = folder->children[index];
       if (!child->hidden) {
-        self->rows[next].entry = folder->children[index];
-        self->rows[next].visible = 1;
-        self->rows[next].has_children = *(char *)child;
-        self->rows[next++].is_child = 1;
+        this->rows[next].entry = folder->children[index];
+        this->rows[next].visible = 1;
+        this->rows[next].has_children = *(char *)child;
+        this->rows[next++].is_child = 1;
       }
     }
     index++;
@@ -1148,12 +1145,12 @@ void computer_list_children(Computer *self)
 
 /** @brief Update one entry's bit in the computer database visibility bitset.
  *  @note [asm] DOS VA 0x57279, 80 bytes. */
-void computer_set_entry_hidden(int computer,int entry_id,char hidden)
+void Computer::set_entry_hidden(int entry_id,char hidden)
 {
   byte entry_mask;
   byte *visibility_byte;
 
-  visibility_byte = &((byte *)(computer + 300))[(short)entry_id >> 3];
+  visibility_byte = &this->hidden[(short)entry_id >> 3];
   entry_mask = '\x01' << (entry_id & 7);
   if (hidden) {
     *visibility_byte = *visibility_byte | entry_mask;
@@ -1165,7 +1162,7 @@ void computer_set_entry_hidden(int computer,int entry_id,char hidden)
 
 /** @brief Marks entries hidden (by the visibility bits, or at random when the computer is damaged) and turns their file offsets into pointers.
  *  @note [asm] DOS VA 0x57381, 365 bytes. */
-void computer_link_database(Computer *self)
+void Computer::link_database()
 {
   ComputerDbEntry *entry;
   int *child;
@@ -1177,33 +1174,33 @@ void computer_link_database(Computer *self)
   unsigned char bits;
 
   crt_srand(0x139);
-  for (i = 0; i < self->entry_count; i++) {
-    offset = self->entry_offsets[i];
-    bits = self->hidden[i >> 3];
+  for (i = 0; i < this->entry_count; i++) {
+    offset = this->entry_offsets[i];
+    bits = this->hidden[i >> 3];
     hidden = bits & (1 << (i & 7));
-    entry = (ComputerDbEntry *)(offset + self->entries);
+    entry = (ComputerDbEntry *)(offset + this->entries);
     if (hidden) {
       entry->hidden = 1;
     }
-    else if (self->damage_percent == 100) {
+    else if (this->damage_percent == 100) {
       entry->hidden = 0;
     }
     else {
       roll = crt_rand() % 100;
-      if (roll >= self->damage_percent) {
+      if (roll >= this->damage_percent) {
         entry->hidden = 1;
       }
       else {
         entry->hidden = 0;
       }
     }
-    if (entry->title != 0) *&entry->title += (int)self->entries;
-    if (entry->heading != 0) *&entry->heading += (int)self->entries;
-    if (entry->description != 0) *&entry->description += (int)self->entries;
-    if (entry->picture != 0) *(int *)&entry->picture += (int)self->entries;
+    if (entry->title != 0) *&entry->title += (int)this->entries;
+    if (entry->heading != 0) *&entry->heading += (int)this->entries;
+    if (entry->description != 0) *&entry->description += (int)this->entries;
+    if (entry->picture != 0) *(int *)&entry->picture += (int)this->entries;
     child = (int *)entry->children;
     for (k = 0; k < entry->child_count; k++) {
-      *child++ += (int)self->entries;
+      *child++ += (int)this->entries;
     }
   }
 }
@@ -1230,21 +1227,21 @@ int saveio_compstat(int stream,int size)
 
 /** @brief Picks the computer screen's sounds: two shared samples and the selection sound level2.mac.
  *  @note [asm] DOS VA 0x57574. */
-void computer_load_sounds(Computer *self)
+void Computer::load_sounds()
 {
-  self->sound_18 = g_sound_click;
-  self->select_sound = sound_load_sample("level2.mac",0,0);
-  self->exit_sound = g_sound_select;
+  this->sound_18 = g_sound_click;
+  this->select_sound = sound_load_sample("level2.mac",0,0);
+  this->exit_sound = g_sound_select;
 }
 
 /** @brief Resolves a database entry pointer by index from the offset table.
  *  @note [asm] DOS VA 0x575d8, 55 bytes. */
 /** @brief Resolves a database entry pointer by index from the offset table.
  *  @note [asm] DOS VA 0x575d8, 55 bytes. */
-char *computer_entry_ptr(Computer *self, int idx)
+char *Computer::entry_ptr(int idx)
 {
   char *entry;
-  entry = self->entry_offsets[idx] + self->entries;
+  entry = this->entry_offsets[idx] + this->entries;
   return entry;
 }
 
@@ -1252,7 +1249,7 @@ char *computer_entry_ptr(Computer *self, int idx)
  *  @return the allocated entry with its pointers relocated, or 0 for reading -1.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x5760f, 587 bytes. */
-void *computer_record_reading(Computer *self,int reading_id)
+void *Computer::record_reading(int reading_id)
 {
   int start;
   int end;
@@ -1268,8 +1265,8 @@ void *computer_record_reading(Computer *self,int reading_id)
     return 0;
   }
   known = 0;
-  for (i = 0; i < self->reading_count; i++) {
-    if (self->readings[i].id == reading_id) {
+  for (i = 0; i < this->reading_count; i++) {
+    if (this->readings[i].id == reading_id) {
       known = 1;
     }
   }
@@ -1279,22 +1276,22 @@ void *computer_record_reading(Computer *self,int reading_id)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   if (!known) {
-    computer_set_entry_hidden((int)self,(short)entry_id,0);
-    computer_set_entry_hidden((int)self,(short)folder_id,0);
-    ++self->reading_count;
-    for (i = self->reading_count - 2; i >= 0; i--) {
-      self->readings[i + 1] = self->readings[i];
+    this->set_entry_hidden((short)entry_id,0);
+    this->set_entry_hidden((short)folder_id,0);
+    ++this->reading_count;
+    for (i = this->reading_count - 2; i >= 0; i--) {
+      this->readings[i + 1] = this->readings[i];
     }
-    self->readings[0].id = reading_id;
+    this->readings[0].id = reading_id;
   }
   file = resmgr_stream_open((int)("computer.db"),(int)&size);
-  resmgr_stream_read(file,(int)(&self->entry_count),4);
+  resmgr_stream_read(file,(int)(&this->entry_count),4);
   resmgr_stream_seek(file,entry_id * 4 + 4,0);
   resmgr_stream_read(file,(int)&start,4);
   resmgr_stream_read(file,(int)&end,4);
   size = end - start;
   entry = (char *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
-  resmgr_stream_seek(file,(self->entry_count + 1) * 4 + 4 + start,0);
+  resmgr_stream_seek(file,(this->entry_count + 1) * 4 + 4 + start,0);
   resmgr_stream_read(file,(int)entry,size);
   resmgr_stream_close(file);
   if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;

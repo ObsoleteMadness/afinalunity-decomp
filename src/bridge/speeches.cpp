@@ -30,7 +30,6 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-int awayteam_sprite_has_path(Sprite *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
 struct AwayTeamSlot {
@@ -220,13 +219,13 @@ int speeches_transporter_mode(void)
   for (slot = 0; slot < 4; ++slot) {
     if (g_transp_pads[slot].state == -1) {
       if (g_transp_pads[slot].obj != 0) {
-        if (awayteam_sprite_has_path(g_transp_pads[slot].obj) &&
-            sprite_get_x(g_transp_pads[slot].obj) < 0xc6) {
+        if (g_transp_pads[slot].obj->has_path() &&
+            g_transp_pads[slot].obj->get_sprite_x() < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (sprite_get_x(g_transp_pads[slot].obj) < 0x94) {
+      if (g_transp_pads[slot].obj->get_sprite_x() < 0x94) {
         mode = 1;
       }
     }
@@ -239,11 +238,11 @@ int speeches_transporter_mode(void)
 void speeches_transporter_open(void)
 {
   if (g_transporter_anim_state != 1) {
-    sprite_set_animation(g_transporter_sprite, 1);
+    g_transporter_sprite->set_animation(1);
     if (g_transporter_open_sfx != 0) {
       sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
     }
-    while ((sprite_get_flags((Sprite *)g_transporter_sprite) & 4) == 0) {
+    while ((((Sprite *)g_transporter_sprite)->get_flags() & 4) == 0) {
       newwins_run_window_events(&g_main_window, RUN_ONCE);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
@@ -260,11 +259,11 @@ void speeches_transporter_close(void)
   if (g_transporter_anim_state == 3) {
     return;
   }
-  sprite_set_animation(g_transporter_sprite, 3);
+  g_transporter_sprite->set_animation(3);
   if (g_transporter_close_sfx != 0) {
     sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((sprite_get_flags((Sprite *)g_transporter_sprite) & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
+  while ((((Sprite *)g_transporter_sprite)->get_flags() & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);
@@ -359,7 +358,7 @@ void speeches_item_return(int index, int silent)
     }
   }
   if (node->extra != 0) {
-    sprite_hide((Sprite *)node->extra);
+    ((Sprite *)node->extra)->hide_sprite();
   }
   moved_node = lists_copy_node(lists_find_node(g_transporter_dst_list, item));
   g_transporter_src_list = lists_concat(g_transporter_src_list, moved_node);

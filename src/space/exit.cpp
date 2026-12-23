@@ -23,8 +23,6 @@ void screen_mark_dirty(int left, int top, int right, int bottom);
 void  blit_set_transparent_color(char mode);
 void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
-void tactics_reset(SCRIPT *tactics);
-void tactics_delegate(SCRIPT *tactics);
 void mouse_wait_release(void *mouse);
 void audio_update(void);
 short mrg_entry_count(int archive);

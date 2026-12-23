@@ -827,7 +827,7 @@ void space_save_block(int file)
     crt_fwrite(&g_player_ship->ship_class,4,1,(void *)file);
     crt_fwrite(&g_player_ship->power,0x68,1,(void *)file);
     crt_fwrite(&g_player_ship->report,0x38,1,(void *)file);
-    gl_link_unit_gauges(g_player_ship);
+    g_player_ship->link_gauges();
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
       unit = &g_player_ship->units[i];
       crt_fwrite(&unit->power,4,1,(void *)file);
@@ -873,7 +873,7 @@ void space_save_block(int file)
       }
       crt_fwrite(&value,4,1,(void *)file);
     }
-    gl_ship_unlink_gauges(g_player_ship);
+    g_player_ship->unlink_gauges();
     marker = 0xa0a0a0a0;
     crt_fwrite(&marker,4,1,(void *)file);
   }
@@ -914,7 +914,7 @@ void space_load_block(int file)
     g_combat_state->unused_3c = 0xffffffff;
   }
   if (g_player_ship != 0) {
-    gl_ship_free(g_player_ship);
+    g_player_ship->free_systems();
     g_player_ship = 0x0;
   }
   crt_fread(&marker,4,1,(void *)file);
@@ -941,7 +941,7 @@ void space_load_block(int file)
     g_player_ship->power.reactors[1].unit = reactor_b_unit;
     g_player_ship->power.battery_unit = battery_unit;
     crt_fread(&g_player_ship->report,0x38,1,(void *)file);
-    gl_link_unit_gauges(g_player_ship);
+    g_player_ship->link_gauges();
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
       unit = &g_player_ship->units[i];
       crt_fread(&unit->power,4,1,(void *)file);
@@ -989,7 +989,7 @@ void space_load_block(int file)
         }
       }
     }
-    gl_ship_unlink_gauges(g_player_ship);
+    g_player_ship->unlink_gauges();
     crt_fread(&marker,4,1,(void *)file);
     if (marker != -0x5f5f5f60) {
       mono_print("Bad file load in LoadSpaceCombat().\n");

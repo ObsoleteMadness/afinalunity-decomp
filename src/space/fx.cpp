@@ -109,7 +109,6 @@ extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
 void fx_raise_shields_full(void);
 void fx_load_explosions(void);
 void fx_free_explosions(void);
-void fx_free_damage_textures(Damage *dmg_tex, char verbose);
 void fx_update_ship_explosions(void);
 void fx_update_self_destruct(void);
 void fx_morph_step(CombatShip *ship, char reverse);
@@ -264,7 +263,7 @@ void fx_free_tactics(void)
   for (i = 0; i < g_combat_state->ship_count; i++) {
     if (g_combat_state->ships[i] != 0) {
       if (g_combat_state->ships[i]->tactics != 0) {
-        tactics_free(g_combat_state->ships[i]->tactics) ;
+        g_combat_state->ships[i]->tactics->release() ;
       }
       g_combat_state->ships[i]->tactics = 0;
     }
@@ -666,26 +665,26 @@ void fx_apply_damage_textures(CombatShip *ship)
 
 /** @brief Restores swapped textures and frees a ship's damage-texture descriptor.
  *  @note [asm] DOS VA 0x7af06, 298 bytes. */
-void fx_free_damage_textures(Damage *dmg_tex, char verbose)
+void Damage::free_textures(char verbose)
 {
   int idx;
 
-  if (dmg_tex != (Damage *)(int *)0) {
+  if (this != (Damage *)(int *)0) {
     if (verbose) {
       mono_print("Skipping instanced textures\n");
     }
-    for (idx = 0; idx < dmg_tex->count; idx++) {
-      if (*(int *)((int)dmg_tex->bad_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[2][idx];
+    for (idx = 0; idx < this->count; idx++) {
+      if (*(int *)((int)this->bad_textures + idx * 4) != 0 && *(int *)((int)this->texture_pointers + idx * 4) != 0) {
+        **(int * *)((int)this->texture_pointers + idx * 4) = ((int **)this)[2][idx];
       }
-      if (*(int *)((int)dmg_tex->good_textures + idx * 4) != 0) {
-        texture_free((Bitmap *)dmg_tex->good_textures[idx]);
+      if (*(int *)((int)this->good_textures + idx * 4) != 0) {
+        texture_free((Bitmap *)this->good_textures[idx]);
       }
     }
-    mem_free((int)dmg_tex->good_textures, "..\\space\\fx.cpp", 0x1c9);
-    mem_free((int)dmg_tex->bad_textures, "..\\space\\fx.cpp", 0x1ca);
-    mem_free((int)dmg_tex->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
-    mem_free((int)dmg_tex, "..\\space\\fx.cpp", 0x1cc);
+    mem_free((int)this->good_textures, "..\\space\\fx.cpp", 0x1c9);
+    mem_free((int)this->bad_textures, "..\\space\\fx.cpp", 0x1ca);
+    mem_free((int)this->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
+    mem_free((int)this, "..\\space\\fx.cpp", 0x1cc);
   }
 }
 

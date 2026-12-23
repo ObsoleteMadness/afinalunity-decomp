@@ -32,10 +32,6 @@ struct TacticInstruction {   /* 0x0c bytes */
 };
 
 bool tactics_point_near_ship(float *point);       /**< DOS 0x7ef26 */
-void tactics_run_when_list(SCRIPT *script);          /**< DOS 0x7d9b2 */
-void tactics_run_when(SCRIPT *script);               /**< DOS 0x7dd74 */
-void tactics_step(SCRIPT *script);                   /**< DOS 0x7d59e */
-void tactics_do_switch(SCRIPT *script);          /**< DOS 0x7f70c */
 class SCRIPT;
 SCRIPT *tactics_load(char *name);                /**< DOS 0x7d0c1 */
 /** A WHEN (trigger) handler: true when the condition after the entry header holds. */

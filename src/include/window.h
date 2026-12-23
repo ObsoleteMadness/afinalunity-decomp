@@ -48,6 +48,15 @@ public:
     unsigned long events;          /**< +0x2c a bit (1 << event) for each event there is a handler for */
     WinHandler *handlers;          /**< +0x30 */
     WindowBackingStore *saved;     /**< +0x34 */
+    void set_layer(int layer);   /**< DOS 0x124b8: Sets a window's or sprite's drawing layer (+0x10) and asks for the window list to be... */
+    int add_item(WinHandler *item);   /**< DOS 0x1c63a:  */
+    NewwinsWindow *get_child();   /**< DOS 0x20d98: The first child of a window. */
+    int get_layer();   /**< DOS 0x20d78: The layer of a window or sprite. */
+    NewwinsWindow *get_next();   /**< DOS 0x20db8: The sibling after a window. */
+    void mark_overlapped(unsigned flags, WindowRect *rect, int all);   /**< DOS 0x1b2e2: Marks the windows that a change of one window uncovers, and those over them in turn. */
+    void restore_background(short *area);   /**< DOS 0x1b6a1: Restores a window's saved background rectangle, updates screen bounds, and optionally... */
+    NewwinsWindow *get_parent();   /**< DOS 0x20dd8: The parent of a window. */
+    void remove_item(int id);   /**< DOS 0x1c6fc: Removes an event handler from a window. */
 };
 typedef char check_sizeof_NewwinsWindow[sizeof(NewwinsWindow) == 0x38 ? 1 : -1];
 

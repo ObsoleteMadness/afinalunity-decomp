@@ -397,14 +397,14 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x11e6d0.
  *  @note DOS VA 0x76240, 114 bytes. */
-void ai_hold_current_power(SHIPUNIT *self)
+void SHIPUNIT::hold_current_power()
 
 {
   uint i;
   EngineeringUnit *units;
   
-  units = self->units;
-  for (i = 0; i < self->unit_count; i++) {
+  units = this->units;
+  for (i = 0; i < this->unit_count; i++) {
     units[i].requested_power =
          units[i].power;
     units[i].power_limit =
@@ -1000,7 +1000,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       if (ship_address->autopilot) {
         if (ship_address->tactics != 0) {
           if (ship_address->tactics_tick < (int)g_game_clock) {
-            tactics_run(ship_address->tactics);
+            ship_address->tactics->run_script();
             ship_address->tactics_tick = g_game_clock + 0x12;
           }
         }
@@ -1215,14 +1215,14 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               if (ship_address->tactics_resume_tick < (int)g_game_clock) {
                 if (ship_address->tactics_tick < (int)g_game_clock) {
                   ship_address->tactics_tick = g_game_clock + 0x12;
-                  tactics_run(ship_address->tactics);
+                  ship_address->tactics->run_script();
                 }
               }
             }
           }
           else if (player_ship) {
             if (ship_address->tactics && g_tactic_unlocked) {
-              tactics_delegate(g_combat_state->player->tactics);
+              g_combat_state->player->tactics->delegate_control();
             }
           }
           if (distance > combat_pursuit_range) {
@@ -1248,7 +1248,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           if (ship_address->tactics_resume_tick < (int)g_game_clock) {
             if (ship_address->tactics_tick < (int)g_game_clock) {
               ship_address->tactics_tick = g_game_clock + 0x12;
-              tactics_run(ship_address->tactics);
+              ship_address->tactics->run_script();
             }
           }
         }

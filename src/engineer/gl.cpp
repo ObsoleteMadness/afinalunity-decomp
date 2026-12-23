@@ -336,7 +336,7 @@ extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows un
  *  +0x38 at +0) and damage (+0x64, +0x60 per 180, in percent).  Non-player ships that have a crew record (+0x4c) get
  *  no gauges.  Then rebuild the hit zones (gl_build_zone_lists) and gl_reset_timers.
  *  @note DOS VA 0x70220 [asm]. */
-void gl_link_unit_gauges(SHIPUNIT *self)
+void SHIPUNIT::link_gauges()
 {
   EngineeringUnit *units;
   Gauge *gauges;
@@ -346,10 +346,10 @@ void gl_link_unit_gauges(SHIPUNIT *self)
   int unit;
   int value;
 
-  units = self->units;
+  units = this->units;
   gauges = (Gauge *)g_unit_gauges;
-  if (self->ship == 0 || self == g_player_ship) {
-    for (i = 0; i < self->unit_count; i++) {
+  if (this->ship == 0 || this == g_player_ship) {
+    for (i = 0; i < this->unit_count; i++) {
       if (i <= 7)
         unit = g_shield_unit_order[i];
       else
@@ -370,20 +370,20 @@ void gl_link_unit_gauges(SHIPUNIT *self)
       gauges[damage_gauge].unit = &units[unit];
     }
   } else {
-    for (i = 0; i < self->unit_count; i++) {
+    for (i = 0; i < this->unit_count; i++) {
       units[i].power_gauge = 0;
       units[i].damage_gauge = 0;
     }
   }
-  gl_build_zone_lists(self);
-  gl_reset_timers(self);
+  this->build_zone_lists();
+  gl_reset_timers(this);
 }
 
 /** @brief Detaches the gauges from the ship's units and frees its zone lists.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x12497c.
  *  @note DOS VA 0x70430, 227 bytes. */
-void gl_ship_unlink_gauges(SHIPUNIT *self)
+void SHIPUNIT::unlink_gauges()
 
 {
   uint i;
@@ -391,9 +391,9 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
   Gauge *damage_gauge;
   EngineeringUnit *units;
   
-  units = self->units;
-  if ((self->ship == 0) || (self == g_player_ship)) {
-    for (i = 0; i < self->unit_count; i++) {
+  units = this->units;
+  if ((this->ship == 0) || (this == g_player_ship)) {
+    for (i = 0; i < this->unit_count; i++) {
       power_gauge = units[i].power_gauge;
       damage_gauge = units[i].damage_gauge;
       if (power_gauge != 0) {
@@ -405,10 +405,10 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
       units[i].power_gauge = 0;
       units[i].damage_gauge = 0;
     }
-    self->ship = 0;
-    gl_reset_timers(self);
+    this->ship = 0;
+    gl_reset_timers(this);
   }
-  gl_free_zone_lists(self);
+  this->free_zone_lists();
   return;
 }
 
@@ -490,7 +490,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   else {
     self->ship = 0;
   }
-  ai_hold_current_power(self);
+  self->hold_current_power();
   return self;
 }
 
@@ -553,15 +553,15 @@ void gl_units_set_damage(SHIPUNIT *self,int type,int limit_low,int limit_high,in
 }
 
 /** @brief Frees a ship's units and the ship's engineering record. */
-void gl_ship_free(SHIPUNIT *self)
+void SHIPUNIT::free_systems()
 
 {
-  if (self != 0x0) {
-    if (self->units != 0) {
-      mem_free((int)self->units,"..\\engineer\\gl.cpp",0x188);
+  if (this != 0x0) {
+    if (this->units != 0) {
+      mem_free((int)this->units,"..\\engineer\\gl.cpp",0x188);
     }
-    self->units = 0;
-    mem_free((int)self,"..\\engineer\\gl.cpp",0x18c);
+    this->units = 0;
+    mem_free((int)this,"..\\engineer\\gl.cpp",0x18c);
   }
   return;
 }
@@ -571,13 +571,13 @@ void gl_ship_free(SHIPUNIT *self)
 /** @brief Makes the eight lists of units that belong with this one [inf]; ships of kind 2 (or without a kind) get other sets than the rest.
  *  @relates SHIPUNIT
  *  @note DOS VA 0x70a96, 3258 bytes. */
-void gl_build_zone_lists(SHIPUNIT *self)
+void SHIPUNIT::build_zone_lists()
 {
   EngineeringUnit *units;
   ListNode *list;
 
-  units = self->units;
-  if ((self->ship == 0) || (self->ship->ship_class == SHIP_ENTERPRISE)) {
+  units = this->units;
+  if ((this->ship == 0) || (this->ship->ship_class == SHIP_ENTERPRISE)) {
     list = 0;
     list = lists_append(list,units[22].name);
     list = lists_append(list,units[8].name);
@@ -591,7 +591,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[33].name);
     list = lists_append(list,units[34].name);
     list = lists_append(list,units[23].name);
-    self->zones[0] = list;
+    this->zones[0] = list;
     list = 0;
     list = lists_append(list,units[8].name);
     list = lists_append(list,units[29].name);
@@ -606,7 +606,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[33].name);
     list = lists_append(list,units[34].name);
     list = lists_append(list,units[23].name);
-    self->zones[6] = list;
+    this->zones[6] = list;
     list = 0;
     list = lists_append(list,units[1].name);
     list = lists_append(list,units[21].name);
@@ -620,7 +620,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[33].name);
     list = lists_append(list,units[34].name);
     list = lists_append(list,units[23].name);
-    self->zones[1] = list;
+    this->zones[1] = list;
     list = 0;
     list = lists_append(list,units[7].name);
     list = lists_append(list,units[9].name);
@@ -632,7 +632,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[33].name);
     list = lists_append(list,units[34].name);
     list = lists_append(list,units[23].name);
-    self->zones[7] = list;
+    this->zones[7] = list;
     list = 0;
     list = lists_append(list,units[2].name);
     list = lists_append(list,units[27].name);
@@ -640,7 +640,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[25].name);
     list = lists_append(list,units[24].name);
     list = lists_append(list,units[10].name);
-    self->zones[2] = list;
+    this->zones[2] = list;
     list = 0;
     list = lists_append(list,units[4].name);
     list = lists_append(list,units[28].name);
@@ -648,7 +648,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[26].name);
     list = lists_append(list,units[24].name);
     list = lists_append(list,units[10].name);
-    self->zones[4] = list;
+    this->zones[4] = list;
     list = 0;
     list = lists_append(list,units[5].name);
     list = lists_append(list,units[10].name);
@@ -659,7 +659,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[33].name);
     list = lists_append(list,units[34].name);
     list = lists_append(list,units[23].name);
-    self->zones[5] = list;
+    this->zones[5] = list;
     list = 0;
     list = lists_append(list,units[3].name);
     list = lists_append(list,units[8].name);
@@ -667,7 +667,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[16].name);
     list = lists_append(list,units[20].name);
     list = lists_append(list,units[32].name);
-    self->zones[3] = list;
+    this->zones[3] = list;
   }
   else {
     list = 0;
@@ -678,7 +678,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[14].name);
     list = lists_append(list,units[17].name);
     list = lists_append(list,units[12].name);
-    self->zones[0] = list;
+    this->zones[0] = list;
     list = 0;
     list = lists_append(list,units[9].name);
     list = lists_append(list,units[11].name);
@@ -691,7 +691,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[13].name);
     list = lists_append(list,units[14].name);
     list = lists_append(list,units[17].name);
-    self->zones[5] = list;
+    this->zones[5] = list;
     list = 0;
     list = lists_append(list,units[10].name);
     list = lists_append(list,units[13].name);
@@ -699,7 +699,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[17].name);
     list = lists_append(list,units[12].name);
     list = lists_append(list,units[6].name);
-    self->zones[4] = list;
+    this->zones[4] = list;
     list = 0;
     list = lists_append(list,units[8].name);
     list = lists_append(list,units[9].name);
@@ -712,7 +712,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[19].name);
     list = lists_append(list,units[15].name);
     list = lists_append(list,units[16].name);
-    self->zones[1] = list;
+    this->zones[1] = list;
     list = 0;
     list = lists_append(list,units[18].name);
     list = lists_append(list,units[15].name);
@@ -720,7 +720,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[13].name);
     list = lists_append(list,units[14].name);
     list = lists_append(list,units[17].name);
-    self->zones[3] = list;
+    this->zones[3] = list;
     list = 0;
     list = lists_append(list,units[12].name);
     list = lists_append(list,units[6].name);
@@ -731,7 +731,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = lists_append(list,units[13].name);
     list = lists_append(list,units[14].name);
     list = lists_append(list,units[17].name);
-    self->zones[2] = list;
+    this->zones[2] = list;
   }
 }
 
@@ -739,68 +739,68 @@ void gl_build_zone_lists(SHIPUNIT *self)
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x125944.
  *  @note DOS VA 0x71750, 536 bytes. */
-void gl_free_zone_lists(SHIPUNIT *self)
+void SHIPUNIT::free_zone_lists()
 
 {
-  if ((self->ship == 0) || (self == g_player_ship)) {
-    if (self->zones[0] != 0x0) {
-      lists_free(self->zones[0],0);
+  if ((this->ship == 0) || (this == g_player_ship)) {
+    if (this->zones[0] != 0x0) {
+      lists_free(this->zones[0],0);
     }
-    self->zones[0] = 0x0;
-    if (self->zones[6] != 0x0) {
-      lists_free(self->zones[6],0);
+    this->zones[0] = 0x0;
+    if (this->zones[6] != 0x0) {
+      lists_free(this->zones[6],0);
     }
-    self->zones[6] = 0x0;
-    if (self->zones[1] != 0x0) {
-      lists_free(self->zones[1],0);
+    this->zones[6] = 0x0;
+    if (this->zones[1] != 0x0) {
+      lists_free(this->zones[1],0);
     }
-    self->zones[1] = 0x0;
-    if (self->zones[7] != 0x0) {
-      lists_free(self->zones[7],0);
+    this->zones[1] = 0x0;
+    if (this->zones[7] != 0x0) {
+      lists_free(this->zones[7],0);
     }
-    self->zones[7] = 0x0;
-    if (self->zones[2] != 0x0) {
-      lists_free(self->zones[2],0);
+    this->zones[7] = 0x0;
+    if (this->zones[2] != 0x0) {
+      lists_free(this->zones[2],0);
     }
-    self->zones[2] = 0x0;
-    if (self->zones[4] != 0x0) {
-      lists_free(self->zones[4],0);
+    this->zones[2] = 0x0;
+    if (this->zones[4] != 0x0) {
+      lists_free(this->zones[4],0);
     }
-    self->zones[4] = 0x0;
-    if (self->zones[5] != 0x0) {
-      lists_free(self->zones[5],0);
+    this->zones[4] = 0x0;
+    if (this->zones[5] != 0x0) {
+      lists_free(this->zones[5],0);
     }
-    self->zones[5] = 0x0;
-    if (self->zones[3] != 0x0) {
-      lists_free(self->zones[3],0);
+    this->zones[5] = 0x0;
+    if (this->zones[3] != 0x0) {
+      lists_free(this->zones[3],0);
     }
-    self->zones[3] = 0x0;
+    this->zones[3] = 0x0;
   }
   else {
-    if (self->zones[0] != 0x0) {
-      lists_free(self->zones[0],0);
+    if (this->zones[0] != 0x0) {
+      lists_free(this->zones[0],0);
     }
-    self->zones[0] = 0x0;
-    if (self->zones[5] != 0x0) {
-      lists_free(self->zones[5],0);
+    this->zones[0] = 0x0;
+    if (this->zones[5] != 0x0) {
+      lists_free(this->zones[5],0);
     }
-    self->zones[5] = 0x0;
-    if (self->zones[4] != 0x0) {
-      lists_free(self->zones[4],0);
+    this->zones[5] = 0x0;
+    if (this->zones[4] != 0x0) {
+      lists_free(this->zones[4],0);
     }
-    self->zones[4] = 0x0;
-    if (self->zones[1] != 0x0) {
-      lists_free(self->zones[1],0);
+    this->zones[4] = 0x0;
+    if (this->zones[1] != 0x0) {
+      lists_free(this->zones[1],0);
     }
-    self->zones[1] = 0x0;
-    if (self->zones[3] != 0x0) {
-      lists_free(self->zones[3],0);
+    this->zones[1] = 0x0;
+    if (this->zones[3] != 0x0) {
+      lists_free(this->zones[3],0);
     }
-    self->zones[3] = 0x0;
-    if (self->zones[2] != 0x0) {
-      lists_free(self->zones[2],0);
+    this->zones[3] = 0x0;
+    if (this->zones[2] != 0x0) {
+      lists_free(this->zones[2],0);
     }
-    self->zones[2] = 0x0;
+    this->zones[2] = 0x0;
   }
   return;
 }

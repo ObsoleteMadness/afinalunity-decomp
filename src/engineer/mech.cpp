@@ -176,7 +176,7 @@ EngEnv * mech_engineering_create(void)
 bool mech_engineering_close(void)
 {
   mech_engineering_free();
-  gl_ship_unlink_gauges(g_player_ship);
+  g_player_ship->unlink_gauges();
   g_space_flags &= ~2;
   g_space_flags &= ~1;
   *(char *)g_engineering_env = 1;
@@ -211,7 +211,7 @@ bool mech_engineering_open(void)
   cpputils_show_picture("eng00a.pic",0x21);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
-  gl_link_unit_gauges(g_player_ship);
+  g_player_ship->link_gauges();
   mouse_wait_release(&g_engineering_env->mouse);
   g_space_flags |= 1;
   *(char *)g_engineering_env = 0;
@@ -660,7 +660,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           gauge = (Gauge *)g_space_env->panels[1].items[44].widget;
           gauge->value = 100;
           if (!!g_tactic_unlocked) {
-            tactics_delegate(g_combat_state->player->tactics);
+            g_combat_state->player->tactics->delegate_control();
           }
           if (g_alert_level != 4) {
             fx_set_alert_level_quiet(4);

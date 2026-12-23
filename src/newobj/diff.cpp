@@ -195,7 +195,6 @@ void trigger_save(FILE *file);
 
 void awayteam_inventory_remove(int id);
 
-void object_queue_op(Object *object, int operation);
 void screen_free_sprites(void *list);
 void object_unload_all();
 void object_read_diff_chunks(FILE *file);
@@ -207,13 +206,7 @@ void awayteam_current_person_set(int person);
 void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
 Object *object_load(int id);                           /**< DOS 0xa7a3b */
 class Sprite;
-int awayteam_sprite_has_path(Sprite *sprite);
-void sprite_place(void *sprite, int x, int y, dword region);
-void sprite_set_animation(void *sprite, int animation);
-void sprite_step(void *sprite);
-void sprite_hide(void *sprite);
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);
-void sprite_set_scale(void *sprite, int scale);
 void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
@@ -227,18 +220,12 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 #define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
 #else
 class NewwinsWindow;
-void newwins_set_layer(NewwinsWindow *sprite, int depth);
-void newwins_sprite_show(Sprite *sprite);
-void bridge_sprite_set_object(Sprite *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
-int sprite_get_flags(Sprite *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
-#define SPRITE_FLAGS(sprite) sprite_get_flags(sprite)
+#define SPRITE_FLAGS(sprite) (sprite)->get_flags()
 #endif
 
 /* Defined later in this file, in the original link order. */
 CounterDiff *object_find_counter(Diff *diff, int order, int slot);
-void diff_apply_screen(Object *object);
 void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind);
-void diff_write_chain(const Object *object, CoreDiff *record);
 void diff_write_lists(FILE *file);
 void diff_fix_list_pointers(FILE *file);
 
@@ -735,7 +722,7 @@ void Object::diff_apply_core()
         this->unused_c0 = diff->unused_c0;
         this->unused_c1 = diff->unused_c1;
         this->unused_f0 = diff->unused_f0;
-        diff_apply_screen(this);
+        this->diff_apply_screen();
     }
 }
 
@@ -761,7 +748,7 @@ void Object::diff_apply_phaser()
         this->universeZ = diff->universe_z;
         this->timer = diff->timer;
         this->timerDeadline = diff->remaining_time + diff_game_clock();
-        diff_apply_screen(this);
+        this->diff_apply_screen();
     }
 }
 
@@ -804,25 +791,25 @@ void Object::diff_record_phaser()
  *  @note [dec] DOS 0xad042, Mac 0x160f94. Both copy the same reaction
  *  fields and add the current engine time independently to both timers.
  *  Mac derives engine time from the Toolbox clock. */
-void diff_apply_screen(Object *object)
+void Object::diff_apply_screen()
 {
     PhaserDiff *diff;
 
-    if (object != 0 && object->phaser != 0) {
-        diff = (PhaserDiff *)diff_find(object->id, DIFF_PHASER);
+    if (this != 0 && this->phaser != 0) {
+        diff = (PhaserDiff *)diff_find(this->id, DIFF_PHASER);
         if (diff == 0)
             return;
-        object->phaser->unused_04 = diff->unused_04;
-        object->phaser->max_health = diff->max_health;
-        object->phaser->health = diff->health;
-        object->phaser->initial_stun_health = diff->initial_stun_health;
-        object->phaser->stun_health = diff->stun_health;
-        object->phaser->stunned = diff->stunned;
-        object->phaser->unused_0b = diff->unused_0b;
-        object->phaser->gtp_max_setting = diff->gtp_max_setting;
-        object->phaser->deadline_20 = diff->remaining_20 + diff_game_clock();
-        object->phaser->deadline_1c = diff->remaining_1c + diff_game_clock();
-        object->phaser->dirty = 0;
+        this->phaser->unused_04 = diff->unused_04;
+        this->phaser->max_health = diff->max_health;
+        this->phaser->health = diff->health;
+        this->phaser->initial_stun_health = diff->initial_stun_health;
+        this->phaser->stun_health = diff->stun_health;
+        this->phaser->stunned = diff->stunned;
+        this->phaser->unused_0b = diff->unused_0b;
+        this->phaser->gtp_max_setting = diff->gtp_max_setting;
+        this->phaser->deadline_20 = diff->remaining_20 + diff_game_clock();
+        this->phaser->deadline_1c = diff->remaining_1c + diff_game_clock();
+        this->phaser->dirty = 0;
     }
 }
 
@@ -907,23 +894,23 @@ dword diff_add_object_to_screen(int screen, int world)
  *  Mac omits the DOS debug messages.
  *  @note [asm] The DOS original initializes extra stack slots and
  *  special-cases -1 before sign-extending the screen byte. */
-void diff_record_screen_move(Object *object, int screen)
+void Object::diff_record_screen_move(int screen)
 {
     ScreenDiff *diff = 0;
     ScreenDiff *unused_1 = 0;
     ScreenDiff *unused_2 = 0;
 
-    diff = (ScreenDiff *)diff_find(object->id, DIFF_SCREEN);
+    diff = (ScreenDiff *)diff_find(this->id, DIFF_SCREEN);
     if (diff == 0) {
         diff = (ScreenDiff *)object_diff_alloc(sizeof(ScreenDiff), "DiffScrn");
-        if (object->screen == -1) {
+        if (this->screen == -1) {
             diff->original_screen = -1;
         } else {
-            diff->original_screen = object->screen;
+            diff->original_screen = this->screen;
         }
         diff->screen = screen;
         diff->world = g_vmstate->world;
-        diff->id = object->id;
+        diff->id = this->id;
         diff->kind = DIFF_SCREEN;
         object_diff_chain_add(diff);
     } else {
@@ -1133,19 +1120,19 @@ void diff_save(FILE *file)
     tag = 0x02020202;
     fwrite(&tag, sizeof(tag), 1, file);
     for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
-        diff_write_chain(node->data, &record);
+        node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
-        diff_write_chain(node->data, &record);
+        node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
-        diff_write_chain(node->data, &record);
+        node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
@@ -1288,8 +1275,8 @@ void diff_load(FILE *file)
     for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
         object = node->data;
         if (object->sprite != 0 && object->spriteKind == 1) {
-            if (awayteam_sprite_has_path(object->sprite)) {
-                object_queue_op(object, 2);
+            if (object->sprite->has_path()) {
+                object->queue_op(2);
             }
         }
     }
@@ -1351,7 +1338,7 @@ void diff_load(FILE *file)
                     g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
                 }
                 object->diff_read_lists(&record);
-                diff_apply_screen(object);
+                object->diff_apply_screen();
             }
         }
     } while (record.id != 0xffffffff && n == 1);
@@ -1364,7 +1351,7 @@ void diff_load(FILE *file)
                     g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, object);
                 }
                 object->diff_read_lists(&record);
-                diff_apply_screen(object);
+                object->diff_apply_screen();
             }
         }
     } while (record.id != 0xffffffff && n == 1);
@@ -1377,7 +1364,7 @@ void diff_load(FILE *file)
                     g_vmstate->lists[L_ORIGINAL_TEAM] = lists_append(g_vmstate->lists[L_ORIGINAL_TEAM], object);
                 }
                 object->diff_read_lists(&record);
-                diff_apply_screen(object);
+                object->diff_apply_screen();
             }
         }
     } while (record.id != 0xffffffff && n == 1);
@@ -1524,18 +1511,18 @@ void diff_load(FILE *file)
 #if defined(PLATFORM_MAC)
                     *(object->sprite + 0xa4) = object;
 #else
-                    bridge_sprite_set_object(object->sprite, object);
+                    object->sprite->set_object(object);
 #endif
                     if (object->screen != g_vmstate->screen) {
-                        sprite_place(object->sprite, object->x, object->y, object->region);
+                        object->sprite->place_at(object->x, object->y, object->region);
                         if (object->anim >= 0) {
-                            sprite_set_animation(object->sprite, object->anim);
+                            object->sprite->set_animation(object->anim);
                             step = 0;
                             while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
-                                sprite_step(object->sprite);
+                                object->sprite->step_script();
                             }
                         }
-                        sprite_hide(object->sprite);
+                        object->sprite->hide_sprite();
                     }
                 }
             }
@@ -1543,31 +1530,31 @@ void diff_load(FILE *file)
                 if (object->x != -1 && object->y != -1) {
                     int scale;
 
-                    sprite_place(object->sprite, object->x, object->y, object->region);
+                    object->sprite->place_at(object->x, object->y, object->region);
                     awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &scale);
-                    sprite_set_scale(object->sprite, scale);
+                    object->sprite->set_scale(scale);
                 }
 #if defined(PLATFORM_MAC)
                 *(object->sprite + 0x10) = -object->y;
                 *(g_sprite_window + 0x14) |= 0x4000;
 #else
-                newwins_set_layer(object->sprite, -object->y);
+                object->sprite->set_layer(-object->y);
 #endif
                 if (object->anim >= 0) {
 #if defined(PLATFORM_MAC)
                     *(object->sprite + 0x38) |= 1;
                     *(object->sprite + 0x14) = (*(object->sprite + 0x14) & 0xfffffddf) | 0x1c;
 #else
-                    newwins_sprite_show(object->sprite);
+                    object->sprite->show_sprite();
 #endif
-                    sprite_set_animation(object->sprite, object->anim);
+                    object->sprite->set_animation(object->anim);
                     step = 0;
                     while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
-                        sprite_step(object->sprite);
+                        object->sprite->step_script();
                     }
                     sprite_update_all(g_sprite_list, 1);
                 } else {
-                    sprite_hide(object->sprite);
+                    object->sprite->hide_sprite();
                 }
             }
             node = node->next;
@@ -1603,52 +1590,52 @@ dword saveio_objects(FILE *file, int mode)
  *  or creation record, then copy the live object's fields. Both copy
  *  the name and talk text as NUL-terminated strings in this path.
  *  @note [asm] Watcom 10.0a uses a sign-extending load for the timer. */
-void diff_write_chain(const Object *object, CoreDiff *record)
+void Object::diff_write_chain(CoreDiff *record)
 {
     Diff *old = 0;
 
-    old = diff_find(object->id, DIFF_CORE);
+    old = diff_find(this->id, DIFF_CORE);
     if (old == 0)
-        old = diff_find(object->id, DIFF_CREATED);
+        old = diff_find(this->id, DIFF_CREATED);
     if (old != 0) {
         object_diff_chain_remove(old);
         record->value = 0;
     }
     record->kind = DIFF_CORE;
-    record->id = object->id;
-    record->flags.packed = object->flags.packed;
-    record->state = object->state;
-    record->layer = object->layer;
-    record->animation = object->anim;
-    record->sprite_id = object->spriteId;
-    record->x = object->x;
-    record->y = object->y;
-    record->z = object->z;
-    record->universe_x = object->universeX;
-    record->universe_y = object->universeY;
-    record->universe_z = object->universeZ;
-    record->unused_28 = object->unused_28;
-    record->unused_2c = object->unused_2c;
-    record->screen = object->screen;
-    record->exit_cursor = object->exitCursor;
-    record->exit_flags = object->exitFlags;
-    record->voice_id = object->voiceId;
-    record->voice_group = object->voiceGroup;
-    record->voice_subgroup = object->voiceSubgroup;
-    record->width = object->width;
-    record->height = object->height;
-    strcpy(record->name, object->name);
-    strcpy(record->talk, object->talk);
-    record->unused_c0 = object->unused_c0;
-    record->unused_c1 = object->unused_c1;
-    record->region = object->region;
-    record->unused_c8 = object->unused_c8;
-    record->walk_type = object->walkType;
-    record->transition = object->transition;
-    record->skills = object->skills;
-    record->timer = object->timer;
-    record->unused_f0 = object->unused_f0;
-    record->remaining_time = object->timer - diff_game_clock();
+    record->id = this->id;
+    record->flags.packed = this->flags.packed;
+    record->state = this->state;
+    record->layer = this->layer;
+    record->animation = this->anim;
+    record->sprite_id = this->spriteId;
+    record->x = this->x;
+    record->y = this->y;
+    record->z = this->z;
+    record->universe_x = this->universeX;
+    record->universe_y = this->universeY;
+    record->universe_z = this->universeZ;
+    record->unused_28 = this->unused_28;
+    record->unused_2c = this->unused_2c;
+    record->screen = this->screen;
+    record->exit_cursor = this->exitCursor;
+    record->exit_flags = this->exitFlags;
+    record->voice_id = this->voiceId;
+    record->voice_group = this->voiceGroup;
+    record->voice_subgroup = this->voiceSubgroup;
+    record->width = this->width;
+    record->height = this->height;
+    strcpy(record->name, this->name);
+    strcpy(record->talk, this->talk);
+    record->unused_c0 = this->unused_c0;
+    record->unused_c1 = this->unused_c1;
+    record->region = this->region;
+    record->unused_c8 = this->unused_c8;
+    record->walk_type = this->walkType;
+    record->transition = this->transition;
+    record->skills = this->skills;
+    record->timer = this->timer;
+    record->unused_f0 = this->unused_f0;
+    record->remaining_time = this->timer - diff_game_clock();
 }
 
 /** @brief Restores a crew-list object from the core record in a save.

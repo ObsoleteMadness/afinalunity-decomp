@@ -16,7 +16,6 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
-int awayteam_sprite_has_path(Sprite *sprite);
 #include "draft_compat.h"
 #include "regions.h"
 extern void *g_cursor_shape;  /**< DOS 0x1583b8 */
@@ -616,34 +615,34 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
   }
   g_away_locked_cursor = locked_item;
   if (sprite != 0) {
-    if ((sprite_get_width(sprite) < 5) || (sprite_get_height(sprite) < 5)) {
-      sprite_step(sprite);
-      if ((sprite_get_width(sprite) <= 5) || (sprite_get_height(sprite) <= 5)) {
+    if ((sprite->get_width() < 5) || (sprite->get_height() < 5)) {
+      sprite->step_script();
+      if ((sprite->get_width() <= 5) || (sprite->get_height() <= 5)) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
     }
-    entry_ptr = (int *)sprite_get_hot_spot(sprite);
-    g_cursor_cur.w = sprite_get_width(sprite);
-    g_cursor_cur.h = sprite_get_height(sprite);
+    entry_ptr = (int *)sprite->get_hot_spot();
+    g_cursor_cur.w = sprite->get_width();
+    g_cursor_cur.h = sprite->get_height();
     if (*(short *)entry_ptr != (short)0) {
       hot_x = *(short *)entry_ptr;
     }
     else {
-      hot_x = sprite_get_width(sprite) / 2;
+      hot_x = sprite->get_width() / 2;
     }
     g_cursor_cur.hot_x = hot_x;
     if (*(short *)((char *)entry_ptr + 2) != (short)0) {
       hot_y = *entry_ptr >> 16;
     }
     else {
-      hot_y = sprite_get_height(sprite) / 2;
+      hot_y = sprite->get_height() / 2;
     }
     g_cursor_cur.hot_y = hot_y;
     g_cursor_installed = (int)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    pixels = (char *)sprite_get_pixels(sprite);
+    pixels = sprite->get_pixels();
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -695,18 +694,18 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 
 /** @brief Returns the address of the sprite's picture (+0x58).
  *  @note DOS VA 0x3dc90, 31 bytes. */
-int sprite_get_pixels(Sprite *sprite)
+char *Sprite::get_pixels()
 
 {
-  return (int)sprite->image;
+  return (char *)this->image;
 }
 
 /** @brief Returns the address of the sprite's hot spot (+0x64).
  *  @note DOS VA 0x3dcb0, 31 bytes. */
-int sprite_get_hot_spot(Sprite *sprite)
+short *Sprite::get_hot_spot()
 
 {
-  return (int)&sprite->mouth_x;
+  return &this->mouth_x;
 }
 
 /** @brief Closest point on a segment (clamped projection) and its distance
@@ -923,7 +922,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
       walker = node->walker;
-      if (walker->id == walker_id || awayteam_sprite_has_path(walker->sprite) != 0) continue;
+      if (walker->id == walker_id || walker->sprite->has_path() != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;
       if (to_x < left || to_x > right) continue;
@@ -1237,7 +1236,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
     source = 0x0;
     region = -1;
     if (walker->sprite != 0x0) {
-      region = sprite_get_region((Sprite *)walker->sprite);
+      region = ((Sprite *)walker->sprite)->get_region();
     }
     if (region != -1) {
       if (awaycurs_point_in_region(&from_x,&from_y,region)) {

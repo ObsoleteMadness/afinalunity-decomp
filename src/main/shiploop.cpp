@@ -38,7 +38,6 @@ extern "C" {
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 void  astro_reset_status(void);
 class NewwinsWindow;
-void  newwins_set_layer(NewwinsWindow *spr, int z);                           /**< DOS 0x124b8 */
 unsigned char sounds_savegame_exists(const char *name);                   /**< DOS 0x21bab */
 void  write_savegame(int slot);
 void  sounds_load_ambient_track(void *tag, unsigned char a, int b, int c);      /**< DOS 0x22828 */
@@ -48,7 +47,6 @@ unsigned bridge_loop(int arg, Object *lead);
 unsigned transporter_room_loop(void);
 unsigned bridge_viewscreen_session(int mode, int arg);
 short astro_run(short a, short b, short c, short d, short e, short f);
-short computer_run(Computer *comp, int a, int b);
 unsigned space_run_combat(void);
 unsigned mech_engineering_frame(void);
 short mech_check_game_over(short code);
@@ -119,7 +117,7 @@ void main_loop(void)
   if (next == 0) {
     static char title_resource[] = "brdgtitl.spr";
     g_bridge_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
-    newwins_set_layer(g_bridge_title_sprite, -100);
+    g_bridge_title_sprite->set_layer(-100);
   }
   if (!sounds_savegame_exists("savegame.0")) {
     write_savegame(-1);
@@ -173,9 +171,9 @@ void main_loop(void)
     case SCREEN_COMPUTER:
       lastMode = 0;
       if (arg == 0) {
-        next = computer_run(g_computer_screen, shiploop_default_topic(), shiploop_default_subtopic());
+        next = g_computer_screen->run_screen(shiploop_default_topic(), shiploop_default_subtopic());
       } else {
-        next = computer_run(g_computer_screen, 1, arg - 1);
+        next = g_computer_screen->run_screen(1, arg - 1);
       }
       break;
     case SCREEN_ENGINEERING_A:

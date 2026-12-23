@@ -71,7 +71,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubblePosition saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
-  newwins_sprite_show(scan_sprite);
+  scan_sprite->show_sprite();
   newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
   newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
@@ -134,8 +134,8 @@ void viewscr_run_transmission(int unused_target)
   Sprite *contact_sprite;
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
-  sprite_set_animation(contact_sprite, 0);
-  newwins_set_layer(contact_sprite, 1000);
+  contact_sprite->set_animation(0);
+  contact_sprite->set_layer(1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
@@ -155,8 +155,8 @@ void viewscr_hail(int target_id)
     speeches_say_line("We've lost their signal, sir", 0x60, 0x189, 4);
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
-    sprite_set_animation(contact_sprite, 0);
-    newwins_set_layer(contact_sprite, 1000);
+    contact_sprite->set_animation(0);
+    contact_sprite->set_layer(1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     g_vmstate->world = 0x5f;

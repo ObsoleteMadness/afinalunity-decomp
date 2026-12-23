@@ -25,6 +25,7 @@
 #include "win_handler.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "computer.h"
 extern int g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
@@ -37,7 +38,7 @@ extern int g_sound_click;  /**< DOS 0x210924 */
 extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
-extern int g_computer_screen;  /**< DOS 0x2107d8 */
+extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 
 /** Non-zero while the tricorder log screen is open. [inf] (DOS 0x21007c) */
 extern int g_tricord_active;  /**< DOS 0x21007c */
@@ -421,11 +422,11 @@ void tricord_create_controls(NewwinsWindow *parent)
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = tricord_mode_switch;
-  newwins_add_item(title,&handler);
+  title->add_item(&handler);
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = tricord_mode_switch;
-  newwins_add_item(title,&handler);
+  title->add_item(&handler);
   *(NewwinsWindow **)&g_tricord_title_win = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,0x32,0xa5,0x46,0xb6,0);
   *(NewwinsWindow **)&g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,0x32,0x104,0x46,0x115,0);
   *(NewwinsWindow **)&g_tricord_btn_next_win = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,0xe2,0x149,0xf6,0x15a,0);
@@ -439,7 +440,7 @@ void tricord_create_controls(NewwinsWindow *parent)
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = tricord_draw_page;
-  newwins_add_item(g_tricord_log_window,&handler);
+  g_tricord_log_window->add_item(&handler);
 }
 
 /** A line of the tricorder log: what it is about and the computer record it opens. */
@@ -461,8 +462,8 @@ void tricord_show_reading(int world_id, int entry_id)
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (entry_id != -1) {
     entry_id += world_id * 10000;
-    g_tricord_has_selection = (int)(computer_record_reading((Computer *)g_computer_screen, entry_id));
-    list = (TricordEntryList *)computer_entry_list(g_computer_screen);
+    g_tricord_has_selection = (int)(g_computer_screen->record_reading(entry_id));
+    list = (TricordEntryList *)g_computer_screen->reading_list();
     g_tricord_entry_count = 0;
     for (idx = 0; idx < list->count; idx++) {
       if (list->entries[idx].record / 10000 == world_id) {
@@ -478,7 +479,7 @@ void tricord_show_reading(int world_id, int entry_id)
     }
   }
   else {
-    g_tricord_has_selection = (int)(computer_record_reading((Computer *)g_computer_screen, g_tricord_entries[g_tricord_scroll].record));
+    g_tricord_has_selection = (int)(g_computer_screen->record_reading(g_tricord_entries[g_tricord_scroll].record));
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (g_tricord_topics != 0) {
@@ -488,8 +489,7 @@ void tricord_show_reading(int world_id, int entry_id)
     g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   }
   if (g_tricord_has_selection != 0) {
-    g_tricord_topics = (Doab *)computer_wrap_tricorder_text(
-        g_computer_screen, (const ComputerTextSource *)g_tricord_has_selection,
+    g_tricord_topics = (Doab *)g_computer_screen->wrap_tricorder_text((ComputerDbEntry *)g_tricord_has_selection,
         g_tricord_log_window->inner.right - g_tricord_log_window->inner.left - 8);
     (*(int **)&g_tricord_picture) = *(int **)(g_tricord_has_selection + 0x10);
   }
@@ -510,7 +510,7 @@ void tricord_run(int world_id, int entry)
   int i;
   g_tricord_cursor = new ("..\\objects\\tricord.cpp",0x209) Sprite("tricord.spr",1);
   *(MrgFile **)&g_tricord_resource = new ("..\\objects\\tricord.cpp",0x20a) MrgFile("tricord.mrg");
-  newwins_set_layer(g_tricord_cursor,-2000);
+  g_tricord_cursor->set_layer(-2000);
   g_tricord_active = 0;
   g_tricord_scroll = 0;
   tricord_create_controls(g_tricord_cursor);
@@ -518,7 +518,7 @@ void tricord_run(int world_id, int entry)
   screen_save_text_state();
   screen_select_font(2);
   screen_set_text_colors(0x92,0);
-  TricordEntryList *list = (TricordEntryList *)computer_entry_list(g_computer_screen);
+  TricordEntryList *list = (TricordEntryList *)g_computer_screen->reading_list();
   int group;
   g_tricord_entry_count = 0;
   for (i = 0; i < list->count; i++) {
@@ -529,7 +529,7 @@ void tricord_run(int world_id, int entry)
   if (entry != 0x8000) {
     group = entry > 0 ? entry : -entry;
     for (int k = 9; k >= 0; k--) {
-      if (computer_has_reading(g_computer_screen,world_id * 10000 + group * 10 + k)) {
+      if (g_computer_screen->has_reading(world_id * 10000 + group * 10 + k)) {
         tricord_show_reading(world_id,group * 10 + k);
       }
     }
@@ -561,10 +561,10 @@ void tricord_run(int world_id, int entry)
 
 /** @brief Returns the address of the computer's list of entries (+0x22c).
  *  @note DOS VA 0x41abc, 33 bytes. */
-int computer_entry_list(int computer)
+int Computer::reading_list()
 
 {
-  return computer + 0x22c;
+  return (int)&this->reading_count;
 }
 
 /** @brief Static initializer constructing the tricorder phaser animation state.
@@ -609,9 +609,9 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_
   default_frame = 6;
   id = object->id;
   if (id <= 0xf) {
-    scale = sprite_get_scale(sprite);
-    origin_x = sprite_get_x(sprite);
-    origin_y = sprite_get_y(sprite);
+    scale = sprite->get_scale();
+    origin_x = sprite->get_sprite_x();
+    origin_y = sprite->get_sprite_y();
     *out_frame = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].frame;
     dx = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].x;
     dy = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].y;

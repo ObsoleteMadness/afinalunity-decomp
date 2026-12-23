@@ -47,7 +47,6 @@ extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
 extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 
-void object_queue_op(Object *object, int operation);       /**< DOS 0xaa4bf */
 void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
@@ -61,19 +60,9 @@ char diff_find_startup(int screen);                        /**< DOS 0xad823 */
 int diff_find_screen(int object_id);                       /**< DOS 0xad7e4 the screen a diff moved the object to; -1 = none */
 int diff_add_object_to_screen(int screen, int world);      /**< DOS 0xad1e7 the next object a diff moved to the screen; -1 = none */
 Object *object_load(int id);                               /**< DOS 0xa7a3b */
-void result_move_object(Object *object, int stand);        /**< DOS 0xa52f8 */
 void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 class Sprite;
-void newwins_sprite_show(Sprite *sprite);
-void sprite_set_scale(void *sprite, int region);
-void sprite_place(void *sprite, int x, int y, int region);
-void sprite_hide(void *sprite);
 class NewwinsWindow;
-void newwins_set_layer(NewwinsWindow *sprite, int depth);
-void sprite_free_path(void *sprite);
-void sprite_set_animation(void *sprite, int anim);
-int sprite_get_animation(void *sprite);
-void bridge_sprite_set_object(Sprite *sprite, Object *object);
 void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);   /**< DOS 0x3f7b5 */
 void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
@@ -288,7 +277,7 @@ void load_screen(int screen, char reload)
         screen_unload_objects(g_screen_objects, g_loaded_screen);
         g_screen_objects = 0;
     }
-    object_queue_op(0, 3);
+    ((Object *)0)->queue_op(3);
     lists_free(g_vmstate->textLog, (ListRelease)mem_free);
     g_vmstate->textLog = 0;
     if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
@@ -450,21 +439,21 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                 if (object->sprite != 0 && object->spriteKind == 1) {
                     int region;
 
-                    newwins_sprite_show(object->sprite);
+                    object->sprite->show_sprite();
                     awaycurs_depth_scale_at(2, object->x, object->y, &object->region, (short *)&region);
-                    sprite_set_scale(object->sprite, region);
+                    object->sprite->set_scale(region);
                     if (object->x != -1 && object->y != -1) {
-                        sprite_place(object->sprite, object->x, object->y, object->region);
+                        object->sprite->place_at(object->x, object->y, object->region);
                     }
-                    newwins_set_layer(object->sprite, -object->y);
+                    object->sprite->set_layer(-object->y);
                 }
                 if (object->phaser != 0 && object->phaser->health > object->phaser->stun_health) {
                     node = node->next;
-                    result_move_object(object, 1);
+                    object->move_with_result(1);
                     continue;
                 }
             } else if (object->sprite != 0 && object->spriteKind == 1) {
-                sprite_hide(object->sprite);
+                object->sprite->hide_sprite();
             }
             node = node->next;
         }
@@ -507,8 +496,8 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                     member->screen = g_vmstate->screen;
                 }
                 if (member->sprite != 0) {
-                    sprite_free_path(member->sprite);
-                    sprite_hide(member->sprite);
+                    member->sprite->free_path();
+                    member->sprite->hide_sprite();
                 }
                 continue;
             }
@@ -516,17 +505,17 @@ void screen_place_away_team(void *team, char keep, char place, int position)
 
             if (member->sprite != 0) {
                 if (member->screen == g_vmstate->screen) {
-                    newwins_sprite_show(member->sprite);
+                    member->sprite->show_sprite();
                     if (list != g_vmstate->lists[L_STUNNED]) {
                         place_here = 0;
                     }
                 } else if (member->id < 0x10) {
                     if (list != g_vmstate->awayTeam) {
-                        sprite_hide(member->sprite);
+                        member->sprite->hide_sprite();
                         continue;
                     }
                 } else {
-                    sprite_hide(member->sprite);
+                    member->sprite->hide_sprite();
                     continue;
                 }
             }
@@ -548,30 +537,30 @@ void screen_place_away_team(void *team, char keep, char place, int position)
 
                     member->sprite = new ("..\\newobj\\screen.cpp", 0x2e7) Sprite(sprite_file_name(g_game_sprites, member->spriteId, 0), 1);
                     if (member->x != -1 && member->y != -1) {
-                        sprite_place(member->sprite, member->x, member->y, member->region);
+                        member->sprite->place_at(member->x, member->y, member->region);
                     }
                     if (!IS_CLEAR(member->flags.packed, 0x40)) {
                         awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
                     }
-                    sprite_set_scale(member->sprite, region);
+                    member->sprite->set_scale(region);
                 }
             }
             if (member->sprite != 0 && IS_CLEAR(member->flags.packed, 0x40)) {
                 int region;
 
-                sprite_free_path(member->sprite);
+                member->sprite->free_path();
                 awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
-                sprite_set_scale(member->sprite, region);
+                member->sprite->set_scale(region);
                 if (member->x != -1 && member->y != -1) {
-                    sprite_place(member->sprite, member->x, member->y, member->region);
+                    member->sprite->place_at(member->x, member->y, member->region);
                     if (member->phaser != 0 && member->phaser->health > member->phaser->stun_health) {
-                        sprite_set_animation(member->sprite, 0x4e);
-                    } else if (sprite_get_animation(member->sprite) < 0xc || sprite_get_animation(member->sprite) > 0x46) {
-                        sprite_set_animation(member->sprite, 0x4e);
+                        member->sprite->set_animation(0x4e);
+                    } else if (member->sprite->get_animation() < 0xc || member->sprite->get_animation() > 0x46) {
+                        member->sprite->set_animation(0x4e);
                     } else if (member->anim >= 0) {
-                        sprite_set_animation(member->sprite, member->anim);
+                        member->sprite->set_animation(member->anim);
                     } else {
-                        sprite_hide(member->sprite);
+                        member->sprite->hide_sprite();
                     }
                     if (place_here && (g_vmstate->nextEntrance & 0x80)) {
                         int step;
@@ -596,20 +585,20 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                         object_perform_action(0, 4, member->id, -1, x, y);
                     }
                 } else {
-                    sprite_set_animation(member->sprite, 0x4e);
+                    member->sprite->set_animation(0x4e);
                 }
-                newwins_set_layer(member->sprite, -member->y);
-                bridge_sprite_set_object(member->sprite, member);
+                member->sprite->set_layer(-member->y);
+                member->sprite->set_object(member);
                 member->spriteKind = 1;
-                newwins_sprite_show(member->sprite);
+                member->sprite->show_sprite();
                 slot++;
             }
             if (member->sprite != 0 && IS_CLEAR(member->flags.packed, 0x20)) {
-                sprite_hide(member->sprite);
+                member->sprite->hide_sprite();
             }
             if (list == g_vmstate->lists[L_ORIGINAL_TEAM]) {
                 if (member->screen != g_vmstate->screen) {
-                    sprite_hide(member->sprite);
+                    member->sprite->hide_sprite();
                 }
             } else {
                 member->screen = g_vmstate->screen;
@@ -671,7 +660,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
         object = object_find_loaded(id);
         if (id < 0x10) {
             if (object->sprite != 0 && object->spriteKind == 1) {
-                sprite_hide(object->sprite);
+                object->sprite->hide_sprite();
             }
         } else if (object != 0) {
             object_unload(object);

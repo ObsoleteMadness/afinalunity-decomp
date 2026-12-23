@@ -184,25 +184,21 @@ extern char g_health_row_empty[12];          /**< DOS 0x15975c one row pair of t
 extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun level and the health */
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
 char *newwins_icon_file(int id);
-int newwins_get_layer(void *sprite);
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int scale);
 void *resmgr_entry_ptr(MrgFile *archive, short index);
 void *sound_load_sample(char *name, char decode, char loop);
 int newwins_run_window_events(NewwinsWindow *window, int count);
-void newwins_sprite_show(Sprite *sprite);
-int newwins_add_item(NewwinsWindow *window, WinHandler *handler);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void awayteam_draw_health_bar(int x, int y, int health, int stunned);
 void awayteam_current_person_set(int next);
 Object *awayteam_object_at(WinInput *click, ListNode *list);
 Object *awayteam_pick_object(WinInput *click);
-void awayteam_describe_use(Object *tool, Object *target);
 void trigger_tick(char on_mission);
 extern char *g_away_contact_answers[];       /**< DOS 0x159780 */
 /** Puts the tool in hand back into the inventory row. */
 #define DESELECT_ITEM() \
   if (g_away_selected_item != 0) { \
-    newwins_sprite_show(g_away_selected_item->sprite); \
+    g_away_selected_item->sprite->show_sprite(); \
     awaycurs_install_cursor(0, -1); \
     g_away_selected_item = 0; \
   }
@@ -222,7 +218,6 @@ void awayteam_inventory_add(int id);
 void awayteam_unlock_cursor(int id);
 void awayteam_inventory_remove(int id);
 int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_sprite_has_path(Sprite *sprite);
 void awayteam_create_hud_windows(NewwinsWindow *screen);
 void awayteam_draw_animated_image(PanelAnimation *image);
 void gauge_draw_icons(Gauge *gauge);
@@ -235,7 +230,6 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
 int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 void away_ui_build(void);
 int away_mission_loop(int beam_in);
-int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done);
 void dbgmenu_objects_display_object(void);
 void awayteam_label_region(ScreenRegion *region);
 void awayteam_draw_path(int count, PathPoint *path);
@@ -269,8 +263,6 @@ void awayteam_start_room_ambience(void);
 void awayteam_ambience_tick(void);
 void awayteam_pump(unsigned what);
 void awayteam_draw_debug_label(char *text, int x, int y);
-void awayteam_sprite_stop_walk(Sprite *sprite);
-void awayteam_sprite_pause_walk(Sprite *sprite);
 int awayteam_walk_speed(void);
 void panel_draw(Panel *panel);
 int crt_rand(void);
@@ -807,16 +799,16 @@ void awayteam_draw_debug_label(char *text, int x, int y)
 
 /** @brief Takes a sprite off its path. [inf]
  *  @note DOS VA 0x3cc74, 24 bytes. */
-void awayteam_sprite_stop_walk(Sprite *sprite)
+void Sprite::stop_walk()
 {
-  *((byte *)sprite + 0x38) &= 0xdb;
+  *((byte *)this + 0x38) &= 0xdb;
 }
 
 /** @brief Holds a sprite on its path. [inf]
  *  @note DOS VA 0x3cc8c, 24 bytes. */
-void awayteam_sprite_pause_walk(Sprite *sprite)
+void Sprite::pause_walk()
 {
-  *((byte *)sprite + 0x38) |= 4;
+  *((byte *)this + 0x38) |= 4;
 }
 
 /** @brief The speed argument for a walk: always 1.
@@ -1203,8 +1195,8 @@ void awayteam_current_person_set(int next)
     delete g_away_person_sprite;
   }
   g_away_person_sprite = new ("..\\objects\\awayteam.cpp", 0x165) Sprite(newwins_icon_file(g_away_person), 0);
-  sprite_set_animation(g_away_person_sprite, 1);
-  sprite_place(g_away_person_sprite, 0x4b, 0x1dc, 0);
+  g_away_person_sprite->set_animation(1);
+  g_away_person_sprite->place_at(0x4b, 0x1dc, 0);
   int health = person->phaser->health;
   if (health < 0) {
     health = 0;
@@ -1253,9 +1245,9 @@ void awayteam_update_crew(void)
       if (walker->region != -1) {
         for (entry = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
           square = (Object *)entry->data;
-          if (walker->region == square->region && awayteam_sprite_has_path(walker->sprite)) {
+          if (walker->region == square->region && walker->sprite->has_path()) {
             if (walker->sprite != 0) {
-              awayteam_sprite_pause_walk(walker->sprite);
+              walker->sprite->pause_walk();
             }
             g_vmstate->selectedId = walker->id;
             g_vmstate->selected = walker;
@@ -1264,7 +1256,7 @@ void awayteam_update_crew(void)
               break;
             }
             if (walker->sprite != 0) {
-              awayteam_sprite_stop_walk(walker->sprite);
+              walker->sprite->stop_walk();
             }
           }
         }
@@ -1314,7 +1306,7 @@ void awayteam_update_crew(void)
           person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
           if (person->phaser->health > person->phaser->stun_health && person->screen == g_vmstate->screen) {
             entry = entry->next;
-            result_move_object(person, 1);
+            person->move_with_result(1);
             person->state = 1;
             continue;
           }
@@ -1362,7 +1354,7 @@ Object *awayteam_object_at(WinInput *click, ListNode *list)
           bottom = sprite->rect.bottom;
         }
         if (click->x <= right && click->x >= left && click->y <= bottom && click->y >= top) {
-          if (best == 0 || newwins_get_layer(sprite) < newwins_get_layer(best->sprite)) {
+          if (best == 0 || sprite->get_layer() < best->sprite->get_layer()) {
             if (object->id != g_away_person || g_away_selected_item != 0) {
               best = object;
             }
@@ -1407,7 +1399,7 @@ Object *awayteam_pick_object(WinInput *click)
             best = object;
             best_area = area;
           }
-          else if (newwins_get_layer(object->sprite) < newwins_get_layer(best->sprite)) {
+          else if (object->sprite->get_layer() < best->sprite->get_layer()) {
             best = object;
             best_area = area;
           }
@@ -1427,7 +1419,7 @@ Object *awayteam_pick_object(WinInput *click)
  *  @param tool    what is used
  *  @param target  what it is used on, or 0
  *  @note DOS VA 0x378c4, 326 bytes. */
-void awayteam_describe_use(Object *tool, Object *target)
+void Object::describe_use(Object *target)
 {
   char verb_text[52];
   char preposition_text[52];
@@ -1439,8 +1431,8 @@ void awayteam_describe_use(Object *tool, Object *target)
 
   verb = "Use";
   preposition = "on";
-  if (tool->talk[98] == '-') {
-    end = &tool->talk[97];
+  if (this->talk[98] == '-') {
+    end = &this->talk[97];
     while (*end != '-') {
       end--;
     }
@@ -1448,7 +1440,7 @@ void awayteam_describe_use(Object *tool, Object *target)
     while (*start != '-') {
       start--;
     }
-    if (tool->talk > end || tool->talk > start) {
+    if (this->talk > end || this->talk > start) {
       mono_print("Bad verb/prep string");
     }
     end++;
@@ -1467,10 +1459,10 @@ void awayteam_describe_use(Object *tool, Object *target)
     preposition = preposition_text;
   }
   if (target && *preposition) {
-    crt_sprintf(g_away_status_buffer, "%s %s %s %s", verb, tool->name, preposition, target->name);
+    crt_sprintf(g_away_status_buffer, "%s %s %s %s", verb, this->name, preposition, target->name);
   }
   else {
-    crt_sprintf(g_away_status_buffer, "%s %s", verb, tool->name);
+    crt_sprintf(g_away_status_buffer, "%s %s", verb, this->name);
   }
 }
 
@@ -1491,7 +1483,7 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
         if (g_away_selected_item->id > LAST_CREW_ID) {
           held = object_find(g_away_selected_item->id);
           awaycurs_select_cursor(g_away_verb, 1);
-          awayteam_describe_use(held, object);
+          held->describe_use(object);
           g_away_status_text = g_away_status_buffer;
           g_away_status_window->flags |= WIN_REDRAW;
         }
@@ -1541,11 +1533,11 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
       g_away_hover_id = object->id;
       if (g_away_selected_item != 0) {
         Object *held = object_find(g_away_selected_item->id);
-        awayteam_describe_use(held, object);
+        held->describe_use(object);
       }
       else if (g_away_dragging && g_vmstate->teamLead != 0 && g_vmstate->teamLead != object) {
         if (strlen(object->name)) {
-          awayteam_describe_use(g_vmstate->teamLead, object);
+          g_vmstate->teamLead->describe_use(object);
         }
       }
       else if (strlen(object->name)) {
@@ -1553,7 +1545,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
           crt_sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
         }
         else if (object->id > LAST_CREW_ID) {
-          awayteam_describe_use(object, 0);
+          object->describe_use(0);
         }
       }
       g_away_status_text = g_away_status_buffer;
@@ -1591,7 +1583,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *i
         char *icon_name = newwins_icon_file(id);
         if (strcmp(icon_name, "deficon.spr") != 0) {
           Sprite *icon = new ("..\\objects\\awayteam.cpp", 0x37b) Sprite(newwins_icon_file(id), 0);
-          sprite_step(icon);
+          icon->step_script();
           awaycurs_install_cursor(icon, id);
           g_away_dragging = 1;
           delete icon;
@@ -1675,7 +1667,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         if (hit != 0) {
           if (hit == g_vmstate->teamLead) {
             target_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
-            object_queue_op(g_vmstate->selected, 2);
+            g_vmstate->selected->queue_op(2);
             g_vmstate->selectedId = g_away_person;
             g_vmstate->selected = (Object *)object_find(g_away_person);
             result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
@@ -1690,7 +1682,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
           else {
             target_id = hit->id;
             if (g_vmstate->teamLead != 0) {
-              object_queue_op(g_vmstate->selected, 2);
+              g_vmstate->selected->queue_op(2);
               g_vmstate->selectedId = g_away_person;
               g_vmstate->selected = object_find(g_away_person);
               result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
@@ -1742,7 +1734,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     switch (g_away_verb) {
     case VERB_WALK:
       if (!g_vmstate->startup.argument_20) {
-        object_queue_op(g_vmstate->selected, 2);
+        g_vmstate->selected->queue_op(2);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
         if (picked->walkType == 2 && picked->width > 1) {
@@ -1756,7 +1748,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         }
       }
       else if (picked->walkType == 2) {
-        object_queue_op(g_vmstate->selected, 2);
+        g_vmstate->selected->queue_op(2);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 0, g_away_person, tool_id, mouse->x, mouse->y);
@@ -1766,7 +1758,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       }
       break;
     case VERB_LOOK:
-      object_queue_op(g_vmstate->selected, 2);
+      g_vmstate->selected->queue_op(2);
       if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == 2) {
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
@@ -1790,7 +1782,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         g_away_click_lock = 0;
       }
       else {
-        object_queue_op(g_vmstate->selected, 2);
+        g_vmstate->selected->queue_op(2);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 0, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
@@ -1816,7 +1808,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       break;
     case VERB_TALK:
       tool_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
-      object_queue_op(g_vmstate->selected, 2);
+      g_vmstate->selected->queue_op(2);
       g_vmstate->selectedId = g_away_person;
       g_vmstate->selected = object_find(g_away_person);
       result = object_perform_action(g_vmstate->teamLead, 5, g_away_person, tool_id, mouse->x, mouse->y);
@@ -1829,7 +1821,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   else {
     if (g_away_verb == VERB_WALK) {
       if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & 0x20) {
-        object_queue_op(g_vmstate->selected, 2);
+        g_vmstate->selected->queue_op(2);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 4, g_away_person, -1, mouse->x, mouse->y);
@@ -2117,7 +2109,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_PRESS:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (sprite_get_flags((Sprite *)icon) & 1) {
+      if (((Sprite *)icon)->get_flags() & 1) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == TOOL_TRICORDER) {
           tricord_run(g_vmstate->world, 0x8000);
         }
@@ -2126,11 +2118,11 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!(sprite_get_flags((Sprite *)(g_away_items[i].sprite)) & 1)) {
-              newwins_sprite_show(g_away_items[i].sprite);
+            if (!(((Sprite *)(g_away_items[i].sprite))->get_flags() & 1)) {
+              g_away_items[i].sprite->show_sprite();
             }
           }
-          sprite_hide(icon);
+          icon->hide_sprite();
           newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_4);
           g_away_selected_item = &g_away_items[g_away_first_item + handler->arg];
           awaycurs_install_cursor(g_away_selected_item->sprite, g_away_selected_item->id);
@@ -2140,7 +2132,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         }
       }
       else {
-        newwins_sprite_show(icon);
+        icon->show_sprite();
         awaycurs_install_cursor(0, -1);
         g_away_selected_item = 0;
       }
@@ -2150,7 +2142,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_RELEASE:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (!(sprite_get_flags((Sprite *)icon) & 1)) {
+      if (!(((Sprite *)icon)->get_flags() & 1)) {
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
@@ -2184,16 +2176,16 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
   for (i = 0; i < g_away_items_used; ++i) {
     icon = g_away_items[i].sprite;
     if (i < g_away_first_item || g_away_first_item + 6 <= i) {
-      sprite_hide(icon);
+      icon->hide_sprite();
     }
     else if (i - g_away_first_item == handler->arg) {
       screen_draw_image(window->rect.left, window->rect.top, resmgr_entry_ptr(g_away_images, 0xc));
       if (icon != 0) {
-        sprite_place(icon, (window->rect.right - window->rect.left) / 2 + window->rect.left, window->rect.bottom + 1, 0);
+        icon->place_at((window->rect.right - window->rect.left) / 2 + window->rect.left, window->rect.bottom + 1, 0);
         if (&g_away_items[i] != g_away_selected_item) {
-          newwins_sprite_show(icon);
+          icon->show_sprite();
         }
-        newwins_set_layer(icon, newwins_get_layer(window) - 1);
+        icon->set_layer(window->get_layer() - 1);
       }
     }
   }
@@ -2255,32 +2247,32 @@ void awayteam_inventory_add(int id)
       handler.event = WIN_ENTER;
       handler.arg = 0;
       handler.callback = awayteam_phaser_hover;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_LEAVE;
       handler.arg = 1;
       handler.callback = awayteam_phaser_hover;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_PRESS;
       handler.arg = 0;
       handler.callback = awayteam_phaser_slide;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_DRAG;
       handler.arg = 0;
       handler.callback = awayteam_phaser_slide;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
       g_away_phaser_slider->flags |= 0x10;
       handler.event = WIN_DRAW;
       handler.arg = 0;
       handler.callback = awayteam_draw_phaser_slider;
-      newwins_add_item(g_away_phaser_slider, &handler);
+      g_away_phaser_slider->add_item(&handler);
     }
   }
   items[g_away_items_used].id = id;
   items[g_away_items_used].unused_04 = 0;
   icon = new ("..\\objects\\awayteam.cpp", 0x6dd) Sprite(newwins_icon_file(id), 0);
   items[g_away_items_used].sprite = icon;
-  sprite_hide(icon);
+  icon->hide_sprite();
   g_away_items_used++;
   g_away_first_item = g_away_items_used - 6;
   if (g_away_first_item < 0) {
@@ -2428,27 +2420,27 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.event = WIN_MOVE;
   handler.arg = 0;
   handler.callback = awayteam_screen_hover;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   handler.event = WIN_RELEASE;
   handler.arg = 0;
   handler.callback = awayteam_handle_action_event;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = awayteam_handle_action_event;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   handler.event = WIN_RIGHT_PRESS;
   handler.arg = 0xff;
   handler.callback = awayteam_key;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   handler.event = WIN_KEY;
   handler.arg = 0;
   handler.callback = awayteam_key;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   handler.event = WIN_DRAG;
   handler.arg = 0;
   handler.callback = awayteam_screen_drag;
-  newwins_add_item(screen, &handler);
+  screen->add_item(&handler);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, resmgr_entry_ptr(g_away_images, 0));
   window = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
@@ -2458,56 +2450,56 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = awayteam_next_person;
-  newwins_add_item(g_away_small_window, &handler);
+  g_away_small_window->add_item(&handler);
   g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, 0x6c, 0x1a8, 0x93, 0x1c2, 0);
   g_away_verb_buttons[VERB_LOOK].image = resmgr_entry_ptr(g_away_images, 0xd);
   g_away_verb_buttons[VERB_LOOK].selected_image = resmgr_entry_ptr(g_away_images, 0xe);
   handler.event = WIN_PRESS;
   handler.arg = VERB_LOOK;
   handler.callback = awayteam_verb_click;
-  newwins_add_item(g_away_verb_buttons[VERB_LOOK].window, &handler);
+  g_away_verb_buttons[VERB_LOOK].window->add_item(&handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_LOOK;
   handler.callback = awayteam_draw_verbs;
-  newwins_add_item(g_away_verb_buttons[VERB_LOOK].window, &handler);
+  g_away_verb_buttons[VERB_LOOK].window->add_item(&handler);
   g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, 0x6c, 0x1c3, 0x93, 0x1dc, 0);
   g_away_verb_buttons[VERB_TALK].image = resmgr_entry_ptr(g_away_images, 0x11);
   g_away_verb_buttons[VERB_TALK].selected_image = resmgr_entry_ptr(g_away_images, 0x12);
   handler.event = WIN_PRESS;
   handler.arg = VERB_TALK;
   handler.callback = awayteam_verb_click;
-  newwins_add_item(g_away_verb_buttons[VERB_TALK].window, &handler);
+  g_away_verb_buttons[VERB_TALK].window->add_item(&handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_TALK;
   handler.callback = awayteam_draw_verbs;
-  newwins_add_item(g_away_verb_buttons[VERB_TALK].window, &handler);
+  g_away_verb_buttons[VERB_TALK].window->add_item(&handler);
   g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, 0x94, 0x1a8, 0xbc, 0x1c2, 0);
   g_away_verb_buttons[VERB_USE].image = resmgr_entry_ptr(g_away_images, 0x13);
   g_away_verb_buttons[VERB_USE].selected_image = resmgr_entry_ptr(g_away_images, 0x14);
   handler.event = WIN_PRESS;
   handler.arg = VERB_USE;
   handler.callback = awayteam_verb_click;
-  newwins_add_item(g_away_verb_buttons[VERB_USE].window, &handler);
+  g_away_verb_buttons[VERB_USE].window->add_item(&handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_USE;
   handler.callback = awayteam_draw_verbs;
-  newwins_add_item(g_away_verb_buttons[VERB_USE].window, &handler);
+  g_away_verb_buttons[VERB_USE].window->add_item(&handler);
   g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, 0x94, 0x1c3, 0xbc, 0x1dc, 0);
   g_away_verb_buttons[VERB_WALK].image = resmgr_entry_ptr(g_away_images, 0xf);
   g_away_verb_buttons[VERB_WALK].selected_image = resmgr_entry_ptr(g_away_images, 0x10);
   handler.event = WIN_PRESS;
   handler.arg = VERB_WALK;
   handler.callback = awayteam_verb_click;
-  newwins_add_item(g_away_verb_buttons[VERB_WALK].window, &handler);
+  g_away_verb_buttons[VERB_WALK].window->add_item(&handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_WALK;
   handler.callback = awayteam_draw_verbs;
-  newwins_add_item(g_away_verb_buttons[VERB_WALK].window, &handler);
+  g_away_verb_buttons[VERB_WALK].window->add_item(&handler);
   window = new ("..\\objects\\awayteam.cpp", 0x762) NewwinsWindow(screen, 0xbf, 0x1ab, 0xe7, 0x1da, 0);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = awayteam_contact_ship;
-  newwins_add_item(window, &handler);
+  window->add_item(&handler);
   i = 0;
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x767) NewwinsWindow(screen, 0xf2, 0x1ab, 0x125, 0x1da, 0);
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x768) NewwinsWindow(screen, 0x128, 0x1ab, 0x15b, 0x1da, 0);
@@ -2519,34 +2511,34 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = awayteam_inventory_click;
-    newwins_add_item(g_away_item_windows[i], &handler);
+    g_away_item_windows[i]->add_item(&handler);
     handler.event = WIN_RELEASE;
     handler.arg = i;
     handler.callback = awayteam_inventory_click;
-    newwins_add_item(g_away_item_windows[i], &handler);
+    g_away_item_windows[i]->add_item(&handler);
     handler.event = WIN_DRAW;
     handler.arg = i;
     handler.callback = awayteam_draw_inventory_slot;
-    newwins_add_item(g_away_item_windows[i], &handler);
+    g_away_item_windows[i]->add_item(&handler);
     handler.event = WIN_ENTER;
     handler.arg = i;
     handler.callback = awayteam_inventory_hover;
-    newwins_add_item(g_away_item_windows[i], &handler);
+    g_away_item_windows[i]->add_item(&handler);
     handler.event = WIN_LEAVE;
     handler.arg = 0;
     handler.callback = 0;
-    newwins_add_item(g_away_item_windows[i], &handler);
+    g_away_item_windows[i]->add_item(&handler);
   }
   window = new ("..\\objects\\awayteam.cpp", 0x776) NewwinsWindow(screen, g_away_person_window->inner.left, g_away_person_window->inner.top,
       g_away_item_windows[0]->inner.left - 1, g_screen_height - 1, 0);
   handler.event = WIN_ENTER;
   handler.arg = 0;
   handler.callback = awayteam_phaser_hover;
-  newwins_add_item(window, &handler);
+  window->add_item(&handler);
   handler.event = WIN_LEAVE;
   handler.arg = 1;
   handler.callback = awayteam_phaser_hover;
-  newwins_add_item(window, &handler);
+  window->add_item(&handler);
   g_away_scroll_up = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
       (long)resmgr_entry_ptr(g_away_images, 9), (long)resmgr_entry_ptr(g_away_images, 10), (long)resmgr_entry_ptr(g_away_images, 11), awayteam_inventory_scroll_up);
   g_away_scroll_down = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
@@ -2558,25 +2550,25 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
       handler.event = WIN_ENTER;
       handler.arg = 0;
       handler.callback = awayteam_phaser_hover;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_LEAVE;
       handler.arg = 1;
       handler.callback = awayteam_phaser_hover;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_PRESS;
       handler.arg = 0;
       handler.callback = awayteam_phaser_slide;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       handler.event = WIN_DRAG;
       handler.arg = 0;
       handler.callback = awayteam_phaser_slide;
-      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_panel->add_item(&handler);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x794) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
       g_away_phaser_slider->flags |= 0x10;
       handler.event = WIN_DRAW;
       handler.arg = 0;
       handler.callback = awayteam_draw_phaser_slider;
-      newwins_add_item(g_away_phaser_slider, &handler);
+      g_away_phaser_slider->add_item(&handler);
       break;
     }
   }
@@ -2587,7 +2579,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.event = WIN_DRAW;
   handler.arg = (long)&g_away_status_text;
   handler.callback = awayteam_draw_status_line;
-  newwins_add_item(g_away_status_window, &handler);
+  g_away_status_window->add_item(&handler);
 }
 
 /** @brief The hidden window's poll event, run every turn of the event loop: crew, script queue, object timers and idle chatter.
@@ -2603,7 +2595,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
     g_away_in_world_tick = 1;
     if (event->key != 1) {
       if (object_queue_nonempty()) {
-        object_queue_op(0, 1);
+        ((Object *)0)->queue_op(1);
       }
       if (!g_vmstate->flag0) {
         object_timer_tick();
@@ -2928,12 +2920,12 @@ int away_mission_loop(int beam_in)
   handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = awayteam_screen_tick;
-  newwins_add_item(g_away_hud_window, &handler);
+  g_away_hud_window->add_item(&handler);
   g_away_screen_window = new ("..\\objects\\awayteam.cpp", 0xa14) NewwinsWindow(&g_main_window, 0, 0, 0, 0, 0);
   handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = awayteam_world_tick;
-  newwins_add_item(g_away_screen_window, &handler);
+  g_away_screen_window->add_item(&handler);
   awaycurs_idle_cursor_timer(0);
   awaycurs_select_cursor(g_away_verb, 0);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
@@ -2943,12 +2935,12 @@ int away_mission_loop(int beam_in)
     for (node = (ListNode *)g_delayed_actions; node != 0; node = node->next) {
       QueuedAction *action = (QueuedAction *)node->data;
       if (action->type == 4) {
-        ScreenPoint destination;
+        Point16 destination;
         destination.x = action->x;
         destination.y = action->y;
         Object *walker = object_find(action->object);
-        if (awayteam_walk_to(walker, &destination, object_walk_done) == 0) {
-          object_queue_op(walker, 0);
+        if (walker->walk_to(&destination, object_walk_done) == 0) {
+          walker->queue_op(0);
         }
       }
     }
@@ -3040,15 +3032,15 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
  *  @param done  called at the end of the walk, or 0
  *  @return 0 when there is nowhere to go: no path, or the member is already there
  *  @note DOS VA 0x3c405, 265 bytes. */
-int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
+int Object::walk_to(Point16 *destination, void *done)
 {
   int count;
   PathPoint path[64];
 
-  if (walker == 0 || walker->sprite == 0) {
+  if (this == 0 || this->sprite == 0) {
     return 1;
   }
-  awaycurs_plan_path(walker->x, walker->y, destination->x, destination->y, &count, path, walker);
+  awaycurs_plan_path(this->x, this->y, destination->x, destination->y, &count, path, this);
   if (count > 1) {
     if (count == 2) {
       if (path[0].x == path[1].x && path[0].y == path[1].y) {
@@ -3058,9 +3050,9 @@ int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
     if (g_away_polys_on != 0) {
       awayteam_draw_path(count, path);
     }
-    sprite_set_path(walker->sprite, count, (SpriteWaypoint *)path, awayteam_walk_speed());
+    this->sprite->set_path(count, (SpriteWaypoint *)path, awayteam_walk_speed());
     if (done != 0) {
-      sprite_set_path_callback(walker->sprite, 0, (void (*)(Object *))done);
+      this->sprite->set_path_callback(0, (void (*)(Object *))done);
     }
     return 1;
   }
@@ -3248,7 +3240,7 @@ void awayteam_draw_object_origins(void)
 
 /** @brief Whether a crew member's sprite is walking a path.
  *  @note DOS VA 0x3cc3c, 56 bytes. */
-int awayteam_sprite_has_path(Sprite *sprite)
+int Sprite::has_path()
 {
-  return sprite->path != 0 ? 1 : 0;
+  return this->path != 0 ? 1 : 0;
 }

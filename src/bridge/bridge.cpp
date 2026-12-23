@@ -357,21 +357,21 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
   memset(g_frame_buffer,0x80,0x38e00);
   screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
   screen_update_frame();
-  if ((g_bridge_viewscreen_frame != 0) && ((sprite_get_flags((Sprite *)g_bridge_viewscreen_frame) & 1) != 0)) {
-    sprite_hide(g_bridge_viewscreen_frame);
-    sprite_hide(g_bridge_viewscan_sprite);
-    sprite_hide(g_bridge_viewscreen_image);
+  if ((g_bridge_viewscreen_frame != 0) && ((((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1) != 0)) {
+    g_bridge_viewscreen_frame->hide_sprite();
+    g_bridge_viewscan_sprite->hide_sprite();
+    g_bridge_viewscreen_image->hide_sprite();
     for (row = 0; row < 4; row = row + 1) {
       (&g_bridge_row_buttons)[row]->flags |= 4;
     }
     cpputils_show_picture("bridge.rm", (transition != 0 ? 0x40 : 0) | 0x23);
     bridge_create_crew_sprites();
-    newwins_sprite_show(g_bridge_right_door);
-    newwins_sprite_show(g_bridge_left_door);
-    newwins_sprite_show(g_bridge_advice_sprite);
+    g_bridge_right_door->show_sprite();
+    g_bridge_left_door->show_sprite();
+    g_bridge_advice_sprite->show_sprite();
     releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,3);
     pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,2);
-    newwins_button_swap_images(viewButton,(void **)&releasedImage,(void **)&pressedImage,0);
+    viewButton->swap_images((void **)&releasedImage,(void **)&pressedImage,0);
     viewButton->flags |= 4;
     bridge_enable_hotspots(0);
     screen_mark_dirty(0,0,g_screen_width + -1,g_screen_height + -1);
@@ -407,14 +407,14 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       }
     }
     if (g_bridge_viewscreen_frame == 0) {
-      sprite_hide(g_bridge_right_door);
-      sprite_hide(g_bridge_left_door);
+      g_bridge_right_door->hide_sprite();
+      g_bridge_left_door->hide_sprite();
       g_bridge_viewscreen_frame = new ("..\\bridge\\bridge.cpp", 0x1a8) Sprite("viewscr.spr", 0);
-      newwins_set_layer(g_bridge_viewscreen_frame, 0xfffffa24);
-      newwins_sprite_show(g_bridge_viewscreen_frame);
+      g_bridge_viewscreen_frame->set_layer(0xfffffa24);
+      g_bridge_viewscreen_frame->show_sprite();
       g_bridge_viewscan_sprite = new ("..\\bridge\\bridge.cpp", 0x1ac) Sprite("viewscan.spr", 0);
-      newwins_set_layer(g_bridge_viewscan_sprite, 0xfffffa23);
-      newwins_sprite_show(g_bridge_viewscan_sprite);
+      g_bridge_viewscan_sprite->set_layer(0xfffffa23);
+      g_bridge_viewscan_sprite->show_sprite();
     }
     if (viewAnimation != g_bridge_view_animation) {
       if (g_bridge_viewscreen_image != 0) {
@@ -425,7 +425,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
         // Build the view palette from two randomly chosen triplets in the current system palette.
         int animation = (crt_rand() >> 3 & 1) + 0x336;
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1bb) Sprite(sprite_file_name(&g_sprite_list, animation, 0), 0);
-        byte *colors = (byte *)bridge_sprite_get_data(g_bridge_viewscreen_image);
+        byte *colors = (byte *)g_bridge_viewscreen_image->get_data();
         colors += 0x5c;
         int divisor = 2;
         int index = 0;
@@ -449,24 +449,24 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       else {
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1dd) Sprite(sprite_file_name(&g_sprite_list, viewAnimation, 0), 0);
       }
-      newwins_set_layer(g_bridge_viewscreen_image,0xfffffa23);
+      g_bridge_viewscreen_image->set_layer(0xfffffa23);
       g_bridge_view_animation = viewAnimation;
     }
     else {
-      bridge_sprite_clear_field(g_bridge_viewscreen_image);
-      sprite_set_animation(g_bridge_viewscreen_image,0);
+      g_bridge_viewscreen_image->clear_field();
+      g_bridge_viewscreen_image->set_animation(0);
     }
     bridge_cleanup_sprites(2);
-    sprite_hide(g_bridge_right_door);
-    sprite_hide(g_bridge_left_door);
-    newwins_sprite_show(g_bridge_advice_sprite);
+    g_bridge_right_door->hide_sprite();
+    g_bridge_left_door->hide_sprite();
+    g_bridge_advice_sprite->show_sprite();
     releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,1);
     pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,0);
-    newwins_button_swap_images(viewButton,(void **)&releasedImage,(void **)&pressedImage,0);
+    viewButton->swap_images((void **)&releasedImage,(void **)&pressedImage,0);
     bridge_enable_hotspots(1);
-    newwins_sprite_show(g_bridge_viewscreen_frame);
-    newwins_sprite_show(g_bridge_viewscan_sprite);
-    newwins_sprite_show(g_bridge_viewscreen_image);
+    g_bridge_viewscreen_frame->show_sprite();
+    g_bridge_viewscan_sprite->show_sprite();
+    g_bridge_viewscreen_image->show_sprite();
     cpputils_show_palette();
   }
   if (transition != 0) {
@@ -485,7 +485,7 @@ void bridge_refresh_viewscreen_ship(void)
   int animation;
   Object *object;
 
-  if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags((Sprite *)g_bridge_viewscreen_frame) & 1)) {
+  if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
     object = object_find(0x5f0100);
     if (!object) {
       return;
@@ -500,8 +500,8 @@ void bridge_refresh_viewscreen_ship(void)
         g_bridge_viewscreen_image = 0;
       }
       g_bridge_viewscreen_image = new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_file_name(&g_sprite_list,animation,0),0);
-      newwins_set_layer(g_bridge_viewscreen_image,0xfffffa23);
-      sprite_set_animation(g_bridge_viewscreen_image,0);
+      g_bridge_viewscreen_image->set_layer(0xfffffa23);
+      g_bridge_viewscreen_image->set_animation(0);
       g_bridge_view_animation = animation;
     }
   }
@@ -665,7 +665,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         sound_play((DosSample *)openSound, sound_get_volume());
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
-      sprite_set_animation(g_bridge_left_door, 1);
+      g_bridge_left_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
       result = bridge_choose_occupant((void *)0x5f, (void *)4, (void *)0x30, "The room is empty.", (void *)10, (void *)100, 0, (void *)0xfe, 0, (void *)0xa4);
       if (result == 0x30) {
@@ -677,19 +677,19 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
           object_perform_action(object, 6, 0, -1, -1, -1);
         }
       }
-      sprite_set_animation(g_bridge_left_door, 3);
+      g_bridge_left_door->set_animation(3);
       if (closeSound != 0) {
         sound_play((DosSample *)closeSound, sound_get_volume());
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(sprite_get_flags((Sprite *)g_bridge_right_door) & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(((Sprite *)g_bridge_right_door)->get_flags() & 4));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(sprite_get_flags((Sprite *)g_bridge_right_door) & 4));
+        } while (!(((Sprite *)g_bridge_right_door)->get_flags() & 4));
       }
       if (openSound != 0) {
         sound_free_sample((DosSample *)openSound);
@@ -734,7 +734,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         sound_play((DosSample *)openSound, sound_get_volume());
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
-      sprite_set_animation(g_bridge_right_door, 1);
+      g_bridge_right_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
       result = newwins_run_window_events((NewwinsWindow *)menu, 1);
@@ -742,19 +742,19 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       if (result == -3) {
         result = -2;
       }
-      sprite_set_animation(g_bridge_right_door, 3);
+      g_bridge_right_door->set_animation(3);
       if (closeSound != 0) {
         sound_play((DosSample *)closeSound, sound_get_volume());
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(sprite_get_flags((Sprite *)g_bridge_right_door) & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(((Sprite *)g_bridge_right_door)->get_flags() & 4));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(sprite_get_flags((Sprite *)g_bridge_right_door) & 4));
+        } while (!(((Sprite *)g_bridge_right_door)->get_flags() & 4));
       }
       if (openSound != 0) {
         sound_free_sample((DosSample *)openSound);
@@ -1029,7 +1029,7 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   handler.event = WIN_KEY;
   handler.arg = 0x0;
   handler.callback = bridge_key_pressed;
-  newwins_add_item(bridgeWindow,&handler);
+  bridgeWindow->add_item(&handler);
   for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         bridgeWindow,
@@ -1039,19 +1039,19 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
         *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_h + hotspotIndex * 0x24) - 1,
         0);
     *(NewwinsWindow **)(&g_bridge_hotspot_button + hotspotIndex * 0x24) = window;
-    newwins_set_layer((NewwinsWindow *)*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
+    ((NewwinsWindow *)*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24))->set_layer(*(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
     handler.event = WIN_ENTER;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = bridge_update_hover_label;
-    newwins_add_item(window,&handler);
+    window->add_item(&handler);
     handler.event = WIN_PRESS;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = bridge_room_empty;
-    newwins_add_item(window,&handler);
+    window->add_item(&handler);
     handler.event = WIN_LEAVE;
     handler.arg = 0x0;
     handler.callback = bridge_update_hover_label;
-    newwins_add_item(window,&handler);
+    window->add_item(&handler);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
       resmgr_entry_ptr(g_bridge_transporter_resources, 0x12), resmgr_entry_ptr(g_bridge_transporter_resources, 0x13), 0, bridge_admin_pressed);
@@ -1065,41 +1065,41 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
   }
   else {
-    newwins_sprite_show(g_bridge_advice_sprite);
+    g_bridge_advice_sprite->show_sprite();
   }
-  newwins_set_layer(g_bridge_advice_sprite,1000);
+  g_bridge_advice_sprite->set_layer(1000);
   g_bridge_row_buttons = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x0;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_row_buttons,&handler);
+  g_bridge_row_buttons->add_item(&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x0;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_row_buttons,&handler);
+  g_bridge_row_buttons->add_item(&handler);
   g_bridge_course_row_window = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x1;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_course_row_window,&handler);
+  g_bridge_course_row_window->add_item(&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x1;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_course_row_window,&handler);
+  g_bridge_course_row_window->add_item(&handler);
   g_bridge_course_row2_window = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow(bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x2;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_course_row2_window,&handler);
+  g_bridge_course_row2_window->add_item(&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x2;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_course_row2_window,&handler);
+  g_bridge_course_row2_window->add_item(&handler);
   g_bridge_navigation_window = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow(bridgeWindow,3,0x183,0x1d2,0x1a0,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x3;
   handler.callback = bridge_draw_navigation;
-  newwins_add_item(g_bridge_navigation_window,&handler);
+  g_bridge_navigation_window->add_item(&handler);
   return;
 }
 
@@ -1121,7 +1121,7 @@ int bridge_dispatch_pending(void)
           return 0;
         }
         event[0] = 10;
-        if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags((Sprite *)g_bridge_viewscreen_frame) & 1)) {
+        if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
         crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
@@ -1135,7 +1135,7 @@ int bridge_dispatch_pending(void)
           return 0;
         }
         event[0] = 10;
-        if (g_bridge_viewscreen_frame == 0 || !(sprite_get_flags((Sprite *)g_bridge_viewscreen_frame) & 1)) {
+        if (g_bridge_viewscreen_frame == 0 || !(((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
         crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
@@ -1279,16 +1279,16 @@ void bridge_create_crew_sprites(void)
     crew = &g_bridge_crew_sprites[i];
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
-      bridge_sprite_set_object(crew->sprite, object_find(crew->objectId));
-      newwins_sprite_get_object(crew->sprite)->spriteKind = 1;
+      crew->sprite->set_object(object_find(crew->objectId));
+      crew->sprite->get_object()->spriteKind = 1;
     }
     sprite = crew->sprite;
-    sprite_set_animation(sprite, 0);
+    sprite->set_animation(0);
     if ((crt_rand() & 3) == 3 && i == 1) {
-      sprite_set_animation(sprite, 5);
+      sprite->set_animation(5);
     }
-    newwins_set_layer(sprite, crew->animation);
-    newwins_sprite_show(sprite);
+    sprite->set_layer(crew->animation);
+    sprite->show_sprite();
     object = object_find(crew->objectId);
     if (object != 0) {
       object->sprite = sprite;
@@ -1330,7 +1330,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = bridge_tick;
-  handlerId = newwins_add_item(g_bridge_window, &handler);
+  handlerId = g_bridge_window->add_item(&handler);
   if (g_bridge_title_sprite != 0) {
     if (sounds_savegame_exists((int)("savegame.idx"))) {
       newwins_run_window_events(g_bridge_window, RUN_ONCE);
@@ -1352,7 +1352,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     handler.event = WIN_DRAW;
     result = newwins_run_window_events(g_bridge_window, RUN_LOOP);
   }
-  newwins_remove_item(g_bridge_window, handlerId);
+  g_bridge_window->remove_item(handlerId);
   // The main window stays open until any viewscreen session returns.
   delete g_bridge_right_door;
   delete g_bridge_left_door;
@@ -1366,14 +1366,14 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   if (result == 2 || result == 0x102) {
     bridge_cleanup_sprites(0);
     for (;;) {
-      NewwinsWindow *window = newwins_get_child(g_bridge_window);
+      NewwinsWindow *window = g_bridge_window->get_child();
       if (window == 0) {
         break;
       }
       delete window;
     }
     if (g_bridge_advice_sprite != 0) {
-      sprite_hide(g_bridge_advice_sprite);
+      g_bridge_advice_sprite->hide_sprite();
     }
     result = bridge_viewscreen_session(result == 2 ? (signed char)0 : (signed char)1, g_hail_target);
   }
@@ -1434,16 +1434,16 @@ void bridge_cleanup_sprites(short cleanupMode)
   else {
     for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
       if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
-        sprite_hide(g_bridge_crew_sprites[crewIndex].sprite);
+        g_bridge_crew_sprites[crewIndex].sprite->hide_sprite();
       }
     }
     if (g_bridge_viewscreen_frame != 0) {
-      sprite_hide(g_bridge_viewscreen_frame);
-      sprite_hide(g_bridge_viewscan_sprite);
-      sprite_hide(g_bridge_viewscreen_image);
+      g_bridge_viewscreen_frame->hide_sprite();
+      g_bridge_viewscan_sprite->hide_sprite();
+      g_bridge_viewscreen_image->hide_sprite();
     }
     if (g_bridge_advice_sprite != 0) {
-      sprite_hide(g_bridge_advice_sprite);
+      g_bridge_advice_sprite->hide_sprite();
     }
     if (cleanupMode == 0) {
       newwins_discard_backgrounds((int)&g_main_window);
@@ -1528,7 +1528,7 @@ void bridge_on_arrival(int *nextEvent)
       mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
       g_bridge_pending_log_text = 0;
     }
-    if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags((Sprite *)g_bridge_viewscreen_frame) & 1) != 0) {
+    if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1) != 0) {
       event[0] = 3;
       bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
       *nextEvent = 0xffffffff;
@@ -1557,26 +1557,26 @@ void bridge_wait_ticks(int seconds)
 /** @brief Read the sprite data pointer stored at offset 0x40.
  *  @note [dec] DOS STTNG.OVL 0x62b7c.
  */
-int bridge_sprite_get_data(Sprite *sprite)
+int Sprite::get_data()
 {
-  return (int)sprite->file;
+  return (int)this->file;
 }
 
 /** @brief Attach an object to the sprite at offset 0xa4.
  *  @note [dec] DOS STTNG.OVL 0x62b9c.
  */
-void bridge_sprite_set_object(Sprite *sprite,Object *object)
+void Sprite::set_object(Object *object)
 {
-  sprite->object = object;
+  this->object = object;
   return;
 }
 
 /** @brief Reset the sprite field at offset 0x8c to the engine sentinel.
  *  @note [dec] DOS STTNG.OVL 0x62bbc.
  */
-void bridge_sprite_clear_field(Sprite *sprite)
+void Sprite::clear_field()
 {
-  sprite->animation = 0xffffffff;
+  this->animation = 0xffffffff;
   return;
 }
 

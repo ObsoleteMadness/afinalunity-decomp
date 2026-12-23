@@ -81,6 +81,33 @@ public:
   char greeted;            /**< The access greeting has been played. */
   char pad_351[3];
   int damage_percent;      /**< Computer system condition, 0-100. */
+  int count_visible_children(ComputerDbEntry *entry);   /**< DOS 0x57915: Number of an entry's children that are not hidden. */
+  void draw_database_heading(int row,char *text,ComputerRow *item);   /**< DOS 0x55c3e: Draws a list row's title in upper case, clipped to the list width; the open folder's... */
+  void draw_entry(ComputerDbEntry *entry);   /**< DOS 0x567b9: Draws an entry's page: centred heading lines, the picture if it has one, then the body... */
+  void draw_list();   /**< DOS 0x56172: Draws the 15 list rows, enables or disables the scroll buttons, and highlights the... */
+  char *entry_ptr(int idx);   /**< DOS 0x575d8: Resolves a database entry pointer by index from the offset table. */
+  void free_bitmaps();   /**< DOS 0x55ace: Frees the computer screen's bitmap archive and pointer table. */
+  void free_database();   /**< DOS 0x55bf5: Frees the text line index and computer.db. */
+  void free_sounds();   /**< DOS 0x575b9: Frees the selection sound loaded by computer_load_sounds. */
+  void index_page_lines(ComputerDbEntry *entry);   /**< DOS 0x56aa6: Splits an entry's heading and description into lines of at most 53 characters (broken... */
+  void link_database();   /**< DOS 0x57381: Marks entries hidden (by the visibility bits, or at random when the computer is... */
+  void list_children();   /**< DOS 0x570df: Refills the list rows below the heading path with the open folder's children, from the... */
+  void load_bitmaps();   /**< DOS 0x559c8: LoadComputerBitmaps: opens compute1.pic and builds the bitmap pointer table. */
+  void load_database();   /**< DOS 0x55b4f: Loads computer.db and allocates the text line index (0x400 lines). */
+  void load_sounds();   /**< DOS 0x57574: Picks the computer screen's sounds: two shared samples and the selection sound... */
+  void play_greeting();   /**< DOS 0x5785a: On the first call per visit, speaks the access greeting (its wording depends on the... */
+  void reset_list(int unused_a,int unused_b);   /**< DOS 0x56011: Shows the database root: row 0 is the root entry, the rows below list its visible... */
+  short run_screen(int unused_a,int unused_b);   /**< DOS 0x55723: Runs the computer screen until a button closes it. */
+  void select_row(short row);   /**< DOS 0x563b9: Selects a list row: a heading reopens that folder, a folder row opens it below the... */
+  void *wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width);   /**< DOS 0x56d4e: Splits an entry's heading and description into freshly allocated line strings for the... */
+  bool has_reading(int reading);   /**< DOS 0x54cef: Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise. */
+  void set_entry_hidden(int entry_id,char hidden);   /**< DOS 0x57279: Update one entry's bit in the computer database visibility bitset. */
+  void highlight_row(short row,char highlighted);   /**< DOS 0x5707d: Draws a list row's button image, highlighted or not. */
+  int reading_list();   /**< DOS 0x41abc: Returns the address of the computer's list of entries (+0x22c). */
+  void *record_reading(int reading_id);   /**< DOS 0x5760f: Records a tricorder reading once (newest first), reveals its folder and entry, and... */
+  void show_indexed_entry(int script_index);   /**< DOS 0x572c9: Reveal the database entry selected by a script index. */
+  void hide_indexed_entry(int script_index);   /**< DOS 0x572f8: Hide the database entry selected by a script index. */
+  void record_indexed_reading(int script_index);   /**< DOS 0x5732a: Record a script-selected reading and release its temporary sprite. */
 };
 
 typedef char check_sizeof_Computer[sizeof(Computer) == 0x358 ? 1 : -1];

@@ -42,16 +42,6 @@ enum SoundSetup { MixerBufferBytes = 0x1000, MixerRate = 22050, AmbientSampleId 
 #define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
 #define ADPCM_FIRST_STEP 7             /**< the smallest quantiser step of IMA ADPCM */
 
-/** ADPCM decoder state; also tells the decoder the output format. */
-struct SampleDecoderState {
-    int   predictor;            /**< the last sample */
-    int   held_byte;            /**< stereo: the byte whose high nibble comes next */
-    short step;                 /**< +0x08 the quantiser step; 7 at the start */
-    short step_index;           /**< +0x0a */
-    short sample_bits;          /**< +0x0c 8 or 16 */
-    short on_low_nibble;        /**< stereo: 1 after the low nibble */
-};
-
 /** A sample known to the mixer; its data buffer usually follows it. */
 struct AudioSample {
     int   slot;                         /**< +0x00 driver slot, -1 = none (a Direct sample: its driver handle) */

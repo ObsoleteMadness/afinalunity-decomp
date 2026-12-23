@@ -1,17 +1,17 @@
 /** @file lowlevel.h
- *  @brief Prototypes of the hand-written assembly: drawing, mouse, blits */
+ *  @brief Prototypes of the hand-written assembly (display, mouse, keyboard, timer) and of the drawing routines of lib/ */
 #ifndef TREK_LOWLEVEL_H
 #define TREK_LOWLEVEL_H
 #include "types.h"
 #include "vesa_vbe.h"
-
-struct ClipRect;
+#include "adpcm.h"
+#include "draw_image.h"
+#include "draw_line.h"
+#include "draw_text.h"
+#include "unpack.h"
 
 extern "C" {
-void adpcm_decode_mono(void *from, void *to, int bytes, void *state);
-void adpcm_decode_stereo(void *from, void *to, int bytes, void *state);
 uint bios_kbd_access(uint function);
-void blit_set_transparent_color(char color);
 void critical_error_install(void);
 void critical_error_remove(void);
 int display_init(void);
@@ -19,8 +19,6 @@ void display_restore_mode(void);
 int display_set_movie_mode(int mode);
 int display_shutdown(void);
 void display_update(void);
-void image_to_masked_words(void *image, void *masked);
-void image_unpack(int width, int height, void *packed, void *image);
 void keyboard_install(void);
 void keyboard_remove(void);
 void keypad_capture_start(void);
@@ -44,26 +42,8 @@ void movie_double_page_address(void);
 int movie_double_present(void);
 void palette_write(void *colors, int count, int first);
 void palette_write_queue(char *queue);
-void screen_draw_hline(int y, int left, int right, int color);
-void screen_draw_image(int x, int y, void *image);
-void screen_draw_image_clipped(int x, int y, void *image);
-void screen_draw_line(int x1, int y1, int x2, int y2, int color);
-void screen_draw_packed(int x, int y, int width, int height, void *packed);
-void screen_draw_scaled(int x, int y, void *image, int size, int scale, int origin_x, int origin_y);
-void screen_draw_string(int x, int y, const char *text);
-void screen_draw_text(int x, int y, const char *text);
-void screen_draw_transparent(int x, int y, void *image);
-void screen_draw_vline(int x, int top, int bottom, int color);
-void screen_grab_rect(short x, short y, short width, short height, void *pixels, int flags);
 void screen_mark_dirty(int left, int top, int right, int bottom);
-void screen_put_pixel(int x, int y, int color);
-void screen_restore_text_state(void);
-void screen_save_text_state(void);
-void screen_select_font(int font);
-void screen_set_clip(ClipRect *rect);
-void screen_set_text_colors(int color, int background);
 void screen_xor_frame(int left, int top, int right, int bottom);
-int text_pixel_width(const char *text, int length);
 int timer_install(void);
 void timer_remove(void);
 void timer_set_callback(void (*tick)(void));

@@ -20,6 +20,10 @@ def rows(name):
         return {r["va"]: r for r in csv.DictReader(f, delimiter="\t") if r["va"]}
 
 
+# C files whose MS-DOS build is inline assembly of the original (their other builds use the C next to it)
+INLINE = {p.relative_to(R / "trek").as_posix() for p in (R / "trek/lib").glob("*.c") if "_asm.h\"" in p.read_text("latin1")}
+
+
 def main():
     game = {l.split("\t")[0] for l in (R / "build/dos/func_modules.tsv").read_text().splitlines()
             if l.split("\t")[1] not in ("runtime", "?")}
@@ -34,14 +38,14 @@ def main():
         size.setdefault(va, int(r["size"]))
     C = [collections.defaultdict(collections.Counter) for _ in data]; runtime = collections.Counter()
     for va, sz in size.items():
-        if va in game: k = "game"
+        if va in game or 0x329B0 <= int(va, 16) < 0x36E54: k = "game"         # 0x329b0-0x36e53: the drawing and hardware routines
         elif va in data[0][1] or int(va, 16) in LIB3D: k = "library"
         else: runtime["n"] += 1; runtime["b"] += sz; continue
         for c, (_, rs) in zip(C, data):
             r = rs.get(va); ok = bool(r) and r["exact"] == "1"
-            asm = bool(r) and r["file"].endswith(".asm")
+            asm = bool(r) and r["file"].endswith(".asm"); inline = bool(r) and r["file"] in INLINE
             for g in (k, "total"):
-                c[g]["n"] += 1; c[g]["b"] += sz; c[g]["xn"] += ok; c[g]["xb"] += sz * ok; c[g]["asm"] += asm; c[g]["asmb"] += sz * asm
+                c[g]["n"] += 1; c[g]["b"] += sz; c[g]["xn"] += ok; c[g]["xb"] += sz * ok; c[g]["asm"] += asm; c[g]["asmb"] += sz * asm; c[g]["inl"] += inline; c[g]["inlb"] += sz * inline
     def cell(c, n, b): return f"{c[n]:,} / {c[b]:,} ({c[n] / c[b]:.1%})"
     out = [BEGIN, "Byte-identical to the original `STTNG.OVL`, counted by whole functions:", "",
            "| Code | " + " | ".join(f"{n}: bytes | functions" for n, _ in data) + " |", "|---|---:|---:|---:|---:|"]
@@ -51,8 +55,8 @@ def main():
     out += ["", "- **Game code** is the figure that matters for behaving like the original, bugs included.",
             "- **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.",
             "- The changed byte is our reconstruction of a later 10.0 patch level, not a Watcom release (`tools/src/watcom_neg.py`).",
-            f"- Assembly modules are included: {g['asm']} game functions ({g['asmb']:,} bytes) and {l['asm']} library functions ({l['asmb']:,} bytes). They are"
-            " written out from the original's code, so they match by construction.",
+            f"- Assembly is included: {g['asm']} game functions ({g['asmb']:,} bytes) and {l['asm']} library functions ({l['asmb']:,} bytes) in .asm files, and"
+            f" {g['inl']} game functions ({g['inlb']:,} bytes) as inline assembly in {len(INLINE)} C files. It is written out from the original's code, so it matches by construction.",
             f"- Not counted: the Watcom C runtime, about {runtime['n']:,} functions ({runtime['b']:,} bytes), which is linked from the compiler's own libraries.", END]
     p = R / "trek/README.md"; t = p.read_bytes().decode("utf-8"); nl = "\r\n" if "\r\n" in t else "\n"; block = nl.join(out)
     if BEGIN in t: t = t[:t.index(BEGIN)] + block + t[t.index(END) + len(END):]

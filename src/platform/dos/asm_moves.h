@@ -1,0 +1,123 @@
+/** @file asm_moves.h
+ *  @brief Register-to-register instructions in the encoding of the original's assembler, for the inline assembly of the shared C files.
+ *
+ *  An x86 instruction between two registers has two encodings.  The original's assembler wrote the one with the destination in the `reg`
+ *  field (mov ebp,esp = 8B EC), Watcom writes the other (89 E5).  OP_A_B is `op a, b` as the original has it.
+ *
+ *  How the *_asm.h headers work: a function of the original is a C function whose body is one or more `#pragma aux` pieces, one after the
+ *  other, as Watcom takes at most 128 bytes in a piece.  The pieces have no prologue of their own (the original's is in the text), and
+ *  `modify exact []` keeps the compiler from saving registers.  A jump into another piece is written as bytes, with the instruction in
+ *  the comment: Watcom's labels do not reach beyond their piece.  tools/src/verify_trek.py compares every byte with the original. */
+#ifndef ASM_MOVES_H
+#define ASM_MOVES_H
+
+#define ADD_AL_BL      0x02 0xc3
+#define ADD_AX_DX      0x66 0x03 0xc2
+#define ADD_AX_SI      0x66 0x03 0xc6
+#define ADD_BX_AX      0x66 0x03 0xd8
+#define ADD_BX_CX      0x66 0x03 0xd9
+#define ADD_DX_BP      0x66 0x03 0xd5
+#define ADD_EAX_EAX    0x03 0xc0
+#define ADD_EAX_EBX    0x03 0xc3
+#define ADD_EAX_EDX    0x03 0xc2
+#define ADD_EBX_EAX    0x03 0xd8
+#define ADD_EBX_ECX    0x03 0xd9
+#define ADD_EBX_ESI    0x03 0xde
+#define ADD_ECX_EAX    0x03 0xc8
+#define ADD_ECX_EBP    0x03 0xcd
+#define ADD_ECX_EBX    0x03 0xcb
+#define ADD_ECX_EDX    0x03 0xca
+#define ADD_ECX_ESI    0x03 0xce
+#define ADD_EDI_EAX    0x03 0xf8
+#define ADD_EDI_EBX    0x03 0xfb
+#define ADD_EDI_ECX    0x03 0xf9
+#define ADD_EDI_EDX    0x03 0xfa
+#define ADD_EDI_ESI    0x03 0xfe
+#define ADD_ESI_EAX    0x03 0xf0
+#define ADD_ESI_EBP    0x03 0xf5
+#define ADD_ESI_EDI    0x03 0xf7
+#define AND_EBP_ECX    0x23 0xe9
+#define AND_EBX_EBP    0x23 0xdd
+#define CMP_AX_CX      0x66 0x3b 0xc1
+#define CMP_EAX_EBP    0x3b 0xc5
+#define CMP_EAX_ECX    0x3b 0xc1
+#define CMP_EBP_ESI    0x3b 0xee
+#define CMP_EBX_ECX    0x3b 0xd9
+#define CMP_EDI_EAX    0x3b 0xf8
+#define MOV_AH_AL      0x8a 0xe0
+#define MOV_AH_BL      0x8a 0xe3
+#define MOV_AL_DL      0x8a 0xc2
+#define MOV_AX_BX      0x66 0x8b 0xc3
+#define MOV_BL_AL      0x8a 0xd8
+#define MOV_BP_DX      0x66 0x8b 0xea
+#define MOV_BX_AX      0x66 0x8b 0xd8
+#define MOV_DX_AX      0x66 0x8b 0xd0
+#define MOV_EAX_EBP    0x8b 0xc5
+#define MOV_EAX_EBX    0x8b 0xc3
+#define MOV_EAX_ECX    0x8b 0xc1
+#define MOV_EAX_ESI    0x8b 0xc6
+#define MOV_EBP_ESP    0x8b 0xec
+#define MOV_EBX_EBP    0x8b 0xdd
+#define MOV_EBX_ECX    0x8b 0xd9
+#define MOV_EBX_EDI    0x8b 0xdf
+#define MOV_EBX_EDX    0x8b 0xda
+#define MOV_EBX_ESI    0x8b 0xde
+#define MOV_ECX_EAX    0x8b 0xc8
+#define MOV_ECX_EBP    0x8b 0xcd
+#define MOV_ECX_EBX    0x8b 0xcb
+#define MOV_ECX_EDX    0x8b 0xca
+#define MOV_ECX_ESI    0x8b 0xce
+#define MOV_EDI_ECX    0x8b 0xf9
+#define MOV_EDX_EBP    0x8b 0xd5
+#define MOV_EDX_EBX    0x8b 0xd3
+#define MOV_EDX_ECX    0x8b 0xd1
+#define MOV_EDX_EDI    0x8b 0xd7
+#define MOV_ESI_EAX    0x8b 0xf0
+#define MOV_ESI_EBP    0x8b 0xf5
+#define MOV_ESI_EBX    0x8b 0xf3
+#define MOV_ESI_ECX    0x8b 0xf1
+#define MOV_ESP_EBP    0x8b 0xe5
+#define OR_AL_AL       0x0a 0xc0
+#define OR_BX_BX       0x66 0x0b 0xdb
+#define OR_CL_CL       0x0a 0xc9
+#define OR_CX_CX       0x66 0x0b 0xc9
+#define OR_EAX_EAX     0x0b 0xc0
+#define OR_ECX_EBP     0x0b 0xcd
+#define OR_ECX_ECX     0x0b 0xc9
+#define OR_ESI_EAX     0x0b 0xf0
+#define OR_ESI_EDX     0x0b 0xf2
+#define SUB_AH_AH      0x2a 0xe4
+#define SUB_AL_BL      0x2a 0xc3
+#define SUB_AL_DH      0x2a 0xc6
+#define SUB_AX_AX      0x66 0x2b 0xc0
+#define SUB_AX_CX      0x66 0x2b 0xc1
+#define SUB_AX_DI      0x66 0x2b 0xc7
+#define SUB_CH_CH      0x2a 0xed
+#define SUB_CX_AX      0x66 0x2b 0xc8
+#define SUB_CX_BX      0x66 0x2b 0xcb
+#define SUB_CX_DI      0x66 0x2b 0xcf
+#define SUB_DX_AX      0x66 0x2b 0xd0
+#define SUB_DX_BX      0x66 0x2b 0xd3
+#define SUB_EAX_EAX    0x2b 0xc0
+#define SUB_EAX_EBP    0x2b 0xc5
+#define SUB_EAX_EBX    0x2b 0xc3
+#define SUB_EAX_EDI    0x2b 0xc7
+#define SUB_EBP_EAX    0x2b 0xe8
+#define SUB_EBX_ECX    0x2b 0xd9
+#define SUB_ECX_EAX    0x2b 0xc8
+#define SUB_ECX_EBP    0x2b 0xcd
+#define SUB_ECX_EBX    0x2b 0xcb
+#define SUB_ECX_EDX    0x2b 0xca
+#define SUB_ECX_ESI    0x2b 0xce
+#define SUB_EDI_EAX    0x2b 0xf8
+#define SUB_EDI_EBX    0x2b 0xfb
+#define SUB_EDI_ECX    0x2b 0xf9
+#define SUB_EDI_EDX    0x2b 0xfa
+#define SUB_EDX_EAX    0x2b 0xd0
+#define SUB_EDX_EDX    0x2b 0xd2
+#define SUB_ESI_ECX    0x2b 0xf1
+#define XOR_AX_AX      0x66 0x33 0xc0
+#define XOR_EAX_EAX    0x33 0xc0
+#define XOR_EBX_EBX    0x33 0xdb
+
+#endif

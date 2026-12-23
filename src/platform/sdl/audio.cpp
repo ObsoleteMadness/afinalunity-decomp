@@ -1,11 +1,10 @@
 /** @file audio.cpp
- *  @brief The digital sound driver (sos_driver.h) on an SDL audio stream, and the game's 4-bit ADPCM decoder.
+ *  @brief The digital sound driver (sos_driver.h) on an SDL audio stream.
  *
  *  SDL asks for data on its own thread; `mix` adds up the voices and calls their callbacks at the end of each block, where the DOS driver
  *  calls them from the timer interrupt. */
 #if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
-#include "lowlevel.h"
 #include "sos_driver.h"
 
 namespace {
@@ -97,67 +96,11 @@ void SDLCALL mix(void *, SDL_AudioStream *to, int more, int) {
 /** SDL calls the mixer itself: the timer has nothing to do. */
 void fill_handler(void) {}
 
-/* ---- ADPCM ---- */
-
-const signed char INDEX_STEPS[8] = {-1, -1, -1, -1, 2, 4, 6, 8};
-const short STEPS[] = {
-    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173,
-    190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
-    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818,
-    18500, 20350, 22385, 24623, 27086, 29794, 32767};
-enum { LAST_STEP = sizeof STEPS / sizeof STEPS[0] - 1 };
-
-/** One channel of the decoder: SampleDecoderState of lib/sounds_opt.cpp. */
-struct Channel {
-    int predictor;
-    int held_byte;
-    short step, step_index, sample_bits, on_low_nibble;
-
-    void decode(int nibble, unsigned char *&to) {
-        int change = (2 * (nibble & 7) + 1) * step >> 3;
-        predictor = std::max(-32768, std::min(32767, predictor + (nibble & 8 ? -change : change)));
-        if (sample_bits == 16) {
-            short value = (short)predictor;
-            memcpy(to, &value, sizeof value);
-            to += 2;
-        } else {
-            *to++ = (unsigned char)((predictor + 0x8000) >> 8);
-        }
-        step_index = (short)std::max(0, std::min((int)LAST_STEP, step_index + INDEX_STEPS[nibble & 7]));
-        step = STEPS[step_index];
-    }
-    void decode_next(const unsigned char *&from, unsigned char *&to) {
-        on_low_nibble ^= 1;
-        if (on_low_nibble) held_byte = *from++;
-        decode(on_low_nibble ? held_byte & 15 : held_byte >> 4 & 15, to);
-    }
-};
-
 }  // namespace
 
 void audio_lock(void) { if (guard) SDL_LockMutex(guard); }
 void audio_unlock(void) { if (guard) SDL_UnlockMutex(guard); }
 
-/** 0x35b30: `bytes` counts the decoded data as 16-bit samples. */
-void adpcm_decode_mono(void *from, void *to, int bytes, void *state) {
-    const unsigned char *in = (const unsigned char *)from;
-    unsigned char *out = (unsigned char *)to;
-    Channel &channel = *(Channel *)state;
-    for (int samples = bytes / 2; samples > 0; samples -= 2, in++) {
-        channel.decode(*in & 15, out);
-        channel.decode(*in >> 4, out);
-    }
-}
-/** 0x35e20: the channels take turns with whole bytes, two samples each. */
-void adpcm_decode_stereo(void *from, void *to, int bytes, void *state) {
-    const unsigned char *in = (const unsigned char *)from;
-    unsigned char *out = (unsigned char *)to;
-    Channel *channels = (Channel *)state;
-    for (int frames = bytes / 4; frames > 0; frames--) {
-        channels[0].decode_next(in, out);
-        channels[1].decode_next(in, out);
-    }
-}
 
 /* ---- the driver ---- */
 

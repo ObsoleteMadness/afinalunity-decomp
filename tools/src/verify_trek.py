@@ -351,6 +351,11 @@ def normalize(va, orig, fixes, off, mine, mask, expand_leave=True):
     dropo, dropm = (table_filler(orig, va, fixes), table_filler(mine, off, mask)) if expand_leave else (set(), set())
     orig = bytearray(orig)
     mine = bytearray(mine)
+    # a conditional jump into another function (lib/unpack.c): its displacement is a fixup of ours, like that of call and jmp (mask_code)
+    for i in range(2, min(len(orig), len(mine)) - 3):
+        if off + i in mask and off + i - 1 not in mask and mine[i - 2] == orig[i - 2] == 0x0F and mine[i - 1] == orig[i - 1] and orig[i - 1] >> 4 == 8:
+            to = i + 4 + int.from_bytes(orig[i:i + 4], "little", signed=True)
+            if not 0 <= to < len(orig): orig[i:i + 4] = bytes(4)
     for i in range(len(mine)):
         if off + i in mask:
             mine[i] = 0
@@ -358,6 +363,9 @@ def normalize(va, orig, fixes, off, mine, mask, expand_leave=True):
         if va + i in fixes:
             end = min(i + 4, len(orig))
             orig[i:end] = bytes(end - i)
+    if expand_leave and len(orig) == len(mine):          # inline assembly has the original's own `leave`
+        same = mask_code(orig), mask_code(mine)
+        if same[0] == same[1]: return same
     plain = mask_code(orig), mask_code(mine, expand_leave)
     if plain[0] == plain[1] or not (dropo or dropm):
         return plain

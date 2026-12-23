@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1764/1832 | 90.3% | 99.4% | 99.7% |
+| **game code** | 1822 | 649811 | 1822/1822 (100.0%) | 100.0% | 1755/1822 | 90.3% | 99.4% | 99.7% |
 | runtime library | 1129 | 213186 | 583/1129 (51.6%) | 78.4% | 549/1129 | 67.1% | 70.1% | 76.2% |
 
 ## By module (game code), worst first
@@ -23,7 +23,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 27/33 | 52.4% | 100.0% | 99.7% |
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
 | help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.7% |
-| fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 25/31 | 83.2% | 100.0% | 99.7% |
+| fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 26/31 | 83.7% | 100.0% | 99.7% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 11/12 | 63.9% | 100.0% | 99.8% |
 | weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.9% |
@@ -40,7 +40,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 13/14 | 87.3% | 100.0% | 99.9% |
 | damage | 18 | 8557 | 18/18 (100.0%) | 100.0% | 17/18 | 79.7% | 100.0% | 100.0% |
 | newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 69/70 | 98.2% | 100.0% | 100.0% |
-| awayteam | 246 | 48381 | 246/246 (100.0%) | 100.0% | 246/246 | 100.0% | 100.0% | 100.0% |
+| awayteam | 236 | 47702 | 236/236 (100.0%) | 100.0% | 236/236 | 100.0% | 100.0% | 100.0% |
 | win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 79/79 | 100.0% | 100.0% | 100.0% |
 | transprm | 33 | 17126 | 33/33 (100.0%) | 100.0% | 33/33 | 100.0% | 100.0% | 100.0% |
 | sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 37/37 | 100.0% | 100.0% | 100.0% |
@@ -119,6 +119,16 @@ The catalog lists these addresses separately. Their contents are data, padding, 
 |---|---:|---|
 | `0x10003` | 13 | _TEXT alignment nops |
 | `0x20cde` | 14 | newwins static dtor record |
+| `0x3327b` | 55 | part of image_unpack_fixed |
+| `0x332b2` | 34 | part of image_unpack_fixed |
+| `0x332d4` | 19 | part of image_unpack_fixed |
+| `0x332e7` | 93 | part of image_unpack_fixed |
+| `0x33344` | 105 | part of image_unpack_fixed |
+| `0x3366a` | 55 | part of screen_draw_packed_fixed |
+| `0x336a1` | 33 | part of screen_draw_packed_fixed |
+| `0x336c2` | 39 | part of screen_draw_packed_fixed |
+| `0x336e9` | 47 | part of screen_draw_packed_fixed |
+| `0x33718` | 199 | part of screen_draw_packed_fixed |
 | `0x42d14` | 32 | phasanim static dtor and ScreenPoint typesig |
 | `0x6f06b` | 15 | damage_6efec case 1 |
 | `0x6f07a` | 14 | damage_6efec case 2 |

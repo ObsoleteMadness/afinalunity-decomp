@@ -162,7 +162,7 @@ What the original's source looked like, seen from these:
 - **Library code is C again** (2026-12-23): 116 functions that trek/ carried as disassembly (HMI SOS 78, UVBELib 14, PM/Lite 24) are C, all byte-exact with
   Watcom 10.0a, not 9.5. Only what the vendors wrote in assembly is left as assembly: `sosdrv.asm`, `sostimer.asm`, `_pmlite.asm`, `fvfcodec.asm`,
   and the game's own `lowlevel.asm`. 9.5 is the compiler of the FVF library only.
-- **What `lowlevel.asm` is** (2026-12-24). 16 KB in one block, 0x329b0-0x36e53: images and their unpacking, palette, text, VESA and the cursor, lines,
+- **What the assembly block 0x329b0-0x36e53 is** (2026-12-24). 16 KB in one block, 0x329b0-0x36e53: images and their unpacking, palette, text, VESA and the cursor, lines,
   mouse, timer, DPMI locking, ADPCM, doubling of movie pixels, keyboard. All labels are named and every function is described.
   - It was not inline code of the C++ files: it is one contiguous block with its own data tables; functions jump into each other, share locals of
     one frame, return values in registers and the carry flag, and are used as jump tables. The compilers here inline assembly only as `#pragma aux`,
@@ -170,7 +170,7 @@ What the original's source looked like, seen from these:
   - Three functions were C: `adpcm_decode_mono`, `adpcm_decode_stereo`, `screen_draw_transparent`. [asm] They alone in the whole game save EDI, ESI,
     EBX in this order and test with `sete al / test al, al`; [inf] GCC 2 output pasted as assembly. The Mac version has the same ADPCM decoder as
     compiled C (Mac 0x18281c, 0x182b24: same state structure, same loops for 16 and 8 bits, same signed halving), so its source was shared C.
-    They stay assembly on DOS for the bytes; SDL has them in C.
+    On DOS they are inline assembly for the bytes; the other builds compile the C.
   - Hidden in the data: `cd_first_drive`, `cd_driver_request` (MSCDEX, not called).
   - **What has a C version on the Mac** [dec]: one run of cpputils.cpp, Mac 0x181cc8-0x183cfc, compiled C with the same arguments in the same order:
     `image_unpack` and `screen_draw_packed` with their fixed and plain variants, both ADPCM decoders, `screen_draw_hline`, `_vline`, `_line`,
@@ -180,6 +180,18 @@ What the original's source looked like, seen from these:
     Which came first, the C or the assembly, the binaries do not tell; on DOS these are assembly (register arguments, shared frames, carry results).
   - No sign of C: VESA, cursor, mouse, timer, DPMI, keyboard and critical error handlers (interrupts, ports), the doubling of movie pixels. The text
     routines were not looked for on the Mac.
+- **The part that draws, unpacks and decodes is in shared C files** (2026-12-24): `lib/draw_image.c`, `draw_line.c`, `draw_text.c`, `unpack.c`, `adpcm.c`.
+  42 functions; the MS-DOS build has them as inline assembly, the other builds as C. `lowlevel.asm` keeps the hardware and a few drawing routines, most of which nothing calls.
+  - Watcom's `#pragma aux` takes 128 bytes, so a function is a row of pieces. Plain C cannot give these bytes: the original's assembler wrote register
+    moves as `8B /r`, Watcom as `89 /r`. `push offset label` is the stack argument of the next piece, which Watcom pushes itself.
+  - Two functions of a file that end in the same pieces: `-s` merges the ends (seen with `screen_draw_packed`). Cut one of them differently.
+  - `screen_draw_string` is `jmp short` to the next function: Watcom drops its own tail call and runs on into `screen_draw_text`.
+  - The two "fixed" unpackers are one function each. The catalog had their code branches as ten functions (now size 0 in `extra_funcs.tsv`), and
+    counted the ADPCM tables to `dpmi_restore_interrupts`.
+  - **The original's quirks, found by running both** (`emu_portable.py`) and kept in the C: `screen_draw_scaled` leaves out the lowest row at the clip
+    edge and restarts its error term behind the hidden pixels; `screen_draw_line` leaves out the last pixel of a level line of 5 pixels or more;
+    `image_unpack` does nothing for a reference to a plain picture. Our SDL code had none of these, and wrote a header in `image_to_masked_words` that
+    shifted the pointer's picture.
 - **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
   compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
   original's code in every function that has the pattern and spoils none.

@@ -15,14 +15,14 @@ Byte-identical to the original `STTNG.OVL`, counted by whole functions:
 
 | Code | Watcom 10.0a as released: bytes | functions | 10.0a with one byte changed: bytes | functions |
 |---|---:|---:|---:|---:|
-| **Game code** | 587,113 / 650,490 (90.3%) | 1,764 / 1,832 (96.3%) | 620,596 / 650,490 (95.4%) | 1,805 / 1,832 (98.5%) |
+| **Game code** | 587,314 / 650,663 (90.3%) | 1,758 / 1,825 (96.3%) | 620,797 / 650,663 (95.4%) | 1,799 / 1,825 (98.6%) |
 | Library code | 146,668 / 174,524 (84.0%) | 592 / 640 (92.5%) | 146,668 / 174,524 (84.0%) | 592 / 640 (92.5%) |
-| Total | 733,781 / 825,014 (88.9%) | 2,356 / 2,472 (95.3%) | 767,264 / 825,014 (93.0%) | 2,397 / 2,472 (97.0%) |
+| Total | 733,982 / 825,187 (88.9%) | 2,350 / 2,465 (95.3%) | 767,465 / 825,187 (93.0%) | 2,391 / 2,465 (97.0%) |
 
 - **Game code** is the figure that matters for behaving like the original, bugs included.
 - **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.
 - The changed byte is our reconstruction of a later 10.0 patch level, not a Watcom release (`tools/src/watcom_neg.py`).
-- Assembly modules are included: 163 game functions (17,906 bytes) and 116 library functions (24,724 bytes). They are written out from the original's code, so they match by construction.
+- Assembly is included: 114 game functions (10,662 bytes) and 116 library functions (24,724 bytes) in .asm files, and 42 game functions (7,417 bytes) as inline assembly in 5 C files. It is written out from the original's code, so it matches by construction.
 - Not counted: the Watcom C runtime, about 540 functions (45,072 bytes), which is linked from the compiler's own libraries.
 <!-- /match-figures -->
 
@@ -46,11 +46,15 @@ only their first block (`load_savegame` 6 of 484 bytes) and missed code nothing 
 in).  The tool recovers the extents by recursive descent and adds the missing entries (200 game functions, 23 KB); the Ghidra lists are kept
 as `funcs_ghidra.tsv` / `func_modules_ghidra.tsv`.  New functions have no decompile until Ghidra is re-run with them as entry points.
 
-**Hand-written assembly** (`trek/platform/dos/lowlevel.asm`, MS-DOS target only): 0x329b0-0x36e53 (VESA banking, palette, mouse/keyboard
-handlers, DPMI, span blitters) was never C.  `tools/src/asm_module.py --out trek/platform/dos/lowlevel.asm --index` regenerates it from the
-original and loops until it assembles (vendored `wasm.exe`) byte-identically; `verify_trek.py` assembles `.asm` modules and reads their PUBDEFs.
+**Hand-written assembly** (`trek/platform/dos/lowlevel.asm`, MS-DOS target only): parts of 0x329b0-0x36e53 (VESA banking, palette, mouse/keyboard
+handlers, DPMI). Edit it by hand and check it with `tools/src/asm_same.py`; `verify_trek.py` assembles `.asm` modules and reads their PUBDEFs.
 The original assembler was MASM/TASM (reg,reg ops in the `8B /r` form), written with `<op>_r` macros; the few other encodings WASM picks
 differently are `db` with the instruction as a comment.  The SDL target implements the same entry points in its platform layer.
+
+**Drawing, unpacking and ADPCM** (`trek/lib/draw_image.c`, `draw_line.c`, `draw_text.c`, `unpack.c`, `adpcm.c`) are shared C files with the original's
+code beside a portable version. In the MS-DOS build a function's body is inline assembly (`#pragma aux`, in `platform/dos/*_asm.h`), byte-identical to
+the original; every other build compiles the C under `#else`. `tools/src/emu_portable.py` runs both on the same random input and compares every byte
+they write: run it after a change to the C.
 
 ## Reviewing a module
 

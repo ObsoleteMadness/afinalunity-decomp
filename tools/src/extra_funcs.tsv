@@ -1,4 +1,20 @@
 # Functions of STTNG.OVL that build/dos/funcs.tsv (Ghidra) lacks or mis-sizes: <hex VA>\t<size>\t<name>.  Read by verify_trek.py after funcs.tsv.
+33237	320	image_unpack_fixed
+33377	54	image_unpack_plain
+33601	478	screen_draw_packed_fixed
+3327b	0	part of image_unpack_fixed
+332b2	0	part of image_unpack_fixed
+332d4	0	part of image_unpack_fixed
+332e7	0	part of image_unpack_fixed
+33344	0	part of image_unpack_fixed
+3366a	0	part of screen_draw_packed_fixed
+336a1	0	part of screen_draw_packed_fixed
+336c2	0	part of screen_draw_packed_fixed
+336e9	0	part of screen_draw_packed_fixed
+33718	0	part of screen_draw_packed_fixed
+35a4f	3	dpmi_restore_interrupts
+35b14	14	cd_first_drive
+35b22	22	cd_driver_request
 62bbc	30	bridge_62bbc
 b8910	35	matrix_get
 b8934	35	matrix_load

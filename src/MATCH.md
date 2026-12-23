@@ -23,8 +23,8 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 27/33 | 52.4% | 100.0% | 99.7% |
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
 | fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 25/31 | 83.2% | 100.0% | 99.7% |
-| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.8% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
+| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.8% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 11/12 | 63.9% | 100.0% | 99.8% |
 | weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.9% |
 | ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 31/33 | 94.4% | 100.0% | 99.9% |
@@ -107,9 +107,9 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x52fcc` | `astgrid_draw_selected_slices` | [astro/astgrid.cpp](astro/astgrid.cpp) | 3621 | 99.58% |
 | `0x44880` | `astro_plot_course` | [astro/astro.cpp](astro/astro.cpp) | 4306 | 99.76% |
 | `0x77ee9` | `ai_aim_beside_target` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
-| `0x70220` | `gl_link_unit_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
+| `0x70220` | `SHIPUNIT::link_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
 | `0x2b9e4` | `mono_debug_init` | [lib/win.cpp](lib/win.cpp) | 1333 | 99.42% |
-| `0x99c17` | `help_option_switches` | [space/help.cpp](space/help.cpp) | 861 | 99.11% |
+| `0x437d3` | `astro_idle_tick` | [astro/astro.cpp](astro/astro.cpp) | 674 | 98.88% |
 
 ## Excluded catalog entries
 

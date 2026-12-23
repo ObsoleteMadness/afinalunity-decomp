@@ -879,7 +879,7 @@ void ai_run_destroyed_script(int event)
  *  @note DOS VA 0x7703a, 120 bytes. */
 void ai_run_damaged_script(CTX *event)
 {
-  if (event->my->phaser->entries[0] != 0) if ((((int)event->my->flags.packed & 0x80) ? 1 : 0) == 0) {
+  if (event->my->phaser->entries[0] != 0) if (((event->my->flags.packed & 0x80) ? 1 : 0) == 0) {
     result_run_entries(event,event->my->phaser->entries[0]);
     *(byte *)&event->my->flags |= 0x80;
     event->my->phaser->stunned = 1;
@@ -1133,7 +1133,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;
                 if (g_space_page == SPACE_PAGE_TORPEDOES) {
-                  panel_button_draw((PanelButton *)spread_control);
+                  panel_button_draw(spread_control);
                 }
                 break;
               }
@@ -1144,7 +1144,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             spread_control = (PanelTextButton *)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
-              panel_button_draw((PanelButton *)spread_control);
+              panel_button_draw(spread_control);
               spread_label = (int *)g_space_env->panels[1].items[30].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * 5);

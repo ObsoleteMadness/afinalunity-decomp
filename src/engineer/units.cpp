@@ -383,7 +383,7 @@ int * units_filter_by_zone(int *units,int zone)
   for (node = units; node != 0; node = (int *)node[2]) {
     unit = (EngineeringUnit *)*node;
     if (unit->zone == zone) {
-      result = lists_push_front(result, (void *)unit);
+      result = lists_push_front(result, unit);
     }
   }
   return (int *)result;

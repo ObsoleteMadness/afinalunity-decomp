@@ -744,21 +744,21 @@ int saveio_aststat(int stream,int size)
     g_ast_stat->selected.station = g_selected.loc.station;
     g_ast_stat->selected.body = g_selected.loc.body;
     *(AstroScreenSaved *)(g_ast_stat_regs) = *(AstroScreenSaved *)(&g_astro_screen);
-    if (crt_fwrite((const void *)g_ast_stat,g_ast_stat_script,1,(void *)stream) == 1) {
+    if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,(void *)stream) == 1) {
       result = g_ast_stat_script;
     }
   }
   else if (size == g_ast_stat_script) {
-    if (crt_fread((void *)g_ast_stat,size,1,(void *)stream) == 1) {
+    if (crt_fread(g_ast_stat,size,1,(void *)stream) == 1) {
       result = size;
     }
     g_ast_stat->flags[0] = 1;
     g_selected.loc.sector = g_ast_stat->selected.sector;
-    (g_selected.loc.system) = g_ast_stat->selected.system;
+    g_selected.loc.system = g_ast_stat->selected.system;
     g_selected.loc.planet = g_ast_stat->selected.planet;
-    (g_selected.loc.moon) = g_ast_stat->selected.moon;
+    g_selected.loc.moon = g_ast_stat->selected.moon;
     g_selected.loc.station = g_ast_stat->selected.station;
-    (g_selected.loc.body) = (unsigned short)g_ast_stat->selected.body;
+    g_selected.loc.body = g_ast_stat->selected.body;
     *(AstroScreenSaved *)(&g_astro_screen) = *(AstroScreenSaved *)(g_ast_stat_regs);
   }
   return result;
@@ -5512,11 +5512,11 @@ void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort 
 {
   astromap_pos_clear((AstroPos *)&g_selected);
   g_selected.loc.sector = sector;
-  (g_selected.loc.system) = system;
+  g_selected.loc.system = system;
   g_selected.loc.planet = planet;
-  (g_selected.loc.moon) = moon;
+  g_selected.loc.moon = moon;
   g_selected.loc.station = station;
-  (g_selected.loc.body) = body;
+  g_selected.loc.body = body;
   return;
 }
 

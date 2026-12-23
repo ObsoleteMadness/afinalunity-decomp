@@ -242,7 +242,7 @@ void speeches_transporter_open(void)
     if (g_transporter_open_sfx != 0) {
       sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
     }
-    while ((((Sprite *)g_transporter_sprite)->get_flags() & 4) == 0) {
+    while ((g_transporter_sprite->get_flags() & 4) == 0) {
       newwins_run_window_events(&g_main_window, RUN_ONCE);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
@@ -263,7 +263,7 @@ void speeches_transporter_close(void)
   if (g_transporter_close_sfx != 0) {
     sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((((Sprite *)g_transporter_sprite)->get_flags() & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
+  while ((g_transporter_sprite->get_flags() & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);

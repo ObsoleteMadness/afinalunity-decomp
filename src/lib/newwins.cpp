@@ -1802,7 +1802,7 @@ void TalkWindow::stop_talking()
         }
       }
     }
-    if (sprite != 0 && (((Sprite *)sprite)->get_flags() & 1) && this->rest_animation >= 0) {
+    if (sprite != 0 && (sprite->get_flags() & 1) && this->rest_animation >= 0) {
       sprite->set_animation(this->rest_animation);
     }
   }
@@ -1936,7 +1936,7 @@ TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int sp
         }
       }
     }
-    if (sprite != 0 && (((Sprite *)sprite)->get_flags() & 1) && self->talk_animation >= 0) {
+    if (sprite != 0 && (sprite->get_flags() & 1) && self->talk_animation >= 0) {
       sprite->set_animation(self->talk_animation);
     }
   }

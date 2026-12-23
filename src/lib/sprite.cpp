@@ -1324,7 +1324,7 @@ void sprite_wait_animation(void *unused,Sprite *sprite)
 {
   
   while( true ) {
-    if ((((Sprite *)sprite)->get_flags() & 4) != 0) break;
+    if ((sprite->get_flags() & 4) != 0) break;
     newwins_run_window_events(&g_main_window,RUN_ONCE_SPRITES_6);
     screen_update_frame();
   }

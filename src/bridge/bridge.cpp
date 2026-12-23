@@ -357,7 +357,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
   memset(g_frame_buffer,0x80,0x38e00);
   screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
   screen_update_frame();
-  if ((g_bridge_viewscreen_frame != 0) && ((((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1) != 0)) {
+  if ((g_bridge_viewscreen_frame != 0) && ((g_bridge_viewscreen_frame->get_flags() & 1) != 0)) {
     g_bridge_viewscreen_frame->hide_sprite();
     g_bridge_viewscan_sprite->hide_sprite();
     g_bridge_viewscreen_image->hide_sprite();
@@ -485,7 +485,7 @@ void bridge_refresh_viewscreen_ship(void)
   int animation;
   Object *object;
 
-  if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
+  if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
     object = object_find(0x5f0100);
     if (!object) {
       return;
@@ -683,13 +683,13 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(((Sprite *)g_bridge_right_door)->get_flags() & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(g_bridge_right_door->get_flags() & 4));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(((Sprite *)g_bridge_right_door)->get_flags() & 4));
+        } while (!(g_bridge_right_door->get_flags() & 4));
       }
       if (openSound != 0) {
         sound_free_sample((DosSample *)openSound);
@@ -748,13 +748,13 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(((Sprite *)g_bridge_right_door)->get_flags() & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(g_bridge_right_door->get_flags() & 4));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(((Sprite *)g_bridge_right_door)->get_flags() & 4));
+        } while (!(g_bridge_right_door->get_flags() & 4));
       }
       if (openSound != 0) {
         sound_free_sample((DosSample *)openSound);
@@ -833,7 +833,7 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
 
   sound_play((DosSample *)g_sound_select,sound_get_volume());
   if ((event->arg + g_travel_cursor) < lists_count((void *)g_travel_history)) {
-    entry = (ListNode *)lists_nth((void *)g_travel_history,event->arg + g_travel_cursor);
+    entry = lists_nth((void *)g_travel_history,event->arg + g_travel_cursor);
     TravelEntry *destination = (TravelEntry *)entry->data;
     if (g_course_pending == 0) {
       g_course_location.sector = destination->sector;
@@ -1121,7 +1121,7 @@ int bridge_dispatch_pending(void)
           return 0;
         }
         event[0] = 10;
-        if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
+        if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
         crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
@@ -1135,7 +1135,7 @@ int bridge_dispatch_pending(void)
           return 0;
         }
         event[0] = 10;
-        if (g_bridge_viewscreen_frame == 0 || !(((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1)) {
+        if (g_bridge_viewscreen_frame == 0 || !(g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
         crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
@@ -1528,7 +1528,7 @@ void bridge_on_arrival(int *nextEvent)
       mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
       g_bridge_pending_log_text = 0;
     }
-    if (g_bridge_viewscreen_frame != 0 && (((Sprite *)g_bridge_viewscreen_frame)->get_flags() & 1) != 0) {
+    if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1) != 0) {
       event[0] = 3;
       bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
       *nextEvent = 0xffffffff;

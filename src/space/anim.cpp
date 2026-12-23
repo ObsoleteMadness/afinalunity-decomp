@@ -640,7 +640,7 @@ void anim_toggle_self_destruct(PanelTextButton *button)
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);
   }
-  button_press((PanelButton *)button);
+  button_press(button);
   return;
 }
 
@@ -683,7 +683,7 @@ void anim_set_shields(char raise)
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
-      panel_button_draw((PanelButton *)widget_or_sec);
+      panel_button_draw(widget_or_sec);
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
@@ -713,7 +713,7 @@ void anim_set_shields(char raise)
   } else {
     widget_or_sec->pressed = 0;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
-      panel_button_draw((PanelButton *)widget_or_sec);
+      panel_button_draw(widget_or_sec);
     }
     sound_cue_play(0x61, 0);
   }
@@ -744,7 +744,7 @@ void anim_set_weapons(char arm)
   if (arm != '\0') {
     widget->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
-      panel_button_draw((PanelButton *)widget);
+      panel_button_draw(widget);
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
@@ -755,7 +755,7 @@ void anim_set_weapons(char arm)
       g_weapons_armed = 0;
       widget->pressed = 0;
       if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
-        panel_button_draw((PanelButton *)widget);
+        panel_button_draw(widget);
       }
     } else {
       for (i = 0; i < (int)ship_eng->unit_count; i++) {
@@ -778,7 +778,7 @@ void anim_set_weapons(char arm)
   } else {
     widget->pressed = 0;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
-      panel_button_draw((PanelButton *)widget);
+      panel_button_draw(widget);
     }
   }
 }
@@ -836,10 +836,10 @@ void anim_speed_button(PanelTextButton *button)
   if (!button->pressed) {
     button->time = 0;
     button->pressed = 0;
-    button_press((PanelButton *)button);
+    button_press(button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
-    if ((PanelTextButton *)g_space_env->panels[1].items[idx].widget == button) {
+    if (g_space_env->panels[1].items[idx].widget == button) {
       speed_pct = (idx - 0x21) * 5;
       break;
     }
@@ -884,7 +884,7 @@ void anim_engage_menu_item(PanelTextButton *button)
     if (entry != 0) {
       switch (entry->kind) {
       case MENU_ITEM_HEADING:
-        if ((unsigned int)entry->open != 0) {
+        if (entry->open != 0) {
           menu_heading_close(entry);
         } else {
           menu_heading_open(entry);

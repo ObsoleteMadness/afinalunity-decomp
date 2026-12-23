@@ -391,7 +391,7 @@ void awaycurs_idle_chatter(void)
   }
   for (remaining = party_count - 1; remaining >= 0; --remaining) {
     chosen_idx = rand() % (remaining + 1);
-    if (awaycurs_find_hint(party_ids[chosen_idx], (int)g_vmstate->hintLevel, &screen_x, &screen_y) != 0) {
+    if (awaycurs_find_hint(party_ids[chosen_idx], g_vmstate->hintLevel, &screen_x, &screen_y) != 0) {
       break;
     }
     party_ids[chosen_idx] = party_ids[remaining];
@@ -1065,7 +1065,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     if (flag == 0 || (*flag & 1) == 0) {
       return 0;
     }
-    added = awaycurs_path_append((WalkPathPoint *)path, count, to_x, to_y, target->id, person);
+    added = awaycurs_path_append(path, count, to_x, to_y, target->id, person);
     length = 0;
     for (i = 0; i < *count - 1; ++i) {
       length += awaycurs_distance(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y);
@@ -1100,9 +1100,9 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
           x = x2;
           y = y2;
         }
-        added += awaycurs_path_append((WalkPathPoint *)path, count, x, y, target->id, person);
+        added += awaycurs_path_append(path, count, x, y, target->id, person);
       }
-      added += awaycurs_path_append((WalkPathPoint *)path, count, to_x, to_y, target->id, person);
+      added += awaycurs_path_append(path, count, to_x, to_y, target->id, person);
       length = 0;
       for (j = 0; j < *count - 1; ++j) {
         length += awaycurs_distance(path[j].x, path[j].y, path[j + 1].x, path[j + 1].y);
@@ -1145,7 +1145,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
         flag = (int *)regions_flag_ptr(regions->regions[next].id);
         if (flag != 0 && (*flag & 1) != 0) {
           region->shape->visited = depth + 1;
-          added = awaycurs_path_append((WalkPathPoint *)path, count, x, y, regions->regions[next].id, person);
+          added = awaycurs_path_append(path, count, x, y, regions->regions[next].id, person);
           length = awaycurs_distance(x, y, to_x, to_y);
           if (length < g_walk_closest_length) {
             g_walk_closest_length = length;
@@ -1173,7 +1173,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
       g_walk_closest_length = length;
       memcpy(g_walk_closest_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
       g_walk_closest_count = *count;
-      if (awaycurs_snap_to_region_cell(&x1, &y1, (ScreenRegion *)region) != 0) {
+      if (awaycurs_snap_to_region_cell(&x1, &y1, region) != 0) {
         extended = 1;
         g_path_closest[*count].x = x1;
         g_path_closest[*count].y = y1;
@@ -1236,7 +1236,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
     source = 0x0;
     region = -1;
     if (walker->sprite != 0x0) {
-      region = ((Sprite *)walker->sprite)->get_region();
+      region = walker->sprite->get_region();
     }
     if (region != -1) {
       if (awaycurs_point_in_region(&from_x,&from_y,region)) {

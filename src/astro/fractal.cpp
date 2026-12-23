@@ -830,7 +830,7 @@ void fractal_draw_clouds(PlanetGlobe *planet)
   unsigned char *clouds;
 
   g_fractal_scale *= 1.5;
-  (planet->seed)++;
+  planet->seed++;
   crt_srand(planet->seed);
   g_fractal_map = planet->work_map;
   fractal_plasma(planet);

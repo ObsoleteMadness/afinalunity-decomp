@@ -366,7 +366,7 @@ void SCRIPT::run_when_list()
     entry = (TacticInstruction *)(char *)node[0];
     action = (TacticInstruction *)((char *)entry + entry->size + 0xc);
     condition = (char *)entry + 0xc;
-    code = (unsigned int)entry->code;
+    code = entry->code;
     if (code > 50) {
       mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n", g_tactic_owner);
       return;
@@ -464,7 +464,7 @@ void SCRIPT::run_when()
   entry = (TacticInstruction *)this->current;
   action = (TacticInstruction *)(char *)(entry->size + ((int)this->current + 0xc));
   TACTIC_QUEUE(this) = lists_push_front(TACTIC_QUEUE(this), entry);
-  code = (unsigned int)entry->code;
+  code = entry->code;
   kind = action->code;
   condition = (char *)entry + 0xc;
   if (tactic_when_handlers[code](condition)) {

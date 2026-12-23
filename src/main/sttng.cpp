@@ -139,10 +139,10 @@ void startup_init(void)
     do {
       do {
         resmgr_background_read(200, &stream_bytes);
-      } while (((Sprite *)legal_sprite)->get_script_position() > (unsigned int)legal_res + stream_bytes);
+      } while (legal_sprite->get_script_position() > (unsigned int)legal_res + stream_bytes);
       if (key_read() == 0x1b) break;
       boot_legal_pump(0);
-    } while (!(((Sprite *)legal_sprite)->get_flags() & 4));
+    } while (!(legal_sprite->get_flags() & 4));
     mem_free((int)legal_res, "..\\main\\sttng.cpp", 0x18d);
     delete legal_sprite;
     resmgr_background_finish();

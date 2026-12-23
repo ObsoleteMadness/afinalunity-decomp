@@ -1103,10 +1103,10 @@ void geoload_load_combat_screen(int room_id)
                      marker->layer == 0) {
               entity->cloak_level = 0;
             }
-            if (marker->phaser != (PhaserData *)(void *)0x0) {
+            if (marker->phaser != (void *)0x0) {
               strength_scale = marker->phaser->initial_stun_health;
               effect_scale = strength_scale / combat_hull_divisor;
-              entity->max_strength = (int)((float)strength_scale * effect_scale);
+              entity->max_strength = (int)(strength_scale * effect_scale);
               entity->strength = 100;
               strength_scale = (unsigned char)marker->phaser->max_health;
             }
@@ -1131,7 +1131,7 @@ void geoload_load_combat_screen(int room_id)
               }
             }
             if (marker->entries[ENT_LOOK] != 0x0) {
-              geoload_set_battle_scripts((CombatShip *)entity,(int *)marker->entries[ENT_LOOK]);
+              geoload_set_battle_scripts(entity,(int *)marker->entries[ENT_LOOK]);
             }
             entity->systems->report[4] =
                  marker->exitCursor;

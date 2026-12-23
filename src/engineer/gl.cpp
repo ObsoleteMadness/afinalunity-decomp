@@ -926,7 +926,7 @@ void gl_update_diagram_colors(Panel *page)
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
       gauge = (Gauge *)page->items[i].widget;
-      if (gauge->unit != 0 && (bool)(*(byte *)&gauge->flags & 0x10)) {
+      if (gauge->unit != 0 && (gauge->flags & 0x10)) {
         unit = gauge->unit;
         if (unit->damage > 0) {
           color = 0x10;

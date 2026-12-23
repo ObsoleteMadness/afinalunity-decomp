@@ -448,7 +448,7 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
   sound_play((DosSample *)(*(int *)((*(int *)&g_computer_screen) + 0x1c)),sound_get_volume());
   screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,(void *)(**(int **)((*(int *)&g_computer_screen) + 4)));
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
-  g_computer_screen->select_row(*(short *)&selection->arg);
+  g_computer_screen->select_row(selection->arg);
   g_computer_hilite_entry->flags |= WIN_REDRAW;
   return 0xfffffffe;
 }
@@ -462,7 +462,7 @@ void computer_create_buttons(NewwinsWindow *window)
   int i;
 
   for (i = 0; i < 0xf; i++) {
-    button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow((void *)window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
+    button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
     event.type = 3;
     event.arg = i;
     event.handler = computer_select_database_entry;

@@ -454,7 +454,7 @@ void menu_rebuild_list(void)
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = (MenuHeading *)*heading_node;
-      g_menu_list = lists_append(g_menu_list, (void *)heading);
+      g_menu_list = lists_append(g_menu_list, heading);
       if (heading->open != 0) {
         for (button_node = (int *)heading->buttons; button_node != 0x0;
             button_node = (int *)button_node[2]) {
@@ -495,7 +495,7 @@ void menu_draw_list(void)
           text_len = (int)heading_data->buttons;
           text_ptr = (int)heading_data + 0x10;
           slot->selectable = 0;
-          if ((unsigned int)item->open != 0) {
+          if (item->open != 0) {
             slot->image = g_space_env->art[108];
             slot->pressed_image = g_space_env->art[107];
           }
@@ -506,7 +506,7 @@ void menu_draw_list(void)
           slot->item = 0xffffffff;
           break;
         case MENU_ITEM_BUTTON:
-          btn_data = (unsigned int)item->item;
+          btn_data = item->item;
           text_len = *(int *)(btn_data + 0xc);
           text_ptr = btn_data + 0x10;
           slot->selectable = 1;

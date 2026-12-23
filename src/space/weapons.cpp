@@ -395,7 +395,7 @@ void weapons_create_torpedoes(void)
 void weapons_free_torpedoes(void)
 
 {
-  util_free((ListNode *)g_torpedoes);
+  util_free(g_torpedoes);
   g_torpedoes = 0x0;
   return;
 }

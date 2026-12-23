@@ -2109,7 +2109,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_PRESS:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (((Sprite *)icon)->get_flags() & 1) {
+      if (icon->get_flags() & 1) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == TOOL_TRICORDER) {
           tricord_run(g_vmstate->world, 0x8000);
         }
@@ -2118,7 +2118,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!(((Sprite *)(g_away_items[i].sprite))->get_flags() & 1)) {
+            if (!((g_away_items[i].sprite)->get_flags() & 1)) {
               g_away_items[i].sprite->show_sprite();
             }
           }
@@ -2142,7 +2142,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_RELEASE:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (!(((Sprite *)icon)->get_flags() & 1)) {
+      if (!(icon->get_flags() & 1)) {
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);

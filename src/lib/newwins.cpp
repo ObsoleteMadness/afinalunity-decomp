@@ -1547,6 +1547,22 @@ int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event
 }
 
 
+/** Adds the frame to the size of a box and moves the box to where all of it is on the screen. */
+#define PLACE_FRAMED_BOX(x_, y_) \
+  width += theme->left.width + theme->right.width; \
+  height += theme->top.height + theme->bottom.height; \
+  if (x_ + width >= g_screen_width) { \
+    x_ = g_screen_width - width; \
+  } \
+  if (y_ + height >= g_screen_height) { \
+    y_ = g_screen_height - height; \
+  } \
+  box->inner.left = x_; \
+  box->inner.top = y_; \
+  box->inner.right = x_ + width - 1; \
+  box->inner.bottom = y_ + height - 1; \
+  box->flags |= WIN_MOVED
+
 /** Create the popup, register its row and backdrop events, and fit it on screen.
  *  @note DOS VA 0x1da38, 1174 bytes. */
 PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_count)
@@ -1598,19 +1614,7 @@ PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_
     ADD_HANDLER(row_window, handler, WIN_DRAW, this->rows[index].label, newwins_popup_draw_row);
     row_y += frame->line_height + frame->line_gap;
   }
-  width += theme->left.width + theme->right.width;
-  height += theme->top.height + theme->bottom.height;
-  if (left + width >= g_screen_width) {
-    left = g_screen_width - width;
-  }
-  if (top + height >= g_screen_height) {
-    top = g_screen_height - height;
-  }
-  box->inner.left = left;
-  box->inner.top = top;
-  box->inner.right = left + width - 1;
-  box->inner.bottom = top + height - 1;
-  box->flags |= WIN_MOVED;
+  PLACE_FRAMED_BOX(left, top);
   ADD_HANDLER(box, handler, WIN_KEY, 0, newwins_key_is_escape);
   g_popup_unused_selection_1 = -1;
   g_popup_unused_selection_2 = -1;
@@ -1908,19 +1912,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     ADD_HANDLER(child, handler, WIN_DRAW, this->lines, newwins_draw_lines);
     ADD_HANDLER(child, handler, WIN_PRESS, this, newwins_dialog_event);
     ADD_HANDLER(child, handler, WIN_KEY, this, newwins_dialog_event);
-    width += theme->left.width + theme->right.width;
-    height += theme->top.height + theme->bottom.height;
-    if (x + width >= g_screen_width) {
-      x = g_screen_width - width;
-    }
-    if (y + height >= g_screen_height) {
-      y = g_screen_height - height;
-    }
-    box->inner.left = x;
-    box->inner.top = y;
-    box->inner.right = x + width - 1;
-    box->inner.bottom = y + height - 1;
-    box->flags |= WIN_MOVED;
+    PLACE_FRAMED_BOX(x, y);
     screen_restore_text_state();
     awaycurs_cursor_stack(1);
   }
@@ -2449,19 +2441,7 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
     ADD_HANDLER(child, handler, WIN_DRAW, answers[i], newwins_draw_answer);
     offset += button_width;
   }
-  width += theme->left.width + theme->right.width;
-  height += theme->top.height + theme->bottom.height;
-  if (x + width >= g_screen_width) {
-    x = g_screen_width - width;
-  }
-  if (y + height >= g_screen_height) {
-    y = g_screen_height - height;
-  }
-  box->inner.left = x;
-  box->inner.top = y;
-  box->inner.right = x + width - 1;
-  box->inner.bottom = y + height - 1;
-  box->flags |= WIN_MOVED;
+  PLACE_FRAMED_BOX(x, y);
   if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     this->voice = sound_load_sample(voice, 0, 0);
     sound_play(this->voice, g_sound_volume);
@@ -2568,19 +2548,7 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
     ADD_HANDLER(child, handler, WIN_DRAW, answers[i], newwins_draw_answer);
     offset += button_width;
   }
-  width += theme->left.width + theme->right.width;
-  height += theme->top.height + theme->bottom.height;
-  if (x + width >= g_screen_width) {
-    x = g_screen_width - width;
-  }
-  if (y + height >= g_screen_height) {
-    y = g_screen_height - height;
-  }
-  box->inner.left = x;
-  box->inner.top = y;
-  box->inner.right = x + width - 1;
-  box->inner.bottom = y + height - 1;
-  box->flags |= WIN_MOVED;
+  PLACE_FRAMED_BOX(x, y);
   screen_restore_text_state();
   awaycurs_cursor_stack(1);
 }

@@ -477,6 +477,32 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
 }
 
 
+/** A ship has fired: runs the scripts of its first shot and marks attacker and target; by_whom tells whether the player fired. */
+#define REPORT_ATTACK(by_whom) \
+  if (!(ship->flags & SHIP_ATTACKING) ? 1 : 0) { \
+    if (by_whom) { \
+      ai_run_battle_script(ship,BATTLE_PLAYER_FIRES); \
+      ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES); \
+    } \
+    else { \
+      ai_run_battle_script(ship,BATTLE_ENEMY_FIRES); \
+      ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES); \
+    } \
+    ship->flags |= SHIP_ATTACKING; \
+  } \
+  ship->systems->report.state = 1; \
+  ship->target->systems->report.state = 2; \
+  if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) { \
+    ship->flags &= ~SHIP_FRIENDLY; \
+  } \
+  if (!(ship->target->flags & SHIP_ATTACKED) ? 1 : 0) { \
+    ship->target->flags |= SHIP_UNDER_FIRE; \
+    ship->target->flags |= SHIP_ATTACKED; \
+  } \
+  else { \
+    ship->target->flags &= ~SHIP_UNDER_FIRE; \
+  }
+
 /** The torpedo launchers, numbered like their gauges on the tactical screen. */
 enum { ENTERPRISE_FORE_LAUNCHER = 6, ENTERPRISE_AFT_LAUNCHER = 7 };
 
@@ -649,29 +675,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               }
               torpedo->launch_tick = shot * (util_random_below(0x1e) + 0x28) + g_game_clock;
             }
-            if (!(ship->flags & SHIP_ATTACKING) ? 1 : 0) {
-              if (player_firing) {
-                ai_run_battle_script(ship,BATTLE_PLAYER_FIRES);
-                ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES);
-              }
-              else {
-                ai_run_battle_script(ship,BATTLE_ENEMY_FIRES);
-                ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES);
-              }
-              ship->flags |= SHIP_ATTACKING;
-            }
-            ship->systems->report.state = 1;
-            ship->target->systems->report.state = 2;
-            if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) {
-              ship->flags &= ~SHIP_FRIENDLY;
-            }
-            if (!(ship->target->flags & SHIP_ATTACKED) ? 1 : 0) {
-              ship->target->flags |= SHIP_UNDER_FIRE;
-              ship->target->flags |= SHIP_ATTACKED;
-            }
-            else {
-              ship->target->flags &= ~SHIP_UNDER_FIRE;
-            }
+            REPORT_ATTACK(player_firing);
             camera_request(ship,CAMERA_ON_SHIP_FIRES,ship->view_flags | CAMERA_RANK_FIRES);
             if (ship->ship_class == SHIP_ENTERPRISE) {
               audio_cue_schedule(CUE_TORPEDO_AWAY,0x91,0);
@@ -1175,29 +1179,7 @@ void weapons_fire_phasers(CombatShip *ship)
     audio_cue_schedule(CUE_PHASERS_MISSED,0x91,0);
   }
   if (ship->beams_firing != 0) {
-    if ((!(ship->flags & SHIP_ATTACKING)) ? 1 : 0) {
-      if (by_player != 0) {
-        ai_run_battle_script(ship,BATTLE_PLAYER_FIRES);
-        ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES);
-      }
-      else {
-        ai_run_battle_script(ship,BATTLE_ENEMY_FIRES);
-        ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES);
-      }
-      ship->flags |= SHIP_ATTACKING;
-    }
-    ship->systems->report.state = 1;
-    ship->target->systems->report.state = 2;
-    if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) {
-      ship->flags &= ~SHIP_FRIENDLY;
-    }
-    if ((!(ship->target->flags & SHIP_ATTACKED)) ? 1 : 0) {
-      ship->target->flags |= SHIP_UNDER_FIRE;
-      ship->target->flags |= SHIP_ATTACKED;
-    }
-    else {
-      ship->target->flags &= ~SHIP_UNDER_FIRE;
-    }
+    REPORT_ATTACK(by_player != 0);
     if (by_player != 0) {
       sound_cue_play(CUE_FIRE,0);
     }

@@ -543,6 +543,21 @@ void ai_power_readiness_100(EngineeringUnit *self)
   return;
 }
 
+/** Raises the commanded power of a unit to the least allowed. */
+#define KEEP_POWER_ABOVE(least) \
+  if (u->requested_power > least) \
+    v = u->requested_power; \
+  else \
+    v = least; \
+  u->requested_power = v
+
+/** Takes the next unit of a list, or leaves the loop at its end. */
+#define NEXT_LISTED_UNIT() \
+  idx = list[i++]; \
+  if (idx == UNIT_LIST_END) \
+    break; \
+  u = &base[idx]
+
 /** @brief Lowers the commanded power of the listed units by a fraction. The list holds unit indices and ends with 0x23.
  *  @note DOS VA 0x76705, 143 bytes. */
 void ai_units_reduce_power(EngineeringUnit *base, int *list, float f)
@@ -553,16 +568,9 @@ void ai_units_reduce_power(EngineeringUnit *base, int *list, float f)
   int i;
   i = 0;
   while (1) {
-    idx = list[i++];
-    if (idx == UNIT_LIST_END)
-      break;
-    u = &base[idx];
+    NEXT_LISTED_UNIT();
     u->requested_power -= (int)(u->requested_power * f);
-    if (u->requested_power > 0)
-      v = u->requested_power;
-    else
-      v = 0;
-    u->requested_power = v;
+    KEEP_POWER_ABOVE(0);
   }
 }
 
@@ -576,16 +584,9 @@ void ai_units_raise_power(EngineeringUnit *base, int *list, float f)
   int i;
   i = 0;
   while (1) {
-    idx = list[i++];
-    if (idx == UNIT_LIST_END)
-      break;
-    u = &base[idx];
+    NEXT_LISTED_UNIT();
     u->requested_power = (int)(u->max_power * f);
-    if (u->requested_power > u->power_limit)
-      v = u->requested_power;
-    else
-      v = u->power_limit;
-    u->requested_power = v;
+    KEEP_POWER_ABOVE(u->power_limit);
   }
 }
 
@@ -599,16 +600,9 @@ void ai_units_hold_power(EngineeringUnit *base, int *list)
   int i;
   i = 0;
   while (1) {
-    idx = list[i++];
-    if (idx == UNIT_LIST_END)
-      break;
-    u = &base[idx];
+    NEXT_LISTED_UNIT();
     u->requested_power = (int)(double)u->power;
-    if (u->requested_power > u->power_limit)
-      v = u->requested_power;
-    else
-      v = u->power_limit;
-    u->requested_power = v;
+    KEEP_POWER_ABOVE(u->power_limit);
   }
 }
 
@@ -734,24 +728,14 @@ void ai_restore_ship_units(CombatShip *ship)
 void ai_ship_reports(CombatShip *ship)
 
 {
-  byte event_kind [4];
-  Object *event_object;
-  int event_other;
-  int event_arg;
-  int event_x;
-  int event_y;
+  CTX event;
 
   if ((((ship != 0) && (ship->object != 0)) && (ship->object->phaser != 0)) && (ship->systems != 0)) {
-    event_kind[0] = ACTION_TALK_BATTLE;
-    event_object = ship->object;
-    event_other = -1;
-    event_arg = 0;
-    event_x = -1;
-    event_y = -1;
+    BATTLE_EVENT(event, ship->object);
     if (ship->destroyed == 0) {
       if (0 < ship->strength && ship->strength < ship->max_strength) {
         if ((signed char)ship->object->phaser->stunned == (signed char)'\0') {
-          ai_run_damaged_script((CTX *)event_kind);
+          ai_run_damaged_script(&event);
         }
       }
     }

@@ -718,14 +718,18 @@ void camera_aim_at_target(void)
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
 }
 
+/** Takes the ship of the current shot, its angles in range. */
+#define TAKE_SHOT_SHIP() \
+  ship = g_camera->current_shot->ship; \
+  WRAP_SHIP_ANGLES(ship)
+
 /** @brief Camera mode 0: rear chase camera behind the active ship.
  *  @note [asm] DOS VA 0x8fe04, 113 bytes. */
 bool camera_mode_rear_chase(void)
 {
   CombatShip *ship;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
+  TAKE_SHOT_SHIP();
   camera_place_horizontal(ship, 0, -(ship->radius * g_camera_rear_chase_radii));
   return 0;
 }
@@ -756,11 +760,15 @@ bool camera_mode_front(void)
 {
   CombatShip *ship;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
+  TAKE_SHOT_SHIP();
   camera_place_horizontal(ship, 0, g_camera_zoom * ship->radius);
   return 0;
 }
+
+/** Takes the ship of the current shot and the camera's distance from it. */
+#define TAKE_SHOT_DISTANCE() \
+  TAKE_SHOT_SHIP(); \
+  dist = g_camera_zoom * ship->radius
 
 /** @brief Camera mode: port-side orthogonal view of the active ship.
  *  @note [asm] DOS VA 0x8ff60, 123 bytes. */
@@ -769,9 +777,7 @@ bool camera_mode_port(void)
   CombatShip *ship;
   float dist;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
-  dist = g_camera_zoom * ship->radius;
+  TAKE_SHOT_DISTANCE();
   camera_place_vertical(ship, 0x1000, dist, 0);
   return 0;
 }
@@ -783,9 +789,7 @@ bool camera_mode_starboard(void)
   CombatShip *ship;
   float dist;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
-  dist = g_camera_zoom * ship->radius;
+  TAKE_SHOT_DISTANCE();
   camera_place_vertical(ship, 0x3000, dist, '\x01');
   return 0;
 }
@@ -797,9 +801,7 @@ bool camera_mode_top(void)
   CombatShip *ship;
   float dist;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
-  dist = g_camera_zoom * ship->radius;
+  TAKE_SHOT_DISTANCE();
   camera_place_vertical(ship, 0, dist, 0);
   return 0;
 }
@@ -811,9 +813,7 @@ bool camera_mode_bottom(void)
   CombatShip *ship;
   float dist;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
-  dist = g_camera_zoom * ship->radius;
+  TAKE_SHOT_DISTANCE();
   camera_place_vertical(ship, 0x2000, dist, 0);
   return 0;
 }
@@ -1040,8 +1040,7 @@ char camera_mode_roll_orbit(void)
   CombatShip *ship;
   int *state;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
+  TAKE_SHOT_SHIP();
   state = &g_camera->current_shot->started;
   if (*state == 0) {
     g_camera_roll_orbit_steps = 0;
@@ -1066,8 +1065,7 @@ char camera_mode_yaw_orbit(void)
   CombatShip *ship;
   int *state;
 
-  ship = g_camera->current_shot->ship;
-  WRAP_SHIP_ANGLES(ship);
+  TAKE_SHOT_SHIP();
   state = &g_camera->current_shot->started;
   if (*state == 0) {
     g_camera_yaw_orbit_steps = 0;

@@ -1397,6 +1397,21 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
   }
 }
 
+/** A journey takes at least 25 days at warp, 8.5 at impulse. */
+#define LIMIT_JOURNEY_DAYS(days) \
+  switch (g_astro_screen.speed_mode) { \
+    case SPEED_WARP: \
+      if (days < 25.0) { \
+        days = 25.0; \
+      } \
+      break; \
+    case SPEED_IMPULSE: \
+      if (days < 8.5) { \
+        days = 8.5; \
+      } \
+      break; \
+  }
+
 /** @brief Sets course for the place selected on the astrogation screen (g_selected): works out its name (g_course_name),
  *  the system-level position (route.space) and the position inside the system (route.sector), builds the course record
  *  (AstroCourse, when under way or for a body) and shows the place's description; then fills the journey in
@@ -1569,18 +1584,7 @@ void astro_plot_course(signed char under_way)
     days += g_astro_screen.distance_parts[3] / 24.0;
     days += g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
-    switch (g_astro_screen.speed_mode) {
-      case SPEED_WARP:
-        if (days < 25.0) {
-          days = 25.0;
-        }
-        break;
-      case SPEED_IMPULSE:
-        if (days < 8.5) {
-          days = 8.5;
-        }
-        break;
-    }
+    LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     if (g_astro_screen.speed_mode == 0) {
       g_ast->speed = g_astro_screen.warp;
@@ -1770,6 +1774,24 @@ int astro_speed_window_draw(void)
   return EVENT_PASS_ON;
 }
 
+/** After this pause a held speed button starts slowly again. */
+#define SPEED_CLICK_PAUSE 0x78
+
+/** A held speed button: returns until its delay is over, and makes the next delay a fifth shorter. */
+#define REPEAT_SPEED_CLICK() \
+  if (g_speed_click + SPEED_CLICK_PAUSE < g_game_clock) { \
+    g_speed_delay = SPEED_DELAY_SLOW; \
+  } \
+  if (g_speed_click + g_speed_delay > g_game_clock) { \
+    return EVENT_REPEAT_PRESS; \
+  } \
+  g_speed_delay -= g_speed_delay / 5; \
+  if (g_speed_delay < SPEED_DELAY_FAST) { \
+    g_speed_delay = SPEED_DELAY_FAST; \
+  } \
+  g_speed_click = g_game_clock; \
+  sound_play(g_astro_cursor_sound,sound_get_volume())
+
 /** @brief The speed up button (held down): repeats with an accelerating delay (from 100 clock units down to
  *  24, restarting after a pause of 120); each step adds 0.1 warp or 10% impulse (0.3 / 30% once at full
  *  speed), up to warp 9.9 or 100%, where this button is marked at its limit; the other button is
@@ -1778,18 +1800,7 @@ int astro_speed_window_draw(void)
  *  @note [asm] DOS 0x45f25. */
 long astro_speed_up(void)
 {
-  if (g_speed_click + 0x78 < g_game_clock) {
-    g_speed_delay = SPEED_DELAY_SLOW;
-  }
-  if (g_speed_click + g_speed_delay > g_game_clock) {
-    return EVENT_REPEAT_PRESS;
-  }
-  g_speed_delay -= g_speed_delay / 5;
-  if (g_speed_delay < SPEED_DELAY_FAST) {
-    g_speed_delay = SPEED_DELAY_FAST;
-  }
-  g_speed_click = g_game_clock;
-  sound_play(g_astro_cursor_sound,sound_get_volume());
+  REPEAT_SPEED_CLICK();
   if (g_astro_screen.speed_mode == 0) {
     if (g_speed_delay == SPEED_DELAY_FAST) {
       g_astro_screen.warp += 0x1e;
@@ -1829,18 +1840,7 @@ long astro_speed_up(void)
  *  @note [asm] DOS 0x4605a. */
 long astro_speed_down(void)
 {
-  if (g_speed_click + 0x78 < g_game_clock) {
-    g_speed_delay = SPEED_DELAY_SLOW;
-  }
-  if (g_speed_click + g_speed_delay > g_game_clock) {
-    return EVENT_REPEAT_PRESS;
-  }
-  g_speed_delay -= g_speed_delay / 5;
-  if (g_speed_delay < SPEED_DELAY_FAST) {
-    g_speed_delay = SPEED_DELAY_FAST;
-  }
-  g_speed_click = g_game_clock;
-  sound_play(g_astro_cursor_sound,sound_get_volume());
+  REPEAT_SPEED_CLICK();
   if (g_astro_screen.speed_mode == 0) {
     if (g_speed_delay == SPEED_DELAY_FAST) {
       g_astro_screen.warp -= 0x1e;
@@ -1954,18 +1954,7 @@ bool astro_engage(signed char under_way)
     days = days + g_astro_screen.distance_parts[3] / 24.0;
     days = days + g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
-    switch (g_astro_screen.speed_mode) {
-      case SPEED_WARP:
-        if (days < 25.0) {
-          days = 25.0;
-        }
-        break;
-      case SPEED_IMPULSE:
-        if (days < 8.5) {
-          days = 8.5;
-        }
-        break;
-    }
+    LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     long sx = g_ast->destination_space.x - g_ast->origin_space.x;
     sx *= sx;

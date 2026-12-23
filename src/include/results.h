@@ -10,6 +10,7 @@
 #include "result_status.h"
 #include "types.h"
 #include "diff.h"
+#include "script_context.h"
 struct ListNode;
 
 /** The 0x14 bytes every loaded condition and result starts with. */
@@ -254,18 +255,6 @@ public:
 
 struct Object;
 
-/** What a script entry runs for: the action and the objects involved (allocator tag `CTX`). [asm] 0xa27a7 prints
- *  these fields when a result type is out of range. */
-struct CTX {
-    byte action;                 /**< +0x00 */
-    byte _pad01[3];
-    Object *my;                  /**< +0x04 the object whose script runs */
-    int other;                   /**< +0x08 */
-    int who;                     /**< +0x0c the object acting (a crew member: < 0x10) */
-    int x, y;                    /**< +0x10 */
-};
-
-typedef char check_sizeof_CTX[sizeof(CTX) == 0x18 ? 1 : -1];
 typedef char check_sizeof_Result[sizeof(Result) == 0x14 ? 1 : -1];
 typedef char check_sizeof_Cond[sizeof(Cond) == 0xd0 ? 1 : -1];
 typedef char check_sizeof_AlterR[sizeof(AlterR) == 0xc4 ? 1 : -1];

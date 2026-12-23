@@ -512,6 +512,15 @@ void SHIPUNIT::free_systems()
   return;
 }
 
+/** The units inside the saucer and the engineering hull, which every hull zone shares. */
+#define ADD_CORE_UNITS() \
+  ADD_UNIT(ENT_PORT_COMPUTER); \
+  ADD_UNIT(ENT_STARBOARD_COMPUTER); \
+  ADD_UNIT(ENT_POWER_GRID); \
+  ADD_UNIT(ENT_FUSION_REACTOR); \
+  ADD_UNIT(ENT_WARP_CORE); \
+  ADD_UNIT(ENT_LIFE_SUPPORT)
+
 /** The n-th engineering unit of the ship: a table of 0x9c-byte SHIPUNIT records. */
 
 /** Appends one of the ship\'s units to the list being made (a unit starts with its name). */
@@ -534,12 +543,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_FORE_PHASERS);
     ADD_UNIT(ENT_FORE_TORPEDO);
     ADD_UNIT(ENT_DORSAL_FORE_SHIELD);
-    ADD_UNIT(ENT_PORT_COMPUTER);
-    ADD_UNIT(ENT_STARBOARD_COMPUTER);
-    ADD_UNIT(ENT_POWER_GRID);
-    ADD_UNIT(ENT_FUSION_REACTOR);
-    ADD_UNIT(ENT_WARP_CORE);
-    ADD_UNIT(ENT_LIFE_SUPPORT);
+    ADD_CORE_UNITS();
     this->zones[0] = list;
     list = 0;
     ADD_UNIT(ENT_LATERAL_SENSOR);
@@ -549,12 +553,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_DORSAL_PHASERS);
     ADD_UNIT(ENT_AFT_PHASERS);
     ADD_UNIT(ENT_AFT_TORPEDO);
-    ADD_UNIT(ENT_PORT_COMPUTER);
-    ADD_UNIT(ENT_STARBOARD_COMPUTER);
-    ADD_UNIT(ENT_POWER_GRID);
-    ADD_UNIT(ENT_FUSION_REACTOR);
-    ADD_UNIT(ENT_WARP_CORE);
-    ADD_UNIT(ENT_LIFE_SUPPORT);
+    ADD_CORE_UNITS();
     this->zones[6] = list;
     list = 0;
     ADD_UNIT(ENT_VENTRAL_FORE_SHIELD);
@@ -563,24 +562,14 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_VENTRAL_PHASERS);
     ADD_UNIT(ENT_FORE_PHASERS);
     ADD_UNIT(ENT_FORE_TORPEDO);
-    ADD_UNIT(ENT_PORT_COMPUTER);
-    ADD_UNIT(ENT_STARBOARD_COMPUTER);
-    ADD_UNIT(ENT_POWER_GRID);
-    ADD_UNIT(ENT_FUSION_REACTOR);
-    ADD_UNIT(ENT_WARP_CORE);
-    ADD_UNIT(ENT_LIFE_SUPPORT);
+    ADD_CORE_UNITS();
     this->zones[1] = list;
     list = 0;
     ADD_UNIT(ENT_VENTRAL_AFT_SHIELD);
     ADD_UNIT(ENT_LONG_RANGE_SENSOR);
     ADD_UNIT(ENT_AFT_TORPEDO);
     ADD_UNIT(ENT_AFT_PHASERS);
-    ADD_UNIT(ENT_PORT_COMPUTER);
-    ADD_UNIT(ENT_STARBOARD_COMPUTER);
-    ADD_UNIT(ENT_POWER_GRID);
-    ADD_UNIT(ENT_FUSION_REACTOR);
-    ADD_UNIT(ENT_WARP_CORE);
-    ADD_UNIT(ENT_LIFE_SUPPORT);
+    ADD_CORE_UNITS();
     this->zones[7] = list;
     list = 0;
     ADD_UNIT(ENT_NACELLE_PORT_SHIELD);

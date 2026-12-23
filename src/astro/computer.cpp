@@ -740,6 +740,26 @@ void Computer::draw_list()
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }
 
+/** Lists the visible children of an entry from row next on, and sets how far the list can scroll. */
+#define SHOW_CHILDREN(entry, next) \
+  if (this->count_visible_children(entry) + next - 1 < LIST_ROWS) { \
+    this->list_scroll_max = 0; \
+  } \
+  else { \
+    this->list_scroll_max = next + this->count_visible_children(entry) - 0xf; \
+  } \
+  for (i = 0; i < entry->child_count; i++) { \
+    if (next < LIST_ROWS) { \
+      child = entry->children[i]; \
+      if (!child->hidden) { \
+        this->rows[next].entry = entry->children[i]; \
+        this->rows[next].visible = 1; \
+        this->rows[next].has_children = *(char *)child; \
+        this->rows[next++].is_child = 1; \
+      } \
+    } \
+  }
+
 /** @brief Selects a list row: a heading reopens that folder, a folder row opens it below the path, an entry row is highlighted. Shows the entry's text.
  *  @note [asm] DOS VA 0x563b9, 1024 bytes. */
 void Computer::select_row(short row)
@@ -764,23 +784,7 @@ void Computer::select_row(short row)
       }
       entry = this->rows[row].entry;
       next = row + 1;
-      if (this->count_visible_children(entry) + next - 1 < LIST_ROWS) {
-        this->list_scroll_max = 0;
-      }
-      else {
-        this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
-      }
-      for (i = 0; i < entry->child_count; i++) {
-        if (next < LIST_ROWS) {
-          child = entry->children[i];
-          if (!child->hidden) {
-            this->rows[next].entry = entry->children[i];
-            this->rows[next].visible = 1;
-            this->rows[next].has_children = *(char *)child;
-            this->rows[next++].is_child = 1;
-          }
-        }
-      }
+      SHOW_CHILDREN(entry, next);
     }
     else if (this->rows[row].has_children) {
       this->list_scroll = 0;
@@ -795,23 +799,7 @@ void Computer::select_row(short row)
       SET_ROW(parent, folder, 1, 1, 0);
       entry = this->rows[parent].entry;
       next = parent + 1;
-      if (this->count_visible_children(entry) + next - 1 < LIST_ROWS) {
-        this->list_scroll_max = 0;
-      }
-      else {
-        this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
-      }
-      for (i = 0; i < entry->child_count; i++) {
-        if (next < LIST_ROWS) {
-          child = entry->children[i];
-          if (!child->hidden) {
-            this->rows[next].entry = entry->children[i];
-            this->rows[next].visible = 1;
-            this->rows[next].has_children = *(char *)child;
-            this->rows[next++].is_child = 1;
-          }
-        }
-      }
+      SHOW_CHILDREN(entry, next);
     }
     else {
       this->selected_row = row;

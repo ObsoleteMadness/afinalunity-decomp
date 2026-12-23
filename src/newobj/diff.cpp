@@ -651,6 +651,43 @@ void Object::diff_update_core()
     diff->remaining_time = this->timer - diff_game_clock();
 }
 
+/** Copies the core record of a save into the object. */
+#define RESTORE_CORE() \
+  this->timerDeadline = diff->remaining_time + diff_game_clock(); \
+  this->screen = diff->screen; \
+  this->exitCursor = diff->exit_cursor; \
+  this->exitFlags = diff->exit_flags; \
+  this->width = diff->width; \
+  this->height = diff->height; \
+  this->x = diff->x; \
+  this->y = diff->y; \
+  this->z = diff->z; \
+  this->universe.x = diff->universe_x; \
+  this->universe.y = diff->universe_y; \
+  this->universe.z = diff->universe_z; \
+  this->layer = diff->layer; \
+  this->anim = diff->animation; \
+  this->spriteId = diff->sprite_id; \
+  this->region = diff->region; \
+  this->flags.packed = diff->flags.packed; \
+  this->state = diff->state; \
+  this->unused_c8 = diff->unused_c8; \
+  this->walkType = diff->walk_type; \
+  memcpy(this->name, diff->name, sizeof(this->name)); \
+  this->transition = diff->transition; \
+  this->skills = diff->skills; \
+  this->timer = diff->timer; \
+  this->timerDeadline = diff->remaining_time + diff_game_clock(); \
+  memcpy(this->talk, diff->talk, sizeof(this->talk)); \
+  this->unused_28 = diff->unused_28; \
+  this->unused_2c = diff->unused_2c; \
+  this->voiceId = diff->voice_id; \
+  this->voiceGroup = diff->voice_group; \
+  this->voiceSubgroup = diff->voice_subgroup; \
+  this->unused_c0 = diff->unused_c0; \
+  this->unused_c1 = diff->unused_c1; \
+  this->unused_f0 = diff->unused_f0
+
 /** @brief Applies a full core diff to a loaded object.
  *  @note [dec/asm] DOS 0xacb8c, Mac 0x160b30. Both restore the same
  *  fields, copy 20 name bytes and 100 talk bytes, and rebase the timer
@@ -661,40 +698,7 @@ void Object::diff_apply_core()
     CoreDiff *diff = (CoreDiff *)diff_find(this->id, DIFF_CORE);
 
     if (this != 0 && diff != 0) {
-        this->timerDeadline = diff->remaining_time + diff_game_clock();
-        this->screen = diff->screen;
-        this->exitCursor = diff->exit_cursor;
-        this->exitFlags = diff->exit_flags;
-        this->width = diff->width;
-        this->height = diff->height;
-        this->x = diff->x;
-        this->y = diff->y;
-        this->z = diff->z;
-        this->universe.x = diff->universe_x;
-        this->universe.y = diff->universe_y;
-        this->universe.z = diff->universe_z;
-        this->layer = diff->layer;
-        this->anim = diff->animation;
-        this->spriteId = diff->sprite_id;
-        this->region = diff->region;
-        this->flags.packed = diff->flags.packed;
-        this->state = diff->state;
-        this->unused_c8 = diff->unused_c8;
-        this->walkType = diff->walk_type;
-        memcpy(this->name, diff->name, sizeof(this->name));
-        this->transition = diff->transition;
-        this->skills = diff->skills;
-        this->timer = diff->timer;
-        this->timerDeadline = diff->remaining_time + diff_game_clock();
-        memcpy(this->talk, diff->talk, sizeof(this->talk));
-        this->unused_28 = diff->unused_28;
-        this->unused_2c = diff->unused_2c;
-        this->voiceId = diff->voice_id;
-        this->voiceGroup = diff->voice_group;
-        this->voiceSubgroup = diff->voice_subgroup;
-        this->unused_c0 = diff->unused_c0;
-        this->unused_c1 = diff->unused_c1;
-        this->unused_f0 = diff->unused_f0;
+        RESTORE_CORE();
         this->diff_apply_screen();
     }
 }
@@ -1614,40 +1618,7 @@ void Object::diff_write_chain(CoreDiff *record)
  *  @note [asm] Watcom 10.0a uses a direct byte load at record offset +0xcc. */
 void Object::diff_read_lists(const CoreDiff *diff)
 {
-    this->timerDeadline = diff->remaining_time + diff_game_clock();
-    this->screen = diff->screen;
-    this->exitCursor = diff->exit_cursor;
-    this->exitFlags = diff->exit_flags;
-    this->width = diff->width;
-    this->height = diff->height;
-    this->x = diff->x;
-    this->y = diff->y;
-    this->z = diff->z;
-    this->universe.x = diff->universe_x;
-    this->universe.y = diff->universe_y;
-    this->universe.z = diff->universe_z;
-    this->layer = diff->layer;
-    this->anim = diff->animation;
-    this->spriteId = diff->sprite_id;
-    this->region = diff->region;
-    this->flags.packed = diff->flags.packed;
-    this->state = diff->state;
-    this->unused_c8 = diff->unused_c8;
-    this->walkType = diff->walk_type;
-    memcpy(this->name, diff->name, sizeof(this->name));
-    this->transition = diff->transition;
-    this->skills = diff->skills;
-    this->timer = diff->timer;
-    this->timerDeadline = diff->remaining_time + diff_game_clock();
-    memcpy(this->talk, diff->talk, sizeof(this->talk));
-    this->unused_28 = diff->unused_28;
-    this->unused_2c = diff->unused_2c;
-    this->voiceId = diff->voice_id;
-    this->voiceGroup = diff->voice_group;
-    this->voiceSubgroup = diff->voice_subgroup;
-    this->unused_c0 = diff->unused_c0;
-    this->unused_c1 = diff->unused_c1;
-    this->unused_f0 = diff->unused_f0;
+    RESTORE_CORE();
 }
 
 /** @brief Saves the walk and action queues with object IDs in place of pointers.

@@ -909,6 +909,34 @@ void PlanetGlobe::build_globe_tables()
   }
 }
 
+/** Draws one row of the turned globe; the rest of the picture stays. */
+#define GLOBE_ROW_OVER() \
+  line = this->pixels + ((row << 8) + 4); \
+  for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) { \
+    u = *src++; \
+    if (u != -1) { \
+      u += this->rotation; \
+      u &= 0xff; \
+      *dst++ = line[u]; \
+    } else { \
+      dst++; \
+    } \
+  }
+
+/** Draws one row of the turned globe; the rest gets the background. */
+#define GLOBE_ROW() \
+  line = this->pixels + ((row << 8) + 4); \
+  for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) { \
+    u = *src++; \
+    if (u != -1) { \
+      u += this->rotation; \
+      u &= 0xff; \
+      *dst++ = line[u]; \
+    } else { \
+      *dst++ = background; \
+    } \
+  }
+
 /** Draw the planet as a 120 x 120 globe image (header 120, 120 at the buffer +0xa804) from its surface map: each
  *  row of the disc maps through its texture offsets (+0x184 rows, -1 = off the globe) into a surface row (+0x1c / +0x92
  *  tables), turned by the rotation (+0x1a).  Off-globe pixels take the background colour, or are left as they are when
@@ -930,74 +958,34 @@ void PlanetGlobe::render(char background)
     this->tables_built = 1;
   }
   src = (short *)(this->pixels + 0xa804);
-  *src++ = 0x78;
-  *src++ = 0x78;
+  *src++ = GLOBE_RADIUS * 2;
+  *src++ = GLOBE_RADIUS * 2;
   dst = (char *)src;
   if (background) {
     rows = this->surface_rows;
-    for (y = -60; y < 0; y++) {
-      src = this->texture_rows[y + 60];
+    for (y = -GLOBE_RADIUS; y < 0; y++) {
+      src = this->texture_rows[y + GLOBE_RADIUS];
       row = *rows++;
-      line = this->pixels + ((row << 8) + 4);
-      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
-        u = *src++;
-        if (u != -1) {
-          u += this->rotation;
-          u &= 0xff;
-          *dst++ = line[u];
-        } else {
-          *dst++ = background;
-        }
-      }
+      GLOBE_ROW();
     }
     rows = &this->surface_rows[GLOBE_RADIUS - 1];
     for (y = 0; y < GLOBE_RADIUS; y++) {
-      src = this->texture_rows[0x3b - y];
+      src = this->texture_rows[GLOBE_RADIUS - 1 - y];
       row = 0xa8 - *rows--;
-      line = this->pixels + ((row << 8) + 4);
-      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
-        u = *src++;
-        if (u != -1) {
-          u += this->rotation;
-          u &= 0xff;
-          *dst++ = line[u];
-        } else {
-          *dst++ = background;
-        }
-      }
+      GLOBE_ROW();
     }
   } else {
     rows = this->surface_rows;
-    for (y = -60; y < 0; y++) {
-      src = this->texture_rows[y + 60];
+    for (y = -GLOBE_RADIUS; y < 0; y++) {
+      src = this->texture_rows[y + GLOBE_RADIUS];
       row = *rows++;
-      line = this->pixels + ((row << 8) + 4);
-      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
-        u = *src++;
-        if (u != -1) {
-          u += this->rotation;
-          u &= 0xff;
-          *dst++ = line[u];
-        } else {
-          dst++;
-        }
-      }
+      GLOBE_ROW_OVER();
     }
     rows = &this->surface_rows[GLOBE_RADIUS - 1];
     for (y = 0; y < GLOBE_RADIUS; y++) {
-      src = this->texture_rows[0x3b - y];
+      src = this->texture_rows[GLOBE_RADIUS - 1 - y];
       row = 0xa8 - *rows--;
-      line = this->pixels + ((row << 8) + 4);
-      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
-        u = *src++;
-        if (u != -1) {
-          u += this->rotation;
-          u &= 0xff;
-          *dst++ = line[u];
-        } else {
-          dst++;
-        }
-      }
+      GLOBE_ROW_OVER();
     }
   }
 }

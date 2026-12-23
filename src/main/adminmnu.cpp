@@ -334,6 +334,24 @@ int adminmnu_toggle_text(NewwinsButton *button)
   return EVENT_DONE;
 }
 
+/** Picks the two pictures of the difficulty button. */
+#define DIFFICULTY_IMAGES(up, down) \
+  switch (g_difficulty) { \
+  case DIFFICULTY_EASY: \
+    up = g_admin_images->entry(6); \
+    down = g_admin_images->entry(7); \
+    break; \
+  case DIFFICULTY_NORMAL: \
+    up = g_admin_images->entry(8); \
+    down = g_admin_images->entry(9); \
+    break; \
+  case DIFFICULTY_HARD: \
+  default: \
+    up = g_admin_images->entry(10); \
+    down = g_admin_images->entry(0xb); \
+    break; \
+  }
+
 /** @brief Button callback: steps the difficulty (0-2) and shows its button images.
  *  @return -2: event handled.
  *  @note [asm] DOS VA 0x10593, 299 bytes. */
@@ -346,21 +364,7 @@ int adminmnu_cycle_difficulty(NewwinsButton *button)
   self = button;
   sound_play(g_sound_button,sound_get_volume());
   g_difficulty = (*&g_difficulty + 1) % 3;
-  switch (g_difficulty) {
-  case DIFFICULTY_EASY:
-    up = g_admin_images->entry(6);
-    down = g_admin_images->entry(7);
-    break;
-  case DIFFICULTY_NORMAL:
-    up = g_admin_images->entry(8);
-    down = g_admin_images->entry(9);
-    break;
-  case DIFFICULTY_HARD:
-  default:
-    up = g_admin_images->entry(10);
-    down = g_admin_images->entry(0xb);
-    break;
-  }
+  DIFFICULTY_IMAGES(up, down);
   self->swap_images(&up,&down,0);
   g_options_changed = 1;
   return EVENT_DONE;
@@ -749,21 +753,7 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
     down = g_admin_images->entry(0xd);
   }
   g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,0x22,0x171,0xb0,0x19b,up,down,0,adminmnu_toggle_text);
-  switch (g_difficulty) {
-  case DIFFICULTY_EASY:
-    up = g_admin_images->entry(6);
-    down = g_admin_images->entry(7);
-    break;
-  case DIFFICULTY_NORMAL:
-    up = g_admin_images->entry(8);
-    down = g_admin_images->entry(9);
-    break;
-  case DIFFICULTY_HARD:
-  default:
-    up = g_admin_images->entry(10);
-    down = g_admin_images->entry(0xb);
-    break;
-  }
+  DIFFICULTY_IMAGES(up, down);
   g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,0xb8,0x142,0x180,0x16d,up,down,g_admin_images->entry(0x1c),adminmnu_cycle_difficulty);
   if (g_vmstate->awayTeam != 0 || g_vmstate->stunnedCrew != 0)
     g_admin_buttons[1]->flags |= WIN_DISABLED;

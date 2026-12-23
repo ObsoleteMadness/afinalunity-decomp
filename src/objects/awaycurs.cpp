@@ -982,6 +982,39 @@ int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
 
 
 
+/** Keeps the path found when it is the shortest that arrives. */
+#define KEEP_WHOLE_PATH() \
+  if (length < g_walk_whole_length) { \
+    g_walk_whole_length = length; \
+    g_walk_whole_count = *count; \
+    memcpy(g_walk_whole_path, g_walk_work_path, *count * sizeof(WalkPathPoint)); \
+  }
+
+/** Goes by the end of the edge that makes the shorter way. */
+#define TAKE_NEARER_CORNER() \
+  int by_first; \
+  int by_second; \
+  by_first = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x1, y1); \
+  by_first += awaycurs_distance(x1, y1, to_x, to_y); \
+  by_second = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x2, y2); \
+  by_second += awaycurs_distance(x2, y2, to_x, to_y); \
+  if (by_first < by_second) { \
+    x = x1; \
+    y = y1; \
+  } \
+  else { \
+    x = x2; \
+    y = y2; \
+  }
+
+/** Where the straight way to the goal crosses an edge of the region; negative when it does not. */
+#define CROSS_EDGE(edge_, x, y) \
+  x1 = region->shape->points[edge_].x; \
+  y1 = region->shape->points[edge_].y; \
+  x2 = region->shape->points[(edge_ + 1) % region->shape->count].x; \
+  y2 = region->shape->points[(edge_ + 1) % region->shape->count].y; \
+  awaycurs_segment_intersect(path[*count - 1].x, path[*count - 1].y, to_x, to_y, x1, y1, x2, y2, &x, &y)
+
 /** The neighbours of a walk region, behind its points: which region each one is, and the edge they share. */
 struct RegionLinks {
   signed char count;
@@ -1026,36 +1059,15 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     for (i = 0; i < *count - 1; ++i) {
       length += awaycurs_distance(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y);
     }
-    if (length < g_walk_whole_length) {
-      g_walk_whole_length = length;
-      g_walk_whole_count = *count;
-      memcpy(g_walk_whole_path, g_walk_work_path, *count * sizeof(WalkPathPoint));
-    }
+    KEEP_WHOLE_PATH();
     *count -= added;
     return 1;
   }
   for (i = 0; i < links->count; ++i) {
     if (links->link[i].region == target->id) {
-      x1 = region->shape->points[links->link[i].edge].x;
-      y1 = region->shape->points[links->link[i].edge].y;
-      x2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].x;
-      y2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].y;
-      awaycurs_segment_intersect(path[*count - 1].x, path[*count - 1].y, to_x, to_y, x1, y1, x2, y2, &x, &y);
+      CROSS_EDGE(links->link[i].edge, x, y);
       if (x < 0 || y < 0) {
-        int by_first;
-        int by_second;
-        by_first = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x1, y1);
-        by_first += awaycurs_distance(x1, y1, to_x, to_y);
-        by_second = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x2, y2);
-        by_second += awaycurs_distance(x2, y2, to_x, to_y);
-        if (by_first < by_second) {
-          x = x1;
-          y = y1;
-        }
-        else {
-          x = x2;
-          y = y2;
-        }
+        TAKE_NEARER_CORNER();
         added += awaycurs_path_append(path, count, x, y, target->id, person);
       }
       added += awaycurs_path_append(path, count, to_x, to_y, target->id, person);
@@ -1063,11 +1075,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
       for (j = 0; j < *count - 1; ++j) {
         length += awaycurs_distance(path[j].x, path[j].y, path[j + 1].x, path[j + 1].y);
       }
-      if (length < g_walk_whole_length) {
-        g_walk_whole_length = length;
-        g_walk_whole_count = *count;
-        memcpy(g_walk_whole_path, g_walk_work_path, *count * sizeof(WalkPathPoint));
-      }
+      KEEP_WHOLE_PATH();
       *count -= added;
       return 1;
     }
@@ -1076,26 +1084,9 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     next = regions_find_index(links->link[i].region);
     if (next >= 0) {
       if (regions->regions[next].shape->visited == '\0') {
-        x1 = region->shape->points[links->link[i].edge].x;
-        y1 = region->shape->points[links->link[i].edge].y;
-        x2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].x;
-        y2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].y;
-        awaycurs_segment_intersect(path[*count - 1].x, path[*count - 1].y, to_x, to_y, x1, y1, x2, y2, &x, &y);
+        CROSS_EDGE(links->link[i].edge, x, y);
         if (x < 0 || y < 0) {
-          int by_first;
-          int by_second;
-          by_first = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x1, y1);
-          by_first += awaycurs_distance(x1, y1, to_x, to_y);
-          by_second = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x2, y2);
-          by_second += awaycurs_distance(x2, y2, to_x, to_y);
-          if (by_first < by_second) {
-            x = x1;
-            y = y1;
-          }
-          else {
-            x = x2;
-            y = y2;
-          }
+          TAKE_NEARER_CORNER();
         }
         awaycurs_snap_to_region_cell(&x, &y, &regions->regions[next]);
         flag = (int *)regions_flag_ptr(regions->regions[next].id);

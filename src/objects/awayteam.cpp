@@ -95,6 +95,7 @@
 #include "object.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "results.h"
 #include "draft_compat.h"
 #include <stdlib.h>
 #include "lists.h"
@@ -312,12 +313,7 @@ void dbgmenu_combat_enterprise_kill(void)
 
 {
   char text [60];
-  byte event_kind [4];
-  Object *event_object;
-  int event_other;
-  int event_arg;
-  int event_x;
-  int event_y;
+  CTX event;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -338,13 +334,8 @@ void dbgmenu_combat_enterprise_kill(void)
       mono_message(text);
     }
     else {
-      event_kind[0] = ACTION_TALK_BATTLE;
-      event_object = g_combat_state->player->object;
-      event_other = -1;
-      event_arg = 0;
-      event_x = -1;
-      event_y = -1;
-      ai_run_destroyed_script((CTX *)event_kind);
+      BATTLE_EVENT(event, g_combat_state->player->object);
+      ai_run_destroyed_script(&event);
     }
   }
   return;
@@ -1603,6 +1594,26 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *i
   return EVENT_DONE;
 }
 
+/** Marks what was used in the result of an action; a tricorder that found nothing also hums. */
+#define ADD_ITEM_FAILURE(result) \
+  if (g_away_selected_item != 0) { \
+    if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) { \
+      result |= FAIL_TRICORDER; \
+      if (g_away_tricorder_sound == 0) { \
+        g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0); \
+      } \
+      if (!sound_is_playing(g_away_tricorder_sound)) { \
+        sound_play(g_away_tricorder_sound, sound_get_volume()); \
+      } \
+    } \
+    else { \
+      result |= FAIL_OTHER_OBJECT; \
+    } \
+  } \
+  else { \
+    result &= ~FAIL_OTHER_OBJECT; \
+  }
+
 /** Screen coordinates delivered by the DOS input callback. */
 struct AwayActionPoint {
   char input_header[12];
@@ -1689,23 +1700,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
               g_vmstate->selected->queue_op(QUEUE_FLUSH);
               SELECT_AWAY_PERSON();
               result = object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, target_id, mouse->x, mouse->y);
-              if (g_away_selected_item != 0) {
-                if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
-                  result |= FAIL_TRICORDER;
-                  if (g_away_tricorder_sound == 0) {
-                    g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
-                  }
-                  if (!sound_is_playing(g_away_tricorder_sound)) {
-                    sound_play(g_away_tricorder_sound, sound_get_volume());
-                  }
-                }
-                else {
-                  result |= FAIL_OTHER_OBJECT;
-                }
-              }
-              else {
-                result &= ~FAIL_OTHER_OBJECT;
-              }
+              ADD_ITEM_FAILURE(result);
               awayteam_say_fail_line(result, 0);
             }
           }
@@ -1784,23 +1779,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
         SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ENT_USE, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
-        if (g_away_selected_item != 0) {
-          if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
-            result |= FAIL_TRICORDER;
-            if (g_away_tricorder_sound == 0) {
-              g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
-            }
-            if (!sound_is_playing(g_away_tricorder_sound)) {
-              sound_play(g_away_tricorder_sound, sound_get_volume());
-            }
-          }
-          else {
-            result |= FAIL_OTHER_OBJECT;
-          }
-        }
-        else {
-          result &= ~FAIL_OTHER_OBJECT;
-        }
+        ADD_ITEM_FAILURE(result);
         awayteam_say_fail_line(result, 0);
       }
       break;

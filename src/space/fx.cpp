@@ -276,6 +276,28 @@ void fx_free_tactics(void)
   return;
 }
 
+/** Gives every unit the power that LEVELn.DAT lists for an alert level; reads the file the first time. */
+#define TAKE_ALERT_POWERS(level) \
+  if (g_alert_level_powers[level] != 0) { \
+    powers = g_alert_level_powers[level]; \
+  } \
+  else { \
+    crt_itoa(level,digits,10); \
+    strcpy(file_name,"level"); \
+    strcat(file_name,digits); \
+    strcat(file_name,".dat"); \
+    g_alert_level_powers[level] = (int *)resmgr_load(file_name,resource_size_unused()); \
+    if (g_alert_level_powers[level] == 0) { \
+      return; \
+    } \
+    powers = g_alert_level_powers[level]; \
+  } \
+  for (i = 0; i < (int)g_player_systems->unit_count; i++) { \
+    unit = &g_player_systems->units[i]; \
+    unit->requested_power = powers[i]; \
+    unit->power_limit = powers[i]; \
+  }
+
 /** @brief Changes to an alert level: loads its unit powers, plays its cue, raises shields for level 4 and lights its box. */
 void fx_set_alert_level(int level)
 
@@ -291,25 +313,7 @@ void fx_set_alert_level(int level)
   if (level >= 0 && level <= 4) {
     if (g_player_systems != 0) {
       if (level != g_alert_level) {
-      if (g_alert_level_powers[level] != 0) {
-        powers = g_alert_level_powers[level];
-      }
-      else {
-        crt_itoa(level,digits,10);
-        strcpy(file_name,"level");
-        strcat(file_name,digits);
-        strcat(file_name,".dat");
-        g_alert_level_powers[level] = (int *)resmgr_load(file_name,resource_size_unused());
-        if (g_alert_level_powers[level] == 0) {
-          return;
-        }
-        powers = g_alert_level_powers[level];
-      }
-      for (i = 0; i < (int)g_player_systems->unit_count; i++) {
-        unit = &g_player_systems->units[i];
-        unit->requested_power = powers[i];
-        unit->power_limit = powers[i];
-      }
+      TAKE_ALERT_POWERS(level);
       switch(level) {
       case ALERT_LEVEL_0:
         sound_cue_play(CUE_GREEN_ALERT,0);
@@ -369,25 +373,7 @@ void fx_set_alert_level_quiet(int level)
   char digits [4];
   
   if (level >= 0 && level <= 4) {
-    if (g_alert_level_powers[level] != 0) {
-      powers = g_alert_level_powers[level];
-    }
-    else {
-      crt_itoa(level,digits,10);
-      strcpy(file_name,"level");
-      strcat(file_name,digits);
-      strcat(file_name,".dat");
-      g_alert_level_powers[level] = (int *)resmgr_load(file_name,resource_size_unused());
-      if (g_alert_level_powers[level] == 0) {
-        return;
-      }
-      powers = g_alert_level_powers[level];
-    }
-    for (i = 0; i < (int)g_player_systems->unit_count; i++) {
-      unit = &g_player_systems->units[i];
-      unit->requested_power = powers[i];
-      unit->power_limit = powers[i];
-    }
+    TAKE_ALERT_POWERS(level);
     if ((level == 4) && (!g_shields_raised)) {
       fx_raise_shields_full();
     }

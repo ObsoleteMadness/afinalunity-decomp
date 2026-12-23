@@ -173,7 +173,7 @@ SCRIPT *tactics_load(char *name)
       if (crt_stricmp((char *)page + 8, "kernel") == 0)
         script->kernel = (char *)((int)script->image + *page);
     }
-    script->current = (char *)insn + insn[2] + 0xc;
+    script->current = (char *)insn + insn[2] + sizeof(TacticInstruction);
   } while (script->current < script->end);
   script->current = script->image + 0x6b;
   return script;
@@ -269,7 +269,7 @@ void SCRIPT::step_instruction()
       this->do_gosub();
       break;
     case TACTIC_OPPOSE:
-      operands = insn + 0xc;
+      operands = insn + sizeof(TacticInstruction);
       tactics_do_oppose(operands);
       this->current = TACTIC_NEXT(insn);
       break;
@@ -291,25 +291,25 @@ void SCRIPT::step_instruction()
     switch (((TacticInstruction *)insn)->code) {
     case TACTIC_WAY_CLEAR:
       tactics_do_clear_waypoint();
-      this->current = insn + 0xc;
+      this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_FLUSH:
       this->do_flush();
-      this->current = insn + 0xc + ((TacticInstruction *)insn)->size;
+      this->current = insn + sizeof(TacticInstruction) + ((TacticInstruction *)insn)->size;
       break;
     case TACTIC_PUSH:
       this->do_push();
-      this->current = insn + 0xc;
+      this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_POP:
       this->do_pop();
-      this->current = insn + 0xc;
+      this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_RETURN:
       this->do_return();
       break;
     default:
-      operands = insn + 0xc;
+      operands = insn + sizeof(TacticInstruction);
       tactic_do_handlers[((TacticInstruction *)insn)->code](operands);
       this->current = TACTIC_NEXT(insn);
       break;
@@ -334,6 +334,41 @@ void SCRIPT::step_instruction()
     break;
   }
 }
+
+/** The jumps; the ..._ONCE ones first take the statement off the queue. */
+#define JUMP_BRANCHES() \
+  case TACTIC_GOTO: \
+    this->do_goto(); \
+    break; \
+  case TACTIC_GOTO_ONCE: \
+    TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry); \
+    this->do_goto(); \
+    break; \
+  case TACTIC_GOSUB: \
+    this->do_gosub(); \
+    break; \
+  case TACTIC_GOSUB_ONCE: \
+    TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry); \
+    this->do_gosub(); \
+    break
+
+/** The actions on the script itself. */
+#define STACK_ACTIONS() \
+  case TACTIC_WAY_CLEAR: \
+    tactics_do_clear_waypoint(); \
+    break; \
+  case TACTIC_FLUSH: \
+    this->do_flush(); \
+    break; \
+  case TACTIC_PUSH: \
+    this->do_push(); \
+    break; \
+  case TACTIC_POP: \
+    this->do_pop(); \
+    break; \
+  case TACTIC_RETURN: \
+    this->do_return(); \
+    break
 
 /** Evaluate the script's current event queue: for each entry whose WHEN handler holds, run its action.  A branch
  *  action (kind 2) becomes the script's current instruction (+0xc) and runs the button, branch, subroutine, oppose,
@@ -363,7 +398,7 @@ void SCRIPT::run_when_list()
   for (node = (int *)TACTIC_QUEUE(this); node != 0; node = (int *)node[2]) {
     entry = (TacticInstruction *)(char *)node[0];
     action = (TacticInstruction *)((char *)entry + entry->size + 0xc);
-    condition = (char *)entry + 0xc;
+    condition = (char *)entry + sizeof(TacticInstruction);
     code = entry->code;
     if (code > 50) {
       mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n", g_tactic_owner);
@@ -379,22 +414,9 @@ void SCRIPT::run_when_list()
       case TACTIC_BRANCH:
         this->current = (char *)action;
         switch (action->code) {
-        case TACTIC_GOTO:
-          this->do_goto();
-          break;
-        case TACTIC_GOTO_ONCE:
-          TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry);
-          this->do_goto();
-          break;
-        case TACTIC_GOSUB:
-          this->do_gosub();
-          break;
-        case TACTIC_GOSUB_ONCE:
-          TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry);
-          this->do_gosub();
-          break;
+        JUMP_BRANCHES();
         case TACTIC_OPPOSE: {
-          char *operand = (char *)action + 0xc;
+          char *operand = (char *)action + sizeof(TacticInstruction);
           tactics_do_oppose(operand);
           break;
         }
@@ -417,23 +439,9 @@ void SCRIPT::run_when_list()
         break;
       case TACTIC_ACTION:
         switch (action->code) {
-        case TACTIC_WAY_CLEAR:
-          tactics_do_clear_waypoint();
-          break;
-        case TACTIC_FLUSH:
-          this->do_flush();
-          break;
-        case TACTIC_PUSH:
-          this->do_push();
-          break;
-        case TACTIC_POP:
-          this->do_pop();
-          break;
-        case TACTIC_RETURN:
-          this->do_return();
-          break;
+        STACK_ACTIONS();
         default:
-          operands = (char *)action + 0xc;
+          operands = (char *)action + sizeof(TacticInstruction);
           tactic_do_handlers[action->code](operands);
           break;
         }
@@ -460,11 +468,11 @@ void SCRIPT::run_when()
   char *operands;
 
   entry = (TacticInstruction *)this->current;
-  action = (TacticInstruction *)(char *)(entry->size + ((int)this->current + 0xc));
+  action = (TacticInstruction *)(char *)(entry->size + ((int)this->current + sizeof(TacticInstruction)));
   TACTIC_QUEUE(this) = lists_push_front(TACTIC_QUEUE(this), entry);
   code = entry->code;
   kind = action->code;
-  condition = (char *)entry + 0xc;
+  condition = (char *)entry + sizeof(TacticInstruction);
   if (tactic_when_handlers[code](condition)) {
     switch (action->kind) {
     case TACTIC_BRANCH:
@@ -473,20 +481,7 @@ void SCRIPT::run_when()
       case TACTIC_BUTTON:
         this->do_button();
         break;
-      case TACTIC_GOTO:
-        this->do_goto();
-        break;
-      case TACTIC_GOTO_ONCE:
-        TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry);
-        this->do_goto();
-        break;
-      case TACTIC_GOSUB:
-        this->do_gosub();
-        break;
-      case TACTIC_GOSUB_ONCE:
-        TACTIC_QUEUE(this) = lists_remove(TACTIC_QUEUE(this), entry);
-        this->do_gosub();
-        break;
+      JUMP_BRANCHES();
       case TACTIC_SWITCH_ONE:
       case TACTIC_SKILL:
         this->do_switch();
@@ -495,7 +490,7 @@ void SCRIPT::run_when()
         this->do_idle();
         break;
       case TACTIC_OPPOSE: {
-        char *operand = (char *)action + 0xc;
+        char *operand = (char *)action + sizeof(TacticInstruction);
         tactics_do_oppose(operand);
         break;
       }
@@ -506,35 +501,21 @@ void SCRIPT::run_when()
       break;
     case TACTIC_ACTION:
       switch (action->code) {
-      case TACTIC_WAY_CLEAR:
-        tactics_do_clear_waypoint();
-        break;
-      case TACTIC_FLUSH:
-        this->do_flush();
-        break;
-      case TACTIC_PUSH:
-        this->do_push();
-        break;
-      case TACTIC_POP:
-        this->do_pop();
-        break;
-      case TACTIC_RETURN:
-        this->do_return();
-        break;
+      STACK_ACTIONS();
       default:
-        operands = (char *)action + 0xc;
+        operands = (char *)action + sizeof(TacticInstruction);
         tactic_do_handlers[action->code](operands);
-        this->current = (char *)action + 0xc + action->size;
+        this->current = (char *)action + sizeof(TacticInstruction) + action->size;
         break;
       }
       break;
     default:
       mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n", action->kind);
-      this->current = (char *)action + 0xc + action->size;
+      this->current = (char *)action + sizeof(TacticInstruction) + action->size;
       break;
     }
   } else {
-    this->current = (char *)action + 0xc + action->size;
+    this->current = (char *)action + sizeof(TacticInstruction) + action->size;
   }
 }
 
@@ -547,7 +528,7 @@ void SCRIPT::push_return()
   char *next;
 
   instruction = this->current;
-  next = ((TacticInstruction *)instruction)->size + (this->current + 0xc);
+  next = ((TacticInstruction *)instruction)->size + (this->current + sizeof(TacticInstruction));
   this->returns = lists_push_front(this->returns, next);
   if (g_tactic_trace)
     mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
@@ -608,7 +589,7 @@ void SCRIPT::do_flush()
   int *operand;
   int *entry;
 
-  operand = (int *)(this->current + 0xc);
+  operand = (int *)(this->current + sizeof(TacticInstruction));
   switch (*operand) {
   case TACTIC_ALL:
     if (g_tactic_trace)
@@ -659,7 +640,7 @@ void SCRIPT::do_idle()
   int *operand;
   int idle;
 
-  operand = (int *)(this->current + 0xc);
+  operand = (int *)(this->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Set idle page. (%s)\n", g_tactic_owner);
     mono_print("TACTIC> page        = %d\n", operand[0]);
@@ -1335,7 +1316,7 @@ void SCRIPT::do_switch()
   int choice;
   TacticSwitch *sw;
 
-  sw = (TacticSwitch *)(this->current + 0xc);
+  sw = (TacticSwitch *)(this->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Switch!\n");
     mono_print("TACTIC> type        = %d\n", sw->type);
@@ -1381,7 +1362,7 @@ void SCRIPT::do_button()
     this->current = TACTIC_NEXT(insn);
     return;
   }
-  operand = (TacticMenu *)(this->current + 0xc);
+  operand = (TacticMenu *)(this->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Button\n");
     mono_print("TACTIC> label   = %s\n", operand->label);
@@ -1460,7 +1441,7 @@ void SCRIPT::do_goto()
 {
   int *operand;
 
-  operand = (int *)(this->current + 0xc);
+  operand = (int *)(this->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Branch!\n");
     mono_print("TACTIC> type    = %d\n", operand[0]);
@@ -1484,7 +1465,7 @@ void SCRIPT::do_gosub()
   int *operand;
 
   this->push_return();
-  operand = (int *)(this->current + 0xc);
+  operand = (int *)(this->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Subroutine!\n");
     mono_print("TACTIC> type    = %d\n", operand[0]);

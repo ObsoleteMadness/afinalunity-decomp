@@ -249,6 +249,26 @@ int tricord_page_down(void)
   return EVENT_PASS_ON;
 }
 
+/** Shows the log entry at the scroll position: a page of a replayed conversation, or a reading. */
+#define SHOW_LOG_ENTRY() \
+  if (g_tricord_active != 0) { \
+    CLEAR_TOPICS(); \
+    g_tricord_topics = univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8); \
+    regions_count_replay_pages(); \
+  } \
+  else { \
+    tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000); \
+  }
+
+/** Drops the text in the log window and shows as many rows as fit. */
+#define CLEAR_TOPICS() \
+  if (g_tricord_topics != 0x0) { \
+    univrtns_free_lines(g_tricord_topics); \
+    g_tricord_topics = 0x0; \
+    g_tricord_picture = 0; \
+    g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1; \
+  }
+
 /** One entry of the tricorder reading log (8 bytes); `code` packs two numbers as a*10000+b. */
 struct TricordLogEntry {
   int code;
@@ -267,19 +287,7 @@ int tricord_log_prev(void)
   }
   g_tricord_scroll--;
   sound_play(g_sound_button,sound_get_volume());
-  if (g_tricord_active != 0) {
-    if (g_tricord_topics != 0x0) {
-      univrtns_free_lines(g_tricord_topics);
-      g_tricord_topics = 0x0;
-      g_tricord_picture = 0;
-      g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
-    }
-    g_tricord_topics = univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
-    regions_count_replay_pages();
-  }
-  else {
-    tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
-  }
+  SHOW_LOG_ENTRY();
   g_tricord_log_window->flags |= WIN_REDRAW;
   return EVENT_PASS_ON;
 }
@@ -293,19 +301,7 @@ int tricord_log_next(void)
   if (g_tricord_scroll < g_tricord_last_index) {
     sound_play(g_sound_button,sound_get_volume());
     g_tricord_scroll++;
-    if (g_tricord_active != 0) {
-      if (g_tricord_topics != 0x0) {
-        univrtns_free_lines(g_tricord_topics);
-        g_tricord_topics = 0x0;
-        g_tricord_picture = 0;
-        g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
-      }
-      g_tricord_topics = univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
-      regions_count_replay_pages();
-    }
-    else {
-      tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
-    }
+    SHOW_LOG_ENTRY();
     g_tricord_log_window->flags |= WIN_REDRAW;
   }
   return EVENT_PASS_ON;

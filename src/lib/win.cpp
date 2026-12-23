@@ -63,6 +63,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "script_context.h"
 #include "draft_compat.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
@@ -2631,16 +2632,17 @@ void dbgmenu_combat_target_table(void)
   return;
 }
 
+/** Reports that the target has no phaser reactions (PHASER.MAP). */
+#define PHASER_MAP_MISSING(text) \
+  mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!"); \
+  crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id); \
+  mono_message(text)
+
 void dbgmenu_combat_target_stun(void)
 
 {
   char text [60];
-  char event_kind [4];
-  Object *event_object;
-  int event_other;
-  int event_arg;
-  int event_x;
-  int event_y;
+  CTX event;
   
   UNLESS_LIVE_TARGET()
   else {
@@ -2648,18 +2650,11 @@ void dbgmenu_combat_target_stun(void)
       mono_message("ERROR: Target has no object pointer.");
     }
     else if (g_combat_state->target->object->phaser == 0) {
-      mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
-      mono_message(text);
+      PHASER_MAP_MISSING(text);
     }
     else {
-      event_kind[0] = ACTION_TALK_BATTLE;
-      event_object = g_combat_state->target->object;
-      event_other = -1;
-      event_arg = 0;
-      event_x = -1;
-      event_y = -1;
-      ai_run_damaged_script((CTX *)event_kind);
+      BATTLE_EVENT(event, g_combat_state->target->object);
+      ai_run_damaged_script(&event);
     }
   }
   return;
@@ -2669,12 +2664,7 @@ void dbgmenu_combat_target_kill(void)
 
 {
   char text [60];
-  char event_kind [4];
-  Object *event_object;
-  int event_other;
-  int event_arg;
-  int event_x;
-  int event_y;
+  CTX event;
   
   UNLESS_LIVE_TARGET()
   else {
@@ -2682,18 +2672,11 @@ void dbgmenu_combat_target_kill(void)
       mono_message("ERROR: Target has no object pointer.");
     }
     else if (g_combat_state->target->object->phaser == 0) {
-      mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
-      mono_message(text);
+      PHASER_MAP_MISSING(text);
     }
     else {
-      event_kind[0] = ACTION_TALK_BATTLE;
-      event_object = g_combat_state->target->object;
-      event_other = -1;
-      event_arg = 0;
-      event_x = -1;
-      event_y = -1;
-      ai_run_destroyed_script((CTX *)event_kind);
+      BATTLE_EVENT(event, g_combat_state->target->object);
+      ai_run_destroyed_script(&event);
     }
   }
   return;
@@ -2732,12 +2715,7 @@ void dbgmenu_combat_enterprise_stun(void)
 
 {
   char text [60];
-  char event_kind [4];
-  Object *event_object;
-  int event_other;
-  int event_arg;
-  int event_x;
-  int event_y;
+  CTX event;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -2753,18 +2731,11 @@ void dbgmenu_combat_enterprise_stun(void)
       mono_message("ERROR: enterprise has no object pointer.");
     }
     else if (g_combat_state->player->object->phaser == 0) {
-      mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
-      mono_message(text);
+      PHASER_MAP_MISSING(text);
     }
     else {
-      event_kind[0] = ACTION_TALK_BATTLE;
-      event_object = g_combat_state->player->object;
-      event_other = -1;
-      event_arg = 0;
-      event_x = -1;
-      event_y = -1;
-      ai_run_damaged_script((CTX *)event_kind);
+      BATTLE_EVENT(event, g_combat_state->player->object);
+      ai_run_damaged_script(&event);
     }
   }
   return;

@@ -97,20 +97,20 @@ void fvf_free(void);
 long fvf_set_grey_palette(unsigned char first);
 void fvf_build_block_offsets(long *luma, long *colour);
 
-/** Allocates one codec buffer: records it for fvf_free, fills it with 0xab, and DPMI-locks it as region `r`.  Expands in place
- *  (the original repeats the sequence for each buffer). */
-#define FVF_BUFFER(FIELD_, R_, SIZE_, TAG_)                                         \
-    p = fvf_locked_alloc((SIZE_), (TAG_));                                        \
-    g_fvf->allocs[g_fvf->nallocs] = p;                                          \
-    if (p == 0) { fvf_free(); return -1; }                                      \
-    g_fvf->nallocs++;                                                           \
-    memset(p, 0xab, (SIZE_));                                                    \
-    g_fvf_regions[R_].addr = p;                                                  \
-    g_fvf_regions[R_].size = (SIZE_);                                             \
-    g_fvf_regions[R_].flags = 0x4002;                                            \
-    g_fvf->FIELD_ = &g_fvf_regions[R_];                                           \
-    if (!dpmi_lock_regions(1, &g_fvf_regions[R_])) { fvf_free(); return -1; }    \
-    g_fvf->nlocked++
+/** Allocates one codec buffer as region r: records it for fvf_free, fills it with 0xab and DPMI-locks it; gives up when either fails. */
+#define LOCK_PLANE(plane) \
+  p = fvf_locked_alloc(size, r); \
+  g_fvf->allocs[g_fvf->nallocs] = p; \
+  if (p == 0) { fvf_free(); return -1; } \
+  g_fvf->nallocs++; \
+  memset(p, 0xab, size); \
+  g_fvf_regions[r].addr = p; \
+  g_fvf_regions[r].size = size; \
+  g_fvf_regions[r].flags = flags; \
+  g_fvf->plane = &g_fvf_regions[r]; \
+  if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; } \
+  g_fvf->nlocked++
+
 
 /** @brief Opens the codec for one movie.
  *  @param settings the player's settings (g_fvf_settings)
@@ -136,60 +136,20 @@ long FvdInit(FvfSettings *settings)
     g_fvf->nlocked = 0;
 
     r = 0;
-    p = fvf_locked_alloc(size, r);
-    g_fvf->allocs[g_fvf->nallocs] = p;
-    if (p == 0) { fvf_free(); return -1; }
-    g_fvf->nallocs++;
-    memset(p, 0xab, size);
-    g_fvf_regions[r].addr = p;
-    g_fvf_regions[r].size = size;
-    g_fvf_regions[r].flags = flags;
-    g_fvf->luma_front = &g_fvf_regions[r];
-    if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-    g_fvf->nlocked++;
+    LOCK_PLANE(luma_front);
 
     r = 1;
-    p = fvf_locked_alloc(size, r);
-    g_fvf->allocs[g_fvf->nallocs] = p;
-    if (p == 0) { fvf_free(); return -1; }
-    g_fvf->nallocs++;
-    memset(p, 0xab, size);
-    g_fvf_regions[r].addr = p;
-    g_fvf_regions[r].size = size;
-    g_fvf_regions[r].flags = flags;
-    g_fvf->luma_back = &g_fvf_regions[r];
-    if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-    g_fvf->nlocked++;
+    LOCK_PLANE(luma_back);
 
     g_fvf->pal_pending = 0;
     g_fvf->inverse = 0;
     r = 2;
     if ((settings->mode & 2) == 0) {
         size /= r;
-        p = fvf_locked_alloc(size, r);
-        g_fvf->allocs[g_fvf->nallocs] = p;
-        if (p == 0) { fvf_free(); return -1; }
-        g_fvf->nallocs++;
-        memset(p, 0xab, size);
-        g_fvf_regions[r].addr = p;
-        g_fvf_regions[r].size = size;
-        g_fvf_regions[r].flags = flags;
-        g_fvf->colour_front = &g_fvf_regions[r];
-        if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-        g_fvf->nlocked++;
+        LOCK_PLANE(colour_front);
 
         r = 3;
-        p = fvf_locked_alloc(size, r);
-        g_fvf->allocs[g_fvf->nallocs] = p;
-        if (p == 0) { fvf_free(); return -1; }
-        g_fvf->nallocs++;
-        memset(p, 0xab, size);
-        g_fvf_regions[r].addr = p;
-        g_fvf_regions[r].size = size;
-        g_fvf_regions[r].flags = flags;
-        g_fvf->colour_back = &g_fvf_regions[r];
-        if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-        g_fvf->nlocked++;
+        LOCK_PLANE(colour_back);
         r = 4;
         if (settings->format == 0) {
             /* the inverse table is not filled with 0xab: fvd_make_color_lookup_table writes all of it */

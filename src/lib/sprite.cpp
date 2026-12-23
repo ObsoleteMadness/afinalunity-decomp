@@ -126,6 +126,25 @@ void sprite_free_names(void)
   }
 }
 
+/** Reads the head of a .SPR file: its mark, the list of animations when it has one, and where the script starts. */
+#define READ_SPRITE_HEADER(data) \
+  if (*data != 'SPRT') { \
+    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code()); \
+  } \
+  *data++; \
+  data += 2; \
+  this->animations = 0; \
+  this->animation_count = 0; \
+  if (*data == 'LIST') { \
+    data += 2; \
+    this->animation_count = *data++; \
+    this->animations = data; \
+    this->cursor = (char *)(data + this->animation_count); \
+  } \
+  else { \
+    this->cursor = (char *)data; \
+  }
+
 /** @brief Sets up a sprite, puts it on the list, and with a file runs its script to the first stop.
  *  @param file  the name of the .SPR file, 0 for a sprite that is given its data later
  *  @note [asm] DOS VA 0x23ce6, 645 bytes. */
@@ -160,22 +179,7 @@ Sprite::Sprite(char *file, int saves_background)
     }
     this->file_end = this->file + size;
     int *data = (int *)this->file;
-    if (*data != 'SPRT') {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-    }
-    *data++;
-    data += 2;
-    this->animations = 0;
-    this->animation_count = 0;
-    if (*data == 'LIST') {
-      data += 2;
-      this->animation_count = *data++;
-      this->animations = data;
-      this->cursor = (char *)(data + this->animation_count);
-    }
-    else {
-      this->cursor = (char *)data;
-    }
+    READ_SPRITE_HEADER(data);
     char *start = this->cursor;
     this->run_script();
     this->cursor = start;
@@ -202,22 +206,7 @@ void Sprite::set_file(char *file)
 
   this->file = file;
   data = (int *)this->file;
-  if (*data != 'SPRT') {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-  }
-  *data++;
-  data += 2;
-  this->animations = 0;
-  this->animation_count = 0;
-  if (*data == 'LIST') {
-    data += 2;
-    this->animation_count = *data++;
-    this->animations = data;
-    this->cursor = (char *)(data + this->animation_count);
-  }
-  else {
-    this->cursor = (char *)data;
-  }
+  READ_SPRITE_HEADER(data);
 }
 
 /** @brief Gives a sprite the file, animations and place in the script of another.

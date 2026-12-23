@@ -204,8 +204,8 @@ struct ShipStatusFrame {
   int display_band;
   int adjusted_power;
   int adjusted_condition;
-  int weapon_flags;
-  int shield_flags;
+  unsigned int *weapon_flags;
+  unsigned int *shield_flags;
   int propulsion;
   int weapon;
   int power;
@@ -251,19 +251,19 @@ int SHIPUNIT::status_report(char update_display)
   if (frame.ship != 0) {
     if (frame.shield > 0) {
       frame.ship->flags &= ~0x200000;
-      frame.shield_flags = (int)&frame.ship->flags;
+      frame.shield_flags = &frame.ship->flags;
     }
     else {
       frame.ship->flags |= 0x200000;
-      frame.shield_flags = (int)&frame.ship->flags;
+      frame.shield_flags = &frame.ship->flags;
     }
     if (frame.weapon > 0) {
       frame.ship->flags &= ~0x400000;
-      frame.weapon_flags = (int)&frame.ship->flags;
+      frame.weapon_flags = &frame.ship->flags;
     }
     else {
       frame.ship->flags |= 0x400000;
-      frame.weapon_flags = (int)&frame.ship->flags;
+      frame.weapon_flags = &frame.ship->flags;
     }
     if (!!(texture_ship_is_cloaked(frame.ship))) {
       frame.ship->flags |= 0x2000000;
@@ -665,7 +665,7 @@ char ai_run_ship_script(CombatShip *ship,int number)
     return 0;
   }
   report->reported |= mask;
-  for (entry = (ListNode *)object->entries[0]; entry != 0; entry = entry->next) {
+  for (entry = object->entries[0]; entry != 0; entry = entry->next) {
     if (entry->data != 0) {
       if (++count == number) {
         CTX event;
@@ -891,7 +891,7 @@ void ai_run_battle_script(CombatShip *ship,int number)
     mask = 1 << number;
     if ((report->reported & mask) == 0) {
       CTX event;
-      SCRIPT *script;
+      MajorOrd *script;
 
       report->reported |= mask;
       event.action = 2;
@@ -901,14 +901,14 @@ void ai_run_battle_script(CombatShip *ship,int number)
       event.x = -1;
       event.y = -1;
       script = ship->scripts[number];
-      if (script->size != 0) {
-        status |= result_check_condition(&event,(Cond *)script->size);
+      if (script->condition != 0) {
+        status |= result_check_condition(&event,script->condition);
         if (RESULT_FAILED(status) == 0) {
-          result_run_list(&event,script->image);
+          result_run_list(&event,script->results);
         }
       }
       else {
-        result_run_list(&event,script->image);
+        result_run_list(&event,script->results);
       }
       ai_handle_pending_screen();
     }

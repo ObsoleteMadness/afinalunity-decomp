@@ -222,7 +222,8 @@ extern int g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 bool exit_esc_menu(void);
 void exit_engage_command(int command);
 void f1_help_screen(void);
-byte *key_read_struct(void);
+struct KeyState;
+KeyState *key_read_struct(void);
 byte *key_to_command_code(uint *event);
 int key_to_binding_slot(int command);
 void camera_step_orbit(int angle);
@@ -1816,7 +1817,7 @@ void space_flight_keys(FlightControlState *controls)
   float pitch_fraction;
   float yaw_fraction;
   float roll_fraction;
-  uint *key_event;
+  KeyState *key_event;
 
   // This declaration order preserves the original Watcom stack slots.
   yaw_active = false;
@@ -1825,7 +1826,7 @@ void space_flight_keys(FlightControlState *controls)
   manual_input = false;
   key_event = 0;
   axes = controls->axes;
-  key_event = (uint *)key_read_struct();
+  key_event = key_read_struct();
   command = (unsigned)key_to_command_code(key_event);
   if (command != 0 && (command != controls->previous_command || controls->last_command_tick == 0)) {
     throttle_fraction = 0.01;
@@ -1970,7 +1971,7 @@ void space_flight_keys(FlightControlState *controls)
         camera_auto_cycle();
         break;
       case FLIGHT_NEXT_TARGET:
-        if (((KeyState *)key_event)->character & 3) {
+        if (key_event->character & 3) {
           geoload_cycle_target(-1);
         }
         else {

@@ -161,7 +161,7 @@ struct WindowBackingStore;
 struct WindowBorderTheme;
 struct WindowRect;
 struct WorldScreen;
-struct WorldScreenNode;
+struct ListNode;
 struct cdir_file_hdr;
 struct ecdir_rec;
 struct huft;
@@ -1732,7 +1732,7 @@ void geoload_free_billboard(ShipBillboard *billboard,int keep_geometry);
 void geoload_free_combat(void);
 #endif
 #ifndef NOPROTO_geoload_set_battle_scripts
-void geoload_set_battle_scripts(CombatShip *ship,int *scripts);
+void geoload_set_battle_scripts(CombatShip *ship,ListNode *scripts);
 #endif
 #ifndef NOPROTO_geoload_update_ship_map_cells
 void geoload_update_ship_map_cells(void);
@@ -1918,7 +1918,8 @@ short key_read_one(void);
 int key_read_scancode(void);
 #endif
 #ifndef NOPROTO_key_read_struct
-byte *key_read_struct(void);
+struct KeyState;
+KeyState *key_read_struct(void);
 #endif
 #ifndef NOPROTO_key_to_binding_slot
 int key_to_binding_slot(int key);
@@ -1978,7 +1979,7 @@ ConvR *loader_read_conversation(ConversationRecord *record);
 Desc *loader_read_descriptions(char *record);
 #endif
 #ifndef NOPROTO_loader_read_entry_list
-void *loader_read_entry_list(char **cursor);
+ListNode *loader_read_entry_list(char **cursor);
 #endif
 #ifndef NOPROTO_loader_read_general
 GeneralR *loader_read_general(GeneralRecord *record);
@@ -2367,7 +2368,7 @@ void object_unload_all(void);
 void object_walk_done(void *walker);
 #endif
 #ifndef NOPROTO_object_who_can
-void *object_who_can(dword ability);
+ListNode *object_who_can(dword ability);
 #endif
 #ifndef NOPROTO_object_write_diff
 void object_write_diff(FILE *file);
@@ -2457,7 +2458,7 @@ int result_conversation(CTX *ctx, ConvR *result);
 int result_encounter(CTX *ctx, Result *result);
 #endif
 #ifndef NOPROTO_result_free_entry_list
-void result_free_entry_list(void *entries);
+void result_free_entry_list(ListNode *entries);
 #endif
 #ifndef NOPROTO_result_general
 int result_general(CTX *ctx, GeneralR *result);
@@ -2550,19 +2551,19 @@ void scanner_draw_readout(int view);
 void scanner_draw_shields(void);
 #endif
 #ifndef NOPROTO_screen_build_object_list
-WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens);
+WorldScreen *screen_build_object_list(int screen, ListNode *screens);
 #endif
 #ifndef NOPROTO_screen_free_sprites
-void screen_free_sprites(void *list);
+void screen_free_sprites(ListNode *list);
 #endif
 #ifndef NOPROTO_screen_load_crew_and_inventory
 void screen_load_crew_and_inventory(void);
 #endif
 #ifndef NOPROTO_screen_load_world_tables
-WorldScreenNode *screen_load_world_tables(int world);
+ListNode *screen_load_world_tables(int world);
 #endif
 #ifndef NOPROTO_screen_place_away_team
-void screen_place_away_team(void *team, char keep, char place, int position);
+void screen_place_away_team(ListNode *team, char keep, char place, int position);
 #endif
 #ifndef NOPROTO_screenio_add_buttons
 void screenio_add_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *count);
@@ -3741,11 +3742,11 @@ void screen_unload_objects(WorldScreen *entry, int screen);
 #endif
 /* tools/re/labels.txt name of result_run_entries */
 #ifndef NOPROTO_result_run_entries
-unsigned result_run_entries(CTX *ctx, void *entries);
+unsigned result_run_entries(CTX *ctx, ListNode *entries);
 #endif
 /* tools/re/labels.txt name of result_run_list */
 #ifndef NOPROTO_result_run_list
-int result_run_list(CTX *ctx, void *results);
+int result_run_list(CTX *ctx, ListNode *results);
 #endif
 /* tools/re/labels.txt name of ship_reactor_tick */
 /* trek/MERGED.tsv name of astromap_pos_clear */

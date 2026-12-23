@@ -521,7 +521,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
   int result;
 
   count = 0;
-  rooms = (ListNode *)screen_load_world_tables(world);
+  rooms = screen_load_world_tables(world);
   for (node = rooms; node != 0; node = node->next) {
     roomData = (int *)node->data;
     if (*roomData == room) {

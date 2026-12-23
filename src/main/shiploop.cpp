@@ -59,7 +59,7 @@ void  bridge_cleanup_sprites(unsigned char flag);
 char  load_world(int world, char reload);
 void  load_screen(int screen, unsigned char flag);
 void  away_ui_build(void);
-void  screen_place_away_team(void *rec, unsigned char a, unsigned char b, int d);
+void  screen_place_away_team(ListNode *rec, unsigned char a, unsigned char b, int d);
 unsigned away_mission_loop(int flag);
 void  config_return_to_ship(int world);
 

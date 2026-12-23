@@ -435,7 +435,7 @@ extern int g_box_count;  /**< DOS 0x210754: how many of g_astro_screen.boxes */
 extern unsigned short *g_body_states;  /**< DOS 0x210758: a state word per universe body (ast_stat body states); 8 scanned */
 extern PlanetSize g_planet_sizes[];  /**< DOS 0x159ef6 */
 /** the list of ships in open space (entries start with the object id). (DOS 0x2115cc) */
-extern void *g_galaxy_moves;  /**< DOS 0x2115cc: the list of ships in open space (entries start with the object id) */
+extern ListNode *g_galaxy_moves;  /**< DOS 0x2115cc: the list of ships in open space (entries start with the object id) */
 /** a colour per sector allegiance. (DOS 0x159ece) */
 extern short g_allegiance_colours[];  /**< DOS 0x159ed0: a colour per sector allegiance */
 /** @brief The astrogation screens' refresh after the selection changed: recomputes, redraws the selection marker, the

@@ -843,7 +843,7 @@ void geoload_create_combat(void)
     lists_free(g_geoload_sprites, (ListRelease)mem_free);
     g_geoload_sprites = 0x0;
   }
-  g_geoload_sprites = (ListNode *)screen_load_world_tables(0x10);
+  g_geoload_sprites = screen_load_world_tables(0x10);
   if (g_geoload_sprites == 0) {
     FATAL_ERROR("Combat world not found in current beast data.", "..\\space\\geoload.cpp", 0x4f7);
   }
@@ -1124,7 +1124,7 @@ void geoload_load_combat_screen(int room_id)
               }
             }
             if (marker->entries[ENT_LOOK] != 0x0) {
-              geoload_set_battle_scripts(entity,(int *)marker->entries[ENT_LOOK]);
+              geoload_set_battle_scripts(entity,marker->entries[ENT_LOOK]);
             }
             entity->systems->report.unused_10 =
                  marker->exitCursor;
@@ -1180,10 +1180,10 @@ void geoload_load_combat_screen(int room_id)
 
 /** @brief Copies the 16 battle script entries of a list into a ship.
  *  @note DOS VA 0x96267, 131 bytes. */
-void geoload_set_battle_scripts(CombatShip *ship,int *scripts)
+void geoload_set_battle_scripts(CombatShip *ship,ListNode *scripts)
 
 {
-  int *node;
+  ListNode *node;
   uint i;
   
   i = 0;
@@ -1191,9 +1191,9 @@ void geoload_set_battle_scripts(CombatShip *ship,int *scripts)
     ship->scripts[i] = 0;
   }
   i = 0;
-  for (node = scripts; node != 0x0; node = (int *)node[2]) {
-    if (*node != 0) {
-      ship->scripts[i++] = (SCRIPT *)*node;
+  for (node = scripts; node != 0x0; node = node->next) {
+    if (node->data != 0) {
+      ship->scripts[i++] = (MajorOrd *)node->data;
     }
   }
   return;

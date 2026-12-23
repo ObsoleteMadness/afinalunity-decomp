@@ -90,8 +90,8 @@ extern int g_sound_driver_id;  /**< DOS 0x189554: HMI driver id of Audio=, 0 = n
 extern char g_sound_enabled;  /**< DOS 0x189558: Sound= and a working driver */
 extern char g_ambient_enabled;  /**< DOS 0x189559: Music= */
 extern char g_voices_on;  /**< DOS 0x18955a: Voices= */
-extern char g_install_path;  /**< DOS 0x189560: Path= */
-extern char g_cd_path;  /**< DOS 0x1895f0: CD= */
+extern char g_install_path[];  /**< DOS 0x189560: Path= */
+extern char g_cd_path[];  /**< DOS 0x1895f0: CD= */
 extern NewwinsWindow g_main_window;  /* ---- variables of this module ---- */
 typedef void (__far *FarFunction)(void);
 extern int   g_pan_enabled;             /**< DOS 0x102f80: new voices get the pan below */
@@ -234,11 +234,11 @@ int sounds_init(void)
   init.lpDriverMemory = 0;
   init.lpTimerMemory = 0;
   init.wTimerID = 0;
-  sosDIGIInitSystem((LPSTR)&g_install_path, 0);
+  sosDIGIInitSystem((LPSTR)g_install_path, 0);
   error = sosDIGIInitDriver(g_sound_driver_id, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
   if (error != 0) {
     sosDIGIUnInitSystem();
-    sosDIGIInitSystem((LPSTR)&g_cd_path, 0);
+    sosDIGIInitSystem((LPSTR)g_cd_path, 0);
     error = sosDIGIInitDriver(g_sound_driver_id, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
     if (error != 0) {
       sttng_fatal_error(4, "sosDIGIInitDriver", error);

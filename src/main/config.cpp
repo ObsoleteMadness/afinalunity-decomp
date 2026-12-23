@@ -54,7 +54,7 @@ struct ConfigOption {
 };
 extern char *g_ini_name;                 /**< 0x102aa8: "sttng.ini" */
 extern ConfigOption g_options[18];       /**< 0x102b70 */
-extern char g_install_path;                 /**< 0x189560 */
+extern char g_install_path[];                 /**< 0x189560 */
 extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** @brief Initialize option entry 13 target pointer to the screen-doubling flag.
@@ -176,7 +176,7 @@ void config_read(void)
     if (opt >= 0x12) {
     }
   }
-  newwins_set_resource_path(&g_install_path);
+  newwins_set_resource_path(g_install_path);
 }
 
 /** @brief Writes a default option file with the current values.

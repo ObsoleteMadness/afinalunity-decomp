@@ -238,7 +238,7 @@ void SCRIPT::step_instruction()
   if (this->current >= this->end) {
     if (this->returns != 0) {
       address = (char *)this->returns->data;
-      this->returns = (ListNode *)lists_remove(this->returns, address);
+      this->returns = lists_remove(this->returns, address);
       this->current = address;
       if (g_tactic_trace)
         mono_print("TACTIC> Returning to address (%p) (%s)\n", this->current, g_tactic_owner);
@@ -603,8 +603,8 @@ void tactics_do_retreat(int *action)
  *  @note DOS VA 0x7e28e [asm]. */
 void SCRIPT::do_flush()
 {
-  void *head;
-  int *node;
+  ListNode *head;
+  ListNode *node;
   int *operand;
   int *entry;
 
@@ -627,14 +627,14 @@ void SCRIPT::do_flush()
   default:
     mono_print("TACTIC> Queue type %s flushed.\n", tactic_keyword_names[*operand]);
     head = TACTIC_QUEUE(this);
-    for (node = (int *)head; node != 0; node = (int *)node[2]) {
-      entry = (int *)node[0];
+    for (node = head; node != 0; node = node->next) {
+      entry = (int *)node->data;
       if (entry[1] == *operand) {
-        node = (int *)node[2];
+        node = node->next;
         head = lists_remove(head, node);
       }
     }
-    TACTIC_QUEUE(this) = (ListNode *)head;
+    TACTIC_QUEUE(this) = head;
     break;
   }
 }

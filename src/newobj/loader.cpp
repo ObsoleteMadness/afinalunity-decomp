@@ -293,7 +293,7 @@ Object *loader_read_object_header(ObjectRecord *record);
 #define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
 Desc *loader_read_descriptions(char *record);
 MajorOrd *loader_alloc_entry(char **cursor);
-void *loader_read_entry_list(char **cursor);
+ListNode *loader_read_entry_list(char **cursor);
 
 /** @brief Orders two results of an entry by Result::counter4 (the list sort comparator).
  *  @note [asm] DOS 0x9e294, Mac 0x163990 (the comparator in the Mac loader's transition vector at 0x10003e08). */
@@ -433,16 +433,16 @@ void MajorOrd::loader_read_entry(char **cursor)
         break;
     }
     if (results != 0) {
-        lists_sort((ListNode **)&results, (ListCompare)loader_compare_results);
+        lists_sort(&results, (ListCompare)loader_compare_results);
     }
     *cursor = p;
 }
 
 /** @brief Reads a counted list of entries (ENTRY_HEADER, then condition/result groups up to ENTRY_END).
  *  @note [asm] DOS 0x9e983, Mac 0x164288. The entry header's payload is skipped. */
-void *loader_read_entry_list(char **cursor)
+ListNode *loader_read_entry_list(char **cursor)
 {
-    void *list = 0;
+    ListNode *list = 0;
     char *p = *cursor;
     MajorOrd *entry = 0;
     int count = (signed char)*p++;

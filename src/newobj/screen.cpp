@@ -39,7 +39,7 @@ extern int g_loaded_screen;      /**< DOS 0x1683c4 the screen last loaded; -1 = 
 /** Logs a fatal error and stops the game, as each of screen.cpp's checks does. */
 #define screen_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\screen.cpp", line)
 
-extern WorldScreenNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen list (crew and ship's inventory), loaded once */
+extern ListNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen list (crew and ship's inventory), loaded once */
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */
 extern int g_startup_actions[];          /**< DOS 0x1683d0 the CTX::action of each startup action */
 extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
@@ -72,9 +72,9 @@ extern signed char g_step_directions[3];                   /**< DOS 0x1683c8 -1,
 #define IS_CLEAR(value, bit) ((((value) & (bit)) == 0) ? 1 : 0)
 
 void load_screen(int screen, char reload);
-WorldScreenNode *screen_load_world_tables(int world);
-WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens);
-void screen_place_away_team(void *team, char keep, char place, int position);
+ListNode *screen_load_world_tables(int world);
+WorldScreen *screen_build_object_list(int screen, ListNode *screens);
+void screen_place_away_team(ListNode *team, char keep, char place, int position);
 void screen_unload_objects(WorldScreen *entry, int screen);
 
 #pragma pack(1)
@@ -139,7 +139,7 @@ bool load_world(int world, char reload)
  *  (w<world><screen>obj.bst) and its startup record (w_<world>strt.bst).  Worlds 1-9 also load their entrance table
  *  (sl<world>.scr) and advice texts (w<world>a000.dat) into the VM state.
  *  @note [asm] DOS 0xa0da4. Records whose id is -1 are skipped. */
-WorldScreenNode *screen_load_world_tables(int world)
+ListNode *screen_load_world_tables(int world)
 {
     char filename[256];
     int length;
@@ -152,7 +152,7 @@ WorldScreenNode *screen_load_world_tables(int world)
     StartupRecord *startups;
     int i;
     int *offset;
-    void *list;
+    ListNode *list;
     WorldEntrances *table;
 
     list = 0;
@@ -243,7 +243,7 @@ WorldScreenNode *screen_load_world_tables(int world)
         screen_fatal("can't open screen file", 0x13a);
     }
     resmgr_free(startups);
-    return (WorldScreenNode *)list;
+    return list;
 }
 
 /** @brief Enters `screen` of the current world: unloads the previous screen's objects, loads the world if it changed, loads
@@ -309,7 +309,7 @@ void load_screen(int screen, char reload)
         newwins_discard_backgrounds(&g_main_window);
         current = 0;
         previous = 0;
-        for (node = (ListNode *)g_world_screens; node != 0; node = node->next) {
+        for (node = g_world_screens; node != 0; node = node->next) {
             entry = (WorldScreen *)node->data;
             if (entry->screen == screen) {
                 current = &entry->startup;
@@ -391,7 +391,7 @@ void load_screen(int screen, char reload)
  *  and those that have recovered get up; the stunned away-team members move to this screen.
  *  @return the screen's entry, or 0 when the list has no such screen.
  *  @note [asm] DOS 0xa1953. */
-WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
+WorldScreen *screen_build_object_list(int screen, ListNode *screens)
 {
     ListNode *node;
     int where;
@@ -401,7 +401,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
     WorldScreen *entry;
 
     found = 0;
-    for (node = (ListNode *)screens; node != 0; node = node->next) {
+    for (node = screens; node != 0; node = node->next) {
         entry = (WorldScreen *)node->data;
         if (entry->screen == screen) {
             found = 1;
@@ -471,19 +471,19 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
  *  @param keep the screen's startup keeps the members where they are (StartupRecord::argument_20)
  *  @note [asm] DOS 0xa1c49.  The original team (L_ORIGINAL_TEAM) keeps its screen; its members on other screens are
  *  hidden. */
-void screen_place_away_team(void *team, char keep, char place, int position)
+void screen_place_away_team(ListNode *team, char keep, char place, int position)
 {
     Object *member;
-    void *first;
-    void *list;
+    ListNode *first;
+    ListNode *list;
     int slot;
 
     slot = 4 - position;
     if (team != 0) {
         list = team;
         first = team;
-        for (; team != 0; team = ((ListNode *)team)->next) {
-            member = (Object *)((ListNode *)team)->data;
+        for (; team != 0; team = team->next) {
+            member = (Object *)team->data;
             if (keep || IS_CLEAR(member->flags.packed, 0x20)) {
                 if (list != g_vmstate->lists[L_ORIGINAL_TEAM]) {
                     member->screen = g_vmstate->screen;
@@ -602,14 +602,14 @@ void screen_place_away_team(void *team, char keep, char place, int position)
 
 /** @brief Frees the sprites of the objects of `list` and marks them as on no screen (0xff).
  *  @note [asm] DOS 0xa2272.  A game sprite (Object::spriteKind 1) is a Sprite, a window sprite (0) a NewwinsWindow. */
-void screen_free_sprites(void *list)
+void screen_free_sprites(ListNode *list)
 {
     Object *object;
-    void *first;
+    ListNode *first;
 
     first = list;
-    for (; list != 0; list = ((ListNode *)list)->next) {
-        object = (Object *)((ListNode *)list)->data;
+    for (; list != 0; list = list->next) {
+        object = (Object *)list->data;
         if (object->sprite != 0) {
             if (object->spriteKind == 1) {
                 delete object->sprite;

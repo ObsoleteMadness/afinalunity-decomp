@@ -17,6 +17,8 @@ struct EngineeringUnit;
 
 
 #include "vec3f.h"
+struct ListNode;
+class MajorOrd;
 
 /** An animated texture bound to a material ("ANIMTEXTURE"). */
 struct AnimTexture {   /* 0x20 bytes */
@@ -68,9 +70,9 @@ struct EngineeringUnit {   /* 0x9c bytes */
 
 /** One reactor's timing in a ship's power block. */
 struct ReactorState {   /* 0x1c bytes */
-    int reserved_00;
+    int unused_00;                 /**< +0x00 set to 0xffff, never read */
     int delta;                     /**< +0x04 change of output per step */
-    int reserved_08;
+    int unused_08;                 /**< +0x08 set to one second, never read */
     int tick;                      /**< +0x0c */
     int step_tick;                 /**< +0x10 */
     int override_level;            /**< +0x14 */
@@ -80,11 +82,12 @@ struct ReactorState {   /* 0x1c bytes */
 struct ShipPower {   /* 0x68 bytes */
     ReactorState reactors[2];      /**< +0x00 */
     int reserve;                   /**< +0x38 power not given to any unit */
-    int reserved_3c;
+    int unused_3c;                 /**< +0x3c set to one second, never read */
     int grid_tick;                 /**< +0x40 */
     EngineeringUnit *battery_unit; /**< +0x44 */
     int torpedoes;                 /**< +0x48 */
-    int reserved_4c[5];
+    int unused_4c[2];              /**< +0x4c set to 0 and 2, never read */
+    int reserved_54[3];
     int used;                      /**< +0x60 what the units draw */
     int surplus;                   /**< +0x64 what is left of the reactors' output */
 };
@@ -233,7 +236,7 @@ struct CombatShip {   /* 0x7ec bytes */
     Object3D *model;               /**< +0x0c4 */
     unsigned int view_flags;       /**< +0x0c8 */
     Object *object;                /**< +0x0cc the story object, 0 if none */
-    SCRIPT *scripts[16];           /**< +0x0d0 by event; 11 = destroyed */
+    MajorOrd *scripts[16];         /**< +0x0d0 the story entries of the ship object by event (0 = hailed [inf], 11 = destroyed) */
     int cloak_level;               /**< +0x110 0x4000 = fully cloaked */
     int cloak_step;                /**< +0x114 */
     int material_count;            /**< +0x118 */
@@ -361,7 +364,7 @@ struct CameraShot {   /* 0x18 bytes */
 /** The space camera (g_camera). */
 class Camera {   /* 0x2c bytes */
 public:
-    int reserved_00;
+    int mode;             /**< +0x00 CameraMode of the shot on screen */
     int angle_x;          /**< +0x04 */
     int angle_y;          /**< +0x08 */
     int angle_z;          /**< +0x0c */

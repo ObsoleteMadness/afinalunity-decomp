@@ -1,7 +1,7 @@
 #ifndef TREK_AUDIO_CHANNEL_H
 #define TREK_AUDIO_CHANNEL_H
 
-struct AudioListNode;
+struct ListNode;
 struct DosSample;
 
 /** Active sample and queued cues for one combat audio channel. */
@@ -10,7 +10,7 @@ struct AudioChannel {
   int state;
   int start_time;
   int speaker_id;
-  AudioListNode *queue;
+  ListNode *queue;
 };
 
 #endif

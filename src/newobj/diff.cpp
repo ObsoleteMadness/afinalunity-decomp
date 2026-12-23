@@ -34,7 +34,7 @@ void sttng_fatal_error(int code, char *message, int unused);
 
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 bool mem_free(void *ptr, char *file, int line);   /**< DOS 0x27714 */
-extern void *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
+extern ListNode *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
@@ -47,12 +47,6 @@ struct DiffPool {
     int capacity;
     int used;
     byte *data;
-};
-
-struct DiffPoolNode {
-    DiffPool *pool;
-    DiffPoolNode *previous;
-    DiffPoolNode *next;
 };
 
 enum { DIFF_POOL_CAPACITY = 0x5000 };
@@ -79,12 +73,6 @@ struct ResultCounterFields {
     short count;
     sbyte flag;
     byte has_counter;
-};
-
-struct ResultEntryNode {
-    ResultCounterFields **entry;
-    ResultEntryNode *previous;
-    ResultEntryNode *next;
 };
 
 enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are never saved (crew/special) */
@@ -150,12 +138,6 @@ struct StartupDiff : Diff {
 
 typedef char check_sizeof_StartupDiff[sizeof(StartupDiff) == 0x38 ? 1 : -1];
 
-struct SavedListNode {
-    Object *data;
-    SavedListNode *previous;
-    SavedListNode *next;
-};
-
 struct SavedListMember {
     int list_kind;
     dword object_id;
@@ -168,12 +150,6 @@ struct DelayedAction {
     dword parameters[4];
 };
 
-struct ActionQueueNode {
-    DelayedAction *action;
-    ActionQueueNode *previous;
-    ActionQueueNode *next;
-};
-
 struct SavedDelayedAction {
     byte kind;
     byte reserved_01[3];
@@ -184,8 +160,8 @@ struct SavedDelayedAction {
 typedef char check_sizeof_SavedQueuedAction[sizeof(SavedDelayedAction) == 0x18 ? 1 : -1];
 typedef char check_sizeof_QueuedAction[sizeof(DelayedAction) == 0x18 ? 1 : -1];
 
-extern ActionQueueNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
-extern ActionQueueNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
+extern ListNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
+extern ListNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
 enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 
 bool mem_free(void *ptr, char *file, int line);
@@ -202,7 +178,7 @@ void object_unload_all();
 void object_read_diff_chunks(FILE *file);
 void load_screen(int screen, char reload);              /**< DOS 0xa139a */
 void awayteam_inventory_add(int id);
-void screen_place_away_team(void *team, char keep, char place, int position);   /**< DOS 0xa1c49 */
+void screen_place_away_team(ListNode *team, char keep, char place, int position);   /**< DOS 0xa1c49 */
 void away_ui_build();
 void awayteam_current_person_set(int person);
 void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
@@ -227,7 +203,7 @@ class NewwinsWindow;
 
 /* Defined later in this file, in the original link order. */
 CounterDiff *object_find_counter(Diff *diff, int order, int slot);
-void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind);
+void diff_write_list_member(FILE *file, ListNode *node, int list_kind);
 void diff_write_lists(FILE *file);
 void diff_fix_list_pointers(FILE *file);
 
@@ -241,7 +217,7 @@ void *object_diff_alloc(int bytes, const char *)
     int offset;
 
     if (g_diff_allocations == 0 ||
-        ((DiffPoolNode *)g_diff_allocations)->pool->used + bytes + 4 >= ((DiffPoolNode *)g_diff_allocations)->pool->capacity) {
+        ((DiffPool *)g_diff_allocations->data)->used + bytes + 4 >= ((DiffPool *)g_diff_allocations->data)->capacity) {
         pool = (DiffPool *)mem_alloc(DIFF_POOL_CAPACITY + sizeof(DiffPool), "diffpool", "..\\newobj\\diff.cpp", 0x7e);
         if (pool == 0) {
             FATAL_ERROR("Cannot allocated diff pool", "..\\newobj\\diff.cpp", 0x7f);
@@ -251,7 +227,7 @@ void *object_diff_alloc(int bytes, const char *)
         pool->data = (byte *)(pool + 1);
         g_diff_allocations = lists_push_front(g_diff_allocations, pool);
     } else {
-        pool = ((DiffPoolNode *)g_diff_allocations)->pool;
+        pool = ((DiffPool *)g_diff_allocations->data);
     }
     offset = pool->used;
     pool->used += bytes;
@@ -434,8 +410,8 @@ void Object::save_counters()
 {
     CounterDiff *counter;
     ResultCounterFields **entry;
-    ResultEntryNode *node;
-    ResultEntryNode *head;
+    ListNode *node;
+    ListNode *head;
     int slot;
     Diff *diff;
 
@@ -449,10 +425,10 @@ void Object::save_counters()
         object_diff_chain_add(diff);
     }
     for (slot = 0; slot < 4; slot++) {
-        head = (ResultEntryNode *)this->entries[slot];
+        head = this->entries[slot];
         if (head != 0) {
             for (node = head; node != 0; node = node->next) {
-                entry = node->entry;
+                entry = (ResultCounterFields **)node->data;
                 if (*entry != 0 && (*entry)->has_counter) {
                     counter = object_find_counter(diff, (*entry)->order, slot);
                     trace("Result counter for object %lx, order %d -- saved.\n", this->id, (*entry)->order);
@@ -480,15 +456,15 @@ void Object::restore_counters()
     Diff *diff;
     CounterDiff *counter;
     ResultCounterFields **entry;
-    ResultEntryNode *node;
+    ListNode *node;
     int slot;
 
     diff = diff_find(this->id, DIFF_COUNTERS);
     if (diff != 0) {
         for (slot = 0; slot < 4; slot++) {
             if (this->entries[slot] != 0) {
-                for (node = (ResultEntryNode *)this->entries[slot]; node != 0; node = node->next) {
-                    entry = node->entry;
+                for (node = this->entries[slot]; node != 0; node = node->next) {
+                    entry = (ResultCounterFields **)node->data;
                     if (*entry != 0) {
                         counter = object_find_counter(diff, (*entry)->order, slot);
                         if (counter != 0) {
@@ -929,7 +905,7 @@ void diff_record_startup(ScreenStartup *startup)
 {
     WorldScreen *entry;
     StartupDiff *diff;
-    WorldScreenNode *node;
+    ListNode *node;
     ScreenStartup *defaults;
 
     diff = (StartupDiff *)diff_find(startup->screen, DIFF_STARTUP);
@@ -942,7 +918,7 @@ void diff_record_startup(ScreenStartup *startup)
         diff->kind = DIFF_STARTUP;
         defaults = 0;
         for (node = g_world_screens; node != 0; node = node->next) {
-            entry = node->data;
+            entry = (WorldScreen *)node->data;
             if (startup->screen == entry->screen) {
                 defaults = &entry->startup;
                 break;
@@ -1088,7 +1064,7 @@ void diff_save(FILE *file)
 {
     char *line;
     CoreDiff record;
-    SavedListNode *node;
+    ListNode *node;
     dword tag;
     int value;
 
@@ -1111,20 +1087,20 @@ void diff_save(FILE *file)
 
     tag = 0x02020202;
     fwrite(&tag, sizeof(tag), 1, file);
-    for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
-        node->data->diff_write_chain(&record);
+    for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
+        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
-    for (node = (SavedListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
-        node->data->diff_write_chain(&record);
+    for (node = g_vmstate->stunnedCrew; node != 0; node = node->next) {
+        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
-    for (node = (SavedListNode *)g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
-        node->data->diff_write_chain(&record);
+    for (node = g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
+        ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = -1;
@@ -1132,20 +1108,20 @@ void diff_save(FILE *file)
 
     tag = 0x20202020;
     fwrite(&tag, sizeof(tag), 1, file);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->crewAboard, 0);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_INVENTORY], 3);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SHIP_INVENTORY], 4);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_ACTION_SQUARES], 5);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_STUNNED], 6);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_ON_SCREEN], 7);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SHIP_VOICED], 8);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_UNUSED_98], 9);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SPRITES], 10);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SCALED], 0x0b);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_TIMED], 0x0d);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_UNUSED_AC], 0x0e);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->beamQueue, 0x0f);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->unused_b4, 0x10);
+    diff_write_list_member(file, g_vmstate->crewAboard, 0);
+    diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], 3);
+    diff_write_list_member(file, g_vmstate->lists[L_SHIP_INVENTORY], 4);
+    diff_write_list_member(file, g_vmstate->lists[L_ACTION_SQUARES], 5);
+    diff_write_list_member(file, g_vmstate->lists[L_STUNNED], 6);
+    diff_write_list_member(file, g_vmstate->lists[L_ON_SCREEN], 7);
+    diff_write_list_member(file, g_vmstate->lists[L_SHIP_VOICED], 8);
+    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_98], 9);
+    diff_write_list_member(file, g_vmstate->lists[L_SPRITES], 10);
+    diff_write_list_member(file, g_vmstate->lists[L_SCALED], 0x0b);
+    diff_write_list_member(file, g_vmstate->lists[L_TIMED], 0x0d);
+    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_AC], 0x0e);
+    diff_write_list_member(file, g_vmstate->beamQueue, 0x0f);
+    diff_write_list_member(file, g_vmstate->unused_b4, 0x10);
     diff_write_list_member(file, 0, 0x11);
     fwrite(&g_vmstate->unused_60, 1, 1, file);
     fwrite(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
@@ -1161,8 +1137,8 @@ void diff_save(FILE *file)
     fwrite(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
     fwrite(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     trigger_save(file);
-    for (node = (SavedListNode *)g_vmstate->textLog; node != 0; node = node->next) {
-        line = (char *)node->data;
+    for (node = g_vmstate->textLog; node != 0; node = node->next) {
+        line = (char *)(WorldScreen *)node->data;
         value = strlen(line) + 1;
         fwrite(&value, sizeof(value), 1, file);
         fwrite(line, value, 1, file);
@@ -1174,7 +1150,7 @@ void diff_save(FILE *file)
 /** @brief Writes the object IDs in a save list, with a leading marker for kind 0x11.
  *  @note [dec] DOS 0xadf3d, Mac 0x161e78. Both write the same two words per
  *  record. The Mac trace call at 0x196ee0 is a stub. */
-void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind)
+void diff_write_list_member(FILE *file, ListNode *node, int list_kind)
 {
     SavedListMember record;
 
@@ -1186,7 +1162,7 @@ void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind)
     if (node != 0) {
         for (; node != 0; node = node->next) {
             record.list_kind = list_kind;
-            record.object_id = node->data->id;
+            record.object_id = ((Object *)(WorldScreen *)node->data)->id;
             trace("Writing list member %lx\n", record.object_id);
             fwrite(&record, sizeof(record), 1, file);
         }
@@ -1200,7 +1176,7 @@ void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind)
  *  stunned objects before unloading them. */
 void diff_unload_before_load()
 {
-    SavedListNode *node;
+    ListNode *node;
 
     lists_free(g_vmstate->crewAboard, 0);
     g_vmstate->crewAboard = 0;
@@ -1208,16 +1184,16 @@ void diff_unload_before_load()
     g_vmstate->awayTeam = 0;
     lists_free(g_vmstate->stunnedCrew, 0);
     g_vmstate->stunnedCrew = 0;
-    for (node = (SavedListNode *)g_vmstate->lists[L_INVENTORY]; node != 0; node = node->next) {
-        awayteam_inventory_remove(node->data->id);
-        node->data->unload();
+    for (node = g_vmstate->lists[L_INVENTORY]; node != 0; node = node->next) {
+        awayteam_inventory_remove(((Object *)(WorldScreen *)node->data)->id);
+        ((Object *)(WorldScreen *)node->data)->unload();
     }
     lists_free(g_vmstate->lists[L_INVENTORY], 0);
     g_vmstate->lists[L_INVENTORY] = 0;
     lists_free(g_vmstate->lists[L_SHIP_INVENTORY], 0);
     g_vmstate->lists[L_SHIP_INVENTORY] = 0;
     while (g_vmstate->lists[L_STUNNED] != 0) {
-        Object *object = ((SavedListNode *)g_vmstate->lists[L_STUNNED])->data;
+        Object *object = (Object *)g_vmstate->lists[L_STUNNED]->data;
         g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
         object->unload();
     }
@@ -1257,15 +1233,15 @@ void diff_load(FILE *file)
     SavedListMember member;
     CoreDiff record;
     Object *object;
-    SavedListNode *node;
+    ListNode *node;
     dword selected;
     unsigned n;
     dword value;
     char *line;
 
     object = 0;
-    for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
-        object = node->data;
+    for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
+        object = (Object *)node->data;
         if (object->sprite != 0 && object->spriteKind == 1) {
             if (object->sprite->has_path()) {
                 object->queue_op(QUEUE_FLUSH);
@@ -1487,9 +1463,9 @@ void diff_load(FILE *file)
         away_ui_build();
         awayteam_current_person_set(1);
     }
-    node = (SavedListNode *)g_vmstate->stunnedCrew;
+    node = g_vmstate->stunnedCrew;
     while (node != 0) {
-        object = node->data;
+        object = (Object *)node->data;
         if (object != 0) {
             int step;
 
@@ -1681,7 +1657,7 @@ void diff_write_lists(FILE *file)
 {
     SavedDelayedAction record;
     int count;
-    ActionQueueNode *node;
+    ListNode *node;
     DelayedAction *action;
     dword tag;
 
@@ -1693,7 +1669,7 @@ void diff_write_lists(FILE *file)
     fwrite(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (node = g_delayed_actions; node != 0; node = node->next) {
-            action = node->action;
+            action = (DelayedAction *)node->data;
             record.object_id = action->object != 0 ? action->object->id : -1;
             record.kind = action->kind;
             record.parameters[0] = action->parameters[0];
@@ -1711,7 +1687,7 @@ void diff_write_lists(FILE *file)
     fwrite(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (node = g_action_queue; node != 0; node = node->next) {
-            action = node->action;
+            action = (DelayedAction *)node->data;
             record.object_id = action->object != 0 ? action->object->id : -1;
             record.kind = action->kind;
             record.parameters[0] = action->parameters[0];
@@ -1756,7 +1732,7 @@ void diff_fix_list_pointers(FILE *file)
             action->parameters[1] = record.parameters[1];
             action->parameters[2] = record.parameters[2];
             action->parameters[3] = record.parameters[3];
-            g_delayed_actions = (ActionQueueNode *)lists_push_front(g_delayed_actions, action);
+            g_delayed_actions = lists_push_front(g_delayed_actions, action);
         }
     }
 
@@ -1775,7 +1751,7 @@ void diff_fix_list_pointers(FILE *file)
             action->parameters[1] = record.parameters[1];
             action->parameters[2] = record.parameters[2];
             action->parameters[3] = record.parameters[3];
-            g_action_queue = (ActionQueueNode *)lists_push_front(g_action_queue, action);
+            g_action_queue = lists_push_front(g_action_queue, action);
         }
     }
 }

@@ -774,7 +774,7 @@ void fx_ship_destroyed(CombatShip *ship)
       ShipReport *report;
       unsigned int event_bit;
       CTX event;
-      SCRIPT *destroyed_script;
+      MajorOrd *destroyed_script;
 
       script_result = 0;
       event_index = 0xb;
@@ -790,14 +790,14 @@ void fx_ship_destroyed(CombatShip *ship)
           event.x = -1;
           event.y = -1;
           destroyed_script = ship->scripts[event_index];
-          if (destroyed_script->size != 0) {
-            script_result |= result_check_condition(&event,(Cond *)destroyed_script->size);
+          if (destroyed_script->condition != 0) {
+            script_result |= result_check_condition(&event,destroyed_script->condition);
             if (RESULT_FAILED(script_result) == 0) {
-              result_run_list(&event,destroyed_script->image);
+              result_run_list(&event,destroyed_script->results);
             }
           }
           else {
-            result_run_list(&event,destroyed_script->image);
+            result_run_list(&event,destroyed_script->results);
           }
           if ((int)destruction_event_state >> 24 == 7) {
             delayed_for_cutscene = '\x01';

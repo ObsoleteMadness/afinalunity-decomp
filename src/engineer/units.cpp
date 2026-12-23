@@ -35,7 +35,7 @@ extern byte g_sound_enabled;  /**< DOS 0x189558 */
 extern byte g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] (DOS 0x210d4c) */
-extern struct AudioListNode *g_delayed_cues;  /**< DOS 0x210d4c */
+extern struct ListNode *g_delayed_cues;  /**< DOS 0x210d4c */
 
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.

@@ -388,7 +388,7 @@ void help_run_flight_preview(void)
   int previous_tick;
   float frame_fraction;
   byte *command;
-  byte *key_event;
+  KeyState *key_event;
   signed char exit_requested;
 
   // Keep the scalar declaration order so Watcom reproduces the DOS frame layout.
@@ -575,7 +575,7 @@ void help_run_flight_preview(void)
       exit_requested = help_bottom_buttons(&mouse);
     }
     key_event = key_read_struct();
-    command = key_to_command_code((KeyState *)key_event);
+    command = key_to_command_code(key_event);
     uint command_modifiers;
 
     command_modifiers = (int)command >> 0x10 & 0xff00;

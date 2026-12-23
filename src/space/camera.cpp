@@ -104,13 +104,13 @@ extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 extern int g_course_warp;  /**< DOS 0x210354 */
 
 /** Per-camera-mode game-clock deadlines (dword array) before it may be chosen again. [inf] (DOS 0x2112e8) */
-extern byte g_camera_cooldowns;  /**< DOS 0x2112e8 */
+extern int g_camera_cooldowns[];  /**< DOS 0x2112e8 */
 
 /** Per-camera-mode priority values (dword array) compared with the request's priority. [inf] (DOS 0x2112c8) */
-extern byte g_camera_priorities;  /**< DOS 0x2112c8 */
+extern int g_camera_priorities[];  /**< DOS 0x2112c8 */
 
 /** Per-camera-mode parameter table (dword per mode). [inf] (DOS 0x167da4) */
-extern byte g_camera_mode_params;  /**< DOS 0x167da4 */
+extern int g_camera_mode_params[];  /**< DOS 0x167da4 */
 
 /** Float scale applied to a ship's radius (+0x2c) for camera distance. [inf] (DOS 0x167ee4) */
 extern float g_camera_zoom;  /**< DOS 0x167ee4 */
@@ -405,8 +405,8 @@ void camera_request(CombatShip *ship, int mode, int priority)
     return;
   }
   ship_slot = ship->slot;
-  if (((int *)&g_camera_cooldowns)[ship_slot] > g_game_clock) {
-    if (((int *)&g_camera_priorities)[ship_slot] < priority) {
+  if (g_camera_cooldowns[ship_slot] > g_game_clock) {
+    if (g_camera_priorities[ship_slot] < priority) {
       return;
     }
   }
@@ -430,7 +430,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
     free_slot->expires = g_game_clock + g_camera_lifetimes[mode].duration;
   }
   free_slot->ship = ship;
-  free_slot->mode = ((int *)&g_camera_mode_params)[mode];
+  free_slot->mode = g_camera_mode_params[mode];
   free_slot->priority = priority;
   free_slot->started = 0;
   if ((int)free_slot->mode <= -1 || (int)free_slot->mode >= 19) {
@@ -439,8 +439,8 @@ void camera_request(CombatShip *ship, int mode, int priority)
   else {
     free_slot->update = g_camera_update_funcs[free_slot->mode];
   }
-  ((int *)&g_camera_cooldowns)[ship_slot] = free_slot->expires;
-  ((int *)&g_camera_priorities)[ship_slot] = priority;
+  g_camera_cooldowns[ship_slot] = free_slot->expires;
+  g_camera_priorities[ship_slot] = priority;
 }
 
 /** @brief Empties the first camera request.
@@ -509,7 +509,7 @@ void camera_pick_from_stack(void)
   }
   g_camera->current_shot = best_slot;
   if (best_slot != 0) {
-    *(int *)g_camera = best_slot->mode;
+    g_camera->mode = best_slot->mode;
   }
 }
 

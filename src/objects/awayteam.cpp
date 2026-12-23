@@ -121,7 +121,7 @@
   clip.bottom = g_screen_height - 1; \
   screen_set_clip(&clip)
 
-extern char *g_text_object_struct;  /**< DOS 0x103b4c */
+extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -189,7 +189,7 @@ extern int g_away_click_lock;  /**< DOS 0x20fca8 */
 extern MonoMenu *g_away_debug_menu;  /**< DOS 0x20fcd0 */
 
 /** Linked list of away-mission objects walked by away_mission_loop. [inf] (DOS 0x2115c8) */
-extern int g_delayed_actions;  /**< DOS 0x2115c8 */
+extern ListNode *g_delayed_actions;  /**< DOS 0x2115c8 */
 
 /** Two rows of the health bar, which is 5 pixels wide. */
 #define HEALTH_ROWS_BYTES (2 * 5)
@@ -2802,7 +2802,7 @@ int away_mission_loop(int beam_in)
   away_ui_build();
   do {
     awayteam_phaser_slide(0, 0, 0);
-    for (node = (ListNode *)g_delayed_actions; node != 0; node = node->next) {
+    for (node = g_delayed_actions; node != 0; node = node->next) {
       QueuedAction *action = (QueuedAction *)node->data;
       if (action->type == 4) {
         Point16 destination;
@@ -2950,7 +2950,7 @@ void dbgmenu_objects_display_object(void)
   object = object_find(id);
   g_away_bitmaps_on ^= 1;
   if (object != 0) {
-    mono_window_from_template((MonoTemplate *)&g_text_object_struct, (char *)object);
+    mono_window_from_template(g_text_object_struct, (char *)object);
   }
   else {
     mono_message("Couldn't find the object");

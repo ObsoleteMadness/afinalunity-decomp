@@ -37,7 +37,7 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern byte g_cd_path;  /**< DOS 0x1895f0 */
+extern char g_cd_path[];  /**< DOS 0x1895f0 */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
@@ -77,7 +77,7 @@ void startup_init(void)
 
   mono_debug_init();
   config_read();
-  crt_sprintf(path_buf, "%ssttng.zip", &g_cd_path);
+  crt_sprintf(path_buf, "%ssttng.zip", g_cd_path);
   if (crt_stat(path_buf, stat_buf) < 0) {
     crt_fprintf(&g_crt_stderr,
                  "Fatal error.  Could not find resource file - Check CDPath in sttng.ini.\n");
@@ -113,7 +113,7 @@ void startup_init(void)
   }
   newwins_register_resource("legaleze.spr");
   legal_sprite = 0;
-  crt_sprintf(path_buf, "%slegaleze.spr", &g_cd_path);
+  crt_sprintf(path_buf, "%slegaleze.spr", g_cd_path);
   if (crt_stat(path_buf, stat_buf) < 0) {
     legal_res = 0;
   }

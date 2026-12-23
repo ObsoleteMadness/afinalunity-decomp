@@ -351,7 +351,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
   }
 }
 
-extern byte g_stock_fail_table;
+extern StockFailEntry g_stock_fail_table[];
 
 /**
  * @brief Look up the best-matching stock failure dialogue line for an action, object ID, and flags.
@@ -375,7 +375,7 @@ byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
   {
     StockFailEntry best;
     StockFailEntry *table;
-    table = (StockFailEntry *)&g_stock_fail_table;
+    table = g_stock_fail_table;
     best.action = -1;
     best.obj_id = -1;
     best.flags = -1;

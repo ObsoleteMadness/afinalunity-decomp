@@ -3,6 +3,7 @@
  *         (trek/space/tactics.cpp, trek/space/space.cpp). */
 #ifndef TACTICS_H
 #define TACTICS_H
+struct ListNode;
 
 extern int g_tactic_trace;        /**< DOS 0x210d90: print the tactics interpreter trace on the mono monitor */
 extern CombatShip *g_tactic_ship;       /**< DOS 0x210d9c: the ship running the tactic (position at +0x12c) */

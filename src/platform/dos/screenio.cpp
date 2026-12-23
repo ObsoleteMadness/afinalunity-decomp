@@ -108,7 +108,7 @@ void screenio_debug_hilight(Panel *panel, unsigned int lo, unsigned int hi, int 
     ITEM.widget = record;
     ITEM_RECT(checkboxes, i);
     ITEM.help_text = "DEBUG: Hilight";
-    ITEM.on_press = (code *)(int)checkbox_switch_on;
+    ITEM.on_press = (code *)checkbox_switch_on;
     (*count)++;
   }
 }
@@ -129,7 +129,7 @@ void screenio_add_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *c
     ITEM.sound = g_space_env->sounds[1];
     ITEM_AREA(buttons, i);
     ITEM.help_text = "DEBUG: Button";
-    ITEM.on_press = (code *)(int)button_press;
+    ITEM.on_press = (code *)button_press;
     (*count)++;
   }
 }
@@ -153,7 +153,7 @@ void screenio_debug_txtbutton(Panel *panel, unsigned int lo, unsigned int hi, in
     ITEM.sound = g_space_env->sounds[1];
     ITEM_AREA(text_buttons, i);
     ITEM.help_text = "DEBUG: TxtButton";
-    ITEM.on_press = (code *)(int)menu_button_press;
+    ITEM.on_press = (code *)menu_button_press;
     (*count)++;
   }
 }
@@ -236,9 +236,9 @@ void screenio_debug_gauge(Panel *panel, unsigned int lo, unsigned int hi, int *c
     ITEM.bottom = g_space_env->gauges[i].top + 0x11;
     ITEM.help_text = "DEBUG: Gauge";
     if ((g_space_env->gauges[i].flags & 0x40) != 0)
-      ITEM.on_press = (code *)(int)util_gauge_drag_speed;
+      ITEM.on_press = (code *)util_gauge_drag_speed;
     else
-      ITEM.on_press = (code *)(int)util_gauge_drag_percent;
+      ITEM.on_press = (code *)util_gauge_drag_percent;
     (*count)++;
   }
 }
@@ -256,7 +256,7 @@ void screenio_debug_toggle(Panel *panel, int index, int *count)
   ITEM.widget = record;
   ITEM_AREA(toggles, index);
   ITEM.help_text = "DEBUG: Toggle";
-  ITEM.on_press = (code *)(int)toggle_draw_pressed;
+  ITEM.on_press = (code *)toggle_draw_pressed;
   (*count)++;
 }
 
@@ -303,7 +303,7 @@ void screenio_add_button(Panel *panel, int index, int *count)
   ITEM.sound = g_space_env->sounds[1];
   ITEM_AREA(buttons, index);
   ITEM.help_text = "DEBUG: Button";
-  ITEM.on_press = (code *)(int)button_press;
+  ITEM.on_press = (code *)button_press;
   (*count)++;
 }
 
@@ -324,7 +324,7 @@ void screenio_add_text_button(Panel *panel, int index, int *count)
   ITEM.sound = g_space_env->sounds[1];
   ITEM_AREA(text_buttons, index);
   ITEM.help_text = "DEBUG: TxtButton";
-  ITEM.on_press = (code *)(int)menu_button_press;
+  ITEM.on_press = (code *)menu_button_press;
   (*count)++;
 }
 

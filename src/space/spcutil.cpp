@@ -86,7 +86,7 @@ extern int g_view_top;  /**< DOS 0x168390 */
 extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
-extern byte g_scanner_row_table;  /**< DOS 0x166434 */
+extern PanelLabel g_scanner_row_table[];  /**< DOS 0x166434 */
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
 extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
@@ -129,31 +129,31 @@ extern byte g_space_mouse_double_click_armed;  /**< DOS 0x210dc7 */
 extern int g_space_click_pending;  /**< DOS 0x210dcc */
 
 /** Static panel table stored at space env +0x90. [dec] (DOS 0x166934) */
-extern byte g_space_panel_lights;  /**< DOS 0x166934 */
+extern PanelToggle g_space_panel_lights[];  /**< DOS 0x166934 */
 
 /** Static panel table stored at space env +0x8c. [dec] (DOS 0x166f04) */
-extern byte g_space_panel_buttons;  /**< DOS 0x166f04 */
+extern PanelButton g_space_panel_buttons[];  /**< DOS 0x166f04 */
 
 /** Static panel table stored at space env +0x88. [dec] (DOS 0x16699c) */
-extern byte g_space_panel_gauges;  /**< DOS 0x16699c */
+extern Gauge g_space_panel_gauges[];  /**< DOS 0x16699c */
 
 /** Static panel table stored at space env +0x7c. [dec] (DOS 0x166b1c) */
-extern byte g_space_panel_tabs;  /**< DOS 0x166b1c */
+extern PanelLamp g_space_panel_tabs[];  /**< DOS 0x166b1c */
 
 /** Static panel table stored at space env +0x78. [dec] (DOS 0x167604) */
-extern byte g_space_panel_pictures;  /**< DOS 0x167604 */
+extern PanelImage g_space_panel_pictures[];  /**< DOS 0x167604 */
 
 /** Static panel table stored at space env +0x94. [dec] (DOS 0x166734) */
-extern byte g_space_panel_cyclers;  /**< DOS 0x166734 */
+extern PanelAnimation g_space_panel_cyclers[];  /**< DOS 0x166734 */
 
 /** Static panel table stored at space env +0x98. [dec] (DOS 0x166664) */
-extern byte g_space_panel_scanner;  /**< DOS 0x166664 */
+extern PanelSensor g_space_panel_scanner[];  /**< DOS 0x166664 */
 
 /** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
-extern byte g_space_unused_panel;  /**< DOS 0x1665d8 */
+extern PanelCheckbox g_space_unused_panel[];  /**< DOS 0x1665d8 */
 
 /** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
-extern byte g_space_panel_tab_buttons;  /**< DOS 0x166c9c */
+extern PanelTextButton g_space_panel_tab_buttons[];  /**< DOS 0x166c9c */
 
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
 extern MrgFile *g_space_mrg;  /**< DOS 0x210dfc */
@@ -571,17 +571,17 @@ bool spcutil_init_panels(void)
   CombatPanelInitFrame frame;
 
   frame.next_control = 0;
-  g_space_env->toggles = (PanelToggle *)&g_space_panel_lights;
-  g_space_env->buttons = (PanelButton *)&g_space_panel_buttons;
-  g_space_env->labels = (PanelLabel *)&g_scanner_row_table;
-  g_space_env->gauges = (Gauge *)&g_space_panel_gauges;
+  g_space_env->toggles = g_space_panel_lights;
+  g_space_env->buttons = g_space_panel_buttons;
+  g_space_env->labels = g_scanner_row_table;
+  g_space_env->gauges = g_space_panel_gauges;
   g_space_env->unused_80 = 0;
-  g_space_env->tabs = (PanelLamp *)&g_space_panel_tabs;
-  g_space_env->pictures = (PanelImage *)&g_space_panel_pictures;
-  g_space_env->animations = (PanelAnimation *)&g_space_panel_cyclers;
-  g_space_env->sensors = (PanelSensor *)&g_space_panel_scanner;
-  g_space_env->checkboxes = (PanelCheckbox *)&g_space_unused_panel;
-  g_space_env->text_buttons = (PanelTextButton *)&g_space_panel_tab_buttons;
+  g_space_env->tabs = g_space_panel_tabs;
+  g_space_env->pictures = g_space_panel_pictures;
+  g_space_env->animations = g_space_panel_cyclers;
+  g_space_env->sensors = g_space_panel_scanner;
+  g_space_env->checkboxes = g_space_unused_panel;
+  g_space_env->text_buttons = g_space_panel_tab_buttons;
   g_space_env->panels[0].count = 0x2c;
   g_space_env->panels[1].count = 0x2d;
   g_space_env->panels[2].count = 0x22;

@@ -34,7 +34,8 @@ void *operator new(size_t size, const char *file, int line);
 void  operator delete(void *p);
 
 
-void *key_read_struct(void);
+struct KeyState;
+KeyState *key_read_struct(void);
 void mouse_poll(MousePollState *state);
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
@@ -59,7 +60,7 @@ bool exit_esc_menu(void)
   short *saved2;
   short *saved;
   int yes;
-  int *key;
+  KeyState *key;
 
   escape = 0;
   yes = 0;
@@ -83,13 +84,13 @@ bool exit_esc_menu(void)
   screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
   screen_update_frame();
   do {
-    key = (int *)key_read_struct();
-  } while (*key != 0);
+    key = key_read_struct();
+  } while (key->shift != 0);
   mouse_wait_release(&mouse);
   do {
     mouse_poll((MousePollState *)&mouse);
-    key = (int *)key_read_struct();
-    if (*key == 0x1b) {
+    key = key_read_struct();
+    if (key->shift == 0x1b) {
       escape = 1;
     }
     if (mouse.pressed != '\0') {

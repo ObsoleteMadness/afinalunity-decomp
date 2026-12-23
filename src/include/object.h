@@ -45,7 +45,7 @@ struct PhaserData {
     signed char gtp_max_setting;        /**< +0x0c signed [asm] 0xa9576 */
     signed char damage_min_setting, gtp_min_setting;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
     byte reserved_0f;
-    void *entries[3];
+    ListNode *entries[3];
     dword deadline_1c, deadline_20;
     int dirty;
 };
@@ -106,8 +106,8 @@ struct Object {
     dword transition;         /**< +0xcc */
     short skills;             /**< +0xd0 */
     short timer;              /**< +0xd2 */
-    void *descriptions;       /**< +0xd4 */
-    void *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
+    ListNode *descriptions;       /**< +0xd4 */
+    ListNode *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
     Sprite *sprite;             /**< +0xe8 */
     int   spriteKind;         /**< +0xec 0 = window sprite, 1 = game sprite, -1 = none */
     short unused_f0;               /**< +0xf0 */

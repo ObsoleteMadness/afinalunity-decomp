@@ -17,7 +17,7 @@
 #include "resmgr.h"
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern byte g_cd_path;  /**< DOS 0x1895f0 */
+extern char g_cd_path[];  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
@@ -52,7 +52,7 @@ void resmgr_init(void *cache_entries)
 {
   char path_buf[144];
 
-  crt_sprintf(path_buf, "%s%s", &g_cd_path, "sttng.zip");
+  crt_sprintf(path_buf, "%s%s", g_cd_path, "sttng.zip");
   if (zip_open(&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
     FATAL_ERROR("Cannot open resource file", "..\\lib\\resmgr.cpp", 0xb1);
   }
@@ -86,8 +86,8 @@ void resmgr_init(void *cache_entries)
   REGISTER_DIRECTORY(g_install_path, "VOICE.8", 0x58);
   REGISTER_DIRECTORY(g_install_path, "VOICE.f", 0x59);
   REGISTER_DIRECTORY(g_install_path, "VOICE.9", 0x5a);
-  newwins_register_directory((char *)&g_cd_path, 0x20);
-  newwins_register_directory((char *)&g_install_path, 0x40);
+  newwins_register_directory(g_cd_path, 0x20);
+  newwins_register_directory(g_install_path, 0x40);
 }
 
 /** @brief Close the main STTNG.ZIP resource archive.

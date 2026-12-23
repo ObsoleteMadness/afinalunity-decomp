@@ -31,7 +31,8 @@
     ctx.y = to.y; \
     object_queue_delayed(&ctx, 0)
 
-extern byte g_text_object_struct[];  /**< DOS 0x103b4c */
+struct MonoTemplate;
+extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
@@ -43,16 +44,10 @@ void sttng_fatal_error(int code, char *message, int unused);
 #define object_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\object.cpp", line)
 
 /* ---- what this file needs from the rest of the engine ---- */
-void  result_free_entry_list(void *entries);           /**< 0xa50f3 */
+void  result_free_entry_list(ListNode *entries);           /**< 0xa50f3 */
 void mem_free(void *ptr, char *file, int line);/**< 0x27714 */
 
-extern void   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
-
-struct LoadedObjectNode {
-    Object *object;
-    LoadedObjectNode *previous;
-    LoadedObjectNode *next;
-};
+extern ListNode   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 extern ListNode *g_alerts;                                 /**< DOS 0x2115b4 list of ObjectAlert */
@@ -71,7 +66,7 @@ void sttng_fatal_error(int code, char *message, int unused);
 extern int g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
-extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
+extern ListNode *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
 class Sprite;
@@ -79,11 +74,11 @@ class NewwinsWindow;
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
-void mono_window_from_template(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
+void mono_window_from_template(MonoTemplate *entries, char *data);              /**< DOS 0x2d33a [inf] prints in a debug window */
 void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
 /* ---- object_perform_action ---- */
-unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
+unsigned result_run_entries(CTX *ctx, ListNode *entries);  /**< DOS 0xa26ec */
 void object_queue_delayed(CTX *ctx, int queue);       /**< DOS 0xaa8fa */
 void object_talk_fallback(int speaker, Object *object);   /**< DOS 0xaaf8e */
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**< DOS 0xa58e2 */
@@ -154,7 +149,7 @@ struct SpriteAnim {
 struct Object;
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
-unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
+unsigned result_run_entries(CTX *ctx, ListNode *entries);  /**< DOS 0xa26ec */
 void awayteam_current_person_set(int next);                      /**< DOS 0x36f51 */
 
 
@@ -236,17 +231,17 @@ int object_test_flags(int id, dword mask)
 
 /** @brief Lists the loaded objects that can do `ability`: 0x20 tests Object::flags, every other value Object::abilities.
  *  @note [asm] DOS 0xa78a5. The switch names each ability bit the game uses. */
-void *object_who_can(dword ability)
+ListNode *object_who_can(dword ability)
 {
     Object *object;
     ListNode *node;
-    void *list;
+    ListNode *list;
 
     list = 0;
     if (g_loaded_objects == 0) {
         return 0;
     }
-    for (node = (ListNode *)g_loaded_objects; node; node = node->next) {
+    for (node = g_loaded_objects; node; node = node->next) {
         object = (Object *)node->data;
         switch (ability) {   /* plain numbers: 0x20 is a bit of Object::flags (active), the others are bits of Object::abilities */
         case OBJ_ACTIVE:
@@ -601,11 +596,11 @@ Object *object_create(int id)
 void object_save_all_diffs()
 {
     Object *object;
-    LoadedObjectNode *node;
+    ListNode *node;
 
     if (g_loaded_objects != 0) {
-        for (node = (LoadedObjectNode *)g_loaded_objects; node != 0; node = node->next) {
-            object = node->object;
+        for (node = g_loaded_objects; node != 0; node = node->next) {
+            object = (Object *)node->data;
             if (object->dirty != 0) {
                 trace("Saving diff for object %lx\n", object->id);
                 object->record_diffs();
@@ -706,12 +701,12 @@ void Object::unload()
  *  before unloading the current object. */
 void object_unload_all()
 {
-    LoadedObjectNode *node;
+    ListNode *node;
 
     if (g_loaded_objects != 0) {
-        node = (LoadedObjectNode *)g_loaded_objects;
+        node = g_loaded_objects;
         while (node != 0) {
-            Object *object = node->object;
+            Object *object = (Object *)node->data;
             node = node->next;
             object->unload();
         }
@@ -726,12 +721,12 @@ void object_unload_all()
 Object *object_find_loaded(int id)
 {
     Object *object = 0;
-    LoadedObjectNode *node;
+    ListNode *node;
 
     if (g_loaded_objects == 0)
         return 0;
-    for (node = (LoadedObjectNode *)g_loaded_objects; node != 0; node = node->next) {
-        object = node->object;
+    for (node = g_loaded_objects; node != 0; node = node->next) {
+        object = (Object *)node->data;
         if (object->id == id)
             return object;
     }
@@ -771,7 +766,7 @@ bool object_any_has_flags(dword mask)
     if (g_loaded_objects == 0) {
         return 0;
     }
-    for (node = (ListNode *)g_loaded_objects; node; node = node->next) {
+    for (node = g_loaded_objects; node; node = node->next) {
         object = (Object *)node->data;
         if (object->flags.packed & mask) {
             return 1;
@@ -1200,7 +1195,7 @@ void Object::queue_op(int op)
         if (g_delayed_actions == 0) {
             break;
         }
-        node = (ListNode *)g_delayed_actions;
+        node = g_delayed_actions;
         while (node) {
             for (; node; node = node->next) {
                 entry = (CTX *)node->data;
@@ -1228,7 +1223,7 @@ void Object::queue_op(int op)
 
                 result = object_perform_action(entry->my, entry->action, entry->who, entry->other, entry->x, entry->y);
                 if (IS_SET(result, 4)) {
-                    node = (ListNode *)g_delayed_actions;
+                    node = g_delayed_actions;
                     while (node) {
                         other = (CTX *)node->data;
                         if (other->who == entry->who) {
@@ -1240,7 +1235,7 @@ void Object::queue_op(int op)
                         }
                     }
                 } else if (node != 0 && lists_find_node(g_delayed_actions, node->data) == 0) {
-                    node = (ListNode *)g_delayed_actions;
+                    node = g_delayed_actions;
                 }
             }
             mem_free(entry, "..\\newobj\\object.cpp", 0x6f1);
@@ -1257,7 +1252,7 @@ void Object::queue_op(int op)
             }
         }
         for (;;) {
-            for (node = (ListNode *)g_delayed_actions; node; node = node->next) {
+            for (node = g_delayed_actions; node; node = node->next) {
                 entry = (CTX *)node->data;
                 if (entry->who == this->id) {
                     break;
@@ -1462,7 +1457,7 @@ void object_talk_fallback(int speaker, Object *object)
     char *text;
 
     text = 0;
-    for (node = (ListNode *)object->descriptions; node; node = node->next) {
+    for (node = object->descriptions; node; node = node->next) {
         description = (ObjectDescription *)node->data;
         for (i = 0; i < 15; i++) {
             if (description->speakers[i] == speaker && description->text[0]) {

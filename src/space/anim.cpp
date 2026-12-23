@@ -507,8 +507,8 @@ int T3DANIM::get_frame(int frame_idx)
 void T3DANIM::decompress_frames(size_t tag)
 {
   size_t total_bytes;
-  ListNode *buffer;
-  ListNode *cursor;
+  char *buffer;
+  char *cursor;
   int frame_idx;
 
   if (this->data != 0) {
@@ -519,19 +519,19 @@ void T3DANIM::decompress_frames(size_t tag)
     } else {
       total_bytes = (this->width * this->height + 0x10) * this->frame_count + this->frame_count * 4;
       if (tag != 0) {
-        buffer = (ListNode *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
+        buffer = (char *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
       } else {
-        buffer = (ListNode *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
+        buffer = (char *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
       }
       cursor = buffer;
       for (frame_idx = 0; frame_idx < this->frame_count; frame_idx++) {
         image_unpack(this->width, this->height, this->frames[frame_idx], cursor);
-        this->frames[frame_idx] = (unsigned int *)((char *)cursor + 4);
-        cursor = (ListNode *)((char *)cursor + this->width * this->height + 0x10);
+        this->frames[frame_idx] = (unsigned int *)(cursor + 4);
+        cursor = cursor + this->width * this->height + 0x10;
       }
       mem_free(this->data, "..\\space\\anim.cpp", 0x13b);
       this->data = (int *)buffer;
-      this->data_end = (unsigned int *)((char *)buffer + total_bytes);
+      this->data_end = (unsigned int *)(buffer + total_bytes);
       this->packed = 0;
     }
   }

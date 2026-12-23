@@ -87,14 +87,14 @@ extern Sprite *g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCR
 extern int g_action_who;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
 extern int g_course_pending;         /**< DOS 0x210350 set when an ALTER moves the Enterprise */
 extern int g_course_warp;       /**< DOS 0x210354 */
-extern void *g_galaxy_moves;   /**< DOS 0x2115cc list of GalaxyMove */
+extern ListNode *g_galaxy_moves;   /**< DOS 0x2115cc list of GalaxyMove */
 
 void sounds_service();
 
 /* the condition test's helpers */
 Object *object_find_loaded(int id);                       /**< DOS 0xa9023 */
 void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
-void *object_who_can(int mask);                            /**< DOS 0xa78a5 list of the crew members */
+ListNode *object_who_can(int mask);                            /**< DOS 0xa78a5 list of the crew members */
 int util_random_below(int limit);                          /**< DOS 0x281dd */
 DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
@@ -107,21 +107,21 @@ typedef int (*ResultHandler)(CTX *ctx, void *result);
 extern ResultHandler g_result_handlers[];
 
 unsigned result_check_condition(CTX *ctx, Cond *condition);
-int result_run_list(CTX *ctx, void *results);
+int result_run_list(CTX *ctx, ListNode *results);
 
 /** @brief Runs a list of entries (MajorOrd): each entry whose condition passes (or that has none) runs its results,
  *  until one returns RESULT_STOP_HERE.
  *  @return the RESULT_* bits; RESULT_RAN is set when any entry ran. Only the bits in 0xa004 carry from one entry to the
  *  next; the condition's bits other than 0x8000 and 0x2000 keep an entry from running.
  *  @note [asm] DOS 0xa26ec, the first function of result.cpp (formerly result_run_entries). */
-unsigned result_run_entries(CTX *ctx, void *entries)
+unsigned result_run_entries(CTX *ctx, ListNode *entries)
 {
     MajorOrd *entry;
     ListNode *node;
     unsigned status = 0;
 
-    for (node = (ListNode *)entries; node != 0 && (status & RESULT_STOP_HERE) == 0; node = node->next) {
-        entry = (MajorOrd *)node->data;
+    for (node = entries; node != 0 && (status & RESULT_STOP_HERE) == 0; node = node->next) {
+        entry = (MajorOrd *)(WorldScreen *)node->data;
         status &= 0xa004;
         if (entry->condition != 0) {
             status |= result_check_condition(ctx, entry->condition);
@@ -139,15 +139,15 @@ unsigned result_run_entries(CTX *ctx, void *entries)
 
 /** @brief Runs the results of an entry in order until one returns a non-zero status, which it returns.
  *  @note [asm] DOS 0xa27a7. A result type outside 0..12 is logged with the CTX and skipped. */
-int result_run_list(CTX *ctx, void *results)
+int result_run_list(CTX *ctx, ListNode *results)
 {
     Result *result;
     ListNode *node;
     int status = 0;
 
-    for (node = (ListNode *)results; node != 0 && status == 0; node = node->next) {
+    for (node = results; node != 0 && status == 0; node = node->next) {
         sounds_service();
-        result = (Result *)node->data;
+        result = (Result *)(WorldScreen *)node->data;
         if (result->type < 0 || result->type > RESULT_ENCOUNTER) {
             CTX *c;
 
@@ -400,13 +400,13 @@ int result_alter(CTX *ctx, AlterR *result)
         object->state = result->state;
     }
     if (result->entry_change != -1) {
-        void *list;
+        ListNode *list;
         ListNode *node;
         MajorOrd *entry;
 
         list = object->entries[result->entry_list];
-        for (node = (ListNode *)list; node != 0; node = node->next) {
-            entry = (MajorOrd *)node->data;
+        for (node = list; node != 0; node = node->next) {
+            entry = (MajorOrd *)(WorldScreen *)node->data;
             if (result->entry_id == entry->id) {
                 entry->condition->counter = result->entry_value;
                 entry->condition->counter_mode = result->entry_list;
@@ -469,14 +469,14 @@ int result_reaction(CTX *ctx, ReactR *result)
         break;
     case REACT_AWAY_TEAM:
         for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
-            object = (Object *)node->data;
+            object = (Object *)(WorldScreen *)node->data;
             if (object->spriteKind == 1) {
                 sprites[count++] = object->sprite;
             }
             object->dirty |= OBJ_DIRTY_CORE;
         }
         for (node = g_vmstate->stunnedCrew; node != 0; node = node->next) {
-            object = (Object *)node->data;
+            object = (Object *)(WorldScreen *)node->data;
             if (object->screen == g_vmstate->screen) {
                 if (object->spriteKind == 1) {
                     sprites[count++] = object->sprite;
@@ -491,7 +491,7 @@ int result_reaction(CTX *ctx, ReactR *result)
 
         members = 0;
         for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
-            object = (Object *)node->data;
+            object = (Object *)(WorldScreen *)node->data;
             if (object->spriteKind == 1) {
                 members++;
                 sprites[count++] = object->sprite;
@@ -749,7 +749,7 @@ int result_screen(CTX *ctx, ScreenR *result)
 
                 lead = object_find(g_action_who);
                 for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
-                    member = (Object *)node->data;
+                    member = (Object *)(WorldScreen *)node->data;
                     if (member != lead) {
                         position.x = lead->x;
                         position.y = lead->y;
@@ -761,7 +761,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                     newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                 }
                 for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
-                    member = (Object *)node->data;
+                    member = (Object *)(WorldScreen *)node->data;
                     if (member->sprite != 0) {
                         member->sprite->free_path();
                     }
@@ -781,12 +781,12 @@ int result_screen(CTX *ctx, ScreenR *result)
     }
     if (result->advice_screen != -1) {
         ScreenStartup *startup;
-        WorldScreenNode *node;
+        ListNode *node;
         WorldScreen *screen;
 
         startup = 0;
         for (node = g_world_screens; node != 0; node = node->next) {
-            screen = node->data;
+            screen = (WorldScreen *)node->data;
             if (result->advice_screen == screen->screen) {
                 startup = &screen->startup;
                 break;
@@ -811,13 +811,13 @@ int result_screen(CTX *ctx, ScreenR *result)
     }
     if (result->changed_screen != -1) {
         ScreenStartup *found;
-        WorldScreenNode *node;
+        ListNode *node;
         WorldScreen *screen;
         ScreenStartup startup;
 
         found = 0;
         for (node = g_world_screens; node != 0; node = node->next) {
-            screen = node->data;
+            screen = (WorldScreen *)node->data;
             if (result->changed_screen == screen->screen) {
                 found = &screen->startup;
                 break;
@@ -1137,13 +1137,13 @@ int result_encounter(CTX *ctx, Result *result)
 
 /** @brief Frees a list of entries: each entry's results, its condition, then the entries.
  *  @note [asm] DOS 0xa50f3. */
-void result_free_entry_list(void *entries)
+void result_free_entry_list(ListNode *entries)
 {
     ListNode *node;
 
     if (entries != 0) {
-        for (node = (ListNode *)entries; node != 0; node = node->next) {
-            MajorOrd *entry = (MajorOrd *)node->data;
+        for (node = entries; node != 0; node = node->next) {
+            MajorOrd *entry = (MajorOrd *)(WorldScreen *)node->data;
 
             if (entry->results != 0) {
                 lists_free(entry->results, (ListRelease)mem_free);
@@ -1375,7 +1375,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
 {
     Object *target;
     Object *who;
-    void *crew;
+    ListNode *crew;
     int i;
     unsigned status;
 
@@ -1593,8 +1593,8 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             if (crew == 0) {
                 crew = object_who_can(OBJ_ACTIVE);
             }
-            for (node = (ListNode *)crew; node != 0; node = node->next) {
-                member = (Object *)node->data;
+            for (node = crew; node != 0; node = node->next) {
+                member = (Object *)(WorldScreen *)node->data;
                 if (member->screen == g_vmstate->screen) {
                     if (check->x == member->x && check->y == member->y) {
                         status |= FAIL_POSITION;

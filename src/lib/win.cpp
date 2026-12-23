@@ -64,7 +64,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
-extern char *g_text_object_struct;  /**< DOS 0x103b4c */
+extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 /** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
 extern int g_mono_menu_in;  /**< DOS 0x20fc6c */
@@ -2474,7 +2474,7 @@ void debug_load_object(void)
   if (mono_prompt("Object file?",0,text,0x17) != 0) {
     object = object_load(crt_atoi(text));
   }
-  mono_window_from_template((MonoTemplate *)&g_text_object_struct,(char *)object);
+  mono_window_from_template(g_text_object_struct,(char *)object);
   return;
 }
 

@@ -257,17 +257,17 @@ void lists_compact_pools()
 
 /** @brief Prepends a node and returns the new head.
  *  @note [dec] DOS 0x2b4c5, Mac 0x1897e8. */
-ListNode *lists_push_front(void *head, void *data)
+ListNode *lists_push_front(ListNode *head, void *data)
 {
     ListNode *node = lists_alloc_node();
     node->data = data;
-    node->next = (ListNode *)head;
+    node->next = head;
     return node;
 }
 
 /** @brief Appends a new node and returns the head.
  *  @note [asm] DOS 0x2b4fa, Mac 0x189830. */
-ListNode *lists_append(void *head, void *data)
+ListNode *lists_append(ListNode *head, void *data)
 {
     ListNode *node;
     ListNode *tail;
@@ -279,11 +279,11 @@ ListNode *lists_append(void *head, void *data)
         head = node;
     }
     else {
-        for (tail = (ListNode *)head; tail->next != 0; tail = tail->next)
+        for (tail = head; tail->next != 0; tail = tail->next)
             ;
         tail->next = node;
     }
-    return (ListNode *)head;
+    return head;
 }
 
 /** @brief Allocates a list node, links it immediately after @p after, and returns @p after.
@@ -301,29 +301,29 @@ ListNode *lists_insert_after(ListNode *after, void *data)
 
 /** @brief Concatenates two chains and returns the resulting head.
  *  @note [dec] DOS 0x2b5a2, Mac 0x1898b4. */
-ListNode *lists_concat(void *first, void *second)
+ListNode *lists_concat(ListNode *first, ListNode *second)
 {
     ListNode *tail;
     if (first == 0)
-        return (ListNode *)second;
+        return second;
     if (second == 0)
-        return (ListNode *)first;
-    for (tail = (ListNode *)first; tail->next != 0; tail = tail->next)
+        return first;
+    for (tail = first; tail->next != 0; tail = tail->next)
         ;
-    tail->next = (ListNode *)second;
-    return (ListNode *)first;
+    tail->next = second;
+    return first;
 }
 
 /** @brief Releases every node of a chain, passing each payload to @p release first when it is given.
  *  @note [asm] DOS 0x2b5fd, Mac 0x1898f8. */
-void lists_free(void *head, ListRelease release)
+void lists_free(ListNode *head, ListRelease release)
 {
     ListNode *node;
     ListNode *next;
 
     if (head != 0) {
-        node = (ListNode *)head;
-        next = ((ListNode *)head)->next;
+        node = head;
+        next = head->next;
         while (next != 0) {
             if (release != 0)
                 release(node->data);
@@ -341,12 +341,12 @@ void lists_free(void *head, ListRelease release)
 
 /** @brief Returns the node at the given zero-based index, or 0 when the chain is shorter.
  *  @note [asm] DOS 0x2b68e, Mac 0x1899b0. */
-ListNode *lists_nth(void *head, int index)
+ListNode *lists_nth(ListNode *head, int index)
 {
     int step;
     ListNode *node;
 
-    node = (ListNode *)head;
+    node = head;
     for (step = 0; step < index && node != 0; step++)
         node = node->next;
     return node;
@@ -354,26 +354,26 @@ ListNode *lists_nth(void *head, int index)
 
 /** @brief Counts the nodes in a chain.
  *  @note [asm] DOS 0x2b6da, Mac 0x1899ec. */
-int lists_count(void *head)
+int lists_count(ListNode *head)
 {
     ListNode *node;
     int count;
 
     count = 0;
-    for (node = (ListNode *)head; node != 0; count++, node = node->next)
+    for (node = head; node != 0; count++, node = node->next)
         ;
     return count;
 }
 
 /** @brief Returns the index of a payload or -1 if it is absent.
  *  @note [asm] DOS 0x2b71a, Mac 0x189a20. */
-int lists_index_of(void *head, void *data)
+int lists_index_of(ListNode *head, void *data)
 {
     ListNode *node;
     int index;
 
     index = 0;
-    for (node = (ListNode *)head; node != 0; index++, node = node->next) {
+    for (node = head; node != 0; index++, node = node->next) {
         if (node->data == data)
             return index;
     }
@@ -382,36 +382,36 @@ int lists_index_of(void *head, void *data)
 
 /** @brief Removes the first node containing the given payload and returns the head.
  *  @note [dec] DOS 0x2b76f, Mac 0x189a68. The payload remains owned by the caller. */
-ListNode *lists_remove(void *head, void *data)
+ListNode *lists_remove(ListNode *head, void *data)
 {
     ListNode *prev;
     ListNode *node;
     if (head == 0)
         return 0;
     prev = 0;
-    node = (ListNode *)head;
+    node = head;
     while (node != 0 && node->data != data) {
         prev = node;
         node = node->next;
     }
     if (node == 0)
-        return (ListNode *)head;
+        return head;
     if (prev == 0)
-        head = ((ListNode *)head)->next;
+        head = head->next;
     else
         prev->next = node->next;
     node->next = 0;
     lists_free_node(node);
-    return (ListNode *)head;
+    return head;
 }
 
 /** @brief Returns the first node containing the given payload.
  *  @note [asm] DOS 0x2b80e, Mac 0x189b20. */
-ListNode *lists_find_node(void *head, void *data)
+ListNode *lists_find_node(ListNode *head, void *data)
 {
     ListNode *node;
 
-    for (node = (ListNode *)head; node != 0; node = node->next) {
+    for (node = head; node != 0; node = node->next) {
         if (node->data == data)
             return node;
     }

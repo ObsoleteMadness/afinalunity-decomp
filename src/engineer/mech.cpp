@@ -28,6 +28,7 @@
 #include "engineering_env.h"
 #include "space_env.h"
 #include "cues.h"
+#include "mouse_state.h"
 extern EngEnv *g_engineering_env;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
@@ -70,25 +71,25 @@ extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 extern int g_last_difficulty_mech;  /**< DOS 0x161360 */
 
 /** Static panel definition table stored at engineering env +0xc8. [dec] (DOS 0x162144) */
-extern byte g_engineering_mode_switches;  /**< DOS 0x162144 */
+extern PanelToggle g_engineering_mode_switches[];  /**< DOS 0x162144 */
 
 /** Static panel definition table stored at engineering env +0xc4. [dec] (DOS 0x162084) */
-extern byte g_engineering_image_buttons;  /**< DOS 0x162084 */
+extern PanelButton g_engineering_image_buttons[];  /**< DOS 0x162084 */
 
 /** Static panel definition table stored at engineering env +0xbc. [dec] (DOS 0x1621ac) */
-extern byte g_engineering_rect_controls;  /**< DOS 0x1621ac */
+extern PanelLabel g_engineering_rect_controls[];  /**< DOS 0x1621ac */
 
 /** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
 extern Gauge g_unit_gauges[];  /**< DOS 0x161364 */
 
 /** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
-extern byte g_engineering_hotspots;  /**< DOS 0x1628f4 */
+extern ShortRect g_engineering_hotspots[];  /**< DOS 0x1628f4 */
 
 /** Static panel definition table stored at engineering env +0xb4. [dec] (DOS 0x1627b4) */
-extern byte g_engineering_panel_buttons;  /**< DOS 0x1627b4 */
+extern PanelLamp g_engineering_panel_buttons[];  /**< DOS 0x1627b4 */
 
 /** Static panel definition table stored at engineering env +0xb0. [dec] (DOS 0x162648) */
-extern byte g_engineering_labels;  /**< DOS 0x162648 */
+extern PanelImage g_engineering_labels[];  /**< DOS 0x162648 */
 
 
 
@@ -298,7 +299,7 @@ uint mech_run_engineering_panels(void)
   Gauge *gauge;
   unsigned int panel_index;
   unsigned int previous_panel;
-  int *key_event;
+  KeyState *key_event;
   int redraw_tick;
   unsigned int item_index;
   int simulation_tick;
@@ -397,8 +398,8 @@ uint mech_run_engineering_panels(void)
       }
       needs_redraw = 0;
       mouse_poll(&g_engineering_env->mouse);
-      key_event = (int *)key_read_struct();
-      if (*key_event == 0x1b) {
+      key_event = key_read_struct();
+      if (key_event->shift == 0x1b) {
         exit_esc_menu();
         screen_update_frame();
         panel_done = '\x01';
@@ -721,13 +722,13 @@ bool mech_build_controls(void)
   if (g_engineering_env->images == 0) {
     FATAL_ERROR("Could not load bitmaps in CycleEngEnv()!", "..\\engineer\\mech.cpp", 0x44e);
   }
-  g_engineering_env->delegate_switch = (PanelToggle *)&g_engineering_mode_switches;
-  g_engineering_env->buttons = (PanelButton *)&g_engineering_image_buttons;
-  g_engineering_env->labels = (PanelLabel *)&g_engineering_rect_controls;
+  g_engineering_env->delegate_switch = g_engineering_mode_switches;
+  g_engineering_env->buttons = g_engineering_image_buttons;
+  g_engineering_env->labels = g_engineering_rect_controls;
   g_engineering_env->gauges = g_unit_gauges;
-  g_engineering_env->frames = (ShortRect *)&g_engineering_hotspots;
-  g_engineering_env->tabs = (PanelLamp *)&g_engineering_panel_buttons;
-  g_engineering_env->pictures = (PanelImage *)&g_engineering_labels;
+  g_engineering_env->frames = g_engineering_hotspots;
+  g_engineering_env->tabs = g_engineering_panel_buttons;
+  g_engineering_env->pictures = g_engineering_labels;
   g_engineering_env->panels[0].count = 0x36;
   g_engineering_env->panels[1].count = 0x34;
   g_engineering_env->panels[2].count = 0x30;

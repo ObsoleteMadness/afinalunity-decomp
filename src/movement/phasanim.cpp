@@ -127,12 +127,12 @@ void PhaserBeam::load_impact_images()
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   this->impact_image_count = images->count();
-  this->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(this->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
+  this->impact_images = (void **)util_alloc_zeroed_array(size_t(this->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (this->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
   for (i = 0; i < this->impact_image_count; i++) {
-    this->impact_images[i] = (ListNode *)images->entry(i);
+    this->impact_images[i] = images->entry(i);
   }
   this->image_initialized = 1;
 }

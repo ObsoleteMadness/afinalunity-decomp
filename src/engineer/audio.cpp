@@ -24,12 +24,6 @@
 #include "draft_compat.h"
 #include "cues.h"
 
-struct AudioListNode {
-  void *data;
-  AudioListNode *prev;
-  AudioListNode *next;
-};
-
 struct DelayedAudioCue {
   int play_time;
   int cue_id;
@@ -54,7 +48,7 @@ struct AudioCueDef {
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled. DOS 0x189558 (g_sound_enabled). */
 extern byte g_sound_enabled;  /**< DOS 0x189558 */
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. DOS 0x210d4c (g_delayed_cues). */
-extern AudioListNode *g_delayed_cues;  /**< DOS 0x210d4c */
+extern ListNode *g_delayed_cues;  /**< DOS 0x210d4c */
 /** Total cues sitting in the per-channel "chain" queues; 0 lets the per-frame update skip them. DOS 0x210d50 (g_queued_cue_count). */
 extern int g_queued_cue_count;  /**< DOS 0x210d50 */
 /** Index (0..2) of the channel whose speech new queued cues chain onto; <0 or >=3 = none. DOS 0x164be0 (g_last_unit_audio_slot). */
@@ -97,7 +91,7 @@ void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags)
       cue->cue_id = cue_id;
       cue->play_time = delay_ticks + g_game_clock;
       cue->flags = flags;
-      g_delayed_cues = (AudioListNode *)lists_append(g_delayed_cues, cue);
+      g_delayed_cues = lists_append(g_delayed_cues, cue);
     }
   }
 }
@@ -141,7 +135,7 @@ void audio_speaker_stop(int speaker_id)
 void audio_delayed_cues_poll(void)
 {
   DelayedAudioCue *cue;
-  AudioListNode *node;
+  ListNode *node;
 
   for (node = g_delayed_cues; node != 0; node = node->next) {
   retry:
@@ -149,7 +143,7 @@ void audio_delayed_cues_poll(void)
     if (cue->play_time < g_game_clock) {
       sound_cue_play(cue->cue_id, cue->flags);
       node = node->next;
-      g_delayed_cues = (AudioListNode *)lists_remove(g_delayed_cues, cue);
+      g_delayed_cues = lists_remove(g_delayed_cues, cue);
       mem_free(cue, "..\\engineer\\audio.cpp", 0x31a);
       if (node != 0) goto retry;
       break;
@@ -174,7 +168,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
         cue->flags = flags;
         cue->cue_id = cue_id;
         cue->expire_time = g_game_clock + SECONDS(5);
-        g_unit_audio_slots[g_last_unit_audio_slot].queue = (AudioListNode *)lists_append(g_unit_audio_slots[g_last_unit_audio_slot].queue, cue);
+        g_unit_audio_slots[g_last_unit_audio_slot].queue = lists_append(g_unit_audio_slots[g_last_unit_audio_slot].queue, cue);
       }
     }
   }
@@ -202,7 +196,7 @@ void audio_channels_advance(void)
       g_unit_audio_slots[ch].state = -1;
       if (g_unit_audio_slots[ch].queue != 0) {
         cue = (QueuedAudioCue *)g_unit_audio_slots[ch].queue->data;
-        g_unit_audio_slots[ch].queue = (AudioListNode *)lists_remove(g_unit_audio_slots[ch].queue, cue);
+        g_unit_audio_slots[ch].queue = lists_remove(g_unit_audio_slots[ch].queue, cue);
         g_queued_cue_count--;
         def = &g_unit_cues[cue->cue_id];
         speaker_id = g_unit_cues[cue->cue_id].speaker_id;

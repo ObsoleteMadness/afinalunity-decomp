@@ -4,6 +4,7 @@
 #define TREK_DIFF_H
 
 #include "types.h"
+struct ListNode;
 
 enum DiffKind {
     DIFF_CREATED = 1, DIFF_CORE = 2, DIFF_PHASER = 4,
@@ -70,13 +71,7 @@ struct WorldScreen {
     int objects[1];              /**< +0x2c the ids of the screen's objects (count of them) */
 };
 
-struct WorldScreenNode {
-    WorldScreen *data;
-    WorldScreenNode *previous;
-    WorldScreenNode *next;
-};
-
-extern WorldScreenNode *g_world_screens;  /* DOS 0x21154c, Mac TOC reference 0x1000149c. */
+extern ListNode *g_world_screens;  /* DOS 0x21154c, Mac TOC reference 0x1000149c. */
 
 void diff_record_startup(ScreenStartup *startup);
 void diff_apply_startup(ScreenStartup *startup);

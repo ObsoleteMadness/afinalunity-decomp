@@ -48,12 +48,6 @@ struct Walker {
   char reserved_40[0xa8];
   Sprite *sprite;              /**< +0xe8 */
 };
-struct WalkerNode {
-  Walker *walker;
-  int reserved_04;
-  WalkerNode *next;        /**< +0x08 */
-};
-
 
 /** A cursor image header: size, hotspot and the pixel buffer (12 bytes, copied whole). */
 struct CursorImage {
@@ -419,22 +413,22 @@ void awaycurs_load_cursors(void)
   int slot;
   int size;
   void *words;
-  ListNode *file;
-  ListNode *picture;
+  char *file;
+  char *picture;
   
   g_cursor_bitmaps = mem_alloc((CURSOR_COUNT * CURSOR_PIXELS + WAIT_CURSOR_COUNT * WAIT_CURSOR_PIXELS) * sizeof(short),"cursor","..\\objects\\awaycurs.cpp",0x80);
   if (g_cursor_bitmaps != 0) {
     words = g_cursor_bitmaps;
-    file = (ListNode *)resmgr_load("cursor.dat",&size);
+    file = (char *)resmgr_load("cursor.dat",&size);
     picture = file;
     for (slot = 0; slot < CURSOR_COUNT; slot++) {
       g_cursor_images[slot].pixels = words;
       image_to_masked_words(picture,g_cursor_images[slot].pixels);
-      picture = (ListNode *)((char *)picture + 2 * sizeof(short) + CURSOR_PIXELS);
+      picture = picture + 2 * sizeof(short) + CURSOR_PIXELS;
       words = (void *)((int)words + CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
-    file = (ListNode *)resmgr_load("waitcurs.dat",&size);
+    file = (char *)resmgr_load("waitcurs.dat",&size);
     picture = file;
     for (slot = 0; slot < WAIT_CURSOR_COUNT; slot++) {
       g_cursor_idle_images[slot].pixels = words;
@@ -443,7 +437,7 @@ void awaycurs_load_cursors(void)
       g_cursor_idle_images[slot].hot_x = 0x10;
       g_cursor_idle_images[slot].hot_y = 0x10;
       image_to_masked_words(picture,g_cursor_idle_images[slot].pixels);
-      picture = (ListNode *)((char *)picture + 2 * sizeof(short) + WAIT_CURSOR_PIXELS);
+      picture = picture + 2 * sizeof(short) + WAIT_CURSOR_PIXELS;
       words = (void *)((int)words + WAIT_CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
@@ -560,7 +554,7 @@ extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cur
 void awaycurs_install_cursor(Sprite *sprite,int locked_item)
 
 {
-  ListNode *self;
+  void *picture;
   int hot_y;
   int hot_x;
   ScreenPoint *hot_spot;
@@ -609,12 +603,12 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    self = (ListNode *)util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
-    image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,self);
-    image_to_masked_words(self,g_cursor_installed);
+    picture = util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
+    image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,picture);
+    image_to_masked_words(picture,g_cursor_installed);
     awaycurs_set_cursor(&g_cursor_cur);
     g_cursor_saved = g_cursor_cur;
-    util_free(self);
+    util_free(picture);
   }
   else {
     if (g_cursor_arrow.pixels == 0) {
@@ -861,13 +855,13 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
   int from_y;
   int added;
   signed char *flag;
-  WalkerNode *node;
-  WalkerNode *more;
-  WalkerNode *obstacles;
+  ListNode *node;
+  ListNode *more;
+  ListNode *obstacles;
 
   added = 0;
-  node = (WalkerNode *)g_vmstate->awayTeam;
-  more = (WalkerNode *)g_vmstate->lists[L_SCALED];
+  node = g_vmstate->awayTeam;
+  more = g_vmstate->lists[L_SCALED];
   obstacles = 0;
   while (1) {
     if (node == 0) {
@@ -876,7 +870,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
       more = 0;
     }
     else {
-      obstacles = (WalkerNode *)lists_push_front(obstacles,node->walker);
+      obstacles = lists_push_front(obstacles,node->data);
       node = node->next;
     }
   }
@@ -886,7 +880,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
     from_x = path[*count - 1].x;
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
-      walker = node->walker;
+      walker = (Walker *)node->data;
       if (walker->id == walker_id || walker->sprite->has_path() != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;
@@ -936,7 +930,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
       }
     }
     if (best_distance != 999999999) {
-      obstacles = (WalkerNode *)lists_remove(obstacles,nearest);
+      obstacles = lists_remove(obstacles,nearest);
       if (path[*count - 1].x != best_x || path[*count - 1].y != best_y) {
         path[*count].region = (signed char)best_depth;
         *depth = best_depth;

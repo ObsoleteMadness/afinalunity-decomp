@@ -46,7 +46,8 @@
 #include "mouse_poll.h"
 #include "newwins.h"
 #include "resmgr.h"
-extern byte g_managed_windows;  /**< DOS 0x18a644 */
+#include "mouse_state.h"
+extern int g_managed_windows[];  /**< DOS 0x18a644 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -67,7 +68,7 @@ extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern byte g_cd_path;  /**< DOS 0x1895f0 */
+extern char g_cd_path[];  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
@@ -103,7 +104,7 @@ extern int g_dialog_done;  /**< DOS 0x18aae4 */
 extern int g_dialog_mouse;  /**< DOS 0x18aac0 */
 
 /** Theme record used for popup menus. [inf] (DOS 0x102f34) */
-extern byte g_popup_theme;  /**< DOS 0x102f34 */
+extern WindowBorderTheme g_popup_theme[];  /**< DOS 0x102f34 */
 
 /** Selected index A, 0xffffffff = none. [inf] (DOS 0x18aacc) */
 extern int g_popup_unused_selection_1;  /**< DOS 0x18aacc */
@@ -727,7 +728,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if ((&g_main_window)->flags & WIN_SORT) {
-    newwins_sort((int *)&g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
+    newwins_sort(g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
     g_main_window_flags &= 0xbf;
   }
 
@@ -1050,16 +1051,16 @@ after_right_button:
     if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
-    int *key_event = (int *)key_read_struct();
-    if (key_event[2] == 0x3b00) {
+    KeyState *key_event = key_read_struct();
+    if (key_event->scan == 0x3b00) {
     }
-    if (*key_event > 0 || key_event[2] != 0) {
-      if ((g_window_last_key != *key_event) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
+    if (key_event->shift > 0 || key_event->scan != 0) {
+      if ((g_window_last_key != key_event->shift) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
         result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,3);
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
-        if (*key_event == 0xd) {
+        if (key_event->shift == 0xd) {
           MousePollState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
@@ -1291,7 +1292,7 @@ FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style
   this->overhang.bottom = top;
   this->theme = (WindowBorderTheme *)style;
   this->set_layer(0xfffff830);
-  *((char *)this + 0x15) |= 0x28;
+  this->flags |= 0x2800;
   this->opened = g_game_clock;
 }
 
@@ -1550,7 +1551,7 @@ int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event
 /** Create the popup, register its row and backdrop events, and fit it on screen.
  *  @note DOS VA 0x1da38, 1174 bytes. */
 PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_count)
-    : FramedWindow(&g_main_window, left, top, &g_popup_theme)
+    : FramedWindow(&g_main_window, left, top, g_popup_theme)
 {  WinHandler handler;
   NewwinsWindow *box;
   FramedWindow *frame;
@@ -1571,7 +1572,7 @@ PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_
   this->rows = (PopupMenuRow *)util_alloc_zeroed_array(size_t(row_count * sizeof(PopupMenuRow)), "..\\lib\\newwins.cpp", 0x6a3);
   memcpy(this->rows, rows, row_count * sizeof(PopupMenuRow));
   this->row_count = row_count;
-  theme = (WindowBorderTheme *)&g_popup_theme;
+  theme = g_popup_theme;
   height = 0;
   width = 0;
   for (index = 0; index < row_count; ++index) {
@@ -2716,7 +2717,7 @@ void newwins_register_resource(char *name)
   char path[256];
 
   if (name != 0) {
-    crt_sprintf(path, "%s%s", &g_cd_path, name);
+    crt_sprintf(path, "%s%s", g_cd_path, name);
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;
@@ -2724,6 +2725,6 @@ void newwins_register_resource(char *name)
   }
   else {
     zip_open(&g_resource_zip, 0, 0);
-    newwins_register_directory((char *)&g_install_path, 0x40);
+    newwins_register_directory(g_install_path, 0x40);
   }
 }

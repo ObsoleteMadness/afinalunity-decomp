@@ -254,7 +254,7 @@ void trigger_load_dat()
             offset += 0x1c;
             break;
         }
-        g_triggers = (ListNode *)lists_append(g_triggers, trigger);
+        g_triggers = lists_append(g_triggers, trigger);
     } while (offset < length);
 }
 
@@ -372,7 +372,7 @@ void trigger_load_saved(FILE *file)
         }
         cursor = (char *)trigger + size;
         trace("Read dynamic trigger\n");
-        g_triggers = (ListNode *)lists_append(g_triggers, copy);
+        g_triggers = lists_append(g_triggers, copy);
     } while (cursor < end);
     EXPECT_CHUNK(TAIL_CHUNK, "Tail chunk of trigger data not found.\n", 0x221);
     mem_free(buffer, "..\\newobj\\trigger.cpp", 0x225);
@@ -492,7 +492,7 @@ Trigger *trigger_create_dynamic(int kind, int payload)
     }
     if (trigger) {
         trigger->payload = payload;
-        g_triggers = (ListNode *)lists_append(g_triggers, trigger);
+        g_triggers = lists_append(g_triggers, trigger);
     }
     return trigger;
 }

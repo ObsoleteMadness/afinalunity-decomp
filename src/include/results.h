@@ -10,6 +10,7 @@
 #include "result_status.h"
 #include "types.h"
 #include "diff.h"
+struct ListNode;
 
 /** The 0x14 bytes every loaded condition and result starts with. */
 struct Result {
@@ -214,7 +215,7 @@ struct ChoiceR : Result {
     char question[100];          /**< +0x18 */
     char choice[2][16];          /**< +0x7c */
     int target;                  /**< +0x9c */
-    void *branches[2];           /**< +0xa0 the result lists of the two answers */
+    ListNode *branches[2];           /**< +0xa0 the result lists of the two answers */
     byte reserved_a8[4];
 };
 
@@ -244,7 +245,7 @@ struct Desc {
 class MajorOrd {
 public:
     Cond *condition;             /**< +0x00 */
-    void *results;               /**< +0x04 list of Result*, sorted by Result::counter4 */
+    ListNode *results;               /**< +0x04 list of Result*, sorted by Result::counter4 */
     byte reserved_08[4];
     int id;                      /**< +0x0c the entry an ALTER result's entry change names */
     byte reserved_10[8];

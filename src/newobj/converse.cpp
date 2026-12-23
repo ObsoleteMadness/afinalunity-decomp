@@ -36,7 +36,7 @@ void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< D
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void mem_free(void *ptr, char *file, int line);              /**< DOS 0x27714 */
 void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
-void *loader_read_entry_list(char **cursor);
+ListNode *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
 unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
 class NewwinsWindow;

@@ -1668,13 +1668,13 @@ void transprm_sprite_obj(void)
   Object *crew;
   int *phaser_map;
   int hide_phaser;
-  ListNode *obj_handle;
+  Object *communicator;
 
   g_transporter_src_list = g_vmstate->lists[L_SHIP_INVENTORY];
   g_transporter_src_count = 0;
-  obj_handle = (ListNode *)object_find(OBJECT_COMMUNICATOR);
-  if (lists_find_node(g_transporter_src_list, obj_handle) != 0) {
-    g_transporter_src_list = lists_remove(g_transporter_src_list, obj_handle);
+  communicator = object_find(OBJECT_COMMUNICATOR);
+  if (lists_find_node(g_transporter_src_list, communicator) != 0) {
+    g_transporter_src_list = lists_remove(g_transporter_src_list, communicator);
   }
   hide_phaser = 1;
   phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
@@ -1688,7 +1688,7 @@ void transprm_sprite_obj(void)
     mem_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
   if (hide_phaser) {
-    ListNode *phaser = (ListNode *)object_find(OBJECT_PHASER);
+    Object *phaser = object_find(OBJECT_PHASER);
     if (lists_find_node(g_transporter_src_list, phaser) != 0) {
       g_transporter_src_list = lists_remove(g_transporter_src_list, phaser);
     }

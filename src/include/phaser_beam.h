@@ -23,7 +23,7 @@ struct PhaserBeam {
   short sample_count;             /**< +0x0e points on the line less one: 8 to 0x40 by length */
   char image_initialized;         /**< +0x10 */
   char pad_11[3];
-  ListNode **impact_images;
+  void **impact_images;
   short impact_image_count;
   bool active;
   unsigned char reserved_1b;

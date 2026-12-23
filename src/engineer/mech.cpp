@@ -727,7 +727,7 @@ bool mech_build_controls(void)
   g_engineering_env->pictures[7].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_BELOW];
   g_engineering_env->pictures[8].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_TOP];
   g_engineering_env->pictures[9].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_BELOW];
-  g_engineering_env->pictures[10].image = g_engineering_env->images[ENG_ART_POWER_CELLS];
+  g_engineering_env->pictures[10].image = g_engineering_env->images[ENG_ART_FUSION_REACTORS];
   g_engineering_env->pictures[11].image = g_engineering_env->images[ENG_ART_WARP_CORE];
   g_engineering_env->pictures[12].image = g_engineering_env->images[ENG_ART_UNIT_TABLE];
   for (i = 0; i < GAUGE_COUNT; i++) {

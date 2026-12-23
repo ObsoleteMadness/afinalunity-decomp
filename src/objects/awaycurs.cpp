@@ -90,8 +90,9 @@ extern CursorImage g_cursor_idle_images[15];  /**< DOS 0x20fde8 */
 /** The plain pointer, as it was before the first cursor was set. [inf] (DOS 0x20feb0) */
 extern CursorImage g_cursor_arrow;  /**< DOS 0x20feb0 */
 
-/** Non-zero when a cursor is installed. [inf] (DOS 0x20fec4) */
-extern void *g_cursor_installed;  /**< DOS 0x20fec4 */
+
+extern CursorImage g_cursor_cur;  /**< DOS 0x20febc: the cursor being installed */
+extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cursor */
 
 /** Cursor lock; -1 = unlocked. [inf] (DOS 0x1597cc) */
 extern int g_away_locked_cursor;  /**< DOS 0x1597cc */
@@ -111,8 +112,6 @@ extern CursorImage g_cursor_stack[20];  /**< DOS 0x20fed8 */
 /** Non-zero when the cursor is hidden. [inf] (DOS 0x20fea8) */
 extern byte g_cursor_hidden;  /**< DOS 0x20fea8 */
 
-/** Cleared by awaycurs_install_cursor. [inf] (DOS 0x20fed0) */
-extern int g_cursor_pending;  /**< DOS 0x20fed0 */
 
 /** The cursor that the wait cursor replaced. [inf] (DOS 0x20fdd8) */
 extern CursorImage g_cursor_idle_anim;  /**< DOS 0x20fdd8 */
@@ -460,9 +459,9 @@ void awaycurs_free_cursors(void)
   if (g_cursor_bitmaps != 0) {
     mem_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
     g_cursor_bitmaps = 0;
-    if (g_cursor_installed != 0) {
-      mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
-      g_cursor_installed = 0;
+    if (g_cursor_cur.pixels != 0) {
+      mem_free(g_cursor_cur.pixels,"..\\objects\\awaycurs.cpp",0xb3);
+      g_cursor_cur.pixels = 0;
     }
     awaycurs_set_cursor(&g_cursor_arrow);
   }
@@ -547,9 +546,7 @@ int awaycurs_cursor_stack(int push)
 }
 
 /** the cursor being installed. (DOS 0x20febc) */
-extern CursorImage g_cursor_cur;  /**< DOS 0x20febc: the cursor being installed */
 /** copy of the installed cursor. (DOS 0x20fec8) */
-extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cursor */
 
 /** @brief Build and install the away-team cursor from sprite sprite (0 restores the default arrow).
  *  @note DOS VA 0x3d89d [asm]. */
@@ -563,14 +560,14 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
   char *pixels;
   int i;
 
-  if (g_cursor_installed != 0) {
+  if (g_cursor_cur.pixels != 0) {
     for (i = 0; i < g_cursor_depth; i = i + 1) {
-      if (g_cursor_stack[i].pixels == g_cursor_installed) {
+      if (g_cursor_stack[i].pixels == g_cursor_cur.pixels) {
         g_cursor_stack[i].pixels = 0;
       }
     }
-    mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
-    g_cursor_installed = 0;
+    mem_free(g_cursor_cur.pixels,"..\\objects\\awaycurs.cpp",0x12e);
+    g_cursor_cur.pixels = 0;
   }
   g_away_locked_cursor = locked_item;
   if (sprite != 0) {
@@ -597,8 +594,8 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
       hot_y = sprite->get_height() / 2;
     }
     g_cursor_cur.hot_y = hot_y;
-    g_cursor_installed = mem_alloc(g_cursor_cur.w * g_cursor_cur.h * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
-    if (g_cursor_installed == 0) {
+    g_cursor_cur.pixels = mem_alloc(g_cursor_cur.w * g_cursor_cur.h * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    if (g_cursor_cur.pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     pixels = sprite->get_pixels();
@@ -607,7 +604,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     }
     picture = util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,picture);
-    image_to_masked_words(picture,g_cursor_installed);
+    image_to_masked_words(picture,g_cursor_cur.pixels);
     awaycurs_set_cursor(&g_cursor_cur);
     g_cursor_saved = g_cursor_cur;
     util_free(picture);
@@ -616,7 +613,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     if (g_cursor_arrow.pixels == 0) {
       awaycurs_save_cursor(&g_cursor_arrow);
     }
-    g_cursor_pending = 0;
+    g_cursor_saved.pixels = 0;
     awaycurs_set_cursor(&g_cursor_arrow);
   }
 }

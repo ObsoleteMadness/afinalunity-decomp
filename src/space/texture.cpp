@@ -99,8 +99,6 @@ extern int g_tex_power_percent;  /**< DOS 0x167ae0 */
 /** Flag cleared when flash A ends. [inf] (DOS 0x167ae4) */
 extern byte g_grid_static_on;  /**< DOS 0x167ae4 */
 
-/** Spacing of the tactical grid lines. [inf] (DOS 0x167aec) */
-extern int g_tactical_grid_spacing;  /**< DOS 0x167aec */
 
 /** Double scale of the camera X delta in the tactical grid. [inf] (DOS 0xfc1c4) */
 extern double g_grid_scale_x;  /**< DOS 0xfc1c4 */
@@ -114,8 +112,6 @@ extern int g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
 /** Flag tested by texture_grid_plot_ships. [inf] (DOS 0x167ae5) */
 extern byte g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
 
-/** Ship list passed to screen_draw_vline when drawing ship icons. [inf] (DOS 0x167b04) */
-extern int g_tex_ship_list;  /**< DOS 0x167b04 */
 
 /** Double lower speed threshold in texture_avoid_collision. [inf] (DOS 0xfc204) */
 extern double g_collision_speed_low;  /**< DOS 0xfc204 */
@@ -635,6 +631,19 @@ extern int g_grid_pixel_y;  /**< DOS 0x211290 */
 /** Global grid pixel depth. [inf] (DOS 0x211294) */
 extern int g_grid_pixel_depth;  /**< DOS 0x211294 */
 
+/** The tactical grid's layout. */
+struct TacticalGridView {
+  int size;                /**< world size shown; half of it each way */
+  int detail;              /**< +4: grid detail, 4 (zoomed out) to 0x40 (zoomed in) */
+  float scale_x;           /**< +8: world units per pixel across */
+  float scale_depth;       /**< +0xc: per pixel for depth */
+  float scale_height;      /**< +0x10 */
+  float scale_height2;     /**< +0x14 */
+  float zoom;              /**< +0x18: the last zoom factor (2 out, 0.5 in) */
+  int icon_size;           /**< +0x1c: half the ship marker size */
+};
+extern TacticalGridView g_grid_view;   /**< DOS 0x167ae8 */
+
 /** Ship position, grid spacing, and projection scratch for rendering the grid. */
 struct TacticalGridFrame {
   Vec3f position;
@@ -661,7 +670,7 @@ void texture_draw_tactical_grid(void *view, int scene)
     frame.line_count++;
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
-  frame.spacing = g_tactical_grid_spacing;
+  frame.spacing = g_grid_view.detail;
   frame.cell_count = 0xc1 / frame.spacing;
   memcpy(&frame.position, g_combat_state->player->position, sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
@@ -730,19 +739,7 @@ void texture_draw_tactical_grid(void *view, int scene)
   }
 }
 
-/** The tactical grid's layout. */
-struct TacticalGridView {
-  int size;                /**< world size shown; half of it each way */
-  int detail;              /**< +4: grid detail, 4 (zoomed out) to 0x40 (zoomed in) */
-  float scale_x;           /**< +8: world units per pixel across */
-  float scale_depth;       /**< +0xc: per pixel for depth */
-  float scale_height;      /**< +0x10 */
-  float scale_height2;     /**< +0x14 */
-  float zoom;              /**< +0x18: the last zoom factor (2 out, 0.5 in) */
-  int icon_size;           /**< +0x1c: half the ship marker size */
-};
 
-extern TacticalGridView g_grid_view;   /**< DOS 0x167ae8 */
 extern float g_camera_zoom;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
 
 /** The part of a combat ship that draws it on the tactical grid. */
@@ -847,22 +844,22 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
     if (ships[i]->visible != (signed char)'\0') {
       if ((CombatShip *)ships[i] == g_combat_state->target) {
         if (g_grid_ships_flash_on != (byte)0) {
-          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->color);
-          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
+          screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y, ships[i]->color);
+          cpputils_fill_rect(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
         }
         else {
-          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y,COLOR_GREY_5);
-          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list,COLOR_GREY_5) ;
+          screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y,COLOR_GREY_5);
+          cpputils_fill_rect(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size,COLOR_GREY_5) ;
         }
       }
       else {
-        screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->own_color);
-        screen_draw_vline(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
-        screen_draw_vline(ships[i]->x + g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
-        screen_draw_hline(ships[i]->y - g_tex_ship_list, ships[i]->x - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->color);
-        screen_draw_hline(ships[i]->y + g_tex_ship_list, ships[i]->x - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->color);
+        screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y, ships[i]->own_color);
+        screen_draw_vline(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
+        screen_draw_vline(ships[i]->x + g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
+        screen_draw_hline(ships[i]->y - g_grid_view.icon_size, ships[i]->x - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->color);
+        screen_draw_hline(ships[i]->y + g_grid_view.icon_size, ships[i]->x - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->color);
       }
-      screen_mark_dirty (ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->ground_y);
+      screen_mark_dirty (ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->ground_y);
       ships[i]->drawn = 1;
       texture_draw_tactical_track((CombatShip *)ships[i],ships[i]->trail, ships[i]->color_byte);
       if (ships[i]->next_trail_tick < g_game_clock) {
@@ -889,13 +886,13 @@ void texture_grid_erase_ships(CombatShip **ships, uint count)
   int icon_sz;
   int half_sz;
 
-  icon_sz = g_tex_ship_list;
-  half_sz = g_tex_ship_list >> 1;
+  icon_sz = g_grid_view.icon_size;
+  half_sz = g_grid_view.icon_size >> 1;
   for (idx = 0; idx < count; idx++) {
     if ((signed char)ships[idx]->marker_visible != (signed char)'\0') {
       if ((signed char)ships[idx]->marker_drawn != (signed char)'\0') {
-        screen_draw_vline(ships[idx]->marker_x, ships[idx]->marker_y + g_tex_ship_list, ships[idx]->marker_ground_y, COLOR_GREY_2);
-        cpputils_fill_rect(ships[idx]->marker_x - g_tex_ship_list, ships[idx]->marker_y - g_tex_ship_list, ships[idx]->marker_x + g_tex_ship_list, ships[idx]->marker_y + g_tex_ship_list, COLOR_GREY_2);
+        screen_draw_vline(ships[idx]->marker_x, ships[idx]->marker_y + g_grid_view.icon_size, ships[idx]->marker_ground_y, COLOR_GREY_2);
+        cpputils_fill_rect(ships[idx]->marker_x - g_grid_view.icon_size, ships[idx]->marker_y - g_grid_view.icon_size, ships[idx]->marker_x + g_grid_view.icon_size, ships[idx]->marker_y + g_grid_view.icon_size, COLOR_GREY_2);
       }
       ships[idx]->marker_drawn = 0;
     }
@@ -985,12 +982,12 @@ void texture_grid_erase_ship(CombatShip *ship)
   int icon_sz;
   int half_sz;
 
-  icon_sz = g_tex_ship_list;
-  half_sz = g_tex_ship_list >> 1;
+  icon_sz = g_grid_view.icon_size;
+  half_sz = g_grid_view.icon_size >> 1;
   if ((signed char)ship->marker_visible != (signed char)'\0') {
     if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == SCREEN_TACTICAL) {
-      screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, COLOR_GREY_2);
-      cpputils_fill_rect(ship->marker_x - g_tex_ship_list, ship->marker_y - g_tex_ship_list, ship->marker_x + g_tex_ship_list, ship->marker_y + g_tex_ship_list, COLOR_GREY_2);
+      screen_draw_vline(ship->marker_x, ship->marker_y + g_grid_view.icon_size, ship->marker_ground_y, COLOR_GREY_2);
+      cpputils_fill_rect(ship->marker_x - g_grid_view.icon_size, ship->marker_y - g_grid_view.icon_size, ship->marker_x + g_grid_view.icon_size, ship->marker_y + g_grid_view.icon_size, COLOR_GREY_2);
     }
     ship->marker_drawn = 0;
     screen_mark_dirty(GRID_VIEW);
@@ -1062,15 +1059,6 @@ bool texture_ship_is_cloaked(CombatShip *ship)
   return 1;
 }
 
-/** World extents and axis divisors for the tactical display projection. */
-struct TacticalProjection {
-  int range;
-  int reserved;
-  float x_divisor;
-  float z_divisor;
-  float y_horizontal_divisor;
-  float y_vertical_divisor;
-};
 
 /** Where a ship is and where it is heading (record +300). */
 struct FlightBody {
@@ -1084,12 +1072,8 @@ struct FlightBody {
 /** Absolute value as the original writes it: 0 goes through the negation. */
 #define TACTICAL_ABS(v) (0.0F < (v) ? (v) : -(v))
 
-extern const TacticalProjection tactical_projection; /* DOS 0x167ae8 */
 extern const float tactical_direction_scale;           /* DOS 0xfc1e4 */
 extern const double tactical_minimum_direction;       /* DOS 0xfc1e8 */
-extern float tactical_origin_x;                       /* DOS 0x2110b8 */
-extern float tactical_origin_y;                       /* DOS 0x2110bc */
-extern float tactical_origin_z;                       /* DOS 0x2110c0 */
 void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 
@@ -1113,12 +1097,12 @@ note DOS VA 0x8acd7, 1781 bytes.
 void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char color)
 {
   int *track = ship->marker_points;
-  const TacticalProjection *projection = &tactical_projection;
-  int half_range = projection->range >> 1;
-  float x_divisor = projection->x_divisor;
-  float z_divisor = projection->z_divisor;
-  float y_horizontal_divisor = projection->y_horizontal_divisor;
-  float y_vertical_divisor = projection->y_vertical_divisor;
+  const TacticalGridView *projection = &g_grid_view;
+  int half_range = projection->size >> 1;
+  float x_divisor = projection->scale_x;
+  float z_divisor = projection->scale_depth;
+  float y_horizontal_divisor = projection->scale_height;
+  float y_vertical_divisor = projection->scale_height2;
   int i;
   char *pixel;
   float x;
@@ -1142,9 +1126,9 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
     if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
       continue;
     }
-    x = ((Vec3f *)(int)points)[i].x - tactical_origin_x;
-    y = ((Vec3f *)(int)points)[i].y - tactical_origin_y;
-    z = ((Vec3f *)(int)points)[i].z - tactical_origin_z;
+    x = ((Vec3f *)(int)points)[i].x - g_grid_previous_position.x;
+    y = ((Vec3f *)(int)points)[i].y - g_grid_previous_position.y;
+    z = ((Vec3f *)(int)points)[i].z - g_grid_previous_position.z;
     if (TACTICAL_ABS(z) <= half_range && TACTICAL_ABS(x) <= half_range && TACTICAL_ABS(y) <= half_range) {
       vertical_depth = (half_range + z) / z_divisor;
       horizontal_skew = y / y_horizontal_divisor;
@@ -1152,7 +1136,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
       projected_x = x / x_divisor;
       screen_x = projected_x + horizontal_skew + 0x8d;
       screen_y = 0xf2 - (projected_y + vertical_depth);
-      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && GRID_BOTTOM - g_tex_ship_list * 2 >= screen_y) {
+      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && GRID_BOTTOM - g_grid_view.icon_size * 2 >= screen_y) {
         pixel = (char *)(screen_y * g_screen_width + (int)g_frame_buffer + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
@@ -1165,9 +1149,9 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   body = (FlightBody *)ship->position;
   heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
   vec_from_angles(&offset, heading_length, body->yaw, body->pitch);
-  x = body->x + offset.x - tactical_origin_x;
-  y = body->y + offset.y - tactical_origin_y;
-  z = body->z + offset.z - tactical_origin_z;
+  x = body->x + offset.x - g_grid_previous_position.x;
+  y = body->y + offset.y - g_grid_previous_position.y;
+  z = body->z + offset.z - g_grid_previous_position.z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
@@ -1180,9 +1164,9 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   projected_x = x / x_divisor;
   heading_x = projected_x + horizontal_skew + 0x8d;
   heading_y = 0xf2 - (projected_y + vertical_depth);
-  x = body->x - tactical_origin_x;
-  y = body->y - tactical_origin_y;
-  z = body->z - tactical_origin_z;
+  x = body->x - g_grid_previous_position.x;
+  y = body->y - g_grid_previous_position.y;
+  z = body->z - g_grid_previous_position.z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
@@ -1195,7 +1179,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   projected_x = x / x_divisor;
   screen_x = projected_x + horizontal_skew + 0x8d;
   screen_y = 0xf2 - (projected_y + vertical_depth);
-  if (heading_x < GRID_LEFT || heading_x > GRID_RIGHT || heading_y < GRID_TOP || GRID_BOTTOM - g_tex_ship_list * 2 < heading_y) {
+  if (heading_x < GRID_LEFT || heading_x > GRID_RIGHT || heading_y < GRID_TOP || GRID_BOTTOM - g_grid_view.icon_size * 2 < heading_y) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }

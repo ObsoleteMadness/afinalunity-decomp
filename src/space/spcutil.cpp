@@ -115,8 +115,6 @@ extern float g_combat_leave_distance;  /**< DOS 0xfb7aa */
 /** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
 extern MouseState g_space_mouse;  /**< DOS 0x210dc4 */
 
-/** Cleared once a space-screen click has been handled. [inf] (DOS 0x210dcc) */
-extern int g_space_click_pending;  /**< DOS 0x210dcc */
 
 /** Static panel table stored at space env +0x90. [dec] (DOS 0x166934) */
 extern PanelToggle g_space_panel_lights[];  /**< DOS 0x166934 */
@@ -393,7 +391,7 @@ unsigned char spcutil_handle_input(Panel *list)
           }
         }
         g_space_mouse.double_click_armed = g_space_mouse.double_click = 0;
-        g_space_click_pending = 0;
+        g_space_mouse.last_press_time = 0;
       }
       else {
         mouse_clear_buttons(&g_space_mouse);
@@ -408,7 +406,7 @@ unsigned char spcutil_handle_input(Panel *list)
       }
       if (g_space_mouse.double_click_armed || g_space_mouse.active) {
         g_space_mouse.double_click_armed = g_space_mouse.double_click = 0;
-        g_space_click_pending = 0;
+        g_space_mouse.last_press_time = 0;
       }
     }
   }

@@ -7,6 +7,7 @@
 #include "codes.h"
 #include "types.h"
 #include "newwins.h"
+#include "course_place.h"
 
 /** A position in galaxy units (x, y, z). */
 struct AstroPoint {
@@ -137,15 +138,6 @@ struct AstroBody {
     long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
 };
 
-/** Where the ship is (DOS 0x210340): the place it is at, as the universe code reports it. */
-struct ShipPlace {
-    long reserved_00;
-    short sector;                  /**< +0x04 */
-    short system;                  /**< +0x06 */
-    short planet;                  /**< +0x08 */
-    short kind;                    /**< +0x0a (kind & 0xf0) == 0x40: index is a body, else a station */
-    short index;                   /**< +0x0c */
-};
 
 /** A star system (0x44 bytes; AstroSector::systems).  Its planets are generated on demand (universe_gen_planets). */
 struct AstroSystem {
@@ -248,7 +240,7 @@ struct AstroScreen {
     byte pad_7d[3];
     long selected_sector;          /**< +0x80 */
     /* runtime only */
-    long reserved_84;               /**< +0x84 */
+    AstroScreenSaved *saved;       /**< +0x84 the copy in g_ast_stat, which goes into a saved game */
     long spin_start;               /**< +0x88 (0x2102e0) game time the spin started */
     short spin_azimuth;            /**< +0x8c azimuth when the spin started */
     short spin_azimuth_dir;        /**< +0x8e sign: which way azimuth turns, 0 = not */
@@ -368,7 +360,8 @@ struct AstroStat {
     byte reserved_250;              /**< +0x250 */
     byte flag_251;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
     short reserved_252[5];          /**< +0x252 */
-    /* +0x25c: the astrogation screen's settings (0x84 bytes, copied to 0x210258), the sector table and the body states. */
+    AstroScreenSaved screen;       /**< +0x25c the astrogation screen's settings, copied to g_astro_screen */
+    /* +0x2e0: where each sector's bodies start (513 shorts, g_sector_body_base), +0x6e2: the body states (g_body_states). */
 };
 
 #endif

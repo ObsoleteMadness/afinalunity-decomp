@@ -102,7 +102,7 @@ extern int g_cheat_match_index;  /**< DOS 0x10332c */
 extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
-extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
+extern char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's ship, 0 for none */
 
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
 extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
@@ -180,10 +180,8 @@ extern int g_canvas_width;  /**< DOS 0x2114c4 */
 extern int g_canvas_height;  /**< DOS 0x2114c8 */
 
 /** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
-extern int g_screen_aspect;  /**< DOS 0x2114b0 */
+extern double g_screen_aspect;  /**< DOS 0x2114b0 */
 
-/** High dword (0x3ff00000) of the double scale 1.0. [inf] (DOS 0x2114b4) */
-extern int g_help_view_scale_hi;  /**< DOS 0x2114b4 */
 
 /** Framebuffer address of the help viewport. [inf] (DOS 0x2114ac) */
 extern int g_screen_pixels;  /**< DOS 0x2114ac */
@@ -722,17 +720,17 @@ void help_run_flight_preview(void)
     screen_update_frame();
     audio_update();
     if ((g_cheat_enabled != 0 && g_cheat_match_index != -1) &&
-        ((g_geoload_flag_block >> 0x18) == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
+        (g_cheat_ship_letter == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
       float spawn_position[3];
 
       spawn_position[0] = (int)util_random_below(5000);
       spawn_position[1] = (int)util_random_below(5000);
       spawn_position[2] = (int)util_random_below(5000);
       if (g_cheat_match_index >= 0 && g_cheat_match_index <= 7) {
-        ((char *)&g_geoload_flag_block)[3] = g_cheat_match_index + 'B';
+        g_cheat_ship_letter = g_cheat_match_index + 'B';
       }
       else {
-        ((char *)&g_geoload_flag_block)[3] = 0;
+        g_cheat_ship_letter = 0;
       }
       spawn_index = g_combat_state->ship_count++;
       g_combat_state->ships[spawn_index] = geoload_create_combat_ship(10,SHIP_HAS_TACTICS | SHIP_HAS_DEBRIS_MODELS,"BX.BIN",spawn_index);
@@ -1159,8 +1157,7 @@ void help_setup_viewport(void)
   g_screen_pitch = 0x280;
   g_canvas_width = g_view_width;
   g_canvas_height = g_view_height;
-  g_screen_aspect = 0;
-  g_help_view_scale_hi = 0x3ff00000;
+  g_screen_aspect = 1.0;
   g_screen_pixels = (int)g_frame_buffer + g_viewport_pixel_offset;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();

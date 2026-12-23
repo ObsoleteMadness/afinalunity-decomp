@@ -23,9 +23,7 @@
 #define SAME_TOOL 0x20
 #define ANY_TOOL 0x10
 #define SAME_OBJECT 2
-extern void *g_latest_voice_file;  /**< DOS 0x1683b4 */
-extern void *g_previous_voice_file;  /**< DOS 0x1683b8 */
-extern void *g_oldest_voice_file;  /**< DOS 0x1683bc */
+extern char *g_last_voices[3];  /**< DOS 0x1683b4: the last three voice files, replayed by Backspace */
 
 /** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] (DOS 0x2115c0) */
 extern Object *g_action_object;  /**< DOS 0x2115c0 */
@@ -265,10 +263,10 @@ char *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int su
     else {
       sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, subgroup, (speaker_id <= 9) ? speaker_id : 0xff, line_id);
     }
-    dst = (char *)g_oldest_voice_file;
-    g_oldest_voice_file = g_previous_voice_file;
-    g_previous_voice_file = g_latest_voice_file;
-    g_latest_voice_file = dst;
+    dst = g_last_voices[2];
+    g_last_voices[2] = g_last_voices[1];
+    g_last_voices[1] = g_last_voices[0];
+    g_last_voices[0] = dst;
     strcpy(dst, g_vac_filename);
     return g_vac_filename;
   }

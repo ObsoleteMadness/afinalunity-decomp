@@ -34,6 +34,8 @@
     object_queue_delayed(&ctx, 0)
 
 struct MonoTemplate;
+struct MonoScreen;
+extern MonoScreen *g_mono_screen;                      /**< DOS 0x20fc58 the debug monitor; 0 = none */
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 int config_error_exit_code();
@@ -75,7 +77,6 @@ class Sprite;
 class NewwinsWindow;
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 
-extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
 void mono_window_from_template(MonoTemplate *entries, char *data);              /**< DOS 0x2d33a [inf] prints in a debug window */
 void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
@@ -781,7 +782,7 @@ bool object_any_has_flags(dword mask)
  *  @note [asm] DOS 0xa91a0. Never called in the DOS build. */
 void object_debug_message(char *text, char wait)
 {
-    if (g_mono_window) {
+    if (g_mono_screen) {
         mono_window_from_template(g_text_object_struct, text);
     } else {
         return;

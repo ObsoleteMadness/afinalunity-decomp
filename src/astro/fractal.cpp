@@ -279,7 +279,6 @@ struct TerrainPaletteColor {
   unsigned char blue;
 };
 
-extern const unsigned char *terrain_height_map; /* DOS 0x210808 */
 
 /** Planet class 's': shade the plasma height map.  Builds a five-band palette from 25 sampled colours
  *  (half, 3/4, as-is and two lighter steps), then writes each pixel as its height band (0..24) plus a shade
@@ -340,7 +339,7 @@ void PlanetGlobe::shade_terrain()
   }
 
   output = this->height_map;
-  height_cursor = terrain_height_map;
+  height_cursor = g_fractal_map;
   for (y = 0; y < this->height; y++) {
     for (x = 0; x < this->width; x++) {
       height = *height_cursor++;
@@ -353,7 +352,7 @@ void PlanetGlobe::shade_terrain()
       step_y = 2;
       if (y >= this->height - 2)
         step_y -= this->height;
-      neighbor = terrain_height_map[(y + step_y) * 256 + x + step_x];
+      neighbor = g_fractal_map[(y + step_y) * 256 + x + step_x];
 
       if (neighbor > height + 14)
         shade_band = 100;

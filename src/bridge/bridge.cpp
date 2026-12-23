@@ -80,17 +80,9 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 
-/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
-extern AstroLocation g_course_location;  /**< DOS 0x210344: where the course leads */
 
-/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x210346) */
-extern ushort g_course_system;  /**< DOS 0x210346 */
 
-/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] (DOS 0x210348) */
-extern int g_course_planet;  /**< DOS 0x210348 */
 
-/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x21034c) */
-extern ushort g_course_body;  /**< DOS 0x21034c */
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
@@ -822,11 +814,11 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
     entry = lists_nth(g_travel_history,event->arg + g_travel_cursor);
     TravelEntry *destination = (TravelEntry *)entry->data;
     if (g_course_pending == 0) {
-      g_course_location.sector = destination->sector;
-      g_course_location.system = destination->system;
-      g_course_location.planet = destination->planet;
-      g_course_location.moon = destination->flags;
-      g_course_location.station = destination->body;
+      g_course_place.sector = destination->sector;
+      g_course_place.system = destination->system;
+      g_course_place.planet = destination->planet;
+      g_course_place.kind = destination->flags;
+      g_course_place.index = destination->body;
     }
     return SCREEN_WITH_ARG(SCREEN_ASTRO, 1);
   }

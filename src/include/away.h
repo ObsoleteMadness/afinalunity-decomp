@@ -61,7 +61,7 @@ extern NewwinsWindow *g_away_status_window;  /**< DOS 0x20fd2c the line under th
 extern NewwinsWindow *g_away_person_window;  /**< DOS 0x20fd30 portrait and health bar */
 extern NewwinsWindow *g_away_hud_window;     /**< DOS 0x20fd34 parent of the HUD windows */
 extern char *g_away_status_text;             /**< DOS 0x20fd38 what the status line shows, or 0 */
-extern char g_away_status_buffer[80];        /**< DOS 0x20fd3c */
+extern char g_away_status_buffer[0x34];        /**< DOS 0x20fd3c */
 extern NewwinsWindow *g_away_phaser_slider;  /**< DOS 0x20fd70 0 without a phaser */
 extern NewwinsWindow *g_away_phaser_panel;   /**< DOS 0x20fd74 */
 extern NewwinsWindow *g_away_small_window;   /**< DOS 0x20fd78 the portrait: a click steps to the next crew member */

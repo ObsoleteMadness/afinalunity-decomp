@@ -35,16 +35,13 @@ extern ushort *g_body_states;  /**< DOS 0x210758 */
 extern int g_fractal_roughness;  /**< DOS 0x2107fc */
 /** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] (DOS 0x210800) */
 extern int g_fractal_level;  /**< DOS 0x210800 */
-/** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] (DOS 0x210802) */
-extern int g_fractal_map_dim;  /**< DOS 0x210802 */
 /** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] (DOS 0x210808) */
 extern unsigned char *g_fractal_map;  /**< DOS 0x210808 */
 /** Upper bound the computed height is clamped below. [inf] (DOS 0x15a4c8) */
 extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Height map as bytes, 256 a row. */
 #define FRACTAL_MAP g_fractal_map
-/** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
-#define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
+extern short g_fractal_width;  /**< DOS 0x210804: width of the map */
 /** An AstroCourse, for whole copies. */
 struct AstroCourseBytes { int word[12]; };
 
@@ -336,11 +333,11 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
   if (height >= g_fractal_random_range) {
     height = g_fractal_random_range - 1;
   }
-  if (FRACTAL_DIM - 1 == x && FRACTAL_DIM / 2 >= y) {
+  if (g_fractal_width - 1 == x && g_fractal_width / 2 >= y) {
     height = FRACTAL_MAP[y << 8];
   }
-  else if (x == 0 && FRACTAL_DIM / 2 <= y) {
-    height = FRACTAL_MAP[(unsigned)(y << 8) + FRACTAL_DIM - 1];
+  else if (x == 0 && g_fractal_width / 2 <= y) {
+    height = FRACTAL_MAP[(unsigned)(y << 8) + g_fractal_width - 1];
   }
   FRACTAL_MAP[(y << 8) + x] = height;
   return height;
@@ -376,10 +373,10 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
     height = encountr_fractal_midpoint(x0,y0,x0,mid_y,x0,y1);
   sum += height;
   if (FRACTAL_MAP[(mid_y << 8) + mid_x] == 0) {
-    if (FRACTAL_DIM - 1 == mid_x && FRACTAL_DIM / 2 >= mid_y)
+    if (g_fractal_width - 1 == mid_x && g_fractal_width / 2 >= mid_y)
       FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[mid_y << 8];
-    else if (mid_x == 0 && FRACTAL_DIM / 2 <= mid_y)
-      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) - 1 + FRACTAL_DIM];
+    else if (mid_x == 0 && g_fractal_width / 2 <= mid_y)
+      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) - 1 + g_fractal_width];
     else
       FRACTAL_MAP[(mid_y << 8) + mid_x] = (sum + 2) >> 2;
   }
@@ -396,7 +393,7 @@ PlanetGlobe::PlanetGlobe()
 {
   tables_built = 0;
   stale = 1;
-  unused_01 = 1;
+  outdated = 1;
   kind = 0;
   system = 0;
   picture = 0;

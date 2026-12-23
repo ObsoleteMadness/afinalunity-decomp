@@ -109,11 +109,7 @@ extern NewwinsButton *g_tricord_close_button;  /**< DOS 0x210064 */
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
 extern ComputerDbEntry *g_tricord_reading;  /**< DOS 0x210090 */
 
-/** Entry pair table (stride 8), first field. [inf] (DOS 0x210098) */
-extern int g_tricord_entry_first;  /**< DOS 0x210098 */
 
-/** Entry pair table (stride 8), second field. [inf] (DOS 0x21009c) */
-extern int g_tricord_entry_second;  /**< DOS 0x21009c */
 
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
 extern Sprite *g_tricord_cursor;  /**< DOS 0x210050 */
@@ -434,7 +430,7 @@ void tricord_create_controls(NewwinsWindow *parent)
 /** A line of the tricorder log: what it is about and the computer record it opens. */
 struct TricordEntry { int subject; int record; };
 struct TricordEntryList { int count; TricordEntry entries[1]; };
-#define g_tricord_entries ((TricordEntry *)&g_tricord_entry_first)
+extern TricordEntry g_tricord_entries[];  /**< DOS 0x210098: the entries of the log */
 /** @brief Loads a reading's computer entry (computer_record_reading), refreshes the world's list and wraps the text.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x4132a, 611 bytes. */

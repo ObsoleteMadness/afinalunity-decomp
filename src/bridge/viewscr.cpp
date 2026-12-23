@@ -41,13 +41,9 @@ void warp_state_reset(void);
 void viewscr_refresh(void);
 char *viewscr_pick_sprite(int obj_id);
 
-struct BubblePosition {
-  short x;
-  short y;
-};
 
 
-extern BubblePosition g_bubble_position;  /**< DOS 0x102f18 */
+extern Point16 g_bubble_position;  /**< DOS 0x102f18 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
@@ -65,7 +61,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   memcpy(saved_palette, g_palette, sizeof(saved_palette));
   cpputils_show_picture("viewscr.rm", PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
-  BubblePosition saved_bubble;
+  Point16 saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
   scan_sprite->show_sprite();
   newwins_talk_set_position(0x21, 0x1bc, 0);

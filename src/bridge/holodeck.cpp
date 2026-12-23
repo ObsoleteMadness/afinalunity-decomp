@@ -33,10 +33,6 @@ struct HoloProgram {
     char *title;
     int movieId;
 };
-struct ChoicePosition {
-    short x;
-    short y;
-};
 void  movie_list_seen(int *count, HoloProgram *programs, int maxCount);
 void  movie_filename_by_id(int movieId, char *name);
 char  movie_play_cinematic_sequence(char *name);
@@ -53,7 +49,7 @@ extern int  g_sound_volume;            /**< DOS 0x102ac4 */
 extern int  g_screen_width;            /**< DOS 0x105340 */
 extern int  g_screen_height;           /**< DOS 0x105344 */
 extern MrgFile *g_sensor_mrg;          /**< DOS 0x21099c */
-extern ChoicePosition g_choice_position;    /**< DOS 0x102f14 */
+extern Point16 g_choice_position;    /**< DOS 0x102f14 */
 
 #define HOLODECK_FILE "..\\bridge\\holodeck.cpp"
 
@@ -91,7 +87,7 @@ int holodeck_run(void)
     void *soundOn;
     void *soundOff;
     void *soundAck;
-    ChoicePosition savedPos;
+    Point16 savedPos;
     NewwinsWindow *window;
     void *doorSample;
 

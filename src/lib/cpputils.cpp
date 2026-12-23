@@ -30,12 +30,8 @@ char *crt_strchr(const char *s, int c);
 
 char **univrtns_wrap_text(char *text, short font, short width);
 
-struct BubbleRows {
-  short top;
-  short bottom;
-};
 
-extern BubbleRows g_bubble_position;  /**< DOS 0x102f18 */
+extern Point16 g_bubble_position;  /**< DOS 0x102f18 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
@@ -158,12 +154,12 @@ uint cpputils_end_game(char *speech_tag)
 {
   uint menu_result;
   Object *endgame_obj;
-  BubbleRows saved_bounds;
+  Point16 saved_bounds;
 
   g_vmstate->flag0 = 0;
   saved_bounds = g_bubble_position;
-  g_bubble_position.top = 0x32;
-  g_bubble_position.bottom = 0x1c7;
+  g_bubble_position.x = 0x32;
+  g_bubble_position.y = 0x1c7;
   endgame_obj = object_find(OBJECT_STARFLEET);
   endgame_obj->flags.packed |= OBJ_ACTIVE;
   talk_dispatch_line(WORLD_ENTERPRISE, 0, 0, speech_tag, -1, -1, -1);

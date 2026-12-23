@@ -8,6 +8,7 @@
  *  Game logic is identical on DOS and Mac (DOS 0x1319a..0x13c98 / Mac `shiploop`), so there is a single body.
  *  Compiled with Watcom 10.0a `-5s -od -d2 -s`; tools/src/verify_trek.py compares the bytes with STTNG.OVL. */
 
+#include "course_place.h"
 #include "codes.h"
 #include "astro_codes.h"
 #include "platform.h"
@@ -65,11 +66,6 @@ unsigned away_mission_loop(int flag);
 void  config_return_to_ship(int world);
 
 extern Computer *g_computer_screen;
-extern short g_course_sector;                 /**< 0x210344 */
-extern short g_course_system;                 /**< 0x210346 */
-extern short g_course_planet;                 /**< 0x210348 */
-extern short g_course_body;               /**< 0x21034c */
-extern unsigned short g_astro_flags;    /**< 0x21034a */
 extern Sprite *g_bridge_title_sprite;          /**< 0x210960 */
 extern int g_space_mode;             /**< 0x210ae8 */
 extern int g_reactor_warning_active;             /**< 0x210df8 */
@@ -163,10 +159,10 @@ void main_loop(void)
       if (arg == 0) {
         next = astro_run(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
                                           shiploop_default_moon(), shiploop_default_station(), shiploop_default_body());
-      } else if ((short)(g_astro_flags & KIND_GROUP) == (short)KIND_GROUP_BODY) {
-        next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
+      } else if ((short)(g_course_place.kind & KIND_GROUP) == (short)KIND_GROUP_BODY) {
+        next = astro_run(g_course_place.sector, g_course_place.system, g_course_place.planet, -1, -1, g_course_place.index);
       } else {
-        next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, g_course_body, -1);
+        next = astro_run(g_course_place.sector, g_course_place.system, g_course_place.planet, -1, g_course_place.index, -1);
       }
       break;
     case SCREEN_COMPUTER:

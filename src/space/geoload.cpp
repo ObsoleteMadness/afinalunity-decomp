@@ -39,7 +39,7 @@ enum { MODEL_UNKNOWN = -1, MODEL_MARKER = -2 };
 /** ...and the flags it gives the markers. */
 enum { MARKER_EXIT = 0x10000, MARKER_WARP = 0x20000, MARKER_ENTER = 0x40000 };
 
-extern char *g_text_chodak[];  /**< DOS 0x167ff0 */
+extern char *g_ship_names[];  /**< DOS 0x167ff0 */
 extern char *g_text_shield_spr;  /**< DOS 0x168074 */
 extern char *g_text_phaser_spr;  /**< DOS 0x168078 */
 extern char *g_text_photon_spr;  /**< DOS 0x16807c */
@@ -102,8 +102,8 @@ extern ShipTypeEffects g_ship_type_effects[];  /**< DOS 0x16801c */
 /** Per-ship-class counters decremented when an instance is skipped. [inf] (DOS 0x21138c) */
 extern int g_combat_ship_counts[13];  /**< DOS 0x21138c */
 
-/** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
-extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
+/** First letter of the names of a cheat's ship: 'B' to 'I' for the eight cheats, 0 for the usual ships. */
+extern char g_cheat_ship_letter;  /**< DOS 0x211400 */
 
 /** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
 extern int g_space_selection_active;  /**< DOS 0x167f94 */
@@ -193,10 +193,8 @@ struct ShipModelLod {
 
 /** File names, loaded geometry, and resource decisions for one ship load. */
 
-extern const char *ship_asset_names[];           /* DOS 0x167ff0 */
 extern const ShipModelRanges ship_model_ranges[]; /* DOS 0x167f98 */
 extern const int ship_default_speed[];            /* DOS 0x16808c */
-extern char alternate_ship_prefix;                /* DOS 0x211400 */
 extern char shield_model_template[];              /* DOS 0xfcc11 */
 void *mem_alloc(unsigned int size, const char *tag, const char *file, int line);
 /** Create a combat ship, load its models and effects, and attach its tactics program.
@@ -220,25 +218,25 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if ((ship_type <= -1) || (ship_type >= MODEL_COUNT)) {
     FATAL_ERROR("Unkown ship type", "..\\space\\geoload.cpp", 0x16e);
   }
-  strcpy(near_material_name,ship_asset_names[ship_type]);
-  strcpy(far_material_name,ship_asset_names[ship_type]);
-  strcpy(near_mesh_name,ship_asset_names[ship_type]);
-  strcpy(far_mesh_name,ship_asset_names[ship_type]);
-  strcpy(damage_name,ship_asset_names[ship_type]);
+  strcpy(near_material_name,g_ship_names[ship_type]);
+  strcpy(far_material_name,g_ship_names[ship_type]);
+  strcpy(near_mesh_name,g_ship_names[ship_type]);
+  strcpy(far_mesh_name,g_ship_names[ship_type]);
+  strcpy(damage_name,g_ship_names[ship_type]);
   strcat(near_material_name,".mtl");
   strcat(far_material_name,".mtr");
   strcat(near_mesh_name,".3dv");
   strcat(far_mesh_name,".3dr");
   strcat(damage_name,".dmg");
   if (ship_type == 10) {
-    if (alternate_ship_prefix) {
-      near_material_name[0] = alternate_ship_prefix;
+    if (g_cheat_ship_letter) {
+      near_material_name[0] = g_cheat_ship_letter;
     }
   }
   if (tactics_filename == 0 && (load_flags & SHIP_HAS_TACTICS ? 1 : 0)) {
     char default_tactics[16];
 
-    strcpy(default_tactics,ship_asset_names[ship_type]);
+    strcpy(default_tactics,g_ship_names[ship_type]);
     strcat(default_tactics,".bin");
     tactics_filename = default_tactics;
   }
@@ -246,7 +244,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (entity == (CombatShip *)(char *)0x0) {
     FATAL_ERROR("Could not create entity.", "..\\space\\geoload.cpp", 0x18c);
   }
-  strcpy(entity,ship_asset_names[ship_type]);
+  strcpy(entity,g_ship_names[ship_type]);
   entity->model = (Object3D *)((char *)entity + 0x48);
   /* Load the near mesh and an optional far mesh into the model table. */
   models = (ShipModelLod *)(mem_alloc(4 * sizeof(ShipModelLod),"OBJLIST","..\\space\\geoload.cpp",0x194));
@@ -376,7 +374,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
     tactics_attach(entity,tactics_filename);
   }
-  crt_strncpy((char *)entity->systems,ship_asset_names[ship_type],0x19);
+  crt_strncpy((char *)entity->systems,g_ship_names[ship_type],0x19);
   entity->flags = load_flags;
   if (entity->flags & SHIP_FRIENDLY ? 1 : 0) {
     mono_print("Looks friendly. (%s)\n",entity);
@@ -536,8 +534,8 @@ void geoload_remove_ship(CombatShip *ship)
         }
       }
       if (ship->ship_class == 10) {
-        if (*((char *)&g_geoload_flag_block + 3) != '\0') {
-          *((char *)&g_geoload_flag_block + 3) = 0;
+        if (g_cheat_ship_letter != '\0') {
+          g_cheat_ship_letter = 0;
         }
       }
       mem_free(ship,"..\\space\\geoload.cpp",0x365);
@@ -723,13 +721,12 @@ CombatShip *geoload_select_target(int slot)
   }
 }
 
-extern int g_ship_type_count[13]; /**< DOS 0x21138c: live ships per ship type */
 /** @brief True when more than one ship of type type is alive.
  *  @note DOS VA 0x9518c [asm]. */
 bool geoload_type_has_several(int type)
 
 {
-  return g_ship_type_count[type] > 1;
+  return g_combat_ship_counts[type] > 1;
 }
 
 
@@ -875,7 +872,7 @@ void geoload_free_combat(void)
     g_geoload_sprites = 0x0;
     mem_free(g_combat_state,"..\\space\\geoload.cpp",0x50b);
     g_combat_state = 0x0;
-    (*((char *)&g_geoload_flag_block + 3)) = 0;
+    g_cheat_ship_letter = 0;
   }
   return;
 }
@@ -1254,7 +1251,7 @@ void geoload_print_settings(void)
     mono_print(" number ships: %d\n",g_combat_state->ship_count);
     mono_print("---------------------\n");
     for (i = 0; i < g_combat_state->ship_count; i++) {
-      mono_print("[%d] type:%d name:%s\n",i + 1, g_combat_state->ships[i]->ship_class, g_text_chodak[g_combat_state->ships[i]->ship_class]);
+      mono_print("[%d] type:%d name:%s\n",i + 1, g_combat_state->ships[i]->ship_class, g_ship_names[g_combat_state->ships[i]->ship_class]);
     }
   }
   return;

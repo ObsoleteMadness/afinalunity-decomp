@@ -91,7 +91,7 @@ extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern short *g_body_visited_flags;  /**< DOS 0x210758 */
+extern short *g_body_flags;  /**< DOS 0x210758: g_body_states, signed in this module */
 
 /** Spectral class letter string "O" (class index 0). [inf] (DOS 0xf67ca) */
 extern byte g_star_class_o;  /**< DOS 0xf67ca */
@@ -120,9 +120,9 @@ extern byte g_star_class_suffix;  /**< DOS 0xf67d8 */
 /** String appended after a count in universe_system_text. [inf] (DOS 0xf6608) */
 extern byte g_count_suffix;  /**< DOS 0xf6608 */
 
-/** Scratch word storing the numeric argument of the status text being built (param written as a short). [inf] (DOS 0x21084c) */
-struct UniverseTextArgument { short phrase; char unused_02, unused_03; };
-extern UniverseTextArgument g_universe_text_arg;  /**< DOS 0x21084c */
+extern short g_universe_phrase;         /**< DOS 0x21084c: the phrase the last description used */
+extern signed char g_gen_orbit;          /**< DOS 0x21084e: next orbit slot while a system's planets are made */
+extern signed char g_moon_budget;        /**< DOS 0x21084f: moons left to hand out in the system (10) */
 
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
@@ -287,7 +287,6 @@ void universe_nplanets(AstroSystem *sys)
 }
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern short *g_body_state_words;  /**< DOS 0x210758: the body-state words (signed here) */
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
 extern unsigned short *g_body_states;  /**< DOS 0x210758: (as astro.cpp) */
 
@@ -331,7 +330,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
       }
       if (sys->bits.bit_10) {
         int n = 0;
-        short state = g_body_state_words[sys->id];
+        short state = g_body_flags[sys->id];
         p = sys->planets;
         state = (short)(state & BODY_EXPLORED) ? (short)1 : (short)0;
         if (sys->story_planet_name == 0) {
@@ -353,7 +352,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
       }
       p = sys->planets;
       for (i = 0; i < sys->planet_count; i++) {
-        if (g_body_state_words[sys->id] & (1 << (i + 5)))
+        if (g_body_flags[sys->id] & (1 << (i + 5)))
           *&p->id |= 2;
         p++;
       }
@@ -435,7 +434,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
 
   if (body->text == 0) {
     kind = body->type;
-    g_universe_text_arg.phrase = text_arg;
+    g_universe_phrase = text_arg;
     crt_srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,body->name);
@@ -486,7 +485,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
 
 {
   if (system->text == 0) {
-    g_universe_text_arg.phrase = text_arg;
+    g_universe_phrase = text_arg;
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     crt_srand(system->seed);
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
@@ -511,10 +510,10 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       strcat(g_universe_text_buf,univrtns_format_fixed(sister_magnitude));
       strcat(g_universe_text_buf,". ");
     }
-    if ((((bool)(g_body_visited_flags[system->id] & BODY_SCANNED) ? 1 : 0) == 0) && (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED) ? 1 : 0) == 0)) {
+    if ((((bool)(g_body_flags[system->id] & BODY_SCANNED) ? 1 : 0) == 0) && (((bool)(g_body_flags[system->id] & BODY_EXPLORED) ? 1 : 0) == 0)) {
       strcat(g_universe_text_buf,g_text_this_star_is_currently_unscanned);
     }
-    else if (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED) ? 1 : 0) != 0) {
+    else if (((bool)(g_body_flags[system->id] & BODY_EXPLORED) ? 1 : 0) != 0) {
       universe_gen_planets(system,unused_arg);
       crt_srand(system->seed);
       if (system->planet_count == 0) {
@@ -587,8 +586,8 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
 {
   int number;
 
-  if (body->text == 0) if (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED)) ? 1 : 0) {
-    if (system->story_text != 0 && *system->story_text != 'm' && (((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
+  if (body->text == 0) if (((bool)(g_body_flags[system->id] & BODY_EXPLORED)) ? 1 : 0) {
+    if (system->story_text != 0 && *system->story_text != 'm' && (((bool)(g_body_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
       number = (signed char)*system->story_text - '0';
       if (number < 0 || number >= system->planet_count) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -600,7 +599,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
         return;
       }
     }
-    g_universe_text_arg.phrase = text_arg;
+    g_universe_phrase = text_arg;
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->size]);
@@ -613,7 +612,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 
 {
   if (moon->text == 0) {
-    g_universe_text_arg.phrase = text_arg;
+    g_universe_phrase = text_arg;
     crt_srand(moon->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
@@ -628,11 +627,11 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 void universe_describe_station(AstroStation *station,short width,short font,int text_arg,AstroSystem *system)
 {
   if (station->text == 0) {
-    g_universe_text_arg.phrase = text_arg;
+    g_universe_phrase = text_arg;
     crt_srand(station->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     if (system != 0 && system->story_text != 0 && *system->story_text == 'm' &&
-        (((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
+        (((bool)(g_body_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
       strcpy(g_universe_text_buf,system->story_text + 2);
       station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
       return;
@@ -640,7 +639,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     strcpy(g_universe_text_buf,g_text_this_is_a_federation);
     strcat(g_universe_text_buf,univrtns_station_type_text(station->kind));
     strcat(g_universe_text_buf,".  ");
-    if (!(((bool)(*(g_body_visited_flags + station->id) & BODY_STORY_TOLD)) ? 1 : 0)) {
+    if (!(((bool)(*(g_body_flags + station->id) & BODY_STORY_TOLD)) ? 1 : 0)) {
       if (station->kind == ASTRO_KIND_STARBASE || station->kind == ASTRO_KIND_OUTPOST || station->kind == ASTRO_KIND_DEEP_SPACE_STATION) {
         strcat(g_universe_text_buf,g_text_status_fully_operational);
       }
@@ -799,15 +798,13 @@ int universe_count_inhabited(AstroSystem *system)
   }
   if (count == 0) {
     int position = system->pos.x * 1000000 + system->pos.y * 1000 + system->pos.z;
-    if (position == STORY_SYSTEM_POSITION && ((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD) ? 1 : 0)) {
+    if (position == STORY_SYSTEM_POSITION && ((bool)(g_body_flags[system->id] & BODY_STORY_TOLD) ? 1 : 0)) {
       count = 1;
     }
   }
   return count;
 }
 
-extern signed char g_gen_orbit;          /**< DOS 0x21084e: next orbit slot while a system's planets are made */
-extern signed char g_moon_budget;        /**< DOS 0x21084f: moons left to hand out in the system (10) */
 extern char g_planet_numerals[][5];      /**< DOS 0x1604fc: "I" .. "X", a planet's number in its name */
 extern char g_moon_letters[][2];         /**< DOS 0x160530: "a" .. "e", a moon's letter */
 
@@ -1036,8 +1033,8 @@ int universe_class_cost(int planet_class)
 void universe_set_text_defaults(AstroSystem *system)
 
 {
-  g_universe_text_arg.unused_02 = 0;
-  g_universe_text_arg.unused_03 = 10;
+  g_gen_orbit = 0;
+  g_moon_budget = 10;
   g_universe_text_planet_count = system->planet_count;
   return;
 }

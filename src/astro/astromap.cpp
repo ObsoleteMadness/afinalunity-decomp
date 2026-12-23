@@ -173,8 +173,6 @@ AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_v
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
 extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
-/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] (DOS 0x21035d) */
-extern byte g_globe_gen_ready;  /**< DOS 0x21035d */
 void astromap_nop(void);
 
 int crt_rand(void);
@@ -404,7 +402,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     g_globe_gen_params.set_system((short)((planet->picture & 0xf00) >> 8));
     g_globe_gen_params.set_picture((short)(planet->picture & 0xff));
     g_globe_gen_params.stale = 1;
-    g_globe_gen_ready = 1;
+    g_globe_gen_params.outdated = 1;
     g_globe_gen_params.generate(1);
     g_globe_gen_params.render(0xd);
     memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);
@@ -457,7 +455,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       g_globe_gen_params.set_system((short)((moon->picture & 0xf00) >> 8));
       g_globe_gen_params.set_picture((short)(moon->picture & 0xff));
       g_globe_gen_params.stale = 1;
-      g_globe_gen_ready = 1;
+      g_globe_gen_params.outdated = 1;
       g_globe_gen_params.generate(1);
       g_globe_gen_params.render(0xd);
       memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);

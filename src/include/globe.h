@@ -6,7 +6,7 @@
 struct PlanetGlobe {   /* 0x30c bytes */
     PlanetGlobe();                 /**< DOS 0x588b0: no planet chosen */
     signed char stale;             /**< +0x00 another planet was chosen: generate it before drawing [inf] */
-    char unused_01;
+    byte outdated;                 /**< +0x01 generate the map before the next drawing */
     char tables_built;             /**< +0x02 texture_rows and surface_rows are filled */
     char _pad03;
     short kind;                    /**< +0x04 the planet's coordinates; the seed is made of these three */

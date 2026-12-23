@@ -708,7 +708,6 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
 
 extern const float debris_inherited_speed;        /* DOS 0xf9a82 */
 extern const double debris_velocity_offset;      /* DOS 0xf9a86 */
-extern unsigned int destruction_event_state;      /* DOS 0x211581 */
 void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 
 
@@ -791,7 +790,7 @@ void fx_ship_destroyed(CombatShip *ship)
           else {
             result_run_list(&event,destroyed_script->results);
           }
-          if ((int)destruction_event_state >> 24 == 7) {
+          if (g_pending_hail.type == HAIL_ON_VIEWSCREEN) {
             delayed_for_cutscene = '\x01';
           }
           ai_handle_pending_screen();

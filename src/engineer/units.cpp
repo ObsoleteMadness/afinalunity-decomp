@@ -156,7 +156,6 @@ struct UnitCue {
 };
 
 extern UnitCue g_unit_cues[0x84];     /**< DOS 0x164c4c */
-extern char g_unit_audio_enabled;     /**< DOS 0x189558 */
 void sound_cue_play(int cue, unsigned char flags);
 
 /** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
@@ -570,7 +569,7 @@ void sound_cue_play(int cue, unsigned char flags)
 {
   UnitCue *c;
 
-  if (g_unit_audio_enabled)
+  if (g_sound_enabled)
     if (cue >= 0 && cue <= CUE_LAST) {
       c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
       if (c->next_time <= g_game_clock)

@@ -444,7 +444,6 @@ struct MonoMenuFrame {
   int scroll_right;
 };
 
-extern MouseState *mono_pointer; /* DOS 0x10336c */
 
 /** Routes monochrome mouse and keyboard input until the menu is dismissed.
  *  @note DOS VA 0x2c2ce, 1529 bytes.
@@ -468,15 +467,15 @@ byte mono_menu_modal_loop(void)
     return 0;
   }
   g_mono_menu_in = 1;
-  mono_mouse_reset(mono_pointer);
-  mouse_wait_release(mono_pointer);
+  mono_mouse_reset(g_mono_mouse);
+  mouse_wait_release(g_mono_mouse);
   mouse_hide();
   do {
     mono_poll_ui();
-    frame.column = mono_pointer->x / 8;
-    frame.row = mono_pointer->y / 19;
+    frame.column = g_mono_mouse->x / 8;
+    frame.row = g_mono_mouse->y / 19;
     frame.hit = frame.row | (frame.column << 16);
-    if (mono_pointer->active) {
+    if (g_mono_mouse->active) {
       frame.clicked_window = mono_window_at_pointer();
       if (frame.clicked_window != 0) {
         if (frame.window != frame.clicked_window) {
@@ -487,7 +486,7 @@ byte mono_menu_modal_loop(void)
           }
           do {
             mono_poll_ui();
-          } while (mono_pointer->buttons != 0);
+          } while (g_mono_mouse->buttons != 0);
         }
         else if (frame.window->minimized) {
           frame.collapse_or_scroll_end = (frame.window->icon_x << 16) | frame.window->icon_y;
@@ -496,7 +495,7 @@ byte mono_menu_modal_loop(void)
             frame.window->restore();
             do {
               mono_poll_ui();
-            } while (mono_pointer->buttons != 0);
+            } while (g_mono_mouse->buttons != 0);
           }
         }
         else {
@@ -580,7 +579,7 @@ byte mono_menu_modal_loop(void)
           }
           frame.field = frame.window->field_at_pointer();
           if (frame.field != 0) {
-            if (mono_pointer->double_click) {
+            if (g_mono_mouse->double_click) {
               frame.window->highlight_field(frame.field);
               frame.window->edit_field(frame.field);
             }

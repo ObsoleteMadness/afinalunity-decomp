@@ -30,7 +30,7 @@ extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
-extern int g_movie_pick_range;  /**< DOS 0x159eb9 */
+extern signed char g_departure_movie;  /**< DOS 0x159ebc: how many of the warp movies have been shown; up to 5 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -388,7 +388,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   sound_cue_play(CUE_GET_US_OUT, 0);
   sounds_fade(FADE_OUT, FADE_SCREEN);
   cpputils_clear_screen(0);
-  movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
+  movie_filename_by_id(util_random_below(g_departure_movie - 1) + 0x15, movieName);
   movie_play(movieName);
   cpputils_clear_screen(0);
   pal = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());

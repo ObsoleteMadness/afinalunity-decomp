@@ -51,7 +51,6 @@
 #define DISPATCH_ALL 3                  /**< newwins_dispatch: offer the event to the siblings (1) and to the children (2) */
 #define SPRITES_RUN_AWAY 6              /**< as in sprite.cpp */
 #define SMALLEST_BOX 0x4e               /**< the least height of a speech box: room for the portrait */
-extern int g_managed_windows[];  /**< DOS 0x18a644 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -98,22 +97,24 @@ extern int g_window_events_busy;  /**< DOS 0x18aa88 */
 /** Last key event seen by newwins_run_window_events (with its time). [inf] (DOS 0x18a634) */
 extern int g_window_last_key;  /**< DOS 0x18a634 */
 
+extern MouseState g_window_mouse;          /**< DOS 0x18aac0: the pointer as the window loop sees it */
+extern MouseState g_window_previous_mouse; /**< DOS 0x18aa90: and at the loop's last turn */
+extern NewwinsWindow *g_window_list[];     /**< DOS 0x18a644 */
+extern WindowRect g_scroll_area;           /**< DOS 0x102f6c: the rectangle the next scrolling text fills; left -1 for none */
+extern Point16 g_scroll_buttons;           /**< DOS 0x102f74: the middle of its buttons */
+extern Point16 g_choice_position;          /**< DOS 0x102f14: where the player left the box of choices; x -1 for nowhere */
+extern Point16 g_bubble_position;          /**< DOS 0x102f18: and the speech box */
+
 /** Number of items added to the window (newwins_add_item). [inf] (DOS 0x18aaf0) */
 extern int g_window_item_count;  /**< DOS 0x18aaf0 */
 
-/** Set by the dialog event handler when the dialog finishes. [inf] (DOS 0x18aae4) */
-extern int g_dialog_done;  /**< DOS 0x18aae4 */
 
 /** Mouse state record polled by newwins_dialog_event. [asm] (DOS 0x18aac0) */
 
 /** Theme record used for popup menus. [inf] (DOS 0x102f34) */
 extern WindowBorderTheme g_popup_theme[];  /**< DOS 0x102f34 */
 
-/** Selected index A, 0xffffffff = none. [inf] (DOS 0x18aacc) */
-extern int g_popup_unused_selection_1;  /**< DOS 0x18aacc */
 
-/** Selected index B, 0xffffffff = none. [inf] (DOS 0x18aad0) */
-extern int g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
 
 
 
@@ -121,14 +122,8 @@ extern int g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
 /** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
 extern int g_window_item_busy;  /**< DOS 0x20feac */
 
-/** Bounds word A of the scrolling text window. [inf] (DOS 0x102f6c) */
-extern Point16 g_popup_scroll_bounds;  /**< DOS 0x102f6c */
 
-/** Bounds word B. [inf] (DOS 0x102f70) */
-extern Point16 g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
 
-/** Bounds word C. [inf] (DOS 0x102f74) */
-extern Point16 g_popup_button_bounds;  /**< DOS 0x102f74 */
 
 
 
@@ -144,7 +139,6 @@ extern WindowBorderTheme g_window_theme_default;   /**< DOS 0x102f1c */
 extern IconName *g_icon_map;               /**< DOS 0x18aa84 */
 /** Every window, in drawing order. */
 extern int g_managed_window_count;         /**< DOS 0x18a640 */
-extern NewwinsWindow *g_window_list[];     /**< DOS 0x18a644 */
 /** Where the next talk box shows its portrait when only that is shown, x -1 for none (newwins_talk_set_position). */
 extern short g_talk_x;                     /**< DOS 0x18aaf4 */
 extern short g_talk_y;                     /**< DOS 0x18aaf6 */
@@ -155,18 +149,8 @@ extern Sprite *g_stand_in_sprite;            /**< DOS 0x102f64 */
 extern int g_stand_in_speaker;             /**< DOS 0x102f68 */
 /** The speaker's sprite while it faces the responder (converse.cpp). */
 extern Sprite *g_turned_sprite;                /**< DOS 0x2114dc */
-/** Where the player left the last talk box, x -1 before the first. */
-extern short g_bubble_position;                 /**< DOS 0x102f18 */
-extern short g_talk_box_y;                 /**< DOS 0x102f1a */
-/** Where the player left the last scrolling text. */
-extern short g_choice_position;               /**< DOS 0x102f14 */
-extern short g_scroll_box_y;               /**< DOS 0x102f16 */
 /** The callback that runs every turn of the event loop while a talk box is open. */
 extern code *g_talk_tick;                  /**< DOS 0x18aa8c */
-/** The rectangle the next scrolling text fills, left -1 for none, and the middle of its buttons (newwins_scroll_set_area). */
-extern WindowRect g_scroll_area;           /**< DOS 0x102f6c */
-extern short g_scroll_buttons_x;           /**< DOS 0x102f74 */
-extern short g_scroll_buttons_y;           /**< DOS 0x102f76 */
 extern WindowBorderTheme g_scrolling_text_theme;   /**< DOS 0x102f4c */
 typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input);
 
@@ -731,7 +715,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if ((&g_main_window)->flags & WIN_SORT) {
-    newwins_sort(g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
+    newwins_sort((int *)g_window_list, g_managed_window_count, 4, (code *)newwins_compare_order);
     (&g_main_window)->flags &= ~WIN_SORT;
   }
 
@@ -871,8 +855,6 @@ void newwins_discard_backgrounds(int)
   }
 }
 
-extern MouseState window_mouse;             /* DOS 0x18aac0 */
-extern MouseState window_previous_mouse;    /* DOS 0x18aa90 */
 
 
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
@@ -909,23 +891,23 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     break;
   case RUN_LOOP_RESTING:
     g_window_sprite_mode = SPRITES_REST;
-    mouse_wait_release(&window_mouse);
-    mouse_poll(&window_mouse);
-    window_mouse.x = -1;
-    window_mouse.y = -1;
+    mouse_wait_release(&g_window_mouse);
+    mouse_poll(&g_window_mouse);
+    g_window_mouse.x = -1;
+    g_window_mouse.y = -1;
     break;
   case RUN_LOOP_RESTING_B:
     g_window_sprite_mode = SPRITES_REST;
     finish_mode = 0;
-    mouse_wait_release(&window_mouse);
-    mouse_poll(&window_mouse);
-    window_mouse.x = -1;
-    window_mouse.y = -1;
+    mouse_wait_release(&g_window_mouse);
+    mouse_poll(&g_window_mouse);
+    g_window_mouse.x = -1;
+    g_window_mouse.y = -1;
     break;
   case RUN_LOOP:
     g_window_sprite_mode = SPRITES_WALK;
-    mouse_wait_release(&window_mouse);
-    mouse_poll(&window_mouse);
+    mouse_wait_release(&g_window_mouse);
+    mouse_poll(&g_window_mouse);
     break;
   case RUN_PLACE_WINDOWS: {
     int window_index;
@@ -975,43 +957,43 @@ dispatch_events:
   result = newwins_dispatch(&g_main_window,WIN_POLL,&pending_mode,DISPATCH_ALL);
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   /* Preserve the last position before polling and draining button events. */
-  window_previous_mouse = window_mouse;
-  mouse_poll(&window_mouse);
+  g_window_previous_mouse = g_window_mouse;
+  mouse_poll(&g_window_mouse);
   if (repeat_click != 0) {
     repeat_click = 0;
-    if (window_mouse.left_releases != 0) {
-      --window_mouse.left_releases;
+    if (g_window_mouse.left_releases != 0) {
+      --g_window_mouse.left_releases;
     }
     else {
-      ++window_mouse.left_presses;
+      ++g_window_mouse.left_presses;
     }
   }
-  while (window_mouse.left_presses > 0 || window_mouse.left_releases > 0) {
+  while (g_window_mouse.left_presses > 0 || g_window_mouse.left_releases > 0) {
     if (g_window_events_busy == 0) {
-      if (window_mouse.left_presses > 0) {
-        result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,DISPATCH_ALL);
+      if (g_window_mouse.left_presses > 0) {
+        result = newwins_dispatch(&g_main_window,WIN_PRESS,&g_window_mouse,DISPATCH_ALL);
         if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
         if (result == EVENT_REPEAT_PRESS) {
           repeat_click = 1;
         }
         else if (result == EVENT_DROP_PRESSES) {
-          int suppressed_presses = window_mouse.left_presses - 1;
-          window_mouse.left_presses = window_mouse.left_presses - suppressed_presses;
-          window_mouse.left_releases = window_mouse.left_releases - suppressed_presses;
-          if (window_mouse.left_releases < 0) {
-            window_mouse.left_releases = 0;
+          int suppressed_presses = g_window_mouse.left_presses - 1;
+          g_window_mouse.left_presses = g_window_mouse.left_presses - suppressed_presses;
+          g_window_mouse.left_releases = g_window_mouse.left_releases - suppressed_presses;
+          if (g_window_mouse.left_releases < 0) {
+            g_window_mouse.left_releases = 0;
           }
         }
-        --window_mouse.left_presses;
+        --g_window_mouse.left_presses;
       }
     }
     else {
-      window_mouse.left_presses = 0;
+      g_window_mouse.left_presses = 0;
     }
-    if (0 < window_mouse.left_releases) {
-      result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,DISPATCH_ALL);
+    if (0 < g_window_mouse.left_releases) {
+      result = newwins_dispatch(&g_main_window,WIN_RELEASE,&g_window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
-      --window_mouse.left_releases;
+      --g_window_mouse.left_releases;
       repeat_click = 0;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
@@ -1022,16 +1004,16 @@ dispatch_events:
   }
 after_left_button:
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
-  while (window_mouse.right_presses > 0 || window_mouse.right_releases > 0) {
-    if (0 < window_mouse.right_presses) {
-      result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,DISPATCH_ALL);
+  while (g_window_mouse.right_presses > 0 || g_window_mouse.right_releases > 0) {
+    if (0 < g_window_mouse.right_presses) {
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&g_window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
-      --window_mouse.right_presses;
+      --g_window_mouse.right_presses;
     }
-    if (0 < window_mouse.right_releases) {
-      result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,DISPATCH_ALL);
+    if (0 < g_window_mouse.right_releases) {
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&g_window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
-      --window_mouse.right_releases;
+      --g_window_mouse.right_releases;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
       sprite_update_all(&g_sprite_list,g_window_sprite_mode);
@@ -1041,12 +1023,12 @@ after_left_button:
   }
 after_right_button:
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
-  if (window_mouse.x != window_previous_mouse.x || window_mouse.y != window_previous_mouse.y) {
+  if (g_window_mouse.x != g_window_previous_mouse.x || g_window_mouse.y != g_window_previous_mouse.y) {
     if (g_window_events_busy == 0) {
-      newwins_dispatch(&g_main_window,WIN_LEAVE,&window_mouse,DISPATCH_ALL);
-      newwins_dispatch(&g_main_window,WIN_ENTER,&window_mouse,DISPATCH_ALL);
+      newwins_dispatch(&g_main_window,WIN_LEAVE,&g_window_mouse,DISPATCH_ALL);
+      newwins_dispatch(&g_main_window,WIN_ENTER,&g_window_mouse,DISPATCH_ALL);
     }
-    result = newwins_dispatch(&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,DISPATCH_ALL);
+    result = newwins_dispatch(&g_main_window,g_window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&g_window_mouse,DISPATCH_ALL);
     if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
@@ -1061,7 +1043,7 @@ after_right_button:
         /* Enter activates the focused control using synthetic press and release events. */
         if (key_event->shift == CHAR_ENTER) {
           MouseState keyboard_click;
-          keyboard_click = window_mouse;
+          keyboard_click = g_window_mouse;
           keyboard_click.buttons = 0;
           result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,3);
           if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
@@ -1463,11 +1445,11 @@ int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event)
 
   ev = event;
   if (ev->buttons != 0) {
-    while (g_dialog_done == 0) {
-      mouse_poll(&window_mouse);
+    while (g_window_mouse.left_releases == 0) {
+      mouse_poll(&g_window_mouse);
       sounds_service();
     }
-    g_dialog_done = 0;
+    g_window_mouse.left_releases = 0;
   }
   return item->arg;
 }
@@ -1616,8 +1598,8 @@ PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_
   }
   PLACE_FRAMED_BOX(left, top);
   ADD_HANDLER(box, handler, WIN_KEY, 0, newwins_key_is_escape);
-  g_popup_unused_selection_1 = -1;
-  g_popup_unused_selection_2 = -1;
+  g_window_mouse.x = -1;
+  g_window_mouse.y = -1;
   awaycurs_cursor_stack(1);
   screen_restore_text_state();
 }
@@ -1747,11 +1729,11 @@ int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
   if (item->event != WIN_KEY) {
     if (sel->buttons != 0) {
       ((TalkWindow *)item->arg)->stop_talking();
-      while (g_dialog_done == 0) {
-        mouse_poll(&window_mouse);
+      while (g_window_mouse.left_releases == 0) {
+        mouse_poll(&g_window_mouse);
         sounds_service();
       }
-      g_dialog_done = 0;
+      g_window_mouse.left_releases = 0;
     }
   }
   else {
@@ -1867,9 +1849,9 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   this->click_window->set_layer(this->get_layer() + 10);
   ADD_HANDLER(this->click_window, handler, WIN_PRESS, this, newwins_dialog_event);
   if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
-    if (g_bubble_position != -1) {
-      x = g_bubble_position;
-      y = g_talk_box_y;
+    if (g_bubble_position.x != -1) {
+      x = g_bubble_position.x;
+      y = g_bubble_position.y;
     }
     WindowBorderTheme *theme;
     int height;
@@ -1965,8 +1947,8 @@ TalkWindow::~TalkWindow()
     this->portrait.mark_overlapped(WIN_REDRAW, (WindowRect *)(&this->portrait.rect.left), 1);
   }
   if (this->get_drag_x() != -1) {
-    g_bubble_position = this->rect.left;
-    g_talk_box_y = this->rect.top;
+    g_bubble_position.x = this->rect.left;
+    g_bubble_position.y = this->rect.top;
   }
 }
 
@@ -1993,12 +1975,12 @@ void newwins_scroll_set_area(int left,int top,int right,int bottom,
                  int buttons_x,int buttons_y)
 
 {
-  g_popup_scroll_bounds.x = left;
-  g_popup_scroll_bounds.y = top;
-  g_popup_scroll_bounds_end.x = right;
-  g_popup_scroll_bounds_end.y = bottom;
-  g_popup_button_bounds.x = buttons_x;
-  g_popup_button_bounds.y = buttons_y;
+  g_scroll_area.left = left;
+  g_scroll_area.top = top;
+  g_scroll_area.right = right;
+  g_scroll_area.bottom = bottom;
+  g_scroll_buttons.x = buttons_x;
+  g_scroll_buttons.y = buttons_y;
   return;
 }
 
@@ -2188,9 +2170,9 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   frame = this;
   height = 0;
   width = 0;
-  if (g_choice_position != -1) {
-    left = g_choice_position;
-    top = g_scroll_box_y;
+  if (g_choice_position.x != -1) {
+    left = g_choice_position.x;
+    top = g_choice_position.y;
   }
   screen_save_text_state();
   screen_select_font(this->font);
@@ -2226,8 +2208,8 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
     frame->overhang.top = 0;
     frame->overhang.right = 0;
     frame->overhang.bottom = 0;
-    scroll_x = g_scroll_buttons_x - left;
-    scroll_y = g_scroll_buttons_y - top;
+    scroll_x = g_scroll_buttons.x - left;
+    scroll_y = g_scroll_buttons.y - top;
     theme = &g_scrolling_text_theme;
   }
   else {
@@ -2304,8 +2286,8 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   box->flags |= WIN_MOVED;
   screen_restore_text_state();
   awaycurs_cursor_stack(1);
-  g_popup_unused_selection_1 = -1;
-  g_popup_unused_selection_2 = -1;
+  g_window_mouse.x = -1;
+  g_window_mouse.y = -1;
 }
 
 /** @brief Destroys a scrolling text window; remembers its place if the player moved it.
@@ -2319,8 +2301,8 @@ ScrollTextWindow::~ScrollTextWindow()
   }
   util_free(this->paragraphs);
   if (this->get_drag_x() != -1) {
-    g_choice_position = this->rect.left;
-    g_scroll_box_y = this->rect.top;
+    g_choice_position.x = this->rect.left;
+    g_choice_position.y = this->rect.top;
   }
   awaycurs_cursor_stack(0);
 }

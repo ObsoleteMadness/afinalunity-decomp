@@ -23,6 +23,7 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
+#include "course_place.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "computer.h"
@@ -84,20 +85,10 @@ extern int g_computer_init_done;  /**< DOS 0x2107b8 */
 extern short g_computer_entry_ids[];  /**< DOS 0x15a1f8 */
 
 
-/** Computer index table, stride 0xc: field +0 (value lookup). [inf] (DOS 0x15a28c) */
-extern byte g_computer_reading_table_entry1;  /**< DOS 0x15a28c */
 
-/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
-extern int g_course_sector_word;  /**< DOS 0x210342 */
 
-/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x210346) */
-extern ushort g_course_system;  /**< DOS 0x210346 */
 
-/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] (DOS 0x210348) */
-extern int g_course_planet;  /**< DOS 0x210348 */
 
-/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x21034c) */
-extern ushort g_course_body;  /**< DOS 0x21034c */
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
@@ -138,8 +129,6 @@ int computer_paint(void);
 /** The computer screen being shown. [asm] DOS 0x2107d8. */
 extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 
-/** Destination picked with "set course" (sector x, y, z and position). [asm] DOS 0x210344. */
-#define g_computer_course ((short *)((char *)&g_course_sector_word + 2))
 
 /** @brief Constructor: loads the initial COMPSTAT state (hidden-entry bits and recorded readings).
  *  @note [asm] DOS VA 0x54d35, 87 bytes. */
@@ -298,7 +287,7 @@ int Computer::count_visible_children(ComputerDbEntry *entry)
 }
 
 /** 35 (reading, folder, entry) ID triples linking tricorder readings to computer.db. [asm] DOS 0x15a288. */
-#define g_computer_reading_table ((int *)((char *)&g_computer_reading_table_entry1 - 4))
+extern int g_computer_reading_table[];  /**< DOS 0x15a288 */
 
 /** @brief Maps a tricorder reading ID to its computer database entry ID (-1 and a fatal error if unknown).
  *  @note [asm] DOS VA 0x54ba8, 109 bytes. */
@@ -360,38 +349,38 @@ bool Computer::has_reading(int reading)
   return 0;
 }
 
-/** @brief "Set course" button: reads the five numbers of the entry's map position into g_computer_course and closes the screen.
+/** @brief "Set course" button: reads the five numbers of the entry's map position into g_course_place and closes the screen.
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
 int computer_on_set_course(void)
 {
   sound_play(g_computer_screen->exit_sound,sound_get_volume());
   if (g_computer_screen->entry->has_position) {
-    int sector_x;
-    int sector_y;
-    int sector_z;
-    int pos_x;
-    int pos_y;
+    int sector;
+    int system;
+    int planet;
+    int kind;
+    int index;
     char *text;
 
     text = g_computer_screen->entry->picture;
-    sector_x = crt_atoi(text);
+    sector = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    sector_y = crt_atoi(text);
+    system = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    sector_z = crt_atoi(text);
+    planet = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    pos_x = crt_atoi(text);
+    kind = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    pos_y = crt_atoi(text);
-    g_computer_course[0] = sector_x;
-    g_computer_course[1] = sector_y;
-    g_computer_course[2] = sector_z;
-    g_computer_course[3] = pos_x;
-    g_computer_course[4] = pos_y;
+    index = crt_atoi(text);
+    g_course_place.sector = sector;
+    g_course_place.system = system;
+    g_course_place.planet = planet;
+    g_course_place.kind = kind;
+    g_course_place.index = index;
     g_course_pending = 1;
   }
   return COMPUTER_TO_ASTRO;

@@ -25,6 +25,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "trigger.h"
+#define FIRST_MOON_KNOWN_BIT 5          /**< BodyState: from this bit on, one for each planet whose moons are known */
 #define SEED_DIVISOR 0x1f2              /**< a coordinate in seconds * 1024 / 498 is a seed */
 #define DAMAGE_VOICES 14                /**< the voice lines of g_damage_voice_files */
 
@@ -333,7 +334,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
       }
       p = sys->planets;
       for (i = 0; i < sys->planet_count; i++) {
-        if (g_body_flags[sys->id] & (1 << (i + 5)))
+        if (g_body_flags[sys->id] & (1 << (i + FIRST_MOON_KNOWN_BIT)))
           p->id |= MOON_KNOWN;
         p++;
       }
@@ -771,7 +772,7 @@ int universe_count_inhabited(AstroSystem *system)
   count = 0;
   planet = system->planets;
   for (i = 0; i < system->planet_count; i++) {
-    if ((bool)(*((byte *)planet + 0x20) & 0x10)) {
+    if ((bool)(planet->flags & PLANET_INHABITED)) {
       count++;
     }
     planet++;

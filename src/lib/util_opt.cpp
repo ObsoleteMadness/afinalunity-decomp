@@ -55,7 +55,7 @@ struct DpmiMemoryInfo {
   int physical_total;
   int free_linear_pages;
   int swap_pages;
-  int reserved_24[3];              /* the DPMI host leaves them alone */
+  int unused_by_host[3];             /* the DPMI host leaves them alone */
 };
 extern DpmiMemoryInfo g_dpmi_memory;  /**< DOS 0x20fa1c */
 

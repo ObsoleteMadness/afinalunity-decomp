@@ -43,16 +43,16 @@ enum {
 #pragma pack(1)
 /** Header of one chunk in the file; its frames follow. */
 struct ChunkHeader {
-    word  kind;
+    word  header_bytes;             /**< 0x10 [data] */
     word  frames;                   /**< +0x02 frames not yet taken */
-    dword reserved_04;
+    dword previous_bytes;           /**< +0x04 size of the chunk before it, not read [data] */
     dword bytes;                    /**< +0x08 size of this chunk */
     dword next_bytes;               /**< +0x0c size of the chunk after it, 0 at the end */
 };
 
 /** Header of one frame; the offsets count from the header, 0 = absent. */
 struct FrameHeader {
-    word  kind;
+    word  header_bytes;             /**< 0x18 [data] */
     dword bytes;                    /**< +0x02 distance to the next frame */
     dword video;                    /**< +0x06 */
     dword palette;                  /**< +0x0a */
@@ -71,37 +71,44 @@ struct MovieChunk {
 /** FVF file header. */
 struct FvfFileHeader {
     dword magic;                    /**< +0x00 'FVF ' */
-    byte  reserved_04[12];
+    word  version;                  /**< +0x04 0x100 in every movie, not read [inf] */
+    word  header_bytes;             /**< +0x06 0x60 [data] */
+    dword buffer_bytes;             /**< +0x08 0xf800, not read [inf] */
+    dword largest_chunk;            /**< +0x0c 0xf008, not read [inf] */
     dword second_chunk;             /**< +0x10 file offset */
     dword first_chunk;              /**< +0x14 file offset */
     dword video_header;             /**< +0x18 file offset */
     dword audio_header;             /**< +0x1c file offset */
-    byte  reserved_20[0x40];
+    byte  unread_rest[0x40];        /**< +0x20 mostly what the memory of the movie compiler held [data] */
 };
 
 /** FVF video header. */
 struct FvfVideoHeader {
-    word  reserved_00;
+    word  header_bytes;             /**< 0x28 [data] */
     byte  colour;                   /**< +0x02 the movie has colour planes */
-    byte  reserved_03;
-    byte  codec;                    /**< +0x04 */
-    byte  reserved_05;
+    byte  colour_high;              /**< the file has a word here */
+    byte  codec;                    /**< +0x04 0x10, bits per pixel in the file [data] */
+    byte  codec_high;               /**< the file has a word here */
     short width, height;            /**< +0x06 */
-    dword frames_per_1000s;         /**< +0x0a frame rate scale */
-    dword reserved_0e;
+    dword frame_microseconds;       /**< +0x0a 66666: 15 frames a second [data] */
+    dword always_zero;              /**< +0x0e [data] */
     dword total_frames;             /**< +0x12 */
-    byte  reserved_16[6];
+    dword always_zero2;             /**< +0x16 [data] */
+    word  frame_header_bytes;       /**< +0x1a 0x18, not read [inf] */
     byte  palette_first;            /**< +0x1c first DAC index left to the movie */
     byte  palette_count;            /**< +0x1d fixed colours */
     dword palette_offset;           /**< +0x1e file offset */
-    byte  reserved_22[10];
+    byte  unread_rest[10];          /**< +0x22 */
 };
 
 /** FVF audio header. */
 struct FvfAudioHeader {
-    short reserved_00;
-    short channels;                 /**< +0x02 0: silent movie */
-    byte  reserved_04[12];
+    short always_zero;
+    short format;                   /**< +0x02 1: PCM; 0: a silent movie */
+    short channels;                 /**< +0x04 1; this and the next two are not read [data] */
+    short bits;                     /**< +0x06 8 */
+    short rate;                     /**< +0x08 22050 */
+    byte  unread_rest[6];
 };
 
 /** An open movie (0x298 bytes, g_fvf_state). */
@@ -732,8 +739,8 @@ short fvf_open(char *filename, FvfVideoParams *params)
     while (g_fvf_state->writer->next->state == ChunkFree)
         fvf_read_ahead(g_fvf_state);
     g_fvf_state->reader->state = ChunkReading;
-    if (g_fvf_state->video.frames_per_1000s)
-        g_fvf_frame_delay = 1000000 / g_fvf_state->video.frames_per_1000s + 1;
+    if (g_fvf_state->video.frame_microseconds)
+        g_fvf_frame_delay = 1000000 / g_fvf_state->video.frame_microseconds + 1;
     if (params->frame_delay_override)
         g_fvf_frame_delay = params->frame_delay_override + 1;
     if (g_fvf_state->header.magic != FVF_MAGIC) {
@@ -837,7 +844,7 @@ release_movie:
         unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
     } else {
-        if (g_sound_driver_id && g_fvf_state->audio.channels && !g_fvf_audio_state) {
+        if (g_sound_driver_id && g_fvf_state->audio.format && !g_fvf_audio_state) {
             fvf_audio_open();
             fvf_audio_stop();
         }

@@ -974,21 +974,9 @@ void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 
 /** Redraws up to five tactical track points and the ship's heading marker.
- *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
-    }
-    return;
-param ship the ship record: its last drawn points are at +0x768 (five x, y pairs, then the ends of the heading line).
- *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
-    }
-    return;
-param points the five new positions in space.
- *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
-    }
-    return;
-note DOS VA 0x8acd7, 1781 bytes.
+ *  @param ship the ship record: its last drawn points are at +0x768 (five x, y pairs, then the ends of the heading line).
+ *  @param points the five new positions in space.
+ *  @note DOS VA 0x8acd7, 1781 bytes.
  */
 void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char color)
 {

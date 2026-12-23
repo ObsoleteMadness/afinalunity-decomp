@@ -1129,9 +1129,8 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
 struct BridgeCrewSprite {
   unsigned objectId;
   char *filename;
-  unsigned reserved_08;
-  unsigned reserved_0c;
-  unsigned animation;
+  int unused_x, unused_y;     /**< where it stands on the bridge, 355,220 for the first; the pictures bring their own place */
+  int layer;
   Sprite *sprite;
 };
 
@@ -1160,7 +1159,7 @@ void bridge_create_crew_sprites(void)
     if ((crt_rand() & 3) == 3 && i == 1) {
       sprite->set_animation(5);
     }
-    sprite->set_layer(crew->animation);
+    sprite->set_layer(crew->layer);
     sprite->show_sprite();
     object = object_find(crew->objectId);
     if (object != 0) {

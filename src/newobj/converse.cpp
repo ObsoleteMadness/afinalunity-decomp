@@ -37,6 +37,7 @@
 #include "sttng.h"
 #include "talk.h"
 #include "util.h"
+#define MOST_RESPONSES 100              /**< places for the answers on offer; not checked */
 /* A replay record, one conversation: its length, then its lines, then two bytes 0xff. */
 #define REPLAY_LENGTH_BYTES 4           /**< the length at the start: a record that is no longer than this has no lines */
 #define REPLAY_LINE_BYTES 6             /**< a line: world, conversation, situation, response, speaker, number of the answer's text */
@@ -147,13 +148,13 @@ struct ResponseRecord {
     short id;                    /**< +0x000 */
     char text[0xff];             /**< +0x002 */
     signed char state;           /**< +0x101 initial state */
-    byte reserved_102[4];        /**< in the files it looks like an old pointer of the editor [data] */
+    byte editor_pointer_a[4];       /**< in the files it looks like an old pointer of the editor [data] */
     short unused_who_value;             /**< +0x106 0 or -1 in the files; copied, never tested */
     short next_situation;        /**< +0x108 */
-    byte reserved_10a[0x14];     /**< old editor pointers [data] */
+    byte editor_pointers_b[0x14];    /**< old editor pointers [data] */
     int responder;               /**< +0x11e */
     short unused_responder_value;             /**< +0x122 -1 or 0 in the files; copied, never tested */
-    byte reserved_124[8];        /**< old editor pointers [data] */
+    byte editor_pointers_c[8];       /**< old editor pointers [data] */
     ConvVoice voice;             /**< +0x12c */
 };
 
@@ -259,8 +260,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     Object *responder;
     int pos;
     char *p;
-    char *texts[100];
-    Response *responses[100];
+    char *texts[MOST_RESPONSES];
+    Response *responses[MOST_RESPONSES];
     while (response != 0) {
         if ((response->who == -1 && (*response->text == ' ' || *(signed char *)response->text == 0))
             || ((response->who & mask) != 0

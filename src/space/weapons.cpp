@@ -58,6 +58,22 @@ enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 /* A torpedo keeps its lock while the target is within about 30 degrees of its course.  The two limits do not mirror each other: the original's numbers. */
 #define LOCK_ARC 0x564
 #define LOCK_ARC_LEFT 0x3b4c
+#define TURN_WHOLE 0x170                /**< a homing torpedo turns by the whole angle when it is below 8 degrees, */
+#define TURN_SLOW 0x2b2                 /**< else by 15 degrees, */
+#define TURN_FAST 0x422                 /**< or by 23 when the target is behind it */
+#define HOMING_CLOSE 800                /**< nearer than this it turns at once */
+#define LAUNCH_SPEED_LOCKED 900         /**< a torpedo's speed grows up to this with a target, */
+#define LAUNCH_SPEED_HOMING 1750        /**< and up to this once it homes */
+#define LAUNCH_SPEED_STEP 15
+#define MISS_YAW 0xa80                  /**< spread of a beam that misses */
+#define BEAM_LEAST_POWER 25             /**< an array with less cannot fire */
+#define BEAM_REACH 11250                /**< a beam does no damage beyond it */
+#define BEAM_RANGE_STEP 714
+#define BEAM_DAMAGE_SCALE 250
+#define HIT_REACH 18000.0               /**< no beam hits beyond it */
+#define HIT_EVASION 6000.0              /**< no beam hits a ship as fast as this */
+#define STARBASE_BEAM_DAMAGE 750        /**< on each of three sides, whatever the range */
+#define FIRST_SHIELD_LABEL 10
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define FORE_TORPEDO_COUNT 0x10c, 0x164, 0x122, 0x178   /**< the number under the fore launcher's gauge */
@@ -370,11 +386,11 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_array(100 * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
+  g_torpedoes = (TorpedoFlight *)util_alloc_zeroed_array(TORPEDO_SLOTS * sizeof(TorpedoFlight),"..\\space\\weapons.cpp",0x166);
   if (g_torpedoes == 0) {
     FATAL_ERROR("Torpedo creation failed.\n", "..\\space\\weapons.cpp", 0x169);
   }
-  memset(g_torpedoes,0,100 * sizeof(TorpedoFlight));
+  memset(g_torpedoes,0,TORPEDO_SLOTS * sizeof(TorpedoFlight));
   return;
 }
 
@@ -474,7 +490,7 @@ enum { ENTERPRISE_FORE_LAUNCHER = 6, ENTERPRISE_AFT_LAUNCHER = 7 };
 
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
-#define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
+#define LAUNCH_SPEED(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
 
 /** Queue a torpedo salvo, apply launch spread and update both ships' combat state.
  *  @note DOS VA 0x85e1a, 2772 bytes. */
@@ -589,20 +605,20 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
                 if (ship->motion.speed > 0.0f) {
                   mono_print("Aft-\n");
-                  torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,-525.0f,525.0f);
+                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-525.0f,525.0f);
                 }
                 else {
                   mono_print("Aft+\n");
-                  torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,525.0f,525.0f);
+                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,525.0f,525.0f);
                 }
               }
               else if (0.0f > ship->motion.speed) {
                 mono_print("Fore-\n");
-                torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,-525.0f,525.0f);
+                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-525.0f,525.0f);
               }
               else {
                 mono_print("Fore+\n");
-                torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,525.0f,525.0f);
+                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,525.0f,525.0f);
               }
               torpedo->flight_range = vec_distance(ship->motion.position,ship->target->motion.position) * 0.5;
               weapons_ship_hardpoint(ship,torpedo->position,0);
@@ -698,7 +714,7 @@ void weapons_torpedoes_update(void)
         offset[0] = torpedo->position[0];
         offset[1] = torpedo->position[1];
         offset[2] = torpedo->position[2];
-        step = torpedo->launch_offset * g_frame_seconds;
+        step = torpedo->speed * g_frame_seconds;
         vec_from_angles(offset, step, torpedo->yaw, torpedo->pitch);
         torpedo->position[0] += offset[0];
         {
@@ -706,7 +722,7 @@ void weapons_torpedoes_update(void)
           torpedo->position[2] += offset[2];
           vec_to_renderer((float *)torpedo->weapon_model, torpedo->position);
           range = vec_distance(torpedo->position, torpedo->target_ship->motion.position);
-          if (range < torpedo->launch_offset) {
+          if (range < torpedo->speed) {
             offset[0] -= torpedo->target_ship->motion.velocity[0];
             offset[1] -= torpedo->target_ship->motion.velocity[1];
             offset[2] -= torpedo->target_ship->motion.velocity[2];
@@ -752,8 +768,8 @@ void weapons_torpedoes_update(void)
             object_draw(torpedo->weapon_model);
           }
           if (torpedo->lock_on != (char)0 && ((torpedo->target_ship->flags & SHIP_BLOWN_UP) == 0 ? 1 : 0)) {
-            if (torpedo->launch_offset < 900) {
-              torpedo->launch_offset += 0xf;
+            if (torpedo->speed < LAUNCH_SPEED_LOCKED) {
+              torpedo->speed += LAUNCH_SPEED_STEP;
             }
             if (range < torpedo->flight_range || g_game_clock > (int)torpedo->impact_tick) {
               homing = 1;
@@ -775,15 +791,15 @@ void weapons_torpedoes_update(void)
               turn_pitch = heading[1] - torpedo->pitch;
               turn_yaw &= ANGLE_MASK;
               turn_pitch &= ANGLE_MASK;
-              if (torpedo->launch_offset < 0x6d6) {
-                torpedo->launch_offset += 0x1e;
+              if (torpedo->speed < LAUNCH_SPEED_HOMING) {
+                torpedo->speed += 2 * LAUNCH_SPEED_STEP;
               }
               if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
                 sound_cue_play(CUE_TORPEDO_LOCKED,0);
               }
               if (turn_yaw != 0 || turn_pitch != 0) {
                 if (!texture_ship_is_cloaked(torpedo->target_ship)) {
-                  if (range < 800) {
+                  if (range < HOMING_CLOSE) {
                     torpedo->yaw += turn_yaw;
                     torpedo->pitch += turn_pitch;
                   }
@@ -811,7 +827,7 @@ void weapons_torpedoes_update(void)
             }
           }
           if (seen >= g_torpedo_count) {
-            slot = 100;
+            slot = TORPEDO_SLOTS;
           }
         }
       }
@@ -835,15 +851,15 @@ int weapons_turn_step(int angle)
   else {
     negative = 0;
   }
-  if (angle < 0x170) {
+  if (angle < TURN_WHOLE) {
     if (negative != 0)
       return -angle;
     return angle;
   }
   if (angle > QUARTER_TURN)
-    step = 0x422;
+    step = TURN_FAST;
   else
-    step = 0x2b2;
+    step = TURN_SLOW;
   if (negative != 0)
     return -step;
   return step;
@@ -1103,7 +1119,7 @@ void weapons_fire_phasers(CombatShip *ship)
           launcher->active = 1;
         }
       }
-      else if (weapons_launcher_can_fire(ship,i) && launcher->unit != 0 && launcher->unit->power > 0x19) {
+      else if (weapons_launcher_can_fire(ship,i) && launcher->unit != 0 && launcher->unit->power > BEAM_LEAST_POWER) {
         launcher->active = 1;
       }
       if (launcher->active != 0) {
@@ -1125,8 +1141,8 @@ void weapons_fire_phasers(CombatShip *ship)
 
           missed = 1;
           launcher->timed = 1;
-          yaw = LOCK_ARC - util_random_below(0xa80);
-          pitch = 0x2b2 - util_random_below(LOCK_ARC);
+          yaw = LOCK_ARC - util_random_below(MISS_YAW);
+          pitch = LOCK_ARC / 2 - util_random_below(LOCK_ARC);
           yaw &= ANGLE_MASK;
           pitch &= ANGLE_MASK;
           vec_from_angles(launcher->miss_offset,target_radius * 0.75,yaw,pitch);
@@ -1321,9 +1337,9 @@ void weapons_fire_beams(CombatShip *ship)
         ship->target->systems->apply_beam_hit(side, damage);
       }
       if (ship->ship_class == SHIP_STARBASE) {
-        ship->target->systems->apply_beam_hit(0, 0x2ee);
-        ship->target->systems->apply_beam_hit(3, 0x2ee);
-        ship->target->systems->apply_beam_hit(5, 0x2ee);
+        ship->target->systems->apply_beam_hit(SIDE_DORSAL_FORE, STARBASE_BEAM_DAMAGE);
+        ship->target->systems->apply_beam_hit(SIDE_LATERAL, STARBASE_BEAM_DAMAGE);
+        ship->target->systems->apply_beam_hit(SIDE_ENGINEERING, STARBASE_BEAM_DAMAGE);
       }
       if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(weap->object);
@@ -1338,10 +1354,10 @@ void weapons_fire_beams(CombatShip *ship)
 void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount)
 
 {
-  byte matrix [48];
+  float matrix[12];
   
-  euler_to_matrix(ship->motion.angles[0],ship->motion.angles[1], ship->motion.angles[2],(float *)matrix);
-  vec_mul_matrix((float *)out,mount->origin,(float *)matrix);
+  euler_to_matrix(ship->motion.angles[0],ship->motion.angles[1], ship->motion.angles[2],matrix);
+  vec_mul_matrix((float *)out,mount->origin,matrix);
   return;
 }
 
@@ -1520,7 +1536,7 @@ void weapons_shield_gauges_update(int init)
       g_shield_gauge_unit_level[i] = gauge->unit->power;
       gauge->marker = (float)unit->power / unit->max_power * 100.0;
       g_shield_gauge_value[i] = gauge->marker;
-      text = g_space_env->labels[i + 10].text;
+      text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
       crt_sprintf(text, "%3d %%", gauge->marker);
     }
   }
@@ -1532,9 +1548,9 @@ void weapons_shield_gauges_update(int init)
         gauge->marker = (float)unit->power / unit->max_power * 100.0;
         g_shield_gauge_unit_level[i] = unit->power;
         g_shield_gauge_value[i] = gauge->marker;
-        text = g_space_env->labels[i + 10].text;
+        text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
         crt_sprintf(text, "%3d %%", gauge->marker);
-        label_draw(&g_space_env->labels[i + 10]);
+        label_draw(&g_space_env->labels[i + FIRST_SHIELD_LABEL]);
         gauge->draw();
       }
     }
@@ -1548,8 +1564,8 @@ short weapons_beam_hit_roll(int range, int evasion)
 {
   float chance;
 
-  chance = (18000.0 - range) / 18000.0;
-  chance *= (6000.0 - evasion) / 6000.0;
+  chance = (HIT_REACH - range) / HIT_REACH;
+  chance *= (HIT_EVASION - evasion) / HIT_EVASION;
   chance *= 100.0;
   if ((int)util_random_below(100) < (int)chance)
     return 1;
@@ -1563,11 +1579,11 @@ int weapons_beam_damage(int range, int power)
 {
   int d;
 
-  if (range > 0x2bf2)
+  if (range > BEAM_REACH)
     return 0;
-  d = (0x2bf2 - range) / 0x2ca + 6.75;
+  d = (BEAM_REACH - range) / BEAM_RANGE_STEP + 6.75;
   d *= d;
   d *= power;
-  d /= 0xfa;
+  d /= BEAM_DAMAGE_SCALE;
   return d;
 }

@@ -324,7 +324,7 @@ struct AstroStat {
     short origin_system_id;        /**< +0x68 */
     short origin_kind;             /**< +0x6a */
     AstroLocation destination;     /**< +0x6c */
-    short reserved_78;                 /**< +0x78 always 0 */
+    short always_zero;                 /**< +0x78 always 0 */
     short destination_kind;        /**< +0x7a */
     char destination_name[64];     /**< +0x7c */
     byte globe_palette[128][3];    /**< +0xbc of the last planet that was shown (PlanetGlobe::palette) */

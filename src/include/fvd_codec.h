@@ -27,7 +27,7 @@ struct FvfSettings {
 
 /** A video chunk handed to FvdProcessVideoFrame() by the player. */
 struct FvfChunkHeader {
-    unsigned char  reserved_00[4];
+    unsigned char  unread_bytes[4];
     unsigned short flags;          /**< +0x04 bit 0 key frame, bit 2 swap, bit 3 skip */
 };
 typedef struct FvfChunkHeader FvfChunkHeader;

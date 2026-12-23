@@ -2581,7 +2581,7 @@ void newwins_set_resource_path(char *path)
 struct LooseResourceName {
   char name[13];
   unsigned char directory;         /**< +0x0d 0x20 data directory, 0x40 install directory [inf] */
-  char reserved_0e[0x82];
+  char unused_zip_fields[0x82];    /**< the rest of a ZIP file's entry */
 };
 
 /** @brief Registers the nonempty files of a directory as resources.

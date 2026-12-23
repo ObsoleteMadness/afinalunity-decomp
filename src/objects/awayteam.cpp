@@ -106,6 +106,7 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
+#define CTYPE_ALPHANUMERIC 0xe0         /**< upper case, lower case and digit of the C library's character classes */
 #define ITEM_WINDOWS 6                  /**< places of the inventory bar */
 
 /** Pictures of the away screen's archive. */
@@ -1865,7 +1866,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input)
   if (handler->event == WIN_KEY) {
     WinInput *press = input;
     key = press->key;
-    if (g_ctype_table[(unsigned char)(key + 1)] & 0xe0) {
+    if (g_ctype_table[(unsigned char)(key + 1)] & CTYPE_ALPHANUMERIC) {
       key = toupper(key);
     }
   }

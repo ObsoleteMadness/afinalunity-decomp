@@ -183,7 +183,7 @@ struct Gauge {   /* 0x30 bytes */
     int drawn_marker, drawn_value; /**< +0x08 what is drawn, -1 for nothing */
     int left, top;                 /**< +0x10 */
     int flags;                     /**< +0x18 GAUGE_* */
-    int reserved_1c[2];            /**< +0x1c not read; the original's table holds 1, then 18 (0 for some) */
+    int unused_table_values[2];            /**< +0x1c not read; the original's table holds 1, then 18 (0 for some) */
     int unused_timer;                 /**< +0x24 cleared by gl_reset_timers, never read */
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     EngineeringUnit *unit;         /**< +0x2c the unit it shows */

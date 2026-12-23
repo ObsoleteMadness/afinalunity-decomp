@@ -38,7 +38,7 @@ struct QueuedAction {
     byte reserved_01[0xb];
     int object;                    /**< +0x0c who */
     short x;                       /**< +0x10 where to */
-    short reserved_12;
+    short unused_x_high;           /**< the other half of x: some store it as an int [inf] */
     short y;                       /**< +0x14 */
 };
 

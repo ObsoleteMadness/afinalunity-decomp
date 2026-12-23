@@ -81,7 +81,7 @@ struct StartupRecord {
     short x;                     /**< +0x15 */
     short y;                     /**< +0x17 */
     byte events_hidden;            /**< +0x19 */
-    byte reserved_1a[0x13];
+    byte unread_bytes[0x13];
 };
 #pragma pack()
 

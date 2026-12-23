@@ -67,7 +67,7 @@ void PlanetGlobe::plasma()
 /** A planet class (0x14 bytes, table at 0x15b0f0, indexed by seed >> 8). */
 struct PlanetLook {
   short detail;            /**< palette: below 8000 a preset (g_planet_palettes), 8000 the hue ramp, else random */
-  char reserved_02;
+  char unused_digit;       /**< '0', '2', '4' or '6': never read [data] */
   char kind;               /**< +3: 's', 'm', 'b', 'a', 'y', 'c' or 'n': which generator draws the surface */
   double scale;            /**< +4: height scale (x 3.5) */
   unsigned short hue_from; /**< +0xc: palette ramp start hue (0..240, 40 a sextant) */
@@ -80,7 +80,9 @@ struct PlanetLook {
 
 extern unsigned char *g_planet_palettes[];   /**< DOS 0x15b0d0: preset 128-colour RGB palettes by class detail < 8000 */
 
-extern PlanetLook g_planet_classes[];   /** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
+extern PlanetLook g_planet_classes[];   /**< DOS 0x15b0f0 */
+
+/** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
  *  coordinates (+4, +6, +8), its high byte picks the planet class, whose kind selects the generators drawing the
  *  height map (+0x304, in the buffer at +0x14) and, unless the kind is 'n', a work map (+0x308, freed after).  The
  *  palette (+0x184, 128 RGB) is brought to 6 bits, then either given to fractal_remap_surface (show) or loaded to the DAC.

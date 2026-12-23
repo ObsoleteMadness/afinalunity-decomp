@@ -32,7 +32,7 @@ struct ScreenRegions {
 /** Where the four people of the away team stand when they come in by one entrance. */
 struct EntrancePlaces {
     byte entrance;                 /**< its number: the same as its index */
-    byte reserved_01;              /**< 1 in every entry but one */
+    byte unused_mark;              /**< 1 in every entry but one */
     struct { short x, y; } places[4];
 };
 /** The entrances of a screen. */

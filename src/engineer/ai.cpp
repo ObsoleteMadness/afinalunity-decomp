@@ -1260,7 +1260,7 @@ void ai_warp_out_if_target_alive(CombatShip *ship)
 void ai_aim_beside_target(CombatShip *ship, int amount)
 {
   float out[3];
-  char mat[48];
+  float mat[12];
   int n;
   float v[3];
   CombatShip *t;
@@ -1293,8 +1293,8 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
           n = -amount;
           v[2] = n;
         }
-        euler_to_matrix(t->motion.angles[0], t->motion.angles[1], t->motion.angles[2], (float *)mat);
-        vec_mul_matrix(out, v, (float *)mat);
+        euler_to_matrix(t->motion.angles[0], t->motion.angles[1], t->motion.angles[2], mat);
+        vec_mul_matrix(out, v, mat);
         ship->waypoint[0] = t->motion.position[0] + out[0];
         ship->waypoint[1] = t->motion.position[1] + out[2];
         ship->waypoint[2] = t->motion.position[2] - out[1];

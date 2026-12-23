@@ -72,7 +72,7 @@ typedef int ObjectID;
 
 /** The 0xf bytes every condition and result record starts with. */
 struct RecordHeader {
-    short reserved_00;            /**< +0x00 9 in every record on the CD, never read */
+    short always_nine;            /**< +0x00 9 in every record on the CD, never read */
     ObjectID object;             /**< +0x02 the owning object; `unused` holds counter1 */
     byte counter2, counter3;     /**< +0x06 */
     byte counter4;               /**< +0x08 the order the results of an entry run in */
@@ -179,7 +179,7 @@ struct ConversationRecord {
 struct BeamdownRecord {
     RecordHeader header;
     word world_id;               /**< +0x0f */
-    byte reserved_11[0x10];
+    byte unread_bytes[0x10];
     word screen_id;              /**< +0x21 */
 };
 
@@ -214,8 +214,8 @@ struct PlanetRecord {
 struct PhaserRecord {
     dword id;
     word unused_value;                /**< +0x04 0 in every file */
-    signed char max_health, reserved_07;
-    byte initial_stun_health, reserved_09;
+    signed char max_health, unread_byte_a;
+    byte initial_stun_health, unread_byte_b;
     byte damage_min_setting, gtp_min_setting;   /**< +0x0a 255 = never */
     byte damage_max_setting;       /**< +0x0c [inf]; 0 in every file */
     signed char gtp_max_setting;   /**< +0x0d */
@@ -244,7 +244,7 @@ struct ObjectRecord {
     short skills, timer;         /**< +0x54 */
     char talk[100];              /**< +0x58 */
     short unused_value_a, unused_value_b;  /**< 0 in every file */
-    byte reserved_c0[4];         /**< +0xc0 00 00 09 00 in every file, never read */
+    byte unused_constant[4];         /**< +0xc0 00 00 09 00 in every file, never read */
     dword voice_id, voice_group;
     short voice_subgroup;
     byte exit_cursor, exit_flags, unused_exit_byte_a, unused_exit_byte_b;

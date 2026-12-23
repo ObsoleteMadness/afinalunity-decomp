@@ -4,22 +4,6 @@
 #ifndef LIB3D_TYPES_H
 #define LIB3D_TYPES_H
 
-/** Drawing options: ObjectRec::draw_flags of a level of detail, and render_flags_set for everything. */
-enum RenderFlag {
-    RENDER_NO_LIGHT = 0x100,       /**< faces are not lit, only faded by the fog */
-    RENDER_FACE_LIGHT = 0x200,     /**< one light for a whole face, not one for each corner; two-sided faces always */
-    RENDER_BLACK = 0x400,          /**< the colour of the material is not used */
-    RENDER_NO_SMOOTH = 0x800,      /**< smooth faces are drawn flat */
-    RENDER_NO_TEXTURE = 0x1000,
-    RENDER_PLAIN_TEXTURE = 0x2000, /**< the second kind of textured face is drawn like the first */
-    RENDER_NO_FOG = 0x4000,        /**< no fading with the distance */
-    RENDER_NO_DEPTH = 0x8000       /**< polygons are filled without the depth buffer */
-};
-/** The cheapest drawing, for ships far away. */
-#define RENDER_FAR (RENDER_PLAIN_TEXTURE | RENDER_NO_TEXTURE | RENDER_NO_SMOOTH | RENDER_FACE_LIGHT | RENDER_NO_LIGHT)
-/** ObjectRec::distance of the last level of detail: as far as anything is drawn. */
-#define DRAWN_TO_THE_END 0x3e800
-
 /** @brief An image as a reader returns it [asm: texture_load's locals]. */
 typedef struct Image {
     short width;

@@ -300,12 +300,6 @@ enum SavedList {
 /** The verb the next click performs (g_away_verb; keys L, W, T, U). */
 enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
 
-/** Triggers of the story (trigger.dat) that the code itself reads or turns on; the names are those of the data [data]. */
-enum StoryTrigger {
-    TRIGGER_FORCE_GARIDIANS = 2, TRIGGER_STARBASE = 8, TRIGGER_STANDARD_ORBIT = 10, TRIGGER_GARIDIAN_SECTOR = 0x15,
-    TRIGGER_LAB_CORE_DUMP = 0x45, TRIGGER_LAB_COWARDICE = 0x47,
-    TRIGGER_ENCOUNTERS = 0xd0      /**< the first of sixteen */
-};
 /** The combat screen of a starbase (g_viewscr_trigger_arg). */
 #define COMBAT_SCREEN_STARBASE 0x50
 
@@ -315,9 +309,6 @@ enum World {
     WORLD_ALLANOR = 2, WORLD_MORASSIA = 3, WORLD_MERTENS = 4, WORLD_FRIGIS = 5, WORLD_UNITY_DEVICE = 6, WORLD_HORST_III = 7,
     WORLD_FRIGIS_2 = 8, WORLD_COMBAT = 0x10, WORLD_ENTERPRISE = 0x5f
 };
-
-/** Animations of a person's sprite (.spt).  A walk is animation_group * 12 + the direction of the step. */
-enum PersonAnimation { ANIM_ON_PAD = 0x18, ANIM_STANDING = 0x4e };
 
 /** What sprite_update_all does with the sprites that walk (g_window_sprite_mode); 5 and 6 walk like 1. */
 enum SpriteUpdate {

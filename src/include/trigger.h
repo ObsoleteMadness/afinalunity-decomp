@@ -19,6 +19,13 @@ enum TriggerKind {
     TRIGGER_NEVER = 3        /**< 0x1c bytes; never passes */
 };
 
+/** Triggers of the story (trigger.dat) that the code itself reads or turns on; the names are those of the data [data]. */
+enum StoryTrigger {
+    TRIGGER_FORCE_GARIDIANS = 2, TRIGGER_STARBASE = 8, TRIGGER_STANDARD_ORBIT = 10, TRIGGER_GARIDIAN_SECTOR = 0x15,
+    TRIGGER_LAB_CORE_DUMP = 0x45, TRIGGER_LAB_COWARDICE = 0x47,
+    TRIGGER_ENCOUNTERS = 0xd0      /**< the first of sixteen */
+};
+
 #pragma pack(1)
 /** One trigger.  The layout is the file layout of TRIGGER.DAT and of the saved dynamic triggers [asm]. */
 struct Trigger {

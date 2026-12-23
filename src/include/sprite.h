@@ -58,6 +58,9 @@ struct SpriteCache {
     byte pixels[4];
 };
 
+/** Animations of a person's sprite (.spt).  A walk is animation_group * 12 + the direction of the step. */
+enum PersonAnimation { ANIM_ON_PAD = 0x18, ANIM_STANDING = 0x4e };
+
 /** A picture on the screen run by a script; it is a window to the window code. */
 class Sprite : public NewwinsWindow {
 public:

@@ -13,6 +13,7 @@
 #define NOPROTO_space_panels_show
 
 #include "fatal.h"
+#include "render_flags.h"
 #include "minmax.h"
 #include <stdio.h>
 #include "codes.h"

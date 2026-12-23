@@ -9,6 +9,7 @@
 #define NOPROTO_gl_units_scale_power
 
 #include "fatal.h"
+#include "render_flags.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"

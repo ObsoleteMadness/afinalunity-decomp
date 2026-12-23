@@ -8,6 +8,7 @@
 #include "math3d.h"
 
 #include "lib3d_types.h"
+#include "render_flags.h"
 
 /** @brief Vertices to transform: count (negative: a billboard, turned to face the camera), then at +0x0c the points
  *  [asm: mesh_transform]. */

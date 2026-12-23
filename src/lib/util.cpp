@@ -682,14 +682,18 @@ void checkbox_switch_on(PanelCheckbox *box)
   }
 }
 
+/** The place of the pointer, for the gauges below. */
+#define GAUGE_POINTER() \
+  a = g_mouse_x; \
+  b = g_mouse_y
+
 /** @brief Mouse handler: sets a gauge to 0-100 from the pointer's position along its 113 pixels. */
 void util_gauge_drag_percent(Gauge *gauge)
 {
   int a;
   int b;
   float t;
-  a = g_mouse_x;
-  b = g_mouse_y;
+  GAUGE_POINTER();
   if (a <= gauge->left) {
     gauge->value = 0;
   } else if (gauge->left + 0x71 <= a) {
@@ -708,8 +712,7 @@ void util_gauge_drag_speed(Gauge *gauge)
   int a;
   int b;
   float t;
-  a = g_mouse_x;
-  b = g_mouse_y;
+  GAUGE_POINTER();
   if (a <= gauge->left) {
     gauge->value = 0;
   } else if (gauge->left + 3 >= a) {
@@ -729,8 +732,7 @@ void util_gauge_drag_impulse(Gauge *gauge)
   int a;
   int b;
   float t;
-  a = g_mouse_x;
-  b = g_mouse_y;
+  GAUGE_POINTER();
   if (a <= gauge->left) {
     gauge->value = 0;
   } else if (gauge->left + 0x60 <= a) {

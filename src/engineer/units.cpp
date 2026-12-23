@@ -430,6 +430,41 @@ int SHIPUNIT::fire_phaser_banks(float fraction,int distance,char drain)
   return total >> 2;
 }
 
+/** units_control_audio: marks a channel as free and drops its queue. */
+#define FREE_CHANNEL() \
+  g_unit_audio_slots[slot].speaker_id = -1; \
+  g_unit_audio_slots[slot].state = CHANNEL_FREE; \
+  if (g_unit_audio_slots[slot].queue != 0) { \
+    lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free); \
+  } \
+  g_unit_audio_slots[slot].queue = 0
+
+/** units_control_audio: stops the sound of a channel; a stream is freed too. */
+#define STOP_CHANNEL_SOUND() \
+  sound_stop((DosSample *)(g_unit_audio_slots[slot].sample)); \
+  if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) { \
+    sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample)); \
+  }
+
+/** units_control_audio: notes what the channel plays. */
+#define CHANNEL_STARTED(new_state) \
+  g_unit_audio_slots[slot].state = new_state; \
+  g_unit_audio_slots[slot].start_time = g_game_clock; \
+  g_unit_audio_slots[slot].speaker_id = speaker; \
+  g_last_unit_audio_slot = slot
+
+/** units_control_audio: finds a free channel and sets the volume of the speaker, or returns 0. */
+#define TAKE_CHANNEL() \
+  if (resource == 0) { \
+    return 0; \
+  } \
+  slot = audio_channel_find_free(priority); \
+  if (slot == -1) { \
+    g_last_unit_audio_slot = -1; \
+    return 0; \
+  } \
+  sound_set_pan(0, g_unit_speaker_volumes[speaker])
+
 /** The 3 voice channels (sample, speaker, state, start time, queue). [asm] (DOS 0x164be4) */
 extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
 /** Per-speaker volume table. [asm] (DOS 0x164c20) */
@@ -453,20 +488,9 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
   switch (mode) {
     int slot;  /* Shared by the playback and cleanup branches. */
   case UNIT_AUDIO_STREAM_LOOP:
-    if (resource == 0) {
-      return 0;
-    }
-    slot = audio_channel_find_free(priority);
-    if (slot == -1) {
-      g_last_unit_audio_slot = -1;
-      return 0;
-    }
-    sound_set_pan(0, g_unit_speaker_volumes[speaker]);
+    TAKE_CHANNEL();
     g_unit_audio_slots[slot].sample = sound_open_stream(0, resource, 1, 0, volume);
-    g_unit_audio_slots[slot].state = mode;
-    g_unit_audio_slots[slot].start_time = g_game_clock;
-    g_unit_audio_slots[slot].speaker_id = speaker;
-    g_last_unit_audio_slot = slot;
+    CHANNEL_STARTED(mode);
     return (char *)g_unit_audio_slots[slot].sample;
   case UNIT_AUDIO_STOP_ONE:
     if (resource == 0) {
@@ -474,16 +498,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     }
     for (slot = 0; slot < UNIT_CHANNELS; slot++) {
       if (g_unit_audio_slots[slot].sample == (DosSample *)resource) {
-        sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
-        if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
-          sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
-        }
-        g_unit_audio_slots[slot].speaker_id = -1;
-        g_unit_audio_slots[slot].state = CHANNEL_FREE;
-        if (g_unit_audio_slots[slot].queue != 0) {
-          lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
-        }
-        g_unit_audio_slots[slot].queue = 0;
+        STOP_CHANNEL_SOUND();
+        FREE_CHANNEL();
         g_unit_audio_slots[slot].sample = 0;
         return 0;
       }
@@ -497,54 +513,24 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     g_last_unit_audio_slot = -1;
     return 0;
   case UNIT_AUDIO_SAMPLE:
-    if (resource == 0) {
-      return 0;
-    }
-    slot = audio_channel_find_free(priority);
-    if (slot == -1) {
-      g_last_unit_audio_slot = -1;
-      return 0;
-    }
-    sound_set_pan(0, g_unit_speaker_volumes[speaker]);
+    TAKE_CHANNEL();
     sound_play((DosSample *)resource, volume);
     g_unit_audio_slots[slot].sample = (DosSample *)resource;
-    g_unit_audio_slots[slot].state = CHANNEL_SAMPLE;
-    g_unit_audio_slots[slot].start_time = g_game_clock;
-    g_unit_audio_slots[slot].speaker_id = speaker;
-    g_last_unit_audio_slot = slot;
+    CHANNEL_STARTED(CHANNEL_SAMPLE);
     return resource;
   case UNIT_AUDIO_STREAM:
   case UNIT_AUDIO_STREAM_KEPT:
-    if (resource == 0) {
-      return 0;
-    }
-    slot = audio_channel_find_free(priority);
-    if (slot == -1) {
-      g_last_unit_audio_slot = -1;
-      return 0;
-    }
-    sound_set_pan(0, g_unit_speaker_volumes[speaker]);
+    TAKE_CHANNEL();
     g_unit_audio_slots[slot].sample = sound_open_stream(0, resource, 0, 0, volume);
-    g_unit_audio_slots[slot].state = mode;
-    g_unit_audio_slots[slot].start_time = g_game_clock;
-    g_unit_audio_slots[slot].speaker_id = speaker;
-    g_last_unit_audio_slot = slot;
+    CHANNEL_STARTED(mode);
     return (char *)g_unit_audio_slots[slot].sample;
   case UNIT_AUDIO_STOP_ALL:
     for (slot = 0; slot < UNIT_CHANNELS; slot++) {
       if (g_unit_audio_slots[slot].sample != 0) {
-        sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
-        if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
-          sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
-        }
+        STOP_CHANNEL_SOUND();
         g_unit_audio_slots[slot].sample = 0;
       }
-      g_unit_audio_slots[slot].speaker_id = -1;
-      g_unit_audio_slots[slot].state = CHANNEL_FREE;
-      if (g_unit_audio_slots[slot].queue != 0) {
-        lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
-      }
-      g_unit_audio_slots[slot].queue = 0;
+      FREE_CHANNEL();
     }
     lists_free(g_delayed_cues, (ListRelease)mem_free);
     g_delayed_cues = 0;

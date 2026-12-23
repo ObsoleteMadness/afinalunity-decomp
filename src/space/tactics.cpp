@@ -826,6 +826,53 @@ void tactics_do_speed(TacticSpeedAction *action)
   }
 }
 
+/** Points `coordinate` at the axis of the action; without a value of its own the action takes the subject's. */
+#define CHOOSE_COORDINATE(place) \
+  switch (action->axis) { \
+  case AXIS_X: \
+    if (value == 0.0) \
+      value = subject_position[0]; \
+    coordinate = place; \
+    break; \
+  case AXIS_Y: \
+    if (value == 0.0) \
+      value = subject_position[1]; \
+    coordinate = place + 1; \
+    break; \
+  case AXIS_Z: \
+    if (value == 0.0) \
+      value = subject_position[2]; \
+    coordinate = place + 2; \
+    break; \
+  default: \
+    break; \
+  }
+
+/** Sets, adds to or scales a number of the ship by `value` (SET_*). */
+#define APPLY_SET_OPERATION(place) \
+  if (negate) \
+    value = -value; \
+  switch (action->op) { \
+  case SET_TO: \
+    *place = value; \
+    break; \
+  case SET_ADD: \
+    *place += value; \
+    break; \
+  case SET_SUBTRACT: \
+    *place -= value; \
+    break; \
+  case SET_MULTIPLY: \
+    *place *= value; \
+    break; \
+  case SET_DIVIDE: \
+    *place /= value; \
+    break; \
+  default: \
+    mono_print("TACTIC> *ERROR* Unknown operation for speed\n"); \
+    break; \
+  }
+
 /** Operands of a tactics position action. */
 struct TacticPositionAction {
   unsigned int axis;       /**< 1 X, 2 Y, 3 Z of the ship's position (+0x12c) */
@@ -874,47 +921,8 @@ void tactics_do_position(TacticPositionAction *action)
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", action->subject);
     break;
   }
-  switch (action->axis) {
-  case AXIS_X:
-    if (value == 0.0)
-      value = subject_position[0];
-    coordinate = ship_position;
-    break;
-  case AXIS_Y:
-    if (value == 0.0)
-      value = subject_position[1];
-    coordinate = ship_position + 1;
-    break;
-  case AXIS_Z:
-    if (value == 0.0)
-      value = subject_position[2];
-    coordinate = ship_position + 2;
-    break;
-  default:
-    break;
-  }
-  if (negate)
-    value = -value;
-  switch (action->op) {
-  case SET_TO:
-    *coordinate = value;
-    break;
-  case SET_ADD:
-    *coordinate += value;
-    break;
-  case SET_SUBTRACT:
-    *coordinate -= value;
-    break;
-  case SET_MULTIPLY:
-    *coordinate *= value;
-    break;
-  case SET_DIVIDE:
-    *coordinate /= value;
-    break;
-  default:
-    mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
-    break;
-  }
+  CHOOSE_COORDINATE(ship_position);
+  APPLY_SET_OPERATION(coordinate);
 }
 
 /** Run a tactics waypoint action: turn the ship's waypoint on (+0x1c4) and set or adjust one of its coordinates
@@ -963,47 +971,8 @@ void tactics_do_waypoint(TacticPositionAction *action)
     mono_print("TACTIC> *ERROR* Unknown subject of way point (%d)\n", action->subject);
     break;
   }
-  switch (action->axis) {
-  case AXIS_X:
-    if (value == 0.0)
-      value = subject_position[0];
-    coordinate = waypoint;
-    break;
-  case AXIS_Y:
-    if (value == 0.0)
-      value = subject_position[1];
-    coordinate = waypoint + 1;
-    break;
-  case AXIS_Z:
-    if (value == 0.0)
-      value = subject_position[2];
-    coordinate = waypoint + 2;
-    break;
-  default:
-    break;
-  }
-  if (negate)
-    value = -value;
-  switch (action->op) {
-  case SET_TO:
-    *coordinate = value;
-    break;
-  case SET_ADD:
-    *coordinate += value;
-    break;
-  case SET_SUBTRACT:
-    *coordinate -= value;
-    break;
-  case SET_MULTIPLY:
-    *coordinate *= value;
-    break;
-  case SET_DIVIDE:
-    *coordinate /= value;
-    break;
-  default:
-    mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
-    break;
-  }
+  CHOOSE_COORDINATE(waypoint);
+  APPLY_SET_OPERATION(coordinate);
   if (!tactics_point_near_ship(waypoint))
     camera_request(g_tactic_ship, CAMERA_ON_SHIP_STEERS, g_tactic_ship->view_flags | CAMERA_RANK_STEERS);
 }

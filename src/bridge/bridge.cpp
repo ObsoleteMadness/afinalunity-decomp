@@ -607,6 +607,45 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
 }
 
 
+/** Picard talks to `object` on the bridge. */
+#define TALK_TO_PERSON() \
+  g_vmstate->world = WORLD_ENTERPRISE; \
+  g_vmstate->selectedId = 0; \
+  g_vmstate->selected = object_find(0); \
+  object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1)
+
+/** Opens a door with its sound and loads the sound of its closing. */
+#define PLAY_DOOR_OPENING(door) \
+  DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0); \
+  if (openSound != 0) { \
+    sound_play(openSound, sound_get_volume()); \
+  } \
+  DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0); \
+  door->set_animation(DOOR_OPENS); \
+  g_sprite_table.wait_animation(door)
+
+/** Plays the sound of a closing door until it has closed, then frees both door sounds.  Both doors wait for the right one, as in the original. */
+#define WAIT_FOR_DOOR_SOUND() \
+  if (closeSound != 0) { \
+    sound_play(closeSound, sound_get_volume()); \
+    do { \
+      newwins_run_window_events(&g_main_window, RUN_ONCE); \
+      screen_update_frame(); \
+    } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & SPRITE_STOPPED)); \
+  } \
+  else { \
+    do { \
+      newwins_run_window_events(&g_main_window, RUN_ONCE); \
+      screen_update_frame(); \
+    } while (!(g_bridge_right_door->get_flags() & SPRITE_STOPPED)); \
+  } \
+  if (openSound != 0) { \
+    sound_free_sample(openSound); \
+  } \
+  if (closeSound != 0) { \
+    sound_free_sample(closeSound); \
+  }
+
 /** @brief Dispatch bridge hotspot actions, including hailing and turbolift menus.
  *  @note [dec] DOS STTNG.OVL 0x601a9.
  *  @note Mac TrekGame.ppc reference 0x177f7c.
@@ -634,43 +673,16 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
-      DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0);
-      if (openSound != 0) {
-        sound_play(openSound, sound_get_volume());
-      }
-      DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
-      g_bridge_left_door->set_animation(DOOR_OPENS);
-      g_sprite_table.wait_animation(g_bridge_left_door);
+      PLAY_DOOR_OPENING(g_bridge_left_door);
       result = bridge_choose_occupant(WORLD_ENTERPRISE, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
       if (result == HOTSPOT_READY_ROOM_DOOR) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {
-          g_vmstate->world = WORLD_ENTERPRISE;
-          g_vmstate->selectedId = 0;
-          g_vmstate->selected = object_find(0);
-          object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1);
+          TALK_TO_PERSON();
         }
       }
       g_bridge_left_door->set_animation(DOOR_CLOSES);
-      if (closeSound != 0) {
-        sound_play(closeSound, sound_get_volume());
-        do {
-          newwins_run_window_events(&g_main_window, RUN_ONCE);
-          screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
-      }
-      else {
-        do {
-          newwins_run_window_events(&g_main_window, RUN_ONCE);
-          screen_update_frame();
-        } while (!(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
-      }
-      if (openSound != 0) {
-        sound_free_sample(openSound);
-      }
-      if (closeSound != 0) {
-        sound_free_sample(closeSound);
-      }
+      WAIT_FOR_DOOR_SOUND();
       result = EVENT_DONE;
       object_save_all_diffs();
       break;
@@ -681,10 +693,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
     case HOTSPOT_CREW_4: {
       Object *object = object_find(hotspot->objectId);
       if (object != 0) {
-        g_vmstate->world = WORLD_ENTERPRISE;
-        g_vmstate->selectedId = 0;
-        g_vmstate->selected = object_find(0);
-        object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1);
+        TALK_TO_PERSON();
         object_save_all_diffs();
       }
       result = EVENT_DONE;
@@ -703,13 +712,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       break;
     }
     case HOTSPOT_TURBOLIFT_DOOR: {
-      DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0);
-      if (openSound != 0) {
-        sound_play(openSound, sound_get_volume());
-      }
-      DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
-      g_bridge_right_door->set_animation(DOOR_OPENS);
-      g_sprite_table.wait_animation(g_bridge_right_door);
+      PLAY_DOOR_OPENING(g_bridge_right_door);
       PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, g_bridge_door_menu, 3);
       result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
       delete menu;
@@ -717,25 +720,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         result = EVENT_DONE;
       }
       g_bridge_right_door->set_animation(DOOR_CLOSES);
-      if (closeSound != 0) {
-        sound_play(closeSound, sound_get_volume());
-        do {
-          newwins_run_window_events(&g_main_window, RUN_ONCE);
-          screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
-      }
-      else {
-        do {
-          newwins_run_window_events(&g_main_window, RUN_ONCE);
-          screen_update_frame();
-        } while (!(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
-      }
-      if (openSound != 0) {
-        sound_free_sample(openSound);
-      }
-      if (closeSound != 0) {
-        sound_free_sample(closeSound);
-      }
+      WAIT_FOR_DOOR_SOUND();
       break;
     }
     default:
@@ -1044,6 +1029,21 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   return;
 }
 
+/** The cases of a pending hail about a battle or a trigger, the same with and without the viewscreen. */
+#define TAKE_BATTLE_HAIL_CASES() \
+  case HAIL_TO_TACTICAL: \
+  case HAIL_SHIPS_WARP_OUT: \
+    g_viewscr_trigger_arg = g_pending_hail.conversation; \
+    g_pending_hail.type = -1; \
+    g_pending_hail.conversation = -1; \
+    return SCREEN_TACTICAL; \
+  case HAIL_NEXT_BATTLE: \
+  case HAIL_SET_TRIGGER: \
+    g_viewscr_trigger_arg = g_pending_hail.conversation; \
+    g_pending_hail.type = -1; \
+    g_pending_hail.conversation = -1; \
+    break
+
 /** @brief Dispatch queued conversations and bridge screen transitions.
  *  @note [dec] DOS STTNG.OVL 0x616d9.
  *  @note Mac TrekGame.ppc reference 0x17951c.
@@ -1094,34 +1094,12 @@ int bridge_dispatch_pending(void)
         g_pending_hail.type = -1;
         g_pending_hail.conversation = -1;
         return SCREEN_TRANSPORTER;
-      case HAIL_TO_TACTICAL:
-      case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = g_pending_hail.conversation;
-        g_pending_hail.type = -1;
-        g_pending_hail.conversation = -1;
-        return SCREEN_TACTICAL;
-      case HAIL_NEXT_BATTLE:
-      case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = g_pending_hail.conversation;
-        g_pending_hail.type = -1;
-        g_pending_hail.conversation = -1;
-        break;
+      TAKE_BATTLE_HAIL_CASES();
     }
   }
   else {
     switch (g_pending_hail.type) {
-      case HAIL_TO_TACTICAL:
-      case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = g_pending_hail.conversation;
-        g_pending_hail.type = -1;
-        g_pending_hail.conversation = -1;
-        return SCREEN_TACTICAL;
-      case HAIL_NEXT_BATTLE:
-      case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = g_pending_hail.conversation;
-        g_pending_hail.type = -1;
-        g_pending_hail.conversation = -1;
-        break;
+      TAKE_BATTLE_HAIL_CASES();
     }
   }
   if (g_player_systems != 0) {

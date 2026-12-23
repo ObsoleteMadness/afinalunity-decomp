@@ -718,6 +718,40 @@ void astro_update_max_warp(void)
   }
 }
 
+/** Sets the warp factor that came with a course from another screen. */
+#define TAKE_COURSE_WARP() \
+  if (g_course_warp != 0) { \
+    if (g_course_warp == MAX_WARP) { \
+      astro_update_max_warp(); \
+      g_astro_screen.warp = g_astro_screen.max_warp; \
+    } \
+    else { \
+      g_astro_screen.warp = g_course_warp; \
+    } \
+    g_course_warp = 0; \
+  }
+
+/** Brings the cursor, the distance, the time and the click areas of the current view up to date. */
+#define REFRESH_STAR_MAP() \
+  astro_selection_to_cursor(); \
+  astro_selection_position(); \
+  astro_update_distance(); \
+  astro_update_travel_time(); \
+  object_move_in_galaxy(); \
+  g_astro_drawn_planet_kind = -1; \
+  g_astro_drawn_planet_image = -1; \
+  switch (g_astro_screen.which_screen) { \
+  case ASTRO_VIEW_SPACE: \
+    astro_build_space_boxes(); \
+    break; \
+  case ASTRO_VIEW_SECTOR: \
+    astro_build_sector_boxes(); \
+    break; \
+  case ASTRO_VIEW_SYSTEM: \
+    astro_build_system_boxes(); \
+    break; \
+  }
+
 /** @note DOS VA 0x43295. */
 /** @brief Opens the astrogation screen on where the ship is: selects that place (0x2102f0), chooses the sector or system
  *  screen, applies a pending warp setting (0x210354; 0x3de means the maximum), draws, and writes the place's name (0x210708).
@@ -782,35 +816,9 @@ void astro_open(void)
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     }
   }
-  astro_selection_to_cursor();
-  astro_selection_position();
-  astro_update_distance();
-  astro_update_travel_time();
-  object_move_in_galaxy();
-  g_astro_drawn_planet_kind = -1;
-  g_astro_drawn_planet_image = -1;
-  switch (g_astro_screen.which_screen) {
-  case ASTRO_VIEW_SPACE:
-    astro_build_space_boxes();
-    break;
-  case ASTRO_VIEW_SECTOR:
-    astro_build_sector_boxes();
-    break;
-  case ASTRO_VIEW_SYSTEM:
-    astro_build_system_boxes();
-    break;
-  }
+  REFRESH_STAR_MAP();
   g_course_pending = 0;
-  if (g_course_warp != 0) {
-    if (g_course_warp == MAX_WARP) {
-      astro_update_max_warp();
-      g_astro_screen.warp = g_astro_screen.max_warp;
-    }
-    else {
-      g_astro_screen.warp = g_course_warp;
-    }
-    g_course_warp = 0;
-  }
+  TAKE_COURSE_WARP();
   g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
   astro_open_course_panel(0,0,0);
   sector = &g_sectors[g_selected.loc.sector];
@@ -1355,6 +1363,15 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
   }
 }
 
+/** Fills in a route from one place of a system to another. */
+#define ROUTE_WITHIN_SYSTEM() \
+  route.space.x = from.x; \
+  route.space.y = from.y; \
+  route.space.z = from.z; \
+  route.sector.z = to.z; \
+  route.sector.y = to.y; \
+  route.sector.x = to.x
+
 /** A journey takes at least 25 days at warp, 8.5 at impulse. */
 #define LIMIT_JOURNEY_DAYS(days) \
   switch (g_astro_screen.speed_mode) { \
@@ -1418,12 +1435,7 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,universe_planet_name(planet));
             from = system->pos;
             to = planet->pos;
-            route.space.x = from.x;
-            route.space.y = from.y;
-            route.space.z = from.z;
-            route.sector.z = to.z;
-            route.sector.y = to.y;
-            route.sector.x = to.x;
+            ROUTE_WITHIN_SYSTEM();
             course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_planet_name(planet),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_PLANET,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       ((unsigned short)(g_body_states[system->id] & BODY_EXPLORED)) ? (signed char)1 : (signed char)0,astro_course_default_flag());
@@ -1435,12 +1447,7 @@ void astro_plot_course(signed char under_way)
             AstroMoon *moon = &planet->moons[g_selected.loc.moon];
             from = system->pos;
             to = moon->pos;
-            route.space.x = from.x;
-            route.space.y = from.y;
-            route.space.z = from.z;
-            route.sector.z = to.z;
-            route.sector.y = to.y;
-            route.sector.x = to.x;
+            ROUTE_WITHIN_SYSTEM();
             strcpy(g_course_name,universe_moon_name(moon));
             course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
                                                       g_selected.loc.system,g_selected.loc.planet,
@@ -1456,12 +1463,7 @@ void astro_plot_course(signed char under_way)
             }
             from = system->pos;
             to = station->pos;
-            route.space.x = from.x;
-            route.space.y = from.y;
-            route.space.z = from.z;
-            route.sector.z = to.z;
-            route.sector.y = to.y;
-            route.sector.x = to.x;
+            ROUTE_WITHIN_SYSTEM();
             strcpy(g_course_name,station->name);
             course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                       g_selected.loc.system,g_selected.loc.planet,1,astro_course_default_flag());
@@ -2312,24 +2314,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       }
     }
   }
-  astro_selection_to_cursor();
-  astro_selection_position();
-  astro_update_distance();
-  astro_update_travel_time();
-  object_move_in_galaxy();
-  g_astro_drawn_planet_kind = -1;
-  g_astro_drawn_planet_image = -1;
-  switch (g_astro_screen.which_screen) {
-    case ASTRO_VIEW_SPACE:
-      astro_build_space_boxes();
-      break;
-    case ASTRO_VIEW_SECTOR:
-      astro_build_sector_boxes();
-      break;
-    case ASTRO_VIEW_SYSTEM:
-      astro_build_system_boxes();
-      break;
-  }
+  REFRESH_STAR_MAP();
   astro_create_windows(window);
   if (g_course_pending == 0) {
     astro_close_course_panel(0,0,0);
@@ -2337,16 +2322,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   else {
     g_course_pending = 0;
     astro_set_impulse_only(1);
-    if (g_course_warp != 0) {
-      if (g_course_warp == MAX_WARP) {
-        astro_update_max_warp();
-        g_astro_screen.warp = g_astro_screen.max_warp;
-      }
-      else {
-        g_astro_screen.warp = g_course_warp;
-      }
-      g_course_warp = 0;
-    }
+    TAKE_COURSE_WARP();
     g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
     astro_open_course_panel(0,0,0);
     AstroSector *sec = &g_sectors[g_selected.loc.sector];

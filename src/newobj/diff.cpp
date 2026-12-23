@@ -551,6 +551,21 @@ void object_diff_chain_remove(Diff *d)
     }
 }
 
+/** Copies the fields of a CreatedDiff, which a CoreDiff starts with, from the object. */
+#define SAVE_CREATED_FIELDS() \
+  diff->id = this->id; \
+  diff->flags.packed = this->flags.packed; \
+  diff->state = this->state; \
+  diff->layer = this->layer; \
+  diff->animation = this->anim; \
+  diff->sprite_id = this->spriteId; \
+  diff->x = this->x; \
+  diff->y = this->y; \
+  diff->z = this->z; \
+  diff->universe_x = this->universe.x; \
+  diff->universe_y = this->universe.y; \
+  diff->universe_z = this->universe.z
+
 /** @brief Records an object's initial persistent state.
  *  @note [dec] DOS 0xac773, Mac 0x1607f8. Both reuse an existing
  *  creation diff and store the same fields. Their fatal-error interfaces differ. */
@@ -567,18 +582,7 @@ void Object::diff_record_core()
         object_diff_chain_add((Diff *)diff);
     }
     diff->kind = DIFF_CREATED;
-    diff->id = this->id;
-    diff->flags.packed = this->flags.packed;
-    diff->state = this->state;
-    diff->layer = this->layer;
-    diff->animation = this->anim;
-    diff->sprite_id = this->spriteId;
-    diff->x = this->x;
-    diff->y = this->y;
-    diff->z = this->z;
-    diff->universe_x = this->universe.x;
-    diff->universe_y = this->universe.y;
-    diff->universe_z = this->universe.z;
+    SAVE_CREATED_FIELDS();
 }
 
 /** @brief Replaces a creation record with the object's full saved state.
@@ -606,18 +610,7 @@ void Object::diff_update_core()
         object_diff_chain_add((Diff *)diff);
     }
     diff->kind = DIFF_CORE;
-    diff->id = this->id;
-    diff->flags.packed = this->flags.packed;
-    diff->state = this->state;
-    diff->layer = this->layer;
-    diff->animation = this->anim;
-    diff->sprite_id = this->spriteId;
-    diff->x = this->x;
-    diff->y = this->y;
-    diff->z = this->z;
-    diff->universe_x = this->universe.x;
-    diff->universe_y = this->universe.y;
-    diff->universe_z = this->universe.z;
+    SAVE_CREATED_FIELDS();
     diff->unused_28 = this->unused_28;
     diff->unused_2c = this->unused_2c;
     diff->screen = this->screen;

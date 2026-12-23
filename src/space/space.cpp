@@ -516,6 +516,22 @@ bool tactics_when_random(int *args)
   return roll == 1;
 }
 
+/** Tactical is delegated to Worf at the easy level only. */
+#define DELEGATE_BY_DIFFICULTY() \
+  switch (g_difficulty) { \
+    case DIFFICULTY_EASY: \
+      g_space_env->delegate_on = 1; \
+      break; \
+    case DIFFICULTY_NORMAL: \
+      g_space_env->delegate_on = 0; \
+      break; \
+    case DIFFICULTY_HARD: \
+      g_space_env->delegate_on = 0; \
+      break; \
+    default: \
+      break; \
+  }
+
 /** @brief Runs a battle: sets it up, runs the tactical and engineering screens, and returns the next screen. */
 int space_run_combat(void)
 {
@@ -525,19 +541,7 @@ int space_run_combat(void)
   other_ships = 0;
   space_combat_open();
   if (g_difficulty != g_last_difficulty) {
-    switch (g_difficulty) {
-      case DIFFICULTY_EASY:
-        g_space_env->delegate_on = 1;
-        break;
-      case DIFFICULTY_NORMAL:
-        g_space_env->delegate_on = 0;
-        break;
-      case DIFFICULTY_HARD:
-        g_space_env->delegate_on = 0;
-        break;
-      default:
-        break;
-    }
+    DELEGATE_BY_DIFFICULTY();
     g_last_difficulty = g_difficulty;
   }
   if (g_space_env != 0 && g_space_env->open == 0) {
@@ -1032,19 +1036,7 @@ void space_load_block(FILE *file)
     }
   }
   if (g_space_env != 0) {
-    switch (g_difficulty) {
-    case DIFFICULTY_EASY:
-      g_space_env->delegate_on = 1;
-      break;
-    case DIFFICULTY_NORMAL:
-      g_space_env->delegate_on = 0;
-      break;
-    case DIFFICULTY_HARD:
-      g_space_env->delegate_on = 0;
-      break;
-    default:
-      break;
-    }
+    DELEGATE_BY_DIFFICULTY();
     if (g_space_env->open == 0) {
       mech_space_toggle_button(g_space_env->toggles);
     }

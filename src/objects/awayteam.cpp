@@ -469,24 +469,28 @@ void awayteam_draw_image_pair(PanelSensor *pair)
   }
 }
 
+/** Draws the picture of a button, up or pressed; a button without the picture is not drawn at all. */
+#define DRAW_BUTTON_IMAGE() \
+  if (button->pressed) { \
+    if (button->pressed_image == 0) { \
+      return; \
+    } \
+    screen_draw_transparent(button->left, button->top, button->pressed_image); \
+  } \
+  else { \
+    if (button->image == 0) { \
+      return; \
+    } \
+    screen_draw_transparent(button->left, button->top, button->image); \
+  }
+
 /** @brief Draws a panel button, up or pressed.
  *  @note Mac TrekGame.ppc: 0x185e80.
  *  @note DOS VA 0x315c7, 130 bytes.
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_button_draw(PanelButton *button)
 {
-  if (button->pressed) {
-    if (button->pressed_image == 0) {
-      return;
-    }
-    screen_draw_transparent(button->left, button->top, button->pressed_image);
-  }
-  else {
-    if (button->image == 0) {
-      return;
-    }
-    screen_draw_transparent(button->left, button->top, button->image);
-  }
+  DRAW_BUTTON_IMAGE();
   screen_mark_dirty(button->left, button->top, button->right, button->bottom);
 }
 
@@ -496,18 +500,7 @@ void panel_button_draw(PanelButton *button)
 void panel_button_draw_text(PanelTextButton *button)
 {
   cpputils_fill_rect(button->left + 1, button->top + 1, button->right, button->bottom, 0);
-  if (button->pressed) {
-    if (button->pressed_image == 0) {
-      return;
-    }
-    screen_draw_transparent(button->left, button->top, button->pressed_image);
-  }
-  else {
-    if (button->image == 0) {
-      return;
-    }
-    screen_draw_transparent(button->left, button->top, button->image);
-  }
+  DRAW_BUTTON_IMAGE();
   if (button->text != 0) {
     screen_select_font(FONT_BLUE);
     if (button->selectable != 0) {

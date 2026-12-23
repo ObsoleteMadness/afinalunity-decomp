@@ -659,6 +659,18 @@ void PlanetGlobe::streak(unsigned char *dst)
   g_fractal_map = dst;
 }
 
+/** Fills the picture with 24 horizontal bands of random height that run into each other. */
+#define DRAW_ROUGH_BANDS() \
+  prev = crt_rand() & 0x7f; \
+  band = this->height / 0x18; \
+  for (y = 0; y < this->height; y += band) { \
+    next = crt_rand() & 0x7f; \
+    next = (prev * 3 + next) >> 2; \
+    for (i = 0; i < band; i++) \
+      fractal_fill_row(y + i, this->width, (next * i + (band - i) * prev) / band); \
+    prev = next; \
+  }
+
 /** Planet class 'b': soft latitude bands.  Rows are filled in bands of height/24, each band a gradient from
  *  the previous band's shade to a new random one; 40 random mounds are raised and the map is blurred
  *  sideways into the work map (+0x308).
@@ -674,15 +686,7 @@ void PlanetGlobe::soft_bands()
   int next;
   int band;
 
-  prev = crt_rand() & 0x7f;
-  band = this->height / 0x18;
-  for (y = 0; y < this->height; y += band) {
-    next = crt_rand() & 0x7f;
-    next = (prev * 3 + next) >> 2;
-    for (i = 0; i < band; i++)
-      fractal_fill_row(y + i, this->width, (next * i + (band - i) * prev) / band);
-    prev = next;
-  }
+  DRAW_ROUGH_BANDS();
   for (i = 0; i < 0x28; i++) {
     x = crt_rand() & 0x7fff;
     y = crt_rand() & 0x7fff;
@@ -770,15 +774,7 @@ void PlanetGlobe::eroded_bands()
   int next;
   int band;
 
-  prev = crt_rand() & 0x7f;
-  band = this->height / 0x18;
-  for (y = 0; y < this->height; y += band) {
-    next = crt_rand() & 0x7f;
-    next = (prev * 3 + next) >> 2;
-    for (i = 0; i < band; i++)
-      fractal_fill_row(y + i, this->width, (next * i + (band - i) * prev) / band);
-    prev = next;
-  }
+  DRAW_ROUGH_BANDS();
   for (i = 0; i < 0xa0; i++) {
     x = crt_rand() & 0x7fff;
     y = crt_rand() & 0x7fff;

@@ -2092,7 +2092,7 @@ b0644 talk_show_text_overlay   # [dec]
 35148 draw_save_colors   # [dec] Saves the line colours.
 35169 draw_restore_colors   # [dec] Restores the line colours.
 3518a draw_set_color   # [dec] Sets the line colour.
-35199 draw_set_dash_colors   # [dec] Sets the two colours of a dashed line. [inf]
+35199 draw_set_dash_lengths   # [dec] Sets the two colours of a dashed line. [inf]
 351b0 line_draw_dashed   # [dec] Draws a two-colour line without clipping. [inf]
 351cd line_draw_dashed_core   # [dec] The two-colour line drawing loop. [inf]
 3537f screen_put_star   # [dec] Draws a pixel with four neighbours of another colour.
@@ -2498,3 +2498,5 @@ dd724 span_x2_smooth_light_step_fade_step   # [asm] fills the rows of a triangle
 dd7ec span_x2_smooth_light   # [asm] fills the rows of a triangle (trek/3d/spans_x2.c)
 dd884 span_x2_smooth_light_step   # [asm] fills the rows of a triangle (trek/3d/spans_x2.c)
 dd928 span_x2_flat   # [asm] fills the rows of a triangle (trek/3d/spans_x2.c)
+35b14 cd_first_drive   # [asm] first CD-ROM drive, MSCDEX 1500h; not called
+35b22 cd_driver_request   # [asm] device driver request to a CD-ROM drive, MSCDEX 1510h; not called

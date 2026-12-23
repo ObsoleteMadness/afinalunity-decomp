@@ -339,10 +339,10 @@
 1041c0 g_scaled_first_col_step ?   # [dec] first visible entry of the column steps
 1041c4 g_scaled_first_row_step ?   # [dec] first visible entry of the row steps
 1041c8 g_scaled_row_start ?   # [dec] source position at the start of the row
-1041cc g_blit_src_skip_x ?   # [dec] source columns cut off at the left
-1041ce g_blit_src_skip_y ?   # [dec] source rows cut off at the top
-1041d0 g_blit_visible_width ?   # [dec] part of the image inside the clip rectangle
-1041d2 g_blit_visible_height ?   # [dec]
+1041cc g_blit_source_offset ?   # [asm] offset of the first visible pixel in the image
+1041ce g_blit_visible_width ?   # [asm] visible columns
+1041d0 g_blit_visible_rows ?   # [asm] visible rows
+1041d2 g_blit_row_skip ?   # [asm] image bytes to skip after each row
 1041d4 g_blit_left ?   # [dec] clipped destination rectangle
 1041d6 g_blit_top ?   # [dec]
 1041d8 g_blit_right ?   # [dec]
@@ -430,7 +430,7 @@
 1583a0 g_mouse_last_press_time ?   # [dec]
 1583a4 g_mouse_previous_press_time ?   # [dec]
 1583b8 g_cursor_shape ?   # [dec]
-1583bc g_mouse_present ?   # [dec] result of the int 33h reset
+1583bc g_mouse_irq_mask ?   # [asm] 1 shifted by the mouse IRQ number of int 33h function 24h
 1583c0 g_mouse_hide_count ?   # [dec] nonzero: the pointer is hidden
 1583c4 g_mouse_left_button ?   # [dec] number of the left button (swapped by mouse_swap_buttons)
 1583c8 g_mouse_right_button ?   # [dec] number of the right button
@@ -450,10 +450,10 @@
 15951c g_line_clip_right ?   # [dec]
 15951e g_line_clip_bottom ?   # [dec]
 159520 g_line_pixels_left ?   # [dec] pixels still to draw
-159522 g_line_dash_color ?   # [dec]
-159523 g_line_saved_dash_color ?   # [dec]
-159524 g_line_gap_color ?   # [dec]
-159525 g_line_saved_gap_color ?   # [dec]
+159522 g_line_dash_length ?   # [asm] pixels of a dash
+159523 g_line_saved_dash_length ?   # [dec]
+159524 g_line_gap_length ?   # [dec]
+159525 g_line_saved_gap_length ?   # [dec]
 159526 g_line_color ?   # [dec]
 159550 g_timer_installed ?   # [dec]
 159558 g_timer_bios_divider ?   # [dec] counts to 4: every fourth tick goes to the BIOS
@@ -480,10 +480,10 @@
 1595da g_movie_double_data_lock_high ?   # [dec]
 1595dc g_movie_double_data_lock_size ?   # [dec]
 1595de g_movie_double_data_lock_size_high ?   # [dec]
-1595e0 g_keyboard_old_vector ?   # [dec] keyboard interrupt before keyboard_install
-1595e4 g_keyboard_old_vector_selector ?   # [dec]
-1595e6 g_ctrl_break_old_vector ?   # [dec]
-1595ea g_ctrl_break_old_vector_selector ?   # [dec]
+1595e0 g_ctrl_break_old_vector ?   # [asm] int 23h (Ctrl-C) before keyboard_install
+1595e4 g_ctrl_break_old_vector_selector ?   # [dec]
+1595e6 g_keyboard_old_vector ?   # [asm] int 9 before keyboard_install
+1595ea g_keyboard_old_vector_selector ?   # [dec]
 1595ec g_keypad_down_mask ?   # [dec] keypad keys held now, one bit each from scan code 0x47
 1595f0 g_keypad_pressed_mask ?   # [dec] keypad keys pressed since the last query
 1595f4 g_keyboard_data_selector ?   # [dec] DS for the keyboard interrupt

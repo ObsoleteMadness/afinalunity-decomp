@@ -333,7 +333,7 @@ a021f	loader_read_planet	newobj/loader.cpp	166074
 35148	draw_save_colors	platform/dos/lowlevel.asm	
 35169	draw_restore_colors	platform/dos/lowlevel.asm	
 3518a	draw_set_color	platform/dos/lowlevel.asm	
-35199	draw_set_dash_colors	platform/dos/lowlevel.asm	
+35199	draw_set_dash_lengths	platform/dos/lowlevel.asm	
 351b0	line_draw_dashed	platform/dos/lowlevel.asm	
 351cd	line_draw_dashed_core	platform/dos/lowlevel.asm	
 3537f	screen_put_star	platform/dos/lowlevel.asm	

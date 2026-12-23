@@ -4,6 +4,11 @@
 ;; in the Watcom 9.5/10.0a/10.0b, SciTech and HMI libraries at hand (the Watcom runtime of the same program: 73-79%); 713 of 717
 ;; register-to-register instructions have the MASM/TASM encoding; functions fall into each other and pass values in registers and carry.
 ;; MS-DOS target only: the SDL target implements these entry points in its platform layer.
+;; Exception: adpcm_decode_mono, adpcm_decode_stereo and screen_draw_transparent are the output of another C compiler, most likely GCC 2
+;; (its order of saved registers occurs nowhere else in the game), assembled here as MASM source. The Mac version has the same ADPCM
+;; decoder as compiled C (Mac 0x18281c, 0x182b24), so its source was C.
+;; What is in here: images, packed pictures (RLE), the palette, text, the VESA driver and the cursor, lines, the mouse, the timer, DPMI memory
+;; locking, sound decompression, the movies' pixel doubling, and the keyboard. Every label of a function starts with the function's short name.
 ;; `<op>_r` macros: register-to-register ops in the original's MASM/TASM encoding. Lines written as db are other instructions WASM
 ;; encodes differently (prefix order, operand order of xchg, branch forms); the instruction is in the comment.
 .586p
@@ -30,6 +35,74 @@ VBE_WIN_SIZE            EQU 6
 VBE_WIN_A_SEGMENT       EQU 8
 VBE_WIN_B_SEGMENT       EQU 0ah
 VBE_BYTES_PER_SCAN_LINE EQU 10h
+
+;; the video memory window and the rows that cross its end (bit 15 of g_vesa_row_bank)
+VGA_WINDOW              EQU 0a0000h
+VGA_WINDOW_END          EQU 0b0000h
+VGA_WINDOW_BYTES        EQU 10000h
+ROW_CROSSES_BANK        EQU 8000h
+ROW_BANK_BITS           EQU 7fffh
+DISPLAY_WIDTH           EQU 640
+DISPLAY_HEIGHT          EQU 480
+
+;; the transparent colour of images, alone and in all bytes of a dword
+TRANSPARENT             EQU 0dh
+TRANSPARENT_X4          EQU 0d0d0d0dh
+
+;; I/O ports
+PORT_PIC                EQU 20h
+PORT_PIC_MASK           EQU 21h
+PORT_TIMER_0            EQU 40h
+PORT_TIMER_CONTROL      EQU 43h
+PORT_KEYBOARD           EQU 60h
+PORT_KEYBOARD_ACK       EQU 61h
+PORT_KEYBOARD_STATUS    EQU 64h
+PORT_DAC_INDEX          EQU 3c8h
+PORT_VGA_STATUS         EQU 3dah
+END_OF_INTERRUPT        EQU 20h
+
+;; BIOS data area
+BIOS_SHIFT_FLAGS        EQU 417h
+BIOS_KEY_HEAD           EQU 41ah
+BIOS_KEY_TAIL           EQU 41ch
+BIOS_TICKS              EQU 46ch
+BIOS_KEYBOARD_LEDS      EQU 497h
+BIOS_DATA               EQU 400h
+BIOS_KEYS_START         EQU 1eh
+BIOS_KEYS_END           EQU 3eh
+
+;; DPMI functions (int 31h)
+INT31_GET_BASE           EQU 6
+INT31_CODE_ALIAS        EQU 0ah
+INT31_ALLOCATE_DOS       EQU 100h
+INT31_FREE_DOS           EQU 101h
+INT31_GET_REAL_VECTOR    EQU 200h
+INT31_REAL_INTERRUPT     EQU 300h
+INT31_LOCK               EQU 600h
+INT31_UNLOCK             EQU 601h
+INT31_DISABLE_INTERRUPTS EQU 900h
+
+;; mouse driver functions (int 33h)
+INT33_SET_POSITION      EQU 4
+INT33_PRESS_INFO        EQU 5
+INT33_RELEASE_INFO      EQU 6
+INT33_RANGE_X           EQU 7
+INT33_RANGE_Y           EQU 8
+INT33_SET_CALLBACK      EQU 0ch
+INT33_SET_SPEED         EQU 0fh
+INT33_GET_TYPE          EQU 24h
+
+;; scan codes
+KEY_KEYPAD_FIRST        EQU 47h
+KEY_KEYPAD_LAST         EQU 53h
+KEY_LEFT_SHIFT          EQU 2ah
+KEY_RIGHT_SHIFT         EQU 36h
+KEY_CTRL                EQU 1dh
+KEY_ALT                 EQU 38h
+KEY_EXTENDED            EQU 0e0h
+
+;; IMA ADPCM
+ADPCM_LAST_STEP         EQU 58h
 
 ;; register numbers for the MASM-form macros
 R_eax  EQU 0
@@ -168,7 +241,7 @@ _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
                 PUBLIC  g_rle_screen_ops, g_blit_clip_left, g_blit_clip_top, g_blit_clip_right
                 PUBLIC  g_blit_clip_bottom, g_blit_transparent_color, g_scaled_source, g_scaled_width_256
                 PUBLIC  g_scaled_height_256, g_scaled_first_col_step, g_scaled_first_row_step, g_scaled_row_start
-                PUBLIC  g_blit_src_skip_x, g_blit_src_skip_y, g_blit_visible_width, g_blit_visible_height
+                PUBLIC  g_blit_source_offset, g_blit_visible_width, g_blit_visible_rows, g_blit_row_skip
                 PUBLIC  g_blit_left, g_blit_top, g_blit_right, g_blit_bottom
                 PUBLIC  g_scaled_src_width, g_scaled_src_height, g_scaled_visible_width, g_scaled_visible_height
                 PUBLIC  g_scaled_x, g_scaled_y, g_scaled_origin_x, g_scaled_origin_y
@@ -188,57 +261,57 @@ _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
                 PUBLIC  g_vesa_real_regs_ecx, g_vesa_real_regs_eax, g_vesa_real_regs_es, g_vesa_real_regs_sp
                 PUBLIC  g_vesa_real_regs_ss, g_vesa_row_address, g_vesa_row_bank, g_mouse_driver_x
                 PUBLIC  g_mouse_driver_y, g_cursor_moved, g_mouse_last_press_time, g_mouse_previous_press_time
-                PUBLIC  g_mouse_present, g_mouse_hide_count, g_mouse_left_button, g_mouse_right_button
+                PUBLIC  g_mouse_irq_mask, g_mouse_hide_count, g_mouse_left_button, g_mouse_right_button
                 PUBLIC  g_mouse_last_pressed, g_mouse_last_released, g_mouse_press_time, g_mouse_release_time
                 PUBLIC  g_vesa_row_address_15bit, g_vesa_row_bank_15bit, g_display_original_mode, g_display_movie_modes
                 PUBLIC  g_line_step_minor, g_line_step_major, g_line_saved_color, g_line_clip_left
                 PUBLIC  g_line_clip_top, g_line_clip_right, g_line_clip_bottom, g_line_pixels_left
-                PUBLIC  g_line_dash_color, g_line_saved_dash_color, g_line_gap_color, g_line_saved_gap_color
+                PUBLIC  g_line_dash_length, g_line_saved_dash_length, g_line_gap_length, g_line_saved_gap_length
                 PUBLIC  g_line_color, g_timer_installed, g_timer_bios_divider, g_timer_callback
                 PUBLIC  g_timer_rate, g_timer_old_vector, g_timer_old_vector_selector, g_timer_old_real_vector
                 PUBLIC  g_critical_old_vector, g_critical_old_vector_selector, g_movie_double_present, g_movie_double_source
                 PUBLIC  g_movie_double_line_buffer, g_movie_double_window, g_movie_double_first_bank, g_movie_double_bank
                 PUBLIC  g_movie_double_bank_step, g_movie_double_runs, g_movie_double_code_lock, g_movie_double_code_lock_high
                 PUBLIC  g_movie_double_code_lock_size, g_movie_double_code_lock_size_high, g_movie_double_data_lock, g_movie_double_data_lock_high
-                PUBLIC  g_movie_double_data_lock_size, g_movie_double_data_lock_size_high, g_keyboard_old_vector, g_keyboard_old_vector_selector
-                PUBLIC  g_ctrl_break_old_vector, g_ctrl_break_old_vector_selector, g_keypad_down_mask, g_keypad_pressed_mask
+                PUBLIC  g_movie_double_data_lock_size, g_movie_double_data_lock_size_high, g_ctrl_break_old_vector, g_ctrl_break_old_vector_selector
+                PUBLIC  g_keyboard_old_vector, g_keyboard_old_vector_selector, g_keypad_down_mask, g_keypad_pressed_mask
                 PUBLIC  g_keyboard_data_selector, g_keypad_capture, g_keyboard_map_plain, g_keyboard_map_shift
                 PUBLIC  g_keyboard_scan_code, g_keyboard_previous_scan_code, g_keypad_held_codes, g_keyboard_saved_locks
                 PUBLIC  g_keyboard_saved_leds, g_keyboard_leds_saved
                 ALIGN   4
 g_rle_run_writer dd      0
-g_rle_fill_entries dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L335bc, offset L335bc, offset L335bc, offset L335bc
-                dd      offset L33570, offset L33570, offset L33570, offset L33570
-                dd      offset L33570, offset L33570, offset L33570, offset L33570
-                dd      offset L33570, offset L33570, offset L33570, offset L33570
-                dd      offset L33570, offset L33570, offset L33570, offset L33570
-                dd      offset L33535, offset L33535, offset L33535, offset L33535
-                dd      offset L33535, offset L33535, offset L33535, offset L33535
-                dd      offset L3350e, offset L3350e, offset L3350e, offset L3350e
-                dd      offset L334ca, offset L334ca, offset L3348f, offset L33471
-g_rle_clipped_fill_entries dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L339ba, offset L339ba, offset L339ba, offset L339ba
-                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
-                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
-                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
-                dd      offset L3397b, offset L3397b, offset L3397b, offset L3397b
-                dd      offset L3394a, offset L3394a, offset L3394a, offset L3394a
-                dd      offset L3394a, offset L3394a, offset L3394a, offset L3394a
-                dd      offset L3392b, offset L3392b, offset L3392b, offset L3392b
-                dd      offset L338f7, offset L338f7, offset L338c4, offset L338ae
+g_rle_fill_entries dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel, offset unpack_near_pixel
+                dd      offset unpack_near_run, offset unpack_near_run, offset unpack_near_run, offset unpack_near_run
+                dd      offset unpack_near_run, offset unpack_near_run, offset unpack_near_run, offset unpack_near_run
+                dd      offset unpack_near_run, offset unpack_near_run, offset unpack_near_run, offset unpack_near_run
+                dd      offset unpack_near_run, offset unpack_near_run, offset unpack_near_run, offset unpack_near_run
+                dd      offset unpack_bright_run_2, offset unpack_bright_run_2, offset unpack_bright_run_2, offset unpack_bright_run_2
+                dd      offset unpack_bright_run_2, offset unpack_bright_run_2, offset unpack_bright_run_2, offset unpack_bright_run_2
+                dd      offset unpack_background_run, offset unpack_background_run, offset unpack_background_run, offset unpack_background_run
+                dd      offset unpack_bright_run_16, offset unpack_bright_run_16, offset unpack_long_run, offset unpack_row_of_background
+g_rle_clipped_fill_entries dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel, offset draw_packed_near_pixel
+                dd      offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run
+                dd      offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run
+                dd      offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run
+                dd      offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run, offset draw_packed_near_run
+                dd      offset draw_packed_bright_run_2, offset draw_packed_bright_run_2, offset draw_packed_bright_run_2, offset draw_packed_bright_run_2
+                dd      offset draw_packed_bright_run_2, offset draw_packed_bright_run_2, offset draw_packed_bright_run_2, offset draw_packed_bright_run_2
+                dd      offset draw_packed_background_run, offset draw_packed_background_run, offset draw_packed_background_run, offset draw_packed_background_run
+                dd      offset draw_packed_bright_run_16, offset draw_packed_bright_run_16, offset draw_packed_long_run, offset draw_packed_row_of_background
 g_rle_image_ops dd      offset rle_image_long_run, offset rle_image_pixel, offset rle_image_short_run, offset rle_image_run
 g_rle_screen_ops dd      offset rle_screen_skip_run, offset rle_screen_pixel, offset rle_screen_short_run, offset rle_screen_run
 g_blit_clip_left dw      0
@@ -252,10 +325,10 @@ g_scaled_height_256 dd      0
 g_scaled_first_col_step dd      0
 g_scaled_first_row_step dd      0
 g_scaled_row_start dd      0
-g_blit_src_skip_x dw      0
-g_blit_src_skip_y dw      0
+g_blit_source_offset dw      0
 g_blit_visible_width dw      0
-g_blit_visible_height dw      0
+g_blit_visible_rows dw      0
+g_blit_row_skip dw      0
 g_blit_left     dw      0
 g_blit_top      dw      0
 g_blit_right    dw      0
@@ -380,7 +453,7 @@ g_cursor_moved  dd      0
 g_mouse_last_press_time dd      0
 g_mouse_previous_press_time dd      0
                 ALIGN   4
-g_mouse_present dd      0
+g_mouse_irq_mask dd      0
 g_mouse_hide_count dd      1
 g_mouse_left_button dd      1
 g_mouse_right_button dd      2
@@ -400,10 +473,10 @@ g_line_clip_top dw      0
 g_line_clip_right dw      0
 g_line_clip_bottom dw      0
 g_line_pixels_left dw      0
-g_line_dash_color db      6
-g_line_saved_dash_color db      6
-g_line_gap_color db      3
-g_line_saved_gap_color db      3
+g_line_dash_length db      6
+g_line_saved_dash_length db      6
+g_line_gap_length db      3
+g_line_saved_gap_length db      3
 g_line_color    dd      0
                 dw      0
                 db      'Unable to initialize mouse driver', 0
@@ -434,10 +507,10 @@ g_movie_double_data_lock dw      0ffffh
 g_movie_double_data_lock_high dw      0ffffh
 g_movie_double_data_lock_size dw      0
 g_movie_double_data_lock_size_high dw      0
-g_keyboard_old_vector dd      0ffffffffh
-g_keyboard_old_vector_selector dw      0ffffh
 g_ctrl_break_old_vector dd      0ffffffffh
 g_ctrl_break_old_vector_selector dw      0ffffh
+g_keyboard_old_vector dd      0ffffffffh
+g_keyboard_old_vector_selector dw      0ffffh
 g_keypad_down_mask dd      0
 g_keypad_pressed_mask dd      0
 g_keyboard_data_selector dw      0
@@ -579,7 +652,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  draw_save_colors
                 PUBLIC  draw_restore_colors
                 PUBLIC  draw_set_color
-                PUBLIC  draw_set_dash_colors
+                PUBLIC  draw_set_dash_lengths
                 PUBLIC  line_draw_dashed
                 PUBLIC  line_draw_dashed_core
                 PUBLIC  screen_put_star
@@ -642,7 +715,10 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 db      1,0,0,0,2,0,0,0,0ffh,0ffh,0ffh,0ffh
 
 ;; screen_draw_image_clipped  (DOS VA 0x329bc, 68 bytes)
-screen_draw_image_clipped: push    ebp
+;; Draws an image centred on (x, y), clipped to the blit rectangle; pixels of the transparent colour are left out.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image.
+screen_draw_image_clipped:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -651,22 +727,27 @@ screen_draw_image_clipped: push    ebp
                 movsx   edi, word ptr [ebp+0ch]
                 mov     esi, dword ptr [ebp+10h]
                 call    blit_clip
-                jb      short L329fb
+                jb      short draw_clipped_done
                 add     esi, 4
-                movsx   ecx, word ptr [g_blit_src_skip_x]
+                movsx   ecx, word ptr [g_blit_source_offset]
                 lea     esi, [ecx+esi]
-                movsx   ebp, word ptr [g_blit_src_skip_y]
-                mov     cx, word ptr [g_blit_visible_width]
-                movsx   edx, word ptr [g_blit_visible_height]
+                movsx   ebp, word ptr [g_blit_visible_width]
+                mov     cx, word ptr [g_blit_visible_rows]
+                movsx   edx, word ptr [g_blit_row_skip]
                 call    blit_copy_transparent
-L329fb:         pop     edi
+draw_clipped_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; blit_clip  (DOS VA 0x32a00, 318 bytes)
-blit_clip: mov     word ptr [g_blit_src_skip_x], 0
+;; Clips an image centred on a point.
+;;   In: EBX = x, EDI = y of the centre, ESI = image (words: width, height; then the pixels).
+;;   Out: carry set = nothing is visible; else EBX, EDI = first visible pixel on the screen and the g_blit_* values below it.
+blit_clip:
+                mov     word ptr [g_blit_source_offset], 0
                 movsx   eax, word ptr [esi]
                 shr     eax, 1
                 mov_r   edx, ebx
@@ -674,12 +755,14 @@ blit_clip: mov     word ptr [g_blit_src_skip_x], 0
                 mov     ax, word ptr [esi]
                 add_r   eax, edx
                 cmp     dx, word ptr [g_blit_clip_right]
-                jle     short L32a25
-                jmp     L32b36
-L32a25:         cmp     ax, word ptr [g_blit_clip_left]
-                jge     short L32a33
-                jmp     L32b36
-L32a33:         mov     word ptr [g_blit_left], dx
+                jle     short blit_clip_starts_before_right
+                jmp     blit_clip_invisible
+blit_clip_starts_before_right:
+                cmp     ax, word ptr [g_blit_clip_left]
+                jge     short blit_clip_columns_in_range
+                jmp     blit_clip_invisible
+blit_clip_columns_in_range:
+                mov     word ptr [g_blit_left], dx
                 mov     word ptr [g_blit_right], ax
                 mov     ax, word ptr [esi+2]
                 shr     eax, 1
@@ -688,68 +771,84 @@ L32a33:         mov     word ptr [g_blit_left], dx
                 mov     ax, word ptr [esi+2]
                 add_r   eax, edx
                 cmp     dx, word ptr [g_blit_clip_bottom]
-                jle     short L32a5e
-                jmp     L32b36
-L32a5e:         cmp     ax, word ptr [g_blit_clip_top]
-                jge     short L32a6c
-                jmp     L32b36
-L32a6c:         mov     word ptr [g_blit_top], dx
+                jle     short blit_clip_starts_above_bottom
+                jmp     blit_clip_invisible
+blit_clip_starts_above_bottom:
+                cmp     ax, word ptr [g_blit_clip_top]
+                jge     short blit_clip_rows_in_range
+                jmp     blit_clip_invisible
+                ; left edge: how many columns are cut off
+blit_clip_rows_in_range:
+                mov     word ptr [g_blit_top], dx
                 mov     word ptr [g_blit_bottom], ax
                 mov     ax, word ptr [g_blit_clip_left]
                 sub     ax, word ptr [g_blit_left]
-                jge     short L32a93
+                jge     short blit_clip_cut_left
                 mov     bx, word ptr [g_blit_left]
                 sub_r   eax, eax
-                jmp     short L32aac
-L32a93:         mov     bx, word ptr [g_blit_clip_left]
-                add     word ptr [g_blit_src_skip_x], ax
+                jmp     short blit_clip_cut_right
+                ; the product with the height is thrown away (sic)
+blit_clip_cut_left:
+                mov     bx, word ptr [g_blit_clip_left]
+                add     word ptr [g_blit_source_offset], ax
                 push    ax
                 mov     dx, word ptr [esi+2]
                 mul     dx
                 pop     ax
-L32aac:         mov     dx, word ptr [g_blit_right]
+blit_clip_cut_right:
+                mov     dx, word ptr [g_blit_right]
                 sub     dx, word ptr [g_blit_clip_right]
                 dec     dx
-                jge     short L32ac0
+                jge     short blit_clip_columns_known
                 sub_r   edx, edx
-L32ac0:         add_r16 ax, dx
+                ; AX = columns cut off left and right, DX = columns left
+blit_clip_columns_known:
+                add_r16 ax, dx
                 mov     dx, word ptr [esi]
                 sub_r16 dx, ax
-                jg      short L32acd
-                jmp     short L32b36
-L32acd:         mov     word ptr [g_blit_visible_height], ax
-                mov     word ptr [g_blit_src_skip_y], dx
+                jg      short blit_clip_cut_top
+                jmp     short blit_clip_invisible
+blit_clip_cut_top:
+                mov     word ptr [g_blit_row_skip], ax
+                mov     word ptr [g_blit_visible_width], dx
                 mov     cx, word ptr [esi+2]
                 mov     di, word ptr [g_blit_top]
                 mov     ax, word ptr [g_blit_clip_top]
                 sub_r16 ax, di
-                jle     short L32b07
+                jle     short blit_clip_cut_bottom
                 sub_r16 cx, ax
                 mov     dx, word ptr [esi]
                 mul     dx
-                add     word ptr [g_blit_src_skip_x], ax
+                add     word ptr [g_blit_source_offset], ax
                 mov     di, word ptr [g_blit_clip_top]
-L32b07:         mov     ax, word ptr [g_blit_bottom]
+blit_clip_cut_bottom:
+                mov     ax, word ptr [g_blit_bottom]
                 dec     ax
                 sub     ax, word ptr [g_blit_clip_bottom]
-                jle     short L32b1b
+                jle     short blit_clip_rows_known
                 sub_r16 cx, ax
-L32b1b:         mov     ax, word ptr [esi+2]
+blit_clip_rows_known:
+                mov     ax, word ptr [esi+2]
                 sub_r16 ax, cx
                 or_r16  cx, cx
-                jle     short L32b36
-                mov     word ptr [g_blit_visible_width], cx
+                jle     short blit_clip_invisible
+                mov     word ptr [g_blit_visible_rows], cx
                 movsx   edi, di
                 movsx   ebx, bx
                 clc
                 ret
-L32b36:         movsx   edi, di
+blit_clip_invisible:
+                movsx   edi, di
                 movsx   ebx, bx
                 stc
                 ret
 
 ;; blit_copy_transparent  (DOS VA 0x32b3e, 91 bytes)
-blit_copy_transparent: push    edx
+;; Copies rows of pixels to the frame buffer and leaves out the transparent colour.
+;;   In: EBX = x, EDI = y, ESI = first pixel, EBP = columns, CX = rows, EDX = source bytes to skip after each row.
+;;   Stack during the loop: [0] columns, [4] screen bytes to the next row, [8] source bytes to the next row.
+blit_copy_transparent:
+                push    edx
                 ror     ebp, 10h
                 or_r    ecx, ebp
                 ror     ebp, 10h
@@ -764,35 +863,42 @@ blit_copy_transparent: push    edx
                 mov     al, byte ptr [g_blit_transparent_color]
                 mov_r8  ah, al
                 push    ebp
-L32b68:         cmp     ah, byte ptr [esi]
-                je      short L32b81
+blit_transparent_pixel:
+                cmp     ah, byte ptr [esi]
+                je      short blit_transparent_skip_pixel
                 movsb
                 dec     ebp
-                jg      short L32b68
+                jg      short blit_transparent_pixel
                 mov_r   ebp, esp
                 add     esi, dword ptr [ebp+8]
                 add     edi, dword ptr [ebp+4]
                 mov     ebp, dword ptr [ebp]
                 dec     cx
-                jne     short L32b68
-                jmp     short L32b95
-L32b81:         inc     esi
+                jne     short blit_transparent_pixel
+                jmp     short blit_transparent_done
+                ; transparent: step over it
+blit_transparent_skip_pixel:
+                inc     esi
                 inc     edi
                 dec     ebp
-                jg      short L32b68
+                jg      short blit_transparent_pixel
                 mov_r   ebp, esp
                 add     esi, dword ptr [ebp+8]
                 add     edi, dword ptr [ebp+4]
                 mov     ebp, dword ptr [ebp]
                 dec     cx
-                jne     short L32b68
-L32b95:         pop     ebp
+                jne     short blit_transparent_pixel
+blit_transparent_done:
+                pop     ebp
                 pop     eax
                 pop     edx
                 ret
 
 ;; screen_draw_image  (DOS VA 0x32b99, 27 bytes)
-screen_draw_image: push    ebp
+;; Draws an image with its top left corner at (x, y): no clipping, no transparency.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image.
+screen_draw_image:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -808,7 +914,9 @@ screen_draw_image: push    ebp
                 ret
 
 ;; blit_copy_opaque  (DOS VA 0x32bb4, 57 bytes)
-blit_copy_opaque: lodsd
+;; Copies a whole image (ESI, with its size words) to the frame buffer at EBX = x, EDI = y.
+blit_copy_opaque:
+                lodsd
                 movzx   ebp, ax
                 mov_r   ecx, eax
                 rol     ecx, 10h
@@ -822,17 +930,22 @@ blit_copy_opaque: lodsd
                 mov_r   edx, ebp
                 sar     ebp, 2
                 and     edx, 3
-L32bde:         mov_r   ecx, ebp
+                ; whole dwords, then the 0-3 bytes left
+blit_opaque_row:
+                mov_r   ecx, ebp
                 rep movsd
                 mov_r   ecx, edx
                 rep movsb
                 lea     edi, [eax+edi]
                 dec     ebx
-                jne     short L32bde
+                jne     short blit_opaque_row
                 ret
 
 ;; screen_grab_planar  (DOS VA 0x32bed, 87 bytes)
-screen_grab_planar:   push    ebp
+;; Copies a rectangle of the screen into four planes (every fourth pixel, as VGA mode X stores them). Not called.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] width, [ebp+14h] height, [ebp+18h] destination.
+screen_grab_planar:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -847,21 +960,25 @@ screen_grab_planar:   push    ebp
                 push    ebp
                 add_r   esi, ecx
                 mov     ah, 4
-L32c15:         push    ebx
+grab_planar_plane:
+                push    ebx
                 push    esi
-L32c17:         push    esi
+grab_planar_row:
+                push    esi
                 mov_r   ecx, ebp
                 shr     ecx, 2
-L32c1d:         mov     al, byte ptr [esi]
+                ; one pixel in four
+grab_planar_pixel:
+                mov     al, byte ptr [esi]
                 mov     byte ptr [edi], al
                 add     esi, 4
                 inc     edi
                 dec     ecx
-                jne     short L32c1d
+                jne     short grab_planar_pixel
                 pop     esi
                 add     esi, dword ptr [g_screen_width]
                 dec     ebx
-                jg      short L32c17
+                jg      short grab_planar_row
                 pop     esi
                 pop     ebx
                 pop     ebp
@@ -869,7 +986,7 @@ L32c1d:         mov     al, byte ptr [esi]
                 push    ebp
                 inc     esi
                 dec     ah
-                jg      short L32c15
+                jg      short grab_planar_plane
                 add     esp, 4
                 pop     edi
                 pop     esi
@@ -878,7 +995,10 @@ L32c1d:         mov     al, byte ptr [esi]
                 ret
 
 ;; screen_draw_scaled  (DOS VA 0x32c44, 61 bytes)
-screen_draw_scaled: push    ebp
+;; Draws an image at a scale of n/256, so that its origin lands on (x, y); the third argument's size words give the source size.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image, [ebp+14h] size, [ebp+18h] scale, [ebp+1ch] origin_x, [ebp+20h] origin_y.
+screen_draw_scaled:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -909,7 +1029,10 @@ screen_draw_scaled: push    ebp
                 ret
 
 ;; scaled_draw  (DOS VA 0x32c81, 123 bytes)
-scaled_draw: push    ebp
+;; Works out the scaled size, clips, and copies.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] scale in 1/256, [ebp+14h] width, [ebp+18h] height, [ebp+1ch] origin x, [ebp+20h] origin y.
+scaled_draw:
+                push    ebp
                 mov_r   ebp, esp
                 movsx   ebx, word ptr [ebp+10h]
                 movsx   eax, word ptr [ebp+14h]
@@ -927,7 +1050,7 @@ scaled_draw: push    ebp
                 movsx   edx, word ptr [ebp+1ch]
                 movsx   ebp, word ptr [ebp+20h]
                 call    scaled_setup
-                jb      short L32cfa
+                jb      short scaled_draw_done
                 mov     esi, dword ptr [g_scaled_source]
                 movsx   ecx, word ptr [g_scaled_visible_height]
                 movsx   ebp, word ptr [g_scaled_visible_width]
@@ -936,11 +1059,15 @@ scaled_draw: push    ebp
                 mov     eax, offset g_scaled_col_steps
                 mov     edx, offset g_scaled_row_steps
                 call    scaled_blit
-L32cfa:         pop     ebp
+scaled_draw_done:
+                pop     ebp
                 ret
 
 ;; scaled_setup  (DOS VA 0x32cfc, 575 bytes)
-scaled_setup: mov     word ptr [g_scaled_x], ax
+;; Clips the scaled image and fills the two step tables: for each screen column and row the source offset it shows.
+;;   In: EAX = x, EBX = y, EDX, EBP = origin, ECX = 256. Out: carry set = nothing is visible.
+scaled_setup:
+                mov     word ptr [g_scaled_x], ax
                 mov     word ptr [g_scaled_y], bx
                 mov     word ptr [g_scaled_origin_x], dx
                 mov     word ptr [g_scaled_origin_y], bp
@@ -948,19 +1075,22 @@ scaled_setup: mov     word ptr [g_scaled_x], ax
                 cdq
                 div     ecx
                 cmp     ax, 7fffh
-                je      short L32d4d
+                je      short scaled_setup_reject
                 mov     word ptr [g_scaled_visible_width], ax
                 mov     word ptr [g_scaled_width], ax
                 mov     eax, dword ptr [g_scaled_height_256]
                 cdq
                 div     ecx
                 cmp     ax, 7fffh
-                je      short L32d4d
+                je      short scaled_setup_reject
                 mov     word ptr [g_scaled_visible_height], ax
                 mov     word ptr [g_scaled_height], ax
-                jmp     short L32d52
-L32d4d:         jmp     L32f39
-L32d52:         movsx   ebx, word ptr [g_scaled_x]
+                jmp     short scaled_setup_place
+scaled_setup_reject:
+                jmp     scaled_setup_invisible
+                ; screen position = x + origin * scaled size / source size
+scaled_setup_place:
+                movsx   ebx, word ptr [g_scaled_x]
                 movsx   ebp, word ptr [g_scaled_visible_width]
                 movsx   esi, word ptr [g_scaled_src_width]
                 movsx   eax, word ptr [g_scaled_origin_x]
@@ -968,11 +1098,11 @@ L32d52:         movsx   ebx, word ptr [g_scaled_x]
                 idiv    esi
                 add_r   ebx, eax
                 cmp     bx, word ptr [g_blit_clip_right]
-                jg      short L32d4d
+                jg      short scaled_setup_reject
                 mov_r   eax, ebp
                 add_r   eax, ebx
                 cmp     ax, word ptr [g_blit_clip_left]
-                jle     short L32d4d
+                jle     short scaled_setup_reject
                 movsx   edi, word ptr [g_scaled_y]
                 movsx   ecx, word ptr [g_scaled_visible_height]
                 movsx   esi, word ptr [g_scaled_src_height]
@@ -981,15 +1111,15 @@ L32d52:         movsx   ebx, word ptr [g_scaled_x]
                 idiv    esi
                 add_r   edi, eax
                 cmp     di, word ptr [g_blit_clip_bottom]
-                jge     short L32d4d
+                jge     short scaled_setup_reject
                 lea     eax, [edi+ecx]
                 cmp     ax, word ptr [g_blit_clip_top]
-                jle     short L32d4d
+                jle     short scaled_setup_reject
                 mov     word ptr [g_scaled_skip_cols], 0
                 mov     word ptr [g_scaled_skip_rows], 0
                 mov     edx, offset g_scaled_col_steps
                 cmp     bx, word ptr [g_blit_clip_left]
-                jge     short L32e02
+                jge     short scaled_setup_left_done
                 mov     ax, word ptr [g_blit_clip_left]
                 sub_r   eax, ebx
                 sub_r   ebp, eax
@@ -997,19 +1127,21 @@ L32d52:         movsx   ebx, word ptr [g_scaled_x]
                 mov     word ptr [g_scaled_skip_cols], ax
                 lea     edx, [edx+eax*2]
                 movsx   ebx, word ptr [g_blit_clip_left]
-L32e02:         mov     word ptr [g_scaled_x], bx
+scaled_setup_left_done:
+                mov     word ptr [g_scaled_x], bx
                 mov     dword ptr [g_scaled_first_col_step], edx
                 lea     eax, [ebp+ebx]
                 cmp     ax, word ptr [g_blit_clip_right]
-                jle     short L32e2e
+                jle     short scaled_setup_right_done
                 sub     ax, word ptr [g_blit_clip_right]
                 cwde
                 sub_r   ebp, eax
                 inc     ebp
                 mov     word ptr [g_scaled_visible_width], bp
-L32e2e:         mov     edx, offset g_scaled_row_steps
+scaled_setup_right_done:
+                mov     edx, offset g_scaled_row_steps
                 cmp     di, word ptr [g_blit_clip_top]
-                jge     short L32e5e
+                jge     short scaled_setup_top_done
                 movsx   eax, word ptr [g_blit_clip_top]
                 sub_r   eax, edi
                 sub_r   ecx, eax
@@ -1017,25 +1149,30 @@ L32e2e:         mov     edx, offset g_scaled_row_steps
                 lea     edx, [edx+eax*2]
                 mov     word ptr [g_scaled_visible_height], cx
                 movsx   edi, word ptr [g_blit_clip_top]
-L32e5e:         xor_r   eax, eax
+                ; EAX is always 0 here: a removed feature
+scaled_setup_top_done:
+                xor_r   eax, eax
                 or_r    eax, eax
-                je      short L32e83
+                je      short scaled_setup_rows_offset_done
                 cmp_r16 ax, cx
-                jge     L32f39
+                jge     scaled_setup_invisible
                 add     word ptr [g_scaled_skip_rows], ax
                 sub_r   ecx, eax
                 lea     edi, [eax+edi]
                 mov     word ptr [g_scaled_visible_height], cx
                 lea     edx, [eax+edx]
-L32e83:         mov     word ptr [g_scaled_y], di
+scaled_setup_rows_offset_done:
+                mov     word ptr [g_scaled_y], di
                 mov     dword ptr [g_scaled_first_row_step], edx
                 lea     eax, [edi+ecx]
                 cmp     ax, word ptr [g_blit_clip_bottom]
-                jle     short L32ead
+                jle     short scaled_setup_fill_tables
                 sub     ax, word ptr [g_blit_clip_bottom]
                 sub_r16 cx, ax
                 mov     word ptr [g_scaled_visible_height], cx
-L32ead:         movsx   ebx, word ptr [g_scaled_src_width]
+                ; first run over the hidden steps, then store the visible ones
+scaled_setup_fill_tables:
+                movsx   ebx, word ptr [g_scaled_src_width]
                 movsx   edx, word ptr [g_scaled_width]
                 movsx   ecx, word ptr [g_scaled_skip_cols]
                 mov     esi, 1
@@ -1059,17 +1196,21 @@ L32ead:         movsx   ebx, word ptr [g_scaled_src_width]
                 call    scaled_fill_steps
                 clc
                 ret
-L32f39:         stc
+scaled_setup_invisible:
+                stc
                 ret
 
 ;; scaled_blit  (DOS VA 0x32f3b, 117 bytes)
-scaled_blit: mov     dword ptr [g_scaled_row_start], esi
+;; Copies the scaled image column by column; colour 0dh is transparent.
+;;   In: EBX = x, EDI = y, ECX = rows, EBP = columns, ESI = pixels, EAX = column steps, EDX = row steps.
+scaled_blit:
+                mov     dword ptr [g_scaled_row_start], esi
                 mov     dword ptr [g_scaled_first_col_step], eax
                 mov     dword ptr [g_scaled_first_row_step], edx
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 mov_r   eax, ebx
                 lea     edi, [ebx+edi]
-                mov     ah, 0dh
+                mov     ah, TRANSPARENT
                 mov     esi, dword ptr [g_scaled_first_col_step]
                 mov     edx, dword ptr [g_scaled_first_row_step]
                 xchg    ecx, ebp
@@ -1078,19 +1219,23 @@ scaled_blit: mov     dword ptr [g_scaled_row_start], esi
                 push    edx
                 push    ebp
                 push    edi
-L32f6d:         movzx   esi, word ptr [esi]
-L32f70:         mov_r   ebx, edx
+scaled_blit_column:
+                movzx   esi, word ptr [esi]
+                ; source = pixels + column step + row step
+scaled_blit_pixel:
+                mov_r   ebx, edx
                 movzx   ebx, word ptr [ebx]
                 add_r   ebx, esi
                 add     ebx, dword ptr [g_scaled_row_start]
                 mov     bl, byte ptr [ebx]
                 cmp     bl, ah
-                je      short L32f85
+                je      short scaled_blit_next_row
                 mov     byte ptr [edi], bl
-L32f85:         add     edi, dword ptr [g_screen_width]
+scaled_blit_next_row:
+                add     edi, dword ptr [g_screen_width]
                 add     edx, 2
                 dec     ebp
-                jg      short L32f70
+                jg      short scaled_blit_pixel
                 mov_r   ebp, esp
                 mov     edi, dword ptr [ebp]
                 inc     edi
@@ -1101,37 +1246,53 @@ L32f85:         add     edi, dword ptr [g_screen_width]
                 mov     dword ptr [ebp+10h], esi
                 mov     ebp, dword ptr [ebp+4]
                 dec     ecx
-                jne     short L32f6d
+                jne     short scaled_blit_column
                 add     esp, 14h
                 ret
 
 ;; scaled_skip_steps  (DOS VA 0x32fb0, 27 bytes)
-scaled_skip_steps: sub_r16 ax, ax
-                jcxz    L32fca
+;; Runs the scaler's error term over the hidden columns or rows (Bresenham).
+;;   In: EBX = source size, EDX = screen size, CX = steps, SI = source bytes a unit. Out: AX = source offset, DX = error term.
+scaled_skip_steps:
+                sub_r16 ax, ax
+                jcxz    skip_steps_done
                 mov_r16 bp, dx
-L32fb9:         sub_r16 dx, bx
-                jg      short L32fc6
-L32fbe:         add_r16 ax, si
+skip_steps_step:
+                sub_r16 dx, bx
+                jg      short skip_steps_next
+                ; the source moves on by one or more units
+skip_steps_advance:
+                add_r16 ax, si
                 add_r16 dx, bp
-                jl      short L32fbe
-L32fc6:         dec     cx
-                jne     short L32fb9
-L32fca:         ret
+                jl      short skip_steps_advance
+skip_steps_next:
+                dec     cx
+                jne     short skip_steps_step
+skip_steps_done:
+                ret
 
 ;; scaled_fill_steps  (DOS VA 0x32fcb, 23 bytes)
-scaled_fill_steps: mov_r16 bp, dx
-L32fce:         stosw
+;; Stores the source offset of each visible column or row at EDI; the registers continue from scaled_skip_steps.
+scaled_fill_steps:
+                mov_r16 bp, dx
+fill_steps_step:
+                stosw
                 sub_r16 dx, bx
-                jg      short L32fdd
-L32fd5:         add_r16 ax, si
+                jg      short fill_steps_next
+fill_steps_advance:
+                add_r16 ax, si
                 add_r16 dx, bp
-                jl      short L32fd5
-L32fdd:         dec     cx
-                jne     short L32fce
+                jl      short fill_steps_advance
+fill_steps_next:
+                dec     cx
+                jne     short fill_steps_step
                 ret
 
 ;; screen_put_planar  (DOS VA 0x32fe2, 115 bytes)
-screen_put_planar:   push    ebp
+;; Draws an image stored as four planes (the opposite of screen_grab_planar). Not called.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image with its size words.
+screen_put_planar:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -1146,9 +1307,9 @@ screen_put_planar:   push    ebp
                 lodsw
                 movzx   ecx, ax
                 or_r    ebp, ebp
-                je      short L33050
+                je      short put_planar_done
                 or_r    ecx, ecx
-                je      short L33050
+                je      short put_planar_done
                 push    eax
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 mov_r   eax, ebx
@@ -1159,43 +1320,50 @@ screen_put_planar:   push    ebp
                 add_r   ebp, edx
                 shr     ebp, 2
                 xchg    ebp, ebx
-L33021:         push    edi
+put_planar_plane:
+                push    edi
                 push    edx
                 push    eax
                 push    ebp
                 mov     edx, dword ptr [g_screen_width]
-L3302b:         push    edi
+put_planar_row:
+                push    edi
                 mov_r   ecx, ebx
-L3302e:         movsb
+put_planar_pixel:
+                movsb
                 add     edi, 3
                 dec     ecx
-                jne     short L3302e
+                jne     short put_planar_pixel
                 pop     edi
                 add_r   edi, edx
                 dec     ebp
-                jne     short L3302b
+                jne     short put_planar_row
                 pop     ebp
                 pop     eax
                 pop     edx
                 pop     edi
                 pop     ebx
                 dec     edx
-                jl      short L3304f
+                jl      short put_planar_planes_done
                 push    ebx
                 add_r   ebx, edx
                 sar     ebx, 2
                 rol     ax, 1
                 inc     edi
-                jmp     short L33021
-L3304f:         pop     eax
-L33050:         pop     edi
+                jmp     short put_planar_plane
+put_planar_planes_done:
+                pop     eax
+put_planar_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; blit_set_clip  (DOS VA 0x33055, 42 bytes)
-blit_set_clip:   push    ebp
+;; Sets the blit rectangle from four words: left, top, right, bottom. Not called.
+blit_set_clip:
+                push    ebp
                 mov_r   ebp, esp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
@@ -1212,7 +1380,9 @@ blit_set_clip:   push    ebp
                 ret
 
 ;; blit_get_clip  (DOS VA 0x3307f, 42 bytes)
-blit_get_clip:   push    ebp
+;; Reads the blit rectangle into four words. Not called.
+blit_get_clip:
+                push    ebp
                 mov_r   ebp, esp
                 push    edi
                 mov     edi, dword ptr [ebp+8]
@@ -1229,7 +1399,10 @@ blit_get_clip:   push    ebp
                 ret
 
 ;; blit_set_transparent_color  (DOS VA 0x330a9, 13 bytes)
-blit_set_transparent_color: push    ebp
+;; Sets the colour that blit_copy_transparent leaves out.
+;;   Arguments: [ebp+8] color.
+blit_set_transparent_color:
+                push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
                 mov     byte ptr [g_blit_transparent_color], al
@@ -1237,7 +1410,10 @@ blit_set_transparent_color: push    ebp
                 ret
 
 ;; screen_grab_rect  (DOS VA 0x330b6, 95 bytes)
-screen_grab_rect: push    ebp
+;; Copies a rectangle of the screen (of page `flags`) to memory, without size words.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] width, [ebp+14h] height, [ebp+18h] pixels, [ebp+1ch] flags.
+screen_grab_rect:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -1257,24 +1433,27 @@ screen_grab_rect: push    ebp
                 mov_r   edx, ebp
                 shr     edx, 2
                 and     ebp, 3
-                jne     short L33103
-L330f5:         mov_r   ecx, edx
+                jne     short grab_rect_mixed_row
+                ; the width is a multiple of four
+grab_rect_dword_row:
+                mov_r   ecx, edx
                 rep movsd
                 add_r   esi, eax
                 dec     ebx
-                jne     short L330f5
+                jne     short grab_rect_dword_row
                 pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
-L33103:         mov_r   ecx, edx
+grab_rect_mixed_row:
+                mov_r   ecx, edx
                 rep movsd
                 mov_r   ecx, ebp
                 rep movsb
                 add_r   esi, eax
                 dec     ebx
-                jne     short L33103
+                jne     short grab_rect_mixed_row
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -1282,27 +1461,33 @@ L33103:         mov_r   ecx, edx
                 ret
 
 ;; rle_fill_run  (DOS VA 0x33115, 75 bytes)
-rle_fill_run:   mov_r   ebx, edi
+;; Writes a run and may write up to 3 bytes too many: the next run overwrites them.
+;;   In: EDI = destination, ECX = length, EAX = the colour in all four bytes. Out: EDI behind the run.
+rle_fill_run:
+                mov_r   ebx, edi
                 and     ebx, 3
-                je      short L3312a
+                je      short fill_run_aligned
                 mov     dword ptr [edi], eax
                 sub     ebx, 4
                 sub_r   edi, ebx
                 add_r   ecx, ebx
-                jg      short L3312a
+                jg      short fill_run_aligned
                 add_r   edi, ecx
                 ret
-L3312a:         mov_r   ebx, ecx
+fill_run_aligned:
+                mov_r   ebx, ecx
                 sub     ecx, 80h
-                jle     short L33141
+                jle     short fill_run_last_block
                 call    rle_fill_block
                 add     edi, 80h
-                jmp     short L3312a
-L33141:         push    ebx
+                jmp     short fill_run_aligned
+                ; jump into rle_fill_block so that only the needed dwords are stored (3 bytes a `mov`)
+fill_run_last_block:
+                push    ebx
                 neg     ecx
                 shr     ecx, 2
                 mov_r   ebx, ecx
-                db      8dh,8ch,4bh   ; lea ecx, [ebx + ecx*2 + 0x331d6]
+                db      8dh,8ch,4bh ; lea ecx, [ebx + ecx*2 + 0x331d6]
                 dd      rle_fill_block
                 mov     dword ptr [g_rle_run_writer], ecx
                 call    dword ptr [g_rle_run_writer]
@@ -1311,27 +1496,31 @@ L33141:         push    ebx
                 ret
 
 ;; rle_fill_run_exact  (DOS VA 0x33160, 118 bytes)
-rle_fill_run_exact: mov_r   edx, ecx
+;; Writes a run of exactly ECX bytes: used on the screen, where the byte behind a run belongs to the picture below.
+rle_fill_run_exact:
+                mov_r   edx, ecx
                 cmp     edx, 3
-                jle     short L331ba
+                jle     short fill_exact_tail
                 mov_r   edx, edi
                 and     edx, 3
-                je      short L33177
+                je      short fill_exact_aligned
                 mov     dword ptr [edi], eax
                 sub     edx, 4
                 sub_r   edi, edx
                 add_r   ecx, edx
-L33177:         mov_r   edx, ecx
+fill_exact_aligned:
+                mov_r   edx, ecx
                 sub     ecx, 80h
-                jle     short L3318e
+                jle     short fill_exact_last_block
                 call    rle_fill_block
                 add     edi, 80h
-                jmp     short L33177
-L3318e:         neg     ecx
+                jmp     short fill_exact_aligned
+fill_exact_last_block:
+                neg     ecx
                 add     ecx, 3
                 shr     ecx, 2
                 mov_r   esi, ecx
-                db      8dh,8ch,4eh   ; lea ecx, [esi + ecx*2 + 0x331d6]
+                db      8dh,8ch,4eh ; lea ecx, [esi + ecx*2 + 0x331d6]
                 dd      rle_fill_block
                 mov     dword ptr [g_rle_run_writer], ecx
                 call    dword ptr [g_rle_run_writer]
@@ -1339,23 +1528,30 @@ L3318e:         neg     ecx
                 and     ecx, 0fffch
                 add_r   edi, ecx
                 and     edx, 3
-                je      short L331d5
-L331ba:         cmp     edx, 2
-                je      short L331cb
-                jl      short L331d2
+                je      short fill_exact_done
+                ; the last 1-3 bytes
+fill_exact_tail:
+                cmp     edx, 2
+                je      short fill_exact_tail_2
+                jl      short fill_exact_tail_1
                 mov     word ptr [edi], ax
                 mov     byte ptr [edi+2], al
                 add     edi, 3
                 ret
-L331cb:         mov     word ptr [edi], ax
+fill_exact_tail_2:
+                mov     word ptr [edi], ax
                 add     edi, 2
                 ret
-L331d2:         mov     byte ptr [edi], al
+fill_exact_tail_1:
+                mov     byte ptr [edi], al
                 inc     edi
-L331d5:         ret
+fill_exact_done:
+                ret
 
 ;; rle_fill_block  (DOS VA 0x331d6, 97 bytes)
-rle_fill_block: mov     dword ptr [edi+7ch], eax
+;; Stores EAX 32 times, last dword first, so that a jump into the middle writes a shorter run.
+rle_fill_block:
+                mov     dword ptr [edi+7ch], eax
                 mov     dword ptr [edi+78h], eax
                 mov     dword ptr [edi+74h], eax
                 mov     dword ptr [edi+70h], eax
@@ -1386,20 +1582,48 @@ rle_fill_block: mov     dword ptr [edi+7ch], eax
                 mov     dword ptr [edi+0ch], eax
                 mov     dword ptr [edi+8], eax
                 mov     dword ptr [edi+4], eax
-                db      89h,47h,0   ; mov dword ptr [edi], eax
+                db      89h,47h,0 ; mov dword ptr [edi], eax
                 ret
-                db      55h,8bh,0ech,83h,0c4h,0f4h,53h,56h,57h
-L33240:         db      8bh,5dh,10h,8dh,43h,4,89h,45h,0fch,8bh,3,8ah,0e0h,66h,8bh,0d8h
-                db      0fh,0c8h,66h,8bh,0c3h,89h,45h,0f4h,8bh,7dh,14h,8bh,45h,8,8bh,5dh
-                db      0ch,66h,89h,7,66h,89h,5fh,2,83h,0c7h,4,0fh,0afh,0c3h,89h,45h
-                db      0f8h,0beh,0,0,0,0,0bah,0,0,0,0
+ ;; image_unpack_fixed: image_unpack for type 2 pictures; its first six instructions are never used.
+image_unpack_fixed:
+                push ebp
+                mov_r ebp, esp
+                add esp, 0fffffff4h
+                push ebx
+                push esi
+                push edi
+                ; from image_unpack: type 2
+image_unpack_fixed_start:
+                mov ebx, dword ptr [ebp+10h]
+                lea eax, [ebx+4]
+                mov dword ptr [ebp-4], eax
+                mov eax, dword ptr [ebx]
+                mov_r8 ah, al
+                mov_r16 bx, ax
+                bswap eax
+                mov_r16 ax, bx
+                mov dword ptr [ebp-0ch], eax
+                mov edi, dword ptr [ebp+14h]
+                mov eax, dword ptr [ebp+8]
+                mov ebx, dword ptr [ebp+0ch]
+                mov word ptr [edi], ax
+                mov word ptr [edi+2], bx
+                add edi, 4
+                imul eax, ebx
+                mov dword ptr [ebp-8], eax
+                mov esi, 0
+                mov edx, 0
 
 ;; rle_image_next_code  (DOS VA 0x3327b, 55 bytes)
-rle_image_next_code:   cmp     dword ptr [ebp-8], 0
-                jle     L33372
+;; Type 2 pictures to memory: keeps 25 or more bits in ESI and jumps on the top two. A code is 2 bits, a colour of 8, and a length.
+;;   ESI = bits (top first), EDX = how many, EDI = destination, [ebp-4] = input, [ebp-8] = pixels left, [ebp-0ch] = background colour.
+rle_image_next_code:
+                cmp     dword ptr [ebp-8], 0
+                jle     rle_image_done
                 mov     ebx, dword ptr [ebp-4]
-L33288:         cmp     edx, 18h
-                jg      short L332a1
+image_next_refill:
+                cmp     edx, 18h
+                jg      short image_next_dispatch
                 movzx   eax, byte ptr [ebx]
                 inc     ebx
                 mov     ecx, 18h
@@ -1407,15 +1631,18 @@ L33288:         cmp     edx, 18h
                 shl     eax, cl
                 or_r    esi, eax
                 add     edx, 8
-                jmp     short L33288
-L332a1:         mov     dword ptr [ebp-4], ebx
+                jmp     short image_next_refill
+image_next_dispatch:
+                mov     dword ptr [ebp-4], ebx
                 mov_r   ebx, esi
                 shr     ebx, 1ch
                 and     ebx, 0fffffffch
                 jmp     dword ptr [ebx+g_rle_image_ops]
 
 ;; rle_image_long_run  (DOS VA 0x332b2, 34 bytes)
-rle_image_long_run:   mov_r   ecx, esi
+;; Code 00: 1-256 pixels of the background colour (10 bits).
+rle_image_long_run:
+                mov_r   ecx, esi
                 shr     ecx, 16h
                 and     ecx, 0ffh
                 inc     ecx
@@ -1427,7 +1654,9 @@ rle_image_long_run:   mov_r   ecx, esi
                 jmp     rle_fill_run
 
 ;; rle_image_pixel  (DOS VA 0x332d4, 19 bytes)
-rle_image_pixel:   dec     dword ptr [ebp-8]
+;; Code 01: one pixel of any colour (10 bits).
+rle_image_pixel:
+                dec     dword ptr [ebp-8]
                 mov_r   eax, esi
                 shr     eax, 16h
                 mov     byte ptr [edi], al
@@ -1437,7 +1666,9 @@ rle_image_pixel:   dec     dword ptr [ebp-8]
                 jmp     short rle_image_next_code
 
 ;; rle_image_short_run  (DOS VA 0x332e7, 93 bytes)
-rle_image_short_run:   mov_r   eax, esi
+;; Code 10: 1-8 pixels of any colour (13 bits).
+rle_image_short_run:
+                mov_r   eax, esi
                 shr     eax, 16h
                 mov_r8  ah, al
                 mov_r16 bx, ax
@@ -1450,29 +1681,35 @@ rle_image_short_run:   mov_r   eax, esi
                 sub     dword ptr [ebp-8], ecx
                 sub     edx, 0dh
                 shl     esi, 0dh
-L33308:         cmp     ecx, 4
-                jge     short L33335
+image_short_run_store:
+                cmp     ecx, 4
+                jge     short image_short_run_store_4
                 cmp     ecx, 2
-                jl      short L33322
-                je      short L3332a
+                jl      short image_short_run_store_1
+                je      short image_short_run_store_2
                 mov     word ptr [edi], ax
                 mov     byte ptr [edi+2], al
                 add     edi, 3
                 jmp     rle_image_next_code
-L33322:         mov     byte ptr [edi], al
+image_short_run_store_1:
+                mov     byte ptr [edi], al
                 inc     edi
                 jmp     rle_image_next_code
-L3332a:         mov     word ptr [edi], ax
+image_short_run_store_2:
+                mov     word ptr [edi], ax
                 add     edi, 2
                 jmp     rle_image_next_code
-L33335:         mov     dword ptr [edi], eax
+image_short_run_store_4:
+                mov     dword ptr [edi], eax
                 add     edi, 4
                 sub     ecx, 4
-                jne     short L33308
+                jne     short image_short_run_store
                 jmp     rle_image_next_code
 
 ;; rle_image_run  (DOS VA 0x33344, 105 bytes)
-rle_image_run:   mov_r   ecx, esi
+;; Code 11: 1-256 pixels of any colour (18 bits).
+rle_image_run:
+                mov_r   ecx, esi
                 shr     ecx, 0eh
                 and     ecx, 0ffh
                 inc     ecx
@@ -1487,17 +1724,23 @@ rle_image_run:   mov_r   ecx, esi
                 shl     esi, 12h
                 push    offset rle_image_next_code
                 jmp     rle_fill_run
-L33372:         pop     edi
+rle_image_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 leave
                 ret
+
+;; image_unpack_plain: image_unpack for type 4 pictures; its first five instructions are never used.
+image_unpack_plain:
                 push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
-L3337d:         mov     ebx, dword ptr [ebp+10h]
+                ; type 4: plain pixels; those of the header's colour are skipped
+image_unpack_plain_start:
+                mov     ebx, dword ptr [ebp+10h]
                 lea     esi, [ebx+4]
                 mov     dl, byte ptr [ebx]
                 mov     edi, dword ptr [ebp+14h]
@@ -1507,14 +1750,16 @@ L3337d:         mov     ebx, dword ptr [ebp+10h]
                 mov     word ptr [edi+2], cx
                 add     edi, 4
                 imul    ecx, eax
-L3339b:         mov     al, byte ptr [esi]
+image_unpack_plain_pixel:
+                mov     al, byte ptr [esi]
                 inc     esi
                 cmp     al, dl
-                je      short L333a4
+                je      short image_unpack_plain_next
                 mov     byte ptr [edi], al
-L333a4:         inc     edi
+image_unpack_plain_next:
+                inc     edi
                 dec     ecx
-                jne     short L3339b
+                jne     short image_unpack_plain_pixel
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -1522,7 +1767,12 @@ L333a4:         inc     edi
                 ret
 
 ;; image_unpack  (DOS VA 0x333ad, 596 bytes)
-image_unpack: push    ebp
+;; Unpacks a picture to memory. The header's second word is its type:
+;;   1 = codes of 4 to 22 bits (this function), 2 = fixed codes (rle_image_*), 3 = the picture is stored at (this - next dword), 4 = plain pixels.
+;;   Locals: [ebp-4] bits, [ebp-8] bits held, [ebp-0ch] input, [ebp-10h] pixels left, [ebp-14h] last colour, [ebp-18h] background colour.
+;;   Arguments: [ebp+8] width, [ebp+0ch] height, [ebp+10h] packed, [ebp+14h] image.
+image_unpack:
+                push    ebp
                 mov_r   ebp, esp
                 add     esp, 0ffffffe8h
                 push    ebx
@@ -1535,9 +1785,9 @@ image_unpack: push    ebp
                 mov_r   ecx, eax
                 shr     ecx, 10h
                 cmp     ecx, 4
-                je      short L3337d
+                je      short image_unpack_plain_start
                 cmp     ecx, 3
-                jne     short L333e3
+                jne     short unpack_have_type
                 sub     ebx, dword ptr [ebx+4]
                 mov     dword ptr [ebp+10h], ebx
                 lea     eax, [ebx+4]
@@ -1545,10 +1795,11 @@ image_unpack: push    ebp
                 mov     eax, dword ptr [ebx]
                 mov_r   ecx, eax
                 shr     ecx, 10h
-L333e3:         cmp     ecx, 2
-                je      L33240
+unpack_have_type:
+                cmp     ecx, 2
+                je      image_unpack_fixed_start
                 cmp     ecx, 1
-                jne     L335fc
+                jne     unpack_done
                 mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
@@ -1565,13 +1816,15 @@ L333e3:         cmp     ecx, 2
                 add     edi, 4
                 imul    eax, ebx
                 mov     dword ptr [ebp-10h], eax
-L33430:         cmp     dword ptr [ebp-10h], 0
-                jle     L335fc
+unpack_next_code:
+                cmp     dword ptr [ebp-10h], 0
+                jle     unpack_done
                 mov     eax, dword ptr [ebp-8]
                 mov     ebx, dword ptr [ebp-0ch]
                 mov     esi, dword ptr [ebp-4]
-L33443:         cmp     eax, 18h
-                jg      short L3345c
+unpack_refill:
+                cmp     eax, 18h
+                jg      short unpack_dispatch
                 movzx   edx, byte ptr [ebx]
                 inc     ebx
                 mov     ecx, 18h
@@ -1579,22 +1832,28 @@ L33443:         cmp     eax, 18h
                 shl     edx, cl
                 or_r    esi, edx
                 add     eax, 8
-                jmp     short L33443
-L3345c:         mov     dword ptr [ebp-8], eax
+                jmp     short unpack_refill
+                ; the top six bits choose the code
+unpack_dispatch:
+                mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-4], esi
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 18h
                 and     esi, 0fffffffch
                 jmp     dword ptr [esi+g_rle_fill_entries]
-L33471:         mov     ecx, dword ptr [ebp+8]
+                ; 1111111: a whole row of the background colour
+unpack_row_of_background:
+                mov     ecx, dword ptr [ebp+8]
                 sub     dword ptr [ebp-10h], ecx
                 mov     eax, dword ptr [ebp-18h]
                 mov     dword ptr [ebp-14h], eax
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
-                push    offset L33430
+                push    offset unpack_next_code
                 jmp     rle_fill_run
-L3348f:         mov     eax, dword ptr [ebp-4]
+                ; 111110 + colour (8) + length (8)
+unpack_long_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 0ah
                 and     eax, 0ffh
                 inc     eax
@@ -1610,9 +1869,11 @@ L3348f:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-14h], eax
                 shl     dword ptr [ebp-4], 16h
                 sub     dword ptr [ebp-8], 16h
-                push    offset L33430
+                push    offset unpack_next_code
                 jmp     rle_fill_run
-L334ca:         mov     eax, dword ptr [ebp-4]
+                ; 11110x: colour 80h-0ffh (7), length 1-16 (4)
+unpack_bright_run_16:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 10h
                 and     eax, 0fh
                 inc     eax
@@ -1634,8 +1895,10 @@ L334ca:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [edi+8], eax
                 mov     dword ptr [edi+0ch], eax
                 add_r   edi, ecx
-                jmp     L33430
-L3350e:         mov     eax, dword ptr [ebp-4]
+                jmp     unpack_next_code
+                ; 1110: length 1-32 (5) of the background colour
+unpack_background_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 17h
                 and     eax, 1fh
                 inc     eax
@@ -1645,9 +1908,11 @@ L3350e:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-14h], eax
                 shl     dword ptr [ebp-4], 9
                 sub     dword ptr [ebp-8], 9
-                push    offset L33430
+                push    offset unpack_next_code
                 jmp     rle_fill_run
-L33535:         mov     eax, dword ptr [ebp-4]
+                ; 110: colour 80h-0ffh (7), length 1-2 (1)
+unpack_bright_run_2:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 15h
                 and     eax, 1
                 inc     eax
@@ -1666,8 +1931,10 @@ L33535:         mov     eax, dword ptr [ebp-4]
                 sub     dword ptr [ebp-8], 0bh
                 mov     dword ptr [edi], eax
                 add_r   edi, ecx
-                jmp     L33430
-L33570:         mov     eax, dword ptr [ebp-4]
+                jmp     unpack_next_code
+                ; 10: colour within 2 of the last one (2), length 1-8 (3)
+unpack_near_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 19h
                 and     eax, 7
                 inc     eax
@@ -1679,12 +1946,14 @@ L33570:         mov     eax, dword ptr [ebp-4]
                 mov     ebx, dword ptr [ebp-14h]
                 inc     ebx
                 test    eax, 2
-                jne     short L33597
+                jne     short unpack_near_run_down
                 add_r8  al, bl
-                jmp     short L3359b
-L33597:         sub_r8  al, bl
+                jmp     short unpack_near_run_store
+unpack_near_run_down:
+                sub_r8  al, bl
                 neg     al
-L3359b:         mov_r8  ah, al
+unpack_near_run_store:
+                mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
                 mov_r16 ax, bx
@@ -1694,22 +1963,26 @@ L3359b:         mov_r8  ah, al
                 mov     dword ptr [edi], eax
                 mov     dword ptr [edi+4], eax
                 add_r   edi, ecx
-                jmp     L33430
-L335bc:         dec     dword ptr [ebp-10h]
+                jmp     unpack_next_code
+                ; 0: one pixel, colour within 4 of the last one (3)
+unpack_near_pixel:
+                dec     dword ptr [ebp-10h]
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 1ch
                 and     eax, 7
                 mov     ebx, dword ptr [ebp-14h]
                 test    eax, 4
-                jne     short L335d7
+                jne     short unpack_near_pixel_down
                 inc     ebx
                 add_r8  al, bl
-                jmp     short L335df
-L335d7:         dec     ebx
+                jmp     short unpack_near_pixel_store
+unpack_near_pixel_down:
+                dec     ebx
                 and     eax, 3
                 sub_r8  al, bl
                 neg     al
-L335df:         mov_r8  ah, al
+unpack_near_pixel_store:
+                mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
                 mov_r16 ax, bx
@@ -1718,30 +1991,62 @@ L335df:         mov_r8  ah, al
                 sub     dword ptr [ebp-8], 4
                 mov     byte ptr [edi], al
                 inc     edi
-                jmp     L33430
-L335fc:         pop     edi
+                jmp     unpack_next_code
+unpack_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 leave
                 ret
-                db      55h,8bh,0ech,83h,0c4h,0e0h,53h,56h,57h
-L3360a:         db      8bh,5dh,18h,8dh,43h,4,89h,45h,0f4h,8bh,3,8ah,0e0h,66h,8bh,0d8h
-                db      0fh,0c8h,66h,8bh,0c3h,89h,45h,0ech,8bh,45h,0ch,3,45h,14h,3bh,5
-                dd      g_screen_height
-                db      7ch,5,0a1h
-                dd      g_screen_height
-                db      2bh,45h,0ch,89h,45h,0e8h,0c7h,45h,0fch,0,0,0,0,0c7h,45h,0f8h
-                db      0,0,0,0,0c7h,45h,0f0h,0ffh,0ffh,0ffh,0ffh,8bh,7dh,0ch,0c1h,0e7h
-                db      2,81h,0c7h
-                dd      g_screen_row_table
-                db      89h,7dh,0e4h,8bh,3fh,3,7dh,8,8bh,45h,10h,89h,45h,0e0h
+
+;; screen_draw_packed_fixed: screen_draw_packed for type 2 pictures; its first six instructions are never used.
+screen_draw_packed_fixed:
+                push ebp
+                mov_r ebp, esp
+                add esp, 0ffffffe0h
+                push ebx
+                push esi
+                push edi
+                ; from screen_draw_packed: type 2
+screen_draw_packed_fixed_start:
+                mov ebx, dword ptr [ebp+18h]
+                lea eax, [ebx+4]
+                mov dword ptr [ebp-0ch], eax
+                mov eax, dword ptr [ebx]
+                mov_r8 ah, al
+                mov_r16 bx, ax
+                bswap eax
+                mov_r16 ax, bx
+                mov dword ptr [ebp-14h], eax
+                mov eax, dword ptr [ebp+0ch]
+                add eax, dword ptr [ebp+14h]
+                cmp eax, dword ptr [g_screen_height]
+                jl short screen_packed_fixed_rows_known
+                mov eax, dword ptr [g_screen_height]
+screen_packed_fixed_rows_known:
+                sub eax, dword ptr [ebp+0ch]
+                mov dword ptr [ebp-18h], eax
+                mov dword ptr [ebp-4], 0
+                mov dword ptr [ebp-8], 0
+                mov dword ptr [ebp-10h], 0ffffffffh
+                mov edi, dword ptr [ebp+0ch]
+                shl edi, 2
+                add edi, offset g_screen_row_table
+                mov dword ptr [ebp-1ch], edi
+                mov edi, dword ptr [edi]
+                add edi, dword ptr [ebp+8]
+                mov eax, dword ptr [ebp+10h]
+                mov dword ptr [ebp-20h], eax
 
 ;; rle_screen_next_code  (DOS VA 0x3366a, 55 bytes)
-rle_screen_next_code:   mov     eax, dword ptr [ebp-8]
+;; Type 2 pictures straight to the screen: the same codes as rle_image_next_code; the locals are those of screen_draw_packed.
+rle_screen_next_code:
+                mov     eax, dword ptr [ebp-8]
                 mov     ebx, dword ptr [ebp-0ch]
                 mov     esi, dword ptr [ebp-4]
-L33673:         cmp     eax, 18h
-                jg      short L3368c
+screen_next_refill:
+                cmp     eax, 18h
+                jg      short screen_next_dispatch
                 movzx   edx, byte ptr [ebx]
                 inc     ebx
                 mov     ecx, 18h
@@ -1749,8 +2054,9 @@ L33673:         cmp     eax, 18h
                 shl     edx, cl
                 or_r    esi, edx
                 add     eax, 8
-                jmp     short L33673
-L3368c:         mov     dword ptr [ebp-8], eax
+                jmp     short screen_next_refill
+screen_next_dispatch:
+                mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-4], esi
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 1ch
@@ -1758,7 +2064,9 @@ L3368c:         mov     dword ptr [ebp-8], eax
                 jmp     dword ptr [esi+g_rle_screen_ops]
 
 ;; rle_screen_skip_run  (DOS VA 0x336a1, 33 bytes)
-rle_screen_skip_run:   mov     eax, dword ptr [ebp-4]
+;; Code 00: 1-256 pixels of the background colour: nothing is drawn.
+rle_screen_skip_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
                 inc     eax
@@ -1767,10 +2075,12 @@ rle_screen_skip_run:   mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 0ah
                 sub     dword ptr [ebp-8], 0ah
-                jmp     L33746
+                jmp     screen_run_emit
 
 ;; rle_screen_pixel  (DOS VA 0x336c2, 39 bytes)
-rle_screen_pixel:   mov     ecx, 1
+;; Code 01: one pixel.
+rle_screen_pixel:
+                mov     ecx, 1
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
@@ -1781,10 +2091,12 @@ rle_screen_pixel:   mov     ecx, 1
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 0ah
                 sub     dword ptr [ebp-8], 0ah
-                jmp     short L33746
+                jmp     short screen_run_emit
 
 ;; rle_screen_short_run  (DOS VA 0x336e9, 47 bytes)
-rle_screen_short_run:   mov     eax, dword ptr [ebp-4]
+;; Code 10: 1-8 pixels.
+rle_screen_short_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
                 mov_r8  ah, al
@@ -1800,10 +2112,12 @@ rle_screen_short_run:   mov     eax, dword ptr [ebp-4]
                 xchg    ecx, eax
                 shl     dword ptr [ebp-4], 0dh
                 sub     dword ptr [ebp-8], 0dh
-                jmp     short L33746
+                jmp     short screen_run_emit
 
 ;; rle_screen_run  (DOS VA 0x33718, 199 bytes)
-rle_screen_run:   mov     eax, dword ptr [ebp-4]
+;; Code 11: 1-256 pixels. The four codes meet at rle_screen_run_emit.
+rle_screen_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 0eh
                 and     eax, 0ffh
                 inc     eax
@@ -1818,40 +2132,48 @@ rle_screen_run:   mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 12h
                 sub     dword ptr [ebp-8], 12h
-L33746:         mov     eax, dword ptr [ebp-10h]
+                ; ECX = length: does it end inside this row, with it, or behind it?
+screen_run_emit:
+                mov     eax, dword ptr [ebp-10h]
                 mov     ebx, dword ptr [ebp-20h]
                 sub_r   ebx, ecx
-                jl      short L33793
-                je      short L3376b
+                jl      short screen_run_crosses_row
+                je      short screen_run_ends_row
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                jne     short L33761
+                jne     short screen_run_inside
                 add_r   edi, ecx
                 jmp     rle_screen_next_code
-L33761:         push    offset rle_screen_next_code
+screen_run_inside:
+                push    offset rle_screen_next_code
                 jmp     rle_fill_run_exact
-L3376b:         mov     ebx, dword ptr [ebp+10h]
+screen_run_ends_row:
+                mov     ebx, dword ptr [ebp+10h]
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                je      short L3377b
+                je      short screen_run_next_row
                 call    rle_fill_run_exact
-L3377b:         dec     dword ptr [ebp-18h]
-                jle     short L337da
+screen_run_next_row:
+                dec     dword ptr [ebp-18h]
+                jle     short screen_run_done
                 mov     edi, dword ptr [ebp-1ch]
                 add     edi, 4
                 mov     dword ptr [ebp-1ch], edi
                 mov     edi, dword ptr [edi]
                 add     edi, dword ptr [ebp+8]
                 jmp     rle_screen_next_code
-L33793:         add_r   ebx, ecx
+                ; draw up to the row's end, then the rest
+screen_run_crosses_row:
+                add_r   ebx, ecx
                 sub_r   ecx, ebx
                 xchg    ebx, ecx
                 cmp     eax, dword ptr [ebp-14h]
-                je      short L337a3
+                je      short screen_run_rest_of_run
                 call    rle_fill_run_exact
-L337a3:         mov_r   ecx, ebx
+screen_run_rest_of_run:
+                mov_r   ecx, ebx
                 dec     dword ptr [ebp-18h]
-                jle     short L337da
+                jle     short screen_run_done
                 mov     ebx, dword ptr [ebp-1ch]
                 add     ebx, 4
                 mov     dword ptr [ebp-1ch], ebx
@@ -1859,23 +2181,30 @@ L337a3:         mov_r   ecx, ebx
                 add     edi, dword ptr [ebp+8]
                 mov     ebx, dword ptr [ebp+10h]
                 sub_r   ebx, ecx
-                jl      short L33793
-                je      short L3376b
+                jl      short screen_run_crosses_row
+                je      short screen_run_ends_row
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                jne     short L337d0
+                jne     short screen_run_rest_inside
                 add_r   edi, ecx
                 jmp     rle_screen_next_code
-L337d0:         push    offset rle_screen_next_code
+screen_run_rest_inside:
+                push    offset rle_screen_next_code
                 jmp     rle_fill_run_exact
-L337da:         pop     edi
+screen_run_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 leave
                 ret
 
 ;; screen_draw_packed  (DOS VA 0x337df, 686 bytes)
-screen_draw_packed: push    ebp
+;; Draws a packed picture (types 1 to 3, see image_unpack) at (x, y); the background colour is transparent, rows below the screen are left out.
+;;   Locals: [ebp-4] bits, [ebp-8] bits held, [ebp-0ch] input, [ebp-10h] last colour, [ebp-14h] background colour,
+;;   [ebp-18h] rows left, [ebp-1ch] entry of g_screen_row_table, [ebp-20h] pixels left in the row.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] width, [ebp+14h] height, [ebp+18h] packed.
+screen_draw_packed:
+                push    ebp
                 mov_r   ebp, esp
                 add     esp, 0ffffffe0h
                 push    ebx
@@ -1888,7 +2217,7 @@ screen_draw_packed: push    ebp
                 mov_r   ecx, eax
                 shr     ecx, 10h
                 cmp     ecx, 3
-                jne     short L33810
+                jne     short draw_packed_have_type
                 sub     ebx, dword ptr [ebx+4]
                 mov     dword ptr [ebp+18h], ebx
                 lea     eax, [ebx+4]
@@ -1896,10 +2225,11 @@ screen_draw_packed: push    ebp
                 mov     eax, dword ptr [ebx]
                 mov_r   ecx, eax
                 shr     ecx, 10h
-L33810:         cmp     ecx, 2
-                je      L3360a
+draw_packed_have_type:
+                cmp     ecx, 2
+                je      screen_draw_packed_fixed_start
                 cmp     ecx, 1
-                jne     L33a88
+                jne     draw_packed_done
                 mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
@@ -1908,9 +2238,10 @@ L33810:         cmp     ecx, 2
                 mov     eax, dword ptr [ebp+0ch]
                 add     eax, dword ptr [ebp+14h]
                 cmp     eax, dword ptr [g_screen_height]
-                jl      short L33842
+                jl      short draw_packed_rows_known
                 mov     eax, dword ptr [g_screen_height]
-L33842:         sub     eax, dword ptr [ebp+0ch]
+draw_packed_rows_known:
+                sub     eax, dword ptr [ebp+0ch]
                 mov     dword ptr [ebp-18h], eax
                 mov     dword ptr [ebp-4], 0
                 mov     dword ptr [ebp-8], 0
@@ -1923,11 +2254,13 @@ L33842:         sub     eax, dword ptr [ebp+0ch]
                 add     edi, dword ptr [ebp+8]
                 mov     eax, dword ptr [ebp+10h]
                 mov     dword ptr [ebp-20h], eax
-L33877:         mov     eax, dword ptr [ebp-8]
+draw_packed_next_code:
+                mov     eax, dword ptr [ebp-8]
                 mov     ebx, dword ptr [ebp-0ch]
                 mov     esi, dword ptr [ebp-4]
-L33880:         cmp     eax, 18h
-                jg      short L33899
+draw_packed_refill:
+                cmp     eax, 18h
+                jg      short draw_packed_dispatch
                 movzx   edx, byte ptr [ebx]
                 inc     ebx
                 mov     ecx, 18h
@@ -1935,20 +2268,24 @@ L33880:         cmp     eax, 18h
                 shl     edx, cl
                 or_r    esi, edx
                 add     eax, 8
-                jmp     short L33880
-L33899:         mov     dword ptr [ebp-8], eax
+                jmp     short draw_packed_refill
+draw_packed_dispatch:
+                mov     dword ptr [ebp-8], eax
                 mov     dword ptr [ebp-4], esi
                 mov     dword ptr [ebp-0ch], ebx
                 shr     esi, 18h
                 and     esi, 0fffffffch
                 jmp     dword ptr [esi+g_rle_clipped_fill_entries]
-L338ae:         mov     ecx, dword ptr [ebp+10h]
+                ; the codes are those of image_unpack
+draw_packed_row_of_background:
+                mov     ecx, dword ptr [ebp+10h]
                 mov     eax, dword ptr [ebp-14h]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
-                jmp     L339f4
-L338c4:         mov     eax, dword ptr [ebp-4]
+                jmp     draw_packed_emit
+draw_packed_long_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 0ah
                 and     eax, 0ffh
                 inc     eax
@@ -1963,8 +2300,9 @@ L338c4:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 16h
                 sub     dword ptr [ebp-8], 16h
-                jmp     L339f4
-L338f7:         mov     eax, dword ptr [ebp-4]
+                jmp     draw_packed_emit
+draw_packed_bright_run_16:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 10h
                 and     eax, 0fh
                 inc     eax
@@ -1980,8 +2318,9 @@ L338f7:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 10h
                 sub     dword ptr [ebp-8], 10h
-                jmp     L339f4
-L3392b:         mov     eax, dword ptr [ebp-4]
+                jmp     draw_packed_emit
+draw_packed_background_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 17h
                 and     eax, 1fh
                 inc     eax
@@ -1990,8 +2329,9 @@ L3392b:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 9
                 sub     dword ptr [ebp-8], 9
-                jmp     L339f4
-L3394a:         mov     eax, dword ptr [ebp-4]
+                jmp     draw_packed_emit
+draw_packed_bright_run_2:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 15h
                 and     eax, 1
                 inc     eax
@@ -2007,8 +2347,9 @@ L3394a:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 0bh
                 sub     dword ptr [ebp-8], 0bh
-                jmp     short L339f4
-L3397b:         mov     eax, dword ptr [ebp-4]
+                jmp     short draw_packed_emit
+draw_packed_near_run:
+                mov     eax, dword ptr [ebp-4]
                 shr     eax, 19h
                 and     eax, 7
                 inc     eax
@@ -2019,74 +2360,86 @@ L3397b:         mov     eax, dword ptr [ebp-4]
                 mov     ebx, dword ptr [ebp-10h]
                 inc     ebx
                 test    eax, 2
-                jne     short L3399f
+                jne     short draw_packed_near_run_down
                 add_r8  al, bl
-                jmp     short L339a3
-L3399f:         sub_r8  al, bl
+                jmp     short draw_packed_near_run_store
+draw_packed_near_run_down:
+                sub_r8  al, bl
                 neg     al
-L339a3:         mov_r8  ah, al
+draw_packed_near_run_store:
+                mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
                 mov_r16 ax, bx
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
-                jmp     short L339f4
-L339ba:         mov     ecx, 1
+                jmp     short draw_packed_emit
+draw_packed_near_pixel:
+                mov     ecx, 1
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 1ch
                 and     eax, 7
                 mov     ebx, dword ptr [ebp-10h]
                 test    eax, 4
-                jne     short L339d7
+                jne     short draw_packed_near_pixel_down
                 inc     ebx
                 add_r8  al, bl
-                jmp     short L339df
-L339d7:         dec     ebx
+                jmp     short draw_packed_near_pixel_store
+draw_packed_near_pixel_down:
+                dec     ebx
                 and     eax, 3
                 sub_r8  al, bl
                 neg     al
-L339df:         mov_r8  ah, al
+draw_packed_near_pixel_store:
+                mov_r8  ah, al
                 mov_r16 bx, ax
                 bswap   eax
                 mov_r16 ax, bx
                 mov     dword ptr [ebp-10h], eax
                 shl     dword ptr [ebp-4], 4
                 sub     dword ptr [ebp-8], 4
-L339f4:         mov     eax, dword ptr [ebp-10h]
+                ; ECX = length: does it end inside this row, with it, or behind it?
+draw_packed_emit:
+                mov     eax, dword ptr [ebp-10h]
                 mov     ebx, dword ptr [ebp-20h]
                 sub_r   ebx, ecx
-                jl      short L33a41
-                je      short L33a19
+                jl      short draw_packed_crosses_row
+                je      short draw_packed_ends_row
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                jne     short L33a0f
+                jne     short draw_packed_inside
                 add_r   edi, ecx
-                jmp     L33877
-L33a0f:         push    offset L33877
+                jmp     draw_packed_next_code
+draw_packed_inside:
+                push    offset draw_packed_next_code
                 jmp     rle_fill_run_exact
-L33a19:         mov     ebx, dword ptr [ebp+10h]
+draw_packed_ends_row:
+                mov     ebx, dword ptr [ebp+10h]
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                je      short L33a29
+                je      short draw_packed_next_row
                 call    rle_fill_run_exact
-L33a29:         dec     dword ptr [ebp-18h]
-                jle     short L33a88
+draw_packed_next_row:
+                dec     dword ptr [ebp-18h]
+                jle     short draw_packed_done
                 mov     edi, dword ptr [ebp-1ch]
                 add     edi, 4
                 mov     dword ptr [ebp-1ch], edi
                 mov     edi, dword ptr [edi]
                 add     edi, dword ptr [ebp+8]
-                jmp     L33877
-L33a41:         add_r   ebx, ecx
+                jmp     draw_packed_next_code
+draw_packed_crosses_row:
+                add_r   ebx, ecx
                 sub_r   ecx, ebx
                 xchg    ebx, ecx
                 cmp     eax, dword ptr [ebp-14h]
-                je      short L33a51
+                je      short draw_packed_rest_of_run
                 call    rle_fill_run_exact
-L33a51:         mov_r   ecx, ebx
+draw_packed_rest_of_run:
+                mov_r   ecx, ebx
                 dec     dword ptr [ebp-18h]
-                jle     short L33a88
+                jle     short draw_packed_done
                 mov     ebx, dword ptr [ebp-1ch]
                 add     ebx, 4
                 mov     dword ptr [ebp-1ch], ebx
@@ -2094,16 +2447,18 @@ L33a51:         mov_r   ecx, ebx
                 add     edi, dword ptr [ebp+8]
                 mov     ebx, dword ptr [ebp+10h]
                 sub_r   ebx, ecx
-                jl      short L33a41
-                je      short L33a19
+                jl      short draw_packed_crosses_row
+                je      short draw_packed_ends_row
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
-                jne     short L33a7e
+                jne     short draw_packed_rest_inside
                 add_r   edi, ecx
-                jmp     L33877
-L33a7e:         push    offset L33877
+                jmp     draw_packed_next_code
+draw_packed_rest_inside:
+                push    offset draw_packed_next_code
                 jmp     rle_fill_run_exact
-L33a88:         pop     edi
+draw_packed_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 leave
@@ -2111,7 +2466,9 @@ L33a88:         pop     edi
                 db      0,0,0
 
 ;; palette_get_upper_default  (DOS VA 0x33a90, 33 bytes)
-palette_get_upper_default:   push    ebp
+;; Copies colours 128-255 of the built-in palette to the same place of the caller's. Not called.
+palette_get_upper_default:
+                push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -2128,7 +2485,9 @@ palette_get_upper_default:   push    ebp
                 ret
 
 ;; screen_remap_colors  (DOS VA 0x33ab1, 46 bytes)
-screen_remap_colors:   push    ebp
+;; Replaces every pixel of the frame buffer by table[pixel]. Not called. (The original leaves EBP on the stack: it would crash.)
+screen_remap_colors:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2137,21 +2496,25 @@ screen_remap_colors:   push    ebp
                 mov     edi, dword ptr [g_frame_buffer]
                 xor_r   ebx, ebx
                 mov     edx, dword ptr [g_screen_height]
-L33ac8:         mov     ecx, dword ptr [g_screen_width]
-L33ace:         mov     bl, byte ptr [edi]
+remap_row:
+                mov     ecx, dword ptr [g_screen_width]
+remap_pixel:
+                mov     bl, byte ptr [edi]
                 mov     al, byte ptr [ebx+esi]
                 mov     byte ptr [edi], al
                 inc     edi
-                loop    L33ace
+                loop    remap_pixel
                 dec     edx
-                jne     short L33ac8
+                jne     short remap_row
                 pop     edi
                 pop     esi
                 pop     ebx
                 ret
 
 ;; palette_write_mono_default  (DOS VA 0x33adf, 27 bytes)
-palette_write_mono_default:   push    ebx
+;; Sets colours 128-143 from the built-in palette. Not called.
+palette_write_mono_default:
+                push    ebx
                 push    esi
                 push    edi
                 mov     esi, offset g_palette_mono_default
@@ -2164,7 +2527,10 @@ palette_write_mono_default:   push    ebx
                 ret
 
 ;; palette_write_queue  (DOS VA 0x33afa, 62 bytes)
-palette_write_queue: push    ebp
+;; Writes several colour ranges in one retrace. The queue: number of ranges, then for each: number of colours, first colour, the RGB bytes.
+;;   Arguments: [ebp+8] queue.
+palette_write_queue:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2173,19 +2539,21 @@ palette_write_queue: push    ebp
                 inc     esi
                 call    vga_wait_retrace
                 mov     dword ptr [g_display_busy], 1
-L33b15:         lodsb
+write_queue_range:
+                lodsb
                 mov_r8  ah, al
                 lodsb
-                mov     dx, 3c8h
+                mov     dx, PORT_DAC_INDEX
                 out     dx, al
                 inc     dx
-L33b20:         outsb
+write_queue_color:
+                outsb
                 outsb
                 outsb
                 dec     ah
-                jne     short L33b20
+                jne     short write_queue_color
                 dec     ebx
-                jne     short L33b15
+                jne     short write_queue_range
                 mov     dword ptr [g_display_busy], 0
                 pop     esi
                 pop     ebx
@@ -2193,7 +2561,9 @@ L33b20:         outsb
                 ret
 
 ;; palette_write_registers  (DOS VA 0x33b38, 58 bytes)
-palette_write_registers: movzx   edx, bx
+;; Waits for the retrace and writes CX colours from BX on; ESI = the whole palette.
+palette_write_registers:
+                movzx   edx, bx
                 add_r16 dx, bx
                 add_r16 dx, bx
                 add_r   esi, edx
@@ -2201,41 +2571,49 @@ palette_write_registers: movzx   edx, bx
                 call    vga_wait_retrace
                 mov     dword ptr [g_display_busy], 1
                 mov_r16 ax, bx
-                mov     dx, 3c8h
+                mov     dx, PORT_DAC_INDEX
                 out     dx, al
                 inc     dx
-L33b5f:         lodsb
-                out     dx, al
+write_registers_color:
                 lodsb
                 out     dx, al
                 lodsb
                 out     dx, al
-                loop    L33b5f
+                lodsb
+                out     dx, al
+                loop    write_registers_color
                 mov     dword ptr [g_display_busy], 0
                 ret
 
 ;; vga_wait_retrace  (DOS VA 0x33b72, 23 bytes)
-vga_wait_retrace: push    dx
+;; Waits for the start of the next vertical retrace (status port 3dah, bit 3).
+vga_wait_retrace:
+                push    dx
                 push    ax
-                mov     dx, 3dah
-L33b7a:         in      al, dx
+                mov     dx, PORT_VGA_STATUS
+                ; a retrace that is already running does not count
+wait_retrace_in_retrace:
+                in      al, dx
                 and     al, 8
-                jne     short L33b7a
-L33b7f:         in      al, dx
+                jne     short wait_retrace_in_retrace
+wait_retrace_in_picture:
+                in      al, dx
                 and     al, 8
-                je      short L33b7f
+                je      short wait_retrace_in_picture
                 pop     ax
                 pop     dx
                 ret
 
 ;; palette_write_bios  (DOS VA 0x33b89, 50 bytes)
-palette_write_bios:   pushad
+;; Writes CX colours from BX on with BIOS call 1012h, with all hardware interrupts masked.
+palette_write_bios:
+                pushad
                 mov     ax, ds
                 push    eax
                 mov     ax, es
                 push    eax
                 mov     eax, 0ffffh
-                out     21h, al
+                out     PORT_PIC_MASK, al
                 movzx   edx, bx
                 add_r16 dx, bx
                 add_r16 dx, bx
@@ -2244,29 +2622,35 @@ palette_write_bios:   pushad
                 mov     ax, 1012h
                 int     10h
                 xor_r8  al, al
-                out     21h, al
+                out     PORT_PIC_MASK, al
                 pop     eax
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 pop     eax
-                db      66h,8eh,0d8h   ; mov ds, ax
+                db      66h,8eh,0d8h ; mov ds, ax
                 popad
                 ret
 
 ;; screen_set_high_bits  (DOS VA 0x33bbb, 31 bytes)
-screen_set_high_bits:   push    edi
+;; Adds 128 to every colour below 128 of the frame buffer. Not called.
+screen_set_high_bits:
+                push    edi
                 mov     ecx, dword ptr [g_screen_page_size]
                 mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     eax, 80808080h
-L33bd0:         or      dword ptr [edi], eax
+set_high_bits_dword:
+                or      dword ptr [edi], eax
                 add     edi, 4
                 dec     ecx
-                jne     short L33bd0
+                jne     short set_high_bits_dword
                 pop     edi
                 ret
 
 ;; palette_write  (DOS VA 0x33bda, 25 bytes)
-palette_write: push    ebp
+;; Sets `count` colours of the VGA from `first` on; `colors` is the whole palette of 256.
+;;   Arguments: [ebp+8] colors, [ebp+0ch] count, [ebp+10h] first.
+palette_write:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2280,7 +2664,10 @@ palette_write: push    ebp
                 ret
 
 ;; palette_write_from  (DOS VA 0x33bf3, 64 bytes)
-palette_write_from:   push    ebp
+;; Like palette_write, but the pointer is that of the first colour to write. Not called.
+;;   Arguments: [ebp+8] colours, [ebp+0ch] count, [ebp+10h] first.
+palette_write_from:
+                push    ebp
                 mov_r   ebp, esp
                 push    edx
                 push    ecx
@@ -2292,16 +2679,17 @@ palette_write_from:   push    ebp
                 mov     eax, dword ptr [ebp+10h]
                 call    vga_wait_retrace
                 mov     dword ptr [g_display_busy], 1
-                mov     dx, 3c8h
+                mov     dx, PORT_DAC_INDEX
                 out     dx, al
                 inc     dx
-L33c1a:         lodsb
-                out     dx, al
+write_from_color:
                 lodsb
                 out     dx, al
                 lodsb
                 out     dx, al
-                loop    L33c1a
+                lodsb
+                out     dx, al
+                loop    write_from_color
                 mov     dword ptr [g_display_busy], 0
                 pop     esi
                 pop     eax
@@ -2312,7 +2700,9 @@ L33c1a:         lodsb
                 ret
 
 ;; palette_write_via_bios  (DOS VA 0x33c33, 25 bytes)
-palette_write_via_bios:   push    ebp
+;; palette_write through the BIOS. Not called.
+palette_write_via_bios:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2326,7 +2716,9 @@ palette_write_via_bios:   push    ebp
                 ret
 
 ;; screen_pack_second_page  (DOS VA 0x33c4c, 68 bytes)
-screen_pack_second_page:   push    ebp
+;; Packs two pages into one: the second page's colour, through the table, goes into the upper four bits. Not called.
+screen_pack_second_page:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2335,9 +2727,11 @@ screen_pack_second_page:   push    ebp
                 xor_r   eax, eax
                 mov     esi, dword ptr [g_frame_buffer]
                 mov     edx, dword ptr [g_screen_height]
-L33c63:         mov     ecx, dword ptr [g_screen_width]
+pack_page_row:
+                mov     ecx, dword ptr [g_screen_width]
                 xor_r   ebx, ebx
-L33c6b:         add     esi, dword ptr [g_screen_page_size]
+pack_page_pixel:
+                add     esi, dword ptr [g_screen_page_size]
                 mov     bl, byte ptr [esi]
                 sub     esi, dword ptr [g_screen_page_size]
                 mov     al, byte ptr [ebx+edi]
@@ -2346,9 +2740,9 @@ L33c6b:         add     esi, dword ptr [g_screen_page_size]
                 or      byte ptr [esi], al
                 inc     esi
                 dec     ecx
-                jne     short L33c6b
+                jne     short pack_page_pixel
                 dec     edx
-                jne     short L33c63
+                jne     short pack_page_row
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2356,38 +2750,47 @@ L33c6b:         add     esi, dword ptr [g_screen_page_size]
                 ret
 
 ;; screen_mask_high_nibbles  (DOS VA 0x33c90, 38 bytes)
-screen_mask_high_nibbles:   push    edi
+;; Keeps the upper four bits of every pixel and sets bit 3: shows the packed second picture. Not called.
+screen_mask_high_nibbles:
+                push    edi
                 mov     ecx, dword ptr [g_screen_page_size]
                 mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     eax, 0f0f0f0f0h
                 mov     edx, 8080808h
-L33caa:         and     dword ptr [edi], eax
+mask_nibbles_dword:
+                and     dword ptr [edi], eax
                 or      dword ptr [edi], edx
                 add     edi, 4
                 dec     ecx
-                jne     short L33caa
+                jne     short mask_nibbles_dword
                 pop     edi
                 ret
 
 ;; screen_shift_high_nibbles  (DOS VA 0x33cb6, 38 bytes)
-screen_shift_high_nibbles:   push    edi
+;; Moves the upper four bits down and adds 128. Not called.
+screen_shift_high_nibbles:
+                push    edi
                 mov     ecx, dword ptr [g_screen_page_size]
                 mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     edx, 80808080h
-L33ccb:         mov     eax, dword ptr [edi]
+shift_nibbles_dword:
+                mov     eax, dword ptr [edi]
                 shr     eax, 4
                 or_r    eax, edx
                 mov     dword ptr [edi], eax
                 add     edi, 4
                 dec     ecx
-                jne     short L33ccb
+                jne     short shift_nibbles_dword
                 pop     edi
                 ret
 
 ;; image_to_masked_words  (DOS VA 0x33cdc, 49 bytes)
-image_to_masked_words:   push    ebp
+;; Turns an image into the cursor's form: an AND byte and an XOR byte for each pixel; colour 0dh becomes "leave the screen as it is".
+;;   Arguments: [ebp+8] image, [ebp+0ch] masked.
+image_to_masked_words:
+                push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -2397,18 +2800,21 @@ image_to_masked_words:   push    ebp
                 movzx   edx, ax
                 lodsw
                 movzx   ecx, ax
-L33cf1:         push    ecx
+to_words_row:
+                push    ecx
                 mov_r   ecx, edx
-L33cf4:         xor_r16 ax, ax
+to_words_pixel:
+                xor_r16 ax, ax
                 lodsb
-                cmp     al, 0dh
-                jne     short L33d00
+                cmp     al, TRANSPARENT
+                jne     short to_words_store
                 mov     ax, 0ff00h
-L33d00:         xchg    ah, al
+to_words_store:
+                xchg    ah, al
                 stosw
-                loop    L33cf4
+                loop    to_words_pixel
                 pop     ecx
-                loop    L33cf1
+                loop    to_words_row
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -2416,7 +2822,10 @@ L33d00:         xchg    ah, al
                 db      0,0,0,0ebh,0
 
 ;; screen_set_text_colors  (DOS VA 0x33d12, 28 bytes)
-screen_set_text_colors: push    ebp
+;; Sets the colours of the text and of its shadow.
+;;   Arguments: [ebp+8] color, [ebp+0ch] background.
+screen_set_text_colors:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ax, word ptr [ebp+8]
@@ -2430,7 +2839,11 @@ screen_set_text_colors: push    ebp
                 db      0ebh,0
 
 ;; text_pixel_width  (DOS VA 0x33d30, 82 bytes)
-text_pixel_width:   push    ebp
+;; Adds up the widths of the first `length` characters of a text in the current font.
+;;   A font: byte 1 height, 2 first character, word 4 bytes a character, byte 7 bit 0 = one byte a pixel; from 9 on the characters, each led by its width.
+;;   Arguments: [ebp+8] text, [ebp+0ch] length.
+text_pixel_width:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2445,11 +2858,12 @@ text_pixel_width:   push    ebp
                 mov_r   eax, ebx
                 mov     esi, dword ptr [ebp+8]
                 or_r16  cx, cx
-                je      short L33d7b
-L33d5d:         xor_r   eax, eax
+                je      short text_width_done
+text_width_character:
+                xor_r   eax, eax
                 lodsb
                 or_r8   al, al
-                je      short L33d7b
+                je      short text_width_done
                 sub_r8  al, dh
                 imul    ax, word ptr [g_font_char_size]
                 add_r   edi, eax
@@ -2457,8 +2871,9 @@ L33d5d:         xor_r   eax, eax
                 adc     bh, 0
                 sub_r   edi, eax
                 dec     cx
-                jne     short L33d5d
-L33d7b:         mov_r   eax, ebx
+                jne     short text_width_character
+text_width_done:
+                mov_r   eax, ebx
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2467,7 +2882,9 @@ L33d7b:         mov_r   eax, ebx
                 db      0ebh,0
 
 ;; screen_save_text_state  (DOS VA 0x33d84, 43 bytes)
-screen_save_text_state: mov     eax, dword ptr [g_current_font]
+;; Saves the font, the style and the text colours; one level only.
+screen_save_text_state:
+                mov     eax, dword ptr [g_current_font]
                 mov     dword ptr [g_font_saved], eax
                 movzx   eax, byte ptr [g_text_style_flags]
                 mov     byte ptr [g_text_saved_style_flags], al
@@ -2479,7 +2896,9 @@ screen_save_text_state: mov     eax, dword ptr [g_current_font]
                 db      0ebh,0
 
 ;; screen_restore_text_state  (DOS VA 0x33db1, 43 bytes)
-screen_restore_text_state: mov     eax, dword ptr [g_font_saved]
+;; Brings back what screen_save_text_state saved.
+screen_restore_text_state:
+                mov     eax, dword ptr [g_font_saved]
                 mov     dword ptr [g_current_font], eax
                 movzx   eax, byte ptr [g_text_saved_style_flags]
                 mov     byte ptr [g_text_style_flags], al
@@ -2491,7 +2910,10 @@ screen_restore_text_state: mov     eax, dword ptr [g_font_saved]
                 db      0ebh,0
 
 ;; screen_select_font  (DOS VA 0x33dde, 38 bytes)
-screen_select_font: push    ebp
+;; Selects a font; bits 14 and 15 of the number ask for a shadow (14: right and below, 15: right only).
+;;   Arguments: [ebp+8] font.
+screen_select_font:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     bx, word ptr [ebp+8]
@@ -2505,10 +2927,16 @@ screen_select_font: push    ebp
                 ret
 
 ;; screen_draw_string  (DOS VA 0x33e04, 2 bytes)
-screen_draw_string: jmp     short screen_draw_text
+;; Another entry of screen_draw_text.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] text.
+screen_draw_string:
+                jmp     short screen_draw_text
 
 ;; screen_draw_text  (DOS VA 0x33e06, 112 bytes)
-screen_draw_text: push    ebp
+;; Draws a text at (x, y) in the current font, first its shadow if the style asks for one.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] text.
+screen_draw_text:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2518,34 +2946,40 @@ screen_draw_text: push    ebp
                 mov     esi, dword ptr [ebp+10h]
                 push    ebp
                 test    byte ptr [g_text_style_flags], 0c0h
-                je      short L33e50
+                je      short draw_text_text
                 push    ebx
                 push    esi
                 push    edi
                 inc     ebx
                 test    byte ptr [g_text_style_flags], 40h
-                je      short L33e2d
+                je      short draw_text_shadow
                 inc     edi
-L33e2d:         mov     al, byte ptr [g_text_shadow_color]
+draw_text_shadow:
+                mov     al, byte ptr [g_text_shadow_color]
                 mov     ebp, dword ptr [g_current_font]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
-                je      short L33e48
+                je      short draw_text_shadow_bits
                 call    text_draw_clipped
-                jmp     short L33e4d
-L33e48:         call    text_draw_chars
-L33e4d:         pop     edi
+                jmp     short draw_text_shadow_done
+draw_text_shadow_bits:
+                call    text_draw_chars
+draw_text_shadow_done:
+                pop     edi
                 pop     esi
                 pop     ebx
-L33e50:         mov     ebp, dword ptr [g_current_font]
+draw_text_text:
+                mov     ebp, dword ptr [g_current_font]
                 mov     al, byte ptr [g_text_color]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
-                je      short L33e6b
+                je      short draw_text_text_bits
                 call    text_draw_clipped
-                jmp     short L33e70
-L33e6b:         call    text_draw_chars
-L33e70:         pop     ebp
+                jmp     short draw_text_done
+draw_text_text_bits:
+                call    text_draw_chars
+draw_text_done:
+                pop     ebp
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2553,13 +2987,16 @@ L33e70:         pop     ebp
                 ret
 
 ;; text_draw_clipped  (DOS VA 0x33e76, 247 bytes)
-text_draw_clipped: push    ebp
+;; Draws a text whose font has one byte a pixel, and stops at the bottom of the screen; AL is not used for the pixels.
+;;   In: EBX = x, EDI = y, ESI = text, EBP = font, AL = colour.
+text_draw_clipped:
+                push    ebp
                 push    ebx
                 push    esi
                 push    edi
                 mov     byte ptr [g_text_draw_color], al
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     edx, dword ptr es:[ebp]
                 mov     dword ptr [g_font_header], edx
                 mov     edx, dword ptr es:[ebp+4]
@@ -2568,15 +3005,17 @@ text_draw_clipped: push    ebp
                 mov     byte ptr [g_font_char_stride], ah
                 add     ebp, 9
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
-L33ead:         lodsb
+text_bytes_next_character:
+                lodsb
                 or_r8   al, al
-                jne     short L33eb7
-                jmp     L33f68
-L33eb7:         cmp     al, 0ffh
-                je      short L33ead
+                jne     short text_bytes_character
+                jmp     text_bytes_done
+text_bytes_character:
+                cmp     al, 0ffh
+                je      short text_bytes_next_character
                 sub_r8  ah, ah
                 sub     al, byte ptr [g_font_first_char]
-                jb      short L33ead
+                jb      short text_bytes_next_character
                 push    esi
                 push    edi
                 mul     word ptr [g_font_char_size]
@@ -2586,9 +3025,11 @@ L33eb7:         cmp     al, 0ffh
                 mov     cl, byte ptr [esi]
                 mov     byte ptr [g_text_char_width_raw], cl
                 cmp     ch, byte ptr [g_font_max_width]
-                je      short L33eeb
+                je      short text_bytes_width_known
                 mov     cl, byte ptr [g_font_max_width]
-L33eeb:         mov     word ptr [g_text_char_x], bx
+                ; a font with a maximum width of 0 is proportional
+text_bytes_width_known:
+                mov     word ptr [g_text_char_x], bx
                 add_r16 bx, cx
                 push    ebx
                 inc     esi
@@ -2596,75 +3037,88 @@ L33eeb:         mov     word ptr [g_text_char_x], bx
                 mov     byte ptr [g_text_char_width], cl
                 mov     cl, byte ptr [g_font_height]
                 mov     ah, byte ptr [g_text_draw_color]
-L33f0b:         push    edi
+text_bytes_row:
+                push    edi
                 push    ecx
                 mov     cl, byte ptr [g_font_header]
                 mov     bx, word ptr [g_text_char_x]
-L33f1a:         push    ecx
+text_bytes_cell:
+                push    ecx
                 mov     al, byte ptr [g_text_char_width]
-L33f20:         mov     ah, byte ptr [esi]
+text_bytes_pixel:
+                mov     ah, byte ptr [esi]
                 mov     byte ptr es:[edi+ebx], ah
                 inc     bx
                 inc     esi
                 dec     al
-                jne     short L33f20
+                jne     short text_bytes_pixel
                 mov     al, byte ptr [g_font_char_stride]
                 sub     al, byte ptr [g_text_char_width]
-                je      short L33f41
-L33f3a:         inc     bx
+                je      short text_bytes_cell_done
+text_bytes_skip_padding:
+                inc     bx
                 inc     esi
                 dec     al
-                jne     short L33f3a
-L33f41:         pop     ecx
+                jne     short text_bytes_skip_padding
+text_bytes_cell_done:
+                pop     ecx
                 dec     cx
-                jne     short L33f1a
+                jne     short text_bytes_cell
                 pop     ecx
                 pop     edi
                 add     edi, dword ptr [g_screen_width]
                 mov     eax, dword ptr [g_frame_buffer]
                 add     eax, 4b000h
                 cmp_r   edi, eax
-                jge     short L33f60
+                jge     short text_bytes_character_done
                 dec     cx
-                jne     short L33f0b
-L33f60:         pop     ebx
+                jne     short text_bytes_row
+text_bytes_character_done:
+                pop     ebx
                 pop     edi
                 pop     esi
-                jmp     L33ead
-L33f68:         pop     edi
+                jmp     text_bytes_next_character
+text_bytes_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; text_draw_chars  (DOS VA 0x33f6d, 212 bytes)
-text_draw_chars: push    ebp
+;; Draws a text whose font has one bit a pixel. A character below the font's first one moves back by the difference.
+;;   In: EBX = x, EDI = y, ESI = text, EBP = font, AL = colour.
+text_draw_chars:
+                push    ebp
                 push    ebx
                 push    esi
                 push    edi
                 mov     byte ptr [g_text_draw_color], al
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     edx, dword ptr es:[ebp]
                 mov     dword ptr [g_font_header], edx
                 mov     edx, dword ptr es:[ebp+4]
                 mov     dword ptr [g_font_char_size], edx
                 add     ebp, 9
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
-L33f9a:         lodsb
+text_bits_next_character:
+                lodsb
                 or_r8   al, al
-                jne     short L33fa4
-                jmp     L3403c
-L33fa4:         cmp     al, 0ffh
-                je      short L33f9a
+                jne     short text_bits_character
+                jmp     text_bits_done
+text_bits_character:
+                cmp     al, 0ffh
+                je      short text_bits_next_character
                 sub_r8  ah, ah
                 sub     al, byte ptr [g_font_first_char]
-                jge     short L33fbc
+                jge     short text_bits_in_font
                 cbw
                 neg     ax
                 add_r16 bx, ax
-                jmp     short L33f9a
-L33fbc:         push    esi
+                jmp     short text_bits_next_character
+text_bits_in_font:
+                push    esi
                 push    edi
                 mul     word ptr [g_font_char_size]
                 movzx   esi, ax
@@ -2672,53 +3126,63 @@ L33fbc:         push    esi
                 sub_r8  ch, ch
                 mov     cl, byte ptr [esi]
                 cmp     ch, byte ptr [g_font_max_width]
-                je      short L33fdc
+                je      short text_bits_width_known
                 mov     cl, byte ptr [g_font_max_width]
-L33fdc:         mov     word ptr [g_text_char_x], bx
+text_bits_width_known:
+                mov     word ptr [g_text_char_x], bx
                 add_r16 bx, cx
                 push    ebx
                 inc     esi
                 mov     cl, byte ptr [g_font_height]
                 mov     ah, byte ptr [g_text_draw_color]
-L33ff4:         push    edi
+text_bits_row:
+                push    edi
                 push    ecx
                 mov     cl, byte ptr [g_font_header]
                 mov     bx, word ptr [g_text_char_x]
-L34003:         push    ecx
+text_bits_byte:
+                push    ecx
                 mov     cl, byte ptr [esi]
                 or_r8   cl, cl
-                jne     short L34010
+                jne     short text_bits_bits
                 add     bx, 8
-                jmp     short L34022
-L34010:         mov     ch, 8
-L34012:         shl     cl, 1
-                jae     short L3401a
+                jmp     short text_bits_byte_done
+text_bits_bits:
+                mov     ch, 8
+text_bits_bit:
+                shl     cl, 1
+                jae     short text_bits_next_bit
                 mov     byte ptr es:[edi+ebx], ah
-L3401a:         inc     bx
+text_bits_next_bit:
+                inc     bx
                 rol     al, 1
                 dec     ch
-                jg      short L34012
-L34022:         inc     esi
+                jg      short text_bits_bit
+text_bits_byte_done:
+                inc     esi
                 pop     ecx
                 dec     cx
-                jne     short L34003
+                jne     short text_bits_byte
                 pop     ecx
                 pop     edi
                 add     edi, dword ptr [g_screen_width]
                 dec     cx
-                jne     short L33ff4
+                jne     short text_bits_row
                 pop     ebx
                 pop     edi
                 pop     esi
-                jmp     L33f9a
-L3403c:         pop     edi
+                jmp     text_bits_next_character
+text_bits_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; font_height  (DOS VA 0x34041, 14 bytes)
-font_height:   push    edi
+;; Returns the height of the current font. Not called.
+font_height:
+                push    edi
                 mov     edi, dword ptr [g_current_font]
                 xor_r   eax, eax
                 mov     al, byte ptr [edi+1]
@@ -2727,7 +3191,10 @@ font_height:   push    edi
                 db      0
 
 ;; screen_xor_frame  (DOS VA 0x34050, 107 bytes)
-screen_xor_frame: push    ebp
+;; Inverts a one pixel frame directly in the video memory; a second call removes it.
+;;   Arguments: [ebp+8] left, [ebp+0ch] top, [ebp+10h] right, [ebp+14h] bottom.
+screen_xor_frame:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2738,30 +3205,34 @@ screen_xor_frame: push    ebp
                 inc     ebx
                 mov     ecx, dword ptr [ebp+14h]
                 sub_r   ecx, ebx
-                jl      short L34073
+                jl      short xor_frame_bottom_edge
                 call    vesa_invert_vline
-L34073:         mov     eax, dword ptr [ebp+8]
+xor_frame_bottom_edge:
+                mov     eax, dword ptr [ebp+8]
                 inc     eax
                 mov     ebx, dword ptr [ebp+14h]
                 mov     ecx, dword ptr [ebp+10h]
                 sub_r   ecx, eax
-                jl      short L34086
+                jl      short xor_frame_right_edge
                 call    vesa_invert_hline
-L34086:         mov     eax, dword ptr [ebp+10h]
+xor_frame_right_edge:
+                mov     eax, dword ptr [ebp+10h]
                 mov     ebx, dword ptr [ebp+14h]
                 dec     ebx
                 mov     ecx, dword ptr [ebp+0ch]
                 sub_r   ecx, ebx
-                jg      short L34099
+                jg      short xor_frame_top_edge
                 call    vesa_invert_vline
-L34099:         mov     eax, dword ptr [ebp+10h]
+xor_frame_top_edge:
+                mov     eax, dword ptr [ebp+10h]
                 dec     eax
                 mov     ebx, dword ptr [ebp+0ch]
                 mov     ecx, dword ptr [ebp+8]
                 sub_r   ecx, eax
-                jg      short L340ac
+                jg      short xor_frame_done
                 call    vesa_invert_hline
-L340ac:         mov     dword ptr [g_display_busy], 0
+xor_frame_done:
+                mov     dword ptr [g_display_busy], 0
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2769,32 +3240,40 @@ L340ac:         mov     dword ptr [g_display_busy], 0
                 ret
 
 ;; vesa_invert_hline  (DOS VA 0x340bb, 250 bytes)
-vesa_invert_hline: or_r    ecx, ecx
-                jge     short L340c3
+;; Inverts a horizontal line in the video memory. The read and the write window are set to the same bank.
+;;   In: EAX = x, EBX = y, ECX = length - 1; negative = to the left.
+;;   Arguments: [ebp+8] first_byte.
+vesa_invert_hline:
+                or_r    ecx, ecx
+                jge     short invert_hline_length_positive
                 neg     ecx
                 sub_r   eax, ecx
-L340c3:         inc     ecx
-                jle     L341b4
+invert_hline_length_positive:
+                inc     ecx
+                jle     invert_hline_done
                 push    dword ptr [g_vesa_bank]
                 mov_r   esi, ebx
                 mov_r   edi, eax
                 add     edi, dword ptr [esi*4+g_vesa_row_address]
                 mov     edx, dword ptr [esi*4+g_vesa_row_bank]
                 or_r16  dx, dx
-                jge     L3416d
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jl      short L34107
-                sub     edi, 10000h
+                jge     invert_hline_whole
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jl      short invert_hline_split
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-                jmp     short L3416d
-L34107:         mov     esi, 0b0000h
+                jmp     short invert_hline_whole
+                ; the row crosses the end of the window: first the part in this bank (ECX), then the rest (ESI)
+invert_hline_split:
+                mov     esi, VGA_WINDOW_END
                 sub_r   esi, edi
                 cmp_r   esi, ecx
-                jge     short L3416d
+                jge     short invert_hline_whole
                 xchg    ecx, esi
                 sub_r   esi, ecx
-L34116:         mov     ax, VBE_WINDOW_CONTROL
+invert_hline_part:
+                mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_write_window]
                 push    edx
                 mov     dword ptr [g_vesa_bank], edx
@@ -2805,25 +3284,30 @@ L34116:         mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 mov_r   edx, ecx
                 shr     ecx, 2
-                je      short L3414b
-L34144:         not     dword ptr [edi]
+                je      short invert_hline_part_bytes
+invert_hline_part_dword:
+                not     dword ptr [edi]
                 add     edi, 4
-                loop    L34144
-L3414b:         and     edx, 3
-                je      short L34157
+                loop    invert_hline_part_dword
+invert_hline_part_bytes:
+                and     edx, 3
+                je      short invert_hline_next_bank
                 mov_r   ecx, edx
-L34152:         not     byte ptr [edi]
+invert_hline_part_byte:
+                not     byte ptr [edi]
                 inc     edi
-                loop    L34152
-L34157:         mov     edi, 0a0000h
+                loop    invert_hline_part_byte
+invert_hline_next_bank:
+                mov     edi, VGA_WINDOW
                 pop     edx
                 add     edx, dword ptr [g_vesa_bank_step]
                 or_r    esi, esi
-                je      short L341ad
+                je      short invert_hline_restore_bank
                 mov_r   ecx, esi
                 xor_r   esi, esi
-                jmp     short L34116
-L3416d:         mov     ax, VBE_WINDOW_CONTROL
+                jmp     short invert_hline_part
+invert_hline_whole:
+                mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_write_window]
                 mov     dword ptr [g_vesa_bank], edx
                 int     10h
@@ -2833,44 +3317,55 @@ L3416d:         mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 mov_r   edx, ecx
                 shr     ecx, 2
-                je      short L341a1
-L3419a:         not     dword ptr [edi]
+                je      short invert_hline_bytes
+invert_hline_dword:
+                not     dword ptr [edi]
                 add     edi, 4
-                loop    L3419a
-L341a1:         and     edx, 3
-                je      short L341ad
+                loop    invert_hline_dword
+invert_hline_bytes:
+                and     edx, 3
+                je      short invert_hline_restore_bank
                 mov_r   ecx, edx
-L341a8:         not     byte ptr [edi]
+invert_hline_byte:
+                not     byte ptr [edi]
                 inc     edi
-                loop    L341a8
-L341ad:         pop     edx
+                loop    invert_hline_byte
+invert_hline_restore_bank:
+                pop     edx
                 call    dword ptr [g_display_driver_set_bank]
-L341b4:         ret
+invert_hline_done:
+                ret
 
 ;; vesa_invert_vline  (DOS VA 0x341b5, 139 bytes)
-vesa_invert_vline: or_r    ecx, ecx
-                jge     short L341bd
+;; Inverts a vertical line in the video memory.
+;;   In: EAX = x, EBX = y, ECX = length - 1; negative = upwards.
+vesa_invert_vline:
+                or_r    ecx, ecx
+                jge     short invert_vline_length_positive
                 neg     ecx
                 sub_r   ebx, ecx
-L341bd:         inc     ecx
-                jle     short L3423f
+invert_vline_length_positive:
+                inc     ecx
+                jle     short invert_vline_done
                 push    ebp
                 push    dword ptr [g_vesa_bank]
                 mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov_r   esi, ebx
                 mov_r   ebp, eax
-L341d5:         mov_r   edi, ebp
+invert_vline_row:
+                mov_r   edi, ebp
                 add     edi, dword ptr [esi*4+g_vesa_row_address]
                 mov     edx, dword ptr [esi*4+g_vesa_row_bank]
                 or_r16  dx, dx
-                jge     short L34204
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jl      short L34204
-                sub     edi, 10000h
+                jge     short invert_vline_bank_known
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jl      short invert_vline_bank_known
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-L34204:         cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34232
+invert_vline_bank_known:
+                cmp     edx, dword ptr [g_vesa_bank]
+                je      short invert_vline_pixel
                 mov     dword ptr [g_vesa_bank], edx
                 mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_write_window]
@@ -2879,41 +3374,49 @@ L34204:         cmp     edx, dword ptr [g_vesa_bank]
                 mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_read_window]
                 int     10h
-L34232:         not     byte ptr [edi]
+invert_vline_pixel:
+                not     byte ptr [edi]
                 inc     esi
-                loop    L341d5
+                loop    invert_vline_row
                 pop     edx
                 call    dword ptr [g_display_driver_set_bank]
                 pop     ebp
-L3423f:         ret
+invert_vline_done:
+                ret
 
 ;; display_init  (DOS VA 0x34240, 155 bytes)
-display_init: push    ebx
+;; Finds the 640 x 480 VESA mode, builds the table of rows, sets the mode and locks this module's code and data. Returns 0, or -1.
+display_init:
+                push    ebx
                 call    dword ptr [g_display_driver_detect]
-                jae     short L34250
+                jae     short display_init_detected
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
-L34250:         mov     dword ptr [g_screen_width], eax
+display_init_detected:
+                mov     dword ptr [g_screen_width], eax
                 mov     dword ptr [g_screen_height], edx
                 mul     edx
                 mov     dword ptr [g_screen_page_size], eax
                 mov     eax, dword ptr [g_frame_buffer]
                 xor_r   ebx, ebx
                 mov     ecx, dword ptr [g_screen_height]
-L3426f:         mov     dword ptr [ebx*4+g_screen_row_table], eax
+display_init_row:
+                mov     dword ptr [ebx*4+g_screen_row_table], eax
                 add     eax, dword ptr [g_screen_width]
                 mov     dword ptr [ebx*4+g_dirty_row_left], 0ffffh
                 mov     dword ptr [ebx*4+g_dirty_row_right], 0
                 inc     ebx
-                loop    L3426f
+                loop    display_init_row
                 call    dword ptr [g_display_driver_set_mode]
-                jae     short L342aa
+                jae     short display_init_mode_set
                 call    dword ptr [g_display_driver_free]
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
-L342aa:         push    433h
+                ; 433h bytes of code and 532a8h bytes of data must not be paged out: the mouse interrupt uses them
+display_init_mode_set:
+                push    433h
                 push    offset cursor_draw
                 call    lock_code_region
                 add     esp, 8
@@ -2929,9 +3432,11 @@ L342aa:         push    433h
                 ret
 
 ;; display_shutdown  (DOS VA 0x342db, 69 bytes)
-display_shutdown: mov     eax, dword ptr [g_display_original_mode]
+;; Unlocks the memory, returns to text mode 3 and frees the DOS memory. (The original pops an EBX it never pushed when that fails.)
+display_shutdown:
+                mov     eax, dword ptr [g_display_original_mode]
                 or_r    eax, eax
-                je      short L3431d
+                je      short display_shutdown_ok
                 push    532a8h
                 push    offset g_screen_width
                 call    unlock_data_region
@@ -2943,15 +3448,19 @@ display_shutdown: mov     eax, dword ptr [g_display_original_mode]
                 mov     ax, 3
                 int     10h
                 call    dword ptr [g_display_driver_free]
-                jae     short L3431d
+                jae     short display_shutdown_ok
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
-L3431d:         xor_r   eax, eax
+display_shutdown_ok:
+                xor_r   eax, eax
                 ret
 
 ;; display_set_movie_mode  (DOS VA 0x34320, 15 bytes)
-display_set_movie_mode: push    ebp
+;; Sets one of the eight modes of g_display_movie_modes; returns the bytes of a scan line, or 0 after falling back to 320 x 200.
+;;   Arguments: [ebp+8] mode.
+display_set_movie_mode:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    edi
@@ -2959,45 +3468,62 @@ display_set_movie_mode: push    ebp
                 jmp     dword ptr [eax*4+g_display_movie_modes]
 
 ;; display_mode_320x200x256  (DOS VA 0x3432f, 16 bytes)
-display_mode_320x200x256: mov     ax, 13h
+;; Mode 0: VGA mode 13h.
+display_mode_320x200x256:
+                mov     ax, 13h
                 int     10h
                 mov     eax, 140h
-                jmp     L343e3
+                jmp     display_mode_done
 
 ;; display_mode_640x480x256  (DOS VA 0x3433f, 6 bytes)
-display_mode_640x480x256: mov     bx, vbe_640x480x256
-                jmp     short L34367
+;; Mode 1.
+display_mode_640x480x256:
+                mov     bx, vbe_640x480x256
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_320x200x32k  (DOS VA 0x34345, 6 bytes)
-display_mode_320x200x32k: mov     bx, vbe_320x200x32k
-                jmp     short L34367
+;; Mode 2.
+display_mode_320x200x32k:
+                mov     bx, vbe_320x200x32k
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_640x480x32k  (DOS VA 0x3434b, 6 bytes)
-display_mode_640x480x32k: mov     bx, vbe_640x480x32k
-                jmp     short L34367
+;; Mode 3.
+display_mode_640x480x32k:
+                mov     bx, vbe_640x480x32k
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_320x200x64k  (DOS VA 0x34351, 6 bytes)
-display_mode_320x200x64k: mov     bx, vbe_320x200x64k
-                jmp     short L34367
+;; Mode 4.
+display_mode_320x200x64k:
+                mov     bx, vbe_320x200x64k
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_640x480x64k  (DOS VA 0x34357, 6 bytes)
-display_mode_640x480x64k: mov     bx, vbe_640x480x64k
-                jmp     short L34367
+;; Mode 5.
+display_mode_640x480x64k:
+                mov     bx, vbe_640x480x64k
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_320x200x16m  (DOS VA 0x3435d, 6 bytes)
-display_mode_320x200x16m: mov     bx, vbe_320x200x16m
-                jmp     short L34367
+;; Mode 6.
+display_mode_320x200x16m:
+                mov     bx, vbe_320x200x16m
+                jmp     short display_mode_set_vesa
 
 ;; display_mode_640x480x16m  (DOS VA 0x34363, 132 bytes)
-display_mode_640x480x16m: mov     bx, vbe_640x480x16m
-L34367:         mov     eax, VBE_SET_MODE
+;; Mode 7, and the common end of all VESA modes: set the mode, then ask the BIOS (through DPMI) for the length of a scan line.
+display_mode_640x480x16m:
+                mov     bx, vbe_640x480x16m
+display_mode_set_vesa:
+                mov     eax, VBE_SET_MODE
                 push    bx
                 int     10h
                 pop     cx
                 cmp     ax, VBE_SUCCESS
-                jne     short L343db
+                jne     short display_mode_fall_back
                 cmp     word ptr [g_vesa_dos_selector], 0
-                je      short L343db
+                je      short display_mode_fall_back
                 mov     dword ptr [g_vesa_real_regs_eax], VBE_GET_MODE_INFO
                 xor_r   eax, eax
                 mov     dword ptr [g_vesa_real_regs], eax
@@ -3006,33 +3532,39 @@ L34367:         mov     eax, VBE_SET_MODE
                 and     ecx, 0ffffh
                 mov     dword ptr [g_vesa_real_regs_ecx], ecx
                 mov     edi, offset g_vesa_real_regs
-                mov     ax, 300h
+                mov     ax, INT31_REAL_INTERRUPT
                 mov     bx, 10h
                 xor_r   ecx, ecx
                 int     31h
                 mov     eax, dword ptr [g_vesa_real_regs_eax]
                 cmp     ax, VBE_SUCCESS
-                jne     short L343db
+                jne     short display_mode_fall_back
                 push    es
                 mov     es, word ptr [g_vesa_dos_selector]
                 mov     edi, VBE_BYTES_PER_SCAN_LINE
                 movzx   eax, word ptr es:[edi]
                 pop     es
-                jmp     short L343e3
-L343db:         mov     ax, 13h
+                jmp     short display_mode_done
+display_mode_fall_back:
+                mov     ax, 13h
                 int     10h
                 xor_r   eax, eax
-L343e3:         pop     edi
+display_mode_done:
+                pop     edi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; display_restore_mode  (DOS VA 0x343e7, 7 bytes)
-display_restore_mode: call    dword ptr [g_display_driver_set_mode]
+;; Returns from a movie to the game's own mode.
+display_restore_mode:
+                call    dword ptr [g_display_driver_set_mode]
                 ret
 
 ;; display_update  (DOS VA 0x343ee, 292 bytes)
-display_update: push    es
+;; Copies the changed part of every row to the video memory and keeps the cursor on top. Does nothing during a palette fade.
+display_update:
+                push    es
                 push    ebp
                 push    ebx
                 push    esi
@@ -3041,73 +3573,86 @@ display_update: push    es
                 mov     dword ptr [g_display_busy], 1
                 mov     eax, dword ptr [g_palette_fade]
                 or_r    eax, eax
-                jne     L34502
+                jne     update_done
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 xor_r   ebx, ebx
                 mov     ecx, dword ptr [g_screen_height]
-L34422:         push    ecx
+                ; EAX = first, ECX = number of changed bytes
+update_row:
+                push    ecx
                 mov     eax, dword ptr [ebx*4+g_dirty_row_left]
                 mov     ecx, dword ptr [ebx*4+g_dirty_row_right]
                 mov_r   edi, ecx
                 sub_r   ecx, eax
-                jg      short L34453
+                jg      short update_changed
                 cmp     dword ptr [g_cursor_moved], 0
-                je      L344f9
+                je      update_next_row
                 call    cursor_erase_moved
                 call    cursor_redraw_moved
-                jmp     L344f9
-L34453:         mov     esi, dword ptr [ebx*4+g_screen_row_table]
+                jmp     update_next_row
+update_changed:
+                mov     esi, dword ptr [ebx*4+g_screen_row_table]
                 add_r   esi, eax
                 cmp     dword ptr [g_cursor_moved], 0
-                jne     short L344d3
+                jne     short update_mouse_moved
                 cmp     dword ptr [g_cursor_drawn], 0
-                je      short L34482
+                je      short update_copy_plain
                 mov     edx, dword ptr [g_cursor_draw_y]
                 cmp_r   ebx, edx
-                jl      short L34482
+                jl      short update_copy_plain
                 add     edx, dword ptr [g_cursor_draw_height]
                 cmp_r   ebx, edx
-                jl      short L3448a
-L34482:         call    dword ptr [g_display_driver_copy_row]
-                jmp     short L344e3
-L3448a:         mov     edx, dword ptr [g_cursor_draw_x]
+                jl      short update_under_cursor
+update_copy_plain:
+                call    dword ptr [g_display_driver_copy_row]
+                jmp     short update_mark_clean
+                ; the changed part meets a row of the cursor: draw that part of it again
+update_under_cursor:
+                mov     edx, dword ptr [g_cursor_draw_x]
                 sub_r   edi, edx
-                jle     short L34482
+                jle     short update_copy_plain
                 sub_r   edx, eax
-                jl      short L344ac
+                jl      short update_starts_in_cursor
                 xor_r   ebp, ebp
                 mov_r   edx, edi
                 cmp     edx, dword ptr [g_cursor_draw_width]
-                jl      short L344c2
+                jl      short update_redraw_cursor
                 mov     edx, dword ptr [g_cursor_draw_width]
-                jmp     short L344c2
-L344ac:         neg     edx
+                jmp     short update_redraw_cursor
+update_starts_in_cursor:
+                neg     edx
                 mov_r   ebp, edx
                 sub     edx, dword ptr [g_cursor_draw_width]
-                jge     short L34482
+                jge     short update_copy_plain
                 neg     edx
                 sub_r   edi, ebp
                 cmp_r   edi, edx
-                jge     short L344c2
+                jge     short update_redraw_cursor
                 mov_r   edx, edi
-L344c2:         push    ebp
+update_redraw_cursor:
+                push    ebp
                 push    edx
                 call    dword ptr [g_display_driver_copy_row]
                 pop     edx
                 pop     ebp
                 call    cursor_draw_row
-                jmp     short L344e3
-L344d3:         call    cursor_erase_moved
+                jmp     short update_mark_clean
+                ; the mouse moved meanwhile: take the cursor away, copy, draw it at the new place
+update_mouse_moved:
+                call    cursor_erase_moved
                 call    dword ptr [g_display_driver_copy_row]
                 call    cursor_redraw_moved
-L344e3:         mov     dword ptr [ebx*4+g_dirty_row_left], 0ffffh
+update_mark_clean:
+                mov     dword ptr [ebx*4+g_dirty_row_left], 0ffffh
                 mov     dword ptr [ebx*4+g_dirty_row_right], 0
-L344f9:         inc     ebx
+update_next_row:
+                inc     ebx
                 pop     ecx
                 dec     ecx
-                jne     L34422
-L34502:         mov     dword ptr [g_display_busy], 0
+                jne     update_row
+update_done:
+                mov     dword ptr [g_display_busy], 0
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -3116,17 +3661,20 @@ L34502:         mov     dword ptr [g_display_busy], 0
                 ret
 
 ;; cursor_draw_row  (DOS VA 0x34512, 112 bytes)
-cursor_draw_row: push    es
+;; Draws a part of one row of the cursor again after the screen below it changed.
+;;   In: EBX = y, EBP = first column of the cursor, EDX = columns.
+cursor_draw_row:
+                push    es
                 push    ebx
                 push    esi
                 push    edi
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov_r   eax, ebx
                 sub     eax, dword ptr [g_cursor_draw_y]
-                jl      short L3457d
+                jl      short cursor_row_done
                 cmp     eax, dword ptr [g_cursor_draw_height]
-                jge     short L3457d
+                jge     short cursor_row_done
                 push    dword ptr [g_vesa_bank]
                 mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     edi, offset g_cursor_background
@@ -3147,14 +3695,18 @@ cursor_draw_row: push    es
                 call    dword ptr [g_display_driver_cursor_row]
                 pop     edx
                 call    dword ptr [g_display_driver_set_bank]
-L3457d:         pop     edi
+cursor_row_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     es
                 ret
 
 ;; screen_mark_row_dirty  (DOS VA 0x34582, 56 bytes)
-screen_mark_row_dirty:   push    ebp
+;; Adds a range of columns, rounded out to dwords, to what display_update copies of one row. Not called.
+;;   Arguments: [ebp+8] row, [ebp+0ch] left, [ebp+10h] right.
+screen_mark_row_dirty:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ebx, dword ptr [ebp+8]
@@ -3164,17 +3716,22 @@ screen_mark_row_dirty:   push    ebp
                 add     edx, 4
                 and     dl, 0fch
                 cmp     eax, dword ptr [ebx*4+g_dirty_row_left]
-                jge     short L345a7
+                jge     short mark_row_left_done
                 mov     dword ptr [ebx*4+g_dirty_row_left], eax
-L345a7:         cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
-                jle     short L345b7
+mark_row_left_done:
+                cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
+                jle     short mark_row_done
                 mov     dword ptr [ebx*4+g_dirty_row_right], edx
-L345b7:         pop     ebx
+mark_row_done:
+                pop     ebx
                 pop     ebp
                 ret
 
 ;; screen_mark_dirty  (DOS VA 0x345ba, 70 bytes)
-screen_mark_dirty: push    ebp
+;; Adds a rectangle, rounded out to dwords, to what display_update copies.
+;;   Arguments: [ebp+8] left, [ebp+0ch] top, [ebp+10h] right, [ebp+14h] bottom.
+screen_mark_dirty:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     eax, dword ptr [ebp+8]
@@ -3186,31 +3743,36 @@ screen_mark_dirty: push    ebp
                 mov     ecx, dword ptr [ebp+14h]
                 inc     ecx
                 sub_r   ecx, ebx
-L345d5:         cmp     eax, dword ptr [ebx*4+g_dirty_row_left]
-                jge     short L345e5
+mark_dirty_row:
+                cmp     eax, dword ptr [ebx*4+g_dirty_row_left]
+                jge     short mark_dirty_left_done
                 mov     dword ptr [ebx*4+g_dirty_row_left], eax
-L345e5:         cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
-                jle     short L345f5
+mark_dirty_left_done:
+                cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
+                jle     short mark_dirty_next_row
                 mov     dword ptr [ebx*4+g_dirty_row_right], edx
-L345f5:         add     ebx, 1
+mark_dirty_next_row:
+                add     ebx, 1
                 sub     ecx, 1
-                jne     short L345d5
+                jne     short mark_dirty_row
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; cursor_draw  (DOS VA 0x34600, 294 bytes)
-cursor_draw: push    es
+;; Clips the cursor to the screen, saves what is below it and draws it into the video memory. Called from the mouse interrupt too.
+cursor_draw:
+                push    es
                 push    ebx
                 push    esi
                 push    edi
                 mov     eax, dword ptr [g_cursor_drawn]
                 or_r    eax, eax
-                jne     L34721
+                jne     cursor_paint_done
                 push    dword ptr [g_vesa_bank]
                 mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [g_cursor_shape]
                 mov     edi, offset g_cursor_background
                 xor_r   eax, eax
@@ -3220,7 +3782,7 @@ cursor_draw: push    es
                 mov     dword ptr [g_cursor_draw_width], eax
                 mov     eax, dword ptr [g_mouse_x]
                 sub     eax, dword ptr [g_cursor_hotspot_x]
-                jge     short L3466f
+                jge     short cursor_paint_left_done
                 neg     eax
                 sub     dword ptr [g_cursor_draw_width], eax
                 add     dword ptr [g_cursor_save_skip], eax
@@ -3228,36 +3790,41 @@ cursor_draw: push    es
                 add     dword ptr [g_cursor_image_skip], eax
                 add_r   esi, eax
                 xor_r   eax, eax
-L3466f:         mov     dword ptr [g_cursor_draw_x], eax
+cursor_paint_left_done:
+                mov     dword ptr [g_cursor_draw_x], eax
                 add     eax, dword ptr [g_cursor_draw_width]
                 mov     edx, dword ptr [g_screen_width]
                 sub_r   eax, edx
-                jle     short L34698
+                jle     short cursor_paint_right_done
                 sub     dword ptr [g_cursor_draw_width], eax
                 add     dword ptr [g_cursor_save_skip], eax
                 shl     eax, 1
                 add     dword ptr [g_cursor_image_skip], eax
-L34698:         mov     eax, dword ptr [g_cursor_height]
+cursor_paint_right_done:
+                mov     eax, dword ptr [g_cursor_height]
                 mov     dword ptr [g_cursor_draw_height], eax
                 mov     eax, dword ptr [g_mouse_y]
                 sub     eax, dword ptr [g_cursor_hotspot_y]
-                jge     short L346c3
+                jge     short cursor_paint_top_done
                 neg     eax
                 sub     dword ptr [g_cursor_draw_height], eax
                 mul     dword ptr [g_cursor_width]
                 shl     eax, 1
                 add_r   esi, eax
                 xor_r   eax, eax
-L346c3:         mov     dword ptr [g_cursor_draw_y], eax
+cursor_paint_top_done:
+                mov     dword ptr [g_cursor_draw_y], eax
                 add     eax, dword ptr [g_cursor_draw_height]
                 mov     edx, dword ptr [g_screen_height]
                 sub_r   eax, edx
-                jle     short L346de
+                jle     short cursor_paint_bottom_done
                 sub     dword ptr [g_cursor_draw_height], eax
-L346de:         mov     dword ptr [g_cursor_draw_image], esi
+cursor_paint_bottom_done:
+                mov     dword ptr [g_cursor_draw_image], esi
                 mov     ebx, dword ptr [g_cursor_draw_y]
                 mov     ecx, dword ptr [g_cursor_draw_height]
-L346f0:         push    ecx
+cursor_paint_row:
+                push    ecx
                 push    ebx
                 mov     eax, dword ptr [g_cursor_draw_x]
                 mov     ecx, dword ptr [g_cursor_draw_width]
@@ -3267,61 +3834,70 @@ L346f0:         push    ecx
                 pop     ebx
                 inc     ebx
                 pop     ecx
-                loop    L346f0
+                loop    cursor_paint_row
                 pop     edx
                 call    dword ptr [g_display_driver_set_bank]
                 inc     dword ptr [g_cursor_drawn]
-L34721:         pop     edi
+cursor_paint_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     es
                 ret
 
 ;; cursor_erase  (DOS VA 0x34726, 99 bytes)
-cursor_erase: push    es
+;; Puts back the pixels that cursor_draw saved.
+cursor_erase:
+                push    es
                 push    ebx
                 push    esi
                 push    edi
                 mov     eax, dword ptr [g_cursor_drawn]
                 or_r    eax, eax
-                je      short L34784
+                je      short cursor_erase_done
                 xor_r   eax, eax
                 mov     dword ptr [g_cursor_drawn], eax
                 push    dword ptr [g_vesa_bank]
                 mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, offset g_cursor_background
                 mov     ebx, dword ptr [g_cursor_draw_y]
                 mov     ecx, dword ptr [g_cursor_draw_height]
-L34761:         push    ecx
+cursor_erase_row:
+                push    ecx
                 mov     eax, dword ptr [g_cursor_draw_x]
                 mov     ecx, dword ptr [g_cursor_draw_width]
                 call    dword ptr [g_display_driver_restore_row]
                 add     esi, dword ptr [g_cursor_save_skip]
                 inc     ebx
                 pop     ecx
-                loop    L34761
+                loop    cursor_erase_row
                 pop     edx
                 call    dword ptr [g_display_driver_set_bank]
-L34784:         pop     edi
+cursor_erase_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     es
                 ret
 
 ;; vesa_draw_cursor_row  (DOS VA 0x34789, 196 bytes)
-vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+g_vesa_row_address]
+;; Saves and draws a row of the cursor: new pixel = (old AND mask) XOR colour.
+;;   In: EAX = x, EBX = y, ECX = columns, ESI = mask and colour bytes, EDI = where to save the old pixels. Out: EDI behind them.
+;;   Arguments: [ebp+8] row, [ebp+0ch] color.
+vesa_draw_cursor_row:
+                add     eax, dword ptr [ebx*4+g_vesa_row_address]
                 mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
                 mov_r   ebx, edi
                 mov_r   edi, eax
-                test    edx, 8000h
-                je      short L3480b
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jge     short L347ff
+                test    edx, ROW_CROSSES_BANK
+                je      short cursor_row_vesa_whole
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jge     short cursor_row_vesa_next_bank
                 cmp     edx, dword ptr [g_vesa_bank]
-                je      short L347df
+                je      short cursor_row_vesa_split
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3335,27 +3911,32 @@ vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+g_vesa_row_address]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L347df:         mov_r   eax, edi
+                ; bit 15 of the row's bank: the row crosses the end of the window (0b0000h)
+cursor_row_vesa_split:
+                mov_r   eax, edi
                 add_r   eax, ecx
-                sub     eax, 0b0000h
-                jle     short L34839
+                sub     eax, VGA_WINDOW_END
+                jle     short cursor_row_vesa_pixel
                 push    edx
                 push    eax
                 sub_r   ecx, eax
-L347ee:         mov     dl, byte ptr es:[edi]
+cursor_row_vesa_split_pixel:
+                mov     dl, byte ptr es:[edi]
                 mov     byte ptr [ebx], dl
                 lodsw
                 and_r8  al, dl
                 xor_r8  al, ah
                 stosb
                 inc     ebx
-                loop    L347ee
+                loop    cursor_row_vesa_split_pixel
                 pop     ecx
                 pop     edx
-L347ff:         sub     edi, 10000h
+cursor_row_vesa_next_bank:
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-L3480b:         cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34839
+cursor_row_vesa_whole:
+                cmp     edx, dword ptr [g_vesa_bank]
+                je      short cursor_row_vesa_pixel
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3369,30 +3950,34 @@ L3480b:         cmp     edx, dword ptr [g_vesa_bank]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34839:         mov     dl, byte ptr es:[edi]
+cursor_row_vesa_pixel:
+                mov     dl, byte ptr es:[edi]
                 mov     byte ptr [ebx], dl
                 lodsw
                 and_r8  al, dl
                 xor_r8  al, ah
                 stosb
                 inc     ebx
-                loop    L34839
+                loop    cursor_row_vesa_pixel
                 mov_r   edi, ebx
                 ret
                 pop     eax
                 ret
 
 ;; vesa_copy_row  (DOS VA 0x3484d, 134 bytes)
-vesa_copy_row: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
+;; Copies ECX bytes from ESI to row EBX, column EAX of the video memory; any length. Used to erase the cursor.
+;;   Arguments: [ebp+8] first_byte.
+vesa_copy_row:
+                mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
-                test    edx, 8000h
-                je      short L348af
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jge     short L348a3
+                test    edx, ROW_CROSSES_BANK
+                je      short copy_row_whole
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jge     short copy_row_next_bank
                 cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34892
+                je      short copy_row_split
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3401,18 +3986,21 @@ vesa_copy_row: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34892:         mov_r   eax, edi
+copy_row_split:
+                mov_r   eax, edi
                 add_r   eax, ecx
-                sub     eax, 0b0000h
-                jle     short L348ce
+                sub     eax, VGA_WINDOW_END
+                jle     short copy_row_copy
                 push    eax
                 sub_r   ecx, eax
                 rep movsb
                 pop     ecx
-L348a3:         sub     edi, 10000h
+copy_row_next_bank:
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-L348af:         cmp     edx, dword ptr [g_vesa_bank]
-                je      short L348ce
+copy_row_whole:
+                cmp     edx, dword ptr [g_vesa_bank]
+                je      short copy_row_copy
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3421,13 +4009,16 @@ L348af:         cmp     edx, dword ptr [g_vesa_bank]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L348ce:         rep movsb
+copy_row_copy:
+                rep movsb
                 ret
                 pop     eax
                 ret
 
 ;; vesa_set_write_bank  (DOS VA 0x348d3, 22 bytes)
-vesa_set_write_bank: push    edx
+;; Points the write window at bank EDX.
+vesa_set_write_bank:
+                push    edx
                 mov     dword ptr [g_vesa_bank], edx
                 mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_write_window]
@@ -3436,15 +4027,20 @@ vesa_set_write_bank: push    edx
                 ret
 
 ;; vesa_set_bank  (DOS VA 0x348e9, 20 bytes)
-vesa_set_bank: mov     ax, VBE_WINDOW_CONTROL
+;; Points the window of g_vesa_set_window_arg at bank EDX.
+vesa_set_bank:
+                mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [g_vesa_set_window_arg]
                 int     10h
                 mov     dword ptr [g_vesa_bank], edx
                 ret
 
 ;; mouse_callback  (DOS VA 0x348fd, 310 bytes)
-mouse_callback: push    ds
-                mov     ds, word ptr cs:[L35932]
+;; Called by the mouse driver (int 33h function 0ch) for every event: AX = what happened, CX, DX = position times 8.
+;;   Bits of AX: 0 moved, 1 left pressed, 2 left released, 3 right pressed, 4 right released.
+mouse_callback:
+                push    ds
+                mov     ds, word ptr cs:[g_timer_data_selector]
                 movzx   ecx, cx
                 shr     ecx, 3
                 mov     dword ptr [g_mouse_driver_x], ecx
@@ -3452,7 +4048,7 @@ mouse_callback: push    ds
                 shr     edx, 3
                 mov     dword ptr [g_mouse_driver_y], edx
                 test    ax, 2
-                je      short L3495d
+                je      short mouse_callback_left_released
                 mov     ebx, dword ptr [g_mouse_left_button]
                 or      dword ptr [g_mouse_buttons], ebx
                 mov     edx, dword ptr [g_mouse_last_press_time]
@@ -3463,8 +4059,9 @@ mouse_callback: push    ds
                 mov     dword ptr [ebx*4+g_mouse_press_time], edx
                 dec     ebx
                 mov     word ptr [g_mouse_last_pressed], bx
-L3495d:         test    ax, 4
-                je      short L3498e
+mouse_callback_left_released:
+                test    ax, 4
+                je      short mouse_callback_right_pressed
                 mov     ebx, dword ptr [g_mouse_left_button]
                 mov_r   edx, ebx
                 not     edx
@@ -3474,8 +4071,9 @@ L3495d:         test    ax, 4
                 mov     dword ptr [ebx*4+g_mouse_release_time], edx
                 dec     ebx
                 mov     word ptr [g_mouse_last_released], bx
-L3498e:         test    ax, 8
-                je      short L349bb
+mouse_callback_right_pressed:
+                test    ax, 8
+                je      short mouse_callback_right_released
                 mov     ebx, dword ptr [g_mouse_right_button]
                 or      dword ptr [g_mouse_buttons], ebx
                 mov     edx, dword ptr [g_game_clock]
@@ -3483,8 +4081,9 @@ L3498e:         test    ax, 8
                 mov     dword ptr [ebx*4+g_mouse_press_time], edx
                 dec     ebx
                 mov     word ptr [g_mouse_last_pressed], bx
-L349bb:         test    ax, 10h
-                je      short L349ec
+mouse_callback_right_released:
+                test    ax, 10h
+                je      short mouse_callback_moved
                 mov     ebx, dword ptr [g_mouse_right_button]
                 mov_r   edx, ebx
                 not     edx
@@ -3494,65 +4093,78 @@ L349bb:         test    ax, 10h
                 mov     dword ptr [ebx*4+g_mouse_release_time], edx
                 dec     ebx
                 mov     word ptr [g_mouse_last_released], bx
-L349ec:         test    ax, 1
-                je      short L34a25
+mouse_callback_moved:
+                test    ax, 1
+                je      short mouse_callback_done
                 mov     eax, dword ptr [g_display_busy]
                 or_r    eax, eax
-                jne     short L34a27
+                jne     short mouse_callback_busy
                 mov     eax, dword ptr [g_mouse_driver_x]
                 mov     dword ptr [g_mouse_x], eax
                 mov     eax, dword ptr [g_mouse_driver_y]
                 mov     dword ptr [g_mouse_y], eax
                 mov     eax, dword ptr [g_mouse_hide_count]
                 or_r    eax, eax
-                jne     short L34a27
+                jne     short mouse_callback_busy
                 pushfd
                 cld
                 call    cursor_erase
                 call    cursor_draw
                 popfd
-L34a25:         pop     ds
+mouse_callback_done:
+                pop     ds
                 retf
-L34a27:         mov     dword ptr [g_cursor_moved], 1
+                ; the display is in use: display_update moves the cursor later
+mouse_callback_busy:
+                mov     dword ptr [g_cursor_moved], 1
                 pop     ds
                 retf
 
 ;; cursor_redraw_moved  (DOS VA 0x34a33, 65 bytes)
-cursor_redraw_moved: push    eax
+;; Draws the cursor at the mouse's new place, if the interrupt left that to display_update.
+cursor_redraw_moved:
+                push    eax
                 cmp     dword ptr [g_cursor_moved], 0
-                je      short L34a72
+                je      short redraw_moved_done
                 cmp     dword ptr [g_cursor_drawn], 0
-                jne     short L34a72
+                jne     short redraw_moved_done
                 mov     dword ptr [g_cursor_moved], 0
                 mov     eax, dword ptr [g_mouse_driver_x]
                 mov     dword ptr [g_mouse_x], eax
                 mov     eax, dword ptr [g_mouse_driver_y]
                 mov     dword ptr [g_mouse_y], eax
                 cmp     dword ptr [g_mouse_hide_count], 0
-                jne     short L34a72
+                jne     short redraw_moved_done
                 call    cursor_draw
-L34a72:         pop     eax
+redraw_moved_done:
+                pop     eax
                 ret
 
 ;; cursor_erase_moved  (DOS VA 0x34a74, 19 bytes)
-cursor_erase_moved: push    eax
+;; Takes the cursor away if the mouse moved while the display was busy.
+cursor_erase_moved:
+                push    eax
                 push    ecx
                 cmp     dword ptr [g_cursor_moved], 0
-                je      short L34a84
+                je      short erase_moved_done
                 call    cursor_erase
-L34a84:         pop     ecx
+erase_moved_done:
+                pop     ecx
                 pop     eax
                 ret
 
 ;; vesa_detect_mode  (DOS VA 0x34a87, 558 bytes)
-vesa_detect_mode: push    es
+;; Looks for VESA mode 101h (640 x 480, 256 colours) and builds the tables of where each row starts.
+;;   Out: carry clear, EAX = 640, EDX = 480; or carry set. Real mode calls go through DPMI function 300h with 256 bytes of DOS memory.
+vesa_detect_mode:
+                push    es
                 push    ebx
                 push    esi
                 push    edi
-                mov     ax, 100h
+                mov     ax, INT31_ALLOCATE_DOS
                 mov     bx, 10h
                 int     31h
-                jb      L34cb0
+                jb      detect_done
                 mov     word ptr [g_vesa_dos_selector], dx
                 mov     word ptr [g_vesa_real_regs_es], ax
                 xor_r16 ax, ax
@@ -3563,75 +4175,84 @@ vesa_detect_mode: push    es
                 xor_r   edi, edi
                 mov     dword ptr [g_vesa_real_regs], edi
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
-                mov     ax, 300h
+                db      66h,8eh,0c0h ; mov es, ax
+                mov     ax, INT31_REAL_INTERRUPT
                 mov     bx, 10h
                 xor_r   ecx, ecx
                 mov     edi, offset g_vesa_real_regs
                 int     31h
-                jb      L34cb0
+                jb      detect_done
                 mov     ax, word ptr [g_vesa_dos_selector]
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     ebx, dword ptr es:[VBE_VIDEO_MODE_PTR]
                 xor_r   eax, eax
                 xchg    bx, ax
                 shr     ebx, 0ch
                 add_r   ebx, eax
-L34afe:         mov     ax, word ptr [ebx]
+                ; the BIOS's list of modes ends with -1
+detect_next_mode:
+                mov     ax, word ptr [ebx]
                 cmp     ax, vbe_640x480x256
-                je      short L34b16
+                je      short detect_mode_found
                 add     ebx, 2
-                db      66h,83h,0f8h,0ffh   ; cmp ax, -1
-                jne     short L34afe
+                db      66h,83h,0f8h,0ffh ; cmp ax, -1
+                jne     short detect_next_mode
                 stc
-                jmp     L34cb0
-L34b16:         mov     ax, VBE_GET_MODE_INFO
+                jmp     detect_done
+detect_mode_found:
+                mov     ax, VBE_GET_MODE_INFO
                 mov     dword ptr [g_vesa_real_regs_eax], eax
                 mov     cx, vbe_640x480x256
                 mov     dword ptr [g_vesa_real_regs_ecx], ecx
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
-                mov     ax, 300h
+                db      66h,8eh,0c0h ; mov es, ax
+                mov     ax, INT31_REAL_INTERRUPT
                 mov     bx, 10h
                 xor_r   ecx, ecx
                 mov     edi, offset g_vesa_real_regs
                 int     31h
-                jb      L34cb0
+                jb      detect_done
                 mov     ax, word ptr [g_vesa_dos_selector]
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     ax, word ptr es:[VBE_WIN_A_ATTRIBUTES] ; AH holds window B attributes.
                 xor_r16 bx, bx
                 mov_r16 dx, ax
                 and     dx, 505h
                 cmp     dl, 5
-                je      short L34b73
+                je      short detect_write_window
                 inc     bx
                 cmp     dh, 5
-                je      short L34b73
+                je      short detect_write_window
                 stc
-                jmp     L34cb0
-L34b73:         mov     word ptr [g_vesa_write_window], bx
+                jmp     detect_done
+                ; the first window that exists and can be written (attributes 5)
+detect_write_window:
+                mov     word ptr [g_vesa_write_window], bx
                 mov     bh, 1
                 mov     word ptr [g_vesa_set_window_arg], bx
                 xor_r16 bx, bx
                 mov_r16 dx, ax
                 and     dx, 303h
                 cmp     dl, 3
-                je      short L34ba0
+                je      short detect_read_window
                 inc     bx
                 cmp     dh, 3
-                je      short L34ba0
+                je      short detect_read_window
                 stc
-                jmp     L34cb0
-L34ba0:         mov     word ptr [g_vesa_read_window], bx
+                jmp     detect_done
+                ; the first window that exists and can be read (attributes 3)
+detect_read_window:
+                mov     word ptr [g_vesa_read_window], bx
                 xor_r   eax, eax
                 mov     dword ptr [g_vesa_bank_step], eax
                 mov     ax, word ptr es:[VBE_WIN_SIZE]
                 mov     dx, word ptr es:[VBE_WIN_GRANULARITY]
-L34bbd:         inc     dword ptr [g_vesa_bank_step]
+                ; bank steps in a window = its size / the granularity
+detect_count_banks:
+                inc     dword ptr [g_vesa_bank_step]
                 sub_r16 ax, dx
                 cmp_r16 ax, dx
-                jge     short L34bbd
+                jge     short detect_count_banks
                 mov     eax, dword ptr [g_vesa_bank_step]
                 mov     dword ptr [g_vesa_banks_per_window], eax
                 mov_r16 ax, dx
@@ -3643,91 +4264,108 @@ L34bbd:         inc     dword ptr [g_vesa_bank_step]
                 mov     ax, word ptr es:[VBE_WIN_A_SEGMENT]
                 mov     bx, word ptr [g_vesa_write_window]
                 or_r16  bx, bx
-                je      short L34c07
+                je      short detect_window_address
                 mov     ax, word ptr es:[VBE_WIN_B_SEGMENT]
-L34c07:         shl     eax, 4
+detect_window_address:
+                shl     eax, 4
                 add     dword ptr [g_vesa_window_end], eax
                 xor_r   ebx, ebx
                 xor_r   edx, edx
                 mov_r   esi, eax
-                mov     ecx, 1e0h
-L34c1b:         push    ecx
+                mov     ecx, DISPLAY_HEIGHT
+detect_row:
+                push    ecx
                 mov     dword ptr [ebx*4+g_vesa_row_address], eax
                 mov     dword ptr [ebx*4+g_vesa_row_bank], edx
                 xor_r   ecx, ecx
                 mov     cx, word ptr es:[VBE_BYTES_PER_SCAN_LINE]
                 add_r   eax, ecx
                 cmp     eax, dword ptr [g_vesa_window_end]
-                jl      short L34c57
-                je      short L34c4b
-                mov     cx, 8000h
+                jl      short detect_same_bank
+                je      short detect_next_bank
+                mov     cx, ROW_CROSSES_BANK
                 or      dword ptr [ebx*4+g_vesa_row_bank], ecx
-L34c4b:         sub     eax, dword ptr [g_vesa_window_bytes]
+detect_next_bank:
+                sub     eax, dword ptr [g_vesa_window_bytes]
                 add     edx, dword ptr [g_vesa_bank_step]
-L34c57:         inc     ebx
+detect_same_bank:
+                inc     ebx
                 pop     ecx
-                loop    L34c1b
+                loop    detect_row
                 mov_r   eax, esi
                 xor_r   ebx, ebx
                 xor_r   edx, edx
-                mov     ecx, 1e0h
+                mov     ecx, DISPLAY_HEIGHT
                 xor_r   esi, esi
                 mov     si, word ptr es:[VBE_BYTES_PER_SCAN_LINE]
                 add_r   esi, esi
-L34c72:         mov     dword ptr [ebx+g_vesa_row_address_15bit], eax
+                ; the same for rows of twice the length
+detect_row_15bit:
+                mov     dword ptr [ebx+g_vesa_row_address_15bit], eax
                 mov     dword ptr [ebx+g_vesa_row_bank_15bit], edx
                 add_r   eax, esi
                 cmp     eax, dword ptr [g_vesa_window_end]
-                jl      short L34ca0
-                je      short L34c94
-                or      dword ptr [ebx+g_vesa_row_bank_15bit], 8000h
-L34c94:         sub     eax, dword ptr [g_vesa_window_bytes]
+                jl      short detect_same_bank_15bit
+                je      short detect_next_bank_15bit
+                or      dword ptr [ebx+g_vesa_row_bank_15bit], ROW_CROSSES_BANK
+detect_next_bank_15bit:
+                sub     eax, dword ptr [g_vesa_window_bytes]
                 add     edx, dword ptr [g_vesa_bank_step]
-L34ca0:         add     ebx, 4
-                loop    L34c72
-                mov     eax, 280h
-                mov     edx, 1e0h
+detect_same_bank_15bit:
+                add     ebx, 4
+                loop    detect_row_15bit
+                mov     eax, DISPLAY_WIDTH
+                mov     edx, DISPLAY_HEIGHT
                 clc
-L34cb0:         pop     edi
+detect_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     es
                 ret
 
 ;; vesa_free_dos_memory  (DOS VA 0x34cb5, 14 bytes)
-vesa_free_dos_memory: mov     ax, 101h
+;; Frees the DOS memory of vesa_detect_mode (DPMI function 101h).
+vesa_free_dos_memory:
+                mov     ax, INT31_FREE_DOS
                 mov     dx, word ptr [g_vesa_dos_selector]
                 int     31h
                 ret
 
 ;; vesa_set_mode  (DOS VA 0x34cc3, 31 bytes)
-vesa_set_mode: push    ebx
+;; Sets mode 101h and bank 0; carry set = refused.
+vesa_set_mode:
+                push    ebx
                 mov     ax, VBE_SET_MODE
                 mov     bx, vbe_640x480x256
                 int     10h
                 or_r8   ah, ah
-                je      short L34cd8
+                je      short set_mode_ok
                 movzx   eax, bx
                 stc
                 pop     ebx
                 ret
-L34cd8:         xor_r   edx, edx
+set_mode_ok:
+                xor_r   edx, edx
                 call    vesa_set_write_bank
                 clc
                 pop     ebx
                 ret
 
 ;; vesa_copy_row_dwords  (DOS VA 0x34ce2, 138 bytes)
-vesa_copy_row_dwords: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
+;; vesa_copy_row for whole dwords: the one display_update uses.
+;;   Arguments: [ebp+8] first_byte.
+vesa_copy_row_dwords:
+                mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
-                test    edx, 8000h
-                je      short L34d47
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jge     short L34d3b
+                test    edx, ROW_CROSSES_BANK
+                je      short copy_dwords_whole
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jge     short copy_dwords_next_bank
                 cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34d27
+                je      short copy_dwords_split
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3736,19 +4374,22 @@ vesa_copy_row_dwords: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34d27:         mov_r   eax, edi
+copy_dwords_split:
+                mov_r   eax, edi
                 add_r   eax, ecx
-                sub     eax, 0b0000h
-                jle     short L34d47
+                sub     eax, VGA_WINDOW_END
+                jle     short copy_dwords_whole
                 push    eax
                 sub_r   ecx, eax
                 shr     ecx, 2
                 rep movsd
                 pop     ecx
-L34d3b:         sub     edi, 10000h
+copy_dwords_next_bank:
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-L34d47:         cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34d66
+copy_dwords_whole:
+                cmp     edx, dword ptr [g_vesa_bank]
+                je      short copy_dwords_copy
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3757,12 +4398,16 @@ L34d47:         cmp     edx, dword ptr [g_vesa_bank]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34d66:         shr     ecx, 2
+copy_dwords_copy:
+                shr     ecx, 2
                 rep movsd
                 ret
 
 ;; vesa_copy_image  (DOS VA 0x34d6c, 107 bytes)
-vesa_copy_image:   push    ebp
+;; Copies an image straight to the video memory, for 8 or 15 bits a pixel. Not called.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image with its size words, [ebp+14h] bits a pixel.
+vesa_copy_image:
+                push    ebp
                 mov_r   ebp, esp
                 add     esp, 0fffffff8h
                 push    ebx
@@ -3777,29 +4422,32 @@ vesa_copy_image:   push    ebp
                 mov     dword ptr [ebp-8], eax
                 add     esi, 4
                 cmp     dword ptr [ebp+14h], 8
-                je      short L34dbe
+                je      short copy_image_rows_8bit
                 mov     ebx, dword ptr [ebp+0ch]
                 shl     ebx, 2
                 shl     dword ptr [ebp+8], 1
                 shl     dword ptr [ebp-4], 1
-L34da6:         mov     eax, dword ptr [ebp+8]
+copy_image_row_15bit:
+                mov     eax, dword ptr [ebp+8]
                 mov     ecx, dword ptr [ebp-4]
                 call    vesa_copy_row_15bit
                 add     ebx, 4
                 dec     dword ptr [ebp-8]
-                jne     short L34da6
+                jne     short copy_image_row_15bit
                 pop     edi
                 pop     esi
                 pop     ebx
                 leave
                 ret
-L34dbe:         mov     ebx, dword ptr [ebp+0ch]
-L34dc1:         mov     eax, dword ptr [ebp+8]
+copy_image_rows_8bit:
+                mov     ebx, dword ptr [ebp+0ch]
+copy_image_row_8bit:
+                mov     eax, dword ptr [ebp+8]
                 mov     ecx, dword ptr [ebp-4]
                 call    vesa_copy_row_dwords
                 inc     ebx
                 dec     dword ptr [ebp-8]
-                jne     short L34dc1
+                jne     short copy_image_row_8bit
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -3807,16 +4455,18 @@ L34dc1:         mov     eax, dword ptr [ebp+8]
                 ret
 
 ;; vesa_copy_row_15bit  (DOS VA 0x34dd7, 136 bytes)
-vesa_copy_row_15bit:   mov     edi, dword ptr [ebx+g_vesa_row_address_15bit]
+;; vesa_copy_row_dwords for rows of twice the length; EBX = y * 4.
+vesa_copy_row_15bit:
+                mov     edi, dword ptr [ebx+g_vesa_row_address_15bit]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx+g_vesa_row_bank_15bit]
-                test    edx, 8000h
-                je      short L34e3a
-                and     edx, 7fffh
-                cmp     edi, 0b0000h
-                jge     short L34e2e
+                test    edx, ROW_CROSSES_BANK
+                je      short copy_15bit_whole
+                and     edx, ROW_BANK_BITS
+                cmp     edi, VGA_WINDOW_END
+                jge     short copy_15bit_next_bank
                 cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34e1a
+                je      short copy_15bit_split
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3825,19 +4475,22 @@ vesa_copy_row_15bit:   mov     edi, dword ptr [ebx+g_vesa_row_address_15bit]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34e1a:         mov_r   eax, edi
+copy_15bit_split:
+                mov_r   eax, edi
                 add_r   eax, ecx
-                sub     eax, 0b0000h
-                jle     short L34e3a
+                sub     eax, VGA_WINDOW_END
+                jle     short copy_15bit_whole
                 push    eax
                 sub_r   ecx, eax
                 shr     ecx, 2
                 rep movsd
                 pop     ecx
-L34e2e:         sub     edi, 10000h
+copy_15bit_next_bank:
+                sub     edi, VGA_WINDOW_BYTES
                 add     edx, dword ptr [g_vesa_bank_step]
-L34e3a:         cmp     edx, dword ptr [g_vesa_bank]
-                je      short L34e59
+copy_15bit_whole:
+                cmp     edx, dword ptr [g_vesa_bank]
+                je      short copy_15bit_copy
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
@@ -3846,13 +4499,17 @@ L34e3a:         cmp     edx, dword ptr [g_vesa_bank]
                 pop     edx
                 pop     ebx
                 mov     dword ptr [g_vesa_bank], edx
-L34e59:         shr     ecx, 2
+copy_15bit_copy:
+                shr     ecx, 2
                 rep movsd
                 ret
                 db      0,0ebh,0
 
 ;; screen_draw_line  (DOS VA 0x34e62, 109 bytes)
-screen_draw_line: push    ebp
+;; Draws a line; it is left out as a whole if one of its ends is outside the clip rectangle.
+;;   Arguments: [ebp+8] x1, [ebp+0ch] y1, [ebp+10h] x2, [ebp+14h] y2, [ebp+18h] color.
+screen_draw_line:
+                push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -3862,27 +4519,28 @@ screen_draw_line: push    ebp
                 add     esi, 8
                 mov     eax, dword ptr [esi]
                 cmp     ax, word ptr [g_line_clip_left]
-                jl      short L34ec9
+                jl      short draw_line_done
                 cmp     ax, word ptr [g_line_clip_right]
-                jg      short L34ec9
+                jg      short draw_line_done
                 mov     eax, dword ptr [esi+4]
                 cmp     ax, word ptr [g_line_clip_top]
-                jl      short L34ec9
+                jl      short draw_line_done
                 cmp     ax, word ptr [g_line_clip_bottom]
-                jg      short L34ec9
+                jg      short draw_line_done
                 mov     eax, dword ptr [esi+8]
                 cmp     ax, word ptr [g_line_clip_left]
-                jl      short L34ec9
+                jl      short draw_line_done
                 cmp     ax, word ptr [g_line_clip_right]
-                jg      short L34ec9
+                jg      short draw_line_done
                 mov     eax, dword ptr [esi+0ch]
                 cmp     ax, word ptr [g_line_clip_top]
-                jl      short L34ec9
+                jl      short draw_line_done
                 cmp     ax, word ptr [g_line_clip_bottom]
-                jg      short L34ec9
+                jg      short draw_line_done
                 mov     al, byte ptr [esi+10h]
                 call    line_draw_solid
-L34ec9:         pop     ds
+draw_line_done:
+                pop     ds
                 pop     ebx
                 pop     edi
                 pop     esi
@@ -3890,12 +4548,14 @@ L34ec9:         pop     ds
                 ret
 
 ;; line_draw_solid  (DOS VA 0x34ecf, 37 bytes)
-line_draw_solid:   push    ebp
+;; Sets the colour (AL) and draws the line at ESI: four ints x1, y1, x2, y2.
+line_draw_solid:
+                push    ebp
                 push    ebx
                 push    esi
                 push    edi
                 mov     dx, ds
-                db      66h,8eh,0c2h   ; mov es, dx
+                db      66h,8eh,0c2h ; mov es, dx
                 mov_r8  ah, al
                 mov_r16 dx, ax
                 rol     edx, 10h
@@ -3909,51 +4569,62 @@ line_draw_solid:   push    ebp
                 ret
 
 ;; line_draw_core  (DOS VA 0x34ef4, 275 bytes)
-line_draw_core: mov     eax, dword ptr [esi]
+;; Bresenham's algorithm, with separate ways for vertical and horizontal lines.
+line_draw_core:
+                mov     eax, dword ptr [esi]
                 mov     ecx, dword ptr [esi+4]
                 mov     ebp, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi+0ch]
                 cmp_r   ebx, ecx
-                jl      short L34f0a
-                jg      short L34f0d
-                jmp     L34fcf
-L34f0a:         xchg    ecx, ebx
+                jl      short line_swap_ends
+                jg      short line_not_horizontal
+                jmp     line_horizontal
+                ; always downwards
+line_swap_ends:
+                xchg    ecx, ebx
                 xchg    ebp, eax
-L34f0d:         cmp_r   eax, ebp
-                jne     short L34f1e
+line_not_horizontal:
+                cmp_r   eax, ebp
+                jne     short line_sloped
                 mov_r   esi, eax
                 mov_r   edi, ecx
                 sub_r   ebx, ecx
                 mov_r   ecx, ebx
-                jmp     L34fea
-L34f1e:         mov_r   esi, ebx
+                jmp     line_vertical
+line_sloped:
+                mov_r   esi, ebx
                 mov     edi, 1
                 mov     edx, dword ptr [g_screen_width]
                 xor_r   ebx, ebx
                 sub_r   ebp, eax
-                jg      short L34f35
+                jg      short line_to_right
                 neg     ebp
                 neg     edi
-L34f35:         sub_r   esi, ecx
-                jg      short L34f3d
+line_to_right:
+                sub_r   esi, ecx
+                jg      short line_compare
                 neg     esi
                 neg     edx
-L34f3d:         cmp_r   ebp, esi
-                jl      short L34f42
+                ; BX = 0: more rows than columns, else more columns
+line_compare:
+                cmp_r   ebp, esi
+                jl      short line_set_steps
                 dec     ebx
-L34f42:         mov     dword ptr [g_line_step_minor], edi
+line_set_steps:
+                mov     dword ptr [g_line_step_minor], edi
                 mov     dword ptr [g_line_step_major], edx
                 mov_r   edi, ecx
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 xchg    edi, eax
                 or_r16  bx, bx
-                je      short L34f96
+                je      short line_steep
                 mov     word ptr [g_line_pixels_left], bp
                 shl     esi, 1
                 mov_r   ecx, esi
                 sub_r   ecx, ebp
                 shl     ebp, 1
-L34f6c:         push    eax
+line_column:
+                push    eax
                 push    edi
                 add_r   edi, eax
                 mov     al, byte ptr [g_line_color]
@@ -3961,20 +4632,23 @@ L34f6c:         push    eax
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
-                jl      short L34f84
+                jl      short line_next_column
                 add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L34f84:         add     edi, dword ptr [g_line_step_minor]
+line_next_column:
+                add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
                 dec     word ptr [g_line_pixels_left]
-                jge     short L34f6c
+                jge     short line_column
                 ret
-L34f96:         mov     word ptr [g_line_pixels_left], si
+line_steep:
+                mov     word ptr [g_line_pixels_left], si
                 shl     ebp, 1
                 mov_r   ecx, ebp
                 sub_r   ecx, esi
                 shl     esi, 1
-L34fa5:         push    eax
+line_row:
+                push    eax
                 push    edi
                 add_r   edi, eax
                 mov     al, byte ptr [g_line_color]
@@ -3982,37 +4656,44 @@ L34fa5:         push    eax
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
-                jl      short L34fbd
+                jl      short line_next_row
                 add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, esi
-L34fbd:         add     eax, dword ptr [g_line_step_major]
+line_next_row:
+                add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, ebp
                 dec     word ptr [g_line_pixels_left]
-                jge     short L34fa5
+                jge     short line_row
                 ret
-L34fcf:         mov     ecx, dword ptr [esi+8]
+line_horizontal:
+                mov     ecx, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi]
                 cmp_r   ebx, ecx
-                jle     short L34fda
+                jle     short line_ends_sorted
                 xchg    ecx, ebx
-L34fda:         mov     edi, dword ptr [esi+4]
+line_ends_sorted:
+                mov     edi, dword ptr [esi+4]
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 call    line_fill_row
                 ret
-L34fea:         inc     ecx
+line_vertical:
+                inc     ecx
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 add_r   edi, esi
                 mov     edx, dword ptr [g_screen_width]
                 dec     edx
                 mov     al, byte ptr [g_line_color]
-L35000:         stosb
+line_vertical_pixel:
+                stosb
                 add_r   edi, edx
                 dec     ecx
-                jne     short L35000
+                jne     short line_vertical_pixel
                 ret
 
 ;; line_fill_row  (DOS VA 0x35007, 91 bytes)
-line_fill_row: push    ebp
+;; Fills columns EBX to ECX of the row at EDI with g_line_color, with dwords in the middle.
+line_fill_row:
+                push    ebp
                 push    ebx
                 push    esi
                 push    edi
@@ -4027,13 +4708,15 @@ line_fill_row: push    ebp
                 add_r   edi, eax
                 add     eax, 3
                 cmp_r   eax, ecx
-                jl      short L35034
+                jl      short fill_row_long
                 sub     eax, 4
                 sub_r   ecx, eax
                 mov     al, byte ptr [g_line_color]
                 rep stosb
-                jmp     short L3505d
-L35034:         sub     eax, 3
+                jmp     short fill_row_done
+                ; bytes up to the first dword, dwords, bytes
+fill_row_long:
+                sub     eax, 3
                 shr     eax, 2
                 shr     ecx, 2
                 sub_r   ecx, eax
@@ -4042,13 +4725,15 @@ L35034:         sub     eax, 3
                 rep stosb
                 mov_r   ecx, ebx
                 dec     ecx
-                je      short L35054
+                je      short fill_row_tail
                 mov     eax, dword ptr [g_line_color]
                 rep stosd
-L35054:         mov_r   ecx, ebp
+fill_row_tail:
+                mov_r   ecx, ebp
                 mov     al, byte ptr [g_line_color]
                 rep stosb
-L3505d:         pop     edi
+fill_row_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
@@ -4056,7 +4741,10 @@ L3505d:         pop     edi
                 db      0ebh,0
 
 ;; screen_set_clip  (DOS VA 0x35064, 38 bytes)
-screen_set_clip: push    ebp
+;; Sets the clip rectangle of the lines and pixels.
+;;   Arguments: [ebp+8] rect.
+screen_set_clip:
+                push    ebp
                 mov_r   ebp, esp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
@@ -4074,32 +4762,39 @@ screen_set_clip: push    ebp
                 db      0ebh,0
 
 ;; screen_put_pixel  (DOS VA 0x3508c, 64 bytes)
-screen_put_pixel: push    ebp
+;; Sets one pixel if it is inside the clip rectangle.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] color.
+screen_put_pixel:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    edi
                 mov     eax, dword ptr [ebp+8]
                 cmp     ax, word ptr [g_line_clip_left]
-                jl      short L350c8
+                jl      short put_pixel_done
                 cmp     ax, word ptr [g_line_clip_right]
-                jg      short L350c8
+                jg      short put_pixel_done
                 mov     ebx, dword ptr [ebp+0ch]
                 cmp     bx, word ptr [g_line_clip_top]
-                jl      short L350c8
+                jl      short put_pixel_done
                 cmp     bx, word ptr [g_line_clip_bottom]
-                jg      short L350c8
+                jg      short put_pixel_done
                 mov     edi, dword ptr [ebx*4+g_screen_row_table]
                 add_r   edi, eax
                 mov     al, byte ptr [ebp+10h]
                 stosb
-L350c8:         pop     edi
+put_pixel_done:
+                pop     edi
                 pop     ebx
                 pop     ebp
                 ret
                 db      0ebh,0
 
 ;; screen_draw_vline  (DOS VA 0x350ce, 54 bytes)
-screen_draw_vline: push    ebp
+;; Draws a vertical line, without clipping.
+;;   Arguments: [ebp+8] x, [ebp+0ch] top, [ebp+10h] bottom, [ebp+14h] color.
+screen_draw_vline:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4117,9 +4812,10 @@ screen_draw_vline: push    ebp
                 add_r   edi, ebx
                 mov     ebx, dword ptr [g_screen_width]
                 dec     ebx
-L350fa:         stosb
+draw_vline_pixel:
+                stosb
                 add_r   edi, ebx
-                loop    L350fa
+                loop    draw_vline_pixel
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -4128,7 +4824,10 @@ L350fa:         stosb
                 db      0ebh,0
 
 ;; screen_draw_hline  (DOS VA 0x35106, 66 bytes)
-screen_draw_hline: push    ebp
+;; Draws a horizontal line, without clipping.
+;;   Arguments: [ebp+8] y, [ebp+0ch] left, [ebp+10h] right, [ebp+14h] color.
+screen_draw_hline:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4163,54 +4862,69 @@ screen_draw_hline: push    ebp
                 ret
 
 ;; draw_save_colors  (DOS VA 0x35148, 33 bytes)
-draw_save_colors:   jmp     short L3514a
-L3514a:         mov     al, byte ptr [g_line_dash_color]
-                mov     byte ptr [g_line_saved_dash_color], al
-                mov     al, byte ptr [g_line_gap_color]
-                mov     byte ptr [g_line_saved_gap_color], al
+;; Saves the line colours. Not called.
+draw_save_colors:
+                jmp     short save_colors_start
+save_colors_start:
+                mov     al, byte ptr [g_line_dash_length]
+                mov     byte ptr [g_line_saved_dash_length], al
+                mov     al, byte ptr [g_line_gap_length]
+                mov     byte ptr [g_line_saved_gap_length], al
                 mov     eax, dword ptr [g_line_color]
                 mov     dword ptr [g_line_saved_color], eax
                 ret
 
 ;; draw_restore_colors  (DOS VA 0x35169, 33 bytes)
-draw_restore_colors:   jmp     short L3516b
-L3516b:         mov     al, byte ptr [g_line_saved_dash_color]
-                mov     byte ptr [g_line_dash_color], al
-                mov     al, byte ptr [g_line_saved_gap_color]
-                mov     byte ptr [g_line_gap_color], al
+;; Brings back the line colours. Not called.
+draw_restore_colors:
+                jmp     short restore_colors_start
+restore_colors_start:
+                mov     al, byte ptr [g_line_saved_dash_length]
+                mov     byte ptr [g_line_dash_length], al
+                mov     al, byte ptr [g_line_saved_gap_length]
+                mov     byte ptr [g_line_gap_length], al
                 mov     eax, dword ptr [g_line_saved_color]
                 mov     dword ptr [g_line_color], eax
                 ret
 
 ;; draw_set_color  (DOS VA 0x3518a, 15 bytes)
-draw_set_color:   jmp     short L3518c
-L3518c:         push    ebp
+;; Sets the line colour. Not called.
+draw_set_color:
+                jmp     short set_color_start
+set_color_start:
+                push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
                 mov     byte ptr [g_line_color], al
                 pop     ebp
                 ret
 
-;; draw_set_dash_colors  (DOS VA 0x35199, 23 bytes)
-draw_set_dash_colors:   jmp     short L3519b
-L3519b:         push    ebp
+;; draw_set_dash_lengths  (DOS VA 0x35199, 23 bytes)
+;; Sets how many pixels a dash and a gap have. Not called.
+draw_set_dash_lengths:
+                jmp     short set_dash_start
+set_dash_start:
+                push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
-                mov     byte ptr [g_line_dash_color], al
+                mov     byte ptr [g_line_dash_length], al
                 mov     al, byte ptr [ebp+0ch]
-                mov     byte ptr [g_line_gap_color], al
+                mov     byte ptr [g_line_gap_length], al
                 pop     ebp
                 ret
 
 ;; line_draw_dashed  (DOS VA 0x351b0, 29 bytes)
-line_draw_dashed:   jmp     short L351b2
-L351b2:         push    ebp
+;; Draws a dashed line; the argument points to x1, y1, x2, y2. Not called.
+line_draw_dashed:
+                jmp     short draw_dashed_start
+draw_dashed_start:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [ebp+8]
                 push    ebp
                 call    line_draw_dashed_core
@@ -4222,39 +4936,47 @@ L351b2:         push    ebp
                 ret
 
 ;; line_draw_dashed_core  (DOS VA 0x351cd, 434 bytes)
-line_draw_dashed_core:   mov     eax, dword ptr [esi]
+;; line_draw_core with dashes and gaps: BH counts the dash, BL the gap.
+line_draw_dashed_core:
+                mov     eax, dword ptr [esi]
                 mov     ecx, dword ptr [esi+4]
                 mov     ebp, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi+0ch]
                 cmp_r   ebx, ecx
-                jl      short L351e3
-                jg      short L351e6
-                jmp     L3533c
-L351e3:         xchg    ecx, ebx
+                jl      short dashed_swap_ends
+                jg      short dashed_not_horizontal
+                jmp     dashed_horizontal
+dashed_swap_ends:
+                xchg    ecx, ebx
                 xchg    ebp, eax
-L351e6:         cmp_r   eax, ebp
-                jne     short L351f7
+dashed_not_horizontal:
+                cmp_r   eax, ebp
+                jne     short dashed_sloped
                 mov_r   esi, eax
                 mov_r   edi, ecx
                 sub_r   ebx, ecx
                 mov_r   ecx, ebx
-                jmp     L352fd
-L351f7:         mov_r   esi, ebx
+                jmp     dashed_vertical
+dashed_sloped:
+                mov_r   esi, ebx
                 mov     edi, 1
                 xor_r   ebx, ebx
                 mov     edx, dword ptr [g_screen_width]
                 sub_r   ebp, eax
-                jg      short L3520e
+                jg      short dashed_to_right
                 neg     ebp
                 neg     edi
-L3520e:         sub_r   esi, ecx
-                jg      short L35216
+dashed_to_right:
+                sub_r   esi, ecx
+                jg      short dashed_compare
                 neg     esi
                 neg     edx
-L35216:         cmp_r   ebp, esi
-                jge     short L3521b
+dashed_compare:
+                cmp_r   ebp, esi
+                jge     short dashed_set_steps
                 dec     ebx
-L3521b:         mov     dword ptr [g_line_step_minor], edi
+dashed_set_steps:
+                mov     dword ptr [g_line_step_minor], edi
                 mov     dword ptr [g_line_step_major], edx
                 mov     edi, dword ptr [ecx*4+g_screen_row_table]
                 xchg    edi, eax
@@ -4264,10 +4986,13 @@ L3521b:         mov     dword ptr [g_line_step_minor], edi
                 sub_r   ecx, ebp
                 shl     ebp, 1
                 or_r    ebx, ebx
-                je      short L352a0
-L35242:         mov     bh, byte ptr [g_line_dash_color]
-                mov     bl, byte ptr [g_line_gap_color]
-L3524e:         push    eax
+                je      short dashed_steep
+                ; more columns than rows
+dashed_flat:
+                mov     bh, byte ptr [g_line_dash_length]
+                mov     bl, byte ptr [g_line_gap_length]
+dashed_flat_dash:
+                push    eax
                 push    edi
                 lea     edi, [eax+edi]
                 mov     al, byte ptr [g_line_color]
@@ -4275,30 +5000,37 @@ L3524e:         push    eax
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
-                jl      short L35267
+                jl      short dashed_flat_dash_next
                 add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L35267:         add     edi, dword ptr [g_line_step_minor]
+dashed_flat_dash_next:
+                add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
                 dec     word ptr [g_line_pixels_left]
-                jl      short L3529f
+                jl      short dashed_sloped_done
                 dec     bh
-                jg      short L3524e
-L3527c:         or_r    ecx, ecx
-                jl      short L35288
+                jg      short dashed_flat_dash
+dashed_flat_gap:
+                or_r    ecx, ecx
+                jl      short dashed_flat_gap_next
                 add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L35288:         add     edi, dword ptr [g_line_step_minor]
+dashed_flat_gap_next:
+                add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
                 dec     word ptr [g_line_pixels_left]
-                jl      short L3529f
+                jl      short dashed_sloped_done
                 dec     bl
-                jg      short L3527c
-                jmp     short L35242
-L3529f:         ret
-L352a0:         mov     bh, byte ptr [g_line_dash_color]
-                mov     bl, byte ptr [g_line_gap_color]
-L352ac:         push    eax
+                jg      short dashed_flat_gap
+                jmp     short dashed_flat
+dashed_sloped_done:
+                ret
+                ; more rows than columns
+dashed_steep:
+                mov     bh, byte ptr [g_line_dash_length]
+                mov     bl, byte ptr [g_line_gap_length]
+dashed_steep_dash:
+                push    eax
                 push    edi
                 lea     edi, [eax+edi]
                 mov     al, byte ptr [g_line_color]
@@ -4306,98 +5038,116 @@ L352ac:         push    eax
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
-                jl      short L352c5
+                jl      short dashed_steep_dash_next
                 add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, ebp
-L352c5:         add     eax, dword ptr [g_line_step_major]
+dashed_steep_dash_next:
+                add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, esi
                 dec     word ptr [g_line_pixels_left]
-                jl      short L3529f
+                jl      short dashed_sloped_done
                 dec     bh
-                jg      short L352ac
-L352da:         or_r    ecx, ecx
-                jl      short L352e6
+                jg      short dashed_steep_dash
+dashed_steep_gap:
+                or_r    ecx, ecx
+                jl      short dashed_steep_gap_next
                 add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, ebp
-L352e6:         add     eax, dword ptr [g_line_step_major]
+dashed_steep_gap_next:
+                add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, esi
                 dec     word ptr [g_line_pixels_left]
-                jl      short L3529f
+                jl      short dashed_sloped_done
                 dec     bl
-                jg      short L352da
-                jmp     short L352a0
-L352fd:         inc     ecx
+                jg      short dashed_steep_gap
+                jmp     short dashed_steep
+dashed_vertical:
+                inc     ecx
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 add_r   edi, esi
                 mov     edx, dword ptr [g_screen_width]
                 dec     edx
                 mov     ebp, dword ptr [g_screen_width]
                 mov     al, byte ptr [g_line_color]
-L35319:         mov     bl, byte ptr [g_line_dash_color]
-L3531f:         stosb
+dashed_vertical_dash:
+                mov     bl, byte ptr [g_line_dash_length]
+dashed_vertical_pixel:
+                stosb
                 dec     ecx
-                jle     short L3533a
+                jle     short dashed_vertical_done
                 add_r   edi, edx
                 dec     bl
-                jg      short L3531f
-                mov     bl, byte ptr [g_line_gap_color]
-L3532f:         dec     ecx
-                jle     short L3533a
+                jg      short dashed_vertical_pixel
+                mov     bl, byte ptr [g_line_gap_length]
+dashed_vertical_gap:
+                dec     ecx
+                jle     short dashed_vertical_done
                 add_r   edi, ebp
                 dec     bl
-                jg      short L3532f
-                jmp     short L35319
-L3533a:         jmp     short L3537e
-L3533c:         mov     ecx, dword ptr [esi+8]
+                jg      short dashed_vertical_gap
+                jmp     short dashed_vertical_dash
+dashed_vertical_done:
+                jmp     short dashed_done
+dashed_horizontal:
+                mov     ecx, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi]
                 cmp_r   ebx, ecx
-                jle     short L35347
+                jle     short dashed_ends_sorted
                 xchg    ecx, ebx
-L35347:         mov     edi, dword ptr [esi+4]
+dashed_ends_sorted:
+                mov     edi, dword ptr [esi+4]
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
                 sub_r   ecx, ebx
                 inc     ecx
                 lea     edi, [ebx+edi]
                 mov     ah, byte ptr [g_line_color]
-L3535d:         mov     bl, byte ptr [g_line_dash_color]
-L35363:         mov     byte ptr es:[edi], ah
+dashed_horizontal_dash:
+                mov     bl, byte ptr [g_line_dash_length]
+dashed_horizontal_pixel:
+                mov     byte ptr es:[edi], ah
                 inc     edi
                 dec     ecx
-                jle     short L3537e
+                jle     short dashed_done
                 dec     bl
-                jg      short L35363
-                mov     bl, byte ptr [g_line_gap_color]
-L35374:         inc     edi
+                jg      short dashed_horizontal_pixel
+                mov     bl, byte ptr [g_line_gap_length]
+dashed_horizontal_gap:
+                inc     edi
                 dec     ecx
-                jle     short L3537e
+                jle     short dashed_done
                 dec     bl
-                jg      short L35374
-                jmp     short L3535d
-L3537e:         ret
+                jg      short dashed_horizontal_gap
+                jmp     short dashed_horizontal_dash
+dashed_done:
+                ret
 
 ;; screen_put_star  (DOS VA 0x3537f, 122 bytes)
-screen_put_star:   jmp     short L35381
-L35381:         push    ebp
+;; Draws a cross of five pixels, if it is inside the clip rectangle as a whole. Not called.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] colour of the middle, [ebp+14h] colour of the four others.
+screen_put_star:
+                jmp     short put_star_start
+put_star_start:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    edi
                 mov     bx, word ptr [ebp+8]
                 dec     bx
                 cmp     bx, word ptr [g_line_clip_left]
-                jl      short L353f5
+                jl      short put_star_done
                 inc     bx
                 inc     bx
                 cmp     bx, word ptr [g_line_clip_right]
-                jg      short L353f5
+                jg      short put_star_done
                 dec     bx
                 mov     di, word ptr [ebp+0ch]
                 inc     di
                 cmp     di, word ptr [g_line_clip_bottom]
-                jg      short L353f5
+                jg      short put_star_done
                 dec     di
                 dec     di
                 cmp     di, word ptr [g_line_clip_top]
-                jl      short L353f5
+                jl      short put_star_done
                 mov     al, byte ptr [ebp+14h]
                 movzx   edi, di
                 mov     edi, dword ptr [edi*4+g_screen_row_table]
@@ -4415,26 +5165,30 @@ L35381:         push    ebp
                 add     edi, dword ptr [g_screen_width]
                 dec     ebx
                 mov     byte ptr [ebx+edi], al
-L353f5:         pop     edi
+put_star_done:
+                pop     edi
                 pop     ebx
                 pop     ebp
                 ret
                 db      0,0,0
 
 ;; mouse_init  (DOS VA 0x353fc, 148 bytes)
-mouse_init:     push    ebx
+;; Resets the mouse driver, installs mouse_callback and sets range, speed and position. Positions are times 8 for a finer movement. -1 = no mouse.
+mouse_init:
+                push    ebx
                 xor_r   eax, eax
                 int     33h
                 or_r    eax, eax
-                jne     short L3540f
+                jne     short mouse_init_found
                 movzx   eax, ax
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
-L3540f:         push    es
+mouse_init_found:
+                push    es
                 mov     ax, cs
-                db      66h,8eh,0c0h   ; mov es, ax
-                mov     ax, 0ch
+                db      66h,8eh,0c0h ; mov es, ax
+                mov     ax, INT33_SET_CALLBACK
                 mov     cx, 1fh
                 mov     edx, offset mouse_callback
                 int     33h
@@ -4451,7 +5205,7 @@ L3540f:         push    es
                 push    0
                 call    mouse_set_range_y
                 add     esp, 8
-                mov     ax, 0fh
+                mov     ax, INT33_SET_SPEED
                 mov     cx, 8
                 shr     cx, 3
                 mov     dx, 8
@@ -4465,28 +5219,35 @@ L3540f:         push    es
                 push    eax
                 call    mouse_set_position
                 add     esp, 8
-                mov     ax, 24h
+                mov     ax, INT33_GET_TYPE
                 int     33h
                 or_r8   cl, cl
-                je      short L3548c
+                je      short mouse_init_done
                 mov     eax, 1
                 shl     eax, cl
-                mov     dword ptr [g_mouse_present], eax
-L3548c:         pop     ebx
+                mov     dword ptr [g_mouse_irq_mask], eax
+                ; g_mouse_present = 1 shifted by the mouse's IRQ number
+mouse_init_done:
+                pop     ebx
                 xor_r   eax, eax
                 ret
 
 ;; mouse_reset  (DOS VA 0x35490, 8 bytes)
-mouse_reset: push    ebx
+;; Resets the driver, which removes the callback.
+mouse_reset:
+                push    ebx
                 xor_r16 ax, ax
                 int     33h
                 pop     ebx
                 ret
 
 ;; mouse_set_range_x  (DOS VA 0x35498, 27 bytes)
-mouse_set_range_x: push    ebp
+;; Limits the mouse to these columns.
+;;   Arguments: [ebp+8] left, [ebp+0ch] right.
+mouse_set_range_x:
+                push    ebp
                 mov_r   ebp, esp
-                mov     ax, 7
+                mov     ax, INT33_RANGE_X
                 mov     cx, word ptr [ebp+8]
                 shl     cx, 3
                 mov     dx, word ptr [ebp+0ch]
@@ -4496,9 +5257,12 @@ mouse_set_range_x: push    ebp
                 ret
 
 ;; mouse_set_range_y  (DOS VA 0x354b3, 27 bytes)
-mouse_set_range_y: push    ebp
+;; Limits the mouse to these rows.
+;;   Arguments: [ebp+8] top, [ebp+0ch] bottom.
+mouse_set_range_y:
+                push    ebp
                 mov_r   ebp, esp
-                mov     ax, 8
+                mov     ax, INT33_RANGE_Y
                 mov     cx, word ptr [ebp+8]
                 shl     cx, 3
                 mov     dx, word ptr [ebp+0ch]
@@ -4508,7 +5272,10 @@ mouse_set_range_y: push    ebp
                 ret
 
 ;; mouse_set_position  (DOS VA 0x354ce, 53 bytes)
-mouse_set_position: push    ebp
+;; Moves the mouse.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y.
+mouse_set_position:
+                push    ebp
                 mov_r   ebp, esp
                 call    mouse_hide
                 xor_r   ecx, ecx
@@ -4517,7 +5284,7 @@ mouse_set_position: push    ebp
                 xor_r   edx, edx
                 mov     dx, word ptr [ebp+0ch]
                 mov     dword ptr [g_mouse_y], edx
-                mov     ax, 4
+                mov     ax, INT33_SET_POSITION
                 shl     cx, 3
                 shl     dx, 3
                 int     33h
@@ -4526,7 +5293,9 @@ mouse_set_position: push    ebp
                 ret
 
 ;; mouse_swap_buttons  (DOS VA 0x35503, 79 bytes)
-mouse_swap_buttons:   mov     ax, 900h
+;; Swaps the buttons for left-handed players, those held down included. Not called.
+mouse_swap_buttons:
+                mov     ax, INT31_DISABLE_INTERRUPTS
                 int     31h
                 push    eax
                 mov     eax, dword ptr [g_mouse_left_button]
@@ -4550,22 +5319,26 @@ mouse_swap_buttons:   mov     ax, 900h
                 ret
 
 ;; mouse_press_info  (DOS VA 0x35552, 220 bytes)
-mouse_press_info: push    ebp
+;; Tells where and when a button was last pressed, and returns how often since the last call.
+;;   buttons: bit 0 left, bit 1 right; with both bits set the counts are added.
+;;   Arguments: [ebp+8] buttons, [ebp+0ch] out_x, [ebp+10h] out_y, [ebp+14h] out_time.
+mouse_press_info:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ax, word ptr [ebp+8]
                 and     ax, 3
                 test    ax, 1
-                je      L355ee
+                je      press_info_right
                 test    ax, 2
-                je      short L355b5
-                mov     ax, 5
+                je      short press_info_left
+                mov     ax, INT33_PRESS_INFO
                 mov     bx, word ptr [g_mouse_last_pressed]
                 xor     bx, 1
                 int     33h
                 mov_r16 ax, bx
                 push    eax
-                mov     ax, 5
+                mov     ax, INT33_PRESS_INFO
                 mov     bx, word ptr [g_mouse_last_pressed]
                 int     33h
                 pop     eax
@@ -4579,8 +5352,9 @@ mouse_press_info: push    ebp
                 mov     ebx, dword ptr [ebp+14h]
                 mov     edx, dword ptr [g_mouse_press_time]
                 mov     dword ptr [ebx], edx
-                jmp     short L3562b
-L355b5:         mov     ax, 5
+                jmp     short press_info_done
+press_info_left:
+                mov     ax, INT33_PRESS_INFO
                 mov     ebx, dword ptr [g_mouse_left_button]
                 dec     bx
                 int     33h
@@ -4595,10 +5369,11 @@ L355b5:         mov     ax, 5
                 mov     edx, dword ptr [ebx*4+g_mouse_press_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
-                jmp     short L3562b
-L355ee:         test    ax, 2
-                je      short L3562b
-                mov     ax, 5
+                jmp     short press_info_done
+press_info_right:
+                test    ax, 2
+                je      short press_info_done
+                mov     ax, INT33_PRESS_INFO
                 mov     ebx, dword ptr [g_mouse_right_button]
                 dec     bx
                 int     33h
@@ -4613,26 +5388,30 @@ L355ee:         test    ax, 2
                 mov     edx, dword ptr [ebx*4+g_mouse_press_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
-L3562b:         pop     ebx
+press_info_done:
+                pop     ebx
                 pop     ebp
                 ret
 
 ;; mouse_release_info  (DOS VA 0x3562e, 216 bytes)
-mouse_release_info: push    ebp
+;; mouse_press_info for releases.
+;;   Arguments: [ebp+8] buttons, [ebp+0ch] out_x, [ebp+10h] out_y, [ebp+14h] out_time.
+mouse_release_info:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ax, word ptr [ebp+8]
                 test    ax, 1
-                je      L356c6
+                je      release_info_right
                 test    ax, 2
-                je      short L3568d
-                mov     ax, 6
+                je      short release_info_left
+                mov     ax, INT33_RELEASE_INFO
                 mov     bx, word ptr [g_mouse_last_released]
                 xor     bx, 1
                 int     33h
                 mov_r16 ax, bx
                 push    eax
-                mov     ax, 6
+                mov     ax, INT33_RELEASE_INFO
                 mov     bx, word ptr [g_mouse_last_released]
                 int     33h
                 pop     eax
@@ -4646,8 +5425,9 @@ mouse_release_info: push    ebp
                 mov     ebx, dword ptr [ebp+14h]
                 mov     edx, dword ptr [g_mouse_release_time]
                 mov     dword ptr [ebx], edx
-                jmp     short L35703
-L3568d:         mov     ax, 6
+                jmp     short release_info_done
+release_info_left:
+                mov     ax, INT33_RELEASE_INFO
                 mov     ebx, dword ptr [g_mouse_left_button]
                 dec     bx
                 int     33h
@@ -4662,10 +5442,11 @@ L3568d:         mov     ax, 6
                 mov     edx, dword ptr [ebx*4+g_mouse_release_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
-                jmp     short L35703
-L356c6:         test    ax, 2
-                je      short L35703
-                mov     ax, 6
+                jmp     short release_info_done
+release_info_right:
+                test    ax, 2
+                je      short release_info_done
+                mov     ax, INT33_RELEASE_INFO
                 mov     ebx, dword ptr [g_mouse_right_button]
                 dec     bx
                 int     33h
@@ -4680,37 +5461,50 @@ L356c6:         test    ax, 2
                 mov     edx, dword ptr [ebx*4+g_mouse_release_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
-L35703:         pop     ebx
+release_info_done:
+                pop     ebx
                 pop     ebp
                 ret
 
 ;; mouse_show  (DOS VA 0x35706, 45 bytes)
-mouse_show:     cmp     dword ptr [g_mouse_hide_count], 0
-                je      short L35732
+;; Shows the cursor, however often it was hidden.
+mouse_show:
+                cmp     dword ptr [g_mouse_hide_count], 0
+                je      short mouse_show_done
                 mov     dword ptr [g_display_busy], 1
                 call    cursor_draw
                 mov     dword ptr [g_display_busy], 0
                 mov     dword ptr [g_mouse_hide_count], 0
-L35732:         ret
+mouse_show_done:
+                ret
 
 ;; mouse_hide  (DOS VA 0x35733, 41 bytes)
-mouse_hide:     cmp     dword ptr [g_mouse_hide_count], 0
-                jne     short L35755
+;; Hides the cursor.
+mouse_hide:
+                cmp     dword ptr [g_mouse_hide_count], 0
+                jne     short mouse_hide_count
                 mov     dword ptr [g_display_busy], 1
                 call    cursor_erase
                 mov     dword ptr [g_display_busy], 0
-L35755:         inc     dword ptr [g_mouse_hide_count]
+mouse_hide_count:
+                inc     dword ptr [g_mouse_hide_count]
                 ret
 
 ;; mouse_is_visible  (DOS VA 0x3575c, 16 bytes)
-mouse_is_visible: mov     eax, 1
+;; Returns whether the cursor is shown.
+mouse_is_visible:
+                mov     eax, 1
                 mov     ecx, dword ptr [g_mouse_hide_count]
-                jecxz   short L3576b
+                jecxz   short is_visible_done
                 xor_r   eax, eax
-L3576b:         ret
+is_visible_done:
+                ret
 
 ;; interrupt_hook  (DOS VA 0x3576c, 54 bytes)
-interrupt_hook: push    es
+;; Installs an interrupt handler for protected and real mode.
+;;   In: AL = interrupt, CX:EBX = handler. Out: CX:EBX = the old handler, EDX = the old real mode vector.
+interrupt_hook:
+                push    es
                 push    esi
                 push    edi
                 push    eax
@@ -4720,7 +5514,7 @@ interrupt_hook: push    es
                 int     21h
                 mov_r   esi, ebx
                 mov_r8  bl, al
-                mov     ax, 200h
+                mov     ax, INT31_GET_REAL_VECTOR
                 int     31h
                 mov_r16 di, cx
                 shl     edi, 10h
@@ -4729,7 +5523,7 @@ interrupt_hook: push    es
                 pop     ebx
                 pop     eax
                 push    ds
-                db      66h,8eh,0d9h   ; mov ds, cx
+                db      66h,8eh,0d9h ; mov ds, cx
                 mov     ah, 25h
                 mov_r   edx, ebx
                 int     21h
@@ -4743,49 +5537,55 @@ interrupt_hook: push    es
                 ret
 
 ;; interrupt_restore  (DOS VA 0x357a2, 12 bytes)
-interrupt_restore: push    ds
+;; Puts back what interrupt_hook returned.
+interrupt_restore:
+                push    ds
                 xchg    edx, ebx
-                db      66h,8eh,0d9h   ; mov ds, cx
+                db      66h,8eh,0d9h ; mov ds, cx
                 mov     ah, 25h
                 int     21h
                 pop     ds
                 ret
 
 ;; timer_install  (DOS VA 0x357ae, 176 bytes)
-timer_install: push    es
+;; Hooks the timer interrupt. A writable alias of the code segment is needed to store DS where the handler finds it. Returns 0, or -1.
+timer_install:
+                push    es
                 push    ebx
                 call    dpmi_disable_interrupts
                 push    eax
                 mov     eax, dword ptr [g_timer_installed]
                 or_r    eax, eax
-                jne     L35855
+                jne     timer_install_done
                 push    ebx
-                mov     ax, 0ah
+                mov     ax, INT31_CODE_ALIAS
                 mov     bx, cs
                 int     31h
                 pop     ebx
-                jae     short L357d7
+                jae     short timer_install_have_alias
                 mov     eax, 0ffffffffh
-                jmp     short L35855
-L357d7:         db      66h,8eh,0c0h   ; mov es, ax
-                mov     word ptr es:[L35932], ds
+                jmp     short timer_install_done
+timer_install_have_alias:
+                db      66h,8eh,0c0h ; mov es, ax
+                mov     word ptr es:[g_timer_data_selector], ds
                 push    ebx
                 mov_r16 bx, ax
                 mov     ax, 1
                 int     31h
                 pop     ebx
-                jae     short L357f6
+                jae     short timer_install_hook
                 mov     eax, 0ffffffffh
-                jmp     short L35855
-L357f6:         xor_r   eax, eax
+                jmp     short timer_install_done
+timer_install_hook:
+                xor_r   eax, eax
                 mov     dword ptr [g_timer_callback], eax
                 mov     al, 10h
                 mov     dword ptr [g_timer_rate], eax
-                db      68h,4dh,0,0,0   ; push 0x4d
+                db      68h,4dh,0,0,0 ; push 0x4d
                 push    offset timer_interrupt
                 call    lock_code_region
                 add     esp, 8
-                db      68h,20h,0,0,0   ; push 0x20
+                db      68h,20h,0,0,0 ; push 0x20
                 push    offset g_timer_installed
                 call    lock_data_region
                 add     esp, 8
@@ -4799,17 +5599,20 @@ L357f6:         xor_r   eax, eax
                 xor_r   eax, eax
                 not     eax
                 mov     dword ptr [g_timer_installed], eax
-L35855:         pop     eax
+timer_install_done:
+                pop     eax
                 call    dpmi_restore_interrupts
                 pop     ebx
                 pop     es
                 ret
 
 ;; timer_remove  (DOS VA 0x3585e, 83 bytes)
-timer_remove: push    ebx
+;; Removes the timer handler and unlocks its memory.
+timer_remove:
+                push    ebx
                 mov     eax, dword ptr [g_timer_installed]
                 or_r    eax, eax
-                je      short L358af
+                je      short timer_remove_done
                 xor_r   eax, eax
                 mov     dword ptr [g_timer_installed], eax
                 mov     ax, 8
@@ -4817,19 +5620,23 @@ timer_remove: push    ebx
                 mov     cx, word ptr [g_timer_old_vector_selector]
                 mov     edx, dword ptr [g_timer_old_real_vector]
                 call    interrupt_restore
-                db      68h,20h,0,0,0   ; push 0x20
+                db      68h,20h,0,0,0 ; push 0x20
                 push    offset g_timer_installed
                 call    unlock_data_region
                 add     esp, 8
-                db      68h,4dh,0,0,0   ; push 0x4d
+                db      68h,4dh,0,0,0 ; push 0x4d
                 push    offset timer_interrupt
                 call    unlock_code_region
                 add     esp, 8
-L358af:         pop     ebx
+timer_remove_done:
+                pop     ebx
                 ret
 
 ;; timer_set_callback  (DOS VA 0x358b1, 13 bytes)
-timer_set_callback: push    ebp
+;; Sets the function that is called at every timer tick; 0 = none.
+;;   Arguments: [ebp+8] tick.
+timer_set_callback:
+                push    ebp
                 mov_r   ebp, esp
                 mov     eax, dword ptr [ebp+8]
                 mov     dword ptr [g_timer_callback], eax
@@ -4837,196 +5644,262 @@ timer_set_callback: push    ebp
                 ret
 
 ;; timer_set_rate  (DOS VA 0x358be, 41 bytes)
-timer_set_rate: push    ebp
+;; Sets the timer chip's divisor (1193182 / divisor ticks a second).
+;;   Arguments: [ebp+8] divisor.
+timer_set_rate:
+                push    ebp
                 mov_r   ebp, esp
                 push    eax
                 mov     eax, dword ptr [g_game_clock]
                 add     eax, 0fh
-                db      66h,83h,0e0h,0f0h   ; and ax, 0xfff0
+                db      66h,83h,0e0h,0f0h ; and ax, 0xfff0
                 mov     dword ptr [g_game_clock], eax
                 mov     edx, dword ptr [ebp+8]
                 cli
                 mov     al, 36h
-                out     43h, al
+                out     PORT_TIMER_CONTROL, al
                 mov_r8  al, dl
-                out     40h, al
+                out     PORT_TIMER_0, al
                 mov_r8  al, dh
-                out     40h, al
+                out     PORT_TIMER_0, al
                 sti
                 pop     eax
                 pop     ebp
                 ret
 
 ;; timer_interrupt  (DOS VA 0x358e7, 75 bytes)
-timer_interrupt: pushad
+;; The timer handler: moves the game clock on, calls the callback, and passes every fourth tick on to DOS.
+timer_interrupt:
+                pushad
                 push    ds
-                mov     ds, word ptr cs:[L35932]
+                mov     ds, word ptr cs:[g_timer_data_selector]
                 add     dword ptr [g_game_clock], 4
                 inc     dword ptr [g_timer_bios_divider]
                 and     dword ptr [g_timer_bios_divider], 3
-                jne     short L35910
+                jne     short timer_interrupt_end_of_interrupt
                 pushfd
-                db      0ffh,1dh   ; call ptr [0x159564]
+                db      0ffh,1dh ; call ptr [0x159564]
                 dd      g_timer_old_vector
-                jmp     short L35914
-L35910:         mov     al, 20h
-                out     20h, al
-L35914:         mov     eax, dword ptr [g_timer_callback]
+                jmp     short timer_interrupt_callback
+timer_interrupt_end_of_interrupt:
+                mov     al, END_OF_INTERRUPT
+                out     PORT_PIC, al
+timer_interrupt_callback:
+                mov     eax, dword ptr [g_timer_callback]
                 or_r    eax, eax
-                je      short L3592f
+                je      short timer_interrupt_done
                 sti
                 push    es
-                mov     es, word ptr cs:[L35932]
+                mov     es, word ptr cs:[g_timer_data_selector]
                 call    dword ptr [g_timer_callback]
                 pop     es
                 cli
-L3592f:         pop     ds
+timer_interrupt_done:
+                pop     ds
                 popad
                 iretd
-L35932:         db      0,0
+                ; DS for the two interrupt handlers, stored by timer_install
+g_timer_data_selector:
+                db      0,0
 
 ;; lock_code_region  (DOS VA 0x35934, 69 bytes)
-lock_code_region: push    ebp
+;; Keeps a piece of code in memory (DPMI function 600h): interrupt handlers must not be paged out. Returns 0, or -1.
+;;   Arguments: [ebp+8] start, [ebp+0ch] bytes.
+lock_code_region:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 mov     bx, cs
                 int     31h
-                jae     short L3594c
+                jae     short lock_code_have_base
                 mov     eax, 0ffffffffh
-                jmp     short L35974
-L3594c:         mov_r16 bx, cx
+                jmp     short lock_code_done
+lock_code_have_base:
+                mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     ax, 600h
+                mov     ax, INT31_LOCK
                 add     cx, word ptr [ebp+8]
                 adc     bx, word ptr [ebp+0ah]
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 int     31h
                 mov     eax, 0
-                jae     short L35974
+                jae     short lock_code_done
                 mov     eax, 0ffffffffh
-L35974:         pop     edi
+lock_code_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; unlock_code_region  (DOS VA 0x35979, 69 bytes)
-unlock_code_region: push    ebp
+;; Undoes lock_code_region.
+;;   Arguments: [ebp+8] start, [ebp+0ch] bytes.
+unlock_code_region:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 mov     bx, cs
                 int     31h
-                jae     short L35991
+                jae     short unlock_code_have_base
                 mov     eax, 0ffffffffh
-                jmp     short L359b9
-L35991:         mov_r16 bx, cx
+                jmp     short unlock_code_done
+unlock_code_have_base:
+                mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     ax, 601h
+                mov     ax, INT31_UNLOCK
                 add     cx, word ptr [ebp+8]
                 adc     bx, word ptr [ebp+0ah]
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 int     31h
                 mov     eax, 0
-                jae     short L359b9
+                jae     short unlock_code_done
                 mov     eax, 0ffffffffh
-L359b9:         pop     edi
+unlock_code_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; lock_data_region  (DOS VA 0x359be, 69 bytes)
-lock_data_region:   push    ebp
+;; Keeps a piece of data in memory. Returns 0, or -1.
+;;   Arguments: [ebp+8] start, [ebp+0ch] bytes.
+lock_data_region:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 mov     bx, ds
                 int     31h
-                jae     short L359d6
+                jae     short lock_data_have_base
                 mov     eax, 0ffffffffh
-                jmp     short L359fe
-L359d6:         mov_r16 bx, cx
+                jmp     short lock_data_done
+lock_data_have_base:
+                mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     ax, 600h
+                mov     ax, INT31_LOCK
                 add     cx, word ptr [ebp+8]
                 adc     bx, word ptr [ebp+0ah]
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 int     31h
                 mov     eax, 0
-                jae     short L359fe
+                jae     short lock_data_done
                 mov     eax, 0ffffffffh
-L359fe:         pop     edi
+lock_data_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; unlock_data_region  (DOS VA 0x35a03, 69 bytes)
-unlock_data_region: push    ebp
+;; Undoes lock_data_region.
+;;   Arguments: [ebp+8] start, [ebp+0ch] bytes.
+unlock_data_region:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 push    edi
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 mov     bx, ds
                 int     31h
-                jae     short L35a1b
+                jae     short unlock_data_have_base
                 mov     eax, 0ffffffffh
-                jmp     short L35a43
-L35a1b:         mov_r16 bx, cx
+                jmp     short unlock_data_done
+unlock_data_have_base:
+                mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     ax, 601h
+                mov     ax, INT31_UNLOCK
                 add     cx, word ptr [ebp+8]
                 adc     bx, word ptr [ebp+0ah]
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 int     31h
                 mov     eax, 0
-                jae     short L35a43
+                jae     short unlock_data_done
                 mov     eax, 0ffffffffh
-L35a43:         pop     edi
+unlock_data_done:
+                pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
 ;; dpmi_disable_interrupts  (DOS VA 0x35a48, 7 bytes)
-dpmi_disable_interrupts: mov     ax, 900h
+;; Disables interrupts; AX = the call that restores the old state.
+dpmi_disable_interrupts:
+                mov     ax, INT31_DISABLE_INTERRUPTS
                 int     31h
                 ret
 
 ;; dpmi_restore_interrupts  (DOS VA 0x35a4f, 233 bytes)
-dpmi_restore_interrupts: int     31h
+;; Runs the call that dpmi_disable_interrupts returned.
+dpmi_restore_interrupts:
+                int     31h
                 ret
-L35a52:         db      0ffh,0ffh,0ffh,0ffh,2,4,6,8,0ffh,0ffh,0ffh,0ffh,2,4,6,8
-L35a62:         db      7,0,8,0,9,0,0ah,0,0bh,0,0ch,0,0dh,0,0eh,0
-                db      10h,0,11h,0,13h,0,15h,0,17h,0,19h,0,1ch,0,1fh,0
-                db      22h,0,25h,0,29h,0,2dh,0,32h,0,37h,0,3ch,0,42h,0
-                db      49h,0,50h,0,58h,0,61h,0,6bh,0,76h,0,82h,0,8fh,0
-                db      9dh,0,0adh,0,0beh,0,0d1h,0,0e6h,0,0fdh,0,17h,1,33h,1
-                db      51h,1,73h,1,98h,1,0c1h,1,0eeh,1,20h,2,56h,2,92h,2
-                db      0d4h,2,1ch,3,6ch,3,0c3h,3,24h,4,8eh,4,2,5,83h,5
-                db      10h,6,0abh,6,56h,7,12h,8,0e0h,8,0c3h,9,0bdh,0ah,0d0h,0bh
-                db      0ffh,0ch,4ch,0eh,0bah,0fh,4ch,11h,7,13h,0eeh,14h,6,17h,54h,19h
-                db      0dch,1bh,0a5h,1eh,0b6h,21h,15h,25h,0cah,28h,0dfh,2ch,5bh,31h,4bh,36h
-                db      0b9h,3bh,0b2h,41h,44h,48h,7eh,4fh,71h,57h,2fh,60h,0ceh,69h,62h,74h
-                db      0ffh,7fh,53h,33h,0dbh,0b8h,0,15h,0,0,0cdh,2fh,8bh,0c1h,5bh,0c3h
-                db      55h,51h,8bh,0ech,53h,0b8h,10h,15h,0,0,8bh,4dh,0ch,8bh,5dh,10h
-                db      0cdh,2fh,5bh,59h,5dh,0c3h
+                ; IMA ADPCM: change of the step index for each 4-bit code
+adpcm_index_change:
+                db      -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8
+                ; IMA ADPCM: the 89 step sizes, words
+adpcm_step_sizes:
+                dw      7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21
+                dw      23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66
+                dw      73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209
+                dw      230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658
+                dw      724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066
+                dw      2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484
+                dw      7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350
+                dw      22385, 24623, 27086, 29794, 32767
+
+;; cd_first_drive  (DOS VA 0x35b14, 14 bytes)
+;; Returns the first CD-ROM drive (0 = A:); 0 if there is none (MSCDEX function 1500h). Not called.
+cd_first_drive:
+                push ebx
+                xor_r ebx, ebx
+                mov eax, 1500h
+                int 2fh
+                mov_r eax, ecx
+                pop ebx
+                ret
+
+;; cd_driver_request  (DOS VA 0x35b22, 22 bytes)
+;; Sends a device driver request to a CD-ROM drive (MSCDEX function 1510h). Not called.
+;; Arguments: [ebp+0ch] drive, [ebp+10h] request.
+cd_driver_request:
+                push ebp
+                push ecx
+                mov_r ebp, esp
+                push ebx
+                mov eax, 1510h
+                mov ecx, dword ptr [ebp+0ch]
+                mov ebx, dword ptr [ebp+10h]
+                int 2fh
+                pop ebx
+                pop ecx
+                pop ebp
+                ret
 
 ;; adpcm_decode_mono  (DOS VA 0x35b38, 733 bytes)
-adpcm_decode_mono: push    ebp
+;; Decodes IMA ADPCM, one channel, to 16 or 8 bit samples.
+;;   state: +0 last sample, +4 byte with a waiting code, +8 step size, +0ah step index, +0ch bits a sample, +0eh "a code is waiting".
+;;   C compiler output (GCC 2 style), turned into MASM form: pushes EDI, ESI, EBX, "test al,al" after "sete", signed division with "shr 31".
+;;   Registers: ECX = sample, BX = step index, DL = code. Locals: [ebp-8] step size, [ebp-0ch] samples done.
+;;   Arguments: [ebp+8] from, [ebp+0ch] to, [ebp+10h] bytes, [ebp+14h] state.
+adpcm_decode_mono:
+                push    ebp
                 mov_r   ebp, esp
                 sub     esp, 0ch
                 push    edi
@@ -5045,11 +5918,13 @@ adpcm_decode_mono: push    ebp
                 sar     eax, 1
                 mov     dword ptr [ebp+10h], eax
                 cmp     word ptr [edx+0ch], 10h
-                jne     L35cf2
+                jne     mono_w8
                 mov     dword ptr [ebp-0ch], 0
                 cmp     dword ptr [ebp-0ch], eax
-                jge     L35dfd
-L35b80:         mov     edx, dword ptr [ebp+8]
+                jge     mono_done
+                ; difference = (2 * code + 1) * step / 8
+mono_w16_loop:
+                mov     edx, dword ptr [ebp+8]
                 mov     dl, byte ptr [edx]
                 and     dl, 0fh
                 mov_r8  al, dl
@@ -5059,26 +5934,29 @@ L35b80:         mov     edx, dword ptr [ebp+8]
                 imul    eax, dword ptr [ebp-8]
                 sar     eax, 3
                 test    dl, 8
-                je      short L35b9e
+                je      short mono_w16_low_add
                 neg     eax
-L35b9e:         add_r   ecx, eax
+mono_w16_low_add:
+                add_r   ecx, eax
                 cmp     ecx, 0ffff8000h
-                jl      L35c70
+                jl      mono_w16_low_min
                 cmp     ecx, 7fffh
-                jg      L35c7a
-L35bb8:         mov     word ptr [esi], cx
+                jg      mono_w16_low_max
+mono_w16_low_store:
+                mov     word ptr [esi], cx
                 add     esi, 2
                 movsx   eax, dl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add_r16 bx, ax
                 mov_r   eax, ebx
                 shr     ax, 0fh
                 test    al, al
-                jne     L35c84
-                cmp     bx, 58h
-                jg      L35c8b
-L35be5:         movsx   eax, bx
-                movsx   eax, word ptr cs:[eax*2+L35a62]
+                jne     mono_w16_low_index_min
+                cmp     bx, ADPCM_LAST_STEP
+                jg      mono_w16_low_index_max
+mono_w16_high:
+                movsx   eax, bx
+                movsx   eax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     dword ptr [ebp-8], eax
                 mov     edx, dword ptr [ebp+8]
                 mov     dl, byte ptr [edx]
@@ -5091,68 +5969,89 @@ L35be5:         movsx   eax, bx
                 imul    eax, dword ptr [ebp-8]
                 sar     eax, 3
                 test    dl, 8
-                je      short L35c15
+                je      short mono_w16_high_add
                 neg     eax
-L35c15:         add_r   ecx, eax
+mono_w16_high_add:
+                add_r   ecx, eax
                 cmp     ecx, 0ffff8000h
-                jl      short L35c95
+                jl      short mono_w16_high_min
                 cmp     ecx, 7fffh
-                jg      short L35c9c
-L35c27:         mov     word ptr [esi], cx
+                jg      short mono_w16_high_max
+mono_w16_high_store:
+                mov     word ptr [esi], cx
                 add     esi, 2
                 movsx   eax, dl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add_r16 bx, ax
                 mov_r   eax, ebx
                 shr     ax, 0fh
                 test    al, al
-                jne     short L35ca3
-                cmp     bx, 58h
-                jg      short L35ca7
-L35c4c:         movsx   eax, bx
-                movsx   eax, word ptr cs:[eax*2+L35a62]
+                jne     short mono_w16_high_index_min
+                cmp     bx, ADPCM_LAST_STEP
+                jg      short mono_w16_high_index_max
+mono_w16_next:
+                movsx   eax, bx
+                movsx   eax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     dword ptr [ebp-8], eax
                 add     dword ptr [ebp-0ch], 2
                 mov     edi, dword ptr [ebp+10h]
                 cmp     dword ptr [ebp-0ch], edi
-                jl      L35b80
-                jmp     L35dfd
-L35c70:         mov     ecx, 0ffff8000h
-                jmp     L35bb8
-L35c7a:         mov     ecx, 7fffh
-                jmp     L35bb8
-L35c84:         xor_r   ebx, ebx
-                jmp     L35be5
-L35c8b:         mov     ebx, 58h
-                jmp     L35be5
-L35c95:         mov     ecx, 0ffff8000h
-                jmp     short L35c27
-L35c9c:         mov     ecx, 7fffh
-                jmp     short L35c27
-L35ca3:         xor_r   ebx, ebx
-                jmp     short L35c4c
-L35ca7:         mov     ebx, 58h
-                jmp     short L35c4c
-L35cae:         mov     ecx, 0ffff8000h
-                jmp     short L35d32
-L35cb5:         mov     ecx, 7fffh
-                jmp     short L35d32
-L35cbc:         xor_r   ebx, ebx
-                jmp     L35d63
-L35cc3:         mov     ebx, 58h
-                jmp     L35d63
-L35ccd:         mov     ecx, 0ffff8000h
-                jmp     L35dad
-L35cd7:         mov     ecx, 7fffh
-                jmp     L35dad
-L35ce1:         xor_r   ebx, ebx
-                jmp     L35dde
-L35ce8:         mov     ebx, 58h
-                jmp     L35dde
-L35cf2:         mov     dword ptr [ebp-0ch], 0
+                jl      mono_w16_loop
+                jmp     mono_done
+mono_w16_low_min:
+                mov     ecx, 0ffff8000h
+                jmp     mono_w16_low_store
+mono_w16_low_max:
+                mov     ecx, 7fffh
+                jmp     mono_w16_low_store
+mono_w16_low_index_min:
+                xor_r   ebx, ebx
+                jmp     mono_w16_high
+mono_w16_low_index_max:
+                mov     ebx, ADPCM_LAST_STEP
+                jmp     mono_w16_high
+mono_w16_high_min:
+                mov     ecx, 0ffff8000h
+                jmp     short mono_w16_high_store
+mono_w16_high_max:
+                mov     ecx, 7fffh
+                jmp     short mono_w16_high_store
+mono_w16_high_index_min:
+                xor_r   ebx, ebx
+                jmp     short mono_w16_next
+mono_w16_high_index_max:
+                mov     ebx, ADPCM_LAST_STEP
+                jmp     short mono_w16_next
+mono_w8_low_min:
+                mov     ecx, 0ffff8000h
+                jmp     short mono_w8_low_store
+mono_w8_low_max:
+                mov     ecx, 7fffh
+                jmp     short mono_w8_low_store
+mono_w8_low_index_min:
+                xor_r   ebx, ebx
+                jmp     mono_w8_high
+mono_w8_low_index_max:
+                mov     ebx, ADPCM_LAST_STEP
+                jmp     mono_w8_high
+mono_w8_high_min:
+                mov     ecx, 0ffff8000h
+                jmp     mono_w8_high_store
+mono_w8_high_max:
+                mov     ecx, 7fffh
+                jmp     mono_w8_high_store
+mono_w8_high_index_min:
+                xor_r   ebx, ebx
+                jmp     mono_w8_next
+mono_w8_high_index_max:
+                mov     ebx, ADPCM_LAST_STEP
+                jmp     mono_w8_next
+mono_w8:
+                mov     dword ptr [ebp-0ch], 0
                 cmp     dword ptr [ebp-0ch], eax
-                jge     L35dfd
-L35d02:         mov     edx, dword ptr [ebp+8]
+                jge     mono_done
+mono_w8_loop:
+                mov     edx, dword ptr [ebp+8]
                 mov     dl, byte ptr [edx]
                 and     dl, 0fh
                 mov_r8  al, dl
@@ -5162,28 +6061,32 @@ L35d02:         mov     edx, dword ptr [ebp+8]
                 imul    eax, dword ptr [ebp-8]
                 sar     eax, 3
                 test    dl, 8
-                je      short L35d20
+                je      short mono_w8_low_add
                 neg     eax
-L35d20:         add_r   ecx, eax
+mono_w8_low_add:
+                add_r   ecx, eax
                 cmp     ecx, 0ffff8000h
-                jl      short L35cae
+                jl      short mono_w8_low_min
                 cmp     ecx, 7fffh
-                jg      short L35cb5
-L35d32:         mov_r   eax, ecx
+                jg      short mono_w8_low_max
+                ; 8 bit samples are unsigned: the upper byte of sample + 8000h
+mono_w8_low_store:
+                mov_r   eax, ecx
                 add     eax, 8000h
                 mov     byte ptr [esi], ah
                 inc     esi
                 movsx   eax, dl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add_r16 bx, ax
                 mov_r   eax, ebx
                 shr     ax, 0fh
                 test    al, al
-                jne     L35cbc
-                cmp     bx, 58h
-                jg      L35cc3
-L35d63:         movsx   eax, bx
-                movsx   eax, word ptr cs:[eax*2+L35a62]
+                jne     mono_w8_low_index_min
+                cmp     bx, ADPCM_LAST_STEP
+                jg      mono_w8_low_index_max
+mono_w8_high:
+                movsx   eax, bx
+                movsx   eax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     dword ptr [ebp-8], eax
                 mov     edx, dword ptr [ebp+8]
                 mov     dl, byte ptr [edx]
@@ -5196,34 +6099,38 @@ L35d63:         movsx   eax, bx
                 imul    eax, dword ptr [ebp-8]
                 sar     eax, 3
                 test    dl, 8
-                je      short L35d93
+                je      short mono_w8_high_add
                 neg     eax
-L35d93:         add_r   ecx, eax
+mono_w8_high_add:
+                add_r   ecx, eax
                 cmp     ecx, 0ffff8000h
-                jl      L35ccd
+                jl      mono_w8_high_min
                 cmp     ecx, 7fffh
-                jg      L35cd7
-L35dad:         mov_r   eax, ecx
+                jg      mono_w8_high_max
+mono_w8_high_store:
+                mov_r   eax, ecx
                 add     eax, 8000h
                 mov     byte ptr [esi], ah
                 inc     esi
                 movsx   eax, dl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add_r16 bx, ax
                 mov_r   eax, ebx
                 shr     ax, 0fh
                 test    al, al
-                jne     L35ce1
-                cmp     bx, 58h
-                jg      L35ce8
-L35dde:         movsx   eax, bx
-                movsx   eax, word ptr cs:[eax*2+L35a62]
+                jne     mono_w8_high_index_min
+                cmp     bx, ADPCM_LAST_STEP
+                jg      mono_w8_high_index_max
+mono_w8_next:
+                movsx   eax, bx
+                movsx   eax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     dword ptr [ebp-8], eax
                 add     dword ptr [ebp-0ch], 2
                 mov     edi, dword ptr [ebp+10h]
                 cmp     dword ptr [ebp-0ch], edi
-                jl      L35d02
-L35dfd:         mov     di, word ptr [ebp-8]
+                jl      mono_w8_loop
+mono_done:
+                mov     di, word ptr [ebp-8]
                 mov     edx, dword ptr [ebp+14h]
                 mov     word ptr [edx+8], di
                 mov     dword ptr [edx], ecx
@@ -5236,7 +6143,11 @@ L35dfd:         mov     di, word ptr [ebp-8]
                 ret
 
 ;; adpcm_decode_stereo  (DOS VA 0x35e15, 766 bytes)
-adpcm_decode_stereo: push    ebp
+;; Decodes IMA ADPCM, two channels in turn; the right channel's state is 10h behind the left one's. Compiler output like adpcm_decode_mono.
+;;   Registers: ECX = state of the channel, BL = code. Locals: [ebp-4] samples of each channel, [ebp-8] samples done.
+;;   Arguments: [ebp+8] from, [ebp+0ch] to, [ebp+10h] bytes, [ebp+14h] state.
+adpcm_decode_stereo:
+                push    ebp
                 mov_r   ebp, esp
                 sub     esp, 8
                 push    edi
@@ -5250,33 +6161,41 @@ adpcm_decode_stereo: push    ebp
                 mov     edx, dword ptr [ebp+14h]
                 shr     dword ptr [ebp-4], 1
                 cmp     word ptr [edx+0ch], 10h
-                jne     L35fa8
+                jne     stereo_w8
                 mov     dword ptr [ebp-8], 0
                 mov     edx, dword ptr [ebp-4]
                 cmp     dword ptr [ebp-8], edx
-                jae     L3610c
-L35e50:         mov     ecx, dword ptr [ebp+14h]
+                jae     stereo_done
+stereo_w16_loop:
+                mov     ecx, dword ptr [ebp+14h]
                 mov     ax, word ptr [ecx+0eh]
                 xor     al, 1
                 mov     word ptr [ecx+0eh], ax
-                je      short L35e88
+                je      short stereo_w16_left_waiting
                 movzx   ax, byte ptr [esi]
                 mov     word ptr [ecx+4], ax
                 mov_r8  bl, al
                 and     bl, 0fh
                 inc     esi
-                jmp     short L35e90
-L35e6f:         mov     eax, 0ffff8000h
-                jmp     short L35eb9
-L35e76:         mov     eax, 7fffh
-                jmp     short L35eb9
-L35e7d:         xor_r16 ax, ax
-                jmp     short L35edd
-L35e82:         mov     ax, 58h
-                jmp     short L35edd
-L35e88:         mov     bx, word ptr [ecx+4]
+                jmp     short stereo_w16_left_code
+stereo_w16_left_min:
+                mov     eax, 0ffff8000h
+                jmp     short stereo_w16_left_store
+stereo_w16_left_max:
+                mov     eax, 7fffh
+                jmp     short stereo_w16_left_store
+stereo_w16_left_index_min:
+                xor_r16 ax, ax
+                jmp     short stereo_w16_right
+stereo_w16_left_index_max:
+                mov     ax, ADPCM_LAST_STEP
+                jmp     short stereo_w16_right
+                ; the upper half of the byte read last time
+stereo_w16_left_waiting:
+                mov     bx, word ptr [ecx+4]
                 shr     bx, 4
-L35e90:         mov_r   eax, ebx
+stereo_w16_left_code:
+                mov_r   eax, ebx
                 and     eax, 7
                 add_r   eax, eax
                 inc     eax
@@ -5284,25 +6203,28 @@ L35e90:         mov_r   eax, ebx
                 imul    eax, edx
                 sar     eax, 3
                 test    bl, 8
-                je      short L35ea9
+                je      short stereo_w16_left_add
                 neg     eax
-L35ea9:         add     eax, dword ptr [ecx]
+stereo_w16_left_add:
+                add     eax, dword ptr [ecx]
                 cmp     eax, 0ffff8000h
-                jl      short L35e6f
+                jl      short stereo_w16_left_min
                 cmp     eax, 7fffh
-                jg      short L35e76
-L35eb9:         mov     dword ptr [ecx], eax
+                jg      short stereo_w16_left_max
+stereo_w16_left_store:
+                mov     dword ptr [ecx], eax
                 mov     word ptr [edi], ax
                 add     edi, 2
                 movsx   eax, bl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add     ax, word ptr [ecx+0ah]
                 test    ax, 8000h
-                jne     short L35e7d
-                cmp     ax, 58h
-                jg      short L35e82
-L35edd:         mov     word ptr [ecx+0ah], ax
-                mov     ax, word ptr cs:[eax*2+L35a62]
+                jne     short stereo_w16_left_index_min
+                cmp     ax, ADPCM_LAST_STEP
+                jg      short stereo_w16_left_index_max
+stereo_w16_right:
+                mov     word ptr [ecx+0ah], ax
+                mov     ax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     word ptr [ecx+8], ax
                 mov     ecx, dword ptr [ebp+14h]
                 mov_r   edx, ecx
@@ -5310,25 +6232,31 @@ L35edd:         mov     word ptr [ecx+0ah], ax
                 mov     ax, word ptr [edx+1eh]
                 xor     al, 1
                 mov     word ptr [edx+1eh], ax
-                je      short L35f2b
+                je      short stereo_w16_right_waiting
                 movzx   ax, byte ptr [esi]
                 mov     word ptr [edx+14h], ax
                 mov_r8  bl, al
                 and     bl, 0fh
                 inc     esi
-                jmp     short L35f36
-L35f12:         mov     eax, 0ffff8000h
-                jmp     short L35f5f
-L35f19:         mov     eax, 7fffh
-                jmp     short L35f5f
-L35f20:         xor_r16 ax, ax
-                jmp     short L35f83
-L35f25:         mov     ax, 58h
-                jmp     short L35f83
-L35f2b:         mov     edx, dword ptr [ebp+14h]
+                jmp     short stereo_w16_right_code
+stereo_w16_right_min:
+                mov     eax, 0ffff8000h
+                jmp     short stereo_w16_right_store
+stereo_w16_right_max:
+                mov     eax, 7fffh
+                jmp     short stereo_w16_right_store
+stereo_w16_right_index_min:
+                xor_r16 ax, ax
+                jmp     short stereo_w16_next
+stereo_w16_right_index_max:
+                mov     ax, ADPCM_LAST_STEP
+                jmp     short stereo_w16_next
+stereo_w16_right_waiting:
+                mov     edx, dword ptr [ebp+14h]
                 mov     bx, word ptr [edx+14h]
                 shr     bx, 4
-L35f36:         mov_r   eax, ebx
+stereo_w16_right_code:
+                mov_r   eax, ebx
                 and     eax, 7
                 add_r   eax, eax
                 inc     eax
@@ -5336,55 +6264,66 @@ L35f36:         mov_r   eax, ebx
                 imul    eax, edx
                 sar     eax, 3
                 test    bl, 8
-                je      short L35f4f
+                je      short stereo_w16_right_add
                 neg     eax
-L35f4f:         add     eax, dword ptr [ecx]
+stereo_w16_right_add:
+                add     eax, dword ptr [ecx]
                 cmp     eax, 0ffff8000h
-                jl      short L35f12
+                jl      short stereo_w16_right_min
                 cmp     eax, 7fffh
-                jg      short L35f19
-L35f5f:         mov     dword ptr [ecx], eax
+                jg      short stereo_w16_right_max
+stereo_w16_right_store:
+                mov     dword ptr [ecx], eax
                 mov     word ptr [edi], ax
                 add     edi, 2
                 movsx   eax, bl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add     ax, word ptr [ecx+0ah]
                 test    ax, 8000h
-                jne     short L35f20
-                cmp     ax, 58h
-                jg      short L35f25
-L35f83:         mov     word ptr [ecx+0ah], ax
-                mov     ax, word ptr cs:[eax*2+L35a62]
+                jne     short stereo_w16_right_index_min
+                cmp     ax, ADPCM_LAST_STEP
+                jg      short stereo_w16_right_index_max
+stereo_w16_next:
+                mov     word ptr [ecx+0ah], ax
+                mov     ax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     word ptr [ecx+8], ax
                 inc     dword ptr [ebp-8]
                 mov     edx, dword ptr [ebp-4]
                 cmp     dword ptr [ebp-8], edx
-                jb      L35e50
-                jmp     L3610c
-L35fa8:         mov     dword ptr [ebp-8], 0
-                jmp     L36100
-L35fb4:         mov     ecx, dword ptr [ebp+14h]
+                jb      stereo_w16_loop
+                jmp     stereo_done
+stereo_w8:
+                mov     dword ptr [ebp-8], 0
+                jmp     stereo_w8_test
+stereo_w8_loop:
+                mov     ecx, dword ptr [ebp+14h]
                 mov     ax, word ptr [ecx+0eh]
                 xor     al, 1
                 mov     word ptr [ecx+0eh], ax
-                je      short L35fec
+                je      short stereo_w8_left_waiting
                 movzx   ax, byte ptr [esi]
                 mov     word ptr [ecx+4], ax
                 mov_r8  bl, al
                 and     bl, 0fh
                 inc     esi
-                jmp     short L35ff4
-L35fd3:         mov     eax, 0ffff8000h
-                jmp     short L3601d
-L35fda:         mov     eax, 7fffh
-                jmp     short L3601d
-L35fe1:         xor_r16 ax, ax
-                jmp     short L36043
-L35fe6:         mov     ax, 58h
-                jmp     short L36043
-L35fec:         mov     bx, word ptr [ecx+4]
+                jmp     short stereo_w8_left_code
+stereo_w8_left_min:
+                mov     eax, 0ffff8000h
+                jmp     short stereo_w8_left_store
+stereo_w8_left_max:
+                mov     eax, 7fffh
+                jmp     short stereo_w8_left_store
+stereo_w8_left_index_min:
+                xor_r16 ax, ax
+                jmp     short stereo_w8_right
+stereo_w8_left_index_max:
+                mov     ax, ADPCM_LAST_STEP
+                jmp     short stereo_w8_right
+stereo_w8_left_waiting:
+                mov     bx, word ptr [ecx+4]
                 shr     bx, 4
-L35ff4:         mov_r   eax, ebx
+stereo_w8_left_code:
+                mov_r   eax, ebx
                 and     eax, 7
                 add_r   eax, eax
                 inc     eax
@@ -5392,26 +6331,29 @@ L35ff4:         mov_r   eax, ebx
                 imul    eax, edx
                 sar     eax, 3
                 test    bl, 8
-                je      short L3600d
+                je      short stereo_w8_left_add
                 neg     eax
-L3600d:         add     eax, dword ptr [ecx]
+stereo_w8_left_add:
+                add     eax, dword ptr [ecx]
                 cmp     eax, 0ffff8000h
-                jl      short L35fd3
+                jl      short stereo_w8_left_min
                 cmp     eax, 7fffh
-                jg      short L35fda
-L3601d:         mov     dword ptr [ecx], eax
+                jg      short stereo_w8_left_max
+stereo_w8_left_store:
+                mov     dword ptr [ecx], eax
                 add     eax, 8000h
                 mov     byte ptr [edi], ah
                 inc     edi
                 movsx   eax, bl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add     ax, word ptr [ecx+0ah]
                 test    ax, 8000h
-                jne     short L35fe1
-                cmp     ax, 58h
-                jg      short L35fe6
-L36043:         mov     word ptr [ecx+0ah], ax
-                mov     ax, word ptr cs:[eax*2+L35a62]
+                jne     short stereo_w8_left_index_min
+                cmp     ax, ADPCM_LAST_STEP
+                jg      short stereo_w8_left_index_max
+stereo_w8_right:
+                mov     word ptr [ecx+0ah], ax
+                mov     ax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     word ptr [ecx+8], ax
                 mov     ecx, dword ptr [ebp+14h]
                 mov_r   edx, ecx
@@ -5419,25 +6361,31 @@ L36043:         mov     word ptr [ecx+0ah], ax
                 mov     ax, word ptr [edx+1eh]
                 xor     al, 1
                 mov     word ptr [edx+1eh], ax
-                je      short L36092
+                je      short stereo_w8_right_waiting
                 movzx   ax, byte ptr [esi]
                 mov     word ptr [edx+14h], ax
                 mov_r8  bl, al
                 and     bl, 0fh
                 inc     esi
-                jmp     short L3609d
-L36078:         mov     eax, 0ffff8000h
-                jmp     short L360c6
-L3607f:         mov     eax, 7fffh
-                jmp     short L360c6
-L36086:         mov     ax, 0
-                jmp     short L360ec
-L3608c:         mov     ax, 58h
-                jmp     short L360ec
-L36092:         mov     edx, dword ptr [ebp+14h]
+                jmp     short stereo_w8_right_code
+stereo_w8_right_min:
+                mov     eax, 0ffff8000h
+                jmp     short stereo_w8_right_store
+stereo_w8_right_max:
+                mov     eax, 7fffh
+                jmp     short stereo_w8_right_store
+stereo_w8_right_index_min:
+                mov     ax, 0
+                jmp     short stereo_w8_next
+stereo_w8_right_index_max:
+                mov     ax, ADPCM_LAST_STEP
+                jmp     short stereo_w8_next
+stereo_w8_right_waiting:
+                mov     edx, dword ptr [ebp+14h]
                 mov     bx, word ptr [edx+14h]
                 shr     bx, 4
-L3609d:         mov_r   eax, ebx
+stereo_w8_right_code:
+                mov_r   eax, ebx
                 and     eax, 7
                 add_r   eax, eax
                 inc     eax
@@ -5445,32 +6393,37 @@ L3609d:         mov_r   eax, ebx
                 imul    eax, edx
                 sar     eax, 3
                 test    bl, 8
-                je      short L360b6
+                je      short stereo_w8_right_add
                 neg     eax
-L360b6:         add     eax, dword ptr [ecx]
+stereo_w8_right_add:
+                add     eax, dword ptr [ecx]
                 cmp     eax, 0ffff8000h
-                jl      short L36078
+                jl      short stereo_w8_right_min
                 cmp     eax, 7fffh
-                jg      short L3607f
-L360c6:         mov     dword ptr [ecx], eax
+                jg      short stereo_w8_right_max
+stereo_w8_right_store:
+                mov     dword ptr [ecx], eax
                 add     eax, 8000h
                 mov     byte ptr [edi], ah
                 inc     edi
                 movsx   eax, bl
-                movsx   ax, byte ptr cs:[eax+L35a52]
+                movsx   ax, byte ptr cs:[eax+adpcm_index_change]
                 add     ax, word ptr [ecx+0ah]
                 test    ax, 8000h
-                jne     short L36086
-                cmp     ax, 58h
-                jg      short L3608c
-L360ec:         mov     word ptr [ecx+0ah], ax
-                mov     ax, word ptr cs:[eax*2+L35a62]
+                jne     short stereo_w8_right_index_min
+                cmp     ax, ADPCM_LAST_STEP
+                jg      short stereo_w8_right_index_max
+stereo_w8_next:
+                mov     word ptr [ecx+0ah], ax
+                mov     ax, word ptr cs:[eax*2+adpcm_step_sizes]
                 mov     word ptr [ecx+8], ax
                 inc     dword ptr [ebp-8]
-L36100:         mov     edx, dword ptr [ebp-4]
+stereo_w8_test:
+                mov     edx, dword ptr [ebp-4]
                 cmp     dword ptr [ebp-8], edx
-                jb      L35fb4
-L3610c:         pop     ebx
+                jb      stereo_w8_loop
+stereo_done:
+                pop     ebx
                 pop     esi
                 pop     edi
                 mov_r   esp, ebp
@@ -5478,7 +6431,11 @@ L3610c:         pop     ebx
                 ret
 
 ;; screen_draw_transparent  (DOS VA 0x36113, 309 bytes)
-screen_draw_transparent: push    ebp
+;; Draws an image at (x, y) and leaves out colour 0dh, four pixels at a time. Compiler output like adpcm_decode_mono.
+;;   Locals: [ebp-4] rows done, [ebp-8] screen bytes to the next row, [ebp-0ch] height, [ebp-10h] width, [ebp-14h] width - 3, [ebp-18h] columns done.
+;;   Arguments: [ebp+8] x, [ebp+0ch] y, [ebp+10h] image.
+screen_draw_transparent:
+                push    ebp
                 mov_r   ebp, esp
                 sub     esp, 18h
                 push    edi
@@ -5502,93 +6459,115 @@ screen_draw_transparent: push    ebp
                 mov     dword ptr [ebp-14h], edi
                 mov     dword ptr [ebp-4], 0
                 cmp     dword ptr [ebp-4], eax
-                jge     L36241
-L36165:         mov     dword ptr [ebp-18h], 0
-                jmp     short L361a8
-L3616e:         add     dword ptr [ebp-18h], 4
+                jge     transparent_done
+transparent_row:
+                mov     dword ptr [ebp-18h], 0
+                jmp     short transparent_next_four
+                ; ECX = pixels XOR 0d0d0d0dh: a byte of 0 is a transparent pixel
+transparent_four:
+                add     dword ptr [ebp-18h], 4
                 mov     ebx, dword ptr [esi]
                 add     esi, 4
                 mov_r   ecx, ebx
-                xor     ecx, 0d0d0d0dh
-                je      short L361a5
+                xor     ecx, TRANSPARENT_X4
+                je      short transparent_four_done
                 test    cl, cl
                 sete    al
                 test    al, al
-                jne     short L361f1
+                jne     short transparent_first_clear
                 test    ch, 0ffh
-                je      short L3620c
+                je      short transparent_second_clear
                 test    ecx, 0ff0000h
-                je      short L36213
+                je      short transparent_third_clear
                 test    ecx, 0ff000000h
-                je      L3622e
+                je      transparent_fourth_clear
                 mov     dword ptr [edx], ebx
-L361a5:         add     edx, 4
-L361a8:         mov     edi, dword ptr [ebp-14h]
+transparent_four_done:
+                add     edx, 4
+transparent_next_four:
+                mov     edi, dword ptr [ebp-14h]
                 cmp     dword ptr [ebp-18h], edi
-                jl      short L3616e
+                jl      short transparent_four
                 mov     eax, dword ptr [ebp-10h]
                 sub     eax, dword ptr [ebp-18h]
                 dec     eax
-                je      short L361d3
+                je      short transparent_last_1
                 dec     eax
-                je      short L361c9
+                je      short transparent_last_2
                 dec     eax
-                jne     short L361dd
+                jne     short transparent_next_row
                 mov     al, byte ptr [esi]
-                cmp     al, 0dh
-                je      short L361c7
+                cmp     al, TRANSPARENT
+                je      short transparent_last_3_done
                 mov     byte ptr [edx], al
-L361c7:         inc     edx
+transparent_last_3_done:
+                inc     edx
                 inc     esi
-L361c9:         mov     al, byte ptr [esi]
-                cmp     al, 0dh
-                je      short L361d1
+transparent_last_2:
+                mov     al, byte ptr [esi]
+                cmp     al, TRANSPARENT
+                je      short transparent_last_2_done
                 mov     byte ptr [edx], al
-L361d1:         inc     edx
+transparent_last_2_done:
+                inc     edx
                 inc     esi
-L361d3:         mov     al, byte ptr [esi]
-                cmp     al, 0dh
-                je      short L361db
+transparent_last_1:
+                mov     al, byte ptr [esi]
+                cmp     al, TRANSPARENT
+                je      short transparent_last_1_done
                 mov     byte ptr [edx], al
-L361db:         inc     edx
+transparent_last_1_done:
+                inc     edx
                 inc     esi
-L361dd:         add     edx, dword ptr [ebp-8]
+transparent_next_row:
+                add     edx, dword ptr [ebp-8]
                 inc     dword ptr [ebp-4]
                 mov     edi, dword ptr [ebp-0ch]
                 cmp     dword ptr [ebp-4], edi
-                jl      L36165
-                jmp     short L36241
-L361f1:         inc     edx
+                jl      transparent_row
+                jmp     short transparent_done
+                ; the first of the four is transparent
+transparent_first_clear:
+                inc     edx
                 test    ch, 0ffh
-                je      short L361f9
+                je      short transparent_second_done
                 mov     byte ptr [edx], bh
-L361f9:         inc     edx
-L361fa:         test    ecx, 0ff0000h
-                je      short L36209
+transparent_second_done:
+                inc     edx
+transparent_third:
+                test    ecx, 0ff0000h
+                je      short transparent_third_done
                 mov_r   eax, ebx
                 shr     eax, 10h
                 mov     byte ptr [edx], al
-L36209:         inc     edx
-                jmp     short L36219
-L3620c:         mov     byte ptr [edx], bl
+transparent_third_done:
+                inc     edx
+                jmp     short transparent_fourth
+transparent_second_clear:
+                mov     byte ptr [edx], bl
                 add     edx, 2
-                jmp     short L361fa
-L36213:         mov     word ptr [edx], bx
+                jmp     short transparent_third
+transparent_third_clear:
+                mov     word ptr [edx], bx
                 add     edx, 3
-L36219:         test    ecx, 0ff000000h
-                je      short L36228
+transparent_fourth:
+                test    ecx, 0ff000000h
+                je      short transparent_fourth_done
                 mov_r   eax, ebx
                 shr     eax, 18h
                 mov     byte ptr [edx], al
-L36228:         inc     edx
-                jmp     L361a8
-L3622e:         mov     word ptr [edx], bx
+transparent_fourth_done:
+                inc     edx
+                jmp     transparent_next_four
+transparent_fourth_clear:
+                mov     word ptr [edx], bx
                 add     edx, 2
                 shr     ebx, 10h
                 mov     byte ptr [edx], bl
                 add     edx, 2
-                jmp     L361a8
-L36241:         pop     ebx
+                jmp     transparent_next_four
+transparent_done:
+                pop     ebx
                 pop     esi
                 pop     edi
                 mov_r   esp, ebp
@@ -5596,8 +6575,10 @@ L36241:         pop     ebx
                 ret
 
 ;; critical_error_install  (DOS VA 0x36248, 92 bytes)
-critical_error_install: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
-                jne     short L362a3
+;; Replaces DOS's "Abort, Retry, Fail?" (int 24h) by critical_error_handler.
+critical_error_install:
+                cmp     dword ptr [g_critical_old_vector], 0ffffffffh
+                jne     short critical_install_done
                 push    es
                 push    ds
                 pushad
@@ -5619,17 +6600,20 @@ critical_error_install: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
                 mov     word ptr [g_critical_old_vector_selector], es
                 mov     edx, offset critical_error_handler
                 mov     bx, cs
-                db      66h,8eh,0dbh   ; mov ds, bx
+                db      66h,8eh,0dbh ; mov ds, bx
                 mov     ax, 2524h
                 int     21h
                 popad
                 pop     ds
                 pop     es
-L362a3:         ret
+critical_install_done:
+                ret
 
 ;; critical_error_remove  (DOS VA 0x362a4, 78 bytes)
-critical_error_remove: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
-                je      short L362f1
+;; Puts back the old int 24h handler.
+critical_error_remove:
+                cmp     dword ptr [g_critical_old_vector], 0ffffffffh
+                je      short critical_remove_done
                 pushad
                 push    ds
                 mov     edx, 0ffffffffh
@@ -5651,35 +6635,47 @@ critical_error_remove: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
                 call    unlock_data_region
                 add     esp, 8
                 popad
-L362f1:         ret
+critical_remove_done:
+                ret
 
 ;; critical_error_handler  (DOS VA 0x362f2, 15 bytes)
-critical_error_handler: test    ah, 80h
-                je      short L362fe
-                db      2eh,0ffh,2dh   ; jmp fword ptr cs:[g_critical_old_vector] (bytes: WASM would take the fixup frame from CS)
+;; Disk errors fail at once (AL = 3); errors of other devices go to the old handler.
+critical_error_handler:
+                test    ah, 80h
+                je      short critical_handler_disk
+                db      2eh,0ffh,2dh ; jmp fword ptr cs:[g_critical_old_vector] (bytes: WASM would take the fixup frame from CS)
                 dd      g_critical_old_vector
-L362fe:         mov     al, 3
+critical_handler_disk:
+                mov     al, 3
                 iretd
                 db      0,0,0
 
 ;; movie_double_page_address  (DOS VA 0x36304, 28 bytes)
-movie_double_page_address: cmp     edi, 0a0000h
-                je      short L36319
+;; Turns an address of the video window into one of the movie's frame: EDI = 0a0000h is its start, anything else its second half.
+movie_double_page_address:
+                cmp     edi, VGA_WINDOW
+                je      short page_address_start
                 mov     edi, dword ptr [g_movie_double_source]
                 add     edi, 20000h
                 ret
-L36319:         mov     edi, dword ptr [g_movie_double_source]
+page_address_start:
+                mov     edi, dword ptr [g_movie_double_source]
                 ret
 
 ;; movie_double_present  (DOS VA 0x36320, 7 bytes)
-movie_double_present: call    dword ptr [g_movie_double_present]
+;; Shows the movie's frame at twice its size, with the routine that movie_double_init chose.
+movie_double_present:
+                call    dword ptr [g_movie_double_present]
                 ret
 
 ;; movie_double_8bit_split  (DOS VA 0x36327, 350 bytes)
-movie_double_8bit_split: pushad
+;; Doubles a 320 x 200 frame of 256 colours; for screens where a bank ends in the middle of a row.
+;;   g_movie_double_runs: rows in this bank, then the dwords of the row that crosses its end (0 = none); 0ffffh ends the list.
+movie_double_8bit_split:
+                pushad
                 push    es
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [g_movie_double_source]
                 mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
@@ -5690,12 +6686,16 @@ movie_double_8bit_split: pushad
                 int     10h
                 mov     ebx, offset g_movie_double_runs
                 mov     edi, dword ptr [g_movie_double_window]
-L36360:         mov     bp, word ptr [ebx]
+split_8bit_bank:
+                mov     bp, word ptr [ebx]
                 add     ebx, 2
                 or_r16  bp, bp
-                je      short L363b4
-L3636b:         mov     ecx, 50h
-L36370:         mov     edx, dword ptr [esi]
+                je      short split_8bit_crossing_row
+split_8bit_row:
+                mov     ecx, 50h
+                ; a dword of 4 pixels becomes two of 4, here and one row below
+split_8bit_eight_pixels:
+                mov     edx, dword ptr [esi]
                 add     esi, 4
                 mov_r   eax, edx
                 mov_r8  al, ah
@@ -5715,19 +6715,22 @@ L36370:         mov     edx, dword ptr [esi]
                 mov     dword ptr [edi+280h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L36370
+                jne     short split_8bit_eight_pixels
                 add     edi, 280h
                 sub     bp, 1
-                jne     short L3636b
-L363b4:         movzx   eax, word ptr [ebx]
+                jne     short split_8bit_row
+                ; doubled in memory first, then copied in two parts
+split_8bit_crossing_row:
+                movzx   eax, word ptr [ebx]
                 add     ebx, 2
                 or_r    eax, eax
-                je      L36451
+                je      split_8bit_next_bank
                 push    edi
                 push    eax
                 mov     edi, dword ptr [g_movie_double_line_buffer]
                 mov     ecx, 50h
-L363cf:         mov     edx, dword ptr [esi]
+split_8bit_crossing_pixels:
+                mov     edx, dword ptr [esi]
                 add     esi, 4
                 mov_r   eax, edx
                 mov_r8  al, ah
@@ -5747,7 +6750,7 @@ L363cf:         mov     edx, dword ptr [esi]
                 mov     dword ptr [edi+280h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L363cf
+                jne     short split_8bit_crossing_pixels
                 pop     ecx
                 pop     edi
                 push    esi
@@ -5764,14 +6767,15 @@ L363cf:         mov     edx, dword ptr [esi]
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 mov_r   ecx, ebp
                 rep movsd
                 pop     esi
                 cmp     word ptr [ebx], 0ffffh
-                jne     L36360
-                jmp     short L36482
-L36451:         push    ebx
+                jne     split_8bit_bank
+                jmp     short split_8bit_done
+split_8bit_next_bank:
+                push    ebx
                 xor_r16 bx, bx
                 mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
@@ -5780,18 +6784,21 @@ L36451:         push    ebx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 cmp     word ptr [ebx], 0ffffh
-                jne     L36360
-L36482:         pop     es
+                jne     split_8bit_bank
+split_8bit_done:
+                pop     es
                 popad
                 ret
 
 ;; movie_double_8bit  (DOS VA 0x36485, 184 bytes)
-movie_double_8bit: pushad
+;; movie_double_8bit_split for screens where every bank ends with a row.
+movie_double_8bit:
+                pushad
                 push    es
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [g_movie_double_source]
                 mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
@@ -5802,10 +6809,13 @@ movie_double_8bit: pushad
                 int     10h
                 mov     ebx, offset g_movie_double_runs
                 mov     edi, dword ptr [g_movie_double_window]
-L364be:         mov     bp, word ptr [ebx]
+whole_8bit_bank:
+                mov     bp, word ptr [ebx]
                 add     ebx, 4
-L364c4:         mov     ecx, 50h
-L364c9:         mov     edx, dword ptr [esi]
+whole_8bit_row:
+                mov     ecx, 50h
+whole_8bit_eight_pixels:
+                mov     edx, dword ptr [esi]
                 add     esi, 4
                 mov_r   eax, edx
                 mov_r8  al, ah
@@ -5825,10 +6835,10 @@ L364c9:         mov     edx, dword ptr [esi]
                 mov     dword ptr [edi+280h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L364c9
+                jne     short whole_8bit_eight_pixels
                 add     edi, 280h
                 sub     bp, 1
-                jne     short L364c4
+                jne     short whole_8bit_row
                 push    ebx
                 xor_r16 bx, bx
                 mov     dx, word ptr [g_movie_double_bank]
@@ -5838,18 +6848,20 @@ L364c9:         mov     edx, dword ptr [esi]
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 cmp     word ptr [ebx], 0ffffh
-                jne     short L364be
+                jne     short whole_8bit_bank
                 pop     es
                 popad
                 ret
 
 ;; movie_double_16bit_split  (DOS VA 0x3653d, 420 bytes)
-movie_double_16bit_split: pushad
+;; movie_double_8bit_split for 16 bits a pixel.
+movie_double_16bit_split:
+                pushad
                 push    es
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [g_movie_double_source]
                 mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
@@ -5860,12 +6872,15 @@ movie_double_16bit_split: pushad
                 int     10h
                 mov     ebx, offset g_movie_double_runs
                 mov     edi, dword ptr [g_movie_double_window]
-L36576:         mov     dx, word ptr [ebx]
+split_16bit_bank:
+                mov     dx, word ptr [ebx]
                 add     ebx, 2
                 or_r16  dx, dx
-                je      short L365ed
-L36581:         mov     ecx, 50h
-L36586:         mov     eax, dword ptr [esi]
+                je      short split_16bit_crossing_row
+split_16bit_row:
+                mov     ecx, 50h
+split_16bit_eight_pixels:
+                mov     eax, dword ptr [esi]
                 add     esi, 4
                 mov_r   ebp, eax
                 shl     eax, 10h
@@ -5894,19 +6909,21 @@ L36586:         mov     eax, dword ptr [esi]
                 mov     dword ptr [edi+500h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L36586
+                jne     short split_16bit_eight_pixels
                 add     edi, 500h
                 sub     dx, 1
-                jne     short L36581
-L365ed:         movzx   eax, word ptr [ebx]
+                jne     short split_16bit_row
+split_16bit_crossing_row:
+                movzx   eax, word ptr [ebx]
                 add     ebx, 2
                 or_r    eax, eax
-                je      L366ad
+                je      split_16bit_next_bank
                 push    edi
                 push    eax
                 mov     edi, dword ptr [g_movie_double_line_buffer]
                 mov     ecx, 50h
-L36608:         mov     eax, dword ptr [esi]
+split_16bit_crossing_pixels:
+                mov     eax, dword ptr [esi]
                 add     esi, 4
                 mov_r   ebp, eax
                 shl     eax, 10h
@@ -5935,7 +6952,7 @@ L36608:         mov     eax, dword ptr [esi]
                 mov     dword ptr [edi+500h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L36608
+                jne     short split_16bit_crossing_pixels
                 pop     ecx
                 pop     edi
                 push    esi
@@ -5952,14 +6969,15 @@ L36608:         mov     eax, dword ptr [esi]
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 mov_r   ecx, ebp
                 rep movsd
                 pop     esi
                 cmp     word ptr [ebx], 0ffffh
-                jne     L36576
-                jmp     short L366de
-L366ad:         push    ebx
+                jne     split_16bit_bank
+                jmp     short split_16bit_done
+split_16bit_next_bank:
+                push    ebx
                 xor_r16 bx, bx
                 mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
@@ -5968,18 +6986,21 @@ L366ad:         push    ebx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 cmp     word ptr [ebx], 0ffffh
-                jne     L36576
-L366de:         pop     es
+                jne     split_16bit_bank
+split_16bit_done:
+                pop     es
                 popad
                 ret
 
 ;; movie_double_16bit  (DOS VA 0x366e1, 223 bytes)
-movie_double_16bit: pushad
+;; movie_double_8bit for 16 bits a pixel; a row has 800h bytes.
+movie_double_16bit:
+                pushad
                 push    es
                 mov     ax, ds
-                db      66h,8eh,0c0h   ; mov es, ax
+                db      66h,8eh,0c0h ; mov es, ax
                 mov     esi, dword ptr [g_movie_double_source]
                 mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
@@ -5990,10 +7011,13 @@ movie_double_16bit: pushad
                 int     10h
                 mov     ebx, offset g_movie_double_runs
                 mov     edi, dword ptr [g_movie_double_window]
-L3671a:         mov     dx, word ptr [ebx]
+whole_16bit_bank:
+                mov     dx, word ptr [ebx]
                 add     ebx, 4
-L36720:         mov     ecx, 50h
-L36725:         mov     eax, dword ptr [esi]
+whole_16bit_row:
+                mov     ecx, 50h
+whole_16bit_eight_pixels:
+                mov     eax, dword ptr [esi]
                 add     esi, 4
                 mov_r   ebp, eax
                 shl     eax, 10h
@@ -6022,10 +7046,10 @@ L36725:         mov     eax, dword ptr [esi]
                 mov     dword ptr [edi+500h], eax
                 add     edi, 4
                 sub     ecx, 1
-                jne     short L36725
+                jne     short whole_16bit_eight_pixels
                 add     edi, 0b00h
                 sub     dx, 1
-                jne     short L36720
+                jne     short whole_16bit_row
                 push    ebx
                 xor_r16 bx, bx
                 mov     dx, word ptr [g_movie_double_bank]
@@ -6035,62 +7059,70 @@ L36725:         mov     eax, dword ptr [esi]
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
-                mov     edi, 0a0000h
+                mov     edi, VGA_WINDOW
                 cmp     word ptr [ebx], 0ffffh
-                jne     L3671a
+                jne     whole_16bit_bank
                 pop     es
                 popad
                 ret
 
 ;; movie_double_init  (DOS VA 0x367c0, 187 bytes)
-movie_double_init: push    ebp
+;; Locks the memory, builds the list of banks and chooses the routine. A negative bits_per_pixel = the rows never cross a bank. Returns 1, or 0.
+;;   Arguments: [ebp+8] bits_per_pixel, [ebp+0ch] top, [ebp+10h] banks_per_window, [ebp+14h] frame.
+movie_double_init:
+                push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 call    movie_double_lock_code
-                jb      short L367d7
+                jb      short double_init_failed
                 call    movie_double_lock_data
-                jae     short L367f0
+                jae     short double_init_locked
                 call    movie_double_unlock_code
-L367d7:         xor_r   eax, eax
+double_init_failed:
+                xor_r   eax, eax
                 mov     dword ptr [g_movie_double_code_lock], 0ffffffffh
                 mov     dword ptr [g_movie_double_data_lock], 0ffffffffh
                 pop     ebx
                 leave
                 ret
-L367f0:         mov     eax, dword ptr [ebp+10h]
+double_init_locked:
+                mov     eax, dword ptr [ebp+10h]
                 mov     word ptr [g_movie_double_bank_step], ax
                 mov     eax, dword ptr [ebp+0ch]
                 mov     ebx, dword ptr [ebp+8]
                 call    movie_double_build_banks
                 mov     eax, dword ptr [ebp+14h]
                 mov     dword ptr [g_movie_double_source], eax
-                add     eax, 10000h
+                add     eax, VGA_WINDOW_BYTES
                 mov     ebx, dword ptr [ebp+8]
                 or_r    ebx, ebx
-                jg      short L36843
+                jg      short double_init_split
                 neg     ebx
                 cmp     ebx, 8
-                je      short L36831
+                je      short double_init_whole_8
                 mov     dword ptr [g_movie_double_present], offset movie_double_16bit
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36831:         mov     dword ptr [g_movie_double_present], offset movie_double_8bit
+double_init_whole_8:
+                mov     dword ptr [g_movie_double_present], offset movie_double_8bit
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36843:         cmp     ebx, 8
-                je      short L36864
-                add     eax, 10000h
+double_init_split:
+                cmp     ebx, 8
+                je      short double_init_split_8
+                add     eax, VGA_WINDOW_BYTES
                 mov     dword ptr [g_movie_double_line_buffer], eax
                 mov     dword ptr [g_movie_double_present], offset movie_double_16bit_split
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36864:         mov     dword ptr [g_movie_double_line_buffer], eax
+double_init_split_8:
+                mov     dword ptr [g_movie_double_line_buffer], eax
                 mov     dword ptr [g_movie_double_present], offset movie_double_8bit_split
                 mov     eax, 1
                 pop     ebx
@@ -6098,7 +7130,9 @@ L36864:         mov     dword ptr [g_movie_double_line_buffer], eax
                 ret
 
 ;; movie_double_close  (DOS VA 0x3687b, 17 bytes)
-movie_double_close: xor_r   eax, eax
+;; Unlocks the memory; returns how many of the two calls failed.
+movie_double_close:
+                xor_r   eax, eax
                 call    movie_double_unlock_code
                 adc_r   eax, eax
                 call    movie_double_unlock_data
@@ -6106,69 +7140,85 @@ movie_double_close: xor_r   eax, eax
                 ret
 
 ;; movie_double_build_banks  (DOS VA 0x3688c, 166 bytes)
-movie_double_build_banks: pushad
+;; Fills g_movie_double_runs for the 200 double rows from row EAX on; EBX = bits a pixel as in movie_double_init.
+movie_double_build_banks:
+                pushad
                 or_r    ebx, ebx
-                jg      short L368a6
+                jg      short banks_split
                 neg     ebx
                 cmp     ebx, 8
-                je      short L3689f
+                je      short banks_whole_8
                 mov     ebx, 800h
-                jmp     short L368b7
-L3689f:         mov     ebx, 400h
-                jmp     short L368b7
-L368a6:         cmp     ebx, 8
-                je      short L368b2
+                jmp     short banks_row_size
+                ; EBX = bytes of a scan line
+banks_whole_8:
+                mov     ebx, 400h
+                jmp     short banks_row_size
+banks_split:
+                cmp     ebx, 8
+                je      short banks_split_8
                 mov     ebx, 500h
-                jmp     short L368b7
-L368b2:         mov     ebx, 280h
-L368b7:         mov_r   ecx, eax
+                jmp     short banks_row_size
+banks_split_8:
+                mov     ebx, 280h
+banks_row_size:
+                mov_r   ecx, eax
                 imul    eax, ebx
                 mov     word ptr [g_movie_double_first_bank], 0
                 mov     dx, word ptr [g_movie_double_bank_step]
-L368cc:         sub     eax, 10000h
-                jl      short L368dc
+banks_find_bank:
+                sub     eax, VGA_WINDOW_BYTES
+                jl      short banks_bank_known
                 add     word ptr [g_movie_double_first_bank], dx
-                jmp     short L368cc
-L368dc:         mov     edx, 10000h
+                jmp     short banks_find_bank
+banks_bank_known:
+                mov     edx, VGA_WINDOW_BYTES
                 add_r   edx, eax
-                add     edx, 0a0000h
+                add     edx, VGA_WINDOW
                 mov     dword ptr [g_movie_double_window], edx
                 add_r   ebx, ebx
                 mov     edi, offset g_movie_double_runs
                 mov     ebp, 0c8h
-L368fb:         neg     eax
+                ; EBP = double rows still to place
+banks_next_bank:
+                neg     eax
                 xor_r   edx, edx
                 div     ebx
                 sub_r   ebp, eax
-                jl      short L36928
-                je      short L36920
+                jl      short banks_last_bank
+                je      short banks_ends_with_row
                 stosw
                 mov_r   eax, edx
                 shr     eax, 2
                 stosw
                 mov     eax, 0ffff0000h
-                je      short L368fb
+                je      short banks_next_bank
                 dec     ebp
-                je      short L36921
+                je      short banks_end
                 sub_r   edx, ebx
                 sub_r   eax, edx
-                jmp     short L368fb
-L36920:         stosd
-L36921:         mov     word ptr [edi], 0ffffh
+                jmp     short banks_next_bank
+banks_ends_with_row:
+                stosd
+banks_end:
+                mov     word ptr [edi], 0ffffh
                 popad
                 ret
-L36928:         add_r   eax, ebp
+banks_last_bank:
+                add_r   eax, ebp
                 stosd
                 mov     word ptr [edi], 0ffffh
                 popad
                 ret
 
 ;; movie_double_lock_code  (DOS VA 0x36932, 88 bytes)
-movie_double_lock_code: pushad
+;; Locks this part of the module's code.
+movie_double_lock_code:
+                pushad
                 mov     bx, cs
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 int     31h
-                jb      short L36988
+                jb      short lock_double_code_done
                 mov_r16 bx, cx
                 mov_r16 cx, dx
                 mov     dword ptr [g_movie_double_code_lock], offset movie_double_page_address
@@ -6179,20 +7229,23 @@ movie_double_lock_code: pushad
                 mov     dword ptr [g_movie_double_code_lock_size], 4bch
                 mov     di, word ptr [g_movie_double_code_lock_size]
                 mov     si, word ptr [g_movie_double_code_lock_size_high]
-                mov     ax, 600h
+                mov     ax, INT31_LOCK
                 int     31h
-L36988:         popad
+lock_double_code_done:
+                popad
                 ret
 
 ;; movie_double_lock_data  (DOS VA 0x3698a, 88 bytes)
-movie_double_lock_data: pushad
+;; Locks its data.
+movie_double_lock_data:
+                pushad
                 mov     bx, ds
-                mov     ax, 6
+                mov     ax, INT31_GET_BASE
                 int     31h
-                jb      short L369e0
+                jb      short lock_double_data_done
                 mov_r16 bx, cx
                 mov_r16 cx, dx
-                db      0c7h,5   ; mov dword ptr [0x1595d8], 0x159578
+                db      0c7h,5 ; mov dword ptr [0x1595d8], 0x159578
                 dd      g_movie_double_data_lock
                 dd      g_movie_double_present
                 add     cx, word ptr [g_movie_double_data_lock]
@@ -6202,50 +7255,59 @@ movie_double_lock_data: pushad
                 mov     dword ptr [g_movie_double_data_lock_size], 58h
                 mov     di, word ptr [g_movie_double_data_lock_size]
                 mov     si, word ptr [g_movie_double_data_lock_size_high]
-                mov     ax, 600h
+                mov     ax, INT31_LOCK
                 int     31h
-L369e0:         popad
+lock_double_data_done:
+                popad
                 ret
 
 ;; movie_double_unlock_code  (DOS VA 0x369e2, 57 bytes)
-movie_double_unlock_code: pushad
+;; Unlocks the code; carry set = it was not locked.
+movie_double_unlock_code:
+                pushad
                 cmp     dword ptr [g_movie_double_code_lock], 0ffffffffh
                 stc
-                je      short L36a19
+                je      short unlock_double_code_done
                 mov     cx, word ptr [g_movie_double_code_lock]
                 mov     bx, word ptr [g_movie_double_code_lock_high]
                 mov     di, word ptr [g_movie_double_code_lock_size]
                 mov     si, word ptr [g_movie_double_code_lock_size_high]
-                mov     ax, 601h
+                mov     ax, INT31_UNLOCK
                 int     31h
                 mov     dword ptr [g_movie_double_code_lock], 0ffffffffh
-L36a19:         popad
+unlock_double_code_done:
+                popad
                 ret
 
 ;; movie_double_unlock_data  (DOS VA 0x36a1b, 57 bytes)
-movie_double_unlock_data: pushad
+;; Unlocks the data; carry set = it was not locked.
+movie_double_unlock_data:
+                pushad
                 cmp     dword ptr [g_movie_double_data_lock], 0ffffffffh
                 stc
-                je      short L36a52
+                je      short unlock_double_data_done
                 mov     cx, word ptr [g_movie_double_data_lock]
                 mov     bx, word ptr [g_movie_double_data_lock_high]
                 mov     di, word ptr [g_movie_double_data_lock_size]
                 mov     si, word ptr [g_movie_double_data_lock_size_high]
-                mov     ax, 601h
+                mov     ax, INT31_UNLOCK
                 int     31h
                 mov     dword ptr [g_movie_double_data_lock], 0ffffffffh
-L36a52:         popad
+unlock_double_data_done:
+                popad
                 ret
 
 ;; keyboard_install  (DOS VA 0x36a54, 171 bytes)
-keyboard_install: push    es
+;; Installs the game's own keyboard interrupt (int 9) and an empty Ctrl-C handler (int 23h); does nothing the second time.
+keyboard_install:
+                push    es
                 push    ds
                 pushad
                 mov     word ptr [g_keyboard_scan_code], 0
-                mov     eax, dword ptr [g_ctrl_break_old_vector]
-                and     eax, dword ptr [g_keyboard_old_vector]
+                mov     eax, dword ptr [g_keyboard_old_vector]
+                and     eax, dword ptr [g_ctrl_break_old_vector]
                 cmp     eax, 0ffffffffh
-                jne     L36afb
+                jne     kbd_install_done
                 call    keyboard_save_leds
                 mov     word ptr [g_keyboard_data_selector], ds
                 mov     word ptr [g_keypad_capture], 0
@@ -6257,62 +7319,67 @@ keyboard_install: push    es
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
-                mov     eax, offset g_ctrl_break_old_vector
+                mov     eax, offset g_keyboard_old_vector
                 push    eax
                 call    lock_data_region
                 add     esp, 8
                 mov     ax, 3523h
                 int     21h
-                mov     dword ptr [g_keyboard_old_vector], ebx
-                mov     word ptr [g_keyboard_old_vector_selector], es
+                mov     dword ptr [g_ctrl_break_old_vector], ebx
+                mov     word ptr [g_ctrl_break_old_vector_selector], es
                 push    ds
                 mov     edx, offset ctrl_break_interrupt
                 mov     bx, cs
-                db      66h,8eh,0dbh   ; mov ds, bx
+                db      66h,8eh,0dbh ; mov ds, bx
                 mov     ax, 2523h
                 int     21h
                 pop     ds
                 mov     ax, 3509h
                 int     21h
-                mov     dword ptr [g_ctrl_break_old_vector], ebx
-                mov     word ptr [g_ctrl_break_old_vector_selector], es
+                mov     dword ptr [g_keyboard_old_vector], ebx
+                mov     word ptr [g_keyboard_old_vector_selector], es
                 mov     edx, offset keyboard_interrupt
                 mov     bx, cs
-                db      66h,8eh,0dbh   ; mov ds, bx
+                db      66h,8eh,0dbh ; mov ds, bx
                 mov     ax, 2509h
                 int     21h
-L36afb:         popad
+kbd_install_done:
+                popad
                 pop     ds
                 pop     es
                 ret
 
 ;; keyboard_remove  (DOS VA 0x36aff, 127 bytes)
-keyboard_remove: pushad
+;; Puts back both handlers and the keyboard's lights.
+keyboard_remove:
+                pushad
                 mov     word ptr [g_keypad_capture], 0
                 xor_r   ebx, ebx
                 mov     edx, 0ffffffffh
-                xchg    dword ptr [g_ctrl_break_old_vector], edx
+                xchg    dword ptr [g_keyboard_old_vector], edx
                 cmp     edx, 0ffffffffh
-                je      short L36b30
+                je      short kbd_remove_ctrl_c
                 inc     ebx
                 push    ds
-                mov     ds, word ptr [g_ctrl_break_old_vector_selector]
+                mov     ds, word ptr [g_keyboard_old_vector_selector]
                 mov     ax, 2509h
                 int     21h
                 pop     ds
                 call    keyboard_restore_leds
-L36b30:         mov     edx, 0ffffffffh
-                xchg    dword ptr [g_keyboard_old_vector], edx
+kbd_remove_ctrl_c:
+                mov     edx, 0ffffffffh
+                xchg    dword ptr [g_ctrl_break_old_vector], edx
                 cmp     edx, 0ffffffffh
-                je      short L36b50
+                je      short kbd_remove_unlock
                 inc     ebx
                 push    ds
-                mov     ds, word ptr [g_keyboard_old_vector_selector]
+                mov     ds, word ptr [g_ctrl_break_old_vector_selector]
                 mov     ax, 2523h
                 int     21h
                 pop     ds
-L36b50:         or_r    ebx, ebx
-                je      short L36b7c
+kbd_remove_unlock:
+                or_r    ebx, ebx
+                je      short kbd_remove_done
                 mov     eax, 114h
                 push    eax
                 mov     eax, offset keyboard_interrupt
@@ -6321,257 +7388,311 @@ L36b50:         or_r    ebx, ebx
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
-                mov     eax, offset g_ctrl_break_old_vector
+                mov     eax, offset g_keyboard_old_vector
                 push    eax
                 call    unlock_data_region
                 add     esp, 8
-L36b7c:         popad
+kbd_remove_done:
+                popad
                 ret
 
 ;; keypad_capture_start  (DOS VA 0x36b7e, 30 bytes)
-keypad_capture_start: mov     dword ptr [g_keypad_down_mask], 0
+;; From now on the keypad steers: its keys go into two masks and not into the keyboard buffer.
+keypad_capture_start:
+                mov     dword ptr [g_keypad_down_mask], 0
                 mov     dword ptr [g_keypad_pressed_mask], 0
                 mov     word ptr [g_keypad_capture], 1
                 ret
 
 ;; keypad_capture_stop  (DOS VA 0x36b9c, 10 bytes)
-keypad_capture_stop: mov     word ptr [g_keypad_capture], 0
+;; The keypad is a keyboard again.
+keypad_capture_stop:
+                mov     word ptr [g_keypad_capture], 0
                 ret
 
 ;; keypad_capture_active  (DOS VA 0x36ba6, 9 bytes)
-keypad_capture_active:   xor_r   eax, eax
+;; Returns whether the keypad steers. Not called.
+keypad_capture_active:
+                xor_r   eax, eax
                 mov     ax, word ptr [g_keypad_capture]
                 ret
 
 ;; keypad_held_list  (DOS VA 0x36baf, 62 bytes)
-keypad_held_list: xor_r   eax, eax
+;; Returns the scan codes of the keypad keys that are down or were pressed since the last call, ended by 0ffh; or 0.
+keypad_held_list:
+                xor_r   eax, eax
                 xchg    dword ptr [g_keypad_pressed_mask], eax
                 or      eax, dword ptr [g_keypad_down_mask]
                 or_r    eax, eax
-                je      short L36bec
+                je      short held_list_done
                 push    esi
                 push    ecx
                 push    ebx
                 mov     esi, offset g_keypad_held_codes
                 mov     ecx, 0dh
-                mov     ebx, 47h
-L36bd3:         shr     eax, 1
-                jae     short L36bdc
+                mov     ebx, KEY_KEYPAD_FIRST
+held_list_key:
+                shr     eax, 1
+                jae     short held_list_next_key
                 mov     byte ptr [esi], bl
                 add     esi, 1
-L36bdc:         add     ebx, 1
-                loop    L36bd3
+held_list_next_key:
+                add     ebx, 1
+                loop    held_list_key
                 mov     byte ptr [esi], 0ffh
                 pop     ebx
                 pop     ecx
                 pop     esi
                 mov     eax, offset g_keypad_held_codes
-L36bec:         ret
+held_list_done:
+                ret
 
 ;; bios_kbd_access  (DOS VA 0x36bed, 105 bytes)
-bios_kbd_access: push    ebp
+;; Reads the BIOS's keyboard data directly: function 0 waits for a key and takes it, 1 = is there one, 2 = the shift keys.
+;;   BIOS data: 417h shift flags, 41ah head and 41ch tail of the buffer at 41eh-43dh.
+;;   Arguments: [ebp+8] function.
+bios_kbd_access:
+                push    ebp
                 mov_r   ebp, esp
                 mov     eax, dword ptr [ebp+8]
                 and     eax, 0ffh
                 cmp     eax, 1
-                je      short L36c06
-                jl      short L36c20
-                mov     al, byte ptr ds:[417h]
+                je      short bios_kbd_key_ready
+                jl      short bios_kbd_wait
+                mov     al, byte ptr ds:[BIOS_SHIFT_FLAGS]
                 leave
                 ret
-L36c06:         mov     ax, word ptr ds:[41ch]
-                cmp     ax, word ptr ds:[41ah]
-                jne     short L36c1a
+bios_kbd_key_ready:
+                mov     ax, word ptr ds:[BIOS_KEY_TAIL]
+                cmp     ax, word ptr ds:[BIOS_KEY_HEAD]
+                jne     short bios_kbd_yes
                 xor_r16 ax, ax
                 leave
                 ret
-L36c1a:         mov     ax, 1
+bios_kbd_yes:
+                mov     ax, 1
                 leave
                 ret
-L36c20:         mov     ax, word ptr ds:[41ch]
-                cmp     ax, word ptr ds:[41ah]
-                je      short L36c20
+bios_kbd_wait:
+                mov     ax, word ptr ds:[BIOS_KEY_TAIL]
+                cmp     ax, word ptr ds:[BIOS_KEY_HEAD]
+                je      short bios_kbd_wait
                 push    ebx
-                mov     ax, word ptr ds:[41ah]
+                mov     ax, word ptr ds:[BIOS_KEY_HEAD]
                 mov_r   ebx, eax
                 add     eax, 2
-                cmp     eax, 3eh
-                jl      short L36c44
-                mov     ax, 1eh
-L36c44:         mov     word ptr ds:[41ah], ax
-                add     ebx, 400h
+                cmp     eax, BIOS_KEYS_END
+                jl      short bios_kbd_store_head
+                mov     ax, BIOS_KEYS_START
+bios_kbd_store_head:
+                mov     word ptr ds:[BIOS_KEY_HEAD], ax
+                add     ebx, BIOS_DATA
                 mov     ax, word ptr [ebx]
                 pop     ebx
                 leave
                 ret
 
 ;; keyboard_save_leds  (DOS VA 0x36c56, 93 bytes)
-keyboard_save_leds: pushad
+;; Remembers Caps, Num and Scroll Lock, and switches them and their lights off.
+keyboard_save_leds:
+                pushad
                 mov     byte ptr [g_keyboard_leds_saved], 0
-                test    byte ptr ds:[417h], 70h
-                je      short L36cb1
+                test    byte ptr ds:[BIOS_SHIFT_FLAGS], 70h
+                je      short save_leds_done
                 mov     byte ptr [g_keyboard_leds_saved], 0ffh
                 xor_r   eax, eax
-                xchg    word ptr ds:[417h], ax
+                xchg    word ptr ds:[BIOS_SHIFT_FLAGS], ax
                 and     al, 70h
                 mov     byte ptr [g_keyboard_saved_locks], al
-                mov     al, byte ptr ds:[497h]
+                mov     al, byte ptr ds:[BIOS_KEYBOARD_LEDS]
                 and     al, 7
                 mov     byte ptr [g_keyboard_saved_leds], al
-                and     byte ptr ds:[497h], 0f8h
+                and     byte ptr ds:[BIOS_KEYBOARD_LEDS], 0f8h
                 call    keyboard_wait_ready
                 mov     al, 0adh
-                out     64h, al
+                out     PORT_KEYBOARD_STATUS, al
                 mov     al, 0edh
                 call    keyboard_send_byte
                 xor_r8  al, al
                 call    keyboard_send_byte
                 call    keyboard_wait_ready
                 mov     al, 0aeh
-                out     64h, al
-L36cb1:         popad
+                out     PORT_KEYBOARD_STATUS, al
+save_leds_done:
+                popad
                 ret
 
 ;; keyboard_restore_leds  (DOS VA 0x36cb3, 68 bytes)
-keyboard_restore_leds: pushad
+;; Switches on again what keyboard_save_leds found.
+keyboard_restore_leds:
+                pushad
                 cmp     byte ptr [g_keyboard_leds_saved], 0ffh
-                jne     short L36cf5
+                jne     short restore_leds_done
                 mov     al, byte ptr [g_keyboard_saved_locks]
-                mov     byte ptr ds:[417h], al
+                mov     byte ptr ds:[BIOS_SHIFT_FLAGS], al
                 mov     al, byte ptr [g_keyboard_saved_leds]
-                and     byte ptr ds:[497h], al
+                and     byte ptr ds:[BIOS_KEYBOARD_LEDS], al
                 call    keyboard_wait_ready
                 mov     al, 0adh
-                out     64h, al
+                out     PORT_KEYBOARD_STATUS, al
                 mov     al, 0edh
                 call    keyboard_send_byte
                 mov     al, byte ptr [g_keyboard_saved_leds]
                 call    keyboard_send_byte
                 call    keyboard_wait_ready
                 mov     al, 0aeh
-                out     64h, al
-L36cf5:         popad
+                out     PORT_KEYBOARD_STATUS, al
+restore_leds_done:
+                popad
                 ret
 
 ;; keyboard_wait_ready  (DOS VA 0x36cf7, 12 bytes)
-keyboard_wait_ready: mov     ecx, 10000h
-L36cfc:         in      al, 64h
+;; Waits until the keyboard controller takes a byte (port 64h, bit 1).
+keyboard_wait_ready:
+                mov     ecx, 10000h
+wait_ready_poll:
+                in      al, PORT_KEYBOARD_STATUS
                 test    al, 2
-                loopne  L36cfc
+                loopne  wait_ready_poll
                 ret
 
 ;; keyboard_send_byte  (DOS VA 0x36d03, 60 bytes)
-keyboard_send_byte: mov_r8  ah, al
+;; Sends AL to the keyboard: three tries of two timer ticks each; 497h bit 4 = acknowledged, bit 7 = failed.
+keyboard_send_byte:
+                mov_r8  ah, al
                 mov     ebx, 3
-L36d0a:         and     byte ptr ds:[497h], 4fh
+send_byte_try:
+                and     byte ptr ds:[BIOS_KEYBOARD_LEDS], 4fh
                 call    keyboard_wait_ready
                 mov_r8  al, ah
-                out     60h, al
-                mov     ecx, dword ptr ds:[46ch]
+                out     PORT_KEYBOARD, al
+                mov     ecx, dword ptr ds:[BIOS_TICKS]
                 add     ecx, 2
-L36d23:         test    byte ptr ds:[497h], 10h
-                jne     short L36d3e
-                cmp     ecx, dword ptr ds:[46ch]
-                jne     short L36d23
+send_byte_wait:
+                test    byte ptr ds:[BIOS_KEYBOARD_LEDS], 10h
+                jne     short send_byte_done
+                cmp     ecx, dword ptr ds:[BIOS_TICKS]
+                jne     short send_byte_wait
                 dec     ebx
-                jne     short L36d0a
-                or      byte ptr ds:[497h], 80h
-L36d3e:         ret
+                jne     short send_byte_try
+                or      byte ptr ds:[BIOS_KEYBOARD_LEDS], 80h
+send_byte_done:
+                ret
 
 ;; keyboard_interrupt  (DOS VA 0x36d3f, 275 bytes)
-keyboard_interrupt: push    eax
+;; The keyboard handler: keeps the BIOS's shift flags and buffer up to date with the game's own two key maps.
+keyboard_interrupt:
+                push    eax
                 push    ds
-                db      66h,2eh,8eh,1dh   ; mov ds, word ptr cs:[g_keyboard_data_selector] (bytes: WASM would take the fixup frame from CS)
+                db      66h,2eh,8eh,1dh ; mov ds, word ptr cs:[g_keyboard_data_selector] (bytes: WASM would take the fixup frame from CS)
                 dd      g_keyboard_data_selector
-                in      al, 60h
+                in      al, PORT_KEYBOARD
                 shl     word ptr [g_keyboard_scan_code], 8
                 mov     byte ptr [g_keyboard_scan_code], al
                 mov_r8  ah, al
                 and     al, 7fh
-                cmp     al, 53h
-                ja      L36e41
+                cmp     al, KEY_KEYPAD_LAST
+                ja      kbd_interrupt_acknowledge
                 cmp     word ptr [g_keypad_capture], 0
-                je      short L36da1
-                cmp     al, 47h
-                jb      short L36da1
-                cmp     al, 53h
-                ja      short L36da1
-                sub     al, 47h
+                je      short kbd_interrupt_shift_keys
+                cmp     al, KEY_KEYPAD_FIRST
+                jb      short kbd_interrupt_shift_keys
+                cmp     al, KEY_KEYPAD_LAST
+                ja      short kbd_interrupt_shift_keys
+                sub     al, KEY_KEYPAD_FIRST
                 and     eax, 80ffh
                 shl     ah, 1
-                jb      short L36d8a
+                jb      short kbd_interrupt_keypad_released
                 bts     dword ptr [g_keypad_down_mask], eax
-                jmp     short L36d91
-L36d8a:         btr     dword ptr [g_keypad_down_mask], eax
-L36d91:         mov     eax, dword ptr [g_keypad_down_mask]
+                jmp     short kbd_interrupt_keypad_done
+kbd_interrupt_keypad_released:
+                btr     dword ptr [g_keypad_down_mask], eax
+kbd_interrupt_keypad_done:
+                mov     eax, dword ptr [g_keypad_down_mask]
                 or      dword ptr [g_keypad_pressed_mask], eax
-                jmp     L36e41
-L36da1:         push    ebx
+                jmp     kbd_interrupt_acknowledge
+                ; EBX = the key's bit of the shift flags: 1 right Shift, 2 left Shift, 4 Ctrl, 8 Alt
+kbd_interrupt_shift_keys:
+                push    ebx
                 mov     ebx, 1
-                cmp     al, 36h
-                je      short L36db1
+                cmp     al, KEY_RIGHT_SHIFT
+                je      short kbd_interrupt_is_shift
                 add_r   ebx, ebx
-                cmp     al, 2ah
-                jne     short L36dc0
-L36db1:         cmp     byte ptr [g_keyboard_previous_scan_code], 0e0h
-                jne     short L36dcc
+                cmp     al, KEY_LEFT_SHIFT
+                jne     short kbd_interrupt_ctrl_or_alt
+                ; after 0e0h it is a false Shift of the grey keys
+kbd_interrupt_is_shift:
+                cmp     byte ptr [g_keyboard_previous_scan_code], KEY_EXTENDED
+                jne     short kbd_interrupt_shift_changed
                 pop     ebx
-                jmp     L36e41
-L36dc0:         add_r   ebx, ebx
-                cmp     al, 1dh
-                je      short L36dcc
+                jmp     kbd_interrupt_acknowledge
+kbd_interrupt_ctrl_or_alt:
                 add_r   ebx, ebx
-                cmp     al, 38h
-                jne     short L36de5
-L36dcc:         test    ah, 80h
-                je      short L36ddc
-                not     ebx
-                and     byte ptr ds:[417h], bl
-                pop     ebx
-                jmp     short L36e41
-L36ddc:         or      byte ptr ds:[417h], bl
-                pop     ebx
-                jmp     short L36e41
-L36de5:         pop     ebx
+                cmp     al, KEY_CTRL
+                je      short kbd_interrupt_shift_changed
+                add_r   ebx, ebx
+                cmp     al, KEY_ALT
+                jne     short kbd_interrupt_other_key
+kbd_interrupt_shift_changed:
                 test    ah, 80h
-                jne     short L36e41
+                je      short kbd_interrupt_shift_pressed
+                not     ebx
+                and     byte ptr ds:[BIOS_SHIFT_FLAGS], bl
+                pop     ebx
+                jmp     short kbd_interrupt_acknowledge
+kbd_interrupt_shift_pressed:
+                or      byte ptr ds:[BIOS_SHIFT_FLAGS], bl
+                pop     ebx
+                jmp     short kbd_interrupt_acknowledge
+kbd_interrupt_other_key:
+                pop     ebx
+                test    ah, 80h
+                jne     short kbd_interrupt_acknowledge
                 and     eax, 0ffh
                 add_r   eax, eax
-                test    byte ptr ds:[417h], 3
-                jne     short L36e02
+                test    byte ptr ds:[BIOS_SHIFT_FLAGS], 3
+                jne     short kbd_interrupt_shifted
                 add     eax, offset g_keyboard_map_plain
-                jmp     short L36e07
-L36e02:         add     eax, offset g_keyboard_map_shift
-L36e07:         mov     ax, word ptr [eax]
+                jmp     short kbd_interrupt_store
+kbd_interrupt_shifted:
+                add     eax, offset g_keyboard_map_shift
+kbd_interrupt_store:
+                mov     ax, word ptr [eax]
                 or_r16  ax, ax
-                je      short L36e41
+                je      short kbd_interrupt_acknowledge
                 push    ebx
                 mov_r16 bx, ax
                 xor_r   eax, eax
-                mov     ax, word ptr ds:[41ch]
+                mov     ax, word ptr ds:[BIOS_KEY_TAIL]
                 add     ax, 2
-                cmp     ax, 3eh
-                jb      short L36e29
-                mov     ax, 1eh
-L36e29:         cmp     ax, word ptr ds:[41ah]
-                je      short L36e40
-                xchg    word ptr ds:[41ch], ax
-                add     ax, 400h
+                cmp     ax, BIOS_KEYS_END
+                jb      short kbd_interrupt_not_wrapped
+                mov     ax, BIOS_KEYS_START
+kbd_interrupt_not_wrapped:
+                cmp     ax, word ptr ds:[BIOS_KEY_HEAD]
+                je      short kbd_interrupt_buffer_full
+                xchg    word ptr ds:[BIOS_KEY_TAIL], ax
+                add     ax, BIOS_DATA
                 mov     word ptr [eax], bx
-L36e40:         pop     ebx
-L36e41:         in      al, 61h
+kbd_interrupt_buffer_full:
+                pop     ebx
+                ; reset the keyboard and the interrupt controller
+kbd_interrupt_acknowledge:
+                in      al, PORT_KEYBOARD_ACK
                 or      al, 80h
-                out     61h, al
+                out     PORT_KEYBOARD_ACK, al
                 and     al, 7fh
-                out     61h, al
-                mov     al, 20h
-                out     20h, al
+                out     PORT_KEYBOARD_ACK, al
+                mov     al, END_OF_INTERRUPT
+                out     PORT_PIC, al
                 pop     ds
                 pop     eax
                 iretd
 
 ;; ctrl_break_interrupt  (DOS VA 0x36e52, 1 bytes)
-ctrl_break_interrupt: iretd
+;; Ctrl-C and Ctrl-Break do nothing.
+ctrl_break_interrupt:
+                iretd
                 db      0
 _TEXT           ENDS
                 END

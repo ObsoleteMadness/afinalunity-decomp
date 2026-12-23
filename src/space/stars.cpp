@@ -148,7 +148,7 @@ void stars_update(void)
     if (g_camera != 0) {
       weapons_camera_rotate((int *)&g_camera_saved);
       weapons_draw_starfield((Star *)g_stars);
-      memcpy(&g_camera_saved, g_camera, 0x2c);
+      memcpy(&g_camera_saved, g_camera, sizeof(Camera));
     }
   }
   return;

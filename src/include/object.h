@@ -11,7 +11,8 @@
 #include "diff.h"
 
 /** Indices into Object::entries (the four entry lists at +0xd8). */
-enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3 };
+/** The action codes of object_perform_action: the first three run the entry list of that number. */
+enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_WALK = 4, ACTION_TALK = 5, ACTION_TALK_BATTLE = 6 };
 
 /** Bits of Object::dirty. */
 enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };

@@ -168,6 +168,8 @@ extern int g_away_debug_menu;  /**< DOS 0x20fcd0 */
 /** Linked list of away-mission objects walked by away_mission_loop. [inf] (DOS 0x2115c8) */
 extern int g_delayed_actions;  /**< DOS 0x2115c8 */
 
+/** Two rows of the health bar, which is 5 pixels wide. */
+#define HEALTH_ROWS_BYTES (2 * 5)
 extern char g_health_row_empty[12];          /**< DOS 0x15975c one row pair of the health bar (10 bytes) above the health */
 extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun level and the health */
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
@@ -614,7 +616,7 @@ int awayteam_current_person(void)
 int awayteam_next_person(void)
 {
   awayteam_current_person_set(1);
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Draws the status line: the description of what the mouse is over.
@@ -628,7 +630,7 @@ int awayteam_draw_status_line(NewwinsWindow *window)
     screen_draw_text(window->rect.left, window->rect.top, g_away_status_text);
     screen_restore_text_state();
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Marks the six inventory slots for redrawing.
@@ -653,7 +655,7 @@ int awayteam_inventory_scroll_down(void)
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Debug menu: switches the walk polygons' display and updates the menu text.
@@ -843,7 +845,7 @@ void dbgmenu_combat_toggle_debug(void)
 void awayteam_draw_animated_image(PanelAnimation *image)
 {
   if (image->frames[0] != 0 && image->frames[1] != 0 && image->frames[2] != 0) {
-    switch (image->frame) {
+    switch (image->frame) {   /* plain numbers: the three frames */
     case 0:
       screen_draw_transparent(image->left, image->top, image->frames[0]);
       break;
@@ -1123,16 +1125,16 @@ void awayteam_draw_health_bar(int x, int y, int health, int stunned)
   for (row = 0; row < 50; row += 2) {
     percent = 100 - row * 100 / 50;
     if (percent > health) {
-      memcpy(out, g_health_row_empty, 10);
-      out += 10;
+      memcpy(out, g_health_row_empty, HEALTH_ROWS_BYTES);
+      out += HEALTH_ROWS_BYTES;
     }
     else if (percent > stunned) {
-      memcpy(out, g_health_row_ok, 10);
-      out += 10;
+      memcpy(out, g_health_row_ok, HEALTH_ROWS_BYTES);
+      out += HEALTH_ROWS_BYTES;
     }
     else {
-      memcpy(out, g_health_row_stunned, 10);
-      out += 10;
+      memcpy(out, g_health_row_stunned, HEALTH_ROWS_BYTES);
+      out += HEALTH_ROWS_BYTES;
     }
   }
   screen_draw_image(x, y, &bar);
@@ -1495,7 +1497,7 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
   else {
     awaycurs_select_cursor(g_away_verb, 0);
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Mouse over the picture: chooses the cursor and describes the object under it in the status line.
@@ -1506,7 +1508,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
   WinInput *mouse = input;
 
   if (mouse->y > 399) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   object = awayteam_pick_object(mouse);
   if (object == 0 || object->walkType == 2 || object->walkType == 3) {
@@ -1557,7 +1559,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
       awaycurs_select_cursor(g_away_verb, 1);
     }
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Mouse moved over the picture while a button is down: more than 15 pixels from the press the object under it is
@@ -1568,7 +1570,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *i
   WinInput *mouse = input;
 
   if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if (g_away_drag_x != -1 && !g_away_dragging) {
     if (abs(g_away_drag_x - mouse->x) > 15 || abs(g_away_drag_y - mouse->y) > 15) {
@@ -1589,7 +1591,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *i
   else if (g_away_drag_x != -1) {
     awayteam_screen_hover(window, handler, input);
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** Screen coordinates delivered by the DOS input callback. */
@@ -1632,16 +1634,16 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   int target_id = -1;
 
   if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if (handler != 0 && handler->event == WIN_RELEASE) {
     if (g_away_verb == VERB_USE && g_away_click_lock == 0) {
       if (g_away_drag_x == -1) {
         if (mouse->y > 399) {
-          return -1;
+          return EVENT_PASS_ON;
         }
         if (g_vmstate->teamLead == 0) {
-          return -2;
+          return EVENT_DONE;
         }
         g_away_use_started = 0;
       }
@@ -1709,7 +1711,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       g_away_dragging = 0;
     }
     g_away_click_lock = 0;
-    return -2;
+    return EVENT_DONE;
   }
   if (handler == 0) {
     picked = (Object *)input;
@@ -1717,7 +1719,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   else {
     WinInput *press = input;
     if (press->y > 399) {
-      return -1;
+      return EVENT_PASS_ON;
     }
     picked = awayteam_pick_object(press);
   }
@@ -1826,7 +1828,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       }
     }
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Enables or disables the WALK button; without it the verb falls back to LOOK.
@@ -1852,7 +1854,7 @@ int awayteam_draw_phaser_slider(NewwinsWindow *window)
 {
   g_away_phaser_frame = (g_away_phaser_frame + 1) % 3;
   screen_draw_image_clipped(window->rect.left + 8, window->rect.top + 10, resmgr_entry_ptr(g_away_images, g_away_phaser_frame + 3));
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Mouse on the phaser panel: moves the slider and sets the phaser (0 off, 1 low, 2 medium, 3 high).
@@ -1863,7 +1865,7 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *
   WinInput *mouse = input;
 
   if (g_away_phaser_slider == 0) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if (input != 0) {
     g_away_phaser_row = (mouse->x - 414) / 14;
@@ -1895,7 +1897,7 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *
     }
     g_away_status_window->flags |= WIN_REDRAW;
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Opens the admin (options) menu, first putting the tool in hand back.
@@ -1911,7 +1913,7 @@ int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInpu
     if (choice & 0xff00) {
       return choice;
     }
-    return -2;
+    return EVENT_DONE;
   }
   if (!g_sound_enabled) {
     if (g_ambience_room_loaded) {
@@ -1932,7 +1934,7 @@ int awayteam_contact_ship(void)
   int answer;
 
   if (!g_away_can_call_ship) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if (g_away_combadge_sound == 0) {
     g_away_combadge_sound = sound_load_sample("combadge.rac", 0, 0);
@@ -1951,7 +1953,7 @@ int awayteam_contact_ship(void)
     object_perform_action(badge, 0, g_away_person, -1, -1, -1);
     return 0;
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Draws the four verb buttons, the current one lit.
@@ -1967,7 +1969,7 @@ int awayteam_draw_verbs(NewwinsWindow *window, WinHandler *handler, WinInput *in
     screen_mark_dirty(g_away_verb_buttons[verb].window->rect.left, g_away_verb_buttons[verb].window->rect.top,
                                 g_away_verb_buttons[verb].window->rect.right, g_away_verb_buttons[verb].window->rect.bottom);
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Click on a verb button: handler->arg is the verb.  On a screen without walking WALK means USE.
@@ -1987,7 +1989,7 @@ int awayteam_verb_click(NewwinsWindow *window, WinHandler *handler, WinInput *in
   while (awaycurs_cursor_stack(0) > 0) {
   }
   awaycurs_select_cursor(g_away_verb, 0);
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Mouse enters (handler->arg 0) or leaves (1) the phaser panel: switches the cursor.
@@ -2002,7 +2004,7 @@ int awayteam_phaser_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
   else {
     awaycurs_cursor_stack(0);
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Keys and the right mouse button.  L, W, T and U choose the verb, the right button steps through them, Space goes to
@@ -2098,7 +2100,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   g_away_use_started = 0;
   g_away_dragging = 0;
   if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   switch (handler->event) {
   case WIN_PRESS:
@@ -2146,7 +2148,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
     }
     break;
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Shows the tools one slot earlier.
@@ -2158,7 +2160,7 @@ int awayteam_inventory_scroll_up(void)
     g_away_first_item--;
     awayteam_redraw_inventory();
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Draws one inventory slot (handler->arg) with its tool and enables the scroll buttons.
@@ -2207,7 +2209,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
   if (i == g_away_items_used || g_away_first_item + 5 == i) {
     screen_draw_image(window->rect.left, window->rect.top, resmgr_entry_ptr(g_away_images, 0xc));
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Adds a tool to the inventory row; the phaser also gets its setting slider.
@@ -2603,13 +2605,13 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
     }
     g_away_in_world_tick = 0;
   }
-  if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
+  if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
     if (g_vmstate->screen == 0xfe) {
       return g_vmstate->nextEntrance << 8 | 0xfe;
     }
     return 0;
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draws the away screen: the HUD, the current crew member and the cursor's description; adds the Debug menu the first time.
@@ -2670,8 +2672,8 @@ void awayteam_load_room_ambience(void)
   unsigned int room = g_vmstate->screen;
   g_ambience_room_loaded = 1;
   switch (g_vmstate->world) {
-  case 2:
-    switch (room) {
+  case WORLD_ALLANOR:
+    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
     case 2:
       sounds_load_ambient_track("adamb01.rac", 1, 0xab40, 0x1fff);
@@ -2699,8 +2701,8 @@ void awayteam_load_room_ambience(void)
       return;
     }
     break;
-  case 3:
-    switch (room) {
+  case WORLD_MORASSIA:
+    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
     case 2:
     case 5:
@@ -2731,8 +2733,8 @@ void awayteam_load_room_ambience(void)
       return;
     }
     break;
-  case 4:
-    switch (room) {
+  case WORLD_MERTENS:
+    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 2:
     case 3:
     case 4:
@@ -2770,8 +2772,8 @@ void awayteam_load_room_ambience(void)
       return;
     }
     break;
-  case 5:
-    switch (room) {
+  case WORLD_FRIGIS:
+    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
     case 2:
       sounds_load_ambient_track("s5amb01.rac", 1, 0xa7c0, 0x1fff);
@@ -2799,8 +2801,8 @@ void awayteam_load_room_ambience(void)
       return;
     }
     break;
-  case 6:
-    switch (room) {
+  case WORLD_UNITY_DEVICE:
+    switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
       sounds_load_ambient_track("udamb01.rac", 1, 0x4c00, 0x2fff);
       return;
@@ -2821,7 +2823,7 @@ void awayteam_load_room_ambience(void)
       return;
     }
     break;
-  case 7:
+  case WORLD_HORST_III:
     sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, 0x3fff);
     break;
   }
@@ -2864,7 +2866,7 @@ int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *i
       g_away_phaser_redraw_time = g_game_clock + 0x32;
     }
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Runs an away mission screen: builds the HUD, beams the team in if asked, pumps events until the team leaves, and frees it all.

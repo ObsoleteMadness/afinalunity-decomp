@@ -323,9 +323,9 @@ void zip_entry_path(char *base, char *out, char *name, long offset)
     case BASE_VOICE_5: sprintf(out, "%sVOICE.5\\%s", base, name); return;
     case BASE_VOICE_6: sprintf(out, "%sVOICE.6\\%s", base, name); return;
     case BASE_VOICE_7: sprintf(out, "%sVOICE.7\\%s", base, name); return;
-    case 0x58: sprintf(out, "%sVOICE.8\\%s", base, name); return;
-    case 0x59: sprintf(out, "%sVOICE.f\\%s", base, name); return;
-    case 0x5a: sprintf(out, "%sVOICE.9\\%s", base, name); return;
+    case BASE_VOICE_8: sprintf(out, "%sVOICE.8\\%s", base, name); return;
+    case BASE_VOICE_F: sprintf(out, "%sVOICE.f\\%s", base, name); return;
+    case BASE_VOICE_9: sprintf(out, "%sVOICE.9\\%s", base, name); return;
     }
 }
 

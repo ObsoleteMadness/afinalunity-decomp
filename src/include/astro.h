@@ -203,6 +203,9 @@ struct AstroSelection {
 
 class AstroBox;
 
+/** Size of g_universe_text_buf, where the descriptions of places are put together. */
+#define UNIVERSE_TEXT_BYTES 3000
+
 /** The part of AstroScreen that is saved, copied as a whole. */
 struct AstroScreenSaved { unsigned long words[33]; };
 
@@ -315,7 +318,7 @@ struct AstroStat {
     short zero_78;                 /**< +0x78 always 0 */
     short destination_kind;        /**< +0x7a */
     char destination_name[64];     /**< +0x7c */
-    byte graphic[384];             /**< +0xbc */
+    byte globe_palette[128][3];    /**< +0xbc of the last planet that was shown (PlanetGlobe::palette) */
     byte flags[2];                 /**< +0x23c */
     signed char impulse;           /**< +0x23e travelling at impulse */
     byte flag_23f;                 /**< +0x23f */

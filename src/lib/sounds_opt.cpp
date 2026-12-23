@@ -55,7 +55,7 @@ typedef char CheckDosSampleSize[sizeof(DosSample) == 0x88 ? 1 : -1];
 
 enum SampleFormat { FormatAdpcm = 1, FormatMono = 2, FormatVoice = 4 };
 enum SampleState {
-    Ready = 1, Playing = 2, Queued = 3,
+    Stopped = 0, Ready = 1, Playing = 2, Queued = 3,
     LoopReady = 4, LoopPlaying = 5, LoopQueued = 6,
     Direct = 7                          /* one looping driver sample, not mixed */
 };
@@ -577,7 +577,7 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
     int size;
     int length;
 
-    if (*(byte *)&g_sound_enabled == (byte)0)
+    if (*(byte *)&g_sound_enabled == (byte)0)   /* the cast keeps the original's registers: every plain form compiles differently */
         return 0;
     resource = resmgr_stream_open(name, &length);
     if (resource < 0)
@@ -1016,7 +1016,7 @@ void sounds_service(void)
         sample = node->sample;
         node = node->next;
         switch (sample->state) {
-        case 0:
+        case Stopped:
         case Ready:
         case LoopReady:
             break;

@@ -42,6 +42,17 @@
 #include "win_handler.h"
 #include "sprite.h"
 #include "resmgr.h"
+enum {
+  TRANSP_RESULT_BEAM_DOWN  = 0x0b,
+  TRANSP_DOOR_OPEN         = 1,    /* speeches_transporter_mode: somebody is near the door */
+  TRANSP_DOOR_CLOSED       = 3,
+  TRANSP_WORLD_NO_TRICORD  = 3,
+  TRANSP_WORLD_AUTO_BEAM   = 6,
+  TRANSP_OBJ_TRICORDER     = 0x7003,
+  TRANSP_PAD_COUNT         = 4,
+  TRANSP_SOUND_COUNT       = 4
+};
+
 extern char *g_text_picard_spt;  /**< DOS 0x161324 */
 extern char *g_text_bridge;  /**< DOS 0x161348 */
 extern int g_transp_list_mode;
@@ -462,7 +473,7 @@ void transprm_walk_crew(int slot, char entering)
   if (entering != '\0') {
     g_pad_enter_end_x = *(int *)(&g_pad_slot_center_x + slot * 0x20);
     g_pad_enter_end_y = *(int *)(&g_pad_slot_center_y + slot * 0x20);
-    switch (slot) {
+    switch (slot) {   /* plain numbers: the four pads */
     case 0:
       g_pad_enter_step4_direction = 0;
       g_pad_enter_step5_direction = 9;
@@ -517,7 +528,7 @@ int transprm_draw_panels(void)
   int *list_node;
 
   if (g_transporter_enabled != 0) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   screen_save_text_state();
   cpputils_fill_rect(0xcf, 0x126, 0x104, 0x159, 0x80);
@@ -614,7 +625,7 @@ int transprm_draw_panels(void)
   screen_mark_dirty(0x32, 300, 0x1a1, 0x19e);
   screen_update_frame();
   screen_restore_text_state();
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Moves the selection up one item in the active transporter crew or equipment list.
@@ -638,7 +649,7 @@ int transprm_selection_up(void)
   } else {
     if (g_transporter_src_count == 0) {
       g_transp_list_mode = 0x10b;
-      return 0xfffffffe;
+      return EVENT_DONE;
     }
     if (g_transporter_src_sel == g_transporter_src_scroll) {
       if (g_transporter_src_scroll > 0) {
@@ -655,7 +666,7 @@ int transprm_selection_up(void)
     sound_play((DosSample *)click_sound, sound_get_volume());
   }
   g_transporter_panel->flags |= 2;
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the selection down one item in the active transporter crew or equipment list.
@@ -679,7 +690,7 @@ int transprm_selection_down(void)
   } else {
     if (g_transporter_src_count == 0) {
       g_transp_list_mode = 0x10b;
-      return 0xfffffffe;
+      return EVENT_DONE;
     }
     if (g_transporter_src_scroll + 4 == g_transporter_src_sel) {
       if (g_transporter_src_sel < g_transporter_src_count - 1) {
@@ -696,7 +707,7 @@ int transprm_selection_down(void)
     sound_play((DosSample *)click_sound, sound_get_volume());
   }
   g_transporter_panel->flags |= 2;
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief Redraws the visible transporter destination slots and updates their scroll button states.
@@ -767,7 +778,7 @@ int transprm_scroll_destinations_up(void)
     g_transporter_dst_scroll = g_transporter_dst_scroll + -1;
     transprm_redraw_destination_slots();
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Scrolls the transporter destination list down one slot when more slots remain.
@@ -781,7 +792,7 @@ int transprm_scroll_destinations_down(void)
     g_transporter_dst_scroll = g_transporter_dst_scroll + 1;
     transprm_redraw_destination_slots();
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Handles clicks and double-clicks on an equipment row in the transporter room.
@@ -792,7 +803,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
 
   mouse_event = event;
   if (control->arg >= g_transporter_src_count) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   sound_play((DosSample *)g_sound_click, sound_get_volume());
   if (g_transp_list_mode != 0x32) {
@@ -803,7 +814,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
       speeches_item_take(g_transporter_src_scroll + control->arg, 0);
     }
     g_transporter_equipment_click_time = -1;
-    return 0xfffffffe;
+    return EVENT_DONE;
   }
   if (g_transporter_src_scroll + control->arg < g_transporter_src_count) {
     (*&g_transporter_src_sel) = g_transporter_src_scroll + control->arg;
@@ -815,7 +826,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
   g_transporter_equipment_click_time = g_game_clock;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Handles clicks and double-clicks on a crew row in the transporter room, assigning double-clicked crew to an open pad.
@@ -826,7 +837,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
 
   mouse_event = event;
   if (control->arg >= g_transporter_crew_count) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   sound_play((DosSample *)g_sound_click, sound_get_volume());
   if (g_transp_list_mode != 0x10b) {
@@ -857,7 +868,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
       }
     }
     g_transporter_crew_click_time = -1;
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   if (g_transporter_crew_scroll + control->arg < g_transporter_crew_count) {
     (*&g_transporter_crew_sel) = g_transporter_crew_scroll + control->arg;
@@ -869,7 +880,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
   g_transporter_crew_click_time = g_game_clock;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** active list panel (0x10b = crew, 0x32 = equipment). (DOS 0x161318) */
@@ -910,7 +921,7 @@ int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, Wi
       return transprm_equipment_clicked(window, (WinHandler *)(int)&scroll_event, user_data);
     }
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Handles clicks and double-clicks on a transporter pad slot, walking double-clicked crew off the pad.
@@ -921,7 +932,7 @@ int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *e
 
   mouse_event = event;
   if (g_transp_pads[control->arg].crew_obj_id == -1) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   if ((int)(g_game_clock - g_transporter_pad_click_time) < 0x7d) {
     if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + control->arg * 0x20)))->has_path() == 0) {
@@ -931,7 +942,7 @@ int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *e
       g_transp_pads[control->arg].crew_obj_id = 0xffffffff;
     }
     g_transporter_pad_click_time = -1;
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   g_transporter_click_pending = 2;
   g_transporter_picked_row = control->arg;
@@ -939,7 +950,7 @@ int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *e
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
   g_transporter_pad_click_time = g_game_clock;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Handles clicks and double-clicks on the transporter destination strip.
@@ -965,13 +976,13 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
     }
   }
   if (selected_slot == -1 || selected_slot >= g_transporter_dst_count) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   sound_play((DosSample *)g_sound_click, sound_get_volume());
   if ((int)(g_game_clock - g_transporter_destination_click_time) < 0x7d) {
     speeches_item_return(g_transporter_dst_scroll + selected_slot, 0);
     g_transporter_destination_click_time = -1;
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   g_transporter_click_pending = 3;
   g_transporter_picked_row = selected_slot;
@@ -979,7 +990,7 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
   g_transporter_click_y = mouse_event->y;
   g_transporter_click_handled = 0;
   g_transporter_destination_click_time = g_game_clock;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** A transporter pad (DOS 0x160f6c, 4 records of 0x20 bytes): where it is on the screen, and who stands on it. */
@@ -1012,7 +1023,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
   event = mouse;
   handled = 0;
   if (g_transporter_picked_row == -1) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if (handler->event == WIN_RELEASE) {
     awaycurs_install_cursor(0,-1);
@@ -1090,7 +1101,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
       g_transporter_click_handled = 1;
     }
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Handles mouse press, drag, and hover events on the transporter energize console bar.
@@ -1106,12 +1117,12 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
     g_transporter_selected_id.x = -1;
     g_transporter_selected_id.y = -1;
     awaycurs_select_cursor(3, 1);
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   case WIN_LEAVE:
     g_transporter_selected_id.x = -1;
     g_transporter_selected_id.y = -1;
     awaycurs_select_cursor(0xffffffff, 0);
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   case WIN_DRAG:
     if (g_transporter_selected_id.y != -1 && g_transporter_selection_valid != 0) {
       if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (g_transporter_blip_sprite->get_flags() & 1) != 0)) {
@@ -1119,25 +1130,25 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
               if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->has_path() != 0) {
-                return 0xfffffffe;
+                return EVENT_DONE;
               }
             }
           }
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
-              return 0xb;
+              return TRANSP_RESULT_BEAM_DOWN;
             }
           }
         }
       }
     }
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   case WIN_PRESS:
     g_transporter_selected_id.x = mouse_event->x;
     g_transporter_selected_id.y = mouse_event->y;
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** A menu at (x, y) with one row per PopupMenuRow (the same window as bridge.cpp's ReplayMenu). */
@@ -1162,11 +1173,11 @@ int transprm_exit_menu(void)
   menu = new ("..\\bridge\\transprm.cpp",0x5e7) RoomMenu(0, 0x6f, (PopupMenuRow *)&g_text_bridge, 3);
   choice = (short)newwins_run_window_events((NewwinsWindow *)menu, 1);
   delete menu;
-  if (choice == -3) {
+  if (choice == EVENT_CLOSE) {
     choice = -2;
   }
   speeches_transporter_close();
-  if (choice != -2) {
+  if (choice != EVENT_DONE) {
     awaycurs_select_cursor(0xffffffff, 0);
   }
   return choice;
@@ -1216,24 +1227,24 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
     }
   }
   if (tick_speech == 0) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   switch (speeches_transporter_mode()) {
-  case 1:
+  case TRANSP_DOOR_OPEN:
     speeches_transporter_open();
     break;
-  case 3:
+  case TRANSP_DOOR_CLOSED:
     speeches_transporter_close();
     break;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Event filter that swallows clicks while the destination planet map overlay is visible.
  *  @note [asm] DOS VA 0x6830c, 73 bytes. */
 int transprm_map_swallow_click(void)
 {
-  return (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & 1) != 0) ? 0xfffffffe : 0xffffffff;
+  return (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & 1) != 0) ? (int)EVENT_DONE : (int)EVENT_PASS_ON;
 }
 
 /** @brief Switches the transporter console between the crew/equipment roster and the destination map view.
@@ -1325,7 +1336,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
                               g_transporter_map_left_button->rect.right, g_transporter_map_left_button->rect.bottom);
   screen_mark_dirty(g_transporter_map_right_button->rect.left, g_transporter_map_right_button->rect.top,
                               g_transporter_map_right_button->rect.right, g_transporter_map_right_button->rect.bottom);
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 struct MrgArchive;
@@ -1537,14 +1548,6 @@ extern int g_screen_width;  /**< DOS 0x105340: framebuffer width */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern int g_screen_height;  /**< DOS 0x105344: framebuffer height */
 
-enum {
-  TRANSP_RESULT_BEAM_DOWN  = 0x0b,
-  TRANSP_WORLD_NO_TRICORD  = 3,
-  TRANSP_WORLD_AUTO_BEAM   = 6,
-  TRANSP_OBJ_TRICORDER     = 0x7003,
-  TRANSP_PAD_COUNT         = 4,
-  TRANSP_SOUND_COUNT       = 4
-};
 /** @brief Transporter room main mode handler: allocates the full-screen window and opens transp.mrg,
  *  resets transporter pad/UI state, updates the tricorder's availability, runs the transporter UI
  *  loop (or auto-beam path for world 6), commits the chosen away team and equipment to g_vmstate on
@@ -1958,7 +1961,7 @@ int transprm_apply_mission_team(int difficulty)
     }
   }
   awaycurs_idle_cursor_timer(0);
-  return 0xb;
+  return TRANSP_RESULT_BEAM_DOWN;
 }
 
 /** @brief Adds the chosen equipment to the away team's inventory, then puts the communicator (object 0x7002) on the list. [inf]

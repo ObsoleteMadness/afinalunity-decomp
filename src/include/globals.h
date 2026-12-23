@@ -6,6 +6,11 @@
 #include "hail.h"
 #include "types.h"
 
+/** The screen palette g_palette: red, green and blue of 256 colours.  STANDARD.PAL holds its upper half. */
+#define PALETTE_BYTES (256 * 3)
+/** The screen buffer g_frame_buffer. */
+#define FRAME_BYTES (640 * 480)
+
 struct AstroStat;
 class Sprite;
 class NewwinsWindow;

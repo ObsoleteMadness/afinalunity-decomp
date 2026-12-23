@@ -95,8 +95,8 @@
 #define NOPROTO_astro_draw_tab_image
 #define NOPROTO_astro_redraw_space_cells
 #define NOPROTO_astro_result_space
-#define NOPROTO_astro_result_sector
-#define NOPROTO_astro_result_system
+#define NOPROTO_astro_open_computer
+#define NOPROTO_astro_open_engineering
 #define NOPROTO_astro_toggle_warp_impulse
 #define NOPROTO_astro_speed_window_draw
 #define NOPROTO_astro_can_engage
@@ -290,9 +290,9 @@ extern byte g_astro_idle_arg;  /**< DOS 0x210358 */
 /** Astro screen button B (+0x15 |= 0x10). [inf] (DOS 0x2106bc) */
 extern NewwinsButton *g_astro_space_view_button;  /**< DOS 0x2106bc */
 /** Astro screen button C. [inf] (DOS 0x2106c0) */
-extern NewwinsButton *g_astro_sector_view_button;  /**< DOS 0x2106c0 */
+extern NewwinsButton *g_astro_computer_button;  /**< DOS 0x2106c0 */
 /** Astro screen button D. [inf] (DOS 0x2106c4) */
-extern NewwinsButton *g_astro_system_view_button;  /**< DOS 0x2106c4 */
+extern NewwinsButton *g_astro_engineering_button;  /**< DOS 0x2106c4 */
 /** Non-zero while the ship is moving; cleared when it stops. [inf] (DOS 0x21025a) */
 extern signed char g_astro_moving;  /**< DOS 0x21025a */
 /** Idle tick enabled flag. [inf] (DOS 0x210230) */
@@ -452,8 +452,8 @@ int crt_fwrite(const void *data, int size, int count, void *file);
 void astro_free_resource(void);
 int astro_redraw_space_cells(void);
 int astro_result_space(void);
-int astro_result_sector(void);
-int astro_result_system(void);
+int astro_open_computer(void);
+int astro_open_engineering(void);
 int astro_speed_window_draw(void);
 int astro_stop_pressed(void);
 double astro_get_zero_constant(void);
@@ -543,8 +543,8 @@ int astro_cursor_prev_z(void);
 int astro_redraw_space_cells(void);
 long astro_map_clicked(int window,int item,void *data);
 int astro_result_space(void);
-int astro_result_sector(void);
-int astro_result_system(void);
+int astro_open_computer(void);
+int astro_open_engineering(void);
 long astro_close_course_panel(int unused1,int unused2,int unused3);
 void astro_sensor_entry(AstroLocation *loc,int kind,void *window);
 void astro_plot_course(signed char under_way);
@@ -852,14 +852,14 @@ void astro_set_impulse_only(signed char on)
   g_astro_idle_arg = on;
   if (g_astro_idle_arg) {
     g_astro_space_view_button->flags |= 0x1000;
-    g_astro_sector_view_button->flags |= 0x1000;
-    g_astro_system_view_button->flags |= 0x1000;
+    g_astro_computer_button->flags |= 0x1000;
+    g_astro_engineering_button->flags |= 0x1000;
     g_astro_moving = 0;
   }
   else {
     g_astro_space_view_button->flags &= ~0x1000;
-    g_astro_sector_view_button->flags &= ~0x1000;
-    g_astro_system_view_button->flags &= ~0x1000;
+    g_astro_computer_button->flags &= ~0x1000;
+    g_astro_engineering_button->flags &= ~0x1000;
   }
   return;
 }
@@ -957,7 +957,7 @@ int astro_tab_clicked(NewwinsWindow *window, WinHandler *tab)
   astro_draw_info_panel();
   g_astro_map_window->flags |= 4;
   window->flags |= 4;
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Draws the three screen tabs (space, sector, system), the current one highlighted.  A window callback.
@@ -972,7 +972,7 @@ int astro_draw_screen_tabs(int window,int item,int event)
                    (void *)(g_astro_images[g_astro_screen.which_screen == i ? g_tab_on_images[i] : g_tab_off_images[i]]));
     screen_mark_dirty(g_screen_tabs[i]->rect.left,g_screen_tabs[i]->rect.top,g_screen_tabs[i]->rect.bottom,g_screen_tabs[i]->rect.bottom);
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Window callback: draws the tab picture for the event's item number (0-4).
@@ -1000,7 +1000,7 @@ int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
   }
   screen_draw_image(window->rect.left,window->rect.top,(void *)image);
   screen_mark_dirty(window->rect.left,window->rect.top,window->rect.right,window->rect.bottom);
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief The space view's rotate buttons (item 0/1 elevation up/down, 2/3 azimuth up/down, 4 stop or reset).  A click
@@ -1099,7 +1099,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
     g_astro_map_window->flags |= 4;
   window->flags |= 4;
   g_astro_rotate_clock = g_game_clock;
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief After the cursor moved: finds the place under the cursor and makes it the selection.  In the space view that is
@@ -1142,7 +1142,7 @@ void astro_cursor_moved(void)
 int astro_cursor_next_x(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.x++;
@@ -1155,7 +1155,7 @@ int astro_cursor_next_x(void)
       g_astro_screen.sector_cell.x -= 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the grid cursor one cell down along x, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1165,7 +1165,7 @@ int astro_cursor_next_x(void)
 int astro_cursor_prev_x(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.x--;
@@ -1178,7 +1178,7 @@ int astro_cursor_prev_x(void)
       g_astro_screen.sector_cell.x += 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the grid cursor one cell up along y, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1188,7 +1188,7 @@ int astro_cursor_prev_x(void)
 int astro_cursor_next_y(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.y++;
@@ -1201,7 +1201,7 @@ int astro_cursor_next_y(void)
       g_astro_screen.sector_cell.y -= 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the grid cursor one cell down along y, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1211,7 +1211,7 @@ int astro_cursor_next_y(void)
 int astro_cursor_prev_y(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.y--;
@@ -1224,7 +1224,7 @@ int astro_cursor_prev_y(void)
       g_astro_screen.sector_cell.y += 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the grid cursor one cell up along z, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1234,7 +1234,7 @@ int astro_cursor_prev_y(void)
 int astro_cursor_next_z(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.z++;
@@ -1247,7 +1247,7 @@ int astro_cursor_next_z(void)
       g_astro_screen.sector_cell.z -= 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Moves the grid cursor one cell down along z, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1257,7 +1257,7 @@ int astro_cursor_next_z(void)
 int astro_cursor_prev_z(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return -2;
+    return EVENT_DONE;
   sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.z--;
@@ -1270,7 +1270,7 @@ int astro_cursor_prev_z(void)
       g_astro_screen.sector_cell.z += 0x14;
   }
   astro_cursor_moved();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Window callback: redraws the sector grid, the cursor cell and the ship's cell.
@@ -1281,7 +1281,7 @@ int astro_redraw_space_cells(void)
   astro_redraw_sector_grid();
   astro_draw_cursor_cell();
   astro_draw_ship_cell();
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Click on the map. Space view: the clicked point (map origin (100, 90), 200x180 pixels) picks the 8x8 space
@@ -1346,7 +1346,7 @@ long astro_map_clicked(int window,int item,void *data)
       }
     }
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Button callback of the first screen tab: ends the window loop with result 0.
@@ -1357,20 +1357,20 @@ int astro_result_space(void)
   return 0;
 }
 
-/** @brief Button callback of the second screen tab: ends the window loop with result 5.
+/** @brief Button callback of the second screen tab: goes to the computer.
  *  @note DOS VA 0x44624, 29 bytes. */
-int astro_result_sector(void)
+int astro_open_computer(void)
 
 {
-  return 5;
+  return SCREEN_COMPUTER;
 }
 
-/** @brief Button callback of the third screen tab: ends the window loop with result 9.
+/** @brief Button callback of the third screen tab: goes to engineering.
  *  @note DOS VA 0x44641, 29 bytes. */
-int astro_result_system(void)
+int astro_open_engineering(void)
 
 {
-  return 9;
+  return SCREEN_ENGINEERING;
 }
 
 /** @brief Closes the course panel: hides engine.spr, deletes the two course windows (0x210678 with its button bar
@@ -1394,7 +1394,7 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
   cpputils_fill_rect(0x187,0x5b,0x27d,0x168,0x80);
   screen_mark_dirty(0x168,0x17,0x27d,0x168);
   astro_draw_info_panel();
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Shows the sensor entry of the place loc in window, or, when loc is the place at DOS 0x210310 (set by the
@@ -1689,7 +1689,7 @@ int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *e
   g_astro_warp_impulse_button->flags |= 4;
   astro_update_distance();
   astro_update_travel_time();
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** The display panel's voice lines, an (on, off) pair per allegiance filter button (DOS 0x159de4). */
@@ -1786,7 +1786,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
   }
   window->flags |= 4;
   g_astro_map_window->flags |= 4;
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draws the speed readout: the warp factor ("%.1f" of warp / 100) at x 0x1a9, or the impulse percentage ("%d%%" of
@@ -1819,7 +1819,7 @@ int astro_speed_window_draw(void)
 
 {
   astro_draw_speed();
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief The speed up button (held down): repeats with an accelerating delay (from 100 clock units down to
@@ -1834,7 +1834,7 @@ long astro_speed_up(void)
     g_speed_delay = 100;
   }
   if (g_speed_click + g_speed_delay > (long)g_game_clock) {
-    return -4;
+    return EVENT_REPEAT_PRESS;
   }
   g_speed_delay -= g_speed_delay / 5;
   if (g_speed_delay < 0x18) {
@@ -1870,7 +1870,7 @@ long astro_speed_up(void)
     g_astro_speed_button->flags &= ~0x1000;
   }
   astro_update_travel_time();
-  return -4;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief The speed down button (held down): repeats with an accelerating delay (from 100 clock units down to
@@ -1885,7 +1885,7 @@ long astro_speed_down(void)
     g_speed_delay = 100;
   }
   if (g_speed_click + g_speed_delay > (long)g_game_clock) {
-    return -4;
+    return EVENT_REPEAT_PRESS;
   }
   g_speed_delay -= g_speed_delay / 5;
   if (g_speed_delay < 0x18) {
@@ -1921,7 +1921,7 @@ long astro_speed_down(void)
     g_astro_warp_impulse_button->flags &= ~0x1000;
   }
   astro_update_travel_time();
-  return -4;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Whether the ship can engage: not with no distance to travel (a click sound); at warp not beyond the maximum
@@ -2045,13 +2045,13 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
   else {
     sound_play((DosSample *)g_astro_refusal_sound,sound_get_volume());
   }
-  memcpy(g_ast_stat->graphic,astro_get_embedded_record(&g_globe_gen_params),0x180);
-  if ((char)g_ast_stat->moving != '\0') {
+  memcpy(g_ast_stat->globe_palette,(void *)astro_globe_palette(&g_globe_gen_params),sizeof(g_ast_stat->globe_palette));
+  if (g_ast_stat->moving != (signed char)0) {
     if (astro_engage(1)) {
       voice_play(g_voice_engaging,1);
-      return 0x100;
+      return SCREEN_WITH_ARG(SCREEN_BRIDGE, 1);
     }
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   if ((&g_astro_screen)->which_panel == 1) {
     screen_draw_image(button->rect.left,button->rect.top,(void *)(g_astro_images[70]));
@@ -2060,7 +2060,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     screen_update_frame();
   }
   if (!astro_can_engage()) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   astro_plot_course(1);
   distance = sqrt((g_ast_stat->current_space.x - g_ast_stat->destination_space.x) * (g_ast_stat->current_space.x - g_ast_stat->destination_space.x) + (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) * (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) + (g_ast_stat->current_space.z - g_ast_stat->destination_space.z) * (g_ast_stat->current_space.z - g_ast_stat->destination_space.z));
@@ -2087,7 +2087,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     }
     g_game_clock = clock;
   }
-  return 0x100;
+  return SCREEN_WITH_ARG(SCREEN_BRIDGE, 1);
 }
 
 /** @brief Button callback: plays the click and stops the ship when it is moving.
@@ -2100,7 +2100,7 @@ int astro_stop_pressed(void)
   if (g_ast_stat->moving != (signed char)'\0') {
     astro_set_moving(0);
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief The COURSE tab's window callback: on first use builds the course panel (its container window, the warp and
@@ -2152,7 +2152,7 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
   g_engine_sprite->show_sprite();
   handler.arg = g_astro_screen.speed_mode == 0 ? 0 : 1;
   astro_toggle_warp_impulse(mode,&handler,arg);
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 int display_delete_window(int *window); /* DOS 0x279d0 */
@@ -2247,7 +2247,7 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
     screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
     screen_restore_text_state();
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 #undef ADD_DISPLAY_FILTER
@@ -2315,8 +2315,8 @@ void astro_create_windows(NewwinsWindow *parent)
   window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,0xff,0x174,0x11b,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_z);
   window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,0xff,0x1bd,0x11b,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_z);
   g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,0x1ea,0x171,0x260,0x191, g_astro_images[20], g_astro_images[21],0,astro_result_space);
-  g_astro_sector_view_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[22], g_astro_images[23],0,astro_result_sector);
-  g_astro_system_view_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[24],g_astro_images[25] ,0,astro_result_system);
+  g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[22], g_astro_images[23],0,astro_open_computer);
+  g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[24],g_astro_images[25] ,0,astro_open_engineering);
   window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,0x185,0x31,0x1cc,0x49,0);
   item_kind[0] = 3;
   item_arg = 0;
@@ -2410,14 +2410,14 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   screen_update_frame();
   universe_load(&g_sectors);
-  g_universe_text_buf = (int)mem_alloc(3000,"astcom",ASTRO_FILE,0xb3e);
+  g_universe_text_buf = (int)mem_alloc(UNIVERSE_TEXT_BYTES,"astcom",ASTRO_FILE,0xb3e);
   astro_open_resources();
   screen_draw_text(0x49,0x8c,g_text_updating_records_per_sensor_log);
   screen_mark_dirty(0x49,0x8c,0x157,0xa0);
   screen_update_frame();
   fractal_alloc_surface(&g_globe_gen_params);
   if (g_astro_screen.fresh) {
-    memset(&g_astro_screen,0,0x84);
+    memset(&g_astro_screen,0,sizeof(AstroScreenSaved));
     g_astro_screen.rotating = 1;
     g_astro_screen.which_screen = ASTRO_VIEW_SPACE;
     g_astro_screen.which_panel = 0;
@@ -2646,8 +2646,8 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   screen_restore_text_state();
   delete window;
   util_heap_check_stub();
-  if (result == 2 || result == 0x102) {
-    result = bridge_viewscreen_session(result == 2 ? (signed char)0 : (signed char)1,g_hail_target);
+  if (result == SCREEN_VIEWSCREEN || result == SCREEN_WITH_ARG(SCREEN_VIEWSCREEN, 1)) {
+    result = bridge_viewscreen_session(result == SCREEN_VIEWSCREEN ? (signed char)0 : (signed char)1,g_hail_target);
   }
   g_astro_journey_flag = 0;
   return result;
@@ -2903,7 +2903,7 @@ void astro_draw_info_panel(void)
     strcpy(text,"Sector ");
     strcat(text,astro_sector_name(g_selected.loc.sector));
     name = text;
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     switch (allegiance) {
     case ALLEGIANCE_FEDERATION:
       strcpy(g_universe_text_buf,g_text_sector_aligned_with_federation);
@@ -3058,7 +3058,7 @@ short astro_selection_kind(AstroSelection *sel)
     return ((unsigned char *)body)[6];
   }
   else if (sel->special != -1) {
-    return 0x90;
+    return ASTRO_KIND_ENTERPRISE;
   }
   else {
     return -1;
@@ -5133,7 +5133,7 @@ int astro_ship_text(Object *ship,short x,short y,short width)
   }
   if (entry == 0)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-  memset(g_universe_text_buf,0,3000);
+  memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
   strcpy(g_universe_text_buf,"This is the ship ");
   strcat(g_universe_text_buf,ship->name);
   strcat(g_universe_text_buf,".  ");
@@ -5364,7 +5364,7 @@ void astro_origin_kind(int *kind,int *record)
     else {
       *kind = ASTRO_KIND_SYSTEM;
     }
-    *record = astro_get_embedded_record(&g_globe_gen_params);
+    *record = astro_globe_palette(&g_globe_gen_params);
   }
   else {
     *kind = 0xffffffff;
@@ -5567,7 +5567,7 @@ int astro_default_view_scale(void)
 
 /** @brief Returns pointer to the embedded sub-struct at offset +0x184.
  *  @note [asm] DOS VA 0x50a58, 33 bytes. */
-int astro_get_embedded_record(void *obj)
+int astro_globe_palette(void *obj)
 {
   return (int)obj + 0x184;
 }

@@ -182,7 +182,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
     }
     window->flags |= 4;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Tricorder button: shows the previous page of the list.
@@ -217,7 +217,7 @@ int tricord_page_up(void)
   else {
     g_tricord_page_top = 0;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Tricorder button: shows the next page of the list.
@@ -242,7 +242,7 @@ int tricord_page_down(void)
     g_tricord_page_top++;
     g_tricord_log_window->flags |= 4;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** One entry of the tricorder reading log (8 bytes); `code` packs two numbers as a*10000+b. */
@@ -259,7 +259,7 @@ int tricord_log_prev(void)
 {
   
   if (g_tricord_scroll == 0) {
-    return 0xffffffff;
+    return EVENT_PASS_ON;
   }
   g_tricord_scroll--;
   sound_play((DosSample *)g_sound_button,sound_get_volume());
@@ -277,7 +277,7 @@ int tricord_log_prev(void)
     tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
   }
   g_tricord_log_window->flags |= 4;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Tricorder button: shows the next log entry, a reading or a replayed conversation.
@@ -304,7 +304,7 @@ int tricord_log_next(void)
     }
     g_tricord_log_window->flags |= 4;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** Width and height at the start of a picture. */
@@ -331,7 +331,7 @@ int tricord_draw_page(void)
   screen_mark_dirty(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom);
   line = (char **)g_tricord_page_item;
   if (line == 0) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   y = g_tricord_log_window->rect.top + 8;
   rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
@@ -405,7 +405,7 @@ int tricord_draw_page(void)
   }
   screen_select_font(2);
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Creates the tricorder's buttons and windows. */
@@ -588,7 +588,7 @@ int tricord_draw_phaser_beam(void)
 
 {
   phasanim_draw_beam((PhaserBeam *)&g_phaser_beam, true);
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.

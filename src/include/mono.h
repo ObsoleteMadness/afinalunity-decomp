@@ -3,6 +3,10 @@
 #ifndef TREK_MONO_H
 #define TREK_MONO_H
 #include "lists.h"
+/** The monochrome adapter's text page: 25 rows of 80 characters, each with its attribute. */
+#define MONO_PAGE 0xb0000
+#define MONO_ROW_BYTES (80 * 2)
+
 /** The window system: the open windows, front window last, and the memory pools for field values. */
 struct MonoScreen { ListNode *windows; ListNode *pools; };
 /** A memory pool of the window system. */

@@ -384,7 +384,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
   int *star_picture = (int *)resmgr_entry_ptr(stars_archive, (short)(system->star_class / 10));
-  memcpy(image->bitmap, star_picture, 0x2714);
+  memcpy(image->bitmap, star_picture, 2 * sizeof(short) + 100 * 100);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
@@ -442,7 +442,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     g_globe_gen_ready = 1;
     fractal_generate_planet(&g_globe_gen_params, 1);
     fractal_render_globe(&g_globe_gen_params, 0xd);
-    memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
+    memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 2 * sizeof(short) + 120 * 120);
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
@@ -495,7 +495,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       g_globe_gen_ready = 1;
       fractal_generate_planet(&g_globe_gen_params, 1);
       fractal_render_globe(&g_globe_gen_params, 0xd);
-      memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
+      memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 2 * sizeof(short) + 120 * 120);
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();

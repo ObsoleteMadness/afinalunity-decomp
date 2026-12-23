@@ -130,7 +130,7 @@ void menu_update_pickup(CombatShip *obj)
         player->angles[1] = 0;
         player->angles[2] = 0;
         player->steering.throttle = 0.0f;
-        memset(player->trail, 0, 0x2d0);
+        memset(player->trail, 0, 30 * sizeof(ShipPose));
         camera_cut_to(g_combat_state->player, 0);
       }
     }

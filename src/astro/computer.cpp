@@ -1,7 +1,7 @@
 /** @file computer.cpp */
 
 #define NOPROTO_computer_on_exit
-#define NOPROTO_computer_on_astrogation
+#define NOPROTO_computer_on_tactical
 #define NOPROTO_computer_on_list_up
 #define NOPROTO_computer_on_list_down
 #define NOPROTO_computer_on_first_idle
@@ -99,7 +99,7 @@ extern NewwinsButton *g_computer_list_down_button;  /**< DOS 0x2107e4 */
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
 extern byte g_computer_rect_table;  /**< DOS 0x15a1e8 */
 int computer_on_exit(void);
-int computer_on_astrogation(void);
+int computer_on_tactical(void);
 int computer_on_list_up(void);
 int computer_on_list_down(void);
 int computer_on_first_idle(void);
@@ -140,7 +140,7 @@ Computer *computer_init_state(Computer *self)
   void *state;
 
   state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
-  memcpy(self->hidden,state,0x21c);
+  memcpy(self->hidden,state,COMPUTER_SAVED_BYTES);
   resmgr_free((ListNode *)state);
   return self;
 }
@@ -150,15 +150,15 @@ Computer *computer_init_state(Computer *self)
 int computer_on_exit(void)
 {
   sound_play((DosSample *)g_computer_screen->exit_sound,sound_get_volume());
-  return 1;
+  return COMPUTER_EXIT;
 }
 
 /** @brief Third button: closes the computer screen with result 3 (computer_run returns screen 7).
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
-int computer_on_astrogation(void)
+int computer_on_tactical(void)
 {
   sound_play((DosSample *)g_computer_screen->exit_sound,sound_get_volume());
-  return 3;
+  return COMPUTER_TO_TACTICAL;
 }
 
 /** @brief Scrolls the database list up one row.
@@ -171,7 +171,7 @@ int computer_on_list_up(void)
   g_computer_screen->list_children();
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Scrolls the database list down one row.
@@ -184,7 +184,7 @@ int computer_on_list_down(void)
   g_computer_screen->list_children();
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Idle handler: plays the access greeting and runs the background game updates; guarded against re-entry.
@@ -200,7 +200,7 @@ int computer_on_first_idle(void)
     }
     g_computer_init_done = 0;
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Frees the text line index and computer.db.
@@ -386,7 +386,7 @@ int computer_on_set_course(void)
     g_computer_course[4] = pos_y;
     g_course_pending = 1;
   }
-  return 2;
+  return COMPUTER_TO_ASTRO;
 }
 
 /** @brief Scrolls the entry text up by one line and updates the scroll buttons.
@@ -410,7 +410,7 @@ int computer_on_text_up(void)
   else {
     g_computer_text_up_button->flags |= 0x1004;
   }
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Scrolls the entry text down by one line and updates the scroll buttons.
@@ -434,7 +434,7 @@ int computer_on_text_down(void)
   else {
     g_computer_text_down_button->flags |= 0x1004;
   }
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Plays the selection sound, redraws the selected button, and selects its database entry.
@@ -448,7 +448,7 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
   g_computer_screen->select_row(selection->arg);
   g_computer_hilite_entry->flags |= WIN_REDRAW;
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief Creates the 15 list-row hit areas, the four scroll buttons and the exit / set course / astrogation buttons.
@@ -468,11 +468,11 @@ void computer_create_buttons(NewwinsWindow *window)
   }
   g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_list_up);
   g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",COMPUTER_SAVED_BYTES) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
   g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
   button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
   button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_tactical);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
@@ -484,7 +484,7 @@ int computer_paint(void)
     g_computer_screen->draw_entry(g_computer_screen->entry);
   }
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Runs the computer screen until a button closes it.
@@ -532,18 +532,18 @@ short Computer::run_screen(int unused_a,int unused_b)
   delete g_computer_hilite_entry;
   switch (result) {
   case COMPUTER_EXIT:
-    return 0;
+    return SCREEN_BRIDGE;
   case COMPUTER_TO_ASTRO:
     if (g_course_pending != 0) {
-      return 0x104;
+      return SCREEN_WITH_ARG(SCREEN_ASTRO, 1);
     }
-    return 4;
+    return SCREEN_ASTRO;
   case COMPUTER_TO_TACTICAL:
-    return 7;
+    return SCREEN_TACTICAL;
   case COMPUTER_TO_SCREEN_102:
-    return 0x102;
+    return SCREEN_WITH_ARG(SCREEN_VIEWSCREEN, 1);
   default:
-    return 0;
+    return SCREEN_BRIDGE;
   }
 }
 
@@ -1211,11 +1211,11 @@ int saveio_compstat(int stream,int size)
 
   result = -1;
   if (size == 0) {
-    if (crt_fwrite(&g_computer_screen->hidden, 0x21c, 1, (void *)stream) == 1) {
-      result = 0x21c;
+    if (crt_fwrite(&g_computer_screen->hidden, COMPUTER_SAVED_BYTES, 1, (void *)stream) == 1) {
+      result = COMPUTER_SAVED_BYTES;
     }
   }
-  else if (size == 0x21c) {
+  else if (size == COMPUTER_SAVED_BYTES) {
     if (crt_fread(&g_computer_screen->hidden, size, 1, (void *)stream) == 1) {
       result = size;
     }

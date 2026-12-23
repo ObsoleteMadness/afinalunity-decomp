@@ -277,7 +277,7 @@ void newwins_free_images(void)
  *  @note DOS VA 0x1aab0, 917 bytes. */
 int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, unsigned which)
 {
-  int result = -1;
+  int result = EVENT_PASS_ON;
   int handled = 0;
   WinInput *mouse = (WinInput *)input;
   int outside;
@@ -341,7 +341,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
               }
               break;
             }
-            if (result != -1) {
+            if (result != EVENT_PASS_ON) {
               return result;
             }
           }
@@ -359,7 +359,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
           break;
         }
       }
-      if (result == -1 && (which & 2)) {
+      if (result == EVENT_PASS_ON && (which & 2)) {
         if (window->child != 0) {
           result = newwins_dispatch(window->child, event, input, 3);
           if (result >= 0) {
@@ -369,7 +369,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
       }
     }
   }
-  if (result == -1 && (which & 1)) {
+  if (result == EVENT_PASS_ON && (which & 1)) {
     if (window->next != 0) {
       result = newwins_dispatch(window->next, event, input, 3);
       if (result >= 0) {
@@ -379,7 +379,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
   }
   if (which == 0) {
     if (handled == 0) {
-      result = -2;
+      result = EVENT_DONE;
     }
   }
   return result;
@@ -844,7 +844,7 @@ void newwins_refresh_and_paint(int *result)
         if (*result >= 0) {
           return;
         }
-        if ((window->flags & 4) != 0 && *result != -2) {
+        if ((window->flags & 4) != 0 && *result != EVENT_DONE) {
           screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
         }
       }
@@ -897,22 +897,22 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
   int repeat_click;
   unsigned int saved_sprite_mode;
 
-  result = -1;
+  result = EVENT_PASS_ON;
   pending_mode = mode;
   finish_mode = 1;
   repeat_click = 0;
   saved_sprite_mode = g_window_sprite_mode;
   switch (pending_mode) {
   case RUN_ONCE:
-    g_window_sprite_mode = 1;
+    g_window_sprite_mode = SPRITES_WALK;
     break;
   case RUN_ONCE_B:
-    g_window_sprite_mode = 1;
+    g_window_sprite_mode = SPRITES_WALK;
     pending_mode = 0;
     break;
   case RUN_ONCE_SPRITES_4:
     pending_mode = 0;
-    g_window_sprite_mode = 4;
+    g_window_sprite_mode = SPRITES_HOLD;
     break;
   case RUN_ONCE_SPRITES_6:
     pending_mode = 0;
@@ -920,14 +920,14 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     g_window_sprite_mode = 6;
     break;
   case RUN_LOOP_RESTING:
-    g_window_sprite_mode = 0;
+    g_window_sprite_mode = SPRITES_REST;
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     window_mouse.x = -1;
     window_mouse.y = -1;
     break;
   case RUN_LOOP_RESTING_B:
-    g_window_sprite_mode = 0;
+    g_window_sprite_mode = SPRITES_REST;
     finish_mode = 0;
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
@@ -935,14 +935,14 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     window_mouse.y = -1;
     break;
   case RUN_LOOP:
-    g_window_sprite_mode = 1;
+    g_window_sprite_mode = SPRITES_WALK;
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     break;
   case RUN_PLACE_WINDOWS: {
     int window_index;
     NewwinsWindow *window;
-    g_window_sprite_mode = 1;
+    g_window_sprite_mode = SPRITES_WALK;
     sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     for (window_index = 0; window_index < g_managed_window_count; ++window_index) {
       window = g_window_list[window_index];
@@ -957,13 +957,13 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     return result;
   }
   case RUN_ONCE_SPRITES_3:
-    g_window_sprite_mode = 3;
+    g_window_sprite_mode = SPRITES_FACE_PATH_IDLE;
     finish_mode = 3;
     pending_mode = 0;
     mode = 0;
     break;
   case RUN_ONCE_RESTING:
-    g_window_sprite_mode = 0;
+    g_window_sprite_mode = SPRITES_REST;
     finish_mode = 0;
     pending_mode = 0;
     mode = 0;
@@ -985,7 +985,7 @@ dispatch_events:
   }
   awayteam_pump(1);
   result = newwins_dispatch(&g_main_window,WIN_POLL,&pending_mode,3);
-  if (result >= 0 || result == -3) goto finish_dispatch;
+  if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   /* Preserve the last position before polling and draining button events. */
   window_previous_mouse = window_mouse;
   mouse_poll(&window_mouse);
@@ -1002,11 +1002,11 @@ dispatch_events:
     if (g_window_events_busy == 0) {
       if (window_left_presses > 0) {
         result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,3);
-        if (result >= 0 || result == -3) goto after_left_button;
-        if (result == -4) {
+        if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
+        if (result == EVENT_REPEAT_PRESS) {
           repeat_click = 1;
         }
-        else if (result == -5) {
+        else if (result == EVENT_DROP_PRESSES) {
           int suppressed_presses = window_left_presses - 1;
           window_left_presses = window_left_presses - suppressed_presses;
           window_left_releases = window_left_releases - suppressed_presses;
@@ -1022,7 +1022,7 @@ dispatch_events:
     }
     if (0 < window_left_releases) {
       result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,3);
-      if (result >= 0 || result == -3) goto after_left_button;
+      if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
       --window_left_releases;
       repeat_click = 0;
     }
@@ -1033,16 +1033,16 @@ dispatch_events:
     sounds_service();
   }
 after_left_button:
-  if (result >= 0 || result == -3) goto finish_dispatch;
+  if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   while (window_right_presses > 0 || window_right_releases > 0) {
     if (0 < window_right_presses) {
       result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,3);
-      if (result >= 0 || result == -3) goto after_right_button;
+      if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
       --window_right_presses;
     }
     if (0 < window_right_releases) {
       result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,3);
-      if (result >= 0 || result == -3) goto after_right_button;
+      if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
       --window_right_releases;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
@@ -1052,14 +1052,14 @@ after_left_button:
     sounds_service();
   }
 after_right_button:
-  if (result >= 0 || result == -3) goto finish_dispatch;
+  if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   if (window_mouse.x != window_previous_mouse.x || window_mouse.y != window_previous_mouse.y) {
     if (g_window_events_busy == 0) {
       newwins_dispatch(&g_main_window,WIN_LEAVE,&window_mouse,3);
       newwins_dispatch(&g_main_window,WIN_ENTER,&window_mouse,3);
     }
     result = newwins_dispatch(&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,3);
-    if (result >= 0 || result == -3) goto finish_dispatch;
+    if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
     int *key_event = (int *)key_read_struct();
@@ -1069,16 +1069,16 @@ after_right_button:
       if ((g_window_last_key != *key_event) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
         result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,3);
-        if (result >= 0 || result == -3) goto finish_dispatch;
+        if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
         if (*key_event == 0xd) {
           MousePollState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
           result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,3);
-          if (result >= 0 || result == -3) goto finish_dispatch;
+          if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
           result = newwins_dispatch(&g_main_window,WIN_RELEASE,&keyboard_click,3);
-          if (result >= 0 || result == -3) goto finish_dispatch;
+          if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         }
       }
     }
@@ -1178,7 +1178,7 @@ int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed)
     self->flags |= 4;
     screen_update_frame();
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Handles a button press: draws pressed state, invokes callback, and resets if negative.
@@ -1215,7 +1215,7 @@ int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event)
   else {
     awaycurs_cursor_stack(0);
   }
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Constructs a button window with normal/pressed/disabled sprites and click/hover handlers.
@@ -1400,7 +1400,7 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
                  resmgr_entry_ptr(g_dialog_images, theme->lower_right.sprite));
   screen_mark_dirty(window->rect.left, window->rect.top,
                              window->rect.right, window->rect.bottom);
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Updates the XOR drag outline while dragging a themed window across the screen.
@@ -1432,7 +1432,7 @@ int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event)
   frame->drag_dx = dx;
   frame->drag_dy = dy;
   screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx, frame->rect.bottom + frame->drag_dy);
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief The mouse button released while a frame is dragged: moves the window to where the outline is.
@@ -1464,7 +1464,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->inner.bottom += frame->drag_dy;
   g_window_events_busy = 0;
   mouse_state_show(input);
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief The mouse pressed on a frame's border: draws the outline and has the main window follow the mouse until it is released.
@@ -1492,7 +1492,7 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->drag_dx = 0;
   frame->drag_dy = 0;
   g_window_events_busy = 1;
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Handles a popup/dialog item click, waiting for button release if pressed.
@@ -1570,7 +1570,7 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
   screen_draw_text(frame->margin / 2 + window->rect.left, window->rect.top, (const char *)handler->arg);
   screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
   screen_restore_text_state();
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Returns -3 (cancel) on Escape or outside click, -2 on other keys.
@@ -1583,10 +1583,10 @@ int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event
   if (item->event == WIN_KEY) {
     int key = sel->key;
     if (key != 0x1b) {
-      return -2;
+      return EVENT_DONE;
     }
   }
-  return -3;
+  return EVENT_CLOSE;
 }
 
 
@@ -1736,7 +1736,7 @@ int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler)
   }
   screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
   screen_restore_text_state();
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draws the frame of a talk box's portrait and puts the sprite (handler->arg) in it.
@@ -1752,7 +1752,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler)
   x = window->rect.left + 0x1d;
   screen_draw_image_clipped(x, y - 0x1d, resmgr_entry_ptr(g_dialog_images, 8));
   portrait->place_at(x + 1, y - 4, 0);
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Ends the speech of a talk box: frees the voice and puts the portrait and the speaker's sprite back in their rest animations.
@@ -1826,7 +1826,7 @@ int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
         dialog = (TalkWindow *)window->get_parent();
         if (dialog->voice == 0) {
           converse_replay_last_voices();
-          return 0xffffffff;
+          return EVENT_PASS_ON;
         }
       }
     }
@@ -1853,7 +1853,7 @@ int newwins_talk_tick(TalkWindow *window)
   }
   if (done) {
     if (g_speech_text_enabled) {
-      result = -1;
+      result = EVENT_PASS_ON;
     }
     else {
       result = 0;
@@ -1862,7 +1862,7 @@ int newwins_talk_tick(TalkWindow *window)
     g_talk_tick = 0;
   }
   else {
-    result = -1;
+    result = EVENT_PASS_ON;
   }
   return result;
 }
@@ -2133,7 +2133,7 @@ int newwins_scroll_up(NewwinsButton *button)
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   scroll->flags |= 4;
   scroll->mark_overlapped(4,&scroll->rect,0);
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Scrolls a scrolling text window down by one line (crossing paragraph boundaries).
@@ -2159,7 +2159,7 @@ int newwins_scroll_down(NewwinsButton *button)
   sound_play((DosSample *)g_sound_button,sound_get_volume());
   scroll->flags |= 4;
   scroll->mark_overlapped(4,&scroll->rect,0);
-  return 0xfffffffc;
+  return EVENT_REPEAT_PRESS;
 }
 
 /** @brief Clears a scrolling text window that has no border.
@@ -2167,7 +2167,7 @@ int newwins_scroll_down(NewwinsButton *button)
 int newwins_scroll_clear(NewwinsWindow *window)
 {
   cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, 0x80);
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draws a scrolling text window from its first visible line, and lays a hover window over each paragraph.
@@ -2264,7 +2264,7 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover)
   self->down_button->flags |= WIN_REDRAW;
   self->up_button->flags |= WIN_REDRAW;
   screen_restore_text_state();
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Replays the last spoken conversation voices when Backspace (key 8) is pressed.
@@ -2277,7 +2277,7 @@ int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event)
   if (ev->key == 8) {
     converse_replay_last_voices();
   }
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief Opens a framed list of wrapped paragraphs with two scroll buttons.
@@ -2485,7 +2485,7 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
   screen_draw_text(frame->margin / 2 + x + 0x16, window->rect.top, text);
   screen_mark_dirty(window->rect.left, window->rect.top - 4, window->rect.right, window->rect.bottom);
   screen_restore_text_state();
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Opens a question with the speaker's portrait and a row of answer buttons, and plays its voice.

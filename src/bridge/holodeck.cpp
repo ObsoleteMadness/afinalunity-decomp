@@ -47,6 +47,9 @@ int   resmgr_entry_ptr(MrgFile *archive, unsigned char index);
 class NewwinsWindow;
 int   newwins_run_window_events(NewwinsWindow *window, int mode);
 extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
+/** Chosen instead of a program (a movie number): leave the holodeck. */
+#define HOLODECK_LEAVE 0x7fff
+
 extern int  g_sound_volume;            /**< DOS 0x102ac4 */
 extern int  g_screen_width;            /**< DOS 0x105340 */
 extern int  g_screen_height;           /**< DOS 0x105344 */
@@ -57,11 +60,11 @@ extern ChoicePosition g_choice_position;    /**< DOS 0x102f14 */
 
 int holodeck_menu_cancel(void);
 
-/** @brief Menu callback returning the cancel result code (0x7fff).
+/** @brief Menu callback returning the cancel result code HOLODECK_LEAVE.
  *  @note [asm] DOS VA 0x64c60. */
 int holodeck_menu_cancel(void)
 {
-    return 0x7fff;
+    return HOLODECK_LEAVE;
 }
 
 /** @brief Creates the exit button below @p parent using sensor.mrg icons.
@@ -122,10 +125,10 @@ int holodeck_run(void)
 
     for (;;) {
         int choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
-        if (choice != 0x7fff) {
+        if (choice != HOLODECK_LEAVE) {
             choice = programs[choice].movieId;
         }
-        if (choice == 0x7fff) {
+        if (choice == HOLODECK_LEAVE) {
             sound_play(doorSample, sound_get_volume());
             while (sound_is_playing(doorSample)) {
                 sounds_service();

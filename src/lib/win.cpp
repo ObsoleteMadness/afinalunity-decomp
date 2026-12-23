@@ -93,8 +93,8 @@ extern char g_mono_attr;  /**< DOS 0x103370 */
 /** Size in ints of each field type. [asm] DOS 0x10339c. */
 extern int g_type_sizes[];  /**< DOS 0x10339c */
 /** Line buffers of mono_field_draw and mono_fields_draw. [asm] DOS 0x20fb90, 0x20fbe0. */
-extern char g_field_text[];  /**< DOS 0x20fb90 */
-extern char g_line_text[];  /**< DOS 0x20fbe0 */
+extern char g_field_text[80];  /**< DOS 0x20fb90 */
+extern char g_line_text[80];  /**< DOS 0x20fbe0 */
 /** Text cell under the mouse. [asm] DOS 0x20fc30, 0x20fc34. */
 extern int g_mono_mouse_column;  /**< DOS 0x20fc30 */
 extern int g_mono_mouse_row;  /**< DOS 0x20fc34 */
@@ -114,6 +114,11 @@ extern MonoTemplate g_window_template[];  /**< DOS 0x1034bc */
 extern MonoTemplate g_field_template[];  /**< DOS 0x103504 */
 
 int crt_sprintf(char *text, const char *format, ...);
+/** Size of a block of the debug windows' own memory pool. */
+#define MONO_POOL_BYTES 0x400
+/** Characters in a line of a message box. */
+#define MESSAGE_WIDTH 30
+
 FILE *crt_fopen(const char *path, const char *mode);
 int crt_fclose(FILE *file);
 char *crt_fgets(char *line, int size, FILE *file);
@@ -193,16 +198,16 @@ void mono_debug_init(void)
     g_mono_screen->windows = 0;
     g_mono_screen->pools = 0;
     pool = (MonoPool *)mem_alloc(sizeof(MonoPool),"winDATA","..\\lib\\win.cpp",0x219);
-    pool->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
-    memset(pool->start,0,0x400);
-    pool->left = 0x400;
+    pool->start = (char *)mem_alloc(MONO_POOL_BYTES,"winPOOL","..\\lib\\win.cpp",0x21b);
+    memset(pool->start,0,MONO_POOL_BYTES);
+    pool->left = MONO_POOL_BYTES;
     pool->next = pool->start;
     g_mono_screen->pools = lists_push_front(g_mono_screen->pools,pool);
     g_mono_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
     g_mono_print_window->kind = 2;
     g_mono_print_window->percent_y = 0x5a;
     g_mono_print_window->percent_x = 0;
-    g_mono_stdio_buf = (int)mem_alloc(4000,"Stdio","..\\lib\\win.cpp",0x22b);
+    g_mono_stdio_buf = (int)mem_alloc(25 * MONO_ROW_BYTES,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,menu);
     mono_menu_add("View file",dbgmenu_file_view_file,menu);
@@ -274,7 +279,7 @@ void mono_debug_shutdown(void)
     g_mono_print_window = 0;
     g_mono_stdio_buf = 0;
     mem_free((int)g_mono_screen,"..\\lib\\win.cpp",0x290);
-    memset(0xb0000,0,4000);
+    memset(MONO_PAGE,0,25 * MONO_ROW_BYTES);
   }
 }
 
@@ -300,7 +305,7 @@ char *mono_pool_alloc(unsigned size)
   pool = (MonoPool *)g_mono_screen->pools->data;
   if (pool->left < size) {
     added = (MonoPool *)mem_alloc(sizeof(MonoPool),"winDATA","..\\lib\\win.cpp",0x2ad);
-    added->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
+    added->start = (char *)mem_alloc(MONO_POOL_BYTES,"winPOOL","..\\lib\\win.cpp",0x2af);
     added->left = 0x400;
     added->next = added->start;
     g_mono_screen->pools = lists_push_front(g_mono_screen->pools,added);
@@ -636,7 +641,7 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
   window->kind = 0;
   window->fields = 0;
   if (title == 0) {
-    memset(window->title,0,0x12);
+    memset(window->title,0,18);
   }
   else {
     strcpy(window->title,title);
@@ -768,7 +773,7 @@ void MonoWindow::draw_framed(int active)
   }
   if (this->minimized != (char)0) {
     icon[0] = '[';
-    memcpy(&icon[1],this->title,0x10);
+    memcpy(&icon[1],this->title,16);
     icon[17] = 0;
     strcat(icon,"]");
     g_mono_attr = 0x70;
@@ -1162,12 +1167,12 @@ void mono_confirm(char *message,char *answer)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / 0x1e + 6,"xxx");
+  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,0x1e);
-    if (strlen(message) > 0x1e) {
+    memset(line,0,MESSAGE_WIDTH);
+    if (strlen(message) > MESSAGE_WIDTH) {
       length = 0x1e;
       while (message[length--] != ' ' && length >= 0) {
       }
@@ -1219,12 +1224,12 @@ void mono_message(char *message)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / 0x1e + 6,"xxx");
+  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,0x1e);
-    if (strlen(message) > 0x1e) {
+    memset(line,0,MESSAGE_WIDTH);
+    if (strlen(message) > MESSAGE_WIDTH) {
       length = 0x1e;
       while (message[length--] != ' ' && length >= 0) {
       }
@@ -1273,12 +1278,12 @@ int mono_prompt(char *message,char *initial,char *result,int length)
   if (g_mono_screen == 0) {
     return 0;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / 0x1e + 8,"xxx");
+  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 8,"xxx");
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,0x1e);
-    if (strlen(message) > 0x1e) {
+    memset(line,0,MESSAGE_WIDTH);
+    if (strlen(message) > MESSAGE_WIDTH) {
       end = 0x1e;
       while (message[end--] != ' ' && end >= 0) {
       }
@@ -1398,7 +1403,7 @@ void MonoWindow::draw_field(MonoField *field,int active)
   int value_y;
   int length;
 
-  memset(g_field_text,0,0x4f);
+  memset(g_field_text,0,sizeof(g_field_text) - 1);
   if (active != 0 && this->kind != 1) {
     this->draw_scroll_bars();
   }
@@ -1466,7 +1471,7 @@ void MonoWindow::draw_fields(int active)
   int length;
 
   unused = 0;
-  memset(g_line_text,0,0x4f);
+  memset(g_line_text,0,sizeof(g_line_text) - 1);
   if (active != 0 && this->kind != 1) {
     this->draw_scroll_bars();
   }

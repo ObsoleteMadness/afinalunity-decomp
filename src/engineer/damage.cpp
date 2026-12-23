@@ -541,7 +541,7 @@ int damage_leak_chance(unsigned int mode, int value)
 {
   float r;
   float v = value;
-  switch (mode) {
+  switch (mode) {   /* plain numbers: 0 lets the most through; the only caller passes 0 */
   case 0:
     r = (80.0 - v) * 0.3125;
     r = r + 25.0f;

@@ -164,7 +164,7 @@ EngEnv * mech_engineering_create(void)
   else {
     env->delegate_on = 1;
   }
-  memset(&env->panel_change_sound,0,0x14);
+  memset(&env->panel_change_sound,0,5 * sizeof(void *));
   return env;
 }
 
@@ -503,7 +503,7 @@ uint mech_run_engineering_panels(void)
       for (item_index = 0; item_index < panel->count; item_index++) {
         if (panel->items[item_index].type == 1) {
           if (button_release_if_due((char *)panel->items[item_index].widget)) {
-          switch (item_index) {
+          switch (item_index) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to the tactical screen */
           case 0:
           if (((g_space_flags & 4) != 0) && ((g_space_flags & 8) == 0)) {
             space_combat_close();
@@ -955,7 +955,7 @@ void mech_engineering_free(void)
     delete g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  memset(&g_engineering_env->panel_change_sound, 0, 0x14);
+  memset(&g_engineering_env->panel_change_sound, 0, 5 * sizeof(void *));
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */

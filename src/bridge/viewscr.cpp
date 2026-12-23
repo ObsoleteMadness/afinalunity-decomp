@@ -59,8 +59,8 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   sounds_set_master_volume(0x7fff);
   while (key_read() != 0) {
   }
-  uint8_t saved_palette[768];
-  memcpy(saved_palette, &g_palette, 0x300);
+  uint8_t saved_palette[PALETTE_BYTES];
+  memcpy(saved_palette, &g_palette, sizeof(saved_palette));
   cpputils_show_picture("viewscr.rm", 0x23);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubblePosition saved_bubble;
@@ -82,7 +82,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   newwins_talk_set_position(0xffffffff, 0xffffffff, 0);
   newwins_talk_set_stand_in(0, 0xffffffff);
   sounds_fade(2, 3);
-  memcpy(&g_palette, saved_palette, 0x300);
+  memcpy(&g_palette, saved_palette, sizeof(saved_palette));
   delete scan_sprite;
   if (g_pending_hail.conversation != -1) {
     switch (g_pending_hail.type) {
@@ -92,7 +92,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
     case HAIL_SHIPS_WARP_OUT:
       g_viewscr_trigger_arg = g_pending_hail.conversation;
       g_pending_hail.conversation = -1;
-      return 7;
+      return SCREEN_TACTICAL;
     }
   }
   return 0;
@@ -153,7 +153,7 @@ void viewscr_hail(int target_id)
     contact_sprite->set_layer(1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, RUN_ONCE);
-    g_vmstate->world = 0x5f;
+    g_vmstate->world = WORLD_ENTERPRISE;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
                 contact->voiceSubgroup, contact->voiceId);
     delete contact_sprite;

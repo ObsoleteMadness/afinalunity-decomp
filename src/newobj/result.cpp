@@ -754,7 +754,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 g_turned_sprite = 0;
             }
         }
-        if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
+        if (g_vmstate->world != 0 && g_vmstate->world != WORLD_ENTERPRISE) {
             if (result->new_entrance != -1 && result->entrance_bits.gather_first) {
                 Object *lead;
                 ListNode *node;
@@ -866,7 +866,7 @@ int result_screen(CTX *ctx, ScreenR *result)
             }
         }
         diff_record_startup(&startup);
-    } else if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
+    } else if (g_vmstate->world != 0 && g_vmstate->world != WORLD_ENTERPRISE) {
         awayteam_set_combadge_state(result->changed_argument_22, result->changed_argument_21);
     } else if (result->new_screen != -2) {
         awayteam_set_combadge_state(0, 1);
@@ -909,7 +909,7 @@ int result_general(CTX *ctx, GeneralR *result)
     RESULT_TRACE("General", result);
     if (result->movie_id != -1 && g_movies_enabled) {
         movie_play_by_id(result->movie_id);
-        if (g_vmstate->world == 0 || g_vmstate->world == 0x5f || !g_vmstate->flag0) {
+        if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE || !g_vmstate->flag0) {
             cpputils_show_palette();
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {
@@ -1113,13 +1113,13 @@ int result_ship(CTX *ctx, ShipR *result)
 {
     RESULT_TRACE("Ship", result);
     switch (result->kind) {
-    case 0:
+    case SHIP_RESULT_MOVIE:
         movie_play_by_id(result->movie_id);
         cpputils_show_palette();
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         screen_update_frame();
         break;
-    case 1:
+    case SHIP_RESULT_COMPUTER:
         trace("Computer Show not supported yet\n");
         break;
     }

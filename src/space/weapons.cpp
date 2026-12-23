@@ -266,6 +266,12 @@ void weapons_draw_starfield(Star *stars)
   }
 }
 
+/** The kinds of background stars; the two points are named after their palette colours. */
+enum StarShape {
+  DRAW_STAR_FLICKERING = 0, DRAW_STAR_LARGE_CROSS = 1, DRAW_STAR_POINT_A1 = 2, DRAW_STAR_POINT_A9 = 3, DRAW_STAR_DIAGONAL = 4, DRAW_STAR_CROSS = 5,
+  DRAW_STAR_WIDE = 6
+};
+
 /** @brief Draws a star of one of seven kinds.
  *  @note DOS VA 0x8561c, 620 bytes. */
 void weapons_draw_star(int x,int y,int kind)
@@ -273,18 +279,18 @@ void weapons_draw_star(int x,int y,int kind)
 {
   
   switch(kind) {
-  case 2:
+  case DRAW_STAR_POINT_A1:
     screen_put_pixel(x,y,0xa1);
     break;
-  case 3:
+  case DRAW_STAR_POINT_A9:
     screen_put_pixel(x,y,0xa9);
     break;
-  case 6:
+  case DRAW_STAR_WIDE:
     screen_put_pixel(x,y,0x84);
     screen_put_pixel(x + -1,y,0x82);
     screen_put_pixel(x + 1,y,0x82);
     break;
-  case 1:
+  case DRAW_STAR_LARGE_CROSS:
     screen_put_pixel(x,y,0x87);
     screen_put_pixel(x + -1,y,0x84);
     screen_put_pixel(x + 1,y,0x84);
@@ -293,21 +299,21 @@ void weapons_draw_star(int x,int y,int kind)
     screen_put_pixel(x,y + 1,0x82);
     screen_put_pixel(x,y + -1,0x82);
     break;
-  case 5:
+  case DRAW_STAR_CROSS:
     screen_put_pixel(x,y,0x84);
     screen_put_pixel(x + -1,y,0x82);
     screen_put_pixel(x + 1,y,0x82);
     screen_put_pixel(x,y + 1,0x82);
     screen_put_pixel(x,y + -1,0x82);
     break;
-  case 4:
+  case DRAW_STAR_DIAGONAL:
     screen_put_pixel(x,y,0x84);
     screen_put_pixel(x + -1,y + -1,0x82);
     screen_put_pixel(x + 1,y + -1,0x82);
     screen_put_pixel(x + -1,y + 1,0x82);
     screen_put_pixel(x + 1,y + 1,0x82);
     break;
-  case 0:
+  case DRAW_STAR_FLICKERING:
   default:
     if (crt_rand() > 0xfff) {
       screen_put_pixel(x,y,0x84);
@@ -461,6 +467,9 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
 }
 
 
+/** The torpedo launchers, numbered like their gauges on the tactical screen. */
+enum { ENTERPRISE_FORE_LAUNCHER = 6, ENTERPRISE_AFT_LAUNCHER = 7 };
+
 /** Bits of CombatShip::flags that a torpedo launch reads or sets. */
 enum FiringShipFlag {
   SHIP_ATTACKED = 1, SHIP_UNDER_FIRE = 2, SHIP_ATTACKING = 4, SHIP_WEAPONS_WORK = 0x400,
@@ -520,7 +529,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         else {
           shots = util_random_below(g_difficulty * 2) + 2;
           shots = shots < power->power.torpedoes ? shots : power->power.torpedoes;
-          if (launcher == 7) {
+          if (launcher == ENTERPRISE_AFT_LAUNCHER) {
             if (power->units[SHIP_AFT_TORPEDO].power == 0) {
               return;
             }
@@ -537,7 +546,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         }
         if (shots <= 0) {
           if (ship->ship_class == SHIP_ENTERPRISE) {
-            if (g_space_env->gauges[6].marker == 0 && g_space_env->gauges[7].marker == 0) {
+            if (g_space_env->gauges[ENTERPRISE_FORE_LAUNCHER].marker == 0 && g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER].marker == 0) {
               if (!g_space_env->delegate_on) {
                 sound_cue_play(0x20,0);
               }
@@ -581,7 +590,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               torpedo->lock_on = target_lock;
               torpedo->active = 1;
               torpedo->firing_ship = ship;
-              if (launcher == 7) {
+              if (launcher == ENTERPRISE_AFT_LAUNCHER) {
                 if (ship->speed > 0.0f) {
                   mono_print("Aft-\n");
                   torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,-525.0f,525.0f);
@@ -605,7 +614,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               torpedo->position[1] = (int)util_random_below(3) + ship->position[1] + torpedo->position[1];
               torpedo->position[2] = (int)util_random_below(3) + ship->position[2] + torpedo->position[2];
               torpedo->yaw = ship->angles[0] + yaw_offset;
-              if (launcher == 7) {
+              if (launcher == ENTERPRISE_AFT_LAUNCHER) {
                 torpedo->pitch = ship->angles[1] + 0x2000;
               }
               else {
@@ -638,12 +647,12 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             }
             if (!(ship->flags & SHIP_ATTACKING) ? 1 : 0) {
               if (player_firing) {
-                ai_run_battle_script(ship,2);
-                ai_run_battle_script(ship->target,2);
+                ai_run_battle_script(ship,BATTLE_PLAYER_FIRES);
+                ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES);
               }
               else {
-                ai_run_battle_script(ship,3);
-                ai_run_battle_script(ship->target,3);
+                ai_run_battle_script(ship,BATTLE_ENEMY_FIRES);
+                ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES);
               }
               ship->flags |= SHIP_ATTACKING;
             }
@@ -907,11 +916,11 @@ void weapons_torpedo_gauges_update(int init)
   EngineeringUnit *unit;
 
   if (init != 1) {
-    g_space_env->gauges[6].marker = g_space_env->gauges[6].unit->power;
-    g_space_env->gauges[7].marker = g_space_env->gauges[7].unit->power;
+    g_space_env->gauges[ENTERPRISE_FORE_LAUNCHER].marker = g_space_env->gauges[ENTERPRISE_FORE_LAUNCHER].unit->power;
+    g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER].marker = g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER].unit->power;
   }
   else {
-    gauge = &g_space_env->gauges[6];
+    gauge = &g_space_env->gauges[ENTERPRISE_FORE_LAUNCHER];
     unit = gauge->unit;
     gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[0])
@@ -921,7 +930,7 @@ void weapons_torpedo_gauges_update(int init)
     cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
     screen_mark_dirty(0x10c, 0x164, 0x122, 0x178);
     awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
-    gauge = &g_space_env->gauges[7];
+    gauge = &g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER];
     unit = gauge->unit;
     gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[1])
@@ -979,9 +988,9 @@ int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target)
   case SIDE_VENTRAL_FORE:
   case SIDE_NACELLE_STARBOARD:
   case SIDE_ENGINEERING:
-    return 6;
+    return ENTERPRISE_FORE_LAUNCHER;
   default:
-    return 7;
+    return ENTERPRISE_AFT_LAUNCHER;
   }
 }
 
@@ -1164,12 +1173,12 @@ void weapons_fire_phasers(CombatShip *ship)
   if (ship->beams_firing != 0) {
     if ((!(ship->flags & 4)) ? 1 : 0) {
       if (by_player != 0) {
-        ai_run_battle_script(ship,2);
-        ai_run_battle_script(ship->target,2);
+        ai_run_battle_script(ship,BATTLE_PLAYER_FIRES);
+        ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES);
       }
       else {
-        ai_run_battle_script(ship,3);
-        ai_run_battle_script(ship->target,3);
+        ai_run_battle_script(ship,BATTLE_ENEMY_FIRES);
+        ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES);
       }
       ship->flags |= 4;
     }

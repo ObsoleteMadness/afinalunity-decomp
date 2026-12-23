@@ -186,15 +186,15 @@ int saveio_screen_regions(int f, int size)
       rf = (RegionFlags *)*node;
       len = rf->count + 0xf;
       if (crt_fwrite(&len, 4, 1, f) != 1) {
-        return 0xffffffff;
+        return -1;
       }
       if (crt_fwrite(rf, len, 1, f) != 1) {
-        return 0xffffffff;
+        return -1;
       }
     }
     len = 0xffffffff;
     if (crt_fwrite(&len, 4, 1, f) != 1) {
-      return 0xffffffff;
+      return -1;
     }
   }
   else {
@@ -202,17 +202,17 @@ int saveio_screen_regions(int f, int size)
     g_vmstate->regionList = 0;
     while (1) {
       if (crt_fread(&len, 4, 1, f) != 1) {
-        return 0xffffffff;
+        return -1;
       }
       if (len == 0xffffffff) {
         break;
       }
       rf = (RegionFlags *)mem_alloc(len, "regions", "..\\objects\\regions.cpp", 0x42a);
       if (rf == 0) {
-        return 0xffffffff;
+        return -1;
       }
       if (crt_fread(rf, len, 1, f) != 1) {
-        return 0xffffffff;
+        return -1;
       }
       g_vmstate->regionList = lists_append(g_vmstate->regionList, rf);
     }

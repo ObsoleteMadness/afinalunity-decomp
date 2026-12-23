@@ -162,7 +162,7 @@ void sound_cue_play(int cue, unsigned char flags);
  *  @note DOS VA 0x7435b [asm]. */
 void reactor_warning(int side, int countdown, unsigned int stage)
 {
-  switch (stage) {
+  switch (stage) {   /* plain numbers: seconds left */
   case 0x1d:
   case 0x1e:
   case 0x1f:

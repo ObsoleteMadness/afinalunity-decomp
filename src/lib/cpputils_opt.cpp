@@ -135,7 +135,7 @@ void cpputils_load_standard_palette(void)
   if (g_palette_busy == 0) {
     void *colours = (void *)resmgr_load("STANDARD.PAL",0);
 
-    memcpy(&g_palette_upper_half,colours,0x180);
+    memcpy(&g_palette_upper_half,colours,PALETTE_BYTES / 2);
     resmgr_free((ListNode *)colours);
     g_palette_busy = 1;
   }
@@ -144,7 +144,7 @@ void cpputils_load_standard_palette(void)
 void cpputils_clear_screen(int color)
 
 {
-  memset(g_frame_buffer,color,0x4b000);
+  memset(g_frame_buffer,color,FRAME_BYTES);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   return;

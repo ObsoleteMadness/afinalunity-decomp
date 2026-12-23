@@ -527,8 +527,8 @@ void texture_grid_init(void)
     color = *(int *)(&g_tex_ship_table + g_combat_state->ships[idx]->ship_class * 4);
     texture_grid_init_ship(g_combat_state->ships[idx], color, color);
   }
-  memset(g_tactical_grid, 0, 0x1a4);
-  memcpy(&g_grid_previous_position, g_combat_state->player->position, 0xc);
+  memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
+  memcpy(&g_grid_previous_position, g_combat_state->player->position, sizeof(g_combat_state->player->position));
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */
@@ -543,8 +543,8 @@ void texture_grid_init_ship(CombatShip *ship,int color,int second_color)
   ship->marker_y = 0;
   ship->unused_724 = 0;
   ship->marker_ground_y = 0;
-  memset(ship->marker_trail,0,0x3c);
-  memset(ship->marker_points,0,0x3c);
+  memset(ship->marker_trail,0,sizeof(ship->marker_trail));
+  memset(ship->marker_points,0,sizeof(ship->marker_points));
   return;
 }
 
@@ -851,7 +851,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
       ships[i]->drawn = 1;
       texture_draw_tactical_track((CombatShip *)ships[i],ships[i]->trail, ships[i]->color_byte);
       if (ships[i]->next_trail_tick < (int)g_game_clock) {
-        memmove(&ships[i]->trail[0], &ships[i]->trail[1],0x30);
+        memmove(&ships[i]->trail[0], &ships[i]->trail[1],4 * sizeof(ships[i]->trail[0]));
         ships[i]->trail[4].x = ships[i]->position.x;
         ships[i]->trail[4].y = ships[i]->position.y;
         ships[i]->trail[4].z = ships[i]->position.z;
@@ -918,8 +918,8 @@ void texture_grid_zoom_out(void)
       i = 10;
       if (marks[i] != 0)
         screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
-      memset(ship->marker_trail, 0, 0x3c);
-      memset(ship->marker_points, 0, 0x3c);
+      memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
+      memset(ship->marker_points, 0, sizeof(ship->marker_points));
     }
     g_camera_zoom = g_camera_zoom + 0.75f;
   }
@@ -956,8 +956,8 @@ void texture_grid_zoom_in(void)
       i = 10;
       if (marks[i] != 0)
         screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
-      memset(ship->marker_trail, 0, 0x3c);
-      memset(ship->marker_points, 0, 0x3c);
+      memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
+      memset(ship->marker_points, 0, sizeof(ship->marker_points));
     }
     g_camera_zoom = g_camera_zoom + -0.75f;
   }
@@ -1695,7 +1695,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   vec_to_renderer((float *)(((TextureShip *)ship_address)->render_object), &motion->position.x);
   object_set_angles(((TextureShip *)ship_address)->render_object, motion->yaw, motion->pitch, motion->roll);
   motion->last_update_tick = g_game_clock;
-  memmove(&ship_address->trail[1], &ship_address->trail[0], 0x2d0);
+  memmove(&ship_address->trail[1], &ship_address->trail[0], 30 * sizeof(ship_address->trail[0]));
   ((TextureShip *)ship_address)->trail[0].position.x = ((TextureShip *)ship_address)->motion.position.x;
   ((TextureShip *)ship_address)->trail[0].position.y = ((TextureShip *)ship_address)->motion.position.y;
   ((TextureShip *)ship_address)->trail[0].position.z = ((TextureShip *)ship_address)->motion.position.z;
@@ -1949,7 +1949,7 @@ void space_flight_keys(FlightControlState *controls)
           }
         }
         break;
-      case 0xe:
+      case FLIGHT_GRID_ZOOM_IN:
         if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_in();
           g_flight_zoom_in_key_deadline = g_game_clock + SECONDS(1);
@@ -1960,7 +1960,7 @@ void space_flight_keys(FlightControlState *controls)
           }
         }
         break;
-      case 0xf:
+      case FLIGHT_GRID_ZOOM_OUT:
         if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_out();
           g_flight_zoom_out_key_deadline = g_game_clock + SECONDS(1);
@@ -1971,7 +1971,7 @@ void space_flight_keys(FlightControlState *controls)
           }
         }
         break;
-      case 0xb:
+      case FLIGHT_FULL_VIEW:
         if ((int)g_flight_full_view_key_deadline < (int)g_game_clock) {
           anim_toggle_full_view(0);
           g_flight_full_view_key_deadline = g_game_clock + SECONDS(1);
@@ -1982,10 +1982,10 @@ void space_flight_keys(FlightControlState *controls)
           }
         }
         break;
-      case 0xc:
+      case FLIGHT_NEXT_CAMERA:
         camera_auto_cycle();
         break;
-      case 0xd:
+      case FLIGHT_NEXT_TARGET:
         if (((KeyState *)key_event)->character & 3) {
           geoload_cycle_target(0xffffffff);
         }
@@ -2036,7 +2036,7 @@ void space_flight_keys(FlightControlState *controls)
       case KEY_F1:
         f1_help_screen();
         break;
-      case 0:
+      case KEY_NONE:
         break;
       default:
         break;

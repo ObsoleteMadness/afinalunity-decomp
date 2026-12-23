@@ -263,7 +263,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
     else {
       screen_set_clip(beam->clipping_bounds);
       /* Alternate solid beam strokes and offset highlights every pulse. */
-      switch (beam->pulse) {
+      switch (beam->pulse) {   /* plain numbers: the four steps of the flicker */
         case 0:
           screen_draw_line(
           beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,

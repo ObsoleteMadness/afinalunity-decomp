@@ -16,6 +16,15 @@ enum WinEventType {
     WIN_RIGHT_PRESS = 11, WIN_RIGHT_RELEASE = 12
 };
 
+/** What an event handler returns.  0 or more ends the event loop with that number: a Screen, an answer or a button. */
+enum EventResult {
+    EVENT_PASS_ON = -1,            /**< not dealt with, or others may see it too: the next handler or window gets the event */
+    EVENT_DONE = -2,               /**< dealt with: nothing else gets it.  While drawing: the window has marked its area itself */
+    EVENT_CLOSE = -3,              /**< ends the event loop without an answer */
+    EVENT_REPEAT_PRESS = -4,       /**< the press is given again while the button is held down (scroll buttons) */
+    EVENT_DROP_PRESSES = -5        /**< done, and the other clicks that wait are thrown away */
+};
+
 /** A newwins window event handler (0x14 bytes), added to a window by newwins_add_item: the event, an argument passed to the
  *  callback, and the callback. */
 struct WinHandler {

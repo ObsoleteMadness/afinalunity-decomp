@@ -454,11 +454,11 @@ int astro_redraw_space_cells(void);
 #ifndef NOPROTO_astro_result_space
 int astro_result_space(void);
 #endif
-#ifndef NOPROTO_astro_result_sector
-int astro_result_sector(void);
+#ifndef NOPROTO_astro_open_computer
+int astro_open_computer(void);
 #endif
-#ifndef NOPROTO_astro_result_system
-int astro_result_system(void);
+#ifndef NOPROTO_astro_open_engineering
+int astro_open_engineering(void);
 #endif
 #ifndef NOPROTO_astro_toggle_warp_impulse
 int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *event);
@@ -520,8 +520,8 @@ AstroCourse *warp_state_course(WarpFuelState *state);
 #ifndef NOPROTO_astro_default_view_scale
 int astro_default_view_scale(void);
 #endif
-#ifndef NOPROTO_astro_get_embedded_record
-int astro_get_embedded_record(void *obj);
+#ifndef NOPROTO_astro_globe_palette
+int astro_globe_palette(void *obj);
 #endif
 #ifndef NOPROTO_astro_set_globe_picture
 void astro_set_globe_picture(PlanetGlobe *globe,int value);
@@ -1285,8 +1285,8 @@ int computer_on_exit(void);
 #ifndef NOPROTO_computer_on_set_course
 int computer_on_set_course(void);
 #endif
-#ifndef NOPROTO_computer_on_astrogation
-int computer_on_astrogation(void);
+#ifndef NOPROTO_computer_on_tactical
+int computer_on_tactical(void);
 #endif
 #ifndef NOPROTO_computer_on_list_up
 int computer_on_list_up(void);

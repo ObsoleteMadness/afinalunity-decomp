@@ -196,7 +196,7 @@ void scanner_draw_readout(int view)
       screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
     if ((g_combat_state->player->flags & 0x1000000) ? 1 : 0) {
-      memset(&system_gauges[18],0,0x38);
+      memset(&system_gauges[18],0,14 * sizeof(float));
     }
   }
   if (other != 0) {
@@ -356,7 +356,7 @@ void scanner_messages_create(void)
 
 {
   g_scanner_msg_queue = (ScannerMessages *)mem_alloc(11 * sizeof(ScannerMessages),"MsgQ","..\\space\\scanner.cpp",0x3d6);
-  memset(g_scanner_msg_queue,0,4);
+  memset(g_scanner_msg_queue,0,sizeof(int));
   return;
 }
 
@@ -655,14 +655,14 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
   case SIDE_NACELLE_PORT:
     return idx;
   case SIDE_LATERAL:
-    return 2;
+    return SHIP_DORSAL_SHIELD;
   case SIDE_NACELLE_STARBOARD:
   case SIDE_ENGINEERING:
-    return 3;
+    return SHIP_AFT_SHIELD;
   case SIDE_DORSAL_AFT:
-    return 4;
+    return SHIP_STARBOARD_SHIELD;
   case SIDE_VENTRAL_AFT:
-    return 5;
+    return SHIP_VENTRAL_SHIELD;
   }
   return 0;
 }

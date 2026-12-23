@@ -346,6 +346,11 @@ void fvf_read_ahead(FvfMovie *movie)
     }
 }
 
+/** FvfHeader::magic, "FVF ". */
+#define FVF_MAGIC 0x20465646
+/** fvf_open: the file has another magic number. */
+#define FVF_NOT_A_MOVIE (-7)
+
 /** @brief Fill the codec's screen settings from the caller's record. Returns 1 when the SVGA chipset has no bank switch.
  *  @note [asm] DOS VA 0x16e58, 279 bytes. */
 int fvf_set_video_mode(FvfVideoParams *params)
@@ -357,7 +362,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
         if (bank == 0)
             return 1;
     }
-    switch (params->bpp) {
+    switch (params->bpp) {   /* plain numbers: bits per pixel */
     case 8:
         g_fvf_settings.format = 0;
         g_fvf_use_palette = 1;
@@ -740,10 +745,10 @@ short fvf_open(char *filename, FvfVideoParams *params)
         g_fvf_frame_delay = 1000000 / g_fvf_state->video.frames_per_1000s + 1;
     if (params->frame_delay_override)
         g_fvf_frame_delay = params->frame_delay_override + 1;
-    if (g_fvf_state->header.magic != 0x20465646) {
+    if (g_fvf_state->header.magic != FVF_MAGIC) {
         unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
-        return -7;
+        return FVF_NOT_A_MOVIE;
     }
     g_fvf_frame.pending = 0;
     if (params->palette_entries)
@@ -782,7 +787,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     if (params->audio_vol)
         g_fvf_audio_state = AudioWanted;
     if (g_fvf_settings.mode == 1) {         /* half-size output: centre a 160 x 100 picture when the given place is off screen */
-        switch (g_fvf_settings.screen_height) {
+        switch (g_fvf_settings.screen_height) {   /* plain numbers: pixels */
         case 200:
             if (params->x > 159 || params->y > 99) {
                 g_fvf_frame.x = 80;
@@ -809,7 +814,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
             break;
         }
     } else {                                /* full size: the same for 320 x 200 */
-        switch (g_fvf_settings.screen_height) {
+        switch (g_fvf_settings.screen_height) {   /* plain numbers: pixels */
         case 200:
             g_fvf_frame.x = g_fvf_frame.y = 0;
             break;

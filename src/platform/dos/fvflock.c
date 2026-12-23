@@ -146,6 +146,8 @@ extern short g_svga_bank_step;              /**< DOS 0x168a4e: chipset bank step
 extern short g_svga_second_window_step;            /**< DOS 0x168a4c: second-window bank step [inf] */
 extern short g_vesa_no_winfunc;             /**< DOS 0x186970: nonzero: the mode has no window function, svga_bank_vesa uses int 10h */
 extern unsigned long g_vesa_winfunc;        /**< DOS 0x18692c: the mode's real-mode window function (far pointer) */
+/** The part of the VBE mode information block that is copied. */
+#define VBE_COPIED_BYTES 0x6d
 extern VBE_modeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
 extern DpmiRealRegs g_vesa_rm_regs;         /**< DOS 0x211710: real-mode registers of the 4F01h call */
 extern unsigned long g_vesa_dos_buffer;     /**< DOS 0x211704: linear address of the DOS buffer the BIOS fills */
@@ -315,7 +317,7 @@ short vesa_get_mode_info(unsigned short mode)
     r.x.edi = FP_OFF(&g_vesa_rm_regs);
     ((int (*)())int386x)(intno, &r, &r, &s);
     status = g_vesa_rm_regs.eax;
-    memcpy(&g_vesa_mode_info, g_vesa_dos_buffer, 0x6d);
+    memcpy(&g_vesa_mode_info, g_vesa_dos_buffer, VBE_COPIED_BYTES);
     memset(&s, 0, sizeof(s));
     r.w.ax = 0x101;
     r.w.dx = sel;
@@ -323,7 +325,7 @@ short vesa_get_mode_info(unsigned short mode)
 
     g_vesa_gran_shift = g_vesa_mode_info.WinGranularity;
     g_vesa_gran_shift = 0;
-    switch (g_vesa_mode_info.WinGranularity) {
+    switch (g_vesa_mode_info.WinGranularity) {   /* plain numbers: kilobytes */
     case 1:  g_vesa_gran_shift = 6; break;
     case 2:  g_vesa_gran_shift = 5; break;
     case 4:  g_vesa_gran_shift = 4; break;

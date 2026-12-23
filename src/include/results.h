@@ -225,7 +225,7 @@ struct PlanetR : Result {
 
 /** A ship result (DOS 0xa4f28; no loader or dispatch entry reaches it). */
 struct ShipR : Result {
-    unsigned kind;               /**< +0x14 0 = movie, 1 = computer show */
+    unsigned kind;               /**< +0x14 ShipResultKind */
     int movie_id;                /**< +0x18 */
 };
 

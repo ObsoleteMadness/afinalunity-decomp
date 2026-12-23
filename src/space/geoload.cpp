@@ -21,6 +21,11 @@
 #include "draft_compat.h"
 struct Model;
 struct Object3D;
+/** What geoload_classify_combat_model returns for a model that is not a ship (else a ShipClass)... */
+enum { MODEL_UNKNOWN = -1, MODEL_MARKER = -2 };
+/** ...and the flags it gives the markers. */
+enum { MARKER_EXIT = 0x10000, MARKER_WARP = 0x20000, MARKER_ENTER = 0x40000 };
+
 extern char *g_text_chodak;  /**< DOS 0x167ff0 */
 extern char *g_text_shield_spr;  /**< DOS 0x168074 */
 extern char *g_text_phaser_spr;  /**< DOS 0x168078 */
@@ -74,7 +79,7 @@ extern byte g_ship_type_flags;  /**< DOS 0x168020 */
 extern byte g_ship_type_effect_name;  /**< DOS 0x16801c */
 
 /** Per-ship-class counters decremented when an instance is skipped. [inf] (DOS 0x21138c) */
-extern byte g_combat_ship_counts;  /**< DOS 0x21138c */
+extern int g_combat_ship_counts[13];  /**< DOS 0x21138c */
 
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
 extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
@@ -307,10 +312,10 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->morph_step = 0;
   entity->morph_tick = 0;
   entity->think_count = 0;
-  memset(&entity->explode_tick,0,0x3c);
+  memset(&entity->explode_tick,0,15 * sizeof(int));
   entity->unused_18c = 0;
-  memset(entity->trail,0,0x2d0);
-  memset(entity->steering_samples,0,0x60);
+  memset(entity->trail,0,30 * sizeof(ShipPose));
+  memset(entity->steering_samples,0,24 * sizeof(float));
   entity->destroyed = 0;
   dimensions = entity->model->lods->model->centre;
   entity->radius = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]);
@@ -375,7 +380,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     entity->view_flags = 1;
   }
   entity->object = 0;
-  memset(entity->scripts,0,0x40);
+  memset(entity->scripts,0,sizeof(entity->scripts));
   strcpy(effect_name,g_text_phaser_mac);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 8) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
@@ -427,8 +432,8 @@ void geoload_remove_ship(CombatShip *ship)
       }
       --g_combat_state->ship_count;
       g_combat_state->ships[g_combat_state->ship_count] = 0;
-      --((int *)&g_combat_ship_counts)[ship->ship_class];
-      if (((int *)&g_combat_ship_counts)[ship->ship_class] != 0) {
+      --g_combat_ship_counts[ship->ship_class];
+      if (g_combat_ship_counts[ship->ship_class] != 0) {
         shared = 1;
       }
       if (g_combat_state->ship_count > 1) {
@@ -919,7 +924,7 @@ void geoload_load_combat_screen(int room_id)
   slot = 0;
   g_space_target_id = room_id;
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
-    memset(&g_combat_ship_counts,0,0x34);
+    memset(g_combat_ship_counts,0,sizeof(g_combat_ship_counts));
     for (screen_node = (uint *)(g_geoload_sprites); screen_node != 0;
         screen_node = (uint *)screen_node[2]) {
       screen = (int *)*screen_node;
@@ -966,28 +971,28 @@ void geoload_load_combat_screen(int room_id)
       if ((int)marker->id == 0x103401 || (int)marker->id == 0x103405 || (int)marker->id == 0x103406) {
         g_ship_explosion_active = '\0';
       }
-      if (ship_type == -2) {
-        if (ship_flags == 0x40000) {
+      if (ship_type == MODEL_MARKER) {
+        if (ship_flags == MARKER_ENTER) {
           ((Combat *)g_combat_state)->enter_marker = marker;
           continue;
         }
-        else if (ship_flags == 0x20000) {
+        else if (ship_flags == MARKER_WARP) {
           ((Combat *)g_combat_state)->warp_marker = marker;
           continue;
         }
-        else if (ship_flags == 0x10000) {
+        else if (ship_flags == MARKER_EXIT) {
           g_combat_state->exit_marker = marker;
           g_vmstate->teamLead = marker;
           continue;
         }
       }
-      if (ship_type == -1 || ship_type >= 11) {
+      if (ship_type == MODEL_UNKNOWN || ship_type >= 11) {
         continue;
       }
           if (!((marker->flags.packed & 0x20) == 0 ? 1 : 0)) {
             tactics = (byte *)geoload_tactics_file(marker);
             if ((-1 < ship_type) && (ship_type < 0xb)) {
-              *(int *)(&g_combat_ship_counts + ship_type * 4) += 1;
+              g_combat_ship_counts[ship_type] += 1;
             }
             if (ship_type == SHIP_ENTERPRISE) {
               if (g_combat_state->ships[0] != 0) {
@@ -1267,57 +1272,57 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
   }
   if (crt_access(resource_name,"chodak") == 0) {
     *((char *)object_flags + 1) |= 0xfe;
-    return 0;
+    return SHIP_CHODAK;
   }
   if (crt_access(resource_name,"romulan") == 0) {
     *((char *)object_flags + 1) |= 0xfe;
-    return 1;
+    return SHIP_ROMULAN;
   }
   if (crt_access(resource_name,"enterprise") == 0) {
     *((char *)object_flags + 1) |= 0xde;
-    return 2;
+    return SHIP_ENTERPRISE;
   }
   if (crt_access(resource_name,"klingon") == 0) {
     *object_flags = *object_flags | 0x800fe00;
-    return 3;
+    return SHIP_KLINGON;
   }
   if (crt_access(resource_name,"mother") == 0) {
     *object_flags = *object_flags | 0x8007e00;
-    return 9;
+    return SHIP_MOTHER;
   }
   if (crt_access(resource_name,"probe") == 0) {
     *((char *)object_flags + 1) |= 0x86;
-    return 4;
+    return SHIP_PROBE;
   }
   if (crt_access(resource_name,"ferengi") == 0) {
     *object_flags = *object_flags | 0x800de00;
-    return 5;
+    return SHIP_FERENGI;
   }
   if (crt_access(resource_name,"starbase") == 0) {
     *object_flags = *object_flags | 0x8008000;
-    return 6;
+    return SHIP_STARBASE;
   }
   if (crt_access(resource_name,"garidian") == 0) {
     *((char *)object_flags + 1) |= 0xfe;
-    return 7;
+    return SHIP_GARIDIAN;
   }
   if (crt_access(resource_name,"shuttle") == 0) {
     *object_flags = *object_flags | 0x8008000;
-    return 8;
+    return SHIP_SHUTTLE;
   }
   if (crt_access(resource_name,"exit") == 0) {
-    *object_flags = 0x10000;
-    return 0xfffffffe;
+    *object_flags = MARKER_EXIT;
+    return MODEL_MARKER;
   }
   if (crt_access(resource_name,"warp") == 0) {
-    *object_flags = 0x20000;
-    return 0xfffffffe;
+    *object_flags = MARKER_WARP;
+    return MODEL_MARKER;
   }
   if (crt_access(resource_name,"enter") == 0) {
-    *object_flags = 0x40000;
-    return 0xfffffffe;
+    *object_flags = MARKER_ENTER;
+    return MODEL_MARKER;
   }
-  return 0xffffffff;
+  return MODEL_UNKNOWN;
 }
 
 /** A ship-id to tactics-file table entry; the table ends with id -1. */

@@ -7,24 +7,32 @@
 
 /** What main_loop runs next; also a bridge hotspot's action and the result of a screen. */
 enum Screen {
+    SCREEN_NONE = -1,            /**< taken for the bridge */
     SCREEN_BRIDGE = 0,           /**< bridge_loop 0x61d75 */
     SCREEN_TRANSPORTER = 1,      /**< transporter_room_loop 0x696db; result 0x0b = beam down */
     SCREEN_VIEWSCREEN = 2,       /**< bridge_viewscreen_session 0x63278 */
     SCREEN_ASTRO = 4,            /**< astro 0x4828f */
     SCREEN_COMPUTER = 5,         /**< computer 0x55723 */
-    SCREEN_ENGINEERING_A = 7,    /**< the tactical screen: space_run_combat then mech_check_game_over */
-    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_check_game_over */
+    SCREEN_TACTICAL = 7,         /**< the tactical screen: space_run_combat then mech_check_game_over */
+    SCREEN_ENGINEERING = 9,      /**< mech_engineering_frame then mech_check_game_over */
     SCREEN_HOLODECK = 10,        /**< holodeck_run */
     SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (cpputils_run_ending) */
     SCREEN_QUIT = 0xff,
     SCREEN_AWAY_RESUME = 0xff00  /**< re-enter the away mission */
 };
 
+/** A next screen with an argument for it in the second byte: for SCREEN_ASTRO 1 = show the course that waits
+ *  (g_course_*), for SCREEN_ENDING the ending code. */
+#define SCREEN_WITH_ARG(screen, arg) ((arg) << 8 | (screen))
+
 /** Bridge hotspots that are not screens. */
 enum HotspotCode {
     HOTSPOT_READY_ROOM_DOOR = 0x30, HOTSPOT_TURBOLIFT_DOOR = 0x31, HOTSPOT_ADVICE = 0x32,
     HOTSPOT_CREW_1 = 0x33, HOTSPOT_CREW_2 = 0x34, HOTSPOT_CREW_3 = 0x35, HOTSPOT_CREW_4 = 0x36
 };
+
+/** ShipR::kind. */
+enum ShipResultKind { SHIP_RESULT_MOVIE = 0, SHIP_RESULT_COMPUTER = 1 };
 
 /** g_difficulty. */
 enum Difficulty { DIFFICULTY_EASY = 0, DIFFICULTY_NORMAL = 1, DIFFICULTY_HARD = 2 };
@@ -55,6 +63,21 @@ enum HailType {
 enum ShipClass {
     SHIP_CHODAK = 0, SHIP_ROMULAN = 1, SHIP_ENTERPRISE = 2, SHIP_KLINGON = 3, SHIP_PROBE = 4, SHIP_FERENGI = 5,
     SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9
+};
+
+/** The balance of a battle as ai_battle_report_number sees it: the number of the battle script that the ships run
+ *  (CombatShip::scripts).  Scripts 2 and 3 run when a side fires first. */
+enum BattleScript {
+    BATTLE_PLAYER_FIRES = 2, BATTLE_ENEMY_FIRES = 3,
+    BATTLE_EVEN = 5, BATTLE_ENEMY_AHEAD = 6, BATTLE_PLAYER_AHEAD = 7, BATTLE_ENEMY_WINS = 9, BATTLE_PLAYER_WINS = 10
+};
+
+/** The level of detail of the ship models, and the drawing flags that stand for it. */
+enum DetailLevel { DETAIL_HIGH = 0, DETAIL_MEDIUM = 1, DETAIL_LOW = 2 };
+enum DetailFlags {
+    DETAIL_FLAGS_HIGH = 0,
+    DETAIL_FLAGS_MEDIUM = 0x3000,  /**< no textures */
+    DETAIL_FLAGS_LOW = 0x3800      /**< and no Gouraud shading */
 };
 
 /** EngineeringUnit::type. */
@@ -163,7 +186,7 @@ enum StarClass { STAR_O = 0, STAR_B = 10, STAR_A = 20, STAR_F = 30, STAR_G = 40,
 
 /** BIOS key codes (scan code in the high byte, no character). */
 enum KeyCode {
-    KEY_ESC = 0x100, KEY_1 = 0x200, KEY_2 = 0x300, KEY_3 = 0x400, KEY_4 = 0x500, KEY_5 = 0x600, KEY_6 = 0x700, KEY_7 = 0x800,
+    KEY_NONE = 0, KEY_ESC = 0x100, KEY_1 = 0x200, KEY_2 = 0x300, KEY_3 = 0x400, KEY_4 = 0x500, KEY_5 = 0x600, KEY_6 = 0x700, KEY_7 = 0x800,
     KEY_8 = 0x900, KEY_9 = 0xa00, KEY_0 = 0xb00, KEY_TAB = 0xf00, KEY_W = 0x1100, KEY_T = 0x1400, KEY_ENTER = 0x1c00,
     KEY_S = 0x1f00, KEY_D = 0x2000, KEY_F = 0x2100, KEY_C = 0x2e00, KEY_F1 = 0x3b00, KEY_UP = 0x4800, KEY_DOWN = 0x5000
 };
@@ -184,7 +207,8 @@ enum EngageCommand { ENGAGE_OFF = 0, ENGAGE_ON = 1, ENGAGE_LOCK = 2, ENGAGE_UNLO
 /** The keys that fly the ship, as key_to_binding_slot numbers them. */
 enum FlightKey {
     FLIGHT_PITCH_DOWN = 0, FLIGHT_PITCH_UP = 1, FLIGHT_ROLL_LEFT = 2, FLIGHT_ROLL_RIGHT = 3, FLIGHT_YAW_LEFT = 4, FLIGHT_YAW_RIGHT = 5,
-    FLIGHT_FASTER = 6, FLIGHT_SLOWER = 7, FLIGHT_STOP = 8, FLIGHT_PHASERS = 9, FLIGHT_TORPEDO = 10
+    FLIGHT_FASTER = 6, FLIGHT_SLOWER = 7, FLIGHT_STOP = 8, FLIGHT_PHASERS = 9, FLIGHT_TORPEDO = 10,
+    FLIGHT_FULL_VIEW = 11, FLIGHT_NEXT_CAMERA = 12, FLIGHT_NEXT_TARGET = 13, FLIGHT_GRID_ZOOM_IN = 14, FLIGHT_GRID_ZOOM_OUT = 15
 };
 /** What the administration menu's panel shows (g_admin_mode). */
 enum AdminMode {
@@ -252,7 +276,8 @@ enum LooseFileDir {
     CD_VOICE_3 = 0x2b, CD_VOICE_4 = 0x2c, CD_VOICE_5 = 0x2d, CD_VOICE_6 = 0x2e, CD_VOICE_7 = 0x2f, CD_VOICE_8 = 0x30, CD_VOICE_F = 0x31,
     CD_VOICE_9 = 0x32,
     BASE_ROOT = 0x40, BASE_MISC = 0x41, BASE_VOICE = 0x42, BASE_SCR = 0x45, BASE_BST = 0x46, BASE_VOICE_0 = 0x50, BASE_VOICE_1 = 0x51,
-    BASE_VOICE_2 = 0x52, BASE_VOICE_3 = 0x53, BASE_VOICE_4 = 0x54, BASE_VOICE_5 = 0x55, BASE_VOICE_6 = 0x56, BASE_VOICE_7 = 0x57
+    BASE_VOICE_2 = 0x52, BASE_VOICE_3 = 0x53, BASE_VOICE_4 = 0x54, BASE_VOICE_5 = 0x55, BASE_VOICE_6 = 0x56, BASE_VOICE_7 = 0x57,
+    BASE_VOICE_8 = 0x58, BASE_VOICE_F = 0x59, BASE_VOICE_9 = 0x5a
 };
 /** Which list a saved object belongs to (SavedListNode records of the world state block). */
 enum SavedList {
@@ -263,6 +288,22 @@ enum SavedList {
 
 /** The verb the next click performs (g_away_verb; keys L, W, T, U). */
 enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
+
+/** World numbers (WorldObj::world, the w in w_<n> files) [data]. */
+enum World {
+    WORLD_NONE = 0,                /**< the bridge, before a mission */
+    WORLD_ALLANOR = 2, WORLD_MORASSIA = 3, WORLD_MERTENS = 4, WORLD_FRIGIS = 5, WORLD_UNITY_DEVICE = 6, WORLD_HORST_III = 7,
+    WORLD_FRIGIS_2 = 8, WORLD_COMBAT = 0x10, WORLD_ENTERPRISE = 0x5f
+};
+
+/** What sprite_update_all does with the sprites that walk (g_window_sprite_mode); 5 and 6 walk like 1. */
+enum SpriteUpdate {
+    SPRITES_REST = 0,              /**< walkers stand still, crew in the resting animation */
+    SPRITES_WALK = 1,
+    SPRITES_FACE_PATH = 2,         /**< walkers turn to their next point without moving */
+    SPRITES_FACE_PATH_IDLE = 3,    /**< the same, but only those that are not in a walking animation [inf] */
+    SPRITES_HOLD = 4               /**< walkers stay as they are */
+};
 
 /** What newwins_run_window_events does: ONCE runs one turn, LOOP runs until a callback returns a result.  The rest of the name is the mode
  *  the sprites are updated in (sprite_update_all): 1 unless named; RESTING is mode 0, in which walking people stand still. */

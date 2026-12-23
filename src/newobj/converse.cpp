@@ -281,7 +281,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     while (response != 0) {
         if ((response->who == -1 && (*response->text == ' ' || *(signed char *)response->text == 0))
             || ((response->who & mask) != 0
-                && (g_vmstate->world == 0 || g_vmstate->world == 0x5f || (speaker <= SPEAKER_ANY ? on_team : 1) != 0))) {
+                && (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE || (speaker <= SPEAKER_ANY ? on_team : 1) != 0))) {
             if ((*conv_ref)->situations[situation].states[response->id] == RESPONSE_SET && *first != 0)
                 (*conv_ref)->situations[situation].states[response->id] = RESPONSE_ENABLED;
             if (response->responder != -1) {

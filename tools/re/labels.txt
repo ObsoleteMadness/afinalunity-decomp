@@ -1133,7 +1133,7 @@ c2dc1 PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf68
 5760f computer_record_reading   # [asm]
 54d35 computer_init_state   # [asm]
 54d8c computer_on_exit   # [asm]
-54eea computer_on_astrogation   # [asm]
+54eea computer_on_tactical   # [asm]
 54f1d computer_on_list_up   # [asm]
 54f7d computer_on_list_down   # [asm]
 54fe3 computer_on_text_up   # [asm]
@@ -1476,7 +1476,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 509fc warp_state_set_course   # [dec]
 50a18 warp_state_course   # [dec]
 50a38 astro_default_view_scale   # [dec]
-50a58 astro_get_embedded_record   # [dec]
+50a58 astro_globe_palette   # [dec]
 50a7c astro_set_globe_picture   # [dec]
 50a98 astro_set_globe_system   # [dec]
 50ab4 astro_set_globe_kind   # [dec]
@@ -1487,8 +1487,8 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 43c0e astro_draw_tab_image   # [dec] Window callback: draws the tab picture for the event's item number (0-4).
 443d1 astro_redraw_space_cells   # [dec] Window callback: redraws the sector grid, the cursor cell and the ship's cell.
 44607 astro_result_space   # [dec] Button callback of the first screen tab: ends the window loop with result 0.
-44624 astro_result_sector   # [dec] Button callback of the second screen tab: ends the window loop with result 5.
-44641 astro_result_system   # [dec] Button callback of the third screen tab: ends the window loop with result 9.
+44624 astro_open_computer   # [dec] Button callback of the second screen tab: ends the window loop with result 5.
+44641 astro_open_engineering   # [dec] Button callback of the third screen tab: ends the window loop with result 9.
 45952 astro_toggle_warp_impulse   # [dec] Switch callback: event value 0 stops the ship animation (impulse), anything else starts it (warp); updates distance and travel time.
 45f03 astro_speed_window_draw   # [dec] Window callback: draws the speed readout.
 46847 astro_stop_pressed   # [dec] Button callback: plays the click and stops the ship when it is moving.

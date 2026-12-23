@@ -577,8 +577,8 @@ Desc *loader_read_descriptions(char *record)
     if (description == 0) {
         loader_fatal("malloc failed", 0x215);
     }
-    memcpy(description, record, 0xf);
-    memcpy(description->text + 0xf, record + 0xf, 0x96);
+    memcpy(description, record, 15);
+    memcpy(description->text + 15, record + 15, sizeof(description->text) - 15);
     description->context = -1;
     description->condition = 0xffffffff;
     description->detail = 0xffff;
@@ -698,6 +698,9 @@ ReactR *loader_read_reaction(ReactionRecord *record)
     return result;
 }
 
+/** The command numbers of the .bst files. */
+enum FileCommand { FILE_LOOK = 2, FILE_GET = 3, FILE_WALK = 4, FILE_TALK = 5, FILE_USE = 6 };
+
 /** @brief Reads a COMMAND result and translates the file's command number.
  *  @note [asm] DOS 0x9f6da, Mac 0x16528c. File commands 2..6 become 2, 1, 4, 5, 0. */
 CommandR *loader_command_record(CommandRecord *record)
@@ -714,20 +717,20 @@ CommandR *loader_command_record(CommandRecord *record)
     result->target_x = LE16(record->target_x);
     result->target_y = LE16(record->target_y);
     switch (record->command_id) {
-    case 2:
-        result->command = 2;
+    case FILE_LOOK:
+        result->command = ENT_LOOK;
         break;
-    case 3:
-        result->command = 1;
+    case FILE_GET:
+        result->command = ENT_GET;
         break;
-    case 4:
-        result->command = 4;
+    case FILE_WALK:
+        result->command = ACTION_WALK;
         break;
-    case 5:
-        result->command = 5;
+    case FILE_TALK:
+        result->command = ACTION_TALK;
         break;
-    case 6:
-        result->command = 0;
+    case FILE_USE:
+        result->command = ENT_USE;
         break;
     default:
         loader_fatal("Unsupported command type", 0x2dd);

@@ -92,7 +92,7 @@ extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
 
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern byte g_scanner_line_prev;  /**< DOS 0x20f9c7 */
+extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
 extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
@@ -105,6 +105,9 @@ extern int g_help_saved_button_sound;  /**< DOS 0x21149c */
 
 /** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
 extern int g_help_saved_click_sound;  /**< DOS 0x2114a0 */
+
+/** The 16 key bindings. */
+#define KEY_BINDING_BYTES (16 * sizeof(int))
 
 /** Working copy of the key binding slots (16 dwords). [inf] (DOS 0x211404) */
 extern int g_help_bindings;  /**< DOS 0x211404 */
@@ -221,13 +224,13 @@ void f1_help_screen(void)
     screen_save_text_state();
     screen_select_font(0);
     g_cheat_enabled = 0;
-    memcpy(saved_palette,&g_palette,0x300);
+    memcpy(saved_palette,&g_palette,sizeof(saved_palette));
     g_warning_sample = (int)(sound_load_sample("WARNINGC.MAC",0,0));
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
     help_draw_screen();
-    memset(&g_scanner_line_prev,0,0x21);
+    memset(g_scanner_line_prev,0,sizeof(g_scanner_line_prev));
     cpputils_show_palette();
     units_control_audio(0,3,8,0,shiploop_get_sound_volume());
     help_run_flight_preview();
@@ -235,7 +238,7 @@ void f1_help_screen(void)
     help_restore_combat_view();
     screen_restore_text_state();
     sound_free_sample((DosSample *)g_warning_sample);
-    memcpy(&g_palette,saved_palette,0x300);
+    memcpy(&g_palette,saved_palette,sizeof(saved_palette));
     g_game_clock = saved_clock;
   }
   return;
@@ -418,7 +421,7 @@ void help_run_flight_preview(void)
   preview_ship = g_combat_state->ships[(*&g_help_ship_index)];
   model_position = (float *)preview_ship->model;
   g_help_ship_value = g_combat_state->ships[(*&g_help_ship_index)]->model->lods->draw_flags;
-  memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
+  memcpy(&g_help_bindings_backup,&g_help_bindings,KEY_BINDING_BYTES);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
   camera_position[0] = camera_position[1];
@@ -437,20 +440,20 @@ void help_run_flight_preview(void)
   g_help_saved_render_flags = g_combat_model_render_flags;
   g_help_saved_menu_enabled = g_space_menu_enabled;
   switch (g_help_ship_value) {
-  case 0:
-    g_help_detail_level = 0;
+  case DETAIL_FLAGS_HIGH:
+    g_help_detail_level = DETAIL_HIGH;
     screen_draw_string(0x1b6, 300, "High");
     break;
-  case 0x3000:
-    g_help_detail_level = 1;
+  case DETAIL_FLAGS_MEDIUM:
+    g_help_detail_level = DETAIL_MEDIUM;
     screen_draw_string(0x1b6, 300, "Medium");
     break;
-  case 0x3800:
-    g_help_detail_level = 2;
+  case DETAIL_FLAGS_LOW:
+    g_help_detail_level = DETAIL_LOW;
     screen_draw_string(0x1b6, 300, "Low");
     break;
   default:
-    g_help_detail_level = 0;
+    g_help_detail_level = DETAIL_HIGH;
     screen_draw_string(0x1b6, 300, "High");
     break;
   }
@@ -672,7 +675,7 @@ void help_run_flight_preview(void)
           break;
         case KEY_ESC:
           exit_requested = '\x01';
-          memcpy(&g_help_bindings, &g_help_bindings_backup, 0x40);
+          memcpy(&g_help_bindings, &g_help_bindings_backup, KEY_BINDING_BYTES);
           for (index = 0; index < ((Combat *)g_combat_state)->ship_count; index++) {
             ((Combat *)g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
           }
@@ -819,7 +822,7 @@ bool help_bottom_buttons(MousePollState *mouse)
     return 1;
   }
   if ((int)mouse->x > 0x103 && (int)mouse->x < 0x17b) {
-    memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
+    memcpy(&g_help_bindings,&g_help_bindings_backup,KEY_BINDING_BYTES);
     for (i = 0; i < g_combat_state->ship_count; i++) {
       g_combat_state->ships[i]->model->lods->draw_flags = g_help_ship_value;
     }
@@ -938,25 +941,25 @@ void help_option_switches(MousePollState *mouse)
       render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
       g_help_deadline = g_game_clock + 0x48;
       g_help_detail_level++;
-      if (g_help_detail_level > 2) {
-        g_help_detail_level = 0;
+      if (g_help_detail_level > DETAIL_LOW) {
+        g_help_detail_level = DETAIL_HIGH;
       }
       cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
       screen_set_text_colors(0xad,0xa9);
       switch (g_help_detail_level) {
-        case 0:
+        case DETAIL_HIGH:
           screen_draw_string(0x1b6,300,"High");
-          g_help_saved_render_flags = 0;
+          g_help_saved_render_flags = DETAIL_FLAGS_HIGH;
           *render_flags = g_help_saved_render_flags;
           break;
-        case 1:
+        case DETAIL_MEDIUM:
           screen_draw_string(0x1b6,300,"Medium");
-          g_help_saved_render_flags = 0x3000;
+          g_help_saved_render_flags = DETAIL_FLAGS_MEDIUM;
           *render_flags = g_help_saved_render_flags;
           break;
-        case 2:
+        case DETAIL_LOW:
           screen_draw_string(0x1b6,300,"Low");
-          g_help_saved_render_flags = 0x3800;
+          g_help_saved_render_flags = DETAIL_FLAGS_LOW;
           *render_flags = g_help_saved_render_flags;
           break;
       }
@@ -997,15 +1000,15 @@ void help_draw_detail_status(void)
   screen_set_text_colors(0xac,0);
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
   switch (g_help_detail_level) {
-  case 0:
+  case DETAIL_HIGH:
     screen_draw_string(0x198,0x13c,"Gouraud Shading On");
     screen_draw_string(0x198,0x148,"Texture Mapping On");
     break;
-  case 1:
+  case DETAIL_MEDIUM:
     screen_draw_string(0x198,0x13c,"Gouraud Shading On");
     screen_draw_string(0x198,0x148,"Texture Mapping Off");
     break;
-  case 2:
+  case DETAIL_LOW:
     screen_draw_string(0x198,0x13c,"Gouraud Shading Off");
     screen_draw_string(0x198,0x148,"Texture Mapping Off");
     break;

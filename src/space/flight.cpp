@@ -78,7 +78,7 @@ unsigned char flight_smooth_value(float *history, float maxSpeed, float target)
   float avg;
 
   avg = history[0] + history[1] + history[2] + target + target;
-  memmove(history + 1, history, 8);
+  memmove(history + 1, history, 2 * sizeof(float));
   avg /= 5.0;
   if (((avg - history[0] > 0.0f) ? (avg - history[0]) : -(avg - history[0])) > 20.0f) {
     changed = 1;
@@ -194,7 +194,7 @@ void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, 
   smooth2 = history[2] + history[10] + history[18] + history[26] + *ch2;
   raw3 = history[7] + history[15] + history[23] + history[31] + *ch3;
   smooth3 = history[3] + history[11] + history[19] + history[27] + *ch3;
-  memmove(history + 8, history, 0x60);
+  memmove(history + 8, history, 24 * sizeof(float));
   out0 = (smooth0 + raw0) / 10.0;
   out0 = (out0 + history[8]) * 0.5;
   out1 = (smooth1 + raw1) / 10.0;
@@ -397,7 +397,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   movie_play(movieName);
   cpputils_clear_screen(0);
   pal = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
-  memcpy(&g_palette_upper_half, pal, 0x180);
+  memcpy(&g_palette_upper_half, pal, PALETTE_BYTES / 2);
   resmgr_free(pal);
   cpputils_show_palette();
   cpputils_show_picture("cheap.pic", 0x21);

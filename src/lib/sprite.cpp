@@ -29,6 +29,9 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** SETF and UNSE: this number stands for the window flag 0x200 (not drawn); 0 to 31 are bits of script_flags. */
+#define SPRITE_FLAG_HIDDEN 0x20
+
 /** Copies two neighbouring shorts (x and y, or width and height) in one move, as the original does. */
 #define COPY_PAIR(to, from) (*(long *)&(to) = *(long *)&(from))
 /** Copies four neighbouring shorts: x, y, width and height. */
@@ -606,7 +609,7 @@ void Sprite::run_script()
       }
       else {
         switch (block->data[0]) {
-        case 0x20:
+        case SPRITE_FLAG_HIDDEN:
           this->flags &= ~0x200;
           break;
         default:
@@ -624,7 +627,7 @@ void Sprite::run_script()
       }
       else {
         switch (block->data[0]) {
-        case 0x20:
+        case SPRITE_FLAG_HIDDEN:
           this->flags |= 0x200;
           break;
         default:
@@ -974,7 +977,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
   sprite = (Sprite *)handler->arg;
   if (sprite->flags & WIN_SAVES_BACKGROUND) {
     if (sprite->saved == 0) {
-      return -1;
+      return EVENT_PASS_ON;
     }
     left = sprite->saved->left;
     top = sprite->saved->top;
@@ -988,7 +991,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
     height = sprite->height;
   }
   if (width == 0 || height == 0) {
-    return -1;
+    return EVENT_PASS_ON;
   }
   if ((sprite->state & SPRITE_SHOWN) && sprite->image != 0) {
     if (sprite->state & SPRITE_FIXED_IMAGE) {
@@ -1034,7 +1037,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
       }
     }
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Advances active sprite animations and movement paths. */
@@ -1093,22 +1096,22 @@ void sprite_update_all(void * /* table */, int mode)
     if ((path != 0 && (sprite->width && sprite->height)) &&
         (sprite->state & SPRITE_SHOWN)) {
       switch (mode) {
-      case 0: {
+      case SPRITES_REST: {
         Object *object = sprite->object;
         if (object != 0 && (object->id < 0x10 || (object->flags.packed & 0x8000))) {
           sprite->set_animation(0x4e);
         }
         break;
       }
-      case 4:
+      case SPRITES_HOLD:
         break;
-      case 3:
+      case SPRITES_FACE_PATH_IDLE:
         if (sprite->get_animation() >= 0xc) {
           sprite = sprite->next_sprite;
           continue;
         }
         // An idle sprite also uses the animation for its pending waypoint.
-      case 2:
+      case SPRITES_FACE_PATH:
         sprite->set_animation(path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction);
         sprite = sprite->next_sprite;
         continue;

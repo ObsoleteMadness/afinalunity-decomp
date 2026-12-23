@@ -301,12 +301,12 @@ void mono_scroll(void)
 
 {
   if (g_mono_stdio_buf != 0) {
-    memmove(g_mono_stdio_buf,g_mono_stdio_buf + 0xa0,0xf00);
-    memset(g_mono_stdio_buf + 0xf00,0,0xa0);
+    memmove(g_mono_stdio_buf,g_mono_stdio_buf + MONO_ROW_BYTES,24 * MONO_ROW_BYTES);
+    memset(g_mono_stdio_buf + 24 * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
   }
   else {
-    memmove(0xb0000,0xb00a0,0xf00);
-    memset(0xb0f00,0,0xa0);
+    memmove(MONO_PAGE,MONO_PAGE + MONO_ROW_BYTES,24 * MONO_ROW_BYTES);
+    memset(MONO_PAGE + 24 * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
   }
   return;
 }
@@ -337,10 +337,10 @@ void mono_clear(void)
 {
   if (g_mono_enabled != 0) {
     if (g_mono_stdio_buf != 0) {
-      memset(g_mono_stdio_buf,0,4000);
+      memset(g_mono_stdio_buf,0,25 * MONO_ROW_BYTES);
     }
     else {
-      memset(0xb0000,0,4000);
+      memset(MONO_PAGE,0,25 * MONO_ROW_BYTES);
     }
     g_mono_column = 0;
     g_mono_row = 0;

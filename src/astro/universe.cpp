@@ -425,7 +425,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
     kind = body->type;
     g_universe_text_arg.phrase = text_arg;
     crt_srand(body->seed);
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,body->name);
     if (kind == 'C') {
       strcat(g_universe_text_buf,g_text_moon_name_prefix);
@@ -475,7 +475,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
 {
   if (system->text == 0) {
     g_universe_text_arg.phrase = text_arg;
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     crt_srand(system->seed);
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
     strcat(g_universe_text_buf,universe_star_class_str(system->star_class));
@@ -582,7 +582,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
       if (number == body->index) {
-        memset(g_universe_text_buf,0,3000);
+        memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
         strcpy(g_universe_text_buf,system->string_38 + 2);
         body->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
         return;
@@ -590,7 +590,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     }
     g_universe_text_arg.phrase = text_arg;
     crt_srand(body->picture);
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,(&g_text_gas_supergiant_planet_within_its)[body->size]);
     body->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
   }
@@ -603,7 +603,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
   if (moon->text == 0) {
     g_universe_text_arg.phrase = text_arg;
     crt_srand(moon->picture);
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(moon->size));
     strcat(g_universe_text_buf,g_text_moon);
@@ -618,7 +618,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
   if (station->text == 0) {
     g_universe_text_arg.phrase = text_arg;
     crt_srand(station->seed);
-    memset(g_universe_text_buf,0,3000);
+    memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
         (((bool)((g_body_visited_flags)[system->id] & 0x10)) ? 1 : 0)) {
       strcpy(g_universe_text_buf,system->string_38 + 2);
@@ -878,77 +878,77 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
     if (zone >= 1 && zone <= 3) {
       if (diff_random(99) >= 0x2d) {
         if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
-          return universe_class_budget(sys, planet, 2, 10);
+          return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {
-          return universe_class_budget(sys, planet, 0xc, 10);
+          return universe_class_budget(sys, planet, CLASS_M, CLASS_K);
         }
       }
       if (diff_random(99) >= 0x5a) {
         r = diff_random(2);
         if (r == 0) {
-          return universe_class_budget(sys, planet, 2, 10);
+          return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else if (r == 1) {
-          return universe_class_budget(sys, planet, 10, 8);
+          return universe_class_budget(sys, planet, CLASS_K, CLASS_I);
         }
         else {
-          return universe_class_budget(sys, planet, 8, 8);
+          return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
         }
       }
       if (diff_random(99) >= 0x5d) {
         if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
-          return universe_class_budget(sys, planet, 2, 10);
+          return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {
-          return universe_class_budget(sys, planet, 0xd, 10);
+          return universe_class_budget(sys, planet, CLASS_N, CLASS_K);
         }
       }
       r = diff_random(2);
       if (r == 0) {
-        return universe_class_budget(sys, planet, 3, 10);
+        return universe_class_budget(sys, planet, CLASS_D, CLASS_K);
       }
       else if (r == 1) {
-        return universe_class_budget(sys, planet, 4, 10);
+        return universe_class_budget(sys, planet, CLASS_E, CLASS_K);
       }
       else {
-        return universe_class_budget(sys, planet, 5, 10);
+        return universe_class_budget(sys, planet, CLASS_F, CLASS_K);
       }
     }
     else if (zone < 1) {
       if (diff_random(99) >= 0x2f) {
-        return universe_class_budget(sys, planet, 9, 8);
+        return universe_class_budget(sys, planet, CLASS_J, CLASS_I);
       }
       if (diff_random(99) >= 0x41) {
-        return universe_class_budget(sys, planet, 6, 9);
+        return universe_class_budget(sys, planet, CLASS_G, CLASS_J);
       }
-      return universe_class_budget(sys, planet, 8, 8);
+      return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
     }
     else {
       if (diff_random(99) >= 0x32) {
-        return universe_class_budget(sys, planet, 1, 0xb);
+        return universe_class_budget(sys, planet, CLASS_B, CLASS_L);
       }
       if (diff_random(99) >= 0x50) {
-        return universe_class_budget(sys, planet, 0, 0xb);
+        return universe_class_budget(sys, planet, CLASS_A, CLASS_L);
       }
       if (diff_random(99) >= 0x5a) {
-        return universe_class_budget(sys, planet, 8, 8);
+        return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
       }
       if (diff_random(99) >= 0x5f) {
-        return universe_class_budget(sys, planet, 0xb, 8);
+        return universe_class_budget(sys, planet, CLASS_L, CLASS_I);
       }
       if (diff_random(99) >= 0x61) {
-        return universe_class_budget(sys, planet, 0xf, 1);
+        return universe_class_budget(sys, planet, CLASS_T, CLASS_B);
       }
       r = diff_random(2);
       if (r == 0) {
-        return universe_class_budget(sys, planet, 7, 0xb);
+        return universe_class_budget(sys, planet, CLASS_H, CLASS_L);
       }
       else if (r == 2) {
-        return universe_class_budget(sys, planet, 8, 8);
+        return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
       }
       else {
-        return universe_class_budget(sys, planet, 0xe, 0);
+        return universe_class_budget(sys, planet, CLASS_S, CLASS_A);
       }
     }
   }
@@ -997,7 +997,7 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
     return class_b;
   }
   g_planet_budget -= 2;
-  return 8;
+  return CLASS_I;
 }
 
 /** The budget a planet class costs while a system's planets are made: giant classes 14/15 cost 6, small
@@ -1007,11 +1007,11 @@ int universe_class_cost(int planet_class)
 {
   int cost;
 
-  if (planet_class == 0xe || planet_class == 0xf)
+  if (planet_class == CLASS_S || planet_class == CLASS_T)
     cost = 6;
-  else if (planet_class == 0 || planet_class == 1)
+  else if (planet_class == CLASS_A || planet_class == CLASS_B)
     cost = 4;
-  else if (planet_class == 8 || planet_class == 9 || planet_class == 10 || planet_class == 11)
+  else if (planet_class == CLASS_I || planet_class == CLASS_J || planet_class == CLASS_K || planet_class == CLASS_L)
     cost = 2;
   else
     cost = 4;
@@ -1196,37 +1196,37 @@ int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
   seed = universe_combine_coords(pos);
   zone = universe_star_value(sys->star_class, seed);
   if (zone >= 1 && zone <= 3) {
-    if (planet_class == 0xc || planet_class == 0xd || planet_class == 5 || planet_class == 4 || planet_class == 3 ||
-        planet_class == 2) {
+    if (planet_class == CLASS_M || planet_class == CLASS_N || planet_class == CLASS_F || planet_class == CLASS_E || planet_class == CLASS_D ||
+        planet_class == CLASS_C) {
       r = diff_random(1);
       if (r == 0)
-        return 10;
+        return CLASS_K;
       else
-        return 8;
+        return CLASS_I;
     }
-    return 8;
+    return CLASS_I;
   }
   if (zone < 1) {
-    if (planet_class == 6) {
+    if (planet_class == CLASS_G) {
       if (diff_random(99) >= 0x2f)
-        return 9;
+        return CLASS_J;
     }
-    return 8;
+    return CLASS_I;
   }
-  if (planet_class == 0xe || planet_class == 0xf || planet_class == 0) {
+  if (planet_class == CLASS_S || planet_class == CLASS_T || planet_class == CLASS_A) {
     if (diff_random(99) >= 0x32)
-      return 1;
+      return CLASS_B;
   }
-  if (planet_class == 1) {
+  if (planet_class == CLASS_B) {
     if (diff_random(99) >= 0x5a)
-      return 8;
+      return CLASS_I;
     r = diff_random(1);
     if (r == 0)
-      return 0xb;
+      return CLASS_L;
     else
-      return 7;
+      return CLASS_H;
   }
-  return 8;
+  return CLASS_I;
 }
 
 /** First body-state index of each sector (513 entries). [asm] (DOS 0x21075c) */

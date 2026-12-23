@@ -865,11 +865,11 @@ dword diff_add_object_to_screen(int screen, int world)
         cursor = 0;
     last_screen = screen;
     if (g_diff_chain == 0)
-        return 0xffffffff;
+        return -1;
     if (cursor == 0) {
         if (exhausted) {
             exhausted = 0;
-            return 0xffffffff;
+            return -1;
         }
         cursor = g_diff_chain;
     }
@@ -885,7 +885,7 @@ dword diff_add_object_to_screen(int screen, int world)
     }
     cursor = 0;
     exhausted = 0;
-    return 0xffffffff;
+    return -1;
 }
 
 /** @brief Records an object's new screen, or removes a diff when it returns.

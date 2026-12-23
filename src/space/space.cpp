@@ -916,7 +916,7 @@ void space_load_block(int file)
   byte skipped [4];
   byte skipped_byte [4];
   if (g_combat_state != 0x0) {
-    memset(g_combat_state,0,0x40);
+    memset(g_combat_state,0,sizeof(Combat));
     g_combat_state->unused_3c = 0xffffffff;
     g_combat_state->ship_slot = 0xffffffff;
     g_combat_state->unused_3c = 0xffffffff;

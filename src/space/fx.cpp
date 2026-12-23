@@ -157,7 +157,7 @@ void fx_detonation_countdown(CombatShip *ship)
   }
   ship_label = ship->slot;
   ticks_remaining = ticks_remaining / FX_TICKS_PER_SECOND;
-  switch (ticks_remaining) {
+  switch (ticks_remaining) {   /* plain numbers: seconds left */
   case 7:
     scanner_add_message(ship_label, "7 seconds until detonation");
     break;
@@ -413,7 +413,7 @@ void fx_load_space_background(const char *picture_name)
   
   picture = (ListNode *)resmgr_load((char *)picture_name,(SCRIPT *)(resource_size_unused()));
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
-  memcpy(g_frame_buffer,(char *)picture + 0x300,0x4b000);
+  memcpy(g_frame_buffer,(char *)picture + PALETTE_BYTES,FRAME_BYTES);
   resmgr_free(picture);
   return;
 }
@@ -763,7 +763,7 @@ void fx_ship_destroyed(CombatShip *ship)
     }
     if (ship->ship_class == SHIP_ENTERPRISE) {
       if (ship->target != 0 && ((ship->flags & 0x80) == 0 ? 1 : 0)) {
-        ai_run_battle_script(ship->target,7);
+        ai_run_battle_script(ship->target,BATTLE_PLAYER_AHEAD);
       }
       for (piece = 0; piece < g_combat_state->ship_count; piece++) {
         CombatShip *current_ship = g_combat_state->ships[piece];

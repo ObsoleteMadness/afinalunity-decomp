@@ -264,7 +264,7 @@ void config_write_defaults(void)
  *  @note [asm] DOS VA 0x12e60, 29 bytes. */
 int config_error_exit_code(void)
 {
-  return 0xffffffff;
+  return -1;
 }
 
 char  load_world(int world, char reload);

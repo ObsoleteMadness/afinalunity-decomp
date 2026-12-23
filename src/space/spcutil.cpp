@@ -455,7 +455,7 @@ unsigned char spcutil_handle_input(Panel *list)
       if (button_release_if_due((PanelButton *)(list->items[i].widget))) {
         int result;
 
-        switch (i) {
+        switch (i) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to engineering */
           case 0:
             if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
               mech_engineering_close();

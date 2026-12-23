@@ -282,7 +282,7 @@ void camera_try_warp_out(CombatShip *ship)
     }
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",(SCRIPT *)(resource_size_unused()));
-    memcpy(&g_palette_upper_half,palette,0x180);
+    memcpy(&g_palette_upper_half,palette,PALETTE_BYTES / 2);
     resmgr_free((ListNode *)palette);
     cpputils_show_palette();
     g_course_pending = 1;
@@ -330,7 +330,7 @@ void camera_create(void)
     sttng_fatal_error(0,"Out of memory",config_error_exit_code());
   }
   g_camera->current_shot = 0;
-  memset(g_camera,0,0x2c);
+  memset(g_camera,0,sizeof(Camera));
   camera_stack_clear();
   return;
 }
@@ -436,7 +436,7 @@ void camera_stack_clear(void)
 
 {
   if (g_camera_shots != 0) {
-    memset(g_camera_shots,0,4);
+    memset(g_camera_shots,0,sizeof(g_camera_shots->update));
   }
   return;
 }
@@ -1197,8 +1197,8 @@ bool camera_mode_over_shoulder(void)
     return 1;
   }
   dist = g_camera_zoom * ship->radius;
-  memcpy(ship_pos, ship->position, 0xc);
-  memcpy(target_pos, ship->target->position, 0xc);
+  memcpy(ship_pos, ship->position, sizeof(ship_pos));
+  memcpy(target_pos, ship->target->position, sizeof(target_pos));
   diff[0] = target_pos[0] - ship_pos[0];
   diff[1] = ship_pos[2] - target_pos[2];
   diff[2] = target_pos[1] - ship_pos[1];

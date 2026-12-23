@@ -268,7 +268,7 @@ void *object_who_can(dword ability)
     }
     for (node = (ListNode *)g_loaded_objects; node; node = node->next) {
         object = (Object *)node->data;
-        switch (ability) {
+        switch (ability) {   /* plain numbers: 0x20 is a bit of Object::flags (active), the others are bits of Object::abilities */
         case 0x20:
             if (object->flags.packed & ability) {
                 list = lists_push_front(list, object);
@@ -1086,7 +1086,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             }
         }
         break;
-    case 4: {
+    case ACTION_WALK: {
         Object *walker;
 
         trace("%s WALK %d\n", object->name, other);
@@ -1136,8 +1136,8 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         }
         break;
     }
-    case 5:
-    case 6:
+    case ACTION_TALK:
+    case ACTION_TALK_BATTLE:
         trace("%s TALK %d\n", object->name, other);
         if (!strlen(object->talk)) {
             trace("Talk string empty for object %lx\n", object->id);
@@ -1200,7 +1200,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 member->region = -1;
             }
             load_screen(g_vmstate->screen, 0);
-            if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
+            if (g_vmstate->world != 0 && g_vmstate->world != WORLD_ENTERPRISE) {
                 away_ui_build();
             }
         }

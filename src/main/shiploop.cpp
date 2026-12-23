@@ -113,7 +113,7 @@ void main_loop(void)
   seed_random(time(0));
   astro_reset_status();
   lastMode = 0;
-  g_vmstate->world = 0x5f;
+  g_vmstate->world = WORLD_ENTERPRISE;
   if (next == 0) {
     static char title_resource[] = "brdgtitl.spr";
     g_bridge_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
@@ -132,8 +132,8 @@ void main_loop(void)
     if (arg == 0xff) {
       arg = 0;
       switch (screen) {
-      case 0:
-      case 0x5f:
+      case SCREEN_BRIDGE:
+      case WORLD_ENTERPRISE:
         screen = g_vmstate->screen;
         break;
       default:
@@ -145,7 +145,7 @@ void main_loop(void)
       g_vmstate->screen = screen;
     }
     switch (screen) {
-    case -1:
+    case SCREEN_NONE:
     case SCREEN_BRIDGE:
       lastMode = 0;
       next = bridge_loop((short)arg, lead);
@@ -176,7 +176,7 @@ void main_loop(void)
         next = g_computer_screen->run_screen(1, arg - 1);
       }
       break;
-    case SCREEN_ENGINEERING_A:
+    case SCREEN_TACTICAL:
       savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 7;
@@ -188,7 +188,7 @@ void main_loop(void)
       units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
       g_game_clock = savedEngineering;
       break;
-    case SCREEN_ENGINEERING_B:
+    case SCREEN_ENGINEERING:
       savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 9;
@@ -210,7 +210,7 @@ void main_loop(void)
       sounds_load_ambient_track(&g_transporter_empty_title, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
-      if (screen == 0xb) {
+      if (screen == 0xb /* TRANSP_RESULT_BEAM_DOWN */) {
         lastMode = 0;
         bridge_cleanup_sprites(1);
         sounds_fade(2, 3);
@@ -231,7 +231,7 @@ void main_loop(void)
         }
         int prevWorld = g_vmstate->world;
         next = away_mission_loop(g_vmstate->world != 6 ? (signed char)1 : (signed char)0);
-        if (next != 0xff) {
+        if (next != SCREEN_QUIT) {
           config_return_to_ship(prevWorld);
         } else {
           done = 1;
@@ -250,7 +250,7 @@ void main_loop(void)
       lastMode = 0;
       int resumeWorld = g_vmstate->world;
       next = away_mission_loop(0);
-      if (next != 0xff) {
+      if (next != SCREEN_QUIT) {
         config_return_to_ship(resumeWorld);
       } else {
         done = 1;
@@ -266,17 +266,17 @@ void main_loop(void)
 /** @name Mode-parameter stubs
  *  Retail builds compile these away to constants; the call sites remain.  @{ */
 /** @brief Returns default astrogation body argument (-1). @note [asm] DOS VA 0x13ab4, 29 bytes. */
-int shiploop_default_body(void) { return 0xffffffff; }
+int shiploop_default_body(void) { return -1; }
 /** @brief Returns default astrogation station argument (-1). @note [asm] DOS VA 0x13ad4, 29 bytes. */
-int shiploop_default_station(void) { return 0xffffffff; }
+int shiploop_default_station(void) { return -1; }
 /** @brief Returns default astrogation moon argument (-1). @note [asm] DOS VA 0x13af4, 29 bytes. */
-int shiploop_default_moon(void) { return 0xffffffff; }
+int shiploop_default_moon(void) { return -1; }
 /** @brief Returns default astrogation planet argument (-1). @note [asm] DOS VA 0x13b14, 29 bytes. */
-int shiploop_default_planet(void) { return 0xffffffff; }
+int shiploop_default_planet(void) { return -1; }
 /** @brief Returns default astrogation system argument (-1). @note [asm] DOS VA 0x13b34, 29 bytes. */
-int shiploop_default_system(void) { return 0xffffffff; }
+int shiploop_default_system(void) { return -1; }
 /** @brief Returns default astrogation sector argument (-1). @note [asm] DOS VA 0x13b54, 29 bytes. */
-int shiploop_default_sector(void) { return 0xffffffff; }
+int shiploop_default_sector(void) { return -1; }
 /** @brief UI sound parameter passed to the engineering mode's 0x74bb4 call. @note [asm] DOS VA 0x13b74, 30 bytes. */
 int shiploop_get_sound_volume(void) { return g_sound_volume; }
 /** @brief Returns default computer sub-topic (0). @note [asm] DOS VA 0x13b94, 29 bytes. */

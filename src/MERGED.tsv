@@ -495,8 +495,8 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 443d1	astro_redraw_space_cells	astro/astro.cpp	
 443fd	astro_map_clicked	astro/astro.cpp	
 44607	astro_result_space	astro/astro.cpp	
-44624	astro_result_sector	astro/astro.cpp	
-44641	astro_result_system	astro/astro.cpp	
+44624	astro_open_computer	astro/astro.cpp	
+44641	astro_open_engineering	astro/astro.cpp	
 4465e	astro_close_course_panel	astro/astro.cpp	
 44776	astro_sensor_entry	astro/astro.cpp	
 44880	astro_plot_course	astro/astro.cpp	
@@ -834,7 +834,7 @@ c8670	raster_reset_flag	3d/raster.c
 509fc	warp_state_set_course	astro/astro.cpp	
 50a18	warp_state_course	astro/astro.cpp	
 50a38	astro_default_view_scale	astro/astro.cpp	
-50a58	astro_get_embedded_record	astro/astro.cpp	
+50a58	astro_globe_palette	astro/astro.cpp	
 50a7c	astro_set_globe_picture	astro/astro.cpp	
 50a98	astro_set_globe_system	astro/astro.cpp	
 50ab4	astro_set_globe_kind	astro/astro.cpp	
@@ -1446,7 +1446,7 @@ c065c	inverse_build	3d/palette.c
 54d35	computer_init_state	astro/computer.cpp	
 54d8c	computer_on_exit	astro/computer.cpp	
 54dbf	computer_on_set_course	astro/computer.cpp	
-54eea	computer_on_astrogation	astro/computer.cpp	
+54eea	computer_on_tactical	astro/computer.cpp	
 54f1d	computer_on_list_up	astro/computer.cpp	
 54f7d	computer_on_list_down	astro/computer.cpp	
 54fe3	computer_on_text_up	astro/computer.cpp	

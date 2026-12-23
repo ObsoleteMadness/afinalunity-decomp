@@ -603,7 +603,7 @@ int ai_battle_report_number(CombatShip *ship)
 {
   int target;
   int own;
-  int turn;
+  int lead;
 
   if (ship->ship_class == SHIP_ENTERPRISE) {
     target = ship->strength;
@@ -613,20 +613,20 @@ int ai_battle_report_number(CombatShip *ship)
     target = g_combat_state->player->strength;
     own = ship->strength;
   }
-  turn = target - own;
-  if (((turn > 0) ? turn : -turn) < 0x1d) {
-    return 5;
+  lead = target - own;
+  if (((lead > 0) ? lead : -lead) < 0x1d) {
+    return BATTLE_EVEN;
   }
-  if (turn > 0) {
-    if (turn > 0x31) {
-      return 10;
+  if (lead > 0) {
+    if (lead > 0x31) {
+      return BATTLE_PLAYER_WINS;
     }
-    return 7;
+    return BATTLE_PLAYER_AHEAD;
   }
-  if (turn < -0x31) {
-    return 9;
+  if (lead < -0x31) {
+    return BATTLE_ENEMY_WINS;
   }
-  return 6;
+  return BATTLE_ENEMY_AHEAD;
 }
 
 /** @brief Runs an object's use script, then handles any screen change it asked for.
@@ -765,7 +765,7 @@ byte ai_handle_pending_screen(void)
   char changed = 0;
   int i;
 
-  if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
+  if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
@@ -777,7 +777,7 @@ byte ai_handle_pending_screen(void)
     if ((g_combat_state->player->flags & 0x80) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_pending_hail.object_id);
-      if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
+      if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
         g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
@@ -916,14 +916,14 @@ void ai_run_battle_script(CombatShip *ship,int number)
 void ai_set_delegate(uint screen,char enabled)
 {
   switch (screen) {
-  case SCREEN_ENGINEERING_B:
+  case SCREEN_ENGINEERING:
     if (g_engineering_env != 0) {
       *((char *)(g_engineering_env) + 0xac) = enabled;
       if (*(char *)(g_engineering_env) == (char)0)
         mech_autopower_button(g_engineering_env->delegate_switch);
     }
     break;
-  case SCREEN_ENGINEERING_A:
+  case SCREEN_TACTICAL:
     if (g_space_env != 0) {
       g_space_env->delegate_on = enabled;
       mech_space_toggle_button(g_space_env->toggles);

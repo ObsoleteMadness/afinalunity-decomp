@@ -97,8 +97,8 @@ extern NewwinsWindow *g_admin_lights;  /**< DOS 0x189550 */
 /** Text, difficulty and resume buttons (DOS 0x18953c). */
 extern NewwinsButton *g_admin_buttons[];  /**< DOS 0x18953c */
 /** Brightness (0-2) of the 11 upper and 14 lower lights (DOS 0x1894ec, 0x1894f8). */
-extern signed char g_lights_top[];  /**< DOS 0x1894ec */
-extern signed char g_lights_bottom[];  /**< DOS 0x1894f8 */
+extern signed char g_lights_top[11];  /**< DOS 0x1894ec */
+extern signed char g_lights_bottom[14];  /**< DOS 0x1894f8 */
 /** 0 lets all lights shine instead of running (DOS 0x102a5c). */
 extern int g_lights_running;  /**< DOS 0x102a5c */
 /** Clock time of the next step of the lights (DOS 0x1894e8). */
@@ -314,7 +314,7 @@ int adminmnu_toggle_text(NewwinsButton *button)
   }
   self->swap_images((void **)&up,(void **)&down,0);
   g_options_changed = 1;
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Button callback: steps the difficulty (0-2) and shows its button images.
@@ -346,7 +346,7 @@ int adminmnu_cycle_difficulty(NewwinsButton *button)
   }
   self->swap_images((void **)&up,(void **)&down,0);
   g_options_changed = 1;
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Click callback of the resume button: plays the button sound and returns 0 (leave the menu).
@@ -367,7 +367,7 @@ int adminmnu_start_new_game(void)
   g_admin_title = "Start new game";
   g_admin_sprite->set_animation(3);
   g_admin_mode = 5;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 int adminmnu_quit_game(void)
@@ -378,7 +378,7 @@ int adminmnu_quit_game(void)
   g_admin_title = "Quit game";
   g_admin_sprite->set_animation(4);
   g_admin_mode = 6;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Button callback: opens or closes the two volume sliders.
@@ -397,7 +397,7 @@ int adminmnu_select_sound_volume(void)
     g_admin_sprite->set_animation(5);
     g_admin_mode = 4;
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 int adminmnu_select_game_load(void)
@@ -408,7 +408,7 @@ int adminmnu_select_game_load(void)
   g_admin_title = "Select game to load";
   g_admin_sprite->set_animation(1);
   g_admin_mode = 1;
-  return 0xffffffff;
+  return EVENT_PASS_ON;
 }
 
 int adminmnu_select_slot_save(void)
@@ -420,7 +420,7 @@ int adminmnu_select_slot_save(void)
   g_admin_sprite->set_animation(2);
   g_admin_mode = 3;
   g_admin_panel->flags |= 4;
-  return 0xfffffffe;
+  return EVENT_DONE;
 }
 
 /** @brief Shows a pressed yes/no box, reloads the slot names and returns the menu to its idle picture.
@@ -503,9 +503,9 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
         screen_update_frame();
         cpputils_delay(1);
         g_vmstate->world = 0;
-        g_vmstate->screen = 0xfe;
+        g_vmstate->screen = SCREEN_ENDING;
         g_vmstate->nextEntrance = 0x20;
-        return 0x20fe;
+        return SCREEN_WITH_ARG(SCREEN_ENDING, 0x20);
       }
       if (mouse->x > 0x165 && mouse->x < 0x1c7 && mouse->y > 0xa8 && mouse->y < 0xb9) {
         g_admin_mode = 0;
@@ -538,7 +538,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     g_options_changed = 1;
     break;
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Draw callback of the title bar: centres g_admin_title in it.
@@ -556,7 +556,7 @@ int adminmnu_draw_title(NewwinsWindow *window)
     screen_mark_dirty(window->rect.left,window->rect.top,window->rect.right,window->rect.bottom);
   }
   screen_restore_text_state();
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draw callback of the menu panel: the nine save names with the selected one highlighted, or the volume sliders. A slot picked for loading is loaded here, once highlighted.
@@ -637,7 +637,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
     default:
       break;
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Draw callback of the two rows of running lights (11 above, 14 below): a light at 2 fades to 0 and lights the next.
@@ -698,7 +698,7 @@ short adminmnu_draw_lights(void)
   if (any == 0) {
     g_lights_bottom[0] = 2;
   }
-  return -1;
+  return EVENT_PASS_ON;
 }
 
 /** @brief Creates the administration menu's click areas, buttons, panel, lights and title bar over its background sprite.
@@ -811,7 +811,7 @@ int adminmnu_tick(void)
     g_lights_next_tick = g_game_clock + 0x14;
     g_admin_lights->flags |= 4;
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Key callback: Escape leaves the menu; while naming a save slot, edits the name, and Enter saves.
@@ -860,7 +860,7 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
     }
     g_admin_panel->flags |= 4;
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Runs the administration menu (load, save, new game, quit, volume, difficulty). The game clock stands still meanwhile.
@@ -908,9 +908,9 @@ int adminmnu_run(int in_game)
   item.arg = 0;
   item.callback = adminmnu_key;
   g_admin_sprite->add_item(&item);
-  memset(g_lights_top,0,0xb);
+  memset(g_lights_top,0,sizeof(g_lights_top));
   g_lights_top[0] = 2;
-  memset(g_lights_bottom,0,0xe);
+  memset(g_lights_bottom,0,sizeof(g_lights_bottom));
   g_lights_bottom[0] = 2;
   g_admin_mode = 0;
   g_admin_slot = 0;

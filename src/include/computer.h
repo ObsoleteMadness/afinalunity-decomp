@@ -43,6 +43,9 @@ struct ComputerReading {
 };
 
 /** The ship's computer screen (COMPSTAT state from 0x12c). */
+/** The part of Computer that COMPSTAT and the saved games keep: hidden, reading_count and readings. */
+#define COMPUTER_SAVED_BYTES (0x100 + sizeof(int) + 35 * sizeof(ComputerReading))
+
 class Computer {
 public:
   Computer();              /**< DOS 0x54d35 computer_init_state */

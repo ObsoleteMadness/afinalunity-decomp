@@ -97,14 +97,14 @@ void fractal_generate_planet(PlanetGlobe *planet, char show)
   g_fractal_scale = cls->scale * 3.5;
   fractal_build_palette(planet, cls->detail);
   planet->height_map = planet->pixels + 4;
-  memset(planet->height_map, 0, 0x10000);
+  memset(planet->height_map, 0, 256 * 256);
   g_fractal_map = planet->height_map;
   if (cls->kind == 's')
     cls->kind = 'c';
   if (cls->kind != 'n') {
     planet->work_map = (char *)mem_alloc(planet->width * planet->width, "fract",
                                           "..\\astro\\fractal.cpp", 0x461);
-    memset(planet->work_map, 0, 0x10000);
+    memset(planet->work_map, 0, 256 * 256);
   }
   crt_srand(planet->seed);
   switch (cls->kind) {
@@ -1150,6 +1150,8 @@ void fractal_euler_matrix(short yaw, short pitch, short roll, float *m)
   m[8] = c2 * c1;
 }
 
+/** Angles: 0x4000 is a full turn. */
+#define QUARTER_TURN 0x1000
 extern float g_quarter_sine[0x1001];   /**< DOS 0x15c4f4: sin over a quarter turn (0x1000 steps) */
 
 /** Sine and cosine of an angle (0x4000 = a full turn) from the quarter-wave table, by quadrant.
@@ -1214,14 +1216,14 @@ short fractal_atan2(int x, int y)
 
   if (x == 0) {
     if (y < 0)
-      return 0x2000;
+      return 2 * QUARTER_TURN;
     else
       return 0;
   } else if (y == 0) {
     if (x < 0)
-      return 0x3000;
+      return 3 * QUARTER_TURN;
     else
-      return 0x1000;
+      return QUARTER_TURN;
   } else {
     if (x < 0) {
       xneg = 1;
@@ -1238,7 +1240,7 @@ short fractal_atan2(int x, int y)
     angle = fractal_atan(x, y);
     if (angle == (short)0) {
       if (yneg)
-        return 0x2000;
+        return 2 * QUARTER_TURN;
       else
         return 0;
     } else {

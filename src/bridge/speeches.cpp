@@ -201,7 +201,7 @@ int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event)
   } else {
     awaycurs_select_cursor(-1, 0);
   }
-  return -2;
+  return EVENT_DONE;
 }
 
 /** @brief Determine the transporter room animation mode based on away-team member positions.

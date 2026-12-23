@@ -69,7 +69,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   sounds_set_master_volume(0x7fff);
   mouse_hide();
   cpputils_clear_screen(0x80);
-  memcpy(&g_audio_settings, &g_audio_settings_default, 0x18);
+  memcpy(&g_audio_settings, &g_audio_settings_default, 6 * sizeof(int));
   cpputils_show_palette();
   sounds_fade(2, 2);
   screen_save_text_state();

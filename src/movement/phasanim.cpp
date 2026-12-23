@@ -133,10 +133,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   if (bottom < max_y)
     bottom = max_y;
   window = new("..\\movement\\phasanim.cpp",0x1b8) NewwinsWindow(&g_main_window,left - 1,top - 1,right + 1,bottom + 1,1);
-  item.event = WIN_DRAW;
-  item.arg = 0;
-  item.callback = tricord_draw_phaser_beam;
-  window->add_item(&item);
+  ADD_HANDLER(window, item, WIN_DRAW, 0, tricord_draw_phaser_beam);
   return window;
 }
 

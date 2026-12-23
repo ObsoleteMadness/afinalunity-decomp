@@ -179,10 +179,7 @@ Sprite::Sprite(char *file, int saves_background)
   this->width = 0;
   this->height = 0;
   WinHandler handler;
-  handler.event = WIN_DRAW;
-  handler.arg = (long)this;
-  handler.callback = sprite_draw;
-  this->add_item(&handler);
+  ADD_HANDLER(this, handler, WIN_DRAW, (long)this, sprite_draw);
 }
 
 /** @brief Gives a sprite the data of a .SPR file in memory.
@@ -229,7 +226,7 @@ void Sprite::hide_sprite()
 {
   this->state &= ~SPRITE_SHOWN;
   this->mark_overlapped(4,&this->rect,1);
-  this->flags |= 0x228;
+  this->flags |= WIN_RESTORE | WIN_FREE_SAVED | WIN_HIDDEN;
   if (this->sound != 0) {
     sound_stop(this->sound);
   }
@@ -295,7 +292,7 @@ void Sprite::place_at(int x,int y,int)
   this->inner.right = this->inner.left + this->width - 1;
   this->inner.bottom = this->y - 1;
   this->rect = this->inner;
-  this->flags |= 0x1c;
+  this->flags |= WIN_MOVED;
 }
 
 /** @brief Starts another animation of a sprite, unless it is already running.
@@ -319,7 +316,7 @@ void Sprite::set_animation(int animation)
       this->offset_x = 0;
       this->offset_y = 0;
       if (this->state & SPRITE_SHOWN) {
-        this->flags |= 0x1c;
+        this->flags |= WIN_MOVED;
       }
       this->animation = animation;
       this->cursor = (char *)this->animations - 0xc + this->animations[animation];
@@ -359,7 +356,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
   out[0] = this->get_width();
   out[1] = this->get_height();
   if (this->saved == 0) {
-    this->flags |= 0x10;
+    this->flags |= WIN_CAPTURE;
     newwins_run_window_events(&g_main_window,RUN_ONCE_B);
   }
   *saved = this->saved;
@@ -387,7 +384,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
     screen_grab_rect(this->saved->left,this->saved->top,this->width,this->height,picture + 2,0);
   }
   screen_draw_image(this->saved->left,this->saved->top,&this->saved->width);
-  this->flags |= 0xc;
+  this->flags |= WIN_REDRAW | WIN_RESTORE;
 }
 
 /** @brief Has a sprite show a given image (short width, height, then pixels) instead of its animation; 0 to go back to that.
@@ -416,7 +413,7 @@ void Sprite::set_image(short *image)
     this->animation = -1;
     this->set_animation(animation);
   }
-  this->flags |= 0xc;
+  this->flags |= WIN_REDRAW | WIN_RESTORE;
 }
 
 /** @brief Has a sprite walk along the given points, from its place to the first.
@@ -598,7 +595,7 @@ void Sprite::run_script()
       else {
         switch (block->data[0]) {
         case SPRITE_FLAG_HIDDEN:
-          this->flags &= ~0x200;
+          this->flags &= ~WIN_HIDDEN;
           break;
         default:
           this->script_flags &= ~(1 << block->data[0]);
@@ -616,7 +613,7 @@ void Sprite::run_script()
       else {
         switch (block->data[0]) {
         case SPRITE_FLAG_HIDDEN:
-          this->flags |= 0x200;
+          this->flags |= WIN_HIDDEN;
           break;
         default:
           this->script_flags |= 1 << block->data[0];
@@ -643,14 +640,14 @@ void Sprite::run_script()
       this->cursor = cursor;
       break;
     case 'MASK':
-      this->flags |= 0x400;
+      this->flags |= WIN_MASKED;
       this->flags &= ~WIN_SAVES_BACKGROUND;
       cursor += length;
       this->cursor = cursor;
       break;
     case 'BSON':
       this->flags |= WIN_SAVES_BACKGROUND;
-      this->flags &= ~0x400;
+      this->flags &= ~WIN_MASKED;
       cursor += length;
       this->cursor = cursor;
       break;
@@ -682,7 +679,7 @@ void Sprite::run_script()
         if (this->saved != 0) {
           if (this->saved->width != this->mark_image_width || this->saved->height != this->mark_image_height ||
               this->saved->left != this->mark_x || this->saved->top != this->mark_y) {
-            this->flags |= 0x18;
+            this->flags |= WIN_RESTORE | WIN_CAPTURE;
           }
           else {
             this->state |= SPRITE_SPEECH_ONLY;
@@ -725,11 +722,11 @@ void Sprite::run_script()
         this->flags |= WIN_REDRAW;
         if (this->saved->width != this->width || this->saved->height != this->height || this->saved->left != this->x ||
             this->saved->top != this->y) {
-          this->flags |= 0x18;
+          this->flags |= WIN_RESTORE | WIN_CAPTURE;
         }
       }
       else {
-        this->flags |= 0x14;
+        this->flags |= WIN_REDRAW | WIN_CAPTURE;
       }
       this->frame += 1;
       this->image = (byte *)&block->data[2];
@@ -768,7 +765,7 @@ void Sprite::run_script()
         this->y -= SPRITE_SCALE(this, this->offset_y);
       }
       if (this->offset_x || this->offset_y) {
-        this->flags |= 0x1c;
+        this->flags |= WIN_MOVED;
       }
       this->frame = 0;
       this->offset_x = 0;
@@ -846,14 +843,14 @@ void Sprite::run_script()
     case 'POSN':
       if (this->state & SPRITE_SPEAKING) {
         if (this->speech_x != block->data[0] || this->speech_y != block->data[1]) {
-          this->flags |= 0x1c;
+          this->flags |= WIN_MOVED;
         }
         this->speech_x = block->data[0];
         this->speech_y = block->data[1];
       }
       else {
         if (this->x != block->data[0] || this->y != block->data[1]) {
-          this->flags |= 0x1c;
+          this->flags |= WIN_MOVED;
         }
         this->x = block->data[0];
         this->y = block->data[1];
@@ -871,7 +868,7 @@ void Sprite::run_script()
         this->x += SPRITE_SCALE(this, this->offset_x);
         this->y += SPRITE_SCALE(this, this->offset_y);
       }
-      this->flags |= 0x1c;
+      this->flags |= WIN_MOVED;
       cursor += length;
       break;
     case 'MOVE':
@@ -887,7 +884,7 @@ void Sprite::run_script()
           this->y = y;
         }
       }
-      this->flags |= 0x1c;
+      this->flags |= WIN_MOVED;
       cursor += length;
       break;
     default:
@@ -1079,7 +1076,7 @@ void sprite_update_all(void * /* table */, int mode)
     }
     else {
       sprite->run_script();
-      sprite->flags |= 4;
+      sprite->flags |= WIN_REDRAW;
     }
     if ((path != 0 && (sprite->width && sprite->height)) &&
         (sprite->state & SPRITE_SHOWN)) {
@@ -1104,7 +1101,7 @@ void sprite_update_all(void * /* table */, int mode)
         sprite = sprite->next_sprite;
         continue;
       default:
-        if ((sprite->flags & 4) != 0) {
+        if ((sprite->flags & WIN_REDRAW) != 0) {
           int difference_x, difference_y, step_x, step_y;
           int speed_divisor;
 

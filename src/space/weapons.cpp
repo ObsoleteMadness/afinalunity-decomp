@@ -221,9 +221,9 @@ void weapons_draw_starfield(Star *stars)
   yaw = -g_camera->orbit_angles[0];
   pitch = g_camera->orbit_angles[1];
   roll = -g_camera->orbit_angles[2];
-  pitch &= 0x3fff;
-  yaw &= 0x3fff;
-  roll &= 0x3fff;
+  pitch &= ANGLE_MASK;
+  yaw &= ANGLE_MASK;
+  roll &= ANGLE_MASK;
   dx = yaw * 0.1171731966;
   dy = pitch * 0.1171731966;
   cx = g_view_left + (g_view_width >> 1);
@@ -377,9 +377,9 @@ void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll
   euler_to_matrix_zxy(*heading, *pitch, 0, m);
   vec_mul_matrix(axis_a.v, a, m);
   *roll = angle_atan2(axis_a.v[1], axis_a.v[0]);
-  *heading &= 0x3fff;
-  *pitch &= 0x3fff;
-  *roll &= 0x3fff;
+  *heading &= ANGLE_MASK;
+  *pitch &= ANGLE_MASK;
+  *roll &= ANGLE_MASK;
 }
 
 /** @brief Creates the pool of 100 torpedoes in flight. */
@@ -623,9 +623,9 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               }
               torpedo->roll = ship->angles[2];
               yaw_offset += yaw_step;
-              torpedo->yaw &= 0x3fff;
-              torpedo->pitch &= 0x3fff;
-              torpedo->roll &= 0x3fff;
+              torpedo->yaw &= ANGLE_MASK;
+              torpedo->pitch &= ANGLE_MASK;
+              torpedo->roll &= ANGLE_MASK;
               torpedo->animation = ship->torpedo_animation;
               torpedo->frame_count = torpedo->animation->source->frame_count;
               torpedo->frame_index = (int)util_random_below(torpedo->frame_count - 1) > 0 ? util_random_below(torpedo->frame_count - 1) : 0;
@@ -793,15 +793,15 @@ void weapons_torpedoes_update(void)
                 else {
                   torpedo->pitch = 0x4000 - (torpedo->pitch - 0x2000);
                 }
-                torpedo->yaw &= 0x3fff;
-                torpedo->pitch &= 0x3fff;
-                torpedo->roll &= 0x3fff;
+                torpedo->yaw &= ANGLE_MASK;
+                torpedo->pitch &= ANGLE_MASK;
+                torpedo->roll &= ANGLE_MASK;
               }
               texture_angles_to_point((uint *)heading,*(Vec3f *)torpedo->target_ship->position,*(Vec3f *)torpedo->position);
               turn_yaw = heading[0] - torpedo->yaw;
               turn_pitch = heading[1] - torpedo->pitch;
-              turn_yaw &= 0x3fff;
-              turn_pitch &= 0x3fff;
+              turn_yaw &= ANGLE_MASK;
+              turn_pitch &= ANGLE_MASK;
               if (torpedo->launch_offset < 0x6d6) {
                 torpedo->launch_offset += 0x1e;
               }
@@ -964,8 +964,8 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
       texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->position, *(Vec3f *)torpedo->position);
       dyaw = bearing[0] - torpedo->yaw;
       dpitch = bearing[1] - torpedo->pitch;
-      dyaw &= 0x3fff;
-      dpitch &= 0x3fff;
+      dyaw &= ANGLE_MASK;
+      dpitch &= ANGLE_MASK;
       if (dyaw < 0x564 || dyaw > 0x3b4c) {
         if (dpitch < 0x564 || dpitch > 0x3b4c) {
           if (torpedo->firing_ship->slot == 2)
@@ -1154,8 +1154,8 @@ void weapons_fire_phasers(CombatShip *ship)
           launcher->timed = 1;
           yaw = 0x564 - util_random_below(0xa80);
           pitch = 0x2b2 - util_random_below(0x564);
-          yaw &= 0x3fff;
-          pitch &= 0x3fff;
+          yaw &= ANGLE_MASK;
+          pitch &= ANGLE_MASK;
           vec_from_angles(launcher->miss_offset,target_radius * 0.75,yaw,pitch);
           swap = launcher->miss_offset[1];
           launcher->miss_offset[1] = -launcher->miss_offset[2];

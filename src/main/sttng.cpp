@@ -185,7 +185,7 @@ void startup_init(void)
 void sttng_shutdown(void)
 
 {
-  bridge_cleanup_sprites('\0');
+  bridge_cleanup_sprites(0);
   space_environment_destroy();
   mech_engineering_destroy();
   bridge_free_sounds();

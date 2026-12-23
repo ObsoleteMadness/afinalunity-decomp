@@ -1677,9 +1677,9 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion->pitch_delta = pitch_change;
   motion->roll_delta = roll_change;
   flight_apply_rotation((ShipMotion *)motion);
-  motion->yaw &= 0x3fff;
-  motion->pitch &= 0x3fff;
-  motion->roll &= 0x3fff;
+  motion->yaw &= ANGLE_MASK;
+  motion->pitch &= ANGLE_MASK;
+  motion->roll &= ANGLE_MASK;
   displacement.x = motion->position.x;
   displacement.y = motion->position.y;
   displacement.z = motion->position.z;
@@ -1745,8 +1745,8 @@ void texture_angles_to_point(uint *out_angles, Vec3f from, Vec3f to)
   from.z = to.z = 0.0f;
   dy = vec_distance(&from.x, &to.x);
   out_angles[1] = angle_atan2(dx, dy);
-  *out_angles &= 0x3fff;
-  out_angles[1] &= 0x3fff;
+  *out_angles &= ANGLE_MASK;
+  out_angles[1] &= ANGLE_MASK;
 }
 
 /** Turn (yaw, pitch, roll) that brings a ship towards a point, at most 128, 128 and 64 units a step; steps below 32 become 0.
@@ -1989,7 +1989,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case FLIGHT_NEXT_TARGET:
         if (((KeyState *)key_event)->character & 3) {
-          geoload_cycle_target(0xffffffff);
+          geoload_cycle_target(-1);
         }
         else {
           geoload_cycle_target(1);
@@ -2131,7 +2131,7 @@ void space_flight_keys(FlightControlState *controls)
         g_flight_cheat_key_deadline = 0;
         cpputils_fill_rect(10,0x113,0x109,0x122,0);
         screen_mark_dirty(10,0x113,0x109,0x122);
-        g_flight_cheat_menu_drawn = '\0';
+        g_flight_cheat_menu_drawn = 0;
       }
       screen_restore_text_state();
     }
@@ -2140,7 +2140,7 @@ void space_flight_keys(FlightControlState *controls)
       if (!!g_flight_cheat_menu_drawn) {
         cpputils_fill_rect(10,0x113,0x109,0x122,0);
         screen_mark_dirty(10,0x113,0x109,0x122);
-        g_flight_cheat_menu_drawn = '\0';
+        g_flight_cheat_menu_drawn = 0;
       }
     }
     command = (unsigned)key_to_command_code(key_event);

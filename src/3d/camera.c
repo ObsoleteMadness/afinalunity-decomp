@@ -69,9 +69,9 @@ float *camera_matrix(void)
 /** @brief Set the camera angles without rebuilding the matrix.  @note DOS VA 0xb94d8 [asm]. */
 void camera_set_angles_only(unsigned x, unsigned y, unsigned z)
 {
-    g_camera_angle_x = x & 0x3fff;
-    g_camera_angle_y = y & 0x3fff;
-    g_camera_angle_z = z & 0x3fff;
+    g_camera_angle_x = x & ANGLE_MASK;
+    g_camera_angle_y = y & ANGLE_MASK;
+    g_camera_angle_z = z & ANGLE_MASK;
 }
 
 /** @brief Fit the clip rectangle to 16 x 4 pixels and derive the render buffer from it (see the file comment).
@@ -154,9 +154,9 @@ void camera_set_position(float *p)
 /** @brief Set the camera angles and rebuild g_view_matrix.  @note DOS VA 0xb96f8 [asm]. */
 void camera_set_angles(unsigned x, unsigned y, unsigned z)
 {
-    g_camera_angle_x = x & 0x3fff;
-    g_camera_angle_y = y & 0x3fff;
-    g_camera_angle_z = z & 0x3fff;
+    g_camera_angle_x = x & ANGLE_MASK;
+    g_camera_angle_y = y & ANGLE_MASK;
+    g_camera_angle_z = z & ANGLE_MASK;
     euler_to_matrix_zxy(x, y, z, g_view_matrix);
 }
 

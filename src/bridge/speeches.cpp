@@ -294,7 +294,7 @@ void speeches_item_take(int index, int silent)
   if (g_transporter_src_count == 0) {
     g_transporter_picked_row = g_transporter_crew_scroll;
   }
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   transprm_redraw_destination_slots();
 }
 
@@ -347,7 +347,7 @@ void speeches_item_return(int index, int silent)
   moved_node = lists_copy_node(lists_find_node(g_transporter_dst_list, item));
   g_transporter_src_list = lists_concat(g_transporter_src_list, moved_node);
   g_transporter_dst_list = lists_remove(g_transporter_dst_list, item);
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   transprm_redraw_destination_slots();
 }
 

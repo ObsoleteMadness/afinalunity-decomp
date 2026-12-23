@@ -318,7 +318,7 @@ uint mech_run_engineering_panels(void)
   char engineering_open;
 
   gauge = 0;
-  needs_redraw = '\0';
+  needs_redraw = 0;
   showing_gauge = 0;
   simulation_tick = 0;
   highlight_on = 0;
@@ -343,7 +343,7 @@ uint mech_run_engineering_panels(void)
     combat_clear_view();
     panel_draw(panel);
     previous_panel = panel_index;
-    panel_done = '\0';
+    panel_done = 0;
     g_space_redraw = panel_done;
     g_ui_mode = 9;
     highlight = 0;
@@ -362,7 +362,7 @@ uint mech_run_engineering_panels(void)
     after_simulation:
       if (g_countdown_deadline != 0) {
         if (g_game_clock > g_countdown_deadline) {
-          engineering_open = '\0';
+          engineering_open = 0;
           g_space_mode = 0x1fe;
           g_reactor_warning_active = 1;
         }
@@ -399,7 +399,7 @@ uint mech_run_engineering_panels(void)
       if ((!!needs_redraw) && (g_reactor_warning_active == 0)) {
         gl_palette_flush();
       }
-      needs_redraw = '\0';
+      needs_redraw = 0;
       mouse_poll(&g_engineering_env->mouse);
       key_event = (int *)key_read_struct();
       if (*key_event == 0x1b) {
@@ -423,7 +423,7 @@ uint mech_run_engineering_panels(void)
       audio_update();
       /* Find the first visible control under the cursor. */
       hovered = 0;
-      hover_index = 0xffffffff;
+      hover_index = -1;
       for (item_index = 0; item_index < panel->count; item_index++) {
         if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == 4)) {
           hovered = &panel->items[item_index];
@@ -509,20 +509,20 @@ uint mech_run_engineering_panels(void)
             space_combat_close();
           }
           panel_done = '\x01';
-          engineering_open = '\0';
+          engineering_open = 0;
           g_space_mode = 0;
           break;
           case 1:
           if ((g_space_flags & 8) != 0) {
             panel_done = '\x01';
-            engineering_open = '\0';
+            engineering_open = 0;
             g_space_mode = 7;
           }
           else {
             unsigned int combat_result;
 
             g_space_flags |= 2;
-            g_power_screen_active = '\0';
+            g_power_screen_active = 0;
             if ((g_space_flags & 4) != 0) {
               cpputils_show_picture("spc00a.pic",0x21);
               screen_mark_dirty(0,0,0x27f,0x1df);
@@ -533,11 +533,11 @@ uint mech_run_engineering_panels(void)
               combat_result = space_run_combat();
             }
             if (combat_result == 0) {
-              engineering_open = '\0';
+              engineering_open = 0;
               g_space_mode = 0;
             }
             else if ((combat_result & 0xfe) == 0xfe) {
-              engineering_open = '\0';
+              engineering_open = 0;
               g_space_mode = combat_result;
               g_reactor_warning_active = 1;
             }
@@ -568,14 +568,14 @@ uint mech_run_engineering_panels(void)
           }
           mech_toggle_engineering_delegate(g_engineering_env->delegate_switch);
           ai_set_delegate(9,g_engineering_env->delegate_on);
-          panel_done = '\0';
+          panel_done = 0;
           engineering_open = '\x01';
         }
       }
     }
   }
   if (!!g_power_screen_active) {
-    g_power_screen_active = '\0';
+    g_power_screen_active = 0;
   }
   if (g_combat_state) {
     if (g_combat_state->player) {
@@ -637,7 +637,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
   
   enemy_near = false;
   if (g_space_env != 0) {
-    (unsigned char)g_space_env->delegate_on == '\0' ? (g_space_env->delegate_on = 1) : (g_space_env->delegate_on = 0);
+    (unsigned char)g_space_env->delegate_on == 0 ? (g_space_env->delegate_on = 1) : (g_space_env->delegate_on = 0);
     if (g_space_env->delegate_on != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
@@ -743,7 +743,7 @@ bool mech_build_controls(void)
     g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
-      crt_exit(0xffffffff);
+      crt_exit(-1);
     }
     for (i = 0; i < g_engineering_env->panels[panel].count; i++) {
       util_control_init(&g_engineering_env->panels[panel].items[i]);

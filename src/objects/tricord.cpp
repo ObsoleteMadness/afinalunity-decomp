@@ -176,10 +176,10 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
     }
     else {
       g_tricord_scroll = 0;
-      tricord_show_reading(0xffffffff,0xffffffff);
+      tricord_show_reading(-1,-1);
       g_tricord_last_index = g_tricord_entry_count + -1;
     }
-    window->flags |= 4;
+    window->flags |= WIN_REDRAW;
   }
   return EVENT_PASS_ON;
 }
@@ -211,7 +211,7 @@ int tricord_page_up(void)
       item++;
     }
     g_tricord_page_item = item;
-    g_tricord_log_window->flags |= 4;
+    g_tricord_log_window->flags |= WIN_REDRAW;
   }
   else {
     g_tricord_page_top = 0;
@@ -239,7 +239,7 @@ int tricord_page_down(void)
       g_tricord_page_item++;
     }
     g_tricord_page_top++;
-    g_tricord_log_window->flags |= 4;
+    g_tricord_log_window->flags |= WIN_REDRAW;
   }
   return EVENT_PASS_ON;
 }
@@ -275,7 +275,7 @@ int tricord_log_prev(void)
   else {
     tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
   }
-  g_tricord_log_window->flags |= 4;
+  g_tricord_log_window->flags |= WIN_REDRAW;
   return EVENT_PASS_ON;
 }
 
@@ -301,7 +301,7 @@ int tricord_log_next(void)
     else {
       tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
     }
-    g_tricord_log_window->flags |= 4;
+    g_tricord_log_window->flags |= WIN_REDRAW;
   }
   return EVENT_PASS_ON;
 }
@@ -369,18 +369,18 @@ int tricord_draw_page(void)
   screen_mark_dirty(0x32,0xa5,0x46,0xb6);
   screen_mark_dirty(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
-    g_tricord_page_up_button->flags |= 0x1004;
+    g_tricord_page_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_tricord_page_up_button->flags &= ~0x1000;
-    g_tricord_page_up_button->flags |= 4;
+    g_tricord_page_up_button->flags &= ~WIN_DISABLED;
+    g_tricord_page_up_button->flags |= WIN_REDRAW;
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
-    g_tricord_page_down_button->flags |= 0x1004;
+    g_tricord_page_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_tricord_page_down_button->flags &= ~0x1000;
-    g_tricord_page_down_button->flags |= 4;
+    g_tricord_page_down_button->flags &= ~WIN_DISABLED;
+    g_tricord_page_down_button->flags |= WIN_REDRAW;
   }
   crt_sprintf(text,"%d",g_tricord_scroll + 1);
   screen_draw_text(g_tricord_btn_next_win->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_btn_next_win->rect.top + 3,text);
@@ -389,18 +389,18 @@ int tricord_draw_page(void)
   screen_mark_dirty(g_tricord_btn_next_win->rect.left,g_tricord_btn_next_win->rect.top,g_tricord_btn_next_win->rect.right,g_tricord_btn_next_win->rect.bottom);
   screen_mark_dirty(g_tricord_btn_close_win->rect.left,g_tricord_btn_close_win->rect.top,g_tricord_btn_close_win->rect.right,g_tricord_btn_close_win->rect.bottom);
   if (g_tricord_scroll == 0) {
-    g_tricord_log_prev_button->flags |= 0x1004;
+    g_tricord_log_prev_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_tricord_log_prev_button->flags &= ~0x1000;
-    g_tricord_log_prev_button->flags |= 4;
+    g_tricord_log_prev_button->flags &= ~WIN_DISABLED;
+    g_tricord_log_prev_button->flags |= WIN_REDRAW;
   }
   if (g_tricord_scroll == g_tricord_last_index) {
-    g_tricord_log_next_button->flags |= 0x1004;
+    g_tricord_log_next_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_tricord_log_next_button->flags &= ~0x1000;
-    g_tricord_log_next_button->flags |= 4;
+    g_tricord_log_next_button->flags &= ~WIN_DISABLED;
+    g_tricord_log_next_button->flags |= WIN_REDRAW;
   }
   screen_select_font(2);
   }
@@ -419,28 +419,19 @@ void tricord_create_controls(NewwinsWindow *parent)
   g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,g_tricord_resource->entry(14),g_tricord_resource->entry(15),0,tricord_result_close);
   WinHandler handler;
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = tricord_mode_switch;
-  title->add_item(&handler);
-  handler.event = WIN_DRAW;
-  handler.arg = 0;
-  handler.callback = tricord_mode_switch;
-  title->add_item(&handler);
+  ADD_HANDLER(title, handler, WIN_PRESS, 0, tricord_mode_switch);
+  ADD_HANDLER(title, handler, WIN_DRAW, 0, tricord_mode_switch);
   g_tricord_title_win = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,0x32,0xa5,0x46,0xb6,0);
   g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,0x32,0x104,0x46,0x115,0);
   g_tricord_btn_next_win = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,0xe2,0x149,0xf6,0x15a,0);
   g_tricord_btn_close_win = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,0x14e,0x149,0x162,0x15a,0);
   for (int i = 0; i <= 3; ++i) {
-    (&g_tricord_page_up_button)[i]->flags |= 0x3000;
-    (&g_tricord_title_win)[i]->flags |= 0x2000;
+    (&g_tricord_page_up_button)[i]->flags |= WIN_DISABLED | WIN_OPAQUE;
+    (&g_tricord_title_win)[i]->flags |= WIN_OPAQUE;
   }
   g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow(parent,0x79,0x61,0x157,0x11f,0);
-  g_tricord_log_window->flags |= 0x2000;
-  handler.event = WIN_DRAW;
-  handler.arg = 0;
-  handler.callback = tricord_draw_page;
-  g_tricord_log_window->add_item(&handler);
+  g_tricord_log_window->flags |= WIN_OPAQUE;
+  ADD_HANDLER(g_tricord_log_window, handler, WIN_DRAW, 0, tricord_draw_page);
 }
 
 /** A line of the tricorder log: what it is about and the computer record it opens. */
@@ -514,7 +505,7 @@ void tricord_run(int world_id, int entry)
   g_tricord_active = 0;
   g_tricord_scroll = 0;
   tricord_create_controls(g_tricord_cursor);
-  g_tricord_cursor->flags |= 0x2800;
+  g_tricord_cursor->flags |= WIN_MODAL | WIN_OPAQUE;
   screen_save_text_state();
   screen_select_font(2);
   screen_set_text_colors(0x92,0);
@@ -546,7 +537,7 @@ void tricord_run(int world_id, int entry)
     delete (&g_tricord_page_up_button)[i];
   }
   delete g_tricord_resource;
-  g_tricord_cursor->flags &= ~0x2000;
+  g_tricord_cursor->flags &= ~WIN_OPAQUE;
   delete g_tricord_cursor;
   if (g_tricord_topics != 0) {
     univrtns_free_lines(g_tricord_topics);

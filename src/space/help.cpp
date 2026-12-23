@@ -390,7 +390,7 @@ void help_run_flight_preview(void)
   signed char exit_requested;
 
   // Keep the scalar declaration order so Watcom reproduces the DOS frame layout.
-  exit_requested = '\0';
+  exit_requested = 0;
   binding_label = 0x0;
   spawn_index = 0;
   last_mouse_x = 0;
@@ -511,7 +511,7 @@ void help_run_flight_preview(void)
     if (((last_mouse_x - (int)mouse.x) > 0 ? (last_mouse_x - (int)mouse.x) : 0 - (last_mouse_x - (int)mouse.x)) < 10 &&
         ((last_mouse_y - (int)mouse.y) > 0 ? (last_mouse_y - (int)mouse.y) : 0 - (last_mouse_y - (int)mouse.y)) < 10) {
       if (mouse_pause_tick > g_game_clock) {
-        mouse.active = '\0';
+        mouse.active = 0;
         last_mouse_x = mouse.x;
         last_mouse_y = mouse.y;
       }
@@ -698,9 +698,9 @@ void help_run_flight_preview(void)
     pitch += (int)(frame_fraction * 12288.0f);
     yaw += (int)(frame_fraction * 12288.0f);
     roll += (int)(frame_fraction * 12288.0f);
-    pitch &= 0x3fff;
-    yaw &= 0x3fff;
-    roll &= 0x3fff;
+    pitch &= ANGLE_MASK;
+    yaw &= ANGLE_MASK;
+    roll &= ANGLE_MASK;
     object_set_angles((Object3D *)model_position, pitch, yaw, roll);
     if (screen_scale >= 2) {
       screen_double();

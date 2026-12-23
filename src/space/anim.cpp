@@ -1032,7 +1032,7 @@ void anim_hail_target(void)
 {
   signed char hailed;
 
-  hailed = '\0';
+  hailed = 0;
   if (g_combat_state->target == 0 ||
       g_combat_state->target->destroyed != 0 ||
       ((g_combat_state->target->flags & 0x80) != 0) != 0) {

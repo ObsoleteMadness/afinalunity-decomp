@@ -2658,10 +2658,10 @@ void dbgmenu_combat_target_stun(void)
     else {
       event_kind[0] = 6;
       event_object = g_combat_state->target->object;
-      event_other = 0xffffffff;
+      event_other = -1;
       event_arg = 0;
-      event_x = 0xffffffff;
-      event_y = 0xffffffff;
+      event_x = -1;
+      event_y = -1;
       ai_run_damaged_script((CTX *)event_kind);
     }
   }
@@ -2692,10 +2692,10 @@ void dbgmenu_combat_target_kill(void)
     else {
       event_kind[0] = 6;
       event_object = g_combat_state->target->object;
-      event_other = 0xffffffff;
+      event_other = -1;
       event_arg = 0;
-      event_x = 0xffffffff;
-      event_y = 0xffffffff;
+      event_x = -1;
+      event_y = -1;
       ai_run_destroyed_script((CTX *)event_kind);
     }
   }
@@ -2763,10 +2763,10 @@ void dbgmenu_combat_enterprise_stun(void)
     else {
       event_kind[0] = 6;
       event_object = g_combat_state->player->object;
-      event_other = 0xffffffff;
+      event_other = -1;
       event_arg = 0;
-      event_x = 0xffffffff;
-      event_y = 0xffffffff;
+      event_x = -1;
+      event_y = -1;
       ai_run_damaged_script((CTX *)event_kind);
     }
   }

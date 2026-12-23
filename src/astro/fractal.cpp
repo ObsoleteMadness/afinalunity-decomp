@@ -5,6 +5,7 @@
 #define NOPROTO_fractal_render_globe
 #define NOPROTO_fractal_euler_matrix
 
+#include "math3d.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -1155,7 +1156,7 @@ extern float g_quarter_sine[0x1001];   /**< DOS 0x15c4f4: sin over a quarter tur
  *  @note DOS VA 0x5b2fa [asm]. */
 void fractal_sin_cos(float *sine, float *cosine, short angle)
 {
-  angle &= 0x3fff;
+  angle &= ANGLE_MASK;
   if ((short)(angle & 0x1000)) {
     if ((short)(angle & 0x2000)) {
       *sine = -g_quarter_sine[angle - 0x3000];

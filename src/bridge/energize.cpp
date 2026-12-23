@@ -149,9 +149,9 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
 inline void beamPrepareDraw(Sprite *sprite)
 {
-    sprite->flags &= ~0x23c;
-    sprite->state |= 1;
-    sprite->flags |= 0x1c;
+    sprite->flags &= ~(WIN_MOVED | WIN_FREE_SAVED | WIN_HIDDEN);
+    sprite->state |= SPRITE_SHOWN;
+    sprite->flags |= WIN_MOVED;
 }
 /** Play the DOS transporter overlay, dissolve, and audio for the selected sprites. */
 void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
@@ -160,7 +160,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     srand(count);
     Sprite *overlay_template = new ("..\\bridge\\energize.cpp", 0x40) Sprite(beam_overlay_names[effect], 0);
     overlay_template->set_animation(0);
-    overlay_template->state |= 4;
+    overlay_template->state |= SPRITE_STOPPED;
     overlay_template->hide_sprite();
     overlay_template->image = 0;
     // The two direction tables start one pointer apart and use the same stride.
@@ -170,7 +170,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     int index = 0;
     for (index = 0; index < count; index++, last++) {
         last->target = (Sprite *)*sprites++;
-        last->target->flags |= 0x10;
+        last->target->flags |= WIN_CAPTURE;
     }
     last--;
     newwins_run_window_events(&g_main_window, RUN_ONCE_B);
@@ -178,21 +178,21 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
             Sprite *final_target = last->target;
-            final_target->state |= 1;
-            final_target->flags &= ~0x23c;
-            final_target->flags |= 0x1c;
+            final_target->state |= SPRITE_SHOWN;
+            final_target->flags &= ~(WIN_HIDDEN | WIN_MOVED | WIN_FREE_SAVED);
+            final_target->flags |= WIN_MOVED;
         }
     }
     sprite_update_all(&g_sprite_list, 5);
 
     for (index = 0; index < count; index++) {
             BeamSprite *beam = &beams[index];
-        if (!(beam->target->state & 1)) {
+        if (!(beam->target->state & SPRITE_SHOWN)) {
             beam->target = 0;
             continue;
         }
         beam->animation = beam->target->animation;
-        beam->target->state |= 4;
+        beam->target->state |= SPRITE_STOPPED;
         beam->target->free_path();
         // The original does not check the allocations here.
         Sprite *overlay = new ("..\\bridge\\energize.cpp", 100) Sprite(0, 1);
@@ -226,7 +226,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     for (;;) {
         for (index = 0; index < count; index++) {
             BeamSprite *beam = &beams[index];
-            if (beam->target && !(beam->overlay->state & 4))
+            if (beam->target && !(beam->overlay->state & SPRITE_STOPPED))
                 break;
         }
         if (index != count) {
@@ -240,7 +240,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             BeamSprite *beam = &beams[index];
         if (beam->target) {
             beam->overlay->set_animation(1);
-            beam->overlay->state &= ~0x24;
+            beam->overlay->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
             beamPrepareDraw(beam->overlay);
             beamPrepareDraw(beam->target);
         }
@@ -295,11 +295,11 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             BeamSprite *beam = &beams[index];
         if (beam->target) {
             beam->target->set_image(0);
-            beam->target->state |= 1;
-            beam->target->flags &= ~0x23c;
-            beam->target->flags |= 0x1c;
+            beam->target->state |= SPRITE_SHOWN;
+            beam->target->flags &= ~(WIN_HIDDEN | WIN_MOVED | WIN_FREE_SAVED);
+            beam->target->flags |= WIN_MOVED;
             beam->target->set_animation(beam->animation);
-            beam->target->state &= ~0x24;
+            beam->target->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
             if (beam->overlay)
                 util_free(sprite_destroy((int)beam->overlay, 0));  // closer to the original than `delete`
             util_free(beam->original_bitmap);

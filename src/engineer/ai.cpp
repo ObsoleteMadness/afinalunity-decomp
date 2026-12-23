@@ -732,10 +732,10 @@ void ai_ship_reports(CombatShip *ship)
   if ((((ship != 0) && (ship->object != 0)) && (ship->object->phaser != 0)) && (ship->systems != 0)) {
     event_kind[0] = 6;
     event_object = ship->object;
-    event_other = 0xffffffff;
+    event_other = -1;
     event_arg = 0;
-    event_x = 0xffffffff;
-    event_y = 0xffffffff;
+    event_x = -1;
+    event_y = -1;
     if (ship->destroyed == 0) {
       if (0 < ship->strength && ship->strength < ship->max_strength) {
         if ((signed char)ship->object->phaser->stunned == (signed char)'\0') {
@@ -757,9 +757,9 @@ void ai_clear_hail(void)
 {
   g_pending_hail.conversation = -1;
   g_pending_hail.type = -1;
-  g_pending_hail.object_id = 0xffffffff;
+  g_pending_hail.object_id = -1;
   g_pending_hail.situation = -1;
-  g_viewscr_trigger_arg = 0xffffffff;
+  g_viewscr_trigger_arg = -1;
   return;
 }
 
@@ -984,7 +984,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
   char player_ship;
 
   player_ship = '\x01';
-  char target_unavailable = '\0';
+  char target_unavailable = 0;
   if (ship_address->ship_class != SHIP_STARBASE) {
     if (((ship_address->target == 0) || (ship_address->target->destroyed != 0)) || (g_space_target_id == 0x43)) {
       if (ship_address->autopilot) {
@@ -998,7 +998,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
     }
     else if (ship_address->combat_update_tick <= g_game_clock) {
       if (ship_address->ship_class != SHIP_ENTERPRISE) {
-        player_ship = '\0';
+        player_ship = 0;
       }
       else {
         for (ship_index = 0; ship_index < g_combat_state->ship_count; ship_index++) {
@@ -1079,7 +1079,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         euler_to_matrix_zxy(yaw_or_spread,pitch,0,rotation);
         vec_mul_matrix(&lateral[0],transformed_lateral,rotation);
         bank = angle_atan2(lateral[1],lateral[0]);
-        aim_aligned = '\0';
+        aim_aligned = 0;
         if (yaw_or_spread > 0x1e00 && yaw_or_spread < 0x2200) {
           if (pitch < 0x200 || pitch > 0x3e00) {
             aim_aligned = 1;

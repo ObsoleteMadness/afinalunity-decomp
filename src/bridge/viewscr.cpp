@@ -75,9 +75,9 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
     viewscr_hail(target_id);
   }
   g_bubble_position = saved_bubble;
-  newwins_scroll_set_area(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
-  newwins_talk_set_position(0xffffffff, 0xffffffff, 0);
-  newwins_talk_set_stand_in(0, 0xffffffff);
+  newwins_scroll_set_area(-1, -1, -1, -1, -1, -1);
+  newwins_talk_set_position(-1, -1, 0);
+  newwins_talk_set_stand_in(0, -1);
   sounds_fade(2, 3);
   memcpy(g_palette, saved_palette, sizeof(saved_palette));
   delete scan_sprite;
@@ -132,7 +132,7 @@ void viewscr_run_transmission(int unused_target)
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
   g_pending_hail.conversation = -1;
   g_pending_hail.type = -1;
-  talk_dispatch_line(0x5f, object_find(g_pending_hail.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, object_find(g_pending_hail.object_id), 0, cmd_buf, -1, -1, -1);
   delete contact_sprite;
 }
 

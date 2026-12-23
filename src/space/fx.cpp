@@ -740,7 +740,7 @@ void fx_ship_destroyed(CombatShip *ship)
   void sound_cue_play(int cue, unsigned char channel);
   float vec_distance(float *position, float *target);
   fragment_digit = '1';
-  delayed_for_cutscene = '\0';
+  delayed_for_cutscene = 0;
   model_scale = 0.0;
   material = 0;
   if (ship != 0 && !(ship->flags & 0x80 ? 1 : 0) && ship->destroyed == 0) {
@@ -783,10 +783,10 @@ void fx_ship_destroyed(CombatShip *ship)
           report->reported |= event_bit;
           event.action = 2;
           event.my = ship->object;
-          event.other = 0xffffffff;
+          event.other = -1;
           event.who = 0;
-          event.x = 0xffffffff;
-          event.y = 0xffffffff;
+          event.x = -1;
+          event.y = -1;
           destroyed_script = ship->scripts[event_index];
           if (destroyed_script->size != 0) {
             script_result |= result_check_condition(&event,(Cond *)destroyed_script->size);
@@ -1067,10 +1067,10 @@ update_effect:
 
         removal.action = 6;
         removal.my = effect->ship->object;
-        removal.other = 0xffffffff;
+        removal.other = -1;
         removal.who = 0;
-        removal.x = 0xffffffff;
-        removal.y = 0xffffffff;
+        removal.x = -1;
+        removal.y = -1;
         ai_run_destroyed_script(&removal);
       }
       geoload_remove_ship(effect->ship);

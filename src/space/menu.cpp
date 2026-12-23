@@ -502,7 +502,7 @@ void menu_draw_list(void)
             slot->image = g_space_env->art[110];
             slot->pressed_image = g_space_env->art[109];
           }
-          slot->item = 0xffffffff;
+          slot->item = -1;
           break;
         case MENU_ITEM_BUTTON:
           btn_data = item->item;
@@ -627,11 +627,11 @@ void exit_reset(void)
   for (i = 0; i < 7; i++) {
     button = (PanelTextButton *)g_space_env->panels[4].items[i + 0x1e].widget;
     button->time = 0;
-    button->item = 0xffffffff;
+    button->item = -1;
     button->pressed = 0;
     button->menu = 0;
     button->text = 0;
-    button->selectable = 0xffffffff;
+    button->selectable = -1;
   }
   if (g_menu_items != 0 && g_menu_list != 0) {
     for (node = g_menu_items; node != 0; node = node->next) {
@@ -644,7 +644,7 @@ void exit_reset(void)
     lists_free(g_menu_items, (ListRelease)mem_free);
     g_menu_items = 0;
     g_menu_list = 0;
-    g_menu_selected = 0xffffffff;
+    g_menu_selected = -1;
     g_menu_scroll = 0;
     g_combat_menu = 0;
   }

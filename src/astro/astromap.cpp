@@ -101,7 +101,7 @@ void astromap_pos_clear(AstroPos *self)
   self->a[3] = 0xffff;
   self->a[4] = 0xffff;
   self->a[5] = 0xffff;
-  self->extra = 0xffffffff;
+  self->extra = -1;
 }
 
 /** @brief Clears a selection but for its sector.  [dec] 0x520c9 */
@@ -117,7 +117,7 @@ void astromap_selection_clear_places(AstroPos *self)
   self->a[3] = 0xffff;
   self->a[4] = 0xffff;
   self->a[5] = 0xffff;
-  self->extra = 0xffffffff;
+  self->extra = -1;
 }
 
 /** @brief Clears a selection but for its sector and system.  [dec] 0x5213e */
@@ -132,7 +132,7 @@ void astromap_selection_clear_inside_sector(AstroPos *self)
   self->a[3] = 0xffff;
   self->a[4] = 0xffff;
   self->a[5] = 0xffff;
-  self->extra = 0xffffffff;
+  self->extra = -1;
 }
 
 /** @brief Position record from the default triples (aststruc zero stubs).  [dec] 0x51ad4 */

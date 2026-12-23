@@ -121,7 +121,7 @@ int saveio_travel_history(FILE *f, int size)
   int total;
   TravelEntry *e;
 
-  result = 0xffffffff;
+  result = -1;
   if (size == 0) {
     if (fputc(0, f) != -1) {
       for (node = g_travel_history; node != 0; node = *(void **)((char *)node + 8)) {

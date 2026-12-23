@@ -109,7 +109,7 @@ void sttng3d_close(void)
     mem_free(g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
     g_3d_buffer = 0;
   }
-  g_3d_handle = 0xffffffff;
+  g_3d_handle = -1;
   return;
 }
 

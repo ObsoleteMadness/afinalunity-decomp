@@ -295,7 +295,7 @@ int audio_channel_find_free(unsigned char force)
     int best_ch;
     unsigned int best_age;
 
-    best_age = 0xffffffff;
+    best_age = -1;
     best_ch = -1;
     for (ch = 0; ch < 3; ch++) {
       if (g_unit_audio_slots[ch].sample != 0 && g_unit_audio_slots[ch].queue == 0) {

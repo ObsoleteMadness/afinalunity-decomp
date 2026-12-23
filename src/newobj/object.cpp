@@ -505,7 +505,7 @@ void Object::rebuild_presence()
                     window->set_layer(-this->layer);
                 }
                 if (!(this->flags.packed & 0xa0)) {
-                    window->flags |= 0x200;
+                    window->flags |= WIN_HIDDEN;
                 }
             }
         }
@@ -1759,7 +1759,7 @@ void Object::fire_phaser(Object *target)
     while (object_byte_1a(g_phaser_beam)) {
         if (next + 6 <= g_game_clock) {
             next += 6;
-            beam->flags |= 8;
+            beam->flags |= WIN_RESTORE;
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
             phasanim_draw_beam((PhaserBeam *)g_phaser_beam, 0);

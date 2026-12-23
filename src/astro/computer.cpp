@@ -26,6 +26,7 @@
 #include "draft_compat.h"
 #include "computer.h"
 #include "newwins.h"
+#include "win_handler.h"
 #include "resmgr.h"
 extern char *g_voice_computer_damaged;  /**< DOS 0x15a42c */
 extern char *g_voice_computer_offline;  /**< DOS 0x15a430 */
@@ -117,14 +118,6 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
 int computer_paint(void);
 
 
-/** Handler record passed to newwins_add_item (3 click, 8 paint, 10 idle). */
-struct ComputerWindowEvent {
-  char type;
-  char pad_01[11];
-  int arg;
-  void *handler;
-};
-
 /** The computer screen being shown. [asm] DOS 0x2107d8. */
 extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 
@@ -169,7 +162,7 @@ int computer_on_list_up(void)
   }
   g_computer_screen->list_children();
   sound_play(g_sound_button,sound_get_volume());
-  g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= WIN_REDRAW;
   return EVENT_REPEAT_PRESS;
 }
 
@@ -182,7 +175,7 @@ int computer_on_list_down(void)
   }
   g_computer_screen->list_children();
   sound_play(g_sound_button,sound_get_volume());
-  g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= WIN_REDRAW;
   return EVENT_REPEAT_PRESS;
 }
 
@@ -268,7 +261,7 @@ void Computer::play_greeting()
     else {
       voice_play(g_voice_computer_impaired,1);
     }
-    sounds_load_ambient_track("compute.rac",1,0x19740,0x3fff);
+    sounds_load_ambient_track("compute.rac",1,0x19740,AMBIENT_VOLUME);
   }
 }
 
@@ -397,17 +390,17 @@ int computer_on_text_up(void)
     g_computer_screen->text_scroll -= 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
-      g_computer_text_up_button->flags |= 0x1004;
+      g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
     }
     else {
-      g_computer_text_up_button->flags &= ~0x1000;
-      g_computer_text_up_button->flags |= 4;
+      g_computer_text_up_button->flags &= ~WIN_DISABLED;
+      g_computer_text_up_button->flags |= WIN_REDRAW;
     }
-    g_computer_text_down_button->flags &= ~0x1000;
-    g_computer_text_down_button->flags |= 4;
+    g_computer_text_down_button->flags &= ~WIN_DISABLED;
+    g_computer_text_down_button->flags |= WIN_REDRAW;
   }
   else {
-    g_computer_text_up_button->flags |= 0x1004;
+    g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   return EVENT_REPEAT_PRESS;
 }
@@ -421,17 +414,17 @@ int computer_on_text_down(void)
     g_computer_screen->text_scroll += 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      g_computer_text_down_button->flags |= 0x1004;
+      g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
     }
     else {
-      g_computer_text_down_button->flags &= ~0x1000;
-      g_computer_text_down_button->flags |= 4;
+      g_computer_text_down_button->flags &= ~WIN_DISABLED;
+      g_computer_text_down_button->flags |= WIN_REDRAW;
     }
-    g_computer_text_up_button->flags &= ~0x1000;
-    g_computer_text_up_button->flags |= 4;
+    g_computer_text_up_button->flags &= ~WIN_DISABLED;
+    g_computer_text_up_button->flags |= WIN_REDRAW;
   }
   else {
-    g_computer_text_down_button->flags |= 0x1004;
+    g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   return EVENT_REPEAT_PRESS;
 }
@@ -454,16 +447,13 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
  *  @note [asm] DOS VA 0x5524d, 1033 bytes. */
 void computer_create_buttons(NewwinsWindow *window)
 {
-  ComputerWindowEvent event;
+  WinHandler event;
   NewwinsButton *button;
   int i;
 
   for (i = 0; i < 0xf; i++) {
     button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
-    event.type = 3;
-    event.arg = i;
-    event.handler = computer_select_database_entry;
-    button->add_item((WinHandler *)&event);
+    ADD_HANDLER(button, event, WIN_PRESS, i, computer_select_database_entry);
   }
   g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,g_computer_screen->bitmaps[2],g_computer_screen->bitmaps[3],g_computer_screen->bitmaps[12],computer_on_list_up);
   g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,g_computer_screen->bitmaps[4],g_computer_screen->bitmaps[5],g_computer_screen->bitmaps[13],computer_on_list_down);
@@ -491,16 +481,13 @@ int computer_paint(void)
  *  @note [asm] DOS VA 0x55723, 677 bytes. */
 short Computer::run_screen(int unused_a,int unused_b)
 {
-  ComputerWindowEvent event;
+  WinHandler event;
   int result;
   int idle_item;
   int start_clock;
 
   g_computer_hilite_entry = new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
-  event.type = 8;
-  event.arg = 0;
-  event.handler = computer_paint;
-  g_computer_hilite_entry->add_item((WinHandler *)&event);
+  ADD_HANDLER(g_computer_hilite_entry, event, WIN_DRAW, 0, computer_paint);
   this->load_bitmaps();
   cpputils_show_picture("compupnl.ast",3);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
@@ -510,10 +497,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   this->link_database();
   computer_create_buttons(g_computer_hilite_entry);
   this->reset_list(unused_a,unused_b);
-  event.type = 10;
-  event.arg = 0;
-  event.handler = computer_on_first_idle;
-  idle_item = g_computer_hilite_entry->add_item((WinHandler *)&event);
+  idle_item = ADD_HANDLER(g_computer_hilite_entry, event, WIN_POLL, 0, computer_on_first_idle);
   this->draw_entry(this->rows[0].entry);
   this->greeted = 0;
   start_clock = g_game_clock;
@@ -686,7 +670,7 @@ void Computer::reset_list(int unused_a,int unused_b)
       this->rows[row++].is_child = 1;
     }
   }
-  g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= WIN_REDRAW;
 }
 
 /** @brief Draws the 15 list rows, enables or disables the scroll buttons, and highlights the selected row.
@@ -717,39 +701,39 @@ void Computer::draw_list()
     }
   }
   if (g_computer_screen->list_scroll == 0) {
-    g_computer_list_up_button->flags |= 0x1004;
+    g_computer_list_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   else {
-    g_computer_list_up_button->flags &= ~0x1000;
-    g_computer_list_up_button->flags |= 4;
+    g_computer_list_up_button->flags &= ~WIN_DISABLED;
+    g_computer_list_up_button->flags |= WIN_REDRAW;
   }
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
-    g_computer_list_down_button->flags &= ~0x1000;
-    g_computer_list_down_button->flags |= 4;
+    g_computer_list_down_button->flags &= ~WIN_DISABLED;
+    g_computer_list_down_button->flags |= WIN_REDRAW;
   }
   else {
-    g_computer_list_down_button->flags |= 0x1004;
+    g_computer_list_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   if (this->selected_row != -1) {
     this->highlight_row(this->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
-      g_computer_text_up_button->flags |= 0x1004;
+      g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
     }
     else {
-      g_computer_text_up_button->flags &= ~0x1000;
-      g_computer_text_up_button->flags |= 4;
+      g_computer_text_up_button->flags &= ~WIN_DISABLED;
+      g_computer_text_up_button->flags |= WIN_REDRAW;
     }
     if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      g_computer_text_down_button->flags &= ~0x1000;
-      g_computer_text_down_button->flags |= 4;
+      g_computer_text_down_button->flags &= ~WIN_DISABLED;
+      g_computer_text_down_button->flags |= WIN_REDRAW;
     }
     else {
-      g_computer_text_down_button->flags |= 0x1004;
+      g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
     }
   }
   else {
-    g_computer_text_up_button->flags |= 0x1004;
-    g_computer_text_down_button->flags |= 0x1004;
+    g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
   }
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }

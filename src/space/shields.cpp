@@ -6,6 +6,7 @@
  *  shields_update moves it with the ship and drops it when the texture animation has finished.  Compiled with Watcom 10.0a
  *  `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac (3D calls go through the renderer layer). */
 
+#include "math3d.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -87,9 +88,9 @@ void shields_update(CombatShip *ship)
   q.y = ship->shield_bubble->hit_position->y;
   q.z = ship->shield_bubble->hit_position->z;
   texture_angles_to_point(abc, q, *(Vec3f *)ship->position);
-  abc[2] = abc[2] & 0x3fff;
-  abc[1] = abc[1] & 0x3fff;
-  abc[0] = abc[0] & 0x3fff;
+  abc[2] = abc[2] & ANGLE_MASK;
+  abc[1] = abc[1] & ANGLE_MASK;
+  abc[0] = abc[0] & ANGLE_MASK;
   vec_to_renderer(ship->shield_bubble->object, ship->position);
   object_set_angles(ship->shield_bubble->object, abc[0], abc[1], abc[2]);
   dummy = (int)ship->model->lods->model->centre;

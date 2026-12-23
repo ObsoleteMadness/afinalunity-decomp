@@ -10,6 +10,7 @@
  *  PCX).  The palette the reader returns is dropped (the game draws with its own); the pixels go into a Bitmap, kept on
  *  the list g_textures under the file's path. */
 
+#include "math3d.h"
 #include "lib3d.h"
 
 /** @brief The library's fatal error: print, wait for a key on the debug monitor, and exit [asm: object_list_load]. */
@@ -871,9 +872,9 @@ void object_get_angles(Object3D *obj, int *a, int *b, int *c)
 /** @brief Set an object's angles (masked to 14 bits).  @note DOS VA 0xbb69c [asm]. */
 void object_set_angles(Object3D *obj, int a, int b, int c)
 {
-    obj->angle[0] = a & 0x3fff;
-    obj->angle[1] = b & 0x3fff;
-    obj->angle[2] = c & 0x3fff;
+    obj->angle[0] = a & ANGLE_MASK;
+    obj->angle[1] = b & ANGLE_MASK;
+    obj->angle[2] = c & ANGLE_MASK;
 }
 
 /** @brief Transform a mesh's points by the current object into g_xverts (camera space) and project them.  A billboard

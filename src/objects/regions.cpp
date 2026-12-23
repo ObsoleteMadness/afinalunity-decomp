@@ -193,7 +193,7 @@ int saveio_screen_regions(FILE *f, int size)
         return -1;
       }
     }
-    len = 0xffffffff;
+    len = -1;
     if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
       return -1;
     }
@@ -205,7 +205,7 @@ int saveio_screen_regions(FILE *f, int size)
       if (crt_fread(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }
-      if (len == 0xffffffff) {
+      if (len == -1) {
         break;
       }
       rf = (RegionFlags *)mem_alloc(len, "regions", "..\\objects\\regions.cpp", 0x42a);

@@ -187,9 +187,9 @@ void universe_load(AstroSector **out)
   for (i = 0; i < system_stations; i++) {
     sec = &sectors[st2->at.in_system.sector];
     sys = &sec->systems[st2->at.in_system.system];
-    sys->flags |= 4;
+    sys->flags |= WIN_REDRAW;
     if (st2->kind == 0x83)
-      sys->flags |= 8;
+      sys->flags |= WIN_RESTORE;
     sys->station_planet = st2->at.in_system.planet;
     sys->station_kind = st2->kind;
     sys->station = st2;

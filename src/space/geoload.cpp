@@ -412,7 +412,7 @@ void geoload_remove_ship(CombatShip *ship)
   shared = 0;
   unused = 0;
   if (ship != 0) {
-    idx = 0xffffffff;
+    idx = -1;
     for (i = 0; i < g_combat_state->ship_count; i++) {
       if (g_combat_state->ships[i] == ship) {
         idx = i;
@@ -420,7 +420,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
     }
     scanner_clear_flag(ship->slot);
-    if (idx != 0xffffffff) {
+    if (idx != -1) {
       if (ship->object != 0) {
         object_unload(ship->object);
       }
@@ -858,7 +858,7 @@ void geoload_create_combat(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4f7);
     sttng_fatal_error(0,"Combat world not found in current beast data.",config_error_exit_code());
   }
-  g_combat_state->unused_3c = 0xffffffff;
+  g_combat_state->unused_3c = -1;
   g_combat_state->enter_marker = 0;
   g_combat_state->exit_marker = 0;
   g_combat_state->warp_marker = 0;
@@ -969,7 +969,7 @@ void geoload_load_combat_screen(int room_id)
       marker = (Object *)object_find(screen[object_index + 0xb]);
       ship_type = geoload_classify_combat_model(marker->name,(uint *)&ship_flags);
       if ((int)marker->id == 0x103401 || (int)marker->id == 0x103405 || (int)marker->id == 0x103406) {
-        g_ship_explosion_active = '\0';
+        g_ship_explosion_active = 0;
       }
       if (ship_type == MODEL_MARKER) {
         if (ship_flags == MARKER_ENTER) {

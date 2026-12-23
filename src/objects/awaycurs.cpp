@@ -164,7 +164,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
   if (section == -1 && seconds == -1) return;
   switch (section) {
   case HINT_CLEAR:
-    g_away_cursor_mode = 0xffffffff;
+    g_away_cursor_mode = -1;
     break;
   case HINT_KEEP:
     break;
@@ -1204,7 +1204,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       }
     }
     if (source == 0x0) {
-      if (walker->region != 0xffffffff) {
+      if (walker->region != -1) {
         if (awaycurs_point_in_region(&from_x,&from_y,walker->region)) {
           source = &regions->regions[regions_find_index(walker->region)];
         }

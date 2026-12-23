@@ -369,7 +369,7 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
       speeches_item_take_by_id(0x7000);
     }
   }
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
 }
 
 /** @brief Removes a crew member from a transporter pad slot, destroys their sprite, and returns them to the crew list.
@@ -408,7 +408,7 @@ void transprm_pad_clear(int pad_slot)
       speeches_item_return_by_id(0x7000);
     }
   }
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
 }
 
 /** @brief Polls all four transporter pad slots to finalize walk-off removals or settle idle pad animations.
@@ -560,37 +560,37 @@ int transprm_draw_panels(void)
   }
   if (g_transp_list_mode == 0x10b) {
     if (g_transporter_crew_sel == 0) {
-      g_transporter_selection_up_button->flags |= 0x1000;
+      g_transporter_selection_up_button->flags |= WIN_DISABLED;
       if (g_transporter_crew_count <= 1) {
-        g_transporter_selection_down_button->flags |= 0x1000;
+        g_transporter_selection_down_button->flags |= WIN_DISABLED;
       } else {
-        g_transporter_selection_down_button->flags &= ~0x1000;
+        g_transporter_selection_down_button->flags &= ~WIN_DISABLED;
       }
     } else {
-      g_transporter_selection_up_button->flags &= ~0x1000;
+      g_transporter_selection_up_button->flags &= ~WIN_DISABLED;
       if (g_transporter_crew_count - 1 == g_transporter_crew_sel) {
-        g_transporter_selection_down_button->flags |= 0x1000;
+        g_transporter_selection_down_button->flags |= WIN_DISABLED;
       } else {
-        g_transporter_selection_down_button->flags &= ~0x1000;
+        g_transporter_selection_down_button->flags &= ~WIN_DISABLED;
       }
     }
   } else if (g_transporter_src_sel == 0) {
-    g_transporter_selection_up_button->flags |= 0x1000;
+    g_transporter_selection_up_button->flags |= WIN_DISABLED;
     if (g_transporter_src_count <= 1) {
-      g_transporter_selection_down_button->flags |= 0x1000;
+      g_transporter_selection_down_button->flags |= WIN_DISABLED;
     } else {
-      g_transporter_selection_down_button->flags &= ~0x1000;
+      g_transporter_selection_down_button->flags &= ~WIN_DISABLED;
     }
   } else {
-    g_transporter_selection_up_button->flags &= ~0x1000;
+    g_transporter_selection_up_button->flags &= ~WIN_DISABLED;
     if (g_transporter_src_count - 1 == g_transporter_src_sel) {
-      g_transporter_selection_down_button->flags |= 0x1000;
+      g_transporter_selection_down_button->flags |= WIN_DISABLED;
     } else {
-      g_transporter_selection_down_button->flags &= ~0x1000;
+      g_transporter_selection_down_button->flags &= ~WIN_DISABLED;
     }
   }
-  g_transporter_selection_up_button->flags |= 4;
-  g_transporter_selection_down_button->flags |= 4;
+  g_transporter_selection_up_button->flags |= WIN_REDRAW;
+  g_transporter_selection_down_button->flags |= WIN_REDRAW;
   screen_mark_dirty(0x32, 300, 0x1a1, 0x19e);
   screen_update_frame();
   screen_restore_text_state();
@@ -634,7 +634,7 @@ int transprm_selection_up(void)
   if (click_sound != 0) {
     sound_play(click_sound, sound_get_volume());
   }
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   return EVENT_DONE;
 }
 
@@ -675,7 +675,7 @@ int transprm_selection_down(void)
   if (click_sound != 0) {
     sound_play(click_sound, sound_get_volume());
   }
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   return EVENT_DONE;
 }
 
@@ -723,17 +723,17 @@ void transprm_redraw_destination_slots(void)
     node = node->next;
   }
   if (g_transporter_dst_scroll == 0) {
-    g_transporter_destinations_up_button->flags |= 0x1000;
+    g_transporter_destinations_up_button->flags |= WIN_DISABLED;
   } else {
-    g_transporter_destinations_up_button->flags &= ~0x1000;
+    g_transporter_destinations_up_button->flags &= ~WIN_DISABLED;
   }
   if (g_transporter_dst_scroll >= g_transporter_dst_count - 8) {
-    g_transporter_destinations_down_button->flags |= 0x1000;
+    g_transporter_destinations_down_button->flags |= WIN_DISABLED;
   } else {
-    g_transporter_destinations_down_button->flags &= ~0x1000;
+    g_transporter_destinations_down_button->flags &= ~WIN_DISABLED;
   }
-  g_transporter_destinations_up_button->flags |= 4;
-  g_transporter_destinations_down_button->flags |= 4;
+  g_transporter_destinations_up_button->flags |= WIN_REDRAW;
+  g_transporter_destinations_down_button->flags |= WIN_REDRAW;
 }
 
 /** @brief Scrolls the transporter destination list up one slot.
@@ -789,7 +789,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
     g_transporter_src_sel = g_transporter_src_scroll + control->arg;
   }
   g_transporter_click_pending = 1;
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   g_transporter_picked_row = g_transporter_src_scroll + control->arg;
   g_transporter_click_x = mouse_event->x;
   g_transporter_click_y = mouse_event->y;
@@ -843,7 +843,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
     g_transporter_crew_sel = g_transporter_crew_scroll + control->arg;
   }
   g_transporter_click_pending = 0;
-  g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= WIN_UNCOVERED;
   g_transporter_picked_row = g_transporter_crew_scroll + control->arg;
   g_transporter_click_x = mouse_event->x;
   g_transporter_click_y = mouse_event->y;
@@ -875,19 +875,14 @@ int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, Wi
 
 {
   {
-    // The scroll callbacks read the visible row span at offset 12.
-    struct ScrollEvent {
-      int reserved[3];
-      int visible_span;
-      int reserved_tail;
-    } scroll_event;
+    WinHandler row;                    /* its arg is the clicked row */
     if (g_transp_list_mode == TRANSP_PANEL_CREW) {
-      scroll_event.visible_span = g_transporter_crew_sel - g_transporter_crew_scroll;
-      return transprm_crew_clicked(window, (WinHandler *)(int)&scroll_event, user_data);
+      row.arg = g_transporter_crew_sel - g_transporter_crew_scroll;
+      return transprm_crew_clicked(window, &row, user_data);
     }
     else if (g_transp_list_mode == TRANSP_PANEL_EQUIPMENT) {
-      scroll_event.visible_span = g_transporter_src_sel - g_transporter_src_scroll;
-      return transprm_equipment_clicked(window, (WinHandler *)(int)&scroll_event, user_data);
+      row.arg = g_transporter_src_sel - g_transporter_src_scroll;
+      return transprm_equipment_clicked(window, &row, user_data);
     }
   }
   return EVENT_DONE;
@@ -1080,7 +1075,7 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
   case WIN_LEAVE:
     g_transporter_selected_id.x = -1;
     g_transporter_selected_id.y = -1;
-    awaycurs_select_cursor(0xffffffff, 0);
+    awaycurs_select_cursor(-1, 0);
     return EVENT_PASS_ON;
   case WIN_DRAG:
     if (g_transporter_selected_id.y != -1 && g_transporter_selection_valid != 0) {
@@ -1127,7 +1122,7 @@ int transprm_exit_menu(void)
   }
   speeches_transporter_close();
   if (choice != EVENT_DONE) {
-    awaycurs_select_cursor(0xffffffff, 0);
+    awaycurs_select_cursor(-1, 0);
   }
   return choice;
 }
@@ -1218,7 +1213,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       newwins_run_window_events(&g_main_window, RUN_ONCE);
       g_transporter_map_sprite->hide_sprite();
     }
-    g_transporter_panel->flags |= 2;
+    g_transporter_panel->flags |= WIN_UNCOVERED;
   } else {
     btn_left_art = g_transp_mrg->entry(0xe);
     btn_right_art = g_transp_mrg->entry(0x11);
@@ -1227,30 +1222,19 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       world_idx = 0;
     }
     if (g_transporter_map_sprite == 0) {
-      byte event_item[12];
-      int event_arg;
-      code *event_cb;
+      WinHandler handler;
       g_transporter_map_sprite = new("..\\bridge\\transprm.cpp", 0x664) Sprite("tmaps.spr", 1);
-      g_transporter_map_sprite->flags |= 0x2000;
-      event_item[0] = 3;
-      event_arg = 0;
-      event_cb = (code *)transprm_map_swallow_click;
-      g_transporter_map_sprite->add_item((WinHandler *)event_item);
-      event_item[0] = 4;
-      event_arg = 0;
-      event_cb = (code *)transprm_map_swallow_click;
-      g_transporter_map_sprite->add_item((WinHandler *)event_item);
-      event_item[0] = 1;
-      event_arg = 0;
-      event_cb = (code *)transprm_map_swallow_click;
-      g_transporter_map_sprite->add_item((WinHandler *)event_item);
+      g_transporter_map_sprite->flags |= WIN_OPAQUE;
+      ADD_HANDLER(g_transporter_map_sprite, handler, WIN_PRESS, 0, transprm_map_swallow_click);
+      ADD_HANDLER(g_transporter_map_sprite, handler, WIN_RELEASE, 0, transprm_map_swallow_click);
+      ADD_HANDLER(g_transporter_map_sprite, handler, WIN_DRAG, 0, transprm_map_swallow_click);
       g_transporter_map_sprite->set_animation(world_idx);
       g_transporter_dst_sprite = new("..\\bridge\\transprm.cpp", 0x66d) Sprite("beamvert.spr", 1);
-      g_transporter_dst_sprite->flags |= 0x400;
+      g_transporter_dst_sprite->flags |= WIN_MASKED;
       g_transporter_src_sprite = new("..\\bridge\\transprm.cpp", 0x66f) Sprite("beamhori.spr", 1);
-      g_transporter_src_sprite->flags |= 0x400;
+      g_transporter_src_sprite->flags |= WIN_MASKED;
       g_transporter_blip_sprite = new("..\\bridge\\transprm.cpp", 0x671) Sprite("tranblip.spr", 1);
-      g_transporter_blip_sprite->flags |= 0x2000;
+      g_transporter_blip_sprite->flags |= WIN_OPAQUE;
       g_transporter_map_sprite->set_layer(0xfffffc13);
       g_transporter_blip_sprite->set_layer(0xfffffc12);
       g_transporter_src_sprite->set_layer(0xfffffc11);
@@ -1300,87 +1284,42 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   int unused;
   int i;
 
-  handler.event = WIN_DRAG;
-  handler.arg = 0;
-  handler.callback = transprm_window_mouse;
-  screen_window->add_item(&handler);
-  handler.event = WIN_RELEASE;
-  handler.arg = 0;
-  handler.callback = transprm_window_mouse;
-  screen_window->add_item(&handler);
-  handler.event = WIN_POLL;
-  handler.arg = 0;
-  handler.callback = transprm_map_tick;
-  screen_window->add_item(&handler);
+  ADD_HANDLER(screen_window, handler, WIN_DRAG, 0, transprm_window_mouse);
+  ADD_HANDLER(screen_window, handler, WIN_RELEASE, 0, transprm_window_mouse);
+  ADD_HANDLER(screen_window, handler, WIN_POLL, 0, transprm_map_tick);
   /* Create the upper pane and the four transporter pad hotspots. */
   pad_pane = new ("..\\bridge\\transprm.cpp",0x6c0) NewwinsWindow(screen_window,0,0,g_screen_width - 1,0x11f,0);
   for (i = 0; i < 4; ++i) {
     child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow(pad_pane, g_transp_pads[i].left, g_transp_pads[i].top, g_transp_pads[i].left + 0x32, g_transp_pads[i].top + 0x91, 0);
-    handler.event = WIN_PRESS;
-    handler.arg = i;
-    handler.callback = transprm_pad_clicked;
-    child->add_item(&handler);
+    ADD_HANDLER(child, handler, WIN_PRESS, i, transprm_pad_clicked);
   }
   /* Create the lower pane with list selectors, rows, and scroll controls. */
   control_pane = new ("..\\bridge\\transprm.cpp",0x6ca) NewwinsWindow(screen_window,0,0x120,g_screen_width - 1,g_screen_height - 1,0);
   g_transporter_panel = new ("..\\bridge\\transprm.cpp",0x6d3) NewwinsWindow(control_pane,1,0x120,2,0x121,0);
-  handler.event = WIN_DRAW;
-  handler.arg = 0;
-  handler.callback = transprm_draw_panels;
-  g_transporter_panel->add_item(&handler);
+  ADD_HANDLER(g_transporter_panel, handler, WIN_DRAW, 0, transprm_draw_panels);
   g_transporter_map_right_button = new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow(control_pane,7,0x47,0x34,0x86,0);
-  handler.event = WIN_PRESS;
-  handler.arg = 1;
-  handler.callback = transprm_toggle_map;
-  g_transporter_map_right_button->add_item(&handler);
+  ADD_HANDLER(g_transporter_map_right_button, handler, WIN_PRESS, 1, transprm_toggle_map);
   g_transporter_map_left_button = new ("..\\bridge\\transprm.cpp",0x6d9) NewwinsWindow(control_pane,7,0xc,0x34,0x4b,0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = transprm_toggle_map;
-  g_transporter_map_left_button->add_item(&handler);
+  ADD_HANDLER(g_transporter_map_left_button, handler, WIN_PRESS, 0, transprm_toggle_map);
   for (i = 0; i < 5; ++i) {
     child = new ("..\\bridge\\transprm.cpp",0x6dd) NewwinsWindow(control_pane,0x3c,i * 0x17 + 0xc,0xc4,i * 0x17 + 0x22 ,0);
-    handler.event = WIN_PRESS;
-    handler.arg = i;
-    handler.callback = transprm_equipment_clicked;
-    child->add_item(&handler);
+    ADD_HANDLER(child, handler, WIN_PRESS, i, transprm_equipment_clicked);
     child = new ("..\\bridge\\transprm.cpp",0x6df) NewwinsWindow(control_pane,0x107,i * 0x17 + 0xc,399,i * 0x17 + 0x22 ,0);
-    handler.event = WIN_PRESS;
-    handler.arg = i;
-    handler.callback = transprm_crew_clicked;
-    child->add_item(&handler);
+    ADD_HANDLER(child, handler, WIN_PRESS, i, transprm_crew_clicked);
   }
   child = new ("..\\bridge\\transprm.cpp",0x6e2) NewwinsWindow(control_pane,0xd0,5,0x104,0x39,0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = transprm_scroll_callback;
-  child->add_item(&handler);
+  ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_scroll_callback);
   child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,0xcb,7,0xff,0x38,0);
   g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,g_transp_mrg->entry(0),g_transp_mrg->entry(1),g_transp_mrg->entry(2), transprm_selection_up);
   g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,g_transp_mrg->entry(3),g_transp_mrg->entry(4),g_transp_mrg->entry(5), transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
   child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,0x1a2,3,0x21e,0x77,0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = transprm_energize_bar_mouse;
-  child->add_item(&handler);
-  handler.event = WIN_ENTER;
-  handler.arg = 0;
-  handler.callback = transprm_energize_bar_mouse;
-  child->add_item(&handler);
-  handler.event = WIN_LEAVE;
-  handler.arg = 0;
-  handler.callback = transprm_energize_bar_mouse;
-  child->add_item(&handler);
-  handler.event = WIN_DRAG;
-  handler.arg = 0;
-  handler.callback = transprm_energize_bar_mouse;
-  child->add_item(&handler);
+  ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_energize_bar_mouse);
+  ADD_HANDLER(child, handler, WIN_ENTER, 0, transprm_energize_bar_mouse);
+  ADD_HANDLER(child, handler, WIN_LEAVE, 0, transprm_energize_bar_mouse);
+  ADD_HANDLER(child, handler, WIN_DRAG, 0, transprm_energize_bar_mouse);
   g_transporter_pad_window = new ("..\\bridge\\transprm.cpp",0x6fd) NewwinsWindow(control_pane,0x47,0x88,0x23a,0xb7,0);
-  handler.event = WIN_PRESS;
-  handler.arg = i;
-  handler.callback = transprm_destination_clicked;
-  g_transporter_pad_window->add_item(&handler);
+  ADD_HANDLER(g_transporter_pad_window, handler, WIN_PRESS, i, transprm_destination_clicked);
   g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,g_transp_mrg->entry(6),g_transp_mrg->entry(7),g_transp_mrg->entry(8), transprm_scroll_destinations_up);
   g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(9),g_transp_mrg->entry(10),g_transp_mrg->entry(0xb), transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
@@ -1388,18 +1327,9 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   g_transporter_room_door->set_layer(0xfffffc18);
   g_transporter_room_door->show_sprite();
   g_transporter_sprite = new ("..\\bridge\\transprm.cpp",0x712) Sprite("trnsdoor.spr",0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = transprm_exit_menu;
-  g_transporter_sprite->add_item(&handler);
-  handler.event = WIN_ENTER;
-  handler.arg = (long)g_transporter_sprite;
-  handler.callback = speeches_toggle_team_cursor;
-  g_transporter_sprite->add_item(&handler);
-  handler.event = WIN_LEAVE;
-  handler.arg = 0;
-  handler.callback = speeches_toggle_team_cursor;
-  g_transporter_sprite->add_item(&handler);
+  ADD_HANDLER(g_transporter_sprite, handler, WIN_PRESS, 0, transprm_exit_menu);
+  ADD_HANDLER(g_transporter_sprite, handler, WIN_ENTER, (long)g_transporter_sprite, speeches_toggle_team_cursor);
+  ADD_HANDLER(g_transporter_sprite, handler, WIN_LEAVE, 0, speeches_toggle_team_cursor);
   g_transporter_sprite->show_sprite();
 }
 
@@ -1521,8 +1451,8 @@ int transporter_room_loop(void)
   g_transporter_equipment_click_time = 0;
   g_transporter_crew_click_time = 0;
   g_transporter_anim_deadline = 0;
-  g_transporter_pad_click_time = 0xffffffff;
-  g_transporter_destination_click_time = 0xffffffff;
+  g_transporter_pad_click_time = -1;
+  g_transporter_destination_click_time = -1;
   g_transporter_src_scroll = 0;
   g_transporter_src_sel = 0;
   g_transporter_crew_scroll = 0;
@@ -1534,10 +1464,10 @@ int transporter_room_loop(void)
   g_transporter_medkit_taken = 0;
   g_transporter_medtricorder_taken = 0;
   g_transp_list_mode = 0x10b;
-  g_transporter_picked_row = 0xffffffff;
+  g_transporter_picked_row = -1;
   g_transporter_click_x = 0xffff;
   g_transporter_click_y = 0xffff;
-  awaycurs_install_cursor(0,0xffffffff);
+  awaycurs_install_cursor(0,-1);
 
   /* 3. Ensure object 0x7003 (tricorder) is absent in world 3 and present in all other worlds. */
   Object *tricorder = object_find(TRANSP_OBJ_TRICORDER);
@@ -1568,7 +1498,7 @@ int transporter_room_loop(void)
   else {
     cpputils_show_picture("transp.rm",0x23);
     screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
-    sounds_load_ambient_track("bridgamb.rac",1,0,0x3fff);
+    sounds_load_ambient_track("bridgamb.rac",1,0,AMBIENT_VOLUME);
     for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
       g_transp_sounds[slot].handle = sound_load_sample(g_transp_sounds[slot].filename,0,g_transp_sounds[slot].flag);
     }
@@ -1606,7 +1536,7 @@ int transporter_room_loop(void)
     if (g_vmstate->beamWorld != TRANSP_WORLD_AUTO_BEAM) {
       transprm_animate_sliders();
     }
-    awaycurs_select_cursor(0xffffffff,0);
+    awaycurs_select_cursor(-1,0);
     awaycurs_idle_cursor_timer(1);
     g_vmstate->selectedId = object_first_crew(g_transporter_crew_away);
     g_vmstate->selected = object_find(g_vmstate->selectedId);
@@ -1784,7 +1714,7 @@ void transprm_sprite_obj(void)
     list_node->extra =
         new("..\\bridge\\transprm.cpp", 0x8a9) Sprite(newwins_icon_file(crew->id), 0);
     ((Sprite *)list_node->extra)->hide_sprite();
-    crew->region = 0xffffffff;
+    crew->region = -1;
     if (crew->phaser != 0) {
       if (crew->phaser->health < crew->phaser->max_health) {
         int recharge = (int)(g_game_clock - crew->phaser->deadline_20) / SECONDS(60);

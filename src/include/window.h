@@ -15,11 +15,23 @@ struct WindowRect {
 };
 
 /** Bits of NewwinsWindow::flags. */
-#define WIN_ENTERED 1              /**< the mouse is inside */
-#define WIN_REDRAW 4               /**< draw the window at the next pass */
-#define WIN_SAVES_BACKGROUND 0x100 /**< what is under the window is kept in NewwinsWindow::saved */
-#define WIN_MODAL 0x800            /**< no event but WIN_DRAW and WIN_IDLE goes to the windows after this one */
-#define WIN_DISABLED 0x1000        /**< a button that cannot be clicked */
+#define WIN_ENTERED            1      /**< the mouse is inside */
+#define WIN_UNCOVERED          2      /**< a change of another window touched this one: draw it, that window marks the screen area */
+#define WIN_REDRAW             4      /**< draw the window at the next pass and mark its area */
+#define WIN_RESTORE            8      /**< first put back what was saved from under the window */
+#define WIN_CAPTURE            0x10   /**< save again what is under the window, before it is drawn */
+#define WIN_FREE_SAVED         0x20   /**< the saved background is freed once it is put back */
+#define WIN_SAVES_BACKGROUND   0x100  /**< what is under the window is kept in NewwinsWindow::saved */
+#define WIN_HIDDEN             0x200  /**< not drawn, and it marks nothing */
+#define WIN_MASKED             0x400  /**< drawn through a mask (MASK in a sprite script): such windows do not mark each other or those over them */
+#define WIN_MODAL              0x800  /**< no event but WIN_DRAW and WIN_IDLE goes to the windows after this one */
+#define WIN_DISABLED           0x1000 /**< a button that cannot be clicked */
+#define WIN_OPAQUE             0x2000 /**< covers everything under it: windows wholly behind it are not drawn */
+#define WIN_SORT               0x4000 /**< of the main window: the layers changed, sort the list */
+/** The window moved or changed its size: restore, save and draw again. */
+#define WIN_MOVED (WIN_REDRAW | WIN_RESTORE | WIN_CAPTURE)
+/** The bits that a paint pass uses up. */
+#define WIN_PASS_BITS (WIN_UNCOVERED | WIN_REDRAW | WIN_RESTORE | WIN_CAPTURE | WIN_FREE_SAVED)
 
 /** What was on the screen under a window. */
 struct WindowBackingStore {

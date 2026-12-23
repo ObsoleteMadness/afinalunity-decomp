@@ -725,7 +725,7 @@ bool space_combat_close(void)
   g_space_flags &= ~4;
   g_ai_active = 0;
   g_space_env->open = 1;
-  g_space_target_id = 0xffffffff;
+  g_space_target_id = -1;
   mono_print("SPACE COMBAT REDUCED.\n");
   return 1;
 }
@@ -858,28 +858,28 @@ void space_save_block(FILE *file)
         value = unit->power_gauge->marker;
       }
       else {
-        value = 0xffffffff;
+        value = -1;
       }
       crt_fwrite(&value,sizeof(value),1,file);
       if (unit->power_gauge != 0) {
         value = unit->power_gauge->value;
       }
       else {
-        value = 0xffffffff;
+        value = -1;
       }
       crt_fwrite(&value,sizeof(value),1,file);
       if (unit->damage_gauge != 0) {
         value = unit->damage_gauge->marker;
       }
       else {
-        value = 0xffffffff;
+        value = -1;
       }
       crt_fwrite(&value,sizeof(value),1,file);
       if (unit->damage_gauge != 0) {
         value = unit->damage_gauge->value;
       }
       else {
-        value = 0xffffffff;
+        value = -1;
       }
       crt_fwrite(&value,sizeof(value),1,file);
     }
@@ -919,9 +919,9 @@ void space_load_block(FILE *file)
   byte skipped_byte [4];
   if (g_combat_state != 0x0) {
     memset(g_combat_state,0,sizeof(Combat));
-    g_combat_state->unused_3c = 0xffffffff;
-    g_combat_state->ship_slot = 0xffffffff;
-    g_combat_state->unused_3c = 0xffffffff;
+    g_combat_state->unused_3c = -1;
+    g_combat_state->ship_slot = -1;
+    g_combat_state->unused_3c = -1;
   }
   if (g_player_systems != 0) {
     g_player_systems->free_systems();
@@ -1036,7 +1036,7 @@ void space_load_block(FILE *file)
   }
   if (g_engineering_env != 0) {
     if (g_difficulty == DIFFICULTY_HARD) {
-      g_engineering_env->delegate_on = '\0';
+      g_engineering_env->delegate_on = 0;
     }
     else {
       g_engineering_env->delegate_on = '\x01';

@@ -315,4 +315,7 @@ enum WindowRun {
 /** File kinds of sprite_file_name: .SPR, .SPC, .SPT. */
 enum { SPRITE_FILE_SPR = 0, SPRITE_FILE_SPC = 1, SPRITE_FILE_SPT = 2 };
 
+/** How loud the background tracks play: half of the sound system's full volume 0x7fff. */
+#define AMBIENT_VOLUME 0x3fff
+
 #endif

@@ -229,7 +229,7 @@ void sin_cos(float *s, float *c, int a)
     int i;
     int v[2];  /* [0] sine, [1] cosine (8.24) */
 
-    i = a & 0x3fff;
+    i = a & ANGLE_MASK;
     if (i & 0x1000) {
         if (i & 0x2000) {
             v[0] = -g_cos_table[i - 0x3000];

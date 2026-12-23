@@ -119,7 +119,7 @@ int holodeck_run(void)
     }
     ScrollTextWindow *menu = new (HOLODECK_FILE, 0x78) ScrollTextWindow(0x78, 0x28, titles, count);
     menu->line_gap = 0;
-    menu->flags &= ~0x800;
+    menu->flags &= ~WIN_MODAL;
 
     for (;;) {
         int choice = newwins_run_window_events(menu, 1);
@@ -162,7 +162,7 @@ int holodeck_run(void)
         if (menu == 0) {
             menu = new (HOLODECK_FILE, 0xb3) ScrollTextWindow(0x78, 0x28, titles, count);
             menu->line_gap = 0;
-            menu->flags &= ~0x800;
+            menu->flags &= ~WIN_MODAL;
         }
     }
 

@@ -435,7 +435,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     cpputils_clear_screen(0);
     cpputils_show_picture("spc00a.pic", 0x61);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
-    g_viewscr_trigger_arg = 0xffffffff;
+    g_viewscr_trigger_arg = -1;
     g_space_redraw = 1;
     if (g_combat_state->ship_count > 1) {
       for (i = 1; i < g_combat_state->ship_count; i++) {

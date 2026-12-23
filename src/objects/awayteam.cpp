@@ -307,10 +307,10 @@ void dbgmenu_combat_enterprise_kill(void)
     else {
       event_kind[0] = 6;
       event_object = g_combat_state->player->object;
-      event_other = 0xffffffff;
+      event_other = -1;
       event_arg = 0;
-      event_x = 0xffffffff;
-      event_y = 0xffffffff;
+      event_x = -1;
+      event_y = -1;
       ai_run_destroyed_script((CTX *)event_kind);
     }
   }
@@ -722,10 +722,10 @@ void awayteam_set_combadge_state(int hidden, int can_call_ship)
   if (g_away_screen_window != 0) {
     if (hidden != -1) {
       if (hidden != 0) {
-        g_away_screen_window->flags |= 0x800;
+        g_away_screen_window->flags |= WIN_MODAL;
       }
       else {
-        g_away_screen_window->flags &= ~0x800;
+        g_away_screen_window->flags &= ~WIN_MODAL;
       }
     }
     if (can_call_ship != -1) {
@@ -749,7 +749,7 @@ void awayteam_start_arrival_track(void)
   count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
   offset = crt_rand() % count;
   crt_sprintf(track_name,(const char *)(*(int *)(&g_away_range_fmt + world_index * 0xc)), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
-  sounds_load_ambient_track(track_name,0,0,0x3fff);
+  sounds_load_ambient_track(track_name,0,0,AMBIENT_VOLUME);
   g_ambience_arrival_started = 1;
   return;
 }
@@ -1334,7 +1334,7 @@ Object *awayteam_object_at(WinInput *click, ListNode *list)
     object = (Object *)node->data;
     if (object->screen == g_vmstate->screen) {
       sprite = object->sprite;
-      if (!(sprite->flags & 0x200)) {
+      if (!(sprite->flags & WIN_HIDDEN)) {
         if (object->universe.x != -1 && object->universe.y != -1) {
           left = object->universe.x;
           top = object->universe.y;
@@ -1876,7 +1876,7 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *
   g_away_phaser_slider->inner.right = (g_away_phaser_row + 1) * 14 + 3;
   g_away_phaser_slider->inner.bottom = 21;
   g_away_phaser_slider->rect = g_away_phaser_slider->inner;
-  g_away_phaser_slider->flags |= 0x1c;
+  g_away_phaser_slider->flags |= WIN_MOVED;
   if (input != 0) {
     if (g_away_phaser_row < 4) {
       g_vmstate->phaserSetting = 0;
@@ -2013,7 +2013,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input)
   unsigned key;
   int result = -2;
 
-  if (g_away_screen_window->flags & 0x800) {
+  if (g_away_screen_window->flags & WIN_MODAL) {
     return result;
   }
   if (handler->event == WIN_KEY) {
@@ -2239,28 +2239,13 @@ void awayteam_inventory_add(int id)
     if (!(g_away_phaser_panel == 0 || g_away_phaser_slider != 0)) {
       delete g_away_phaser_panel;
       g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
-      handler.event = WIN_ENTER;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_hover;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_LEAVE;
-      handler.arg = 1;
-      handler.callback = awayteam_phaser_hover;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_PRESS;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_slide;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_DRAG;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_slide;
-      g_away_phaser_panel->add_item(&handler);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_ENTER, 0, awayteam_phaser_hover);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_PRESS, 0, awayteam_phaser_slide);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_DRAG, 0, awayteam_phaser_slide);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
-      g_away_phaser_slider->flags |= 0x10;
-      handler.event = WIN_DRAW;
-      handler.arg = 0;
-      handler.callback = awayteam_draw_phaser_slider;
-      g_away_phaser_slider->add_item(&handler);
+      g_away_phaser_slider->flags |= WIN_CAPTURE;
+      ADD_HANDLER(g_away_phaser_slider, handler, WIN_DRAW, 0, awayteam_draw_phaser_slider);
     }
   }
   items[g_away_items_used].id = id;
@@ -2412,89 +2397,41 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   WinHandler handler;
   int i;
 
-  handler.event = WIN_MOVE;
-  handler.arg = 0;
-  handler.callback = awayteam_screen_hover;
-  screen->add_item(&handler);
-  handler.event = WIN_RELEASE;
-  handler.arg = 0;
-  handler.callback = awayteam_handle_action_event;
-  screen->add_item(&handler);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = awayteam_handle_action_event;
-  screen->add_item(&handler);
-  handler.event = WIN_RIGHT_PRESS;
-  handler.arg = 0xff;
-  handler.callback = awayteam_key;
-  screen->add_item(&handler);
-  handler.event = WIN_KEY;
-  handler.arg = 0;
-  handler.callback = awayteam_key;
-  screen->add_item(&handler);
-  handler.event = WIN_DRAG;
-  handler.arg = 0;
-  handler.callback = awayteam_screen_drag;
-  screen->add_item(&handler);
+  ADD_HANDLER(screen, handler, WIN_MOVE, 0, awayteam_screen_hover);
+  ADD_HANDLER(screen, handler, WIN_RELEASE, 0, awayteam_handle_action_event);
+  ADD_HANDLER(screen, handler, WIN_PRESS, 0, awayteam_handle_action_event);
+  ADD_HANDLER(screen, handler, WIN_RIGHT_PRESS, 0xff, awayteam_key);
+  ADD_HANDLER(screen, handler, WIN_KEY, 0, awayteam_key);
+  ADD_HANDLER(screen, handler, WIN_DRAG, 0, awayteam_screen_drag);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, g_away_images->entry(0));
   window = new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
       g_away_images->entry(1), g_away_images->entry(2), g_away_images->entry(1), awayteam_open_admin_menu);
   g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, 0x32, 0x1aa, 0x62, 0x1dd, 0);
   g_away_small_window->rect = g_away_small_window->inner;
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = awayteam_next_person;
-  g_away_small_window->add_item(&handler);
+  ADD_HANDLER(g_away_small_window, handler, WIN_PRESS, 0, awayteam_next_person);
   g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, 0x6c, 0x1a8, 0x93, 0x1c2, 0);
   g_away_verb_buttons[VERB_LOOK].image = g_away_images->entry(0xd);
   g_away_verb_buttons[VERB_LOOK].selected_image = g_away_images->entry(0xe);
-  handler.event = WIN_PRESS;
-  handler.arg = VERB_LOOK;
-  handler.callback = awayteam_verb_click;
-  g_away_verb_buttons[VERB_LOOK].window->add_item(&handler);
-  handler.event = WIN_DRAW;
-  handler.arg = VERB_LOOK;
-  handler.callback = awayteam_draw_verbs;
-  g_away_verb_buttons[VERB_LOOK].window->add_item(&handler);
+  ADD_HANDLER(g_away_verb_buttons[VERB_LOOK].window, handler, WIN_PRESS, VERB_LOOK, awayteam_verb_click);
+  ADD_HANDLER(g_away_verb_buttons[VERB_LOOK].window, handler, WIN_DRAW, VERB_LOOK, awayteam_draw_verbs);
   g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, 0x6c, 0x1c3, 0x93, 0x1dc, 0);
   g_away_verb_buttons[VERB_TALK].image = g_away_images->entry(0x11);
   g_away_verb_buttons[VERB_TALK].selected_image = g_away_images->entry(0x12);
-  handler.event = WIN_PRESS;
-  handler.arg = VERB_TALK;
-  handler.callback = awayteam_verb_click;
-  g_away_verb_buttons[VERB_TALK].window->add_item(&handler);
-  handler.event = WIN_DRAW;
-  handler.arg = VERB_TALK;
-  handler.callback = awayteam_draw_verbs;
-  g_away_verb_buttons[VERB_TALK].window->add_item(&handler);
+  ADD_HANDLER(g_away_verb_buttons[VERB_TALK].window, handler, WIN_PRESS, VERB_TALK, awayteam_verb_click);
+  ADD_HANDLER(g_away_verb_buttons[VERB_TALK].window, handler, WIN_DRAW, VERB_TALK, awayteam_draw_verbs);
   g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, 0x94, 0x1a8, 0xbc, 0x1c2, 0);
   g_away_verb_buttons[VERB_USE].image = g_away_images->entry(0x13);
   g_away_verb_buttons[VERB_USE].selected_image = g_away_images->entry(0x14);
-  handler.event = WIN_PRESS;
-  handler.arg = VERB_USE;
-  handler.callback = awayteam_verb_click;
-  g_away_verb_buttons[VERB_USE].window->add_item(&handler);
-  handler.event = WIN_DRAW;
-  handler.arg = VERB_USE;
-  handler.callback = awayteam_draw_verbs;
-  g_away_verb_buttons[VERB_USE].window->add_item(&handler);
+  ADD_HANDLER(g_away_verb_buttons[VERB_USE].window, handler, WIN_PRESS, VERB_USE, awayteam_verb_click);
+  ADD_HANDLER(g_away_verb_buttons[VERB_USE].window, handler, WIN_DRAW, VERB_USE, awayteam_draw_verbs);
   g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, 0x94, 0x1c3, 0xbc, 0x1dc, 0);
   g_away_verb_buttons[VERB_WALK].image = g_away_images->entry(0xf);
   g_away_verb_buttons[VERB_WALK].selected_image = g_away_images->entry(0x10);
-  handler.event = WIN_PRESS;
-  handler.arg = VERB_WALK;
-  handler.callback = awayteam_verb_click;
-  g_away_verb_buttons[VERB_WALK].window->add_item(&handler);
-  handler.event = WIN_DRAW;
-  handler.arg = VERB_WALK;
-  handler.callback = awayteam_draw_verbs;
-  g_away_verb_buttons[VERB_WALK].window->add_item(&handler);
+  ADD_HANDLER(g_away_verb_buttons[VERB_WALK].window, handler, WIN_PRESS, VERB_WALK, awayteam_verb_click);
+  ADD_HANDLER(g_away_verb_buttons[VERB_WALK].window, handler, WIN_DRAW, VERB_WALK, awayteam_draw_verbs);
   window = new ("..\\objects\\awayteam.cpp", 0x762) NewwinsWindow(screen, 0xbf, 0x1ab, 0xe7, 0x1da, 0);
-  handler.event = WIN_PRESS;
-  handler.arg = 0;
-  handler.callback = awayteam_contact_ship;
-  window->add_item(&handler);
+  ADD_HANDLER(window, handler, WIN_PRESS, 0, awayteam_contact_ship);
   i = 0;
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x767) NewwinsWindow(screen, 0xf2, 0x1ab, 0x125, 0x1da, 0);
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x768) NewwinsWindow(screen, 0x128, 0x1ab, 0x15b, 0x1da, 0);
@@ -2503,37 +2440,16 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76b) NewwinsWindow(screen, 0x210, 0x1ab, 0x243, 0x1da, 0);
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x76c) NewwinsWindow(screen, 0x246, 0x1ab, 0x279, 0x1da, 0);
   for (i = 0; i < sizeof(g_away_item_windows) / sizeof(g_away_item_windows[0]); ++i) {
-    handler.event = WIN_PRESS;
-    handler.arg = i;
-    handler.callback = awayteam_inventory_click;
-    g_away_item_windows[i]->add_item(&handler);
-    handler.event = WIN_RELEASE;
-    handler.arg = i;
-    handler.callback = awayteam_inventory_click;
-    g_away_item_windows[i]->add_item(&handler);
-    handler.event = WIN_DRAW;
-    handler.arg = i;
-    handler.callback = awayteam_draw_inventory_slot;
-    g_away_item_windows[i]->add_item(&handler);
-    handler.event = WIN_ENTER;
-    handler.arg = i;
-    handler.callback = awayteam_inventory_hover;
-    g_away_item_windows[i]->add_item(&handler);
-    handler.event = WIN_LEAVE;
-    handler.arg = 0;
-    handler.callback = 0;
-    g_away_item_windows[i]->add_item(&handler);
+    ADD_HANDLER(g_away_item_windows[i], handler, WIN_PRESS, i, awayteam_inventory_click);
+    ADD_HANDLER(g_away_item_windows[i], handler, WIN_RELEASE, i, awayteam_inventory_click);
+    ADD_HANDLER(g_away_item_windows[i], handler, WIN_DRAW, i, awayteam_draw_inventory_slot);
+    ADD_HANDLER(g_away_item_windows[i], handler, WIN_ENTER, i, awayteam_inventory_hover);
+    ADD_HANDLER(g_away_item_windows[i], handler, WIN_LEAVE, 0, 0);
   }
   window = new ("..\\objects\\awayteam.cpp", 0x776) NewwinsWindow(screen, g_away_person_window->inner.left, g_away_person_window->inner.top,
       g_away_item_windows[0]->inner.left - 1, g_screen_height - 1, 0);
-  handler.event = WIN_ENTER;
-  handler.arg = 0;
-  handler.callback = awayteam_phaser_hover;
-  window->add_item(&handler);
-  handler.event = WIN_LEAVE;
-  handler.arg = 1;
-  handler.callback = awayteam_phaser_hover;
-  window->add_item(&handler);
+  ADD_HANDLER(window, handler, WIN_ENTER, 0, awayteam_phaser_hover);
+  ADD_HANDLER(window, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
   g_away_scroll_up = new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
       g_away_images->entry(9), g_away_images->entry(10), g_away_images->entry(11), awayteam_inventory_scroll_up);
   g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
@@ -2542,28 +2458,13 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);
   for (i = 0; i < g_away_items_used; ++i) {
     if (g_away_items[i].id == TOOL_PHASER) {
-      handler.event = WIN_ENTER;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_hover;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_LEAVE;
-      handler.arg = 1;
-      handler.callback = awayteam_phaser_hover;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_PRESS;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_slide;
-      g_away_phaser_panel->add_item(&handler);
-      handler.event = WIN_DRAG;
-      handler.arg = 0;
-      handler.callback = awayteam_phaser_slide;
-      g_away_phaser_panel->add_item(&handler);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_ENTER, 0, awayteam_phaser_hover);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_PRESS, 0, awayteam_phaser_slide);
+      ADD_HANDLER(g_away_phaser_panel, handler, WIN_DRAG, 0, awayteam_phaser_slide);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x794) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
-      g_away_phaser_slider->flags |= 0x10;
-      handler.event = WIN_DRAW;
-      handler.arg = 0;
-      handler.callback = awayteam_draw_phaser_slider;
-      g_away_phaser_slider->add_item(&handler);
+      g_away_phaser_slider->flags |= WIN_CAPTURE;
+      ADD_HANDLER(g_away_phaser_slider, handler, WIN_DRAW, 0, awayteam_draw_phaser_slider);
       break;
     }
   }
@@ -2571,10 +2472,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
     screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(0x16));
   }
   g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, 0, 0x192, 0x199, 0x1a2, 0);
-  handler.event = WIN_DRAW;
-  handler.arg = (long)&g_away_status_text;
-  handler.callback = awayteam_draw_status_line;
-  g_away_status_window->add_item(&handler);
+  ADD_HANDLER(g_away_status_window, handler, WIN_DRAW, (long)&g_away_status_text, awayteam_draw_status_line);
 }
 
 /** @brief The hidden window's poll event, run every turn of the event loop: crew, script queue, object timers and idle chatter.
@@ -2621,7 +2519,7 @@ void away_ui_build(void)
   if (g_away_person_window != 0) {
     screen_draw_image(g_away_person_window->rect.left, g_away_person_window->rect.top, g_away_images->entry(0));
     if (g_away_phaser_slider != 0) {
-      g_away_phaser_slider->flags |= 0x14;
+      g_away_phaser_slider->flags |= WIN_REDRAW | WIN_CAPTURE;
     }
     else {
       screen_draw_image(g_away_phaser_panel->rect.left + 1, g_away_phaser_panel->rect.top, g_away_images->entry(0x16));
@@ -2736,7 +2634,7 @@ void awayteam_load_room_ambience(void)
     case 2:
     case 3:
     case 4:
-      sounds_load_ambient_track("lbbigfar.rac", 1, 0x3160, 0x3fff);
+      sounds_load_ambient_track("lbbigfar.rac", 1, 0x3160, AMBIENT_VOLUME);
       return;
     case 6: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
@@ -2748,10 +2646,10 @@ void awayteam_load_room_ambience(void)
         probe_active = 0;
       }
       if (probe_active) {
-        sounds_load_ambient_track("probroom.rac", 1, 0x5a00, 0x3fff);
+        sounds_load_ambient_track("probroom.rac", 1, 0x5a00, AMBIENT_VOLUME);
       }
       else {
-        sounds_load_ambient_track("lbbignr.rac", 1, 0x4ebc, 0x3fff);
+        sounds_load_ambient_track("lbbignr.rac", 1, 0x4ebc, AMBIENT_VOLUME);
       }
       return;
     }
@@ -2759,14 +2657,14 @@ void awayteam_load_room_ambience(void)
     case 5:
     case 10:
     case 11:
-      sounds_load_ambient_track("lbctrfar.rac", 1, 0x4e9c, 0x3fff);
+      sounds_load_ambient_track("lbctrfar.rac", 1, 0x4e9c, AMBIENT_VOLUME);
       return;
     case 8:
     case 7:
     case 12:
     case 13:
     default:
-      sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, 0x3fff);
+      sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, AMBIENT_VOLUME);
       return;
     }
     break;
@@ -2822,7 +2720,7 @@ void awayteam_load_room_ambience(void)
     }
     break;
   case WORLD_HORST_III:
-    sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, 0x3fff);
+    sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, AMBIENT_VOLUME);
     break;
   }
 }
@@ -2912,15 +2810,9 @@ int away_mission_loop(int beam_in)
     awayteam_ambience_tick();
   }
   awayteam_current_person_set(0);
-  handler.event = WIN_POLL;
-  handler.arg = 0;
-  handler.callback = awayteam_screen_tick;
-  g_away_hud_window->add_item(&handler);
+  ADD_HANDLER(g_away_hud_window, handler, WIN_POLL, 0, awayteam_screen_tick);
   g_away_screen_window = new ("..\\objects\\awayteam.cpp", 0xa14) NewwinsWindow(&g_main_window, 0, 0, 0, 0, 0);
-  handler.event = WIN_POLL;
-  handler.arg = 0;
-  handler.callback = awayteam_world_tick;
-  g_away_screen_window->add_item(&handler);
+  ADD_HANDLER(g_away_screen_window, handler, WIN_POLL, 0, awayteam_world_tick);
   awaycurs_idle_cursor_timer(0);
   awaycurs_select_cursor(g_away_verb, 0);
   newwins_run_window_events(&g_main_window, RUN_ONCE);

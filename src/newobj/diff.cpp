@@ -313,7 +313,7 @@ void object_write_diff(FILE *file)
     fwrite(&clock, sizeof(clock), 1, file);
 #endif
     if (g_diff_chain == 0) {
-        kind = 0xffffffff;
+        kind = -1;
         fwrite(&kind, sizeof(kind), 1, file);
     } else {
         for (diff = g_diff_chain; diff != 0; diff = diff->next) {
@@ -332,7 +332,7 @@ void object_write_diff(FILE *file)
                 fwrite(diff, size, 1, file);
             }
         }
-        kind = 0xffffffff;
+        kind = -1;
         fwrite(&kind, sizeof(kind), 1, file);
     }
 }
@@ -369,7 +369,7 @@ void object_read_diff_chunks(FILE *file)
         if (read == 0) {
             return;
         }
-        if (kind == 0xffffffff) {
+        if (kind == -1) {
             return;
         }
         switch (kind) {
@@ -1123,19 +1123,19 @@ void diff_save(FILE *file)
         node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
-    record.id = 0xffffffff;
+    record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
         node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
-    record.id = 0xffffffff;
+    record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
         node->data->diff_write_chain(&record);
         fwrite(&record, sizeof(record), 1, file);
     }
-    record.id = 0xffffffff;
+    record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
 
     tag = 0x20202020;
@@ -1188,7 +1188,7 @@ void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind)
 
     if (list_kind == 0x11) {
         record.list_kind = list_kind;
-        record.object_id = 0xffffffff;
+        record.object_id = -1;
         fwrite(&record, sizeof(record), 1, file);
     }
     if (node != 0) {
@@ -1293,7 +1293,7 @@ void diff_load(FILE *file)
     fread(&g_vmstate->flag0, 1, 1, file);
     fread(&g_vmstate->phaserSetting, 4, 1, file);
     fread(&selected, 4, 1, file);
-    g_vmstate->selectedId = 0xffffffff;
+    g_vmstate->selectedId = -1;
     g_vmstate->selected = 0;
     fread(&g_vmstate->teamLeadId, 4, 1, file);
     fread(&g_vmstate->screen, 4, 1, file);
@@ -1307,7 +1307,7 @@ void diff_load(FILE *file)
         mem_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
     }
     g_vmstate->phaser_map = loader_load_phaser_map(0);
-    if (g_vmstate->teamLeadId != 0xffffffff && g_vmstate->world < 10) {
+    if (g_vmstate->teamLeadId != -1 && g_vmstate->world < 10) {
         g_vmstate->teamLead = object_find(g_vmstate->teamLeadId);
     } else {
         g_vmstate->teamLead = 0;
@@ -1315,7 +1315,7 @@ void diff_load(FILE *file)
     load_screen(g_vmstate->screen, 1);
     diff_fix_list_pointers(file);
     g_vmstate->selectedId = selected;
-    if (selected != 0xffffffff && g_vmstate->world < 10) {
+    if (selected != -1 && g_vmstate->world < 10) {
         g_vmstate->selected = object_find(selected);
     } else {
         g_vmstate->selected = 0;
@@ -1331,7 +1331,7 @@ void diff_load(FILE *file)
     }
     do {
         n = fread(&record, sizeof(record), 1, file);
-        if (record.id != 0xffffffff) {
+        if (record.id != -1) {
             object = object_find(record.id);
             if (object != 0) {
                 if (!lists_find_node(g_vmstate->awayTeam, object)) {
@@ -1341,10 +1341,10 @@ void diff_load(FILE *file)
                 object->diff_apply_screen();
             }
         }
-    } while (record.id != 0xffffffff && n == 1);
+    } while (record.id != -1 && n == 1);
     do {
         n = fread(&record, sizeof(record), 1, file);
-        if (record.id != 0xffffffff) {
+        if (record.id != -1) {
             object = object_find(record.id);
             if (object != 0) {
                 if (!lists_find_node(g_vmstate->stunnedCrew, object)) {
@@ -1354,10 +1354,10 @@ void diff_load(FILE *file)
                 object->diff_apply_screen();
             }
         }
-    } while (record.id != 0xffffffff && n == 1);
+    } while (record.id != -1 && n == 1);
     do {
         n = fread(&record, sizeof(record), 1, file);
-        if (record.id != 0xffffffff) {
+        if (record.id != -1) {
             object = object_find(record.id);
             if (object != 0) {
                 if (!lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], object)) {
@@ -1367,7 +1367,7 @@ void diff_load(FILE *file)
                 object->diff_apply_screen();
             }
         }
-    } while (record.id != 0xffffffff && n == 1);
+    } while (record.id != -1 && n == 1);
     fread(&n, 4, 1, file);
     if (n != 0x20202020) {
         trace("Didn't find correct chunk id.\n");
@@ -1375,7 +1375,7 @@ void diff_load(FILE *file)
     }
     do {
         n = fread(&member, sizeof(member), 1, file);
-        if (member.object_id != 0xffffffff) {
+        if (member.object_id != -1) {
             if (member.list_kind == 0) {
                 world = g_vmstate->world;
                 g_vmstate->world = -1;
@@ -1477,7 +1477,7 @@ void diff_load(FILE *file)
     fread(g_vmstate->unused_68, 0xc, 1, file);
     fread(&g_vmstate->unused_b8, 1, 1, file);
     fread(&value, 4, 1, file);
-    if (value != 0xffffffff) {
+    if (value != -1) {
         g_vmstate->unused_bc = object_find(value);
     } else {
         g_vmstate->unused_bc = 0;
@@ -1563,12 +1563,12 @@ void diff_load(FILE *file)
     trigger_load_saved(file);
     for (;;) {
         fread(&value, 4, 1, file);
-        if (value == 0xffffffff) {
+        if (value == -1) {
             break;
         }
         line = (char *)mem_alloc(value, "txtdraw", "..\\newobj\\diff.cpp", 0x71c);
         fread(line, value, 1, file);
-        talk_dispatch_line(g_vmstate->world, 0, 0, line, 0xffffffff, 0xffffffff, 0xffffffff);
+        talk_dispatch_line(g_vmstate->world, 0, 0, line, -1, -1, -1);
         g_vmstate->textLog = lists_append(g_vmstate->textLog, line);
     }
 }

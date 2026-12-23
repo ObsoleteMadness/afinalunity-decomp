@@ -218,7 +218,6 @@
 210a58 g_transporter_selection_down_button ?   # [dec]
 210a5c g_transporter_destinations_up_button ?   # [dec]
 210a60 g_transporter_destinations_down_button ?   # [dec]
-161310 g_transporter_slider_sound ?   # [dec]
 2107e8 g_computer_text_up_button ?   # [dec]
 2107ec g_computer_text_down_button ?   # [dec]
 2107e0 g_computer_list_up_button ?   # [dec]
@@ -1002,8 +1001,6 @@ f9a82 debris_inherited_speed ?
 1612b0 g_transporter_hit_right ?
 1612c0 g_transporter_slot_pos_table ?
 1612e4 g_transp_sounds ?
-1612f8 g_transporter_open_sfx ?
-161304 g_transporter_close_sfx ?
 161314 g_transporter_anim_state ?
 161318 g_transp_list_mode ?
 16131c g_transporter_picked_row ?
@@ -1577,3 +1574,5 @@ f9a82 debris_inherited_speed ?
 260fb4 g_clip_clipped ?   # [asm]
 2612d4 g_poly_clipped ?   # [asm]
 2620e4 g_clip_all ?   # [asm]
+10334c g_mono_load_name char[16] # [asm] debug windows: the file to read
+10335c g_mono_save_name char[16] # [asm] debug windows: the file to write

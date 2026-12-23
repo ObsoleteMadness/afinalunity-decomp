@@ -13,7 +13,6 @@
 #include <math.h>
 #include "classes.h"
 #include "draft_compat.h"
-#include "astro_codes.h"   /* not used here: mono_debug_init keeps the original's registers only with it */
 #include "mono_needs.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
@@ -111,6 +110,7 @@ extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
 extern ListNode *g_mono_menus;  /**< DOS 0x20fc64 */
 /** The debug monitor's mouse. [asm] DOS 0x10336c. */
+extern char g_mono_load_name[16], g_mono_save_name[16];  /**< DOS 0x10334c, 0x10335c: the text file of the debug windows */
 extern MouseState *g_mono_mouse;  /**< DOS 0x10336c */
 /** Where the next minimized window goes. [asm] DOS 0x20fca0, 0x20fca4. */
 extern int g_mono_icon_x;  /**< DOS 0x20fca0 */
@@ -2294,9 +2294,9 @@ void dbgmenu_file_view_file(void)
   signed char accepted;
   
   if (g_mono_print_window != 0) {
-    accepted = mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",FILE_NAME_LENGTH);
+    accepted = mono_prompt("File name to read",g_mono_load_name,g_mono_load_name,FILE_NAME_LENGTH);
     if (!!accepted) {
-      file = crt_fopen("SAVE0001.TXT","rt");
+      file = crt_fopen(g_mono_load_name,"rt");
       if (file == 0) {
         mono_message("Could not open file!");
       }
@@ -2326,13 +2326,13 @@ void dbgmenu_file_save_to_file(void)
   MonoWindow *window;
   char ok;
 
-  ok = mono_prompt("File name to save to","SAVE0001.TXT","SAVE0001.TXT",FILE_NAME_LENGTH);
+  ok = mono_prompt("File name to save to",g_mono_save_name,g_mono_save_name,FILE_NAME_LENGTH);
   if (ok != (char)0) {
     for (node = g_mono_screen->windows; node != 0; node = node->next) {
       window = (MonoWindow *)node->data;
     }
     if (window->active != 0) {
-      file = crt_fopen("SAVE0001.TXT","w+t");
+      file = crt_fopen(g_mono_save_name,"w+t");
       if (file == 0) {
         mono_message("Could not open file!");
         return;
@@ -2725,6 +2725,8 @@ void dbgmenu_combat_enterprise_stun(void)
 
 /* ---- the globals that this module owns ---- */
 int g_mono_frame_grab_item;
+char g_mono_load_name[16] = "SAVE0001.TXT";     /**< 0x10334c */
+char g_mono_save_name[16] = "SAVE0001.TXT";     /**< 0x10335c */
 static MouseState mono_mouse;
 MouseState *g_mono_mouse = &mono_mouse;
 char g_mono_attr = 7;

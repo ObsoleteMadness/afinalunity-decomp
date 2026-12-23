@@ -70,6 +70,8 @@ enum DetonationCall { CALL_AT_7_SECONDS = 7, CALL_AT_5_SECONDS = 5, CALL_AT_3_SE
 #define MORPH_LAST_PART 0x4a
 struct Model;
 struct Object3D;
+extern char debris_board_name[];
+extern char g_explosion_sound_name[];
 extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_text_boom_spr[];  /**< DOS 0x165874 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -464,7 +466,7 @@ void fx_explosion_start(CombatShip *ship)
 {
   char *snd_name;
 
-  snd_name = "1_EXPLO.MAC";
+  snd_name = g_explosion_sound_name;
   if ((signed char)ship->exploding == (signed char)'\0') {
     ship->flags |= SHIP_FLAG_8;
     ship->flags |= SHIP_FLAG_10;
@@ -875,7 +877,7 @@ void fx_ship_destroyed(CombatShip *ship)
       if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(&effect->parts[piece]);
       }
-      effect->billboards[piece] = geoload_base_name("bboard");
+      effect->billboards[piece] = geoload_base_name(debris_board_name);
       effect->billboards[piece]->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)],"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
@@ -1284,6 +1286,10 @@ void fx_morph_reset(CombatShip *ship)
 }
 
 /* ---- the globals that this module owns ---- */
+/** The model name of the debris billboards; geoload_base_name changes its first letter. */
+char debris_board_name[] = "bboard";
+/** One of the four explosion sounds; fx_explosion_start changes its number. */
+char g_explosion_sound_name[] = "1_EXPLO.MAC";
 const float debris_inherited_speed = 2.0f;
 const char *ship_debris_prefixes[11] = {"chodak", "romulan", "enterprs", "klingon", "probe", "ferengi", "starbase", "garidian",
     "shuttle", "klingon2", "bx"};

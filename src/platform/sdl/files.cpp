@@ -44,15 +44,23 @@ fs::path follow(fs::path at, const std::vector<std::string> &parts, size_t from)
     return at;
 }
 
-/** Looks a path up in both directories, whole and then shortened. */
-fs::path look_up(const std::vector<std::string> &parts, bool directory) {
+/** Looks a file up in both directories, whole and then shortened. */
+fs::path look_up(const std::vector<std::string> &parts) {
     std::error_code error;
-    for (size_t from = 0; from < parts.size() + (directory ? 1 : 0); from++)
+    for (size_t from = 0; from < parts.size(); from++)
         for (const fs::path *root : {&writable_directory, &game_directory}) {
             fs::path found = follow(*root, parts, from);
-            if (!found.empty() && fs::is_directory(found, error) == directory && (!directory || root == &game_directory)) return found;
+            if (!found.empty() && !fs::is_directory(found, error)) return found;
         }
     return fs::path();
+}
+
+/** The directory a search means: drive D is the player's copy of the game, everything else (C:\STTNG, the current directory) is the
+ *  writable directory.  No subdirectory is tried in its place: a loose file replaces the one in sttng.zip, and a copy of the CD may hold
+ *  other versions of the files in subdirectories. */
+fs::path search_directory(const char *pattern, const std::vector<std::string> &parts) {
+    if (toupper((unsigned char)pattern[0]) != 'D' || pattern[1] != ':') return writable_directory;
+    return follow(game_directory, parts, 0);
 }
 
 /** The files of a search that is under way. */
@@ -82,7 +90,7 @@ void files_set_directories(const std::string &writable, const std::string &game)
 
 std::string files_find(const char *dos_path, bool *exists) {
     std::vector<std::string> parts = path_parts(dos_path);
-    fs::path found = look_up(parts, false);
+    fs::path found = look_up(parts);
     if (exists) *exists = !found.empty();
     if (!found.empty()) return found.string();
     return (writable_directory / (parts.empty() ? std::string() : parts.back())).string();
@@ -121,7 +129,7 @@ unsigned _dos_findfirst(const char *pattern, unsigned, struct find_t *found) {
     std::error_code error;
     if (!parts.empty()) parts.pop_back();
     Search *search = new Search();
-    for (const fs::directory_entry &entry : fs::directory_iterator(look_up(parts, true), error))
+    for (const fs::directory_entry &entry : fs::directory_iterator(search_directory(pattern, parts), error))
         if (entry.is_regular_file(error) && matches(wanted.c_str(), entry.path().filename().string().c_str())) search->files.push_back(entry.path());
     std::sort(search->files.begin(), search->files.end());
     found->search = search;

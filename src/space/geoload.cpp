@@ -84,6 +84,8 @@ enum { MODEL_UNKNOWN = -1, MODEL_MARKER = -2 };
 /** ...and the flags it gives the markers. */
 enum { MARKER_EXIT = 0x10000, MARKER_WARP = 0x20000, MARKER_ENTER = 0x40000 };
 
+extern char explosion_board_name[];
+extern char shield_model_name[];
 extern char *g_ship_names[];  /**< DOS 0x167ff0 */
 extern char *g_text_shield_spr;  /**< DOS 0x168074 */
 extern char *g_text_phaser_spr;  /**< DOS 0x168078 */
@@ -342,7 +344,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     FATAL_ERROR("Couldn\'t create ship system.\n", "..\\space\\geoload.cpp", 0x223);
   }
   entity->systems->link_gauges();
-  entity->explosion = geoload_base_name("bboard");
+  entity->explosion = geoload_base_name(explosion_board_name);
   if (entity->explosion == 0) {
     FATAL_ERROR("couldn\'t create billboard\n", "..\\space\\geoload.cpp", 0x22a);
   }
@@ -352,7 +354,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   /* Insert the ship-specific variant into the shield model resource name. */
   {
-    char *shield_model = "shield_?";
+    char *shield_model = shield_model_name;
     shield_model[7] = shield_variant + '1';
     entity->shield_bubble = geoload_base_name(shield_model);
     if (entity->shield_bubble == 0) {
@@ -1346,6 +1348,10 @@ const char * geoload_tactics_file(Object *self)
 }
 
 /* ---- the globals that this module owns ---- */
+/** The model name of a ship's explosion; geoload_base_name changes its first letter. */
+char explosion_board_name[] = "bboard";
+/** The shield model; geoload_create_combat_ship puts the number of the variant in it. */
+char shield_model_name[] = "shield_?";
 byte g_space_menu_enabled = 1;
 int g_space_selection_active = 1;
 const ShipModelRanges ship_model_ranges[11] = {{13000, 128000}, {13000, 128000}, {10000, 128000}, {1800, 128000}, {250, 128000}, {5500,

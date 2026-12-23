@@ -811,7 +811,8 @@ void zip_fseek(ZipDir *z, int slot, long offset, unsigned whence)
 
 /** @brief Reads n bytes from a slot; a file in the archive is read without moving the archive's position while zip_extract() runs.
  *  @return the bytes read.
- *  @note [asm] DOS 0x165e0.
+ *  @note [asm] DOS 0x165e0.  A decompressed file is copied past its end when n is larger than what is left, and n is returned: the 3D
+ *        loader reads 4 KB at a time.  Other platforms fill the rest with zeros, because the memory there need not exist.
  *  @note NEAR (0.97): the original reads zipfd from memory again for the lseek() after comparing it; 10.0a reuses the register. */
 ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 {
@@ -819,7 +820,13 @@ ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 
   sounds_service();
   if (z->open[slot].fd == -1) {
+#if defined(PLATFORM_DOS)
     memcpy(buf, z->open[slot].data + z->open[slot].pos, n);
+#else
+    ulg left = z->open[slot].pos < (long)z->open[slot].size ? z->open[slot].size - z->open[slot].pos : 0;
+    memcpy(buf, z->open[slot].data + z->open[slot].pos, n < left ? n : left);
+    if (n > left) memset((char *)buf + left, 0, n - left);
+#endif
   }
   else if (unzip_busy && zipfd == z->open[slot].fd) {
     here = lseek(zipfd, 0, SEEK_CUR);

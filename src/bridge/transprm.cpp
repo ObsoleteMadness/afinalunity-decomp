@@ -6,6 +6,7 @@
 #include "platform.h"
 #include "types.h"
 #include "transp_pad.h"
+#include "transp_sounds.h"
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
@@ -47,8 +48,7 @@ enum {
   TRANSP_WORLD_AUTO_BEAM   = 6,
   TRANSP_PAD_COUNT         = 4,
   TRANSP_PANEL_CREW        = 0x10b,  /* the list that is active, by the left edge of its rows */
-  TRANSP_PANEL_EQUIPMENT   = 0x32,
-  TRANSP_SOUND_COUNT       = 4
+  TRANSP_PANEL_EQUIPMENT   = 0x32
 };
 
 extern char *g_text_picard_spt[];  /**< DOS 0x161324 */
@@ -276,15 +276,7 @@ extern int g_transporter_dst_target;  /**< DOS 0x210a70 */
 extern Sprite *g_transporter_dst_sprite;  /**< DOS 0x210a28 */
 
 /** A sound of the transporter room. */
-struct TranspSoundEntry {
-  char *filename;        /**< +0x00 .rac/.voc filename */
-  signed char flag;      /**< +0x04 load flag passed to sound_load_sample */
-  byte pad[3];
-  DosSample *handle;     /**< +0x08 the loaded sample */
-};
-extern TranspSoundEntry g_transp_sounds[];  /**< DOS 0x1612e4 */
 /** The looping hum of the transporter. */
-#define g_transporter_loop_sound g_transp_sounds[0].handle
 
 
 /** Label window A (position at +0x1e/+0x20). [inf] (DOS 0x210a44) */
@@ -297,7 +289,6 @@ extern NewwinsWindow *g_transporter_map_right_button;  /**< DOS 0x210a48 */
 extern Sprite *g_transporter_room_door;  /**< DOS 0x210a2c */
 
 /** Transporter state flag tested by transprm_animate_sliders. [inf] (DOS 0x161310) */
-extern DosSample *g_transporter_slider_sound;  /**< DOS 0x161310 */
 
 /** Name buffer of the selected crew member. [inf] (DOS 0x2109e0) */
 extern byte g_transporter_name_buf[];  /**< DOS 0x2109e0 */
@@ -1860,8 +1851,7 @@ int g_transporter_hit_left[1] = {357};
 int g_transporter_hit_right[4] = {411, 465, 519, 572};
 MapMarkPlace g_transporter_slot_pos_table[9] = {{418, 415}, {418, 415}, {213, 339}, {272, 343}, {104, 356}, {302, 373}, {213, 339},
     {177, 326}, {302, 373}};
-TranspSoundEntry g_transp_sounds[1] = {{"scann.mac", 1}};
-DosSample *g_transporter_slider_sound;
+TranspSoundEntry g_transp_sounds[TRANSP_SOUND_COUNT] = {{"scann.mac", 1}, {"dooropen.rac", 0}, {"doorclos.mac", 0}, {"trnscnfm.rac", 0}};
 int g_transporter_anim_state = 3;
 int g_transp_list_mode = 267;
 int g_transporter_picked_row = -1;

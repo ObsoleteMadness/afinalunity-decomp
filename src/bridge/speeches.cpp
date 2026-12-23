@@ -10,6 +10,7 @@
 #include "newwins.h"
 #include "types.h"
 #include "transp_pad.h"
+#include "transp_sounds.h"
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
@@ -53,9 +54,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */
 extern int g_transporter_anim_state;  /**< DOS 0x161314 */
 /** Sound played when the transporter panel opens. [inf] (DOS 0x1612f8) */
-extern DosSample *g_transporter_open_sfx;  /**< DOS 0x1612f8 */
 /** Sound played when the transporter panel closes. [inf] (DOS 0x161304) */
-extern DosSample *g_transporter_close_sfx;  /**< DOS 0x161304 */
 /** Sprite of the transporter room backdrop. [inf] (DOS 0x210a30) */
 extern Sprite *g_transporter_sprite;  /**< DOS 0x210a30 */
 /** Window/panel record of the transporter control screen. [inf] (DOS 0x210a4c) */
@@ -367,5 +366,3 @@ void speeches_item_return_by_id(int item_id)
 }
 
 /* ---- the globals that this module owns ---- */
-DosSample *g_transporter_open_sfx;
-DosSample *g_transporter_close_sfx;

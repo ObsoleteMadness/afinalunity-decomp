@@ -20,6 +20,7 @@
 #include "panel.h"
 #include "space_env.h"
 #include "astro_codes.h"
+#include "space_view.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -51,23 +52,11 @@ extern float g_menu_offset;  /**< DOS 0xfd1af */
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern int g_view_width;  /**< DOS 0x16839c */
 
-/** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern int g_view_height;  /**< DOS 0x1683a0 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Head of the linked list of current menu items. [inf] (DOS 0x2113cc) */
 extern ListNode *g_menu_items;  /**< DOS 0x2113cc */
@@ -188,8 +177,8 @@ void menu_draw_target_arrow(void)
       if (pitch < 0) {
         pitch_neg = 1;
       }
-      half_w = (g_view_width >> 1) - 6;
-      half_h = (g_view_height >> 1) - 6;
+      half_w = (g_space_view.width >> 1) - 6;
+      half_h = (g_space_view.height >> 1) - 6;
       side_flag = 0;
       if (yaw > 0xa80 || yaw < -0xa80) {
         side_flag = 1;
@@ -218,8 +207,8 @@ void menu_draw_target_arrow(void)
         draw_x = MAX(draw_x, -half_w);
         draw_y = MIN(draw_y, half_h);
         draw_y = MAX(draw_y, -half_h);
-        draw_x += (g_view_left + g_view_right) >> 1;
-        draw_y += (g_view_top + g_view_bottom) >> 1;
+        draw_x += (g_space_view.left + g_space_view.right) >> 1;
+        draw_y += (g_space_view.top + g_space_view.bottom) >> 1;
         screen_draw_image_clipped(draw_x, draw_y, g_space_env->art[sprite_id]);
       }
     }

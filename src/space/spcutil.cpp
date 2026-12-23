@@ -23,6 +23,7 @@
 #include "resmgr.h"
 #include "engineering_env.h"
 #include "panel.h"
+#include "space_view.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
@@ -72,23 +73,11 @@ extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
 extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern int g_view_width;  /**< DOS 0x16839c */
 
-/** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern int g_view_height;  /**< DOS 0x1683a0 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
 extern PanelLabel g_scanner_row_table[];  /**< DOS 0x166434 */
@@ -146,8 +135,6 @@ extern PanelTextButton g_space_panel_tab_buttons[];  /**< DOS 0x166c9c */
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
 extern MrgFile *g_space_mrg;  /**< DOS 0x210dfc */
 
-/** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 void spcutil_clear_panel(void);
 float vec_distance(float *a, float *b);
 
@@ -203,8 +190,8 @@ int spcutil_combat_loop(void)
       g_frame_ticks = *&g_frame_ticks > 1 ? g_frame_ticks : 1;
       g_frame_ticks = *&g_frame_ticks < SECONDS(1) ? g_frame_ticks : SECONDS(1);
       g_frame_seconds = *&g_frame_ticks / SECONDS(1.0f);
-      cpputils_fill_rect(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1,0);
-      screen_mark_dirty(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1);
+      cpputils_fill_rect(g_space_view.left,g_space_view.top,g_space_view.right - 1,g_space_view.bottom - 1,0);
+      screen_mark_dirty(g_space_view.left,g_space_view.top,g_space_view.right - 1,g_space_view.bottom - 1);
       stars_update();
       lib3d_frame_begin();
       camera_update();
@@ -798,13 +785,7 @@ void spcutil_setup_screen(void)
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",PICTURE_PALETTE);
   g_space_env->full_view = 1;
-  g_view_left = 0x13f;
-  g_view_top = 0x17;
-  g_view_right = 0x27f;
-  g_view_bottom = 0xf3;
-  g_view_width = 0x140;
-  g_view_height = 0xdc;
-  g_viewport_pixel_offset = 0x3abf;
+  SPACE_VIEW_SIDE();
   help_setup_viewport();
   screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();

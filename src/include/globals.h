@@ -21,8 +21,6 @@ extern int g_difficulty;             /**< DOS 0x18955c: the difficulty level */
 extern int g_ui_mode;                /**< DOS 0x167744: which engineering or tactical page is open */
 extern int g_savegame_index;         /**< DOS 0x189508: the save slot in use */
 extern char g_install_path[];           /**< DOS 0x189560: Path= of STTNG.INI, the game's directory */
-extern byte g_mission_crew;           /**< DOS 0x16119c: the crew the away team starts with */
-extern byte g_location_table;         /**< DOS 0x159f38: the places the astrogation list names */
 struct MovieEntry;
 extern MovieEntry *g_movie_table;        /**< DOS 0x18a630: the movie name table */
 extern int g_fvf_state;              /**< DOS 0x1897a4: the FVF player's state */

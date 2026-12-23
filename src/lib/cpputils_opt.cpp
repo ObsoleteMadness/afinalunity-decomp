@@ -27,6 +27,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "codes.h"
+#include "clip_rect.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
 extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
@@ -35,16 +36,10 @@ extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0
 extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] (DOS 0x1896b4) */
-extern int g_clip_rect_left;  /**< DOS 0x1896b4 */
+extern ClipRect g_clip_rect;  /**< DOS 0x1896b4 */
 
-/** Clip/update rectangle top. [inf] (DOS 0x1896b8) */
-extern int g_clip_rect_top;  /**< DOS 0x1896b8 */
 
-/** Clip/update rectangle right. [inf] (DOS 0x1896bc) */
-extern int g_clip_rect_right;  /**< DOS 0x1896bc */
 
-/** Clip/update rectangle bottom. [inf] (DOS 0x1896c0) */
-extern int g_clip_rect_bottom;  /**< DOS 0x1896c0 */
 
 /** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] (DOS 0x1896c4) */
 extern byte g_palette_dirty;  /**< DOS 0x1896c4 */
@@ -81,11 +76,11 @@ void cpputils_delay(short units)
 void cpputils_update_rect(int left,int top,int right,int bottom)
 
 {
-  g_clip_rect_left = left;
-  g_clip_rect_top = top;
-  g_clip_rect_right = right;
-  g_clip_rect_bottom = bottom;
-  screen_set_clip(&g_clip_rect_left);
+  g_clip_rect.left = left;
+  g_clip_rect.top = top;
+  g_clip_rect.right = right;
+  g_clip_rect.bottom = bottom;
+  screen_set_clip(&g_clip_rect);
   return;
 }
 

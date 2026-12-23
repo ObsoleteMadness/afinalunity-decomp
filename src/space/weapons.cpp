@@ -24,6 +24,7 @@
 #include "cues.h"
 #include "colors.h"
 #include "astro_codes.h"
+#include "space_view.h"
 #define TORPEDO_SLOTS 100               /**< torpedoes that can be in flight */
 #define STAR_COUNT 1500
 #define MORPH_STEPS 6                   /**< the mother ship is open (fx.cpp) */
@@ -199,12 +200,6 @@ bool texture_ship_is_cloaked(CombatShip *ship);
 
 extern float g_star_field_half_x;   /**< DOS 0x167748: 960, half the sky width */
 extern float g_star_field_half_y;   /**< DOS 0x16774c: 960 */
-extern int g_view_left;       /**< DOS 0x16838c: the space view rectangle */
-extern int g_view_top;        /**< DOS 0x168390 */
-extern int g_view_right;      /**< DOS 0x168394 */
-extern int g_view_bottom;     /**< DOS 0x168398 */
-extern int g_view_width;      /**< DOS 0x16839c */
-extern int g_view_height;     /**< DOS 0x1683a0 */
 
 /** Move and draw the 1500 background stars for the camera's turn since the last frame: each star shifts by the
  *  camera's yaw and pitch (14-bit angles * 0.117), wraps at +-960, is rotated by its roll, then is centred in the
@@ -243,9 +238,9 @@ void weapons_draw_starfield(Star *stars)
   roll &= ANGLE_MASK;
   dx = yaw * 0.1171731966;
   dy = pitch * 0.1171731966;
-  cx = g_view_left + (g_view_width >> 1);
-  cy = g_view_top + (g_view_height >> 1);
-  scale = g_view_width / 320.0f;
+  cx = g_space_view.left + (g_space_view.width >> 1);
+  cy = g_space_view.top + (g_space_view.height >> 1);
+  scale = g_space_view.width / 320.0f;
   if (roll != 0)
     sin_cos(&s, &c, roll);
   for (i = 0; i < STAR_COUNT; i++, star++) {
@@ -279,7 +274,7 @@ void weapons_draw_starfield(Star *stars)
     y0 = sy - 4;
     x1 = sx + 4;
     y1 = sy + 4;
-    if (x0 >= g_view_left && x1 <= g_view_right && y0 >= g_view_top && y1 <= g_view_bottom)
+    if (x0 >= g_space_view.left && x1 <= g_space_view.right && y0 >= g_space_view.top && y1 <= g_space_view.bottom)
       weapons_draw_star(sx, sy, star->color);
   }
 }

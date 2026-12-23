@@ -27,7 +27,7 @@ struct AwayVerbButton {
 };
 
 struct PathPoint { int x, y, reserved_08, reserved_0c; };
-struct ClipRect { int left, top, right, bottom; };
+#include "clip_rect.h"
 
 #include "regions.h"
 

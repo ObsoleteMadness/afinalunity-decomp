@@ -37,6 +37,7 @@
 #include "tactics.h"
 #include "engineering_env.h"
 #include "cues.h"
+#include "space_view.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
@@ -75,23 +76,11 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern int g_view_width;  /**< DOS 0x16839c */
 
-/** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern int g_view_height;  /**< DOS 0x1683a0 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
 extern ListNode *g_menu_list;  /**< DOS 0x2113d0 */
@@ -105,8 +94,6 @@ extern int g_menu_selected;  /**< DOS 0x1680f0 */
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
 extern int g_game_clock;  /**< DOS 0x159554 */
 
-/** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Float distance above which anim_sudden_impact takes the far branch. [inf] (DOS 0xf8ff4) */
 extern float g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
@@ -975,13 +962,7 @@ void anim_toggle_full_view(int unused_arg)
 
   if (g_space_env->full_view) {
     g_space_env->full_view = 0;
-    g_view_left = 0;
-    g_view_top = 0x13;
-    g_view_right = 0x280;
-    g_view_bottom = 0x128;
-    g_view_width = 0x281;
-    g_view_height = 0x116;
-    g_viewport_pixel_offset = 0x2f80;
+    SPACE_VIEW_FULL();
     for (idx = 0; (unsigned)idx < 6; idx++) {
       ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 0;
       ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 0;
@@ -992,13 +973,7 @@ void anim_toggle_full_view(int unused_arg)
   }
   else {
     g_space_env->full_view = 1;
-    g_view_left = 0x13f;
-    g_view_top = 0x17;
-    g_view_right = 0x27f;
-    g_view_bottom = 0xf3;
-    g_view_width = 0x140;
-    g_view_height = 0xdc;
-    g_viewport_pixel_offset = 0x3abf;
+    SPACE_VIEW_SIDE();
     cpputils_fill_rect(WHOLE_SCREEN, 0);
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);

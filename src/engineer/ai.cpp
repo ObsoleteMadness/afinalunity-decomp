@@ -20,6 +20,7 @@
 #include "engineering_env.h"
 #include "results.h"
 #include "cues.h"
+#include "space_view.h"
 
 /* The 3D code's angles: 0x4000 to the turn. */
 #define HALF_TURN 0x2000
@@ -72,17 +73,9 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
@@ -946,8 +939,8 @@ void ai_restore_combat_screen(void)
   }
   else if (g_ui_mode == SCREEN_TACTICAL) {
     cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
-    cpputils_fill_rect(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1,0);
-    screen_mark_dirty(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1);
+    cpputils_fill_rect(g_space_view.left,g_space_view.top,g_space_view.right + -1,g_space_view.bottom + -1,0);
+    screen_mark_dirty(g_space_view.left,g_space_view.top,g_space_view.right + -1,g_space_view.bottom + -1);
   }
   screen_mark_dirty(WHOLE_SCREEN);
   g_space_redraw = 1;

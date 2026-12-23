@@ -249,8 +249,7 @@ extern char *g_voice_engaging;  /**< DOS 0x159e48 */
 extern char *g_voice_too_far_for_impulse;  /**< DOS 0x159e4c */
 extern char *g_voice_too_far_warp_unavailable;  /**< DOS 0x159e60 */
 extern char *g_voice_max_warp_unavailable;  /**< DOS 0x159e64 */
-extern char *g_text_gas_supergiant_with_water[];  /**< DOS 0x159ea4 */
-extern char *g_text_warpout1_fvf[];  /**< DOS 0x159ea8 */
+extern char *g_warp_movies[5];  /**< DOS 0x159ea8 */
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
 extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
@@ -351,7 +350,7 @@ extern AstroPoint g_astro_space_map_points;  /**< DOS 0x15a120 */
 /** Non-zero when speed is limited. [inf] (DOS 0x210238) */
 extern byte g_astro_speed_limited;  /**< DOS 0x210238 */
 /** Table of body indices flagged by astro_mark_body. [inf] (DOS 0x15a178) */
-extern byte g_astro_marked_bodies;  /**< DOS 0x15a178 */
+extern long g_story_bodies[];  /**< DOS 0x15a178 */
 /** The square of a galaxy-unit difference (inlined by the original). */
 inline long square(long v) { return v * v; }
 #define ASTRO_FILE "..\\astro\\astro.cpp"
@@ -360,7 +359,7 @@ extern MrgFile *g_astro_mrg;  /**< DOS 0x210670: astro.mrg */
 /** astro.mrg entry pointers. (DOS 0x210668) */
 extern void **g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
 extern AstroSector *g_sectors;  /**< DOS 0x210694: the sector table */
-#define g_known_places ((AstroKnownPlace *)&g_location_table)  /**< DOS 0x159f38: 23 fixed places of the story */
+extern AstroKnownPlace g_known_places[23];  /**< DOS 0x159f38: fixed places of the story */
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
 extern AstroBox g_astro_skip_place;  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
 /** sector.ast, loaded by astro_sector_name. (DOS 0x210330) */
@@ -1977,10 +1976,10 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     if (g_ending_requested || (char)g_departure_movie == '\0') {
       g_ending_requested = 0;
       ++g_departure_movie;
-      movie_play(g_text_gas_supergiant_with_water[g_departure_movie]);
+      movie_play(g_warp_movies[g_departure_movie - 1]);
     }
     else {
-      movie_play(g_text_warpout1_fvf[(crt_rand() >> 3) % (g_departure_movie)]);
+      movie_play(g_warp_movies[(crt_rand() >> 3) % (g_departure_movie)]);
     }
     g_game_clock = clock;
   }
@@ -5279,7 +5278,7 @@ void astro_pick_remark(int event,int place)
  *  @note [asm] DOS 0x505e4. */
 void astro_mark_body(int i)
 {
-  g_body_states[((long *)&g_astro_marked_bodies)[i]] |= BODY_STORY_TOLD;
+  g_body_states[g_story_bodies[i]] |= BODY_STORY_TOLD;
 }
 
 /** @brief Whether the ship may stop at the space cell (x, y, z): 1 unless the cell is one of the known places (DOS 0x159f38)

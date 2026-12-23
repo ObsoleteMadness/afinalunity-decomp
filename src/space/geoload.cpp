@@ -22,6 +22,7 @@
 #include "space_env.h"
 #include "draft_compat.h"
 #include "cues.h"
+#include "space_view.h"
 #define MODEL_COUNT 11
 /* Three objects of battle 0x34 ("Chodak" and two of "Probe"): ships that are not blown up at the start. */
 #define BATTLE_ALIEN_SHIP 0x103401
@@ -67,17 +68,9 @@ extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
@@ -644,9 +637,9 @@ void geoload_update_ship(CombatShip *ship)
           cx = g_dirty_x1 - g_dirty_x0;
           cy = g_dirty_y1 - g_dirty_y0;
           if (cx < 0x14 && cy < 0x14) {
-            cx = g_dirty_x0 + ((cx >> 1) + g_view_left);
-            cy = g_dirty_y0 + ((cy >> 1) + g_view_top);
-            if (g_view_left + 10 < cx && cx < g_view_right - 10) if (g_view_top + 10 < cy && cy < g_view_bottom - 10) {
+            cx = g_dirty_x0 + ((cx >> 1) + g_space_view.left);
+            cy = g_dirty_y0 + ((cy >> 1) + g_space_view.top);
+            if (g_space_view.left + 10 < cx && cx < g_space_view.right - 10) if (g_space_view.top + 10 < cy && cy < g_space_view.bottom - 10) {
               x1 = cx - 2;
               y1 = cy - 2;
               x2 = cx + 2;

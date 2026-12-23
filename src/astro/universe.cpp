@@ -131,7 +131,7 @@ extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 extern byte g_universe_text_planet_count;  /**< DOS 0x210850 */
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] (DOS 0x210870) */
-extern byte g_universe_number_text;  /**< DOS 0x210870 */
+extern char g_universe_number_text[];  /**< DOS 0x210870 */
 void universe_play_uncalled_line_1(void);
 void universe_play_uncalled_line_2(void);
 
@@ -1495,58 +1495,58 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
 
 /** @brief Returns the text for a type of space station.
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
-byte * univrtns_station_type_text(unsigned char type)
+char *univrtns_station_type_text(unsigned char type)
 
 {
   if (type == ' ') {
-    strcpy(&g_universe_number_text,"star");
+    strcpy(g_universe_number_text,"star");
   }
   else if (type == '!') {
-    strcpy(&g_universe_number_text,"planet");
+    strcpy(g_universe_number_text,"planet");
   }
   else if (type == '\"') {
-    strcpy(&g_universe_number_text,"moon");
+    strcpy(g_universe_number_text,"moon");
   }
   else if (type == '@') {
-    strcpy(&g_universe_number_text,"Antimatter Cloud");
+    strcpy(g_universe_number_text,"Antimatter Cloud");
   }
   else if (type == 'A') {
-    strcpy(&g_universe_number_text,"Ion Storm");
+    strcpy(g_universe_number_text,"Ion Storm");
   }
   else if (type == 'B') {
-    strcpy(&g_universe_number_text,"Quasaroid");
+    strcpy(g_universe_number_text,"Quasaroid");
   }
   else if (type == 'C') {
-    strcpy(&g_universe_number_text,"Rogue Planet");
+    strcpy(g_universe_number_text,"Rogue Planet");
   }
   else if (type == 'D') {
-    strcpy(&g_universe_number_text,"Blackhole");
+    strcpy(g_universe_number_text,"Blackhole");
   }
   else if (type == 'E') {
-    strcpy(&g_universe_number_text,"Subspace Vortex");
+    strcpy(g_universe_number_text,"Subspace Vortex");
   }
   else if (type == 'F') {
-    strcpy(&g_universe_number_text,"unknown hazard");
+    strcpy(g_universe_number_text,"unknown hazard");
   }
   else if (type == ASTRO_KIND_DEEP_SPACE_STATION) {
-    strcpy(&g_universe_number_text,"Deepspace Station");
+    strcpy(g_universe_number_text,"Deepspace Station");
   }
   else if (type == ASTRO_KIND_COMM_RELAY) {
-    strcpy(&g_universe_number_text,"subspace communications relay");
+    strcpy(g_universe_number_text,"subspace communications relay");
   }
   else if (type == ASTRO_KIND_BUOY) {
-    strcpy(&g_universe_number_text,"navigational & scanning buoy");
+    strcpy(g_universe_number_text,"navigational & scanning buoy");
   }
   else if (type == ASTRO_KIND_STARBASE) {
-    strcpy(&g_universe_number_text,"Starbase");
+    strcpy(g_universe_number_text,"Starbase");
   }
   else if (type == ASTRO_KIND_OUTPOST) {
-    strcpy(&g_universe_number_text,"Outpost");
+    strcpy(g_universe_number_text,"Outpost");
   }
-  return &g_universe_number_text;
+  return g_universe_number_text;
 }
 
-byte * universe_star_class_str(int star_class)
+char *universe_star_class_str(int star_class)
 
 {
   short letter;
@@ -1554,28 +1554,28 @@ byte * universe_star_class_str(int star_class)
 
   letter = (short)star_class / 10;
   if (letter == 0) {
-    strcpy(&g_universe_number_text,&g_star_class_o);
+    strcpy(g_universe_number_text,&g_star_class_o);
   }
   else if (letter == 1) {
-    strcpy(&g_universe_number_text,&g_star_class_b);
+    strcpy(g_universe_number_text,&g_star_class_b);
   }
   else if (letter == 2) {
-    strcpy(&g_universe_number_text,&g_star_class_a);
+    strcpy(g_universe_number_text,&g_star_class_a);
   }
   else if (letter == 3) {
-    strcpy(&g_universe_number_text,&g_star_class_f);
+    strcpy(g_universe_number_text,&g_star_class_f);
   }
   else if (letter == 4) {
-    strcpy(&g_universe_number_text,&g_star_class_g);
+    strcpy(g_universe_number_text,&g_star_class_g);
   }
   else if (letter == 5) {
-    strcpy(&g_universe_number_text,&g_star_class_k);
+    strcpy(g_universe_number_text,&g_star_class_k);
   }
   else {
-    strcpy(&g_universe_number_text,&g_star_class_m);
+    strcpy(g_universe_number_text,&g_star_class_m);
   }
   digit = star_class - letter * 10;
-  univrtns_append_number(digit,(char *)&g_universe_number_text);
-  strcat(&g_universe_number_text,&g_star_class_suffix);
-  return &g_universe_number_text;
+  univrtns_append_number(digit,g_universe_number_text);
+  strcat(g_universe_number_text,&g_star_class_suffix);
+  return g_universe_number_text;
 }

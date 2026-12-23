@@ -56,7 +56,7 @@ enum DoorAnimation { DOOR_OPENS = 1, DOOR_CLOSES = 3 };
   talk_dispatch_line(WORLD_ENTERPRISE, speaker, 0, message, -1, -1, -1);
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_voice_sector_alignment_lines[];  /**< DOS 0x159e2c */
-extern char *g_text_transporter;  /**< DOS 0x160c98 */
+extern PopupMenuRow g_bridge_door_menu[3];  /**< DOS 0x160c98: where the turbolift goes */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -103,13 +103,15 @@ extern DosSample *g_bridge_beep1;  /**< DOS 0x21093c */
 
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
-extern NewwinsWindow *g_bridge_row_buttons[];  /**< DOS 0x210908 */
+/** The three rows of the travel list, and the line that says where the ship is going. */
+#define BRIDGE_NAVIGATION 3
+extern NewwinsWindow *g_bridge_course_windows[4];  /**< DOS 0x210908 */
 
 /** Non-zero once the warp/impulse status line has been shown. [inf] (DOS 0x21096a) */
 extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
 
 /** Word: current speed setting shown on the bridge. [inf] (DOS 0x210902) */
-extern ushort g_bridge_speed_setting;  /**< DOS 0x210902 */
+extern ushort g_bridge_course_blink;  /**< DOS 0x210902 */
 
 /** Double divisor for the "WARP: %.1f" status. [inf] (DOS 0xf6a41) */
 extern double g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
@@ -122,14 +124,8 @@ extern double g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
 
 
 
-/** Bridge NewwinsWindow A (created at bridge.cpp:0x4cd). [dec] (DOS 0x21090c) */
-extern NewwinsWindow *g_bridge_course_row_window;  /**< DOS 0x21090c */
 
-/** Bridge NewwinsWindow B (bridge.cpp:0x4d1). [dec] (DOS 0x210910) */
-extern NewwinsWindow *g_bridge_course_row2_window;  /**< DOS 0x210910 */
 
-/** Bridge NewwinsWindow C (bridge.cpp:0x4d5). [dec] (DOS 0x210914) */
-extern NewwinsWindow *g_bridge_navigation_window;  /**< DOS 0x210914 */
 
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
 extern int g_bridge_tick_busy;  /**< DOS 0x2108d8 */
@@ -150,7 +146,7 @@ extern int g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
 extern short g_bridge_music;  /**< DOS 0x210968: music of the sector the ship is in */
 
 /** Word storing the speed setting. [inf] (DOS 0x210900) */
-extern short g_bridge_speed_word;  /**< DOS 0x210900 */
+extern short g_bridge_speed_shown;  /**< DOS 0x210900 */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x2108dc) */
 extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
@@ -356,7 +352,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_viewscan_sprite->hide_sprite();
     g_bridge_viewscreen_image->hide_sprite();
     for (row = 0; row < 4; row = row + 1) {
-      g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
+      g_bridge_course_windows[row]->flags |= WIN_REDRAW;
     }
     cpputils_show_picture("bridge.rm", (transition != 0 ? PICTURE_KEEP_SCREEN : 0) | (PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE));
     bridge_create_crew_sprites();
@@ -714,7 +710,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
       g_bridge_right_door->set_animation(DOOR_OPENS);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
-      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, (PopupMenuRow *)&g_text_transporter, 3);
+      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, g_bridge_door_menu, 3);
       result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
       delete menu;
       if (result == EVENT_CLOSE) {
@@ -780,7 +776,7 @@ int bridge_course_scroll_up(void)
   sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + -1;
   for (row = 0; row < 3; row = row + 1) {
-    g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
+    g_bridge_course_windows[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
 }
@@ -796,7 +792,7 @@ int bridge_course_scroll_down(void)
   sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + 1;
   for (row = 0; row < 3; row = row + 1) {
-    g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
+    g_bridge_course_windows[row]->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;
 }
@@ -896,7 +892,7 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
   screen_draw_text(9,0x18b,statusText);
-  if (g_bridge_speed_setting != (unsigned short)0) {
+  if (g_bridge_course_blink != (unsigned short)0) {
     crt_sprintf(statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
   }
   else {
@@ -1034,17 +1030,17 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     g_bridge_advice_sprite->show_sprite();
   }
   g_bridge_advice_sprite->set_layer(FRONT_LAYER);
-  g_bridge_row_buttons[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
-  ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
-  ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_PRESS, 0x0, bridge_course_select);
-  g_bridge_course_row_window = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
-  ADD_HANDLER(g_bridge_course_row_window, handler, WIN_DRAW, 0x1, bridge_draw_course_row);
-  ADD_HANDLER(g_bridge_course_row_window, handler, WIN_PRESS, 0x1, bridge_course_select);
-  g_bridge_course_row2_window = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow(bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
-  ADD_HANDLER(g_bridge_course_row2_window, handler, WIN_DRAW, 0x2, bridge_draw_course_row);
-  ADD_HANDLER(g_bridge_course_row2_window, handler, WIN_PRESS, 0x2, bridge_course_select);
-  g_bridge_navigation_window = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow(bridgeWindow,3,0x183,0x1d2,0x1a0,0);
-  ADD_HANDLER(g_bridge_navigation_window, handler, WIN_DRAW, 0x3, bridge_draw_navigation);
+  g_bridge_course_windows[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
+  ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
+  ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_PRESS, 0x0, bridge_course_select);
+  g_bridge_course_windows[1] = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow(bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
+  ADD_HANDLER(g_bridge_course_windows[1], handler, WIN_DRAW, 0x1, bridge_draw_course_row);
+  ADD_HANDLER(g_bridge_course_windows[1], handler, WIN_PRESS, 0x1, bridge_course_select);
+  g_bridge_course_windows[2] = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow(bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
+  ADD_HANDLER(g_bridge_course_windows[2], handler, WIN_DRAW, 0x2, bridge_draw_course_row);
+  ADD_HANDLER(g_bridge_course_windows[2], handler, WIN_PRESS, 0x2, bridge_course_select);
+  g_bridge_course_windows[BRIDGE_NAVIGATION] = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow(bridgeWindow,3,0x183,0x1d2,0x1a0,0);
+  ADD_HANDLER(g_bridge_course_windows[BRIDGE_NAVIGATION], handler, WIN_DRAW, 0x3, bridge_draw_navigation);
   return;
 }
 
@@ -1151,7 +1147,7 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
     g_bridge_tick_busy = 1;
     if (g_bridge_music_cur != g_bridge_music_requested) {
       for (int i = 0; i < 3; ++i) {
-        g_bridge_row_buttons[i]->flags |= WIN_REDRAW;
+        g_bridge_course_windows[i]->flags |= WIN_REDRAW;
       }
       g_bridge_music_cur = g_bridge_music_requested;
     }
@@ -1400,7 +1396,7 @@ void bridge_on_arrival(int *nextEvent)
   if (sector != g_bridge_current_sector) {
     g_bridge_current_sector = sector;
     universe_mark_sector(g_bridge_current_sector);
-    g_bridge_navigation_window->flags |= WIN_REDRAW;
+    g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
     int music = universe_sector_music(sector);
     if ((short)music != g_bridge_music || (short)music == 1) {
       astro_pick_remark((short)music, g_bridge_music);
@@ -1428,9 +1424,9 @@ void bridge_on_arrival(int *nextEvent)
     }
   }
   speedSetting = g_ast_stat->speed;
-  if (g_bridge_speed_word != speedSetting) {
-    g_bridge_speed_word = speedSetting;
-    g_bridge_navigation_window->flags |= WIN_REDRAW;
+  if (g_bridge_speed_shown != speedSetting) {
+    g_bridge_speed_shown = speedSetting;
+    g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
   }
   if (g_ast_stat->moving != (signed char)'\0') {
     if (g_bridge_journey_started == 0) {
@@ -1442,17 +1438,17 @@ void bridge_on_arrival(int *nextEvent)
     }
     g_bridge_journey_started = 1;
     if (g_bridge_journey_tick_deadline < g_game_clock) {
-      g_bridge_navigation_window->flags |= WIN_REDRAW;
+      g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
       g_bridge_journey_tick_deadline = g_game_clock + SECONDS(2);
-      g_bridge_speed_setting = g_bridge_speed_setting == (unsigned short)0;
+      g_bridge_course_blink = g_bridge_course_blink == (unsigned short)0;
       astro_journey_tick();
     }
   }
   else if (g_bridge_journey_started != 0) {
     g_bridge_journey_started = 0;
-    g_bridge_speed_setting = 0;
+    g_bridge_course_blink = 0;
     for (int i = 0; i < 4; i++) {
-      g_bridge_row_buttons[i]->flags |= WIN_REDRAW;
+      g_bridge_course_windows[i]->flags |= WIN_REDRAW;
     }
     if (g_bridge_pending_log_text != 0) {
       mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);

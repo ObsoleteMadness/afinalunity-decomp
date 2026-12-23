@@ -37,7 +37,7 @@
     return 0; \
   return (float)power / maximum * 100.0;
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
-extern byte g_pal_queue_buf;  /**< DOS 0x210b38 */
+extern char g_pal_queue[];  /**< DOS 0x210b38 */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
@@ -51,8 +51,6 @@ extern byte g_space_redraw;  /**< DOS 0x210e04 */
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** First data byte of the palette-change queue buffer. [inf] (DOS 0x210b39) */
-extern byte g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 
 /** A record of the table that gl_reset_timers clears the first word of. */
 struct UnitTimer {
@@ -762,8 +760,8 @@ void gl_palette_queue(int first, int count, char *rgb)
  *  @note DOS VA 0x71ac8 [asm]. */
 void gl_palette_flush(void)
 {
-  palette_write_queue(&g_pal_queue_buf);
-  g_pal_queue_end = (char *)&g_pal_queue_buf_data;
+  palette_write_queue(g_pal_queue);
+  g_pal_queue_end = &g_pal_queue[1];
   *g_pal_queue_count = 0;
 }
 
@@ -772,8 +770,8 @@ void gl_palette_flush(void)
 void gl_palette_queue_init(void)
 
 {
-  g_pal_queue_count = (char *)&g_pal_queue_buf;
-  g_pal_queue_end = (char *)&g_pal_queue_buf_data;
+  g_pal_queue_count = g_pal_queue;
+  g_pal_queue_end = &g_pal_queue[1];
   *g_pal_queue_count = 0;
   return;
 }

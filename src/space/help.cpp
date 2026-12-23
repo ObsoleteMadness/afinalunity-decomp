@@ -35,6 +35,7 @@
 #include "mouse_state.h"
 #include "space_env.h"
 #include "cues.h"
+#include "space_view.h"
 #define OPTIONS_MARK 0x41322314         /**< first and last in options.dat */
 #define COMMAND_COUNT 16                /**< the commands that can be given a key */
 #define KEY_COUNT 0x4a                  /**< the keys that can be chosen */
@@ -71,23 +72,11 @@ extern int g_space_view_scale;  /**< DOS 0x210e08 */
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern int g_view_width;  /**< DOS 0x16839c */
 
-/** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern int g_view_height;  /**< DOS 0x1683a0 */
 
-/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern int g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern int g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern int g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
@@ -107,8 +96,6 @@ extern char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
 extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 
-/** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
 extern DosSample *g_warning_sample[];  /**< DOS 0x211498 */
@@ -173,10 +160,10 @@ extern int g_colour_mode;  /**< DOS 0x2114bc */
 /** Help viewport width (0x280 = 640). [inf] (DOS 0x2114c0) */
 extern int g_screen_pitch;  /**< DOS 0x2114c0 */
 
-/** Help viewport icon width (g_view_width). [inf] (DOS 0x2114c4) */
+/** Help viewport icon width (g_space_view.width). [inf] (DOS 0x2114c4) */
 extern int g_canvas_width;  /**< DOS 0x2114c4 */
 
-/** Help viewport icon height (g_view_height). [inf] (DOS 0x2114c8) */
+/** Help viewport icon height (g_space_view.height). [inf] (DOS 0x2114c8) */
 extern int g_canvas_height;  /**< DOS 0x2114c8 */
 
 /** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
@@ -318,13 +305,13 @@ void help_draw_screen(void)
   screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
   screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
   screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
-  g_view_left = 399;
-  g_view_top = 0x80;
-  g_view_right = 0x223;
-  g_view_bottom = 0x10d;
-  g_view_width = 0x94;
-  g_view_height = 0x8d;
-  g_viewport_pixel_offset = g_view_top * 0x280 + g_view_left;
+  g_space_view.left = 399;
+  g_space_view.top = 0x80;
+  g_space_view.right = 0x223;
+  g_space_view.bottom = 0x10d;
+  g_space_view.width = 0x94;
+  g_space_view.height = 0x8d;
+  g_space_view.pixel_offset = g_space_view.top * 0x280 + g_space_view.left;
   help_setup_viewport();
   camera_set_scale(g_space_view_scale);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
@@ -444,7 +431,7 @@ void help_run_flight_preview(void)
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
   for (index = 0; (int)index < PREVIEW_STARS; index++) {
-    stars[index] = (util_random_below(g_view_width) + 399) * 0x10000 | util_random_below(g_view_height) + 0x80;
+    stars[index] = (util_random_below(g_space_view.width) + 399) * 0x10000 | util_random_below(g_space_view.height) + 0x80;
   }
   g_help_view_scale = g_space_view_scale;
   g_help_gouraud_on = g_stars_disabled == 0;
@@ -780,25 +767,13 @@ void help_restore_combat_view(void)
 
 {
   if (g_space_env->full_view != (signed char)'\0') {
-    g_view_left = 0x13f;
-    g_view_top = 0x17;
-    g_view_right = 0x27f;
-    g_view_bottom = 0xf3;
-    g_view_width = 0x140;
-    g_view_height = 0xdc;
-    g_viewport_pixel_offset = 0x3abf;
+    SPACE_VIEW_SIDE();
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
   else {
-    g_view_left = 0;
-    g_view_top = 0x13;
-    g_view_right = 0x280;
-    g_view_bottom = 0x128;
-    g_view_width = 0x281;
-    g_view_height = 0x116;
-    g_viewport_pixel_offset = 0x2f80;
+    SPACE_VIEW_FULL();
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
@@ -1155,10 +1130,10 @@ void help_setup_viewport(void)
   g_screen_bpp = 1;
   g_colour_mode = 0;
   g_screen_pitch = 0x280;
-  g_canvas_width = g_view_width;
-  g_canvas_height = g_view_height;
+  g_canvas_width = g_space_view.width;
+  g_canvas_height = g_space_view.height;
   g_screen_aspect = 1.0;
-  g_screen_pixels = (int)g_frame_buffer + g_viewport_pixel_offset;
+  g_screen_pixels = (int)g_frame_buffer + g_space_view.pixel_offset;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

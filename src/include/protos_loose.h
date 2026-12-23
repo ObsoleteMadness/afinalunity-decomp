@@ -3343,7 +3343,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet);
 int universe_set_inhabited(AstroPlanet *planet, int roll, int unused);
 #endif
 #ifndef NOPROTO_universe_star_class_str
-byte *universe_star_class_str(int star_class);
+char *universe_star_class_str(int star_class);
 #endif
 #ifndef NOPROTO_universe_star_value
 short universe_star_value(short star_class, unsigned long seed);
@@ -3364,7 +3364,7 @@ void univrtns_free_lines(char **lines);
 char **univrtns_wrap_text(char *text,int x,short y);
 #endif
 #ifndef NOPROTO_univrtns_station_type_text
-byte *univrtns_station_type_text(unsigned char type);
+char *univrtns_station_type_text(unsigned char type);
 #endif
 #ifndef NOPROTO_util_heap_check_stub
 void util_heap_check_stub(...);   /* empty: the debug menu calls it with an argument, the game without */

@@ -32,32 +32,28 @@ extern int g_mem_minimum;  /**< DOS 0x20fa54 */
 /** Maximum memory usage seen. [asm] (DOS 0x20fa58) */
 extern int g_mem_maximum;  /**< DOS 0x20fa58 */
 
-/** DPMI get-free-memory record, field 0: largest available block in bytes (record also passed in ES:EDI). [asm] (DOS 0x20fa1c) */
-extern int g_dpmi_largest_free_block;  /**< DOS 0x20fa1c */
+/** What DPMI function 0x500 tells about the free memory (0x30 bytes). */
+struct DpmiMemoryInfo {
+  int largest_free_block;
+  int max_unlocked_pages;
+  int max_locked_pages;
+  int linear_space_total;
+  int free_pages;
+  int physical_unused;
+  int physical_total;
+  int free_linear_pages;
+  int swap_pages;
+  int reserved_24[3];              /* the DPMI host leaves them alone */
+};
+extern DpmiMemoryInfo g_dpmi_memory;  /**< DOS 0x20fa1c */
 
-/** DPMI record: maximum unlocked page allocation. [asm] (DOS 0x20fa20) */
-extern int g_dpmi_max_unlocked_pages;  /**< DOS 0x20fa20 */
 
-/** DPMI record: pages that can be allocated and locked. [asm] (DOS 0x20fa24) */
-extern int g_dpmi_max_locked_pages;  /**< DOS 0x20fa24 */
 
-/** DPMI record: total linear address space (pages). [asm] (DOS 0x20fa28) */
-extern int g_dpmi_linear_space_total;  /**< DOS 0x20fa28 */
 
-/** DPMI record: number of free pages available. [asm] (DOS 0x20fa2c) */
-extern int g_dpmi_free_pages;  /**< DOS 0x20fa2c */
 
-/** DPMI record: physical pages not in use. [asm] (DOS 0x20fa30) */
-extern int g_dpmi_physical_unused;  /**< DOS 0x20fa30 */
 
-/** DPMI record: total physical pages managed by the host. [asm] (DOS 0x20fa34) */
-extern int g_dpmi_physical_total;  /**< DOS 0x20fa34 */
 
-/** DPMI record: free linear address space (pages). [asm] (DOS 0x20fa38) */
-extern int g_dpmi_free_linear_pages;  /**< DOS 0x20fa38 */
 
-/** DPMI record: size of the paging file partition (pages). [asm] (DOS 0x20fa3c) */
-extern int g_dpmi_swap_pages;  /**< DOS 0x20fa3c */
 
 extern "C" {
 void *crt_malloc(size_t bytes);
@@ -153,20 +149,20 @@ int dbgmenu_tools_memory_avail(void)
 
   regs.x.eax = 0x500;
   memset(&sregs, 0, sizeof(sregs));
-  sregs.es = FP_SEG((void __far *)&g_dpmi_largest_free_block);
-  regs.x.edi = FP_OFF(&g_dpmi_largest_free_block);
+  sregs.es = FP_SEG((void __far *)&g_dpmi_memory);
+  regs.x.edi = FP_OFF(&g_dpmi_memory);
   int386x(0x31, &regs, &regs, &sregs);
 #endif
-  mono_print("Largest available block (in bytes):     %lu\n", g_dpmi_largest_free_block);
-  mono_print("Maximum unlocked page allocation:       %lu\n", g_dpmi_max_unlocked_pages);
-  mono_print("Pages that can be allocated and locked: %lu\n", g_dpmi_max_locked_pages);
-  mono_print("Total linear address space:             %lu\n", g_dpmi_linear_space_total);
-  mono_print("Number of free pages available:         %lu\n", g_dpmi_free_pages);
-  mono_print("Number of physical pages not in use:    %lu\n", g_dpmi_physical_unused);
-  mono_print("Total physical pages managed by host:   %lu\n", g_dpmi_physical_total);
-  mono_print("Free linear address space (pages):      %lu\n", g_dpmi_free_linear_pages);
-  mono_print("Size of paging/file partition (pages):  %lu\n", g_dpmi_swap_pages);
-  return g_dpmi_max_unlocked_pages << 2;
+  mono_print("Largest available block (in bytes):     %lu\n", g_dpmi_memory.largest_free_block);
+  mono_print("Maximum unlocked page allocation:       %lu\n", g_dpmi_memory.max_unlocked_pages);
+  mono_print("Pages that can be allocated and locked: %lu\n", g_dpmi_memory.max_locked_pages);
+  mono_print("Total linear address space:             %lu\n", g_dpmi_memory.linear_space_total);
+  mono_print("Number of free pages available:         %lu\n", g_dpmi_memory.free_pages);
+  mono_print("Number of physical pages not in use:    %lu\n", g_dpmi_memory.physical_unused);
+  mono_print("Total physical pages managed by host:   %lu\n", g_dpmi_memory.physical_total);
+  mono_print("Free linear address space (pages):      %lu\n", g_dpmi_memory.free_linear_pages);
+  mono_print("Size of paging/file partition (pages):  %lu\n", g_dpmi_memory.swap_pages);
+  return g_dpmi_memory.max_unlocked_pages << 2;
 }
 
 /** @brief No-op heap debug hook in release builds.

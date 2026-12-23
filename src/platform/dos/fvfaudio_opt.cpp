@@ -181,7 +181,7 @@ extern uint g_sound_driver_bits;  /**< DOS 0x18eec8 */
 /** Sound driver handle for movies. [asm] (DOS 0x20ef34) */
 extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 
-/* ---- the rest of the game ---- */
+/* ---- globals ---- */
 #pragma aux fvf_queue_pcm "fvf_queue_pcm" parm caller [] modify exact [eax ecx edx];
 
 int   fvf_open_file(FvfMovie *movie, char *name);

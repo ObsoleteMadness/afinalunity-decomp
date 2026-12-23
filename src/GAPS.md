@@ -1,5 +1,19 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, eighth round: one prototype per function, codes.h split
+Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
+- **Prototypes:** every function has one prototype, in `include/<module>.h`. `protos_loose.h`, the 1228 `NOPROTO_` guards and 1186 prototypes inside
+  .cpp files are gone. Only prototypes with a different argument count stay in a .cpp file (a struct passed whole where the function takes three ints).
+- **What the callers' code says about a parameter:** a constant for an `int` parameter is `push 0x14`; for a `short`, `char` or enum parameter it is
+  `mov eax,0x14; push eax`, and a cast at the call does not change that. So the font, width and phrase arguments of `universe_describe_*` are `short`.
+- **Two calls keep a cast** because the original's callers saw another prototype than the definition: `MEM_FREE_NO_RESULT` (`include/util.h`) and
+  `weapons_beam_hit_roll` in `weapons_fire_beams`.
+- **Names:** `codes.h` keeps the screens, the hotspots and the difficulty; the other groups moved to the header of the module they describe.
+  `lib/win.cpp` includes `colors.h` and `cues.h` only for the register choice in `mono_debug_init`.
+- **`sounds_load_ambient_track` is game code** (`lib/sounds_opt.cpp`), although it lies in `lib/`; the figures have always counted it so.
+- **No class hierarchy with virtual functions in `object.cpp`:** the evidence is in `include/object.h`.
+- **Unknown fields:** 92 `reserved_NN` and 85 `unused_NN` are left. Their values in the game's files are noted where they say something.
+
 ## 2026-12-23, seventh round: structs, macros, literals
 - **`PanelRect`** (`include/panel.h`): the place, click area and size of every panel control are one struct of six ints. The 8 bytes after each rectangle
   were `reserved_NN`; the original's static tables show that they are its width and height [data: 0x166f04, 0x166934, 0x166b1c, 0x166664, 0x167604].
@@ -753,7 +767,7 @@ Progress later on 2026-12-14: 72.9% → 73.8% (73.4% after the inflate module al
   Source-shape details that mattered: UnZip's LSEEK as a block with its own locals; `char sig[5]`; the empty cases of the method switch
   as separate labels (they make the jump table); `ush` counts.
 - **Calls use the real names.** A function hand-written in trek/ (MERGED.tsv) is called by that name from the drafts (`fun_names` maps
-  the tree's `module_<hex>` placeholder; `protos_loose.h` gets its prototype).
+  the tree's `module_<hex>` placeholder; the module's header gets its prototype).
 - **Function list.** Gaps that start with Watcom's alignment filler (`8d 40 00`, `8b c0`) now start after it (0x15951 is 0x15954; four more).
 - **verify_trek.py** ignores up to 3 bytes of alignment filler after a function when the original has the same bytes there.
 - **Next module:** `newobj/loader.cpp` (10.5 KB at 0.38) is a readable rewrite rather than the original's code (it checks the record

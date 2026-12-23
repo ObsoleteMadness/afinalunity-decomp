@@ -166,7 +166,7 @@ uch  *hold;                 /**< DOS 0x189738 */
 
 extern char g_cd_path[];    /**< DOS 0x1895f0: the CD's data directory */
 
-/* ---- the rest of the game ---- */
+/* ---- globals ---- */
 
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen);
 int  process_cdir_file_hdr(cdir_file_hdr *crec);

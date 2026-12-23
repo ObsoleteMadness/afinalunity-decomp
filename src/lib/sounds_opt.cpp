@@ -138,7 +138,7 @@ extern byte  g_faded_palette[0x300];    /**< DOS 0x20f3e8 */
 extern int   g_display_busy;         /**< DOS 0x151358: nonzero while lowlevel.asm draws or writes the palette */
 extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
 
-/* ---- the rest of the game ---- */
+/* ---- globals ---- */
 class NewwinsWindow;
 void  sttng_fatal_error(int code, ...);
 

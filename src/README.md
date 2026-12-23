@@ -7,7 +7,7 @@ DOS interrupts / BIOS / VESA or Mac Toolbox code, and as calls into the platform
 - `trek/` holds the canonical module sources. The migrated drafts share those modules while their types, names,
   and behavior are reviewed. `MERGED.tsv` records source ownership at each DOS address.
 - `build_tree.py` skips every function listed in `trek/MERGED.tsv`. The optional `mac_va` column records a confirmed Mac counterpart and overrides automatic pairing.
-- Build with `-I trek/include -I src/include`; headers shared with the import (classes.h, globals.h, types.h) come from `src/include`.
+- Build with `-I trek/include -I src/include`; each module's prototypes, types and codes are in `include/<module>.h`. Only `platform.h` still comes from `src/include`: a copy in `trek/include` changes a register choice in `mono_debug_init`.
 
 ## Match target and measurement
 <!-- match-figures: written by tools/src/readme_match.py -->

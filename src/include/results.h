@@ -159,7 +159,7 @@ struct ScreenR : Result {
 
 struct PathStep {
     dword x, y;
-    word direction, unused_0a, region, scale;
+    word direction, unused_0a, region, scale;   /**< direction and unused_0a are 0xffff in every file [data] */
 };
 
 /** PATH (allocator tag `pathR`). Not derived from Result: its region lists start at +0x13, inside the common

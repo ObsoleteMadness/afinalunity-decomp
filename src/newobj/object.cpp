@@ -62,7 +62,7 @@ extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 /** Logs a fatal error and stops the game, as each of object.cpp's checks does. */
 #define object_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\object.cpp", line)
 
-/* ---- what this file needs from the rest of the engine ---- */
+/* ---- globals and types ---- */
 
 extern ListNode   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 

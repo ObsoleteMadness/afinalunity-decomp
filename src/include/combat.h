@@ -38,7 +38,7 @@ struct AnimTexture {   /* 0x20 bytes */
 struct EngineeringUnit {   /* 0x9c bytes */
     char name[0x20];
     int type;                      /**< +0x20 UnitType */
-    int reserved_24;
+    int reserved_24;               /**< -1 in every row of the unit table [data] */
     int zone;                      /**< +0x28 */
     int index;                     /**< +0x2c number within its type; also its palette slot */
     int power;                     /**< +0x30 the power it holds */
@@ -49,17 +49,17 @@ struct EngineeringUnit {   /* 0x9c bytes */
     int discharge_interval;        /**< +0x44 and down */
     int drain_tick;                /**< +0x48 */
     int drain_rate;                /**< +0x4c */
-    int reserved_50[2];
+    int reserved_50[2];            /**< 20 (10 for the warp core) and 50 in the unit table [data] */
     int next_tick;                 /**< +0x58 when its power changes next */
     int repair_tick;               /**< +0x5c */
     int damage;                    /**< +0x60 */
     int damage_shown;              /**< +0x64 what the damage gauge has reached */
-    int unused_68;                 /**< +0x68 only saved and loaded */
+    int unused_68;                 /**< +0x68 only saved and loaded; 1 in the unit table */
     int minimum_damage;            /**< +0x6c */
     int damage_capacity;           /**< +0x70 */
-    int reserved_74;
+    int reserved_74;               /**< -1 in the unit table [data] */
     int stability;                 /**< +0x78 */
-    int reserved_7c[2];
+    int reserved_7c[2];            /**< in the unit table the second is 60% of the first [data] */
     int weight;                    /**< +0x84 its share of the ship's condition and of the damage a hit does */
     Gauge *power_gauge;      /**< +0x88 */
     Gauge *damage_gauge;     /**< +0x8c */

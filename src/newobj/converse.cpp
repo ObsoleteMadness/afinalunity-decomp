@@ -43,7 +43,7 @@
 #define REPLAY_END_BYTES 2
 #define MOST_REPLAYS 9                  /**< older conversations are dropped */
 
-/* ---- what this file needs from the rest of the engine ---- */
+/* ---- globals and types ---- */
 class SCRIPT;
 class NewwinsWindow;
 class Sprite;
@@ -147,13 +147,13 @@ struct ResponseRecord {
     short id;                    /**< +0x000 */
     char text[0xff];             /**< +0x002 */
     signed char state;           /**< +0x101 initial state */
-    byte reserved_102[4];
-    short unused_106;             /**< +0x106 */
+    byte reserved_102[4];        /**< in the files it looks like an old pointer of the editor [data] */
+    short unused_106;             /**< +0x106 0 or -1 in the files; copied, never tested */
     short next_situation;        /**< +0x108 */
-    byte reserved_10a[0x14];
+    byte reserved_10a[0x14];     /**< old editor pointers [data] */
     int responder;               /**< +0x11e */
-    short unused_122;             /**< +0x122 */
-    byte reserved_124[8];
+    short unused_122;             /**< +0x122 -1 or 0 in the files; copied, never tested */
+    byte reserved_124[8];        /**< old editor pointers [data] */
     ConvVoice voice;             /**< +0x12c */
 };
 

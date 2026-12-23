@@ -221,7 +221,7 @@ void reactor_warning(int side, int countdown, unsigned int stage)
       sound_cue_play(CUE_FUSION_50, 1);
     else
       sound_cue_play(CUE_WARP_CORE_50, 1);
-  } else if (countdown < 0x17 && countdown > 0x1b) {
+  } else if (countdown < 0x17 && countdown > 0x1b) {   /* never true: a bug of the original, so the 25% warnings are never heard */
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_25, 1);

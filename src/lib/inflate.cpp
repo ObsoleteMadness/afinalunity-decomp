@@ -41,7 +41,7 @@ struct huft {
 };
 #pragma pack()
 
-/* ---- what this file needs from the rest of the game (UnZip's globals live in lib\dounzip.cpp) ---- */
+/* ---- UnZip's globals, which live in lib\dounzip.cpp ---- */
 extern uch     *slide;      /**< DOS 0x1896cc: the 32K output window */
 extern uch     *inptr;      /**< DOS 0x1896d0: next input byte */
 extern int      incnt;      /**< DOS 0x1896d4: bytes left in the input buffer */

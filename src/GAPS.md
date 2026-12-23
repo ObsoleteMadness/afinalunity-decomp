@@ -172,6 +172,14 @@ What the original's source looked like, seen from these:
     compiled C (Mac 0x18281c, 0x182b24: same state structure, same loops for 16 and 8 bits, same signed halving), so its source was shared C.
     They stay assembly on DOS for the bytes; SDL has them in C.
   - Hidden in the data: `cd_first_drive`, `cd_driver_request` (MSCDEX, not called).
+  - **What has a C version on the Mac** [dec]: one run of cpputils.cpp, Mac 0x181cc8-0x183cfc, compiled C with the same arguments in the same order:
+    `image_unpack` and `screen_draw_packed` with their fixed and plain variants, both ADPCM decoders, `screen_draw_hline`, `_vline`, `_line`,
+    `_image`, `_image_clipped`, `_scaled`, `_transparent`, `screen_put_pixel`, `blit_set_transparent_color`. (Names in tools/mac/labels.txt.) The
+    unpackers fit best: on DOS too they are three routines with complete C-like entries, of which two are never entered at the top. The line
+    and scaling algorithms are written differently, so those are two implementations of one interface, not one source compiled twice.
+    Which came first, the C or the assembly, the binaries do not tell; on DOS these are assembly (register arguments, shared frames, carry results).
+  - No sign of C: VESA, cursor, mouse, timer, DPMI, keyboard and critical error handlers (interrupts, ports), the doubling of movie pixels. The text
+    routines were not looked for on the Mac.
 - **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
   compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
   original's code in every function that has the pattern and spoils none.

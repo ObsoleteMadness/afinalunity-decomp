@@ -206,8 +206,8 @@ void cpputils_wait_ticks(int ticks)
  *  @note [asm] DOS VA 0x14a94, 83 bytes. */
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour)
 {
-  char *row = *(char **)&g_frame_buffer + top * g_screen_width + left;
-  char *last = *(char **)&g_frame_buffer + bottom * g_screen_width + left;
+  char *row = (char *)g_frame_buffer + top * g_screen_width + left;
+  char *last = (char *)g_frame_buffer + bottom * g_screen_width + left;
   int width = right - left + 1;
 
   while (row <= last) {

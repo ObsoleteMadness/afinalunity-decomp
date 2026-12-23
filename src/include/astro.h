@@ -71,6 +71,7 @@ struct AstroPlanet {
     char **text;                   /**< +0x18 its description lines (universe_describe_planet) */
     char *name;                    /**< +0x1c */
     union {
+        short packed;
         byte flags;                /**< +0x20 1 has a ring, 0x10 inhabited (system-view filter bit 1) */
         struct {
             unsigned char bit_01 : 1;      /**< 1: cleared when universe_planet_init finishes */
@@ -80,7 +81,6 @@ struct AstroPlanet {
             unsigned char inhabited : 1;   /**< 0x10 */
         } bits;
     };
-    byte reserved_21;
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
     signed char size;              /**< +0x24 index into g_planet_sizes */
     byte reserved_25[3];
@@ -147,10 +147,10 @@ struct AstroSystem {
     char **text;                   /**< +0x18 its description lines (universe_system_text) */
     char *name;                    /**< +0x1c (astro_ship_text) */
     union {
-        byte flags;                /**< +0x20 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
+        byte flags;                /**< +0x20 1 white dwarf, 2 binary, 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
         struct {
-            unsigned char bit_01 : 1;
-            unsigned char bit_02 : 1;
+            unsigned char white_dwarf : 1; /**< 1 */
+            unsigned char binary : 1;      /**< 2: it has a companion star */
             unsigned char has_station : 1; /**< 4 (universe_load) */
             unsigned char starbase : 1;    /**< 8: its station is a starbase (kind 0x83) */
             unsigned char bit_10 : 1;      /**< 0x10: big hot stars here get planet classes 12/13 */

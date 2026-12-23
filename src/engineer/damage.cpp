@@ -16,7 +16,7 @@
 extern int g_scanner_channel;  /**< DOS 0x162a24 */
 
 /** Double divisor applied to shield_power when computing the shield hold time. [inf] (DOS 0xf7e27) */
-extern byte g_shield_power_divisor;  /**< DOS 0xf7e27 */
+extern double g_shield_power_divisor;  /**< DOS 0xf7e27 */
 
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
 extern int g_frame_ticks;  /**< DOS 0x210e10 */
@@ -109,7 +109,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
         sound_cue_play(0x7e, 1);
       if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
         crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
-                     state.shield->power / *(double *)&g_shield_power_divisor);
+                     state.shield->power / g_shield_power_divisor);
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(3);
       }

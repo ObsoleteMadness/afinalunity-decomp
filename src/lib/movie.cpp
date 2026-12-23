@@ -245,7 +245,7 @@ void movie_mark_seen(char *filename)
 extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Set once the teaser has been offered/shown. [inf] (DOS 0x18a5fc) */
 extern signed char g_teaser_prompted;  /**< DOS 0x18a5fc */
-#define g_clock            (*(int *)&g_game_clock)
+#define g_clock            (int)g_game_clock
 
 class MoviePromptWindow {
 public:

@@ -29,7 +29,7 @@ enum HotspotCode {
 /** g_difficulty. */
 enum Difficulty { DIFFICULTY_EASY = 0, DIFFICULTY_NORMAL = 1, DIFFICULTY_HARD = 2 };
 
-/** The kind of a hail (COMMUNICATE result, g_hail_type). */
+/** The kind of a hail (COMMUNICATE result, g_pending_hail.type). */
 enum HailType {
     HAIL_FROM_SHIP = 0,            /**< "Captain, we are being hailed." */
     HAIL_SUBSPACE = 1,             /**< "...something on a subspace frequency." */

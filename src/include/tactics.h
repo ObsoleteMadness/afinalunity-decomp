@@ -42,7 +42,7 @@ extern TacticWhenHandler tactic_when_handlers[51];  /**< DOS 0x1662bc: by WHEN c
 extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO code */
 
 /** The current event queue of a tactic script: queue index at +0x54, queue heads from +0x2c. */
-#define TACTIC_QUEUE(script) (*(void **)&(script)->queues[(script)->queue])
+#define TACTIC_QUEUE(script) ((script)->queues[(script)->queue])
 
 /** The instruction after insn: its header is 0xc bytes, its operands insn[+8] bytes. */
 #define TACTIC_NEXT(insn) ((insn) + ((TacticInstruction *)(insn))->size + sizeof(TacticInstruction))

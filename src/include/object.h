@@ -50,7 +50,7 @@ struct Point16;
 struct Object {
     int   id;                 /**< +0x00 signed: compared with `jl` against 0x10 in object_record_diffs [asm] */
     ObjectFlags flags;        /**< +0x04 */
-    signed char state;        /**< +0x08 order number of a result, when this record is a result entry; for an object, its phaser state (1 hit, 2 stunned, 3 dead) [asm] 0xab389 */
+    signed char state;        /**< +0x08 order number of a result, when this record is a result entry; for an object, its phaser state (1 hit, 2 stunned, 3 dead); for a ship in a battle, 1 + its alert level; [asm] 0xab389 */
     byte  _pad09;
     short layer;               /**< +0x0a */
     short anim;               /**< +0x0c */
@@ -60,7 +60,10 @@ struct Object {
     int   unused_28, unused_2c;         /**< +0x28 */
     signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
     signed char exitCursor;         /**< +0x31 exit cursor number [inf] 0x37b64 */
-    signed char exitFlags;         /**< +0x32 >0: an exit; bit 0: walkable [inf] 0x37b64 */
+    union {
+        signed char exitFlags;     /**< +0x32 >0: an exit */
+        struct { unsigned char walkable : 1; } exit_bits;   /**< the WALK verb can use it [inf] 0x37b64 */
+    };
     byte _pad33;
     int   voiceId, voiceGroup;         /**< +0x34 */
     short voiceSubgroup, width, height, _pad42;       /**< +0x3c */

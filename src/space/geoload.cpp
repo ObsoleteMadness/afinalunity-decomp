@@ -1076,10 +1076,9 @@ void geoload_load_combat_screen(int room_id)
             else {
               entity->talk = 0;
             }
-            // The screen marker stores shield level and cloak timing in its packed state.
-            if ((*(int *)&marker->flags.fields.high >> 24) > 0 &&
-                (*(int *)&marker->flags.fields.high >> 24) < 6) {
-              entity->alert_level = (*(int *)&marker->flags.fields.high >> 24) - 1;
+            if (marker->state > 0 &&
+                marker->state < 6) {
+              entity->alert_level = marker->state - 1;
               if (slot == 0) {
                 fx_set_alert_level(entity->alert_level);
               }

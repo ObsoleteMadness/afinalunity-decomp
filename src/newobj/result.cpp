@@ -13,6 +13,7 @@
 #include "newwins.h"
 #include "diff.h"
 #include "energize.h"
+#include "hail.h"
 #include "lists.h"
 #include "object.h"
 #include "results.h"
@@ -56,10 +57,6 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
 extern char g_movies_enabled;    /**< DOS 0x18955b */
 extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
 extern Computer *g_computer_screen;         /**< DOS 0x2107d8 */
-extern int g_hail_target_id; /**< DOS 0x21157c */
-extern short g_hail_conversation;   /**< DOS 0x211580 */
-extern short g_hail_situation;   /**< DOS 0x211582 */
-extern signed char g_hail_type;  /**< DOS 0x211584 */
 extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */
 
 /** Logs a result's name and order, as each handler does first. */
@@ -758,8 +755,7 @@ int result_screen(CTX *ctx, ScreenR *result)
             }
         }
         if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
-            /* The original tests the bit through a dword (`test byte`), as result_alter tests its flags. */
-            if (result->new_entrance != -1 && (*(int *)&result->new_entrance & 0x40)) {
+            if (result->new_entrance != -1 && result->entrance_bits.gather_first) {
                 Object *lead;
                 ListNode *node;
                 Object *member;
@@ -1028,10 +1024,10 @@ int result_communicate(CTX *ctx, CommR *result)
 
     RESULT_TRACE("Comm", result);
     if (result->hail_type == -1 || result->hail_type == 7 || result->hail_type == 8) {
-        g_hail_conversation = result->conversation_id;
-        g_hail_situation = result->situation_id;
-        g_hail_type = result->hail_type;
-        g_hail_target_id = result->target;
+        g_pending_hail.conversation = result->conversation_id;
+        g_pending_hail.situation = result->situation_id;
+        g_pending_hail.type = result->hail_type;
+        g_pending_hail.object_id = result->target;
     } else {
         Object *target;
 
@@ -1047,15 +1043,15 @@ int result_communicate(CTX *ctx, CommR *result)
                 short conversation;
 
                 talk_parse_reference(target->talk, &conversation, &situation);
-                g_hail_conversation = conversation;
-                g_hail_situation = situation;
-                g_hail_target_id = target->id;
+                g_pending_hail.conversation = conversation;
+                g_pending_hail.situation = situation;
+                g_pending_hail.object_id = target->id;
             } else {
-                g_hail_conversation = result->conversation_id;
-                g_hail_situation = result->situation_id;
-                g_hail_target_id = -1;
+                g_pending_hail.conversation = result->conversation_id;
+                g_pending_hail.situation = result->situation_id;
+                g_pending_hail.object_id = -1;
             }
-            g_hail_type = result->hail_type;
+            g_pending_hail.type = result->hail_type;
         }
     }
     unused = speeches_announce_hail();

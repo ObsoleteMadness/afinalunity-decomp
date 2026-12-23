@@ -40,7 +40,7 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
-extern int g_frame_seconds;  /**< DOS 0x210e00 */
+extern float g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
 extern int g_torpedo_count;  /**< DOS 0x210e90 */
@@ -70,13 +70,13 @@ extern byte g_weapons_speed_limit_fore_neg;  /**< DOS 0xfbcbd */
 extern byte g_weapons_speed_limit_fore_pos;  /**< DOS 0xfbcc8 */
 
 /** Double distance beyond which weapon audio is silent. [inf] (DOS 0xfbcd4) */
-extern byte g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
+extern double g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
 
 /** Double range used to scale the weapon audio level by distance. [inf] (DOS 0xfbcdc) */
-extern byte g_weapons_audio_range;  /**< DOS 0xfbcdc */
+extern double g_weapons_audio_range;  /**< DOS 0xfbcdc */
 
 /** Float multiplier of the target's radius for the range test in weapons_torpedoes_update. [inf] (DOS 0xfbce4) */
-extern byte g_weapons_range_scale;  /**< DOS 0xfbce4 */
+extern float g_weapons_range_scale;  /**< DOS 0xfbce4 */
 
 /** Float minimum distance for auto-defense fire. [inf] (DOS 0xfbd0e) */
 extern byte g_autodefense_min_distance;  /**< DOS 0xfbd0e */
@@ -466,9 +466,7 @@ enum FiringShipFlag {
   SHIP_ATTACKED = 1, SHIP_UNDER_FIRE = 2, SHIP_ATTACKING = 4, SHIP_WEAPONS_WORK = 0x400,
   SHIP_ATTACK_PENDING = 0x8000000, SHIP_TORPEDO_REFUSED = 0x10000000
 };
-struct PlayerLauncher { int selected; int loaded; byte reserved_08[0x24]; EngineeringUnit *unit; };
 
-#define SPACE_LAUNCHERS (*(PlayerLauncher **)((*(int *)&g_space_env) + 0x88))
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
 #define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
@@ -483,7 +481,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
   int yaw_step;
   int launcher;
   SHIPUNIT *power;
-  PlayerLauncher *loaded;
+  Gauge *loaded;
   uint shot;
   uint slot;
   TorpedoFlight *torpedo;
@@ -514,9 +512,9 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         }
         launcher = weapons_torpedo_launcher_for(ship,ship->target);
         if (ship->ship_class == SHIP_ENTERPRISE) {
-          loaded = &SPACE_LAUNCHERS[launcher];
-          shots = loaded->selected < loaded->loaded ? loaded->selected : loaded->loaded;
-          loaded->selected -= shots;
+          loaded = &g_space_env->gauges[launcher];
+          shots = loaded->marker < loaded->value ? loaded->marker : loaded->value;
+          loaded->marker -= shots;
           loaded->unit->power -= shots;
         }
         else {
@@ -539,7 +537,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         }
         if (shots <= 0) {
           if (ship->ship_class == SHIP_ENTERPRISE) {
-            if (SPACE_LAUNCHERS[6].selected == 0 && SPACE_LAUNCHERS[7].selected == 0) {
+            if (g_space_env->gauges[6].marker == 0 && g_space_env->gauges[7].marker == 0) {
               if (!g_space_env->delegate_on) {
                 sound_cue_play(0x20,0);
               }
@@ -673,11 +671,11 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               volume = g_sound_volume;
               camera_get_position(listener);
               distance = vec_distance(ship->position,listener);
-              if (distance > *(double *)&g_weapons_audio_max_distance) {
+              if (distance > g_weapons_audio_max_distance) {
                 volume = 0.0;
               }
               else {
-                volume = ((*(double *)&g_weapons_audio_range - distance) / *(double *)&g_weapons_audio_range) * g_sound_volume;
+                volume = ((g_weapons_audio_range - distance) / g_weapons_audio_range) * g_sound_volume;
               }
               units_control_audio((char *)ship->torpedo_sound,1,8,0,(int)volume);
             }
@@ -717,7 +715,7 @@ void weapons_torpedoes_update(void)
         offset[0] = torpedo->position[0];
         offset[1] = torpedo->position[1];
         offset[2] = torpedo->position[2];
-        step = torpedo->launch_offset * *(float *)&g_frame_seconds;
+        step = torpedo->launch_offset * g_frame_seconds;
         vec_from_angles(offset, step, torpedo->yaw, torpedo->pitch);
         torpedo->position[0] += offset[0];
         {
@@ -811,7 +809,7 @@ void weapons_torpedoes_update(void)
                     torpedo->pitch += weapons_turn_step(turn_pitch);
                   }
                 }
-                if (range > torpedo->target_ship->radius * *(float *)&g_weapons_range_scale) {
+                if (range > torpedo->target_ship->radius * g_weapons_range_scale) {
                   if (g_weapons_armed && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
                     if (g_weapons_armed) {
                       found = weapons_torpedo_find_target(torpedo);
@@ -1185,7 +1183,7 @@ void weapons_fire_phasers(CombatShip *ship)
       ship->target->flags |= 1;
     }
     else {
-      *(byte *)&ship->target->flags &= 0xfd;
+      ship->target->flags &= 0xfffffffd;
     }
     if (by_player != 0) {
       sound_cue_play(0x1e,0);

@@ -51,8 +51,6 @@ extern byte g_space_redraw;  /**< DOS 0x210e04 */
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
 extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
 extern byte g_weapons_armed;  /**< DOS 0x210d60 */
@@ -61,7 +59,7 @@ extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern byte g_space_flags;  /**< DOS 0x210df4 */
+extern int g_space_flags;  /**< DOS 0x210df4 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
@@ -106,7 +104,7 @@ extern dword g_game_clock;  /**< DOS 0x159554 */
 extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Float distance above which anim_sudden_impact takes the far branch. [inf] (DOS 0xf8ff4) */
-extern byte g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
+extern float g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
 void anim_fire_phasers(void);
 void anim_fire_torpedo(void);
 void anim_next_camera(void);
@@ -251,7 +249,7 @@ void anim_sudden_impact(CombatShip *ship)
   ship->waypoint[1] = ship->target->position[1];
   ship->waypoint[2] = ship->target->position[2];
   ship->has_waypoint = 1;
-  if (dist > (*(float *)&g_anim_distance_threshold)) {
+  if (dist > g_anim_distance_threshold) {
     ship->desired_speed = 500.0f;
     weapons_fire_torpedo((int)ship, 1, 0);
   } else {
@@ -328,10 +326,10 @@ void anim_tactical_ai_enable(void)
         }
       }
     }
-    if ((*(int *)&g_space_flags & 4) != 0) {
+    if ((g_space_flags & 4) != 0) {
       space_panels_hide();
     }
-    if ((*(int *)&g_space_flags & 1) != 0) {
+    if ((g_space_flags & 1) != 0) {
       mech_panels_hide();
     }
     if (g_ai_active != 0) {
@@ -346,10 +344,10 @@ void anim_tactical_ai_enable(void)
 void anim_tactical_ai_disable(void)
 {
   if (!g_space_resume_requested) {
-    if ((*(int *)&g_space_flags & 4) != 0) {
+    if ((g_space_flags & 4) != 0) {
       space_panels_show();
     }
-    if ((*(int *)&g_space_flags & 1) != 0) {
+    if ((g_space_flags & 1) != 0) {
       mech_panels_show();
     }
     if (g_ai_active != 0) {
@@ -1040,11 +1038,11 @@ void anim_hail_target(void)
       (((g_combat_state->target->flags & 0x80) != 0) ? 1 : 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
-    if (g_hail_conversation.hail_type != -1) {
-      if (g_hail_conversation.hail_type == HAIL_ON_VIEWSCREEN ||
-          g_hail_conversation.hail_type == HAIL_BRIDGE_LINE ||
-          g_hail_conversation.hail_type == HAIL_NOTHING) {
-        g_hail_conversation.hail_type = HAIL_ON_VIEWSCREEN;
+    if (g_pending_hail.type != -1) {
+      if (g_pending_hail.type == HAIL_ON_VIEWSCREEN ||
+          g_pending_hail.type == HAIL_BRIDGE_LINE ||
+          g_pending_hail.type == HAIL_NOTHING) {
+        g_pending_hail.type = HAIL_ON_VIEWSCREEN;
         mono_print("Hail type had been previously set\n");
         hailed = ai_handle_pending_screen();
       }

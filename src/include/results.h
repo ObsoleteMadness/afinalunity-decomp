@@ -128,7 +128,10 @@ struct CommandR : Result {
 struct ScreenR : Result {
     short new_world;             /**< +0x14 -1 = unchanged */
     signed char new_screen;      /**< +0x16 -1 = unchanged; -2 also skips awayteam_set_combadge_state(0, 1) */
-    signed char new_entrance;    /**< +0x17 bit 0x40: the away team gathers at the lead first */
+    union {
+        signed char new_entrance;  /**< +0x17 -1 for none */
+        struct { unsigned char place : 6, gather_first : 1; } entrance_bits;   /**< gather_first: the away team gathers at the lead first */
+    };
     signed char advice_screen;   /**< +0x18 the screen whose startup advice changes, -1 = a temporary change */
     byte _pad19;
     short new_advice_id;         /**< +0x1a */

@@ -69,7 +69,7 @@ extern AudioCueDef g_unit_cues[];  /**< DOS 0x164c4c */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 #define COMBAT_IS_PAUSED() \
-  (((*(unsigned *)(*(int *)&g_combat_state->player + 0x28) & 0x80) != 0) ? 1 : 0)
+  (((g_combat_state->player->flags & 0x80) != 0) ? 1 : 0)
 
 
 void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags);

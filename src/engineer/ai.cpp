@@ -17,15 +17,12 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "results.h"
-extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
-extern byte g_hail_type;
-
+extern EngEnv *g_engineering_env;  
 #ifndef INT
 /** A global read as a signed number. */
 #endif
 #pragma pack(1)
 /** The hail state as a signed number, -1 = none. */
-#define HAIL_STATE (*(signed char *)&g_hail_type)
 #pragma pack()
 
 
@@ -47,8 +44,6 @@ extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
 extern int g_space_target_id;  /**< DOS 0x166430 */
@@ -104,11 +99,7 @@ extern byte g_ai_computer_warp_units;  /**< DOS 0x1657ac */
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
 extern byte g_ai_auxiliary_units;  /**< DOS 0x16575c */
 
-/** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
-extern byte g_hail_type;  /**< DOS 0x211584 */
 
-/** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
-extern int g_hail_target_id;  /**< DOS 0x21157c */
 void ai_clear_hail(void);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void ai_restore_combat_screen(void);
@@ -760,10 +751,10 @@ void ai_ship_reports(CombatShip *ship)
 void ai_clear_hail(void)
 
 {
-  g_hail_conversation.conv_id = -1;
-  g_hail_type = 0xff;
-  g_hail_target_id = 0xffffffff;
-  g_hail_conversation.conv_arg = -1;
+  g_pending_hail.conversation = -1;
+  g_pending_hail.type = -1;
+  g_pending_hail.object_id = 0xffffffff;
+  g_pending_hail.situation = -1;
   g_viewscr_trigger_arg = 0xffffffff;
   return;
 }
@@ -781,11 +772,11 @@ byte ai_handle_pending_screen(void)
     g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
     g_reactor_warning_active = 1;
   }
-  if (HAIL_STATE != -1) switch (g_hail_type) {
+  if (g_pending_hail.type != -1) switch (g_pending_hail.type) {
   case HAIL_ON_VIEWSCREEN:
     if ((g_combat_state->player->flags & 0x80) ? 1 : 0) break;
     do {
-      bridge_viewscreen_session(1,g_hail_target_id);
+      bridge_viewscreen_session(1,g_pending_hail.object_id);
       if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
@@ -793,17 +784,17 @@ byte ai_handle_pending_screen(void)
         g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
-    } while (HAIL_STATE == HAIL_ON_VIEWSCREEN && g_reactor_warning_active == 0);
+    } while (g_pending_hail.type == HAIL_ON_VIEWSCREEN && g_reactor_warning_active == 0);
     ai_restore_combat_screen();
     changed = 1;
-    if (HAIL_STATE != HAIL_END_COMBAT) break;
+    if (g_pending_hail.type != HAIL_END_COMBAT) break;
   case HAIL_END_COMBAT:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    g_hail_conversation.conv_id = -1;
-    g_hail_type = -1;
-    g_hail_conversation.conv_arg = -1;
-    g_hail_target_id = -1;
+    g_pending_hail.conversation = -1;
+    g_pending_hail.type = -1;
+    g_pending_hail.situation = -1;
+    g_pending_hail.object_id = -1;
     g_reactor_warning_active = 1;
     g_space_mode = 0;
     sounds_fade(2,2);
@@ -820,7 +811,7 @@ byte ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    g_viewscr_trigger_arg = g_hail_conversation.conv_id;
+    g_viewscr_trigger_arg = g_pending_hail.conversation;
     ai_clear_hail();
     break;
   case HAIL_AI_OFF:
@@ -876,7 +867,7 @@ void ai_run_damaged_script(CTX *event)
 {
   if (event->my->phaser->entries[0] != 0) if (((event->my->flags.packed & 0x80) ? 1 : 0) == 0) {
     result_run_entries(event,event->my->phaser->entries[0]);
-    *(byte *)&event->my->flags |= 0x80;
+    event->my->flags.packed |= 0x80;
     event->my->phaser->stunned = 1;
     ai_handle_pending_screen();
   }

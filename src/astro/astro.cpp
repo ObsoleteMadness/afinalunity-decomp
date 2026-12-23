@@ -263,8 +263,6 @@ extern int g_sound_select;  /**< DOS 0x210930 */
 extern int g_sound_button;  /**< DOS 0x21092c */
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
-/** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
-extern int g_hail_target_id;  /**< DOS 0x21157c */
 /** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
 extern int g_course_warp;  /**< DOS 0x210354 */
 /** Sample "beep1.mac". [dec] (DOS 0x21093c) */
@@ -296,7 +294,7 @@ extern NewwinsButton *g_astro_sector_view_button;  /**< DOS 0x2106c0 */
 /** Astro screen button D. [inf] (DOS 0x2106c4) */
 extern NewwinsButton *g_astro_system_view_button;  /**< DOS 0x2106c4 */
 /** Non-zero while the ship is moving; cleared when it stops. [inf] (DOS 0x21025a) */
-extern byte g_astro_moving;  /**< DOS 0x21025a */
+extern signed char g_astro_moving;  /**< DOS 0x21025a */
 /** Idle tick enabled flag. [inf] (DOS 0x210230) */
 extern int g_astro_idle_enabled;  /**< DOS 0x210230 */
 /** Idle tick counter. [inf] (DOS 0x21022c) */
@@ -322,11 +320,11 @@ extern NewwinsButton *g_astro_speed_button;  /**< DOS 0x2106b0 */
 /** Astro UI sound sample C (engage). [inf] (DOS 0x210690) */
 extern int g_astro_refusal_sound;  /**< DOS 0x210690 */
 /** Destination flags (top bit masked). [inf] (DOS 0x210284) */
-extern int g_astro_dest_flags;  /**< DOS 0x210284 */
+extern float g_astro_dest_flags;  /**< DOS 0x210284 */
 /** Non-zero when a destination is set. [inf] (DOS 0x210280) */
 extern int g_astro_dest_valid;  /**< DOS 0x210280 */
 /** Double minimum distance for a course. [inf] (DOS 0xf4c3b) */
-extern byte g_astro_min_distance;  /**< DOS 0xf4c3b */
+extern double g_astro_min_distance;  /**< DOS 0xf4c3b */
 /** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
 extern byte g_ending_requested;  /**< DOS 0x21066c */
 /** Ambient track name loaded by the astro screen. [inf] (DOS 0xf4c43) */
@@ -344,17 +342,17 @@ extern int g_astro_sel_y;  /**< DOS 0x2102b4 */
 /** Selected position X. [inf] (DOS 0x2102b8) */
 extern int g_astro_sel_x;  /**< DOS 0x2102b8 */
 /** Double returned by astro_get_zero_constant. [inf] (DOS 0x210288) */
-extern byte g_astro_time_scale;  /**< DOS 0x210288 */
+extern double g_astro_time_scale;  /**< DOS 0x210288 */
 /** AstroPoint template for the cursor cube. [inf] (DOS 0x15a0fc) */
-extern int g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
+extern AstroPoint g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
 /** AstroPoint template for the distance line. [inf] (DOS 0x15a108) */
-extern int g_astro_distance_line_points;  /**< DOS 0x15a108 */
+extern AstroPoint g_astro_distance_line_points;  /**< DOS 0x15a108 */
 /** Grid colour record passed to astgrid_drawgrids_screen_points. [inf] (DOS 0x159ec0) */
 extern byte g_astro_grid_colors;  /**< DOS 0x159ec0 */
 /** AstroPoint template for the course line. [inf] (DOS 0x15a114) */
-extern int g_astro_course_line_points;  /**< DOS 0x15a114 */
+extern AstroPoint g_astro_course_line_points;  /**< DOS 0x15a114 */
 /** AstroPoint template for the space map. [inf] (DOS 0x15a120) */
-extern int g_astro_space_map_points;  /**< DOS 0x15a120 */
+extern AstroPoint g_astro_space_map_points;  /**< DOS 0x15a120 */
 /** Sector coordinate A in the status text. [inf] (DOS 0x210298) */
 extern int g_astro_space_cursor_x;  /**< DOS 0x210298 */
 /** Sector coordinate B. [inf] (DOS 0x21029c) */
@@ -913,7 +911,7 @@ int astro_idle_tick(void)
     object_move_in_galaxy();
     awayteam_pump(1);
     g_astro_idle_counter++;
-    if ((g_astro_idle_counter % 0x10 == 0) || ((*(int *)((char *)&g_hail_target_id + 2)) >> 0x10 != -1)) {
+    if ((g_astro_idle_counter % 0x10 == 0) || g_pending_hail.conversation != -1) {
       viewscr_refresh();
       trigger_tick(0);
       if (g_astro_idle_arg) {
@@ -1423,7 +1421,6 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
   }
 }
 
-#define g_ast_stat (*(int **)&g_ast_stat)
 /** @brief Sets course for the place selected on the astrogation screen (g_selected): works out its name (g_course_name),
  *  the system-level position (route.a) and the position inside the system (route.b), builds the course record
  *  (AstroCourse, when under way or for a body) and shows the place's description; then fills the journey in
@@ -1666,7 +1663,6 @@ void astro_plot_course(signed char under_way)
     screen_restore_text_state();
   }
 }
-#undef g_ast_stat
 
 /** @brief Switch callback: event value 0 stops the ship animation (impulse), anything else starts it (warp); updates distance and travel time.
  *  @note DOS VA 0x45952, 209 bytes. */
@@ -1977,7 +1973,6 @@ bool astro_can_engage(void)
   }
 }
 
-#define g_ast_stat (*(int **)&g_ast_stat)
 /** @brief "Engage": sets off for the destination.  Saves the current position as the origin, records the
  *  start time and speed, works out the distance and the trip's duration in days, and starts moving.
  *  @param under_way nonzero when the ship is already moving: then astro_plot_course changes course instead.
@@ -2038,14 +2033,13 @@ bool astro_engage(signed char under_way)
   }
   return true;
 }
-#undef g_ast_stat
 
 /** @brief Button callback of ENGAGE: starts the journey, or stops it when the ship is moving. */
 int astro_engage_pressed(NewwinsButton *button,int item,int event)
 {
   float distance;
 
-  if ((*(float *)&g_astro_dest_flags) != 0.0f || g_astro_dest_valid != 0) {
+  if ((g_astro_dest_flags) != 0.0f || g_astro_dest_valid != 0) {
     sound_play((DosSample *)g_astro_button_sound,sound_get_volume());
   }
   else {
@@ -2070,11 +2064,11 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
   }
   astro_plot_course(1);
   distance = sqrt((g_ast_stat->current_space.x - g_ast_stat->destination_space.x) * (g_ast_stat->current_space.x - g_ast_stat->destination_space.x) + (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) * (g_ast_stat->current_space.y - g_ast_stat->destination_space.y) + (g_ast_stat->current_space.z - g_ast_stat->destination_space.z) * (g_ast_stat->current_space.z - g_ast_stat->destination_space.z));
-  if (distance > *(double *)&g_astro_min_distance) {
+  if (distance > g_astro_min_distance) {
     g_viewscr_trigger_arg = 0xffffffff;
   }
   voice_play(g_voice_engaging,1);
-  if (*(signed char *)&g_astro_moving == 0) {
+  if (g_astro_moving == 0) {
     int clock;
 
     sounds_fade(2,3);
@@ -2216,13 +2210,13 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   screen_draw_text(0x210,0x109,g_text_nonaligned);
   screen_draw_text(0x210,0x134,g_text_inhabited);
   screen_draw_text(0x210,0x14c,g_text_starbases);
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 2) {
+  if ((int)g_astro_screen.show_features & 2) {
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
   }
   else {
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0xac);
   }
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 1) {
+  if ((int)g_astro_screen.show_features & 1) {
     cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
   }
   else {
@@ -2230,21 +2224,21 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   }
   for (feature = 0; feature < 5; feature++) {
     y = feature * 0x18 + 0xa9;
-    if ((*(int *)((char *)&g_astro_screen.show_systems - 2) >> 16) & 1 << feature) {
+    if ((int)g_astro_screen.show_systems & 1 << feature) {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
     }
     else {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0xac);
     }
   }
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 4) {
+  if ((int)g_astro_screen.show_features & 4) {
     cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0x90);
   }
   else {
     cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
   }
   {
-    if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 8) {
+    if ((int)g_astro_screen.show_features & 8) {
       cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
     }
     else {
@@ -3124,7 +3118,7 @@ void astro_update_distance(void)
 double astro_get_zero_constant(void)
 
 {
-  return *(double *)&g_astro_time_scale;
+  return g_astro_time_scale;
 }
 
 /** @brief Recomputes the travel time to the selection at the current speed (warp or impulse): its parts
@@ -3221,7 +3215,7 @@ void astro_draw_cursor_cube(void)
   AstroPoint q;
   ScreenPoint corner[8];
 
-  p = *(AstroPoint *)&g_astro_cursor_cube_points;
+  p = g_astro_cursor_cube_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
@@ -3301,7 +3295,7 @@ void astro_draw_distance_line(void)
   ScreenPoint cursor;
   AstroPoint p;
 
-  p = *(AstroPoint *)&g_astro_distance_line_points;
+  p = g_astro_distance_line_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
@@ -4112,7 +4106,7 @@ void astro_draw_course_line(void)
 {
   AstroPoint p;
 
-  p = *(AstroPoint *)&g_astro_course_line_points;
+  p = g_astro_course_line_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
@@ -4155,7 +4149,7 @@ void astro_draw_space_map(void)
   AstroPoint p;
   ScreenPoint unused[8];
 
-  p = *(AstroPoint *)&g_astro_space_map_points;
+  p = g_astro_space_map_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
@@ -5245,7 +5239,6 @@ bool astro_limit_speed(void)
   return 1;
 }
 
-#define g_ast_stat (*(int **)&g_ast_stat)
 /** @brief The journey tick: while the ship is moving (and astro_limit_speed allows it), journey_progress = elapsed time / journey_total.
  *  Under 1 the ship's galaxy position is interpolated from origin to destination; at 1 the ship arrives: the destination
  *  becomes the origin, moving stops, and trigger 8 (arrived at a kind-0x83 place, also sets 0x167f8c = 80) or trigger 10 (arrived
@@ -5311,7 +5304,6 @@ void astro_journey_tick(void)
     }
   }
 }
-#undef g_ast_stat
 
 /** @brief Marks the ship as under way or stopped and resets the journey state.
  *  @note Mac TrekGame.ppc: 0x10f454.

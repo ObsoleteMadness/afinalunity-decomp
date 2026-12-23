@@ -25,7 +25,7 @@ struct ComputerDbEntry {
   char *title;
   char *heading;
   char *description;
-  short *picture;          /**< Picture (width, height, pixels), or the map position text when flag 4 is set. */
+  char *picture;           /**< Picture (width, height, pixels), or the map position text when flag 4 is set. */
   ComputerDbEntry *children[1];
 };
 
@@ -78,7 +78,7 @@ public:
   ComputerReading readings[35];
   int saved_348;
   int saved_34c;
-  char greeted;            /**< The access greeting has been played. */
+  signed char greeted;            /**< The access greeting has been played. */
   char pad_351[3];
   int damage_percent;      /**< Computer system condition, 0-100. */
   int count_visible_children(ComputerDbEntry *entry);   /**< DOS 0x57915: Number of an entry's children that are not hidden. */

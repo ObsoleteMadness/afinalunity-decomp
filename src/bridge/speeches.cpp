@@ -41,8 +41,6 @@ struct AwayTeamSlot {
   int reserved_1c;
 };
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 /** Array of away-team member slots shown by the transporter screen. [inf] (DOS 0x160f80) */
 extern AwayTeamSlot g_transp_pads[];  /**< DOS 0x160f80 */
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
@@ -104,7 +102,7 @@ int speeches_announce_hail(void)
   int choice;
   unsigned char conv_out[4];
 
-  switch (g_hail_conversation.hail_type) {
+  switch (g_pending_hail.type) {
   case HAIL_FROM_SHIP:
     strcpy(prompt, "Captain, we are being hailed.");
     strcpy(accept_btn, "On Screen");
@@ -126,9 +124,9 @@ int speeches_announce_hail(void)
     strcpy(log_msg, "The Enterprise detected a hail from a beacon on stardate ");
     break;
   case HAIL_NO_CONVERSATION:
-    conv_id = g_hail_conversation.conv_id;
-    g_hail_conversation.conv_id = -1;
-    converse_run(0x5f, conv_id, g_hail_conversation.conv_arg, 0, 1, conv_out);
+    conv_id = g_pending_hail.conversation;
+    g_pending_hail.conversation = -1;
+    converse_run(0x5f, conv_id, g_pending_hail.situation, 0, 1, conv_out);
     return 0;
   case HAIL_SKIP:
     return 1;

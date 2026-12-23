@@ -324,7 +324,7 @@ void config_return_to_ship(int world)
     if (o->id >> 0x10 != 0) {
       o->diff_record_screen_move(0xff);
       o->screen = 0xff;
-      *(byte *)&o->flags.packed &= 0xbf;
+      o->flags.packed &= ~0x40;
     }
   }
   g_vmstate->lists[L_SHIP_INVENTORY] = lists_concat(g_vmstate->lists[L_SHIP_INVENTORY], g_vmstate->lists[L_INVENTORY]);

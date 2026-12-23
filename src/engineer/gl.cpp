@@ -800,8 +800,8 @@ void gl_palette_queue(int first, int count, char *rgb)
 void gl_palette_flush(void)
 {
   palette_write_queue(&g_pal_queue_buf);
-  (*(int *)&g_pal_queue_end) = (int)(&g_pal_queue_buf_data);
-  **&(*(&g_pal_queue_count)) = 0;
+  g_pal_queue_end = (char *)&g_pal_queue_buf_data;
+  *g_pal_queue_count = 0;
 }
 
 /** @brief Empties the palette queue.
@@ -809,8 +809,8 @@ void gl_palette_flush(void)
 void gl_palette_queue_init(void)
 
 {
-  (*(int *)&g_pal_queue_count) = (int)(&g_pal_queue_buf);
-  (*(int *)&g_pal_queue_end) = (int)(&g_pal_queue_buf_data);
+  g_pal_queue_count = (char *)&g_pal_queue_buf;
+  g_pal_queue_end = (char *)&g_pal_queue_buf_data;
   *g_pal_queue_count = 0;
   return;
 }

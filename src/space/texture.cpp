@@ -71,7 +71,7 @@ extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 extern int g_space_selection_active;  /**< DOS 0x167f94 */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
-extern int g_frame_seconds;  /**< DOS 0x210e00 */
+extern float g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Per-ship table passed to texture_grid_init_ship (combat ship records). [inf] (DOS 0x167b08) */
 extern byte g_tex_ship_table;  /**< DOS 0x167b08 */
@@ -89,10 +89,10 @@ extern byte g_grid_static_on;  /**< DOS 0x167ae4 */
 extern int g_tactical_grid_spacing;  /**< DOS 0x167aec */
 
 /** Double scale of the camera X delta in the tactical grid. [inf] (DOS 0xfc1c4) */
-extern byte g_grid_scale_x;  /**< DOS 0xfc1c4 */
+extern double g_grid_scale_x;  /**< DOS 0xfc1c4 */
 
 /** Double divisor of the camera Y delta in the tactical grid. [inf] (DOS 0xfc1cc) */
-extern byte g_grid_scale_y;  /**< DOS 0xfc1cc */
+extern double g_grid_scale_y;  /**< DOS 0xfc1cc */
 
 /** Game-clock deadline of the second HUD flash. [inf] (DOS 0x210f24) */
 extern int g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
@@ -104,40 +104,40 @@ extern byte g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
 extern int g_tex_ship_list;  /**< DOS 0x167b04 */
 
 /** Double lower speed threshold in texture_avoid_collision. [inf] (DOS 0xfc204) */
-extern byte g_collision_speed_low;  /**< DOS 0xfc204 */
+extern double g_collision_speed_low;  /**< DOS 0xfc204 */
 
 /** Double gain applied below the lower threshold. [inf] (DOS 0xfc20c) */
-extern byte g_escape_speed_gain;  /**< DOS 0xfc20c */
+extern double g_escape_speed_gain;  /**< DOS 0xfc20c */
 
 /** Double gain applied below the lower threshold (second axis). [inf] (DOS 0xfc214) */
-extern byte g_escape_set_speed_gain;  /**< DOS 0xfc214 */
+extern double g_escape_set_speed_gain;  /**< DOS 0xfc214 */
 
 /** Double upper speed threshold. [inf] (DOS 0xfc21c) */
-extern byte g_collision_speed_high;  /**< DOS 0xfc21c */
+extern double g_collision_speed_high;  /**< DOS 0xfc21c */
 
 /** Double gain applied above the upper threshold. [inf] (DOS 0xfc224) */
-extern byte g_escape_speed_loss;  /**< DOS 0xfc224 */
+extern double g_escape_speed_loss;  /**< DOS 0xfc224 */
 
 /** Double gain applied above the upper threshold (second axis). [inf] (DOS 0xfc22c) */
-extern byte g_escape_set_speed_loss;  /**< DOS 0xfc22c */
+extern double g_escape_set_speed_loss;  /**< DOS 0xfc22c */
 
 /** Double divisor converting elapsed ticks to seconds. [inf] (DOS 0xfc24f) */
-extern byte g_motion_tick_divisor;  /**< DOS 0xfc24f */
+extern const double g_motion_tick_divisor;  /**< DOS 0xfc24f */
 
 /** Float threshold of the turn multiplier trigger. [inf] (DOS 0xfc25b) */
-extern byte g_motion_turn_trigger;  /**< DOS 0xfc25b */
+extern const float g_motion_turn_trigger;  /**< DOS 0xfc25b */
 
 /** Double applied to the turn scale product. [inf] (DOS 0xfc25f) */
-extern byte g_motion_turn_scale;  /**< DOS 0xfc25f */
+extern const double g_motion_turn_scale;  /**< DOS 0xfc25f */
 
 /** Double minimum slow-decay magnitude. [inf] (DOS 0xfc267) */
-extern byte g_motion_slow_decay_min;  /**< DOS 0xfc267 */
+extern const double g_motion_slow_decay_min;  /**< DOS 0xfc267 */
 
 /** Double minimum fast-decay magnitude. [inf] (DOS 0xfc26f) */
-extern byte g_motion_fast_decay_min;  /**< DOS 0xfc26f */
+extern const double g_motion_fast_decay_min;  /**< DOS 0xfc26f */
 
 /** Float minimum target speed. [inf] (DOS 0xfc297) */
-extern byte g_motion_min_speed;  /**< DOS 0xfc297 */
+extern const float g_motion_min_speed;  /**< DOS 0xfc297 */
 
 /** Float upper trigger of axis 0. [inf] (DOS 0xfc2ab) */
 extern byte g_motion_x_hi;  /**< DOS 0xfc2ab */
@@ -652,10 +652,10 @@ void texture_draw_tactical_grid(void *view, int scene)
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
-  g_grid_offset_x -= g_grid_camera_delta.x * *(double *)&g_grid_scale_x * frame.spacing;
+  g_grid_offset_x -= g_grid_camera_delta.x * g_grid_scale_x * frame.spacing;
   {
-    g_grid_offset_y -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
-    g_grid_offset_depth -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
+    g_grid_offset_y -= g_grid_camera_delta.z * g_grid_scale_x * frame.spacing;
+    g_grid_offset_depth -= g_grid_camera_delta.y / g_grid_scale_y * frame.spacing;
     while (frame.spacing < g_grid_offset_x) {
       g_grid_offset_x -= frame.spacing;
     }
@@ -1122,7 +1122,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   int heading_y;
 
   for (i = 0; i < 5; i++) {
-    pixel = (*(char **)&g_frame_buffer) + track[i * 2 + 1] * g_screen_width + track[i * 2];
+    pixel = (char *)g_frame_buffer + track[i * 2 + 1] * g_screen_width + track[i * 2];
     screen_put_pixel(track[i * 2], track[i * 2 + 1], 0x82);
     if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
       continue;
@@ -1138,7 +1138,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
       screen_x = projected_x + horizontal_skew + 0x8d;
       screen_y = 0xf2 - (projected_y + vertical_depth);
       if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - g_tex_ship_list * 2 >= screen_y) {
-        pixel = (char *)(screen_y * g_screen_width + (int)(g_frame_buffer) + screen_x);
+        pixel = (char *)(screen_y * g_screen_width + (int)g_frame_buffer + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
         track[i * 2 + 1] = screen_y;
@@ -1190,7 +1190,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
     screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
   }
   screen_draw_line(screen_x, screen_y, heading_x, heading_y, 0x85);
-  pixel = (char *)(heading_y * g_screen_width + (int)(g_frame_buffer) + heading_x);
+  pixel = (char *)(heading_y * g_screen_width + (int)g_frame_buffer + heading_x);
   screen_put_pixel(heading_x, heading_y, color);
   track[i] = screen_x;
   track[i + 1] = screen_y;
@@ -1382,14 +1382,14 @@ void texture_avoid_collision(CombatShip *ship)
       frame.axis_step = -frame.roll_sign * 100;
       frame.steering_axis[2] = frame.axis_step;
       frame.steering->throttle = 100.0f;
-      if (ship->speed < *(double *)&g_collision_speed_low) {
-        ship->speed += *(float *)&g_frame_seconds * *(double *)&g_escape_speed_gain;
-        ship->desired_speed += *(float *)&g_frame_seconds * *(double *)&g_escape_set_speed_gain;
+      if (ship->speed < g_collision_speed_low) {
+        ship->speed += g_frame_seconds * g_escape_speed_gain;
+        ship->desired_speed += g_frame_seconds * g_escape_set_speed_gain;
       }
       else {
-        if (ship->speed > *(double *)&g_collision_speed_high) {
-          ship->speed -= *(float *)&g_frame_seconds * *(double *)&g_escape_speed_loss;
-          ship->desired_speed -= *(float *)&g_frame_seconds * *(double *)&g_escape_set_speed_loss;
+        if (ship->speed > g_collision_speed_high) {
+          ship->speed -= g_frame_seconds * g_escape_speed_loss;
+          ship->desired_speed -= g_frame_seconds * g_escape_set_speed_loss;
         }
         frame.steering->throttle = 0.0f;
       }
@@ -1608,7 +1608,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion = &((TextureShip *)ship_address)->motion;
   controls = &motion->steering;
   axis = &controls->yaw;
-  elapsed = ((int)g_game_clock - motion->last_update_tick > SECONDS(2) ? SECONDS(2) : (int)g_game_clock - motion->last_update_tick) / *(const double *)&g_motion_tick_divisor;
+  elapsed = ((int)g_game_clock - motion->last_update_tick > SECONDS(2) ? SECONDS(2) : (int)g_game_clock - motion->last_update_tick) / g_motion_tick_divisor;
   if (scaled_steering) {
     turn_speed = motion->speed;
     yaw_change = axis[0];
@@ -1617,8 +1617,8 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
     turn_speed = turn_speed < ship_turn_speed_limit ? turn_speed : ship_turn_speed_limit;
     quantized = turn_speed / ship_turn_speed_limit * ship_turn_full_range;
     turn_scale = ship_turn_at_speed[MOTION_ABS(quantized >> 1)];
-    if (((TextureShip *)ship_address)->turn_multiplier_trigger < *(const float *)&g_motion_turn_trigger) {
-      turn_scale *= *(const double *)&g_motion_turn_scale;
+    if (((TextureShip *)ship_address)->turn_multiplier_trigger < g_motion_turn_trigger) {
+      turn_scale *= g_motion_turn_scale;
       turn_scale = 1.0 > turn_scale ? turn_scale : 1.0;
     }
     yaw_change *= turn_scale;
@@ -1629,14 +1629,14 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
       switch (controls->decay_mode) {
       case THROTTLE_DECAY_SLOW:
         controls->throttle -= controls->throttle * elapsed;
-        if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_slow_decay_min) {
+        if (MOTION_FABS(controls->throttle) < g_motion_slow_decay_min) {
           controls->throttle = 0.0f;
           controls->decay_mode = 0;
         }
         break;
       case THROTTLE_DECAY_FAST:
         controls->throttle -= controls->throttle * elapsed;
-        if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_fast_decay_min) {
+        if (MOTION_FABS(controls->throttle) < g_motion_fast_decay_min) {
           controls->throttle = 0.0f;
           controls->decay_mode = 0;
         }
@@ -1660,7 +1660,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
         target_speed -= target_speed * elapsed;
       else
         target_speed += target_speed * elapsed;
-      if (target_speed < *(const float *)&g_motion_min_speed)
+      if (target_speed < g_motion_min_speed)
         target_speed = -500.0f;
       motion->requested_speed = target_speed;
       quantized = (int)(controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
@@ -2026,11 +2026,11 @@ void space_flight_keys(FlightControlState *controls)
         camera_cut_to(g_combat_state->player, 9);
         break;
       case KEY_9:
-        camera_step_orbit((int)(*(float *)&g_frame_seconds * 1380.0f));
+        camera_step_orbit((int)(g_frame_seconds * 1380.0f));
         camera_cut_to(g_combat_state->player, 0xe);
         break;
       case KEY_0:
-        camera_step_orbit(-(int)(*(float *)&g_frame_seconds * 1380.0f));
+        camera_step_orbit(-(int)(g_frame_seconds * 1380.0f));
         camera_cut_to(g_combat_state->player, 0xe);
         break;
       case KEY_F1:

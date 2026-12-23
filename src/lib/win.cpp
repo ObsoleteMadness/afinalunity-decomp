@@ -56,6 +56,7 @@
 #include "mouse_poll.h"
 #include <ctype.h>
 #include <string.h>
+#include <stdio.h>
 #include <dos.h>
 #include <math.h>
 #include "classes.h"
@@ -113,9 +114,9 @@ extern MonoTemplate g_window_template[];  /**< DOS 0x1034bc */
 extern MonoTemplate g_field_template[];  /**< DOS 0x103504 */
 
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(const char *path, const char *mode);
-int crt_fclose(void *file);
-char *crt_fgets(char *line, int size, void *file);
+FILE *crt_fopen(const char *path, const char *mode);
+int crt_fclose(FILE *file);
+char *crt_fgets(char *line, int size, FILE *file);
 int crt_atoi(const char *text);
 extern "C" int getch(void); /**< DOS 0xb6fd1 (clib3s.lib): DOS int 21h/AH=08h read char without echo */
 void mono_debug_shutdown(void);
@@ -2328,7 +2329,7 @@ void dbgmenu_file_view_file(void)
 
 {
   char line [80];
-  int file;
+  FILE *file;
   signed char accepted;
   
   if (g_mono_print_window != 0) {
@@ -2340,11 +2341,11 @@ void dbgmenu_file_view_file(void)
       }
       else {
         do {
-          if (crt_fgets(line,0x50,(void *)file) != 0) {
+          if (crt_fgets(line,0x50,file) != 0) {
             mono_print("%s",line);
           }
-        } while ((*(unsigned *)(file + 0xc) & 0x10) == 0);
-        crt_fclose((void *)file);
+        } while (feof(file) == 0);
+        crt_fclose(file);
       }
     }
   }
@@ -2355,7 +2356,7 @@ void dbgmenu_file_view_file(void)
  *  @note [asm] DOS VA 0x30256, 466 bytes. */
 void dbgmenu_file_save_to_file(void)
 {
-  int file;
+  FILE *file;
   MonoField *field;
   char *cell;
   int column;
@@ -2394,7 +2395,7 @@ void dbgmenu_file_save_to_file(void)
           crt_fprintf((void *)file,"\n");
         }
       }
-      crt_fclose((void *)file);
+      crt_fclose(file);
     }
   }
 }

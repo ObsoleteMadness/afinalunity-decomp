@@ -44,15 +44,8 @@ struct BubblePosition {
   short y;
 };
 
-struct ViewscreenTrigger {
-  uint32_t object_id;
-  short script_arg0;
-  short script_arg1;
-  uint8_t action;
-};
 
 extern BubblePosition g_bubble_position;  /**< DOS 0x102f18 */
-extern ViewscreenTrigger g_hail_target_id;  /**< DOS 0x21157c */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
@@ -91,14 +84,14 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   sounds_fade(2, 3);
   memcpy(&g_palette, saved_palette, 0x300);
   delete scan_sprite;
-  if (g_hail_target_id.script_arg0 != -1) {
-    switch (g_hail_target_id.action) {
+  if (g_pending_hail.conversation != -1) {
+    switch (g_pending_hail.type) {
     case HAIL_SKIP:
       return 1;
     case HAIL_TO_TACTICAL:
     case HAIL_SHIPS_WARP_OUT:
-      g_viewscr_trigger_arg = g_hail_target_id.script_arg0;
-      g_hail_target_id.script_arg0 = -1;
+      g_viewscr_trigger_arg = g_pending_hail.conversation;
+      g_pending_hail.conversation = -1;
       return 7;
     }
   }
@@ -134,15 +127,15 @@ void viewscr_run_transmission(int unused_target)
   char cmd_buf[52];
   Sprite *contact_sprite;
 
-  contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
+  contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_pending_hail.object_id), 0);
   contact_sprite->set_animation(0);
   contact_sprite->set_layer(1000);
-  newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
+  newwins_talk_set_stand_in(contact_sprite, g_pending_hail.object_id);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
-  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
-  g_hail_target_id.script_arg0 = -1;
-  g_hail_target_id.action = 0xff;
-  talk_dispatch_line(0x5f, object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
+  g_pending_hail.conversation = -1;
+  g_pending_hail.type = -1;
+  talk_dispatch_line(0x5f, object_find(g_pending_hail.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 

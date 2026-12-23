@@ -105,7 +105,7 @@ extern signed char g_cheat_word[];  /**< DOS 0x10330c */
 /** The seven second words. [asm] DOS 0x103330. */
 extern signed char *g_cheat_list[];  /**< DOS 0x103330 */
 /** The clock as a signed number. */
-#define g_clock (*(int *)&g_game_clock)
+#define g_clock (int)g_game_clock
 
 void mono_scroll(void);
 void mono_clear(void);

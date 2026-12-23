@@ -53,8 +53,7 @@ public:
 class Doab {   /* 0x8 bytes */
 public:
     int text;                          /**< +0x00 */
-    unsigned char next;                /**< +0x04 */
-    unsigned char reserved_05[0x3];
+    int next;                          /**< +0x04 */
 };
 
 /** A loaded tactics script ("SCRIPT"): the file's image and where the interpreter is in it. */

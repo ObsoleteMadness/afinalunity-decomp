@@ -22,13 +22,11 @@ extern int g_astgrid_view_distance;  /**< DOS 0x2107b4 */
 extern byte g_astgrid_view_matrix;  /**< DOS 0x210780 */
 
 /** Grid world origin X (GridOrigin record starts here). [dec] (DOS 0x2107a4) */
-extern int g_astgrid_origin_x;  /**< DOS 0x2107a4 */
+extern AstroPoint g_astgrid_origin;  /**< DOS 0x2107a4 */
 
 /** Grid world origin Y. [dec] (DOS 0x2107a8) */
-extern int g_astgrid_origin_y;  /**< DOS 0x2107a8 */
 
 /** Grid world origin Z. [dec] (DOS 0x2107ac) */
-extern int g_astgrid_origin_z;  /**< DOS 0x2107ac */
 
 /** Screen centre point record used to offset projected points. [dec] (DOS 0x2107b0) */
 extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
@@ -85,7 +83,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
                                      short cell_size, AstroPoint origin, void *clip_rect)
 {
   void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
-  void astgrid_renderpoints_transformed_buffer(int count, ListNode *world, ListNode *screen);
+  void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world, ListNode *screen);
   void util_free(ListNode *memory);
   int line_index;
   int xz_end;
@@ -215,7 +213,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
     point_index++;
   }
 
-  astgrid_renderpoints_transformed_buffer(point_count, (ListNode *)world_points, (ListNode *)screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, (AstroPoint *)world_points, (ListNode *)screen_points);
   screen_set_clip(clip_rect);
   if (planes.xy) {
     point_index = yz_begin;
@@ -288,7 +286,7 @@ void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, Scre
 {
   int edge_index;
 
-  astgrid_renderpoints_transformed_buffer(point_count, grid_points, (ListNode *)screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, (AstroPoint *)grid_points, (ListNode *)screen_points);
   screen_set_clip(clip_rect);
   for (edge_index = 1; edge_index <= 7; edge_index++) {
     screen_draw_line(screen_points[edge_index * 4].get_x(), screen_points[edge_index * 4].get_y(),
@@ -427,7 +425,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     x += 20;
     point_index++;
   }
-  astgrid_renderpoints_transformed_buffer(point_count, (ListNode *)world_points, (ListNode *)screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, (AstroPoint *)world_points, (ListNode *)screen_points);
   screen_set_clip(clip_rect);
   point_index = yz_start;
   lines = (yz_second - point_index) / 2;
@@ -612,14 +610,9 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   util_free(world_points);
 }
 
-/** The map origin: three world coordinates (12 bytes, copied whole). */
-struct GridOrigin {
-  int x, y, z;
-};
-
 /** @brief Sets the rotation, origin, screen centre and view distance for map projection.
  *  @note DOS VA 0x53df1 [asm].  g_astgrid_view_distance is a dword: the decompile typed it as a byte, which truncated the distance. */
-void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,ListNode *screen_center,
+void astgrid_set_view(int azimuth_degrees,int elevation_degrees,AstroPoint *world_origin,ListNode *screen_center,
                  int view_distance)
 
 {
@@ -629,14 +622,14 @@ void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origi
   azimuth = ((short)azimuth_degrees << 0xe) / 0x168;
   elevation = ((short)elevation_degrees << 0xe) / 0x168;
   fractal_euler_matrix(azimuth,elevation,0,(float *)(&g_astgrid_view_matrix));
-  *(GridOrigin *)&g_astgrid_origin_x = *(GridOrigin *)world_origin;
+  g_astgrid_origin = *world_origin;
   screen_point_assign((ushort *)&g_astgrid_screen_center,screen_center);
   g_astgrid_view_distance = view_distance;
 }
 
 /** @brief Transforms an array of world points by the view matrix and projects them to screen coordinates.
  *  @note [asm] DOS VA 0x53e70, 300 bytes. */
-void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, ListNode *screen_pts)
+void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, ListNode *screen_pts)
 {
   float view_pt[3];
   int scale;
@@ -650,9 +643,9 @@ void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, Lis
     sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
   for (idx = 0; (short)idx < count; idx++) {
-    view_pt[0] = scale * (*(short *)((char *)world_pts + (short)idx * 0xc) - g_astgrid_origin_x);
-    view_pt[1] = scale * (g_astgrid_origin_y - (*(int *)((unsigned short *)((char *)world_pts + 2) + (short)idx * 6) >> 0x10));
-    view_pt[2] = scale * ((((int *)((char *)world_pts + 6))[(short)idx * 3] >> 0x10) - g_astgrid_origin_z);
+    view_pt[0] = scale * ((short)world_pts[(short)idx].x - g_astgrid_origin.x);
+    view_pt[1] = scale * (g_astgrid_origin.y - (short)world_pts[(short)idx].y);
+    view_pt[2] = scale * ((short)world_pts[(short)idx].z - g_astgrid_origin.z);
     fractal_vec_mul_matrix((float *)((char *)rotated + (short)idx * 0xc), view_pt, (float *)&g_astgrid_view_matrix);
   }
   astgrid_project_rotated_points(count, rotated, screen_pts);
@@ -671,9 +664,9 @@ void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_poi
   int scale;
 
   scale = 0x20;
-  view[0] = ((short)world_x - (int)g_astgrid_origin_x) * scale;
-  view[1] = ((int)g_astgrid_origin_y - (short)world_y) * scale;
-  view[2] = ((short)world_z - (int)g_astgrid_origin_z) * scale;
+  view[0] = ((short)world_x - (int)g_astgrid_origin.x) * scale;
+  view[1] = ((int)g_astgrid_origin.y - (short)world_y) * scale;
+  view[2] = ((short)world_z - (int)g_astgrid_origin.z) * scale;
   fractal_vec_mul_matrix((float *)&rotated, view, (float *)&g_astgrid_view_matrix);
   astgrid_project_rotated_points(1, (ListNode *)&rotated, screen_point);
 }
@@ -687,9 +680,9 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode 
   int scale;
 
   scale = 0x20;
-  view[0] = (world_x - (int)g_astgrid_origin_x) * scale;
-  view[1] = ((int)g_astgrid_origin_y - world_y) * scale;
-  view[2] = (world_z - (int)g_astgrid_origin_z) * scale;
+  view[0] = (world_x - (int)g_astgrid_origin.x) * scale;
+  view[1] = ((int)g_astgrid_origin.y - world_y) * scale;
+  view[2] = (world_z - (int)g_astgrid_origin.z) * scale;
   fractal_vec_mul_matrix((float *)&rotated, view, (float *)&g_astgrid_view_matrix);
   *depth_bits = *(int *)&rotated.z;
   astgrid_project_rotated_points(1, (ListNode *)&rotated, screen_point);
@@ -779,7 +772,7 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
  *  @note DOS VA 0x5432e, 2015 bytes. */
 void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
 {
-  void astgrid_renderpoints_transformed_buffer(int count, ListNode *world, ListNode *screen);
+  void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world, ListNode *screen);
   ushort *screen_point_assign(ushort *destination, ListNode *source);
   ScreenPoint projected[8];
   ScreenPoint faces[6][4];
@@ -830,7 +823,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   corner->y = 0;
   corner->z = galaxy_edge;
   corner++;
-  astgrid_renderpoints_transformed_buffer(8, (ListNode *)galaxy_bounds, (ListNode *)projected);
+  astgrid_renderpoints_transformed_buffer(8, (AstroPoint *)galaxy_bounds, (ListNode *)projected);
 
   // Keep each face's four corners in winding order.
   screen_point_assign((ushort *)(&faces[0][0]), (ListNode *)(&projected[0]));

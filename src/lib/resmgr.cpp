@@ -43,7 +43,7 @@ extern char *g_bg_write_ptr;  /**< DOS 0x18ee68 */
 extern int g_bg_remaining;  /**< DOS 0x18ee6c */
 /** Non-zero once the background load has finished. [inf] (DOS 0x18ee70) */
 extern int g_bg_loaded;  /**< DOS 0x18ee70 */
-#define g_clock_signed    (*(int *)&g_game_clock)
+#define g_clock_signed    (int)g_game_clock
 
 /** Registers a directory of the CD or the installation under a number of LooseFileDir. */
 #define REGISTER_DIRECTORY(root, name, id) \

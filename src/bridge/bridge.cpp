@@ -60,8 +60,6 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
 extern AstroLocation g_course_location;  /**< DOS 0x210344: where the course leads */
@@ -78,11 +76,7 @@ extern ushort g_course_body;  /**< DOS 0x21034c */
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
 
-/** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
-extern byte g_hail_type;  /**< DOS 0x211584 */
 
-/** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
-extern int g_hail_target_id;  /**< DOS 0x21157c */
 
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
 extern int g_replay_list;  /**< DOS 0x2114f0 */
@@ -109,10 +103,10 @@ extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
 extern ushort g_bridge_speed_setting;  /**< DOS 0x210902 */
 
 /** Double divisor for the "WARP: %.1f" status. [inf] (DOS 0xf6a41) */
-extern byte g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
+extern double g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
 
 /** Double divisor for the "IMPL: %.1f" status. [inf] (DOS 0xf6a54) */
-extern byte g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
+extern double g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
 
 /** Hotspot table (stride 0x24): X at +0. [inf] (DOS 0x160a9c) */
 extern byte g_bridge_hotspot_x;  /**< DOS 0x160a9c */
@@ -157,7 +151,7 @@ extern int g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
 extern short g_bridge_music;  /**< DOS 0x210968: music of the sector the ship is in */
 
 /** Word storing the speed setting. [inf] (DOS 0x210900) */
-extern ushort g_bridge_speed_word;  /**< DOS 0x210900 */
+extern short g_bridge_speed_word;  /**< DOS 0x210900 */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x2108dc) */
 extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
@@ -203,9 +197,9 @@ extern Sprite *g_bridge_left_door;  /**< DOS 0x210944 */
 /** Global bridge advice sprite. [inf] (DOS 0x210948) */
 extern Sprite *g_bridge_advice_sprite;  /**< DOS 0x210948 */
 /** Global bridge transporter resources. [inf] (DOS 0x21094c) */
-extern int g_bridge_transporter_resources;  /**< DOS 0x21094c */
+extern MrgFile *g_bridge_transporter_resources;  /**< DOS 0x21094c */
 /** Global bridge panel resources. [inf] (DOS 0x210950) */
-extern int g_bridge_panel_resources;  /**< DOS 0x210950 */
+extern MrgFile *g_bridge_panel_resources;  /**< DOS 0x210950 */
 /** Global bridge viewscreen frame. [inf] (DOS 0x210954) */
 extern Sprite *g_bridge_viewscreen_frame;  /**< DOS 0x210954 */
 /** Global bridge viewscan sprite. [inf] (DOS 0x210958) */
@@ -369,8 +363,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_right_door->show_sprite();
     g_bridge_left_door->show_sprite();
     g_bridge_advice_sprite->show_sprite();
-    releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,3);
-    pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,2);
+    releasedImage = resmgr_entry_ptr((int)g_bridge_panel_resources,3);
+    pressedImage = resmgr_entry_ptr((int)g_bridge_panel_resources,2);
     viewButton->swap_images((void **)&releasedImage,(void **)&pressedImage,0);
     viewButton->flags |= 4;
     bridge_enable_hotspots(0);
@@ -460,8 +454,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_right_door->hide_sprite();
     g_bridge_left_door->hide_sprite();
     g_bridge_advice_sprite->show_sprite();
-    releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,1);
-    pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,0);
+    releasedImage = resmgr_entry_ptr((int)g_bridge_panel_resources,1);
+    pressedImage = resmgr_entry_ptr((int)g_bridge_panel_resources,0);
     viewButton->swap_images((void **)&releasedImage,(void **)&pressedImage,0);
     bridge_enable_hotspots(1);
     g_bridge_viewscreen_frame->show_sprite();
@@ -923,10 +917,10 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   }
   else {
     if (g_ast_stat->impulse == 0) {
-      crt_sprintf((char *)statusText,"WARP: %.1f",g_ast_stat->speed / (*(double *)&g_bridge_warp_divisor));
+      crt_sprintf((char *)statusText,"WARP: %.1f",g_ast_stat->speed / g_bridge_warp_divisor);
     }
     else {
-      crt_sprintf((char *)statusText,"IMPL: %.1f",g_ast_stat->speed / (*(double *)&g_bridge_impulse_divisor));
+      crt_sprintf((char *)statusText,"IMPL: %.1f",g_ast_stat->speed / g_bridge_impulse_divisor);
     }
   }
   screen_draw_text(0xa8,0x18b,(const char *)statusText);
@@ -1054,13 +1048,13 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     window->add_item(&handler);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
-      resmgr_entry_ptr(g_bridge_transporter_resources, 0x12), resmgr_entry_ptr(g_bridge_transporter_resources, 0x13), 0, bridge_admin_pressed);
+      resmgr_entry_ptr((int)g_bridge_transporter_resources, 0x12), resmgr_entry_ptr((int)g_bridge_transporter_resources, 0x13), 0, bridge_admin_pressed);
   g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton(bridgeWindow, 0x1e4, 0x1aa, 0x25c, 0x1d3,
-      resmgr_entry_ptr(g_bridge_panel_resources, 3), resmgr_entry_ptr(g_bridge_panel_resources, 2), 0, bridge_toggle_viewscreen);
+      resmgr_entry_ptr((int)g_bridge_panel_resources, 3), resmgr_entry_ptr((int)g_bridge_panel_resources, 2), 0, bridge_toggle_viewscreen);
   g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton(bridgeWindow, 0x75, 0x1aa, 0xa4, 0x1c1,
-      resmgr_entry_ptr(g_bridge_transporter_resources, 0), resmgr_entry_ptr(g_bridge_transporter_resources, 1), resmgr_entry_ptr(g_bridge_transporter_resources, 2), bridge_course_scroll_up);
+      resmgr_entry_ptr((int)g_bridge_transporter_resources, 0), resmgr_entry_ptr((int)g_bridge_transporter_resources, 1), resmgr_entry_ptr((int)g_bridge_transporter_resources, 2), bridge_course_scroll_up);
   g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton(bridgeWindow, 0x75, 0x1c2, 0xa4, 0x1d9,
-      resmgr_entry_ptr(g_bridge_transporter_resources, 3), resmgr_entry_ptr(g_bridge_transporter_resources, 4), resmgr_entry_ptr(g_bridge_transporter_resources, 5), bridge_course_scroll_down);
+      resmgr_entry_ptr((int)g_bridge_transporter_resources, 3), resmgr_entry_ptr((int)g_bridge_transporter_resources, 4), resmgr_entry_ptr((int)g_bridge_transporter_resources, 5), bridge_course_scroll_down);
   if (g_bridge_advice_sprite == 0) {
     g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
   }
@@ -1114,8 +1108,8 @@ int bridge_dispatch_pending(void)
   char message[20];
   Object *speaker;
 
-  if (g_hail_conversation.conv_id != -1) {
-    switch (g_hail_type) {
+  if (g_pending_hail.conversation != -1) {
+    switch (g_pending_hail.type) {
       case HAIL_BRIDGE_SCREEN_OFF:
         if (g_bridge_window == 0) {
           return 0;
@@ -1124,10 +1118,10 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
-        g_hail_conversation.conv_id = -1;
-        g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
+        g_pending_hail.conversation = -1;
+        g_pending_hail.type = -1;
+        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_BRIDGE_SCREEN_ON:
@@ -1138,16 +1132,16 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame == 0 || !(g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
-        g_hail_conversation.conv_id = -1;
-        g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
+        g_pending_hail.conversation = -1;
+        g_pending_hail.type = -1;
+        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_ON_VIEWSCREEN:
-        if (g_hail_conversation.conv_id == 99) {
-          g_hail_conversation.conv_id = -1;
-          g_hail_target = g_hail_target_id;
+        if (g_pending_hail.conversation == 99) {
+          g_pending_hail.conversation = -1;
+          g_hail_target = g_pending_hail.object_id;
           return 2;
         }
         return 0x102;
@@ -1155,43 +1149,43 @@ int bridge_dispatch_pending(void)
         if (g_vmstate->world == -1) {
           g_vmstate->world = 0x5f;
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
-        g_hail_conversation.conv_id = -1;
-        g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
+        g_pending_hail.conversation = -1;
+        g_pending_hail.type = -1;
+        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_SKIP:
-        g_hail_type = 0xff;
-        g_hail_conversation.conv_id = -1;
+        g_pending_hail.type = -1;
+        g_pending_hail.conversation = -1;
         return 1;
       case HAIL_TO_TACTICAL:
       case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
-        g_hail_type = 0xff;
-        g_hail_conversation.conv_id = -1;
+        g_viewscr_trigger_arg = g_pending_hail.conversation;
+        g_pending_hail.type = -1;
+        g_pending_hail.conversation = -1;
         return 7;
       case HAIL_NEXT_BATTLE:
       case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
-        g_hail_type = 0xff;
-        g_hail_conversation.conv_id = -1;
+        g_viewscr_trigger_arg = g_pending_hail.conversation;
+        g_pending_hail.type = -1;
+        g_pending_hail.conversation = -1;
         break;
     }
   }
   else {
-    switch (g_hail_type) {
+    switch (g_pending_hail.type) {
       case HAIL_TO_TACTICAL:
       case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
-        g_hail_type = 0xff;
-        g_hail_conversation.conv_id = -1;
+        g_viewscr_trigger_arg = g_pending_hail.conversation;
+        g_pending_hail.type = -1;
+        g_pending_hail.conversation = -1;
         return 7;
       case HAIL_NEXT_BATTLE:
       case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
-        g_hail_type = 0xff;
-        g_hail_conversation.conv_id = -1;
+        g_viewscr_trigger_arg = g_pending_hail.conversation;
+        g_pending_hail.type = -1;
+        g_pending_hail.conversation = -1;
         break;
     }
   }
@@ -1311,8 +1305,8 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   util_heap_check_stub();
   int handlerId;
   g_bridge_window = new ("..\\bridge\\bridge.cpp", 0x5c1) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
-  *(MrgFile **)&g_bridge_transporter_resources = new ("..\\bridge\\bridge.cpp", 0x5c4) MrgFile("transp.mrg");
-  *(MrgFile **)&g_bridge_panel_resources = new ("..\\bridge\\bridge.cpp", 0x5c5) MrgFile("sensor.mrg");
+  g_bridge_transporter_resources = new ("..\\bridge\\bridge.cpp", 0x5c4) MrgFile("transp.mrg");
+  g_bridge_panel_resources = new ("..\\bridge\\bridge.cpp", 0x5c5) MrgFile("sensor.mrg");
   cpputils_show_picture("bridge.rm", 0x23);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   g_bridge_right_door = new ("..\\bridge\\bridge.cpp", 0x5cb) Sprite("brdgdoor.spr", 0);
@@ -1498,7 +1492,7 @@ void bridge_on_arrival(int *nextEvent)
     }
   }
   speedSetting = ((int *)g_ast_stat)[4];
-  if ((*(int *)((char *)&g_bridge_current_sector + 2) >> 16) != speedSetting) {
+  if (g_bridge_speed_word != speedSetting) {
     g_bridge_speed_word = speedSetting;
     g_bridge_navigation_window->flags |= 4;
   }

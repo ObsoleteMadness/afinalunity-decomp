@@ -531,12 +531,10 @@ double astro_warp_time_scaled_cost(void *unused,int rate,int years,int months,in
     total_cost = ((rate * seconds + 0x708) / 0xe10) + total_cost;
   }
   if (total_cost > 0.0) {
-    *(int *)&cost = *(int *)&total_cost;
-    *((int *)&cost + 1) = *(int *)((char *)&total_cost + 4);
+    cost = total_cost;
   }
   else {
-    *(int *)&cost = 0;
-    *((int *)&cost + 1) = 0x3ff00000;
+    cost = 1.0;
   }
   return cost;
 }

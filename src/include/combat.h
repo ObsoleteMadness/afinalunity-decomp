@@ -306,13 +306,6 @@ struct TorpedoFlight {
   Object3D *weapon_model;
 };
 
-/** The hail in progress (g_hail_conversation, DOS 0x211580). */
-struct HailInfo {
-    short conv_id;                 /**< +0x00 conversation of world 0x5f, -1 for none */
-    short conv_arg;                /**< +0x02 its situation */
-    signed char hail_type;         /**< +0x04 HailType; -1 for none */
-};
-
 /** The battle (g_combat_state). */
 class Combat {   /* 0x40 bytes */
 public:

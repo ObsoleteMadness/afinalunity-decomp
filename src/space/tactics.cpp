@@ -634,7 +634,7 @@ void SCRIPT::do_flush()
         head = lists_remove(head, node);
       }
     }
-    TACTIC_QUEUE(this) = head;
+    TACTIC_QUEUE(this) = (ListNode *)head;
     break;
   }
 }
@@ -1377,7 +1377,7 @@ void tactics_do_enable(int *args)
  *  @note DOS VA 0x7f8a7 [asm]. */
 void SCRIPT::do_button()
 {
-  int *operand;
+  TacticMenu *operand;
   char *insn;
 
   insn = this->current;
@@ -1385,14 +1385,14 @@ void SCRIPT::do_button()
     this->current = TACTIC_NEXT(insn);
     return;
   }
-  operand = (int *)(this->current + 0xc);
+  operand = (TacticMenu *)(this->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Button\n");
-    mono_print("TACTIC> label   = %s\n", operand + 4);
-    mono_print("TACTIC> offset  = %d\n", operand[2]);
-    mono_print("TACTIC> pagenum = %d\n", operand[1]);
+    mono_print("TACTIC> label   = %s\n", operand->label);
+    mono_print("TACTIC> offset  = %d\n", operand->offset);
+    mono_print("TACTIC> pagenum = %d\n", operand->id);
   }
-  if (operand[3] != 0)
+  if (operand->shown != 0)
     menu_add_button(operand);
   else
     menu_remove_button(operand);
@@ -1410,7 +1410,7 @@ void tactics_do_menu(TacticMenu *menu)
     mono_print("TACTIC> id      = %d\n",menu->id);
   }
   if (menu->shown != 0) {
-    menu_add_heading((int)menu);
+    menu_add_heading(menu);
   }
   else {
     menu_remove_heading(menu->id);

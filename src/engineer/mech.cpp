@@ -50,7 +50,7 @@ extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern byte g_space_flags;  /**< DOS 0x210df4 */
+extern int g_space_flags;  /**< DOS 0x210df4 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
 extern int g_sound_click;  /**< DOS 0x210924 */
@@ -91,7 +91,7 @@ extern byte g_engineering_labels;  /**< DOS 0x162648 */
 
 
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
-extern int g_mech_create_failed;  /**< DOS 0x210af0 */
+extern MrgFile *g_mech_create_failed;  /**< DOS 0x210af0 */
 
 /** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
 extern EngineeringUnit *g_mech_drawn_unit;  /**< DOS 0x210adc */
@@ -268,12 +268,12 @@ int mech_engineering_frame(void)
     anim_tactical_ai_disable();
   mech_run_engineering_panels();
   g_reactor_warning_active = 0;
-  if (*(int *)&g_space_flags & 4) {
-    if ((*(int *)&g_space_flags & 8) == 0)
+  if (g_space_flags & 4) {
+    if ((g_space_flags & 8) == 0)
       space_combat_close();
   }
   if (g_space_mode == 7) {
-    if (*(int *)&g_space_flags & 8)
+    if (g_space_flags & 8)
       return g_space_mode;
   }
   mech_engineering_close();
@@ -284,12 +284,9 @@ int mech_engineering_frame(void)
 
 
 
-#define g_engineering ((EngEnv *)(*(int *)&g_engineering_env))
-
 /** The engineering screen loop's timers, in-progress input, and redraw state. */
 
 extern const double engineering_ticks_per_second; /* DOS 0xf791e */
-extern unsigned int engineering_space_flags;     /* DOS 0x210df4 */
 
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
 bool button_release_if_due(char *control);
@@ -337,7 +334,7 @@ uint mech_run_engineering_panels(void)
   }
   while (engineering_open && g_reactor_warning_active == 0) {
     panel = &g_engineering_env->panels[panel_index];
-    panel_entry_tick = ((*(int *)&g_game_clock) + 0x48) >> 1;
+    panel_entry_tick = ((int)g_game_clock + 0x48) >> 1;
     util_tabs_clear(g_engineering_env->tabs,5);
     for (item_index = 5; item_index < 10; item_index++) {
       panel->items[item_index].next_click = panel->items[item_index].next_click > panel_entry_tick ? panel->items[item_index].next_click : panel_entry_tick;
@@ -353,10 +350,10 @@ uint mech_run_engineering_panels(void)
     /* Advance ship systems and refresh the selected panel while it is open. */
     while ((!panel_done && (g_reactor_warning_active == 0)) && (!g_space_redraw)) {
       if (!g_power_screen_active) {
-        if (!(engineering_space_flags & 4)) {
+        if (!(g_space_flags & 4)) {
           goto after_simulation;
         }
-        if ((*(int *)&g_game_clock) <= simulation_tick) {
+        if ((int)g_game_clock <= simulation_tick) {
           goto after_simulation;
         }
         spcutil_combat_step();
@@ -364,13 +361,13 @@ uint mech_run_engineering_panels(void)
       }
     after_simulation:
       if (g_countdown_deadline != 0) {
-        if ((*(int *)&g_game_clock) > (*&g_countdown_deadline)) {
+        if ((int)g_game_clock > g_countdown_deadline) {
           engineering_open = '\0';
           g_space_mode = 0x1fe;
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)(((*&g_countdown_deadline) - (double)(*(int *)&g_game_clock)) / engineering_ticks_per_second);
+          countdown_seconds = (int)(((float)g_countdown_deadline - (double)(int)g_game_clock) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(0x58,0);
           }
@@ -383,12 +380,12 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (highlight != 0) {
-        if (highlight_tick < (*(int *)&g_game_clock)) {
+        if (highlight_tick < (int)g_game_clock) {
           highlight_on == 0 ? (highlight_on = 1) : (highlight_on = 0);
           highlight_tick = g_game_clock + 0x24;
         }
       }
-      if ((redraw_tick < (*(int *)&g_game_clock)) && (g_reactor_warning_active == 0)) {
+      if ((redraw_tick < (int)g_game_clock) && (g_reactor_warning_active == 0)) {
         gl_palette_rotate(0x77,0x7f);
         gl_palette_rotate(0x72,0x68);
         gl_palette_rotate(0x48,0x52);
@@ -428,7 +425,7 @@ uint mech_run_engineering_panels(void)
       hovered = 0;
       hover_index = 0xffffffff;
       for (item_index = 0; item_index < panel->count; item_index++) {
-        if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < (*(int *)&g_game_clock) || panel->items[item_index].type == 4)) {
+        if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < (int)g_game_clock || panel->items[item_index].type == 4)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->type == 4) {
@@ -457,7 +454,7 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (hovered) {
-        if (hovered->next_click < (*(int *)&g_game_clock) || hovered->type == 4) {
+        if (hovered->next_click < (int)g_game_clock || hovered->type == 4) {
         if (g_engineering_env->mouse.double_click || g_engineering_env->mouse.active) {
           if (hovered->sound != 0) {
             units_control_audio((char *)hovered->sound,1,8,0,shiploop_get_sound_volume());
@@ -508,7 +505,7 @@ uint mech_run_engineering_panels(void)
           if (button_release_if_due((char *)panel->items[item_index].widget)) {
           switch (item_index) {
           case 0:
-          if (((engineering_space_flags & 4) != 0) && ((engineering_space_flags & 8) == 0)) {
+          if (((g_space_flags & 4) != 0) && ((g_space_flags & 8) == 0)) {
             space_combat_close();
           }
           panel_done = '\x01';
@@ -516,7 +513,7 @@ uint mech_run_engineering_panels(void)
           g_space_mode = 0;
           break;
           case 1:
-          if ((engineering_space_flags & 8) != 0) {
+          if ((g_space_flags & 8) != 0) {
             panel_done = '\x01';
             engineering_open = '\0';
             g_space_mode = 7;
@@ -526,7 +523,7 @@ uint mech_run_engineering_panels(void)
 
             g_space_flags |= 2;
             g_power_screen_active = '\0';
-            if ((engineering_space_flags & 4) != 0) {
+            if ((g_space_flags & 4) != 0) {
               cpputils_show_picture("spc00a.pic",0x21);
               screen_mark_dirty(0,0,0x27f,0x1df);
               g_space_redraw = '\x01';
@@ -955,7 +952,7 @@ void mech_engineering_free(void)
   }
   mem_free((int)g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
-    delete *(MrgFile **)&g_mech_create_failed;
+    delete g_mech_create_failed;
     g_mech_create_failed = 0;
   }
   memset(&g_engineering_env->panel_change_sound, 0, 0x14);
@@ -969,10 +966,10 @@ void * mech_load_bitmaps(char *file_name)
   uint count;
 
   if (g_mech_create_failed != 0) {
-    delete *(MrgFile **)&g_mech_create_failed;
+    delete g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
+  g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
   count = (short)mrg_entry_count((MrgArchive *)g_mech_create_failed);
   images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {

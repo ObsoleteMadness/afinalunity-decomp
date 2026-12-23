@@ -6,21 +6,21 @@
 #include "types.h"
 struct EngineeringUnit;
 struct ListNode;
+/** Operands of the tactics actions MENU and BUTTON, which add or remove a heading or a button of the open one. */
+struct TacticMenu {
+    int reserved_00;
+    int id;                        /**< +0x04 of a button: the number of the page that it runs */
+    int offset;                    /**< +0x08 of a button: the place of that page in the script */
+    int shown;                     /**< +0x0c add it, or remove it */
+    char label[1];                 /**< +0x10 */
+};
 /** A row of the drop-down menus: a heading with the list of the buttons under it, or a button (allocator tags Menu and Button). */
 enum MenuRowKind { MENU_ROW_BUTTON = 1, MENU_ROW_HEADING = 2 };
 struct MenuHeading {
     int kind;                      /**< +0x00 MenuRowKind */
     int open;                      /**< +0x04 its buttons are shown */
-    int item;                      /**< +0x08 what it stands for: the operands of the tactics action that added it */
+    TacticMenu *item;              /**< +0x08 what it stands for: the operands of the tactics action that added it */
     ListNode *buttons;                 /**< +0x0c list of its buttons */
-};
-/** Operands of the tactics action MENU, which adds or removes a heading. */
-struct TacticMenu {
-    int reserved_00;
-    int id;                        /**< +0x04 */
-    int reserved_08;
-    int shown;                     /**< +0x0c add the heading, or remove it */
-    char label[1];                 /**< +0x10 */
 };
 #pragma pack(1)
 

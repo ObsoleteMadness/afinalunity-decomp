@@ -47,7 +47,7 @@
 #include "space_env.h"
 extern byte *g_camera_update_funcs;  /**< DOS 0x167e98 */
 extern byte *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
-extern int g_camera_shots;  /**< DOS 0x211340 */
+extern CameraShot *g_camera_shots;  /**< DOS 0x211340 */
 
 struct CameraLifetime {
   int duration;
@@ -66,7 +66,7 @@ extern int g_palette_upper_half;  /**< DOS 0x20f868 */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern byte g_space_flags;  /**< DOS 0x210df4 */
+extern int g_space_flags;  /**< DOS 0x210df4 */
 
 /** The tactical page on show (SpacePage). [dec] (DOS 0x210e18) */
 extern int g_space_page;  /**< DOS 0x210e18 */
@@ -96,7 +96,7 @@ extern byte g_camera_priorities;  /**< DOS 0x2112c8 */
 extern byte g_camera_mode_params;  /**< DOS 0x167da4 */
 
 /** Float scale applied to a ship's radius (+0x2c) for camera distance. [inf] (DOS 0x167ee4) */
-extern int g_camera_zoom;  /**< DOS 0x167ee4 */
+extern float g_camera_zoom;  /**< DOS 0x167ee4 */
 
 /** Game-clock deadline before the next camera cut. [inf] (DOS 0x211308) */
 extern int g_camera_cut_deadline;  /**< DOS 0x211308 */
@@ -108,7 +108,7 @@ extern int g_camera_tour_ship;  /**< DOS 0x21130c */
 extern int g_camera_tour_shot;  /**< DOS 0x211310 */
 
 /** Divisor of a ship's radius (field 0x2c) when testing whether it is in range of the camera focus. [dec] (DOS 0xfc6c4) */
-extern byte g_camera_radius_divisor;  /**< DOS 0xfc6c4 */
+extern double g_camera_radius_divisor;  /**< DOS 0xfc6c4 */
 
 /** Game-clock deadline until which the camera keeps its current ship. [inf] (DOS 0x211318) */
 extern int g_camera_hold_deadline;  /**< DOS 0x211318 */
@@ -120,43 +120,43 @@ extern int g_camera_held_ship;  /**< DOS 0x211314 */
 extern int g_camera_time_accum;  /**< DOS 0x21133c */
 
 /** Double upper bound of the camera distance test in camera_aim_at_target. [inf] (DOS 0xfc6cc) */
-extern byte g_camera_dist_max;  /**< DOS 0xfc6cc */
+extern double g_camera_dist_max;  /**< DOS 0xfc6cc */
 
 /** Double lower bound of the camera distance test. [inf] (DOS 0xfc6d4) */
-extern byte g_camera_dist_min;  /**< DOS 0xfc6d4 */
+extern double g_camera_dist_min;  /**< DOS 0xfc6d4 */
 
 /** Float scale of the radius for the camera offset in camera_mode_rear_chase. [inf] (DOS 0xfc6dc) */
-extern byte g_camera_rear_chase_radii;  /**< DOS 0xfc6dc */
+extern float g_camera_rear_chase_radii;  /**< DOS 0xfc6dc */
 
 /** Double scale of the radius for the camera offset in camera_place_behind_turret. [inf] (DOS 0xfc6e0) */
-extern byte g_camera_follow_radii;  /**< DOS 0xfc6e0 */
+extern double g_camera_follow_radii;  /**< DOS 0xfc6e0 */
 
 /** Float minimum distance in camera_mode_torpedo. [inf] (DOS 0xfc6e8) */
-extern byte g_camera_min_distance;  /**< DOS 0xfc6e8 */
+extern float g_camera_min_distance;  /**< DOS 0xfc6e8 */
 
 /** Cleared by camera_mode_fly_in before recomputing the distance. [inf] (DOS 0x211320) */
 extern int g_camera_dist_valid;  /**< DOS 0x211320 */
 
 /** Float distance from the camera to the focus ship (vec_distance = vector length). [inf] (DOS 0x21131c) */
-extern int g_camera_distance;  /**< DOS 0x21131c */
+extern float g_camera_distance;  /**< DOS 0x21131c */
 
 /** Double lower distance bound in camera_mode_fly_in. [inf] (DOS 0xfc6ec) */
-extern byte g_camera_dist_lower;  /**< DOS 0xfc6ec */
+extern double g_camera_dist_lower;  /**< DOS 0xfc6ec */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f4) */
-extern byte g_camera_glide_rate_late;  /**< DOS 0xfc6f4 */
+extern float g_camera_glide_rate_late;  /**< DOS 0xfc6f4 */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f8) */
-extern byte g_camera_glide_rate_middle;  /**< DOS 0xfc6f8 */
+extern float g_camera_glide_rate_middle;  /**< DOS 0xfc6f8 */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6fc) */
-extern byte g_camera_glide_rate_early;  /**< DOS 0xfc6fc */
+extern float g_camera_glide_rate_early;  /**< DOS 0xfc6fc */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211328) */
 extern int g_camera_roll_orbit_steps;  /**< DOS 0x211328 */
 
 /** Scaled radius of the first focus ship. [inf] (DOS 0x21132c) */
-extern int g_camera_roll_orbit_radius;  /**< DOS 0x21132c */
+extern float g_camera_roll_orbit_radius;  /**< DOS 0x21132c */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211324) */
 extern int g_camera_roll_orbit_angle;  /**< DOS 0x211324 */
@@ -165,19 +165,19 @@ extern int g_camera_roll_orbit_angle;  /**< DOS 0x211324 */
 extern int g_camera_yaw_orbit_steps;  /**< DOS 0x211338 */
 
 /** Scaled radius of the second focus ship. [inf] (DOS 0x211330) */
-extern int g_camera_yaw_orbit_radius;  /**< DOS 0x211330 */
+extern float g_camera_yaw_orbit_radius;  /**< DOS 0x211330 */
 
 /** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211334) */
 extern int g_camera_yaw_orbit_angle;  /**< DOS 0x211334 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc700) */
-extern byte g_camera_bounds_half;  /**< DOS 0xfc700 */
+extern float g_camera_bounds_half;  /**< DOS 0xfc700 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc704) */
-extern byte g_camera_bounds_height;  /**< DOS 0xfc704 */
+extern float g_camera_bounds_height;  /**< DOS 0xfc704 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc708) */
-extern byte g_camera_overview_height;  /**< DOS 0xfc708 */
+extern float g_camera_overview_height;  /**< DOS 0xfc708 */
 extern "C" void matrix_to_euler(float *m, int *a, int *b, int *c);
 extern "C" void matrix_from_dir_up(float *dir, float *up, float *out);
 extern "C" float *camera_matrix(void);
@@ -317,7 +317,7 @@ void camera_create(void)
   if (g_camera_shots != 0) {
     camera_free();
   }
-  g_camera_shots = (int)(mem_alloc(0x4b0,"Cameras","..\\space\\camera.cpp",0x134));
+  g_camera_shots = (CameraShot *)mem_alloc(50 * sizeof(CameraShot),"Cameras","..\\space\\camera.cpp",0x134);
   if (g_camera_shots == 0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x135);
@@ -340,7 +340,7 @@ void camera_free(void)
 
 {
   if (g_camera_shots != 0) {
-    mem_free(g_camera_shots,"..\\space\\camera.cpp",0x14e);
+    mem_free((int)g_camera_shots,"..\\space\\camera.cpp",0x14e);
     g_camera_shots = 0;
     if (g_camera != 0x0) {
       mem_free((int)g_camera,"..\\space\\camera.cpp",0x154);
@@ -354,18 +354,18 @@ void camera_free(void)
  *  @note [asm] DOS VA 0x8f3d6, 134 bytes. */
 void camera_cut_to(CombatShip *ship, int mode)
 {
-  int *slot;
+  CameraShot *slot;
 
   if (mode > -1 && mode < 0x13) {
     if (ship != 0 && ship->destroyed == 0) {
       camera_stack_clear();
-      slot = (int *)(g_camera_shots);
-      slot[4] = g_game_clock + SECONDS(20);
-      slot[1] = (unsigned long)ship;
-      slot[2] = mode;
-      slot[3] = 0xffffff;
-      slot[5] = 0;
-      *slot = (int)((&g_camera_update_funcs)[mode]);
+      slot = g_camera_shots;
+      slot->expires = g_game_clock + SECONDS(20);
+      slot->ship = ship;
+      slot->mode = mode;
+      slot->priority = 0xffffff;
+      slot->started = 0;
+      slot->update = (code *)(&g_camera_update_funcs)[mode];
     }
   }
 }
@@ -398,7 +398,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
     }
   }
   for (idx = 0; idx < 0x32; idx++) {
-    candidate = (CameraShot *)(g_camera_shots + idx * 0x18);
+    candidate = &g_camera_shots[idx];
     if (candidate->expires < (int)g_game_clock) {
       found_idx = idx;
       free_slot = candidate;
@@ -446,17 +446,17 @@ void camera_stack_clear(void)
 void camera_remove_ship(CombatShip *ship)
 
 {
-  int *shot;
+  CameraShot *shot;
   int i;
   
   if (g_camera_shots != 0) {
     for (i = 0; i < 0x32; i++) {
-      shot = (int *)(g_camera_shots + i * 0x18);
-      if (shot[1] == (int)ship) {
-        shot[4] = 0;
-        shot[1] = 0;
-        *shot = 0;
-        shot[3] = 0;
+      shot = &g_camera_shots[i];
+      if (shot->ship == ship) {
+        shot->expires = 0;
+        shot->ship = 0;
+        shot->update = 0;
+        shot->priority = 0;
       }
     }
     camera_pick_from_stack();
@@ -476,7 +476,7 @@ void camera_pick_from_stack(void)
   best_slot = 0;
   best_prio = -1;
   for (idx = 0; idx < 0x32; idx++) {
-    slot = (CameraShot *)((*(int **)&g_camera_shots) + idx * 6);
+    slot = &g_camera_shots[idx];
     if (CLOCK_DISTANCE(slot->expires) > SECONDS(60)) {
       slot->expires = g_game_clock;
     }
@@ -486,7 +486,7 @@ void camera_pick_from_stack(void)
     }
   }
   if (best_slot == (CameraShot *)(int *)0 || best_prio == -1) {
-    best_slot = (CameraShot *)(g_camera_shots);
+    best_slot = g_camera_shots;
     best_slot->expires = g_game_clock + SECONDS(3);
     best_slot->ship = g_combat_state->player;
     best_slot->mode = 0;
@@ -535,9 +535,9 @@ void camera_update(void)
 void camera_reset_view(void)
 
 {
-  int position_x;
+  float position_x;
   float position_y;
-  int position_z;
+  float position_z;
   float distance;
   CombatShip *ship;
   
@@ -547,11 +547,11 @@ void camera_reset_view(void)
   else {
     ship = g_combat_state->player;
   }
-  vec_from_renderer((float *)ship->model,(float *)&position_x);
-  distance = (*(float *)&g_camera_zoom) * ship->radius;
-  *(unsigned long *)&g_camera->position_x = position_x;
+  vec_from_renderer((float *)ship->model,&position_x);
+  distance = g_camera_zoom * ship->radius;
+  g_camera->position_x = position_x;
   g_camera->position_y = position_y - distance;
-  *(unsigned long *)&g_camera->position_z = position_z;
+  g_camera->position_z = position_z;
   camera_push_out_of_ship();
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
@@ -609,7 +609,7 @@ CombatShip *camera_ship_in_range(void)
   count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
     ship_pos = (int)g_combat_state->ships[i]->position;
-    radius = g_combat_state->ships[i]->radius / *(double *)&g_camera_radius_divisor;
+    radius = g_combat_state->ships[i]->radius / g_camera_radius_divisor;
     if (vec_distance((float *)ship_pos, focus) < radius)
       return g_combat_state->ships[i];
   }
@@ -685,7 +685,7 @@ void camera_aim_at_target(void)
     dz = g_camera->position_z;
     dy = -g_camera->position_y;
   }
-  if ((dx < *(double *)&g_camera_dist_max && dx > *(double *)&g_camera_dist_min) && (dz < *(double *)&g_camera_dist_max && dz > *(double *)&g_camera_dist_min) && (dy < *(double *)&g_camera_dist_max && dy > *(double *)&g_camera_dist_min)) {
+  if ((dx < g_camera_dist_max && dx > g_camera_dist_min) && (dz < g_camera_dist_max && dz > g_camera_dist_min) && (dy < g_camera_dist_max && dy > g_camera_dist_min)) {
     {
       {
         dz = 1.0f;
@@ -713,7 +713,7 @@ bool camera_mode_rear_chase(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  camera_place_horizontal(ship, 0, -(ship->radius * (*(float *)&g_camera_rear_chase_radii)));
+  camera_place_horizontal(ship, 0, -(ship->radius * g_camera_rear_chase_radii));
   return 0;
 }
 
@@ -721,19 +721,19 @@ bool camera_mode_rear_chase(void)
  *  @note [asm] DOS VA 0x8fe75, 124 bytes. */
 bool camera_mode_turret(void)
 {
-  int *slot;
+  CameraShot *slot;
   CombatShip *ship;
 
   ship = g_camera->current_shot->ship;
   camera_place_behind_turret();
   camera_stack_clear();
-  slot = (int *)(g_camera_shots);
-  slot[4] = g_game_clock + SECONDS(20);
-  slot[1] = (unsigned long)ship;
-  slot[2] = 0x10;
-  slot[3] = 0xffffff;
-  slot[5] = 0;
-  *slot = (int)(g_camera_fly_by_func);
+  slot = g_camera_shots;
+  slot->expires = g_game_clock + SECONDS(20);
+  slot->ship = ship;
+  slot->mode = 0x10;
+  slot->priority = 0xffffff;
+  slot->started = 0;
+  slot->update = (code *)g_camera_fly_by_func;
   return 0;
 }
 
@@ -747,7 +747,7 @@ bool camera_mode_front(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  camera_place_horizontal(ship, 0, (*(float *)&g_camera_zoom) * ship->radius);
+  camera_place_horizontal(ship, 0, g_camera_zoom * ship->radius);
   return 0;
 }
 
@@ -762,7 +762,7 @@ bool camera_mode_port(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  dist = (*(float *)&g_camera_zoom) * ship->radius;
+  dist = g_camera_zoom * ship->radius;
   camera_place_vertical(ship, 0x1000, dist, '\0');
   return 0;
 }
@@ -778,7 +778,7 @@ bool camera_mode_starboard(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  dist = (*(float *)&g_camera_zoom) * ship->radius;
+  dist = g_camera_zoom * ship->radius;
   camera_place_vertical(ship, 0x3000, dist, '\x01');
   return 0;
 }
@@ -794,7 +794,7 @@ bool camera_mode_top(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  dist = (*(float *)&g_camera_zoom) * ship->radius;
+  dist = g_camera_zoom * ship->radius;
   camera_place_vertical(ship, 0, dist, '\0');
   return 0;
 }
@@ -810,7 +810,7 @@ bool camera_mode_bottom(void)
   ship->angles[0] &= 0x3fff;
   ship->angles[1] &= 0x3fff;
   ship->angles[2] &= 0x3fff;
-  dist = (*(float *)&g_camera_zoom) * ship->radius;
+  dist = g_camera_zoom * ship->radius;
   camera_place_vertical(ship, 0x2000, dist, '\0');
   return 0;
 }
@@ -894,7 +894,7 @@ bool camera_place_behind_turret(void)
   mat_mul((float *)mat, (float *)pitch_mat, (float *)ship_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
-  in_vec[2] = -(ship->radius * *(double *)&g_camera_follow_radii);
+  in_vec[2] = -(ship->radius * g_camera_follow_radii);
   vec_mul_matrix(offset, in_vec, (float *)mat);
   g_camera->position_x = pos_x + offset[0];
   g_camera->position_y = pos_y + offset[2];
@@ -949,7 +949,7 @@ bool camera_mode_torpedo(void)
   g_camera->angle_y &= 0x3fff;
   g_camera->angle_z &= 0x3fff;
   dist = vec_length(diff);
-  if (dist < (*(float *)&g_camera_min_distance)) {
+  if (dist < g_camera_min_distance) {
     camera_set_position(ship_pos);
   }
   return 0;
@@ -1006,15 +1006,15 @@ char camera_mode_fly_in(void)
     *state = 1;
     g_camera_dist_valid = 0;
     camera_frame_all_ships();
-    *(float *)&g_camera_distance = vec_distance(&g_camera->position_x, ship->position);
+    g_camera_distance = vec_distance(&g_camera->position_x, ship->position);
   }
   dist = vec_distance(&g_camera->position_x, ship->position);
-  if (dist > (*(float *)&g_camera_distance) || dist < (*(double *)&g_camera_dist_lower)) {
+  if (dist > (g_camera_distance) || dist < g_camera_dist_lower) {
     *state = 0;
     camera_cut_to(g_combat_state->player, 0x10);
     return *state == 0;
   }
-  *(float *)&g_camera_distance = dist;
+  g_camera_distance = dist;
   camera_set_position(&g_camera->position_x);
   diff[0] = ship->position[0] - g_camera->position_x;
   diff[1] = g_camera->position_z - ship->position[2];
@@ -1033,13 +1033,13 @@ char camera_mode_fly_in(void)
   if (g_camera_dist_valid < 300) {
     step_len = vec_length(diff);
     if (g_camera_dist_valid > 0xc8) {
-      step_len *= *(float *)&g_camera_glide_rate_late;
+      step_len *= g_camera_glide_rate_late;
     }
     else if (g_camera_dist_valid > 0x64) {
-      step_len *= *(float *)&g_camera_glide_rate_middle;
+      step_len *= g_camera_glide_rate_middle;
     }
     else {
-      step_len *= *(float *)&g_camera_glide_rate_early;
+      step_len *= g_camera_glide_rate_early;
     }
     vec_from_angles(diff, step_len, g_camera->angle_x, g_camera->angle_y);
     g_camera->position_x += diff[0];
@@ -1067,7 +1067,7 @@ char camera_mode_roll_orbit(void)
   if (*state == 0) {
     g_camera_roll_orbit_steps = 0;
     *state = 1;
-    *(float *)&g_camera_roll_orbit_radius = (*(float *)&g_camera_zoom) * ship->radius;
+    g_camera_roll_orbit_radius = g_camera_zoom * ship->radius;
     g_camera_roll_orbit_angle = 0;
   } else {
     g_camera_roll_orbit_angle += 0x100;
@@ -1076,7 +1076,7 @@ char camera_mode_roll_orbit(void)
       *state = 0;
     }
   }
-  camera_place_vertical(ship, g_camera_roll_orbit_angle, *(float *)&g_camera_roll_orbit_radius, '\0');
+  camera_place_vertical(ship, g_camera_roll_orbit_angle, g_camera_roll_orbit_radius, '\0');
   return *state == 0;
 }
 
@@ -1095,7 +1095,7 @@ char camera_mode_yaw_orbit(void)
   if (*state == 0) {
     g_camera_yaw_orbit_steps = 0;
     *state = 1;
-    *(float *)&g_camera_yaw_orbit_radius = (*(float *)&g_camera_zoom) * ship->radius;
+    g_camera_yaw_orbit_radius = g_camera_zoom * ship->radius;
     g_camera_yaw_orbit_angle = 0;
   } else {
     g_camera_yaw_orbit_angle += 0x100;
@@ -1104,7 +1104,7 @@ char camera_mode_yaw_orbit(void)
       *state = 0;
     }
   }
-  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, *(float *)&g_camera_yaw_orbit_radius);
+  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, g_camera_yaw_orbit_radius);
   return *state == 0;
 }
 
@@ -1115,7 +1115,7 @@ bool camera_mode_user_orbit(void)
   CombatShip *ship;
 
   ship = g_camera->current_shot->ship;
-  camera_place_horizontal(ship, g_camera_time_accum, (*(float *)&g_camera_zoom) * ship->radius);
+  camera_place_horizontal(ship, g_camera_time_accum, g_camera_zoom * ship->radius);
   return 0;
 }
 
@@ -1196,7 +1196,7 @@ bool camera_mode_over_shoulder(void)
   if (ship->cloak_level == 0x4000) {
     return 1;
   }
-  dist = (*(float *)&g_camera_zoom) * ship->radius;
+  dist = g_camera_zoom * ship->radius;
   memcpy(ship_pos, ship->position, 0xc);
   memcpy(target_pos, ship->target->position, 0xc);
   diff[0] = target_pos[0] - ship_pos[0];
@@ -1287,14 +1287,14 @@ void camera_frame_all_ships(void)
         max_z = z;
       }
     }
-    x = (max_x - min_x) * (*(float *)&g_camera_bounds_half);
-    y = (max_y - min_y) * (*(float *)&g_camera_bounds_half);
+    x = (max_x - min_x) * g_camera_bounds_half;
+    y = (max_y - min_y) * g_camera_bounds_half;
     if (x > y) {
       z = x;
     } else {
       z = y;
     }
-    z *= *(float *)&g_camera_bounds_height;
+    z *= g_camera_bounds_height;
     g_camera->position_x = x + min_x;
     g_camera->position_y = y + min_y;
     g_camera->position_z = z + max_z;
@@ -1303,7 +1303,7 @@ void camera_frame_all_ships(void)
     g_camera->position_x = ship->position[0];
     g_camera->position_y = ship->position[1];
     g_camera->position_z =
-        g_combat_state->player->radius * (*(float *)&g_camera_overview_height) +
+        g_combat_state->player->radius * g_camera_overview_height +
         ship->position[2];
   }
 }

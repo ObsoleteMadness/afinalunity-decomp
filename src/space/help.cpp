@@ -164,7 +164,7 @@ extern int g_canvas_width;  /**< DOS 0x2114c4 */
 extern int g_canvas_height;  /**< DOS 0x2114c8 */
 
 /** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
-extern byte g_screen_aspect;  /**< DOS 0x2114b0 */
+extern int g_screen_aspect;  /**< DOS 0x2114b0 */
 
 /** High dword (0x3ff00000) of the double scale 1.0. [inf] (DOS 0x2114b4) */
 extern int g_help_view_scale_hi;  /**< DOS 0x2114b4 */
@@ -1145,9 +1145,9 @@ void help_setup_viewport(void)
   g_screen_pitch = 0x280;
   g_canvas_width = g_view_width;
   g_canvas_height = g_view_height;
-  *(int *)&g_screen_aspect = 0;
+  g_screen_aspect = 0;
   g_help_view_scale_hi = 0x3ff00000;
-  g_screen_pixels = *(int *)&g_frame_buffer + g_viewport_pixel_offset;
+  g_screen_pixels = (int)g_frame_buffer + g_viewport_pixel_offset;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

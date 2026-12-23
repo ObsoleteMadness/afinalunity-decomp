@@ -1548,7 +1548,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
     }
     exit_cursor = 0;
     if (object->exitFlags > 0) {
-      exit_cursor |= g_away_verb == VERB_WALK && (*(long *)&object->exitFlags & 1);   /* a 32-bit read [asm] 0x37d64 */
+      exit_cursor |= g_away_verb == VERB_WALK && object->exit_bits.walkable;
     }
     if (exit_cursor) {
       awaycurs_select_cursor(object->exitCursor + 8, 0);

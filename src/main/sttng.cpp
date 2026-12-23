@@ -44,7 +44,7 @@ extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 extern byte g_crt_stderr;  /**< DOS 0x168838 */
 
 /** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
-extern byte g_univbe_install;  /**< DOS 0x189681 */
+extern char g_univbe_install;  /**< DOS 0x189681 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern unsigned short g_screen_width;  /**< DOS 0x105340 */
@@ -84,7 +84,7 @@ void startup_init(void)
     crt_exit(0);
   }
 #if defined(PLATFORM_DOS)
-  if (*(char *)&g_univbe_install != '\0') {
+  if (g_univbe_install != '\0') {
     if (UV_install(".\\", 1) == 0) {
       sttng_fatal_error(1, "Error installing UNIVBE.DRV", config_error_exit_code());
     }
@@ -212,7 +212,7 @@ void sttng_shutdown(void)
   timer_remove();
   keyboard_remove();
 #if defined(PLATFORM_DOS)
-  if (*(char *)&g_univbe_install != '\0') {
+  if (g_univbe_install != '\0') {
     UV_exit();
   }
 #endif

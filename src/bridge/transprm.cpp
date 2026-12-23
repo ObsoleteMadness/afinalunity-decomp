@@ -254,8 +254,9 @@ extern int g_transporter_destination_click_time;  /**< DOS 0x210acc */
 /** Pad area window (position at +0x1e/+0x20). [inf] (DOS 0x210a50) */
 extern NewwinsWindow *g_transporter_pad_window;  /**< DOS 0x210a50 */
 
-/** Selected item id word (-1 = none, top word compared). [inf] (DOS 0x2109dc) */
-extern int g_transporter_selected_id;  /**< DOS 0x2109dc */
+/** Where the button was pressed on the energize bar, -1 for nowhere. [asm] (DOS 0x2109dc) */
+struct DragStart { short x, y; };
+extern DragStart g_transporter_selected_id;  /**< DOS 0x2109dc */
 
 /** Non-zero when an item is selected. [inf] (DOS 0x210a40) */
 extern int g_transporter_selection_valid;  /**< DOS 0x210a40 */
@@ -278,8 +279,9 @@ extern int g_transporter_src_target;  /**< DOS 0x210a68 */
 /** Source slot sprite. [inf] (DOS 0x210a34) */
 extern Sprite *g_transporter_src_sprite;  /**< DOS 0x210a34 */
 
-/** Slot position table (top word compared). [inf] (DOS 0x1612c0) */
-extern int g_transporter_slot_pos_table;  /**< DOS 0x1612c0 */
+/** Where the two marks of the map stop, for each world. [asm] (DOS 0x1612c0) */
+struct MapMarkPlace { short destination, source; };
+extern MapMarkPlace g_transporter_slot_pos_table[];  /**< DOS 0x1612c0 */
 
 /** Transporter animation flag A. [inf] (DOS 0x210a74) */
 extern int g_transporter_src_marker_arrived;  /**< DOS 0x210a74 */
@@ -298,9 +300,6 @@ extern Sprite *g_transporter_dst_sprite;  /**< DOS 0x210a28 */
 
 /** Looping transporter sound handle. [inf] (DOS 0x1612ec) */
 extern int g_transporter_loop_sound;  /**< DOS 0x1612ec */
-
-/** Per-world position table (dword per world; top word used). [inf] (DOS 0x1612be) */
-extern byte g_transporter_world_pos_table;  /**< DOS 0x1612be */
 
 /** Label window A (position at +0x1e/+0x20). [inf] (DOS 0x210a44) */
 extern NewwinsWindow *g_transporter_map_left_button;  /**< DOS 0x210a44 */
@@ -1104,19 +1103,19 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
   mouse_event = event;
   switch (control->event) {
   case WIN_ENTER:
-    *(short *)&g_transporter_selected_id = -1;
-    *((short *)&g_transporter_selected_id + 1) = -1;
+    g_transporter_selected_id.x = -1;
+    g_transporter_selected_id.y = -1;
     awaycurs_select_cursor(3, 1);
     return 0xffffffff;
   case WIN_LEAVE:
-    *(short *)&g_transporter_selected_id = -1;
-    *((short *)&g_transporter_selected_id + 1) = -1;
+    g_transporter_selected_id.x = -1;
+    g_transporter_selected_id.y = -1;
     awaycurs_select_cursor(0xffffffff, 0);
     return 0xffffffff;
   case WIN_DRAG:
-    if (((int)g_transporter_selected_id >> 0x10) != -1 && g_transporter_selection_valid != 0) {
+    if (g_transporter_selected_id.y != -1 && g_transporter_selection_valid != 0) {
       if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (g_transporter_blip_sprite->get_flags() & 1) != 0)) {
-        if (crt_abs((g_transporter_selected_id >> 0x10) - mouse_event->y) > 0x14) {
+        if (crt_abs(g_transporter_selected_id.y - mouse_event->y) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
               if (((Sprite *)(void *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)))->has_path() != 0) {
@@ -1134,8 +1133,8 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
     }
     return 0xffffffff;
   case WIN_PRESS:
-    *(short *)&g_transporter_selected_id = mouse_event->x;
-    *((short *)&g_transporter_selected_id + 1) = mouse_event->y;
+    g_transporter_selected_id.x = mouse_event->x;
+    g_transporter_selected_id.y = mouse_event->y;
     return 0xffffffff;
   }
   return 0xfffffffe;
@@ -1185,7 +1184,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
       if (g_transporter_src_pos < g_transporter_src_target) {
         g_transporter_src_sprite->place_at(0xeb, g_transporter_src_pos, 0);
         g_transporter_src_pos = g_transporter_src_pos + 2;
-      } else if ((g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
+      } else if (g_transporter_slot_pos_table[0].source == g_transporter_src_target) {
         g_transporter_src_pos = 0x129;
       } else {
         if (g_transporter_src_marker_arrived == 0) {
@@ -1311,12 +1310,12 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     g_transporter_dst_marker_arrived = 0;
     g_transporter_src_pos = 0x129;
     g_transporter_dst_pos = 0x33;
-    g_transporter_src_target = (&g_transporter_slot_pos_table)[world_idx] >> 0x10;
-    g_transporter_dst_target = *(int *)(&g_transporter_world_pos_table + world_idx * 4) >> 0x10;
+    g_transporter_src_target = g_transporter_slot_pos_table[world_idx].source;
+    g_transporter_dst_target = g_transporter_slot_pos_table[world_idx].destination;
     if (g_transporter_loop_sound != 0) {
       sound_play((DosSample *)g_transporter_loop_sound, g_sound_volume / 3);
     }
-    if ((g_transporter_slot_pos_table >> 0x10) == g_transporter_src_target) {
+    if (g_transporter_slot_pos_table[0].source == g_transporter_src_target) {
       voice_play("fe0900b0.vac", 0);
     }
   }
@@ -1776,7 +1775,7 @@ byte * transprm_truncate_name(char *name)
   strcpy(&g_transporter_name_buf,name);
   while( true ) {
     if ((int)text_pixel_width((const char *)&g_transporter_name_buf,strlen(&g_transporter_name_buf)) < 0x96) break;
-    *(byte *)((int)&g_transporter_selected_id + strlen(&g_transporter_name_buf) + 3) = 0;
+    (&g_transporter_name_buf)[strlen(&g_transporter_name_buf) - 1] = 0;
   }
   return &g_transporter_name_buf;
 }

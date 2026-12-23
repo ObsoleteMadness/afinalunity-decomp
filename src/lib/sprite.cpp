@@ -28,6 +28,11 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Copies two neighbouring shorts (x and y, or width and height) in one move, as the original does. */
+#define COPY_PAIR(to, from) (*(long *)&(to) = *(long *)&(from))
+/** Copies four neighbouring shorts: x, y, width and height. */
+#define COPY_BOX(to, from) (*(WindowRect *)&(to) = *(WindowRect *)&(from))
 class NewwinsWindow;
 int crt_rand(void);
 int crt_strcmp(const char *a, const char *b);
@@ -406,7 +411,7 @@ void Sprite::set_image(short *image)
     this->image = (byte *)image;
     this->width = size[0];
     this->height = size[1];
-    *(long *)&this->image_width = *(long *)&this->width;
+    COPY_PAIR(this->image_width, this->width);
     this->state |= SPRITE_FIXED_IMAGE | SPRITE_STOPPED;
   }
   else {
@@ -663,12 +668,12 @@ void Sprite::run_script()
         this->speech_width = block->data[0];
         this->speech_height = block->data[1];
         if ((this->state & SPRITE_SPEAKING) == 0) {
-          *(long *)&this->speech_x = *(long *)&this->x;
+          COPY_PAIR(this->speech_x, this->x);
         }
-        *(WindowRect *)&this->x = *(WindowRect *)&this->mark_x;
+        COPY_BOX(this->x, this->mark_x);
         this->x += SPRITE_SCALE(this, this->mark_offset_x);
         this->y += SPRITE_SCALE(this, this->mark_offset_y);
-        *(long *)&this->image_width = *(long *)&this->mark_image_width;
+        COPY_PAIR(this->image_width, this->mark_image_width);
         if (this->state & SPRITE_IS_SCALED) {
           this->width = SPRITE_SCALE(this, this->image_width);
           this->height = SPRITE_SCALE(this, this->image_height);
@@ -678,7 +683,7 @@ void Sprite::run_script()
           this->height = this->image_height;
         }
         if (path != 0) {
-          *(long *)&path->width = *(long *)&this->width;
+          COPY_PAIR(path->width, this->width);
         }
         this->state |= SPRITE_SPEAKING;
         this->flags |= WIN_REDRAW;
@@ -748,11 +753,11 @@ void Sprite::run_script()
       break;
     case 'MARK':
       this->mark_image = this->image;
-      *(WindowRect *)&this->mark_x = *(WindowRect *)&this->x;
+      COPY_BOX(this->mark_x, this->x);
       this->mark_x -= SPRITE_SCALE(this, this->offset_x);
       this->mark_y -= SPRITE_SCALE(this, this->offset_y);
-      *(long *)&this->mark_offset_x = *(long *)&this->offset_x;
-      *(long *)&this->mark_image_width = *(long *)&this->image_width;
+      COPY_PAIR(this->mark_offset_x, this->offset_x);
+      COPY_PAIR(this->mark_image_width, this->image_width);
       cursor += length;
       break;
     case 'JUMP':

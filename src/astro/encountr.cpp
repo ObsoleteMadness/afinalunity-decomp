@@ -28,7 +28,7 @@ int crt_rand(void);
 #include <stdlib.h>
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern int g_body_states;  /**< DOS 0x210758 */
+extern ushort *g_body_states;  /**< DOS 0x210758 */
 /** Multiplier applied to the scaled height sample in encountr_fractal_midpoint (terrain/encounter noise). [inf] (DOS 0x2107fc) */
 extern int g_fractal_roughness;  /**< DOS 0x2107fc */
 /** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] (DOS 0x210800) */
@@ -36,11 +36,11 @@ extern int g_fractal_level;  /**< DOS 0x210800 */
 /** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] (DOS 0x210802) */
 extern int g_fractal_map_dim;  /**< DOS 0x210802 */
 /** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] (DOS 0x210808) */
-extern int g_fractal_map;  /**< DOS 0x210808 */
+extern byte *g_fractal_map;  /**< DOS 0x210808 */
 /** Upper bound the computed height is clamped below. [inf] (DOS 0x15a4c8) */
 extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Height map as bytes, 256 a row. */
-#define FRACTAL_MAP (*(byte **)&g_fractal_map)
+#define FRACTAL_MAP g_fractal_map
 /** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
 #define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
 /** The 0x30 bytes of an AstroMapDesc, for whole copies. */
@@ -63,7 +63,7 @@ double encountr_project_route_point(double *start, double *destination, double *
 double encountr_normalize_course(double *start, double *destination, double *direction);
 
 extern const double encounter_distance_rounding; /* DOS 0xf64a8 */
-extern const short encounter_required_radius[]; /* DOS 0x15a43c */
+extern const short encounter_required_radius[][10]; /* DOS 0x15a43c */
 extern const AstroPoint encounter_local_position;  /* DOS 0x2107f0 */
 
 /** Replaces dynamic proximity triggers for bodies along the active warp course.
@@ -130,12 +130,12 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       center.z = position.z;
       distance = encountr_project_route_point(&start.x,&end.x,&center.x,&nearest.x,&along_route);
       body_kind = body->type - 0x40;
-      required_radius = *(int *)((char *)encounter_required_radius + body_kind * 0x14 + warp * 2 - 2) >> 16;
+      required_radius = encounter_required_radius[body_kind][warp];
       scaled_radius = body->influence;
       distance_units = distance + encounter_distance_rounding;
       scaled_radius = (scaled_radius * sensor_percent) / 100;
       if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
-        if (required_radius < scaled_radius && !((ushort)((*(ushort **)&g_body_states)[body->id] & 1) == (ushort)1 ? 1 : 0)) {
+        if (required_radius < scaled_radius && !((ushort)((g_body_states)[body->id] & 1) == (ushort)1 ? 1 : 0)) {
           AstroPoint local_position = encounter_local_position;
           AstroPoint body_position = body->pos;
           Trigger *trigger;
@@ -143,7 +143,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
               body->type_value,-1,sector_index,body->type,body_index,-1,
-              (ushort)((*(ushort **)&g_body_states)[body->id] & 1) == (ushort)1 ? (signed char)1 : (signed char)0,1);
+              (ushort)((g_body_states)[body->id] & 1) == (ushort)1 ? (signed char)1 : (signed char)0,1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);
           trigger->kind = TRIGGER_PROXIMITY;

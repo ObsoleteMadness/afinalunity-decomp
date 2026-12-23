@@ -52,7 +52,7 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern byte g_space_flags;  /**< DOS 0x210df4 */
+extern int g_space_flags;  /**< DOS 0x210df4 */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
 extern int g_space_target_id;  /**< DOS 0x166430 */
@@ -719,8 +719,8 @@ bool space_combat_close(void)
   geoload_free_combat();
   camera_free();
   lib3d_shutdown();
-  g_space_flags &= 0xf7;
-  g_space_flags &= 0xfb;
+  g_space_flags &= ~8;
+  g_space_flags &= ~4;
   g_ai_active = 0;
   g_space_env->open = 1;
   g_space_target_id = 0xffffffff;

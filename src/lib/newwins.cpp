@@ -1123,7 +1123,7 @@ int NewwinsWindow::add_item(WinHandler *item)
   }
   g_window_item_count = g_window_item_count + 1;
   ((WinItem *)item)->key = g_window_item_count;
-  *(WinItem *)&dst[this->handler_count].event = *(WinItem *)item;
+  dst[this->handler_count] = *item;
   this->handlers = dst;
   this->events |= 1 << ((WinItem *)item)->kind;
   this->handler_count = this->handler_count + 1;
@@ -1352,8 +1352,6 @@ FramedWindow *newwins_frame_destroy(FramedWindow *self,int delete_flags)
 
 
 
-#define BORDER_COORD(window, edge) (*(int *)((char *)&(window)->edge - 2) >> 16)
-#define BORDER_SIZE(field) (*(int *)((char *)&(field) - 3) >> 24)
 
 /** Fills a window and tiles its four edges and corners from the border theme.
  *  @note DOS VA 0x1cd1d, 1086 bytes.
@@ -1404,9 +1402,6 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
                              window->rect.right, window->rect.bottom);
   return -1;
 }
-
-#undef BORDER_COORD
-#undef BORDER_SIZE
 
 /** @brief Updates the XOR drag outline while dragging a themed window across the screen.
  *  @note [asm] DOS VA 0x1d15b, 478 bytes. */
@@ -2802,7 +2797,7 @@ void Sprite::show_sprite()
 
 {
   this->state |= 1;
-  *(ushort *)&this->flags &= 0xfddf;
+  this->flags &= ~0x220;
   this->flags |= 0x1c;
   return;
 }

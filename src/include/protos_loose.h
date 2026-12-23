@@ -416,7 +416,7 @@ bool anim_free(T3DANIM *anim);
 void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
-void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,ListNode *screen_center, int view_distance);
+void astgrid_set_view(int azimuth_degrees,int elevation_degrees,AstroPoint *world_origin,ListNode *screen_center, int view_distance);
 #endif
 #ifndef NOPROTO_astgrid_project
 void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_point);
@@ -431,7 +431,7 @@ void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, L
 void astgrid_draw_centered_text(short center_x,int y,ListNode *label);
 #endif
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
-void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, ListNode *screen_pts);
+void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, ListNode *screen_pts);
 #endif
 #ifndef NOPROTO_astro_open
 void astro_open(void);
@@ -2187,13 +2187,13 @@ void menu_draw_target_arrow(void);
 void menu_scale_model(Object3D *object,float scale);
 #endif
 #ifndef NOPROTO_menu_find_heading
-MenuHeading *menu_find_heading(MenuHeading *data_ptr);
+MenuHeading *menu_find_heading(TacticMenu *operands);
 #endif
 #ifndef NOPROTO_menu_find_heading_by_id
 int menu_find_heading_by_id(int target_id);
 #endif
 #ifndef NOPROTO_menu_find_button
-int menu_find_button(int data_ptr);
+int menu_find_button(TacticMenu *operands);
 #endif
 #ifndef NOPROTO_menu_heading_open
 void menu_heading_open(MenuHeading *button);
@@ -2202,13 +2202,13 @@ void menu_heading_open(MenuHeading *button);
 void menu_heading_close(MenuHeading *button);
 #endif
 #ifndef NOPROTO_menu_add_button
-void menu_add_button(void *data_ptr);
+void menu_add_button(TacticMenu *operands);
 #endif
 #ifndef NOPROTO_menu_remove_button
-void menu_remove_button(void *data_ptr);
+void menu_remove_button(TacticMenu *operands);
 #endif
 #ifndef NOPROTO_menu_add_heading
-void menu_add_heading(int data_ptr);
+void menu_add_heading(TacticMenu *operands);
 #endif
 #ifndef NOPROTO_menu_remove_heading
 void menu_remove_heading(int target_id);

@@ -53,10 +53,11 @@ extern CombatShip *g_scanner_target;  /**< DOS 0x211348 */
 extern PanelSensor *g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** 0x21-byte scanner line buffer (current). [inf] (DOS 0x21134c) */
-extern byte g_scanner_line_cur;  /**< DOS 0x21134c */
+/** The palette entries (red, green, blue) of the 11 systems in the ship pictures. */
+extern char g_scanner_line_cur[11 * 3];  /**< DOS 0x21134c */
 
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern byte g_scanner_line_prev;  /**< DOS 0x20f9c7 */
+extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
 extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
@@ -76,11 +77,7 @@ extern byte g_scanner_speed_colon;  /**< DOS 0xfc754 */
 /** Label text drawn at (0x1cb,0x1c3). [inf] (DOS 0xfc756) */
 extern byte g_scanner_speed_suffix;  /**< DOS 0xfc756 */
 
-/** Per-row cached value A (compared before redrawing). [inf] (DOS 0x21134d) */
-extern byte g_scanner_drawn_green;  /**< DOS 0x21134d */
 
-/** Per-row cached value B (cleared on redraw). [inf] (DOS 0x21134e) */
-extern byte g_scanner_drawn_state;  /**< DOS 0x21134e */
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
 extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
@@ -89,10 +86,10 @@ extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 extern byte g_scanner_grid_cells;  /**< DOS 0x167f1c */
 
 /** Divisor in the '%4.2f' dorsal readout. [inf] (DOS 0xfc76d) */
-extern byte g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
+extern double g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
 
 /** Double divisor in the '%.2f' dorsal readout. [inf] (DOS 0xfc77c) */
-extern byte g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
+extern double g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
 
 /** Label drawn at (0x233,0x161) in the dorsal view. [inf] (DOS 0xfc77a) */
 extern byte g_scanner_dorsal_label;  /**< DOS 0xfc77a */
@@ -156,8 +153,8 @@ void scanner_draw_readout(int view)
     other = g_combat_state->target;
     gauge = g_player_sensor_view;
     if (target == 0 || gauge == 0 || target->systems == 0) {
-      memset(&g_scanner_line_cur,0,0x21);
-      memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
+      memset(g_scanner_line_cur,0,sizeof(g_scanner_line_cur));
+      memcpy(g_scanner_line_prev,g_scanner_line_cur,sizeof(g_scanner_line_cur));
       cpputils_show_palette();
       return;
     }
@@ -171,8 +168,8 @@ void scanner_draw_readout(int view)
     gauge = g_target_sensor_view;
     if (target == 0 || gauge == 0 || target->systems == 0 || texture_ship_is_cloaked(target) || target->destroyed != 0 ||
         ((g_combat_state->player->flags & 0x800000) ? 1 : 0)) {
-      memset(&g_scanner_line_cur,0,0x21);
-      memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
+      memset(g_scanner_line_cur,0,sizeof(g_scanner_line_cur));
+      memcpy(g_scanner_line_prev,g_scanner_line_cur,sizeof(g_scanner_line_cur));
       cpputils_show_palette();
       return;
     }
@@ -238,7 +235,7 @@ void scanner_draw_readout(int view)
   if (g_scanner_target != target) {
     g_scanner_target = target;
     changed = 1;
-    memset(&g_scanner_line_cur,0,0x21);
+    memset(g_scanner_line_cur,0,sizeof(g_scanner_line_cur));
   }
   else {
     changed = 0;
@@ -253,25 +250,21 @@ void scanner_draw_readout(int view)
       green += 0x1f;
     }
     entry = i * 3;
-    if (red != *(char *)&(&g_scanner_line_cur)[entry]) {
-      (&g_scanner_line_cur)[entry] = red;
+    if (red != g_scanner_line_cur[entry]) {
+      g_scanner_line_cur[entry] = red;
       changed = 1;
     }
-    if (green != *(char *)&(&g_scanner_drawn_green)[entry]) {
-      (&g_scanner_drawn_green)[entry] = green;
+    if (green != g_scanner_line_cur[entry + 1]) {
+      g_scanner_line_cur[entry + 1] = green;
       changed = 1;
     }
-    (&g_scanner_drawn_state)[entry] = 0;
+    g_scanner_line_cur[entry + 2] = 0;
   }
   if (changed != 0) {
-    memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
+    memcpy(g_scanner_line_prev,g_scanner_line_cur,sizeof(g_scanner_line_cur));
     cpputils_show_palette();
   }
 }
-
-/** A ship as the scanner reads it: only the fields used here have names. */
-#define SCANNER_TARGET (*(CombatShip **)&g_combat_state->target)
-#define SCANNER_OWN    (*(CombatShip **)&g_combat_state->player)
 
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
@@ -285,8 +278,8 @@ void scanner_draw_shields(void)
   PanelLabel *rows;
   int facing;
 
-  target = SCANNER_TARGET;
-  own = SCANNER_OWN;
+  target = g_combat_state->target;
+  own = g_combat_state->player;
   if (target == 0 || own == 0) {
     g_space_env->animations[0].frame = 2;
     g_space_env->animations[1].frame = 2;
@@ -340,17 +333,17 @@ void scanner_draw_shields(void)
     screen_save_text_state();
     screen_select_font(0);
     screen_set_text_colors(0xad,0);
-    if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
+    if (g_combat_state->target != 0 && g_combat_state->target->destroyed == 0) {
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,(ListNode *)((&g_text_dorsal_fore)[facing]),0xa9);
       units = g_player_systems->units;
-      crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
+      crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / g_scanner_dorsal_divisor);
       scanner_draw_text_cell(&rows[1],(ListNode *)text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }
     scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),0xa9);
     scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),0xa9);
-    crt_sprintf(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
+    crt_sprintf(text,"%.2f",own->speed / g_scanner_dorsal_unit_divisor);
     scanner_draw_text_cell(&rows[4],(ListNode *)text,0xa9);
     screen_draw_string(0x233,0x161,(const char *)&g_scanner_dorsal_label);
     screen_restore_text_state();

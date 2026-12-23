@@ -69,28 +69,28 @@ extern byte g_explosion_anim_table;  /**< DOS 0x210d78 */
 extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Double divisor in the fx_update_self_destruct distance scale. [inf] (DOS 0xf9af7) */
-extern byte g_fx_scale_divisor;  /**< DOS 0xf9af7 */
+extern double g_fx_scale_divisor;  /**< DOS 0xf9af7 */
 
 /** Double threshold compared against the scaled value in fx_update_self_destruct. [inf] (DOS 0xf9aff) */
-extern byte g_fx_threshold;  /**< DOS 0xf9aff */
+extern double g_fx_threshold;  /**< DOS 0xf9aff */
 
 /** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] (DOS 0xf9b1d) */
-extern byte g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
+extern float g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
 
 /** Float lower bound of effect band 1. [inf] (DOS 0xf9b21) */
-extern byte g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
+extern float g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
 
 /** Float upper bound of effect band 2. [inf] (DOS 0xf9b25) */
-extern byte g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
+extern float g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
 
 /** Float lower bound of effect band 2. [inf] (DOS 0xf9b29) */
-extern byte g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
+extern float g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
 
 /** Float upper bound of effect band 3. [inf] (DOS 0xf9b2d) */
-extern byte g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
+extern float g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
 
 /** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
-extern byte g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
+extern float g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
 extern "C" void model_release(Model *m);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
@@ -994,12 +994,12 @@ update_effect:
             }
           }
         }
-        else if (effect->billboards[piece]->appear_tick < (*(int *)&g_game_clock)) {
+        else if (effect->billboards[piece]->appear_tick < (int)g_game_clock) {
           effect->billboards[piece]->visible = true;
           audio_cue_schedule(0x6e,0x48,1);
         }
       }
-      if (effect->fade_tick < (*(int *)&g_game_clock)) {
+      if (effect->fade_tick < (int)g_game_clock) {
         fade_mesh = effect->parts[0].lods->model->materials;
         if (fade_mesh != 0) {
           for (piece = 0; piece < effect->fade_count; piece++) {
@@ -1014,7 +1014,7 @@ update_effect:
         }
       }
       /* Retire parts once their effect expires, then notify targeting and AI. */
-      if (effect->expire_tick < (*(int *)&g_game_clock)) {
+      if (effect->expire_tick < (int)g_game_clock) {
       unsigned int preserve_model;
       int ship_role;
 
@@ -1206,8 +1206,8 @@ void fx_update_self_destruct(void)
   float secs;
 
   secs = (int)(g_countdown_deadline - g_game_clock);
-  secs = secs / *(double *)&g_fx_scale_divisor;
-  if (secs >= *(double *)&g_fx_threshold) {
+  secs = secs / g_fx_scale_divisor;
+  if (secs >= g_fx_threshold) {
     crt_sprintf((char *)digits, "%03.05f", secs);
   } else {
     crt_sprintf((char *)digits, "0%02.05f", secs);
@@ -1218,13 +1218,13 @@ void fx_update_self_destruct(void)
     g_countdown_deadline = 0;
     crt_sprintf((char *)digits, "%08d", 0);
   }
-  if (secs < (*(float *)&g_destruct_band1_max_seconds) && secs > (*(float *)&g_destruct_band1_min_seconds)) {
+  if (secs < (g_destruct_band1_max_seconds) && secs > g_destruct_band1_min_seconds) {
     audio_cue_schedule(0x58, 0x123, 0);
   }
-  if (secs < (*(float *)&g_destruct_band2_max_seconds) && secs > (*(float *)&g_destruct_band2_min_seconds)) {
+  if (secs < (g_destruct_band2_max_seconds) && secs > g_destruct_band2_min_seconds) {
     sound_cue_play(0x57, 0);
   }
-  if (secs < (*(float *)&g_destruct_band3_max_seconds) && secs > (*(float *)&g_destruct_band3_min_seconds)) {
+  if (secs < (g_destruct_band3_max_seconds) && secs > g_destruct_band3_min_seconds) {
     sound_cue_play(0x59, 0);
   }
   if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {

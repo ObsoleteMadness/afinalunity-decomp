@@ -41,10 +41,10 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Double threshold compared in menu_update_pickup. [inf] (DOS 0xfd1a7) */
-extern byte g_menu_threshold;  /**< DOS 0xfd1a7 */
+extern double g_menu_threshold;  /**< DOS 0xfd1a7 */
 
 /** Float offset added to the parent's +0x12c value in menu_update_pickup. [inf] (DOS 0xfd1af) */
-extern byte g_menu_offset;  /**< DOS 0xfd1af */
+extern float g_menu_offset;  /**< DOS 0xfd1af */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
@@ -80,7 +80,7 @@ extern int g_menu_scroll;  /**< DOS 0x2113d4 */
 extern int g_menu_engage_pending;  /**< DOS 0x2113c4 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
 extern int g_menu_selected;  /**< DOS 0x1680f0 */
@@ -105,7 +105,7 @@ void menu_update_pickup(CombatShip *obj)
   if (obj->tactics_tick <= (int)g_game_clock) {
     obj->tactics_tick = g_game_clock + 0x12;
     obj->angles[0] += 0x10;
-    if (vec_distance(obj->position, g_combat_state->player->position) < *(double *)&g_menu_threshold) {
+    if (vec_distance(obj->position, g_combat_state->player->position) < g_menu_threshold) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(2, 2);
@@ -119,7 +119,7 @@ void menu_update_pickup(CombatShip *obj)
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
         damage_modify_system(0, 0x100e, 1);
-        player->position[0] = obj->position[0] + (*(float *)&g_menu_offset);
+        player->position[0] = obj->position[0] + g_menu_offset;
         player->position[1] = obj->position[1];
         player->position[2] = obj->position[2];
         player->has_waypoint = 0;
@@ -251,7 +251,7 @@ void menu_scale_model(Object3D *object,float scale)
 
 /** @brief Finds a menu heading record in g_menu_items matching the given data pointer.
  *  @note [asm] DOS VA 0x96d18, 101 bytes. */
-MenuHeading *menu_find_heading(MenuHeading *data_ptr)
+MenuHeading *menu_find_heading(TacticMenu *operands)
 {
   MenuHeading *item;
   ListNode *node;
@@ -261,7 +261,7 @@ MenuHeading *menu_find_heading(MenuHeading *data_ptr)
   }
   for (node = g_menu_items; node != 0; node = node->next) {
     item = (MenuHeading *)node->data;
-    if (item->item == (int)data_ptr) {
+    if (item->item == operands) {
       return item;
     }
   }
@@ -280,16 +280,16 @@ int menu_find_heading_by_id(int target_id)
   }
   for (node = g_menu_items; node != 0; node = node->next) {
     item = (MenuHeading *)node->data;
-    if (((TacticMenu *)item->item)->id == target_id) {
+    if (item->item->id == target_id) {
       return (int)item;
     }
   }
   return 0;
 }
 
-/** @brief Searches all menu heading sub-lists for a button record matching data_ptr.
+/** @brief Searches all menu heading sub-lists for a button record matching operands.
  *  @note [asm] DOS VA 0x96de5, 137 bytes. */
-int menu_find_button(int data_ptr)
+int menu_find_button(TacticMenu *operands)
 {
   MenuHeading *btn;
   MenuHeading *heading;
@@ -303,7 +303,7 @@ int menu_find_button(int data_ptr)
     heading = (MenuHeading *)outer->data;
     for (inner = heading->buttons; inner != 0; inner = inner->next) {
       btn = (MenuHeading *)inner->data;
-      if (btn->item == data_ptr) {
+      if (btn->item == operands) {
         return (int)btn;
       }
     }
@@ -318,7 +318,7 @@ void menu_heading_open(MenuHeading *button)
 {
   MenuHeading *heading;
   
-  heading = menu_find_heading((MenuHeading *)button->item);
+  heading = menu_find_heading(button->item);
   if (heading != 0) {
     heading->open = 1;
     menu_rebuild_list();
@@ -333,7 +333,7 @@ void menu_heading_close(MenuHeading *button)
 {
   MenuHeading *heading;
   
-  heading = menu_find_heading((MenuHeading *)button->item);
+  heading = menu_find_heading(button->item);
   if (heading != 0) {
     heading->open = 0;
     g_menu_scroll = 0;
@@ -342,11 +342,9 @@ void menu_heading_close(MenuHeading *button)
   return;
 }
 
-#define g_open_heading (*(MenuHeading **)&g_combat_menu)
-
 /** @brief Appends a new button item to the currently active menu heading.
  *  @note [asm] DOS VA 0x96eea, 163 bytes. */
-void menu_add_button(void *data_ptr)
+void menu_add_button(TacticMenu *operands)
 {
   MenuHeading *button;
 
@@ -355,17 +353,17 @@ void menu_add_button(void *data_ptr)
   } else {
     button = (MenuHeading *)(mem_alloc(sizeof(MenuHeading), "Button", "..\\space\\menu.cpp", 0x131));
     button->kind = MENU_ROW_BUTTON;
-    button->item = (int)data_ptr;
+    button->item = operands;
     button->open = 0;
     button->buttons = 0;
-    g_open_heading->buttons = lists_append(g_open_heading->buttons, button);
+    g_combat_menu->buttons = lists_append(g_combat_menu->buttons, button);
     menu_rebuild_list();
   }
 }
 
-/** @brief Removes and frees a button matching data_ptr from its parent menu heading.
+/** @brief Removes and frees a button matching operands from its parent menu heading.
  *  @note [asm] DOS VA 0x96f8d, 205 bytes. */
-void menu_remove_button(void *data_ptr)
+void menu_remove_button(TacticMenu *operands)
 {
   MenuHeading *heading;
   MenuHeading *item;
@@ -379,7 +377,7 @@ void menu_remove_button(void *data_ptr)
       heading = (MenuHeading *)outer->data;
       for (inner = heading->buttons; inner != 0 && found == 0; inner = inner->next) {
         item = (MenuHeading *)outer->data;
-        if (item->item == (int)data_ptr) {
+        if (item->item == operands) {
           found = item;
           break;
         }
@@ -395,17 +393,17 @@ void menu_remove_button(void *data_ptr)
 
 /** @brief Creates and appends a new menu heading item and sets it as the current heading.
  *  @note [asm] DOS VA 0x9705a, 123 bytes. */
-void menu_add_heading(int data_ptr)
+void menu_add_heading(TacticMenu *operands)
 {
   MenuHeading *heading;
 
   heading = (MenuHeading *)(mem_alloc(sizeof(MenuHeading), "Menu", "..\\space\\menu.cpp", 0x17a));
-  heading->item = data_ptr;
+  heading->item = operands;
   heading->open = 0;
   heading->buttons = 0;
   heading->kind = MENU_ROW_HEADING;
   g_menu_items = lists_append(g_menu_items, heading);
-  g_open_heading = heading;
+  g_combat_menu = heading;
   menu_rebuild_list();
 }
 
@@ -420,7 +418,7 @@ void menu_remove_heading(int target_id)
   if (g_menu_items != 0) {
     for (node = g_menu_items; node != 0; node = node->next) {
       candidate = (MenuHeading *)node->data;
-      if (target_id == ((TacticMenu *)candidate->item)->id) {
+      if (target_id == candidate->item->id) {
         found = candidate;
         break;
       }
@@ -430,9 +428,9 @@ void menu_remove_heading(int target_id)
       lists_free(found->buttons, (ListRelease)mem_free);
       mem_free((int)found, "..\\space\\menu.cpp", 0x1ab);
     }
-    if (g_open_heading == found) {
+    if (g_combat_menu == found) {
       for (node = g_menu_items; node != 0; node = node->next) {
-        g_combat_menu = (ListNode *)node->data;
+        g_combat_menu = (MenuHeading *)node->data;
       }
     }
     menu_rebuild_list();
@@ -476,10 +474,10 @@ void menu_draw_list(void)
   PanelTextButton *slot;
   PanelTextButton *active_slot;
   MenuHeading *item;
-  uint btn_data;
-  MenuHeading *heading_data;
-  int text_len;
-  int text_ptr;
+  TacticMenu *btn_data;
+  TacticMenu *heading_data;
+  int shown;
+  char *text_ptr;
 
   active_slot = 0;
   btn_data = 0;
@@ -491,9 +489,9 @@ void menu_draw_list(void)
       item = (MenuHeading *)(uint *)*list_node;
       switch (item->kind) {
         case MENU_ITEM_HEADING:
-          heading_data = (MenuHeading *)item->item;
-          text_len = (int)heading_data->buttons;
-          text_ptr = (int)heading_data + 0x10;
+          heading_data = item->item;
+          shown = heading_data->shown;
+          text_ptr = heading_data->label;
           slot->selectable = 0;
           if (item->open != 0) {
             slot->image = g_space_env->art[108];
@@ -507,8 +505,8 @@ void menu_draw_list(void)
           break;
         case MENU_ITEM_BUTTON:
           btn_data = item->item;
-          text_len = *(int *)(btn_data + 0xc);
-          text_ptr = btn_data + 0x10;
+          shown = btn_data->shown;
+          text_ptr = btn_data->label;
           slot->selectable = 1;
           slot->image = g_space_env->art[112];
           slot->pressed_image = g_space_env->art[111];
@@ -518,8 +516,8 @@ void menu_draw_list(void)
           mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Unknown menu item type!", "..\\space\\menu.cpp", 0x228);
           break;
       }
-      if (text_len > 0) {
-        slot->text = (char *)text_ptr;
+      if (shown > 0) {
+        slot->text = text_ptr;
         slot->menu = item;
       }
       else {
@@ -602,7 +600,7 @@ void exit_engage_command(int cmd)
     g_menu_engage_pending = 1;
     break;
   case ENGAGE_UNLOCK:
-    if (*(char *)&g_tactic_unlocked != '\0') {
+    if (g_tactic_unlocked != '\0') {
       if (g_alert_level == ALERT_SHIELDS_UP) {
         g_combat_state->player->tactics->delegate_control();
       }

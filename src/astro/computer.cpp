@@ -62,8 +62,8 @@ extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
 /** Set to 1 once computer_on_first_idle has initialised the screen. [inf] (DOS 0x2107b8) */
 extern int g_computer_init_done;  /**< DOS 0x2107b8 */
 
-/** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] (DOS 0x15a1f6) */
-extern byte g_computer_entry_ids;  /**< DOS 0x15a1f6 */
+/** The database entries that a script can hide and show, by the number it uses. [asm] (DOS 0x15a1f8) */
+extern short g_computer_entry_ids[];  /**< DOS 0x15a1f8 */
 
 
 /** Computer index table, stride 0xc: field +0 (value lookup). [inf] (DOS 0x15a28c) */
@@ -220,14 +220,14 @@ void Computer::free_database()
  *  @note DOS VA 0x572c9, 47 bytes. */
 void Computer::show_indexed_entry(int script_index)
 {
-  this->set_entry_hidden(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,0);
+  this->set_entry_hidden(g_computer_entry_ids[script_index],0);
 }
 
 /** @brief Hide the database entry selected by a script index.
  *  @note DOS VA 0x572f8, 50 bytes. */
 void Computer::hide_indexed_entry(int script_index)
 {
-  this->set_entry_hidden(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,1);
+  this->set_entry_hidden(g_computer_entry_ids[script_index],1);
 }
 
 /** @brief Record a script-selected reading and release its temporary sprite.
@@ -237,7 +237,7 @@ void Computer::record_indexed_reading(int script_index)
   int reading_id;
   void *reading_sprite;
   
-  reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
+  reading_id = computer_reading_of_entry(g_computer_entry_ids[script_index]);
   reading_sprite = this->record_reading(reading_id);
   mem_free((int)reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
@@ -254,7 +254,7 @@ void Computer::free_sounds()
  *  @note [asm] DOS VA 0x5785a. */
 void Computer::play_greeting()
 {
-  if (*(signed char *)&this->greeted == (signed char)0) {
+  if (this->greeted == (signed char)0) {
     this->greeted = 1;
     if (this->damage_percent != 0) {
       voice_play(g_voice_computer_damaged,1);
@@ -443,8 +443,8 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
 
 {
   
-  sound_play((DosSample *)(*(int *)((*(int *)&g_computer_screen) + 0x1c)),sound_get_volume());
-  screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,(void *)(**(int **)((*(int *)&g_computer_screen) + 4)));
+  sound_play((DosSample *)g_computer_screen->select_sound,sound_get_volume());
+  screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,g_computer_screen->bitmaps[0]);
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
   g_computer_screen->select_row(selection->arg);
   g_computer_hilite_entry->flags |= WIN_REDRAW;
@@ -884,7 +884,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     short *image;
 
     y += 10;
-    image = entry->picture;
+    image = (short *)entry->picture;
     picture = image;
     width = picture[0];
     height = picture[1];
@@ -1192,10 +1192,10 @@ void Computer::link_database()
         entry->hidden = 0;
       }
     }
-    if (entry->title != 0) *&entry->title += (int)this->entries;
-    if (entry->heading != 0) *&entry->heading += (int)this->entries;
-    if (entry->description != 0) *&entry->description += (int)this->entries;
-    if (entry->picture != 0) *(int *)&entry->picture += (int)this->entries;
+    if (entry->title != 0) entry->title += (int)this->entries;
+    if (entry->heading != 0) entry->heading += (int)this->entries;
+    if (entry->description != 0) entry->description += (int)this->entries;
+    if (entry->picture != 0) entry->picture += (int)this->entries;
     child = (int *)entry->children;
     for (k = 0; k < entry->child_count; k++) {
       *child++ += (int)this->entries;
@@ -1211,12 +1211,12 @@ int saveio_compstat(int stream,int size)
 
   result = -1;
   if (size == 0) {
-    if (crt_fwrite((const void *)((*(int *)&g_computer_screen) + 300), 0x21c, 1, (void *)stream) == 1) {
+    if (crt_fwrite(&g_computer_screen->hidden, 0x21c, 1, (void *)stream) == 1) {
       result = 0x21c;
     }
   }
   else if (size == 0x21c) {
-    if (crt_fread((void *)((*(int *)&g_computer_screen) + 300), size, 1, (void *)stream) == 1) {
+    if (crt_fread(&g_computer_screen->hidden, size, 1, (void *)stream) == 1) {
       result = size;
     }
   }

@@ -103,8 +103,12 @@ extern signed char g_lights_bottom[];  /**< DOS 0x1894f8 */
 extern int g_lights_running;  /**< DOS 0x102a5c */
 /** Clock time of the next step of the lights (DOS 0x1894e8). */
 extern int g_lights_next_tick;  /**< DOS 0x1894e8 */
-/** The C library's character class table; bit 3: printable (DOS 0x102880). */
-extern unsigned char g_ctype_table[];  /**< DOS 0x102880 */
+/** The C library's classes of a character. */
+struct CharClass {
+  unsigned char other_classes : 3;
+  unsigned char printable : 1;
+};
+extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Menu sounds: click in the panel, choice of an entry, option button (DOS 0x210924, 0x210930, 0x21092c). */
@@ -835,7 +839,7 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
       return 0;
     }
     else if (strlen(g_save_names[g_admin_slot]) < 0x1e && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
-      if (*(int *)&g_ctype_table[(unsigned char)(typed[0] + 1)] & 8) {
+      if (g_ctype_table[(unsigned char)(typed[0] + 1)].printable) {
         switch (typed[0]) {
           case '[':
           case '`':

@@ -26,6 +26,8 @@
 #include "tactical_controls.h"
 #include "results.h"
 #include "cues.h"
+#define STARDATE_DIGITS 8               /**< digits of the counter */
+#define EXPLOSION_ANIMS 4               /**< boom sprites */
 #define WRECK_PIECES 6                  /**< what a ship breaks into */
 /* The mother ship opens in six steps.  Its model has a set of nine parts for each step, of which one set is drawn. */
 #define MORPH_STEPS 6
@@ -501,7 +503,7 @@ void fx_load_explosions(void)
 {
   uint idx;
 
-  for (idx = 0; idx < 4; idx++) {
+  for (idx = 0; idx < EXPLOSION_ANIMS; idx++) {
     g_explosion_anim_table[idx] = anim_load(g_text_boom_spr[idx]);
     if (g_explosion_anim_table[idx] == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
@@ -517,7 +519,7 @@ void fx_free_explosions(void)
   uint idx;
 
   fx_free_ship_explosions();
-  for (idx = 0; idx < 4; idx++) {
+  for (idx = 0; idx < EXPLOSION_ANIMS; idx++) {
     if (g_explosion_anim_table[idx] != 0) {
       g_explosion_anim_table[idx]->free_frames();
     }
@@ -1198,7 +1200,7 @@ void fx_update_self_destruct(void)
     sound_cue_play(CUE_SELF_DESTRUCT_5, 0);
   }
   if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-    for (idx = 0; idx < 8; idx++) {
+    for (idx = 0; idx < STARDATE_DIGITS; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
         screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[digits[idx] + 115]);

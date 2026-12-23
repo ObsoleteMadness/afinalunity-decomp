@@ -36,6 +36,7 @@
 #include "space_env.h"
 #include "cues.h"
 #include "space_view.h"
+#define KEY_BINDINGS 0xf                /**< entries of g_help_bindings */
 #define OPTIONS_MARK 0x41322314         /**< first and last in options.dat */
 #define COMMAND_COUNT 16                /**< the commands that can be given a key */
 #define KEY_COUNT 0x4a                  /**< the keys that can be chosen */
@@ -829,7 +830,7 @@ bool help_find_duplicates(void)
   int dup;
 
   dup = -1;
-  for (i = 0; i < 0xf; i++) {
+  for (i = 0; i < KEY_BINDINGS; i++) {
     for (j = i + 1; j < COMMAND_COUNT; j++) {
       if (g_help_bindings[j] == g_help_bindings[i]) {
         dup = j;

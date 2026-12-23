@@ -23,6 +23,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define CREW_SPEAKERS 15                /**< speakers of a crew conversation */
+#define CREW_RANKS 9                    /**< entries of g_crew_rank */
 #define PHASER_DIRTY 4                  /**< PhaserData::dirty: the phaser state has to be saved */
 /** Has `object` acted on, without a tool, once the actor has walked to `to`. */
 #define QUEUE_ACTION(object, what) \
@@ -118,7 +120,7 @@ extern ListNode *g_action_queue;                           /**< DOS 0x2115c4 the
 extern ListNode *g_delayed_actions;                        /**< DOS 0x2115c8 actions waiting to run (queue 0) */
 
 
-extern int g_crew_rank[9];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
+extern int g_crew_rank[CREW_RANKS];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
 
 void screen_load_crew_and_inventory();                 /**< DOS 0xa248e */
 
@@ -131,7 +133,7 @@ struct SpeechRef {
 
 /** An entry of Object::descriptions: the line an object's description gives when one of up to 15 crew members looks. */
 struct ObjectDescription {
-    byte speakers[15];    /**< +0x00 the crew members who say this line */
+    byte speakers[CREW_SPEAKERS];    /**< +0x00 the crew members who say this line */
     char text[0x99];      /**< +0x0f */
     SpeechRef speech;     /**< +0xa8 */
 };
@@ -1453,7 +1455,7 @@ void object_talk_fallback(int speaker, Object *object)
     text = 0;
     for (node = object->descriptions; node; node = node->next) {
         description = (ObjectDescription *)node->data;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < CREW_SPEAKERS; i++) {
             if (description->speakers[i] == speaker && description->text[0]) {
                 strcpy(buffer + 1, description->text);
                 buffer[0] = '|';
@@ -1489,7 +1491,7 @@ int object_first_crew(ListNode *team)
     unsigned i;
     ListNode *node;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CREW_RANKS; i++) {
         for (node = team; node; node = node->next) {
             if (((Object *)node->data)->id == g_crew_rank[i]) {
                 return g_crew_rank[i];

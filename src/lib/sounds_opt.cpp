@@ -20,6 +20,7 @@
 #include "palette.h"
 #include <ctype.h>
 #include <string.h>
+#define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
 #define ADPCM_CODEC 7                  /**< SOS's number for its 4-bit ADPCM [inf] */
 
 /** ADPCM decoder state; also tells the decoder the output format. */
@@ -95,7 +96,7 @@ extern NewwinsWindow g_main_window;  /* ---- variables of this module ---- */
 typedef void (__far *FarFunction)(void);
 extern int   g_pan_enabled;             /**< DOS 0x102f80: new voices get the pan below */
 extern int   g_next_pan;                /**< DOS 0x102f84: pan of the next voice; 0x7fff = centre */
-extern SoundCue g_sound_cues[60];       /**< DOS 0x102f88: script VM sounds 500-559 */
+extern SoundCue g_sound_cues[SOUND_CUE_SLOTS];       /**< DOS 0x102f88: script VM sounds 500-559 */
 extern int   g_mixer_busy;              /**< DOS 0x18ee74: guards sounds_service against itself */
 extern SoundNode *g_playing_samples;    /**< DOS 0x18ee78: every sample that plays or waits */
 extern char  g_ambient_name[11];        /**< DOS 0x18ee7c: file of the ambient track, kept while it is switched off */
@@ -1348,7 +1349,7 @@ void sounds_play_cue_blocking(int cue)
     int i;
     DosSample *sample;
 
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < SOUND_CUE_SLOTS; i++) {
         if (g_sound_cues[i].id == cue) {
             sample = sound_open_stream(g_sound_cues[i].id, g_sound_cues[i].name, 0, 0, g_sound_volume);
             if (sample != 0) {

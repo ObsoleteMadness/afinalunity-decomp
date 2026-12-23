@@ -12,9 +12,10 @@
 #define NOPROTO_fonts_free
 #define NOPROTO_resource_size_unused
 #include "protos_loose.h"
+#define FONT_COUNT 10                   /**< entries of g_font_table */
 
 /** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
-extern char *g_font_table[10];  /**< DOS 0x1052fc */
+extern char *g_font_table[FONT_COUNT];  /**< DOS 0x1052fc */
 
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
 extern char *g_current_font;  /**< DOS 0x1052f8 */
@@ -36,7 +37,7 @@ void fonts_load(void)
   char font_name[20];
   int i;
 
-  for (i = 0; i < 10; ++i) {
+  for (i = 0; i < FONT_COUNT; ++i) {
     crt_sprintf(font_name, "FONT%d.FON", i);
     g_font_table[i] = (char *)resmgr_load(font_name, resource_size_unused());
   }

@@ -14,6 +14,8 @@
 #include "sprite.h"
 #include "newwins.h"
 #include "resmgr.h"
+#define BRIDGE_CREW 5                   /**< people who sit or stand on the bridge */
+#define COURSE_ROWS 4                   /**< windows of the course panel */
 #define NOPROTO_bridge_load_sounds
 #define NOPROTO_bridge_update_hover_label
 #define NOPROTO_bridge_toggle_viewscreen
@@ -99,7 +101,7 @@ extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
 /** The three rows of the travel list, and the line that says where the ship is going. */
 #define BRIDGE_NAVIGATION 3
-extern NewwinsWindow *g_bridge_course_windows[4];  /**< DOS 0x210908 */
+extern NewwinsWindow *g_bridge_course_windows[COURSE_ROWS];  /**< DOS 0x210908 */
 
 /** Non-zero once the warp/impulse status line has been shown. [inf] (DOS 0x21096a) */
 extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
@@ -335,7 +337,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_viewscreen_frame->hide_sprite();
     g_bridge_viewscan_sprite->hide_sprite();
     g_bridge_viewscreen_image->hide_sprite();
-    for (row = 0; row < 4; row = row + 1) {
+    for (row = 0; row < COURSE_ROWS; row = row + 1) {
       g_bridge_course_windows[row]->flags |= WIN_REDRAW;
     }
     cpputils_show_picture("bridge.rm", (transition != 0 ? PICTURE_KEEP_SCREEN : 0) | (PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE));
@@ -1166,7 +1168,7 @@ void bridge_create_crew_sprites(void)
   BridgeCrewSprite *crew;
   Sprite *sprite;
   Object *object;
-  for (i = 0; i < 5; ++i) {
+  for (i = 0; i < BRIDGE_CREW; ++i) {
     crew = &g_bridge_crew_sprites[i];
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
@@ -1290,7 +1292,7 @@ void bridge_cleanup_sprites(short cleanupMode)
 
   // Mode 1 releases the objects. Mode 0 also clears the root window when hiding them.
   if (cleanupMode == 1) {
-    for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
+    for (crewIndex = 0; crewIndex < BRIDGE_CREW; crewIndex = crewIndex + 1) {
       if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
         crewObject = object_find(g_bridge_crew_sprites[crewIndex].objectId);
         if ((crewObject != 0x0) && (crewObject->sprite == g_bridge_crew_sprites[crewIndex].sprite)) {
@@ -1320,7 +1322,7 @@ void bridge_cleanup_sprites(short cleanupMode)
     g_bridge_view_animation = -1;
   }
   else {
-    for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
+    for (crewIndex = 0; crewIndex < BRIDGE_CREW; crewIndex = crewIndex + 1) {
       if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
         g_bridge_crew_sprites[crewIndex].sprite->hide_sprite();
       }
@@ -1409,7 +1411,7 @@ void bridge_on_arrival(int *nextEvent)
   else if (g_bridge_journey_started != 0) {
     g_bridge_journey_started = 0;
     g_bridge_course_blink = 0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < COURSE_ROWS; i++) {
       g_bridge_course_windows[i]->flags |= WIN_REDRAW;
     }
     if (g_bridge_pending_log_text != 0) {

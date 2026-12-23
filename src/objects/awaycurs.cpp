@@ -18,12 +18,13 @@
 #include "regions.h"
 #include "screen_point.h"
 #include "object_codes.h"
+#define ADVICE_SPEAKERS 10              /**< entries of g_advice_speakers */
 #define NO_PATH_LENGTH 999999999        /**< longer than any path */
 #define FULL_SCALE 0x100
 extern void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
 /** The names that a line of advice may start with. [data] */
 struct AdviceSpeaker { char *name; int id; };
-extern AdviceSpeaker g_advice_speakers[10];  /**< DOS 0x159838 */
+extern AdviceSpeaker g_advice_speakers[ADVICE_SPEAKERS];  /**< DOS 0x159838 */
 extern int g_away_cursor_mode;
 extern int g_chatter_interval_sec;
 extern int g_next_chatter_tick;
@@ -274,7 +275,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
         return 0;
       }
       while (*line != '#' && *line != '~') {
-        for (i = 0; (uint)i < 10; ++i) {
+        for (i = 0; (uint)i < ADVICE_SPEAKERS; ++i) {
           if (crt_strnicmp(line,g_advice_speakers[i].name,strlen(g_advice_speakers[i].name)) == 0) {
             if (g_advice_speakers[i].id == speaker) {
               comma++;

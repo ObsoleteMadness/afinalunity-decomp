@@ -38,6 +38,7 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 #include "bridge_sounds.h"
+#define TRICORD_BUTTONS 5               /**< buttons of the tricorder */
 
 
 /** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
@@ -84,7 +85,7 @@ extern NewwinsWindow *g_tricord_numbers[4];  /**< DOS 0x210068 */
 
 
 enum TricordButton { TRICORD_PAGE_UP, TRICORD_PAGE_DOWN, TRICORD_LOG_BACK, TRICORD_LOG_ON, TRICORD_RESUME };
-extern NewwinsButton *g_tricord_buttons[5];  /**< DOS 0x210054 */
+extern NewwinsButton *g_tricord_buttons[TRICORD_BUTTONS];  /**< DOS 0x210054 */
 
 
 
@@ -510,7 +511,7 @@ void tricord_run(int world_id, int entry)
     result = newwins_run_window_events(g_tricord_cursor,RUN_LOOP_RESTING);
     awaycurs_cursor_stack(0);
   }
-  for (i = 0; i < 5; ++i) {
+  for (i = 0; i < TRICORD_BUTTONS; ++i) {
     delete g_tricord_buttons[i];
   }
   delete g_tricord_resource;

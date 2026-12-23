@@ -19,6 +19,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "trigger.h"
+#define DAMAGE_VOICES 14                /**< the voice lines of g_damage_voice_files */
 
 /* A place in a system is written as degrees, minutes and seconds. */
 #define SECONDS_A_DEGREE 0xe10
@@ -93,7 +94,7 @@ extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
 extern char *g_voice_uncalled_line_1;  /**< DOS 0x159e58 */
 extern char *g_voice_hazard_first_warning;  /**< DOS 0x159e5c */
 extern char *g_text_gas_supergiant_planet_within_its[];  /**< DOS 0x159e68 */
-extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
+extern int g_damage_voice_files[DAMAGE_VOICES];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
@@ -1317,7 +1318,7 @@ void universe_hazard_damage(uint hazard_kind)
       break;
   }
   unused = 1;
-  for (system = 1; system < 14; system++) {
+  for (system = 1; system < DAMAGE_VOICES; system++) {
     int chance = g_damage_chances[kind][system];
     if (diff_random(99) < chance) {
       int before = damage_get_system_average(0,system);

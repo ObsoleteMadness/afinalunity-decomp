@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define ENTRY_LISTS 4                   /**< entry lists of an object: USE, GET, LOOK, TIMER */
 
 #if defined(PLATFORM_DOS)
 int config_error_exit_code(void);
@@ -416,7 +417,7 @@ void Object::save_counters()
         diff->counters = 0;
         object_diff_chain_add(diff);
     }
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < ENTRY_LISTS; slot++) {
         head = this->entries[slot];
         if (head != 0) {
             for (node = head; node != 0; node = node->next) {
@@ -453,7 +454,7 @@ void Object::restore_counters()
 
     diff = diff_find(this->id, DIFF_COUNTERS);
     if (diff != 0) {
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < ENTRY_LISTS; slot++) {
             if (this->entries[slot] != 0) {
                 for (node = this->entries[slot]; node != 0; node = node->next) {
                     entry = (Cond **)node->data;

@@ -21,6 +21,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
+#define SENSOR_GAUGES 11                /**< gauges of a target on the sensor page */
 #define MESSAGE_LINES 15                /**< in the ring of messages */
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -234,7 +235,7 @@ void scanner_draw_readout(int view)
   else {
     changed = 0;
   }
-  for (i = 0; i < 11; i++) {
+  for (i = 0; i < SENSOR_GAUGES; i++) {
     green = (unsigned char)(system_gauges[i * 2] * 31.0f);
     red = (unsigned char)(system_gauges[i * 2 + 1] * 31.0f);
     if (red != '\0') {

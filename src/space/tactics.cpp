@@ -21,6 +21,7 @@
 #include "draft_compat.h"
 #include "tactics.h"
 #include "math3d.h"
+#define TACTIC_QUEUES 10                /**< priority queues of a script: TacticScript::queues */
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
 extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
@@ -129,7 +130,7 @@ SCRIPT *tactics_load(char *name)
     script->end = cached->end;
     script->size = cached->size;
     script->current = cached->image + 0x6b;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < TACTIC_QUEUES; i++)
       script->queues[i] = 0;
     script->cached = 1;
     script->name[0] = 0;
@@ -158,7 +159,7 @@ SCRIPT *tactics_load(char *name)
       return 0;
     }
     script->cached = 0;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < TACTIC_QUEUES; i++)
       script->queues[i] = 0;
   }
   g_tactics_scripts = lists_push_front(g_tactics_scripts, script);
@@ -546,7 +547,7 @@ void SCRIPT::reset_script()
   int i;
   
   if ((this != 0) && (this->returns != 0)) {
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < TACTIC_QUEUES; i++) {
       if (this->queues[i] != 0) {
         lists_free(this->queues[i],0);
         this->queues[i] = 0;

@@ -104,6 +104,9 @@
 #include "panel.h"
 #include "mono.h"
 #include "object_codes.h"
+#define WALK_DIRECTIONS 8               /**< headings a person can face */
+#define AWAY_VERBS 4                    /**< buttons for the AwayVerbs */
+#define ITEM_WINDOWS 6                  /**< inventory squares on the panel */
 enum PhaserSetting { PHASER_LOW = 1, PHASER_MEDIUM = 2, PHASER_HIGH = 3 };
 #define ROOM_BOTTOM 399                 /**< under this row of the screen are the controls */
 /* How loud the background sound of a room is.  The number before it is the byte of the file from which it repeats. */
@@ -657,7 +660,7 @@ void awayteam_redraw_inventory(void)
   unsigned i;
 
   if (g_away_item_windows[0] != 0) {
-    for (i = 0; i < 6; i = i + 1) {
+    for (i = 0; i < ITEM_WINDOWS; i = i + 1) {
       g_away_item_windows[i]->flags |= WIN_REDRAW;
     }
   }
@@ -1934,7 +1937,7 @@ int awayteam_draw_verbs(NewwinsWindow *window, WinHandler *handler, WinInput *in
 {
   int verb;
 
-  for (verb = 0; verb < 4; ++verb) {
+  for (verb = 0; verb < AWAY_VERBS; ++verb) {
     screen_draw_image(g_away_verb_buttons[verb].window->rect.left, g_away_verb_buttons[verb].window->rect.top,
                    g_away_verb == verb ? g_away_verb_buttons[verb].selected_image : g_away_verb_buttons[verb].image);
 
@@ -2855,7 +2858,7 @@ struct FacingStep {
   int limit;
   int facing;
 };
-extern FacingStep g_facing_steps[8];   /**< DOS 0x15978c: eight 45-degree sectors */
+extern FacingStep g_facing_steps[WALK_DIRECTIONS];   /**< DOS 0x15978c: eight 45-degree sectors */
 
 /** The facing (one of eight) for a step from (x0, y0) to (x1, y1): the heading in degrees, 0 = up and 90 = right
  *  (atan of dy / dx, +90 or +270 by the sign of dx; straight up or down when dx is 0), looked up in
@@ -2880,7 +2883,7 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
   }
   else
     angle = dy > 0.0 ? 0xb4 : 0;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < WALK_DIRECTIONS; i++)
     if (angle < g_facing_steps[i].limit)
       return g_facing_steps[i].facing;
   return 0;

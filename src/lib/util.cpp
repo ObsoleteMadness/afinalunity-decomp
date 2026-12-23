@@ -46,6 +46,7 @@
 #include "mono.h"
 #include "space_env.h"
 #include "codes.h"
+#define CHEAT_WORDS 7                   /**< words of g_cheat_list */
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
@@ -556,7 +557,7 @@ void cheat_word_matcher(int key)
     return;
   }
   if (g_cheat_active == 2) {
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < CHEAT_WORDS; i++) {
       if (*g_cheat_list[i] == key) {
         strcpy(g_cheat_word,g_cheat_list[i]);
         g_cheat_active = 0;

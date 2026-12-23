@@ -26,6 +26,7 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+#define SHIELD_GAUGES 6                 /**< gauges of a small ship's shields */
 enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 #define TORPEDO_LIFE 0x2d81            /**< clock units a torpedo flies at most: 40 seconds */
 #define UNGUIDED_TORPEDO_FLIGHT 0x640  /**< clock units before a torpedo without a lock can hit: 5.5 seconds */
@@ -1506,8 +1507,8 @@ void Gauge::init_percent(int unit)
   this->unit = (EngineeringUnit *)units[unit].name;
 }
 
-extern int g_shield_gauge_unit_level[6];  /**< DOS 0x210e60: each shield's unit level last shown */
-extern int g_shield_gauge_value[6];       /**< DOS 0x210e78: each shield gauge's percentage last shown */
+extern int g_shield_gauge_unit_level[SHIELD_GAUGES];  /**< DOS 0x210e60: each shield's unit level last shown */
+extern int g_shield_gauge_value[SHIELD_GAUGES];       /**< DOS 0x210e78: each shield gauge's percentage last shown */
 
 /** Set (init != 0) or refresh the six shield gauges of the combat panel (g_space_env +0x88, 0x30 bytes each):
  *  each shows its unit's level as a percentage and prints it as "%3d %%" into its label (panel item 10 + i).
@@ -1522,7 +1523,7 @@ void weapons_shield_gauges_update(int init)
   EngineeringUnit *unit;
 
   if (init != 0) {
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < SHIELD_GAUGES; i++) {
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
       g_shield_gauge_unit_level[i] = gauge->unit->power;
@@ -1533,7 +1534,7 @@ void weapons_shield_gauges_update(int init)
     }
   }
   else {
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < SHIELD_GAUGES; i++) {
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
       if (unit->power != g_shield_gauge_unit_level[i] || gauge->marker != g_shield_gauge_value[i]) {

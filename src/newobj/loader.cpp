@@ -24,6 +24,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "object_codes.h"
+#define PATH_STEPS 16                   /**< steps of a PATH result */
+#define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
+#define CONDITION_CHECKS 4              /**< object checks of one condition */
 
 class SCRIPT;
 void *resmgr_load(const char *name, int *info);
@@ -618,7 +621,7 @@ Cond *loader_read_condition(ConditionRecord *record)
     condition->state_counter = LE16(record->header.state_counter);
     condition->target = record->target;
     condition->who_can = record->who_can;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < CONDITION_CHECKS; ++i) {
         condition->checks[i].object = record->checks[i].object;
         condition->checks[i].x = LE16(record->checks[i].x);
         condition->checks[i].y = LE16(record->checks[i].y);
@@ -802,11 +805,11 @@ PathR *loader_read_path(PathRecord *record)
     }
     result->type = RESULT_PATH;
     COPY_RESULT_HEADER(result, record);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < PATH_REGIONS; ++i) {
         result->enable[i] = record->enable[i];
         result->disable[i] = record->disable[i];
     }
-    for (i = 0; i < 16; ++i) {
+    for (i = 0; i < PATH_STEPS; ++i) {
         result->steps[i].x = LE32(record->steps[i].x);
         result->steps[i].y = LE32(record->steps[i].y);
         result->steps[i].direction = LE16(record->steps[i].direction);

@@ -26,6 +26,8 @@ int newwins_run_window_events(NewwinsWindow *window, int mode);
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define CONDITION_CHECKS 4              /**< object checks of one condition */
+#define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define ON_NO_SCREEN 0xff
 #define IN_NO_REGION 0xfe
 
@@ -869,7 +871,7 @@ int result_path(CTX *ctx, PathR *result)
     unsigned steps;
 
     RESULT_TRACE("Path", result);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PATH_REGIONS; i++) {
         if (result->enable[i] != -1) {
             regions_enable(result->enable[i]);
         }
@@ -1498,7 +1500,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             condition->counter--;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < CONDITION_CHECKS; ++i) {
         char checked;
         ConditionCheck *check;
         Object *object;

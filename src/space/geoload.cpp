@@ -24,6 +24,7 @@
 #include "draft_compat.h"
 #include "cues.h"
 #include "space_view.h"
+#define BATTLE_SCRIPTS 0x10             /**< CombatShip::scripts */
 #define MODEL_COUNT 11
 /* Three objects of battle 0x34 ("Chodak" and two of "Probe"): ships that are not blown up at the start. */
 #define BATTLE_ALIEN_SHIP 0x103401
@@ -1180,7 +1181,7 @@ void geoload_set_battle_scripts(CombatShip *ship,ListNode *scripts)
   uint i;
   
   i = 0;
-  for (i = 0; i < 0x10; i++) {
+  for (i = 0; i < BATTLE_SCRIPTS; i++) {
     ship->scripts[i] = 0;
   }
   i = 0;

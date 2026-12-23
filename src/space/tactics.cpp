@@ -168,7 +168,7 @@ SCRIPT *tactics_load(char *name)
   script->idle_page = 0;
   do {
     insn = (int *)script->current;
-    if (*insn == 3) {
+    if (*insn == TACTIC_PAGE) {
       int *page = insn + 3;
       mono_print("page: %s\n", (char *)page + 8);
       if (crt_stricmp((char *)page + 8, "kernel") == 0)
@@ -401,13 +401,13 @@ void SCRIPT::run_when_list()
     action = (TacticInstruction *)((char *)entry + entry->size + 0xc);
     condition = (char *)entry + sizeof(TacticInstruction);
     code = entry->code;
-    if (code > 50) {
+    if (code > TACTIC_WORDS_LIMIT) {
       mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n", g_tactic_owner);
       return;
     }
     if (tactic_when_handlers[code](condition)) {
       kind = action->code;
-      if (code > 50) {
+      if (code > TACTIC_WORDS_LIMIT) {
         mono_print("TACTIC> *ERROR* Illegal Jump Address (DO) (%s)\n", g_tactic_owner);
         return;
       }
@@ -668,7 +668,7 @@ void SCRIPT::do_user_branch(int *branch)
     mono_print("TACTIC> message = %s\n",branch + 4);
   }
   mono_print("branch: %s\n",branch + 4);
-  if (*branch == 0x21) {
+  if (*branch == TACTIC_GOSUB) {
     this->push_return();
   }
   this->current = (char *)((int)this->image + branch[2]);

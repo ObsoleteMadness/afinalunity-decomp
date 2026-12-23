@@ -139,11 +139,11 @@ struct ScreenR : Result {
     byte _pad19;
     short new_advice_id;         /**< +0x1a */
     ScreenStartup startup;       /**< +0x1c recorded as is when its screen is not -1 */
-    signed char changed_argument_20;      /**< +0x40 ScreenStartup::argument_20 of changed_screen */
+    signed char changed_no_walking;      /**< +0x40 ScreenStartup::no_walking of changed_screen */
     byte _pad41;
     short changed_screen;        /**< +0x42 the screen whose startup arguments 0x20..0x22 change, -1 = none */
-    signed char changed_argument_21;      /**< +0x44 */
-    signed char changed_argument_22;      /**< +0x45 */
+    signed char changed_can_call_ship;      /**< +0x44 */
+    signed char changed_events_hidden;      /**< +0x45 */
     short new_advice_timer;      /**< +0x46 -1 = unchanged */
 };
 

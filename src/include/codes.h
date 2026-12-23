@@ -24,6 +24,11 @@ enum Screen {
 /** A next screen with an argument for it in the second byte: for SCREEN_ASTRO 1 = show the course that waits
  *  (g_course_*), for SCREEN_ENDING the ending code. */
 #define SCREEN_WITH_ARG(screen, arg) ((arg) << 8 | (screen))
+#define SCREEN_ARG_RESUME 0xff          /**< the argument of SCREEN_AWAY_RESUME */
+/** adminmnu_run: the menu was closed with nothing chosen. */
+#define ADMIN_CLOSED 0xff
+/** The world of an object id: its high word. */
+#define OBJECT_WORLD(id) ((id) >> 16)
 
 /** Bridge hotspots that are not screens. */
 enum HotspotCode {
@@ -123,6 +128,7 @@ enum UnitAudioMode {
 };
 
 /** The four kinds of a tactics instruction. */
+#define TACTIC_WORDS_LIMIT 50           /**< a higher word number is an error in the script */
 enum TacticKind { TACTIC_TEST = 0, TACTIC_ACTION = 1, TACTIC_BRANCH = 2, TACTIC_PAGE = 3 };
 
 /** The words of the tactics language: an instruction's subtype, a subject or an axis. */
@@ -208,7 +214,7 @@ enum SpacePage {
     SPACE_PAGE_TACTICS = 4, SPACE_PAGE_SHIP_SENSORS = 5
 };
 /** Alert levels (g_alert_level): each has a table of unit powers, level<n>.dat. */
-enum AlertLevel { ALERT_LEVEL_0 = 0, ALERT_LEVEL_1 = 1, ALERT_LEVEL_2 = 2, ALERT_LEVEL_3 = 3, ALERT_SHIELDS_UP = 4 };
+enum AlertLevel { ALERT_LEVEL_0 = 0, ALERT_LEVEL_1 = 1, ALERT_LEVEL_2 = 2, ALERT_LEVEL_3 = 3, ALERT_SHIELDS_UP = 4, ALERT_LEVELS = 5 };
 /** exit_engage_command. */
 enum EngageCommand { ENGAGE_OFF = 0, ENGAGE_ON = 1, ENGAGE_LOCK = 2, ENGAGE_UNLOCK = 3 };
 /** The keys that fly the ship, as key_to_binding_slot numbers them. */
@@ -239,7 +245,7 @@ enum ConfigType { CONFIG_FLAG = 0, CONFIG_NUMBER = 1, CONFIG_CHOICE = 2, CONFIG_
 /** Which list of the transporter room the dragged thing came from (g_transporter_click_pending). */
 enum TransporterPick { PICK_CREW = 0, PICK_SOURCE_ITEM = 1, PICK_PAD = 2, PICK_DESTINATION_ITEM = 3 };
 /** Buttons that close the computer. */
-enum ComputerResult { COMPUTER_EXIT = 1, COMPUTER_TO_ASTRO = 2, COMPUTER_TO_TACTICAL = 3, COMPUTER_TO_SCREEN_102 = 4 };
+enum ComputerResult { COMPUTER_EXIT = 1, COMPUTER_TO_ASTRO = 2, COMPUTER_TO_TACTICAL = 3, COMPUTER_TO_VIEWSCREEN = 4 };
 /** Buttons of the astrogation screen's display panel. */
 enum AstroDisplayButton {
     ASTRO_SHOW_SYSTEMS = 0, ASTRO_SHOW_GRID = 1, ASTRO_SHOW_SIDE_0 = 2, ASTRO_SHOW_SIDE_1 = 3, ASTRO_SHOW_SIDE_2 = 4, ASTRO_SHOW_SIDE_3 = 5,
@@ -293,12 +299,15 @@ enum LooseFileDir {
 /** Which list a saved object belongs to (SavedListNode records of the world state block). */
 enum SavedList {
     SAVED_CREW_ABOARD = 0, SAVED_INVENTORY = 3, SAVED_SHIP_INVENTORY = 4, SAVED_ACTION_SQUARES = 5, SAVED_STUNNED = 6, SAVED_ON_SCREEN = 7,
-    SAVED_SHIP_VOICED = 8, SAVED_UNUSED_98 = 9, SAVED_SPRITES = 10, SAVED_SCALED = 11, SAVED_TIMED = 13, SAVED_UNUSED_AC = 14,
+    SAVED_SHIP_VOICED = 8, SAVED_NEVER_FILLED = 9, SAVED_SPRITES = 10, SAVED_SCALED = 11, SAVED_TIMED = 13, SAVED_UNUSED_AC = 14,
     SAVED_BEAM_QUEUE = 15, SAVED_UNUSED_B4 = 16, SAVED_LISTS_END = 17
 };
 
 /** The verb the next click performs (g_away_verb; keys L, W, T, U). */
 enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
+
+/** tricord_run: open the list, not one entry. */
+#define TRICORD_NO_ENTRY 0x8000
 
 /** The combat screen of a starbase (g_viewscr_trigger_arg). */
 #define COMBAT_SCREEN_STARBASE 0x50

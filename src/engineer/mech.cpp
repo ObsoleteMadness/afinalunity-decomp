@@ -28,6 +28,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "cues.h"
 #include "mouse_state.h"
 #define ENGINEERING_PANELS 5
@@ -639,9 +640,9 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           g_weapons_armed = 0;
           anim_toggle_weapons();
           anim_sliders_full();
-          gauge = g_space_env->panels[1].items[43].gauge;
+          gauge = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
           gauge->value = 100;
-          gauge = g_space_env->panels[1].items[44].gauge;
+          gauge = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
           gauge->value = 100;
           if (!!g_tactic_unlocked) {
             g_combat_state->player->tactics->delegate_control();

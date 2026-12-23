@@ -21,7 +21,7 @@ extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void resmgr_free(void *res_buf);
-void  cpputils_show_picture(int a, int b);
+void  cpputils_show_picture(char *name, int flags);
 void   *resmgr_load(const char *index, int *info);
 bool mem_free(void *ptr, char *file, int line);
 
@@ -53,9 +53,9 @@ void regions_load_screen(int world, int screen)
   int i;
   ScreenRegions *table;
   WorldEntrances *screens;
-  int index;
+  ScreenEntrances *entrances;
 
-  index = 0;
+  entrances = 0;
   if (g_vmstate->screenData != 0) {
     resmgr_free(g_vmstate->screenData);
     g_vmstate->screenData = 0;
@@ -63,16 +63,16 @@ void regions_load_screen(int world, int screen)
   screens = g_vmstate->screens;
   for (i = 0; i < screens->count; ++i) {
     if (screens->screens[i].screen == screen) {
-      index = (int)screens->screens[i].entrances;
+      entrances = screens->screens[i].entrances;
       break;
     }
   }
-  if (index == 0) {
+  if (entrances == 0) {
     trace("Couldn't find screen data\n");
     FATAL_ERROR("No screen", "..\\objects\\regions.cpp", 0x394);
   }
-  cpputils_show_picture(index + 1, PICTURE_PALETTE | PICTURE_128_COLOURS);
-  if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
+  cpputils_show_picture(entrances->picture_file, PICTURE_PALETTE | PICTURE_128_COLOURS);
+  if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load(entrances->regions_file, &info)) != 0) {
     ListNode *node;
     RegionFlags *rf;
 

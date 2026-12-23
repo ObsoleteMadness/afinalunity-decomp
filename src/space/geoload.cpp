@@ -20,6 +20,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "draft_compat.h"
 #include "cues.h"
 #include "space_view.h"
@@ -212,7 +213,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   strcat(near_mesh_name,".3dv");
   strcat(far_mesh_name,".3dr");
   strcat(damage_name,".dmg");
-  if (ship_type == 10) {
+  if (ship_type == SHIP_BX) {
     if (g_cheat_ship_letter) {
       near_material_name[0] = g_cheat_ship_letter;
     }
@@ -1063,7 +1064,7 @@ void geoload_load_combat_screen(int room_id)
               entity->talk = 0;
             }
             if (marker->state > 0 &&
-                marker->state < 6) {
+                marker->state < ALERT_LEVELS + 1) {
               entity->alert_level = marker->state - 1;
               if (slot == 0) {
                 fx_set_alert_level(entity->alert_level);
@@ -1156,11 +1157,11 @@ void geoload_load_combat_screen(int room_id)
     if (g_space_env->open == 0) {
       unsigned char *shield_indicator;
 
-      for (object_index = 0; object_index < 5; object_index++) {
-        shield_indicator = (unsigned char *)g_space_env->panels[3].items[object_index + 0x23].widget;
+      for (object_index = 0; object_index < ALERT_LEVELS; object_index++) {
+        shield_indicator = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[object_index + FIRST_ALERT_BOX].widget;
         *shield_indicator = 0;
       }
-      shield_indicator = (byte *)g_space_env->panels[3].items[g_alert_level + 0x23].widget;
+      shield_indicator = (byte *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[g_alert_level + FIRST_ALERT_BOX].widget;
       *shield_indicator = 1;
     }
     if (g_combat_state->player != 0) {

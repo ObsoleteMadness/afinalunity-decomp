@@ -36,4 +36,6 @@ enum WalkDirection { WALK_TO_RIGHT = 3, WALK_TO_VIEWER = 6, WALK_TO_LEFT = 9 };
 #define SAVE_MARK_LISTS 0x20202020      /**< the object lists */
 
 #define END_OF_TEXT_FILE 0x1a           /**< Ctrl-Z ends a DOS text file */
+/** Voice groups that are not a world: how a conversation line says what its voice is. */
+enum { VOICE_TURN_RIGHT = 0xfb, VOICE_TURN_LEFT = 0xfc, VOICE_ESCAPE = 0xfd, VOICE_CONVERSATION = 0xfe };
 #endif

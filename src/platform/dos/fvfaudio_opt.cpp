@@ -149,7 +149,7 @@ extern dword  g_fvf_start_clock;        /**< DOS 0x189790: game clock when playb
 extern word   g_fvf_high_water;         /**< DOS 0x189794: buffered samples wanted above the frame size */
 extern word   g_fvf_low_water;          /**< DOS 0x189796: buffered samples wanted below it */
 extern word   g_fvf_audio_pending;      /**< DOS 0x189798: start the sound after the next decoded frame */
-extern volatile word   g_fvf_unused_9a;          /**< DOS 0x18979a: only ever cleared */
+extern volatile word   g_fvf_cleared_only;          /**< DOS 0x18979a: only ever cleared */
 extern byte   g_fvf_is_open;            /**< DOS 0x18979c */
 extern word   g_fvf_stopped;            /**< DOS 0x18979e: playback stopped or not yet started */
 extern word   g_fvf_use_palette;        /**< DOS 0x1897a0: 8-bit mode: frames may change the palette */
@@ -264,13 +264,13 @@ int fvf_open_file(FvfMovie *movie, char *name)
     ChunkHeader *buffer;
 
     movie->file = resmgr_stream_open(name, &size);
-    if (resmgr_stream_read(movie->file, &movie->header, 0x60) != 0x60)
+    if (resmgr_stream_read(movie->file, &movie->header, sizeof(FvfFileHeader)) != sizeof(FvfFileHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.video_header, 0);
-    if (resmgr_stream_read(movie->file, &movie->video, 0x2c) != 0x2c)
+    if (resmgr_stream_read(movie->file, &movie->video, sizeof(FvfVideoHeader)) != sizeof(FvfVideoHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.audio_header, 0);
-    if (resmgr_stream_read(movie->file, &movie->audio, 0x10) != 0x10)
+    if (resmgr_stream_read(movie->file, &movie->audio, sizeof(FvfAudioHeader)) != sizeof(FvfAudioHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->video.palette_offset, 0);
     bytes = movie->video.palette_count * 3;
@@ -278,7 +278,7 @@ int fvf_open_file(FvfMovie *movie, char *name)
         return -1;
     buffer = movie->chunks[0].buffer;
     resmgr_stream_seek(movie->file, movie->header.first_chunk, 0);
-    if (resmgr_stream_read(movie->file, buffer, 0x10) != 0x10)
+    if (resmgr_stream_read(movie->file, buffer, sizeof(ChunkHeader)) != sizeof(ChunkHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.first_chunk, 0);
     bytes = buffer->bytes;
@@ -286,7 +286,7 @@ int fvf_open_file(FvfMovie *movie, char *name)
         return -1;
     buffer = movie->chunks[0].buffer;
     resmgr_stream_seek(movie->file, movie->header.second_chunk, 0);
-    if (resmgr_stream_read(movie->file, buffer, 0x10) != 0x10)
+    if (resmgr_stream_read(movie->file, buffer, sizeof(ChunkHeader)) != sizeof(ChunkHeader))
         return -1;
     resmgr_stream_seek(movie->file, movie->header.second_chunk, 0);
     bytes = buffer->bytes;
@@ -732,7 +732,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     g_fvf_high_water = 16000;
     g_fvf_low_water = 10000;
     g_fvf_audio_state = AudioOff;
-    g_fvf_unused_9a = 0;
+    g_fvf_cleared_only = 0;
     g_fvf_params_ptr = params;
     g_fvf_audio_pending = 1;
     chunks = 4;

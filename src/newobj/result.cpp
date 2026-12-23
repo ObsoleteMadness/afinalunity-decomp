@@ -367,9 +367,9 @@ int result_alter(CTX *ctx, AlterR *result)
                 } else {
                     who = ctx->who;
                 }
-                talk_dispatch_line(ctx->my->id >> 16, ctx->my, who, result->hail + 1, ctx->my->voiceGroup, ctx->my->voiceSubgroup, ctx->my->voiceId);
+                talk_dispatch_line(OBJECT_WORLD(ctx->my->id), ctx->my, who, result->hail + 1, ctx->my->voiceGroup, ctx->my->voiceSubgroup, ctx->my->voiceId);
             } else if (IS_SET(object->flags.packed, 0x20)) {
-                talk_dispatch_line(ctx->my->id >> 16, ctx->my, result->target, result->hail + 1, result->voice_group,
+                talk_dispatch_line(OBJECT_WORLD(ctx->my->id), ctx->my, result->target, result->hail + 1, result->voice_group,
                             result->voice_subgroup, result->voice_id);
             }
         } else {
@@ -798,9 +798,9 @@ int result_screen(CTX *ctx, ScreenR *result)
         if (result->new_advice_id && startup) {
         }
         trace("Setting advice number in screen startup to %d.\n", result->new_advice_id);
-        startup->argument_1c = result->new_advice_id;
+        startup->advice_id = result->new_advice_id;
         if (result->new_advice_timer != -1 && startup != 0) {
-            startup->argument_1e = result->new_advice_timer;
+            startup->advice_timer = result->new_advice_timer;
         }
         if (startup != 0) {
             diff_record_startup(startup);
@@ -832,29 +832,29 @@ int result_screen(CTX *ctx, ScreenR *result)
             startup.action = 0xff;
             startup.actor = -1;
             startup.other = -1;
-            startup.argument_14 = -1;
-            startup.argument_18 = -1;
-            startup.argument_1c = -1;
-            startup.argument_1e = -1;
-            startup.argument_20 = result->changed_argument_20;
-            startup.argument_21 = result->changed_argument_21;
-            startup.argument_22 = result->changed_argument_22;
+            startup.x = -1;
+            startup.y = -1;
+            startup.advice_id = -1;
+            startup.advice_timer = -1;
+            startup.no_walking = result->changed_no_walking;
+            startup.can_call_ship = result->changed_can_call_ship;
+            startup.events_hidden = result->changed_events_hidden;
         } else {
             diff_apply_startup(found);
             startup = *found;
-            if (result->changed_argument_20 != -1) {
-                startup.argument_20 = result->changed_argument_20;
+            if (result->changed_no_walking != -1) {
+                startup.no_walking = result->changed_no_walking;
             }
-            if (result->changed_argument_21 != -1) {
-                startup.argument_21 = result->changed_argument_21;
+            if (result->changed_can_call_ship != -1) {
+                startup.can_call_ship = result->changed_can_call_ship;
             }
-            if (result->changed_argument_22 != -1) {
-                startup.argument_22 = result->changed_argument_22;
+            if (result->changed_events_hidden != -1) {
+                startup.events_hidden = result->changed_events_hidden;
             }
         }
         diff_record_startup(&startup);
     } else if (g_vmstate->world != 0 && g_vmstate->world != WORLD_ENTERPRISE) {
-        awayteam_set_combadge_state(result->changed_argument_22, result->changed_argument_21);
+        awayteam_set_combadge_state(result->changed_events_hidden, result->changed_can_call_ship);
     } else if (result->new_screen != -2) {
         awayteam_set_combadge_state(0, 1);
     }

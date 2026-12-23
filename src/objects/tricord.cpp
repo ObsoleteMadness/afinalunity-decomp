@@ -494,7 +494,7 @@ void tricord_run(int world_id, int entry)
       g_tricord_entries[g_tricord_entry_count++] = list->entries[i];
     }
   }
-  if (entry != 0x8000) {
+  if (entry != TRICORD_NO_ENTRY) {
     group = entry > 0 ? entry : -entry;
     for (int k = 9; k >= 0; k--) {
       if (g_computer_screen->has_reading(world_id * 10000 + group * 10 + k)) {

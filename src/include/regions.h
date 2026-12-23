@@ -8,9 +8,9 @@
 #pragma pack(1)
 struct RegionPoint { short x, y, depth; };   /* depth: the size of a person who stands there, 0x100 = 1 */
 struct RegionShape {
-    byte reserved_00;
+    byte initial_flags;            /**< +0x00 the region flags on the first visit: 1 open, 0 closed, 4 on one region of each screen */
     char visited;                  /**< +0x01 depth of the path search that is in it, 0 for none (awaycurs_search_regions) */
-    byte reserved_02;
+    byte _pad02;                   /* 0 in every file */
     signed char count;             /**< +0x03 */
     RegionPoint points[1];         /**< +0x04 */
 };
@@ -25,12 +25,16 @@ struct ScreenRegions {
 
 /** Where the four people of the away team stand when they come in by one entrance. */
 struct EntrancePlaces {
-    short reserved_00;
+    byte entrance;                 /**< its number: the same as its index */
+    byte reserved_01;              /**< 1 in every entry but one */
     struct { short x, y; } places[4];
 };
 /** The entrances of a screen. */
 struct ScreenEntrances {
-    byte reserved_00[0x1c];
+    byte picture_name_length;      /**< +0x00 always 13 */
+    char picture_file[13];         /**< +0x01 sb<world><screen>.scr, the screen's picture */
+    byte regions_name_length;      /**< +0x0e always 13 */
+    char regions_file[13];         /**< +0x0f st<world><screen>.scr, the walk regions (ScreenRegions) */
     byte count;                    /**< +0x1c */
     EntrancePlaces entrances[1];
 };

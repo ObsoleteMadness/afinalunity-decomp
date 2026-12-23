@@ -56,34 +56,34 @@ public:
   short bitmap_count;
   short list_scroll;       /**< First child of the open folder that is listed. */
   short list_scroll_max;
-  short pad_0e;
+  short _pad0e;
   short text_scroll;       /**< First body line shown. */
   short body_lines;
   int text_rows;           /**< Body lines that fit on the page. */
-  DosSample *sound_18;
+  DosSample *click_sound;
   DosSample *select_sound;
   DosSample *exit_sound;
-  int pad_24;
+  int reserved_24;
   int *database;           /**< computer.db as loaded. */
   char *entries;           /**< Start of the entry records; entry offsets are relative to it. */
   short text_y;
   short heading_lines;
   short selected_row;      /**< Highlighted row, or -1. */
-  short pad_36;
+  short _pad36;
   int entry_count;
   int *entry_offsets;
-  int pad_40;
+  int reserved_40;
   ComputerTextLine *lines; /**< Heading lines, then body lines, of the shown entry. */
-  char pad_48[0x68];
+  char reserved_48[0x68];
   MrgFile *picture_archive; /**< Open compute1.pic archive. */
   ComputerRow rows[15];
   unsigned char hidden[0x100]; /**< One bit per entry: hidden from the player. */
   int reading_count;
   ComputerReading readings[35];
-  int saved_348;
-  int saved_34c;
+  int reserved_348;
+  int reserved_34c;
   signed char greeted;            /**< The access greeting has been played. */
-  char pad_351[3];
+  char _pad351[3];
   int damage_percent;      /**< Computer system condition, 0-100. */
   int count_visible_children(ComputerDbEntry *entry);   /**< DOS 0x57915: Number of an entry's children that are not hidden. */
   void draw_database_heading(int row,char *text,ComputerRow *item);   /**< DOS 0x55c3e: Draws a list row's title in upper case, clipped to the list width; the open folder's... */

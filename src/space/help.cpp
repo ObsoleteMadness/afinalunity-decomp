@@ -707,7 +707,7 @@ void help_run_flight_preview(void)
         g_cheat_ship_letter = 0;
       }
       spawn_index = g_combat_state->ship_count++;
-      g_combat_state->ships[spawn_index] = geoload_create_combat_ship(10,SHIP_HAS_TACTICS | SHIP_HAS_DEBRIS_MODELS,"BX.BIN",spawn_index);
+      g_combat_state->ships[spawn_index] = geoload_create_combat_ship(SHIP_BX,SHIP_HAS_TACTICS | SHIP_HAS_DEBRIS_MODELS,"BX.BIN",spawn_index);
       if (spawn_index == 0) {
         scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }

@@ -2258,7 +2258,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     g_astro_screen.show_features = FEATURE_GRID | FEATURE_SYSTEMS;
     g_astro_screen.fresh = 1;
   }
-  g_astro_screen.zero_68 = 0;
+  g_astro_screen.unused_68 = 0;
   g_astro_screen.spin_start = g_game_clock;
   g_astro_screen.spin_elevation = g_astro_screen.elevation;
   g_astro_screen.spin_azimuth = g_astro_screen.azimuth;
@@ -2399,7 +2399,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       g_ast->flags[1] = 1;
     }
   }
-  if (!g_ast->flag_251) {
+  if (!g_ast->lab_cowardice_raised) {
     Trigger *trigger2 = trigger_find_by_id(TRIGGER_LAB_CORE_DUMP);
     if (trigger2 == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -2411,7 +2411,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       }
       trigger2->enabled = 1;
       trigger2->changed = 1;
-      g_ast->flag_251 = 1;
+      g_ast->lab_cowardice_raised = 1;
     }
   }
   int result = newwins_run_window_events(window,RUN_LOOP);

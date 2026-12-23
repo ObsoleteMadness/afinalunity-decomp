@@ -1267,9 +1267,9 @@ void awayteam_update_crew(void)
     if (person->phaser->health <= person->phaser->stun_health) {
       if (person->phaser->health >= 0) {
         person->state = PERSON_STUNNED;
-        if ((int)person->phaser->deadline_1c < heal_time) {
+        if ((int)person->phaser->last_heal_time < heal_time) {
           person->phaser->health++;
-          person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
+          person->phaser->last_recovery_time = person->phaser->last_heal_time = g_game_clock;
           if (person->phaser->health > person->phaser->stun_health) {
             person->phaser->stunned = 0;
           }
@@ -1292,9 +1292,9 @@ void awayteam_update_crew(void)
     while (entry != 0) {
       person = (Object *)entry->data;
       if (person->phaser != 0 && person->phaser->health <= person->phaser->stun_health) {
-        if ((int)person->phaser->deadline_1c < heal_time && person->phaser->health > 0) {
+        if ((int)person->phaser->last_heal_time < heal_time && person->phaser->health > 0) {
           person->phaser->health++;
-          person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
+          person->phaser->last_recovery_time = person->phaser->last_heal_time = g_game_clock;
           if (person->phaser->health > person->phaser->stun_health && person->screen == g_vmstate->screen) {
             entry = entry->next;
             person->move_with_result(1);
@@ -1726,7 +1726,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     int tool_id = picked->id;
     switch (g_away_verb) {
     case VERB_WALK:
-      if (!g_vmstate->startup.argument_20) {
+      if (!g_vmstate->startup.no_walking) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
         SELECT_AWAY_PERSON();
         if (picked->walkType == WALK_HOT_SPOT && picked->width > 1) {
@@ -1750,7 +1750,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       break;
     case VERB_LOOK:
       g_vmstate->selected->queue_op(QUEUE_FLUSH);
-      if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == WALK_HOT_SPOT) {
+      if (g_vmstate->startup.no_walking && g_vmstate->teamLead->walkType == WALK_HOT_SPOT) {
         SELECT_AWAY_PERSON();
         object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
@@ -1791,7 +1791,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   }
   else {
     if (g_away_verb == VERB_WALK) {
-      if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & OBJ_ACTIVE) {
+      if (!g_vmstate->startup.no_walking) if (g_vmstate->selected->flags.packed & OBJ_ACTIVE) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
         SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
@@ -1882,7 +1882,7 @@ int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInpu
 
   DESELECT_ITEM();
   choice = adminmnu_run(1);
-  if (choice != 0xff) {
+  if (choice != ADMIN_CLOSED) {
     if (choice & 0xff00) {
       return choice;
     }
@@ -1951,7 +1951,7 @@ int awayteam_verb_click(NewwinsWindow *window, WinHandler *handler, WinInput *in
   if (input != 0) {
     g_away_verb = (AwayVerb)handler->arg;
   }
-  if (g_away_verb == VERB_WALK && g_vmstate->startup.argument_20) {
+  if (g_away_verb == VERB_WALK && g_vmstate->startup.no_walking) {
     g_away_verb = VERB_USE;
   }
   awayteam_draw_verbs(0, 0, 0);
@@ -2003,7 +2003,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input)
       key = 'U';
       break;
     case VERB_USE:
-      if (!g_vmstate->startup.argument_20) {
+      if (!g_vmstate->startup.no_walking) {
         key = 'W';
       }
       else {
@@ -2026,7 +2026,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input)
     g_away_verb = VERB_TALK;
     break;
   case 'W':
-    if (!g_vmstate->startup.argument_20) {
+    if (!g_vmstate->startup.no_walking) {
       g_away_verb = VERB_WALK;
     }
     break;
@@ -2080,7 +2080,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (icon->get_flags() & SPRITE_SHOWN) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == OBJECT_TRICORDER) {
-          tricord_run(g_vmstate->world, 0x8000);
+          tricord_run(g_vmstate->world, TRICORD_NO_ENTRY);
         }
         else if ((g_away_selected_item != 0 && g_away_verb == VERB_USE) || g_away_verb == VERB_LOOK) {
           awayteam_handle_action_event(0, 0, (WinInput *)object_find(g_away_items[g_away_first_item + handler->arg].id));
@@ -2503,11 +2503,11 @@ void away_ui_build(void)
     }
     g_away_person_window->flags |= WIN_REDRAW;
     g_vmstate->teamLead = 0;
-    if (g_away_verb == VERB_WALK && g_vmstate->startup.argument_20) {
+    if (g_away_verb == VERB_WALK && g_vmstate->startup.no_walking) {
       g_away_verb = VERB_USE;
       awayteam_verb_click(0, 0, 0);
     }
-    awayteam_set_combadge_state(g_vmstate->startup.argument_22, g_vmstate->startup.argument_21);
+    awayteam_set_combadge_state(g_vmstate->startup.events_hidden, g_vmstate->startup.can_call_ship);
     mouse_poll((MouseState *)&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }

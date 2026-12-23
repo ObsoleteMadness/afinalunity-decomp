@@ -124,7 +124,7 @@ void main_loop(void)
     while (awaycurs_cursor_stack(0) > 0) { }
     screen = next & 0xff;
     arg = (short)((int)(next & 0xff00) >> 8);
-    if (arg == 0xff) {
+    if (arg == SCREEN_ARG_RESUME) {
       arg = 0;
       switch (screen) {
       case SCREEN_BRIDGE:
@@ -210,7 +210,7 @@ void main_loop(void)
         bridge_cleanup_sprites(1);
         sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         converse_replay_free_all();
-        load_world(g_vmstate->beamWorld != 8 ? g_vmstate->beamWorld : 5, 0);
+        load_world(g_vmstate->beamWorld != WORLD_FRIGIS_2 ? g_vmstate->beamWorld : WORLD_FRIGIS, 0);
         g_vmstate->nextEntrance = g_vmstate->beamEntrance;
         load_screen(g_vmstate->beamScreen, 0);
         away_ui_build();

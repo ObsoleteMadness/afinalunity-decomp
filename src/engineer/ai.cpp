@@ -16,6 +16,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "results.h"
@@ -27,8 +28,6 @@
 #define AIM_TOLERANCE 0x200         /**< how far off its bow or stern a ship may have its target and still fire torpedoes */
 #define WIDEST_SPREAD 0x800
 #define SPREAD_STEP 0xe6            /**< the angle between two of the torpedo spread buttons */
-#define FIRST_SPREAD_BUTTON 0x21    /**< their items on the second panel */
-#define LAST_SPREAD_BUTTON 0x2a
 #define EVEN_BATTLE 29              /**< a smaller difference of strength is an even fight */
 #define CLEAR_LEAD 49               /**< with a larger one the battle is as good as won */
 #define BATTLE_HOLD_FIRE 0x43       /**< the battle in which the ships do not fire on their own [inf] */
@@ -1107,7 +1106,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               yaw_or_spread++;
             }
             for (spread_control_index = FIRST_SPREAD_BUTTON; spread_control_index <= LAST_SPREAD_BUTTON; spread_control_index++) {
-              spread_control = g_space_env->panels[1].items[spread_control_index].text_button;
+              spread_control = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[spread_control_index].text_button;
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;
                 if (g_space_page == SPACE_PAGE_TORPEDOES) {
@@ -1119,11 +1118,11 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             yaw_or_spread = MIN(yaw_or_spread, 9);
             yaw_or_spread = MAX(yaw_or_spread, 0);
             g_torpedo_spread = yaw_or_spread * 0xe6;
-            spread_control = g_space_env->panels[1].items[yaw_or_spread + 0x21].text_button;
+            spread_control = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[yaw_or_spread + FIRST_SPREAD_BUTTON].text_button;
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
               panel_button_draw(spread_control);
-              spread_label = (int *)g_space_env->panels[1].items[30].widget;
+              spread_label = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * 5);
               mono_print("spread: %d\n",yaw_or_spread * 5);

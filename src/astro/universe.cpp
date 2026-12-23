@@ -1533,22 +1533,22 @@ char *universe_star_class_str(int star_class)
   short digit;
 
   letter = (short)star_class / 10;
-  if (letter == 0) {
+  if (letter == STAR_O / 10) {
     strcpy(g_universe_number_text,"O");
   }
-  else if (letter == 1) {
+  else if (letter == STAR_B / 10) {
     strcpy(g_universe_number_text,"B");
   }
-  else if (letter == 2) {
+  else if (letter == STAR_A / 10) {
     strcpy(g_universe_number_text,"A");
   }
-  else if (letter == 3) {
+  else if (letter == STAR_F / 10) {
     strcpy(g_universe_number_text,"F");
   }
-  else if (letter == 4) {
+  else if (letter == STAR_G / 10) {
     strcpy(g_universe_number_text,"G");
   }
-  else if (letter == 5) {
+  else if (letter == STAR_K / 10) {
     strcpy(g_universe_number_text,"K");
   }
   else {

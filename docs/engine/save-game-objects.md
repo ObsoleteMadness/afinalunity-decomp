@@ -61,11 +61,11 @@ For a byte-equivalent writer, the current engine puts `timer - clock` in `0xe0`.
 | Kind | Offset | Layout |
 |---|---|---|
 | Phaser | `0x10` | `u16 unused_04`, then seven `u8` fields in order, max health, health, initial stun health, stun health, stunned, `unused_0b`, maximum GTP setting |
-| Phaser | `0x19` | Three reserved bytes, then `u32` relative deadline for `deadline_20` at `0x1c`, and `u32` relative deadline for `deadline_1c` at `0x20`. Encode each as deadline minus saved clock. |
+| Phaser | `0x19` | Three reserved bytes, then `u32` relative deadline for `last_recovery_time` at `0x1c`, and `u32` relative deadline for `last_heal_time` at `0x20`. Encode each as deadline minus saved clock. |
 | Screen | `0x10` | `i32 world, i32 new_screen, i32 original_screen`. The header ID is the object's ID. |
 | Startup | `0x10` | `i32 world, i32 screen, i32 target, i8 action`, three padding bytes. The header ID is the screen ID. |
 | Startup | `0x20` | `i32 actor, i32 other, i32 x, i32 y` |
-| Startup | `0x30` | `i16 advice_id, i16 advice_timer, i8 argument_20, i8 argument_21, i8 argument_22`, one padding byte. `argument_20` controls walking availability. |
+| Startup | `0x30` | `i16 advice_id, i16 advice_timer, i8 no_walking, i8 can_call_ship, i8 events_hidden`, one padding byte. `no_walking` controls walking availability. |
 
 ### Action queues
 
@@ -77,7 +77,7 @@ Write zero or more `u32 list_kind, u32 object_id` pairs, then `u32 0x11, u32 0xf
 
 | Kind | List | Kind | List |
 |---|---|---|---|
-| `0x00` | Crew aboard | `0x09` | `L_UNUSED_98` |
+| `0x00` | Crew aboard | `0x09` | `L_NEVER_FILLED` |
 | `0x03` | Away inventory | `0x0a` | Sprites |
 | `0x04` | Ship inventory | `0x0b` | Scaled objects |
 | `0x05` | Action squares | `0x0d` | Timed objects |

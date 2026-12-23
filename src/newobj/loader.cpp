@@ -70,7 +70,7 @@ typedef int ObjectID;
 
 /** The 0xf bytes every condition and result record starts with. */
 struct RecordHeader {
-    short reserved_00;            /**< +0x00 */
+    short reserved_00;            /**< +0x00 9 in every record on the CD, never read */
     ObjectID object;             /**< +0x02 the owning object; `unused` holds counter1 */
     byte counter2, counter3;     /**< +0x06 */
     byte counter4;               /**< +0x08 the order the results of an entry run in */
@@ -142,9 +142,9 @@ struct ScreenRecord {
     dword startup_target;
     byte startup_action;
     dword startup_actor, startup_other;
-    short startup_argument_14, startup_argument_18;
+    short startup_x, startup_y;
     word changed_screen;
-    byte changed_argument_21, changed_argument_20, changed_argument_22;
+    byte changed_can_call_ship, changed_no_walking, changed_events_hidden;
     word new_advice_timer;       /**< +0x2e */
 };
 
@@ -212,8 +212,8 @@ struct PlanetRecord {
 struct PhaserRecord {
     dword id;
     word unused_04;                /**< +0x04 0 in every file */
-    signed char max_health, zero_07;
-    byte initial_stun_health, zero_09;
+    signed char max_health, reserved_07;
+    byte initial_stun_health, reserved_09;
     byte damage_min_setting, gtp_min_setting;   /**< +0x0a 255 = never */
     byte damage_max_setting;       /**< +0x0c [inf]; 0 in every file */
     signed char gtp_max_setting;   /**< +0x0d */
@@ -223,7 +223,7 @@ struct PhaserRecord {
 /** The fixed part of an object file (record 0x1100). */
 struct ObjectRecord {
     int id;                      /**< +0x00 */
-    byte screen, reserved_05;     /**< +0x04 */
+    byte screen, world;          /**< +0x04 */
     short width, height;         /**< +0x06 1 = none */
     short x, y, z;               /**< +0x0a */
     short universe_x, universe_y, universe_z; /**< +0x10 */
@@ -233,16 +233,16 @@ struct ObjectRecord {
     signed char flags;           /**< +0x20 */
     char state;                  /**< +0x21 */
     byte entry_counts[3];
-    char unused_25;
+    char unused_25;              /**< 0 in every file */
     byte walk_type;              /**< +0x26 */
     byte description_count;
     char name[24];               /**< +0x28 */
     dword transition;            /**< +0x40 */
-    byte reserved_44[0x10];
+    dword editor_pointers[4];    /**< +0x44 addresses left over from the script editor, never read */
     short skills, timer;         /**< +0x54 */
     char talk[100];              /**< +0x58 */
-    short unused_bc, unused_be;
-    byte reserved_c0[4];
+    short unused_bc, unused_be;  /**< 0 in every file */
+    byte reserved_c0[4];         /**< +0xc0 00 00 09 00 in every file, never read */
     dword voice_id, voice_group;
     short voice_subgroup;
     byte exit_cursor, exit_flags, unused_d0, unused_d1;
@@ -774,17 +774,17 @@ ScreenR *loader_read_screen(ScreenRecord *record)
     result->startup.action = record->startup_action;
     result->startup.actor = LE32(record->startup_actor);
     result->startup.other = LE32(record->startup_other);
-    result->startup.argument_14 = LE16(record->startup_argument_14);
-    result->startup.argument_18 = LE16(record->startup_argument_18);
-    result->startup.argument_1c = 0xffff;
-    result->startup.argument_1e = 0xffff;
-    result->startup.argument_20 = 0xff;
-    result->startup.argument_21 = 0xff;
-    result->startup.argument_22 = 0xff;
+    result->startup.x = LE16(record->startup_x);
+    result->startup.y = LE16(record->startup_y);
+    result->startup.advice_id = 0xffff;
+    result->startup.advice_timer = 0xffff;
+    result->startup.no_walking = 0xff;
+    result->startup.can_call_ship = 0xff;
+    result->startup.events_hidden = 0xff;
     result->changed_screen = LE16(record->changed_screen);
-    result->changed_argument_21 = record->changed_argument_21;
-    result->changed_argument_20 = record->changed_argument_20;
-    result->changed_argument_22 = record->changed_argument_22;
+    result->changed_can_call_ship = record->changed_can_call_ship;
+    result->changed_no_walking = record->changed_no_walking;
+    result->changed_events_hidden = record->changed_events_hidden;
     return result;
 }
 
@@ -1060,8 +1060,8 @@ PhaserData *loader_load_phaser_file(int id)
         phaser->gtp_max_setting = header->gtp_max_setting;
         phaser->damage_min_setting = header->damage_min_setting;
         phaser->gtp_min_setting = header->gtp_min_setting;
-        phaser->deadline_1c = 0;
-        phaser->deadline_20 = 0;
+        phaser->last_heal_time = 0;
+        phaser->last_recovery_time = 0;
         more = 1;
         while (more && p < end) {
             switch (NEXT_SHORT(p)) {

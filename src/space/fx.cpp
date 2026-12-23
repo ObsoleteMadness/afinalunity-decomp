@@ -23,6 +23,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "results.h"
 #include "cues.h"
 #define WRECK_PIECES 6                  /**< what a ship breaks into */
@@ -121,7 +122,7 @@ void fx_free_alert_levels(void)
 {
   int level;
   
-  for (level = 0; level < 5; level++) {
+  for (level = 0; level < ALERT_LEVELS; level++) {
     if (g_alert_level_powers[level] != 0) {
       resmgr_free(g_alert_level_powers[level]);
     }
@@ -302,7 +303,7 @@ void fx_set_alert_level(int level)
   EngineeringUnit *unit;
   char digits [4];
   
-  if (level >= 0 && level <= 4) {
+  if (level >= 0 && level <= ALERT_SHIELDS_UP) {
     if (g_player_systems != 0) {
       if (level != g_alert_level) {
       TAKE_ALERT_POWERS(level);
@@ -324,10 +325,10 @@ void fx_set_alert_level(int level)
         sound_cue_play(CUE_GO_TO_RED_ALERT,0);
         break;
       }
-      if (level < 4) {
+      if (level < ALERT_SHIELDS_UP) {
         g_shields_raised = 0;
         if (g_space_env->open == 0) {
-          shield_button = g_space_env->panels[3].items[31].button;
+          shield_button = g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SHIELDS].button;
           shield_button->pressed = 0;
           if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
             panel_button_draw(shield_button);
@@ -336,11 +337,11 @@ void fx_set_alert_level(int level)
       }
     }
     if (g_space_env->open == 0) {
-      for (i = 0; i < 5; i++) {
-        light = (unsigned char *)g_space_env->panels[3].items[(i + 0x23)].widget;
+      for (i = 0; i < ALERT_LEVELS; i++) {
+        light = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[(i + FIRST_ALERT_BOX)].widget;
         *light = 0;
       }
-      light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
+      light = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[(level + FIRST_ALERT_BOX)].widget;
       *light = 1;
       if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
         color_box_draw((PanelCheckbox *)light);
@@ -364,17 +365,17 @@ void fx_set_alert_level_quiet(int level)
   EngineeringUnit *unit;
   char digits [4];
   
-  if (level >= 0 && level <= 4) {
+  if (level >= 0 && level <= ALERT_SHIELDS_UP) {
     TAKE_ALERT_POWERS(level);
-    if ((level == 4) && (!g_shields_raised)) {
+    if ((level == ALERT_SHIELDS_UP) && (!g_shields_raised)) {
       fx_raise_shields_full();
     }
     if (g_space_env->open == 0) {
-      for (i = 0; i < 5; i++) {
-        light = (unsigned char *)g_space_env->panels[3].items[(i + 0x23)].widget;
+      for (i = 0; i < ALERT_LEVELS; i++) {
+        light = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[(i + FIRST_ALERT_BOX)].widget;
         *light = 0;
       }
-      light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
+      light = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[(level + FIRST_ALERT_BOX)].widget;
       *light = 1;
       if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
         color_box_draw((PanelCheckbox *)light);
@@ -409,7 +410,7 @@ void fx_raise_shields_full(void)
 
   ship = g_player_systems;
   if (g_space_env != 0 && g_space_env->open == 0) {
-    btn = g_space_env->panels[3].items[31].button;
+    btn = g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SHIELDS].button;
     btn->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(btn);
@@ -893,10 +894,10 @@ void fx_ship_destroyed(CombatShip *ship)
         target_systems = ship->target->systems;
         shield_index = texture_ship_side_of_point(ship,ship->target->motion.position);
         if (ship->target->ship_class != SHIP_ENTERPRISE) {
-          if (shield_index == 6) {
+          if (shield_index == SIDE_DORSAL_AFT) {
             shield_index = 5;
           }
-          else if (shield_index == 7) {
+          else if (shield_index == SIDE_VENTRAL_AFT) {
             shield_index = 1;
           }
         }

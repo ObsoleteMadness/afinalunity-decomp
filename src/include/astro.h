@@ -91,8 +91,7 @@ struct AstroPlanet : AstroThing {
         struct {
             unsigned char before_belt : 1; /**< 1: an asteroid belt lies beyond it (30% of the systems have one) */
             unsigned char ringed : 1;      /**< 2: has a ring [inf]; set by universe_planet_init's 40% roll (never with a station) */
-            unsigned char bit_04 : 1;
-            unsigned char bit_08 : 1;
+            unsigned char : 2;             /**< never used */
             unsigned char inhabited : 1;   /**< 0x10 */
         } bits;
     };
@@ -192,7 +191,7 @@ struct AstroScreen {
     AstroView which_screen;        /**< +0x00 0 space, 1 sector, 2 system */
     signed char which_panel;       /**< +0x01 0 info, 1 course, 2 display */
     signed char speed_mode;        /**< +0x02 0 warp, 1 impulse */
-    byte pad_03;
+    byte _pad03;
     long warp;                     /**< +0x04 hundredths */
     long impulse;                  /**< +0x08 */
     long max_warp;                 /**< +0x0c hundredths */
@@ -206,15 +205,15 @@ struct AstroScreen {
     AstroPoint selected_system;    /**< +0x58 */
     short azimuth;                 /**< +0x64 (0x2102bc) space-view rotation, degrees 0..359 */
     short elevation;               /**< +0x66 (0x2102be) degrees 0..359 */
-    short zero_68;                 /**< +0x68 set to 0, never read */
+    short unused_68;                 /**< +0x68 set to 0, never read */
     byte unused_6a[10];            /**< +0x6a */
     short show_filter;             /**< +0x74 tested, never set */
     short show_systems;            /**< +0x76 federation, romulan, neutral, nebula, non-aligned bits */
     short show_features;           /**< +0x78 grid, stars, inhabited, starbases bits */
     signed char rotating;          /**< +0x7a (0x2102d2) the space view is spinning */
-    byte pad_7b;
+    byte _pad7b;
     signed char fresh;             /**< +0x7c (0x2102d4) set on the first visit: astro_run resets the settings and selects the ship's place */
-    byte pad_7d[3];
+    byte _pad7d[3];
     long selected_sector;          /**< +0x80 */
     /* runtime only */
     AstroScreenSaved *saved;       /**< +0x84 the copy in g_ast_stat, which goes into a saved game */
@@ -313,7 +312,7 @@ struct AstroStat {
     float journey_total;           /**< +0x04 the trip's duration in days (at least 25 at warp, 8.5 at impulse) */
     float journey_progress;        /**< +0x08 */
     signed char moving;            /**< +0x0c the ship is travelling */
-    byte pad_0d[3];
+    byte _pad0d[3];
     long speed;                    /**< +0x10 */
     AstroPoint current_space;      /**< +0x14 */
     AstroPoint origin_space;       /**< +0x20 */
@@ -325,17 +324,17 @@ struct AstroStat {
     short origin_system_id;        /**< +0x68 */
     short origin_kind;             /**< +0x6a */
     AstroLocation destination;     /**< +0x6c */
-    short zero_78;                 /**< +0x78 always 0 */
+    short reserved_78;                 /**< +0x78 always 0 */
     short destination_kind;        /**< +0x7a */
     char destination_name[64];     /**< +0x7c */
     byte globe_palette[128][3];    /**< +0xbc of the last planet that was shown (PlanetGlobe::palette) */
     byte flags[2];                 /**< +0x23c */
     signed char impulse;           /**< +0x23e travelling at impulse */
-    byte flag_23f;                 /**< +0x23f */
+    byte reserved_23f;                 /**< +0x23f */
     long journey_distance;         /**< +0x240 straight-line distance origin to destination (fistp: an integer) */
     AstroLocation selected;        /**< +0x244 the place last chosen on the astrogation screen (copy of 0x2102f0) */
     byte reserved_250;              /**< +0x250 */
-    byte flag_251;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
+    byte lab_cowardice_raised;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
     short reserved_252[5];          /**< +0x252 */
     AstroScreenSaved screen;       /**< +0x25c the astrogation screen's settings, copied to g_astro_screen */
     /* +0x2e0: where each sector's bodies start (513 shorts, g_sector_body_base), +0x6e2: the body states (g_body_states). */

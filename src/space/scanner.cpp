@@ -20,6 +20,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #define MESSAGE_LINES 15                /**< in the ring of messages */
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -307,9 +308,9 @@ void scanner_draw_shields(void)
     awayteam_draw_animated_image(&g_space_env->animations[5]);
     awayteam_draw_animated_image(&g_space_env->animations[6]);
     awayteam_draw_animated_image(&g_space_env->animations[7]);
-    panel_button_draw(g_space_env->panels[*&g_space_page].items[16].button);
-    panel_button_draw(g_space_env->panels[*&g_space_page].items[17].button);
-    panel_button_draw(g_space_env->panels[*&g_space_page].items[18].button);
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_PHASERS].button);
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_TORPEDO].button);
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[CONTROL_FIRE_ALL].button);
   }
   if (own != 0) {
     rows = g_scanner_row_table;

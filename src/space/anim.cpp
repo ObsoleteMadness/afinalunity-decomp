@@ -33,6 +33,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "math3d.h"
 #include "tactics.h"
 #include "engineering_env.h"
@@ -546,42 +547,42 @@ void anim_register_callbacks(void)
 {
   uint idx;
 
-  g_space_env->panels[0].items[29].on_release = (code *)(anim_sliders_full);
-  g_space_env->panels[0].items[30].on_release = (code *)(anim_sliders_zero);
+  g_space_env->panels[SPACE_PAGE_SHIELDS].items[CONTROL_SLIDERS_FULL].on_release = (code *)(anim_sliders_full);
+  g_space_env->panels[SPACE_PAGE_SHIELDS].items[CONTROL_SLIDERS_ZERO].on_release = (code *)(anim_sliders_zero);
   /* the ten impulse speed buttons */
-  g_space_env->panels[1].items[33].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[34].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[35].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[36].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[37].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[38].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[39].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[40].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[41].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[1].items[42].on_release = (code *)(anim_speed_button);
-  g_space_env->panels[4].items[37].on_release = (code *)(anim_menu_scroll_up);
-  g_space_env->panels[4].items[38].on_release = (code *)(anim_menu_scroll_down);
-  g_space_env->panels[4].items[39].on_release = (code *)(anim_engage_menu_item);
-  for (idx = 0; idx < 7; idx++) {
-    g_space_env->panels[4].items[idx + 0x1e].on_release = (code *)(anim_menu_row_clicked);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 1].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 2].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 3].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 4].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 5].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 6].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 7].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 8].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 9].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_UP].on_release = (code *)(anim_menu_scroll_up);
+  g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_DOWN].on_release = (code *)(anim_menu_scroll_down);
+  g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_ENGAGE].on_release = (code *)(anim_engage_menu_item);
+  for (idx = 0; idx < MENU_ROWS; idx++) {
+    g_space_env->panels[SPACE_PAGE_TACTICS].items[idx + FIRST_MENU_ROW].on_release = (code *)(anim_menu_row_clicked);
   }
-  g_space_env->panels[3].items[33].on_release = (code *)(anim_toggle_self_destruct);
-  g_space_env->panels[3].items[31].on_release = (code *)(anim_toggle_shields);
-  g_space_env->panels[3].items[32].on_release = (code *)(anim_toggle_weapons);
-  g_space_env->panels[3].items[35].on_release = (code *)(anim_alert_box_clicked);
-  g_space_env->panels[3].items[36].on_release = (code *)(anim_alert_box_clicked);
-  g_space_env->panels[3].items[37].on_release = (code *)(anim_alert_box_clicked);
-  g_space_env->panels[3].items[38].on_release = (code *)(anim_alert_box_clicked);
-  g_space_env->panels[3].items[39].on_release = (code *)(anim_alert_box_clicked);
-  for (idx = 0; idx < 6; idx++) {
-    g_space_env->panels[idx].items[20].on_release = (code *)(anim_toggle_full_view);
-    g_space_env->panels[idx].items[19].on_release = (code *)(anim_next_camera);
-    g_space_env->panels[idx].items[18].on_release = (code *)(anim_fire_all);
-    g_space_env->panels[idx].items[17].on_release = (code *)(anim_fire_torpedo);
-    g_space_env->panels[idx].items[16].on_release = (code *)(anim_fire_phasers);
-    g_space_env->panels[idx].items[26].on_release = (code *)(texture_grid_zoom_in);
-    g_space_env->panels[idx].items[27].on_release = (code *)(texture_grid_zoom_out);
-    g_space_env->panels[idx].items[28].on_release = (code *)(anim_hail_target);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SELF_DESTRUCT].on_release = (code *)(anim_toggle_self_destruct);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SHIELDS].on_release = (code *)(anim_toggle_shields);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_WEAPONS].on_release = (code *)(anim_toggle_weapons);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[FIRST_ALERT_BOX].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[FIRST_ALERT_BOX + ALERT_LEVEL_1].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[FIRST_ALERT_BOX + ALERT_LEVEL_2].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[FIRST_ALERT_BOX + ALERT_LEVEL_3].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[FIRST_ALERT_BOX + ALERT_SHIELDS_UP].on_release = (code *)(anim_alert_box_clicked);
+  for (idx = 0; idx < TACTICAL_PANELS; idx++) {
+    g_space_env->panels[idx].items[CONTROL_FULL_VIEW].on_release = (code *)(anim_toggle_full_view);
+    g_space_env->panels[idx].items[CONTROL_NEXT_CAMERA].on_release = (code *)(anim_next_camera);
+    g_space_env->panels[idx].items[CONTROL_FIRE_ALL].on_release = (code *)(anim_fire_all);
+    g_space_env->panels[idx].items[CONTROL_FIRE_TORPEDO].on_release = (code *)(anim_fire_torpedo);
+    g_space_env->panels[idx].items[CONTROL_FIRE_PHASERS].on_release = (code *)(anim_fire_phasers);
+    g_space_env->panels[idx].items[CONTROL_GRID_ZOOM_IN].on_release = (code *)(texture_grid_zoom_in);
+    g_space_env->panels[idx].items[CONTROL_GRID_ZOOM_OUT].on_release = (code *)(texture_grid_zoom_out);
+    g_space_env->panels[idx].items[CONTROL_ANSWER_HAIL].on_release = (code *)(anim_hail_target);
   }
 }
 
@@ -592,8 +593,8 @@ void anim_sliders_full(void)
   uint idx;
   Gauge *slider;
 
-  for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = g_space_env->panels[0].items[idx].gauge;
+  for (idx = FIRST_PHASER_SLIDER; idx <= LAST_PHASER_SLIDER; idx++) {
+    slider = g_space_env->panels[SPACE_PAGE_SHIELDS].items[idx].gauge;
     slider->value = 100;
   }
   g_space_redraw = 1;
@@ -629,8 +630,8 @@ void anim_sliders_zero(void)
   uint idx;
   Gauge *slider;
 
-  for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = g_space_env->panels[0].items[idx].gauge;
+  for (idx = FIRST_PHASER_SLIDER; idx <= LAST_PHASER_SLIDER; idx++) {
+    slider = g_space_env->panels[SPACE_PAGE_SHIELDS].items[idx].gauge;
     slider->value = 0;
   }
   g_space_redraw = 1;
@@ -657,7 +658,7 @@ void anim_set_shields(char raise)
   SHIPUNIT *ship_eng;
 
   ship_eng = g_combat_state->player->systems;
-  widget_or_sec = g_space_env->panels[3].items[31].text_button;
+  widget_or_sec = g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SHIELDS].text_button;
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
@@ -718,7 +719,7 @@ void anim_set_weapons(char arm)
   SHIPUNIT *ship_eng;
   PanelTextButton *widget;
 
-  widget = g_space_env->panels[3].items[32].text_button;
+  widget = g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_WEAPONS].text_button;
   if (arm != '\0') {
     widget->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
@@ -816,13 +817,13 @@ void anim_speed_button(PanelTextButton *button)
     button->pressed = 0;
     button_press(button);
   }
-  for (idx = 0x21; idx <= 0x2a; idx++) {
-    if (g_space_env->panels[1].items[idx].widget == button) {
-      speed_pct = (idx - 0x21) * 5;
+  for (idx = FIRST_SPREAD_BUTTON; idx <= LAST_SPREAD_BUTTON; idx++) {
+    if (g_space_env->panels[SPACE_PAGE_TORPEDOES].items[idx].widget == button) {
+      speed_pct = (idx - FIRST_SPREAD_BUTTON) * 5;
       break;
     }
   }
-  readout = (int *)g_space_env->panels[1].items[30].widget;
+  readout = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   crt_sprintf((char *)readout[4], "%-2d", speed_pct);
   g_torpedo_spread = speed_pct * 0x2e;
@@ -857,7 +858,7 @@ void anim_engage_menu_item(PanelTextButton *button)
     sound_cue_play(CUE_DISENGAGE_MANEUVER, 0);
   } else {
     sound_cue_play(CUE_ENGAGE_MANEUVER, 0);
-    item_widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
+    item_widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(g_menu_selected + FIRST_MENU_ROW)].text_button;
     entry = item_widget->menu;
     if (entry != 0) {
       switch (entry->kind) {
@@ -895,11 +896,11 @@ void anim_menu_scroll_up(void)
   } else {
     g_menu_selected = 0;
   }
-  for (idx = 0; idx < 7; idx++) {
-    widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
+  for (idx = 0; idx < MENU_ROWS; idx++) {
+    widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;
     widget->pressed = 0;
   }
-  widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
+  widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(g_menu_selected + FIRST_MENU_ROW)].text_button;
   widget->pressed = 1;
   menu_draw_list();
 }
@@ -918,11 +919,11 @@ void anim_menu_scroll_down(void)
   } else if (g_menu_selected == -1) {
     g_menu_selected = 6;
   }
-  for (idx = 0; idx < 7; idx++) {
-    widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
+  for (idx = 0; idx < MENU_ROWS; idx++) {
+    widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;
     widget->pressed = 0;
   }
-  widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
+  widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(g_menu_selected + FIRST_MENU_ROW)].text_button;
   widget->pressed = 1;
   menu_draw_list();
 }
@@ -936,8 +937,8 @@ void anim_menu_row_clicked(PanelTextButton *clicked_widget)
   int selected;
 
   selected = -1;
-  for (idx = 0; idx < 7; idx++) {
-    row_widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
+  for (idx = 0; idx < MENU_ROWS; idx++) {
+    row_widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;
     if (clicked_widget == row_widget) {
       selected = idx;
       row_widget->pressed = 1;
@@ -962,9 +963,9 @@ void anim_toggle_full_view(int unused_arg)
   if (g_space_env->full_view) {
     g_space_env->full_view = 0;
     SPACE_VIEW_FULL();
-    for (idx = 0; (unsigned)idx < 6; idx++) {
-      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 0;
-      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 0;
+    for (idx = 0; (unsigned)idx < TACTICAL_PANELS; idx++) {
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[CONTROL_GRID_ZOOM_IN].visible = 0;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[CONTROL_GRID_ZOOM_OUT].visible = 0;
     }
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
@@ -980,9 +981,9 @@ void anim_toggle_full_view(int unused_arg)
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(MIDDLE_PANEL, 0);
     screen_mark_dirty(MIDDLE_PANEL);
-    for (idx = 0; (unsigned)idx < 6; idx++) {
-      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 1;
-      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 1;
+    for (idx = 0; (unsigned)idx < TACTICAL_PANELS; idx++) {
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[CONTROL_GRID_ZOOM_IN].visible = 1;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[CONTROL_GRID_ZOOM_OUT].visible = 1;
     }
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
@@ -1035,8 +1036,8 @@ void anim_alert_box_clicked(void)
   int i;
   int found;
   found = -1;
-  for (i = 0; i < 5; i++) {
-    name = (char *)g_space_env->panels[3].items[i + 35].widget;
+  for (i = 0; i < ALERT_LEVELS; i++) {
+    name = (char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[i + FIRST_ALERT_BOX].widget;
     if (*name != (char)0) {
       found = i;
       break;

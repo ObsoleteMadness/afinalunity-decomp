@@ -519,7 +519,7 @@ short Computer::run_screen(int unused_a,int unused_b)
     return SCREEN_ASTRO;
   case COMPUTER_TO_TACTICAL:
     return SCREEN_TACTICAL;
-  case COMPUTER_TO_SCREEN_102:
+  case COMPUTER_TO_VIEWSCREEN:
     return SCREEN_WITH_ARG(SCREEN_VIEWSCREEN, 1);
   default:
     return SCREEN_BRIDGE;
@@ -1174,7 +1174,7 @@ int saveio_compstat(FILE *stream,int size)
  *  @note [asm] DOS VA 0x57574. */
 void Computer::load_sounds()
 {
-  this->sound_18 = g_bridge_sounds[SOUND_CLICK];
+  this->click_sound = g_bridge_sounds[SOUND_CLICK];
   this->select_sound = sound_load_sample("level2.mac",0,0);
   this->exit_sound = g_bridge_sounds[SOUND_SELECT];
 }

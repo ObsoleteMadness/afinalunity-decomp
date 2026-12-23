@@ -52,13 +52,13 @@ struct ScreenStartup {
     byte _pad09[3];
     int actor;
     int other;
-    int argument_14;
-    int argument_18;
-    short argument_1c;
-    short argument_1e;
-    byte argument_20;            /**< nonzero: the team cannot walk on this screen (no WALK verb) [asm] 0x38e38 */
-    signed char argument_21;     /**< signed [asm] 0x3b13f */
-    signed char argument_22;
+    int x;
+    int y;
+    short advice_id;
+    short advice_timer;
+    byte no_walking;            /**< nonzero: the team cannot walk on this screen (no WALK verb) [asm] 0x38e38 */
+    signed char can_call_ship;     /**< signed [asm] 0x3b13f */
+    signed char events_hidden;
     byte _pad23;
 };
 

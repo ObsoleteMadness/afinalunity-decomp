@@ -99,7 +99,7 @@ extern Object *g_action_object;                        /**< DOS 0x2115c0 the obj
 /** True when an object id's world (its high word) has its scripts run in the current world: its own world, world 0 (the
  *  ship), 0x5f (the crew), or any world while on the ship (0) or past the away missions (above 9). */
 #define IN_SCRIPT_WORLD(id) \
-    (((id) >> 16) == g_vmstate->world || g_vmstate->world == 0 || g_vmstate->world > LAST_AWAY_WORLD || ((id) >> 16) == 0 || ((id) >> 16) == WORLD_ENTERPRISE)
+    (OBJECT_WORLD(id) == g_vmstate->world || g_vmstate->world == 0 || g_vmstate->world > LAST_AWAY_WORLD || OBJECT_WORLD(id) == 0 || OBJECT_WORLD(id) == WORLD_ENTERPRISE)
 
 /** Prints an action context on the debug monitor. */
 #define TRACE_CTX(context)                                        \
@@ -417,7 +417,7 @@ void Object::rebuild_presence()
             g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], this);
         }
     }
-    if ((this->id >> 16) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
+    if (OBJECT_WORLD(this->id) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
         && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
         if (this->sprite == 0 && this->id > 0xf) {
             if (this->spriteId != -1 && this->spriteId != SPRITE_FROM_ANIM && this->x != -1) {
@@ -510,7 +510,7 @@ void Object::rebuild_presence()
             }
         }
     }
-    if (this->voiceGroup == 0x5f) {
+    if (this->voiceGroup == WORLD_ENTERPRISE) {
         if (this->flags.packed & OBJ_ACTIVE) {
             if (this->id != OBJECT_ENTERPRISE) {
                 if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
@@ -638,8 +638,8 @@ void Object::unload()
     if (lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
         g_vmstate->lists[L_SHIP_VOICED] = lists_remove(g_vmstate->lists[L_SHIP_VOICED], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_UNUSED_98], this)) {
-        g_vmstate->lists[L_UNUSED_98] = lists_remove(g_vmstate->lists[L_UNUSED_98], this);
+    if (lists_find_node(g_vmstate->lists[L_NEVER_FILLED], this)) {
+        g_vmstate->lists[L_NEVER_FILLED] = lists_remove(g_vmstate->lists[L_NEVER_FILLED], this);
     }
     if (lists_find_node(g_vmstate->lists[L_SPRITES], this)) {
         g_vmstate->lists[L_SPRITES] = lists_remove(g_vmstate->lists[L_SPRITES], this);
@@ -909,7 +909,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                             status = result_run_entries(&ctx, object->phaser->entries[0]);
                         }
                         object->phaser->stunned = 1;
-                        object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
+                        object->phaser->last_recovery_time = object->phaser->last_heal_time = g_game_clock;
                     }
                 }
                 status &= ~FAIL_OTHER_OBJECT;
@@ -981,7 +981,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     strcpy(text, "@95,34,4");
                 }
                 if (text[0]) {
-                    talk_dispatch_line(ctx.my->id >> 16, ctx.my, ctx.who, text, -1, -1, -1);
+                    talk_dispatch_line(OBJECT_WORLD(ctx.my->id), ctx.my, ctx.who, text, -1, -1, -1);
                 }
                 status = RESULT_RAN;
                 break;
@@ -1117,13 +1117,13 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 }
             } else if (object) {
                 if (object->talk[0]) {
-                    talk_dispatch_line(object->id >> 16, object,
+                    talk_dispatch_line(OBJECT_WORLD(object->id), object,
                                 object->talk[0] == '@' || object->talk[0] == '!' ? ctx.who : object->id, object->talk,
                                 object->voiceGroup, object->voiceSubgroup, object->voiceId);
                 }
             }
         } else if (object) {
-            talk_dispatch_line(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->voiceGroup, object->voiceSubgroup, object->voiceId);
+            talk_dispatch_line(OBJECT_WORLD(object->id), object, g_vmstate->selectedId, object->talk, object->voiceGroup, object->voiceSubgroup, object->voiceId);
         }
         break;
     case ENT_TIMER:
@@ -1333,7 +1333,7 @@ void object_queue_delayed(CTX *ctx, int queue)
 
 /** @brief Allocates the world state block, sets every id, screen and startup field to "none" (-1) and every list to empty, then
  *  loads the crew and the ship's inventory.
- *  @note [asm] DOS 0xaaa9c. lists[L_INVENTORY] is cleared twice; lists[L_SHIP_VOICED] and lists[L_UNUSED_98] are not cleared. */
+ *  @note [asm] DOS 0xaaa9c. lists[L_INVENTORY] is cleared twice; lists[L_SHIP_VOICED] and lists[L_NEVER_FILLED] are not cleared. */
 void vmstate_create()
 {
     g_vmstate = (WorldObj *)mem_alloc(sizeof(WorldObj), "WorldObj", "..\\newobj\\object.cpp", 0x772);
@@ -1368,13 +1368,13 @@ void vmstate_create()
     g_vmstate->startup.action = -1;
     g_vmstate->startup.actor = -1;
     g_vmstate->startup.other = -1;
-    g_vmstate->startup.argument_14 = -1;
-    g_vmstate->startup.argument_18 = -1;
-    g_vmstate->startup.argument_1c = -1;
-    g_vmstate->startup.argument_1e = -1;
-    g_vmstate->startup.argument_20 = -1;
-    g_vmstate->startup.argument_21 = -1;
-    g_vmstate->startup.argument_22 = -1;
+    g_vmstate->startup.x = -1;
+    g_vmstate->startup.y = -1;
+    g_vmstate->startup.advice_id = -1;
+    g_vmstate->startup.advice_timer = -1;
+    g_vmstate->startup.no_walking = -1;
+    g_vmstate->startup.can_call_ship = -1;
+    g_vmstate->startup.events_hidden = -1;
     g_vmstate->crewAboard = 0;
     g_vmstate->stunnedCrew = 0;
     g_vmstate->awayTeam = 0;
@@ -1598,7 +1598,7 @@ void Object::phaser_hit(int effect, int damage)
             if (this->id < CREW_ID_LIMIT) {
                 object_crew_hit_effect(this->sprite, this->id, effect);
             }
-            this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
+            this->phaser->last_recovery_time = this->phaser->last_heal_time = g_game_clock;
         }
     } else if (this->phaser->health <= this->phaser->stun_health && !this->phaser->stunned) {
         if (this->phaser->entries[0]) {
@@ -1606,7 +1606,7 @@ void Object::phaser_hit(int effect, int damage)
         }
         this->state = PERSON_STUNNED;
         this->phaser->stunned = 1;
-        this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
+        this->phaser->last_recovery_time = this->phaser->last_heal_time = g_game_clock;
         if (this->id < CREW_ID_LIMIT) {
             object_crew_hit_effect(this->sprite, this->id, effect);
         }

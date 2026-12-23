@@ -86,8 +86,8 @@ void screen_unload_objects(WorldScreen *entry, int screen);
 struct StartupRecord {
     short advice_id;             /**< +0x00 */
     short advice_timer;          /**< +0x02 */
-    byte argument_20;            /**< +0x04 */
-    byte argument_21;            /**< +0x05 */
+    byte no_walking;            /**< +0x04 */
+    byte can_call_ship;            /**< +0x05 */
     short screen;                /**< +0x06 */
     int target;                  /**< +0x08 */
     byte action;                 /**< +0x0c */
@@ -95,7 +95,7 @@ struct StartupRecord {
     int other;                   /**< +0x11 */
     short x;                     /**< +0x15 */
     short y;                     /**< +0x17 */
-    byte argument_22;            /**< +0x19 */
+    byte events_hidden;            /**< +0x19 */
     byte reserved_1a[0x13];
 };
 #pragma pack()
@@ -218,13 +218,13 @@ ListNode *screen_load_world_tables(int world)
                     entry->startup.action = startups[*id].action;
                     entry->startup.actor = startups[*id].actor;
                     entry->startup.other = startups[*id].other;
-                    entry->startup.argument_14 = startups[*id].x;
-                    entry->startup.argument_18 = startups[*id].y;
-                    entry->startup.argument_1c = startups[*id].advice_id;
-                    entry->startup.argument_1e = startups[*id].advice_timer;
-                    entry->startup.argument_20 = startups[*id].argument_20;
-                    entry->startup.argument_21 = startups[*id].argument_21;
-                    entry->startup.argument_22 = startups[*id].argument_22;
+                    entry->startup.x = startups[*id].x;
+                    entry->startup.y = startups[*id].y;
+                    entry->startup.advice_id = startups[*id].advice_id;
+                    entry->startup.advice_timer = startups[*id].advice_timer;
+                    entry->startup.no_walking = startups[*id].no_walking;
+                    entry->startup.can_call_ship = startups[*id].can_call_ship;
+                    entry->startup.events_hidden = startups[*id].events_hidden;
                     count = 0;
                     object = objects;
                     while (object < objects_end) {
@@ -254,7 +254,7 @@ ListNode *screen_load_world_tables(int world)
  *  the screen's objects, places the stunned crew, the original team and the away team, applies the screen's startup
  *  (its diff, then the action it queues) and its advice.  World 0 and the ship (0x5f) unload everything instead.
  *  @note [asm] DOS 0xa139a.  The away team is placed at the entrance unless it came back to a screen whose startup says
- *  to keep positions (StartupRecord::argument_20); the startup action is skipped on a reload. */
+ *  to keep positions (StartupRecord::no_walking); the startup action is skipped on a reload. */
 void load_screen(int screen, char reload)
 {
     CTX ctx;
@@ -333,10 +333,10 @@ void load_screen(int screen, char reload)
         g_vmstate->screen = screen;
         g_loaded_screen = screen;
         entrance = g_vmstate->nextEntrance;
-        if (current != 0 && current->argument_20) {
+        if (current != 0 && current->no_walking) {
             entrance = 0;
         }
-        if (entrance == -1 && ((previous != 0 && previous->argument_20) || reload)) {
+        if (entrance == -1 && ((previous != 0 && previous->no_walking) || reload)) {
             entrance = 0;
         }
         if (entrance != -1) {
@@ -347,27 +347,27 @@ void load_screen(int screen, char reload)
             g_screen_objects = screen_build_object_list(screen, g_world_screens);
         }
         if (g_screen_objects != 0) {
-            place = (previous == 0 || !previous->argument_20 || g_vmstate->nextEntrance != -1) && !current->argument_20;
+            place = (previous == 0 || !previous->no_walking || g_vmstate->nextEntrance != -1) && !current->no_walking;
             stunned = 0;
             for (node = g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
                 stunned++;
             }
-            screen_place_away_team(g_vmstate->lists[L_STUNNED], current->argument_20, place, 0);
-            screen_place_away_team(g_vmstate->lists[L_ORIGINAL_TEAM], current->argument_20, 0, 0);
+            screen_place_away_team(g_vmstate->lists[L_STUNNED], current->no_walking, place, 0);
+            screen_place_away_team(g_vmstate->lists[L_ORIGINAL_TEAM], current->no_walking, 0, 0);
             if (!reload) {
                 position = lists_index_of(g_vmstate->awayTeam, g_vmstate->selected);
                 if (position < 0) {
                     position = 0;
                 }
                 position += stunned;
-                screen_place_away_team(g_vmstate->awayTeam, current->argument_20, place, position);
+                screen_place_away_team(g_vmstate->awayTeam, current->no_walking, place, position);
             }
             if (diff_find_startup(screen)) {
                 diff_apply_startup(&g_screen_objects->startup);
             }
             memcpy(&g_vmstate->startup, &g_screen_objects->startup, sizeof(ScreenStartup));
             if (g_screen_objects->startup.target != -1 && g_screen_objects->startup.screen != -1 && !reload) {
-                if ((!previous || !previous->argument_20) && SCREEN_STARTUP_ACTIONS) {
+                if ((!previous || !previous->no_walking) && SCREEN_STARTUP_ACTIONS) {
                     ctx.my = object_find(g_screen_objects->startup.target);
                     if (ctx.my == 0) {
                         trace("Object error!  Couldn't find %d\n", g_screen_objects->startup.target);
@@ -375,16 +375,16 @@ void load_screen(int screen, char reload)
                     ctx.action = g_startup_actions[g_screen_objects->startup.action];
                     ctx.other = g_screen_objects->startup.other;
                     ctx.who = g_screen_objects->startup.actor;
-                    ctx.x = g_screen_objects->startup.argument_14;
-                    ctx.y = g_screen_objects->startup.argument_18;
+                    ctx.x = g_screen_objects->startup.x;
+                    ctx.y = g_screen_objects->startup.y;
                     trace("START_UP on (%d) start: obj %x, action %d, other obj %x\n", screen, ctx.my->id, ctx.action, ctx.other);
                     if (ctx.my != 0) {
                         object_queue_delayed(&ctx, 1);
                     }
                 }
             }
-            if (g_screen_objects->startup.argument_1c != -1) {
-                awaycurs_set_hint_timer(g_screen_objects->startup.argument_1c, g_screen_objects->startup.argument_1e);
+            if (g_screen_objects->startup.advice_id != -1) {
+                awaycurs_set_hint_timer(g_screen_objects->startup.advice_id, g_screen_objects->startup.advice_timer);
             }
         }
     }
@@ -472,7 +472,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
  *  only moves to the screen.  The others get a sprite if they have none; when `place` is set (the team came in by an
  *  entrance) they stand at the entrance's slots from `position` on, and through an entrance with bit 0x80 they also walk a
  *  short random step in.  Members who are not stunned stand still.
- *  @param keep the screen's startup keeps the members where they are (StartupRecord::argument_20)
+ *  @param keep the screen's startup keeps the members where they are (StartupRecord::no_walking)
  *  @note [asm] DOS 0xa1c49.  The original team (L_ORIGINAL_TEAM) keeps its screen; its members on other screens are
  *  hidden. */
 void screen_place_away_team(ListNode *team, char keep, char place, int position)
@@ -647,7 +647,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
     for (i = 0; i < entry->count; i++) {
         object = object_find_loaded(entry->objects[i]);
         if (object != 0) {
-            world = object->id >> 16;
+            world = OBJECT_WORLD(object->id);
             object_unload(object);
         } else {
             trace("Couldn't find expected object %lx\n", entry->objects[i]);

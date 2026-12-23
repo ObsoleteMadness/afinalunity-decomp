@@ -58,7 +58,7 @@ struct PhaserData {
     signed char damage_min_setting, gtp_min_setting;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
     byte _pad0f;
     ListNode *entries[3];
-    dword deadline_1c, deadline_20;
+    dword last_heal_time, last_recovery_time;
     int dirty;
 };
 
@@ -86,7 +86,10 @@ struct GalaxyMove {
     GalaxyPoint to;           /**< +0x18 */
 };
 
-/** One object of the world database (loaded from o_<id>.bst).  [dec] 0x108 bytes. */
+/** One object of the world database (loaded from o_<id>.bst).  [dec] 0x108 bytes.
+ *  Not part of a virtual class hierarchy: it has no vtable pointer (the id is at +0x00), both of its allocations have this one
+ *  size, it is made with mem_alloc and not with `new`, and the newobj modules' only two indirect calls go through tables
+ *  indexed by result and trigger type (DOS 0x1683ec, 0x168420) [asm].  A non-virtual base class would leave no trace. */
 struct Object {
     int   id;                 /**< +0x00 signed: compared with `jl` against 0x10 in object_record_diffs [asm] */
     ObjectFlags flags;        /**< +0x04 */
@@ -169,7 +172,7 @@ struct Object {
 /** Indices into WorldObj::lists (object lists from +0x80). */
 enum WorldList {
     L_INVENTORY = 0, L_SHIP_INVENTORY = 1, L_ACTION_SQUARES = 2, L_STUNNED = 3,
-    L_ON_SCREEN = 4, L_SHIP_VOICED = 5, L_UNUSED_98 = 6, L_SPRITES = 7, L_SCALED = 8,
+    L_ON_SCREEN = 4, L_SHIP_VOICED = 5, L_NEVER_FILLED = 6, L_SPRITES = 7, L_SCALED = 8,
     L_ORIGINAL_TEAM = 9, L_TIMED = 10, L_UNUSED_AC = 11
 };
 

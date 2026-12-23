@@ -254,7 +254,7 @@ char *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int su
   }
   {
     char *dst;
-    if (group == 0xfe) {
+    if (group == VOICE_CONVERSATION) {
       sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, (speaker_id <= 9) ? speaker_id : 0xff, subgroup, line_id);
     }
     else if (prefix_char != 0) {

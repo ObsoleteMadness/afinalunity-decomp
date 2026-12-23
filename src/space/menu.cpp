@@ -19,6 +19,7 @@
 #include "draft_compat.h"
 #include "panel.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "astro_codes.h"
 #include "space_view.h"
 
@@ -471,8 +472,8 @@ void menu_draw_list(void)
   active_slot = 0;
   btn_data = 0;
   heading_data = 0;
-  for (idx = 0; idx < 7; idx++) {
-    slot = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
+  for (idx = 0; idx < MENU_ROWS; idx++) {
+    slot = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
       item = (MenuHeading *)(uint *)*list_node;
@@ -553,7 +554,7 @@ void exit_engage_command(int cmd)
   case ENGAGE_OFF:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = g_space_env->panels[4].items[39].text_button;
+    engage_button = g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_ENGAGE].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
       screen_draw_image_clipped((engage_button->picture.width >> 1) + engage_button->picture.left, (engage_button->picture.height >> 1) + engage_button->picture.top, engage_button->image);
       screen_mark_dirty(engage_button->picture.left, engage_button->picture.top + -1, engage_button->picture.right, engage_button->picture.bottom);
@@ -572,7 +573,7 @@ void exit_engage_command(int cmd)
   case ENGAGE_ON:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = g_space_env->panels[4].items[39].text_button;
+    engage_button = g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_ENGAGE].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
       screen_draw_image_clipped((engage_button->picture.width >> 1) + engage_button->picture.left, (engage_button->picture.height >> 1) + engage_button->picture.top, engage_button->pressed_image);
       screen_mark_dirty(engage_button->picture.left, engage_button->picture.top + -1, engage_button->picture.right, engage_button->picture.bottom);
@@ -612,8 +613,8 @@ void exit_reset(void)
   ListNode *node;
   unsigned i;
 
-  for (i = 0; i < 7; i++) {
-    button = g_space_env->panels[4].items[i + 0x1e].text_button;
+  for (i = 0; i < MENU_ROWS; i++) {
+    button = g_space_env->panels[SPACE_PAGE_TACTICS].items[i + FIRST_MENU_ROW].text_button;
     button->time = 0;
     button->item = -1;
     button->pressed = 0;

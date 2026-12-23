@@ -46,7 +46,7 @@ struct DosSample {
     int   volume;                       /**< +0x54 */
     int   format;                       /**< +0x58 SampleFormat bits */
     char  state;                        /**< +0x5c SampleState */
-    char  pad_5d[3];
+    char  _pad5d[3];
     int   buffer_size;                  /**< +0x60 */
     int   remaining;                    /**< +0x64 bytes in the buffer not yet handed on */
     int   position;                     /**< +0x68 */

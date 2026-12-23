@@ -75,7 +75,7 @@ struct PhaserDiff : DiffHeader {
     word unused_04;
     byte max_health, health, initial_stun_health, stun_health, stunned, damage_max_setting, gtp_max_setting;
     byte _pad19[3];
-    dword remaining_20, remaining_1c;
+    dword recovery_time_offset, heal_time_offset;
 };
 
 typedef char check_sizeof_PhaserDiff[sizeof(PhaserDiff) == 0x24 ? 1 : -1];
@@ -119,13 +119,13 @@ struct StartupDiff : Diff {
     byte _pad1d[3];
     int actor;
     int other;
-    int argument_14;
-    int argument_18;
-    short argument_1c;
-    short argument_1e;
-    byte argument_20;
-    byte argument_21;
-    byte argument_22;
+    int x;
+    int y;
+    short advice_id;
+    short advice_timer;
+    byte no_walking;
+    byte can_call_ship;
+    byte events_hidden;
     byte _pad37;
 };
 
@@ -740,8 +740,8 @@ void Object::diff_record_phaser()
         diff->stunned = this->phaser->stunned;
         diff->damage_max_setting = this->phaser->damage_max_setting;
         diff->gtp_max_setting = this->phaser->gtp_max_setting;
-        diff->remaining_20 = this->phaser->deadline_20 - diff_game_clock();
-        diff->remaining_1c = this->phaser->deadline_1c - diff_game_clock();
+        diff->recovery_time_offset = this->phaser->last_recovery_time - diff_game_clock();
+        diff->heal_time_offset = this->phaser->last_heal_time - diff_game_clock();
         this->phaser->dirty = 0;
     }
 }
@@ -766,8 +766,8 @@ void Object::diff_apply_screen()
         this->phaser->stunned = diff->stunned;
         this->phaser->damage_max_setting = diff->damage_max_setting;
         this->phaser->gtp_max_setting = diff->gtp_max_setting;
-        this->phaser->deadline_20 = diff->remaining_20 + diff_game_clock();
-        this->phaser->deadline_1c = diff->remaining_1c + diff_game_clock();
+        this->phaser->last_recovery_time = diff->recovery_time_offset + diff_game_clock();
+        this->phaser->last_heal_time = diff->heal_time_offset + diff_game_clock();
         this->phaser->dirty = 0;
     }
 }
@@ -919,19 +919,19 @@ void diff_record_startup(ScreenStartup *startup)
             diff->action = defaults->action;
             diff->actor = defaults->actor;
             diff->other = defaults->other;
-            diff->argument_14 = defaults->argument_14;
-            diff->argument_18 = defaults->argument_18;
-            diff->argument_1c = defaults->argument_1c;
-            diff->argument_1e = defaults->argument_1e;
-            diff->argument_20 = defaults->argument_20;
-            diff->argument_21 = defaults->argument_21;
-            diff->argument_22 = defaults->argument_22;
+            diff->x = defaults->x;
+            diff->y = defaults->y;
+            diff->advice_id = defaults->advice_id;
+            diff->advice_timer = defaults->advice_timer;
+            diff->no_walking = defaults->no_walking;
+            diff->can_call_ship = defaults->can_call_ship;
+            diff->events_hidden = defaults->events_hidden;
         } else {
-            diff->argument_1c = -1;
-            diff->argument_1e = -1;
-            diff->argument_20 = 0;
-            diff->argument_21 = 0;
-            diff->argument_22 = 0;
+            diff->advice_id = -1;
+            diff->advice_timer = -1;
+            diff->no_walking = 0;
+            diff->can_call_ship = 0;
+            diff->events_hidden = 0;
         }
         object_diff_chain_add(diff);
     }
@@ -941,18 +941,18 @@ void diff_record_startup(ScreenStartup *startup)
     diff->action = startup->action;
     diff->actor = startup->actor;
     diff->other = startup->other;
-    diff->argument_14 = startup->argument_14;
-    diff->argument_18 = startup->argument_18;
-    if (startup->argument_1c != -1)
-        diff->argument_1c = startup->argument_1c;
-    if (startup->argument_1e != -1)
-        diff->argument_1e = startup->argument_1e;
-    if ((signed char)startup->argument_20 != -1)
-        diff->argument_20 = startup->argument_20;
-    if (startup->argument_21 != -1)
-        diff->argument_21 = startup->argument_21;
-    if (startup->argument_22 != -1)
-        diff->argument_22 = startup->argument_22;
+    diff->x = startup->x;
+    diff->y = startup->y;
+    if (startup->advice_id != -1)
+        diff->advice_id = startup->advice_id;
+    if (startup->advice_timer != -1)
+        diff->advice_timer = startup->advice_timer;
+    if ((signed char)startup->no_walking != -1)
+        diff->no_walking = startup->no_walking;
+    if (startup->can_call_ship != -1)
+        diff->can_call_ship = startup->can_call_ship;
+    if (startup->events_hidden != -1)
+        diff->events_hidden = startup->events_hidden;
 }
 
 /** @brief Restores any startup changes for the screen being entered.
@@ -968,13 +968,13 @@ void diff_apply_startup(ScreenStartup *startup)
         startup->action = diff->action;
         startup->actor = diff->actor;
         startup->other = diff->other;
-        startup->argument_14 = diff->argument_14;
-        startup->argument_18 = diff->argument_18;
-        startup->argument_1c = diff->argument_1c;
-        startup->argument_1e = diff->argument_1e;
-        startup->argument_20 = diff->argument_20;
-        startup->argument_21 = diff->argument_21;
-        startup->argument_22 = diff->argument_22;
+        startup->x = diff->x;
+        startup->y = diff->y;
+        startup->advice_id = diff->advice_id;
+        startup->advice_timer = diff->advice_timer;
+        startup->no_walking = diff->no_walking;
+        startup->can_call_ship = diff->can_call_ship;
+        startup->events_hidden = diff->events_hidden;
     }
 }
 
@@ -1098,7 +1098,7 @@ void diff_save(FILE *file)
     diff_write_list_member(file, g_vmstate->lists[L_STUNNED], 6);
     diff_write_list_member(file, g_vmstate->lists[L_ON_SCREEN], 7);
     diff_write_list_member(file, g_vmstate->lists[L_SHIP_VOICED], 8);
-    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_98], 9);
+    diff_write_list_member(file, g_vmstate->lists[L_NEVER_FILLED], 9);
     diff_write_list_member(file, g_vmstate->lists[L_SPRITES], 10);
     diff_write_list_member(file, g_vmstate->lists[L_SCALED], 0x0b);
     diff_write_list_member(file, g_vmstate->lists[L_TIMED], 0x0d);
@@ -1184,8 +1184,8 @@ void diff_unload_before_load()
     g_vmstate->lists[L_ON_SCREEN] = 0;
     lists_free(g_vmstate->lists[L_SHIP_VOICED], 0);
     g_vmstate->lists[L_SHIP_VOICED] = 0;
-    lists_free(g_vmstate->lists[L_UNUSED_98], 0);
-    g_vmstate->lists[L_UNUSED_98] = 0;
+    lists_free(g_vmstate->lists[L_NEVER_FILLED], 0);
+    g_vmstate->lists[L_NEVER_FILLED] = 0;
     lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
     g_vmstate->lists[L_ACTION_SQUARES] = 0;
     lists_free(g_vmstate->lists[L_SPRITES], 0);
@@ -1359,9 +1359,9 @@ void diff_load(FILE *file)
                         g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], object);
                     }
                     break;
-                case SAVED_UNUSED_98:
-                    if (!lists_find_node(g_vmstate->lists[L_UNUSED_98], object)) {
-                        g_vmstate->lists[L_UNUSED_98] = lists_append(g_vmstate->lists[L_UNUSED_98], object);
+                case SAVED_NEVER_FILLED:
+                    if (!lists_find_node(g_vmstate->lists[L_NEVER_FILLED], object)) {
+                        g_vmstate->lists[L_NEVER_FILLED] = lists_append(g_vmstate->lists[L_NEVER_FILLED], object);
                     }
                     break;
                 case SAVED_SPRITES:
@@ -1418,7 +1418,7 @@ void diff_load(FILE *file)
     fread(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
     fread(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     if (g_vmstate->awayTeam != 0) {
-        byte placement = g_vmstate->startup.argument_20 ? (char)1 : (char)0;
+        byte placement = g_vmstate->startup.no_walking ? (char)1 : (char)0;
 
         screen_place_away_team(g_vmstate->awayTeam, placement, 0, 0);
         screen_place_away_team(g_vmstate->lists[L_STUNNED], placement, 0, 0);

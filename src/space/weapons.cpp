@@ -19,6 +19,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "math3d.h"
 #include "tactics.h"
 #include "cues.h"
@@ -1073,9 +1074,9 @@ void weapons_fire_phasers(CombatShip *ship)
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
-      panel = g_space_env->panels[1].items[43].gauge;
+      panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
       panel->value = 100;
-      panel = g_space_env->panels[1].items[44].gauge;
+      panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
       panel->value = 100;
       if (g_alert_level != ALERT_SHIELDS_UP) {
         fx_set_alert_level_quiet(ALERT_SHIELDS_UP);

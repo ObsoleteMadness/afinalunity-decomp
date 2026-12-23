@@ -88,8 +88,6 @@ enum {
 
 /** Response states (one byte per response). */
 
-/** Voice groups with a special meaning in a response. */
-enum { VOICE_TURN_RIGHT = 0xfb, VOICE_TURN_LEFT = 0xfc, VOICE_ESCAPE = 0xfd, VOICE_CONVERSATION = 0xfe };
 
 /** Speaker values: 0x10 is anyone; 0x20-0x30 is a crew member anywhere, 0x30-0x40 one on the away team. */
 enum { SPEAKER_ANY = 0x10, RESPONDER_CREW = 0x20, RESPONDER_AWAY_CREW = 0x30, RESPONDER_END = 0x40 };

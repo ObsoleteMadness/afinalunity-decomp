@@ -28,6 +28,7 @@
 #include "math3d.h"
 #include "tactics.h"
 #include "space_env.h"
+#include "tactical_controls.h"
 #include "engineering_env.h"
 #include "results.h"
 /* Marks between the parts of the combat section of a saved game. */
@@ -556,9 +557,9 @@ int space_run_combat(void)
         g_weapons_armed = 0;
         anim_toggle_weapons();
         anim_sliders_full();
-        panel = g_space_env->panels[1].items[43].gauge;
+        panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
         panel->value = 100;
-        panel = g_space_env->panels[1].items[44].gauge;
+        panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
         panel->value = 100;
         if (g_alert_level != ALERT_SHIELDS_UP) {
           fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
@@ -1050,9 +1051,9 @@ void space_panels_hide(void)
 {
   int i;
 
-  for (i = 0; i < 6; i++) {
-    g_space_env->panels[i].items[0].visible = 0;
-    g_space_env->panels[i].items[28].visible = 1;
+  for (i = 0; i < TACTICAL_PANELS; i++) {
+    g_space_env->panels[i].items[CONTROL_CLOSE].visible = 0;
+    g_space_env->panels[i].items[CONTROL_ANSWER_HAIL].visible = 1;
   }
   g_space_redraw = 1;
 }
@@ -1063,9 +1064,9 @@ void space_panels_show(void)
 {
   int i;
 
-  for (i = 0; i < 6; i++) {
-    g_space_env->panels[i].items[0].visible = 1;
-    g_space_env->panels[i].items[28].visible = 0;
+  for (i = 0; i < TACTICAL_PANELS; i++) {
+    g_space_env->panels[i].items[CONTROL_CLOSE].visible = 1;
+    g_space_env->panels[i].items[CONTROL_ANSWER_HAIL].visible = 0;
   }
   g_space_redraw = 1;
 }

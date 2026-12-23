@@ -20,6 +20,7 @@
 #include "protos_loose.h"
 #include "space_env.h"
 #include "draft_compat.h"
+#include "cues.h"
 struct Model;
 struct Object3D;
 /** What geoload_classify_combat_model returns for a model that is not a ship (else a ShipClass)... */
@@ -456,7 +457,7 @@ void geoload_remove_ship(CombatShip *ship)
           turn[2] = 0;
           motion->decay_mode = 1;
           fx_set_alert_level_quiet(0);
-          audio_cue_schedule(0,0x5af,0);
+          audio_cue_schedule(CUE_GREEN_ALERT,0x5af,0);
         }
       }
       else if (g_combat_state->player->target == ship || g_combat_state->player->target == 0) {
@@ -1015,28 +1016,28 @@ void geoload_load_combat_screen(int room_id)
               switch (ship_type) {
                 case SHIP_PROBE:
                   if (g_ship_explosion_active) {
-                    sound_cue_play(0x38,0);
+                    sound_cue_play(CUE_SENSED_CHODAK_PROBE,0);
                   }
                   break;
                 case SHIP_CHODAK:
                   if (g_ship_explosion_active) {
-                    sound_cue_play(0x39,0);
+                    sound_cue_play(CUE_SENSED_CHODAK,0);
                   }
                   break;
                 case SHIP_FERENGI:
-                  sound_cue_play(0x3a,0);
+                  sound_cue_play(CUE_SENSED_FERENGI,0);
                   break;
                 case SHIP_GARIDIAN:
-                  sound_cue_play(0x3b,0);
+                  sound_cue_play(CUE_SENSED_GARIDIAN,0);
                   break;
                 case SHIP_KLINGON:
-                  sound_cue_play(0x3c,0);
+                  sound_cue_play(CUE_SENSED_KLINGON,0);
                   break;
                 case SHIP_MOTHER:
-                  sound_cue_play(0x3c,0);
+                  sound_cue_play(CUE_SENSED_KLINGON,0);
                   break;
                 case SHIP_ROMULAN:
-                  sound_cue_play(0x3d,0);
+                  sound_cue_play(CUE_SENSED_ROMULAN,0);
                   break;
                 default:
                   break;
@@ -1089,7 +1090,7 @@ void geoload_load_combat_screen(int room_id)
               entity->countdown_tick = g_game_clock + SECONDS(marker->layer);
               entity->advice_tick = g_game_clock + marker->layer * 0x91;
               if (marker->layer < 2) {
-                audio_cue_schedule(0x3f,0x123,0);
+                audio_cue_schedule(CUE_SHIP_DECLOAKING,0x123,0);
               }
             }
             else if (marker->layer == -1 ||

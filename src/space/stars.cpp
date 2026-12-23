@@ -13,6 +13,7 @@
 #include <string.h>
 #include "trace.h"
 #include "classes.h"
+#include "cues.h"
 
 extern Combat    *g_combat_state;   /**< DOS 0x211380 */
 extern "C" {
@@ -80,22 +81,22 @@ void stars_class_cue(void)
 {
   switch (g_combat_state->target->ship_class) {
   case SHIP_GARIDIAN:
-    sound_cue_play(0x75, 0);
+    sound_cue_play(CUE_CLASS_GARIDIAN, 0);
     break;
   case SHIP_ROMULAN:
-    sound_cue_play(0x72, 0);
+    sound_cue_play(CUE_CLASS_ROMULAN, 0);
     break;
   case SHIP_CHODAK:
     if (g_ship_explosion_active != '\0') {
-      sound_cue_play(0x76, 0);
+      sound_cue_play(CUE_CLASS_CHODAK, 0);
     }
     break;
   case SHIP_FERENGI:
-    sound_cue_play(0x73, 0);
+    sound_cue_play(CUE_CLASS_FERENGI, 0);
     break;
   case SHIP_KLINGON:
   case SHIP_MOTHER:
-    sound_cue_play(0x74, 0);
+    sound_cue_play(CUE_CLASS_KLINGON, 0);
     break;
   }
   g_space_resume_requested = 0;

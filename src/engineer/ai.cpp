@@ -19,6 +19,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "results.h"
+#include "cues.h"
 
 /** Ends a list of unit numbers. */
 #define UNIT_LIST_END 0x23
@@ -146,8 +147,8 @@ void ai_update_ship_condition(SHIPUNIT *units)
         if (ship->cutscene_tick == 0) {
           scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
           ship->explode_tick = g_game_clock + SECONDS(20);
-          audio_cue_schedule(0x80,0x246,1);
-          audio_cue_schedule(0x80,0x5af,1);
+          audio_cue_schedule(CUE_ENEMY_SELF_DESTRUCT_2,0x246,1);
+          audio_cue_schedule(CUE_ENEMY_SELF_DESTRUCT_2,0x5af,1);
         }
       }
     }
@@ -805,7 +806,7 @@ byte ai_handle_pending_screen(void)
     g_space_resume_requested = 1;
     break;
   case HAIL_BRIDGE_LINE:
-    sound_cue_play(0x5a,1);
+    sound_cue_play(CUE_BEING_HAILED,1);
     break;
   case HAIL_TO_TACTICAL:
     ai_clear_hail();

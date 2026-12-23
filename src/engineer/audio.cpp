@@ -22,6 +22,7 @@
 #define NOPROTO_sound_cue_queue
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "cues.h"
 
 struct AudioListNode {
   void *data;
@@ -47,7 +48,7 @@ struct AudioCueDef {
   char *filename;
   DosSample *preloaded_sample;
   int cooldown_until;
-  int reserved;
+  int cooldown;   /**< clock units before the cue may play again */
 };
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled. DOS 0x189558 (g_sound_enabled). */
@@ -91,7 +92,7 @@ void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags)
   DelayedAudioCue *cue;
 
   if (g_sound_enabled) {
-    if (cue_id >= 0 && cue_id <= 0x83) {
+    if (cue_id >= 0 && cue_id <= CUE_LAST) {
       cue = (DelayedAudioCue *)mem_alloc(sizeof(DelayedAudioCue), "delay", "..\\engineer\\audio.cpp", 0x2b8);
       cue->cue_id = cue_id;
       cue->play_time = delay_ticks + g_game_clock;
@@ -164,7 +165,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
   int unused = 0;
 
   if (g_sound_enabled) {
-    if (cue_id >= 0 && cue_id <= 0x83) {
+    if (cue_id >= 0 && cue_id <= CUE_LAST) {
       if (g_last_unit_audio_slot < 0 || g_last_unit_audio_slot >= 3) {
         sound_cue_play(cue_id, flags);
       } else {

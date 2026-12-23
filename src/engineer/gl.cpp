@@ -19,6 +19,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "engineering_env.h"
+#include "cues.h"
 
 /** The unit table of a ship, the player's when ship is 0. */
 #define SHIP_UNITS(ship, units) \
@@ -1343,25 +1344,25 @@ void gl_update_ship_power(SHIPUNIT *ship)
     if (life_support_percent <= g_life_support_last) {
       g_life_support_last = life_support_percent;
       if (life_support_percent > 0x30 && life_support_percent < 0x34) {
-        sound_cue_play(0x6b, 0);
-        sound_cue_queue(0x5c, 0);
+        sound_cue_play(CUE_SOUND_BREACH, 0);
+        sound_cue_queue(CUE_LIFE_SUPPORT_50, 0);
       }
       else if (life_support_percent > 0x17 && life_support_percent < 0x1b) {
-        sound_cue_play(0x6b, 0);
-        sound_cue_queue(0x5d, 0);
+        sound_cue_play(CUE_SOUND_BREACH, 0);
+        sound_cue_queue(CUE_LIFE_SUPPORT_25, 0);
       }
       else if (life_support_percent > 0 && life_support_percent < 3) {
-        sound_cue_play(0x6b, 0);
-        sound_cue_queue(0x5e, 0);
+        sound_cue_play(CUE_SOUND_BREACH, 0);
+        sound_cue_queue(CUE_LIFE_SUPPORT_FAILING, 0);
       }
       if (unit->power <= 0) {
         if (g_life_support_timer == 0) {
           g_life_support_timer = g_game_clock + SECONDS(20);
-          sound_cue_play(0x6b, 0);
-          sound_cue_queue(0x5f, 0);
+          sound_cue_play(CUE_SOUND_BREACH, 0);
+          sound_cue_queue(CUE_LIFE_SUPPORT_DOWN, 0);
         }
         else {
-          sound_cue_play(0x6b, 0);
+          sound_cue_play(CUE_SOUND_BREACH, 0);
           if (g_game_clock > g_life_support_timer) {
             g_space_mode = 0x1fe;
             g_reactor_warning_active = 1;

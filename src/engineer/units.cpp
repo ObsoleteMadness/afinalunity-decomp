@@ -14,6 +14,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
+#include "cues.h"
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
@@ -167,46 +168,46 @@ void reactor_warning(int side, int countdown, unsigned int stage)
   case 0x1d:
   case 0x1e:
   case 0x1f:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
     if (side == 1)
-      sound_cue_queue(0x4a, 0);
+      sound_cue_queue(CUE_CORE_BREACH_IMMINENT, 0);
     break;
   case 0x13:
   case 0x14:
   case 0x15:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
-    sound_cue_queue(0x49, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
+    sound_cue_queue(CUE_REACTORS_FAILING, 0);
     break;
   case 0xe:
   case 0xf:
   case 0x10:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
-    sound_cue_queue(0x4b, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
+    sound_cue_queue(CUE_CORE_EJECT_30_SECONDS, 0);
     break;
   case 9:
   case 0xa:
   case 0xb:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
-    sound_cue_queue(0x48, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
+    sound_cue_queue(CUE_REACTORS_CRITICAL, 0);
     break;
   case 5:
   case 6:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
-    sound_cue_queue(0x4c, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
+    sound_cue_queue(CUE_CORE_EJECT_STARTING, 0);
     break;
   case 3:
-    sound_cue_play(0x47, 0);
-    sound_cue_queue(0x4d, 0);
+    sound_cue_play(CUE_WARNING, 0);
+    sound_cue_queue(CUE_SAFETY_INTERLOCKS, 0);
     break;
   case 1:
-    sound_cue_play(0x6b, 0);
-    sound_cue_queue(0x47, 0);
-    sound_cue_queue(0x4e, 0);
+    sound_cue_play(CUE_SOUND_BREACH, 0);
+    sound_cue_queue(CUE_WARNING, 0);
+    sound_cue_queue(CUE_CORE_EJECT_UNDERWAY, 0);
     g_space_mode = 0x1fe;
     g_reactor_warning_active = 1;
     break;
@@ -214,29 +215,29 @@ void reactor_warning(int side, int countdown, unsigned int stage)
     break;
   }
   if (countdown <= 0x34 && countdown > 0x2f) {
-    sound_cue_play(0x6b, 1);
+    sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
-      sound_cue_play(0x63, 1);
+      sound_cue_play(CUE_FUSION_50, 1);
     else
-      sound_cue_play(0x67, 1);
+      sound_cue_play(CUE_WARP_CORE_50, 1);
   } else if (countdown < 0x17 && countdown > 0x1b) {
-    sound_cue_play(0x6b, 1);
+    sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
-      sound_cue_play(0x64, 1);
+      sound_cue_play(CUE_FUSION_25, 1);
     else
-      sound_cue_play(0x68, 1);
+      sound_cue_play(CUE_WARP_CORE_25, 1);
   } else if (countdown < 0xe && countdown > 0xa) {
-    sound_cue_play(0x6b, 1);
+    sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
-      sound_cue_play(0x65, 1);
+      sound_cue_play(CUE_FUSION_FAILING, 1);
     else
-      sound_cue_play(0x69, 1);
+      sound_cue_play(CUE_WARP_CORE_FAILING, 1);
   } else if (countdown <= 0) {
-    sound_cue_play(0x6b, 1);
+    sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
-      sound_cue_play(0x66, 1);
+      sound_cue_play(CUE_FUSION_DOWN, 1);
     else
-      sound_cue_play(0x6a, 1);
+      sound_cue_play(CUE_WARP_CORE_DOWN, 1);
   }
 }
 

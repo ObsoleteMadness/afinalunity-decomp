@@ -18,6 +18,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "sprite.h"
+#include "cues.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -371,8 +372,8 @@ void flight_combined_reactor_output(CombatShip *ship)
   if (failed) {
     if (g_flight_cheat_menu_active == 0) {
       if (isEnterprise) {
-        audio_cue_schedule(0x81, 0x123, 0);
-        audio_cue_schedule(0x82, 0x246, 1);
+        audio_cue_schedule(CUE_SOUND_WARNING_C, 0x123, 0);
+        audio_cue_schedule(CUE_NOT_ENOUGH_POWER, 0x246, 1);
         scanner_add_message(ship->slot, "Warp engage failed.");
         if (reactorPct < 50) {
           scanner_add_message(ship->slot, "Combined reactor output inadequate.");
@@ -388,7 +389,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     }
     return;
   }
-  sound_cue_play(0x71, 0);
+  sound_cue_play(CUE_GET_US_OUT, 0);
   sounds_fade(2, 2);
   cpputils_clear_screen(0);
   movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);

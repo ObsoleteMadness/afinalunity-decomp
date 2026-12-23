@@ -48,6 +48,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "cues.h"
 
 /** Brings a ship's three angles back into a full turn. */
 #define WRAP_SHIP_ANGLES(ship) \
@@ -276,8 +277,8 @@ void camera_try_warp_out(CombatShip *ship)
   }
   if (failed) {
     scanner_add_message(ship->slot,"Warp engage failed.");
-    audio_cue_schedule(0x81,0x123,0);
-    audio_cue_schedule(0x82,0x246,1);
+    audio_cue_schedule(CUE_SOUND_WARNING_C,0x123,0);
+    audio_cue_schedule(CUE_NOT_ENOUGH_POWER,0x246,1);
   }
   else {
     to_first = sqrt((g_ast_stat->current_space.x - 38) * (g_ast_stat->current_space.x - 38) + (g_ast_stat->current_space.y - 63) * (g_ast_stat->current_space.y - 63) + (g_ast_stat->current_space.z - 25) * (g_ast_stat->current_space.z - 25));
@@ -1317,53 +1318,53 @@ void camera_bind_scanner_ship(CombatShip *ship)
       case SHIP_CHODAK:
         SHOW_TARGET(87, 88);
         if (g_ship_explosion_active) {
-          sound_cue_queue(0x41, 0);
+          sound_cue_queue(CUE_TARGETING_CHODAK, 0);
         } else {
-          sound_cue_queue(0x46, 0);
+          sound_cue_queue(CUE_TARGETING_AREA, 0);
         }
         break;
       case SHIP_ROMULAN:
         SHOW_TARGET(85, 86);
-        sound_cue_queue(0x45, 0);
+        sound_cue_queue(CUE_TARGETING_ROMULAN, 0);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
         SHOW_TARGET(91, 92);
-        sound_cue_queue(0x44, 0);
+        sound_cue_queue(CUE_TARGETING_KLINGON, 0);
         break;
       case SHIP_FERENGI:
         SHOW_TARGET(93, 94);
-        sound_cue_queue(0x42, 0);
+        sound_cue_queue(CUE_TARGETING_FERENGI, 0);
         break;
       case SHIP_PROBE:
         SHOW_TARGET(89, 90);
         if (g_ship_explosion_active) {
-          sound_cue_queue(0x40, 0);
+          sound_cue_queue(CUE_TARGETING_CHODAK_DRONE, 0);
         } else {
-          sound_cue_queue(0x46, 0);
+          sound_cue_queue(CUE_TARGETING_AREA, 0);
         }
         break;
       case SHIP_ENTERPRISE:
         SHOW_TARGET(95, 96);
-        sound_cue_queue(0x46, 0);
+        sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       case SHIP_STARBASE:
         SHOW_TARGET(100, 101);
-        sound_cue_queue(0x46, 0);
+        sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       case SHIP_GARIDIAN:
         SHOW_TARGET(85, 86);
-        sound_cue_queue(0x43, 0);
+        sound_cue_queue(CUE_TARGETING_GARIDIAN, 0);
         break;
       case SHIP_SHUTTLE:
         SHOW_TARGET(98, 99);
-        sound_cue_queue(0x46, 0);
+        sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       default:
         g_target_sensor_view->left_image = 0;
         g_target_sensor_view->right_image = 0;
         audio_speaker_stop(7);
-        sound_cue_queue(0x46, 0);
+        sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       }
       if (g_space_page == SPACE_PAGE_SHIP_SENSORS && g_ui_mode == 7) {

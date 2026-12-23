@@ -20,6 +20,7 @@
 #include "space_env.h"
 #include "math3d.h"
 #include "tactics.h"
+#include "cues.h"
 struct Model;
 struct Object3D;
 
@@ -531,14 +532,14 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
           if (shots != 0) {
             power->power.torpedoes -= shots;
-            sound_cue_play(0x1a,0);
+            sound_cue_play(CUE_ENEMY_FIRING,0);
           }
         }
         if (shots <= 0) {
           if (ship->ship_class == SHIP_ENTERPRISE) {
             if (g_space_env->gauges[ENTERPRISE_FORE_LAUNCHER].marker == 0 && g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER].marker == 0) {
               if (!g_space_env->delegate_on) {
-                sound_cue_play(0x20,0);
+                sound_cue_play(CUE_TUBES_EMPTY,0);
               }
             }
           }
@@ -547,7 +548,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           if (vec_distance(ship->position,ship->target->position) < 1000.0f) {
             if (ship->ship_class == SHIP_ENTERPRISE) {
               if (!g_space_env->delegate_on) {
-                sound_cue_play(0x27,0);
+                sound_cue_play(CUE_BLAST_RADIUS,0);
               }
             }
           }
@@ -660,7 +661,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             }
             camera_request(ship,0,ship->view_flags | 0x4000);
             if (ship->ship_class == SHIP_ENTERPRISE) {
-              audio_cue_schedule(0x22,0x91,0);
+              audio_cue_schedule(CUE_TORPEDO_AWAY,0x91,0);
             }
             if (ship->torpedo_sound != 0) {
               float volume;
@@ -731,7 +732,7 @@ void weapons_torpedoes_update(void)
                 fx_explosion_start(torpedo->target_ship);
               }
               if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
-                sound_cue_play(0x21,0);
+                sound_cue_play(CUE_DIRECT_HIT,0);
               }
               int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->position);
               if (torpedo->target_ship->slot != 2) {
@@ -755,7 +756,7 @@ void weapons_torpedoes_update(void)
             torpedo->active = 0;
             g_torpedo_count--;
             if (torpedo->firing_ship->slot == 2) {
-              sound_cue_play(0x1f,0);
+              sound_cue_play(CUE_TORPEDO_MISSED,0);
             }
             continue;
           }
@@ -795,7 +796,7 @@ void weapons_torpedoes_update(void)
                 torpedo->launch_offset += 0x1e;
               }
               if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
-                sound_cue_play(0x25,0);
+                sound_cue_play(CUE_TORPEDO_LOCKED,0);
               }
               if (turn_yaw != 0 || turn_pitch != 0) {
                 if (!texture_ship_is_cloaked(torpedo->target_ship)) {
@@ -958,7 +959,7 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
       if (dyaw < 0x564 || dyaw > 0x3b4c) {
         if (dpitch < 0x564 || dpitch > 0x3b4c) {
           if (torpedo->firing_ship->slot == 2)
-            sound_cue_play(0x26, 0);
+            sound_cue_play(CUE_TORPEDO_REACQUIRED, 0);
           return ship;
         }
       }
@@ -1101,7 +1102,7 @@ void weapons_fire_phasers(CombatShip *ship)
   distance = vec_distance(ship->position,ship->target->position);
   if (distance > 11250.0f) {
     if (by_player != 0) {
-      sound_cue_play(0x28,0);
+      sound_cue_play(CUE_OUT_OF_RANGE_2,0);
     }
     if (ship->ship_class != SHIP_STARBASE) {
       return;
@@ -1158,7 +1159,7 @@ void weapons_fire_phasers(CombatShip *ship)
     }
   }
   if (missed && by_player != 0) {
-    audio_cue_schedule(0x1c,0x91,0);
+    audio_cue_schedule(CUE_PHASERS_MISSED,0x91,0);
   }
   if (ship->beams_firing != 0) {
     if ((!(ship->flags & 4)) ? 1 : 0) {
@@ -1185,10 +1186,10 @@ void weapons_fire_phasers(CombatShip *ship)
       ship->target->flags &= 0xfffffffd;
     }
     if (by_player != 0) {
-      sound_cue_play(0x1e,0);
+      sound_cue_play(CUE_FIRE,0);
     }
     else {
-      sound_cue_play(0x1a,0);
+      sound_cue_play(CUE_ENEMY_FIRING,0);
     }
     if (ship->phaser_sound != 0) {
       float volume = *&g_sound_volume;

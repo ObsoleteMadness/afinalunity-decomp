@@ -27,6 +27,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
+#include "cues.h"
 extern EngEnv *g_engineering_env;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
@@ -364,13 +365,13 @@ uint mech_run_engineering_panels(void)
         else {
           countdown_seconds = (int)((g_countdown_deadline - (double)g_game_clock) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
-            sound_cue_queue(0x58,0);
+            sound_cue_queue(CUE_SELF_DESTRUCT_15,0);
           }
           if ((countdown_seconds < 0xb) && (10 < countdown_seconds)) {
-            sound_cue_queue(0x57,0);
+            sound_cue_queue(CUE_SELF_DESTRUCT_10,0);
           }
           if ((countdown_seconds < 6) && (4 < countdown_seconds)) {
-            sound_cue_queue(0x59,0);
+            sound_cue_queue(CUE_SELF_DESTRUCT_5,0);
           }
         }
       }
@@ -634,8 +635,8 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
   if (g_space_env != 0) {
     (unsigned char)g_space_env->delegate_on == 0 ? (g_space_env->delegate_on = 1) : (g_space_env->delegate_on = 0);
     if (g_space_env->delegate_on != (signed char)'\0') {
-      sound_cue_play(5,0);
-      sound_cue_queue(7,0);
+      sound_cue_play(CUE_WORF_HAS_TACTICAL,0);
+      sound_cue_queue(CUE_WORF_HONORED,0);
       if ((g_combat_state != 0x0) && (1 < g_combat_state->ship_count)) {
         for (i = 1; i < g_combat_state->ship_count; i++) {
           if ((g_combat_state->ships[i]->flags & 0x8000000) == 0 ? 1 : 0) {
@@ -687,8 +688,8 @@ void mech_toggle_engineering_delegate(PanelToggle *button)
   if (g_engineering_env != 0) {
     (char)g_engineering_env->delegate_on == 0 ? g_engineering_env->delegate_on = 1 : (g_engineering_env->delegate_on = 0);
     if (g_engineering_env->delegate_on != (signed char)'\0') {
-      sound_cue_play(6,0);
-      sound_cue_queue(9,0);
+      sound_cue_play(CUE_LAFORGE_HAS_ENGINEERING,0);
+      sound_cue_queue(CUE_LAFORGE_YES_SIR,0);
       fx_set_alert_level(g_alert_level);
     }
     if (button != 0) {

@@ -33,6 +33,7 @@
 #include "sprite.h"
 #include "mouse_poll.h"
 #include "space_env.h"
+#include "cues.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_help_key_names[];  /**< DOS 0x16821c */
 extern char *g_text_pitch_down[];  /**< DOS 0x168344 */
@@ -917,10 +918,10 @@ void help_option_switches(MousePollState *mouse)
       help_play_sound(1);
       help_draw_switch(0x82,0x90,on,"Off","On");
       if (g_help_gouraud_on != 0) {
-        sound_cue_play(0xc,0);
+        sound_cue_play(CUE_STARS_ON,0);
       }
       else {
-        sound_cue_play(0xd,0);
+        sound_cue_play(CUE_STARS_OFF,0);
       }
     }
     if ((int)mouse->y > 0xac && (int)mouse->y < 0xba) {

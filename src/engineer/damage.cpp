@@ -13,6 +13,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "cues.h"
 
 /** Scanner channel index of the current ship (ship->scanner_channel); indexes shield_scanner_deadlines and g_unit_damage_deadlines. [asm] (DOS 0x162a24) */
 extern int g_scanner_channel;  /**< DOS 0x162a24 */
@@ -98,9 +99,9 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
   state.ship = engineering_address->ship;
   if (state.ship->ship_class == SHIP_ENTERPRISE) {
     if (CLOCK_NOW() & 1)
-      sound_cue_play(0x12, 1);
+      sound_cue_play(CUE_WE_ARE_HIT_WORF, 1);
     else
-      sound_cue_play(0x13, 1);
+      sound_cue_play(CUE_WE_ARE_HIT_LAFORGE, 1);
     state.play_audio = 1;
   }
 
@@ -128,7 +129,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
     if (state.shield->power >= hit_power) {
       state.shield->power -= hit_power;
       if (state.play_audio)
-        sound_cue_play(0x7e, 1);
+        sound_cue_play(CUE_SHIELDS_HOLDING, 1);
       if (shield_scanner_deadlines[g_scanner_channel] < g_game_clock) {
         crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
                      state.shield->power / g_shield_power_divisor);
@@ -142,7 +143,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
           damage_play_unit_alert(state.feedback_unit);
         camera_request(state.ship, 3, state.ship->view_flags | 0x8000);
       } else if (state.play_audio) {
-        sound_cue_play(0x31, 0);
+        sound_cue_play(CUE_NO_DAMAGE, 0);
       }
       ai_ship_reports(state.ship);
     } else {
@@ -250,7 +251,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
   is_player = 0;
   ship_obj = ship_ptr->ship;
   if (ship_obj->ship_class == SHIP_ENTERPRISE) {
-    sound_cue_play(0x12, 1);
+    sound_cue_play(CUE_WE_ARE_HIT_WORF, 1);
     is_player = 1;
   }
   g_scanner_channel = ship_obj->slot;
@@ -359,9 +360,9 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     }
     if (is_player) {
       if (CLOCK_NOW() & 1) {
-        sound_cue_play(0x31, 0);
+        sound_cue_play(CUE_NO_DAMAGE, 0);
       } else {
-        sound_cue_play(0x7e, 0);
+        sound_cue_play(CUE_SHIELDS_HOLDING, 0);
       }
     }
   }
@@ -419,9 +420,9 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     scanner_add_message(g_scanner_channel, "Shields temporarily offline");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (is_player) {
-      sound_cue_play(0x32, 0);
+      sound_cue_play(CUE_SHIELDS_FAILED, 0);
     } else {
-      sound_cue_play(0x37, 0);
+      sound_cue_play(CUE_ENEMY_SHIELDS_FAILING, 0);
     }
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
       unit = &ship_ptr->units[unit_idx];
@@ -450,17 +451,17 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
       }
     }
     if (is_player) {
-      sound_cue_queue(0x29, 0);
+      sound_cue_queue(CUE_PHASER_BANKS_DESTROYED, 0);
     }
   }
   if ((int)util_random_below(100) < 0xf) {
     scanner_add_message(g_scanner_channel, "All major systems offline");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (is_player) {
-      sound_cue_play(0x33, 1);
-      sound_cue_queue(0x34, 1);
+      sound_cue_play(CUE_DAMAGE_ALL_DECKS, 1);
+      sound_cue_queue(CUE_WE_HAVE_EMERGENCY, 1);
     } else {
-      sound_cue_play(0x36, 0);
+      sound_cue_play(CUE_ENEMY_MAJOR_DAMAGE, 0);
     }
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
       unit = &ship_ptr->units[unit_idx];
@@ -495,7 +496,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     unit->power_setting = 0;
     unit->damage = unit->damage_capacity;
     if (is_player) {
-      sound_cue_play(0x49, 0);
+      sound_cue_play(CUE_REACTORS_FAILING, 0);
     }
     CLEAR_POWER_GAUGE(unit);
   }
@@ -511,7 +512,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     unit->power_setting = 0;
     unit->damage = unit->damage_capacity;
     if (is_player) {
-      sound_cue_play(0x49, 0);
+      sound_cue_play(CUE_REACTORS_FAILING, 0);
     }
     CLEAR_POWER_GAUGE(unit);
   }
@@ -836,37 +837,37 @@ void damage_play_unit_alert(EngineeringUnit *unit_ptr)
   if (unit_ptr != 0) {
     switch (unit_ptr->type) {
     case UNIT_PHASER:
-      sound_cue_play(0x47, 0);
+      sound_cue_play(CUE_WARNING, 0);
       break;
     case UNIT_TORPEDO:
-      sound_cue_play(0x2f, 0);
+      sound_cue_play(CUE_DAMAGE_TORPEDO_BAY, 0);
       break;
     case UNIT_IMPULSE:
-      sound_cue_play(0x2b, 0);
+      sound_cue_play(CUE_DAMAGE_IMPULSE, 0);
       break;
     case UNIT_WARP:
-      sound_cue_play(0x30, 0);
+      sound_cue_play(CUE_DAMAGE_WARP_ENGINES, 0);
       break;
     case UNIT_FUSION_REACTOR:
-      sound_cue_play(0x49, 0);
+      sound_cue_play(CUE_REACTORS_FAILING, 0);
       break;
     case UNIT_WARP_CORE:
-      sound_cue_play(0x49, 0);
+      sound_cue_play(CUE_REACTORS_FAILING, 0);
       break;
     case UNIT_SHIELD:
-      sound_cue_play(0x32, 0);
+      sound_cue_play(CUE_SHIELDS_FAILED, 0);
       break;
     case UNIT_COMPUTER:
-      sound_cue_play(0x2d, 0);
+      sound_cue_play(CUE_DAMAGE_LONG_RANGE_SENSORS, 0);
       break;
     case UNIT_TYPE_12:
-      sound_cue_play(0x47, 0);
+      sound_cue_play(CUE_WARNING, 0);
       break;
     case UNIT_POWER_GRID:
-      sound_cue_play(0x2a, 0);
+      sound_cue_play(CUE_DAMAGE_POWER_GRID, 0);
       break;
     case UNIT_SENSOR:
-      sound_cue_play(0x2e, 0);
+      sound_cue_play(CUE_DAMAGE_SENSORS, 0);
       break;
     }
   }

@@ -36,6 +36,7 @@
 #include "math3d.h"
 #include "tactics.h"
 #include "engineering_env.h"
+#include "cues.h"
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
@@ -619,14 +620,14 @@ void anim_toggle_self_destruct(PanelTextButton *button)
     g_countdown_deadline = 0;
     button->pressed = 1;
     g_space_redraw = 1;
-    audio_cue_stop_speaker(0x56);
-    audio_cue_schedule(0x56,0x246,1);
+    audio_cue_stop_speaker(CUE_SELF_DESTRUCT_CANCELLED);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_CANCELLED,0x246,1);
   }
   else {
     g_countdown_deadline = g_game_clock + SECONDS(20);
     button->pressed = 0;
-    audio_cue_stop_speaker(0x56);
-    audio_cue_schedule(0x55,0x246,1);
+    audio_cue_stop_speaker(CUE_SELF_DESTRUCT_CANCELLED);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_STARTED,0x246,1);
   }
   button_press(button);
   return;
@@ -652,7 +653,7 @@ void anim_toggle_shields(void)
 {
   (g_shields_raised == 1) ? (g_shields_raised = 0) : (g_shields_raised = 1);
   if (g_shields_raised) {
-    sound_cue_play(0x18, 0);
+    sound_cue_play(CUE_RAISING_SHIELDS, 0);
   }
   anim_set_shields(g_shields_raised);
 }
@@ -697,13 +698,13 @@ void anim_set_shields(char raise)
         }
       }
     }
-    sound_cue_queue(0x60, 0);
+    sound_cue_queue(CUE_SOUND_SHIELDS_UP, 0);
   } else {
     widget_or_sec->pressed = 0;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw(widget_or_sec);
     }
-    sound_cue_play(0x61, 0);
+    sound_cue_play(CUE_SOUND_SHIELDS_DOWN, 0);
   }
 }
 
@@ -739,7 +740,7 @@ void anim_set_weapons(char arm)
     if (((flags & 0x800000) != 0) != 0 ||
         ((flags & 0x1000000) != 0) != 0 ||
         g_combat_state->ship_count <= 1) {
-      sound_cue_play(0x6b, 0);
+      sound_cue_play(CUE_SOUND_BREACH, 0);
       g_weapons_armed = 0;
       widget->pressed = 0;
       if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
@@ -756,7 +757,7 @@ void anim_set_weapons(char arm)
           }
         }
       }
-      sound_cue_queue(0x1b, 0);
+      sound_cue_queue(CUE_LOCKING_WEAPONS, 0);
       if (g_combat_state->target != 0) {
         if (g_combat_state->target->scripts[0] != 0) {
           ai_run_battle_script(g_combat_state->target, 0);
@@ -838,10 +839,10 @@ void anim_speed_button(PanelTextButton *button)
   g_torpedo_spread = speed_pct * 0x2e;
   label_draw((PanelLabel *)readout);
   if (speed_pct == 0) {
-    sound_cue_play(0x24, 0);
+    sound_cue_play(CUE_SPREAD_MINIMUM, 0);
   }
   if (speed_pct == 0x2d) {
-    sound_cue_play(0x23, 0);
+    sound_cue_play(CUE_SPREAD_MAXIMUM, 0);
   }
 }
 
@@ -864,9 +865,9 @@ void anim_engage_menu_item(PanelTextButton *button)
     exit_engage_command(0);
   } else if (!button->pressed) {
     exit_engage_command(0);
-    sound_cue_play(0xf, 0);
+    sound_cue_play(CUE_DISENGAGE_MANEUVER, 0);
   } else {
-    sound_cue_play(0xe, 0);
+    sound_cue_play(CUE_ENGAGE_MANEUVER, 0);
     item_widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
     entry = item_widget->menu;
     if (entry != 0) {
@@ -1025,7 +1026,7 @@ void anim_hail_target(void)
   if (g_combat_state->target == 0 ||
       g_combat_state->target->destroyed != 0 ||
       ((g_combat_state->target->flags & 0x80) != 0) != 0) {
-    sound_cue_play(0x5b, 0);
+    sound_cue_play(CUE_NO_RESPONSE, 0);
   } else {
     if (g_pending_hail.type != -1) {
       if (g_pending_hail.type == HAIL_ON_VIEWSCREEN ||
@@ -1044,7 +1045,7 @@ void anim_hail_target(void)
       }
     }
     if (!hailed) {
-      sound_cue_play(0x5b, 0);
+      sound_cue_play(CUE_NO_RESPONSE, 0);
     }
   }
 }

@@ -24,6 +24,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "results.h"
+#include "cues.h"
 struct Model;
 struct Object3D;
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
@@ -305,20 +306,20 @@ void fx_set_alert_level(int level)
       }
       switch(level) {
       case ALERT_LEVEL_0:
-        sound_cue_play(0,0);
+        sound_cue_play(CUE_GREEN_ALERT,0);
         break;
       case ALERT_LEVEL_1:
-        sound_cue_play(1,0);
+        sound_cue_play(CUE_ALERT_LEVEL_2,0);
         break;
       case ALERT_LEVEL_2:
-        sound_cue_play(2,0);
+        sound_cue_play(CUE_YELLOW_ALERT,0);
         break;
       case ALERT_LEVEL_3:
-        sound_cue_play(3,0);
+        sound_cue_play(CUE_ALERT_LEVEL_4,0);
         break;
       case ALERT_SHIELDS_UP:
         fx_raise_shields_full();
-        sound_cue_play(4,0);
+        sound_cue_play(CUE_GO_TO_RED_ALERT,0);
         break;
       }
       if (level < 4) {
@@ -450,8 +451,8 @@ void fx_raise_shields_full(void)
     }
   }
   if (!g_shields_raised && (g_ui_mode == 7 || g_ui_mode == 9)) {
-    audio_cue_schedule(0x18, 0x1b4, 0);
-    audio_cue_schedule(0x60, 0x2d7, 0);
+    audio_cue_schedule(CUE_RAISING_SHIELDS, 0x1b4, 0);
+    audio_cue_schedule(CUE_SOUND_SHIELDS_UP, 0x2d7, 0);
   }
   g_shields_raised = 1;
   g_shields_raised_full = 1;
@@ -832,7 +833,7 @@ void fx_ship_destroyed(CombatShip *ship)
       *&ship->object->dirty = 2;
     }
     fx_explosion_start(ship);
-    sound_cue_play(0x70,1);
+    sound_cue_play(CUE_SOUND_EXPLOSION_4,1);
     mesh_owner = ship->model->lods->draw_flags;
     for (piece = 0; piece < 6; piece++) {
       fragment_suffix[3] = fragment_digit + piece;
@@ -900,10 +901,10 @@ void fx_ship_destroyed(CombatShip *ship)
     effect->fade_count = ship->material_count;
     effect->ship = ship;
     g_ship_explosions = lists_push_front(g_ship_explosions,effect);
-    audio_cue_schedule(0x6c,0x246,0);
-    audio_cue_schedule(0x6d,0x369,0);
-    audio_cue_schedule(0x6e,0x48c,1);
-    audio_cue_schedule(0x6f,0x5af,0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_0,0x246,0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_1,0x369,0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_2,0x48c,1);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_3,0x5af,0);
     ship->flags |= 0x80;
     if (ship->flags & 0x80000 ? 1 : 0) {
       if (ship->target != 0) {
@@ -987,7 +988,7 @@ update_effect:
         }
         else if (effect->billboards[piece]->appear_tick < g_game_clock) {
           effect->billboards[piece]->visible = true;
-          audio_cue_schedule(0x6e,0x48,1);
+          audio_cue_schedule(CUE_SOUND_EXPLOSION_2,0x48,1);
         }
       }
       if (effect->fade_tick < g_game_clock) {
@@ -1035,26 +1036,26 @@ update_effect:
       switch (effect->ship->ship_class) {
       case SHIP_CHODAK:
         if (!!g_ship_explosion_active) {
-          sound_cue_play(0x50,1);
+          sound_cue_play(CUE_DESTROYED_CHODAK,1);
         }
         break;
       case SHIP_ROMULAN:
-        sound_cue_play(0x54,1);
+        sound_cue_play(CUE_DESTROYED_ROMULAN,1);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
-        sound_cue_play(0x53,1);
+        sound_cue_play(CUE_DESTROYED_KLINGON,1);
         break;
       case SHIP_PROBE:
         if (!!g_ship_explosion_active) {
-          sound_cue_play(0x4f,1);
+          sound_cue_play(CUE_DESTROYED_CHODAK_PROBE,1);
         }
         break;
       case SHIP_FERENGI:
-        sound_cue_play(0x51,1);
+        sound_cue_play(CUE_DESTROYED_FERENGI,1);
         break;
       case SHIP_GARIDIAN:
-        sound_cue_play(0x52,1);
+        sound_cue_play(CUE_DESTROYED_GARIDIAN,1);
         break;
       default:
         break;
@@ -1094,7 +1095,7 @@ void fx_cloak_begin(CombatShip *ship)
   if (ship->cloak_level != 0x4000) {
     if (((ship->flags & 0x2000) != 0) ? 1 : 0) {
       ship->cloak_step = 0x444;
-      sound_cue_play(0x3e, 0);
+      sound_cue_play(CUE_SHIP_CLOAKING, 0);
     }
   }
 }
@@ -1106,7 +1107,7 @@ void fx_decloak_begin(CombatShip *ship)
   if (ship->cloak_level != 0) {
     if (((ship->flags & 0x2000) != 0) ? 1 : 0) {
       ship->cloak_step = 0xfffffbbc;
-      sound_cue_play(0x3f, 0);
+      sound_cue_play(CUE_SHIP_DECLOAKING, 0);
     }
     ship->countdown_tick = 0;
   }
@@ -1210,13 +1211,13 @@ void fx_update_self_destruct(void)
     crt_sprintf((char *)digits, "%08d", 0);
   }
   if (secs < g_destruct_band1_max_seconds && secs > g_destruct_band1_min_seconds) {
-    audio_cue_schedule(0x58, 0x123, 0);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_15, 0x123, 0);
   }
   if (secs < g_destruct_band2_max_seconds && secs > g_destruct_band2_min_seconds) {
-    sound_cue_play(0x57, 0);
+    sound_cue_play(CUE_SELF_DESTRUCT_10, 0);
   }
   if (secs < g_destruct_band3_max_seconds && secs > g_destruct_band3_min_seconds) {
-    sound_cue_play(0x59, 0);
+    sound_cue_play(CUE_SELF_DESTRUCT_5, 0);
   }
   if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
     for (idx = 0; idx < 8; idx++) {

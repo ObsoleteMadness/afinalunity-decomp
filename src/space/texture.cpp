@@ -42,6 +42,7 @@ extern "C" {
 #include "../3d/lib3d.h"
 #include "space_env.h"
 #include "mouse_state.h"
+#include "cues.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -1919,7 +1920,7 @@ void space_flight_keys(FlightControlState *controls)
         manual_input = true;
         break;
       case FLIGHT_STOP:
-        sound_cue_play(10,0);
+        sound_cue_play(CUE_FULL_STOP,0);
         manual_input = true;
         controls->brake_requested = 1;
         yaw_active = false;
@@ -2217,7 +2218,7 @@ void space_flight_keys(FlightControlState *controls)
       engage_panel->pressed_light = g_space_env->art[14];
     }
     if ((signed char)g_combat_state->player->autopilot == (signed char)'\0') {
-      sound_cue_play(0xb,0);
+      sound_cue_play(CUE_MANUAL_CONTROL,0);
     }
   }
   axes[1] = MAX(axes[1], -100.0);

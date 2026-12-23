@@ -1,0 +1,130 @@
+/** @file files.cpp
+ *  @brief The game's DOS paths on this machine's file system.
+ *
+ *  The game asks for "C:\STTNG\BRIDGE.RM" or "D:\TEASER.FVF".  The drive is dropped, a backslash is a slash and the letter case does not
+ *  matter.  A file is looked for in the writable directory (options and saved games) and then in the player's copy of the game, first
+ *  under its whole path and then without its leading directories, so that an installed game and a CD both work. */
+#if defined(PLATFORM_SDL)
+#include "sdl_platform.h"
+#include "directory.h"
+
+namespace fs = std::filesystem;
+
+namespace {
+
+fs::path writable_directory = ".", game_directory = ".";
+
+/** The parts of a DOS path without its drive. */
+std::vector<std::string> path_parts(const char *path) {
+    std::vector<std::string> parts;
+    std::string part;
+    if (path[0] && path[1] == ':') path += 2;
+    for (;; path++) {
+        if (*path && *path != '\\' && *path != '/') { part += *path; continue; }
+        if (!part.empty() && part != ".") parts.push_back(part);
+        part.clear();
+        if (!*path) return parts;
+    }
+}
+
+bool same_name(const std::string &a, const std::string &b) { return strcasecmp(a.c_str(), b.c_str()) == 0; }
+
+/** The entry of a directory with this name in any letter case; an empty path when there is none. */
+fs::path find_entry(const fs::path &directory, const std::string &name) {
+    std::error_code error;
+    if (fs::exists(directory / name, error)) return directory / name;
+    for (const fs::directory_entry &entry : fs::directory_iterator(directory, error))
+        if (same_name(entry.path().filename().string(), name)) return entry.path();
+    return fs::path();
+}
+
+/** Follows parts[from...] from a directory. */
+fs::path follow(fs::path at, const std::vector<std::string> &parts, size_t from) {
+    for (size_t i = from; i < parts.size() && !at.empty(); i++) at = find_entry(at, parts[i]);
+    return at;
+}
+
+/** Looks a path up in both directories, whole and then shortened. */
+fs::path look_up(const std::vector<std::string> &parts, bool directory) {
+    std::error_code error;
+    for (size_t from = 0; from < parts.size() + (directory ? 1 : 0); from++)
+        for (const fs::path *root : {&writable_directory, &game_directory}) {
+            fs::path found = follow(*root, parts, from);
+            if (!found.empty() && fs::is_directory(found, error) == directory && (!directory || root == &game_directory)) return found;
+        }
+    return fs::path();
+}
+
+/** The files of a search that is under way. */
+struct Search { std::vector<fs::path> files; size_t next; };
+
+/** DOS wild cards: "*.*" is every file. */
+bool matches(const char *pattern, const char *name) {
+    if (strcmp(pattern, "*.*") == 0) return true;
+    for (; *pattern; pattern++, name++) {
+        if (*pattern == '*') {
+            for (; ; name++) {
+                if (matches(pattern + 1, name)) return true;
+                if (!*name) return false;
+            }
+        }
+        if (!*name || (*pattern != '?' && tolower((unsigned char)*pattern) != tolower((unsigned char)*name))) return false;
+    }
+    return !*name;
+}
+
+}  // namespace
+
+void files_set_directories(const std::string &writable, const std::string &game) {
+    writable_directory = writable;
+    game_directory = game;
+}
+
+std::string files_find(const char *dos_path, bool *exists) {
+    std::vector<std::string> parts = path_parts(dos_path);
+    fs::path found = look_up(parts, false);
+    if (exists) *exists = !found.empty();
+    if (!found.empty()) return found.string();
+    return (writable_directory / (parts.empty() ? std::string() : parts.back())).string();
+}
+
+/** Where a file is written: always the writable directory, in the same subdirectory. */
+std::string files_find_for_writing(const char *dos_path) {
+    std::vector<std::string> parts = path_parts(dos_path);
+    fs::path at = writable_directory;
+    std::error_code error;
+    if (parts.empty()) return at.string();
+    fs::path known = follow(at, parts, parts.size() - 1);
+    return known.empty() ? (at / parts.back()).string() : known.string();
+}
+
+unsigned _dos_findnext(struct find_t *found) {
+    Search *search = (Search *)found->search;
+    std::error_code error;
+    while (search && search->next < search->files.size()) {
+        const fs::path &file = search->files[search->next++];
+        std::string name = file.filename().string();
+        if (name.size() > 12) continue;                 /* not a DOS name: 8 letters, a dot and 3 */
+        for (char &c : name) c = (char)toupper((unsigned char)c);
+        strcpy(found->name, name.c_str());
+        found->size = (unsigned)fs::file_size(file, error);
+        return 0;
+    }
+    delete search;
+    found->search = 0;
+    return 1;
+}
+
+unsigned _dos_findfirst(const char *pattern, unsigned, struct find_t *found) {
+    std::vector<std::string> parts = path_parts(pattern);
+    std::string wanted = parts.empty() ? "*.*" : parts.back();
+    std::error_code error;
+    if (!parts.empty()) parts.pop_back();
+    Search *search = new Search();
+    for (const fs::directory_entry &entry : fs::directory_iterator(look_up(parts, true), error))
+        if (entry.is_regular_file(error) && matches(wanted.c_str(), entry.path().filename().string().c_str())) search->files.push_back(entry.path());
+    std::sort(search->files.begin(), search->files.end());
+    found->search = search;
+    return _dos_findnext(found);
+}
+#endif

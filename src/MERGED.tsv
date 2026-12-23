@@ -927,7 +927,7 @@ c065c	inverse_build	3d/palette.c
 1200d	adminmnu_run	main/adminmnu.cpp	
 124b8	NewwinsWindow::set_layer	main/adminmnu.cpp	
 124dc	sound_get_volume	main/adminmnu.cpp	
-124fc	adminmnu_bind_doubling_option	main/config.cpp	
+124fc	config_static_init	main/config.cpp	
 142e8	cpputils_show_credits	lib/cpputils.cpp	
 14620	cpputils_end_game	lib/cpputils.cpp	
 146b8	cpputils_run_ending	lib/cpputils.cpp	

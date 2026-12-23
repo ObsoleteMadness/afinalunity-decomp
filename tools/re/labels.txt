@@ -1925,7 +1925,7 @@ b09df talk_parse_reference   # [dec]
 94c31 geoload_set_ship_angles   # [dec] Sets a ship's angles and passes them to its model.
 956e6 geoload_free_combat   # [dec] Frees the battle and its list of sprites.
 124dc sound_get_volume   # [dec] Returns the sound effect volume.
-124fc adminmnu_bind_doubling_option   # [dec]
+124fc config_static_init   # [asm] start-up code: the target of the option "Scale" (start-up table entry 0x18946e)
 5e89f univrtns_station_type_text   # [dec] Returns the text for a type of space station.
 b0644 talk_show_text_overlay   # [dec]
 19998 movie_table_load   # [dec]

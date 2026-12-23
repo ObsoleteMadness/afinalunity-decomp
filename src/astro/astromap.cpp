@@ -330,7 +330,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
 {
   void *resmgr_load(const char *name, int *size);
   void resmgr_free(void *buffer);
-  void universe_gen_planets(int system_address, int sector_index);
+  void universe_gen_planets(AstroSystem *system, int sector_index);
   int planet_index;
   int moon_index;
   int sector_index;

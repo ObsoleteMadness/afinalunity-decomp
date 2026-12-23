@@ -210,6 +210,20 @@ void palette_write_queue(char *queue) {
 }
 
 /* ---- the 3D library's own access to the palette (platform/dos has it inline) ---- */
+extern unsigned char g_pal_r[256], g_pal_g[256], g_pal_b[256];
+
+/** Colours with 8 bits each, in three tables. */
+void dac_put(unsigned char *r, unsigned char *g, unsigned char *b) {
+    video_wait_retrace();
+    for (int i = 0; i < PALETTE_COLORS; i++) {
+        unsigned char color[3] = {(unsigned char)(r[i] >> 2), (unsigned char)(g[i] >> 2), (unsigned char)(b[i] >> 2)};
+        load_colors(color, i, 1);
+    }
+}
+void dac_get(unsigned char *r, unsigned char *g, unsigned char *b) {
+    for (int i = 0; i < PALETTE_COLORS; i++) { r[i] = colors[i] >> 16 & 0xfc; g[i] = colors[i] >> 8 & 0xfc; b[i] = colors[i] & 0xfc; }
+}
+void dac_load(void) { dac_put(g_pal_r, g_pal_g, g_pal_b); }
 
 /* ---- the VBE row routines are called only by the DOS mode tables ---- */
 

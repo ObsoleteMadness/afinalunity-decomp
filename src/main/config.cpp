@@ -56,14 +56,6 @@ extern ConfigOption g_options[OPTION_COUNT];       /**< 0x102b70 */
 extern char g_install_path[];                 /**< 0x189560 */
 extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
-/** @brief Initialize option entry 13 target pointer to the screen-doubling flag.
- *  @note [asm] DOS VA 0x124fc, 27 bytes.
- *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-void adminmnu_bind_doubling_option(void)
-{
-  g_options[OPTION_DOUBLE_SCREEN].target = &g_screen_double_flag;
-}
-
 /** @brief Reads the STTNG.INI option file (creating defaults if missing).
  *  @note [asm] DOS VA 0x12517, 1472 bytes. */
 void config_read(void)
@@ -365,11 +357,14 @@ static struct { int *var; int count; ChoiceEntry entries[8]; } video_mode_choice
     {"HI24", 7},
 }};
 char *g_ini_name = "sttng.ini";
+/** The byte of an `int` that a flag option sets. */
+struct FlagByte { signed char value; };
+/** The options of STTNG.INI.  The module's start-up code (DOS VA 0x124fc, 27 bytes) fills in the address of "Scale". */
 ConfigOption g_options[OPTION_COUNT] = {{"Audio", 2, {0}, (void *)&sound_driver_choices}, {"Port", 1, {0}, (void *)&g_sound_port},
     {"IRQ", 1, {0}, (void *)&g_sound_irq}, {"DMA", 1, {0}, (void *)&g_sound_dma}, {"Video", 2, {0}, (void *)&video_mode_choices},
     {"Sound", 0, {0}, (void *)&g_sound_enabled}, {"Music", 0, {0}, (void *)&g_ambient_enabled}, {"Voices", 0, {0},
     (void *)&g_voices_on}, {"Movies", 0, {0}, (void *)&g_movies_enabled}, {"Advice", 1, {0}, (void *)&g_difficulty}, {"VolMusic", 1,
     {0}, (void *)&g_music_volume}, {"VolSound", 1, {0}, (void *)&g_sound_volume}, {"Dialogs", 0, {0}, (void *)&g_speech_text_enabled},
-    {"Scale"}, {"DPixel", 0, {0}, (void *)&g_vbe_enabled}, {"Path", 3, {0}, (void *)g_install_path}, {"CD", 3, {0}, (void *)g_cd_path},
+    {"Scale", 0, {0}, (void *)&((FlagByte *)&g_screen_double_flag)->value}, {"DPixel", 0, {0}, (void *)&g_vbe_enabled}, {"Path", 3, {0}, (void *)g_install_path}, {"CD", 3, {0}, (void *)g_cd_path},
     {"UniVESA", 0, {0}, (void *)&g_univbe_install}};
 int g_screen_double_flag = 1;

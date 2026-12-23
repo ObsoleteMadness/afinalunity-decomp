@@ -26,8 +26,6 @@ enum ScreenLines { LINES_320x200 = 200, LINES_640x400 = 400, LINES_640x480 = 480
 /** g_fvf_settings.format: what the codec writes. */
 enum FvfFormat { FVF_PALETTE = 0, FVF_RGB555 = 1, FVF_RGB565 = 3, FVF_RGB888 = 5, FVF_RGB888_ASKED = 6 };
 
-#if defined(PLATFORM_DOS)
-
 /** State of one read-ahead chunk. */
 enum ChunkState { ChunkEnd = 0x7ff1, ChunkFree = 0x7fff, ChunkReady = 0x8000, ChunkReading = 0x8001 };
 /** State of the movie's sound track. */
@@ -879,4 +877,3 @@ void fvf_sync_frames(void)
         fvf_show_frame(due > 1 ? 1 : 0);
 }
 
-#endif

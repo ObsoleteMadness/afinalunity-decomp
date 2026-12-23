@@ -13,7 +13,7 @@ enum VideoMode {
 /** ConfigOption::type. */
 enum ConfigType { CONFIG_FLAG = 0, CONFIG_NUMBER = 1, CONFIG_CHOICE = 2, CONFIG_PATH = 3 };
 
-void adminmnu_bind_doubling_option(void);
+void config_static_init(void);
 int config_error_exit_code(void);
 void config_read(void);
 void config_return_to_ship(int world);

@@ -31,8 +31,11 @@
 #if defined(TREK_NEEDS_SDL)      /* the files of platform/sdl: before the names below change */
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
 #include <mutex>
 #include <string>
+#include <system_error>
+#include <type_traits>
 #include <vector>
 #include <SDL3/SDL.h>
 #endif
@@ -61,10 +64,34 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+int crt_open(const char *path, int flags, ...);
+FILE *crt_fopen(const char *path, const char *mode);
+int trek_stat(const char *path, struct stat *info);
+int trek_getch(void);
+int crt_rand(void);
+void crt_srand(unsigned seed);
+char *crt_itoa(int value, char *text, int radix);
 /** Watcom's delay: waits, and keeps the window alive meanwhile. */
 void delay(unsigned milliseconds);
 #ifdef __cplusplus
 }
+#endif
+
+/* In the game's own files these take DOS paths (files.cpp, crt.cpp), and its `main` is started by platform/sdl/main.cpp. */
+#if !defined(TREK_NEEDS_SDL)
+#define fopen crt_fopen
+#define open  crt_open
+#define stat(path, info) trek_stat(path, info)
+#define getch trek_getch
+#define itoa  crt_itoa
+#define rand  crt_rand
+#define srand crt_srand
+#define main  trek_main
+#if !defined(_WIN32)
+#define stricmp  strcasecmp
+#define strnicmp strncasecmp
+#define O_BINARY 0
+#endif
 #endif
 
 #endif

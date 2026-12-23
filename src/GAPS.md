@@ -95,6 +95,18 @@ Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed 
   the transporter room (the recommended team walks onto the pads), energizing with its effect, and on the station walking, the tricorder on a person, the
   paused menu and its RESUME. Not played: plotting a course by hand on the star map, beaming back up, engineering and the computer since this round's changes.
 
+## 2026-12-24: clipping and the row fillers
+`3d/clip.c` is exact (17 of 17), and so are 197 of the 200 row fillers, with either compiler. What the bytes say about the original:
+- **The fillers were eight object files, one per table**, from shared macros or include files: `spans_*.c` here, with the body in `span_function.h`, `span_rows.h`
+  and `span_row.h`. Watcom gives up on one file with all 200.
+- **Each function has its own order of local variables.** That order decides registers and stack slots, so it is written out in each file (`LOCALS`).
+- **The textured, lit and faded ones without blending, at single pixels, have a loop for each kind of texel step.** With the depth buffer, a steady light and a
+  steady fade there is a fifth loop for a row on one texel: it looks the colour up once.
+- The order of an addition matters (`screen + fill` or `fill + screen`), and so does where the depth is read (`Z_LATE`).
+- **Still different:** `span_z_x2_texture_light_fade` (which register holds the pixel pointer in the first loop), `_light_fade_step` (stack slots only) and
+  `_light_step_fade` (stack slots, and two instructions in the first loop; `x = *texel; *dst = light_row[x];` there gives the instructions but not the slots).
+  Scoping the variables to each loop and a declaration order per loop did not solve them. `emu_compare.py` finds no difference in what any filler draws.
+
 ## 2026-12-23, third round: classes, macros and tables
 1805 of 1832 game functions (95.4% of the code bytes) are exact with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. What the bytes confirm about the original source:
 - **`MIN` and `MAX` were macros** (`minmax.h`): written with them the functions are exact. `camera_unit_group_gauge` is four of them in a row.

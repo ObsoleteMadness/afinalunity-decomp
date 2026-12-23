@@ -95,6 +95,17 @@ extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
 
+/** Pictures that the bridge borrows from the transporter room's archive. */
+enum BridgeTransporterPicture {
+  PIC_COURSE_UP, PIC_COURSE_UP_PRESSED, PIC_COURSE_UP_DISABLED, PIC_COURSE_DOWN, PIC_COURSE_DOWN_PRESSED,
+  PIC_COURSE_DOWN_DISABLED, PIC_ADMIN = 18, PIC_ADMIN_PRESSED
+};
+
+/** The two texts of the button that switches the viewscreen (sensor.mrg). */
+enum BridgePicture {
+  PIC_BRIDGE_PRESSED, PIC_BRIDGE, PIC_VIEWSCREEN_PRESSED, PIC_VIEWSCREEN
+};
+
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
 /** The three rows of the travel list, and the line that says where the ship is going. */
@@ -315,8 +326,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_right_door->show_sprite();
     g_bridge_left_door->show_sprite();
     g_bridge_advice_sprite->show_sprite();
-    releasedImage = g_bridge_panel_resources->entry(3);
-    pressedImage = g_bridge_panel_resources->entry(2);
+    releasedImage = g_bridge_panel_resources->entry(PIC_VIEWSCREEN);
+    pressedImage = g_bridge_panel_resources->entry(PIC_VIEWSCREEN_PRESSED);
     viewButton->swap_images(&releasedImage,&pressedImage,0);
     viewButton->flags |= WIN_REDRAW;
     bridge_enable_hotspots(0);
@@ -406,8 +417,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     g_bridge_right_door->hide_sprite();
     g_bridge_left_door->hide_sprite();
     g_bridge_advice_sprite->show_sprite();
-    releasedImage = g_bridge_panel_resources->entry(1);
-    pressedImage = g_bridge_panel_resources->entry(0);
+    releasedImage = g_bridge_panel_resources->entry(PIC_BRIDGE);
+    pressedImage = g_bridge_panel_resources->entry(PIC_BRIDGE_PRESSED);
     viewButton->swap_images(&releasedImage,&pressedImage,0);
     bridge_enable_hotspots(1);
     g_bridge_viewscreen_frame->show_sprite();
@@ -956,13 +967,13 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     ADD_HANDLER(window, handler, WIN_LEAVE, 0x0, bridge_update_hover_label);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
-      g_bridge_transporter_resources->entry(0x12), g_bridge_transporter_resources->entry(0x13), 0, bridge_admin_pressed);
+      g_bridge_transporter_resources->entry(PIC_ADMIN), g_bridge_transporter_resources->entry(PIC_ADMIN_PRESSED), 0, bridge_admin_pressed);
   g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton(bridgeWindow, 0x1e4, 0x1aa, 0x25c, 0x1d3,
-      g_bridge_panel_resources->entry(3), g_bridge_panel_resources->entry(2), 0, bridge_toggle_viewscreen);
+      g_bridge_panel_resources->entry(PIC_VIEWSCREEN), g_bridge_panel_resources->entry(PIC_VIEWSCREEN_PRESSED), 0, bridge_toggle_viewscreen);
   g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton(bridgeWindow, 0x75, 0x1aa, 0xa4, 0x1c1,
-      g_bridge_transporter_resources->entry(0), g_bridge_transporter_resources->entry(1), g_bridge_transporter_resources->entry(2), bridge_course_scroll_up);
+      g_bridge_transporter_resources->entry(PIC_COURSE_UP), g_bridge_transporter_resources->entry(PIC_COURSE_UP_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_UP_DISABLED), bridge_course_scroll_up);
   g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton(bridgeWindow, 0x75, 0x1c2, 0xa4, 0x1d9,
-      g_bridge_transporter_resources->entry(3), g_bridge_transporter_resources->entry(4), g_bridge_transporter_resources->entry(5), bridge_course_scroll_down);
+      g_bridge_transporter_resources->entry(PIC_COURSE_DOWN), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_DISABLED), bridge_course_scroll_down);
   if (g_bridge_advice_sprite == 0) {
     g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
   }

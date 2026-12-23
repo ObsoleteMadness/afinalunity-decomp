@@ -26,6 +26,9 @@
 #include "sttng.h"
 #include "util.h"
 
+/** Indexes of g_exit_art. */
+enum ExitArt { EXIT_ART_QUESTION, EXIT_ART_YES, EXIT_ART_YES_PRESSED, EXIT_ART_NO, EXIT_ART_NO_PRESSED };
+
 /* Rectangles of the screen: left, top, right, bottom. */
 #define QUESTION_BOX 0x6e, 0x38, 0x212, 0x158   /**< the box with the question */
 #define YES_BUTTON 0x6a, 0x123, 0x133, 0x14b
@@ -78,11 +81,11 @@ bool exit_esc_menu(void)
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
-  screen_draw_image_clipped(0x140, 200, g_exit_art[0]);
+  screen_draw_image_clipped(0x140, 200, g_exit_art[EXIT_ART_QUESTION]);
   screen_mark_dirty(QUESTION_BOX);
-  screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
+  screen_draw_image_clipped(0xce, 0x137, g_exit_art[EXIT_ART_YES]);
   screen_mark_dirty(YES_BUTTON);
-  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
+  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO]);
   screen_mark_dirty(NO_BUTTON);
   screen_update_frame();
   do {
@@ -97,21 +100,21 @@ bool exit_esc_menu(void)
     }
     if (mouse.active != '\0') {
       if (MOUSE_OUTSIDE_BOX(mouse)) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO_PRESSED]);
         screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 0;
       }
       if (MOUSE_ON_YES(mouse)) {
-        screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
+        screen_draw_image_clipped(0xce, 0x137, g_exit_art[EXIT_ART_YES_PRESSED]);
         screen_mark_dirty(YES_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 1;
       }
       if (MOUSE_ON_NO(mouse)) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[EXIT_ART_NO_PRESSED]);
         screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;

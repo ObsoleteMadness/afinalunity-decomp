@@ -36,6 +36,7 @@
 #include "tactical_controls.h"
 #include "astro_codes.h"
 #include "space_view.h"
+#include "combat_art.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -184,19 +185,19 @@ void menu_draw_target_arrow(void)
       if (pitch != 0 && yaw != 0) {
         if (side_flag == 0) {
           if (pitch > 0) {
-            sprite_id = 0x87;
+            sprite_id = ART_EDGE_DOWN;
             draw_y = half_h;
           } else {
-            sprite_id = 0x82;
+            sprite_id = ART_EDGE_UP;
             draw_y = -half_h;
           }
           draw_x = (half_h * yaw) / ((pitch > 0) ? pitch : -pitch);
         } else {
           if (yaw > 0) {
-            sprite_id = 0x85;
+            sprite_id = ART_EDGE_RIGHT;
             draw_x = half_w;
           } else {
-            sprite_id = 0x84;
+            sprite_id = ART_EDGE_LEFT;
             draw_x = -half_w;
           }
           draw_y = (half_w * pitch) / ((yaw > 0) ? yaw : -yaw);
@@ -483,12 +484,12 @@ void menu_draw_list(void)
           text_ptr = heading_data->label;
           slot->selectable = 0;
           if (item->open != 0) {
-            slot->image = g_space_env->art[108];
-            slot->pressed_image = g_space_env->art[107];
+            slot->image = g_space_env->art[ART_ROW_OPEN];
+            slot->pressed_image = g_space_env->art[ART_ROW_OPEN_PRESSED];
           }
           else {
-            slot->image = g_space_env->art[110];
-            slot->pressed_image = g_space_env->art[109];
+            slot->image = g_space_env->art[ART_ROW_CLOSED];
+            slot->pressed_image = g_space_env->art[ART_ROW_CLOSED_PRESSED];
           }
           slot->item = -1;
           break;
@@ -497,8 +498,8 @@ void menu_draw_list(void)
           shown = btn_data->shown;
           text_ptr = btn_data->label;
           slot->selectable = 1;
-          slot->image = g_space_env->art[112];
-          slot->pressed_image = g_space_env->art[111];
+          slot->image = g_space_env->art[ART_ROW];
+          slot->pressed_image = g_space_env->art[ART_ROW_PRESSED];
           slot->item = idx;
           break;
         default:
@@ -510,15 +511,15 @@ void menu_draw_list(void)
         slot->menu = item;
       }
       else {
-        slot->image = g_space_env->art[112];
-        slot->pressed_image = g_space_env->art[111];
+        slot->image = g_space_env->art[ART_ROW];
+        slot->pressed_image = g_space_env->art[ART_ROW_PRESSED];
         slot->text = 0;
         slot->menu = 0;
       }
     }
     else if (slot != 0) {
-      slot->image = g_space_env->art[112];
-      slot->pressed_image = g_space_env->art[111];
+      slot->image = g_space_env->art[ART_ROW];
+      slot->pressed_image = g_space_env->art[ART_ROW_PRESSED];
       slot->text = 0;
       slot->menu = 0;
     }

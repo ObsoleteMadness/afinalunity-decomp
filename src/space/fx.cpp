@@ -51,6 +51,7 @@
 #include "tactical_controls.h"
 #include "results.h"
 #include "cues.h"
+#include "combat_art.h"
 #define STARDATE_DIGITS 8               /**< digits of the counter */
 #define EXPLOSION_ANIMS 4               /**< boom sprites */
 #define WRECK_PIECES 6                  /**< what a ship breaks into */
@@ -1205,9 +1206,9 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < STARDATE_DIGITS; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[digits[idx] + 115]);
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[digits[idx] + ART_DIGITS]);
       } else {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[128]);
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[ART_POINT]);
       }
     }
     screen_mark_dirty(0x91, 0x1aa, 0xff, 0x1be);

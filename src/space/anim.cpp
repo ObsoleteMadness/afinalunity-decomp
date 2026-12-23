@@ -948,7 +948,7 @@ void anim_toggle_full_view(int unused_arg)
     }
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
-    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
+    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, FIELD_OF_VIEW);
   }
   else {
     g_space_env->full_view = 1;
@@ -956,7 +956,7 @@ void anim_toggle_full_view(int unused_arg)
     cpputils_fill_rect(WHOLE_SCREEN, 0);
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
-    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
+    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, FIELD_OF_VIEW);
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(MIDDLE_PANEL, 0);
     screen_mark_dirty(MIDDLE_PANEL);

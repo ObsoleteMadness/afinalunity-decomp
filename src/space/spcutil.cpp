@@ -52,6 +52,7 @@
 #include "engineering_env.h"
 #include "panel.h"
 #include "space_view.h"
+#include "combat_art.h"
 
 /** Ends the white flash of an explosion: the background black again, the shield colour back.  The original sends colour 0
  *  the second time too, not the shield colour just set. [asm] */
@@ -563,82 +564,82 @@ bool spcutil_init_panels(void)
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
-  SET_BUTTON_ART(buttons[0], 41, 40);
-  SET_BUTTON_ART(buttons[1], 43, 42);
-  SET_BUTTON_ART(buttons[27], 45, 44);
-  SET_BUTTON_ART(buttons[2], 52, 53);
-  SET_BUTTON_ART(buttons[3], 54, 55);
-  SET_BUTTON_ART(buttons[4], 18, 19);
-  SET_BUTTON_ART(buttons[5], 36, 37);
-  SET_BUTTON_ART(buttons[6], 20, 21);
-  SET_BUTTON_ART(buttons[7], 22, 23);
-  SET_BUTTON_ART(buttons[8], 24, 25);
-  SET_BUTTON_ART(buttons[9], 26, 27);
-  SET_BUTTON_ART(buttons[10], 28, 29);
-  SET_BUTTON_ART(buttons[11], 30, 31);
-  SET_BUTTON_ART(buttons[12], 32, 33);
-  SET_BUTTON_ART(buttons[13], 34, 35);
-  SET_BUTTON_ART(buttons[14], 82, 81);
-  SET_BUTTON_ART(buttons[15], 60, 59);
-  SET_BUTTON_ART(buttons[16], 62, 61);
-  SET_BUTTON_ART(buttons[17], 38, 39);
-  SET_BUTTON_ART(buttons[18], 7, 10);
-  SET_BUTTON_ART(buttons[19], 8, 11);
-  SET_BUTTON_ART(buttons[20], 9, 12);
-  SET_BUTTON_ART(buttons[21], 5, 3);
-  SET_BUTTON_ART(buttons[22], 6, 4);
-  SET_BUTTON_ART(buttons[23], 65, 64);
-  SET_BUTTON_ART(buttons[24], 84, 83);
-  SET_BUTTON_ART(buttons[25], 102, 103);
-  SET_BUTTON_ART(buttons[26], 104, 105);
-  SET_BUTTON_ART(text_buttons[0], 112, 111);
-  SET_BUTTON_ART(text_buttons[1], 112, 111);
-  SET_BUTTON_ART(text_buttons[2], 112, 111);
-  SET_BUTTON_ART(text_buttons[3], 112, 111);
-  SET_BUTTON_ART(text_buttons[4], 112, 111);
-  SET_BUTTON_ART(text_buttons[5], 112, 111);
-  SET_BUTTON_ART(text_buttons[6], 112, 111);
-  SET_TAB_ART(0, 73, 72);
-  SET_TAB_ART(1, 79, 78);
-  SET_TAB_ART(2, 71, 70);
-  SET_TAB_ART(3, 69, 68);
-  SET_TAB_ART(4, 77, 76);
-  SET_TAB_ART(5, 75, 74);
-  SET_LIGHT_ART(0, 49, 0);
-  SET_LIGHT_ART(1, 49, 1);
-  SET_LIGHT_ART(2, 49, 2);
-  SET_LIGHT_ART(3, 49, 0);
-  SET_LIGHT_ART(4, 49, 1);
-  SET_LIGHT_ART(5, 49, 2);
-  SET_LIGHT_ART(6, 56, 0);
-  SET_LIGHT_ART(7, 56, 1);
-  g_space_env->toggles[0].image = g_space_env->art[17];
-  g_space_env->toggles[0].pressed_image = g_space_env->art[16];
-  g_space_env->toggles[0].light = g_space_env->art[15];
-  g_space_env->toggles[0].pressed_light = g_space_env->art[14];
+  SET_BUTTON_ART(buttons[0], ART_BRIDGE, ART_BRIDGE_PRESSED);
+  SET_BUTTON_ART(buttons[1], ART_ENGINEERING, ART_ENGINEERING_PRESSED);
+  SET_BUTTON_ART(buttons[27], ART_HAIL, ART_HAIL_PRESSED);
+  SET_BUTTON_ART(buttons[2], ART_ARROW_RIGHT, ART_ARROW_RIGHT_PRESSED);
+  SET_BUTTON_ART(buttons[3], ART_ARROW_LEFT, ART_ARROW_LEFT_PRESSED);
+  SET_BUTTON_ART(buttons[4], ART_SPREAD_0, ART_SPREAD_0 + 1);
+  SET_BUTTON_ART(buttons[5], ART_SPREAD_5, ART_SPREAD_5 + 1);
+  SET_BUTTON_ART(buttons[6], ART_SPREAD_10, ART_SPREAD_10 + 1);
+  SET_BUTTON_ART(buttons[7], ART_SPREAD_15, ART_SPREAD_15 + 1);
+  SET_BUTTON_ART(buttons[8], ART_SPREAD_20, ART_SPREAD_20 + 1);
+  SET_BUTTON_ART(buttons[9], ART_SPREAD_25, ART_SPREAD_25 + 1);
+  SET_BUTTON_ART(buttons[10], ART_SPREAD_30, ART_SPREAD_30 + 1);
+  SET_BUTTON_ART(buttons[11], ART_SPREAD_35, ART_SPREAD_35 + 1);
+  SET_BUTTON_ART(buttons[12], ART_SPREAD_40, ART_SPREAD_40 + 1);
+  SET_BUTTON_ART(buttons[13], ART_SPREAD_45, ART_SPREAD_45 + 1);
+  SET_BUTTON_ART(buttons[14], ART_VIEW, ART_VIEW_PRESSED);
+  SET_BUTTON_ART(buttons[15], ART_PHASERS, ART_PHASERS_PRESSED);
+  SET_BUTTON_ART(buttons[16], ART_TORPEDOES, ART_TORPEDOES_PRESSED);
+  SET_BUTTON_ART(buttons[17], ART_BOTH, ART_BOTH_PRESSED);
+  SET_BUTTON_ART(buttons[18], ART_RAISE_SHIELDS, ART_RAISE_SHIELDS_PRESSED);
+  SET_BUTTON_ART(buttons[19], ART_WEAPONS_LOCK, ART_WEAPONS_LOCK_PRESSED);
+  SET_BUTTON_ART(buttons[20], ART_SELF_DESTRUCT, ART_SELF_DESTRUCT_PRESSED);
+  SET_BUTTON_ART(buttons[21], ART_MENU_UP, ART_MENU_UP_PRESSED);
+  SET_BUTTON_ART(buttons[22], ART_MENU_DOWN, ART_MENU_DOWN_PRESSED);
+  SET_BUTTON_ART(buttons[23], ART_ENGAGE, ART_DISENGAGE);
+  SET_BUTTON_ART(buttons[24], ART_VIEW_FULL, ART_VIEW_SPLIT);
+  SET_BUTTON_ART(buttons[25], ART_GRID_ARROWS_IN, ART_GRID_ARROWS_IN_PRESSED);
+  SET_BUTTON_ART(buttons[26], ART_GRID_ARROWS_OUT, ART_GRID_ARROWS_OUT_PRESSED);
+  SET_BUTTON_ART(text_buttons[0], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[1], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[2], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[3], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[4], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[5], ART_ROW, ART_ROW_PRESSED);
+  SET_BUTTON_ART(text_buttons[6], ART_ROW, ART_ROW_PRESSED);
+  SET_TAB_ART(0, ART_TAB_PHASERS_LIT, ART_TAB_PHASERS);
+  SET_TAB_ART(1, ART_TAB_TORPEDOES_LIT, ART_TAB_TORPEDOES);
+  SET_TAB_ART(2, ART_TAB_DAMAGE_LIT, ART_TAB_DAMAGE);
+  SET_TAB_ART(3, ART_TAB_CONN_LIT, ART_TAB_CONN);
+  SET_TAB_ART(4, ART_TAB_TACTICS_LIT, ART_TAB_TACTICS);
+  SET_TAB_ART(5, ART_TAB_SENSORS_LIT, ART_TAB_SENSORS);
+  SET_LIGHT_ART(0, ART_PHASER_LIGHTS, 0);
+  SET_LIGHT_ART(1, ART_PHASER_LIGHTS, 1);
+  SET_LIGHT_ART(2, ART_PHASER_LIGHTS, 2);
+  SET_LIGHT_ART(3, ART_PHASER_LIGHTS, 0);
+  SET_LIGHT_ART(4, ART_PHASER_LIGHTS, 1);
+  SET_LIGHT_ART(5, ART_PHASER_LIGHTS, 2);
+  SET_LIGHT_ART(6, ART_TORPEDO_LIGHTS, 0);
+  SET_LIGHT_ART(7, ART_TORPEDO_LIGHTS, 1);
+  g_space_env->toggles[0].image = g_space_env->art[ART_DELEGATE];
+  g_space_env->toggles[0].pressed_image = g_space_env->art[ART_DELEGATE_PRESSED];
+  g_space_env->toggles[0].light = g_space_env->art[ART_OFF];
+  g_space_env->toggles[0].pressed_light = g_space_env->art[ART_ON];
   g_space_env->gauges[0].image = 0;
   g_space_env->gauges[1].image = 0;
   g_space_env->gauges[2].image = 0;
   g_space_env->gauges[3].image = 0;
   g_space_env->gauges[4].image = 0;
   g_space_env->gauges[5].image = 0;
-  g_space_env->gauges[6].image = g_space_env->art[97];
-  g_space_env->gauges[7].image = g_space_env->art[97];
-  g_space_env->pictures[1].image = g_space_env->art[2];
-  g_space_env->pictures[2].image = g_space_env->art[0];
-  g_space_env->pictures[3].image = g_space_env->art[1];
-  g_space_env->pictures[4].image = g_space_env->art[67];
-  g_space_env->pictures[5].image = g_space_env->art[66];
-  g_space_env->pictures[6].image = g_space_env->art[80];
-  g_space_env->pictures[7].image = g_space_env->art[125];
-  g_space_env->pictures[8].image = g_space_env->art[13];
-  g_space_env->pictures[9].image = g_space_env->art[106];
+  g_space_env->gauges[6].image = g_space_env->art[ART_TORPEDO_GAUGE];
+  g_space_env->gauges[7].image = g_space_env->art[ART_TORPEDO_GAUGE];
+  g_space_env->pictures[1].image = g_space_env->art[ART_SPREAD_PANEL];
+  g_space_env->pictures[2].image = g_space_env->art[ART_FORE_SALVO];
+  g_space_env->pictures[3].image = g_space_env->art[ART_AFT_SALVO];
+  g_space_env->pictures[4].image = g_space_env->art[ART_RANGE_PANEL];
+  g_space_env->pictures[5].image = g_space_env->art[ART_DELEGATE_PANEL];
+  g_space_env->pictures[6].image = g_space_env->art[ART_ALERT_STATUS];
+  g_space_env->pictures[7].image = g_space_env->art[ART_MENU_SCROLL];
+  g_space_env->pictures[8].image = g_space_env->art[ART_DESTRUCT_CLOCK];
+  g_space_env->pictures[9].image = g_space_env->art[ART_DAMAGE_PANEL];
   frame.text_storage = (char *)mem_alloc(0x15 * 0x2d,"POOL","..\\space\\spcutil.cpp",0x467);
   for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
     g_space_env->labels[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
   }
-  g_space_env->sensors[1].left_image = g_space_env->art[95];
-  g_space_env->sensors[1].right_image = g_space_env->art[96];
+  g_space_env->sensors[1].left_image = g_space_env->art[ART_ENTERPRISE_TOP];
+  g_space_env->sensors[1].right_image = g_space_env->art[ART_ENTERPRISE_SIDE];
   if ((g_combat_state != 0x0) && (g_combat_state->player != 0)) {
     g_space_env->sensors[1].units[0] = g_combat_state->player;
   }

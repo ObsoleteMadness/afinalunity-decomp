@@ -218,7 +218,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
         }
         else {
           g_replay_recording = 0;
-          char *fail_line = talk_stock_fail_line(5, speaker_obj->id, FAIL_NOTHING_TO_SAY);
+          char *fail_line = talk_stock_fail_line(ACTION_TALK, speaker_obj->id, FAIL_NOTHING_TO_SAY);
           if (fail_line != 0) {
             talk_dispatch_line(world, 0, speaker_obj->id, fail_line, -1, -1, -1);
           }

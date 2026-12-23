@@ -1272,7 +1272,7 @@ void universe_hazard_first(TriggerHandler *hazard)
   
   voice_play(g_voice_hazard_first_warning,1);
   if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
-    universe_hazard_damage(0x44);
+    universe_hazard_damage(ASTRO_KIND_BLACK_HOLE);
   }
   return;
 }
@@ -1284,7 +1284,7 @@ void universe_hazard_second(TriggerHandler *hazard)
   
   voice_play(g_voice_hazard_second_warning,1);
   if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
-    universe_hazard_damage(0x45);
+    universe_hazard_damage(ASTRO_KIND_SUBSPACE_VORTEX);
   }
   return;
 }

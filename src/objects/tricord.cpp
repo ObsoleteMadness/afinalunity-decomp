@@ -44,6 +44,14 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 #include "bridge_sounds.h"
+
+/** Pictures of the tricorder's archive. */
+enum TricorderPicture {
+  PIC_MODE_OFF, PIC_MODE_ON, PIC_PAGE_UP_DISABLED, PIC_PAGE_UP, PIC_PAGE_UP_PRESSED,
+  PIC_PAGE_DOWN_DISABLED, PIC_PAGE_DOWN, PIC_PAGE_DOWN_PRESSED, PIC_LOG_BACK_DISABLED, PIC_LOG_BACK,
+  PIC_LOG_BACK_PRESSED, PIC_LOG_ON_DISABLED, PIC_LOG_ON, PIC_LOG_ON_PRESSED, PIC_RESUME,
+  PIC_RESUME_PRESSED
+};
 #define TRICORD_BUTTONS 5               /**< buttons of the tricorder */
 
 
@@ -118,7 +126,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
 {
   if (event->event == WIN_DRAW) {
     screen_draw_image(window->rect.left, window->rect.top,
-                   g_tricord_active != 0 ? g_tricord_resource->entry(1) : g_tricord_resource->entry(0));
+                   g_tricord_active != 0 ? g_tricord_resource->entry(PIC_MODE_ON) : g_tricord_resource->entry(PIC_MODE_OFF));
   }
   else {
     sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
@@ -377,11 +385,11 @@ void tricord_create_controls(NewwinsWindow *parent)
 {
   NewwinsWindow *title;
 
-  g_tricord_buttons[TRICORD_PAGE_UP] = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(3),g_tricord_resource->entry(4),g_tricord_resource->entry(2),tricord_page_up);
-  g_tricord_buttons[TRICORD_PAGE_DOWN] = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,g_tricord_resource->entry(6),g_tricord_resource->entry(7),g_tricord_resource->entry(5),tricord_page_down);
-  g_tricord_buttons[TRICORD_LOG_BACK] = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,g_tricord_resource->entry(9),g_tricord_resource->entry(10),g_tricord_resource->entry(8),tricord_log_prev);
-  g_tricord_buttons[TRICORD_LOG_ON] = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,g_tricord_resource->entry(12),g_tricord_resource->entry(13),g_tricord_resource->entry(11),tricord_log_next);
-  g_tricord_buttons[TRICORD_RESUME] = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,g_tricord_resource->entry(14),g_tricord_resource->entry(15),0,tricord_result_close);
+  g_tricord_buttons[TRICORD_PAGE_UP] = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton(parent,0x30,0x76,0x4a,0x9c,g_tricord_resource->entry(PIC_PAGE_UP),g_tricord_resource->entry(PIC_PAGE_UP_PRESSED),g_tricord_resource->entry(PIC_PAGE_UP_DISABLED),tricord_page_up);
+  g_tricord_buttons[TRICORD_PAGE_DOWN] = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton(parent,0x30,0xc0,0x4a,0xe6,g_tricord_resource->entry(PIC_PAGE_DOWN),g_tricord_resource->entry(PIC_PAGE_DOWN_PRESSED),g_tricord_resource->entry(PIC_PAGE_DOWN_DISABLED),tricord_page_down);
+  g_tricord_buttons[TRICORD_LOG_BACK] = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton(parent,0xb3,0x145,0xd8,0x160,g_tricord_resource->entry(PIC_LOG_BACK),g_tricord_resource->entry(PIC_LOG_BACK_PRESSED),g_tricord_resource->entry(PIC_LOG_BACK_DISABLED),tricord_log_prev);
+  g_tricord_buttons[TRICORD_LOG_ON] = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton(parent,0x103,0x145,0x128,0x160,g_tricord_resource->entry(PIC_LOG_ON),g_tricord_resource->entry(PIC_LOG_ON_PRESSED),g_tricord_resource->entry(PIC_LOG_ON_DISABLED),tricord_log_next);
+  g_tricord_buttons[TRICORD_RESUME] = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton(parent,0x100,0x1b3,0x178,0x1dc,g_tricord_resource->entry(PIC_RESUME),g_tricord_resource->entry(PIC_RESUME_PRESSED),0,tricord_result_close);
   WinHandler handler;
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
   ADD_HANDLER(title, handler, WIN_PRESS, 0, tricord_mode_switch);

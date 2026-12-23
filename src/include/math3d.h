@@ -48,6 +48,9 @@ void camera_set_position(float *p);
 void camera_set_angles(unsigned x, unsigned y, unsigned z);
 void viewport_update(void);
 void camera_set_scale(int scale);
+/** viewport_set: the usual field of view, 60 degrees. */
+#define FIELD_OF_VIEW 0xaab
+
 void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
 void viewport_get(float *x0, float *y0, float *x1, float *y1, float *cx, float *cy);
 void viewport_set_frac(float x0, float y0, float x1, float y1, float cx, float cy);

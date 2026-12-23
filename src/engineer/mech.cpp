@@ -91,6 +91,8 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern int g_space_flags;  /**< DOS 0x210df4 */
 
 #include "bridge_sounds.h"
+#include "engineering_art.h"
+#include "combat_art.h"
 
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
@@ -541,7 +543,7 @@ uint mech_run_engineering_panels(void)
             continue;
           }
           mech_toggle_engineering_delegate(g_engineering_env->delegate_switch);
-          ai_set_delegate(9,g_engineering_env->delegate_on);
+          ai_set_delegate(SCREEN_ENGINEERING,g_engineering_env->delegate_on);
           panel_done = 0;
           engineering_open = '\x01';
         }
@@ -571,12 +573,12 @@ uint mech_run_engineering_panels(void)
 void mech_space_toggle_button(PanelToggle *item)
 {
   if ((char)g_space_env->delegate_on != (char)0) {
-    item->light = g_space_env->art[14];
-    item->pressed_light = g_space_env->art[15];
+    item->light = g_space_env->art[ART_ON];
+    item->pressed_light = g_space_env->art[ART_OFF];
   }
   else {
-    item->light = g_space_env->art[15];
-    item->pressed_light = g_space_env->art[14];
+    item->light = g_space_env->art[ART_OFF];
+    item->pressed_light = g_space_env->art[ART_ON];
   }
   if (g_ui_mode == SCREEN_TACTICAL)
     toggle_draw_released(item);
@@ -588,12 +590,12 @@ void mech_space_toggle_button(PanelToggle *item)
 void mech_autopower_button(PanelToggle *item)
 {
   if ((char)g_engineering_env->delegate_on != (char)0) {
-    item->light = g_engineering_env->images[11];
-    item->pressed_light = g_engineering_env->images[12];
+    item->light = g_engineering_env->images[ENG_ART_ON];
+    item->pressed_light = g_engineering_env->images[ENG_ART_OFF];
   }
   else {
-    item->light = g_engineering_env->images[12];
-    item->pressed_light = g_engineering_env->images[11];
+    item->light = g_engineering_env->images[ENG_ART_OFF];
+    item->pressed_light = g_engineering_env->images[ENG_ART_ON];
   }
   if (g_ui_mode == SCREEN_ENGINEERING)
     toggle_draw_released(item);
@@ -715,28 +717,28 @@ bool mech_build_controls(void)
     }
   }
   dbgmenu_tools_memory_sanity_check();
-  g_engineering_env->pictures[0].image = g_engineering_env->images[27];
-  g_engineering_env->pictures[1].image = g_engineering_env->images[28];
-  g_engineering_env->pictures[2].image = g_engineering_env->images[33];
-  g_engineering_env->pictures[3].image = g_engineering_env->images[34];
-  g_engineering_env->pictures[4].image = g_engineering_env->images[31];
-  g_engineering_env->pictures[5].image = g_engineering_env->images[32];
-  g_engineering_env->pictures[6].image = g_engineering_env->images[29];
-  g_engineering_env->pictures[7].image = g_engineering_env->images[30];
-  g_engineering_env->pictures[8].image = g_engineering_env->images[25];
-  g_engineering_env->pictures[9].image = g_engineering_env->images[26];
-  g_engineering_env->pictures[10].image = g_engineering_env->images[35];
-  g_engineering_env->pictures[11].image = g_engineering_env->images[36];
-  g_engineering_env->pictures[12].image = g_engineering_env->images[40];
+  g_engineering_env->pictures[0].image = g_engineering_env->images[ENG_ART_SHIP_POWER_TOP];
+  g_engineering_env->pictures[1].image = g_engineering_env->images[ENG_ART_SHIP_POWER_BELOW];
+  g_engineering_env->pictures[2].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_TOP];
+  g_engineering_env->pictures[3].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_BELOW];
+  g_engineering_env->pictures[4].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_TOP];
+  g_engineering_env->pictures[5].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_BELOW];
+  g_engineering_env->pictures[6].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_TOP];
+  g_engineering_env->pictures[7].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_BELOW];
+  g_engineering_env->pictures[8].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_TOP];
+  g_engineering_env->pictures[9].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_BELOW];
+  g_engineering_env->pictures[10].image = g_engineering_env->images[ENG_ART_POWER_CELLS];
+  g_engineering_env->pictures[11].image = g_engineering_env->images[ENG_ART_WARP_CORE];
+  g_engineering_env->pictures[12].image = g_engineering_env->images[ENG_ART_UNIT_TABLE];
   for (i = 0; i < GAUGE_COUNT; i++) {
     if (g_engineering_env->gauges[i].flags & GAUGE_LARGE_KNOB) {
-      g_engineering_env->gauges[i].image = g_engineering_env->images[1];
+      g_engineering_env->gauges[i].image = g_engineering_env->images[ENG_ART_LARGE_KNOB];
     }
     if (g_engineering_env->gauges[i].flags & GAUGE_SMALL_KNOB) {
-      g_engineering_env->gauges[i].image = g_engineering_env->images[0];
+      g_engineering_env->gauges[i].image = g_engineering_env->images[ENG_ART_SMALL_KNOB];
     }
     if (g_engineering_env->gauges[i].flags & GAUGE_TEN) {
-      g_engineering_env->gauges[i].image = g_engineering_env->images[0x25];
+      g_engineering_env->gauges[i].image = g_engineering_env->images[ENG_ART_TEN_BARS];
       g_engineering_env->gauges[i].value = 0;
       g_engineering_env->gauges[i].marker = 0;
     }
@@ -744,26 +746,26 @@ bool mech_build_controls(void)
     g_engineering_env->gauges[i].drawn_marker = -1;
   }
   dbgmenu_tools_memory_sanity_check();
-  g_engineering_env->buttons[0].image = g_engineering_env->images[10];
-  g_engineering_env->buttons[0].pressed_image = g_engineering_env->images[7];
-  g_engineering_env->buttons[1].image = g_engineering_env->images[9];
-  g_engineering_env->buttons[1].pressed_image = g_engineering_env->images[5];
-  g_engineering_env->buttons[2].image = g_engineering_env->images[8];
-  g_engineering_env->buttons[2].pressed_image = g_engineering_env->images[6];
-  g_engineering_env->delegate_switch->image = g_engineering_env->images[3];
-  g_engineering_env->delegate_switch->pressed_image = g_engineering_env->images[4];
-  g_engineering_env->delegate_switch->light = g_engineering_env->images[11];
-  g_engineering_env->delegate_switch->pressed_light = g_engineering_env->images[12];
-  g_engineering_env->tabs[0].lit_image = g_engineering_env->images[17];
-  g_engineering_env->tabs[0].unlit_image = g_engineering_env->images[22];
-  g_engineering_env->tabs[1].lit_image = g_engineering_env->images[16];
-  g_engineering_env->tabs[1].unlit_image = g_engineering_env->images[21];
-  g_engineering_env->tabs[2].lit_image = g_engineering_env->images[15];
-  g_engineering_env->tabs[2].unlit_image = g_engineering_env->images[20];
-  g_engineering_env->tabs[3].lit_image = g_engineering_env->images[14];
-  g_engineering_env->tabs[3].unlit_image = g_engineering_env->images[19];
-  g_engineering_env->tabs[4].lit_image = g_engineering_env->images[13];
-  g_engineering_env->tabs[4].unlit_image = g_engineering_env->images[18];
+  g_engineering_env->buttons[0].image = g_engineering_env->images[ENG_ART_BRIDGE];
+  g_engineering_env->buttons[0].pressed_image = g_engineering_env->images[ENG_ART_BRIDGE_PRESSED];
+  g_engineering_env->buttons[1].image = g_engineering_env->images[ENG_ART_TACTICAL];
+  g_engineering_env->buttons[1].pressed_image = g_engineering_env->images[ENG_ART_TACTICAL_PRESSED];
+  g_engineering_env->buttons[2].image = g_engineering_env->images[ENG_ART_HAIL];
+  g_engineering_env->buttons[2].pressed_image = g_engineering_env->images[ENG_ART_HAIL_PRESSED];
+  g_engineering_env->delegate_switch->image = g_engineering_env->images[ENG_ART_DELEGATE];
+  g_engineering_env->delegate_switch->pressed_image = g_engineering_env->images[ENG_ART_DELEGATE_PRESSED];
+  g_engineering_env->delegate_switch->light = g_engineering_env->images[ENG_ART_ON];
+  g_engineering_env->delegate_switch->pressed_light = g_engineering_env->images[ENG_ART_OFF];
+  g_engineering_env->tabs[0].lit_image = g_engineering_env->images[ENG_ART_TAB_POWER_LIT];
+  g_engineering_env->tabs[0].unlit_image = g_engineering_env->images[ENG_ART_TAB_POWER];
+  g_engineering_env->tabs[1].lit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS_LIT];
+  g_engineering_env->tabs[1].unlit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS];
+  g_engineering_env->tabs[2].lit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS_LIT];
+  g_engineering_env->tabs[2].unlit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS];
+  g_engineering_env->tabs[3].lit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS_LIT];
+  g_engineering_env->tabs[3].unlit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS];
+  g_engineering_env->tabs[4].lit_image = g_engineering_env->images[ENG_ART_TAB_OTHER_LIT];
+  g_engineering_env->tabs[4].unlit_image = g_engineering_env->images[ENG_ART_TAB_OTHER];
   dbgmenu_tools_memory_sanity_check();
   for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->tabs[i].lit = 0;

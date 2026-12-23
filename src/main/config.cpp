@@ -307,7 +307,7 @@ void config_return_to_ship(int world)
     o = (Object *)n->data;
     n->extra = 0;
     if (o->id >> 0x10 != 0) {
-      o->diff_record_screen_move(0xff);
+      o->diff_record_screen_move(NO_SCREEN);
       o->screen = NO_SCREEN;
       o->flags.packed &= ~OBJ_CARRIED;
     }

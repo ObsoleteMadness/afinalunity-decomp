@@ -59,6 +59,7 @@ extern "C" {
 #include "space_env.h"
 #include "mouse_state.h"
 #include "cues.h"
+#include "combat_art.h"
 /* The tactical grid on the screen; outside it a ship has no marker. */
 #define GRID_LEFT 0xc
 #define GRID_TOP 0x1e
@@ -2004,8 +2005,8 @@ void space_flight_keys(FlightControlState *controls)
       mech_space_toggle_button(engage_panel);
     }
     else {
-      engage_panel->light = g_space_env->art[15];
-      engage_panel->pressed_light = g_space_env->art[14];
+      engage_panel->light = g_space_env->art[ART_OFF];
+      engage_panel->pressed_light = g_space_env->art[ART_ON];
     }
     if ((signed char)g_combat_state->player->autopilot == (signed char)'\0') {
       sound_cue_play(CUE_MANUAL_CONTROL,0);

@@ -52,6 +52,7 @@
 #include "draft_compat.h"
 #include "cues.h"
 #include "space_view.h"
+#include "object_codes.h"
 #define NORMAL_STRENGTH 100             /**< percent */
 #define MODEL_LODS 3                    /**< levels of detail of a ship model */
 #define BATTLE_SCRIPTS 0x10             /**< CombatShip::scripts */
@@ -842,7 +843,7 @@ void geoload_create_combat(void)
     lists_free(g_geoload_sprites, (ListRelease)mem_free);
     g_geoload_sprites = 0x0;
   }
-  g_geoload_sprites = screen_load_world_tables(0x10);
+  g_geoload_sprites = screen_load_world_tables(WORLD_COMBAT);
   if (g_geoload_sprites == 0) {
     FATAL_ERROR("Combat world not found in current beast data.", "..\\space\\geoload.cpp", 0x4f7);
   }

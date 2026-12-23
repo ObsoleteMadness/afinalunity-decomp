@@ -71,6 +71,7 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 #include "bridge_sounds.h"
+#include "combat_art.h"
 #define KEY_REPEAT_UNITS 0x14          /**< clock units before a held key counts again in the key list */
 
 
@@ -285,7 +286,7 @@ void help_draw_screen(void)
   g_space_view.pixel_offset = g_space_view.top * 0x280 + g_space_view.left;
   help_setup_viewport();
   camera_set_scale(g_space_view_scale);
-  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
+  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,FIELD_OF_VIEW);  /* scale 1.0, center 0.5 as floats */
 }
 
 /** @brief Redraws all 16 key-binding rows and clears the help status message line.
@@ -447,14 +448,14 @@ void help_run_flight_preview(void)
       }
     }
     if (g_help_saved_menu_enabled != 0) {
-      screen_draw_image_clipped(sprite_x,0x105,g_space_env->art[135]);
+      screen_draw_image_clipped(sprite_x,0x105,g_space_env->art[ART_EDGE_DOWN]);
       if (next_x_step_tick < g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_x += x_step;
         sprite_x = MAX(sprite_x, 0x197);
         sprite_x = MIN(sprite_x, 0x21b);
       }
-      screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[133]);
+      screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[ART_EDGE_RIGHT]);
       if (next_y_step_tick < g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_y += y_step;
@@ -730,13 +731,13 @@ void help_restore_combat_view(void)
     SPACE_VIEW_SIDE();
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
-    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
+    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,FIELD_OF_VIEW);
   }
   else {
     SPACE_VIEW_FULL();
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
-    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
+    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,FIELD_OF_VIEW);
   }
   ai_restore_combat_screen();
   return;

@@ -67,6 +67,14 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 #include "bridge_sounds.h"
+
+/** Pictures of the dialog windows' archive that are not part of a frame. */
+enum DialogPicture {
+  PIC_PORTRAIT_FRAME = 8, PIC_SCROLL_UP = 11, PIC_SCROLL_UP_PRESSED, PIC_SCROLL_UP_DISABLED,
+  PIC_SCROLL_DOWN, PIC_SCROLL_DOWN_PRESSED, PIC_SCROLL_DOWN_DISABLED, PIC_AREA_SCROLL_UP = 25,
+  PIC_AREA_SCROLL_UP_PRESSED, PIC_AREA_SCROLL_UP_DISABLED, PIC_AREA_SCROLL_DOWN,
+  PIC_AREA_SCROLL_DOWN_PRESSED, PIC_AREA_SCROLL_DOWN_DISABLED
+};
 #define SPEECH_BOX_UNITS 0x898         /**< clock units a speech box stays open: 7.6 seconds */
 #define READING_UNITS 0x96             /**< clock units a message box stays open for every 12 letters of its text */
 #define READING_LETTERS 0xc
@@ -1616,7 +1624,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler)
   portrait = (Sprite *)handler->arg;
   y = window->rect.top + 0x3a;
   x = window->rect.left + 0x1d;
-  screen_draw_image_clipped(x, y - 0x1d, g_dialog_images->entry(8));
+  screen_draw_image_clipped(x, y - 0x1d, g_dialog_images->entry(PIC_PORTRAIT_FRAME));
   portrait->place_at(x + 1, y - 4, 0);
   return EVENT_PASS_ON;
 }
@@ -2193,19 +2201,19 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   }
   if (g_scroll_area.left != -1) {
     this->up_button = new ("..\\lib\\newwins.cpp", 0x98b) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
-                                                           g_dialog_images->entry(0x19), g_dialog_images->entry(0x1a),
-                                                           g_dialog_images->entry(0x1b), newwins_scroll_up);
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_UP), g_dialog_images->entry(PIC_AREA_SCROLL_UP_PRESSED),
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_UP_DISABLED), newwins_scroll_up);
     this->down_button = new ("..\\lib\\newwins.cpp", 0x995) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
-                                                           g_dialog_images->entry(0x1c), g_dialog_images->entry(0x1d),
-                                                           g_dialog_images->entry(0x1e), newwins_scroll_down);
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_DOWN), g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_PRESSED),
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_DISABLED), newwins_scroll_down);
   }
   else {
     this->up_button = new ("..\\lib\\newwins.cpp", 0x9a0) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
-                                                           g_dialog_images->entry(0xb), g_dialog_images->entry(0xc),
-                                                           g_dialog_images->entry(0xd), newwins_scroll_up);
+                                                           g_dialog_images->entry(PIC_SCROLL_UP), g_dialog_images->entry(PIC_SCROLL_UP_PRESSED),
+                                                           g_dialog_images->entry(PIC_SCROLL_UP_DISABLED), newwins_scroll_up);
     this->down_button = new ("..\\lib\\newwins.cpp", 0x9aa) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
-                                                           g_dialog_images->entry(0xe), g_dialog_images->entry(0xf),
-                                                           g_dialog_images->entry(0x10), newwins_scroll_down);
+                                                           g_dialog_images->entry(PIC_SCROLL_DOWN), g_dialog_images->entry(PIC_SCROLL_DOWN_PRESSED),
+                                                           g_dialog_images->entry(PIC_SCROLL_DOWN_DISABLED), newwins_scroll_down);
   }
   this->up_button->flags |= WIN_CAPTURE | WIN_SAVES_BACKGROUND | WIN_OPAQUE;
   this->down_button->flags |= WIN_CAPTURE | WIN_SAVES_BACKGROUND | WIN_OPAQUE;

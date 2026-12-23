@@ -793,7 +793,7 @@ bool space_combat_open(void)
       geoload_load_combat_screen(COMBAT_SCREEN_STARBASE);
     }
   }
-  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
+  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,FIELD_OF_VIEW);
   render_flags_set(RENDER_NO_FOG);
   light_add_dir(0.0f, -1.0f, 1.0f);
   weapons_create_torpedoes();

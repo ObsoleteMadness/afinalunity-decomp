@@ -108,6 +108,15 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
 #include "object_codes.h"
+
+/** Pictures of the transporter room's archive. */
+enum TransporterPicture {
+  PIC_SELECTION_UP, PIC_SELECTION_UP_PRESSED, PIC_SELECTION_UP_DISABLED, PIC_SELECTION_DOWN,
+  PIC_SELECTION_DOWN_PRESSED, PIC_SELECTION_DOWN_DISABLED, PIC_DESTINATIONS_UP,
+  PIC_DESTINATIONS_UP_PRESSED, PIC_DESTINATIONS_UP_DISABLED, PIC_DESTINATIONS_DOWN,
+  PIC_DESTINATIONS_DOWN_PRESSED, PIC_DESTINATIONS_DOWN_DISABLED, PIC_SLIDER, PIC_EMPTY_ITEM,
+  PIC_PEOPLE, PIC_PEOPLE_SELECTED, PIC_MAP, PIC_MAP_SELECTED
+};
 #define SCAN_FRAME_UNITS 0x14          /**< clock units between two steps of the target scan, 15 a second */
 
 
@@ -620,7 +629,7 @@ void transprm_redraw_destination_slots(void)
     if (slot_idx == 4) {
       col = 5;
     }
-    screen_draw_image(g_transporter_item_x[col], 0x1a8, g_transp_mrg->entry(0xd));
+    screen_draw_image(g_transporter_item_x[col], 0x1a8, g_transp_mrg->entry(PIC_EMPTY_ITEM));
     screen_mark_dirty(g_transporter_item_x[col], 0x1a8,
                                 g_transporter_item_x[col + 1], 0x1d8);
     if (node != 0) {
@@ -1117,8 +1126,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   sound_stop(g_transporter_loop_sound);
   g_transporter_enabled = control->arg;
   if (g_transporter_enabled == 0) {
-    btn_left_art = g_transp_mrg->entry(0xf);
-    btn_right_art = g_transp_mrg->entry(0x10);
+    btn_left_art = g_transp_mrg->entry(PIC_PEOPLE_SELECTED);
+    btn_right_art = g_transp_mrg->entry(PIC_MAP);
     if (g_transporter_map_sprite != 0) {
       g_transporter_src_sprite->hide_sprite();
       g_transporter_dst_sprite->hide_sprite();
@@ -1128,8 +1137,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     }
     g_transporter_panel->flags |= WIN_UNCOVERED;
   } else {
-    btn_left_art = g_transp_mrg->entry(0xe);
-    btn_right_art = g_transp_mrg->entry(0x11);
+    btn_left_art = g_transp_mrg->entry(PIC_PEOPLE);
+    btn_right_art = g_transp_mrg->entry(PIC_MAP_SELECTED);
     int world_idx = g_vmstate->beamWorld;
     if (world_idx == -1) {
       world_idx = 0;
@@ -1223,8 +1232,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   child = new ("..\\bridge\\transprm.cpp",0x6e2) NewwinsWindow(control_pane,0xd0,5,0x104,0x39,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_scroll_callback);
   child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,0xcb,7,0xff,0x38,0);
-  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,g_transp_mrg->entry(0),g_transp_mrg->entry(1),g_transp_mrg->entry(2), transprm_selection_up);
-  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,g_transp_mrg->entry(3),g_transp_mrg->entry(4),g_transp_mrg->entry(5), transprm_selection_down);
+  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,0xd2,0x47,0x101,0x5e,g_transp_mrg->entry(PIC_SELECTION_UP),g_transp_mrg->entry(PIC_SELECTION_UP_PRESSED),g_transp_mrg->entry(PIC_SELECTION_UP_DISABLED), transprm_selection_up);
+  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,0xd2,0x5f,0x101,0x76,g_transp_mrg->entry(PIC_SELECTION_DOWN),g_transp_mrg->entry(PIC_SELECTION_DOWN_PRESSED),g_transp_mrg->entry(PIC_SELECTION_DOWN_DISABLED), transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
   child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,0x1a2,3,0x21e,0x77,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_energize_bar_mouse);
@@ -1233,8 +1242,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   ADD_HANDLER(child, handler, WIN_DRAG, 0, transprm_energize_bar_mouse);
   g_transporter_pad_window = new ("..\\bridge\\transprm.cpp",0x6fd) NewwinsWindow(control_pane,0x47,0x88,0x23a,0xb7,0);
   ADD_HANDLER(g_transporter_pad_window, handler, WIN_PRESS, i, transprm_destination_clicked);
-  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,g_transp_mrg->entry(6),g_transp_mrg->entry(7),g_transp_mrg->entry(8), transprm_scroll_destinations_up);
-  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(9),g_transp_mrg->entry(10),g_transp_mrg->entry(0xb), transprm_scroll_destinations_down);
+  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,0x129,0x88,0x140,0xbc,g_transp_mrg->entry(PIC_DESTINATIONS_UP),g_transp_mrg->entry(PIC_DESTINATIONS_UP_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_UP_DISABLED), transprm_scroll_destinations_up);
+  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(PIC_DESTINATIONS_DOWN),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_DISABLED), transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
   g_transporter_room_door = new ("..\\bridge\\transprm.cpp",0x70e) Sprite("tdoor.spr",0);
   g_transporter_room_door->set_layer(LAYER_DOOR);
@@ -1280,7 +1289,7 @@ void transprm_animate_sliders(void)
   while (slider_y > 0x124) {
     if (next_tick < g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
-        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, g_transp_mrg->entry(0xc));
+        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, g_transp_mrg->entry(PIC_SLIDER));
       }
       screen_mark_dirty(0x1a6, slider_y, 0x230, slider_y + 3);
       slider_y -= 3;

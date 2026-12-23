@@ -38,6 +38,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "cues.h"
+#include "combat_art.h"
 #define ORBIT_STEP 0x100                /**< the angle between two frames of an orbit shot: 64 to the turn */
 #define ORBIT_STEPS 63
 #define CAMERA_MODE_COUNT 19
@@ -1218,8 +1219,8 @@ void camera_bind_scanner_ship(CombatShip *ship)
   }
   art = g_space_env->art;
   g_player_sensor_view->units[0] = g_combat_state->player;
-  g_player_sensor_view->left_image = art[95];
-  g_player_sensor_view->right_image = art[96];
+  g_player_sensor_view->left_image = art[ART_ENTERPRISE_TOP];
+  g_player_sensor_view->right_image = art[ART_ENTERPRISE_SIDE];
   if (ship != 0 && !texture_ship_is_cloaked(ship)) {
     eng = ship->systems;
     if (g_target_sensor_view != 0 && eng != 0) {
@@ -1228,7 +1229,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
       g_combat_state->player->target = ship;
       switch (ship->ship_class) {
       case SHIP_CHODAK:
-        SHOW_TARGET(87, 88);
+        SHOW_TARGET(ART_CHODAK_TOP, ART_CHODAK_SIDE);
         if (g_ship_explosion_active) {
           sound_cue_queue(CUE_TARGETING_CHODAK, 0);
         } else {
@@ -1236,20 +1237,20 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ROMULAN:
-        SHOW_TARGET(85, 86);
+        SHOW_TARGET(ART_WARBIRD_TOP, ART_WARBIRD_SIDE);
         sound_cue_queue(CUE_TARGETING_ROMULAN, 0);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
-        SHOW_TARGET(91, 92);
+        SHOW_TARGET(ART_KLINGON_TOP, ART_KLINGON_SIDE);
         sound_cue_queue(CUE_TARGETING_KLINGON, 0);
         break;
       case SHIP_FERENGI:
-        SHOW_TARGET(93, 94);
+        SHOW_TARGET(ART_FERENGI_TOP, ART_FERENGI_SIDE);
         sound_cue_queue(CUE_TARGETING_FERENGI, 0);
         break;
       case SHIP_PROBE:
-        SHOW_TARGET(89, 90);
+        SHOW_TARGET(ART_PROBE_TOP, ART_PROBE_SIDE);
         if (g_ship_explosion_active) {
           sound_cue_queue(CUE_TARGETING_CHODAK_DRONE, 0);
         } else {
@@ -1257,19 +1258,19 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ENTERPRISE:
-        SHOW_TARGET(95, 96);
+        SHOW_TARGET(ART_ENTERPRISE_TOP, ART_ENTERPRISE_SIDE);
         sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       case SHIP_STARBASE:
-        SHOW_TARGET(100, 101);
+        SHOW_TARGET(ART_STARBASE_SIDE, ART_STARBASE_TOP);
         sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       case SHIP_GARIDIAN:
-        SHOW_TARGET(85, 86);
+        SHOW_TARGET(ART_WARBIRD_TOP, ART_WARBIRD_SIDE);
         sound_cue_queue(CUE_TARGETING_GARIDIAN, 0);
         break;
       case SHIP_SHUTTLE:
-        SHOW_TARGET(98, 99);
+        SHOW_TARGET(ART_SHUTTLE_TOP, ART_SHUTTLE_SIDE);
         sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       default:

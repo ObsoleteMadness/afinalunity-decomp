@@ -120,6 +120,15 @@ extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
+
+/** Pictures of the admin menu's archive. */
+enum AdminPicture {
+  PIC_SAVE_FIELD = 2, PIC_LOAD_FIELD, PIC_SAVE_LAST_FIELD, PIC_LOAD_LAST_FIELD, PIC_EASY, PIC_EASY_PRESSED,
+  PIC_NORMAL, PIC_NORMAL_PRESSED, PIC_HARD, PIC_HARD_PRESSED, PIC_TEXT_OFF, PIC_TEXT_OFF_PRESSED,
+  PIC_TEXT_ON, PIC_TEXT_ON_PRESSED, PIC_RESUME, PIC_RESUME_PRESSED, PIC_LIGHT_DARK, PIC_LIGHT_HALF, PIC_LIGHT_BRIGHT,
+  PIC_SOUND_LEVELS = 22, PIC_LEVEL_OFF, PIC_LEVEL_ON, PIC_CANCEL_PRESSED, PIC_NO_PRESSED, PIC_YES_PRESSED,
+  PIC_DIFFICULTY_DISABLED
+};
 #define LIGHTS_UNITS 0x14              /**< clock units between two redraws of the running lights */
 
 
@@ -276,12 +285,12 @@ int adminmnu_toggle_text(NewwinsButton *button)
   sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
   g_speech_text_enabled = !g_speech_text_enabled;
   if (g_speech_text_enabled) {
-    up = g_admin_images->entry(0xe);
-    down = g_admin_images->entry(0xf);
+    up = g_admin_images->entry(PIC_TEXT_ON);
+    down = g_admin_images->entry(PIC_TEXT_ON_PRESSED);
   }
   else {
-    up = g_admin_images->entry(0xc);
-    down = g_admin_images->entry(0xd);
+    up = g_admin_images->entry(PIC_TEXT_OFF);
+    down = g_admin_images->entry(PIC_TEXT_OFF_PRESSED);
   }
   self->swap_images(&up,&down,0);
   g_options_changed = 1;
@@ -292,17 +301,17 @@ int adminmnu_toggle_text(NewwinsButton *button)
 #define DIFFICULTY_IMAGES(up, down) \
   switch (g_difficulty) { \
   case DIFFICULTY_EASY: \
-    up = g_admin_images->entry(6); \
-    down = g_admin_images->entry(7); \
+    up = g_admin_images->entry(PIC_EASY); \
+    down = g_admin_images->entry(PIC_EASY_PRESSED); \
     break; \
   case DIFFICULTY_NORMAL: \
-    up = g_admin_images->entry(8); \
-    down = g_admin_images->entry(9); \
+    up = g_admin_images->entry(PIC_NORMAL); \
+    down = g_admin_images->entry(PIC_NORMAL_PRESSED); \
     break; \
   case DIFFICULTY_HARD: \
   default: \
-    up = g_admin_images->entry(10); \
-    down = g_admin_images->entry(0xb); \
+    up = g_admin_images->entry(PIC_HARD); \
+    down = g_admin_images->entry(PIC_HARD_PRESSED); \
     break; \
   }
 
@@ -449,7 +458,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
       if (picked == 0) {
         if (mouse->x > 0x112 && mouse->x < 0x16c && mouse->y > 0x10d && mouse->y < 0x180) {
           g_admin_mode = 0;
-          adminmnu_show_answer(0x19,0x112,0x10d,0x16c,0x180);
+          adminmnu_show_answer(PIC_CANCEL_PRESSED,0x112,0x10d,0x16c,0x180);
         }
       }
     }
@@ -459,13 +468,13 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (MOUSE_ON_YES(mouse)) {
-        screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
+        screen_draw_image(0xbc,0xa8,g_admin_images->entry(PIC_YES_PRESSED));
         screen_mark_dirty(YES_BUTTON);
         return load_savegame(-1);
       }
       if (MOUSE_ON_NO(mouse)) {
         g_admin_mode = 0;
-        adminmnu_show_answer(0x1a,0x165,0xa8,0x1c7,0xb9);
+        adminmnu_show_answer(PIC_NO_PRESSED,0x165,0xa8,0x1c7,0xb9);
       }
     }
     break;
@@ -473,7 +482,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     sound_play(g_bridge_sounds[SOUND_CLICK],sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (MOUSE_ON_YES(mouse)) {
-        screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
+        screen_draw_image(0xbc,0xa8,g_admin_images->entry(PIC_YES_PRESSED));
         screen_mark_dirty(YES_BUTTON);
         screen_update_frame();
         cpputils_delay(1);
@@ -484,7 +493,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
       }
       if (MOUSE_ON_NO(mouse)) {
         g_admin_mode = 0;
-        adminmnu_show_answer(0x1a,0x165,0xa8,0x1c7,0xb9);
+        adminmnu_show_answer(PIC_NO_PRESSED,0x165,0xa8,0x1c7,0xb9);
       }
     }
     break;
@@ -557,18 +566,18 @@ int adminmnu_draw_panel(NewwinsWindow *window)
           screen_select_font(FONT_GREY);
           if (g_admin_mode == (char)2) {
             if (slot == SAVE_SLOTS - 1) {
-              marker = (ImageSize *)g_admin_images->entry(5);
+              marker = (ImageSize *)g_admin_images->entry(PIC_LOAD_LAST_FIELD);
             }
             else {
-              marker = (ImageSize *)g_admin_images->entry(3);
+              marker = (ImageSize *)g_admin_images->entry(PIC_LOAD_FIELD);
             }
           }
           else if (g_admin_mode == (char)ADMIN_SAVE) {
             if (slot == SAVE_SLOTS - 1) {
-              marker = (ImageSize *)g_admin_images->entry(4);
+              marker = (ImageSize *)g_admin_images->entry(PIC_SAVE_LAST_FIELD);
             }
             else {
-              marker = (ImageSize *)g_admin_images->entry(2);
+              marker = (ImageSize *)g_admin_images->entry(PIC_SAVE_FIELD);
             }
             strcat(name,"_  ");
           }
@@ -598,13 +607,13 @@ int adminmnu_draw_panel(NewwinsWindow *window)
         int music_y;
         int sound_y;
 
-        screen_draw_image(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_images->entry(0x16));
+        screen_draw_image(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_images->entry(PIC_SOUND_LEVELS));
         screen_mark_dirty(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_sprite->rect.left + 0xb0,g_admin_sprite->rect.top + 0x16b);
         sound_y = SLIDER_BOTTOM - g_sound_volume * SLIDER_HEIGHT / FULL_VOLUME - 3;
         music_y = SLIDER_BOTTOM - g_music_volume * SLIDER_HEIGHT / FULL_VOLUME - 3;
         for (y = 0xed; y >= SLIDER_TOP; y += -6) {
-          screen_draw_image(0xb0,y,y >= sound_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
-          screen_draw_image(0x14e,y,y >= music_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
+          screen_draw_image(0xb0,y,y >= sound_y ? g_admin_images->entry(PIC_LEVEL_ON) : g_admin_images->entry(PIC_LEVEL_OFF));
+          screen_draw_image(0x14e,y,y >= music_y ? g_admin_images->entry(PIC_LEVEL_ON) : g_admin_images->entry(PIC_LEVEL_OFF));
         }
         screen_mark_dirty(0xb0,SLIDER_TOP,0x1cd,SLIDER_BOTTOM);
         break;
@@ -626,9 +635,9 @@ short adminmnu_draw_lights(void)
   int x;
   int y;
 
-  images[0] = g_admin_images->entry(0x12);
-  images[1] = g_admin_images->entry(0x13);
-  images[2] = g_admin_images->entry(0x14);
+  images[0] = g_admin_images->entry(PIC_LIGHT_DARK);
+  images[1] = g_admin_images->entry(PIC_LIGHT_HALF);
+  images[2] = g_admin_images->entry(PIC_LIGHT_BRIGHT);
   any = 0;
   for (light = TOP_LIGHTS - 1; light >= 0; light += -1) {
     x = g_admin_sprite->rect.left + 0x2d + light * 0xd;
@@ -699,20 +708,20 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
   area = new("..\\main\\adminmnu.cpp",0x348) NewwinsWindow(parent,0x22,0x141,0xb0,0x16b,0);
   ADD_HANDLER(area, item, WIN_PRESS, 0, adminmnu_select_sound_volume);
   if (g_speech_text_enabled) {
-    up = g_admin_images->entry(0xe);
-    down = g_admin_images->entry(0xf);
+    up = g_admin_images->entry(PIC_TEXT_ON);
+    down = g_admin_images->entry(PIC_TEXT_ON_PRESSED);
   }
   else {
-    up = g_admin_images->entry(0xc);
-    down = g_admin_images->entry(0xd);
+    up = g_admin_images->entry(PIC_TEXT_OFF);
+    down = g_admin_images->entry(PIC_TEXT_OFF_PRESSED);
   }
   g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,0x22,0x171,0xb0,0x19b,up,down,0,adminmnu_toggle_text);
   DIFFICULTY_IMAGES(up, down);
-  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,0xb8,0x142,0x180,0x16d,up,down,g_admin_images->entry(0x1c),adminmnu_cycle_difficulty);
+  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,0xb8,0x142,0x180,0x16d,up,down,g_admin_images->entry(PIC_DIFFICULTY_DISABLED),adminmnu_cycle_difficulty);
   if (g_vmstate->awayTeam != 0 || g_vmstate->stunnedCrew != 0)
     g_admin_buttons[1]->flags |= WIN_DISABLED;
   if (in_game != 0)
-    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,0x108,0x1ae,0x180,0x1d7,g_admin_images->entry(0x10),g_admin_images->entry(0x11),0,adminmnu_resume);
+    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,0x108,0x1ae,0x180,0x1d7,g_admin_images->entry(PIC_RESUME),g_admin_images->entry(PIC_RESUME_PRESSED),0,adminmnu_resume);
   else
     g_admin_buttons[2] = 0;
   g_admin_panel = new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,0x3e,0x28,0x166,0xf5,0);

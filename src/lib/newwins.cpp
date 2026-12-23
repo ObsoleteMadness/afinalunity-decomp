@@ -2886,7 +2886,7 @@ void newwins_register_directory(int directory_path, int directory_code)
     if (found.size != 0) {
       strcpy(resource.name, found.name);
       resource.directory = directory_code;
-      zip_add_file(&g_resource_zip, &resource, found.size);
+      zip_add_file((ZipDir *)&g_resource_zip, (void *)&resource, found.size);
     }
     result = _dos_findnext(&found);
   }
@@ -2906,7 +2906,7 @@ void newwins_register_resource(char *name)
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;
-    zip_add_file(&g_resource_zip, &resource, info.st_size);
+    zip_add_file((ZipDir *)&g_resource_zip, (void *)&resource, info.st_size);
   }
   else {
     zip_open((ZipDir *)&g_resource_zip, 0, 0);

@@ -855,7 +855,7 @@ void spcutil_load_bitmaps(void)
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)((int)g_space_env->art + i * 4) = resmgr_entry_ptr(g_space_mrg,(short)i);
+    *(int *)((int)g_space_env->art + i * 4) = resmgr_entry_ptr((void *)g_space_mrg,(short)i);
   }
 }
 

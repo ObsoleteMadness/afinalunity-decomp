@@ -68,7 +68,7 @@ extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
 extern "C" {
 extern "C" short fvf_lock_memory(void);
 extern "C" short fvf_unlock_memory(void);
-int crt_wcpp_2_mod_register(...);
+int crt_wcpp_2_mod_register(void *module);
 }
 void movie_table_load(void);
 void movie_static_init(void);

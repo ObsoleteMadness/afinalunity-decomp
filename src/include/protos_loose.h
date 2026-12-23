@@ -13,6 +13,7 @@
 #include "runtime.h"
 #include "lists.h"
 /* Types that the prototypes below only point to. */
+struct AstroDesc;
 struct KeyState;
 struct AnimTexture;
 struct AstroPos;
@@ -557,8 +558,7 @@ void astromap_coord3b_init(void *self,unsigned short x,unsigned short y,unsigned
 #ifndef NOPROTO_astromap_pos_clear
 void astromap_pos_clear(AstroPos *self);
 #endif
-int *
-astromap_desc_init(...);
+AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
 #endif
@@ -661,8 +661,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 #ifndef NOPROTO_awaycurs_path_append
 int awaycurs_path_append(int path,int *length,int x,int y,int region, int person);
 #endif
-int
-awaycurs_search_regions(...);
+int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person);
 #ifndef NOPROTO_awaycurs_point_in_region
 bool awaycurs_point_in_region(int x_ptr,int y_ptr,int region);
 #endif
@@ -679,8 +678,7 @@ short * awaycurs_find_region_at(int x, int y, signed char mode);
 int awaycurs_region_depth(int coordinates, int count, int x, int y);
 #endif
 #ifndef NOPROTO_awaycurs_depth_scale_at
-int
-awaycurs_depth_scale_at(...);
+signed char awaycurs_depth_scale_at(int kind, int x, int y, int *region_id, int *scale);
 #endif
 #ifndef NOPROTO_awaycurs_set_hint_timer
 void awaycurs_set_hint_timer(int section,int seconds);
@@ -1111,8 +1109,7 @@ int bridge_toggle_viewscreen(int button,char *event,int transition);
 #ifndef NOPROTO_bridge_refresh_viewscreen_ship
 void bridge_refresh_viewscreen_ship(void);
 #endif
-int
-bridge_choose_occupant(...);
+int bridge_choose_occupant(int world, int room, int action, int emptyMessage, int x, int y, int filter, int voice, int speaker, int flags);
 #ifndef NOPROTO_bridge_admin_pressed
 uint bridge_admin_pressed(void);
 #endif
@@ -1367,7 +1364,7 @@ void computer_reset_list(Computer *self,int unused_a,int unused_b);
 void computer_draw_list(Computer *self);
 #endif
 #ifndef NOPROTO_computer_select_row
-void computer_select_row(...);
+void computer_select_row(Computer *self, int row);
 #endif
 #ifndef NOPROTO_computer_draw_entry
 void computer_draw_entry(Computer *self,ComputerDbEntry *entry);
@@ -1432,8 +1429,7 @@ void converse_free_situation(Conversation *conv);
 #ifndef NOPROTO_converse_load_situation
 void converse_load_situation(Conversation *conv, int first);
 #endif
-int
-converse_open_situation(...);
+int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first);
 #ifndef NOPROTO_converse_replay_add_line
 void converse_replay_add_line(Object *speaker, char *text);
 #endif
@@ -1468,7 +1464,7 @@ void cpputils_delay(char units);
 void cpputils_update_rect(int left,int top,int right,int bottom);
 #endif
 #ifndef NOPROTO_cpputils_set_palette
-void cpputils_set_palette(...);
+void cpputils_set_palette(void *colours, int count, int first, int temporary);
 #endif
 #ifndef NOPROTO_cpputils_show_palette
 void cpputils_show_palette(void);
@@ -2642,7 +2638,7 @@ void object_crew_hit_effect(void *sprite, int crew, int effect);
 void *object_diff_alloc(int bytes, const char *);
 #endif
 #ifndef NOPROTO_object_find
-int * object_find(...);
+Object *object_find(int id);
 #endif
 #ifndef NOPROTO_object_find_action_square
 Object *object_find_action_square(int region);
@@ -2669,7 +2665,7 @@ bool object_has_counter_diff(int id);
 bool object_is_required(int id);
 #endif
 #ifndef NOPROTO_object_load
-int * object_load(...);
+Object *object_load(int id);
 #endif
 #ifndef NOPROTO_object_move_in_galaxy
 void object_move_in_galaxy(void);
@@ -2742,10 +2738,10 @@ void screen_point_set_y(int self,int y);
 void screen_point_set_x(ushort *self,int x);
 #endif
 #ifndef NOPROTO_screen_point_get_y
-short screen_point_get_y(...);
+short screen_point_get_y(void *point);
 #endif
 #ifndef NOPROTO_screen_point_get_x
-short screen_point_get_x(...);
+short screen_point_get_x(void *point);
 #endif
 #ifndef NOPROTO_screen_point_destructor
 int screen_point_destructor(int self,int flags);
@@ -2814,7 +2810,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 void resmgr_init(int cache_entries);
 #endif
 #ifndef NOPROTO_resmgr_entry_ptr
-int resmgr_entry_ptr(...);
+int resmgr_entry_ptr(void *archive, int entry_index);
 #endif
 #ifndef NOPROTO_resmgr_free
 void resmgr_free(ListNode *res_buf);
@@ -3880,8 +3876,7 @@ void universe_describe_planet(int unused_a,int system,int *body,int unused_b,cha
 #ifndef NOPROTO_universe_gen_planets
 void universe_gen_planets(AstroSystem *sys, int sector);
 #endif
-int
-universe_moon_class(...);
+int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class);
 #ifndef NOPROTO_universe_moon_orbit
 void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, AstroPoint *out);
 #endif
@@ -3931,7 +3926,7 @@ void util_heap_check_stub(...);
 char *util_strdup(char *str);
 #endif
 #ifndef NOPROTO_mouse_wait_release
-void mouse_wait_release(...);
+void mouse_wait_release(void *mouse);
 #endif
 #ifndef NOPROTO_mouse_clear_buttons
 void mouse_clear_buttons(MouseState *mouse);
@@ -4259,7 +4254,7 @@ void adminmnu_load_slot_names(void);
 /* tools/re/labels.txt name of awaycurs_idle_cursor_timer */
 /* tools/re/labels.txt name of line_draw_solid */
 #ifndef NOPROTO_screen_draw_line
-int screen_draw_line(...);
+void screen_draw_line(int x1, int y1, int x2, int y2, int color);
 #endif
 /* tools/re/labels.txt name of converse_invalid_escape_code */
 #ifndef NOPROTO_converse_run_situation
@@ -4289,7 +4284,7 @@ void zip_entry_path(char *base, char *out, char *name, long offset);
 #endif
 /* tools/re/labels.txt name of zip_load */
 #ifndef NOPROTO_zip_load
-int zip_load(...);
+int zip_load(ZipDir *zip, char *name, void *data, unsigned long *size);
 #endif
 /* tools/re/labels.txt name of process_cdir_file_hdr */
 #ifndef NOPROTO_process_cdir_file_hdr
@@ -4328,11 +4323,11 @@ void zip_set_path(ZipDir *z, char *path);
 /* tools/re/labels.txt name of zip_add_entry */
 /* tools/re/labels.txt name of zip_add_file */
 #ifndef NOPROTO_zip_add_file
-int zip_add_file(...);
+void zip_add_file(ZipDir *zip, void *name, unsigned long size);
 #endif
 /* tools/re/labels.txt name of zip_fopen */
 #ifndef NOPROTO_zip_fopen
-int zip_fopen(...);
+int zip_fopen(ZipDir *zip, char *name, unsigned long *size);
 #endif
 /* tools/re/labels.txt name of zip_fclose */
 #ifndef NOPROTO_zip_fclose
@@ -4344,7 +4339,7 @@ void zip_fseek(ZipDir *z, int slot, long offset, unsigned whence);
 #endif
 /* tools/re/labels.txt name of zip_fread */
 #ifndef NOPROTO_zip_fread
-uint zip_fread(...);
+uint zip_fread(ZipDir *zip, int slot, void *buffer, unsigned long bytes);
 #endif
 /* tools/re/labels.txt name of bios_key_wait */
 /* tools/re/labels.txt name of huft_free */
@@ -4569,15 +4564,15 @@ void sttng_shutdown(void);
 #endif
 /* trek/MERGED.tsv name of univrtns_format_fixed */
 #ifndef NOPROTO_univrtns_format_fixed
-byte * univrtns_format_fixed(...);
+char *univrtns_format_fixed(int hundredths);
 #endif
 /* trek/MERGED.tsv name of univrtns_append_number */
 #ifndef NOPROTO_univrtns_append_number
-int univrtns_append_number(...);
+void univrtns_append_number(int value, char *text);
 #endif
 /* trek/MERGED.tsv name of univrtns_class_letter */
 #ifndef NOPROTO_univrtns_class_letter
-byte * univrtns_class_letter(...);
+char *univrtns_class_letter(int letter);
 #endif
 /* trek/MERGED.tsv name of univrtns_call_handler */
 #ifndef NOPROTO_univrtns_call_handler
@@ -4714,6 +4709,7 @@ int universe_sector_index(int x, int y, int z);
 void weapons_fire_beams(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_beam_hit_roll
+/* left open: the definition returns a short, the call tests all of eax */
 int weapons_beam_hit_roll(...);
 #endif
 #ifndef NOPROTO_weapons_beam_damage

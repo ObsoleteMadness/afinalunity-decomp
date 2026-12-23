@@ -124,7 +124,7 @@ int tricord_result_close(void);
 int tricord_draw_phaser_beam(void);
 
 int crt_sprintf(char *text, const char *format, ...);
-int crt_wcpp_2_mod_register(...);
+int crt_wcpp_2_mod_register(void *module);
 int resmgr_entry_ptr(int res, short idx);
 void *univrtns_wrap_text(char *str, char font, short width);
 int tricord_mode_switch(int window,char *event);

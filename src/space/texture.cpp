@@ -22,9 +22,6 @@
 #define NOPROTO_sttng3d_close
 #include "protos_loose.h"
 #include "draft_compat.h"
-int image_read_img(...);
-int image_read_lbm(...);
-int image_read_pcx(...);
 #include "math3d.h"
 #include "flight_controls.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
@@ -239,7 +236,7 @@ void texture_nop(void);
 int crt_strnicmp(const char *a, const char *b, int count);
 int crt_strcmp(const char *a, const char *b);
 int angle_atan2(float a, float b);
-int vec_from_angles(...);
+void vec_from_angles(float *out, float length, int yaw, int pitch);
 float vec_distance(float *a, float *b);
 float vec_length(Vec3f *v);   /**< DOS 0xb8228 */
 extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
@@ -297,12 +294,12 @@ struct LoadedImage {
  *  @note DOS VA 0x88da0, 432 bytes. */
 Bitmap *texture_load_file(char *file)
 {
-  LoadedImage image;
+  Image image;
   Bitmap *texture;
   int at;
   unsigned int i;
   char extension[4];
-  int error;
+  short error;
 
   texture = 0;
   if (sttng3d_open(file,"rb") == 0) {
@@ -323,7 +320,7 @@ Bitmap *texture_load_file(char *file)
   else if (crt_strnicmp(extension,"PCX",3) == 0) {
     error = image_read_pcx(&image);
   }
-  if ((short)error == 0) {
+  if (error == 0) {
     texture = (Bitmap *)mem_alloc(0x1c,file,"..\\space\\texture.cpp",0x94);
     if (texture == 0) {
       mem_free((int)image.palette,(int)("..\\space\\texture.cpp"),0x98);

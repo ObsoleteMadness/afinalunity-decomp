@@ -90,7 +90,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
   if (g_vmstate->flag0) {
     return;
   }
-  speaker_obj = (Object *)object_find(speaker_id);
+  speaker_obj = (Object *)object_find((int)speaker_id);
   p = str;
   if (*p == '1') {
     mono_print("Wasn\'t expecting an immediate token (1)\n");

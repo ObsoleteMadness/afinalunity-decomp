@@ -113,7 +113,7 @@ extern "C" void camera_set_angles(unsigned x, unsigned y, unsigned z);
 extern "C" Model *model_load(char *name);
 extern "C" void model_release(Model *m);
 extern "C" void material_load(Model *model, char *name);
-int material_lib_find(...);
+extern "C" int material_lib_find(char *name);
 extern "C" void object_draw(Object3D *obj);
 extern "C" void vec_from_renderer(float *in, float *out);
 extern "C" void vec_to_renderer(float *out, float *in);

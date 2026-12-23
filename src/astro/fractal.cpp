@@ -151,7 +151,7 @@ void fractal_generate_planet(int planet, char show)
   if (show != (char)0)
     fractal_remap_surface(planet);
   else
-    cpputils_set_palette(planet + 0x187, 0x7f, 1, (signed char)fractal_no_fade());
+    cpputils_set_palette((void *)(planet + 0x187), 0x7f, 1, (signed char)fractal_no_fade());
 }
 
 /** Set palette entry index of the planet's 128-colour palette (+0x184, RGB bytes).

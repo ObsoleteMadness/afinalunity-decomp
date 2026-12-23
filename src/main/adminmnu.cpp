@@ -126,7 +126,7 @@ extern int g_sound_button;  /**< DOS 0x21092c */
 /** Name of the title screen music track. [inf] (DOS 0xf0390) */
 extern byte g_title_music_name;  /**< DOS 0xf0390 */
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(...);
+int crt_fopen(const char *path, const char *mode);
 int crt_fread(void *data, int size, int count, void *file);
 int crt_fclose(void *file);
 void adminmnu_load_slot_names(void);
@@ -168,7 +168,7 @@ void adminmnu_load_slot_names(void)
   int file;
   
   crt_sprintf((char *)file_name,"%ssavegame\\savegame.idx",&g_install_path);
-  file = crt_fopen(file_name,"rb");
+  file = crt_fopen((const char *)file_name,"rb");
   if (file != 0) {
     crt_fread(g_save_names[0],0x117,1,(void *)file);
     crt_fclose((void *)file);

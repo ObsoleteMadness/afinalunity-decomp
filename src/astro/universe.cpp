@@ -456,7 +456,7 @@ void universe_describe_phenomenon(int body,int width,int font,int text_arg)
       strcat(g_universe_text_buf,g_text_nebula_danger_avoid);
     }
     strcat(g_universe_text_buf,g_text_known_zone_of_influence);
-    univrtns_append_number(*(int *)(body + 0x1e) >> 0x10,g_universe_text_buf);
+    univrtns_append_number(*(int *)(body + 0x1e) >> 0x10,(char *)g_universe_text_buf);
     if (*(int *)(body + 0x1e) >> 0x10 == 1) {
       strcat(g_universe_text_buf,g_text_light_year);
     }
@@ -512,7 +512,7 @@ void universe_system_text (int system,int unused_arg,int width,int font,
       }
       else {
         strcat(g_universe_text_buf,g_text_it_possesses);
-        univrtns_append_number(*(int *)(system + 0x2a) >> 0x10,g_universe_text_buf);
+        univrtns_append_number(*(int *)(system + 0x2a) >> 0x10,(char *)g_universe_text_buf);
         strcat(g_universe_text_buf,g_text_planets);
       }
       if (*(int *)(system + 0x2c) != 0) {
@@ -543,7 +543,7 @@ void universe_system_text (int system,int unused_arg,int width,int font,
             }
           }
           else {
-            univrtns_append_number((short)inhabited,g_universe_text_buf);
+            univrtns_append_number((short)inhabited,(char *)g_universe_text_buf);
             strcat(g_universe_text_buf,&g_count_suffix);
           }
           if ((inhabited == 1) || (inhabited == 0)) {
@@ -1564,7 +1564,7 @@ byte * universe_star_class_str(int star_class)
     strcpy(&g_universe_number_text,&g_star_class_m);
   }
   digit = star_class - letter * 10;
-  univrtns_append_number(digit,&g_universe_number_text);
+  univrtns_append_number(digit,(char *)&g_universe_number_text);
   strcat(&g_universe_number_text,&g_star_class_suffix);
   return &g_universe_number_text;
 }

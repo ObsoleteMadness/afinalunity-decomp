@@ -24,7 +24,7 @@ void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag);
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
 void tactics_reset(SCRIPT *tactics);
 void tactics_delegate(SCRIPT *tactics);
-void  mouse_wait_release(...);
+void mouse_wait_release(void *mouse);
 void audio_update(void);
 short mrg_entry_count(...);
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
@@ -43,7 +43,7 @@ struct ExitMrg {
 int   util_free(void *p);
 void *util_alloc_zeroed(int size, const char *file, int line);
 MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
-int   resmgr_entry_ptr(...);
+int resmgr_entry_ptr(void *archive, int entry_index);
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 void *key_read_struct(void);
 void mouse_poll(MousePollState *state);
@@ -164,6 +164,6 @@ void exit_load_art(void)
     sttng_fatal_error(0, "Out of Memory!", config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    g_exit_art[i] = resmgr_entry_ptr(g_exit_mrg, (short)i);
+    g_exit_art[i] = resmgr_entry_ptr((void *)g_exit_mrg, (short)i);
   }
 }

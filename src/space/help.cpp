@@ -183,7 +183,7 @@ void lib3d_present_double(void);
 void screen_double(void);
 }
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(...);
+int crt_fopen(const char *path, const char *mode);
 int crt_fclose(void *file);
 int crt_fwrite(const void *data, int size, int count, void *file);
 void crt_exit(int code);
@@ -1037,7 +1037,7 @@ void help_save_options(void)
   
   marker = 0x41322314;
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen(file_name,"wb");
+  file = crt_fopen((const char *)file_name,"wb");
   if (file != 0) {
     crt_fwrite(&marker,4,1,(void *)file);
     crt_fwrite(&g_help_view_scale,4,1,(void *)file);
@@ -1067,7 +1067,7 @@ void help_load_options(void)
 
   failed = 0;
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen(file_name,"rb");
+  file = crt_fopen((const char *)file_name,"rb");
   if (file != 0) {
     crt_fread(&marker,4,1,(void *)file);
     if (marker != 0x41322314) {

@@ -5682,7 +5682,7 @@ bool astro_at_location(int x,int y,int z)
 
 /* ---- Inline/COMDAT tail helpers emitted at the end of astro.cpp (DOS 0x50900-0x50b0c) ---- */
 
-int ScreenPoint_array_construct(...);
+int ScreenPoint_array_construct(void *points, int count, void *type);
 extern char ScreenPoint_typesig;
 int astro_coord_pair_destructor(int self,int delete_flag);
 
@@ -5690,14 +5690,14 @@ int astro_coord_pair_destructor(int self,int delete_flag);
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
 int astro_destroy_points8(int array_ptr)
 {
-  return ScreenPoint_array_construct(array_ptr,8,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_construct((void *)array_ptr,8,(void *)&astro_sector_screen_points_cb);
 }
 
 /** @brief Array-destructor thunk for ScreenPoint[3] (passes count=3 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50930, 45 bytes. */
 int astro_destroy_points3(int array_ptr)
 {
-  return ScreenPoint_array_construct(array_ptr,3,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_construct((void *)array_ptr,3,(void *)&astro_sector_screen_points_cb);
 }
 
 /** @brief Copies the screen coordinates into a new point.

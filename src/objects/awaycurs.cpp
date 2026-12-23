@@ -1267,7 +1267,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       *(short *)((char *)work + *length * 0x10 + 8) = 6;
       *length = *length + 1;
       if (**(int **)(source + 2) >> 0x18 >= 0) {
-        awaycurs_search_regions(source,target,1,length,work,to_x,to_y,walker->id);
+        awaycurs_search_regions((ScreenRegion *)source,(ScreenRegion *)target,1,(int *)length,(WalkPathPoint *)work,to_x,to_y,walker->id);
       }
       if (g_walk_whole_count == 0) {
         memcpy(g_walk_whole_path,closest,g_walk_closest_count << 4);

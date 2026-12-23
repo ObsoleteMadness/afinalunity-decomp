@@ -44,7 +44,7 @@ extern ushort g_astro_skip_pos;  /**< DOS 0x210310 */
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
 extern byte g_static_coord_pair;  /**< DOS 0x210338 */
 
-int crt_wcpp_2_mod_register(...);
+int crt_wcpp_2_mod_register(void *module);
 int crt_wcpp_2_ctor_array(...);
 void phasanim_static_init(void);
 

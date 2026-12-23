@@ -38,7 +38,7 @@ extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 #define ScreenPoint_array_construct crt_wcpp_2_dtor_array
 void astgrid_draw_centered_text(int center_x, int y, ListNode *label);
 
-int ScreenPoint_array_construct(...);
+int ScreenPoint_array_construct(void *points, int count, void *type);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
 
 int crt_wcpp_2_ctor_array(...);
@@ -921,7 +921,7 @@ int astgrid_construct_outline_points(int outline_points)
 
 {
   
-  return ScreenPoint_array_construct(outline_points,0x18,&ScreenPoint_typesig);
+  return ScreenPoint_array_construct((void *)outline_points,0x18,(void *)&ScreenPoint_typesig);
 }
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.

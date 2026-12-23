@@ -144,7 +144,7 @@ extern MonoTemplate g_window_template[];  /**< DOS 0x1034bc */
 extern MonoTemplate g_field_template[];  /**< DOS 0x103504 */
 
 int crt_sprintf(char *text, const char *format, ...);
-int crt_fopen(...);
+int crt_fopen(const char *path, const char *mode);
 int crt_fclose(void *file);
 char *crt_fgets(char *line, int size, void *file);
 int crt_atoi(const char *text);

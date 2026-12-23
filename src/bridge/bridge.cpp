@@ -656,7 +656,7 @@ int bridge_room_empty(int unusedWindow, int event)
       break;
     case SCREEN_VIEWSCREEN:
       sound_play((DosSample *)g_sound_select, sound_get_volume());
-      result = bridge_choose_occupant(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
+      result = bridge_choose_occupant((int)0x5f, (int)1, (int)2, (int)("There is no response to our hail"), (int)300, (int)0x96, (int)1, (int)0xfe, (int)2, (int)0xa8);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
@@ -667,7 +667,7 @@ int bridge_room_empty(int unusedWindow, int event)
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_left_door, 1);
       sprite_wait_animation((int)&g_sprite_list, g_bridge_left_door);
-      result = bridge_choose_occupant(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
+      result = bridge_choose_occupant((int)0x5f, (int)4, (int)0x30, (int)("The room is empty."), (int)10, (int)100, (int)0, (int)0xfe, (int)0, (int)0xa4);
       if (result == 0x30) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {

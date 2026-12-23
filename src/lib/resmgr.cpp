@@ -151,7 +151,7 @@ int resmgr_load(int res_name, SCRIPT *out_size)
 {
   int buffer = 0;
 
-  if (zip_load(&g_resource_zip, res_name, &buffer, out_size) == -1) {
+  if (zip_load((ZipDir *)&g_resource_zip, (char *)res_name, (void *)&buffer, (unsigned long *)out_size) == -1) {
     buffer = 0;
   }
   return buffer;
@@ -172,7 +172,7 @@ void resmgr_free(ListNode *res_buf)
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
 int resmgr_stream_open(int res_name, int out_size)
 {
-  int handle = zip_fopen(&g_resource_zip, res_name, out_size);
+  int handle = zip_fopen((ZipDir *)&g_resource_zip, (char *)res_name, (unsigned long *)out_size);
   if (handle < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -183,7 +183,7 @@ int resmgr_stream_open(int res_name, int out_size)
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
 uint resmgr_stream_read(int handle, int dst_buf, int byte_count)
 {
-  uint bytes_read = zip_fread(&g_resource_zip, handle, dst_buf, byte_count);
+  uint bytes_read = zip_fread((ZipDir *)&g_resource_zip, handle, (void *)dst_buf, byte_count);
   if ((int)bytes_read < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -215,7 +215,7 @@ void *resmgr_background_start(int res_name)
   if (g_bg_handle != -1) {
     return 0;
   }
-  handle = zip_fopen(&g_resource_zip, res_name, &g_bg_remaining);
+  handle = zip_fopen((ZipDir *)&g_resource_zip, (char *)res_name, (unsigned long *)&g_bg_remaining);
   if (handle < 0) {
     mono_print("%s\n", "Couldn't open BG file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x193);
@@ -253,7 +253,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       is_done = 1;
     } else {
       chunk_bytes = 0x800;
-      bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+      bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, (void *)g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
         mono_print("%s\n", "Bad read in BG res reader");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1b6);
@@ -271,7 +271,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       chunk_bytes = g_bg_remaining;
       is_done = 1;
     }
-    bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+    bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, (void *)g_bg_write_ptr, chunk_bytes);
     if (bytes_read < 0) {
       mono_print("%s\n", "Bad read in BG res reader");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1c9);

@@ -1045,7 +1045,7 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point)
 
 /** @brief Returns 1 if the ship is cloaked/invisible to enemy sensors.
  *  @note [asm] Mac TrekGame.ppc: 0x14b8d0; DOS VA 0x8ac6f, 104 bytes. */
-char texture_ship_is_cloaked(CombatShip *ship)
+bool texture_ship_is_cloaked(CombatShip *ship)
 {
   if (ship->cloak_level != 0x4000) {
     return 0;

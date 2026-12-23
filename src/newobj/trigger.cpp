@@ -21,7 +21,7 @@ void *sprite_alloc(unsigned size, const char *tag, const char *file, int line); 
 void mem_free(void *data, const char *file, int line);                          /**< DOS 0x27714 */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
-char astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
+bool astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
 void univrtns_call_handler(void *handler);                                          /**< DOS 0x5f2c1 */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
@@ -173,7 +173,7 @@ char trigger_test_proximity(Trigger *trigger)
 /** @brief TRIGGER_NEVER test: arms a deadline the first time, but never passes.
  *  @note [asm] DOS 0xa6803. The test of `chance` against -1 is never true (an unsigned byte); the deadline is
  *  compared with the clock and the result thrown away. */
-char trigger_test_never(Trigger *trigger)
+bool trigger_test_never(Trigger *trigger)
 {
     if (trigger->chance == -1) {
         return 0;
@@ -208,14 +208,14 @@ Trigger *trigger_find_by_id(int id)
 
 /** @brief TRIGGER_NORMAL test: always passes.
  *  @note [asm] DOS 0xa68d7. */
-char trigger_test_normal(Trigger *trigger)
+bool trigger_test_normal(Trigger *trigger)
 {
     return 1;
 }
 
 /** @brief TRIGGER_TIMER test: passes every `period` seconds, counted from the first test.
  *  @note [asm] DOS 0xa68f1. */
-char trigger_test_timer(Trigger *trigger)
+bool trigger_test_timer(Trigger *trigger)
 {
     dword now = g_game_clock;
 

@@ -16,7 +16,7 @@
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
 extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
-byte fractal_no_fade(void);
+bool fractal_no_fade(void);
 
 int crt_rand(...);
 int crt_srand(...);
@@ -1129,7 +1129,7 @@ void fractal_remap_surface(int planet)
 
 /** @brief Returns 0: the palette is set without a fade.
  *  @note DOS VA 0x5b1f0, 26 bytes. */
-byte fractal_no_fade(void)
+bool fractal_no_fade(void)
 
 {
   return 0;

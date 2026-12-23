@@ -1193,7 +1193,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
 
 /** @brief Snaps a point into the walk region with the given number; 1 when that worked.
  *  @note DOS VA 0x3f097, 102 bytes. */
-byte awaycurs_point_in_region(int x_ptr,int y_ptr,int region)
+bool awaycurs_point_in_region(int x_ptr,int y_ptr,int region)
 
 {
   int idx;

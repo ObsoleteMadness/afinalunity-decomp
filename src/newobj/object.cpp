@@ -240,7 +240,7 @@ void sprite_update_all(void *table, int unused);
 #define SPRITE_SCALED(sprite, value) \
     ((sprite_get_flags(sprite) & 2) ? ((value) * sprite_get_scale(sprite) + 0x80) / 256 : (value))
 
-byte diff_object_has_any(int id);
+bool diff_object_has_any(int id);
 void object_rebuild_presence(Object *object);
 
 /* Defined later in this file, in the original link order. */
@@ -832,7 +832,7 @@ Object *object_find(int id)
 
 /** @brief Tests whether any loaded object has one of the `mask` bits in Object::flags.
  *  @note [asm] DOS 0xa9143. Never called in the DOS build. */
-char object_any_has_flags(dword mask)
+bool object_any_has_flags(dword mask)
 {
     Object *object;
     ListNode *node;

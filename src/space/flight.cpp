@@ -261,7 +261,7 @@ void flight_apply_rotation(int ship)
 
 /** @brief Checks whether two ships are within collision/proximity thresholds.
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
-byte flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
+bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
 {
   FlightVec3 relVel;
   FlightVec3 next2;

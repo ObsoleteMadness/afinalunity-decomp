@@ -1422,7 +1422,7 @@ void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount)
 /** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
  *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
  *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
-byte weapons_load_phasers(CombatShip *ship,int anim_name)
+bool weapons_load_phasers(CombatShip *ship,int anim_name)
 {
   ObjectRec *node;
   Model *model;

@@ -135,7 +135,7 @@ bool mech_engineering_open(void);
 bool mech_engineering_destroy(void);
 int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
-char mech_build_controls(void);
+bool mech_build_controls(void);
 void mech_build_panel_items(Panel *, int, int, int, int, int, int, int, int);
 void mech_engineering_free(void);
 void mech_panels_hide(void);
@@ -292,8 +292,8 @@ extern const double engineering_ticks_per_second; /* DOS 0xf791e */
 extern unsigned int engineering_space_flags;     /* DOS 0x210df4 */
 
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
-byte button_release_if_due(char *control);
-byte toggle_release_if_due(char *control);
+bool button_release_if_due(char *control);
+bool toggle_release_if_due(char *control);
 
 /** Run the engineering panels, updating ship systems and handling screen transitions.
  *  @note DOS VA 0x6ad1a, 2988 bytes. */
@@ -727,7 +727,7 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Loads the pictures of the engineering screen and fills in its control tables and the screen items of the five panels.
  *  @note DOS VA 0x6bc86, 2429 bytes. */
-char mech_build_controls(void)
+bool mech_build_controls(void)
 {
   unsigned i;
   unsigned panel;

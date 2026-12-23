@@ -401,7 +401,7 @@ void universe_free_text(void *place)
 
 /** @brief Returns 1 when the system's inhabited flag is clear and its value at +0x24 is below 60. [inf]
  *  @note DOS VA 0x5bf6d, 61 bytes. */
-byte universe_system_uninhabited(int system)
+bool universe_system_uninhabited(int system)
 
 {
   if ((*(unsigned *)(system + 0x20) & 1) != 0) {

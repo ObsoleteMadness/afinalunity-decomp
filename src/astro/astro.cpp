@@ -571,7 +571,7 @@ int astro_stop_pressed(void);
 double astro_get_zero_constant(void);
 void astro_reset_status(void);
 int astro_default_view_scale(void);
-byte astro_course_default_flag(void);
+bool astro_course_default_flag(void);
 
 
 int crt_rand(...);
@@ -604,7 +604,7 @@ long astro_display_clicked(WindowHead *window,WinEventRecord *ev);
 void astro_draw_speed(void);
 long astro_speed_up(void);
 long astro_speed_down(void);
-char astro_can_engage(void);
+bool astro_can_engage(void);
 bool astro_engage(signed char under_way);
 int astro_engage_pressed(int button,int item,int event);
 long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg);
@@ -630,7 +630,7 @@ void astro_build_space_boxes(void);
 void astro_build_sector_boxes(void);
 void astro_build_system_boxes(void);
 int astro_ship_text(Object *ship,short x,short y,short width);
-char astro_limit_speed(void);
+bool astro_limit_speed(void);
 void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
 
@@ -673,7 +673,7 @@ void astro_draw_speed(void);
 int astro_speed_window_draw(void);
 long astro_speed_up(void);
 long astro_speed_down(void);
-char astro_can_engage(void);
+bool astro_can_engage(void);
 bool astro_engage(signed char under_way);
 int astro_engage_pressed(int button,int item,int event);
 int astro_stop_pressed(void);
@@ -718,7 +718,7 @@ void astro_build_system_boxes(void);
 int astro_box_at(int x,int y);
 void astro_set_ship_place(long cell);
 int astro_ship_text(Object *ship,short x,short y,short width);
-char astro_limit_speed(void);
+bool astro_limit_speed(void);
 void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
 void astro_reset_status(void);
@@ -726,7 +726,7 @@ void astro_origin_kind(int *kind,int *record);
 void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort moon, ushort station,ushort body);
 void astro_pick_remark(int event,int place);
 void astro_mark_body(int i);
-char astro_at_location(int x,int y,int z);
+bool astro_at_location(int x,int y,int z);
 
 /** @brief Loads ast_stat.dat, the astrogation state: ship position and course, then at +0x25c the astrogation screen's settings
  *  (copied to 0x210258), the table of where each sector's bodies end (+0x2e0) and the body states (+0x6e2).
@@ -2062,7 +2062,7 @@ long astro_speed_down(void)
  *  not further than 512000 km (fe090092.vac, or fe0900c2.vac when the maximum is warp 1).
  *  @return 1 to go ahead, else 0.
  *  @note [asm] DOS 0x4618c. */
-char astro_can_engage(void)
+bool astro_can_engage(void)
 {
   char warp_ok;
 
@@ -5376,7 +5376,7 @@ int astro_ship_text(Object *ship,short x,short y,short width)
  *  against re-entry.
  *  @return 0 when the ship was stopped, else 1.
  *  @note [asm] DOS 0x4fd19. */
-char astro_limit_speed(void)
+bool astro_limit_speed(void)
 {
   char warp_ok;
 
@@ -5659,7 +5659,7 @@ void astro_mark_body(int i)
 /** @brief Whether the ship may stop at the space cell (x, y, z): 1 unless the cell is one of the known places (DOS 0x159f38)
  *  with a planet, in which case 1 only when the ship's origin planet is that planet.
  *  @note [asm] DOS 0x5060d. */
-char astro_at_location(int x,int y,int z)
+bool astro_at_location(int x,int y,int z)
 {
   unsigned int i;
   long cell;
@@ -5776,7 +5776,7 @@ void astro_set_globe_kind(int obj,int value)
 
 /** @brief Default stub returning 0.
  *  @note [asm] DOS VA 0x50ad4, 26 bytes. */
-byte astro_course_default_flag(void)
+bool astro_course_default_flag(void)
 {
   return 0;
 }

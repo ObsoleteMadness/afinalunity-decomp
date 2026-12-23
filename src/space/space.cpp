@@ -99,8 +99,8 @@ int light_add_dir(...);
 bool tactics_when_orientation_old(void);
 int space_run_combat(void);
 SpcEnv * space_environment_create(void);
-char space_environment_destroy(void);
-char space_combat_close(void);
+bool space_environment_destroy(void);
+bool space_combat_close(void);
 bool space_combat_open(void);
 void space_panels_hide(void);
 void space_panels_show(void);
@@ -635,7 +635,7 @@ SpcEnv * space_environment_create(void)
 }
 
 /** @brief Closes the battle if it is running and frees the tactical screen's environment. */
-char space_environment_destroy(void)
+bool space_environment_destroy(void)
 {
   if (g_space_env == 0) {
     return 0;
@@ -657,7 +657,7 @@ char space_environment_destroy(void)
 
 /** @brief Ends a battle: runs the destroyed ships' scripts and frees ships, effects and pictures.
  *  @note DOS VA 0x8136a, 770 bytes. */
-char space_combat_close(void)
+bool space_combat_close(void)
 {
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;

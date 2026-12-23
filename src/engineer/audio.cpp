@@ -83,7 +83,7 @@ void audio_init_stub(void);
 void audio_shutdown_stub(void);
 void audio_update(void);
 int audio_channel_find_free(unsigned char force);
-unsigned char audio_speaker_is_busy(int speaker_id);
+bool audio_speaker_is_busy(int speaker_id);
 
 /** @brief Schedule an audio cue to play after a delay in game clock ticks.
  *  @note [asm] DOS VA 0x7515c, 132 bytes. */
@@ -337,7 +337,7 @@ int audio_channel_find_free(unsigned char force)
 
 /** @brief Check whether a given speaker is suppressed or already speaking on an active channel.
  *  @note [asm] DOS VA 0x759d9, 245 bytes. */
-unsigned char audio_speaker_is_busy(int speaker_id)
+bool audio_speaker_is_busy(int speaker_id)
 {
   unsigned int ch;
 

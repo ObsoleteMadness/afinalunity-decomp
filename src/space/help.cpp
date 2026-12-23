@@ -200,7 +200,7 @@ int zbuf_alloc(...);
 void f1_help_screen(void);
 void help_draw_screen(void);
 void help_draw_bindings(void);
-char help_bottom_buttons(int mouse_state);
+bool help_bottom_buttons(int mouse_state);
 void help_option_switches(int mouse_state);
 void help_run_flight_preview(void);
 void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned char highlighted);
@@ -797,7 +797,7 @@ void help_restore_combat_view(void)
 /** @brief Handles clicks on the default, cancel and accept buttons of the options screen.
  *  @note Mac TrekGame.ppc: 0x14812c.
  *  @note DOS VA 0x9980f, 583 bytes. */
-char help_bottom_buttons(int mouse)
+bool help_bottom_buttons(int mouse)
 {
   int i;
 

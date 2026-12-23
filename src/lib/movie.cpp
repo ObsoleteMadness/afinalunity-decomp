@@ -257,7 +257,7 @@ public:
 
 /** @brief Ensure the CD-ROM containing a cinematic file is inserted, prompting the user if needed.
  *  @note [asm] DOS VA 0x19f7e, 584 bytes. */
-byte movie_play_cinematic_sequence(int filename)
+bool movie_play_cinematic_sequence(int filename)
 {
   char *buttons[3];
   int handle;

@@ -420,7 +420,7 @@ int computer_reading_of_entry(int entry_id)
 /** @brief Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x54cef, 70 bytes. */
-byte computer_has_reading(int computer,int reading)
+bool computer_has_reading(int computer,int reading)
 {
   int idx;
 

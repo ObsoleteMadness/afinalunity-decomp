@@ -206,25 +206,25 @@ void camera_auto_cycle(void);
 CombatShip *camera_ship_in_range(void);
 void camera_push_out_of_ship(void);
 void camera_aim_at_target(void);
-char camera_mode_rear_chase(void);
-char camera_mode_turret(void);
-char camera_mode_front(void);
-char camera_mode_port(void);
-char camera_mode_starboard(void);
-char camera_mode_top(void);
-char camera_mode_bottom(void);
+bool camera_mode_rear_chase(void);
+bool camera_mode_turret(void);
+bool camera_mode_front(void);
+bool camera_mode_port(void);
+bool camera_mode_starboard(void);
+bool camera_mode_top(void);
+bool camera_mode_bottom(void);
 void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_up);
-char camera_place_behind_turret(void);
-char camera_mode_torpedo(void);
+bool camera_place_behind_turret(void);
+bool camera_mode_torpedo(void);
 char camera_mode_fly_in(void);
 char camera_mode_roll_orbit(void);
 char camera_mode_yaw_orbit(void);
-char camera_mode_user_orbit(void);
+bool camera_mode_user_orbit(void);
 void camera_place_horizontal(CombatShip *ship, uint angle, float dist);
-char camera_mode_hold(void);
-char camera_mode_over_shoulder(void);
-char camera_mode_static_a(void);
-char camera_mode_static_b(void);
+bool camera_mode_hold(void);
+bool camera_mode_over_shoulder(void);
+bool camera_mode_static_a(void);
+bool camera_mode_static_b(void);
 void camera_frame_all_ships(void);
 
 /** @brief Takes the ship out of the battle at warp when engines, reactors and hull allow it; otherwise reports the failure.
@@ -704,7 +704,7 @@ void camera_aim_at_target(void)
 
 /** @brief Camera mode 0: rear chase camera behind the active ship.
  *  @note [asm] DOS VA 0x8fe04, 113 bytes. */
-char camera_mode_rear_chase(void)
+bool camera_mode_rear_chase(void)
 {
   CombatShip *ship;
 
@@ -718,7 +718,7 @@ char camera_mode_rear_chase(void)
 
 /** @brief Camera mode: locks onto a ship's alternate turret/sub-object view and arms mode 0x10.
  *  @note [asm] DOS VA 0x8fe75, 124 bytes. */
-char camera_mode_turret(void)
+bool camera_mode_turret(void)
 {
   int *slot;
   CombatShip *ship;
@@ -738,7 +738,7 @@ char camera_mode_turret(void)
 
 /** @brief Camera mode: forward-facing chase view ahead of the active ship.
  *  @note [asm] DOS VA 0x8fef1, 111 bytes. */
-char camera_mode_front(void)
+bool camera_mode_front(void)
 {
   CombatShip *ship;
 
@@ -752,7 +752,7 @@ char camera_mode_front(void)
 
 /** @brief Camera mode: port-side orthogonal view of the active ship.
  *  @note [asm] DOS VA 0x8ff60, 123 bytes. */
-char camera_mode_port(void)
+bool camera_mode_port(void)
 {
   CombatShip *ship;
   float dist;
@@ -768,7 +768,7 @@ char camera_mode_port(void)
 
 /** @brief Camera mode: starboard-side orthogonal view of the active ship.
  *  @note [asm] DOS VA 0x8ffdb, 126 bytes. */
-char camera_mode_starboard(void)
+bool camera_mode_starboard(void)
 {
   CombatShip *ship;
   float dist;
@@ -784,7 +784,7 @@ char camera_mode_starboard(void)
 
 /** @brief Camera mode: dorsal top-down view of the active ship.
  *  @note [asm] DOS VA 0x90059, 120 bytes. */
-char camera_mode_top(void)
+bool camera_mode_top(void)
 {
   CombatShip *ship;
   float dist;
@@ -800,7 +800,7 @@ char camera_mode_top(void)
 
 /** @brief Camera mode: ventral bottom-up view of the active ship.
  *  @note [asm] DOS VA 0x900d1, 123 bytes. */
-char camera_mode_bottom(void)
+bool camera_mode_bottom(void)
 {
   CombatShip *ship;
   float dist;
@@ -860,7 +860,7 @@ void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_u
 
 /** @brief Positions the camera behind a ship's secondary sub-object/turret transform.
  *  @note [asm] DOS VA 0x9031e, 537 bytes. */
-char camera_place_behind_turret(void)
+bool camera_place_behind_turret(void)
 {
   byte pitch_mat[48];
   byte ship_mat[48];
@@ -918,7 +918,7 @@ char camera_place_behind_turret(void)
 
 /** @brief Camera mode: torpedo/projectile tracking camera following an active ship's fired shot.
  *  @note [asm] DOS VA 0x90537, 363 bytes. */
-char camera_mode_torpedo(void)
+bool camera_mode_torpedo(void)
 {
   float cam_pos[3];
   float ship_pos[3];
@@ -1109,7 +1109,7 @@ char camera_mode_yaw_orbit(void)
 
 /** @brief Camera mode: user-controlled yaw orbit camera at g_camera_time_accum around the active ship.
  *  @note [asm] DOS VA 0x90c4b, 76 bytes. */
-char camera_mode_user_orbit(void)
+bool camera_mode_user_orbit(void)
 {
   CombatShip *ship;
 
@@ -1161,7 +1161,7 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
 
 /** @brief Commits the current camera position and orientation without modifying them.
  *  @note [asm] DOS VA 0x90e5f, 75 bytes. */
-char camera_mode_hold(void)
+bool camera_mode_hold(void)
 {
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -1170,7 +1170,7 @@ char camera_mode_hold(void)
 
 /** @brief Camera mode: over-the-shoulder view from the active ship looking toward its target ship.
  *  @note [asm] DOS VA 0x90eaa, 565 bytes. */
-char camera_mode_over_shoulder(void)
+bool camera_mode_over_shoulder(void)
 {
   float target_pos[3];
   float in_vec[3];
@@ -1225,7 +1225,7 @@ char camera_mode_over_shoulder(void)
 
 /** @brief Commits the current static camera transform (slot 1).
  *  @note [asm] DOS VA 0x910df, 75 bytes. */
-char camera_mode_static_a(void)
+bool camera_mode_static_a(void)
 {
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -1234,7 +1234,7 @@ char camera_mode_static_a(void)
 
 /** @brief Commits the current static camera transform (slot 2).
  *  @note [asm] DOS VA 0x9112a, 75 bytes. */
-char camera_mode_static_b(void)
+bool camera_mode_static_b(void)
 {
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);

@@ -774,7 +774,7 @@ void util_gauge_drag_impulse(int gauge)
 /** @brief Draws a flashing button released when its time is over.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x28c01, 161 bytes. */
-char button_release_if_due(PanelButton *button)
+bool button_release_if_due(PanelButton *button)
 {
   int wait;
 
@@ -840,7 +840,7 @@ void button_press(PanelButton *button)
 /** @brief Draws a lit menu button released when its time is over, and redraws its menu.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x28e39, 214 bytes. */
-char menu_button_release_if_due(PanelTextButton *button)
+bool menu_button_release_if_due(PanelTextButton *button)
 {
   int wait;
 
@@ -981,7 +981,7 @@ void menu_button_press(PanelTextButton *button)
 /** @brief Draws a pressed toggle button released when its time is over.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x292cc, 143 bytes. */
-char toggle_release_if_due(PanelToggle *button)
+bool toggle_release_if_due(PanelToggle *button)
 {
   int wait;
 

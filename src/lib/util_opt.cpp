@@ -107,7 +107,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 
 /** @brief Free a tracked heap allocation after pumping sound state.
  *  @note [asm] DOS VA 0x27714, 24 bytes. */
-byte mem_free(int ptr, int file, int line)
+bool mem_free(int ptr, int file, int line)
 {
   sounds_service();
   crt_plib_free((void *)ptr);

@@ -992,7 +992,7 @@ int angle_atan2(float y, float x);
 float vec_distance(float *position, float *target);
 float vec_length(float *vector);
 void ai_aim_beside_target(CombatShip *ship_address, int distance);
-byte texture_ship_is_cloaked(CombatShip *ship_address);
+bool texture_ship_is_cloaked(CombatShip *ship_address);
 
 /** Reassess combat targets, aim, advise the player, and schedule tactics updates.
  *  @note DOS VA 0x77324, 2955 bytes. */

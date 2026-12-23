@@ -1038,7 +1038,7 @@ void diff_apply_startup(ScreenStartup *startup)
 /** @brief Tests whether an object has a creation or core-state diff.
  *  @note [dec] DOS 0xad79a, Mac 0x1616b0. Both test creation first and
  *  only look for a core-state diff when there is no creation diff. */
-byte diff_object_has_any(int object_id)
+bool diff_object_has_any(int object_id)
 {
     if (diff_find(object_id, DIFF_CREATED) != 0)
         return 1;

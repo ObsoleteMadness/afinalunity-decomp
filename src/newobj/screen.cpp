@@ -121,7 +121,7 @@ struct ScreenEntrance {
  *  World 0 only loads the crew screen and leaves the VM in world 0x5f (the ship).
  *  @return 0 when the world has no screen list.
  *  @note [asm] DOS 0xa0c14. */
-char load_world(int world, char reload)
+bool load_world(int world, char reload)
 {
     if (g_vmstate->screens != 0) {
         resmgr_free(g_vmstate->screens);

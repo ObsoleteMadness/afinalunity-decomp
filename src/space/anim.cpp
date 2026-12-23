@@ -394,7 +394,7 @@ T3DANIM * anim_load(int file_name)
 
 /** @brief Parses a loaded SPRT animation buffer into per-frame pointers and dimensions.
  *  @note [asm] DOS VA 0x78830, 347 bytes. */
-byte anim_parse_frames(T3DANIM *self)
+bool anim_parse_frames(T3DANIM *self)
 {
   uint *cursor;
   uint *reader;
@@ -448,7 +448,7 @@ int anim_load_resource(int file_name,SCRIPT *out_size)
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
-byte anim_free(T3DANIM *anim)
+bool anim_free(T3DANIM *anim)
 {
   if (anim == (T3DANIM *)(int *)0 || anim->tag != 0x53505254) {
     mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
@@ -471,7 +471,7 @@ byte anim_free(T3DANIM *anim)
 
 /** @brief Draws the current frame of a 3D animation at (x, y) and advances its frame counter on schedule.
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
-byte anim_draw_frame(int *anim, int x, int y)
+bool anim_draw_frame(int *anim, int x, int y)
 {
   if (*anim != 0x53505254 || anim[3] < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);

@@ -569,7 +569,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
  */
-unsigned char spcutil_init_panels(void)
+bool spcutil_init_panels(void)
 {
   CombatPanelInitFrame frame;
 

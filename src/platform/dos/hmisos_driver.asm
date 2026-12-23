@@ -129,7 +129,7 @@ ENDM
                 EXTRN   _wSOSTimerLinear:BYTE
                 EXTRN   _wSOSDriverLoaded:BYTE
                 EXTRN   _wSOSOutputRate:BYTE
-                EXTRN   _wSOSDriverID:BYTE
+                EXTRN   _wSOSDriverType:BYTE
                 EXTRN   _lpSOSSampleList:BYTE
                 EXTRN   _wTIMERValue:BYTE
                 EXTRN   _lpTIMEREvents_selector:BYTE
@@ -216,7 +216,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  sosDIGIErr_Start
                 PUBLIC  sosGetErrorString
                 PUBLIC  sosDIGIErr_End
-                PUBLIC  sosDIGIDrv_Start
+                PUBLIC  _sosDIGIDrv_Start
                 PUBLIC  _sosDRVLockMemory
                 PUBLIC  _sosDRVUnLockMemory
                 PUBLIC  _sosAllocateFarMem
@@ -257,7 +257,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosGetCS
                 PUBLIC  _sosLockLinearRegion
                 PUBLIC  _sosUnLockLinearRegion
-                PUBLIC  sosDIGIDrv_End
+                PUBLIC  _sosDIGIDrv_End
                 PUBLIC  sosDIGILoad_Start
                 PUBLIC  sosDIGILoadDriver
                 PUBLIC  sosDIGIUnLoadDriver
@@ -292,7 +292,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  sosDIGIDetectGetSettings
                 PUBLIC  sosDIGIDetectVerifySettings
                 PUBLIC  sosDIGIDetec_End
-                PUBLIC  sosDIGITimer_Start
+                PUBLIC  _sosDIGITimer_Start
                 PUBLIC  _sosTIMERDRVInterrupt
                 PUBLIC  _sosTIMERDRVFHandler
                 PUBLIC  _sosTIMERDRVSetRate
@@ -301,7 +301,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosTIMERDRVEnable
                 PUBLIC  _sosTIMERDRVUnInit
                 PUBLIC  _sosTIMERDRVRestoreStack
-                PUBLIC  sosDIGITimer_End
+                PUBLIC  _sosDIGITimer_End
 
 ;; sosDIGIErr_Start  (DOS VA 0xc4457, 17 bytes)
 sosDIGIErr_Start:   push    ebx
@@ -349,8 +349,8 @@ sosDIGIErr_End:   push    ebx
                 ret
                 db      0,0
 
-;; sosDIGIDrv_Start  (DOS VA 0xc44a0, 1 bytes)
-sosDIGIDrv_Start:   ret
+;; _sosDIGIDrv_Start  (DOS VA 0xc44a0, 1 bytes)
+_sosDIGIDrv_Start:   ret
 
 ;; _sosDRVLockMemory  (DOS VA 0xc44a1, 45 bytes)
 _sosDRVLockMemory: push    ebp
@@ -1577,8 +1577,8 @@ _sosUnLockLinearRegion:      push    ebp
                 pop     ebp
                 ret
 
-;; sosDIGIDrv_End  (DOS VA 0xc4d71, 1 bytes)
-sosDIGIDrv_End:   ret
+;; _sosDIGIDrv_End  (DOS VA 0xc4d71, 1 bytes)
+_sosDIGIDrv_End:   ret
 
 ;; sosDIGILoad_Start  (DOS VA 0xc4d72, 17 bytes)
 sosDIGILoad_Start:   push    ebx
@@ -1734,7 +1734,7 @@ Lc4f58:         push    dword ptr [ebp-4]
                 mov     eax, dword ptr [ebp+18h]
                 shl     eax, 2
                 mov     edx, dword ptr [_sLOADDriverHeader_wDeviceID]
-                mov     dword ptr [eax+_wSOSDriverID], edx
+                mov     dword ptr [eax+_wSOSDriverType], edx
                 mov     eax, dword ptr [ebp+18h]
                 shl     eax, 2
                 mov     dword ptr [eax+_wSOSDriverLoaded], 1
@@ -3632,8 +3632,8 @@ sosDIGIDetec_End:   push    ebx
                 pop     ebx
                 ret
 
-;; sosDIGITimer_Start  (DOS VA 0xc6870, 1 bytes)
-sosDIGITimer_Start:   ret
+;; _sosDIGITimer_Start  (DOS VA 0xc6870, 1 bytes)
+_sosDIGITimer_Start:   ret
 
 ;; _sosTIMERDRVInterrupt  (DOS VA 0xc6871, 114 bytes)
 _sosTIMERDRVInterrupt:   push    ds
@@ -3963,8 +3963,8 @@ _sosTIMERDRVRestoreStack:   cmp     dword ptr [_bTIMERInstalled], 0
                 retf
 Lc6b15:         ret
 
-;; sosDIGITimer_End  (DOS VA 0xc6b16, 1 bytes)
-sosDIGITimer_End:   ret
+;; _sosDIGITimer_End  (DOS VA 0xc6b16, 1 bytes)
+_sosDIGITimer_End:   ret
 _TEXT           ENDS
 _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
 _DATA           ENDS

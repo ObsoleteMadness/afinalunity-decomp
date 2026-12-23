@@ -1,4 +1,4 @@
-/** @file hmisos_query.c
+/** @file soscntl.c
  *  @brief HMI SOS digital driver: reading and changing a playing sample (volume, channel, pan, pitch, loops).
  *  @cflags -5s -od -s
  *

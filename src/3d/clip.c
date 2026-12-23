@@ -5,7 +5,8 @@
  *  DOS VA 0xc86c0-0xcb577.  A polygon is clipped edge by edge (Sutherland-Hodgman) against the planes named by its outcode: first the near plane and
  *  the four sides of the view in camera space, then the four edges of the render buffer for what rounding left outside.  The arrays hold the first
  *  vertex again after the last.  Constants of a vertex (fade, light, texel) are interpolated as the fill mode needs.
- *  Hand-written from the original instructions (Watcom 10.0a `-5s -oneatx -s`); tools/src/verify_trek.py compares it with STTNG.OVL.
+ *  Hand-written from the original instructions (Watcom 10.0a `-5s -oneatx -s`); every function is byte-identical.  The order of the
+ *  declarations decides the registers and stack slots, and so do variables that serve twice: keep both.
  */
 
 #include "lib3d.h"
@@ -49,12 +50,12 @@ int g_clip_all;                         /**< DOS 0x2620e4: outcode bits all vert
  *  @note DOS VA 0xc86c0 [asm]. */
 int sphere_is_visible(float *pos, float *centre)
 {
-    double half_x;
-    double half_z;
-    double x;
     double y;
-    double half_y;
+    double half_x;
     double far_z;
+    double half_z;
+    double edge;            /* the edge of the sphere nearest to a side of the view */
+    double x_or_half_y;     /* the centre across, then half the height */
 
     half_z = centre[2];
     if (half_z < 0.0)
@@ -65,34 +66,40 @@ int sphere_is_visible(float *pos, float *centre)
     half_x = centre[0];
     if (half_x < 0.0)
         half_x = -half_x;
-    x = pos[0];
-    if (x + half_x < far_z * g_frustum_left)
+    x_or_half_y = pos[0];
+    edge = x_or_half_y + half_x;
+    if (edge < far_z * g_frustum_left)
         return 0;
-    if (x - half_x > far_z * g_frustum_right)
+    edge = x_or_half_y - half_x;
+    if (edge > far_z * g_frustum_right)
         return 0;
-    half_y = centre[1];
-    if (half_y < 0.0)
-        half_y = -half_y;
+    x_or_half_y = centre[1];
+    if (x_or_half_y < 0.0)
+        x_or_half_y = -x_or_half_y;
     y = pos[1];
-    if (y + half_y < far_z * g_frustum_top)
+    edge = y + x_or_half_y;
+    if (edge < far_z * g_frustum_top)
         return 0;
-    if (y - half_y > far_z * g_frustum_bottom)
+    edge = y - x_or_half_y;
+    if (edge > far_z * g_frustum_bottom)
         return 0;
     return 1;
 }
 
 /** Projects the camera-space point (px, py) at depth z to the screen position `s` and adds the edges of the render buffer it is beyond to `code`. */
 #define PROJECT(s, px, py, z, code) \
-    inverse = 1.0 / z; \
-    (s)->z = (int)(inverse * DEPTH_SCALE); \
+    scaled = 1.0 / z; \
+    (s)->z = (int)(scaled * DEPTH_SCALE); \
     if ((s)->z > DEPTH_MAX) \
         (s)->z = DEPTH_MAX; \
-    (s)->x = (int)(px * g_proj_y * inverse + 0.5 + g_rb_cx); \
+    rounded = px * g_proj_y * scaled + 0.5; \
+    (s)->x = (int)(rounded + g_rb_cx); \
     if ((s)->x < g_rb_x0) \
         code |= OUT_X0; \
     else if ((s)->x > g_rb_x1) \
         code |= OUT_X1; \
-    (s)->y = (int)(py * g_proj_x * inverse + 0.5 + g_rb_cy); \
+    rounded = py * g_proj_x * scaled + 0.5; \
+    (s)->y = (int)(rounded + g_rb_cy); \
     if ((s)->y < g_rb_y0) \
         code |= OUT_Y0; \
     else if ((s)->y > g_rb_y1) \
@@ -101,10 +108,11 @@ int sphere_is_visible(float *pos, float *centre)
 /** @brief Outcode and, when it is in the view, screen position of a transformed vertex.  @note DOS VA 0xc87b8 [asm]. */
 void vertex_project(ScreenVertex *v)
 {
+    double z;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
     double x;
     double y;
-    double z;
-    double inverse;
 
     v->code = 0;
     v->s.x = v->s.y = -1;
@@ -113,17 +121,23 @@ void vertex_project(ScreenVertex *v)
         return;
     }
     z = v->cam.v[2];
+    scaled = z * g_frustum_left;
     x = v->cam.v[0];
-    if (x < z * g_frustum_left) {
+    if (x < scaled) {
         v->code |= OUT_LEFT;
-    } else if (x > z * g_frustum_right) {
-        v->code |= OUT_RIGHT;
     } else {
-        y = v->cam.v[1];
-        if (y < z * g_frustum_top)
-            v->code |= OUT_TOP;
-        else if (y > z * g_frustum_bottom)
-            v->code |= OUT_BOTTOM;
+        scaled = z * g_frustum_right;
+        if (x > scaled)
+            v->code |= OUT_RIGHT;
+        else {
+            scaled = z * g_frustum_top;
+            y = v->cam.v[1];
+            if (y < scaled) {
+                v->code |= OUT_TOP;
+            } else if (y > z * g_frustum_bottom) {
+                v->code |= OUT_BOTTOM;
+            }
+        }
     }
     if (v->code == 0) {
         PROJECT(&v->s, v->cam.v[0], v->cam.v[1], z, v->code)
@@ -133,24 +147,31 @@ void vertex_project(ScreenVertex *v)
 /** @brief The same for a new vertex on the near plane.  @note DOS VA 0xc8a80 [asm]. */
 void clip_project_near(ClipVertex *c, PolyVertex *v)
 {
+    double z;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
     double x;
     double y;
-    double z;
-    double inverse;
 
     z = c->p.v[2];
     c->code = 0;
+    scaled = z * g_frustum_left;
     x = c->p.v[0];
-    if (x < z * g_frustum_left) {
+    if (x < scaled) {
         c->code |= OUT_LEFT;
-    } else if (x > z * g_frustum_right) {
-        c->code |= OUT_RIGHT;
     } else {
-        y = c->p.v[1];
-        if (y < z * g_frustum_top)
-            c->code |= OUT_TOP;
-        else if (y > z * g_frustum_bottom)
-            c->code |= OUT_BOTTOM;
+        scaled = z * g_frustum_right;
+        if (x > scaled)
+            c->code |= OUT_RIGHT;
+        else {
+            scaled = z * g_frustum_top;
+            y = c->p.v[1];
+            if (y < scaled) {
+                c->code |= OUT_TOP;
+            } else if (y > z * g_frustum_bottom) {
+                c->code |= OUT_BOTTOM;
+            }
+        }
     }
     if (c->code == 0) {
         PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
@@ -160,20 +181,25 @@ void clip_project_near(ClipVertex *c, PolyVertex *v)
 /** @brief The same for a new vertex on the left side.  @note DOS VA 0xc8bc0 [asm]. */
 void clip_project_left(ClipVertex *c, PolyVertex *v)
 {
-    double y;
     double z;
-    double inverse;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
+    double x;
+    double y;
 
     z = c->p.v[2];
     c->code = 0;
-    if (c->p.v[0] > z * g_frustum_right) {
+    scaled = z * g_frustum_right;
+    if (c->p.v[0] > scaled) {
         c->code |= OUT_RIGHT;
     } else {
+        scaled = z * g_frustum_top;
         y = c->p.v[1];
-        if (y < z * g_frustum_top)
+        if (y < scaled) {
             c->code |= OUT_TOP;
-        else if (y > z * g_frustum_bottom)
+        } else if (y > z * g_frustum_bottom) {
             c->code |= OUT_BOTTOM;
+        }
     }
     if (c->code == 0) {
         PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
@@ -183,17 +209,20 @@ void clip_project_left(ClipVertex *c, PolyVertex *v)
 /** @brief The same for a new vertex on the right side.  @note DOS VA 0xc8ce4 [asm]. */
 void clip_project_right(ClipVertex *c, PolyVertex *v)
 {
-    double y;
     double z;
-    double inverse;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
+    double y;
 
     z = c->p.v[2];
     c->code = 0;
+    scaled = z * g_frustum_top;
     y = c->p.v[1];
-    if (y < z * g_frustum_top)
+    if (y < scaled) {
         c->code |= OUT_TOP;
-    else if (y > z * g_frustum_bottom)
+    } else if (y > z * g_frustum_bottom) {
         c->code |= OUT_BOTTOM;
+    }
     if (c->code == 0) {
         PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
     }
@@ -203,11 +232,13 @@ void clip_project_right(ClipVertex *c, PolyVertex *v)
 void clip_project_top(ClipVertex *c, PolyVertex *v)
 {
     double z;
-    double inverse;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
 
     z = c->p.v[2];
     c->code = 0;
-    if (c->p.v[1] > z * g_frustum_bottom)
+    scaled = z * g_frustum_bottom;
+    if (c->p.v[1] > scaled)
         c->code |= OUT_BOTTOM;
     if (c->code == 0) {
         PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
@@ -218,10 +249,11 @@ void clip_project_top(ClipVertex *c, PolyVertex *v)
 void clip_project_bottom(ClipVertex *c, PolyVertex *v)
 {
     double z;
-    double inverse;
+    double scaled;          /* a side of the view at depth z, later 1 / z */
+    double rounded;
 
-    c->code = 0;
     z = c->p.v[2];
+    c->code = 0;
     if (c->code == 0) {
         PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
     }
@@ -270,11 +302,11 @@ PolyVertex *polygon_clip(int mode, int *n)
     ClipVertex *cout;
     ClipVertex *cswap;
 
-    code = g_clip_or;
     in = g_poly_verts;
     out = g_poly_clipped;
     count = *n;
     mode &= FILL_KIND_MASK;
+    code = g_clip_or;
     if (code & OUT_VIEW) {
         cin = g_clip_verts;
         cout = g_clip_clipped;
@@ -326,6 +358,14 @@ PolyVertex *polygon_clip(int mode, int *n)
 /** The values of a new vertex that its fill mode uses. */
 #define INTERPOLATE \
     switch (mode) { \
+    case FILL_TEXTURE_FADE: \
+    case FILL_TEXTURE2_FADE: \
+        BETWEEN(fade) \
+    case FILL_TEXTURE: \
+    case FILL_TEXTURE2: \
+        BETWEEN(u) \
+        BETWEEN(v) \
+        break; \
     case FILL_TEXTURE_LIGHT_FADE: \
     case FILL_TEXTURE2_LIGHT_FADE: \
         BETWEEN(fade) \
@@ -341,61 +381,26 @@ PolyVertex *polygon_clip(int mode, int *n)
     case FILL_SMOOTH: \
         BETWEEN(light) \
         break; \
-    case FILL_TEXTURE_FADE: \
-    case FILL_TEXTURE2_FADE: \
-        BETWEEN(fade) \
-    case FILL_TEXTURE: \
-    case FILL_TEXTURE2: \
-        BETWEEN(u) \
-        BETWEEN(v) \
-        break; \
     }
-
-/** The variables of the camera-space clippers. */
-#define CLIP_VARIABLES \
-    int n; \
-    int i; \
-    int kept; \
-    int code; \
-    unsigned side; \
-    PolyVertex *from; \
-    PolyVertex *to; \
-    PolyVertex *v; \
-    ClipVertex *a; \
-    ClipVertex *b; \
-    ClipVertex *cur; \
-    ClipVertex *prev; \
-    ClipVertex *c; \
-    double t;
-
-/** Is this vertex inside?  What is wholly inside clears g_clip_all, which then has nothing to say. */
-#define CLIP_VERTEX_SIDE(is_in) \
-    cur = &cin[i + 1]; \
-    if (is_in) \
-        side |= NOW_IN; \
-    else \
-        side |= NOW_OUT; \
-    if ((side & BOTH_IN) == BOTH_IN) \
-        g_clip_all = 0;
 
 /** Copies the previous vertex, which is inside. */
 #define CLIP_KEEP \
     cout[kept] = cin[i]; \
+    bits = cout[kept].code; \
+    code |= bits; \
+    g_clip_all &= bits; \
     out[kept] = in[i]; \
-    code |= cout[kept].code; \
-    g_clip_all &= cout[kept].code; \
     kept++;
 
 /** The edge from the previous vertex to this one, always taken from the same side so that two polygons with the edge in common agree. */
 #define CLIP_EDGE(swapped) \
     if (swapped) { \
-        to = &in[i]; \
-        a = cur; \
-        b = prev; \
+        swap = a; \
+        a = b; \
+        b = swap; \
         from = &in[i + 1]; \
+        to = &in[i]; \
     } else { \
-        a = prev; \
-        b = cur; \
         from = &in[i]; \
         to = &in[i + 1]; \
     } \
@@ -427,8 +432,8 @@ PolyVertex *polygon_clip(int mode, int *n)
 
 /** The next edge; at the end the first vertex is repeated. */
 #define CLIP_NEXT \
-    side <<= SIDE_BITS; \
-    prev = cur;
+    a = cur; \
+    side <<= SIDE_BITS;
 #define CLIP_CLOSE \
     cout[kept] = cout[0]; \
     out[kept] = out[0]; \
@@ -442,21 +447,50 @@ PolyVertex *polygon_clip(int mode, int *n)
  *  @note DOS VA 0xc92ec [asm]. */
 int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
 {
-    CLIP_VARIABLES
+    ClipVertex *b;
+    int i;
+    int code;
+    PolyVertex *from;
+    unsigned side;
+    ClipVertex *c;
+    int n;
+    ClipVertex *a;
+    ClipVertex *cur;
+    int bits;
+    double t;
+    PolyVertex *to;
+    int kept;
+    ClipVertex *swap;
+    PolyVertex *v;
 
     n = *count;
     code = 0;
     kept = 0;
-    prev = cin;
-    side = prev->p.v[2] >= NEAR_DEPTH ? WAS_IN : WAS_OUT;
+    a = cin;
+    if (a->p.v[2] >= NEAR_DEPTH)
+        side = WAS_IN;
+    else
+        side = WAS_OUT;
     for (i = 0; i < n; i++) {
-        CLIP_VERTEX_SIDE(cur->p.v[2] >= NEAR_DEPTH)
+        b = &cin[i + 1];
+        cur = &cin[i + 1];
+        if (b->p.v[2] >= NEAR_DEPTH)
+            side |= NOW_IN;
+        else
+            side |= NOW_OUT;
+        if ((side & BOTH_IN) == BOTH_IN)
+            g_clip_all = 0;
         if ((side & BOTH_OUT) != BOTH_OUT) {
             if (side & WAS_IN) {
-                CLIP_KEEP
+                out[kept] = in[i];
+                cout[kept] = cin[i];
+                bits = cout[kept].code;
+                kept++;
+                code |= bits;
+                g_clip_all &= bits;
             }
             if (side & BOTH_OUT) {
-                CLIP_EDGE(prev->p.v[2] < cur->p.v[2])
+                CLIP_EDGE(a->p.v[2] < b->p.v[2])
                 t = (NEAR_DEPTH - a->p.v[2]) / (b->p.v[2] - a->p.v[2]);
                 c->p.v[0] = (b->p.v[0] - a->p.v[0]) * t + a->p.v[0];
                 c->p.v[1] = (b->p.v[1] - a->p.v[1]) * t + a->p.v[1];
@@ -469,25 +503,45 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
     CLIP_CLOSE
 }
 
-/** A clipper against one side of the view.  `at_or_beyond` is true at `axis >= slope * z`: inside for the left and top sides (keep WAS_IN),
- *  outside for the right and bottom ones. */
+/** A clipper against one side of the view.  NOW_IN and WAS_IN mean `axis >= slope * z`: inside for the left and top sides (keep WAS_IN),
+ *  outside for the right and bottom ones.  `divisor` is first the side of the view at a vertex's depth, as in the original. */
 #define CLIP_SIDE(axis, other, slope, was_kept, both_kept, both_gone, swapped, project) \
 { \
-    CLIP_VARIABLES \
-    double d; \
-    double dz; \
+    int bits; \
+    int n; \
+    int code; \
+    PolyVertex *to; \
+    PolyVertex *from; \
+    ClipVertex *b; \
+    PolyVertex *v; \
+    double first; \
+    int i; \
+    ClipVertex *swap; \
+    ClipVertex *a; \
     double z; \
+    int kept; \
+    double d; \
+    ClipVertex *c; \
+    unsigned side; \
+    double dz; \
+    double t; \
+    ClipVertex *cur; \
     double divisor; \
     \
     n = *count; \
     code = 0; \
     kept = 0; \
-    prev = cin; \
-    side = prev->p.v[axis] >= prev->p.v[2] * slope ? WAS_IN : WAS_OUT; \
+    a = cin; \
+    first = a->p.v[2] * slope; \
+    if (a->p.v[axis] >= first) \
+        side = WAS_IN; \
+    else \
+        side = WAS_OUT; \
     for (i = 0; i < n; i++) { \
+        b = &cin[i + 1]; \
         cur = &cin[i + 1]; \
-        z = cur->p.v[2] * slope; \
-        if (cur->p.v[axis] >= z) \
+        divisor = b->p.v[2] * slope; \
+        if (b->p.v[axis] >= divisor) \
             side |= NOW_IN; \
         else \
             side |= NOW_OUT; \
@@ -510,85 +564,95 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
 
 /** @brief Clip against the left side of the view.  @note DOS VA 0xc9698 [asm]. */
 int clip_left(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(0, 1, g_frustum_left, WAS_IN, BOTH_IN, BOTH_OUT, prev->p.v[0] < cur->p.v[0], clip_project_left)
+CLIP_SIDE(0, 1, g_frustum_left, WAS_IN, BOTH_IN, BOTH_OUT, a->p.v[0] < b->p.v[0], clip_project_left)
 
 /** @brief Clip against the right side.  @note DOS VA 0xc9b00 [asm]. */
 int clip_right(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(0, 1, g_frustum_right, WAS_OUT, BOTH_OUT, BOTH_IN, prev->p.v[0] > cur->p.v[0], clip_project_right)
+CLIP_SIDE(0, 1, g_frustum_right, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.v[0] > b->p.v[0], clip_project_right)
 
 /** @brief Clip against the top side.  @note DOS VA 0xc9f68 [asm]. */
 int clip_top(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(1, 0, g_frustum_top, WAS_IN, BOTH_IN, BOTH_OUT, prev->p.v[1] < cur->p.v[1], clip_project_top)
+CLIP_SIDE(1, 0, g_frustum_top, WAS_IN, BOTH_IN, BOTH_OUT, a->p.v[1] < b->p.v[1], clip_project_top)
 
 /** @brief Clip against the bottom side.  @note DOS VA 0xca3d4 [asm]. */
 int clip_bottom(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(1, 0, g_frustum_bottom, WAS_OUT, BOTH_OUT, BOTH_IN, prev->p.v[1] > cur->p.v[1], clip_project_bottom)
+CLIP_SIDE(1, 0, g_frustum_bottom, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.v[1] > b->p.v[1], clip_project_bottom)
 
-/** Outcode bits of a vertex for the edges that are still to come. */
-#define CODE_NONE
-#define CODE_Y1 \
-    if (v->s.y > g_rb_y1) \
-        bits = OUT_Y1;
-#define CODE_Y \
-    if (v->s.y < g_rb_y0) \
-        bits |= OUT_Y0; \
-    else if (v->s.y > g_rb_y1) \
-        bits |= OUT_Y1;
-#define CODE_X1_Y \
-    if (v->s.x > g_rb_x1) \
+/** Outcode bits of the vertex `p` for the edges that are still to come. */
+#define CODE_NONE(p)
+#define CODE_Y1(p) \
+    if (p.s.y > g_rb_y1) \
+        bits = OUT_Y1; \
+    else \
+        bits = 0; \
+    code |= bits; \
+    g_clip_all &= bits;
+#define CODE_Y(p) \
+    bits = 0; \
+    if (p.s.y < g_rb_y0) \
+        bits = OUT_Y0; \
+    else if (p.s.y > g_rb_y1) \
+        bits = OUT_Y1; \
+    code |= bits; \
+    g_clip_all &= bits;
+#define CODE_X1_Y(p) \
+    bits = 0; \
+    if (p.s.x > g_rb_x1) \
         bits = OUT_X1; \
-    CODE_Y
+    if (p.s.y < g_rb_y0) \
+        bits |= OUT_Y0; \
+    else if (p.s.y > g_rb_y1) \
+        bits |= OUT_Y1; \
+    code |= bits; \
+    g_clip_all &= bits;
 
 /** A clipper against one edge of the render buffer: `inside` is the comparison of a coordinate with the edge that keeps a vertex. */
-#define CLIP_EDGE_OF_BUFFER(axis, other, edge, inside, kept_code, new_code) \
+#define CLIP_EDGE_OF_BUFFER(axis, other, edge, inside, outside, kept_code, new_code) \
 { \
+    PolyVertex *from; \
     int n; \
     int i; \
+    PolyVertex *v; \
+    int bits; \
+    PolyVertex *to; \
     int kept; \
     int code; \
-    int bits; \
-    PolyVertex *from; \
-    PolyVertex *to; \
-    PolyVertex *v; \
+    PolyVertex *cur; \
     double t; \
+    PolyVertex *swap; \
     \
     n = *count; \
     code = 0; \
     kept = 0; \
+    from = in; \
     for (i = 0; i < n; i++) { \
-        from = &in[i]; \
         to = &in[i + 1]; \
+        cur = &in[i + 1]; \
         if (from->s.axis inside edge && to->s.axis inside edge) \
             g_clip_all = 0; \
         if (from->s.axis inside edge || to->s.axis inside edge) { \
             if (from->s.axis inside edge) { \
-                v = &out[kept]; \
-                *v = in[i]; \
-                bits = 0; \
+                out[kept] = in[i]; \
                 kept_code \
-                code |= bits; \
-                g_clip_all &= bits; \
                 kept++; \
             } \
-            if (from->s.axis != edge && to->s.axis != edge && !(from->s.axis inside edge && to->s.axis inside edge)) { \
-                if (!(from->s.axis inside to->s.axis)) { \
-                    v = from; \
+            if (from->s.axis != edge && to->s.axis != edge && (from->s.axis outside edge || to->s.axis outside edge)) { \
+                if (from->s.axis outside to->s.axis) { \
+                    swap = from; \
                     from = to; \
-                    to = v; \
+                    to = swap; \
                 } \
                 v = &out[kept]; \
                 t = (double)(edge - from->s.axis) / (double)(to->s.axis - from->s.axis); \
                 v->s.axis = edge; \
                 BETWEEN(s.other) \
-                bits = 0; \
                 new_code \
-                code |= bits; \
-                g_clip_all &= bits; \
                 BETWEEN(s.z) \
                 INTERPOLATE \
                 kept++; \
             } \
         } \
+        from = cur; \
     } \
     out[kept] = out[0]; \
     *count = kept; \
@@ -597,16 +661,16 @@ CLIP_SIDE(1, 0, g_frustum_bottom, WAS_OUT, BOTH_OUT, BOTH_IN, prev->p.v[1] > cur
 
 /** @brief Clip a projected polygon at the render buffer's left edge.  @note DOS VA 0xca840 [asm]. */
 int clip_x0(int mode, int *count, PolyVertex *in, PolyVertex *out)
-CLIP_EDGE_OF_BUFFER(x, y, g_rb_x0, >=, CODE_X1_Y, CODE_Y)
+CLIP_EDGE_OF_BUFFER(x, y, g_rb_x0, >=, <, CODE_X1_Y(out[kept]), CODE_Y(v[0]))
 
 /** @brief At its right edge.  @note DOS VA 0xcabe0 [asm]. */
 int clip_x1(int mode, int *count, PolyVertex *in, PolyVertex *out)
-CLIP_EDGE_OF_BUFFER(x, y, g_rb_x1, <=, CODE_Y, CODE_Y)
+CLIP_EDGE_OF_BUFFER(x, y, g_rb_x1, <=, >, CODE_Y(out[kept]), CODE_Y(v[0]))
 
 /** @brief At its top edge.  @note DOS VA 0xcaf60 [asm]. */
 int clip_y0(int mode, int *count, PolyVertex *in, PolyVertex *out)
-CLIP_EDGE_OF_BUFFER(y, x, g_rb_y0, >=, CODE_Y1, CODE_NONE)
+CLIP_EDGE_OF_BUFFER(y, x, g_rb_y0, >=, <, CODE_Y1(out[kept]), CODE_NONE(v[0]))
 
 /** @brief At its bottom edge.  @note DOS VA 0xcb298 [asm]. */
 int clip_y1(int mode, int *count, PolyVertex *in, PolyVertex *out)
-CLIP_EDGE_OF_BUFFER(y, x, g_rb_y1, <=, CODE_NONE, CODE_NONE)
+CLIP_EDGE_OF_BUFFER(y, x, g_rb_y1, <=, >, CODE_NONE(out[kept]), CODE_NONE(v[0]))

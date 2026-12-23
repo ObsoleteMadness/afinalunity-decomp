@@ -104,7 +104,7 @@ void menu_update_pickup(CombatShip *obj)
   char movie_name[16];
 
   if (obj->tactics_tick <= g_game_clock) {
-    obj->tactics_tick = g_game_clock + 0x12;
+    obj->tactics_tick = g_game_clock + SECOND_PART(16);
     obj->angles[0] += 0x10;
     if (vec_distance(obj->position, g_combat_state->player->position) < g_menu_threshold) {
       CombatShip *player = g_combat_state->player;

@@ -362,9 +362,9 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
     g_transp_pads[pad_slot].sprite->place_at(g_transp_pads[pad_slot].center_x,
                  g_transp_pads[pad_slot].center_y, 0);
     g_transp_pads[pad_slot].sprite->set_scale(g_transp_pads[pad_slot].scale);
-    g_transp_pads[pad_slot].sprite->set_animation(0x18);
+    g_transp_pads[pad_slot].sprite->set_animation(ANIM_ON_PAD);
   }
-  if (member->id == 5) {
+  if (member->id == CREW_CRUSHER) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_take_by_id(OBJECT_MEDICAL_KIT);
     }
@@ -403,7 +403,7 @@ void transprm_pad_clear(int pad_slot)
   g_transp_pads[pad_slot].crew_obj_id = -1;
   delete g_transp_pads[pad_slot].sprite;
   g_transp_pads[pad_slot].sprite = 0;
-  if (member->id == 5) {
+  if (member->id == CREW_CRUSHER) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_return_by_id(OBJECT_MEDICAL_KIT);
     }
@@ -429,7 +429,7 @@ void transprm_pads_update(void)
       }
     } else {
       if (g_transp_pads[pad_slot].sprite->has_path() == 0) {
-        g_transp_pads[pad_slot].sprite->set_animation(0x18);
+        g_transp_pads[pad_slot].sprite->set_animation(ANIM_ON_PAD);
       }
     }
   }
@@ -1816,7 +1816,7 @@ int transprm_apply_mission_team(int difficulty)
               break;
             }
             if (g_transp_pads[slot].sprite->has_path() == 0) {
-              g_transp_pads[slot].sprite->set_animation(0x18);
+              g_transp_pads[slot].sprite->set_animation(ANIM_ON_PAD);
               break;
             }
           }

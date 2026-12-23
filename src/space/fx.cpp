@@ -1245,7 +1245,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
     }
     if (ship->morph_tick <= g_game_clock) {
       camera_cut_to(ship, CAMERA_OVER_SHOULDER);
-      ship->morph_tick = (g_game_clock + 0x91) >> 1;
+      ship->morph_tick = (g_game_clock + SECOND_PART(2)) >> 1;
       if (reverse == 0) {
         if (ship->morph_step == 6) {
           ship->flags &= ~SHIP_MORPHING;

@@ -772,21 +772,21 @@ bool space_combat_open(void)
   }
   units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   geoload_create_combat();
-  if ((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50)) {
+  if ((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != COMBAT_SCREEN_STARBASE)) {
     g_ai_active = 1;
     geoload_load_combat_screen(g_viewscr_trigger_arg);
   }
   else {
     g_ai_active = 0;
-    if (g_viewscr_trigger_arg != 0x50) {
+    if (g_viewscr_trigger_arg != COMBAT_SCREEN_STARBASE) {
       geoload_load_combat_screen(8);
     }
     else {
-      geoload_load_combat_screen(0x50);
+      geoload_load_combat_screen(COMBAT_SCREEN_STARBASE);
     }
   }
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
-  render_flags_set(0x4000);
+  render_flags_set(RENDER_NO_FOG);
   light_add_dir(0.0f, -1.0f, 1.0f);
   weapons_create_torpedoes();
   texture_grid_init();

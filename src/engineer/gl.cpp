@@ -1201,7 +1201,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
         gl_palette_rotate(0x77, 0x7f);
         gl_palette_rotate(0x72, 0x68);
         gl_palette_rotate(0x48, 0x52);
-        next_blink = g_game_clock + 0x12;
+        next_blink = g_game_clock + SECOND_PART(16);
         gl_palette_flush();
       }
       mech_draw_unit_info((char *)unit, 0);
@@ -1251,7 +1251,7 @@ void SHIPUNIT::update_power()
     screen_draw_vline(0xed, 0xe6, 0xf4, ENG_RED);
     if (g_power_pause_deadline < g_game_clock) {
       g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
-      g_power_pause_deadline = g_game_clock + 0x48;
+      g_power_pause_deadline = g_game_clock + SECOND_PART(4);
     }
     screen_save_text_state();
     screen_select_font(FONT_SMALL);

@@ -258,8 +258,8 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     mesh = 0x0;
   }
   if (mesh == 0) {
-    models[1].range = 0x3e800;
-    models[1].render_flags = g_combat_model_render_flags | 0x3b00;
+    models[1].range = DRAWN_TO_THE_END;
+    models[1].render_flags = g_combat_model_render_flags | RENDER_FAR;
     models[1].geometry = models[0].geometry;
     models[2].range = 0;
     models[2].render_flags = 0;
@@ -270,8 +270,8 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     models[1].range = ship_model_ranges[ship_type].far_range;
     models[1].render_flags = g_combat_model_render_flags;
     models[1].geometry = mesh;
-    models[2].range = 0x3e800;
-    models[2].render_flags = g_combat_model_render_flags | 0x3b00;
+    models[2].range = DRAWN_TO_THE_END;
+    models[2].render_flags = g_combat_model_render_flags | RENDER_FAR;
     models[2].geometry = mesh;
     models[3].range = 0;
     models[3].render_flags = 0;
@@ -791,8 +791,8 @@ ShipBillboard *geoload_base_name(char *name)
     FATAL_ERROR("Can not load object file!", "..\\space\\geoload.cpp", 0x496);
   }
   levels = (ObjectRec *)(mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\geoload.cpp",0x49b));
-  levels->distance = 0x3e800;
-  levels->draw_flags = 0x300;
+  levels->distance = DRAWN_TO_THE_END;
+  levels->draw_flags = RENDER_FACE_LIGHT | RENDER_NO_LIGHT;
   levels->model = model;
   levels[1].distance = 0;
   levels[1].draw_flags = 0;

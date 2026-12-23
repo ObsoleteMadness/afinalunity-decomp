@@ -870,7 +870,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   }
   if (g_game_clock > g_grid_ships_flash_deadline) {
     g_grid_ships_flash_on = g_grid_ships_flash_on ^ 1;
-    g_grid_ships_flash_deadline = g_game_clock + 0x48;
+    g_grid_ships_flash_deadline = g_game_clock + SECOND_PART(4);
   }
   return;
 }
@@ -2035,7 +2035,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_cheat_menu_active != 0) {
       if (g_flight_cheat_menu_deadline == 0) {
         g_flight_cheat_menu_deadline = g_game_clock + SECONDS(15);
-        g_flight_cheat_key_deadline = g_game_clock + 0x48;
+        g_flight_cheat_key_deadline = g_game_clock + SECOND_PART(4);
       }
       else {
         if (SECONDS(15) < CLOCK_DISTANCE(g_flight_cheat_menu_deadline)) {

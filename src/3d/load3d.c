@@ -1147,8 +1147,8 @@ void part_draw(ModelPoly *p)
             hi = mode & ~0x1f;
             fl = g_part_flags | mode;
             if (c == 2)
-                fl |= 0x200;
-            if (fl & 0x400)
+                fl |= RENDER_FACE_LIGHT;
+            if (fl & RENDER_BLACK)
                 colour = 0;
             else
                 colour = mat->colour;
@@ -1159,17 +1159,17 @@ void part_draw(ModelPoly *p)
             sv = g_poly_verts;
             switch (kind) {
             case SHADE_TEXTURE2:
-                if (fl & 0x2000) {
+                if (fl & RENDER_PLAIN_TEXTURE) {
                     mode = hi | 1;
                     kind = 1;
                 }
             case SHADE_TEXTURE:
                 src = g_part_bitmap = mat->bitmap;
-                if (src != 0 && !(fl & 0x1000)) {
+                if (src != 0 && !(fl & RENDER_NO_TEXTURE)) {
                     umax = ((Bitmap *)src)->width - 1;
                     vmax = ((Bitmap *)src)->height - 1;
-                    if (fl & 0x100) {
-                        if (fl & 0x4000) {
+                    if (fl & RENDER_NO_LIGHT) {
+                        if (fl & RENDER_NO_FOG) {
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
@@ -1189,9 +1189,9 @@ void part_draw(ModelPoly *p)
                                 sv++;
                             }
                         }
-                        mode = hi | (kind + ((fl & 0x4000) ? 9 : 7));
-                    } else if (fl & 0x4000) {
-                        if (fl & 0x200) {
+                        mode = hi | (kind + ((fl & RENDER_NO_FOG) ? 9 : 7));
+                    } else if (fl & RENDER_NO_FOG) {
+                        if (fl & RENDER_FACE_LIGHT) {
                             if (c == 2) {
                                 neg[0] = -nrm[0];
                                 neg[1] = -nrm[1];
@@ -1220,7 +1220,7 @@ void part_draw(ModelPoly *p)
                             }
                         }
                         mode = hi | (kind + 4);
-                    } else if (fl & 0x200) {
+                    } else if (fl & RENDER_FACE_LIGHT) {
                         if (c == 2) {
                             neg[0] = -nrm[0];
                             neg[1] = -nrm[1];
@@ -1254,9 +1254,9 @@ void part_draw(ModelPoly *p)
                 }
                 mode = hi | 3;
             case SHADE_SMOOTH:
-                if (!(fl & 0xb00)) {
+                if (!(fl & (RENDER_NO_SMOOTH | RENDER_FACE_LIGHT | RENDER_NO_LIGHT))) {
                     src = mat->base_colour;
-                    if (fl & 0x4000) {
+                    if (fl & RENDER_NO_FOG) {
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
@@ -1298,8 +1298,8 @@ void part_draw(ModelPoly *p)
             flat:
                 mode = hi;
             case SHADE_FLAT:
-                if (fl & 0x100) {
-                    if (fl & 0x4000)
+                if (fl & RENDER_NO_LIGHT) {
+                    if (fl & RENDER_NO_FOG)
                         src = mat->base_colour;
                     else
                         {
@@ -1314,7 +1314,7 @@ void part_draw(ModelPoly *p)
                         light = light_colour(neg, mat->base_colour);
                     } else
                         light = light_colour(nrm, mat->base_colour);
-                    if (fl & 0x4000)
+                    if (fl & RENDER_NO_FOG)
                         src = light;
                     else
                         {
@@ -1347,13 +1347,13 @@ void part_draw(ModelPoly *p)
                     if (pv == 0)
                         goto clipped;
                     dirty_add_vertices(pv, i);
-                    if (fl & 0x8000)
+                    if (fl & RENDER_NO_DEPTH)
                         lib3d_fill_polygon(pv, src, mode, i, colour);
                     else
                         lib3d_fill_polygon_depth(pv, src, mode, i, colour);
                 } else {
                     dirty_add_vertices(g_poly_verts, nv);
-                    if (fl & 0x8000)
+                    if (fl & RENDER_NO_DEPTH)
                         lib3d_fill_polygon(g_poly_verts, src, mode, nv, colour);
                     else
                         lib3d_fill_polygon_depth(g_poly_verts, src, mode, nv, colour);
@@ -1384,27 +1384,27 @@ void poly_flush(int n)
     kind = mode;
     switch (mode) {
     case SHADE_TEXTURE2:
-        if (g_part_flags & 0x2000) {
+        if (g_part_flags & RENDER_PLAIN_TEXTURE) {
             mode = 1;
             kind = mode;
         }
     case SHADE_TEXTURE:
-        if (g_part_bitmap != 0 && !(g_part_flags & 0x1000)) {
+        if (g_part_bitmap != 0 && !(g_part_flags & RENDER_NO_TEXTURE)) {
             src = g_part_bitmap;
-            if (g_part_flags & 0x100) {
-                if (g_part_flags & 0x4000)
+            if (g_part_flags & RENDER_NO_LIGHT) {
+                if (g_part_flags & RENDER_NO_FOG)
                     mode = kind + 9;
                 else
                     mode = kind + 7;
-            } else if (g_part_flags & 0x4000)
+            } else if (g_part_flags & RENDER_NO_FOG)
                 mode = kind + 4;
             break;
         }
         mode = 3;
     case SHADE_SMOOTH:
-        if (!(g_part_flags & 0xb00)) {
+        if (!(g_part_flags & (RENDER_NO_SMOOTH | RENDER_FACE_LIGHT | RENDER_NO_LIGHT))) {
             src = g_poly_colour;
-            if (g_part_flags & 0x4000)
+            if (g_part_flags & RENDER_NO_FOG)
                 mode = 7;
             break;
         }
@@ -1417,8 +1417,8 @@ void poly_flush(int n)
     flat:
         mode = 0;
     case SHADE_FLAT:
-        if (g_part_flags & 0x100) {
-            if (g_part_flags & 0x4000)
+        if (g_part_flags & RENDER_NO_LIGHT) {
+            if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
                 DEPTH_FADE(fade, g_clip_verts[0].p.v);
@@ -1426,7 +1426,7 @@ void poly_flush(int n)
             }
         } else {
             g_poly_colour = light_colour(g_part_normals, g_poly_colour);
-            if (g_part_flags & 0x4000)
+            if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
                 DEPTH_FADE(fade, g_clip_verts[0].p.v);
@@ -1447,11 +1447,11 @@ void poly_flush(int n)
         pv = polygon_clip(mode, &cnt);
         if (pv == 0)
             goto clipped;
-        if (g_part_flags & 0x8000)
+        if (g_part_flags & RENDER_NO_DEPTH)
             lib3d_fill_polygon(pv, src, mode, cnt, g_poly_fill);
         else
             lib3d_fill_polygon_depth(pv, src, mode, cnt, g_poly_fill);
-    } else if (g_part_flags & 0x8000)
+    } else if (g_part_flags & RENDER_NO_DEPTH)
         lib3d_fill_polygon(g_poly_verts, src, mode, n, g_poly_fill);
     else
         lib3d_fill_polygon_depth(g_poly_verts, src, mode, n, g_poly_fill);

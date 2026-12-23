@@ -350,13 +350,13 @@ uint mech_run_engineering_panels(void)
   }
   while (engineering_open && g_reactor_warning_active == 0) {
     panel = &g_engineering_env->panels[panel_index];
-    panel_entry_tick = (g_game_clock + 0x48) >> 1;
+    panel_entry_tick = (g_game_clock + SECOND_PART(4)) >> 1;
     util_tabs_clear(g_engineering_env->tabs,5);
     for (item_index = 5; item_index < 10; item_index++) {
       panel->items[item_index].next_click = MAX(panel->items[item_index].next_click, panel_entry_tick);
     }
     g_engineering_env->tabs[panel_index].lit = 1;
-    combat_clear_view();
+    engineering_clear_diagram();
     panel_draw(panel);
     previous_panel = panel_index;
     panel_done = 0;
@@ -373,7 +373,7 @@ uint mech_run_engineering_panels(void)
           goto after_simulation;
         }
         spcutil_combat_step();
-        simulation_tick = g_game_clock + 0x12;
+        simulation_tick = g_game_clock + SECOND_PART(16);
       }
     after_simulation:
       if (g_countdown_deadline != 0) {
@@ -398,7 +398,7 @@ uint mech_run_engineering_panels(void)
       if (highlight != 0) {
         if (highlight_tick < g_game_clock) {
           highlight_on == 0 ? (highlight_on = 1) : (highlight_on = 0);
-          highlight_tick = g_game_clock + 0x24;
+          highlight_tick = g_game_clock + SECOND_PART(8);
         }
       }
       if ((redraw_tick < g_game_clock) && (g_reactor_warning_active == 0)) {
@@ -410,7 +410,7 @@ uint mech_run_engineering_panels(void)
           gl_panel_light(highlight,highlight_on);
         }
         needs_redraw = '\x01';
-        redraw_tick = g_game_clock + 0x12;
+        redraw_tick = g_game_clock + SECOND_PART(16);
       }
       if ((!!needs_redraw) && (g_reactor_warning_active == 0)) {
         gl_palette_flush();
@@ -479,7 +479,7 @@ uint mech_run_engineering_panels(void)
           if (hovered->on_release != 0) {
             hovered->on_release(hovered->widget);
           }
-          hovered->next_click = g_game_clock + 0x91;
+          hovered->next_click = g_game_clock + SECOND_PART(2);
           switch (hovered->type) {
           case PANEL_LAMP:
           panel_index = util_control_get_value(hovered->lamp);

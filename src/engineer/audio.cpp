@@ -3,6 +3,7 @@
  */
 
 #include "platform.h"
+#include "codes.h"
 #include "audio_channel.h"
 #include "types.h"
 #include <ctype.h>
@@ -335,7 +336,7 @@ bool audio_speaker_is_busy(int speaker_id)
 {
   unsigned int ch;
 
-  if (speaker_id == 8) {
+  if (speaker_id == SPEAKER_SOUND) {
     return 0;
   }
   if (g_combat_state == 0 || g_combat_state->player == 0) {
@@ -344,7 +345,7 @@ bool audio_speaker_is_busy(int speaker_id)
   if (COMBAT_IS_PAUSED() || g_combat_state->player->destroyed != 0) {
     return 1;
   }
-  if (speaker_id == 7 && (ch = damage_best_computer_core(0)) == 0) {
+  if (speaker_id == SPEAKER_COMPUTER && (ch = damage_best_computer_core(0)) == 0) {
     return 1;
   }
   for (ch = 0; ch < 3; ch++) {

@@ -756,7 +756,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                         member->walk_to(&position, 0);
                     }
                 }
-                deadline = g_game_clock + 0x61;
+                deadline = g_game_clock + SECOND_PART(3);
                 for (now = g_game_clock; now < deadline; now = g_game_clock) {
                     newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                 }

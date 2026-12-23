@@ -4,7 +4,7 @@
 #define NOPROTO_dbgmenu_combat_exit_result
 #define NOPROTO_dbgmenu_combat_enter_result
 #define NOPROTO_dbgmenu_break_out
-#define NOPROTO_combat_clear_view
+#define NOPROTO_engineering_clear_diagram
 #define NOPROTO_awayteam_next_person
 #define NOPROTO_awayteam_redraw_inventory
 #define NOPROTO_awayteam_inventory_scroll_down
@@ -106,8 +106,8 @@
 /* Rectangles of the screen: left, top, right, bottom. */
 #define PHASER_PANEL 0x19a, 0x191, 0x27f, 0x1a4   /**< the strip for the power of the phaser */
 #define PHASER_SLIDER 2, 2, 0x12, 0x15   /**< its slider, inside the strip */
-#define COMBAT_VIEW 0xfe, 0x1b, 0x27b, 0x165   /**< the picture of the tactical screen */
-#define COMBAT_VIEW_STRIP 0xf5, 0x14, 0xf8, 0xc4   /**< the strip to its left */
+#define DIAGRAM_VIEW 0xfe, 0x1b, 0x27b, 0x165   /**< the diagram of the engineering screen */
+#define DIAGRAM_STRIP 0xf5, 0x14, 0xf8, 0xc4   /**< the strip to its left */
 #define TEXT_PANEL 0x3e, 0x186, 0xf0, 0x1dc   /**< the lower left panel of the tactical and engineering screens */
 /** Makes the person of the action bar the selected one. */
 #define SELECT_AWAY_PERSON() \
@@ -264,7 +264,7 @@ void awayteam_draw_frame(ShortRect *rect);
 void label_draw(PanelLabel *label);
 void label_draw_highlighted(PanelLabel *label);
 void color_box_draw(PanelCheckbox *box);
-void combat_clear_view(void);
+void engineering_clear_diagram(void);
 void awayteam_draw_panel_text(int x, int y, char *text);
 void awayteam_show_panel_text(char *text);
 void awayteam_select_person(int id);
@@ -587,14 +587,14 @@ void color_box_draw(PanelCheckbox *box)
   screen_mark_dirty(box->left, box->top, box->right, box->bottom);
 }
 
-/** @brief Blanks the tactical view and the strip to its left.
+/** @brief Blanks the diagram of the engineering screen and the strip to its left.
  *  @note DOS VA 0x3287c, 121 bytes. */
-void combat_clear_view(void)
+void engineering_clear_diagram(void)
 {
-  cpputils_fill_rect(COMBAT_VIEW, 0);
-  cpputils_fill_rect(COMBAT_VIEW_STRIP, 0);
-  screen_mark_dirty(COMBAT_VIEW_STRIP);
-  screen_mark_dirty(COMBAT_VIEW);
+  cpputils_fill_rect(DIAGRAM_VIEW, 0);
+  cpputils_fill_rect(DIAGRAM_STRIP, 0);
+  screen_mark_dirty(DIAGRAM_STRIP);
+  screen_mark_dirty(DIAGRAM_VIEW);
 }
 
 /** @brief Draws a text in the panel font and marks 100 by 20 pixels as changed.

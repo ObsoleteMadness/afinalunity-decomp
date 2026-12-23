@@ -124,7 +124,7 @@ bool exit_esc_menu(void)
         escape = 1;
         yes = 0;
       }
-      tick = g_game_clock + 0x91;
+      tick = g_game_clock + SECOND_PART(2);
       do {
       } while (g_game_clock < tick);
     }

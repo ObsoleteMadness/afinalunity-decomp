@@ -376,7 +376,7 @@ void camera_cut_to(CombatShip *ship, int mode)
       slot->expires = g_game_clock + SECONDS(20);
       slot->ship = ship;
       slot->mode = mode;
-      slot->priority = 0xffffff;
+      slot->priority = CAMERA_RANK_CHOSEN;
       slot->started = 0;
       slot->update = g_camera_update_funcs[mode];
     }
@@ -585,7 +585,7 @@ void camera_auto_cycle(void)
       g_camera_cut_deadline = g_game_clock;
     }
   } else {
-    g_camera_cut_deadline = g_game_clock + 0x48;
+    g_camera_cut_deadline = g_game_clock + SECOND_PART(4);
     do {
       g_camera_tour_ship++;
       if (g_camera_tour_ship >= g_combat_state->ship_count) {
@@ -665,7 +665,7 @@ void camera_step_orbit(int delta_angle)
   }
   g_camera_time_accum += delta_angle;
   g_camera_time_accum &= ANGLE_MASK;
-  g_camera_hold_deadline = g_game_clock + 0x12;
+  g_camera_hold_deadline = g_game_clock + SECOND_PART(16);
   g_camera_held_ship = delta_angle;
 }
 
@@ -740,7 +740,7 @@ bool camera_mode_turret(void)
   slot->expires = g_game_clock + SECONDS(20);
   slot->ship = ship;
   slot->mode = CAMERA_AIM_AT_TARGET;
-  slot->priority = 0xffffff;
+  slot->priority = CAMERA_RANK_CHOSEN;
   slot->started = 0;
   slot->update = g_camera_fly_by_func;
   return 0;

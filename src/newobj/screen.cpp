@@ -467,7 +467,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
 /** @brief Places the members of `team` on the current screen.  A member that is not active (and is not kept where it is)
  *  only moves to the screen.  The others get a sprite if they have none; when `place` is set (the team came in by an
  *  entrance) they stand at the entrance's slots from `position` on, and through an entrance with bit 0x80 they also walk a
- *  short random step in.  Stunned members lie down (animation 0x4e).
+ *  short random step in.  Members who are not stunned stand still.
  *  @param keep the screen's startup keeps the members where they are (StartupRecord::argument_20)
  *  @note [asm] DOS 0xa1c49.  The original team (L_ORIGINAL_TEAM) keeps its screen; its members on other screens are
  *  hidden. */
@@ -547,9 +547,9 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 if (member->x != -1 && member->y != -1) {
                     member->sprite->place_at(member->x, member->y, member->region);
                     if (member->phaser != 0 && member->phaser->health > member->phaser->stun_health) {
-                        member->sprite->set_animation(0x4e);
+                        member->sprite->set_animation(ANIM_STANDING);
                     } else if (member->sprite->get_animation() < 0xc || member->sprite->get_animation() > 0x46) {
-                        member->sprite->set_animation(0x4e);
+                        member->sprite->set_animation(ANIM_STANDING);
                     } else if (member->anim >= 0) {
                         member->sprite->set_animation(member->anim);
                     } else {
@@ -578,7 +578,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                         object_perform_action(0, ACTION_WALK, member->id, -1, x, y);
                     }
                 } else {
-                    member->sprite->set_animation(0x4e);
+                    member->sprite->set_animation(ANIM_STANDING);
                 }
                 member->sprite->set_layer(-member->y);
                 member->sprite->set_object(member);

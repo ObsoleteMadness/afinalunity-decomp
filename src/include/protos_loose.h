@@ -659,8 +659,8 @@ void label_draw_highlighted(PanelLabel *label);
 #ifndef NOPROTO_color_box_draw
 void color_box_draw(PanelCheckbox *box);
 #endif
-#ifndef NOPROTO_combat_clear_view
-void combat_clear_view(void);
+#ifndef NOPROTO_engineering_clear_diagram
+void engineering_clear_diagram(void);
 #endif
 #ifndef NOPROTO_awayteam_draw_panel_text
 void awayteam_draw_panel_text(int x, int y, char *text);

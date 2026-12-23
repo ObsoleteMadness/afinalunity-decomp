@@ -822,7 +822,7 @@ void Sprite::run_script()
       break;
     case 'SNDW':
       if (sound_is_playing(this->sound)) {
-        this->wake_time = g_game_clock + 0x12;
+        this->wake_time = g_game_clock + SECOND_PART(16);
         this->state |= SPRITE_WAITING;
         return;
       }
@@ -1080,7 +1080,7 @@ void sprite_update_all(void * /* table */, int mode)
       case SPRITES_REST: {
         Object *object = sprite->object;
         if (object != 0 && (object->id < CREW_ID_LIMIT || (object->flags.packed & OBJ_STUNNED))) {
-          sprite->set_animation(0x4e);
+          sprite->set_animation(ANIM_STANDING);
         }
         break;
       }
@@ -1214,7 +1214,7 @@ void sprite_update_all(void * /* table */, int mode)
           sprite->last_x = sprite->object->x;
           sprite->last_y = sprite->object->y;
           if (mode == 6) if (sprite->object != 0 && object_find_action_square(sprite->region)) {
-            sprite->set_animation(0x4e);
+            sprite->set_animation(ANIM_STANDING);
             break;
           }
           {
@@ -1237,7 +1237,7 @@ void sprite_update_all(void * /* table */, int mode)
               if (path->next_waypoint >= path->waypoint_count) {
                 if (mode == 6) {
                   path->next_waypoint--;
-                  sprite->set_animation(0x4e);
+                  sprite->set_animation(ANIM_STANDING);
                 }
                 else {
                   void (*on_complete)(Object *) = path->on_complete;

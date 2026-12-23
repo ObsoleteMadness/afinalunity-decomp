@@ -429,8 +429,8 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
     FATAL_ERROR("Can not load object file!", "..\\space\\weapons.cpp", 0x194);
   }
   list = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x196);
-  list->distance = 0x3e800;
-  list->draw_flags = 0x300;
+  list->distance = DRAWN_TO_THE_END;
+  list->draw_flags = RENDER_FACE_LIGHT | RENDER_NO_LIGHT;
   list->model = model;
   list[1].distance = 0;
   list[1].draw_flags = 0;
@@ -1476,8 +1476,8 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
       FATAL_ERROR("Couldn't load PHASER.3DV", "..\\space\\weapons.cpp", 0x7b4);
     }
     node = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec), "OBJLIST", "..\\space\\weapons.cpp", 0x7b6);
-    node->distance = 0x3e800;
-    node->draw_flags = 0x300;
+    node->distance = DRAWN_TO_THE_END;
+    node->draw_flags = RENDER_FACE_LIGHT | RENDER_NO_LIGHT;
     node->model = model;
     node[1].distance = 0;
     node[1].draw_flags = 0;

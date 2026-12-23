@@ -448,7 +448,7 @@ void scanner_draw_messages(int ship_index)
           queue->first = queue->first + 0xf;
         }
       }
-      queue->scroll_tick = g_game_clock + 0x48;
+      queue->scroll_tick = g_game_clock + SECOND_PART(4);
       if (queue->first >= 0xf) {
         queue->first = queue->first - 0xf;
       }

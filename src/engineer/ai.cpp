@@ -991,7 +991,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         if (ship_address->tactics != 0) {
           if (ship_address->tactics_tick < g_game_clock) {
             ship_address->tactics->run_script();
-            ship_address->tactics_tick = g_game_clock + 0x12;
+            ship_address->tactics_tick = g_game_clock + SECOND_PART(16);
           }
         }
       }
@@ -1204,7 +1204,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             if (ship_address->tactics) {
               if (ship_address->tactics_resume_tick < g_game_clock) {
                 if (ship_address->tactics_tick < g_game_clock) {
-                  ship_address->tactics_tick = g_game_clock + 0x12;
+                  ship_address->tactics_tick = g_game_clock + SECOND_PART(16);
                   ship_address->tactics->run_script();
                 }
               }
@@ -1237,7 +1237,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         if (ship_address->tactics != 0) {
           if (ship_address->tactics_resume_tick < g_game_clock) {
             if (ship_address->tactics_tick < g_game_clock) {
-              ship_address->tactics_tick = g_game_clock + 0x12;
+              ship_address->tactics_tick = g_game_clock + SECOND_PART(16);
               ship_address->tactics->run_script();
             }
           }

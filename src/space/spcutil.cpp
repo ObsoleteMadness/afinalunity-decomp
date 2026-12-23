@@ -385,11 +385,11 @@ unsigned char spcutil_handle_input(Panel *list)
           leave = 1;
         }
         if (hit->type == PANEL_BUTTON) {
-          hit->next_click = g_game_clock + 0x48;
+          hit->next_click = g_game_clock + SECOND_PART(4);
         }
         if (g_space_page == SPACE_PAGE_TACTICS) {
           if (hit->type == PANEL_BUTTON) {
-            hit->next_click = g_game_clock + 0x24;
+            hit->next_click = g_game_clock + SECOND_PART(8);
           }
         }
         g_space_mouse.double_click_armed = g_space_mouse.double_click = 0;

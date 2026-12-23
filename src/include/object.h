@@ -22,6 +22,11 @@ enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_W
 #define OBJ_DESTROYED_SCRIPT_RAN 0x4000 /**< a ship: its end has run its script */
 #define OBJ_STUNNED 0x8000             /**< by ALTER; a crew member's stun is in PhaserData */
 
+/** Object ids of the crew. */
+enum CrewId {
+    CREW_PICARD = 0, CREW_RIKER = 1, CREW_DATA = 2, CREW_TROI = 3, CREW_WORF = 4, CREW_CRUSHER = 5, CREW_LA_FORGE = 6, CREW_CARLSTROM = 7,
+    CREW_BUTLER = 8
+};
 /** Object ids below this are the crew. */
 #define CREW_ID_LIMIT 0x10
 /** No object has this id.  As a condition's person it means anybody, as its checked object the selected person. */
@@ -29,6 +34,9 @@ enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_W
 
 /** Object::state of a person who can be shot. */
 enum PersonState { PERSON_WELL = 0, PERSON_HURT = 1, PERSON_STUNNED = 2, PERSON_DEAD = 3 };
+
+/** Object::signature: "J!OB" in memory. */
+#define OBJECT_SIGNATURE 0x424f214a
 
 /** Bits of Object::dirty. */
 enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };

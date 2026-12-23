@@ -1286,7 +1286,7 @@ c065c	inverse_build	3d/palette.c
 32073	color_box_draw	objects/awayteam.cpp	
 32116	Gauge::draw_segments	objects/awayteam.cpp	
 3228c	Gauge::draw	objects/awayteam.cpp	
-3287c	combat_clear_view	objects/awayteam.cpp	
+3287c	engineering_clear_diagram	objects/awayteam.cpp	
 328f5	awayteam_draw_panel_text	objects/awayteam.cpp	
 3294c	awayteam_show_panel_text	objects/awayteam.cpp	
 36e54	awayteam_draw_health_bar	objects/awayteam.cpp	

@@ -549,7 +549,7 @@ void help_run_flight_preview(void)
           cpputils_fill_rect(column_x + 1,row_y + 1,column_x + 0x87,row_y + 0xd,COLOR_BLUE_6);
         }
         screen_mark_dirty(0x55,row_y,0xff,row_y + 0xe);
-        next_flash_tick = g_game_clock + 0x48;
+        next_flash_tick = g_game_clock + SECOND_PART(4);
       }
     }
     if (mouse.active) {
@@ -948,7 +948,7 @@ void help_option_switches(MouseState *mouse)
     if (g_help_deadline <= g_game_clock) {
       help_play_sound(1);
       render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
-      g_help_deadline = g_game_clock + 0x48;
+      g_help_deadline = g_game_clock + SECOND_PART(4);
       g_help_detail_level++;
       if (g_help_detail_level > DETAIL_LOW) {
         g_help_detail_level = DETAIL_HIGH;
@@ -1031,7 +1031,7 @@ void help_play_sound(int sound)
 {
   if (g_help_deadlines[sound] < g_game_clock) {
     units_control_audio(g_warning_sample[sound],UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
-    g_help_deadlines[sound] = g_game_clock + 0x48;
+    g_help_deadlines[sound] = g_game_clock + SECOND_PART(4);
   }
   else if (g_help_deadlines[sound] - g_game_clock > 0x48) {
     g_help_deadlines[sound] = 0;

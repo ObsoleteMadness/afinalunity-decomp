@@ -1318,7 +1318,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 3191d label_draw_highlighted   # [asm]
 31c7e gauge_draw_wide   # [asm]
 32073 color_box_draw   # [asm]
-3287c combat_clear_view   # [asm]
+3287c engineering_clear_diagram   # [asm]
 328f5 awayteam_draw_panel_text   # [asm]
 3294c awayteam_show_panel_text   # [asm]
 388ab awayteam_select_person   # [asm]

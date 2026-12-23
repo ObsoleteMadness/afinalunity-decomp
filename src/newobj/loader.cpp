@@ -999,7 +999,7 @@ Object *loader_read_object_header(ObjectRecord *record)
     object->exitFlags = record->exit_flags;
     object->unused_c0 = record->unused_d0;
     object->unused_c1 = record->unused_d1;
-    object->signature = 0x424f214a;
+    object->signature = OBJECT_SIGNATURE;
     object->abilities = 0;
     object->unused_fc = 0;
     object->timerDeadline = diff_game_clock();

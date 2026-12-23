@@ -2464,12 +2464,12 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
 
   ADD_HANDLER(window, idle, WIN_POLL, 0, astro_idle_tick);
   if (!g_ast->flags[1]) {
-    Trigger *trigger = trigger_find_by_id(0x15);
+    Trigger *trigger = trigger_find_by_id(TRIGGER_GARIDIAN_SECTOR);
     if (trigger == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     if (trigger->enabled) {
-      trigger = trigger_find_by_id(2);
+      trigger = trigger_find_by_id(TRIGGER_FORCE_GARIDIANS);
       if (trigger == 0) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
@@ -2481,12 +2481,12 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     }
   }
   if (!g_ast->flag_251) {
-    Trigger *trigger2 = trigger_find_by_id(0x45);
+    Trigger *trigger2 = trigger_find_by_id(TRIGGER_LAB_CORE_DUMP);
     if (trigger2 == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     if (trigger2->enabled) {
-      trigger2 = trigger_find_by_id(0x47);
+      trigger2 = trigger_find_by_id(TRIGGER_LAB_COWARDICE);
       if (trigger2 == 0) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
@@ -5131,17 +5131,17 @@ void astro_journey_tick(void)
         universe_mark_system(g_ast->origin_system_id);
         if (g_ast->origin_kind == ASTRO_KIND_STARBASE) {
           Trigger *trigger;
-          trigger = trigger_find_by_id(8);
+          trigger = trigger_find_by_id(TRIGGER_STARBASE);
           if (trigger == NULL) {
             sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
           }
           trigger->enabled = 1;
           trigger->changed = 1;
-          g_viewscr_trigger_arg = 0x50;
+          g_viewscr_trigger_arg = COMBAT_SCREEN_STARBASE;
         }
         else if (g_ast->origin.planet != -1 && !g_astro_journey_flag) {
           Trigger *trigger2;
-          trigger2 = trigger_find_by_id(10);
+          trigger2 = trigger_find_by_id(TRIGGER_STANDARD_ORBIT);
           if (trigger2 == NULL) {
             sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
           }
@@ -5265,7 +5265,7 @@ void astro_pick_remark(int event,int place)
 
   for (i = 0; i < 0x10; i++) {
     if (g_remark_places[i] == place) {
-      trig = trigger_find_by_id(i + 0xd0);
+      trig = trigger_find_by_id(i + TRIGGER_ENCOUNTERS);
       if (trig == NULL)
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       trig->enabled = 0;

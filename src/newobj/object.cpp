@@ -294,7 +294,7 @@ Object *object_load(int id)
         trace("Couldn't load object id %d  (file:%s)\n", id, filename);
         return 0;
     }
-    object->signature = 0x424f214a;
+    object->signature = OBJECT_SIGNATURE;
     object->id = id;
     object->phaser = 0;
     object->sprite = 0;
@@ -585,7 +585,7 @@ Object *object_create(int id)
     }
     object = (Object *)mem_alloc(sizeof(Object), "OBJECT", "..\\newobj\\object.cpp", 0x2ec);
     memset(object, sizeof(Object), 0);   /* the original's own mistake: value and size swapped, so nothing is cleared [asm] */
-    object->signature = 0x424f214a;
+    object->signature = OBJECT_SIGNATURE;
     object->id = id;
     return object;
 }
@@ -814,7 +814,7 @@ void object_walk_done(void *walker)
     Object *square;
 
     object = (Object *)walker;
-    object->sprite->set_animation(0x4e);
+    object->sprite->set_animation(ANIM_STANDING);
     awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
@@ -955,7 +955,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         sprintf(text, "@95,34,%d", ctx.my->id + 0x18);
                     }
                     if (other == OBJECT_MEDICAL_KIT) {
-                        if (ctx.who == 5) {
+                        if (ctx.who == CREW_CRUSHER) {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health + 4;
                         } else {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
@@ -972,7 +972,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         sprintf(text, "@95,34,%d", ctx.my->id + 0x21);
                     }
                     if (other == OBJECT_MEDICAL_KIT) {
-                        if (ctx.who == 5) {
+                        if (ctx.who == CREW_CRUSHER) {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health + 2;
                         } else {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
@@ -1248,7 +1248,7 @@ void Object::queue_op(int op)
         if (this->sprite && this->spriteKind == 1) {
             this->sprite->free_path();
             if (this->id < CREW_ID_LIMIT && this->state != PERSON_DEAD && this->state != PERSON_STUNNED) {
-                this->sprite->set_animation(0x4e);
+                this->sprite->set_animation(ANIM_STANDING);
             }
         }
         for (;;) {
@@ -1316,7 +1316,7 @@ void object_queue_delayed(CTX *ctx, int queue)
             entry = 0;
         }
     }
-    if (ctx->who == 0x10) {
+    if (ctx->who == ANYBODY_ID) {
         ctx->who = g_vmstate->selectedId;
     }
     trace("Delay( %x, %d, %x, %x, %d, %d )\n", ctx->my->id, ctx->action, ctx->who, ctx->other, ctx->x, ctx->y);

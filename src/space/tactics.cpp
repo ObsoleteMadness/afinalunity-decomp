@@ -285,7 +285,7 @@ void SCRIPT::step_instruction()
       this->current = TACTIC_NEXT(insn);
       break;
     case TACTIC_IDLE:
-      this->do_idle();
+      tactics_do_idle(this);
       this->current = TACTIC_NEXT(insn);
       break;
     case TACTIC_SWITCH_ONE:
@@ -305,19 +305,19 @@ void SCRIPT::step_instruction()
       this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_FLUSH:
-      this->do_flush();
+      tactics_do_flush(this);
       this->current = insn + sizeof(TacticInstruction) + ((TacticInstruction *)insn)->size;
       break;
     case TACTIC_PUSH:
-      this->do_push();
+      tactics_do_push(this);
       this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_POP:
-      this->do_pop();
+      tactics_do_pop(this);
       this->current = insn + sizeof(TacticInstruction);
       break;
     case TACTIC_RETURN:
-      this->do_return();
+      tactics_do_return(this);
       break;
     default:
       operands = insn + sizeof(TacticInstruction);
@@ -369,16 +369,16 @@ void SCRIPT::step_instruction()
     tactics_do_clear_waypoint(); \
     break; \
   case TACTIC_FLUSH: \
-    this->do_flush(); \
+    tactics_do_flush(this); \
     break; \
   case TACTIC_PUSH: \
-    this->do_push(); \
+    tactics_do_push(this); \
     break; \
   case TACTIC_POP: \
-    this->do_pop(); \
+    tactics_do_pop(this); \
     break; \
   case TACTIC_RETURN: \
-    this->do_return(); \
+    tactics_do_return(this); \
     break
 
 /** Evaluate the script's current event queue: for each entry whose WHEN handler holds, run its action.  A branch
@@ -432,7 +432,7 @@ void SCRIPT::run_when_list()
           break;
         }
         case TACTIC_IDLE:
-          this->do_idle();
+          tactics_do_idle(this);
           break;
         case TACTIC_BUTTON:
           this->do_button();
@@ -498,7 +498,7 @@ void SCRIPT::run_when()
         this->do_switch();
         break;
       case TACTIC_IDLE:
-        this->do_idle();
+        tactics_do_idle(this);
         break;
       case TACTIC_OPPOSE: {
         char *operand = (char *)action + sizeof(TacticInstruction);
@@ -593,21 +593,21 @@ void tactics_do_retreat(int *action)
 /** Run a FLUSH action: ALL (21) empties the current event queue, BUTTON (1) the pending buttons, and any other keyword
  *  drops the queue's entries of that WHEN code.
  *  @note DOS VA 0x7e28e [asm]. */
-void SCRIPT::do_flush()
+void tactics_do_flush(SCRIPT *script)
 {
   ListNode *head;
   ListNode *node;
   int *operand;
   int *entry;
 
-  operand = (int *)(this->current + sizeof(TacticInstruction));
+  operand = (int *)(script->current + sizeof(TacticInstruction));
   switch (*operand) {
   case TACTIC_ALL:
     if (g_tactic_trace)
       mono_print("TACTIC> Queue flushed. (%s)\n", g_tactic_owner);
-    if (TACTIC_QUEUE(this) != 0)
-      lists_free(TACTIC_QUEUE(this), 0);
-    TACTIC_QUEUE(this) = 0;
+    if (TACTIC_QUEUE(script) != 0)
+      lists_free(TACTIC_QUEUE(script), 0);
+    TACTIC_QUEUE(script) = 0;
     break;
   case TACTIC_BUTTON:
     if (g_tactic_trace)
@@ -618,7 +618,7 @@ void SCRIPT::do_flush()
     break;
   default:
     mono_print("TACTIC> Queue type %s flushed.\n", tactic_keyword_names[*operand]);
-    head = TACTIC_QUEUE(this);
+    head = TACTIC_QUEUE(script);
     for (node = head; node != 0; node = node->next) {
       entry = (int *)node->data;
       if (entry[1] == *operand) {
@@ -626,7 +626,7 @@ void SCRIPT::do_flush()
         head = lists_remove(head, node);
       }
     }
-    TACTIC_QUEUE(this) = head;
+    TACTIC_QUEUE(script) = head;
     break;
   }
 }
@@ -646,12 +646,12 @@ void tactics_do_clear_waypoint(void)
 /** Run an IDLE instruction: append the idle page (operand +4, an offset from the script base) to the return list and
  *  remember it (+0x10).
  *  @note DOS VA 0x7e443 [asm]. */
-void SCRIPT::do_idle()
+void tactics_do_idle(SCRIPT *script)
 {
   int *operand;
   int idle;
 
-  operand = (int *)(this->current + sizeof(TacticInstruction));
+  operand = (int *)(script->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
     mono_print("TACTIC> Set idle page. (%s)\n", g_tactic_owner);
     mono_print("TACTIC> page        = %d\n", operand[0]);
@@ -659,9 +659,9 @@ void SCRIPT::do_idle()
   }
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
-  idle = (int)this->image + operand[1];
-  this->returns = lists_append(this->returns, (void *)idle);
-  this->idle_page = idle;
+  idle = (int)script->image + operand[1];
+  script->returns = lists_append(script->returns, (void *)idle);
+  script->idle_page = idle;
 }
 
 /** @brief Runs a branch chosen from the tactics menu; type 0x21 also pushes the return address.
@@ -688,60 +688,60 @@ void SCRIPT::do_user_branch(int *branch)
 
 /** Run a PUSH instruction: move to the next event queue (at most 9) and empty it.
  *  @note DOS VA 0x7e5d1 [asm]. */
-void SCRIPT::do_push()
+void tactics_do_push(SCRIPT *script)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> Queue pushed. (%s)\n", g_tactic_owner);
-  this->queue++;
-  if (this->queue >= QUEUE_DEPTH) {
+  script->queue++;
+  if (script->queue >= QUEUE_DEPTH) {
     mono_print("TACTIC> *ERROR* Event queue stack overflow attempted! (%s)\n", g_tactic_owner);
-    this->queue = QUEUE_DEPTH;
+    script->queue = QUEUE_DEPTH;
   }
-  if (TACTIC_QUEUE(this) != 0)
-    lists_free(TACTIC_QUEUE(this), 0);
-  TACTIC_QUEUE(this) = 0;
+  if (TACTIC_QUEUE(script) != 0)
+    lists_free(TACTIC_QUEUE(script), 0);
+  TACTIC_QUEUE(script) = 0;
 }
 
 /** Run a RETURN instruction: go back to the last pushed address, else to the idle page; with neither, restart the
  *  script only while the trace is on (as the original).
  *  @note DOS VA 0x7e66a [asm]. */
-void SCRIPT::do_return()
+void tactics_do_return(SCRIPT *script)
 {
   char *address;
 
-  if (this->returns != 0) {
-    address = (char *)this->returns->data;
-    this->returns = lists_remove(this->returns, address);
-    this->current = address;
-    mono_print("TACTIC> Returning to address (%p) (%s)\n", this->current, g_tactic_owner);
-  } else if (this->idle_page != 0) {
-    this->current = (char *)this->idle_page;
-    mono_print("TACTIC> Returning to idle address (%p) (%s)\n", this->current, g_tactic_owner);
+  if (script->returns != 0) {
+    address = (char *)script->returns->data;
+    script->returns = lists_remove(script->returns, address);
+    script->current = address;
+    mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
+  } else if (script->idle_page != 0) {
+    script->current = (char *)script->idle_page;
+    mono_print("TACTIC> Returning to idle address (%p) (%s)\n", script->current, g_tactic_owner);
   } else if (g_tactic_trace) {
-    this->current = this->image + TACTIC_HEADER_BYTES;
+    script->current = script->image + TACTIC_HEADER_BYTES;
   }
 }
 
 /** @brief Tactics action: goes back to the previous event queue. */
-void SCRIPT::do_pop()
+void tactics_do_pop(SCRIPT *script)
 
 {
   
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
-  if (TACTIC_QUEUES - 1 < this->queue) {
+  if (TACTIC_QUEUES - 1 < script->queue) {
     FATAL_ERROR("Event queue.\n", "..\\space\\tactics.cpp", 0x63a);
   }
-  if (this->queues[this->queue] != 0) {
-    lists_free(this->queues[this->queue],0);
+  if (script->queues[script->queue] != 0) {
+    lists_free(script->queues[script->queue],0);
   }
-  this->queues[this->queue] = 0;
-  if (this->queue == 0) {
+  script->queues[script->queue] = 0;
+  if (script->queue == 0) {
     mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",g_tactic_owner);
   }
   else {
-    this->queue = this->queue + -1;
+    script->queue = script->queue + -1;
   }
   return;
 }
@@ -1524,3 +1524,52 @@ bool tactics_when_system(TacticSystemCondition *condition)
   }
   return false;
 }
+
+/* ---- the globals that this module owns ---- */
+#include "space.h"
+const char tactic_keyword_names[46][24] = {"*error*", "BUTTON", "PUSH", "POP", "GOTO", "ONCE", "ONE", "PRINT", "FIRE", "FOLLOW",
+    "FLUSH", "HEADING", "CLIMB", "BANK", "SPEED", "POS", "PHASER", "PHOTON", "SYSTEM", "STORY", "THIS", "ALL", "RAND", "PROXIMITY",
+    "FOE", "FRIEND", "TARGET", "BEARING", "FIRED", "DELTA", "SKILL", "PAGE", "DEBUG", "GOSUB", "ONCE", "WAY", "CLEAR", "MESSAGE",
+    "ACQUIRE", "CLOAK", "MENU", "ENGAGE", "RETURN", "IDLE", "WARP", "OPPOSE"};
+const char tactic_relation_names[7][24] = {"*error*", ">", ">=", "=", "<", "<=", "!="};
+const char tactic_op_names[16][24] = {"*error*", "+", "-", "/", "*", "(", ")", ">>", "<<", "^", "=", "+=", "-=", "*=", "/=", ">>="};
+TacticWhenHandler tactic_when_handlers[51] = {(TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_orientation, (TacticWhenHandler)tactics_when_orientation,
+    (TacticWhenHandler)tactics_when_orientation, (TacticWhenHandler)tactics_when_speed, (TacticWhenHandler)tactics_when_position,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_system,
+    (TacticWhenHandler)tactics_when_story, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_random, (TacticWhenHandler)tactics_when_proximity, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_orientation_stub,
+    (TacticWhenHandler)tactics_when_fired_upon, (TacticWhenHandler)tactics_when_delay, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_waypoint, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown, (TacticWhenHandler)tactics_when_unknown,
+    (TacticWhenHandler)tactics_do_unknown, (TacticWhenHandler)tactics_do_unknown, (TacticWhenHandler)tactics_do_push,
+    (TacticWhenHandler)tactics_do_pop, (TacticWhenHandler)tactics_do_unknown};
+TacticDoHandler g_tactic_actions[41] = {(TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_debug_print, (TacticDoHandler)tactics_do_fire, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_flush, (TacticDoHandler)tactics_do_orientation, (TacticDoHandler)tactics_do_orientation,
+    (TacticDoHandler)tactics_do_orientation, (TacticDoHandler)tactics_do_speed, (TacticDoHandler)tactics_do_position,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_system,
+    (TacticDoHandler)tactics_do_story, (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_bearing,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_enable, (TacticDoHandler)tactics_do_unknown,
+    (TacticDoHandler)tactics_do_unknown, (TacticDoHandler)tactics_do_waypoint, (TacticDoHandler)tactics_do_clear_waypoint,
+    (TacticDoHandler)tactics_do_message, (TacticDoHandler)tactics_do_acquire, (TacticDoHandler)tactics_do_cloak,
+    (TacticDoHandler)tactics_do_menu, (TacticDoHandler)tactics_do_engage, (TacticDoHandler)tactics_do_return,
+    (TacticDoHandler)tactics_do_idle, (TacticDoHandler)tactics_do_retreat, (TacticDoHandler)tactics_do_oppose};
+int g_tactic_trace;
+char g_tactic_locked;
+char g_tactic_unlocked;
+ListNode *g_tactics_scripts;
+CombatShip *g_tactic_ship;
+CombatShip *g_tactic_target;
+CombatShip *g_tactic_owner;
+ListNode *g_tactic_buttons;

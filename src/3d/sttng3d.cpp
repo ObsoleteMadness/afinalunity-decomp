@@ -214,3 +214,9 @@ void sttng3d_replace_ext(char *dst, signed char *src, char *ext)
   }
   *dst = '\0';
 }
+
+/* ---- the globals that this module owns ---- */
+int g_3d_handle = -1;
+char *g_3d_buffer;
+char *g_3d_next;
+int g_3d_left;

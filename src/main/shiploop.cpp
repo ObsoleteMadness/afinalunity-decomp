@@ -52,9 +52,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 
 /** Second empty string literal (sounds_load_ambient_track after the transporter room). [inf] (DOS 0xf0873) */
-extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
-extern byte g_transporter_empty_title;  /**< DOS 0xf0873 */
-
+extern NewwinsWindow g_main_window;  
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 class NewwinsWindow;
@@ -178,7 +176,7 @@ void main_loop(void)
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
-      sounds_load_ambient_track((char *)&g_transporter_empty_title, 0, 0, 0);
+      sounds_load_ambient_track("", 0, 0, 0);
       screen = SCREEN_CODE(next);
       arg = (int)SCREEN_ARG_BITS(next) >> 8;
       if (screen == TRANSPORTER_BEAM_DOWN) {
@@ -288,3 +286,5 @@ void boot_legal_pump(int unused)
   newwins_run_window_events(&g_main_window, RUN_ONCE);
   screen_update_frame();
 }
+
+/* ---- the globals that this module owns ---- */

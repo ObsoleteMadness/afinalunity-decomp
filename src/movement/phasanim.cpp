@@ -39,34 +39,20 @@ enum BeamPulse { PULSE_WIDE_A, PULSE_THIN_A, PULSE_WIDE_B, PULSE_THIN_B, PULSE_C
 /** Array form of the tagged allocator (util_alloc_zeroed_array). */
 void *operator new[](size_t size, const char *file, int line);
 
-/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
-extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Global object constructed by the static initialiser phasanim_static_init (crt_wcpp_2_mod_register). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] (DOS 0x159d5c) */
-extern byte g_phasanim_static_obj;  /**< DOS 0x159d5c */
 
-/** Static-initialisation progress counter (1..3) written by phasanim_static_init (CRT-style init guard; unrelated to phaser animation). [inf] (DOS 0x159d64) */
-extern int g_static_init_stage;  /**< DOS 0x159d64 */
 
-/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
-AstroBox *astro_box_ctor(AstroBox *box);   /* DOS 0x51f64: the constructor of AstroBox, called by address below */
-extern AstroBox g_selected;  /**< DOS 0x2102f0 */
 
-/** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
-extern AstroBox g_astro_skip_place;  /**< DOS 0x210310 */
 
-/** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
-AstroPlace *astro_place_ctor(AstroPlace *place);   /* DOS 0x509c8: the constructor of AstroPlace, called by address below */
-extern AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
 
 
 /** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around its start) and hooks its redraw.
@@ -419,26 +405,9 @@ int Sprite::get_sprite_x()
   return this->x;
 }
 
-/** @brief Compiler-generated static initialiser of the astro map module's global objects.
- *  @note [asm] DOS VA 0x42ee4, 146 bytes. */
-void phasanim_static_init(void)
-{
-  void *a;
-  void *b;
-  void *c;
-  void *made_a;
-  void *made_b;
-  void *made_c;
-
-  crt_wcpp_2_mod_register(&g_phasanim_static_obj);
-  a = astro_box_ctor(&g_selected);
-  made_a = a;
-  g_static_init_stage = 1;
-  b = astro_box_ctor(&g_astro_skip_place);
-  made_b = b;
-  g_static_init_stage = 2;
-  c = astro_place_ctor(&g_static_coord_pair);
-  made_c = c;
-  g_static_init_stage = 3;
-  encountr_globe_params_init(&g_globe_gen_params);
-}
+/** The star map's objects.  The compiler constructs them before the program starts.
+ *  @note [asm] DOS VA 0x42ee4, 146 bytes (the module's initialiser). */
+AstroBox g_selected;             /**< DOS 0x2102f0: what is selected in the star map */
+AstroBox g_astro_skip_place;     /**< DOS 0x210310 */
+AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
+PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c: the planet that is being drawn */

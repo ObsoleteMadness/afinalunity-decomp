@@ -935,3 +935,8 @@ int SHIPUNIT::reactor_power_percent()
     return 0;
   return (int)(cur_total / (double)max_total * 100.0);
 }
+
+/* ---- the globals that this module owns ---- */
+int g_scanner_channel = -1;
+int shield_scanner_deadlines[8];
+int g_unit_damage_deadlines[8];

@@ -42,7 +42,7 @@
 #include "draft_compat.h"
 #include "math3d.h"
 #include "flight_controls.h"
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 
 /** A horizontal tactical-grid segment, terminated by a zero screen row. */
 struct TacticalGridLine {
@@ -56,6 +56,7 @@ extern TacticalGridLine g_tactical_grid[];
 extern Vec3f g_grid_previous_position;
 extern "C" {
 #include "../3d/lib3d.h"
+}
 #include "space_env.h"
 #include "mouse_state.h"
 #include "cues.h"
@@ -103,7 +104,7 @@ extern "C" {
 #define GRID_VIEW 4, 0x17, 0x111, 0x10b   /**< the tactical grid with its frame */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -213,7 +214,6 @@ extern int g_flight_yaw_release_time;  /**< DOS 0x2112b8 */
 /** Flight key state flag D. [inf] (DOS 0x2112c0) */
 extern int g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 
-}
 
 struct KeyState;
 
@@ -2057,3 +2057,44 @@ void texture_center_flight_controls(FlightControlState *controls)
   controls->unused_zero = 0;
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_tex_power_percent = 100;
+byte g_grid_static_on = 1;
+byte g_grid_ships_flash_on = 1;
+TacticalGridView g_grid_view = {40000, 8, 208.34f, 208.34f, 526.32f, 833.32f, 1.0f, 2};
+int g_tex_ship_table[13] = {200, 152, 174, 165, 211, 205, 137, 179, 176, 165, 152, 152, 2731};
+const int ship_rotation_curve[84] = {1, 2, 3, 4, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 36, 39, 42, 45, 48, 51, 54,
+    57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123, 126, 129, 132, 135, 138, 141,
+    144, 147, 150, 153, 156, 159, 162, 165, 168, 171, 174, 177, 180, 183, 186, 189, 192, 195, 198, 201, 204, 207, 210, 213, 216, 219,
+    223, 228};
+const float ship_throttle_curve[39] = {31.56f, 66.9251f, 133.2809f, 198.5173f, 262.1213f, 323.6321f, 382.6532f, 438.8601f, 492.0041f,
+    541.9121f, 588.4831f, 631.6823f, 671.5333f, 708.1085f, 741.5207f, 771.9132f, 799.4516f, 824.3161f, 846.6951f, 866.7794f, 884.7579f,
+    900.8145f, 915.1252f, 927.8564f, 939.164f, 949.1927f, 958.0757f, 965.9349f, 972.8813f, 979.0155f, 984.4282f, 989.2009f, 993.4068f,
+    997.1111f, 1000.3722f, 1003.2418f, 1005.766f, 1007.9857f, 1009.9371f};
+const float ship_turn_speed_limit = 1024.6521f;
+const float ship_turn_at_speed[30] = {1.0f, 0.9688f, 0.9388f, 0.9172f, 0.9037f, 0.8883f, 0.8705f, 0.8501f, 0.8269f, 0.8003f, 0.7703f,
+    0.7364f, 0.6983f, 0.6558f, 0.6087f, 0.5569f, 0.5004f, 0.4392f, 0.3737f, 0.3042f, 0.2814f, 0.2658f, 0.2284f, 0.209f, 256.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 256.0f};
+int g_grid_static_deadline;
+int g_grid_ships_flash_deadline;
+int g_grid_dots[100];
+Vec3f g_grid_previous_position;
+Vec3f g_grid_camera_delta;
+TacticalGridLine g_tactical_grid[36];
+float g_grid_offset_x;
+float g_grid_offset_y;
+float g_grid_offset_depth;
+int g_grid_pixel_x;
+int g_grid_pixel_y;
+int g_grid_pixel_depth;
+int g_flight_phaser_key_deadline;
+int g_flight_torpedo_key_deadline;
+int g_flight_zoom_in_key_deadline;
+int g_flight_zoom_out_key_deadline;
+int g_flight_full_view_key_deadline;
+byte g_flight_cheat_menu_drawn;
+int g_flight_yaw_release_time;
+int g_flight_pitch_release_time;
+int g_flight_roll_release_time;
+int g_flight_cheat_key_deadline;

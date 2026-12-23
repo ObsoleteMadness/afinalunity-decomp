@@ -60,18 +60,16 @@ struct MovieMenuItem {
 #define BLIT_BYTES 0x10500               /**< the decoder's picture buffer at one byte a pixel */
 #define MOVIE_CHUNKS 8                   /**< pieces of the file read ahead */
 #define PALETTE_BPP 8                    /**< bits per pixel of a picture with a palette */
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 
 /** Number of movies in the seen-movie table. [inf] (DOS 0x18a62c) */
 extern int g_movie_count;  /**< DOS 0x18a62c */
-/** Non-zero once the movie system has been initialised. [inf] (DOS 0x102f10) */
-extern int g_movie_inited;  /**< DOS 0x102f10 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Argument passed to movie_double_init when setting up the movie blit. [inf] (DOS 0x151350) */
-extern NewwinsWindow *g_vesa_banks_per_window;  /**< DOS 0x151350 */
+extern "C" int g_vesa_banks_per_window;  /**< DOS 0x151350 */
 
 /** Palette data block referenced by the FVF parameters. [inf] (DOS 0x102ed8) */
 extern byte g_movie_palette_data;  /**< DOS 0x102ed8 */
@@ -85,8 +83,6 @@ extern int g_sound_irq;  /**< DOS 0x102ab0 */
 /** Sound card base port from the INI, passed to the FVF audio. [inf] (DOS 0x102aac) */
 extern int g_sound_port;  /**< DOS 0x102aac */
 
-/** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] (DOS 0x102f08) */
-extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
 
 
 /** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] (DOS 0x18955b) */
@@ -342,9 +338,9 @@ extern signed char g_vbe_enabled;  /**< DOS 0x189680 */
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
 extern char g_sound_enabled;  /**< DOS 0x189558 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 
 /** The movie player's settings for a 320x200 screen. */
@@ -469,7 +465,7 @@ void movie_play(char *filename)
       lock_data_region(blit_buf, buf_size);
     }
     if (g_fvf_use_vbe != 0) {
-      if (movie_double_init(bpp_arg, y_offset, (int)g_vesa_banks_per_window, blit_buf) != 0) {
+      if (movie_double_init(bpp_arg, y_offset, g_vesa_banks_per_window, blit_buf) != 0) {
         goto done_blit_setup;
       }
       g_fvf_use_vbe = 0;
@@ -528,17 +524,22 @@ done_blit_setup:
   sounds_enable_ambient(1);
 }
 
-/** @brief Static initializer for the full-screen movie window and exit handler.
- *  @note [asm] DOS VA 0x1a808, 84 bytes. */
-/** The constructor NewwinsWindow::NewwinsWindow, called by address for the global window (DOS 0x1ae45). */
-NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
-void movie_static_init(void)
-{
-  NewwinsWindow *tmp;
-  NewwinsWindow *win;
+/** @brief The main window: the whole screen.  The compiler constructs it before the program starts.
+ *  @note [asm] DOS VA 0x1a808, 84 bytes (the module's initialiser). */
+NewwinsWindow g_main_window(0, WHOLE_SCREEN, 0);
 
-  crt_wcpp_2_mod_register(&g_movie_static_obj);
-  tmp = newwins_window_init(&g_main_window,0,WHOLE_SCREEN,0);
-  win = tmp;
-  g_movie_inited = 1;
-}
+/* ---- the globals that this module owns ---- */
+int g_sound_port = 544;
+int g_sound_irq = 5;
+int g_sound_dma = 1;
+int g_video_mode = 1;
+byte g_movie_palette_data;
+void *g_frame_buffer = (void *)"";
+int g_vesa_banks_per_window;
+signed char g_movies_enabled;
+signed char g_vbe_enabled;
+int g_fvf_use_vbe;
+signed char g_teaser_prompted;
+FvfVideoParams g_fvf_params;
+int g_movie_count;
+MovieEntry *g_movie_table;

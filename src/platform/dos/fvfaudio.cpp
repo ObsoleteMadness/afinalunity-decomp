@@ -20,10 +20,10 @@
 #define FONT_COUNT 10                   /**< entries of g_font_table */
 
 /** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
-extern char *g_font_table[FONT_COUNT];  /**< DOS 0x1052fc */
+extern "C" char *g_font_table[FONT_COUNT];  /**< DOS 0x1052fc */
 
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
-extern char *g_current_font;  /**< DOS 0x1052f8 */
+extern "C" char *g_current_font;  /**< DOS 0x1052f8 */
 
 extern "C" {
 int toupper(int c);
@@ -89,3 +89,6 @@ int *resource_size_unused(void)
   return 0;
 }
 
+/* ---- the globals that this module owns ---- */
+char *g_current_font;
+char *g_font_table[FONT_COUNT];

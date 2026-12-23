@@ -703,3 +703,20 @@ void pcx_read_row(unsigned char *dst)
         }
     } while (i < g_pcx_row_bytes);
 }
+
+/* ---- the globals that this module owns ---- */
+signed char g_lbm_bitmask[8] = {-128, 64, 32, 16, 8, 4, 2, 1};
+unsigned char g_lbm_planebit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+LbmHeader *g_lbm_bmhd;
+void *g_lbm_body;
+void *g_lbm_cmap;
+unsigned short g_gif_masks[13] = {0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095};
+unsigned short g_gif_step[5] = {8, 8, 4, 2};
+unsigned short g_gif_start[5] = {0, 4, 2, 1};
+PcxHeader g_pcx_header;
+unsigned char g_img_line[4096];
+short g_lbm_pbm;
+short g_pcx_row_bytes;
+unsigned short g_gif_prefix[4096];
+unsigned char g_gif_suffix[4096];
+unsigned char g_gif_stack[4097];

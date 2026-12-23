@@ -1674,3 +1674,7 @@ unsigned short diff_random(unsigned short range)
     scaled >>= 8;
     return scaled;
 }
+
+/* ---- the globals that this module owns ---- */
+Diff *g_diff_chain;
+ListNode *g_diff_allocations;

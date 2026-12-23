@@ -624,3 +624,26 @@ void raster_reset_flag(void)
 void left_step(void)
 {
 }
+
+/* ---- the globals that this module owns ---- */
+int g_render_scale;
+SpanFn g_left_switch_fns[12] = {(SpanFn)left_switch, (SpanFn)left_switch_ulf, (SpanFn)left_switch_ulf, (SpanFn)left_switch_lf,
+    (SpanFn)left_switch_l, (SpanFn)left_switch_ul, (SpanFn)left_switch_ul, (SpanFn)left_switch_l, (SpanFn)left_switch_uf,
+    (SpanFn)left_switch_uf, (SpanFn)left_switch_u, (SpanFn)left_switch_u};
+SpanFn g_left_step_fns[12] = {(SpanFn)left_step, (SpanFn)left_step_lfu, (SpanFn)left_step_lfu, (SpanFn)left_step_fl,
+    (SpanFn)left_step_l, (SpanFn)left_step_lu, (SpanFn)left_step_lu, (SpanFn)left_step_l, (SpanFn)left_step_fu, (SpanFn)left_step_fu,
+    (SpanFn)left_step_u, (SpanFn)left_step_u};
+int g_raster_unused_flag;
+SpanFn g_left_step;
+SpanFn g_left_switch;
+int g_span_du;
+EdgeFn g_edge_step;
+int g_span_tex_w;
+int g_span_dv;
+int g_span_dlight_hi;
+int g_span_dfade_hi;
+int g_span_dlight_lo;
+int g_span_dfade_lo;
+int g_span_dv_hi;
+int g_span_uv_kind;
+int g_span_rows;

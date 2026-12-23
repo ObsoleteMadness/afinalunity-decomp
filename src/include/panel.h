@@ -54,7 +54,8 @@ struct PanelCheckbox;
 struct PanelTextButton;
 /** The place of a picture or of a click area on the screen, with its size.  The original's static tables fill in all
  *  six numbers: width is right - left and height bottom - top. [data: 0x166f04, 0x166934, 0x166b1c, 0x167604] */
-struct PanelRect { int left, top, right, bottom, width, height; };   /* 0x18 bytes */
+#define PANEL_RECT_FIELDS int left, top, right, bottom, width, height
+struct PanelRect { PANEL_RECT_FIELDS; };   /* 0x18 bytes */
 /** Gives a panel item the click area of the control it shows. */
 #define TAKE_CLICK_AREA(ITEM, CONTROL) \
     ITEM.left = CONTROL.area.left; \
@@ -109,20 +110,23 @@ struct Panel {   /* 0x10 bytes */
     int untouched_after_items[2];   /**< +0x08 */
 };
 
-/** A button with two pictures. */
-struct PanelButton {   /* 0x40 bytes */
-    char locked;                   /**< +0x00 stays lit, or blinks */
-    signed char pressed;           /**< +0x01 */
-    byte _pad02[2];
-    int time;                      /**< +0x04 clock time of the next change */
-    PanelRect picture;             /**< +0x08 */
-    PanelRect area;                /**< +0x20 takes the clicks */
-    void *image;                   /**< +0x38 */
-    void *pressed_image;           /**< +0x3c */
-};
+/** The fields of a button with two pictures. */
+#define PANEL_BUTTON_FIELDS \
+    char locked;                   /**< +0x00 stays lit, or blinks */ \
+    signed char pressed;           /**< +0x01 */ \
+    byte _pad02[2]; \
+    int time;                      /**< +0x04 clock time of the next change */ \
+    PanelRect picture;             /**< +0x08 */ \
+    PanelRect area;                /**< +0x20 takes the clicks */ \
+    void *image;                   /**< +0x38 */ \
+    void *pressed_image            /**< +0x3c */
 
-/** A button with a text, for the tactical menu. */
-struct PanelTextButton : PanelButton {   /* 0x58 bytes */
+/** A button with two pictures. */
+struct PanelButton { PANEL_BUTTON_FIELDS; };   /* 0x40 bytes */
+
+/** A button with a text, for the tactical menu.  (Not derived from PanelButton: a table of them is initialised with a list.) */
+struct PanelTextButton {   /* 0x58 bytes */
+    PANEL_BUTTON_FIELDS;
     MenuHeading *menu;             /**< +0x40 the heading it opens */
     int item;                      /**< +0x44 becomes g_menu_selected */
     int selectable;                /**< +0x48 0: it only opens its menu; else an icon stands before the text */
@@ -132,7 +136,7 @@ struct PanelTextButton : PanelButton {   /* 0x58 bytes */
 
 struct PanelLabel { int left, top, right, bottom; char *text; };                                     /* 0x14 bytes */
 struct ShortRect { short left, top, right, bottom; };
-struct PanelImage : PanelRect { void *image; };                                                      /* 0x1c bytes */
+struct PanelImage { PANEL_RECT_FIELDS; void *image; };                                               /* 0x1c bytes */
 struct PanelCheckbox { char on; byte _pad01[3]; int left, top, right, bottom; int color; int time; };   /* 0x1c bytes */
 
 /** A lamp or page tab: one picture lit, another unlit. */
@@ -161,7 +165,8 @@ struct PanelToggle {   /* 0x68 bytes */
 };
 
 /** One of three pictures. */
-struct PanelAnimation : PanelRect {   /* 0x40 bytes */
+struct PanelAnimation {   /* 0x40 bytes */
+    PANEL_RECT_FIELDS;             /**< +0x00 the picture */
     PanelRect area;                /**< +0x18 takes the clicks */
     void *frames[3];               /**< +0x30 */
     unsigned frame;                /**< +0x3c */

@@ -60,7 +60,7 @@ void  exit_load_art(void);
 extern char g_tactic_unlocked;
 extern MrgFile *g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
 extern void **g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
-extern int   g_game_clock;               /**< DOS 0x159554 */
+extern "C" int   g_game_clock;               /**< DOS 0x159554 */
 extern char g_mono_modal_flag;
 
 
@@ -169,3 +169,7 @@ void exit_load_art(void)
     g_exit_art[i] = g_exit_mrg->entry(i);
   }
 }
+
+/* ---- the globals that this module owns ---- */
+MrgFile *g_exit_mrg;
+void **g_exit_art;

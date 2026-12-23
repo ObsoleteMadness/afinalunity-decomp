@@ -139,9 +139,9 @@ extern char *g_warp_movies[5];  /**< DOS 0x159ea8 */
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
 extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
@@ -5304,3 +5304,115 @@ bool astro_course_default_flag(void)
 }
 
 /* The compiler puts the inline destructors ~AstroBox (0x50af0) and ~AstroCoordPair (0x50b0c), defined in astro.h, here. */
+
+/* ---- the globals that this module owns ---- */
+int g_tab_on_images[3] = {1, 3, 5};
+int g_tab_off_images[3] = {0, 2, 4};
+char *g_text_stars = "STARS";
+char *g_text_grid = "GRID";
+char *g_text_federation = "FEDERATION";
+char *g_text_romulan = "ROMULAN";
+char *g_text_neutral = "NEUTRAL";
+char *g_text_nebula = "NEBULA";
+char *g_text_nonaligned = "NONALIGNED";
+char *g_text_inhabited = "INHABITED";
+char *g_text_starbases = "STARBASES";
+char *g_text_accessing_astrogation_charts = "ACCESSING ASTROGATION CHARTS";
+char *g_text_no_planets = "NO PLANETS";
+char *g_text_updating_records_per_sensor_log = "UPDATING RECORDS PER SENSOR LOG";
+char *g_text_unscanned_star_system = "UNSCANNED STAR SYSTEM";
+char *g_text_sector_aligned_with_federation = "This sector is aligned with the Federation.";
+char *g_text_sector_aligned_with_romulans = "This sector is aligned with the Romulans.";
+char *g_text_this_sector_is_nonaligned = "This sector is nonaligned.";
+char *g_text_sector_in_z_tarnis_nebula = "This sector is in the Z'Tarnis Nebula.";
+char *g_text_this_sector_is_in_the_neutral_zo = "This sector is in the neutral zone.";
+char *g_voice_systems_shown = "fe090055.vac";
+char *g_voice_systems_hidden = "fe090057.vac";
+char *g_voice_grid_shown = "fe090058.vac";
+char *g_voice_grid_hidden = "fe090059.vac";
+char *g_voice_allegiance_filter_lines = "fe09005a.vac";
+char *g_voice_inhabited_shown = "fe090064.vac";
+char *g_voice_inhabited_hidden = "fe090065.vac";
+char *g_voice_starbases_shown = "fe090068.vac";
+char *g_voice_starbases_hidden = "fe090069.vac";
+char *g_voice_quasaroid_selected = "fe09006e.vac";
+char *g_voice_subspace_vortex_selected = "fe09006f.vac";
+char *g_voice_ion_storm_selected = "fe090070.vac";
+char *g_voice_black_hole_selected = "fe090071.vac";
+char *g_voice_max_warp_selected = "fe090090.vac";
+char *g_voice_engaging = "fe000287.vac";
+char *g_voice_too_far_for_impulse = "fe090092.vac";
+char *g_voice_too_far_warp_unavailable = "fe0900c2.vac";
+char *g_voice_max_warp_unavailable = "cm_258.vac";
+char *g_warp_movies[5] = {"warpout1.fvf", "warpout2.fvf", "warpout3.fvf", "warpout4.fvf", "warpout5.fvf"};
+signed char g_departure_movie = 1;
+ClipRect g_astro_map_clip = {0, 0, 639, 479};
+short g_allegiance_colours[5] = {174, 198, 200, 166, 204};
+StarPicture g_star_pictures[7] = {{30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}};
+PlanetSize g_planet_sizes[16] = {{14, 4}, {14, 4}, {11, 4}, {11, 4}, {11, 4}, {11, 4}, {11, 4}, {6, 2}, {4, 2}, {6, 2}, {6, 2}, {6, 2},
+    {11, 4}, {11, 4}, {21, 6}, {21, 6}};
+AstroKnownPlace g_known_places[KNOWN_PLACE_COUNT] = {{0x57cf818, 156, 3, 3, 33, -1}, {0x652b703, 293, 3, 2, 33, -1}, {0x347ff75, 338, 4,
+    1, 33, -1}, {0x53f7631, 340, 4, 5, 33, -1}, {0x1da0bfa, 409, 3, 2, 33, -1}, {0x30b40cb, 410, 4, -1, 32, -1}, {0x29214f4, 178, 5, 2,
+    33, -1}, {0x41d605c, 203, -1, -1, 72, 1}, {0x84a1a61, 478, -1, -1, 72, 2}, {0x9201b80, 423, -1, -1, 72}, {0x910d556, 423, 0, -1, 32,
+    -1}, {0x5f72d45, 229, 6, 1, 132}, {0x69f1991, 229, -1, -1, 129}, {0x6dc0744, 229, 3, -1, 32, -1}, {0x42d8143, 227, 2, -1, 32, -1},
+    {0x62526d9, 229, 4, -1, 32}, {0x5c9379b, 156, -1, -1, 73, 3}, {0x4985cb2, 227, -1, -1, 73, 2}, {0x55eaa6a, 292, -1, -1, -1, -1},
+    {0x7d00826, 286, 3, 3, 132, -1}, {0x54f682e, 292, 5, -1, 32, -1}, {0, 89, 0, 0, 131}, {1, 352, 0, 0, 131}};
+AstroRect g_panel_rects[5] = {{9, 374, 99, 28}, {9, 445, 99, 28}, {9, 374, 28, 99}, {80, 374, 28, 99}, {37, 402, 43, 43}};
+long g_speed_delay = 100;
+AstroPoint g_astro_cursor_cube_points = {80, 80, 80};
+AstroPoint g_astro_distance_line_points = {80, 80, 80};
+AstroPoint g_astro_course_line_points = {80, 80, 80};
+AstroPoint g_astro_space_map_points = {80, 80, 80};
+short g_remark_allegiances[CREW_REMARKS] = {2, 1, 2, 2, 1, 0, 0, 3, 2, 2, 2, 3, 3, 3, 3, 3};
+short g_remarks_neutral_zone[5] = {210, 211, 216, 217, 218};
+short g_remarks_romulan_space[4] = {207, 209, 209, 209};
+short g_remarks_romulan_invasion[4] = {207, 212, 212, 212};
+short g_remarks_nebula[6] = {215, 219, 220, 221, 222, 223};
+short g_remarks_federation[3] = {213, 214};
+long g_story_bodies[5] = {1326, 2577, 3914, 3858, 3906};
+int g_astro_idle_counter;
+int g_astro_idle_enabled;
+int g_astro_rotate_clock;
+byte g_astro_speed_limited;
+AstroScreen g_astro_screen;
+char *g_sector_names;
+char *g_bridge_pending_log_text;
+CoursePlace g_course_place;
+int g_course_pending;
+int g_course_warp;
+byte g_astro_idle_arg;
+void **g_astro_images;
+char g_ending_requested;
+byte g_astro_journey_flag;
+MrgFile *g_astro_mrg;
+Sprite *g_engine_sprite;
+NewwinsWindow *g_astro_course_panel;
+NewwinsWindow *g_astro_display_panel;
+DosSample *g_astro_cursor_sound;
+DosSample *g_astro_button_sound;
+DosSample *g_astro_saved_select_sound;
+DosSample *g_astro_refusal_sound;
+AstroSector *g_sectors;
+char *g_universe_text_buf;
+NewwinsWindow *g_screen_tabs[3];
+NewwinsWindow *g_astro_map_window;
+NewwinsButton *g_astro_warp_impulse_button;
+NewwinsButton *g_astro_speed_button;
+NewwinsButton *g_astro_course_window;
+NewwinsButton *g_astro_engage_button;
+NewwinsButton *g_astro_space_view_button;
+NewwinsButton *g_astro_computer_button;
+NewwinsButton *g_astro_engineering_button;
+char g_course_name[64];
+char g_place_name[64];
+int g_astro_drawn_planet_kind;
+int g_astro_drawn_planet_image;
+DosSample *g_current_voice;
+int g_box_count;
+ushort *g_body_states;
+short *g_sector_body_base;
+int g_ast_stat_script;
+AstroStat *g_ast_stat;
+long g_speed_click;
+AstroPoint g_ship_pos;
+WarpFuelState g_warp_state;

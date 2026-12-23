@@ -128,15 +128,14 @@ extern ComputerDbEntry *g_tricord_reading;  /**< DOS 0x210090 */
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
 extern Sprite *g_tricord_cursor;  /**< DOS 0x210050 */
 
-/** Global object constructed by tricord_static_init (static init). [inf] (DOS 0x159918) */
-extern byte g_tricord_static_obj;  /**< DOS 0x159918 */
 
-/** Table of 6-byte cells (0x48 per row); first word doubles as an init stage. [inf] (DOS 0x159920) */
-extern int g_tricord_beam_constructed;  /**< DOS 0x159920 */
 
 
 /** Field +4 of a tricorder cell (>>16 = Y). [inf] (DOS 0x159924) */
-extern byte g_phaser_muzzle_offsets;  /**< DOS 0x159924 */
+/** Where the phaser of a person ends in each picture of aiming it, from the feet up, and the picture. */
+struct CellOffset { short x, y, frame; };
+#define SHOOTERS 15
+extern CellOffset g_phaser_muzzle_offsets[SHOOTERS][FACINGS];  /**< DOS 0x159924 */
 
 
 /** @brief The A/B switch: readings or the conversation replay log ("No available conversations.")
@@ -547,18 +546,9 @@ int Computer::reading_list()
   return (int)&this->reading_count;
 }
 
-/** @brief Static initializer constructing the tricorder phaser animation state.
- *  @note [asm] DOS VA 0x41ae0, 66 bytes. */
-void tricord_static_init(void)
-{
-  void *tmp_a;
-  void *tmp_b;
-
-  crt_wcpp_2_mod_register(&g_tricord_static_obj);
-  tmp_a = phasanim_beam_ctor(&g_phaser_beam);
-  tmp_b = tmp_a;
-  g_tricord_beam_constructed = 1;
-}
+/** The phaser beam of the away team.  The compiler constructs it before the program starts.
+ *  @note [asm] DOS VA 0x41ae0, 66 bytes (the module's initialiser). */
+PhaserBeam g_phaser_beam;        /**< DOS 0x2101c0 */
 
 /** @brief Window callback: draws the phaser beam.
  *  @note DOS VA 0x41b22, 49 bytes. */
@@ -575,7 +565,6 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,
 
 {
   int id;
-  struct CellOffset { short x, y, frame; };   /* 12 to a person at DOS 0x159924 */
   ScreenPoint point;   /* not used, but the original constructs it */
   int origin_x;
   int origin_y;
@@ -590,9 +579,9 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,
     scale = sprite->get_scale();
     origin_x = sprite->get_sprite_x();
     origin_y = sprite->get_sprite_y();
-    *out_frame = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].frame;
-    dx = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].x;
-    dy = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].y;
+    *out_frame = g_phaser_muzzle_offsets[id][facing].frame;
+    dx = g_phaser_muzzle_offsets[id][facing].x;
+    dy = g_phaser_muzzle_offsets[id][facing].y;
     dx = (scale * dx) >> 8;
     dy = (scale * dy) >> 8;
     origin_x = origin_x + dx;
@@ -619,3 +608,54 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,
   out_point->set_y(origin_y);
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+CellOffset g_phaser_muzzle_offsets[SHOOTERS][FACINGS] = {
+    {{14, 138, 8}, {36, 105, 8}, {36, 105, 8}, {50, 96, 7}, {28, 97, 8}, {28, 97, 8},
+     {-21, 82, 8}, {-40, 94, 7}, {-40, 94, 7}, {-56, 101, 8}, {-15, 104, 8}, {-15, 104, 8}},
+    {{14, 136, 6}, {37, 127, 6}, {37, 127, 6}, {52, 118, 5}, {25, 105, 5}, {25, 105, 5},
+     {-5, 107, 6}, {-43, 97, 6}, {-43, 97, 6}, {-79, 117, 6}, {-62, 115, 6}, {-62, 115, 6}},
+    {{7, 129, 7}, {50, 110, 7}, {50, 110, 7}, {55, 110, 7}, {48, 104, 7}, {48, 104, 7},
+     {-12, 110, 7}, {-48, 100, 7}, {-48, 100, 7}, {-57, 105, 7}, {-40, 106, 7}, {-40, 106, 7}},
+    {{1, 113, 7}, {38, 94, 7}, {38, 94, 7}, {47, 88, 7}, {39, 77, 7}, {39, 77, 7},
+     {1, 75, 6}, {-35, 77, 7}, {-35, 77, 7}, {-41, 91, 7}, {-32, 97, 7}, {-32, 97, 7}},
+    {{2, 154, 6}, {42, 128, 6}, {42, 128, 6}, {61, 120, 6}, {44, 104, 6}, {44, 104, 6},
+     {6, 96, 5}, {-47, 102, 5}, {-47, 102, 5}, {-64, 110, 5}, {-39, 136, 5}, {-39, 136, 5}},
+    {{0, 135, 6}, {37, 107, 6}, {37, 107, 6}, {55, 90, 6}, {40, 97, 5}, {40, 97, 5},
+     {2, 107, 6}, {-38, 101, 6}, {-38, 101, 6}, {-66, 102, 5}, {-42, 109, 5}, {-42, 109, 5}},
+    {{8, 114, 7}, {44, 100, 7}, {44, 100, 7}, {46, 68, 6}, {47, 77, 6}, {47, 77, 7},
+     {-7, 96, 7}, {-52, 68, 6}, {-52, 68, 6}, {-42, 76, 7}, {-30, 81, 7}, {-30, 81, 7}},
+    {{23, 118, 6}, {50, 117, 6}, {50, 117, 6}, {59, 95, 6}, {43, 95, 6}, {43, 95, 6},
+     {-11, 90, 6}, {-48, 102, 6}, {-48, 102, 6}, {-66, 98, 6}, {-46, 114, 6}, {-46, 114, 6}},
+    {{9, 113, 6}, {37, 107, 6}, {37, 107, 6}, {50, 93, 6}, {32, 88, 6}, {32, 88, 6},
+     {-7, 95, 6}, {-43, 89, 6}, {-43, 89, 6}, {-43, 96, 6}, {-29, 106, 6}, {-29, 106, 6}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+    {{11, 122, 7}, {35, 128, 7}, {35, 128, 7}, {50, 117, 7}, {23, 102, 7}, {23, 102, 7},
+     {-5, 107, 7}, {-39, 101, 7}, {-39, 101, 7}, {-64, 114, 7}, {-64, 114, 7}, {11, 122, 7}},
+};
+MrgFile *g_tricord_resource;
+Sprite *g_tricord_cursor;
+NewwinsButton *g_tricord_buttons[TRICORD_BUTTONS];
+NewwinsWindow *g_tricord_numbers[4];
+NewwinsWindow *g_tricord_log_window;
+int g_tricord_active;
+int g_tricord_page_top;
+char **g_tricord_page_item;
+char **g_tricord_topics;
+TricordPicture *g_tricord_picture;
+ComputerDbEntry *g_tricord_reading;
+int g_tricord_entry_count;
+TricordEntry g_tricord_entries[35];
+int g_tricord_page_prev;
+int g_tricord_last_index;
+int g_tricord_scroll;
+int g_tricord_visible_rows;

@@ -1597,3 +1597,42 @@ int weapons_beam_damage(int range, int power)
   d /= BEAM_DAMAGE_SCALE;
   return d;
 }
+
+/* ---- the globals that this module owns ---- */
+float g_star_field_half_x = 960.0f;
+float g_star_field_half_y = 960.0f;
+FloatTriple g_camera_axis_x = {{256.0f}};
+FloatTriple g_camera_axis_z = {{0.0f, 0.0f, 256.0f}};
+FloatTriple g_axis_x = {{256.0f}};
+FloatTriple g_axis_z = {{0.0f, 0.0f, 256.0f}};
+FloatTriple g_phaser_bank_c_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_c_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_b_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_b_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_a_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_a_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_f_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_f_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_d_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_d_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_e_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_e_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_g_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_g_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+FloatTriple g_phaser_bank_h_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
+    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
+FloatTriple g_phaser_bank_h_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+int g_torpedo_gauge_level[2];
+char g_torpedo_gauge_text[8];
+int g_shield_gauge_unit_level[SHIELD_GAUGES];
+int g_shield_gauge_value[SHIELD_GAUGES];
+int g_torpedo_count;
+int g_torpedo_spread;
+TorpedoFlight *g_torpedoes;

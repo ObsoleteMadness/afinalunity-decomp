@@ -147,7 +147,7 @@ extern _SOS_START_SAMPLE g_fvf_sos_sample;      /**< DOS 0x102cf4: the movie's s
 extern byte   g_fvf_data_lock_end;      /**< DOS 0x102d68 */
 extern byte   g_fvf_bss_lock_start;     /**< DOS 0x18973c: first byte of the other variables to lock */
 extern dword  g_fvf_ring_bytes;         /**< DOS 0x189740: size of the PCM ring */
-extern dword  g_fvf_16bit;              /**< DOS 0x189744: nonzero: the card takes 16-bit samples */
+extern "C" dword  g_fvf_16bit;              /**< DOS 0x189744: nonzero: the card takes 16-bit samples */
 extern int g_fvf_use_vbe;            /**< DOS 0x189748: nonzero: the frame goes through the VBE blitter */
 extern dword  g_fvf_bytes_per_frame;    /**< DOS 0x18974c: PCM bytes per video frame (22050 Hz, 15 fps) */
 extern long   g_fvf_codec_result;       /**< DOS 0x189750: display page returned by the codec */
@@ -166,10 +166,10 @@ extern byte   g_fvf_is_open;            /**< DOS 0x18979c */
 extern word   g_fvf_stopped;            /**< DOS 0x18979e: playback stopped or not yet started */
 extern word   g_fvf_use_palette;        /**< DOS 0x1897a0: 8-bit mode: frames may change the palette */
 extern FvfMovie *g_fvf_state;           /**< DOS 0x1897a4: the open movie */
-extern byte  *g_fvf_ring;               /**< DOS 0x1897a8: PCM ring, 0 when the movie is silent */
+extern "C" byte  *g_fvf_ring;               /**< DOS 0x1897a8: PCM ring, 0 when the movie is silent */
 extern dword  g_fvf_ring_read;          /**< DOS 0x1897ac: ring position of the driver, in samples */
-extern dword  g_fvf_ring_write;         /**< DOS 0x1897b0: ring position of fvf_queue_pcm, in samples */
-extern dword  g_fvf_ring_free;          /**< DOS 0x1897b4: free samples in the ring */
+extern "C" dword  g_fvf_ring_write;         /**< DOS 0x1897b0: ring position of fvf_queue_pcm, in samples */
+extern "C" dword  g_fvf_ring_free;          /**< DOS 0x1897b4: free samples in the ring */
 extern _SOS_START_SAMPLE *g_fvf_sample;         /**< DOS 0x1897b8: record given to the driver */
 extern int    g_fvf_driver;             /**< DOS 0x1897bc: sound driver handle */
 extern int    g_fvf_sample_handle;      /**< DOS 0x1897c0: the playing sample */
@@ -180,7 +180,7 @@ extern dword  g_fvf_read_bytes;         /**< DOS 0x1897d0: size of the current d
 extern int    g_fvf_reading;            /**< DOS 0x1897d4: a chunk is partly read */
 extern byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
 
-extern int  g_game_clock;
+extern "C" int  g_game_clock;
 /** Master sound volume, 0..0x7fff (INI VolSound). [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] (DOS 0x189554) */

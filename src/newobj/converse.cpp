@@ -29,6 +29,7 @@
 #include "object_codes.h"
 #include "config.h"
 #include "converse.h"
+#include "hail.h"
 #include "cpputils.h"
 #include "diff.h"
 #include "resmgr.h"
@@ -208,7 +209,6 @@ extern int g_replay_recording;             /**< DOS 0x1683c0 */
 /* ---- the globals block (saveio_globals) ---- */
 extern Point16 g_choice_position;              /**< DOS 0x102f14 */
 extern Point16 g_bubble_position;              /**< DOS 0x102f18 */
-extern byte g_saved_unused_globals[0x20];        /**< DOS 0x211568 */
 extern int g_course_pending;                /**< DOS 0x210350 */
 extern signed char g_departure_movie;      /**< DOS 0x159ebc: how many of the warp movies have been shown */
 extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
@@ -1289,7 +1289,7 @@ int saveio_globals(FILE *file, int mode)
                 fread(&g_bubble_position, sizeof(g_bubble_position), 1, file);
                 break;
             case GLOBAL_UNUSED:
-                fread(g_saved_unused_globals, sizeof(g_saved_unused_globals), 1, file);
+                fread(&g_saved_hail, sizeof(g_saved_hail), 1, file);
                 break;
             case GLOBAL_ASTRO_UPDATED:
                 fread(&g_course_pending, sizeof(g_course_pending), 1, file);
@@ -1311,7 +1311,7 @@ int saveio_globals(FILE *file, int mode)
         fwrite(&g_bubble_position, sizeof(g_bubble_position), 1, file);
         tag = GLOBAL_UNUSED;
         fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(g_saved_unused_globals, sizeof(g_saved_unused_globals), 1, file);
+        fwrite(&g_saved_hail, sizeof(g_saved_hail), 1, file);
         tag = GLOBAL_ASTRO_UPDATED;
         fwrite(&tag, sizeof(tag), 1, file);
         fwrite(&g_course_pending, sizeof(g_course_pending), 1, file);
@@ -1326,3 +1326,26 @@ int saveio_globals(FILE *file, int mode)
     }
     return 0;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_talk_animation = -1;
+int g_idle_animation = -1;
+char *g_last_voices[3] = {"", "", ""};
+int g_replay_recording = 1;
+int g_converse_active;
+Sprite *g_turned_sprite;
+int g_turned_idle;
+int g_replay_capacity;
+int g_replay_used;
+byte *g_replay_record;
+ListNode *g_replay_list;
+int g_state_capacity;
+int g_state_count;
+signed char *g_response_states;
+int g_situation_capacity;
+int g_situation_count;
+ConvSituation *g_situations;
+int g_conversation_capacity;
+int g_conversation_count;
+Conversation *g_conversations;
+SavedHail g_saved_hail;

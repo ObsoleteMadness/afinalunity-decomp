@@ -508,3 +508,36 @@ void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
         }
     } while (n-- != 0);
 }
+
+/* ---- the globals that this module owns ---- */
+int g_zbuf_limit;
+int g_zbuf_size;
+void *g_zbuf;
+void *g_lib3d_work;
+int g_zbuf_external;
+int g_triangles_drawn;
+char g_line_flags[1024];
+FillState g_fill;
+char *g_shade_near2;
+char *g_shade_far2;
+void *g_zbuf_cur;
+char *g_shade_far;
+char *g_shade_near;
+int g_grad_dy;
+int g_tri_cross;
+int g_tri_left;
+PolyVertex *g_tri_bottom;
+PolyVertex *g_tri_middle;
+PolyVertex *g_tri_top;
+int g_dy_mb;
+int g_inv_cross;
+int g_dx_mb;
+int g_dy_tb;
+int g_dx_tb;
+int g_dy_tm;
+int g_dx_tm;
+int g_grad_dx;
+FillState *g_fill_cur;
+char *g_fill_dst;
+int *g_fill_zbuf;
+char *g_fill_lines;

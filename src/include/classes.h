@@ -77,12 +77,7 @@ public:
     void run_when();   /**< DOS 0x7dd74:  */
     void push_return();   /**< DOS 0x7e0de:  */
     void reset_script();   /**< DOS 0x7e149: Empties the tactics stacks and returns to the first page. */
-    void do_flush();   /**< DOS 0x7e28e:  */
-    void do_idle();   /**< DOS 0x7e443:  */
     void do_user_branch(int *branch);   /**< DOS 0x7e500: Runs a branch chosen from the tactics menu; type 0x21 also pushes the return address. */
-    void do_push();   /**< DOS 0x7e5d1:  */
-    void do_return();   /**< DOS 0x7e66a:  */
-    void do_pop();   /**< DOS 0x7e719: Tactics action: goes back to the previous event queue. */
     void do_switch();   /**< DOS 0x7f70c:  */
     void do_button();   /**< DOS 0x7f8a7:  */
     void do_goto();   /**< DOS 0x7facd:  */

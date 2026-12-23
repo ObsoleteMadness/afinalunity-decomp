@@ -108,7 +108,7 @@ extern int g_menu_scroll;  /**< DOS 0x2113d4 */
 extern int g_menu_selected;  /**< DOS 0x1680f0 */
 
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
-extern int g_game_clock;  /**< DOS 0x159554 */
+extern "C" int g_game_clock;  /**< DOS 0x159554 */
 
 
 #define ANIM_DISTANCE_THRESHOLD 3500.0f
@@ -609,7 +609,7 @@ void anim_toggle_self_destruct(PanelTextButton *button)
     audio_cue_stop_speaker(CUE_SELF_DESTRUCT_CANCELLED);
     audio_cue_schedule(CUE_SELF_DESTRUCT_STARTED,SECONDS(2),1);
   }
-  button_press(button);
+  button_press((PanelButton *)button);
   return;
 }
 
@@ -652,7 +652,7 @@ void anim_set_shields(char raise)
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-      panel_button_draw(widget_or_sec);
+      panel_button_draw((PanelButton *)widget_or_sec);
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
@@ -682,7 +682,7 @@ void anim_set_shields(char raise)
   } else {
     widget_or_sec->pressed = 0;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-      panel_button_draw(widget_or_sec);
+      panel_button_draw((PanelButton *)widget_or_sec);
     }
     sound_cue_play(CUE_SOUND_SHIELDS_DOWN, 0);
   }
@@ -713,7 +713,7 @@ void anim_set_weapons(char arm)
   if (arm != '\0') {
     widget->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-      panel_button_draw(widget);
+      panel_button_draw((PanelButton *)widget);
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
@@ -724,7 +724,7 @@ void anim_set_weapons(char arm)
       g_weapons_armed = 0;
       widget->pressed = 0;
       if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-        panel_button_draw(widget);
+        panel_button_draw((PanelButton *)widget);
       }
     } else {
       for (i = 0; i < (int)ship_eng->unit_count; i++) {
@@ -747,7 +747,7 @@ void anim_set_weapons(char arm)
   } else {
     widget->pressed = 0;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
-      panel_button_draw(widget);
+      panel_button_draw((PanelButton *)widget);
     }
   }
 }
@@ -805,7 +805,7 @@ void anim_speed_button(PanelTextButton *button)
   if (!button->pressed) {
     button->time = 0;
     button->pressed = 0;
-    button_press(button);
+    button_press((PanelButton *)button);
   }
   for (idx = FIRST_SPREAD_BUTTON; idx <= LAST_SPREAD_BUTTON; idx++) {
     if (g_space_env->panels[SPACE_PAGE_TORPEDOES].items[idx].widget == button) {

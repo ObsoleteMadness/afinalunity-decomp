@@ -54,9 +54,9 @@ extern int g_replay_recording;  /**< DOS 0x1683c0 */
 #define TALK_FILE "..\\newobj\\talk.cpp"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 /** Buffer for the voice (.vac) file name of the current talk line. [inf] (DOS 0x2115e0) */
 extern char g_vac_filename[];  /**< DOS 0x2115e0 */
 
@@ -473,3 +473,19 @@ void talk_parse_reference(char *str, int *out_conv, int *out_resp)
   *out_conv = atoi(buf1);
   *out_resp = atoi(buf2);
 }
+
+/* ---- the globals that this module owns ---- */
+/** What is said when an action fails: the action (EntryList), the crew member, the tool (0xffffffff: any) and the line. (DOS 0x168484) */
+StockFailEntry g_stock_fail_table[55] = {
+    {2, 0, 0xffffffff, "@95,34,1"}, {5, 0, 0xffffffff, "@95,34,2"}, {0, 0, 0xffffffff, "@95,34,3"}, {0, 0, 2, "@95,34,4"}, {0, 0, 0x80000, "@95,34,5"},
+    {0, 0, 0x100000, "@5,15,23"}, {2, 1, 0xffffffff, "@95,34,1"}, {5, 1, 0xffffffff, "@95,34,2"}, {0, 1, 0xffffffff, "@95,34,3"}, {0, 1, 2, "@95,34,4"},
+    {0, 1, 0x80000, "@95,34,5"}, {0, 1, 0x100000, "@5,15,23"}, {2, 2, 0xffffffff, "@95,34,1"}, {5, 2, 0xffffffff, "@95,34,2"}, {0, 2, 0xffffffff, "@95,34,3"},
+    {0, 2, 2, "@95,34,4"}, {0, 2, 0x80000, "@95,34,5"}, {0, 2, 0x100000, "@5,15,23"}, {2, 3, 0xffffffff, "@95,34,1"}, {5, 3, 0xffffffff, "@95,34,2"},
+    {0, 3, 0xffffffff, "@95,34,3"}, {0, 3, 2, "@95,34,4"}, {0, 3, 0x80000, "@95,34,5"}, {0, 3, 0x100000, "@5,15,23"}, {2, 4, 0xffffffff, "@95,34,1"},
+    {5, 4, 0xffffffff, "@95,34,2"}, {0, 4, 0xffffffff, "@95,34,3"}, {0, 4, 2, "@95,34,4"}, {0, 4, 0x80000, "@95,34,5"}, {0, 4, 0x100000, "@5,15,23"},
+    {2, 5, 0xffffffff, "@95,34,1"}, {5, 5, 0xffffffff, "@95,34,2"}, {0, 5, 0xffffffff, "@95,34,3"}, {0, 5, 2, "@95,34,4"}, {0, 5, 0x80000, "@95,34,5"},
+    {0, 5, 0x100000, "@5,15,23"}, {2, 6, 0xffffffff, "@95,34,1"}, {5, 6, 0xffffffff, "@95,34,2"}, {0, 6, 0xffffffff, "@95,34,3"}, {0, 6, 2, "@95,34,4"},
+    {0, 6, 0x80000, "@95,34,5"}, {0, 6, 0x100000, "@5,15,23"}, {2, 7, 0xffffffff, "@95,34,1"}, {5, 7, 0xffffffff, "@95,34,2"}, {0, 7, 0xffffffff, "@95,34,3"},
+    {0, 7, 2, "@95,34,4"}, {0, 7, 0x80000, "@95,34,5"}, {0, 7, 0x100000, "@5,15,23"}, {2, 8, 0xffffffff, "@95,34,1"}, {5, 8, 0xffffffff, "@95,34,2"},
+    {0, 8, 0xffffffff, "@95,34,3"}, {0, 8, 2, "@95,34,4"}, {0, 8, 0x80000, "@95,34,5"}, {0, 8, 0x100000, "@5,15,23"}, {-1, -1, 0xffffffff, ""}};
+char g_vac_filename[596];

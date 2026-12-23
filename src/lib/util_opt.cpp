@@ -251,3 +251,9 @@ char *util_strdup(char *str)
   return copy;
 }
 
+/* ---- the globals that this module owns ---- */
+DpmiMemoryInfo g_dpmi_memory;
+MemAllocBlock *g_mem_alloc_list;
+int g_mem_current;
+int g_mem_minimum;
+int g_mem_maximum;

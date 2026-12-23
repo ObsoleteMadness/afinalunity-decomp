@@ -1132,7 +1132,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;
                 if (g_space_page == SPACE_PAGE_TORPEDOES) {
-                  panel_button_draw(spread_control);
+                  panel_button_draw((PanelButton *)spread_control);
                 }
                 break;
               }
@@ -1143,7 +1143,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             spread_control = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[yaw_or_spread + FIRST_SPREAD_BUTTON].text_button;
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
-              panel_button_draw(spread_control);
+              panel_button_draw((PanelButton *)spread_control);
               spread_label = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * SPREAD_DEGREES);
@@ -1316,3 +1316,22 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
     }
   }
 }
+
+/* ---- the globals that this module owns ---- */
+ReadinessDisplayUpdate display_status_bands[11] = {(ReadinessDisplayUpdate)ai_power_readiness_0,
+    (ReadinessDisplayUpdate)ai_power_readiness_10, (ReadinessDisplayUpdate)ai_power_readiness_20,
+    (ReadinessDisplayUpdate)ai_power_readiness_30, (ReadinessDisplayUpdate)ai_power_readiness_40,
+    (ReadinessDisplayUpdate)ai_power_readiness_50, (ReadinessDisplayUpdate)ai_power_readiness_60,
+    (ReadinessDisplayUpdate)ai_power_readiness_70, (ReadinessDisplayUpdate)ai_power_readiness_80,
+    (ReadinessDisplayUpdate)ai_power_readiness_90, (ReadinessDisplayUpdate)ai_power_readiness_100};
+int g_ai_reserve_units[8] = {21, 22, 10, 11, 12, 17, 18, 35};
+int g_ai_secondary_units[9] = {13, 14, 24, 26, 27, 28, 30, 31, 35};
+int g_ai_tertiary_units[6] = {8, 9, 16, 20, 19, 35};
+int g_ai_weapon_units[6] = {13, 14, 15, 16, 19, 35};
+int g_ai_sensor_phaser_units[5] = {9, 29, 17, 18, 35};
+int g_ai_auxiliary_units[4] = {20, 8, 24, 35};
+int g_ai_shield_units[12] = {0, 6, 1, 7, 5, 3, 4, 2, 10, 11, 29, 35};
+int g_ai_side_impulse_units[4] = {12, 30, 31, 35};
+int g_ai_computer_warp_units[4] = {24, 27, 28, 35};
+int g_ai_all_units[33] = {0, 6, 1, 7, 2, 4, 5, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30, 31, 35};

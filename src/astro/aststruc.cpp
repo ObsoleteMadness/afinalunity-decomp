@@ -17,10 +17,7 @@
 
 #include "screen_point.h"
 #include "astro_course.h"
-ScreenPoint *screen_point_init(ScreenPoint *point);   /**< DOS 0x42e6c: the constructor ScreenPoint::ScreenPoint(), called by address */
 
-/** The centre of the star map grid on the screen, constructed at start-up; astgrid.cpp uses it. */
-extern ScreenPoint g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 /** @brief Frees the course's name.
  *  @note DOS VA 0x522e0, 60 bytes. */
@@ -56,10 +53,6 @@ int aststruc_first_default_y(void) { return 0; }
 int aststruc_first_default_z(void) { return 0; }
 /** @} */
 
-/** @brief Static initialiser: constructs the global point (both coordinates 0).
- *  @note DOS VA 0x52430, 36 bytes. Called once from the start-up table (data fixup at 0x189486). */
-void aststruc_static_init(void)
-{
-    ScreenPoint *self = screen_point_init(&g_astgrid_screen_center);   /* the original keeps the returned pointer in a local */
-    self;
-}
+/** The centre of the star map's grid on the screen.  The compiler constructs it before the program starts.
+ *  @note DOS VA 0x52430, 36 bytes (the module's initialiser). */
+ScreenPoint g_astgrid_screen_center;

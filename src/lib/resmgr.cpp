@@ -289,3 +289,10 @@ void *MrgFile::entry(short index)
   }
   return (void *)(this->offsets[index] + ((int)this->offsets - 2));
 }
+
+/* ---- the globals that this module owns ---- */
+int g_bg_handle = -1;
+int g_bg_ticks_per_2k = -1;
+char *g_bg_write_ptr;
+int g_bg_remaining;
+int g_bg_loaded;

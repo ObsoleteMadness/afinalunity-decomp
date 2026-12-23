@@ -153,3 +153,8 @@ void stars_update(void)
   }
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+Camera g_camera_saved;
+int g_stars_disabled;
+unsigned *g_stars;

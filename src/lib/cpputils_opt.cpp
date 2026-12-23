@@ -33,12 +33,12 @@
 #include <fcntl.h>
 #define ARRAY_STEP 0x200                 /**< arrays grow by this many bytes at least */
 #define OPEN_RETRY_UNITS 0xc0          /**< clock units before a file that did not open is tried again */
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 
-extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
+extern "C" volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] (DOS 0x1896b4) */
 extern ClipRect g_clip_rect;  /**< DOS 0x1896b4 */
@@ -276,3 +276,10 @@ void cpputils_close_data_file(void)
   zipfd = -1;
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_palette_busy;
+ClipRect g_clip_rect;
+byte g_palette_dirty;
+int zipfd;
+char zipfn[0x40];

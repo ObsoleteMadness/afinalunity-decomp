@@ -790,3 +790,8 @@ void astgrid_draw_centered_text(short center_x,short y,char *label)
   screen_draw_text((short)center_x - (int)label_width / 2,(short)y,label);
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+float g_astgrid_view_matrix[9];
+AstroPoint g_astgrid_origin;
+int g_astgrid_view_distance;

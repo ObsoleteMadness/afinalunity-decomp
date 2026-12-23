@@ -97,7 +97,7 @@ struct ObjectAlert {
     byte _pad09[3];
 };
 
-extern int g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
+extern "C" int g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
 
 extern ListNode *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
@@ -1765,3 +1765,16 @@ short *Sprite::get_last_position()
 {
     return &this->last_x;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_crew_rank[CREW_RANKS] = {0, 1, 2, 6, 5, 4, 3, 7, 8};
+short g_crew_hurt_voice[9] = {1258, 816, -1, 682, 767, 586, 815, 705, 743};
+int g_action_depth;
+ListNode *g_loaded_objects;
+ListNode *g_alerts;
+WorldObj *g_vmstate;
+int g_action_who;
+Object *g_action_object;
+ListNode *g_action_queue;
+ListNode *g_delayed_actions;
+ListNode *g_galaxy_moves;

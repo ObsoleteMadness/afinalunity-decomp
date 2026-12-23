@@ -45,9 +45,9 @@ extern int g_music_volume;  /**< DOS 0x102ac0 */
 
 extern Point16 g_bubble_position;  /**< DOS 0x102f18 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** @brief Display paginated credits text from a resource file while playing a theme audio track.
  *  @note [asm] DOS VA 0x142e8, 824 bytes. */
@@ -216,3 +216,7 @@ uint cpputils_run_ending(uint ending_code)
   }
   return result;
 }
+
+/* ---- the globals that this module owns ---- */
+PaletteRgb g_credits_ramp_colours[8] = {{24, 26, 58}, {21, 22, 50}, {17, 19, 43}, {14, 16, 36}, {11, 12, 28}, {8, 9, 21}, {5, 6, 14},
+    {2, 2, 6}};

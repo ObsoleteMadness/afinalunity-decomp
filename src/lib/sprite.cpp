@@ -66,7 +66,7 @@
 class NewwinsWindow;
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -1385,3 +1385,13 @@ void sprite_debug_stub_c(int value)
   if (value == 0) {
   }
 }
+
+/* ---- the globals that this module owns ---- */
+char g_sprite_path_buf[20];
+int g_sprite_update_busy;
+int g_sprite_update_depth;
+int *g_sprite_lst;
+int g_sprite_name_count;
+char **g_sprite_name_table;
+int g_sprite_update_deferred;
+Sprite *g_sprite_head;

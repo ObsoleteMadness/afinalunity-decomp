@@ -13,8 +13,7 @@
 #include <math.h>
 #include "classes.h"
 #include "draft_compat.h"
-#include "colors.h"       /* not used here: mono_debug_init keeps the original's registers only with these two */
-#include "cues.h"
+#include "astro_codes.h"   /* not used here: mono_debug_init keeps the original's registers only with it */
 #include "mono_needs.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
@@ -211,7 +210,7 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
 void mono_menubar_click(int column);
 MonoWindow *mono_create_window(int x, int y, int width, int height, char *title);
 
-extern int _g_mono_frame_grab_item;
+extern int g_mono_frame_grab_item;
 
 /** @brief Sets up the debug screen when a monochrome adapter is present: a memory pool, the window of mono_print and the menus.
  *  @note [asm] DOS VA 0x2b9e4, 1333 bytes. */
@@ -244,7 +243,7 @@ void mono_debug_init(void)
     mono_menu_add("Update changes",dbgmenu_windows_update_changes,menu);
     mono_menu_add("Refresh data",dbgmenu_windows_refresh_data,menu);
     menu = mono_menu_add("Tools",0,0);
-    _g_mono_frame_grab_item = (int)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
+    g_mono_frame_grab_item = (int)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
     mono_menu_add("-",0,menu);
     mono_menu_add("Memory Dump",dbgmenu_tools_memory_dump,menu);
     mono_menu_add("Memory Sanity Check",dbgmenu_tools_memory_sanity_check,menu);
@@ -2723,3 +2722,58 @@ void dbgmenu_combat_enterprise_stun(void)
   }
   return;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_mono_frame_grab_item;
+MouseState *g_mono_mouse = (struct MouseState *)"";
+char g_mono_attr = 7;
+MonoFrameChars g_double_frame = {-55, -56, -69, -68, -52, -71, -51, -70, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};
+MonoFrameChars g_single_frame = {-38, -64, -65, -39, -61, -76, -60, -77, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};
+int g_type_sizes[12] = {1, 1, 2, 4, 4, 4, 8, 4, 4, 4, 1, 4};   /* by MonoFieldType */
+/** The names of the object flags; the first entry counts the others. */
+MonoFlag mono_object_flags[10] = {{0xa, "Flags"}, {0xa0, "A0? "}, {0x20, "ACTIVE "}, {0x80, "STUN "}, {0x40, "INV "}, {0x10, "LOOK "}, {8, "GET "}, {4, "TALK "}, {2, "USE "}, {1, "WALK "}};
+MonoTemplate g_window_template[3] = {{"LIST_STRUCT", 3, 0, ""}, {"Node", 7, 1, "%p"}, {"List", 7, 1, "%p",
+    (struct MonoFlag *)g_window_template}};
+MonoTemplate g_field_template[67] = {{"WIN_STRUCT", 21, 0, ""}, {"X", 3, 1, "%d"}, {"Y", 3, 1, "%d"}, {"W", 3, 1, "%d"}, {"H", 3, 1,
+    "%d"}, {"sX", 3, 1, "%d"}, {"sY", 3, 1, "%d"}, {"sL", 3, 1, "%d"}, {"offX", 3, 1, "%d"}, {"offY", 3, 1, "%d"}, {"fX", 3, 1, "%d"},
+    {"fY", 3, 1, "%d"}, {"eX", 3, 1, "%d"}, {"eY", 3, 1, "%d"}, {"active", 3, 1, "%d"}, {"buffer", 7, 1, "%p"}, {"shrunk", 1, 1, "%d"},
+    {"changed", 0, 1, "%c"}, {"dialog", 0, 1, "%c"}, {"name", 0, 18, "%c"}, {"list", 7, 1, "%p", (struct MonoFlag *)g_window_template},
+    {"OBJECT_CLASS", 46, 0, ""}, {"ID", 4, 1, "%lx", 0, 1}, {"Scrn", 0, 1, "%d"}, {"Aggressive", 0, 1, "%d"}, {"Defensive", 0, 1, "%d"},
+    {"Garbage", 0, 1, "%d"}, {"Width", 2, 1, "%hd"}, {"Height", 2, 1, "%hd"}, {"World X", 2, 1, "%hd"}, {"World Y", 2, 1, "%hd"},
+    {"World Z", 2, 1, "%hd"}, {"Garbage", 2, 1, "%hd"}, {"Univ X", 2, 1, "%hd"}, {"Univ Y", 2, 1, "%hd"}, {"Univ Z", 2, 1, "%hd"},
+    {"Garbage", 2, 1, "%hd"}, {"BackFront", 2, 1, "%hd"}, {"AnimIndex", 2, 1, "%hd"}, {"Bitmap", 2, 1, "%hd"}, {"Conversation", 2, 1,
+    "%hd"}, {"RegionID", 4, 1, "%ld"}, {"Flags", 10, 1, "%x", mono_object_flags, 1}, {"State", 0, 1, "%d"},
+    {"#USE Cond", 0, 1, "%d"}, {"#GET Cond", 0, 1, "%d"}, {"#LOOK Cond", 0, 1, "%d"}, {"User Control", 1, 1, "%d"}, {"Walkable?", 0, 1,
+    "%d"}, {"# Descripts", 0, 1, "%d"}, {"Name", 0, 20, "%s"}, {"DescPtr", 7, 1, "%p"}, {"Transition", 4, 1, "%ld"}, {"USE ResPtr", 7,
+    1, "%p"}, {"GET ResPtr", 7, 1, "%p"}, {"LOOK ResPtr", 7, 1, "%p"}, {"TIME ResPtr", 7, 1, "%p"}, {"Skills", 2, 1, "%hd"}, {"Timer",
+    2, 1, "%hd"}, {"TalkString", 8, 1, "%s"}, {"Char Loc X", 2, 1, "%hd"}, {"Char Loc Y", 2, 1, "%hd"}, {"Phrase", 4, 1, "%ld"},
+    {"World", 4, 1, "%ld"}, {"TalkStart", 0, 1, "%d"}, {"TalkEnd", 0, 1, "%d"}, {"AnimOnInit?", 2, 1, "%hd"}};
+MonoTemplate g_text_object_struct[45] = {{"OBJECT_STRUCT", 44, 0, ""}, {"Id", 4, 1, "%lx"}, {"Obj_flags", 3, 1, "%d"}, {"Obj_state", 0,
+    1, "%d"}, {"-----", 0, 1, "%d"}, {"Bf", 2, 1, "%hd"}, {"Anim_index", 2, 1, "%hd"}, {"Bmp", 2, 1, "%hd"}, {"World_loc", 3, 3, "%hd"},
+    {"Univ_loc", 3, 3, "%hd"}, {"Loc", 3, 2, "%hd"}, {"Screen", 0, 1, "%d"}, {"Aggressive", 0, 1, "%d"}, {"Defensive", 0, 1, "%d"},
+    {"-----", 0, 1, "%d"}, {"Phrase", 4, 1, "%ld"}, {"World", 4, 1, "%ld"}, {"Conversation", 2, 1, "%hd"}, {"Width", 2, 1, "%hd"},
+    {"Height", 2, 1, "%hd"}, {"-----", 2, 1, "%hd"}, {"Phaser", 7, 1, "%p"}, {"Name", 0, 20, "%s"}, {"Talk_string", 0, 100, "%s"},
+    {"Talk_start", 0, 1, "%d"}, {"Talk_end", 0, 1, "%d"}, {"-----", 2, 1, "%hd"}, {"Region_id", 4, 1, "%ld"}, {"User_controlled", 0, 1,
+    "%d"}, {"Walkable", 0, 1, "%d"}, {"-----", 2, 1, "%hd"}, {"Transition", 4, 1, "%ld"}, {"Skill", 2, 1, "%hd"}, {"Timer", 2, 1,
+    "%hd"}, {"Description", 7, 1, "%p"}, {"Action", 7, 4, "%p"}, {"Sprite", 7, 1, "%p"}, {"Sprite_type", 3, 1, "%d"}, {"Anim_init", 2,
+    1, "%hd"}, {"-----", 2, 1, "%hd"}, {"COOKIE", 4, 1, "%ld"}, {"Obj_type", 3, 1, "%d"}, {"Obj_changed", 3, 1, "%d"}, {"Obj_timer", 4,
+    1, "%ld"}, {"Diff_state", 3, 1, "%p"}};
+char g_field_text[80];
+char g_line_text[80];
+int g_mono_mouse_column;
+int g_mono_mouse_row;
+signed char *g_mono_mouse_cell;
+signed char *g_mono_last_cell;
+signed char g_mono_shown_attr;
+signed char g_mono_cell_attr;
+char g_mono_counter_text[8];
+char *g_mono_counter_cell;
+char *g_mono_status_cell;
+char g_mono_modal_flag;
+MonoScreen *g_mono_screen;
+MonoWindow *g_mono_print_window;
+char *g_mono_stdio_buf;
+ListNode *g_mono_menus;
+int g_mono_menu_in;
+int g_mono_icon_x;
+int g_mono_icon_y;

@@ -40,16 +40,16 @@ enum SoundSetup { MixerBufferBytes = 0x1000, MixerRate = 22050, AmbientSampleId 
 #define PAN_LAST 0xffff
 #define PAN_CENTRED 0x7fff
 #define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
-#define ADPCM_CODEC 7                  /**< SOS's number for its 4-bit ADPCM [inf] */
+#define ADPCM_FIRST_STEP 7             /**< the smallest quantiser step of IMA ADPCM */
 
 /** ADPCM decoder state; also tells the decoder the output format. */
 struct SampleDecoderState {
-    int   reserved;
-    int   rate;
-    short codec;                /**< +0x08 always 7 here */
-    short flags;
+    int   predictor;            /**< the last sample */
+    int   held_byte;            /**< stereo: the byte whose high nibble comes next */
+    short step;                 /**< +0x08 the quantiser step; 7 at the start */
+    short step_index;           /**< +0x0a */
     short sample_bits;          /**< +0x0c 8 or 16 */
-    short padding;
+    short on_low_nibble;        /**< stereo: 1 after the low nibble */
 };
 
 /** A sample known to the mixer; its data buffer usually follows it. */
@@ -98,7 +98,7 @@ struct SoundNode { DosSample *sample; ListNode *prev; ListNode *next; };
 /** A one-off sound of the script VM: id and file name. */
 struct SoundCue { int id; char *name; };
 
-extern int g_game_clock;   /* used by CLOCK_NOW */
+extern "C" int g_game_clock;   /* used by CLOCK_NOW */
 /* ---- settings from STTNG.INI ---- */
 extern int g_sound_port;  /**< DOS 0x102aac: Port= */
 extern int g_sound_irq;  /**< DOS 0x102ab0: IRQ= */
@@ -143,8 +143,8 @@ extern int   g_volume_fade;             /**< DOS 0x20f3dc: 0 none, 1 in, 2 out *
 extern int   g_volume_level;            /**< DOS 0x20f3e0: 0..FadeSteps */
 extern int   g_palette_level;           /**< DOS 0x20f3e4: 0..FadeSteps */
 extern byte  g_faded_palette[0x300];    /**< DOS 0x20f3e8 */
-extern int   g_display_busy;         /**< DOS 0x151358: nonzero while lowlevel.asm draws or writes the palette */
-extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
+extern "C" int   g_display_busy;         /**< DOS 0x151358: nonzero while lowlevel.asm draws or writes the palette */
+extern "C" int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
 
 /* ---- globals ---- */
 class NewwinsWindow;
@@ -306,10 +306,10 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
     }
     resmgr_stream_read(resource, packed, size);
     size *= AdpcmRatio;
-    state[0].flags = 0;
-    state[0].codec = ADPCM_CODEC;
-    state[0].reserved = 0;
-    state[0].padding = 0;
+    state[0].step_index = 0;
+    state[0].step = ADPCM_FIRST_STEP;
+    state[0].predictor = 0;
+    state[0].on_low_nibble = 0;
     state[0].sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
     if (format & FormatMono) {
       adpcm_decode_mono(packed, sample->buffer, size, state);
@@ -687,10 +687,10 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
       return;
     }
     resmgr_stream_read(resource, packed, file_size);
-    sample->decode.flags = 0;
-    sample->decode.codec = ADPCM_CODEC;
-    sample->decode.reserved = 0;
-    sample->decode.padding = 0;
+    sample->decode.step_index = 0;
+    sample->decode.step = ADPCM_FIRST_STEP;
+    sample->decode.predictor = 0;
+    sample->decode.on_low_nibble = 0;
     sample->decode.sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
     if (FormatMono & format) {
       adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
@@ -962,10 +962,10 @@ void sounds_start_stream(DosSample *sample, char state)
     request->lpCallback = sounds_stream_callback;
     request->wSamplePort = 0;
     if (sample->format & FormatAdpcm) {
-        sample->decode.flags = 0;
-        sample->decode.codec = ADPCM_CODEC;
-        sample->decode.reserved = 0;
-        sample->decode.padding = 0;
+        sample->decode.step_index = 0;
+        sample->decode.step = ADPCM_FIRST_STEP;
+        sample->decode.predictor = 0;
+        sample->decode.on_low_nibble = 0;
         sample->decode.sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
         if (!(sample->format & FormatMono))
             sample->decode_copy = sample->decode;
@@ -1351,3 +1351,53 @@ void sounds_play_cue_blocking(int cue)
         }
     }
 }
+
+/* ---- the globals that this module owns ---- */
+int g_pan_enabled = 1;
+int g_next_pan = 0x7fff;
+SoundCue g_sound_cues[SOUND_CUE_SLOTS] = {{500, "futility.rac"}, {501, "playsnth.rac"}, {502, "wtchstep.rac"}, {503, "pad1-in.mac"},
+    {504, "pad2-in.mac"}, {505, "pad3-in.mac"}, {506, "pad4-in.mac"}, {507, "pad5-in.mac"}, {508, "pad6-in.mac"}, {509, "pad7-in.mac"},
+    {510, "pad8-in.mac"}, {511, "pad9-in.mac"}, {512, "pad10-in.mac"}, {513, "pad11-in.mac"}, {514, "pad12-in.mac"}, {515,
+    "pad13-in.mac"}, {516, "pad14-in.mac"}, {517, "pad15-in.mac"}, {518, "pad16-in.mac"}, {519, "pad17-in.mac"}, {520, "pad18-in.mac"},
+    {521, "pad19-in.mac"}, {522, "pad20-in.mac"}, {523, "pad21-in.mac"}, {524, "pad22-in.mac"}, {525, "trns.mac"}, {526, "selblip.mac"},
+    {527, "errblip.mac"}, {528, "serrblip.mac"}, {529, "acid.rac"}, {530, "onrobot.mac"}, {531, "offrobot.mac"}, {532, "fileeraz.mac"},
+    {533, "footstep.mac"}, {534, "hphaser.rac"}, {535, "dethspin.mac"}, {536, "dethcrwl.mac"}, {537, "feff0501.vac"}, {538,
+    "feff0502.vac"}, {539, "feff0503.vac"}, {540, "metlblck.mac"}, {541, "feff101f.vac"}, {542, "probeesc.mac"}, {543, "lifefail.mac"},
+    {544, "liferest.mac"}, {545, "corejett.mac"}, {546, "buttbeep.mac"}, {547, "tooluse.mac"}, {548, "klaxon.mac"}, {549,
+    "hypospra.mac"}, {550, "c_phaser.mac"}, {551, "extract.mac"}, {552, "rodprog.mac"}, {553, "redalert.mac"}, {554, "buttn.mac"}, {555,
+    "buttn2.mac"}, {556, "beep11.mac"}, {557, "beep14.mac"}, {558, "tactical.mac"}, {559, "level21.mac"}};
+int g_display_busy;
+int g_palette_fade;
+int g_sound_driver_id;
+char g_sound_enabled;
+char g_ambient_enabled;
+char g_voices_on;
+char g_cd_path[144];
+int g_mixer_busy;
+ListNode *g_playing_samples;
+char g_ambient_name[11];
+signed char g_ambient_loops;
+int g_ambient_loop_offset;
+int g_ambient_volume;
+DosSample *g_ambient_sample;
+DosSample *g_sprite_samples[2];
+byte g_timer_lock_start;
+byte g_sound_driver_up;
+byte g_timer_lock_end;
+byte g_streamer_lock_start;
+_SOS_CAPABILITIES g_sound_caps;
+int g_sound_driver;
+char g_slot_buffers[4][2][0x10000];
+int g_slot_handles[4];
+signed char g_free_slots[4];
+int g_free_slot_count;
+FarFunction g_driver_fill;
+int g_movie_sound_driver;
+_SOS_START_SAMPLE g_slot_requests[4][2];
+char g_silence[0x100];
+byte g_streamer_lock_end;
+int g_volume_fade;
+int g_volume_level;
+int g_palette_level;
+byte g_faded_palette[0x300];
+PaletteRgb g_palette[256];

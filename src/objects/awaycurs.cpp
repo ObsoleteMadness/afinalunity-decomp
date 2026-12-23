@@ -41,7 +41,7 @@
 #define TOO_NEAR 300                     /**< and the size from which a corner's value is not believed */
 #define ADVICE_SPEAKERS 10              /**< entries of g_advice_speakers */
 #define NO_PATH_LENGTH 999999999        /**< longer than any path */
-extern void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
+extern "C" void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
 /** The names that a line of advice may start with. [data] */
 struct AdviceSpeaker { char *name; int id; };
 extern AdviceSpeaker g_advice_speakers[ADVICE_SPEAKERS];  /**< DOS 0x159838 */
@@ -67,22 +67,22 @@ struct CursorImage {
 extern int g_window_item_busy;  /**< DOS 0x20feac */
 
 /** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] (DOS 0x1583e8) */
-extern byte g_cursor_default_image;  /**< DOS 0x1583e8 */
+extern unsigned short g_cursor_default_image[256];  /**< DOS 0x1583e8 */
 
 /** Argument passed to unlock_data_region when changing the hardware cursor. [inf] (DOS 0x20fea4) */
 extern int g_cursor_dpmi_arg;  /**< DOS 0x20fea4 */
 
 /** Width of the pointer image. [asm] cursor_draw multiplies rows by it (DOS 0x1583a8) */
-extern int g_cursor_width;  /**< DOS 0x1583a8 */
+extern "C" int g_cursor_width;  /**< DOS 0x1583a8 */
 
 /** Height of the pointer image. [asm] (DOS 0x1583ac) */
-extern int g_cursor_height;  /**< DOS 0x1583ac */
+extern "C" int g_cursor_height;  /**< DOS 0x1583ac */
 
 /** Hotspot column: cursor_draw subtracts it from the pointer position. [asm] (DOS 0x1583b0) */
-extern int g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
+extern "C" int g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
 
 /** Hotspot row. [asm] (DOS 0x1583b4) */
-extern int g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
+extern "C" int g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
 
 /** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] (DOS 0x20fe9c) */
 extern void *g_cursor_bitmaps;  /**< DOS 0x20fe9c */
@@ -368,7 +368,7 @@ void awaycurs_set_cursor(CursorImage *record)
 
 {
   mouse_hide();
-  if (g_cursor_shape != &g_cursor_default_image) {
+  if (g_cursor_shape != g_cursor_default_image) {
     unlock_data_region(g_cursor_shape,g_cursor_dpmi_arg);
   }
   g_cursor_width = record->w;
@@ -377,7 +377,7 @@ void awaycurs_set_cursor(CursorImage *record)
   g_cursor_hotspot_y = record->hot_y;
   g_cursor_shape = record->pixels;
   g_cursor_dpmi_arg = g_cursor_width * g_cursor_height * 2;
-  if (g_cursor_shape != &g_cursor_default_image) {
+  if (g_cursor_shape != g_cursor_default_image) {
     lock_data_region(g_cursor_shape,g_cursor_dpmi_arg);
   }
   mouse_show();
@@ -1430,3 +1430,57 @@ int awaycurs_depth_scale_at(signed char kind,int x,int y,dword *region_id,int *s
   return 0;
 }
 
+/* ---- the globals that this module owns ---- */
+int g_cursor_width = 16;
+int g_cursor_height = 16;
+int g_cursor_hotspot_x;
+int g_cursor_hotspot_y;
+/** The arrow pointer, 16 x 16: each word is an "and" byte for the screen and an "or" byte with the colour. (DOS 0x1583e8) */
+unsigned short g_cursor_default_image[256] = {
+    0x8f00, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8f00, 0x8f00, 0x8f00, 0x8f00, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8000, 0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8000, 0x8f00, 0x00ff, 0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x8f00, 0x8f00, 0x00ff, 0x00ff, 0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x8f00, 0x8000, 0x8000, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+    0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x8f00, 0x8f00, 0x8f00, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff, 0x00ff,
+};
+void *g_cursor_shape = g_cursor_default_image;
+int g_game_clock;
+AdviceSpeaker g_advice_speakers[ADVICE_SPEAKERS] = {{"ANYONE", 15}, {"PICARD"}, {"RIKER", 1}, {"DATA", 2}, {"TROI", 3}, {"WORF", 4},
+    {"CRUSHER", 5}, {"LAFORGE", 6}, {"CARLSTROM", 7}, {"BUTLER", 8}};
+CursorImage g_cursor_images[12] = {{37, 23, 18, 11}, {37, 23, 18, 11}, {37, 23, 33, 11}, {37, 23, 33, 11}, {37, 23, 4, 4}, {37, 23, 4,
+    4}, {37, 23, 33, 22}, {37, 23, 33, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}};
+int g_away_cursor_mode;
+int g_chatter_interval_sec;
+int g_next_chatter_tick;
+CursorImage g_cursor_idle_anim;
+int g_cursor_idle_frame;
+CursorImage g_cursor_idle_images[15];
+void *g_cursor_bitmaps;
+int g_cursor_current_slot;
+int g_cursor_dpmi_arg;
+byte g_cursor_hidden;
+int g_window_item_busy;
+CursorImage g_cursor_arrow;
+CursorImage g_cursor_cur;
+CursorImage g_cursor_saved;
+int g_cursor_depth;
+CursorImage g_cursor_stack[20];
+int g_cursor_stack_state[20];
+int g_walk_whole_length;
+int g_walk_whole_count;
+int g_walk_closest_length;
+int g_walk_closest_count;
+SpriteWaypoint *g_walk_whole_path;
+SpriteWaypoint *g_walk_work_path;
+SpriteWaypoint *g_walk_closest_path;

@@ -52,9 +52,9 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 
 extern Point16 g_bubble_position;  /**< DOS 0x102f18 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** @brief Run an interactive or scripted bridge viewscreen communication session.
  *  @note [asm] DOS VA 0x63278, 630 bytes. */

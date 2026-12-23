@@ -337,3 +337,35 @@ bool audio_speaker_is_busy(int speaker_id)
   }
   return 0;
 }
+
+/* ---- the globals that this module owns ---- */
+int g_last_unit_audio_slot = -1;
+AudioChannel g_unit_audio_slots[3] = {{0, -1, 0, -1}, {0, -1, 0, -1}, {0, -1, 0, -1}};
+int g_unit_speaker_volumes[11] = {0x5fff, 8192, 0xf000, 0xa000, 0x9fff, 0x9fff, 0x3fff, 0x9fff, 0x7fff, 0x3000, 0xa000};
+AudioCueDef g_unit_cues[0x84] = {{7, "cm_286.VAC"}, {7, "cm_282.VAC"}, {7, "cm_283.VAC"}, {7, "cm_284.VAC"}, {1, "FE0102D5.VAC"}, {0,
+    "FE000294.VAC"}, {0, "FE00029D.VAC"}, {4, "FE04043F.VAC"}, {4, "FE040235.VAC"}, {6, "FE0602C7.VAC"}, {0, "FE00028C.VAC"}, {7,
+    "FE090094.VAC"}, {7, "FE090055.VAC"}, {7, "FE090057.VAC"}, {0, "FE00027E.VAC"}, {0, "FE00027D.VAC"}, {4, "FE040256.VAC"}, {4,
+    "FE04025B.VAC"}, {4, "FE04025A.VAC", 0, 0, 5820}, {6, "FE0602D1.VAC", 0, 0, 5820}, {7}, {4, "FE04029A.VAC"}, {4, "FE04024F.VAC"},
+    {4, "FE040276.VAC"}, {4, "FE040261.VAC"}, {4, "FE040263.VAC"}, {4, "FE04027A.VAC", 0, 0, 0x4434}, {4, "FE040250.VAC"}, {4,
+    "FE040241.VAC", 0, 0, 2910}, {6, "FE0602CB.VAC"}, {0, "FE000281.VAC"}, {4, "FE04024B.VAC", 0, 0, 5820}, {4, "FE040243.VAC"}, {4,
+    "FE040258.VAC"}, {4, "FE040248.VAC", 0, 0, 5820}, {4, "FE040244.VAC"}, {4, "FE040245.VAC"}, {4, "FE04044A.VAC", 0, 0, 0x4434}, {4,
+    "FE04024E.VAC"}, {4, "FE040259.VAC"}, {4, "FE04024F.VAC"}, {6, "FE0602D9.VAC"}, {6, "FE060204.VAC"}, {6, "FE060200.VAC"}, {6,
+    "FE060205.VAC"}, {6, "FE060212.VAC"}, {4, "FE04022A.VAC", 0, 0, 5820}, {4, "FE040227.VAC"}, {4, "FE040222.VAC"}, {6, "FE0603CE.VAC",
+    0, 0, 5820}, {6, "FE0602DB.VAC"}, {6, "FE0602BA.VAC"}, {6, "FE0602C4.VAC"}, {6, "FE0602C3.VAC"}, {4, "FE040278.VAC"}, {4,
+    "FE040279.VAC"}, {4, "FE04026D.VAC"}, {4, "FE040268.VAC"}, {4, "FE04026A.VAC"}, {4, "FE04026B.VAC"}, {4, "FE04026C.VAC"}, {4,
+    "FE040269.VAC"}, {2, "FE0203BE.VAC"}, {2, "FE0203BF.VAC"}, {7, "cm_272.vac"}, {7, "cm_271.vac"}, {7, "cm_273.vac"}, {7,
+    "cm_275.vac"}, {7, "cm_274.vac"}, {7, "cm_270.vac"}, {7, "cm_269.vac"}, {7, "FE090093.VAC"}, {7, "FE09001B.VAC"}, {7,
+    "FE09001A.VAC"}, {7, "FE09001C.VAC"}, {7, "FE090023.VAC"}, {7, "FE090021.VAC"}, {7, "FE090022.VAC"}, {7, "FE090026.VAC"}, {4,
+    "FE040273.VAC"}, {4, "FE04026E.VAC"}, {4, "FE040270.VAC"}, {4, "FE040272.VAC"}, {4}, {4, "FE04026F.VAC"}, {7, "FE09002F.VAC"}, {7,
+    "FE090048.VAC"}, {7, "FE090033.VAC"}, {7, "FE090032.VAC"}, {7, "FE090042.VAC"}, {4, "FE04019C.VAC"}, {4, "FE0402A8.VAC"}, {7,
+    "cm_183.VAC", 0, 0, 5820}, {7, "cm_184.VAC", 0, 0, 5820}, {7, "cm_185.VAC", 0, 0, 5820}, {7, "cm_186.VAC", 0, 0, 5820}, {8,
+    "shields.MAC"}, {8, "shieldd.MAC"}, {8, "redalert.MAC"}, {7, "cm_246.VAC", 0, 0, 2910}, {7, "cm_247.VAC", 0, 0, 2910}, {7,
+    "cm_248.VAC", 0, 0, 2910}, {7, "cm_249.VAC", 0, 0, 2910}, {7, "cm_254.VAC", 0, 0, 2910}, {7, "cm_255.VAC", 0, 0, 2910}, {7,
+    "cm_256.VAC", 0, 0, 2910}, {7, "cm_258.VAC", 0, 0, 2910}, {8, "breach.MAC"}, {9, "0_EXPLO.MAC"}, {10, "1_EXPLO.MAC"}, {8,
+    "2_EXPLO.MAC"}, {8, "3_EXPLO.MAC"}, {8, "4_EXPLO.MAC"}, {0, "FE0001E6.VAC"}, {4, "FE040288.VAC", 0, 0, 0x2aabc}, {4, "FE040289.VAC",
+    0, 0, 0x2aabc}, {4, "FE04028A.VAC", 0, 0, 0x2aabc}, {4, "FE04028B.VAC", 0, 0, 0x2aabc}, {4, "FE04028C.VAC", 0, 0, 0x2aabc}, {2,
+    "FE0202c1.VAC"}, {4, "FE04029f.VAC"}, {4, "FE040448.VAC"}, {4, "FE040279.VAC"}, {4, "FE040266.VAC"}, {6, "FE0602DD.VAC"}, {6,
+    "FE0602DF.VAC"}, {4, "FE040265.VAC", 0, 0, 0x4434}, {4, "FE040267.VAC"}, {4, "FE040276.VAC"}, {7, "WARNINGC.MAC"}, {6,
+    "FE0602C0.VAC"}, {7, 0, 0, -1, -1}};
+ListNode *g_delayed_cues;
+int g_queued_cue_count;

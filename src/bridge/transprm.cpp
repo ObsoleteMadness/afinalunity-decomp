@@ -57,8 +57,8 @@ extern int g_transporter_crew_sel;
 extern MrgFile *g_transp_mrg;
 extern ListNode *g_transporter_crew_list;
 extern ListNode *g_transporter_crew_away;
-extern int g_screen_width;
-extern int g_screen_height;
+extern "C" int g_screen_width;
+extern "C" int g_screen_height;
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -1384,9 +1384,9 @@ extern ListNode *g_transporter_crew_away;  /**< DOS 0x210aac: crew selected for 
 /** active list panel (0x10b = crew, 0x32 = equipment). (DOS 0x161318) */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340: framebuffer width */
+extern "C" int g_screen_width;  /**< DOS 0x105340: framebuffer width */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344: framebuffer height */
+extern "C" int g_screen_height;  /**< DOS 0x105344: framebuffer height */
 
 /** @brief Transporter room main mode handler: allocates the full-screen window and opens transp.mrg,
  *  resets transporter pad/UI state, updates the tricorder's availability, runs the transporter UI
@@ -1830,3 +1830,90 @@ int Sprite::get_frame()
 {
   return this->frame;
 }
+
+/* ---- the globals that this module owns ---- */
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_0[] = {-1};
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_1[] = {28676, 327956, 327958, 131340, 131346, 131370, 132100, 132101, 133659, 133658, 135690, -1};
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_2[] = {28672, 28676, 197900, 197652, 197656, 197657, 197655, 196864, 198167, 198162, 198168, 198414, 198415, 198417, 198425, 198662, 198663, 198664, 198665, 197670, 197671, 197672, -1};
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_3[] = {28672, 28676, 263937, 263940, 263941, 263944, 263945, 263946, -1};
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_4[] = {331014, 331015, 331016, 331017, 331018, 331019, 331020, 331021, 328971, 329229, 329230, 329231, 328778, 328779, 328780, 328781, 329999, 327956, 327958, -1};
+/** What a landing party takes along: object ids, ended by -1. */
+static int mission_equipment_5[] = {327956, 327958, -1};
+TransporterPad g_transp_pads[4] = {{225, 85, 250, 231, 240, -1, -1}, {378, 85, 404, 231, 240, -1, -1}, {276, 87, 300, 229, 236, -1, -1},
+    {327, 87, 348, 229, 236, -1, -1}};
+SpriteWaypoint g_pad_enter_path[6] = {{38, 289, 0, 0, 0, 256}, {290, 277, 3, 0, 0, 256}, {326, 248, 3, 0, 0, 256}, {326, 243, 0, 0, 0,
+    256}, {0, 0, 0, 0, 0, 244}, {0, 0, 0, 0, 0, 244}};
+SpriteWaypoint g_pad_exit_path[4] = {{0}, {326, 248, 9, 0, 0, 244}, {290, 277, 9, 0, 0, 256}, {38, 289, 9, 0, 0, 256}};
+MissionParty g_mission_parties[8] = {{{-1}, (int *)mission_equipment_0}, {{0, 2, 6, 7, -1}, (int *)mission_equipment_1}, {{2, 4, 3, 5,
+    -1}, (int *)mission_equipment_2}, {{1, 4, 5, 6, -1}, (int *)mission_equipment_3}, {{1, 2, 3, 6, -1}, (int *)mission_equipment_4},
+    {{0, 2, 4, 8, -1}, (int *)mission_equipment_0}, {{0, 2, 6, 3, -1}, (int *)mission_equipment_5}, {{0, 2, 4, 3, -1},
+    (int *)mission_equipment_4}};
+int g_transporter_crew_voice_ids[9] = {180, 181, 182, 183, 184, 185, 186, 188, 187};
+int g_transporter_row_y[6] = {300, 323, 346, 369, 392, 415};
+int g_transporter_item_x[5] = {71, 125, 179, 233, 286};
+int g_transporter_hit_left[1] = {357};
+int g_transporter_hit_right[4] = {411, 465, 519, 572};
+MapMarkPlace g_transporter_slot_pos_table[9] = {{418, 415}, {418, 415}, {213, 339}, {272, 343}, {104, 356}, {302, 373}, {213, 339},
+    {177, 326}, {302, 373}};
+TranspSoundEntry g_transp_sounds[1] = {{"scann.mac", 1}};
+DosSample *g_transporter_slider_sound;
+int g_transporter_anim_state = 3;
+int g_transp_list_mode = 267;
+int g_transporter_picked_row = -1;
+int g_transporter_enabled = 1;
+char *g_text_picard_spt[9] = {"Picard.spt", "Riker.spt", "Data.spt", "Troi.spt", "Worf.spt", "Crusher.spt", "Laforge.spt",
+    "fedmale.spt", "fedfmale.spt"};
+PopupMenuRow g_transporter_door_menu[3] = {{"Bridge"}, {"Engineering", 9}, {"Holodeck", 10}};
+DragStart g_transporter_selected_id;
+byte g_transporter_name_buf[64];
+MrgFile *g_transp_mrg;
+Sprite *g_transporter_map_sprite;
+Sprite *g_transporter_dst_sprite;
+Sprite *g_transporter_room_door;
+Sprite *g_transporter_sprite;
+Sprite *g_transporter_src_sprite;
+Sprite *g_transporter_blip_sprite;
+Sprite *g_transporter_preview_sprite;
+int g_transporter_selection_valid;
+NewwinsWindow *g_transporter_map_left_button;
+NewwinsWindow *g_transporter_map_right_button;
+NewwinsWindow *g_transporter_panel;
+NewwinsWindow *g_transporter_pad_window;
+NewwinsButton *g_transporter_selection_up_button;
+NewwinsButton *g_transporter_selection_down_button;
+NewwinsButton *g_transporter_destinations_up_button;
+NewwinsButton *g_transporter_destinations_down_button;
+int g_transporter_src_pos;
+int g_transporter_src_target;
+int g_transporter_dst_pos;
+int g_transporter_dst_target;
+int g_transporter_src_marker_arrived;
+int g_transporter_dst_marker_arrived;
+int g_transporter_click_handled;
+ListNode *g_transporter_crew_list;
+int g_transporter_crew_scroll;
+int g_transporter_crew_sel;
+int g_transporter_crew_count;
+ListNode *g_transporter_src_list;
+int g_transporter_src_count;
+int g_transporter_src_scroll;
+int g_transporter_src_sel;
+int g_transporter_dst_scroll;
+int g_transporter_dst_count;
+ListNode *g_transporter_dst_list;
+ListNode *g_transporter_crew_away;
+char g_transporter_click_pending;
+short g_transporter_click_x;
+short g_transporter_click_y;
+int g_transporter_medkit_taken;
+int g_transporter_medtricorder_taken;
+int g_transporter_equipment_click_time;
+int g_transporter_crew_click_time;
+int g_transporter_pad_click_time;
+int g_transporter_destination_click_time;
+int g_transporter_anim_deadline;

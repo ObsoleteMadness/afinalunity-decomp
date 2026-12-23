@@ -57,7 +57,7 @@
 #define KEY_MESSAGE 0x57, 0x15a, 0xff, 0x163   /**< the message line */
 #define DETAIL_STATUS 0x19a, 0x119, 0x21a, 0x137   /**< the detail level */
 #define PREVIEW 0x18f, 0x80, 0x223, 0x10d   /**< the ship that shows the detail level */
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_help_key_names[];  /**< DOS 0x16821c */
 extern char *g_text_pitch_down[];  /**< DOS 0x168344 */
 
@@ -199,26 +199,26 @@ extern int g_help_deadline;  /**< DOS 0x2113e4 */
 extern int g_help_deadlines[];  /**< DOS 0x2113e8 */
 
 /** Help flight-preview viewport enabled flag. [inf] (DOS 0x2114b8) */
-extern int g_screen_bpp;  /**< DOS 0x2114b8 */
+extern "C" int g_screen_bpp;  /**< DOS 0x2114b8 */
 
 /** Help viewport left. [inf] (DOS 0x2114bc) */
-extern int g_colour_mode;  /**< DOS 0x2114bc */
+extern "C" int g_colour_mode;  /**< DOS 0x2114bc */
 
 /** Help viewport width (0x280 = 640). [inf] (DOS 0x2114c0) */
-extern int g_screen_pitch;  /**< DOS 0x2114c0 */
+extern "C" int g_screen_pitch;  /**< DOS 0x2114c0 */
 
 /** Help viewport icon width (g_space_view.width). [inf] (DOS 0x2114c4) */
-extern int g_canvas_width;  /**< DOS 0x2114c4 */
+extern "C" int g_canvas_width;  /**< DOS 0x2114c4 */
 
 /** Help viewport icon height (g_space_view.height). [inf] (DOS 0x2114c8) */
-extern int g_canvas_height;  /**< DOS 0x2114c8 */
+extern "C" int g_canvas_height;  /**< DOS 0x2114c8 */
 
 /** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
-extern double g_screen_aspect;  /**< DOS 0x2114b0 */
+extern "C" double g_screen_aspect;  /**< DOS 0x2114b0 */
 
 
 /** Framebuffer address of the help viewport. [inf] (DOS 0x2114ac) */
-extern char *g_screen_pixels;  /**< DOS 0x2114ac */
+extern "C" char *g_screen_pixels;  /**< DOS 0x2114ac */
 
 extern "C" {
 struct Object3D;
@@ -1132,3 +1132,40 @@ void help_setup_viewport(void)
     help_fatal_exit();
   }
 }
+
+/* ---- the globals that this module owns ---- */
+int g_help_bindings_default[74] = {0x4800, 0x5000, 19200, 0x4d00, 0x4700, 0x4900, 0x4e00, 0x4a00, 7168, 0x3500, 0x3700, 0x5200, 0x5300,
+    3840, 0x4f00, 0x5100, 0x5300, 0x3900, 512, 768, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 0x3b00, 0x3c00, 0x3d00, 0x3e00,
+    0x3f00, 0x4000, 0x4100, 0x4200, 0x4300, 0x4400, 7680, 0x3000, 0x2e00, 8192, 4608, 8448, 8704, 8960, 5888, 9216, 9472, 9728, 12800,
+    0x3100, 6144, 6400, 4096, 4864, 7936, 5120, 5632, 0x2f00, 4352, 0x2d00, 5376, 0x2c00, 0x3300, 0x3400, 9984, 0x2800, 6656, 6912,
+    0x2b00, 3072, 3328, 256};
+char *g_help_key_names[74] = {"Up", "Down", "Left", "Right", "Home", "PgUp", "Plus", "Minus", "Enter", "Slash", "Star", "Ins", "Del",
+    "Tab", "End", "PgDn", "Period", "Space", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "F1", "F2", "F3", "F4", "F5", "F6", "F7",
+    "F8", "F9", "F10", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V",
+    "W", "X", "Y", "Z", "<", ">", ";", "'", "[", "]", "\\", "_", "=", "ESC"};
+char *g_text_pitch_down[16] = {"Pitch Down", "Pitch Up", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right", "Accel", "Decel", "Stop",
+    "Phaser", "Torpedo", "View", "Camera", "Target", "Zoom in", "Zoom out"};
+int g_help_gouraud_on = 1;
+int g_help_detail_level = 1;
+SpaceView g_space_view = {319, 23, 639, 243, 320, 220, 0x3abf};
+int g_binding_slot_pending;
+int g_help_deadline;
+int g_help_deadlines[6];
+char g_cheat_ship_letter;
+int g_help_bindings[16];
+int g_help_bindings_backup[16];
+int g_help_saved_menu_enabled;
+int g_help_view_scale;
+int g_help_saved_render_flags;
+int g_help_ship_value;
+int g_help_ship_index;
+DosSample *g_warning_sample[1];
+DosSample *g_help_saved_button_sound;
+DosSample *g_help_saved_click_sound;
+char *g_screen_pixels;
+double g_screen_aspect;
+int g_screen_bpp;
+int g_colour_mode;
+int g_screen_pitch;
+int g_canvas_width;
+int g_canvas_height;

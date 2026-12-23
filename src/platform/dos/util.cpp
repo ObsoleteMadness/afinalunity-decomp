@@ -23,9 +23,9 @@
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
-extern int g_mouse_x;  /**< DOS 0x158384 */
+extern "C" int g_mouse_x;  /**< DOS 0x158384 */
 /** Mouse pointer Y. [asm] (DOS 0x158388) */
-extern int g_mouse_y;  /**< DOS 0x158388 */
+extern "C" int g_mouse_y;  /**< DOS 0x158388 */
 /** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
 extern int g_mono_menu_in;  /**< DOS 0x20fc6c */
 /** Pointer to a key override table/byte. [inf] (DOS 0x20fb6c) */

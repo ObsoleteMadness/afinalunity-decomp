@@ -7,7 +7,7 @@
 #include "keys.h"
 #include "platform.h"
 #include "types.h"
-#include <ctype.h>
+#include "char_class.h"
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
@@ -111,12 +111,6 @@ extern signed char g_lights_bottom[BOTTOM_LIGHTS];  /**< DOS 0x1894f8 */
 extern int g_lights_running;  /**< DOS 0x102a5c */
 /** Clock time of the next step of the lights (DOS 0x1894e8). */
 extern int g_lights_next_tick;  /**< DOS 0x1894e8 */
-/** The C library's classes of a character. */
-struct CharClass {
-  unsigned char other_classes : 3;
-  unsigned char printable : 1;
-};
-extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
@@ -800,7 +794,7 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
       return 0;
     }
     else if (strlen(g_save_names[g_admin_slot]) < SAVE_NAME_BYTES - 1 && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
-      if (g_ctype_table[(unsigned char)(typed[0] + 1)].printable) {
+      if (IS_PRINTABLE(typed[0])) {
         switch (typed[0]) {
           case '[':
           case '`':
@@ -938,3 +932,34 @@ int sound_get_volume(void)
 {
   return g_sound_volume;
 }
+
+/* ---- the globals that this module owns ---- */
+#include "astro.h"
+#include "computer.h"
+#include "converse.h"
+#include "movie.h"
+#include "regions.h"
+#include "sensor.h"
+#include "space.h"
+int g_lights_running = 1;
+SaveSection g_save_sections[9] = {{0x544e47, saveio_compstat}, {0x544e47, saveio_aststat}, {0x544e47, saveio_videos}, {0x544e47,
+    saveio_screen_regions}, {0x544e47, saveio_conversations}, {0x544e47, saveio_travel_history}, {0x544e47, (int (*)(FILE *, int))saveio_objects}, {0x544e4f,
+    saveio_enterprise}, {0x544e4f, saveio_globals}};
+char g_speech_text_enabled = 1;
+int g_music_volume = 0x7fff;
+int g_sound_volume = 0x7fff;
+int g_lights_next_tick;
+signed char g_lights_top[TOP_LIGHTS];
+signed char g_lights_bottom[BOTTOM_LIGHTS];
+int g_savegame_index;
+int g_admin_slot;
+char *g_admin_title;
+char g_admin_mode;
+char g_options_changed;
+Sprite *g_admin_sprite;
+NewwinsButton *g_admin_buttons[3];
+MrgFile *g_admin_images;
+NewwinsWindow *g_admin_panel;
+NewwinsWindow *g_admin_lights;
+int g_difficulty;
+char g_install_path[144];

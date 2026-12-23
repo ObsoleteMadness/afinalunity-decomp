@@ -7,7 +7,7 @@
 
 extern "C" {
 int crt_abs(int value);
-int crt_access(const char *path, const char *mode);
+int crt_strcmpi(const char *a, const char *b);
 double crt_atof(const char *text);
 int crt_atoi(const char *text);
 int crt_close(int handle);

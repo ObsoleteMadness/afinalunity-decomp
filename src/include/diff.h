@@ -77,7 +77,7 @@ void diff_record_startup(ScreenStartup *startup);
 void diff_apply_startup(ScreenStartup *startup);
 
 #if !defined(PLATFORM_MAC)
-extern int g_game_clock;
+extern "C" int g_game_clock;
 #define diff_game_clock() g_game_clock
 #else
 dword diff_game_clock();

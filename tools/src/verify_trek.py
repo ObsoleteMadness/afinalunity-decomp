@@ -147,6 +147,8 @@ def comdat_destructors(obj):
             if m: last = f"{m[1].decode()}::~{m[1].decode()}"; out[last] = b[j:]
     return out
 
+FN_INIT = "fn_init"      # constructs the global objects of a module before the program starts; MERGED.tsv calls it <module>_static_init
+
 def disasm_funcs(obj):
     result = subprocess.run([str(W / "binnt/wdisasm.exe"), str(obj)], capture_output=True, text=True)
     funcs = []
@@ -212,6 +214,7 @@ def verify_module(f, names, obj, le, fixes, sizes, args, compiled=None):
         text, mask = omf_text(obj)
         plain = {n.strip("_"): n for n in names}      # C symbols carry an underscore after (stack call) or before (cdecl) the name
         fl = omf_publics(obj) if f.endswith(".asm") else [(o, plain.get(n.strip("_"), n.strip("_"))) for o, n in omf_publics(obj)] if f.endswith(".c") else disasm_funcs(obj)
+        fl = [(o, next((n for n in names if n.endswith("_static_init")), n) if n == FN_INIT else n) for o, n in fl]
         for nm, code in (comdat_destructors(obj) if f.endswith(".cpp") else {}).items():
             if nm in names and nm not in {n for _, n in fl}: fl.append((len(text), nm)); text += code
     except (OSError, RuntimeError, struct.error, IndexError) as error:
@@ -431,7 +434,7 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="verify_", dir=build) as tmp:
         # compile in parallel (at most half the cores, 8 at a time); the comparison below stays serial and in module order
-        objs = {f: pathlib.Path(tmp) / f"module{i}.obj" for i, f in enumerate(modules)}
+        objs = {f: pathlib.Path(tmp) / f"module{i:03}.obj" for i, f in enumerate(modules)}   # one length: the length of the path can change Watcom's registers
         with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
             jobs = {f: pool.submit(compile_obj, T / f, objs[f]) for f in modules}
         for f, names in modules.items():

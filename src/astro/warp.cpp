@@ -596,3 +596,20 @@ double astro_normalize_engine_power(const WarpFuelState *state,int engine,int sc
   }
   return scaled_power;
 }
+
+/* ---- the globals that this module owns ---- */
+unsigned int g_warp_fuel_table[90] = {8760, 0x4104, 0x5fd0, 0x7e9c, 0x9d68, 0xbc34, 0xdb00, 0xf9cc, 0x11898, 0x13764, 87600, 0x1b96c,
+    0x21ca8, 0x27fe4, 0x2e320, 0x3465c, 0x3a998, 0x40cd4, 0x47010, 0x4d34c, 0x53688, 0x60e1c, 0x6e5b0, 0x7bd44, 0x894d8, 0x96c6c,
+    0xa4400, 0xb1b94, 0xbf328, 0xccabc, 0xda250, 0xf2190, 0x10a0d0, 0x122010, 0x139f50, 0x151e90, 0x169dd0, 0x181d10, 0x199c50,
+    0x1b1b90, 0x1c9ad0, 0x1efbe8, 0x215d00, 0x23be18, 0x261f30, 0x288048, 0x2ae160, 0x2d4278, 0x2fa390, 0x3204a8, 0x3465c0, 0x37ed20,
+    0x3b7480, 0x3efbe0, 0x428340, 0x460aa0, 0x499200, 0x4d1960, 0x50a0c0, 0x542820, 0x57af80, 0x5c9ac0, 0x618600, 0x667140, 0x6b5c80,
+    7358400, 0x753300, 0x7a1e40, 0x7f0980, 0x83f4c0, 0x88e000, 0x8f7390, 0x960720, 0x9c9ab0, 0xa32e40, 11125200, 0xb05560, 0xb6e8f0,
+    0xbd7c80, 0xc41010, 0xcaa3a0, 0xd353d8, 0xdc6ab8, 0xe51af0, 0xedcb28, 0xf67b60, 0xff2b98, 18834000, 21900000, 0x19815d8};
+unsigned int g_impulse_distance_table[9] = {219, 438, 657, 876, 1095, 1314, 1533, 1752, 1971};
+uint g_whole_warp_power_rates[9] = {2190, 3, 33, 333, 3333, 0x8235, 0x51615, 0x32dcd5, 0x1fca055};
+ushort g_warp9_warp_power_rates[8] = {33, 37, 43, 83, 100, 200, 333, 1167};
+uint g_whole_warp_impulse_power_rates[9] = {0x82350d05, 2, 14, 120, 992, 7840, 57600, 368000, 1600000};
+ushort g_warp9_impulse_power_rates[10] = {2, 2, 2, 4, 5, 10, 16, 56, 160, 1600};
+ushort g_impulse_speed_power_rates[10] = {4, 8, 12, 16, 20, 24, 28, 32, 36, 40};
+short g_low_warp_delay_hours[8] = {512, 256, 128, 64, 32, 16, 8, 4};
+ushort g_high_warp_delay_units[10] = {20000, 20000, 10000, 8000, 4000, 2000, 1000, 500, 100, 10};

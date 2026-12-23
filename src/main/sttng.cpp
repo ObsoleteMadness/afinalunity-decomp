@@ -53,7 +53,7 @@
 #define LEGAL_FADE_READS 10
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
-extern int g_screen_double_flag;  /**< DOS 0x158398 */
+extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -70,15 +70,14 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 /** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
-extern FILE g_crt_stderr;  /**< DOS 0x168838 */
 
 /** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
-extern char g_univbe_install;  /**< DOS 0x189681 */
+char g_univbe_install;  /**< DOS 0x189681: UniVESA= */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 
 /** @brief Start-up: debug monitor, config, STTNG.ZIP, timer, VESA, mouse, legal screen, engineering/space/ship environments, VM state,
@@ -96,7 +95,7 @@ void startup_init(void)
   config_read();
   crt_sprintf(path_buf, "%ssttng.zip", g_cd_path);
   if (crt_stat(path_buf, stat_buf) < 0) {
-    crt_fprintf(&g_crt_stderr,
+    crt_fprintf(stderr,
                  "Fatal error.  Could not find resource file - Check CDPath in sttng.ini.\n");
     mono_debug_shutdown();
     crt_exit(0);
@@ -255,3 +254,8 @@ int Sprite::get_flags()
 {
   return this->state;
 }
+
+/* ---- the globals that this module owns ---- */
+EngEnv *g_engineering_env;
+SpcEnv *g_space_env;
+SHIPUNIT *g_player_systems;

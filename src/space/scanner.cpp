@@ -670,3 +670,21 @@ int scanner_grid_cell_value(CombatShip *ship,int other_ship)
   }
   return g_scanner_grid_cells[idx];
 }
+
+/* ---- the globals that this module owns ---- */
+int g_scanner_last_value = -1;
+int g_scanner_dorsal_active = 1;
+char *g_text_chodak_warship[11] = {"Chodak Warship", "Romulan Warbird", "Federation Galaxy Class", "Klingon Bird of Prey",
+    "Chodak Probe", "Ferengi Transport", "Federation Starbase", "Garidian Warbird", "Garidian Shuttle", "Klingon Bird of Prey",
+    "Really cool box"};
+int g_scanner_grid_cells[8] = {0, 1, 2, 3, 4, 5, 6, 7};
+char *g_text_dorsal_fore[9] = {"Dorsal Fore", "Ventral Fore", "Nacelle Port", "Lateral", "Nacelle Stb", "Engineering", "Dorsal Aft",
+    "Ventral Aft"};
+char g_ship_explosion_active = 1;
+CombatShip *g_scanner_target;
+char g_scanner_line_cur[11 * 3];
+ScannerMessages *g_scanner_msg_queue;
+PanelSensor *g_target_sensor_view;
+PanelSensor *g_player_sensor_view;
+int g_scanner_flags;
+Combat *g_combat_state;

@@ -43,10 +43,10 @@
 #define VERTEX_BYTES (3 * sizeof(float))
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -642,3 +642,10 @@ void exit_reset(void)
     g_combat_menu = 0;
   }
 }
+
+/* ---- the globals that this module owns ---- */
+int g_menu_engage_pending;
+MenuHeading *g_combat_menu;
+ListNode *g_menu_items;
+ListNode *g_menu_list;
+int g_menu_scroll;

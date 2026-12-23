@@ -1456,3 +1456,48 @@ void poly_flush(int n)
     else
         lib3d_fill_polygon_depth(g_poly_verts, src, mode, n, g_poly_fill);
 }
+
+/* ---- the globals that this module owns ---- */
+char g_texture_dir[80] = "TEXTURE\\";
+char g_object_dir[80] = "OBJECT\\";
+char g_vert_used[5000];
+float g_obj_matrix[9];
+ScreenVertex g_xverts[5000];
+signed char g_face_vis[5000];
+float g_cam_in_obj[3];
+float g_obj_dist;
+float g_obj_cam[3];
+int g_render_flags;
+Object3D *g_cur_object;
+Material *g_part_materials;
+float g_obj_rel[3];
+SharedTexture *g_shared_textures;
+struct MaterialLib *g_material_libs;
+struct Block *g_lib3d_blocks;
+float g_fade_near;
+struct ModelEntry *g_models;
+float g_fade_scale;
+float g_fade_far;
+float *g_part_planes;
+int g_clip_or;
+int g_clip_and;
+int g_faces_clipped;
+int g_faces_culled;
+float *g_part_vertex_normals;
+int g_poly_fill;
+float *g_part_normals;
+void *g_part_colour_source;
+int g_part_flags;
+short *g_part_vertex_light;
+int g_poly_colour;
+Bitmap *g_part_bitmap;
+TexCoord *g_part_texture_coords;
+int g_poly_kind;
+Texture *g_textures;
+int g_dirty_y1;
+int g_dirty_x0;
+int g_dirty_x1;
+int g_dirty_y0;
+int g_dirty;
+PolyVertex g_poly_verts[50];
+ClipVertex g_clip_verts[50];

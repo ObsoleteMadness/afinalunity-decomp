@@ -57,10 +57,10 @@ extern char *g_voice_computer_impaired;  /**< DOS 0x15a434 */
 extern char *g_voice_computer_ready;  /**< DOS 0x15a438 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -1257,3 +1257,34 @@ void *Computer::record_reading(int reading_id)
   if (entry[4] != 0) (entry)[4] += (int)entry - start;
   return entry;
 }
+
+/* ---- the globals that this module owns ---- */
+/* Three numbers a row: the reading, its folder and its entry. */
+int g_computer_reading_table[105] = {
+    20010, 215, 216, 20020, 215, 217, 20030, 215, 218, 20040, 215, 219, 20050, 215, 220, 20060, 215, 221, 20070, 215, 222, 20080, 215, 223,
+    20090, 215, 224, 20100, 215, 225, 20110, 215, 226, 20120, 215, 227, 20130, 215, 228, 20000, 215, 229, 30000, 230, 231, 30001, 230, 232,
+    30010, 230, 233, 30030, 230, 234, 30031, 230, 235, 30032, 230, 236, 30033, 230, 237, 30034, 230, 238, 30090, 230, 239, 30100, 230, 240,
+    30110, 230, 241, 40010, 245, 246, 40020, 245, 247, 40030, 245, 248, 40040, 245, 249, 40050, 245, 250, 40000, 245, 251, 50010, 242, 243,
+    50000, 242, 244, 60000, 254, 255, 70000, 252, 253};
+ClipRect g_computer_view_clip = {10, 10, 620, 470};
+short g_computer_entry_ids[282] = {339, 340, 341, 342, 343, 344, 345, 257, 272, 273, 274, 259, 258, 269, 270, 271, 260, 275, 261, 276,
+    262, 277, 263, 278, 264, 279, 280, 265, 281, 266, 282, 267, 283, 268, 284, 200, 197, 198, 199, 213, 201, 202, 203, 204, 205, 207,
+    208, 209, 210, 194, 195, 196, 206, 164, 165, 214, 160, 161, 169, 170, 171, 172, 173, 174, 229, 241, 244, 251, 255, 253, 243, 0,
+    20010, 0, 215, 0, 216, 0, 20020, 0, 215, 0, 217, 0, 20030, 0, 215, 0, 218, 0, 20040, 0, 215, 0, 219, 0, 20050, 0, 215, 0, 220, 0,
+    20060, 0, 215, 0, 221, 0, 20070, 0, 215, 0, 222, 0, 20080, 0, 215, 0, 223, 0, 20090, 0, 215, 0, 224, 0, 20100, 0, 215, 0, 225, 0,
+    20110, 0, 215, 0, 226, 0, 20120, 0, 215, 0, 227, 0, 20130, 0, 215, 0, 228, 0, 20000, 0, 215, 0, 229, 0, 30000, 0, 230, 0, 231, 0,
+    30001, 0, 230, 0, 232, 0, 30010, 0, 230, 0, 233, 0, 30030, 0, 230, 0, 234, 0, 30031, 0, 230, 0, 235, 0, 30032, 0, 230, 0, 236, 0,
+    30033, 0, 230, 0, 237, 0, 30034, 0, 230, 0, 238, 0, 30090, 0, 230, 0, 239, 0, 30100, 0, 230, 0, 240, 0, 30110, 0, 230, 0, 241, 0,
+    -25526, 0, 245, 0, 246, 0, -25516, 0, 245, 0, 247, 0, -25506, 0, 245, 0, 248, 0, -25496, 0, 245, 0, 249, 0, -25486, 0, 245, 0, 250,
+    0, -25536, 0, 245, 0, 251, 0, -15526, 0, 242, 0, 243, 0, -15536, 0, 242, 0, 244, 0, -5536, 0, 254, 0, 255, 0, 4464, 1, 252, 0, 253};
+char *g_voice_computer_damaged = "fe090081.vac";
+char *g_voice_computer_offline = "fe090082.vac";
+char *g_voice_computer_impaired = "fe0900aa.vac";
+char *g_voice_computer_ready = "fe090098.vac";
+int g_computer_init_done;
+Computer *g_computer_screen;
+NewwinsWindow *g_computer_hilite_entry;
+NewwinsButton *g_computer_list_up_button;
+NewwinsButton *g_computer_list_down_button;
+NewwinsButton *g_computer_text_up_button;
+NewwinsButton *g_computer_text_down_button;

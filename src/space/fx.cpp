@@ -70,7 +70,7 @@ enum DetonationCall { CALL_AT_7_SECONDS = 7, CALL_AT_5_SECONDS = 5, CALL_AT_3_SE
 #define MORPH_LAST_PART 0x4a
 struct Model;
 struct Object3D;
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_text_boom_spr[];  /**< DOS 0x165874 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
@@ -1282,3 +1282,16 @@ void fx_morph_reset(CombatShip *ship)
     model_flag_clear(ship->model->lods->model, idx + MORPH_FIRST_PART);
   }
 }
+
+/* ---- the globals that this module owns ---- */
+const float debris_inherited_speed = 2.0f;
+const char *ship_debris_prefixes[11] = {"chodak", "romulan", "enterprs", "klingon", "probe", "ferengi", "starbase", "garidian",
+    "shuttle", "klingon2", "bx"};
+char *g_text_boom_spr[4] = {"__BOOM.SPR", "1_BOOM.SPR", "2_BOOM.SPR", "3_BOOM.SPR"};
+byte g_shields_raised_full;
+int g_alert_level;
+byte g_shields_raised;
+int *g_alert_level_powers[5];
+T3DANIM *g_explosion_anim_table[4];
+ListNode *g_ship_explosions;
+int g_countdown_deadline;

@@ -143,19 +143,19 @@ extern char g_cheat_ship_letter;  /**< DOS 0x211400 */
 extern int g_space_selection_active;  /**< DOS 0x167f94 */
 
 /** Non-zero when the target selection box is valid. [inf] (DOS 0x236a08) */
-extern int g_dirty;  /**< DOS 0x236a08 */
+extern "C" int g_dirty;  /**< DOS 0x236a08 */
 
 /** Target selection box right edge. [inf] (DOS 0x236a00) */
-extern int g_dirty_x1;  /**< DOS 0x236a00 */
+extern "C" int g_dirty_x1;  /**< DOS 0x236a00 */
 
 /** Target selection box left edge. [inf] (DOS 0x2369fc) */
-extern int g_dirty_x0;  /**< DOS 0x2369fc */
+extern "C" int g_dirty_x0;  /**< DOS 0x2369fc */
 
 /** Target selection box bottom edge. [inf] (DOS 0x2369f8) */
-extern int g_dirty_y1;  /**< DOS 0x2369f8 */
+extern "C" int g_dirty_y1;  /**< DOS 0x2369f8 */
 
 /** Target selection box top edge. [inf] (DOS 0x236a04) */
-extern int g_dirty_y0;  /**< DOS 0x236a04 */
+extern "C" int g_dirty_y0;  /**< DOS 0x236a04 */
 
 /** List of sprites loaded for the combat screen (freed with mem_free). [inf] (DOS 0x211384) */
 extern ListNode *g_geoload_sprites;  /**< DOS 0x211384 */
@@ -1268,55 +1268,55 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
   if (LONGEST_NAME < strlen(resource_name)) {
     resource_name[10] = '\0';
   }
-  if (crt_access(resource_name,"chodak") == 0) {
+  if (crt_strcmpi(resource_name,"chodak") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_CHODAK;
   }
-  if (crt_access(resource_name,"romulan") == 0) {
+  if (crt_strcmpi(resource_name,"romulan") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_ROMULAN;
   }
-  if (crt_access(resource_name,"enterprise") == 0) {
+  if (crt_strcmpi(resource_name,"enterprise") == 0) {
     *((char *)object_flags + 1) |= FULL_ENTERPRISE >> 8;
     return SHIP_ENTERPRISE;
   }
-  if (crt_access(resource_name,"klingon") == 0) {
+  if (crt_strcmpi(resource_name,"klingon") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_WARSHIP);
     return SHIP_KLINGON;
   }
-  if (crt_access(resource_name,"mother") == 0) {
+  if (crt_strcmpi(resource_name,"mother") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_MOTHER);
     return SHIP_MOTHER;
   }
-  if (crt_access(resource_name,"probe") == 0) {
+  if (crt_strcmpi(resource_name,"probe") == 0) {
     *((char *)object_flags + 1) |= FULL_PROBE >> 8;
     return SHIP_PROBE;
   }
-  if (crt_access(resource_name,"ferengi") == 0) {
+  if (crt_strcmpi(resource_name,"ferengi") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_ENTERPRISE);
     return SHIP_FERENGI;
   }
-  if (crt_access(resource_name,"starbase") == 0) {
+  if (crt_strcmpi(resource_name,"starbase") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_STARBASE;
   }
-  if (crt_access(resource_name,"garidian") == 0) {
+  if (crt_strcmpi(resource_name,"garidian") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_GARIDIAN;
   }
-  if (crt_access(resource_name,"shuttle") == 0) {
+  if (crt_strcmpi(resource_name,"shuttle") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_SHUTTLE;
   }
-  if (crt_access(resource_name,"exit") == 0) {
+  if (crt_strcmpi(resource_name,"exit") == 0) {
     *object_flags = MARKER_EXIT;
     return MODEL_MARKER;
   }
-  if (crt_access(resource_name,"warp") == 0) {
+  if (crt_strcmpi(resource_name,"warp") == 0) {
     *object_flags = MARKER_WARP;
     return MODEL_MARKER;
   }
-  if (crt_access(resource_name,"enter") == 0) {
+  if (crt_strcmpi(resource_name,"enter") == 0) {
     *object_flags = MARKER_ENTER;
     return MODEL_MARKER;
   }
@@ -1345,3 +1345,25 @@ const char * geoload_tactics_file(Object *self)
   } while (g_tactics_files[i++].id != -1);
   return 0;
 }
+
+/* ---- the globals that this module owns ---- */
+byte g_space_menu_enabled = 1;
+int g_space_selection_active = 1;
+const ShipModelRanges ship_model_ranges[11] = {{13000, 128000}, {13000, 128000}, {10000, 128000}, {1800, 128000}, {250, 128000}, {5500,
+    128000}, {220000, 250000}, {13000, 128000}, {1300, 128000}, {220000, 250000}, {220000, 250000}};
+char *g_ship_names[11] = {"chodak", "romulan", "enterprs", "klingon", "probe", "ferengi", "starbase", "garidian", "shuttle", "klingon2",
+    "bx"};
+ShipTypeEffects g_ship_type_effects[11] = {{67, {0}, 59}, {82, {0}, 51}, {69, {0}, 63}, {75, {0}, 61}, {80, {0}, 35}, {70, {0}, 48},
+    {66, {0}, 32}, {82, {0}, 50}, {83, {0}, 32}, {75, {0}, 61}, {95}};
+char *g_text_shield_spr = "__SHIELD.SPR";
+char *g_text_phaser_spr = "__PHASER.SPR";
+char *g_text_photon_spr = "__PHOTON.SPR";
+char *g_text_phaser_mac = "__PHASER.MAC";
+char *g_text_photon_mac = "__PHOTON.MAC";
+const int ship_default_speed[11] = {820, 910, 997, 1200, 650, 770, 0, 921, 680, 1200, 1200};
+TacticsFileEntry g_tactics_files[7] = {{0x101001, "tybak.bin"}, {0x101002, "pentara.bin"}, {0x104301, "brodnack.bin"}, {0x104302,
+    "pentara2.bin"}, {0x105102, "romulan2.bin"}, {0x105103, "romulan2.bin"}, {-1}};
+ListNode *g_geoload_sprites;
+int g_combat_model_render_flags;
+int g_combat_ship_counts[13];
+int g_billboard_count;

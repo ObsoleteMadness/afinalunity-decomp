@@ -676,7 +676,7 @@ void universe_describe_station(AstroStation *station,short margin,short width,sh
   }
 }
 
-extern ushort tbl_binary_star_mag[];
+extern short tbl_binary_star_mag[];
 void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister_magnitude)
 
 {
@@ -1566,3 +1566,109 @@ char *universe_star_class_str(int star_class)
   strcat(g_universe_number_text,"");
   return g_universe_number_text;
 }
+
+/* ---- the globals that this module owns ---- */
+/** The magnitude of the smaller star of a pair in tenths, by its class. (DOS 0x160574) */
+short tbl_binary_star_mag[34] = {
+    -70, -67, -64, -61, -58, -55, -53, -50, -47, -44, -40, -33, -27, -20, -13, -10, 0, 3, 7, 10, 11, 14, 17, 20, 21, 22, 23, 25, 27, 29, 30, 31, 32,
+    33};
+char *g_text_moon_name_prefix = "";
+char *g_text_moon_name_middle = "";
+char *g_text_moon_name_suffix = "";
+char *g_text_gravity_radiation_subspace = ": Gravity, Radiation, & Subspace ";
+char *g_text_distortion_danger_avoid = "Distortion danger -- avoid!  ";
+char *g_text_reduced_sensor_range_hull_ero = ": Reduced sensor range, Hull Erosion ";
+char *g_text_danger_use_caution_possibl = "danger -- use caution -- possible systems ";
+char *g_text_damage_in_high_gradient_areas = "damage in high-gradient areas.  ";
+char *g_text_subspace_distortion_danger = ": Subspace Distortion danger -- use warp ";
+char *g_text_drive_with_care = "drive with care -- strong warp drive ";
+char *g_text_stress_possible_coil_failure = "stress, possible coil failure.  ";
+char *g_text_extreme_radiation_subspace = ": Extreme Radiation & Subspace ";
+char *g_text_nebula_danger_avoid = "Distortion danger -- avoid !  ";
+char *g_text_known_zone_of_influence = "Known zone of influence: ";
+char *g_text_light_year = " light-year";
+char *g_text_light_years = " light-years";
+char *g_text_this_is_a_class = "This is a class ";
+char *g_text_white_dwarf = " white dwarf ";
+char *g_text_star = " star ";
+char *g_text_with_an_absolute_magnitude_of = "with an absolute magnitude of ";
+char *g_text_it_belongs_to_a_binary_star_syst = "It belongs to a binary star system, with a class ";
+char *g_text_sister_star = " sister star ";
+char *g_text_of_absolute_magnitude = "of absolute magnitude ";
+char *g_text_this_star_is_currently_unscanned = "This star is currently unscanned.  ";
+char *g_text_it_possesses_no_planets = "It possesses no planets.  ";
+char *g_text_it_possesses_1_planet = "It possesses 1 planet, ";
+char *g_text_planets = " planets, ";
+char *g_text_which_is_known_to_be_uninhabited = "which is known to be uninhabited.  ";
+char *g_text_which_is_known_to_be_inhabited = "which is known to be inhabited.  ";
+char *g_text_none = "none ";
+char *g_text_both = "both ";
+char *g_text_all = "all ";
+char *g_text_of_which_is_known_to_be_inhabite = "of which is known to be inhabited.  ";
+char *g_text_of_which_are_known_to_be_inhabit = "of which are known to be inhabited.  ";
+char *g_text_orbits_this_system = " orbits this system.  ";
+char *g_text_this_star_system_has_an_asteroid = "This star system has an asteroid belt.  ";
+char *g_text_moon_is_a_class = "This is a class ";
+char *g_text_moon = " moon.  ";
+char *g_text_this_is_a_federation = "This is a Federation ";
+char *g_text_status_fully_operational = "Current status of this unit is: Fully Operational.  ";
+char *g_text_current_status_of_this_unit_is = "Current status of this unit is: ";
+char *g_text_fully_operational = "Fully Operational.  ";
+char *g_text_operational_awaiting_resupply = "Operational -- Awaiting Resupply.  ";
+char *g_text_partially_operational = "Partially Operational.  ";
+char *g_text_non_operational = "Non-operational.  ";
+char *g_text_unknown_contact_lost = "Unknown -- contact lost.  ";
+char *g_text_stardate_46254_5 = "stardate 46254.5.  ";
+char *g_text_it_possesses = "It possesses ";
+char *g_text_neither = "neither ";
+char *g_text_relay_destroyed_by_romulan_fleet = "Relay destroyed by Romulan fleet.";
+char *g_text_outpost_destroyed_by_romulan_fle = "Outpost destroyed by Romulan fleet.";
+char *g_text_outpost_destroyed_by_aliens = "Federation Outpost destroyed by alien invasion force.";
+char *g_voice_quasaroid = "fe0900bd.vac";
+char *g_voice_subspace_vortex = "fe0900be.vac";
+char *g_voice_ion_storm = "fe0900bf.vac";
+char *g_voice_black_hole = "fe0900c0.vac";
+char *g_text_gas_supergiant_planet_within_its[16] = {"Gas supergiant planet within its star's cold zone. Thick atmosphere of hydrogen and hydrogen compounds. High core temperature. No known lifeforms.",
+    "Gas giant planet within its star's cold zone. Thick atmosphere of hydrogen and hydrogen compounds. No known lifeforms.",
+    "Within its star's habitable zone. Dense carbon dioxide atmosphere. Very hot surface, water only found in vapor form. No known lifeforms.",
+    "Within its star's habitable zone. Newly formed, surface still molten. Atmosphere contains many hydrogen compounds, plus reactive gases and rock vapors. No known lifeforms.",
+    "Within its star's habitable zone. Newly formed, surface thin. Atmosphere contains many hydrogen compounds. No known lifeforms.",
+    "Within its star's habitable zone. Young world, surface still crystallizing. Atmosphere contains small amounts of toxic gases. No known lifeforms.",
+    "Within its star's hot zone. Surface very hot. Atmosphere contains heavy gases and metal vapors. No known lifeforms.",
+    "Small planet within its star's cold zone. Newly formed, surface still molten. Atmosphere contains many hydrogen compounds, plus reactive gases and rock vapors. No known lifeforms.",
+    "Very small planet. Low gravity, surface heavily cratered. No appreciable atmosphere. No known lifeforms.",
+    "Within its star's hot zone. Surface very hot. Atmosphere tenuous, with few chemically active gases. No known lifeforms.",
+    "Small planet within its star's habitable zone. Tenuous atmosphere. Some water present on the surface. No known lifeforms.",
+    "Small planet within its star's cold zone. Atmosphere permanently frozen. No known lifeforms.",
+    "Within its star's habitable zone. Liquid surface water. Atmosphere contains significant amounts of oxygen. No known lifeforms.",
+    "Within its star's habitable zone. Liquid water covers 98% of surface. Atmosphere contains significant amounts of oxygen. No known lifeforms.",
+    "Gas ultragiant within its star's cold zone. High core temperature causes it to radiate visible light. Thick atmosphere of hydrogen and hydrogen compounds. No known lifeforms.",
+    "Gas supergiant within its star's cold zone. High core temperature. Some liquid water is present on surface. Thick atmosphere of hydrogen and hydrogen compounds. No known lifeforms."};
+signed char g_planet_budget = 34;
+char g_planet_numerals[10][5] = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+char g_moon_letters[5][2] = {"a", "b", "c", "d", "e"};
+unsigned short g_orbit_distances[17] = {4, 7, 10, 16, 28, 52, 100, 196, 388, 772, 1540, 3076, 6148, 12292, 24548};
+TriggerHandlerFunction g_body_encounters[ASTRO_KIND_SUBSPACE_VORTEX - ASTRO_KIND_ION_STORM + 1] = {(TriggerHandlerFunction)universe_encounter_ion_storm,
+    (TriggerHandlerFunction)universe_encounter_quasaroid, 0, (TriggerHandlerFunction)universe_encounter_black_hole,
+    (TriggerHandlerFunction)universe_encounter_subspace_vortex};
+char *g_damage_voice_files[DAMAGE_VOICES] = {0, 0, "fe040227.vac", "fe060200.vac", "fe040222.vac", "fe060205.vac", 0, "fe040229.vac",
+    "fe04022a.vac", "fe04022b.vac", "fe04022c.vac", "fe04022d.vac", 0, "fe060203.vac"};
+short g_damage_chances[2][14] = {{-1, 20, 20, 5, 10, 10, 0, 10, 20, 5, 10, 0, 60, -1}, {40, 40, 50, 95, 20, 0, 0, 0, 0, 10}};
+unsigned short g_sector_music[512] = {3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0,
+    0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 2, 2, 1, 1, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3,
+    4, 4, 4, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 4, 4, 3, 3, 0, 0, 2, 2, 2, 4, 4, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0,
+    0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 0, 3, 3, 3, 3, 4, 4, 4, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0,
+    0, 3, 3, 0, 0, 0, 2, 2, 2, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 4, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 2, 2, 2, 2, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1,
+    1, 1, 1, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0,
+    0, 0, 2, 2, 2, 2, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 4, 4, 3, 0,
+    0, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 2, 2, 2, 2, 2, 3, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0,
+    0, 4, 4, 4, 4, 4, 4, 0, 0, 3, 3, 4, 4, 4, 4, 0, 4, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 2, 2, 2, 2, 1, 1, 0, 2, 1, 1, 1,
+    1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 4,
+    4, 3, 3, 3, 3, 3, 3, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1};
+short g_universe_phrase;
+signed char g_gen_orbit;
+signed char g_moon_budget;
+byte g_system_planet_count;
+short g_music_index;
+char g_universe_number_text[104];

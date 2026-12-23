@@ -1486,3 +1486,33 @@ void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out)
   *out = MIN(min_lvl, 1.0);
   out[1] = MIN(max_dmg, 1.0);
 }
+
+/* ---- the globals that this module owns ---- */
+int g_camera_mode_params[21] = {12, 12, 12, 12, 5, 0, 8};
+CameraLifetime g_camera_lifetimes[20] = {{8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739},
+    {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}};
+code *g_camera_update_funcs[16] = {(code *)camera_mode_front, (code *)camera_mode_port, (code *)camera_mode_starboard,
+    (code *)camera_mode_top, (code *)camera_mode_bottom, (code *)camera_place_behind_turret, (code *)camera_mode_torpedo,
+    (code *)camera_mode_all_ships, (code *)camera_mode_fly_in, (code *)camera_mode_roll_orbit, (code *)camera_mode_yaw_orbit,
+    (code *)camera_mode_hold, (code *)camera_mode_over_shoulder, (code *)camera_mode_static_first, (code *)camera_mode_user_orbit,
+    (code *)camera_mode_static_second};
+code *g_camera_fly_by_func = (code *)camera_aim_at_target;
+float g_camera_zoom = 3.0f;
+int g_camera_priorities[8];
+int g_camera_cooldowns[8];
+int g_camera_cut_deadline;
+int g_camera_tour_ship;
+int g_camera_tour_shot;
+int g_camera_held_ship;
+int g_camera_hold_deadline;
+float g_camera_distance;
+int g_camera_dist_valid;
+int g_camera_roll_orbit_angle;
+int g_camera_roll_orbit_steps;
+float g_camera_roll_orbit_radius;
+float g_camera_yaw_orbit_radius;
+int g_camera_yaw_orbit_angle;
+int g_camera_yaw_orbit_steps;
+int g_camera_time_accum;
+CameraShot *g_camera_shots;
+Camera *g_camera;

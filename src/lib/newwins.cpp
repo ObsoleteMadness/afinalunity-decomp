@@ -48,10 +48,10 @@
 #define SMALLEST_BOX 0x4e               /**< the least height of a speech box: room for the portrait */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -101,7 +101,7 @@ extern char g_speech_text_enabled;  /**< DOS 0x102abc */
 extern char g_voices_on;  /**< DOS 0x18955a */
 
 /** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
-extern int g_screen_row_table[];  /**< DOS 0x150350 */
+extern "C" int g_screen_row_table[];  /**< DOS 0x150350 */
 
 /** Sprite mode saved by newwins_run_window_events. [inf] (DOS 0x18a63c) */
 extern int g_window_sprite_mode;  /**< DOS 0x18a63c */
@@ -2648,3 +2648,35 @@ void newwins_register_resource(char *name)
     newwins_register_directory(g_install_path, BASE_ROOT);
   }
 }
+
+/* ---- the globals that this module owns ---- */
+Point16 g_choice_position = {400, 300};
+Point16 g_bubble_position = {100, 300};
+WindowBorderTheme g_window_theme_default = {{0, 8, 8}, {1, 8, 8}, {2, 8, 8}, {3, 8, 8}, {4, 8, 8}, {5, 8, 8}, {6, 8, 8}, {7, 8, 8}};
+WindowBorderTheme g_popup_theme[1] = {{{17, 44, 19}, {18, 20, 19}, {19, 44, 19}, {20, 20, 19}, {21, 8, 16}, {22, 8, 16}, {23, 40, 6},
+    {24, 16, 6}}};
+WindowBorderTheme g_scrolling_text_theme = {{-1}, {-1}, {-1}, {-1}, {-1}, {-1}, {-1}, {-1}};
+Sprite *g_stand_in_sprite;
+int g_stand_in_speaker = -1;
+WindowRect g_scroll_area = {-1, -1, -1, -1};
+Point16 g_scroll_buttons = {-1, -1};
+int g_screen_width;
+int g_screen_height;
+int g_screen_row_table[1024];
+int g_window_last_key;
+int g_window_sprite_mode;
+int g_managed_window_count;
+NewwinsWindow *g_window_list[270];
+MrgFile *g_dialog_images;
+int g_icon_count;
+IconName *g_icon_map;
+int g_window_events_busy;
+code *g_talk_tick;
+MouseState g_window_previous_mouse;
+MouseState g_window_mouse;
+int g_window_item_count;
+short g_talk_x;
+short g_talk_y;
+Sprite *g_talk_hidden_sprite;
+ZipDir g_resource_zip;
+SpriteTable g_sprite_table;

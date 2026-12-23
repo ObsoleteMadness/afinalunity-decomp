@@ -58,8 +58,8 @@ extern ListNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen list (cre
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */
 extern int g_startup_actions[];          /**< DOS 0x1683d0 the CTX::action of each startup action */
 extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
-extern int g_screen_width;               /**< DOS 0x105340 */
-extern int g_screen_height;              /**< DOS 0x105344 */
+extern "C" int g_screen_width;               /**< DOS 0x105340 */
+extern "C" int g_screen_height;              /**< DOS 0x105344 */
 
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 class Sprite;
@@ -700,3 +700,12 @@ void screen_load_crew_and_inventory(void)
         }
     }
 }
+
+/* ---- the globals that this module owns ---- */
+int g_loaded_screen = -1;
+signed char g_step_directions[3] = {-1, 0, 1};
+int g_loaded_world = -1;
+int g_startup_actions[7] = {0, 1, 2, 1, 4, 5};
+WorldScreen *g_screen_objects;
+ListNode *g_world_screens;
+ListNode *g_world0_screens;

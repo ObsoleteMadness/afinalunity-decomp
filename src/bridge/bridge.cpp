@@ -61,15 +61,15 @@ enum DoorAnimation { DOOR_OPENS = 1, DOOR_CLOSES = 3 };
   g_pending_hail.type = -1; \
   speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0; \
   talk_dispatch_line(WORLD_ENTERPRISE, speaker, 0, message, -1, -1, -1);
-extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_voice_sector_alignment_lines[];  /**< DOS 0x159e2c */
 extern PopupMenuRow g_bridge_door_menu[3];  /**< DOS 0x160c98: where the turbolift goes */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -1482,3 +1482,46 @@ void Sprite::clear_field()
   return;
 }
 
+/* ---- the globals that this module owns ---- */
+char *g_voice_sector_alignment_lines[6] = {"fe090078.vac", "fe090079.vac", "fe09007a.vac", "fe0900ad.vac", "fe09007b.vac",
+    "fe010367.vac"};
+int g_bridge_music_state = -1;
+int g_bridge_music_cur = -1;
+BridgeHotspot g_bridge_hotspots[BRIDGE_HOTSPOTS] = {{"Conf. Lounge", 0, 0, 70, 50, 140, 48, 0, 0xffffff9c}, {"Turbolift", 0, 568, 56,
+    72, 119, 49, 0, 0xffffff9c}, {"Comms", 0, 231, 141, 64, 50, 2, 0, 0xffffff9c}, {"Tactical", 0, 315, 141, 117, 50, 7, 0, 0xffffff9c},
+    {"Astrogation", 0, 165, 212, 195, 34, 4, 0, 0xffffff9c}, {"Computer", 0, 424, 212, 191, 34, 5, 0, 0xffffff9c}, {"Talk to Riker",
+    6227200, 90, 100, 98, 68, 51, 0, 0xffffff74}, {"Talk to Troi", 0x5f0502, 368, 181, 25, 30, 52, 0, 0xffffff74}, {"Talk to Data",
+    0x5f0501, 433, 145, 48, 57, 54, 0, 0xffffff74}, {"Talk to Worf", 0x5f0504, 332, 98, 60, 35, 53, 0, 0xffffff74}, {"Replay Conv", 0,
+    58, 423, 52, 48, 50, 0, 0xffffff9c}};
+BridgeCrewSprite g_bridge_crew_sprites[5] = {{4, "brdgworf.spr", 355, 220, -10}, {1, "brdgrikr.spr", 135, 354, -10}, {0, "brdgpica.spr",
+    265, 365}, {3, "brdgtroi.spr", 380, 235, -90}, {2, "brdgdata.spr", 472, 191, -99}};
+PopupMenuRow g_bridge_door_menu[3] = {{"Transporter", 1}, {"Engineering", 9}, {"Holodeck", 10}};
+int g_bridge_view_animation = -1;
+int g_bridge_tick_busy;
+int g_bridge_journey_started;
+int g_bridge_current_sector;
+short g_bridge_speed_shown;
+ushort g_bridge_course_blink;
+int g_bridge_journey_tick_deadline;
+NewwinsWindow *g_bridge_course_windows[COURSE_ROWS];
+NewwinsButton *g_bridge_course_up_button;
+NewwinsButton *g_bridge_course_down_button;
+NewwinsButton *g_bridge_view_button;
+DosSample *g_bridge_sounds[BRIDGE_SOUND_COUNT];
+Sprite *g_bridge_right_door;
+Sprite *g_bridge_left_door;
+Sprite *g_bridge_advice_sprite;
+MrgFile *g_bridge_transporter_resources;
+MrgFile *g_bridge_panel_resources;
+Sprite *g_bridge_viewscreen_frame;
+Sprite *g_bridge_viewscan_sprite;
+Sprite *g_bridge_viewscreen_image;
+Sprite *g_bridge_title_sprite;
+short g_bridge_music;
+byte g_bridge_status_shown;
+DosSample *g_bridge_sector_cue;
+NewwinsWindow *g_bridge_window;
+int g_hail_target;
+ListNode *g_travel_history;
+int g_travel_cursor;
+int g_bridge_music_requested;

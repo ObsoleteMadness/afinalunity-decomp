@@ -812,3 +812,28 @@ void inverse_build(void)
         }
     }
 }
+
+/* ---- the globals that this module owns ---- */
+unsigned char g_fade_r[256];
+unsigned char g_fade_g[256];
+unsigned char g_fade_b[256];
+unsigned char g_pal_g[256];
+unsigned short g_red_to_rgb15[256];
+unsigned char g_fade_tables[17][256];
+unsigned char g_pal_b[256];
+unsigned short g_pal_hicolour[256];
+unsigned char g_inverse[32768];
+unsigned short g_blue_to_rgb15[256];
+unsigned short g_green_to_rgb15[256];
+unsigned short g_shade_tables[64][256];
+unsigned char g_base_r[256];
+unsigned char g_base_g[256];
+unsigned char g_base_b[256];
+unsigned char g_pal_r[256];
+unsigned char g_light_tables[33][256];
+unsigned char g_blend[65536];
+int g_fog_b;
+long g_fog_index4;
+int g_fog_r;
+int g_fog15;
+int g_fog_g;

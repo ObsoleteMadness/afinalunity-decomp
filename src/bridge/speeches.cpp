@@ -365,3 +365,7 @@ void speeches_item_return_by_id(int item_id)
     index++;
   }
 }
+
+/* ---- the globals that this module owns ---- */
+DosSample *g_transporter_open_sfx;
+DosSample *g_transporter_close_sfx;

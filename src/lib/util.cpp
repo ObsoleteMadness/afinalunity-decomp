@@ -43,10 +43,10 @@
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
-extern int g_mouse_x;  /**< DOS 0x158384 */
+extern "C" int g_mouse_x;  /**< DOS 0x158384 */
 
 /** Mouse pointer Y. [asm] (DOS 0x158388) */
-extern int g_mouse_y;  /**< DOS 0x158388 */
+extern "C" int g_mouse_y;  /**< DOS 0x158388 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
@@ -966,3 +966,29 @@ void toggle_add_click_areas(Panel *list,unsigned first,unsigned last,int *count)
     ++*count;
   }
 }
+
+/* ---- the globals that this module owns ---- */
+byte g_mono_saved_attr = 1;
+int g_key_command = -1;
+int g_keypad_codes[KEYPAD_CODES] = {0x4700, 0x4800, 0x4900, 0x4a00, 19200, 0x4c00, 0x4d00, 0x4e00, 0x4f00, 0x5000, 0x5100, 0x5200,
+    0x5300, 3840, 7168, 0x3700, 0x5300, 0x3500, 0x3900};
+signed char g_cheat_word[32] = {109, 97, 107, 101, 105, 116, 115, 111};
+int g_cheat_match_index = -1;
+signed char *g_cheat_list[7] = {(signed char *)"august13", (signed char *)"carly", (signed char *)"intelinside",
+    (signed char *)"excruciating", (signed char *)"shesdeadjim", (signed char *)"illogical", (signed char *)"scotty"};
+int g_mouse_x;
+int g_mouse_y;
+int g_mouse_buttons;
+int g_menu_selected = -1;
+int g_mono_enabled;
+char g_mono_text[256];
+unsigned char g_mono_column;
+unsigned char g_mono_row;
+int g_cheat_pos;
+int g_cheat_active;
+int g_key_polling;
+signed char *g_keypad_held;
+int g_cheat_enabled;
+int g_flight_cheat_menu_active;
+int g_flight_cheat_menu_deadline;
+KeyState g_key;

@@ -30,8 +30,8 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 #if defined(PLATFORM_DOS)
-extern byte g_main_window_flags;  /**< DOS 0x18aa59: the second byte of g_main_window.flags */
-#define SORT_MAIN_WINDOW() g_main_window_flags |= WIN_SORT >> 8
+/* the second byte of the flags: closer to the original's code here */
+#define SORT_MAIN_WINDOW() ((byte *)&g_main_window.flags)[1] |= WIN_SORT >> 8
 #else
 #define SORT_MAIN_WINDOW() g_main_window.flags |= WIN_SORT
 #endif
@@ -243,3 +243,9 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
     if (sample)
         sound_free_sample(sample);
 }
+
+/* ---- the globals that this module owns ---- */
+dword g_energize_dissolve_masks[4][7] = {{0xffff, 0xfbef, 0xdf6b, 0x3869, 0x8142, 1040}, {0xffff, 0xfd7f, 0xbf6d, 0xc169, 6180, 640},
+    {0xffff, 0xfebf, 0xb6fd, 0x9683, 9240, 320}, {0xffff, 0xf7df, 0xd6fb, 0x961c, 0x4281, 2080}};
+char *beam_overlay_names[2] = {"teffect.spr", "chodbeam.spr"};
+BeamSounds beam_samples[2] = {{"beamout.rac", "beamin.rac"}, {"acid.rac", "acid.rac"}};

@@ -41,6 +41,8 @@ def main():
     if not a.no_image and (OUT / "orig_image.obj").exists():      # first: its definitions win (image_obj.py --orig)
         lines += ["file %s" % (OUT / "orig_image.obj"), "@%s" % (OUT / "aliases.lnk")]
     lines += ["file %s" % o for o in objs]
+    if not a.no_image: lines += ["alias '___wcpp_2_data_module_dtor_ref_'='__wcpp_2_mod_register_'"]     # only forces a module of plib3s in
+    if a.no_image: lines += ["library clib3s", "library plib3s", "library math387s", "library emu387"]
     lines += ["libpath %s" % (W / "lib386/dos"), "libpath %s" % (W / "lib386")]
     lnk.write_text("\n".join(lines) + "\n")
     env = dict(os.environ, WATCOM=str(W)); env["PATH"] = str(W / "binnt") + os.pathsep + env["PATH"]

@@ -290,3 +290,39 @@ int camera_get_fov(void)
 {
     return g_fov;
 }
+
+/* ---- the globals that this module owns ---- */
+double g_frustum_right;
+double g_frustum_left;
+double g_proj_y;
+double g_proj_x;
+double g_frustum_top;
+double g_frustum_bottom;
+float g_view_matrix[9];
+int g_rb_size2;
+int g_rb_cy;
+int g_rb_cx;
+int g_fov_scale;
+int g_rb_width2;
+int g_rb_offset;
+int g_rb_y1;
+int g_rb_x1;
+int g_view_cy;
+int g_rb_height;
+int g_rb_width;
+int g_rb_size;
+int g_fov;
+int g_view_y1;
+int g_rb_x0;
+int g_fov_scale2;
+int g_proj_x_fixed;
+int g_view_y0;
+int g_view_x1;
+int g_view_x0;
+int g_rb_pitch;
+int g_rb_y0;
+unsigned g_camera_angle_x;
+int g_view_cx;
+unsigned g_camera_angle_z;
+unsigned g_camera_angle_y;
+float g_camera_pos[3];

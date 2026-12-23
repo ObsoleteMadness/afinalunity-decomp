@@ -405,3 +405,13 @@ PlanetGlobe::PlanetGlobe()
   system = 0;
   picture = 0;
 }
+
+/* ---- the globals that this module owns ---- */
+const short encounter_required_radius[7][10] = {{10, 10, 10, 10, 6, 4, 3, 2, 1}, {50, 50, 50, 20, 10, 6, 4, 3, 2, 1}, {1000, 200, 50,
+    20, 10, 6, 4, 3, 2, 1}, {10, 10, 10, 10, 6, 4, 3, 2, 1}, {20, 20, 20, 20, 10, 6, 4, 3, 2, 1}, {50, 50, 50, 20, 10, 6, 4, 3, 2, 1},
+    {10, 10, 10, 10, 6, 4, 3, 2, 1}};
+int g_fractal_random_range = 256;
+const AstroPoint encounter_local_position = {0, 0, 0};
+int g_fractal_roughness;
+int g_fractal_level;
+short g_fractal_width;

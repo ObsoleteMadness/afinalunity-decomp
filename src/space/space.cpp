@@ -1084,3 +1084,9 @@ int saveio_enterprise(FILE *file,int loading)
   }
   return 1;
 }
+
+/* ---- the globals that this module owns ---- */
+const char tactic_axis_names[8][24] = {"*error*", "X", "Y", "Z", "ANY", "ALL", "DISTANCE", "DAMAGE"};
+int g_last_difficulty = -1;
+int g_space_target_id = -1;
+int g_viewscr_trigger_arg = -1;

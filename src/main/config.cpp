@@ -321,3 +321,55 @@ void config_return_to_ship(int world)
   load_world(0, 0);
   sounds_enable_ambient(0);
 }
+
+/* ---- the globals that this module owns ---- */
+extern int g_sound_driver_id;
+extern int g_video_mode;
+extern char g_univbe_install;
+extern char g_ambient_enabled;
+extern char g_cd_path[144];
+extern int g_difficulty;
+extern signed char g_movies_enabled;
+extern int g_music_volume;
+extern int g_sound_dma;
+extern char g_sound_enabled;
+extern int g_sound_irq;
+extern int g_sound_port;
+extern int g_sound_volume;
+extern char g_speech_text_enabled;
+extern signed char g_vbe_enabled;
+extern char g_voices_on;
+/** Audio=: the variable, the number of choices, and each choice's name in STTNG.INI and value. */
+static struct { int *var; int count; ChoiceEntry entries[11]; } sound_driver_choices = {&g_sound_driver_id, 11, {
+    {"None", 0},
+    {"SB8", 0xe000},
+    {"SBPRO", 0xe001},
+    {"SB16", 0xe018},
+    {"AWE32", 0xe018},
+    {"PAS8", 0xe005},
+    {"PAS16", 0xe006},
+    {"MS16", 0xe00e},
+    {"ROL16", 0xe022},
+    {"GUS16", 0xe025},
+    {"ENS16", 0xe020},
+}};
+/** Video=: the variable, the number of choices, and each choice's name in STTNG.INI and value. */
+static struct { int *var; int count; ChoiceEntry entries[8]; } video_mode_choices = {&g_video_mode, 8, {
+    {"LO8", 0},
+    {"HI8", 1},
+    {"LO15", 2},
+    {"HI15", 3},
+    {"LO16", 4},
+    {"HI16", 5},
+    {"LO24", 6},
+    {"HI24", 7},
+}};
+char *g_ini_name = "sttng.ini";
+ConfigOption g_options[OPTION_COUNT] = {{"Audio", 2, {0}, (void *)&sound_driver_choices}, {"Port", 1, {0}, (void *)&g_sound_port},
+    {"IRQ", 1, {0}, (void *)&g_sound_irq}, {"DMA", 1, {0}, (void *)&g_sound_dma}, {"Video", 2, {0}, (void *)&video_mode_choices},
+    {"Sound", 0, {0}, (void *)&g_sound_enabled}, {"Music", 0, {0}, (void *)&g_ambient_enabled}, {"Voices", 0, {0},
+    (void *)&g_voices_on}, {"Movies", 0, {0}, (void *)&g_movies_enabled}, {"Advice", 1, {0}, (void *)&g_difficulty}, {"VolMusic", 1,
+    {0}, (void *)&g_music_volume}, {"VolSound", 1, {0}, (void *)&g_sound_volume}, {"Dialogs", 0, {0}, (void *)&g_speech_text_enabled},
+    {"Scale"}, {"DPixel", 0, {0}, (void *)&g_vbe_enabled}, {"Path", 3, {0}, (void *)g_install_path}, {"CD", 3, {0}, (void *)g_cd_path},
+    {"UniVESA", 0, {0}, (void *)&g_univbe_install}};
+int g_screen_double_flag = 1;

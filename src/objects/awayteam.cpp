@@ -8,7 +8,7 @@
 #include "keys.h"
 #include "platform.h"
 #include "types.h"
-#include <ctype.h>
+#include "char_class.h"
 #include <math.h>
 #include "classes.h"
 #include "object.h"
@@ -88,10 +88,10 @@ enum PhaserSetting { PHASER_LOW = 1, PHASER_MEDIUM = 2, PHASER_HIGH = 3 };
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern int g_screen_width;  /**< DOS 0x105340 */
+extern "C" int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern int g_screen_height;  /**< DOS 0x105344 */
+extern "C" int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -187,7 +187,6 @@ enum AnimationFrame { FRAME_FIRST, FRAME_SECOND, FRAME_THIRD };   /* PanelAnimat
 #define RIGHT_PICTURE 0xfe, 0x13a
 #define RIGHT_PICTURE_AREA 0xfe, 0x13a, 0x16d, 0x1a2
 #define DIALOG_CENTRE 0x140, 200
-#define CTYPE_ALPHANUMERIC 0xe0         /**< upper case, lower case and digit of the C library's character classes */
 #define ITEM_WINDOWS 6                  /**< places of the inventory bar */
 
 /** Pictures of the away screen's archive. */
@@ -260,7 +259,6 @@ extern char *g_away_contact_answers[];       /**< DOS 0x159780 */
   }
 void awayteam_enable_walk(char enabled);
 void awayteam_create_hud_windows(NewwinsWindow *screen);
-extern signed char g_ctype_table[];          /**< DOS 0x102880 the C library's character classes; 0xe0: a letter or digit */
 void awayteam_show_panel_text(char *text);
 void awayteam_select_person(int id);
 int awayteam_current_person(void);
@@ -1947,7 +1945,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input)
   if (handler->event == WIN_KEY) {
     WinInput *press = input;
     key = press->key;
-    if (g_ctype_table[(unsigned char)(key + 1)] & CTYPE_ALPHANUMERIC) {
+    if (IS_LETTER_OR_DIGIT(key)) {
       key = toupper(key);
     }
   }
@@ -3042,3 +3040,61 @@ int Sprite::has_path()
 {
   return this->path != 0;
 }
+
+/* ---- the globals that this module owns ---- */
+char g_health_row_empty[12] = {132, 132, 132, 132, 132, 128, 128, 128, 128, 128};
+char g_health_row_ok[12] = {196, 196, 196, 196, 196, 128, 128, 128, 128, 128};
+char g_health_row_stunned[12] = {162, 163, 163, 163, 162, 128, 128, 128, 128, 128};
+char *g_away_contact_answers[3] = {"Hail", "Ignore"};
+FacingStep g_facing_steps[WALK_DIRECTIONS] = {{22}, {68, 2}, {113, 3}, {158, 4}, {203, 6}, {248, 8}, {292, 9}, {338, 10}};
+int g_away_locked_cursor = -1;
+int g_away_hover_id = -1;
+char *g_away_verb_names[4] = {"Look at", "Walk to", "Talk to", "Use"};
+ArrivalMusic g_arrival_music[7] = {{0}, {"adint%02d.rac", 1, 4}, {"zoint%02d.rac", 1, 6}, {"lbint%02d.rac", 1, 3}, {"s5int%02d.rac", 1,
+    4}, {"udint%02d.rac", 1, 2}, {"h3int%02d.rac", 1, 2}};
+int g_away_click_lock;
+int g_away_phaser_frame;
+int g_away_in_world_tick;
+int g_away_in_tick;
+int g_away_phaser_redraw_time;
+int g_away_polys_on;
+int g_away_objs_on;
+int g_away_bitmaps_on;
+MonoMenu *g_away_debug_menu;
+MonoMenu *g_away_objs_label;
+MonoMenu *g_away_bitmaps_label;
+MonoMenu *g_away_polys_label;
+AwayVerbButton g_away_verb_buttons[4];
+NewwinsWindow *g_away_item_windows[6];
+NewwinsWindow *g_away_screen_window;
+NewwinsWindow *g_away_status_window;
+NewwinsWindow *g_away_person_window;
+NewwinsWindow *g_away_hud_window;
+char *g_away_status_text;
+char g_away_status_buffer[0x34];
+NewwinsWindow *g_away_phaser_slider;
+NewwinsWindow *g_away_phaser_panel;
+NewwinsWindow *g_away_small_window;
+NewwinsWindow *g_away_scroll_up;
+NewwinsWindow *g_away_scroll_down;
+unsigned char g_away_use_started;
+byte g_ambience_arrival_playing;
+byte g_ambience_room_loaded;
+byte g_ambience_arrival_started;
+DosSample *g_away_combadge_sound;
+DosSample *g_away_tricorder_sound;
+DosSample *g_away_unused_sound;
+MrgFile *g_away_images;
+Sprite *g_away_person_sprite;
+short g_away_drag_x;
+short g_away_drag_y;
+unsigned char g_away_dragging;
+unsigned char g_away_can_call_ship;
+int g_away_person;
+AwayVerb g_away_verb;
+AwayItem *g_away_selected_item;
+int g_away_items_size;
+int g_away_first_item;
+int g_away_items_used;
+AwayItem *g_away_items;
+int g_away_phaser_row;

@@ -193,3 +193,14 @@ int light_level(float *n)
         r = 0x20000;
     return r;
 }
+
+/* ---- the globals that this module owns ---- */
+Light g_lights[10];
+int g_light_count;
+int g_light_bmax;
+int g_light_gmax;
+float g_light_ambient;
+int g_light_rmax;
+int g_light_b;
+int g_light_g;
+int g_light_r;

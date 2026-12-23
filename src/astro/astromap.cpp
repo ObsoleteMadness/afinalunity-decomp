@@ -612,3 +612,8 @@ AstroCourse *astro_course_init_default(AstroCourse *self)
   self->encounter = 0;
   return self;
 }
+
+/* ---- the globals that this module owns ---- */
+int astromap_star_radii[7] = {2376000, 1944000, 1512000, 1080000, 777600, 561600, 216000};
+int astromap_body_radii[16] = {72000, 32400, 21600, 18200, 9600, 16600, 8400, 3200, 2560, 5400, 6000, 4400, 14400, 16400, 220000,
+    156000};

@@ -1472,7 +1472,7 @@ int transporter_room_loop(void)
   /* 3. Ensure object 0x7003 (tricorder) is absent in world 3 and present in all other worlds. */
   Object *tricorder = object_find(TRANSP_OBJ_TRICORDER);
   if (tricorder != 0) {
-    tricorder->flags.fields.low |= 0x20;
+    tricorder->flags.fields.low |= OBJ_ACTIVE;
   }
   if (g_vmstate->beamWorld == TRANSP_WORLD_NO_TRICORD) {
     g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], tricorder);
@@ -1576,7 +1576,7 @@ int transporter_room_loop(void)
     ListNode *away_equip_node = (ListNode *)g_vmstate->lists[L_INVENTORY];
     while (away_equip_node != 0) {
       Object *carried_item = (Object *)away_equip_node->data;
-      carried_item->flags.fields.low |= 0x40;
+      carried_item->flags.fields.low |= OBJ_CARRIED;
       away_equip_node = away_equip_node->next;
     }
   }
@@ -1596,7 +1596,7 @@ int transporter_room_loop(void)
   for (ListNode *ship_equip_node = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY]; ship_equip_node != 0;
       ship_equip_node = ship_equip_node->next) {
     Object *stowed_item = (Object *)ship_equip_node->data;
-    stowed_item->flags.fields.low &= 0xbf;
+    stowed_item->flags.fields.low &= ~OBJ_CARRIED;
   }
 
   /* 6. Release transporter UI sprites, pad sprites, sound samples, transp.mrg, and window. */
@@ -1697,8 +1697,8 @@ void transprm_sprite_obj(void)
   for (list_node = g_transporter_src_list; list_node != 0;
        list_node = list_node->next) {
     crew = (Object *)list_node->data;
-    *(byte *)((int *)crew + 0xc) = 0xff;
-    *((int *)crew + 1) |= 0x40;
+    crew->screen = -1;
+    crew->flags.packed |= OBJ_CARRIED;
     g_transporter_src_count = g_transporter_src_count + 1;
     list_node->extra =
         new("..\\bridge\\transprm.cpp", 0x89a) Sprite(newwins_icon_file(crew->id), 0);

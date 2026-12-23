@@ -978,7 +978,7 @@ void geoload_load_combat_screen(int room_id)
       if (ship_type == MODEL_UNKNOWN || ship_type >= 11) {
         continue;
       }
-          if (!((marker->flags.packed & 0x20) == 0 ? 1 : 0)) {
+          if (!((marker->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0)) {
             tactics = (char *)geoload_tactics_file(marker);
             if ((-1 < ship_type) && (ship_type < 0xb)) {
               g_combat_ship_counts[ship_type] += 1;
@@ -1215,10 +1215,10 @@ void geoload_update_ship_map_cells(void)
         vec_from_renderer((float *)ship->model,pos);
         if (ship->object != 0) {
           if (ship->destroyed != 0) {
-            ship->object->flags.fields.low &= 0xdf;
+            ship->object->flags.fields.low &= ~OBJ_ACTIVE;
           }
           else {
-            ship->object->flags.fields.low |= 0x20;
+            ship->object->flags.fields.low |= OBJ_ACTIVE;
           }
           ship->object->x = pos[0] / g_world_units_per_cell;
           ship->object->y = pos[1] / g_world_units_per_cell;

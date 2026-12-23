@@ -113,7 +113,7 @@ extern DosSample *g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 extern int g_help_bindings[];  /**< DOS 0x211404 */
 
 /** Default key binding slots (16 dwords). [inf] (DOS 0x1680f4) */
-extern byte g_help_bindings_default;  /**< DOS 0x1680f4 */
+extern int g_help_bindings_default[];  /**< DOS 0x1680f4 */
 
 /** Cleared by key_to_binding_slot. [inf] (DOS 0x2113e0) */
 extern int g_binding_slot_pending;  /**< DOS 0x2113e0 */
@@ -125,7 +125,7 @@ extern int g_help_ship_index;  /**< DOS 0x211494 */
 extern int g_help_ship_value;  /**< DOS 0x211490 */
 
 /** 0x40-byte backup of the key binding slots. [inf] (DOS 0x211444) */
-extern byte g_help_bindings_backup;  /**< DOS 0x211444 */
+extern int g_help_bindings_backup[];  /**< DOS 0x211444 */
 
 /** Saved copy of g_space_view_scale. [inf] (DOS 0x211488) */
 extern int g_help_view_scale;  /**< DOS 0x211488 */
@@ -253,7 +253,7 @@ void help_reset_bindings(void)
   int i;
   
   for (i = 0; i < 0x10; i++) {
-    g_help_bindings[i] = *(int *)(&g_help_bindings_default + i * 4);
+    g_help_bindings[i] = g_help_bindings_default[i];
   }
   return;
 }
@@ -277,7 +277,7 @@ char *help_key_label(int key)
   uint idx;
 
   for (idx = 0; idx < 0x4a; idx++) {
-    if (*(int *)(&g_help_bindings_default + idx * 4) == key) {
+    if (g_help_bindings_default[idx] == key) {
       return g_help_key_names[idx];
     }
   }
@@ -367,7 +367,7 @@ void help_run_flight_preview(void)
   uint row_y;
   uint index;
   uint flash_active;
-  float *model_position;
+  Object3D *model;
   int last_mouse_x;
   int screen_scale;
   int next_key_tick;
@@ -419,17 +419,17 @@ void help_run_flight_preview(void)
   key_event = 0x0;
   g_help_ship_index = 0;
   preview_ship = g_combat_state->ships[g_help_ship_index];
-  model_position = (float *)preview_ship->model;
+  model = preview_ship->model;
   g_help_ship_value = g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
-  memcpy(&g_help_bindings_backup,g_help_bindings,KEY_BINDING_BYTES);
+  memcpy(g_help_bindings_backup,g_help_bindings,KEY_BINDING_BYTES);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
   camera_position[0] = camera_position[1];
-  vec_to_renderer(model_position, camera_position);
-  object_set_angles((Object3D *)model_position, pitch, yaw, roll);
-  camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
-  camera_position[2] = model_position[2];
+  vec_to_renderer(model->pos, camera_position);
+  object_set_angles(model, pitch, yaw, roll);
+  camera_position[0] = model->pos[0];
+  camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
+  camera_position[2] = model->pos[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
   for (index = 0; (int)index < 0x50; index++) {
@@ -505,7 +505,7 @@ void help_run_flight_preview(void)
     }
     lib3d_frame_begin();
     fx_apply_damage_textures(preview_ship);
-    object_draw((Object3D *)model_position);
+    object_draw(model);
     fx_restore_textures(preview_ship);
     lib3d_present_double();
     mouse_poll(&mouse);
@@ -599,7 +599,7 @@ void help_run_flight_preview(void)
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
-        if (command == *(byte **)(&g_help_bindings_default + index * 4)) {
+        if ((int)command == g_help_bindings_default[index]) {
           g_help_bindings[selected_binding] = (int)(command);
           help_draw_bindings();
           screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -634,13 +634,13 @@ void help_run_flight_preview(void)
             g_help_ship_index = 0;
           }
           preview_ship = g_combat_state->ships[g_help_ship_index];
-          model_position = (float *)preview_ship->model;
-          *(int *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
+          model = preview_ship->model;
+          model->lods->draw_flags = g_help_saved_render_flags;
           if (0x2000 <= ((Combat *)g_combat_state)->ships[g_help_ship_index]->cloak_level) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
-            mesh_part = *(HelpMeshPart **)(*(int *)(((int *)model_position)[6] + 8) + 0xc);
+            mesh_part = (HelpMeshPart *)model->lods->model->materials;
             for (index = 0;
                 (int)index < ((Combat *)g_combat_state)->ships[g_help_ship_index]->material_count;
                 index++) {
@@ -653,11 +653,11 @@ void help_run_flight_preview(void)
           camera_position[2] = 0;
           camera_position[1] = camera_position[2];
           camera_position[0] = camera_position[1];
-          vec_to_renderer(model_position, camera_position);
-          object_set_angles((Object3D *)model_position, pitch, yaw, roll);
-          camera_position[0] = *model_position;
-          camera_position[1] = model_position[1] - ((Combat *)g_combat_state)->ships[g_help_ship_index]->radius * 1.2;
-          camera_position[2] = model_position[2];
+          vec_to_renderer(model->pos, camera_position);
+          object_set_angles(model, pitch, yaw, roll);
+          camera_position[0] = model->pos[0];
+          camera_position[1] = model->pos[1] - ((Combat *)g_combat_state)->ships[g_help_ship_index]->radius * 1.2;
+          camera_position[2] = model->pos[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
           // Selecting another ship also advances to the next binding.
@@ -675,7 +675,7 @@ void help_run_flight_preview(void)
           break;
         case KEY_ESC:
           exit_requested = '\x01';
-          memcpy(g_help_bindings, &g_help_bindings_backup, KEY_BINDING_BYTES);
+          memcpy(g_help_bindings, g_help_bindings_backup, KEY_BINDING_BYTES);
           for (index = 0; index < ((Combat *)g_combat_state)->ship_count; index++) {
             ((Combat *)g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
           }
@@ -702,7 +702,7 @@ void help_run_flight_preview(void)
     pitch &= ANGLE_MASK;
     yaw &= ANGLE_MASK;
     roll &= ANGLE_MASK;
-    object_set_angles((Object3D *)model_position, pitch, yaw, roll);
+    object_set_angles(model, pitch, yaw, roll);
     if (screen_scale >= 2) {
       screen_double();
     }
@@ -811,7 +811,7 @@ bool help_bottom_buttons(MousePollState *mouse)
       g_combat_state->ships[i]->model->lods->draw_flags = 0;
     }
     for (i = 0; i < 16; i++) {
-      g_help_bindings[i] = ((int *)&g_help_bindings_default)[i];
+      g_help_bindings[i] = g_help_bindings_default[i];
     }
     g_space_view_scale = 0;
     g_stars_disabled = 0;
@@ -822,7 +822,7 @@ bool help_bottom_buttons(MousePollState *mouse)
     return 1;
   }
   if ((int)mouse->x > 0x103 && (int)mouse->x < 0x17b) {
-    memcpy(g_help_bindings,&g_help_bindings_backup,KEY_BINDING_BYTES);
+    memcpy(g_help_bindings,g_help_bindings_backup,KEY_BINDING_BYTES);
     for (i = 0; i < g_combat_state->ship_count; i++) {
       g_combat_state->ships[i]->model->lods->draw_flags = g_help_ship_value;
     }

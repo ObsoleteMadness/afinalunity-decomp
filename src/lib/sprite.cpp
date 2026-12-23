@@ -1078,7 +1078,7 @@ void sprite_update_all(void * /* table */, int mode)
       switch (mode) {
       case SPRITES_REST: {
         Object *object = sprite->object;
-        if (object != 0 && (object->id < 0x10 || (object->flags.packed & 0x8000))) {
+        if (object != 0 && (object->id < CREW_ID_LIMIT || (object->flags.packed & OBJ_STUNNED))) {
           sprite->set_animation(0x4e);
         }
         break;

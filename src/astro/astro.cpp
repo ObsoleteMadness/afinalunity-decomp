@@ -2188,53 +2188,27 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
 void astro_create_windows(NewwinsWindow *parent)
 
 {
-  byte item_kind [12];
-  int item_arg;
-  code *item_callback;
+  WinHandler handler;
   NewwinsWindow *window;
   int i;
   
   window = new("..\\astro\\astro.cpp",0xa77) NewwinsWindow(parent,0x7c,0x178,0xab,0x197,0);
   g_screen_tabs[0] = window;
-  item_kind[0] = 3;
-  item_arg = 0;
-  item_callback = (code *)(astro_tab_clicked);
-  window->add_item((WinHandler *)item_kind);
-  item_kind[0] = 8;
-  item_arg = 0;
-  item_callback = (code *)(astro_draw_screen_tabs);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_tab_clicked);
+  ADD_HANDLER(window, handler, WIN_DRAW, 0, astro_draw_screen_tabs);
   window = new("..\\astro\\astro.cpp",0xa7d) NewwinsWindow(parent,0x7c,0x198,0xab,0x1b7,0);
   g_screen_tabs[1] = window;
-  item_kind[0] = 3;
-  item_arg = 1;
-  item_callback = (code *)(astro_tab_clicked);
-  window->add_item((WinHandler *)item_kind);
-  item_kind[0] = 8;
-  item_arg = 1;
-  item_callback = (code *)(astro_draw_screen_tabs);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 1, astro_tab_clicked);
+  ADD_HANDLER(window, handler, WIN_DRAW, 1, astro_draw_screen_tabs);
   window = new("..\\astro\\astro.cpp",0xa83) NewwinsWindow(parent,0x7c,0x1b8,0xab,0x1d7,0);
   g_screen_tabs[2] = window;
-  item_kind[0] = 3;
-  item_arg = 2;
-  item_callback = (code *)(astro_tab_clicked);
-  window->add_item((WinHandler *)item_kind);
-  item_kind[0] = 8;
-  item_arg = 2;
-  item_callback = (code *)(astro_draw_screen_tabs);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 2, astro_tab_clicked);
+  ADD_HANDLER(window, handler, WIN_DRAW, 2, astro_draw_screen_tabs);
   for (i = 0; i < 5; i = i + 1) {
     window = new("..\\astro\\astro.cpp",0xa8c) NewwinsWindow(parent,g_panel_rects[i].x,g_panel_rects[i].y,
                  g_panel_rects[i].x + g_panel_rects[i].w - 1,g_panel_rects[i].y + g_panel_rects[i].h - 1,0);
-    item_kind[0] = 8;
-    item_arg = i;
-    item_callback = (code *)(astro_draw_tab_image);
-    window->add_item((WinHandler *)item_kind);
-    item_kind[0] = 3;
-    item_arg = i;
-    item_callback = (code *)(astro_rotate_clicked);
-    window->add_item((WinHandler *)item_kind);
+    ADD_HANDLER(window, handler, WIN_DRAW, i, astro_draw_tab_image);
+    ADD_HANDLER(window, handler, WIN_PRESS, i, astro_rotate_clicked);
   }
   window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,0xbf,0x174,0xdb,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_x);
   window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,0xbf,0x1bd,0xdb,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_x);
@@ -2246,29 +2220,14 @@ void astro_create_windows(NewwinsWindow *parent)
   g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[22], g_astro_images[23],0,astro_open_computer);
   g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[24],g_astro_images[25] ,0,astro_open_engineering);
   window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,0x185,0x31,0x1cc,0x49,0);
-  item_kind[0] = 3;
-  item_arg = 0;
-  item_callback = (code *)(astro_close_course_panel);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_close_course_panel);
   window = new("..\\astro\\astro.cpp",0xaae) NewwinsWindow(parent,0x1df,0x31,0x227,0x49,0);
-  item_kind[0] = 3;
-  item_arg = 0;
-  item_callback = (code *)(astro_open_course_panel);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_open_course_panel);
   window = new("..\\astro\\astro.cpp",0xab1) NewwinsWindow(parent,0x237,0x31,0x27f,0x49,0);
-  item_kind[0] = 3;
-  item_arg = 0;
-  item_callback = (code *)(astro_open_display_panel);
-  window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_open_display_panel);
   g_astro_map_window = new("..\\astro\\astro.cpp",0xab5) NewwinsWindow(parent,10,0x13,0x17f,0x16e,0);
-  item_kind[0] = 3;
-  item_arg = 1;
-  item_callback = (code *)(astro_map_clicked);
-  g_astro_map_window->add_item((WinHandler *)item_kind);
-  item_kind[0] = 8;
-  item_arg = 1;
-  item_callback = (code *)(astro_redraw_space_cells);
-  g_astro_map_window->add_item((WinHandler *)item_kind);
+  ADD_HANDLER(g_astro_map_window, handler, WIN_PRESS, 1, astro_map_clicked);
+  ADD_HANDLER(g_astro_map_window, handler, WIN_DRAW, 1, astro_redraw_space_cells);
   return;
 }
 

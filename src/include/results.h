@@ -7,6 +7,7 @@
  *  Object ids are the packed `id | screen << 8 | world << 16` of Object::id; -1 means none. */
 #ifndef TREK_RESULTS_H
 #define TREK_RESULTS_H
+#include "result_status.h"
 #include "types.h"
 #include "diff.h"
 
@@ -262,9 +263,6 @@ struct CTX {
     int who;                     /**< +0x0c the object acting (a crew member: < 0x10) */
     int x, y;                    /**< +0x10 */
 };
-
-/** Return bits of a result. */
-enum { RESULT_STOP_HERE = 0x800, RESULT_RAN = 0x8000 };
 
 typedef char check_sizeof_CTX[sizeof(CTX) == 0x18 ? 1 : -1];
 typedef char check_sizeof_Result[sizeof(Result) == 0x14 ? 1 : -1];

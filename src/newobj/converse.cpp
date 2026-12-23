@@ -292,7 +292,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     if (id >= RESPONDER_CREW && id <= RESPONDER_AWAY_CREW)
                         id += -RESPONDER_CREW;
                     responder = object_find(id);
-                    if (id < 0x10 && response->responder < 0x10) {
+                    if (id < CREW_ID_LIMIT && response->responder < CREW_ID_LIMIT) {
                         if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10)) {
                             response = response->next;
                             continue;
@@ -303,7 +303,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 responder = 0;
             }
             if ((*conv_ref)->situations[situation].states[response->id] == RESPONSE_ENABLED
-                && (responder == 0 || ((responder->flags.packed & 0x20) ? 1 : 0) != 0)) {
+                && (responder == 0 || ((responder->flags.packed & OBJ_ACTIVE) ? 1 : 0) != 0)) {
                 STRIP_VOICE_CODES(response->text, pos, p);
                 texts[count] = response->text;
                 responses[count++] = response;

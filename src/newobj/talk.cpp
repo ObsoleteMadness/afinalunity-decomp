@@ -2,6 +2,7 @@
  *  @brief Speech bubbles, dialogue/advice string dispatch, voice filenames, attext rendering, and stock fail lines.
  */
 
+#include "result_status.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -194,7 +195,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         }
         else {
           g_replay_recording = 0;
-          char *fail_line = (char *)lib3d_stock_fail_line(5, speaker_obj->id, 0x4000);
+          char *fail_line = (char *)lib3d_stock_fail_line(5, speaker_obj->id, FAIL_NOTHING_TO_SAY);
           if (fail_line != 0) {
             talk_dispatch_line(world, 0, (byte *)speaker_obj->id, fail_line, -1, -1, -1);
           }
@@ -364,11 +365,11 @@ byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
 
   idx = 0;
   found_exact = 0;
-  if (flags & 0x8000) {
+  if (flags & RESULT_RAN) {
     return 0;
   }
-  if (flags & 0x80000) {
-    flags = 0x80000;
+  if (flags & FAIL_PHASER) {
+    flags = FAIL_PHASER;
   }
   {
     StockFailEntry best;

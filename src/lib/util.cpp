@@ -605,14 +605,14 @@ void util_control_init(PanelItem *control)
   control->widget = 0;
   control->sound = 0;
   control->enabled = 0;
-  ((unsigned char *)control)[0x2d] = 0;
+  control->unused_2d = 0;
   control->help_text = 0;
   control->on_over = 0;
   control->on_press = 0;
   control->on_click = 0;
   control->on_release = 0;
   control->next_in_ring = 0;
-  *(ushort *)((unsigned char *)control + 0x50) = 0;
+  control->unused_50 = 0;
   control->next_click = 0;
   control->has_draw = 0;
   control->draw = 0;

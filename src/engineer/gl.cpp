@@ -1591,7 +1591,7 @@ void gl_draw_changed_gauges(Panel *page)
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
       gauge = (Gauge *)page->items[i].widget;
-      if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
+      if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((gauge->flags & GAUGE_TARGET) != 0)) {
         gauge_draw(gauge);
       }
       gauge->drawn_marker = gauge->marker;

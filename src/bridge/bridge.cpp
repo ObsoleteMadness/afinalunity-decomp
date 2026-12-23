@@ -211,7 +211,7 @@ extern NewwinsButton *g_bridge_course_up_button;  /**< DOS 0x210918 */
 /** Global bridge course down button. [inf] (DOS 0x21091c) */
 extern NewwinsButton *g_bridge_course_down_button;  /**< DOS 0x21091c */
 /** Global bridge course list. [inf] (DOS 0x2109b8) */
-extern int g_travel_history;  /**< DOS 0x2109b8 */
+extern ListNode *g_travel_history;  /**< DOS 0x2109b8 */
 /** Global bridge course scroll. [inf] (DOS 0x2109bc) */
 extern int g_travel_cursor;  /**< DOS 0x2109bc */
 /** Global bridge view animation. [inf] (DOS 0x160cb0) */
@@ -536,7 +536,7 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
           loaded = 1;
           object = object_load(roomData[i + 11]);
         }
-        if (object->flags.packed & 0x20) {
+        if (object->flags.packed & OBJ_ACTIVE) {
           selectable = 1;
         }
         else {
@@ -808,8 +808,8 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
   ListNode *entry;
 
   sound_play(g_sound_select,sound_get_volume());
-  if ((event->arg + g_travel_cursor) < lists_count((void *)g_travel_history)) {
-    entry = lists_nth((void *)g_travel_history,event->arg + g_travel_cursor);
+  if ((event->arg + g_travel_cursor) < lists_count(g_travel_history)) {
+    entry = lists_nth(g_travel_history,event->arg + g_travel_cursor);
     TravelEntry *destination = (TravelEntry *)entry->data;
     if (g_course_pending == 0) {
       g_course_location.sector = destination->sector;
@@ -830,7 +830,7 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
 int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
 {
   char displayText [256];
-  int *entry;
+  ListNode *entry;
 
   if (g_travel_history != 0) {
     cpputils_fill_rect(rowWindow->rect.left,rowWindow->rect.top, rowWindow->rect.right,rowWindow->rect.bottom,0x80);
@@ -849,7 +849,7 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
     case 1:
       break;
     case 2:
-      if (lists_nth((void *)g_travel_history,g_travel_cursor + 3) == 0) {
+      if (lists_nth(g_travel_history,g_travel_cursor + 3) == 0) {
         g_bridge_course_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
       }
       else {
@@ -858,10 +858,10 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
       }
       break;
     }
-    entry = (int *)lists_nth((void *)g_travel_history,g_travel_cursor + event->arg);
+    entry = lists_nth(g_travel_history,g_travel_cursor + event->arg);
     if (entry != 0x0) {
-      int *destinationRecord = (int *)*entry;
-      strcpy(displayText,*destinationRecord);
+      TravelEntry *destination = (TravelEntry *)entry->data;
+      strcpy(displayText,destination->name);
       string_fit_width(displayText,0x122);
       screen_draw_text(rowWindow->rect.left,rowWindow->rect.top, displayText);
     }

@@ -1336,9 +1336,9 @@ void weapons_fire_beams(CombatShip *ship)
       vec[1] = pt[2] - tgt[2];
       vec[2] = tgt[1] - pt[1];
       if ((char)weap->timed != (char)0) {
-        vec[0] = *(float *)((int *)weap + 8) + vec[0];
-        vec[1] = *(float *)((int *)weap + 9) + vec[1];
-        vec[2] = *(float *)((int *)weap + 10) + vec[2];
+        vec[0] = weap->miss_offset[0] + vec[0];
+        vec[1] = weap->miss_offset[1] + vec[1];
+        vec[2] = weap->miss_offset[2] + vec[2];
       }
       if (weap->effect->frame >= weap->effect->source->frame_count) {
         weap->effect->frame = 0;

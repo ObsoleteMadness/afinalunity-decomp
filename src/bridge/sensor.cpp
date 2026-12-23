@@ -33,7 +33,7 @@ static void free_travel_entry(void *data)
     mem_free(data, "..\\bridge\\sensor.cpp", __LINE__);
 }
 
-extern void *g_travel_history;     /**< 0x2109b8: list of TravelEntry */
+extern ListNode *g_travel_history;     /**< 0x2109b8: list of TravelEntry */
 extern int   g_travel_cursor;      /**< 0x2109bc */
 
 
@@ -114,7 +114,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
 int saveio_travel_history(FILE *f, int size)
 {
   int result;
-  void *node;
+  ListNode *node;
   int hdrSize;
   unsigned len;
   int total;
@@ -123,8 +123,8 @@ int saveio_travel_history(FILE *f, int size)
   result = -1;
   if (size == 0) {
     if (fputc(0, f) != -1) {
-      for (node = g_travel_history; node != 0; node = *(void **)((char *)node + 8)) {
-        e = *(TravelEntry **)node;
+      for (node = g_travel_history; node != 0; node = node->next) {
+        e = (TravelEntry *)node->data;
         hdrSize = sizeof(TravelEntry);
         if (e->kind == (short)0x10) {
           hdrSize += 0x30;

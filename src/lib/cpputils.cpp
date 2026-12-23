@@ -164,7 +164,7 @@ uint cpputils_end_game(char *speech_tag)
   g_bubble_position.top = 0x32;
   g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
-  endgame_obj->flags.packed |= 0x20;
+  endgame_obj->flags.packed |= OBJ_ACTIVE;
   talk_dispatch_line(0x5f, 0, 0, speech_tag, -1, -1, -1);
   g_bubble_position = saved_bounds;
   do {

@@ -875,15 +875,6 @@ extern int window_right_presses;                       /* DOS 0x18aae8 */
 extern int window_right_releases;                      /* DOS 0x18aaec */
 
 
-/** One entry of a window's item table (0x14 bytes, copied whole). */
-struct WinItem {
-  signed char kind; /**< item kind: bit index into the window's kind mask */
-  char pad[3];
-  int key;          /**< id the item is looked up by */
-  int data[3];      /**< item payload */
-};
-#define WIN_ITEM(w,i) (*(WinItem *)(*(int *)((w) + 0x30) + (i) * 0x14)) /**< entry i of the window's item table */
-
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
  *  @note DOS VA 0x1be4d, 2029 bytes. */
 int newwins_run_window_events(NewwinsWindow *context, int mode)
@@ -1119,12 +1110,12 @@ int NewwinsWindow::add_item(WinHandler *item)
     util_free(self);
   }
   g_window_item_count = g_window_item_count + 1;
-  ((WinItem *)item)->key = g_window_item_count;
+  item->id = g_window_item_count;
   dst[this->handler_count] = *item;
   this->handlers = dst;
-  this->events |= 1 << ((WinItem *)item)->kind;
+  this->events |= 1 << item->event;
   this->handler_count = this->handler_count + 1;
-  return ((WinItem *)item)->key;
+  return item->id;
 }
 
 /** @brief Removes an event handler from a window.
@@ -2023,19 +2014,19 @@ void newwins_scroll_set_area(int left,int top,int right,int bottom,
  *  @note [asm] DOS VA 0x1ee85, 241 bytes. */
 int newwins_scroll_up(NewwinsButton *button)
 {
-  int line;
-  int row;
+  char *line;
+  char **row;
   ScrollTextWindow *scroll;
 
   scroll = (ScrollTextWindow *)button->get_parent();
   if (scroll->first_line-- == 0) {
     if (scroll->first_paragraph != 0) {
       scroll->first_paragraph = scroll->first_paragraph + -1;
-      row = *(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4);
+      row = scroll->paragraphs[scroll->first_paragraph];
       scroll->first_line = -1;
       do {
         scroll->first_line = scroll->first_line + 1;
-        line = *(int *)(scroll->first_line * 4 + row);
+        line = row[scroll->first_line];
       } while (line != 0);
       scroll->first_line = scroll->first_line + -1;
     }

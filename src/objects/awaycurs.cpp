@@ -1210,7 +1210,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
         }
       }
     }
-    if ((source == 0x0) || (walker->id < 0x10 && ((signed char)*regions_flag_ptr(source->id) != 1))) {
+    if ((source == 0x0) || (walker->id < CREW_ID_LIMIT && ((signed char)*regions_flag_ptr(source->id) != 1))) {
       source = awaycurs_find_region_at(from_x,from_y,2);
     }
     if (source != 0x0) {

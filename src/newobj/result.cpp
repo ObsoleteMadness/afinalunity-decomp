@@ -125,7 +125,7 @@ unsigned result_run_entries(CTX *ctx, void *entries)
         status &= 0xa004;
         if (entry->condition != 0) {
             status |= result_check_condition(ctx, entry->condition);
-            if ((status & 0xffff5fff) == 0) {
+            if (RESULT_FAILED(status) == 0) {
                 status |= result_run_list(ctx, entry->results);
                 status |= RESULT_RAN;
             }
@@ -583,7 +583,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             object->screen = result->dest_screen;
                             object->x = x;
                             object->y = y;
-                            if (object->id < 0x10) {
+                            if (object->id < CREW_ID_LIMIT) {
                                 object->reaction_beam();
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
@@ -609,7 +609,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             if (object->walkType == 1) {
                                 object->sprite->set_scale(region);
                             }
-                            if (object->id < 0x10) {
+                            if (object->id < CREW_ID_LIMIT) {
                                 object->move_with_result(0);
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
@@ -642,7 +642,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         moved->sprite->set_scale(moved_region);
                     }
                     moved->screen = g_vmstate->screen;
-                    if (moved->id < 0x10) {
+                    if (moved->id < CREW_ID_LIMIT) {
                         moved->move_with_result(0);
                     } else {
                         if (diff_find_screen(moved->id) != -1) {
@@ -1162,14 +1162,14 @@ void result_free_entry_list(void *entries)
  *  @note [asm] DOS 0xa5193. */
 void Object::alter_get()
 {
-    if ((this->flags.packed & 0x40) == 0) {
+    if ((this->flags.packed & OBJ_CARRIED) == 0) {
         if (diff_find_screen(this->id) != -1) {
             diff_remove_screen(this->id);
         }
         this->screen = 0xff;
         awayteam_inventory_add(this->id);
-        this->flags.fields.low |= 0x20;
-        this->flags.fields.low |= 0x40;
+        this->flags.fields.low |= OBJ_ACTIVE;
+        this->flags.fields.low |= OBJ_CARRIED;
         g_vmstate->lists[L_INVENTORY] = lists_push_front(g_vmstate->lists[L_INVENTORY], this);
         trace("Got object %x\n", this->id);
         this->rebuild_presence();
@@ -1186,7 +1186,7 @@ void Object::alter_drop()
         diff_remove_screen(this->id);
     }
     this->screen = g_vmstate->screen;
-    this->flags.fields.low &= 0xbf;
+    this->flags.fields.low &= ~OBJ_CARRIED;
     awayteam_inventory_remove(this->id);
     g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], this);
     this->rebuild_presence();
@@ -1197,7 +1197,7 @@ void Object::alter_drop()
  *  @note [asm] DOS 0xa52f8. With `stand` set the sprite plays the get-up animation first. */
 void Object::move_with_result(int stand)
 {
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         if (stand) {
             this->sprite->set_animation(this->sprite->get_animation() < 0x42 ? 0x39 : 0x3a);
             this->anim = 0x4e;
@@ -1222,7 +1222,7 @@ void Object::move_with_result(int stand)
  *  @note [asm] DOS 0xa5415. */
 void Object::reaction_beam()
 {
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         if (lists_find_node(g_vmstate->stunnedCrew, this) == 0) {
             g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, this);
         }
@@ -1250,7 +1250,7 @@ void Object::reaction_beam()
  *  @note [asm] DOS 0xa5546. */
 void Object::alter_activate()
 {
-    this->flags.fields.low |= 0x20;
+    this->flags.fields.low |= OBJ_ACTIVE;
     this->rebuild_presence();
     trace("Object %x is Activated\n", this->id);
 }
@@ -1261,9 +1261,9 @@ void Object::alter_deactivate()
 {
     bool held;
 
-    held = (this->flags.packed & 0x40) != 0;
-    this->flags.fields.low &= 0xdf;
-    this->flags.fields.low &= 0xbf;
+    held = (this->flags.packed & OBJ_CARRIED) != 0;
+    this->flags.fields.low &= ~OBJ_ACTIVE;
+    this->flags.fields.low &= ~OBJ_CARRIED;
     if (lists_find_node(g_vmstate->lists[L_TIMED], this) != 0) {
         g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], this);
     }
@@ -1301,14 +1301,14 @@ void Object::stop_walking()
  *  @note [asm] DOS 0xa570c. */
 void Object::alter_stun()
 {
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this) != 0) {
             if (lists_find_node(g_vmstate->awayTeam, this) == 0) {
                 g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, this);
             }
         }
     } else {
-        this->flags.fields.high |= 0x80;
+        this->flags.fields.high |= OBJ_STUNNED >> 8;
         this->rebuild_presence();
     }
     g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], this);
@@ -1318,14 +1318,14 @@ void Object::alter_stun()
  *  @note [asm] DOS 0xa57ad. */
 void Object::alter_unstun()
 {
-    this->flags.fields.high &= 0x7f;
+    this->flags.fields.high &= ~(OBJ_STUNNED >> 8);
     if (lists_find_node(g_vmstate->awayTeam, this) != 0 || lists_find_node(g_vmstate->lists[L_STUNNED], this) != 0
         || lists_find_node(g_vmstate->stunnedCrew, this) != 0) {
         if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this) == 0) {
             g_vmstate->lists[L_ORIGINAL_TEAM] = lists_append(g_vmstate->lists[L_ORIGINAL_TEAM], this);
         }
     }
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, this);
     } else {
         this->rebuild_presence();
@@ -1382,22 +1382,22 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->target == -2) {
             if (ctx->other != -1) {
                 trace("> [%lx] RESULT FAIL: Other object (special -2).\n", ctx->my->id);
-                status |= 2;
+                status |= FAIL_OTHER_OBJECT;
                 return status;
             }
         } else if (condition->target != ctx->other) {
             trace("> [%lx] RESULT FAIL: Other object. (a: %x b: %x)\n", ctx->my->id, condition->target, ctx->other);
-            status |= 2;
+            status |= FAIL_OTHER_OBJECT;
             return status;
         } else {
-            status |= 0x2000;
+            status |= RESULT_OTHER_MATCHED;
         }
     }
     if (ctx->other != -1) {
         target = object_find(ctx->other);
         if (target == 0) {
             trace("Coudln't find expected target object %lx\n", ctx->other);
-            status |= 0x10;
+            status |= FAIL_NO_OBJECT;
             return status;
         }
     }
@@ -1409,7 +1409,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->how_close_x != -1) {
             x = condition->how_close_x;
             y = condition->how_close_y;
-        } else if (ctx->my->flags.packed & 0x40) {
+        } else if (ctx->my->flags.packed & OBJ_CARRIED) {
             x = who->x;
             y = who->y;
         } else {
@@ -1419,16 +1419,16 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (who != 0) {
             if (!result_within_distance(condition->how_close_dist, x, y, who->x, who->y)) {
                 trace("> HowClose failed --- walking.\n");
-                status |= 4;
+                status |= FAIL_TOO_FAR;
                 object_queue_delayed(ctx, 0);
                 object_perform_action(0, 4, ctx->who, -1, x, y);
-                status |= 0x8000;
+                status |= RESULT_RAN;
                 return status;
             }
         } else {
             trace("> HowClose failed - 'who' object not found.\n");
-            status |= 4;
-            status |= 0x10;
+            status |= FAIL_TOO_FAR;
+            status |= FAIL_NO_OBJECT;
             return status;
         }
     }
@@ -1436,15 +1436,15 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (target == 0
             && (condition->other_x != target->x || condition->other_y != target->y || condition->other_z != target->z)) {
             trace("> [%lx] RESULT FAIL: Other object loc.\n", ctx->my->id);
-            status |= 0x20;
+            status |= FAIL_OTHER_POSITION;
             return status;
         }
     }
     if (condition->who_can != -1) {
-        if (condition->who_can != 0x10) {
+        if (condition->who_can != ANYBODY_ID) {
             if (condition->who_can != ctx->who) {
                 trace("> [%lx] RESULT FAIL: Who can.\n", ctx->my->id);
-                status |= 0x80;
+                status |= FAIL_WRONG_PERSON;
                 return status;
             }
         }
@@ -1471,7 +1471,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         }
         if (pass == 0) {
             trace("> [%lx] RESULT FAIL: skill level.\n", ctx->my->id);
-            status |= 8;
+            status |= FAIL_SKILL;
             return status;
         }
     }
@@ -1482,7 +1482,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->counter_mode == 1) {
             if (condition->counter != 0) {
                 trace("[FAIL] (DO WHEN).\n", ctx->my->id);
-                status |= 0x10000;
+                status |= FAIL_COUNTER_WAITING;
                 condition->counter--;
                 return status;
             }
@@ -1493,7 +1493,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->counter_mode == 0) {
             if (condition->counter <= 0) {
                 trace("[FAIL] (DO UNTIL).\n", ctx->my->id);
-                status |= 0x20000;
+                status |= FAIL_COUNTER_USED_UP;
                 return status;
             }
             condition->counter--;
@@ -1507,7 +1507,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         checked = 0;
         check = &condition->checks[i];
         if (check->object != -1) {
-            if (check->object == 0x10) {
+            if (check->object == ANYBODY_ID) {
                 object = g_vmstate->selected;
             } else {
                 object = object_find(check->object);
@@ -1519,41 +1519,41 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->state != check->state) {
                         trace("> FAIL: state %x %x.\n", object->state, check->state);
-                        status |= 0x1000;
+                        status |= FAIL_STATE;
                         return status;
                     }
                 }
-                if ((object->flags.packed & 0x20) == 0 ? 1 : 0) {
+                if ((object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) {
                     if (check->screen != -1 && check->screen == -2) {
                         return status;
                     }
                     if (!checked) {
                         trace("> [%lx] RESULT FAIL: Obj not active.\n", ctx->my->id);
-                        status |= 0x200;
+                        status |= FAIL_NOT_ACTIVE;
                         return status;
                     }
-                } else if (object->id < 0x10) {
+                } else if (object->id < CREW_ID_LIMIT) {
                     if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
                         trace("> [%lx] RESULT FAIL: Obj stunned.\n", ctx->my->id);
-                        status |= 0x40000;
+                        status |= FAIL_STUNNED;
                         return status;
                     }
                 }
                 if (check->status != -1) {
                     checked = 1;
-                    if (object->id < 0x10 && check->status) {
+                    if (object->id < CREW_ID_LIMIT && check->status) {
                         if (lists_find_node(g_vmstate->awayTeam, object) == 0) {
                             trace("> [%lx] RESULT FAIL: awayteam check.\n", ctx->my->id);
-                            status |= 0x80;
+                            status |= FAIL_WRONG_PERSON;
                             return status;
                         }
                     } else {
-                        int held = object->flags.packed & 0x40;
+                        int held = object->flags.packed & OBJ_CARRIED;
                         int ok = check->status ? held : (held == 0);
 
                         if (ok == 0) {
                             trace("> [%lx] RESULT FAIL: inventory check.\n", ctx->my->id);
-                            status |= 0x100;
+                            status |= FAIL_INVENTORY;
                             return status;
                         }
                     }
@@ -1562,12 +1562,12 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->x != check->x) {
                         trace("> RESULT FAIL: %x world pos x.\n", object->id);
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         return status;
                     }
                     if (object->y != check->y) {
                         trace("> RESULT FAIL: %x world pos y.\n", object->id);
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         return status;
                     }
                 }
@@ -1575,17 +1575,17 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->universe.x != check->universe_x) {
                         trace("> RESULT FAIL: %x univ pos x.\n", object->id);
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         return status;
                     }
                     if (object->universe.y != check->universe_y) {
                         trace("> RESULT FAIL: %x univ pos y.\n", object->id);
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         return status;
                     }
                     if (object->universe.z != check->universe_z) {
                         trace("> FAIL: %x univ pos z.\n", object->id);
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         return status;
                     }
                 }
@@ -1593,7 +1593,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->screen != check->screen) {
                         trace("> [%lx] RESULT FAIL: screen check.\n", ctx->my->id);
-                        status |= 0x400;
+                        status |= FAIL_SCREEN;
                         return status;
                     }
                 }
@@ -1606,13 +1606,13 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             Object *member;
 
             if (crew == 0) {
-                crew = object_who_can(0x20);
+                crew = object_who_can(OBJ_ACTIVE);
             }
             for (node = (ListNode *)crew; node != 0; node = node->next) {
                 member = (Object *)node->data;
                 if (member->screen == g_vmstate->screen) {
                     if (check->x == member->x && check->y == member->y) {
-                        status |= 0x40;
+                        status |= FAIL_POSITION;
                         lists_free(crew, 0);
                         return status;
                     }
@@ -1631,7 +1631,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             sound_play(g_away_tricorder_sound, sound_get_volume());
         }
     }
-    status |= 0x8000;
+    status |= RESULT_RAN;
     return status;
 }
 

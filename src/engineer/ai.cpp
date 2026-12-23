@@ -678,7 +678,7 @@ char ai_run_ship_script(CombatShip *ship,int number)
         script = (int *)entry[0];
         if (script[0] != 0) {
           status |= result_check_condition(&event,(Cond *)script[0]);
-          if ((status & 0xffff5fff) == 0) {
+          if (RESULT_FAILED(status) == 0) {
             result_run_list(&event,(void *)script[1]);
           }
         }
@@ -855,10 +855,10 @@ byte ai_handle_pending_screen(void)
 void ai_run_destroyed_script(CTX *event)
 {
   if (event->my->phaser != 0) if (event->my->phaser->entries[2] != 0)
-      if (((event->my->flags.packed & 0x4000) ? 1 : 0) == 0) {
+      if (((event->my->flags.packed & OBJ_DESTROYED_SCRIPT_RAN) ? 1 : 0) == 0) {
     result_run_entries(event,event->my->phaser->entries[2]);
-    event->my->flags.packed |= 0x4000;
-    event->my->flags.packed &= ~0x20;
+    event->my->flags.packed |= OBJ_DESTROYED_SCRIPT_RAN;
+    event->my->flags.packed &= ~OBJ_ACTIVE;
     ai_handle_pending_screen();
   }
 }
@@ -868,9 +868,9 @@ void ai_run_destroyed_script(CTX *event)
  *  @note DOS VA 0x7703a, 120 bytes. */
 void ai_run_damaged_script(CTX *event)
 {
-  if (event->my->phaser->entries[0] != 0) if (((event->my->flags.packed & 0x80) ? 1 : 0) == 0) {
+  if (event->my->phaser->entries[0] != 0) if (((event->my->flags.packed & OBJ_DAMAGED_SCRIPT_RAN) ? 1 : 0) == 0) {
     result_run_entries(event,event->my->phaser->entries[0]);
-    event->my->flags.packed |= 0x80;
+    event->my->flags.packed |= OBJ_DAMAGED_SCRIPT_RAN;
     event->my->phaser->stunned = 1;
     ai_handle_pending_screen();
   }
@@ -902,7 +902,7 @@ void ai_run_battle_script(CombatShip *ship,int number)
       script = ship->scripts[number];
       if (script->size != 0) {
         status |= result_check_condition(&event,(Cond *)script->size);
-        if ((status & 0xffff5fff) == 0) {
+        if (RESULT_FAILED(status) == 0) {
           result_run_list(&event,script->image);
         }
       }
@@ -921,8 +921,8 @@ void ai_set_delegate(uint screen,char enabled)
   switch (screen) {
   case SCREEN_ENGINEERING:
     if (g_engineering_env != 0) {
-      *((char *)(g_engineering_env) + 0xac) = enabled;
-      if (*(char *)(g_engineering_env) == (char)0)
+      g_engineering_env->delegate_on = enabled;
+      if ((char)g_engineering_env->open == (char)0)
         mech_autopower_button(g_engineering_env->delegate_switch);
     }
     break;

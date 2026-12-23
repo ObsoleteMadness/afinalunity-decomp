@@ -672,7 +672,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
   }
 }
 
-extern byte tbl_binary_star_mag;
+extern ushort tbl_binary_star_mag[];
 void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister_magnitude)
 
 {
@@ -693,7 +693,7 @@ void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister
     else {
       *sister_class = diff_random(0x1d);
     }
-    *sister_magnitude = *(ushort *)(&tbl_binary_star_mag + *sister_class * 2);
+    *sister_magnitude = tbl_binary_star_mag[*sister_class];
   }
   return;
 }

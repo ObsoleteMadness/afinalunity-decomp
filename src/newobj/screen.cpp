@@ -501,7 +501,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                     if (list != g_vmstate->lists[L_STUNNED]) {
                         place_here = 0;
                     }
-                } else if (member->id < 0x10) {
+                } else if (member->id < CREW_ID_LIMIT) {
                     if (list != g_vmstate->awayTeam) {
                         member->sprite->hide_sprite();
                         continue;
@@ -518,7 +518,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 awaycurs_entrance_position(g_vmstate->screen, g_vmstate->nextEntrance & 0xf, slot % 4, &x, &y);
                 member->x = x;
                 member->y = y;
-                if (member->id > 0x10) {
+                if (member->id > CREW_ID_LIMIT) {
                     member->dirty |= OBJ_DIRTY_CORE;
                     object_record_diffs(member);
                 }
@@ -650,7 +650,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
     }
     while ((id = diff_add_object_to_screen(screen, world)) != -1) {
         object = object_find_loaded(id);
-        if (id < 0x10) {
+        if (id < CREW_ID_LIMIT) {
             if (object->sprite != 0 && object->spriteKind == 1) {
                 object->sprite->hide_sprite();
             }
@@ -690,7 +690,7 @@ void screen_load_crew_and_inventory(void)
             }
         }
         for (node = (ListNode *)g_vmstate->crewAboard; node != 0; node = node->next) {
-            ((Object *)node->data)->flags.packed |= 0x20;
+            ((Object *)node->data)->flags.packed |= OBJ_ACTIVE;
         }
         entry = screen_build_object_list(0x70, g_world0_screens);
         if (entry == 0) {

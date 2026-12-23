@@ -52,7 +52,8 @@ struct PanelItem {   /* 0x54 bytes */
     DosSample *sound;                   /**< +0x24 played by a click, or 0 */
     int next_click;                /**< +0x28 game clock before which clicks are ignored */
     signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */
-    byte reserved_2d[3];
+    byte unused_2d;
+    byte reserved_2e[2];
     const char *help_text;         /**< +0x30 */
     code *on_over;                 /**< +0x34 */
     code *on_press;                /**< +0x38 */
@@ -62,7 +63,8 @@ struct PanelItem {   /* 0x54 bytes */
     char has_draw;                 /**< +0x48 draw is set */
     byte reserved_49[3];
     code *draw;                    /**< +0x4c drawn while the pointer is on it */
-    int reserved_50;
+    short unused_50;
+    short reserved_52;
 };
 
 /** A panel: its items, counted. */

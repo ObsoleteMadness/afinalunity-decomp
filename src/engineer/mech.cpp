@@ -406,10 +406,10 @@ uint mech_run_engineering_panels(void)
       gl_update_ship_power(g_player_systems);
       gl_draw_changed_gauges(&g_engineering_env->panels[panel_index]);
       if (panel_index == 1) {
-        SHIPUNIT *ship_engineering;
+        ShipPower *power;
 
-        ship_engineering = (SHIPUNIT *)((char *)g_player_systems + 0x58);
-        crt_sprintf(reactor_display,"%d",*(int *)((char *)ship_engineering + 0x48));
+        power = &g_player_systems->power;
+        crt_sprintf(reactor_display,"%d",power->torpedoes);
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
         screen_mark_dirty(0x15e,0x150,0x1a4,0x15e);

@@ -14,6 +14,18 @@
 /** The action codes of object_perform_action: the first three run the entry list of that number. */
 enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_WALK = 4, ACTION_TALK = 5, ACTION_TALK_BATTLE = 6 };
 
+/** Bits of Object::flags. */
+#define OBJ_ACTIVE 0x20                /**< it is there: ALTER activates and deactivates it */
+#define OBJ_CARRIED 0x40               /**< in the inventory */
+#define OBJ_DAMAGED_SCRIPT_RAN 0x80    /**< a ship: its first damage has run its script */
+#define OBJ_DESTROYED_SCRIPT_RAN 0x4000 /**< a ship: its end has run its script */
+#define OBJ_STUNNED 0x8000             /**< by ALTER; a crew member's stun is in PhaserData */
+
+/** Object ids below this are the crew. */
+#define CREW_ID_LIMIT 0x10
+/** No object has this id.  As a condition's person it means anybody, as its checked object the selected person. */
+#define ANYBODY_ID 0x10
+
 /** Bits of Object::dirty. */
 enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };
 

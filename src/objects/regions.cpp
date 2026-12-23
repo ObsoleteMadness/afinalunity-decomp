@@ -29,7 +29,6 @@ unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwr
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 
-#define IN(p, off) (*(int *)((char *)(p) + (off)))
 
 /** Packed 8-byte region entry starting immediately after the 2-byte count header. */
 struct RegionTableEntry {
@@ -255,7 +254,7 @@ void regions_count_replay_pages(void)
     if (n > perpage) {
       g_tricord_page_prev++;
       n = 1;
-      perpage = ((IN(g_tricord_log_window, 0x1c) >> 0x10) - (IN(g_tricord_log_window, 0x18) >> 0x10) - 0x10) / 0x14 + 1;
+      perpage = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
     }
   }
 }

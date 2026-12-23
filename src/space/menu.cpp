@@ -219,7 +219,7 @@ void menu_draw_target_arrow(void)
         draw_y = MAX(draw_y, -half_h);
         draw_x += (g_view_left + g_view_right) >> 1;
         draw_y += (g_view_top + g_view_bottom) >> 1;
-        screen_draw_image_clipped(draw_x, draw_y, (void *)(*(int *)((int)g_space_env->art + sprite_id * 4)));
+        screen_draw_image_clipped(draw_x, draw_y, g_space_env->art[sprite_id]);
       }
     }
   }

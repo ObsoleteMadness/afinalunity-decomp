@@ -83,6 +83,7 @@
 #define NOPROTO_awayteam_pump
 #define NOPROTO_awayteam_draw_debug_label
 #define NOPROTO_panel_draw
+#include "result_status.h"
 #include "fatal.h"
 #include "codes.h"
 #include "platform.h"
@@ -1181,7 +1182,7 @@ void awayteam_current_person_set(int next)
         node = (ListNode *)g_vmstate->awayTeam;
       }
       person = (Object *)node->data;
-    } while (!((person->flags.packed & 0x20) && (person->phaser->health > person->phaser->stun_health || node == start)));
+    } while (!((person->flags.packed & OBJ_ACTIVE) && (person->phaser->health > person->phaser->stun_health || node == start)));
     g_vmstate->selectedId = person->id;
     g_vmstate->selected = person;
     g_away_person = person->id;
@@ -1258,7 +1259,7 @@ void awayteam_update_crew(void)
       }
     }
   }
-  if (!(g_vmstate->selected->flags.packed & 0x20) || g_vmstate->selected->screen != g_vmstate->screen) {
+  if (!(g_vmstate->selected->flags.packed & OBJ_ACTIVE) || g_vmstate->selected->screen != g_vmstate->screen) {
     awayteam_current_person_set(1);
   }
   if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
@@ -1668,10 +1669,10 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
             g_vmstate->selected = (Object *)object_find(g_away_person);
             result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
             if (g_away_selected_item != 0) {
-              result |= 2;
+              result |= FAIL_OTHER_OBJECT;
             }
             else {
-              result &= ~2;
+              result &= ~FAIL_OTHER_OBJECT;
             }
             awayteam_say_fail_line(result, 0);
           }
@@ -1683,8 +1684,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
               g_vmstate->selected = object_find(g_away_person);
               result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
               if (g_away_selected_item != 0) {
-                if (g_away_selected_item->id == TOOL_TRICORDER && !(result & 0x8000)) {
-                  result |= 0x100000;
+                if (g_away_selected_item->id == TOOL_TRICORDER && !(result & RESULT_RAN)) {
+                  result |= FAIL_TRICORDER;
                   if (g_away_tricorder_sound == 0) {
                     g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
                   }
@@ -1693,11 +1694,11 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
                   }
                 }
                 else {
-                  result |= 2;
+                  result |= FAIL_OTHER_OBJECT;
                 }
               }
               else {
-                result &= ~2;
+                result &= ~FAIL_OTHER_OBJECT;
               }
               awayteam_say_fail_line(result, 0);
             }
@@ -1783,8 +1784,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 0, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
         if (g_away_selected_item != 0) {
-          if (g_away_selected_item->id == TOOL_TRICORDER && !(result & 0x8000)) {
-            result |= 0x100000;
+          if (g_away_selected_item->id == TOOL_TRICORDER && !(result & RESULT_RAN)) {
+            result |= FAIL_TRICORDER;
             if (g_away_tricorder_sound == 0) {
               g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
             }
@@ -1793,11 +1794,11 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
             }
           }
           else {
-            result |= 2;
+            result |= FAIL_OTHER_OBJECT;
           }
         }
         else {
-          result &= ~2;
+          result &= ~FAIL_OTHER_OBJECT;
         }
         awayteam_say_fail_line(result, 0);
       }
@@ -1816,7 +1817,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   }
   else {
     if (g_away_verb == VERB_WALK) {
-      if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & 0x20) {
+      if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & OBJ_ACTIVE) {
         g_vmstate->selected->queue_op(2);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
@@ -2640,7 +2641,7 @@ void awayteam_load_room_ambience(void)
     case 6: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
       Object *probe = object_find(0x40603);
-      if (probe->flags.packed & 0x20) {
+      if (probe->flags.packed & OBJ_ACTIVE) {
         probe_active = 1;
       }
       else {

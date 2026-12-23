@@ -76,7 +76,7 @@ extern int g_space_selection_active;  /**< DOS 0x167f94 */
 extern float g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Per-ship table passed to texture_grid_init_ship (combat ship records). [inf] (DOS 0x167b08) */
-extern byte g_tex_ship_table;  /**< DOS 0x167b08 */
+extern int g_tex_ship_table[];  /**< DOS 0x167b08 */
 
 /** Game-clock deadline of the first HUD flash. [inf] (DOS 0x210f20) */
 extern int g_grid_static_deadline;  /**< DOS 0x210f20 */
@@ -526,7 +526,7 @@ void texture_grid_init(void)
   int color;
 
   for (idx = 0; idx < g_combat_state->ship_count; idx++) {
-    color = *(int *)(&g_tex_ship_table + g_combat_state->ships[idx]->ship_class * 4);
+    color = g_tex_ship_table[g_combat_state->ships[idx]->ship_class];
     texture_grid_init_ship(g_combat_state->ships[idx], color, color);
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));

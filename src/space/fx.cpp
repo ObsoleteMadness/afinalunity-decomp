@@ -55,7 +55,7 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] (DOS 0x210d64) */
-extern char *g_fx_texture_table[];  /**< DOS 0x210d64 */
+extern int *g_alert_level_powers[];  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
 extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
@@ -123,10 +123,10 @@ void fx_free_alert_levels(void)
   int level;
   
   for (level = 0; level < 5; level++) {
-    if (g_fx_texture_table[level] != 0) {
-      resmgr_free(g_fx_texture_table[level]);
+    if (g_alert_level_powers[level] != 0) {
+      resmgr_free(g_alert_level_powers[level]);
     }
-    g_fx_texture_table[level] = 0;
+    g_alert_level_powers[level] = 0;
   }
   return;
 }
@@ -277,31 +277,31 @@ void fx_set_alert_level(int level)
   byte *light;
   int i;
   char file_name [16];
-  int powers;
+  int *powers;
   EngineeringUnit *unit;
   char digits [4];
   
   if (level >= 0 && level <= 4) {
     if (g_player_systems != 0) {
       if (level != g_alert_level) {
-      if (g_fx_texture_table[level] != 0) {
-        powers = (int)g_fx_texture_table[level];
+      if (g_alert_level_powers[level] != 0) {
+        powers = g_alert_level_powers[level];
       }
       else {
         crt_itoa(level,digits,10);
         strcpy(file_name,"level");
         strcat(file_name,digits);
         strcat(file_name,".dat");
-        g_fx_texture_table[level] = (char *)resmgr_load(file_name,resource_size_unused());
-        if (g_fx_texture_table[level] == 0) {
+        g_alert_level_powers[level] = (int *)resmgr_load(file_name,resource_size_unused());
+        if (g_alert_level_powers[level] == 0) {
           return;
         }
-        powers = (int)g_fx_texture_table[level];
+        powers = g_alert_level_powers[level];
       }
       for (i = 0; i < (int)g_player_systems->unit_count; i++) {
         unit = &g_player_systems->units[i];
-        unit->requested_power = *(int *)(i * 4 + powers);
-        unit->power_limit = *(int *)(i * 4 + powers);
+        unit->requested_power = powers[i];
+        unit->power_limit = powers[i];
       }
       switch(level) {
       case ALERT_LEVEL_0:
@@ -357,29 +357,29 @@ void fx_set_alert_level_quiet(int level)
   byte *light;
   int i;
   char file_name [16];
-  int powers;
+  int *powers;
   EngineeringUnit *unit;
   char digits [4];
   
   if (level >= 0 && level <= 4) {
-    if (g_fx_texture_table[level] != 0) {
-      powers = (int)g_fx_texture_table[level];
+    if (g_alert_level_powers[level] != 0) {
+      powers = g_alert_level_powers[level];
     }
     else {
       crt_itoa(level,digits,10);
       strcpy(file_name,"level");
       strcat(file_name,digits);
       strcat(file_name,".dat");
-      g_fx_texture_table[level] = (char *)resmgr_load(file_name,resource_size_unused());
-      if (g_fx_texture_table[level] == 0) {
+      g_alert_level_powers[level] = (int *)resmgr_load(file_name,resource_size_unused());
+      if (g_alert_level_powers[level] == 0) {
         return;
       }
-      powers = (int)g_fx_texture_table[level];
+      powers = g_alert_level_powers[level];
     }
     for (i = 0; i < (int)g_player_systems->unit_count; i++) {
       unit = &g_player_systems->units[i];
-      unit->requested_power = *(int *)(i * 4 + powers);
-      unit->power_limit = *(int *)(i * 4 + powers);
+      unit->requested_power = powers[i];
+      unit->power_limit = powers[i];
     }
     if ((level == 4) && (!g_shields_raised)) {
       fx_raise_shields_full();
@@ -791,7 +791,7 @@ void fx_ship_destroyed(CombatShip *ship)
           destroyed_script = ship->scripts[event_index];
           if (destroyed_script->size != 0) {
             script_result |= result_check_condition(&event,(Cond *)destroyed_script->size);
-            if ((script_result & 0xffff5fff) == 0) {
+            if (RESULT_FAILED(script_result) == 0) {
               result_run_list(&event,destroyed_script->image);
             }
           }
@@ -802,7 +802,7 @@ void fx_ship_destroyed(CombatShip *ship)
             delayed_for_cutscene = '\x01';
           }
           ai_handle_pending_screen();
-          if (((g_combat_state->player->object->flags.packed & 0x20) == 0 ? 1 : 0) &&
+          if (((g_combat_state->player->object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) &&
             ((g_combat_state->player->flags & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,0xc);
             ship->explode_tick = g_game_clock + SECONDS(10);
@@ -828,7 +828,7 @@ void fx_ship_destroyed(CombatShip *ship)
     camera_request(ship,2,ship->view_flags | 0x40000);
     ship->destroyed = 1;
     if (ship->object != 0) {
-      ship->object->flags.fields.low &= 0xdf;
+      ship->object->flags.fields.low &= ~OBJ_ACTIVE;
       *&ship->object->dirty = 2;
     }
     fx_explosion_start(ship);
@@ -1222,7 +1222,7 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, (void *)(*(int *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc)));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[digits[idx] + 115]);
       } else {
         screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[128]);
       }

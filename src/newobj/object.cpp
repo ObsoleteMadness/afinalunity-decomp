@@ -252,7 +252,7 @@ void *object_who_can(dword ability)
     for (node = (ListNode *)g_loaded_objects; node; node = node->next) {
         object = (Object *)node->data;
         switch (ability) {   /* plain numbers: 0x20 is a bit of Object::flags (active), the others are bits of Object::abilities */
-        case 0x20:
+        case OBJ_ACTIVE:
             if (object->flags.packed & ability) {
                 list = lists_push_front(list, object);
             }
@@ -432,7 +432,7 @@ void Object::rebuild_presence()
         }
     }
     if ((this->id >> 16) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)
-        && !this->test_flag(0x40) && g_vmstate->world != -1) {
+        && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
         if (this->sprite == 0 && this->id > 0xf) {
             if (this->spriteId != -1 && this->spriteId != -2 && this->x != -1) {
                 this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_file_name(g_game_sprites, this->spriteId, 0), 1);
@@ -467,7 +467,7 @@ void Object::rebuild_presence()
                 }
                 this->sprite->place_at(this->x, this->y, this->region);
             }
-            if (!(this->flags.packed & 0xa0)) {
+            if (!(this->flags.packed & (OBJ_ACTIVE | OBJ_DAMAGED_SCRIPT_RAN))) {
                 this->sprite->hide_sprite();
             } else {
                 this->sprite->show_sprite();
@@ -487,7 +487,7 @@ void Object::rebuild_presence()
             } else {
                 this->sprite->set_layer(-this->layer);
             }
-        } else if (this->sprite == 0 && this->id > 0x10) {
+        } else if (this->sprite == 0 && this->id > CREW_ID_LIMIT) {
             if (this->x != -1 && this->width != -1) {
                 int left = this->x - (this->width >> 1);
                 int right = left + this->width;
@@ -502,13 +502,13 @@ void Object::rebuild_presence()
                 } else {
                     window->set_layer(-this->layer);
                 }
-                if (!(this->flags.packed & 0xa0)) {
+                if (!(this->flags.packed & (OBJ_ACTIVE | OBJ_DAMAGED_SCRIPT_RAN))) {
                     window->flags |= WIN_HIDDEN;
                 }
             }
         }
     }
-    if (!(this->flags.packed & 0x20) || this->test_flag(0x40) || this->screen != g_vmstate->screen) {
+    if (!(this->flags.packed & OBJ_ACTIVE) || this->test_flag(OBJ_CARRIED) || this->screen != g_vmstate->screen) {
         if (this->sprite) {
             if (this->spriteKind == 1) {
                 delete this->sprite;
@@ -518,14 +518,14 @@ void Object::rebuild_presence()
             this->spriteKind = -1;
             this->sprite = 0;
         }
-        if (!this->test_flag(0x40)) {
+        if (!this->test_flag(OBJ_CARRIED)) {
             if (lists_find_node(g_vmstate->lists[L_INVENTORY], this)) {
                 g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], this);
             }
         }
     }
     if (this->voiceGroup == 0x5f) {
-        if (this->flags.packed & 0x20) {
+        if (this->flags.packed & OBJ_ACTIVE) {
             if (this->id != 0x5f0100) {
                 if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
                     g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], this);
@@ -533,8 +533,8 @@ void Object::rebuild_presence()
             }
         }
     }
-    if ((this->flags.packed & 0x20) && this->screen == g_vmstate->screen) {
-        if (this->width != -1 && this->height != -1 && this->id > 0x10) {
+    if ((this->flags.packed & OBJ_ACTIVE) && this->screen == g_vmstate->screen) {
+        if (this->width != -1 && this->height != -1 && this->id > CREW_ID_LIMIT) {
             if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], this)) {
                 g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], this);
             }
@@ -544,7 +544,7 @@ void Object::rebuild_presence()
                 g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], this);
             }
         }
-        if (this->id > 0x10 && this->walkType == 1) {
+        if (this->id > CREW_ID_LIMIT && this->walkType == 1) {
             if (!lists_find_node(g_vmstate->lists[L_SCALED], this)) {
                 g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], this);
             }
@@ -748,7 +748,7 @@ Object *object_find(int id)
 {
     Object *object = 0;
 
-    if ((id < 0 || id > 0x610000) || id == 0x10) {
+    if ((id < 0 || id > 0x610000) || id == CREW_ID_LIMIT) {
         trace("ObjectFind(%lx) incorrect?\n", id);
         return 0;
     }
@@ -889,13 +889,13 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
 
             shooter = object_find(ctx.who);
             target = object_find(other);
-            if (!(target->flags.packed & 0x40)) {
+            if (!(target->flags.packed & OBJ_CARRIED)) {
                 break;
             }
-            if (object && object->phaser && object->id > 0x10 && shooter->phaser->health > 0
+            if (object && object->phaser && object->id > CREW_ID_LIMIT && shooter->phaser->health > 0
                 && shooter->phaser->health > shooter->phaser->stun_health) {
                 status = result_run_entries(&ctx, object->entries[action]);
-                if (status & 0x804) {
+                if (status & (RESULT_STOP_HERE | FAIL_TOO_FAR)) {
                     break;
                 }
                 shooter->fire_phaser(ctx.my);
@@ -926,11 +926,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
                     }
                 }
-                status &= ~2;
-                status |= 0x8000;
+                status &= ~FAIL_OTHER_OBJECT;
+                status |= RESULT_RAN;
                 object->diff_record_phaser();
             } else {
-                status = 0x80000;
+                status = FAIL_PHASER;
             }
             break;
         }
@@ -940,10 +940,10 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             Object *target;
 
             target = object_find(other);
-            if (!(target->flags.packed & 0x40)) {
+            if (!(target->flags.packed & OBJ_CARRIED)) {
                 break;
             }
-            if (ctx.my && ctx.my->id < 0x10 && other != OBJECT_TRICORDER) {
+            if (ctx.my && ctx.my->id < CREW_ID_LIMIT && other != OBJECT_TRICORDER) {
                 if (ctx.my->phaser->health == ctx.my->phaser->max_health) {
                     if (other == OBJECT_MEDICAL_KIT) {
                         strcpy(text, "@95,34,2");
@@ -997,7 +997,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 if (text[0]) {
                     talk_dispatch_line(ctx.my->id >> 16, ctx.my, ctx.who, text, -1, -1, -1);
                 }
-                status = 0x8000;
+                status = RESULT_RAN;
                 break;
             }
         }
@@ -1008,7 +1008,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 }
                 status = result_run_entries(&ctx, object->entries[action]);
                 transition = object->transition;
-                if (((status & 0x2000) == 0 ? 1 : 0) && other != -1 && other != object->id) {
+                if (((status & RESULT_OTHER_MATCHED) == 0 ? 1 : 0) && other != -1 && other != object->id) {
                     ctx.my = object_find(other);
                     if (ctx.my == 0) {
                         trace("Cannot find target object %x", other);
@@ -1104,7 +1104,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             walker->dirty |= 1;
             if (!walker->walk_to(&to, object_walk_done)) {
                 if (to.x != walker->x || to.y != walker->y) {
-                    status |= 4;
+                    status |= FAIL_TOO_FAR;
                 } else {
                     walker->queue_op(0);
                 }
@@ -1124,7 +1124,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         trace("%s TALK %d\n", object->name, other);
         if (!strlen(object->talk)) {
             trace("Talk string empty for object %lx\n", object->id);
-            status = 0x4000;
+            status = FAIL_NOTHING_TO_SAY;
             break;
         }
         if (talker) {
@@ -1137,7 +1137,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 to.y = object->y + 2;
                 if (!talker->walk_to(&to, object_walk_done)) {
                     if (to.x != talker->x || to.y != talker->y) {
-                        status |= 4;
+                        status |= FAIL_TOO_FAR;
                     } else {
                         talker->queue_op(0);
                     }
@@ -1275,7 +1275,7 @@ void Object::queue_op(int op)
         }
         if (this->sprite && this->spriteKind == 1) {
             this->sprite->free_path();
-            if (this->id < 0x10 && this->state != 3 && this->state != 2) {
+            if (this->id < CREW_ID_LIMIT && this->state != 3 && this->state != 2) {
                 this->sprite->set_animation(0x4e);
             }
         }
@@ -1612,7 +1612,7 @@ void Object::phaser_hit(int effect, int damage)
     ctx.x = -1;
     ctx.y = -1;
     this->phaser->health -= damage;
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         awayteam_current_person_set(0);
     }
     if (effect < 0) {
@@ -1629,7 +1629,7 @@ void Object::phaser_hit(int effect, int damage)
             result_run_entries(&ctx, this->phaser->entries[2]);
         }
         if (!this->phaser->stunned) {
-            if (this->id < 0x10) {
+            if (this->id < CREW_ID_LIMIT) {
                 object_crew_hit_effect(this->sprite, this->id, effect);
             }
             this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
@@ -1641,7 +1641,7 @@ void Object::phaser_hit(int effect, int damage)
         this->state = 2;
         this->phaser->stunned = 1;
         this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
-        if (this->id < 0x10) {
+        if (this->id < CREW_ID_LIMIT) {
             object_crew_hit_effect(this->sprite, this->id, effect);
         }
     } else {
@@ -1693,7 +1693,7 @@ void Object::fire_phaser(Object *target)
         x = target->x;
         y = target->y - half;
     }
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         if (this->sprite->has_path()) {
             this->sprite->free_path();
         }
@@ -1729,7 +1729,7 @@ void Object::fire_phaser(Object *target)
         }
     }
     tricord_phaser_origin(this->sprite, this, &muzzle, &frame, direction);
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         while (this->sprite->get_frame() <= frame && !(this->sprite->get_flags() & 4)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
@@ -1750,7 +1750,7 @@ void Object::fire_phaser(Object *target)
     } else {
         beam->set_layer(this->sprite->get_layer() - 10);
     }
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         this->sprite->pause_walk();
     }
     next = g_game_clock;
@@ -1771,7 +1771,7 @@ void Object::fire_phaser(Object *target)
         }
         sound_free_sample(sample);
     }
-    if (this->id < 0x10) {
+    if (this->id < CREW_ID_LIMIT) {
         this->sprite->stop_walk();
     }
     sprite_update_all(g_game_sprites, 2);

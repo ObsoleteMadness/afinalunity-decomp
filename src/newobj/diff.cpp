@@ -288,7 +288,7 @@ void Object::record_diffs()
         if (this->dirty & OBJ_DIRTY_COUNTERS)
             save_counters();
         if (this->phaser != 0) {
-            if (*(int *)((char *)this->phaser + 0x24) != 0)
+            if (this->phaser->dirty != 0)
                 diff_record_phaser();
         }
         this->dirty = 0;
@@ -908,7 +908,7 @@ void Object::diff_record_screen_move(int screen)
         diff->kind = DIFF_SCREEN;
         object_diff_chain_add(diff);
     } else {
-        if (diff->original_screen == screen && diff->world == g_vmstate->world && (int)diff->id >= 0x10) {
+        if (diff->original_screen == screen && diff->world == g_vmstate->world && (int)diff->id >= CREW_ID_LIMIT) {
             object_diff_chain_remove(diff);
             trace("Removing object %lx from screen %d\n", diff->id, screen);
             return;
@@ -1387,7 +1387,7 @@ void diff_load(FILE *file)
                 case SAVED_INVENTORY:
                     if (!lists_find_node(g_vmstate->lists[L_INVENTORY], object)) {
                         g_vmstate->lists[L_INVENTORY] = lists_append(g_vmstate->lists[L_INVENTORY], object);
-                        object->flags.packed |= 0x40;
+                        object->flags.packed |= OBJ_CARRIED;
                         if (object->id != 0x7002) {
                             awayteam_inventory_add(object->id);
                         }

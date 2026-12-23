@@ -3,6 +3,7 @@
  *  @compile optimised
  */
 #include "codes.h"
+#include "regions.h"
 #include "platform.h"
 #include "diff.h"
 #include "energize.h"

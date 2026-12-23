@@ -3,6 +3,7 @@
 #ifndef TREK_AWAY_H
 #define TREK_AWAY_H
 #include "codes.h"
+#include "awaycurs.h"
 #include "newwins.h"
 #include "object.h"
 #include "resmgr.h"

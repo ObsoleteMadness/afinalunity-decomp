@@ -4,6 +4,9 @@
 #define TREK_TRANSPRM_H
 #include "types.h"
 
+/** Which list of the transporter room the dragged thing came from (g_transporter_click_pending). */
+enum TransporterPick { PICK_CREW = 0, PICK_SOURCE_ITEM = 1, PICK_PAD = 2, PICK_DESTINATION_ITEM = 3 };
+
 struct ListNode;
 class NewwinsWindow;
 struct WinHandler;

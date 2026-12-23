@@ -3,6 +3,9 @@
 
 #include "fatal.h"
 #include "codes.h"
+#include "clock.h"
+#include "hail.h"
+#include "space.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

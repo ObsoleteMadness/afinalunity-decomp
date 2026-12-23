@@ -4,6 +4,41 @@
 #define TREK_CAMERA_H
 #include "types.h"
 
+/** What the space camera does with its ship: the index into g_camera_update_funcs (DOS 0x167e98) [data]. */
+enum CameraMode {
+    CAMERA_FRONT = 0,   /**< ahead of the ship, looking back */
+    CAMERA_PORT = 1,
+    CAMERA_STARBOARD = 2,
+    CAMERA_TOP = 3,
+    CAMERA_BOTTOM = 4,
+    CAMERA_BEHIND_TURRET = 5,
+    CAMERA_TORPEDO = 6,
+    CAMERA_ALL_SHIPS = 7,
+    CAMERA_FLY_IN = 8,
+    CAMERA_ROLL_ORBIT = 9,
+    CAMERA_YAW_ORBIT = 10,
+    CAMERA_HOLD = 11,
+    CAMERA_OVER_SHOULDER = 12,
+    CAMERA_STATIC_FIRST = 13,
+    CAMERA_USER_ORBIT = 14,
+    CAMERA_STATIC_SECOND = 15,
+    CAMERA_AIM_AT_TARGET = 16,   /**< camera_aim_at_target: stays and turns to the ship */
+    CAMERA_TURRET = 17,   /**< starts behind the turret, then CAMERA_AIM_AT_TARGET */
+    CAMERA_REAR_CHASE = 18
+};
+
+/** What happened to a ship that the camera may want to show: the index into g_camera_mode_params (DOS 0x167da4), which gives the CameraMode. */
+enum CameraEvent { CAMERA_ON_SHIP_FIRES = 0, CAMERA_ON_SHIP_DESTROYED = 2, CAMERA_ON_SHIP_HIT = 3, CAMERA_ON_SHIP_STEERS = 4, CAMERA_ON_SHIP_CLOAKS = 5 };
+
+/** How much a ship matters to the camera: CombatShip::view_flags. */
+enum CameraShip { CAMERA_SHIP_OTHER = 1, CAMERA_SHIP_TARGET = 2, CAMERA_SHIP_PLAYER = 4 };
+
+/** How much such a shot matters; CombatShip::view_flags gives the low bits. */
+enum CameraRank {
+    CAMERA_RANK_STEERS = 0x2000, CAMERA_RANK_FIRES = 0x4000, CAMERA_RANK_HIT = 0x8000, CAMERA_RANK_CLOAKS = 0x10000, CAMERA_RANK_DESTROYED = 0x40000,
+    CAMERA_RANK_CHOSEN = 0xffffff  /**< asked for by the player or the script: nothing beats it */
+};
+
 struct CombatShip;
 struct EngineeringUnit;
 

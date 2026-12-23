@@ -4,6 +4,7 @@
 #include "fatal.h"
 #include "fatal.h"
 #include "codes.h"
+#include "regions.h"
 #include "platform.h"
 #include "lists.h"
 #include "diff.h"

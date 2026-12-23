@@ -5,6 +5,7 @@
 
 #include "minmax.h"
 #include "codes.h"
+#include "geoload.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

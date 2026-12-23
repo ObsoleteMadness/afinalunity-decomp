@@ -30,6 +30,7 @@
 #include "mono.h"
 #include "space_env.h"
 #include "codes.h"
+#include "clock.h"
 #define CHEAT_WORDS 7                   /**< words of g_cheat_list */
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 

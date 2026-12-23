@@ -4,6 +4,9 @@
 #define TREK_DAMAGE_H
 #include "types.h"
 
+/** damage_modify_system / damage_apply_command. */
+enum DamageCommand { DAMAGE_REPAIR = 1, DAMAGE_DESTROY = 2, DAMAGE_ADD = 3, DAMAGE_REMOVE = 4 };
+
 struct EngineeringUnit;
 struct ListNode;
 class SHIPUNIT;

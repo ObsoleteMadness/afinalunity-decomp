@@ -4,6 +4,13 @@
 #define TREK_AI_H
 #include "types.h"
 
+/** The balance of a battle as ai_battle_report_number sees it: the number of the battle script that the ships run
+ *  (CombatShip::scripts).  Scripts 2 and 3 run when a side fires first. */
+enum BattleScript {
+    BATTLE_PLAYER_FIRES = 2, BATTLE_ENEMY_FIRES = 3,
+    BATTLE_EVEN = 5, BATTLE_ENEMY_AHEAD = 6, BATTLE_PLAYER_AHEAD = 7, BATTLE_ENEMY_WINS = 9, BATTLE_PLAYER_WINS = 10
+};
+
 class CTX;
 struct CombatShip;
 struct EngineeringUnit;

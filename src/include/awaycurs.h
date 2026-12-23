@@ -4,6 +4,18 @@
 #define TREK_AWAYCURS_H
 #include "types.h"
 
+/** Cursors of awaycurs_select_cursor beyond the verbs: the four exits, and the plain arrow. */
+enum CursorKind { CURSOR_ARROW = -1, CURSOR_EXIT_0 = 8, CURSOR_EXIT_1 = 9, CURSOR_EXIT_2 = 10, CURSOR_EXIT_3 = 11 };
+
+/** awaycurs_idle_cursor_timer. */
+enum IdleCursorAction { IDLE_CURSOR_SHOW = 0, IDLE_CURSOR_START = 1, IDLE_CURSOR_CHECK = 2 };
+
+/** Special values of awaycurs_set_hint_timer. */
+enum { HINT_CLEAR = -2, HINT_KEEP = -1 };
+
+/** The verb the next click performs (g_away_verb; keys L, W, T, U). */
+enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
+
 struct CursorImage;
 class Object;
 struct RegionShape;

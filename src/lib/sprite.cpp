@@ -6,6 +6,8 @@
 #include "fatal.h"
 #include "colors.h"
 #include "codes.h"
+#include "clock.h"
+#include "regions.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

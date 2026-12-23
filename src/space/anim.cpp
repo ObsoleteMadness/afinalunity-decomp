@@ -3,6 +3,7 @@
 
 #include "fatal.h"
 #include "codes.h"
+#include "hail.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

@@ -11,6 +11,7 @@
 
 #include "minmax.h"
 #include "codes.h"
+#include "keys.h"
 #include "clock.h"
 #include "platform.h"
 #include "types.h"

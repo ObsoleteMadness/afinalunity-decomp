@@ -4,6 +4,9 @@
 #define TREK_TRICORD_H
 #include "types.h"
 
+/** tricord_run: open the list, not one entry. */
+#define TRICORD_NO_ENTRY 0x8000
+
 class NewwinsWindow;
 class Object;
 class ScreenPoint;

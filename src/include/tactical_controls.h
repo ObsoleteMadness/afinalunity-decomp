@@ -4,6 +4,9 @@
 #ifndef TREK_TACTICAL_CONTROLS_H
 #define TREK_TACTICAL_CONTROLS_H
 
+/** A line of the tactical menu. */
+enum TacticMenuItem { MENU_ITEM_BUTTON = 1, MENU_ITEM_HEADING = 2 };
+
 #define TACTICAL_PANELS 6
 /** The controls that all six panels start with. */
 enum CommonControl {

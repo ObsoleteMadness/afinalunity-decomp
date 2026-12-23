@@ -8,6 +8,18 @@
 #include "types.h"
 #include "window.h"
 
+/** What sprite_update_all does with the sprites that walk (g_window_sprite_mode); 5 and 6 walk like 1. */
+enum SpriteUpdate {
+    SPRITES_REST = 0,              /**< walkers stand still, crew in the resting animation */
+    SPRITES_WALK = 1,
+    SPRITES_FACE_PATH = 2,         /**< walkers turn to their next point without moving */
+    SPRITES_FACE_PATH_IDLE = 3,    /**< the same, but only those that are not in a walking animation [inf] */
+    SPRITES_HOLD = 4               /**< walkers stay as they are */
+};
+
+/** File kinds of sprite_file_name: .SPR, .SPC, .SPT. */
+enum { SPRITE_FILE_SPR = 0, SPRITE_FILE_SPC = 1, SPRITE_FILE_SPT = 2 };
+
 struct DosSample;
 #include "sprite_table.h"
 

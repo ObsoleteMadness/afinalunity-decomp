@@ -8,6 +8,7 @@
 #include "fatal.h"
 #include <stdio.h>
 #include "codes.h"
+#include "geoload.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>

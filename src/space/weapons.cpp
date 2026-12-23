@@ -5,6 +5,9 @@
 #include "render_flags.h"
 #include "minmax.h"
 #include "codes.h"
+#include "clock.h"
+#include "geoload.h"
+#include "space.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

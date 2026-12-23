@@ -3,6 +3,10 @@
 
 #include "minmax.h"
 #include "codes.h"
+#include "clock.h"
+#include "exit.h"
+#include "space.h"
+#include "units.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

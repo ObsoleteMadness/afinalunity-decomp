@@ -1,7 +1,7 @@
 /** @file win.cpp */
 
 #include "minmax.h"
-#include "codes.h"
+#include "keys.h"
 #include "platform.h"
 #include "types.h"
 #include "mouse_state.h"
@@ -12,6 +12,8 @@
 #include <math.h>
 #include "classes.h"
 #include "draft_compat.h"
+#include "colors.h"       /* not used here: mono_debug_init keeps the original's registers only with these two */
+#include "cues.h"
 #include "mono_needs.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 

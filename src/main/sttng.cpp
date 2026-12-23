@@ -10,6 +10,7 @@
 #include "fatal.h"
 #include "colors.h"
 #include "codes.h"
+#include "keys.h"
 #include "platform.h"
 #include "types.h"
 #include <stdio.h>

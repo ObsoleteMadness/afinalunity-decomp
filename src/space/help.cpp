@@ -6,6 +6,9 @@
 #include "minmax.h"
 #include <stdio.h>
 #include "codes.h"
+#include "clock.h"
+#include "keys.h"
+#include "render_flags.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

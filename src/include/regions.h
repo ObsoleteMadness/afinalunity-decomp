@@ -4,6 +4,12 @@
 #define TREK_REGIONS_H
 #include "types.h"
 
+/** How awaycurs_find_region_at picks the region of a point; a region is walkable when its flag byte is 1. */
+enum RegionPick {
+    REGION_WALKABLE_ONLY = 0, REGION_AT_POINT = 1,
+    REGION_NEAREST = 2             /**< if there is none at the point, search up to 10 pixels around it */
+};
+
 /** The walk regions of a screen (WorldObj::screenData). */
 #pragma pack(1)
 struct RegionPoint { short x, y, depth; };   /* depth: the size of a person who stands there, 0x100 = 1 */

@@ -4,6 +4,17 @@
 #define TREK_CPPUTILS_H
 #include "types.h"
 
+/** Ending codes that are not a cause of death. */
+enum { ENDING_CREDITS = 3, ENDING_SHIP_LOST = 4, ENDING_CREDITS_B = 0x20 };
+
+/** Flags of cpputils_show_picture. */
+enum PictureFlags {
+    PICTURE_PALETTE = 1,           /**< the file starts with a palette */
+    PICTURE_128_COLOURS = 2,       /**< of 128 colours instead of 256 */
+    PICTURE_RESET_PALETTE = 0x20, PICTURE_KEEP_SCREEN = 0x40,
+    PICTURE_SKIP_PALETTE = 0x80    /**< do not use the file's palette */
+};
+
 void cpputils_clear_screen(int color);
 void cpputils_close_data_file(void);
 void cpputils_delay(short units);

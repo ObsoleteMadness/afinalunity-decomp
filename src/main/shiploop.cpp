@@ -10,6 +10,7 @@
 
 #include "course_place.h"
 #include "codes.h"
+#include "object_codes.h"
 #include "astro_codes.h"
 #include "platform.h"
 #include "types.h"

@@ -3,6 +3,15 @@
 #ifndef RENDER_FLAGS_H
 #define RENDER_FLAGS_H
 
+/** The level of detail of the ship models, and the drawing flags that stand for it. */
+enum DetailLevel { DETAIL_HIGH = 0, DETAIL_MEDIUM = 1, DETAIL_LOW = 2 };
+
+enum DetailFlags {
+    DETAIL_FLAGS_HIGH = 0,
+    DETAIL_FLAGS_MEDIUM = 0x3000,  /**< no textures */
+    DETAIL_FLAGS_LOW = 0x3800      /**< and no Gouraud shading */
+};
+
 /** Drawing options: ObjectRec::draw_flags of a level of detail, and render_flags_set for everything. */
 enum RenderFlag {
     RENDER_NO_LIGHT = 0x100,       /**< faces are not lit, only faded by the fog */

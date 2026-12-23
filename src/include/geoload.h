@@ -4,6 +4,12 @@
 #define TREK_GEOLOAD_H
 #include "types.h"
 
+/** CombatShip::ship_class, by the model's file name (geoload_classify_combat_model). */
+enum ShipClass {
+    SHIP_CHODAK = 0, SHIP_ROMULAN = 1, SHIP_ENTERPRISE = 2, SHIP_KLINGON = 3, SHIP_PROBE = 4, SHIP_FERENGI = 5,
+    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9, SHIP_BX = 10   /* models "bx" */
+};
+
 struct CombatShip;
 struct ListNode;
 class Object;

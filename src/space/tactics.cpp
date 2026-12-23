@@ -4,6 +4,8 @@
 #include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
+#include "exit.h"
+#include "geoload.h"
 #define QUEUE_DEPTH 9                  /**< the levels of a script's event queue */
 #include "platform.h"
 #include "types.h"

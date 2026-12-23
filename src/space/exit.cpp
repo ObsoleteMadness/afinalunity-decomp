@@ -9,6 +9,8 @@
 #include "fatal.h"
 #include "colors.h"
 #include "codes.h"
+#include "clock.h"
+#include "keys.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"

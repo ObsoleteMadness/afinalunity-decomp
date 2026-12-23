@@ -7,6 +7,7 @@
 
 #include "fatal.h"
 #include "codes.h"
+#include "regions.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"

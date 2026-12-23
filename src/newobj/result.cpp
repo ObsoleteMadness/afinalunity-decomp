@@ -8,6 +8,8 @@
  *  The records are declared in results.h; docs/engine/script-vm.md describes what each result does. */
 #include "fatal.h"
 #include "codes.h"
+#include "clock.h"
+#include "units.h"
 #include "platform.h"
 #include "newwins.h"
 #include "computer.h"

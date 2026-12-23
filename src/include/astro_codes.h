@@ -3,6 +3,57 @@
 #ifndef TREK_ASTRO_CODES_H
 #define TREK_ASTRO_CODES_H
 
+/** Kinds of thing on the star map (discully's ASTRO.md, "Object types"). */
+enum AstroObjectKind {
+    ASTRO_KIND_SYSTEM = 0x20, ASTRO_KIND_PLANET = 0x21, ASTRO_KIND_MOON = 0x22,
+    ASTRO_KIND_ANTIMATTER_CLOUD = 0x40, ASTRO_KIND_ION_STORM = 0x41, ASTRO_KIND_QUASAROID = 0x42,
+    ASTRO_KIND_ROGUE_PLANET = 0x43, ASTRO_KIND_BLACK_HOLE = 0x44, ASTRO_KIND_SUBSPACE_VORTEX = 0x45,
+    ASTRO_KIND_UNITY_DEVICE = 0x48, ASTRO_KIND_HIDDEN_BODY = 0x49,
+    ASTRO_KIND_DEEP_SPACE_STATION = 0x80, ASTRO_KIND_COMM_RELAY = 0x81, ASTRO_KIND_BUOY = 0x82,
+    ASTRO_KIND_STARBASE = 0x83, ASTRO_KIND_OUTPOST = 0x84, ASTRO_KIND_ENTERPRISE = 0x90
+};
+
+/** Which part of space a sector belongs to. */
+enum Allegiance { ALLEGIANCE_FEDERATION = 0, ALLEGIANCE_ROMULAN = 1, ALLEGIANCE_NEUTRAL_ZONE = 2, ALLEGIANCE_ZTARNIS_NEBULA = 3, ALLEGIANCE_NONE = 4 };
+
+/** How well a station works. */
+enum StationStatus { STATION_OPERATIONAL = 0, STATION_AWAITS_RESUPPLY = 1, STATION_PARTLY_OPERATIONAL = 2, STATION_NOT_OPERATIONAL = 3, STATION_CONTACT_LOST = 4 };
+
+enum AstroSpeedMode { SPEED_WARP = 0, SPEED_IMPULSE = 1 };
+
+/** Planet and moon classes. */
+enum PlanetClass {
+    CLASS_A, CLASS_B, CLASS_C, CLASS_D, CLASS_E, CLASS_F, CLASS_G, CLASS_H, CLASS_I, CLASS_J, CLASS_K, CLASS_L, CLASS_M,
+    CLASS_N, CLASS_S, CLASS_T
+};
+
+/** A star's class is one of these plus 0..9. */
+enum StarClass { STAR_O = 0, STAR_B = 10, STAR_A = 20, STAR_F = 30, STAR_G = 40, STAR_K = 50, STAR_M = 60 };
+
+/** Buttons of the astrogation screen's display panel. */
+enum AstroDisplayButton {
+    ASTRO_SHOW_SYSTEMS = 0, ASTRO_SHOW_GRID = 1, ASTRO_SHOW_SIDE_0 = 2, ASTRO_SHOW_SIDE_1 = 3, ASTRO_SHOW_SIDE_2 = 4, ASTRO_SHOW_SIDE_3 = 5,
+    ASTRO_SHOW_SIDE_4 = 6, ASTRO_SHOW_INHABITED = 7, ASTRO_SHOW_STARBASES = 8
+};
+
+/** Bits of show_features. */
+enum AstroFeature { FEATURE_GRID = 1, FEATURE_SYSTEMS = 2, FEATURE_INHABITED = 4, FEATURE_STARBASES = 8 };
+
+/** The panel of the astrogation screen that is showing (which_panel). */
+enum AstroPanel { ASTRO_PANEL_INFO = 0, ASTRO_PANEL_COURSE = 1, ASTRO_PANEL_DISPLAY = 2 };
+
+/** Buttons that turn the space view. */
+enum AstroRotateButton { ASTRO_TURN_UP = 0, ASTRO_TURN_DOWN = 1, ASTRO_TURN_RIGHT = 2, ASTRO_TURN_LEFT = 3, ASTRO_TURN_STOP = 4 };
+
+/** astro_pick_remark. */
+enum RemarkEvent { REMARK_NONE = 0, REMARK_ENGAGE = 1, REMARK_ARRIVE = 2, REMARK_OTHER = 3 };
+
+/** The picture of a star: 0x20 + its class / 10. */
+enum StarImage {
+    STAR_PICTURE_O = 0x20, STAR_PICTURE_B = 0x21, STAR_PICTURE_A = 0x22, STAR_PICTURE_F = 0x23, STAR_PICTURE_G = 0x24,
+    STAR_PICTURE_K = 0x25, STAR_PICTURE_M = 0x26
+};
+
 /* The kind byte of a place (AstroObjectKind) is a group bit with a number in it; 0xff is open space. */
 #define KIND_NONE 0xff
 #define KIND_GROUP 0xf0                 /**< masks the group: 0x20 systems, 0x40 bodies, 0x80 stations, 0x90 a ship */

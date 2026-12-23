@@ -6,6 +6,7 @@
 
 #include "colors.h"
 #include "codes.h"
+#include "hail.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>

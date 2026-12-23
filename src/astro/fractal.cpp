@@ -61,7 +61,7 @@ void PlanetGlobe::plasma()
 
 
 /** A planet class (0x14 bytes, table at 0x15b0f0, indexed by seed >> 8). */
-struct PlanetClass {
+struct PlanetLook {
   short detail;            /**< palette: below 8000 a preset (g_planet_palettes), 8000 the hue ramp, else random */
   char reserved_02;
   char kind;               /**< +3: 's', 'm', 'b', 'a', 'y', 'c' or 'n': which generator draws the surface */
@@ -76,7 +76,7 @@ struct PlanetClass {
 
 extern unsigned char *g_planet_palettes[];   /**< DOS 0x15b0d0: preset 128-colour RGB palettes by class detail < 8000 */
 
-extern PlanetClass g_planet_classes[];   /** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
+extern PlanetLook g_planet_classes[];   /** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
  *  coordinates (+4, +6, +8), its high byte picks the planet class, whose kind selects the generators drawing the
  *  height map (+0x304, in the buffer at +0x14) and, unless the kind is 'n', a work map (+0x308, freed after).  The
  *  palette (+0x184, 128 RGB) is brought to 6 bits, then either given to fractal_remap_surface (show) or loaded to the DAC.
@@ -85,7 +85,7 @@ void PlanetGlobe::generate(char show)
 {
   int i;
   unsigned char *palette;
-  PlanetClass *cls;
+  PlanetLook *cls;
   int class_index;
 
   this->width = 0x100;
@@ -95,7 +95,7 @@ void PlanetGlobe::generate(char show)
   g_fractal_height = this->height;
   this->seed = this->picture + (this->system << 8) + (this->kind << 12);
   class_index = this->seed >> 8;
-  cls = (PlanetClass *)((char *)g_planet_classes + class_index * 0x14);
+  cls = (PlanetLook *)((char *)g_planet_classes + class_index * 0x14);
   g_fractal_scale = cls->scale * 3.5;
   this->build_palette(cls->detail);
   this->height_map = this->pixels + 4;
@@ -178,7 +178,7 @@ void PlanetGlobe::build_palette(short detail)
   int red;
   int green;
   int blue;
-  PlanetClass *cls;
+  PlanetLook *cls;
   int hue_from;
   int sat_from;
   int val_from;

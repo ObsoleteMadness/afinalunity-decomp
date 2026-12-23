@@ -4,6 +4,11 @@
 #include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
+#include "clock.h"
+#include "geoload.h"
+#include "hail.h"
+#include "object_codes.h"
+#include "space.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

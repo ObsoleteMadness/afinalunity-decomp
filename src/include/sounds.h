@@ -4,6 +4,20 @@
 #define TREK_SOUNDS_H
 #include "types.h"
 
+/** sounds_enable_ambient. */
+enum { AMBIENT_OFF = 0, AMBIENT_ON = 1 };
+
+/** sounds_fade: which way, and what. */
+enum { FADE_IN = 1, FADE_OUT = 2 };
+
+enum { FADE_SOUND = 1, FADE_SCREEN = 2 };
+
+/** The sound system's full volume. */
+#define FULL_VOLUME 0x7fff
+
+/** How loud the background tracks play: half of the sound system's full volume 0x7fff. */
+#define AMBIENT_VOLUME 0x3fff
+
 struct DosSample;
 
 void sound_free_sample(DosSample *handle);

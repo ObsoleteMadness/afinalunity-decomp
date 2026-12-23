@@ -4,6 +4,15 @@
 #define TREK_TEXTURE_H
 #include "types.h"
 
+/** Which side of a ship a point lies on (texture_ship_side_of_point): one bit per dividing plane. */
+enum { SIDE_PLANE_1 = 1, SIDE_PLANE_2 = 2, SIDE_PLANE_3 = 4 };
+
+/** Which side of a ship a point is on (texture_ship_side_of_point), by the names the scanner shows (table at DOS 0x167f3c) [data]. */
+enum ShipSide {
+    SIDE_DORSAL_FORE = 0, SIDE_VENTRAL_FORE = 1, SIDE_NACELLE_PORT = 2, SIDE_LATERAL = 3,
+    SIDE_NACELLE_STARBOARD = 4, SIDE_ENGINEERING = 5, SIDE_DORSAL_AFT = 6, SIDE_VENTRAL_AFT = 7
+};
+
 struct AnimTexture;
 struct Bitmap;
 struct CombatShip;

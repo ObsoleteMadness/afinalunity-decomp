@@ -5,6 +5,14 @@
 #include "sprite.h"
 #include "win_handler.h"
 
+/** What newwins_run_window_events does: ONCE runs one turn, LOOP runs until a callback returns a result.  The rest of the name is the mode
+ *  the sprites are updated in (sprite_update_all): 1 unless named; RESTING is mode 0, in which walking people stand still. */
+enum WindowRun {
+    RUN_ONCE = 0, RUN_LOOP_RESTING = 1, RUN_LOOP = 2,
+    RUN_PLACE_WINDOWS = 3,         /**< only moves the windows to their parents and updates the sprites */
+    RUN_ONCE_SPRITES_3 = 4, RUN_ONCE_NO_UPDATE = 5, RUN_LOOP_RESTING_B = 6, RUN_ONCE_SPRITES_4 = 7, RUN_ONCE_RESTING = 8, RUN_ONCE_SPRITES_6 = 9
+};
+
 struct DosSample;
 /** A point of the screen. */
 struct Point16 { short x, y; };

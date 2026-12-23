@@ -4,6 +4,8 @@
 #include "colors.h"
 #include "fatal.h"
 #include "codes.h"
+#include "clock.h"
+#include "space.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

@@ -2,6 +2,16 @@
 #ifndef TREK_COMPUTER_H
 #define TREK_COMPUTER_H
 
+/** Buttons that close the computer. */
+enum ComputerResult { COMPUTER_EXIT = 1, COMPUTER_TO_ASTRO = 2, COMPUTER_TO_TACTICAL = 3, COMPUTER_TO_VIEWSCREEN = 4 };
+
+/** Letters with accents of code page 437 that computer titles use. */
+enum Cp437 {
+    CP437_U_DIAERESIS = 0x81, CP437_E_ACUTE = 0x82, CP437_A_CIRCUMFLEX = 0x83, CP437_A_DIAERESIS = 0x84, CP437_A_GRAVE = 0x85,
+    CP437_C_CEDILLA = 0x87, CP437_E_CIRCUMFLEX = 0x88, CP437_E_GRAVE = 0x8a, CP437_I_DIAERESIS = 0x8b, CP437_I_CIRCUMFLEX = 0x8c,
+    CP437_O_CIRCUMFLEX = 0x93, CP437_O_DIAERESIS = 0x94, CP437_U_CIRCUMFLEX = 0x96, CP437_U_GRAVE = 0x97
+};
+
 struct DosSample;
 struct ComputerDbEntry;
 class MrgFile;

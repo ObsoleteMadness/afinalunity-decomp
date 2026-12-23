@@ -8,6 +8,7 @@
 
 #include "math3d.h"
 #include "codes.h"
+#include "geoload.h"
 #include "platform.h"
 #include "types.h"
 #include "trace.h"

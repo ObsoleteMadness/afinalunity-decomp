@@ -5,6 +5,8 @@
 
 #include "colors.h"
 #include "codes.h"
+#include "hail.h"
+#include "keys.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>

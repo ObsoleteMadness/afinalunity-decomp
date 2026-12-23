@@ -3,6 +3,39 @@
  *         (trek/space/tactics.cpp, trek/space/space.cpp). */
 #ifndef TACTICS_H
 #define TACTICS_H
+
+/** The four kinds of a tactics instruction. */
+#define TACTIC_WORDS_LIMIT 50           /**< a higher word number is an error in the script */
+
+enum TacticKind { TACTIC_TEST = 0, TACTIC_ACTION = 1, TACTIC_BRANCH = 2, TACTIC_PAGE = 3 };
+
+/** The words of the tactics language: an instruction's subtype, a subject or an axis. */
+enum TacticWord {
+    TACTIC_BUTTON = 1, TACTIC_PUSH = 2, TACTIC_POP = 3, TACTIC_GOTO = 4, TACTIC_GOTO_ONCE = 5, TACTIC_SWITCH_ONE = 6,
+    TACTIC_PRINT = 7, TACTIC_FIRE = 8, TACTIC_FOLLOW = 9, TACTIC_FLUSH = 10, TACTIC_HEADING = 11, TACTIC_CLIMB = 12,
+    TACTIC_BANK = 13, TACTIC_SPEED = 14, TACTIC_POS = 15, TACTIC_PHASER = 16, TACTIC_PHOTON = 17, TACTIC_SYSTEM = 18,
+    TACTIC_STORY = 19, TACTIC_THIS = 20, TACTIC_ALL = 21, TACTIC_RAND = 22, TACTIC_PROXIMITY = 23, TACTIC_FOE = 24,
+    TACTIC_FRIEND = 25,            /**< as a subject: the script's own ship */
+    TACTIC_TARGET = 26, TACTIC_BEARING = 27, TACTIC_FIRED = 28, TACTIC_DELTA = 29, TACTIC_SKILL = 30,
+    TACTIC_PAGE_WORD = 31, TACTIC_DEBUG = 32, TACTIC_GOSUB = 33, TACTIC_GOSUB_ONCE = 34, TACTIC_WAY = 35,
+    TACTIC_WAY_CLEAR = 36, TACTIC_MESSAGE = 37, TACTIC_ACQUIRE = 38, TACTIC_CLOAK = 39, TACTIC_MENU = 40,
+    TACTIC_ENGAGE = 41, TACTIC_RETURN = 42, TACTIC_IDLE = 43, TACTIC_WARP = 44, TACTIC_OPPOSE = 45
+};
+
+enum { TACTIC_VALUE = 0 };         /**< as a subject: the number in the instruction, no ship */
+
+/** The comparison of a tactics test. */
+enum TacticRelation { REL_GREATER = 1, REL_GREATER_EQUAL = 2, REL_EQUAL = 3, REL_LESS = 4, REL_LESS_EQUAL = 5, REL_NOT_EQUAL = 6 };
+
+/** The assignment of a tactics action. */
+enum TacticAssign { SET_TO = 10, SET_ADD = 11, SET_SUBTRACT = 12, SET_MULTIPLY = 13, SET_DIVIDE = 14, SET_SHIFT_RIGHT = 15, SET_SHIFT_LEFT = 16 };
+
+/** A coordinate, or for a distance test which of the three to use. */
+enum TacticAxis { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 3, AXIS_SMALLEST = 4, AXIS_LARGEST = 5, AXIS_DISTANCE = 6 };
+
+/** What a tactics SYSTEM test or action looks at. */
+enum TacticSystemField { SYSTEM_DAMAGE = 0, SYSTEM_POWER = 1 };
+
 struct ListNode;
 
 extern int g_tactic_trace;        /**< DOS 0x210d90: print the tactics interpreter trace on the mono monitor */

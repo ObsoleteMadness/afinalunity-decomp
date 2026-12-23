@@ -11,6 +11,16 @@
 #include "types.h"
 #include "diff.h"
 #include "script_context.h"
+
+/** ShipR::kind. */
+enum ShipResultKind { SHIP_RESULT_MOVIE = 0, SHIP_RESULT_COMPUTER = 1 };
+
+/** How a GENERAL result acts: its number / 1000. */
+enum GeneralAction {
+    GENERAL_END_GAME = 1, GENERAL_MARK_BODY = 2, GENERAL_WAIT = 3, GENERAL_RESTART_TIMERS = 4, GENERAL_REPAIR_SHIP = 7,
+    GENERAL_RECORD_READING = 8, GENERAL_HIDE_ENTRY = 9, GENERAL_SHOW_ENTRY = 10
+};
+
 struct ListNode;
 
 /** The 0x14 bytes every loaded condition and result starts with. */

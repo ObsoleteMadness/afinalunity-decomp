@@ -4,6 +4,17 @@
 #define TREK_ADMINMNU_H
 #include "types.h"
 
+/** adminmnu_run: the menu was closed with nothing chosen. */
+#define ADMIN_CLOSED 0xff
+
+/** What the administration menu's panel shows (g_admin_mode). */
+enum AdminMode {
+    ADMIN_CHOOSE_LOAD = 1,         /**< the saved games, none picked */
+    ADMIN_LOAD = 2,                /**< one is picked: load it */
+    ADMIN_SAVE = 3,                /**< name the slot, Enter saves */
+    ADMIN_SETTINGS = 4, ADMIN_NEW_GAME = 5, ADMIN_QUIT = 6
+};
+
 class NewwinsButton;
 class NewwinsWindow;
 class Sprite;

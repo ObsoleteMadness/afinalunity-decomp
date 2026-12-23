@@ -4,6 +4,8 @@
 
 #include "fatal.h"
 #include "codes.h"
+#include "hail.h"
+#include "object_codes.h"
 #include "platform.h"
 #include "newwins.h"
 #include "types.h"

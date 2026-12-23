@@ -10,6 +10,22 @@ DOS interrupts / BIOS / VESA or Mac Toolbox code, and as calls into the platform
 - Build with `-I trek/include -I src/include`; headers shared with the import (classes.h, globals.h, types.h) come from `src/include`.
 
 ## Match target and measurement
+<!-- match-figures: written by tools/src/readme_match.py -->
+Byte-identical to the original `STTNG.OVL`, counted by whole functions:
+
+| Code | Watcom 10.0a as released: bytes | functions | 10.0a with one byte changed: bytes | functions |
+|---|---:|---:|---:|---:|
+| **Game code** | 587,113 / 650,490 (90.3%) | 1,764 / 1,832 (96.3%) | 620,596 / 650,490 (95.4%) | 1,805 / 1,832 (98.5%) |
+| Library code | 65,868 / 86,476 (76.2%) | 373 / 420 (88.8%) | 65,868 / 86,476 (76.2%) | 373 / 420 (88.8%) |
+| Total | 652,981 / 736,966 (88.6%) | 2,137 / 2,252 (94.9%) | 686,464 / 736,966 (93.1%) | 2,178 / 2,252 (96.7%) |
+
+- **Game code** is the figure that matters for behaving like the original, bugs included.
+- **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.
+- The changed byte is our reconstruction of a later 10.0 patch level, not a Watcom release (`tools/src/watcom_neg.py`).
+- Assembly modules are included: 163 game functions (17,906 bytes) and 114 library functions (24,493 bytes). They are written out from the original's code, so they match by construction.
+- Not counted: the Watcom C runtime, about 760 functions (133,120 bytes), which is linked from the compiler's own libraries.
+<!-- /match-figures -->
+
 The target is 100% normalized byte matches for game code. Library code may use a different Watcom release
 and has no exact-match requirement. Files can use `@compiler watcom95` to select `vendor/WATCOM95/WATCOM`.
 
@@ -118,7 +134,7 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
 | newobj/object.cpp | complete (36 functions, 0xa7748–0xabd08), 33 byte-identical: object lifetime, flags, the action entry point `object_perform_action`, presence on screen, the action queue, phasers, the world state block. The 3 that differ are in GAPS.md. |
 | newobj/diff.cpp | complete (39 functions, 0xabd08–0xafc61), all byte-identical: the diff pool and chain, object core/phaser/screen/startup/counter diffs, the save writer and `diff_load`. Functions are in the original link order. |
 | newobj/loader.cpp | Rewritten against its disassembly: 24 of 24 byte-identical. |
-| newobj/converse.cpp | Complete (15 functions, 0x9ac1c�0x9e294): conversations, replay records and save blocks 4 and 8; all byte-identical. |
+| newobj/converse.cpp | Complete (15 functions, 0x9ac1c–0x9e294): conversations, replay records and save blocks 4 and 8; all byte-identical. |
 | newobj/result.cpp | complete (31 of 31), all byte-identical: the result handlers, the handler table and the condition test. Records in include/results.h. |
 | newobj/screen.cpp | complete (8 of 8), all byte-identical: world screen lists, screen loading, away-team placement. |
 | newobj/trigger.cpp | complete (17 of 17), all byte-identical: trigger tests, TRIGGER.DAT, saving and loading triggers. Record in include/trigger.h. |

@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1763/1832 | 90.1% | 99.4% | 99.7% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1764/1832 | 90.3% | 99.4% | 99.7% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 330/1129 | 29.2% | 32.3% | 35.7% |
 
 ## By module (game code), worst first
@@ -22,9 +22,9 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 98/103 | 81.4% | 100.0% | 99.6% |
 | texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 27/33 | 52.4% | 100.0% | 99.7% |
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
+| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.7% |
 | fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 25/31 | 83.2% | 100.0% | 99.7% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
-| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.8% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 11/12 | 63.9% | 100.0% | 99.8% |
 | weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.9% |
 | ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 31/33 | 94.4% | 100.0% | 99.9% |
@@ -39,9 +39,9 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 14/15 | 91.5% | 100.0% | 99.9% |
 | tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 13/14 | 87.3% | 100.0% | 99.9% |
 | damage | 18 | 8557 | 18/18 (100.0%) | 100.0% | 17/18 | 79.7% | 100.0% | 100.0% |
-| win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 78/79 | 93.9% | 100.0% | 100.0% |
 | newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 69/70 | 98.2% | 100.0% | 100.0% |
 | awayteam | 246 | 48381 | 246/246 (100.0%) | 100.0% | 246/246 | 100.0% | 100.0% | 100.0% |
+| win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 79/79 | 100.0% | 100.0% | 100.0% |
 | transprm | 33 | 17126 | 33/33 (100.0%) | 100.0% | 33/33 | 100.0% | 100.0% | 100.0% |
 | sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 37/37 | 100.0% | 100.0% | 100.0% |
 | result | 29 | 14886 | 29/29 (100.0%) | 100.0% | 29/29 | 100.0% | 100.0% | 100.0% |
@@ -100,16 +100,16 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x15f90` | `zip_find` | [lib/dounzip.cpp](lib/dounzip.cpp) | 79 | 64.86% |
 | `0x19024` | `inflate_dynamic` | [lib/inflate.cpp](lib/inflate.cpp) | 1888 | 98.67% |
 | `0x8c86c` | `space_flight_keys` | [space/texture.cpp](space/texture.cpp) | 4868 | 99.49% |
+| `0x98384` | `help_run_flight_preview` | [space/help.cpp](space/help.cpp) | 4561 | 99.47% |
 | `0x14c48` | `zip_open` | [lib/dounzip.cpp](lib/dounzip.cpp) | 1168 | 98.04% |
 | `0x8bc67` | `texture_update_ship_motion` | [space/texture.cpp](space/texture.cpp) | 1950 | 98.91% |
 | `0x9694c` | `menu_draw_target_arrow` | [space/menu.cpp](space/menu.cpp) | 807 | 97.46% |
-| `0x98384` | `help_run_flight_preview` | [space/help.cpp](space/help.cpp) | 4561 | 99.65% |
 | `0x52fcc` | `astgrid_draw_selected_slices` | [astro/astgrid.cpp](astro/astgrid.cpp) | 3621 | 99.58% |
 | `0x44880` | `astro_plot_course` | [astro/astro.cpp](astro/astro.cpp) | 4306 | 99.76% |
 | `0x77ee9` | `ai_aim_beside_target` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
 | `0x70220` | `SHIPUNIT::link_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
-| `0x2b9e4` | `mono_debug_init` | [lib/win.cpp](lib/win.cpp) | 1333 | 99.42% |
 | `0x437d3` | `astro_idle_tick` | [astro/astro.cpp](astro/astro.cpp) | 674 | 98.88% |
+| `0x727c6` | `SHIPUNIT::update_power` | [engineer/gl.cpp](engineer/gl.cpp) | 1580 | 99.56% |
 
 ## Excluded catalog entries
 

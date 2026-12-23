@@ -1,5 +1,22 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, seventh round: structs, macros, literals
+- **`PanelRect`** (`include/panel.h`): the place, click area and size of every panel control are one struct of six ints. The 8 bytes after each rectangle
+  were `reserved_NN`; the original's static tables show that they are its width and height [data: 0x166f04, 0x166934, 0x166b1c, 0x166664, 0x167604].
+  The static tables are worth reading for other unnamed fields as well.
+- **`SpriteTable`** is a class nobody had identified (`g_sprite_table`, 0x20fa10). Partial copies of `CombatShip`, `Object`, `ShipMotion`, `Material`
+  and others in single files are replaced by the real types.
+- **Pooled literals:** 111 "globals" at 0xf0000-0x102a00 were the compiler's constant pool; they are named values now. `debris_inherited_speed` stays an
+  extern: as a literal it changes the order of one sum in `fx_ship_destroyed`.
+- **`energize.cpp` had two bodies**, one per platform; the second did not compile. It has one body now, by the merge rule.
+- **Wrong names fixed:** the planet's "size" is its class; "has a ring" is an asteroid belt beyond the planet (the game's own string says so); planets,
+  moons and systems were tested with window flags; `screenio_debug_*` build panels.
+- **`mono_debug_init`** reads only `classes.h`, `draft_compat.h` and `mono_needs.h`, so most headers can grow freely. `combat.h`, `object.h`, `newwins.h`,
+  `lists.h` and `codes.h` still reach it.
+- **Out of place:** 52 functions carry a note. None was moved: their addresses lie among the functions of the file they are in.
+- **Played in DOSBox** (full build of `5cfb4614`): boot movie, bridge, star map panels, tactical, a hail, engineering with its delegate switch and WEAPONS page.
+  Not played: the transporter, plotting a course by hand, the star map's system view, the computer, the credits, saving and loading.
+
 ## 2026-12-23, sixth round: magic numbers and placeholder fields
 
 - **New headers:** `include/astro_codes.h` (kinds of place, body states, system flags, angles, warp factors) and `include/object_codes.h`

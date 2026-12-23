@@ -23,6 +23,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+struct Model;
+struct Object3D;
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_text_boom_spr;  /**< DOS 0x165874 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -89,20 +91,20 @@ extern byte g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
 
 /** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
 extern byte g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
-int model_release(...);
+extern "C" void model_release(Model *m);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
 void fx_detonation_countdown(int ship);
 void fx_free_tactics(void);
 
-int crt_sprintf(...);
-int crt_itoa(...);
-int model_load(...);
-int model_flag_set(...);
-int model_flag_clear(...);
-int object_draw(...);
-int vec_to_renderer(...);
-int object_set_angles(...);
+int crt_sprintf(char *text, const char *format, ...);
+char *crt_itoa(int value, char *text, int radix);
+extern "C" Model *model_load(char *name);
+extern "C" void model_flag_set(Model *m, int i);
+extern "C" void model_flag_clear(Model *m, int i);
+extern "C" void object_draw(Object3D *obj);
+extern "C" void vec_to_renderer(float *out, float *in);
+extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
 void fx_raise_shields_full(void);
 void fx_load_explosions(void);
 void fx_free_explosions(void);
@@ -147,7 +149,7 @@ void fx_detonation_countdown(int ship)
 
   if (*(int *)(ship + 0x7a8) < (int)g_game_clock) {
     *(byte *)(ship + 0x2a) |= FX_SHIP_FLAG_DESTROYED;
-    fx_ship_destroyed(ship);
+    fx_ship_destroyed((CombatShip *)ship);
     return;
   }
   ticks_remaining = *(int *)(ship + 0x7a8) - g_game_clock;
@@ -187,13 +189,13 @@ void fx_free_ship_explosions(void)
       node = node->next) {
     explosion = (int)node->data;
     for (part = 0; part < 6; part++) {
-      geoload_free_billboard(*(int *)(part * 4 + explosion + 0x2e8),0);
+      geoload_free_billboard((ShipBillboard *)(*(int *)(part * 4 + explosion + 0x2e8)),0);
       *(int *)(part * 4 + explosion + 0x2e8) = 0;
       *(int *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
-      model_release(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8));
-      mem_free(*(int *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
+      model_release((Model *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8)));
+      mem_free((int)(*(int *)(part * 0x7c + explosion + 0x18)),(int)("..\\space\\fx.cpp"),(int)0x411);
     }
-    mem_free(explosion,"..\\space\\fx.cpp",0x414);
+    mem_free((int)explosion,(int)("..\\space\\fx.cpp"),(int)0x414);
   }
   lists_free(g_fx_explosion_list,0);
   g_fx_explosion_list = 0x0;
@@ -263,11 +265,11 @@ void fx_set_alert_level(int level)
         powers = *(int *)(&g_fx_texture_table + level * 4);
       }
       else {
-        crt_itoa(level,digits,10);
+        crt_itoa(level,(char *)digits,10);
         strcpy(file_name,"level");
         strcat(file_name,digits);
         strcat(file_name,".dat");
-        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
+        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((int)file_name,(SCRIPT *)(resource_size_unused()));
         if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
           return;
         }
@@ -302,7 +304,7 @@ void fx_set_alert_level(int level)
           shield_button = (int)g_space_env->panels[3].items[31].widget;
           *(byte *)(shield_button + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-            panel_button_draw(shield_button);
+            panel_button_draw((PanelButton *)shield_button);
           }
               }
       }
@@ -315,7 +317,7 @@ void fx_set_alert_level(int level)
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        color_box_draw(light);
+        color_box_draw((PanelCheckbox *)light);
       }
     }
     g_alert_level = level;
@@ -341,11 +343,11 @@ void fx_set_alert_level_quiet(int level)
       powers = *(int *)(&g_fx_texture_table + level * 4);
     }
     else {
-      crt_itoa(level,digits,10);
+      crt_itoa(level,(char *)digits,10);
       strcpy(file_name,"level");
       strcat(file_name,digits);
       strcat(file_name,".dat");
-      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
+      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((int)file_name,(SCRIPT *)(resource_size_unused()));
       if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
         return;
       }
@@ -367,7 +369,7 @@ void fx_set_alert_level_quiet(int level)
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        color_box_draw(light);
+        color_box_draw((PanelCheckbox *)light);
       }
     }
     g_alert_level = level;
@@ -381,7 +383,7 @@ void fx_load_space_background(const char *picture_name)
 {
   Menu *picture;
   
-  picture = (Menu *)resmgr_load(picture_name,resource_size_unused());
+  picture = (Menu *)resmgr_load((int)picture_name,(SCRIPT *)(resource_size_unused()));
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
   memcpy(g_frame_buffer,(char *)picture + 0x300,0x4b000);
   resmgr_free(picture);
@@ -402,7 +404,7 @@ void fx_raise_shields_full(void)
     btn = (int)g_space_env->panels[3].items[31].widget;
     *(byte *)(btn + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw(btn);
+      panel_button_draw((PanelButton *)btn);
     }
     if (g_ui_mode == 7) {
       scanner_add_message(2, "Shields raised to 100%");
@@ -442,12 +444,12 @@ void fx_explosion_start(CombatShip *ship)
   if ((signed char)ship->exploding == (signed char)'\0') {
     ship->flags |= 8;
     ship->flags |= 0x10;
-    ship->explosion->animation = texture_anim_create(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4), (size_t)"e->brd->txtr");
+    ship->explosion->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)), (size_t)"e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
     } else {
-      texture_bind_animation(ship->explosion->object, ship->explosion->animation, "BOOM.LBM");
+      texture_bind_animation((Object3D *)ship->explosion->object, (AnimTexture *)ship->explosion->animation, (int)("BOOM.LBM"));
       snd_name[0] = util_random_below(4) + '0';
       units_control_audio(snd_name, 2, 8, 1, shiploop_get_sound_volume());
       ship->explosion->position[0] = ship->position[0];
@@ -491,11 +493,11 @@ void fx_load_explosions(void)
   uint idx;
 
   for (idx = 0; idx < 4; idx++) {
-    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((&g_text_boom_spr)[idx]);
+    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((int)((&g_text_boom_spr)[idx]));
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames(*(int *)(&g_explosion_anim_table + idx * 4), "EXPLODE");
+    anim_decompress_frames((int *)(*(int *)(&g_explosion_anim_table + idx * 4)), (size_t)("EXPLODE"));
   }
 }
 
@@ -508,7 +510,7 @@ void fx_free_explosions(void)
   fx_free_ship_explosions();
   for (idx = 0; idx < 4; idx++) {
     if (*(int *)(&g_explosion_anim_table + idx * 4) != 0) {
-      anim_free(*(int *)(&g_explosion_anim_table + idx * 4));
+      anim_free((T3DANIM *)(*(int *)(&g_explosion_anim_table + idx * 4)));
     }
     *(int *)(&g_explosion_anim_table + idx * 4) = 0;
   }
@@ -526,7 +528,7 @@ Damage * fx_load_damage_textures(int file_name)
   int count;
 
   count = 0;
-  i = sttng3d_file_handle_has(file_name,"rb");
+  i = sttng3d_open((char *)file_name,"rb");
   if (i == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No damage material file found.\n", "..\\space\\fx.cpp",0x13d);
     return 0;
@@ -552,7 +554,7 @@ Damage * fx_load_damage_textures(int file_name)
     damage->texture_pointers = (void **)mem_alloc(count << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
     for (i = 0; i < count; i++) {
       if (*(signed char *)((int)materials + i * 0x24 + 0x10) != (signed char)'\0') {
-        *(int * *)((int)damage->good_textures + i * 4) = texture_load_file((int)materials + i * 0x24 + 0x10);
+        *(int * *)((int)damage->good_textures + i * 4) = texture_load_file((char *)((int)materials + i * 0x24 + 0x10));
         *(int *)((int)damage->bad_textures + i * 4) = 0;
         *(int *)((int)damage->texture_pointers + i * 4) = 0;
         mono_print("Texture info:   %d\n", **(int * *)((int)damage->good_textures + i * 4));
@@ -563,7 +565,7 @@ Damage * fx_load_damage_textures(int file_name)
         *(int *)((int)damage->texture_pointers + i * 4) = 0;
       }
     }
-    mem_free(buffer,"..\\space\\fx.cpp",0x16d);
+    mem_free((int)buffer,(int)("..\\space\\fx.cpp"),(int)0x16d);
     dbgmenu_tools_memory_sanity_check();
   }
   return damage;
@@ -645,10 +647,10 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose)
         texture_free(*(int *)((int)dmg_tex->good_textures + idx * 4));
       }
     }
-    mem_free(dmg_tex->good_textures, "..\\space\\fx.cpp", 0x1c9);
-    mem_free(dmg_tex->bad_textures, "..\\space\\fx.cpp", 0x1ca);
-    mem_free(dmg_tex->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
-    mem_free(dmg_tex, "..\\space\\fx.cpp", 0x1cc);
+    mem_free((int)dmg_tex->good_textures, (int)("..\\space\\fx.cpp"), (int)0x1c9);
+    mem_free((int)dmg_tex->bad_textures, (int)("..\\space\\fx.cpp"), (int)0x1ca);
+    mem_free((int)dmg_tex->texture_pointers, (int)("..\\space\\fx.cpp"), (int)0x1cb);
+    mem_free((int)dmg_tex, (int)("..\\space\\fx.cpp"), (int)0x1cc);
   }
 }
 
@@ -811,13 +813,13 @@ void fx_ship_destroyed(CombatShip *ship)
           event.timer = 0xffffffff;
           destroyed_script = ship->scripts[event_index];
           if (destroyed_script->size != 0) {
-            script_result |= result_check_condition(&event,destroyed_script->size);
+            script_result |= result_check_condition((CTX *)&event,(Cond *)destroyed_script->size);
             if ((script_result & 0xffff5fff) == 0) {
-              screen_run_entry_results(&event,destroyed_script->image);
+              result_run_list((CTX *)&event,(void *)destroyed_script->image);
             }
           }
           else {
-            screen_run_entry_results(&event,destroyed_script->image);
+            result_run_list((CTX *)&event,(void *)destroyed_script->image);
           }
           if ((int)destruction_event_state >> 24 == 7) {
             delayed_for_cutscene = '\x01';
@@ -900,19 +902,19 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->velocities[piece][0] = ship->velocity[0] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
       effect->velocities[piece][1] = ship->velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
       effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
-      vec_to_renderer(&effect->parts[piece],ship->position);
-      object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
+      vec_to_renderer((float *)(&effect->parts[piece]),(float *)ship->position);
+      object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (*(unsigned int *)&model_scale & 0x7fffffff) {
         menu_scale_model((Object3D *)&effect->parts[piece],model_scale);
       }
       if (g_ui_mode == 7) {
-        object_draw(&effect->parts[piece]);
+        object_draw((Object3D *)(&effect->parts[piece]));
       }
       effect->billboards[piece] = geoload_base_name("bboard");
-      effect->billboards[piece]->animation = texture_anim_create(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)"dbrs->txt");
+      effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(0x246) + g_game_clock;
-      texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");
+      texture_bind_animation((Object3D *)(effect->billboards[piece]->object), (AnimTexture *)(effect->billboards[piece]->animation),(int)("BOOM.LBM"));
       effect->billboards[piece]->position[0] =
          effect->positions[piece][0];
       effect->billboards[piece]->position[1] =
@@ -998,10 +1000,10 @@ update_effect:
         effect->positions[piece][0] += g_frame_seconds * effect->velocities[piece][0];
         effect->positions[piece][1] += g_frame_seconds * effect->velocities[piece][1];
         effect->positions[piece][2] += g_frame_seconds * effect->velocities[piece][2];
-        vec_to_renderer(&effect->parts[piece],effect->positions[piece] );
-        object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
+        vec_to_renderer((float *)(&effect->parts[piece]),(float *)effect->positions[piece] );
+        object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
         if (g_ui_mode == 7) {
-          object_draw(&effect->parts[piece]);
+          object_draw((Object3D *)(&effect->parts[piece]));
         }
         if (effect->billboards[piece]->visible) {
           if (!effect->billboards[piece]->animation) continue;
@@ -1054,9 +1056,9 @@ update_effect:
         effect->billboards[piece] = 0;
         if (preserve_model == 0) {
           *(int *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
-          model_release(*(int *)(effect->parts[piece].sprite + 8));
+          model_release((Model *)(*(int *)(effect->parts[piece].sprite + 8)));
         }
-        mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
+        mem_free((int)(effect->parts[piece].sprite),(int)("..\\space\\fx.cpp"),(int)0x3a1);
       }
       if (g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);
@@ -1103,7 +1105,7 @@ update_effect:
         removal.value = 0;
         removal.target = 0xffffffff;
         removal.timer = 0xffffffff;
-        ai_run_destroyed_script(&removal);
+        ai_run_destroyed_script((int)&removal);
       }
       geoload_remove_ship(effect->ship);
       effect->ship = 0;
@@ -1115,7 +1117,7 @@ update_effect:
       }
       node = node->next;
       active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, effect);
-      mem_free(effect,"..\\space\\fx.cpp",0x3f1);
+      mem_free((int)effect,(int)("..\\space\\fx.cpp"),(int)0x3f1);
       if (node != 0) goto update_effect;
       return;
       }
@@ -1234,15 +1236,15 @@ void fx_update_self_destruct(void)
   secs = (int)(g_countdown_deadline - g_game_clock);
   secs = secs / *(double *)&g_fx_scale_divisor;
   if (secs >= *(double *)&g_fx_threshold) {
-    crt_sprintf(digits, "%03.05f", secs);
+    crt_sprintf((char *)digits, "%03.05f", secs);
   } else {
-    crt_sprintf(digits, "0%02.05f", secs);
+    crt_sprintf((char *)digits, "0%02.05f", secs);
   }
   if ((int)g_game_clock > (int)g_countdown_deadline) {
     g_combat_state->player->flags |= 0x80000;
     fx_ship_destroyed(g_combat_state->player);
     g_countdown_deadline = 0;
-    crt_sprintf(digits, "%08d", 0);
+    crt_sprintf((char *)digits, "%08d", 0);
   }
   if (secs < (*(float *)&g_destruct_band1_max_seconds) && secs > (*(float *)&g_destruct_band1_min_seconds)) {
     audio_cue_schedule(0x58, 0x123, 0);
@@ -1257,7 +1259,7 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(int *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, (void *)(*(int *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc)));
       } else {
         screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[128]);
       }

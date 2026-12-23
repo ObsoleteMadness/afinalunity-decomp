@@ -26,7 +26,7 @@ extern int g_matrix_depth;              /**< DOS 0x16cacc: entries on g_matrix_s
 
 void sttng3d_debug_enter_stub(void);                       /**< DOS 0x9a767 */
 void sttng3d_mono_print_wrapper(const char *s);  /**< DOS 0x9a744 */
-void bios_key_wait(void);                        /**< DOS 0x9a660 */
+int bios_key_wait(void);                         /**< DOS 0x9a660 */
 void sttng3d_debug_leave_stub(void);                        /**< DOS 0x9a778 */
 void help_fatal_exit(void);                           /**< DOS 0x9a6a0 */
 

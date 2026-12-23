@@ -89,7 +89,7 @@ int sprite_get_animation(void *sprite);
 void screen_update_frame();
 int sprite_get_flags(void *sprite);
 void newwins_sprite_show(void *sprite);
-void adminmnu_set_layer(void *sprite, int depth);
+void newwins_set_layer(void *sprite, int depth);
 void astro_set_ship_place(int position);
 void bridge_refresh_viewscreen_ship();
 
@@ -128,7 +128,7 @@ int result_run_list(CTX *ctx, void *results);
  *  until one returns RESULT_STOP_HERE.
  *  @return the RESULT_* bits; RESULT_RAN is set when any entry ran. Only the bits in 0xa004 carry from one entry to the
  *  next; the condition's bits other than 0x8000 and 0x2000 keep an entry from running.
- *  @note [asm] DOS 0xa26ec, the first function of result.cpp (formerly screen_run_entry_list). */
+ *  @note [asm] DOS 0xa26ec, the first function of result.cpp (formerly result_run_entries). */
 unsigned result_run_entries(CTX *ctx, void *entries)
 {
     MajorOrd *entry;
@@ -264,7 +264,7 @@ int result_alter(CTX *ctx, AlterR *result)
     }
     if (result->z != -1) {
         if (object->sprite != 0) {
-            adminmnu_set_layer(object->sprite, -result->z);
+            newwins_set_layer(object->sprite, -result->z);
         }
         object->layer = result->z;
     }

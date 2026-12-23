@@ -20,7 +20,7 @@
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
 void mem_free(void *data);
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
 void *loader_load_phaser_map(int world);                                            /**< DOS 0xa0a45 */
@@ -53,7 +53,7 @@ Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
 void sounds_enable_ambient(char unknown);
 void sounds_set_master_volume(int volume);
 void newwins_discard_backgrounds(void *window);
-void regions_cannot_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
+void regions_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
 void screen_mark_dirty(int left, int top, int right, int bottom);
 void awaycurs_set_hint_timer(int advice, int timer);        /**< DOS 0x3ccc4 */
 char diff_find_startup(int screen);                        /**< DOS 0xad823 */
@@ -66,7 +66,7 @@ void newwins_sprite_show(void *sprite);
 void sprite_set_scale(void *sprite, int region);
 void sprite_place(void *sprite, int x, int y, int region);
 void sprite_hide(void *sprite);
-void adminmnu_set_layer(void *sprite, int depth);
+void newwins_set_layer(void *sprite, int depth);
 void sprite_free_path(void *sprite);
 void sprite_set_animation(void *sprite, int anim);
 int sprite_get_animation(void *sprite);
@@ -224,7 +224,7 @@ WorldScreenNode *screen_load_world_tables(int world)
                             object += 0x128;
                         }
                     }
-                    entry = (WorldScreen *)sprite_alloc(count * 4 + 0x30, "slist", "..\\newobj\\screen.cpp", 0x109);
+                    entry = (WorldScreen *)mem_alloc(count * 4 + 0x30, "slist", "..\\newobj\\screen.cpp", 0x109);
                     if (entry == 0) {
                         screen_fatal("Can't allocate memory", 0x10c);
                     }
@@ -357,7 +357,7 @@ void load_screen(int screen, char reload)
             entrance = 0;
         }
         if (entrance != -1) {
-            regions_cannot_load_screen(g_vmstate->world, g_vmstate->screen);
+            regions_load_screen(g_vmstate->world, g_vmstate->screen);
         }
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         if (g_world_screens != 0) {
@@ -459,7 +459,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                     if (object->x != -1 && object->y != -1) {
                         sprite_place(object->sprite, object->x, object->y, object->region);
                     }
-                    adminmnu_set_layer(object->sprite, -object->y);
+                    newwins_set_layer(object->sprite, -object->y);
                 }
                 if (object->phaser != 0 && object->phaser->health > object->phaser->stun_health) {
                     node = node->next;
@@ -601,7 +601,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 } else {
                     sprite_set_animation(member->sprite, 0x4e);
                 }
-                adminmnu_set_layer(member->sprite, -member->y);
+                newwins_set_layer(member->sprite, -member->y);
                 bridge_sprite_set_object(member->sprite, member);
                 member->spriteKind = 1;
                 newwins_sprite_show(member->sprite);

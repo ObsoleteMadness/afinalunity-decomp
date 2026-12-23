@@ -128,7 +128,7 @@ extern SharedTexture *g_shared_textures;    /**< DOS 0x236998: textures shared b
 /* the game's glue, trek/3d/sttng3d.cpp and the debug monitor */
 void sttng3d_debug_enter_stub(void);                            /**< DOS 0x9a767 */
 void sttng3d_mono_print_wrapper(const char *s);      /**< DOS 0x9a744 */
-void bios_key_wait(void);                            /**< DOS 0x9a660 */
+int bios_key_wait(void);                             /**< DOS 0x9a660 */
 void sttng3d_debug_leave_stub(void);                            /**< DOS 0x9a778 */
 void help_fatal_exit(void);                               /**< DOS 0x9a6a0: exits the program */
 void help_format_string(char *buf, char *fmt, char *arg);    /**< DOS 0x9a5b8: sprintf with one argument */

@@ -18,8 +18,8 @@
 extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
 bool fractal_no_fade(void);
 
-int crt_rand(...);
-int crt_srand(...);
+int crt_rand(void);
+void crt_srand(uint seed);
 int crt_atan(...);
 void fractal_generate_planet(int planet, char show);
 void fractal_render_globe(int planet, char background);
@@ -139,7 +139,7 @@ void fractal_generate_planet(int planet, char show)
   }
   awayteam_pump(1);
   if (*(int *)(planet + 0x308) != 0) {
-    mem_free(*(void **)(planet + 0x308), "..\\astro\\fractal.cpp", 0x48f);
+    mem_free((int)(*(void **)(planet + 0x308)), (int)("..\\astro\\fractal.cpp"), (int)0x48f);
     *(int *)(planet + 0x308) = 0;
   }
   palette = (unsigned char *)(planet + 0x184);
@@ -555,7 +555,7 @@ void fractal_draw_craters(int planet)
     }
   }
   g_fractal_map = *(char **)(planet + 0x308);
-  fractal_smooth(planet, *(int *)(planet + 0x304));
+  fractal_smooth(planet, (unsigned char *)(*(int *)(planet + 0x304)));
 }
 
 /** Blur the height map sideways into dst: each pixel is the mean of the samples at x+2, x+1, x and x again
@@ -1047,7 +1047,7 @@ void fractal_free_buffer(int globe)
 
 {
   if (*(int *)(globe + 0x14) != 0) {
-    mem_free(*(int *)(globe + 0x14),"..\\astro\\fractal.cpp",0x8cf);
+    mem_free((int)(*(int *)(globe + 0x14)),(int)("..\\astro\\fractal.cpp"),(int)0x8cf);
     *(int *)(globe + 0x14) = 0;
   }
   return;
@@ -1216,7 +1216,7 @@ short fractal_atan(int a, int b)
   return angle;
 }
 
-short fractal_atan(...);
+short fractal_atan(int a, int b);
 /** Full-circle angle of the vector (x, y), 0x4000 = 360 degrees: 0 along +y, 0x1000 along +x, 0x2000 along
  *  -y, 0x3000 along -x; the first-quadrant angle comes from fractal_atan and is folded by the signs.
  *  @note DOS VA 0x5b514 [asm]; astgrid uses it to aim the star map. */

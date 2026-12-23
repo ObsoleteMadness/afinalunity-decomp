@@ -23,10 +23,10 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
 extern byte g_main_window;  /**< DOS 0x18aa44 */
 
-/** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] (DOS 0xf0872) */
+/** Empty string literal passed as the first argument of sounds_load_ambient_track in main_loop. [inf] (DOS 0xf0872) */
 extern byte g_shiploop_empty_title;  /**< DOS 0xf0872 */
 
-/** Second empty string literal (ui_reset after the transporter room). [inf] (DOS 0xf0873) */
+/** Second empty string literal (sounds_load_ambient_track after the transporter room). [inf] (DOS 0xf0873) */
 extern byte g_main_window, g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
 
 extern "C" {
@@ -41,16 +41,16 @@ public:
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 void  astro_reset_status(void);
-void  sprite_show(void *spr, int z);                           /**< DOS 0x124b8 */
-unsigned char file_exists(const char *name);                   /**< DOS 0x21bab */
+void  newwins_set_layer(void *spr, int z);                           /**< DOS 0x124b8 */
+unsigned char sounds_savegame_exists(const char *name);                   /**< DOS 0x21bab */
 void  write_savegame(int slot);
-void  ui_reset(void *tag, unsigned char a, int b, int c);      /**< DOS 0x22828 */
-void  ui_set_mask(int mask);                                   /**< DOS 0x237a0 */
-int   input_pending(int arg);                                  /**< DOS 0x3d791 */
+void  sounds_load_ambient_track(void *tag, unsigned char a, int b, int c);      /**< DOS 0x22828 */
+void  sounds_set_master_volume(int mask);                                   /**< DOS 0x237a0 */
+int   awaycurs_cursor_stack(int arg);                                  /**< DOS 0x3d791 */
 unsigned bridge_loop(int arg, Object *lead);
 unsigned transporter_room_loop(void);
 unsigned bridge_viewscreen_session(int mode, int arg);
-short astro_updating_records_per(short a, short b, short c, short d, short e, short f);
+short astro_run(short a, short b, short c, short d, short e, short f);
 short computer_run(Computer *comp, int a, int b);
 unsigned space_run_combat(void);
 unsigned mech_engineering_frame(void);
@@ -80,14 +80,14 @@ extern int g_reactor_warning_active;             /**< 0x210df8 */
 
 void  main_loop(void);
 void  boot_sequence(void);
-void  movie_play(...);
-void  movie_mark_seen(...);
-void  cpputils_show_palette(...);
-void  newwins_run_window_events(...);
-void  screen_update_frame(...);
-void  startup_init(...);
+void movie_play(int filename);
+void movie_mark_seen(int filename);
+void cpputils_show_palette(void);
+int newwins_run_window_events(int context, int mode);
+void screen_update_frame(void);
+void startup_init(void);
 void  sttng_shutdown(void);
-void  crt_exit(...);
+void crt_exit(int code);
 
 int shiploop_default_body(void);
 int shiploop_default_station(void);
@@ -122,16 +122,16 @@ void main_loop(void)
   if (next == 0) {
     static char title_resource[] = "brdgtitl.spr";
     g_bridge_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
-    sprite_show(g_bridge_title_sprite, -100);
+    newwins_set_layer(g_bridge_title_sprite, -100);
   }
-  if (!file_exists("savegame.0")) {
+  if (!sounds_savegame_exists("savegame.0")) {
     write_savegame(-1);
   }
 
   while (!done) {
-    ui_reset(&g_shiploop_empty_title, 0, 0, 0);
-    ui_set_mask(0x7fff);
-    while (input_pending(0) > 0) { }
+    sounds_load_ambient_track(&g_shiploop_empty_title, 0, 0, 0);
+    sounds_set_master_volume(0x7fff);
+    while (awaycurs_cursor_stack(0) > 0) { }
     screen = next & 0xff;
     arg = (short)((int)(next & 0xff00) >> 8);
     if (arg == 0xff) {
@@ -165,12 +165,12 @@ void main_loop(void)
     case SCREEN_ASTRO:
       lastMode = 4;
       if (arg == 0) {
-        next = astro_updating_records_per(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
+        next = astro_run(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
                                           shiploop_default_moon(), shiploop_default_station(), shiploop_default_body());
       } else if ((short)(g_astro_flags & 0xf0) == (short)0x40) {
-        next = astro_updating_records_per(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
+        next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
       } else {
-        next = astro_updating_records_per(g_course_sector, g_course_system, g_course_planet, -1, g_course_body, -1);
+        next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, g_course_body, -1);
       }
       break;
     case SCREEN_COMPUTER:
@@ -212,7 +212,7 @@ void main_loop(void)
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
-      ui_reset(&g_transporter_empty_title, 0, 0, 0);
+      sounds_load_ambient_track(&g_transporter_empty_title, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
       if (screen == 0xb) {
@@ -308,9 +308,9 @@ void boot_main(int argc, int argv)
  *  @note [asm] DOS VA 0x13c2e, 69 bytes. */
 void boot_sequence(void)
 {
-  movie_play("teaser.fvf");
-  movie_play("title.fvf");
-  movie_mark_seen("shiptour.fvf");
+  movie_play((int)("teaser.fvf"));
+  movie_play((int)("title.fvf"));
+  movie_mark_seen((int)("shiptour.fvf"));
   cpputils_show_palette();
   main_loop();
 }
@@ -319,6 +319,6 @@ void boot_sequence(void)
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
 void boot_legal_pump(int unused)
 {
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events((int)&g_main_window, (int)0);
   screen_update_frame();
 }

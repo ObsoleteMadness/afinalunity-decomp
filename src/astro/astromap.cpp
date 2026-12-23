@@ -171,12 +171,12 @@ struct AstroDesc {
   int   type_value;       /**< +0x2c */
 };
 
-extern "C" char *astromap_strdup(...);   /* 0x27a08 */
+extern "C" char *util_strdup(char *str);   /* 0x27a08 */
 
 AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11,
                               int p12, int p13, int p14, int p15, int p16)
 {
-  if (name != 0) self->name = astromap_strdup(name); else self->name = 0;
+  if (name != 0) self->name = util_strdup((char *)name); else self->name = 0;
   self->from = *(Int3 *)&p3;
   self->to = *(Int3 *)&p6;
   self->type_value = p9;
@@ -209,7 +209,7 @@ extern byte g_globe_gen_params;  /**< DOS 0x21035c */
 extern byte g_globe_gen_ready;  /**< DOS 0x21035d */
 void astromap_nop(void);
 
-int crt_rand(...);
+int crt_rand(void);
 
 extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette, RGB triples */
 
@@ -300,14 +300,14 @@ int astromap_find_system_images(int x,int y,int z)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   cell = x / 20 + y / 20 * 8 + z / 20 * 64;
-  file = resmgr_stream_open("astromap.db",&size);
+  file = resmgr_stream_open((int)("astromap.db"),(int)&size);
   resmgr_stream_seek(file,cell << 2,0);
-  resmgr_stream_read(file,&first,4);
-  resmgr_stream_read(file,&next,4);
+  resmgr_stream_read((int)file,(int)&first,(int)4);
+  resmgr_stream_read((int)file,(int)&next,(int)4);
   size = next - first;
   sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_stream_seek(file,first,0);
-  resmgr_stream_read(file,sector,size);
+  resmgr_stream_read((int)file,(int)sector,(int)size);
   resmgr_stream_close(file);
   unused = 0;
   system = (AstroSystem *)(sector + 1);
@@ -317,7 +317,7 @@ int astromap_find_system_images(int x,int y,int z)
     }
     system++;
   }
-  mem_free(sector,"..\\astro\\astromap.cpp",0xbe);
+  mem_free((int)sector,(int)("..\\astro\\astromap.cpp"),(int)0xbe);
   return 0;
 }
 
@@ -330,7 +330,7 @@ void astromap_free_images(Menu *images)
 
   for (node = (int *)images; node != 0; node = (int *)node[2]) {
     entry = *node;
-    mem_free(*(int *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
+    mem_free((int)(*(int *)(entry + 0x10)),(int)("..\\astro\\astromap.cpp"),(int)0xcb);
   }
   lists_free(images,mem_free);
 }
@@ -391,7 +391,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  Menu *palette = (Menu *)resmgr_load("STANDARD.PAL", resource_size_unused());
+  Menu *palette = (Menu *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
@@ -402,7 +402,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
   universe_gen_planets(system, sector_index);
-  fractal_alloc_surface(&g_globe_gen_params);
+  fractal_alloc_surface((int)&g_globe_gen_params);
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
     image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
@@ -437,14 +437,14 @@ Menu *astromap_build_system_images(AstroSystem *system)
     int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    astro_set_globe_kind(&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
-    astro_set_globe_system(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
-    astro_set_globe_picture(&g_globe_gen_params, (short)(planet->picture & 0xff));
+    astro_set_globe_kind((int)&g_globe_gen_params, (int)(*(int *)((char *)planet + 0x21) >> 24));
+    astro_set_globe_system((int)&g_globe_gen_params, (int)((short)((planet->picture & 0xf00) >> 8)));
+    astro_set_globe_picture((int)&g_globe_gen_params, (int)((short)(planet->picture & 0xff)));
     g_globe_gen_params = 1;
     g_globe_gen_ready = 1;
     fractal_generate_planet((int)&g_globe_gen_params, 1);
     fractal_render_globe((int)&g_globe_gen_params, 0xd);
-    memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
+    memcpy(image->bitmap, fractal_image_pixels((int)&g_globe_gen_params), 0x3844);
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
@@ -490,21 +490,21 @@ Menu *astromap_build_system_images(AstroSystem *system)
       int moon_radius_variation = crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      astro_set_globe_kind(&g_globe_gen_params, moon->size);
-      astro_set_globe_system(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
-      astro_set_globe_picture(&g_globe_gen_params, (short)(moon->picture & 0xff));
+      astro_set_globe_kind((int)&g_globe_gen_params, (int)moon->size);
+      astro_set_globe_system((int)&g_globe_gen_params, (int)((short)((moon->picture & 0xf00) >> 8)));
+      astro_set_globe_picture((int)&g_globe_gen_params, (int)((short)(moon->picture & 0xff)));
       g_globe_gen_params = 1;
       g_globe_gen_ready = 1;
       fractal_generate_planet((int)&g_globe_gen_params, 1);
       fractal_render_globe((int)&g_globe_gen_params, 0xd);
-      memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
+      memcpy(image->bitmap, fractal_image_pixels((int)&g_globe_gen_params), 0x3844);
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();
       images = (Menu *)lists_push_front(images, image);
     }
   }
-  fractal_free_buffer(&g_globe_gen_params);
+  fractal_free_buffer((int)&g_globe_gen_params);
   universe_free_planets(system);
   return images;
 }
@@ -570,14 +570,14 @@ int astromap_box_set_second(int box,int *corner)
   return box;
 }
 
-int astromap_corner_equal_a(...);
-int astromap_corner_equal_b(...);
+int astromap_corner_equal_a(short *a,short *b);
+int astromap_corner_equal_b(short *a,short *b);
 /** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
 int astromap_boxes_equal(int a,int b)
 
 {
-  return astromap_corner_equal_a(a,b) != 0 && astromap_corner_equal_b(a + 6,b + 6) != 0 ? 1 : 0;
+  return astromap_corner_equal_a((short *)a,(short *)b) != 0 && astromap_corner_equal_b((short *)(a + 6),(short *)(b + 6)) != 0 ? 1 : 0;
 }
 
 /** @brief Does nothing (an empty inline function).

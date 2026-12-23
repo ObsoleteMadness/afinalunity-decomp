@@ -10,22 +10,25 @@
 #include "lists.h"
 #include "types.h"
 #include "trace.h"
+struct MousePollState;
+struct MrgArchive;
+class SCRIPT;
 
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
-void  screen_draw_image_clipped(...);                 /* blit a sprite */
-void  screen_mark_dirty(...);
+void screen_draw_image_clipped(int x, int y, void *image);                 /* blit a sprite */
+void screen_mark_dirty(int left, int top, int right, int bottom);
 void  blit_set_transparent_color(char mode);
 void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
-void  tactics_reset(...);
-void  tactics_delegate(...);
+void tactics_reset(SCRIPT *tactics);
+void tactics_delegate(SCRIPT *tactics);
 void  mouse_wait_release(...);
-void  audio_update(...);
+void audio_update(void);
 short mrg_entry_count(...);
-void  cpputils_fill_rect(...);
-void  screen_update_frame(...);
+void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
+void screen_update_frame(void);
 void mem_free(void *data, const char *file, int line);
 
 void *operator new(size_t size, const char *file, int line);
@@ -39,11 +42,11 @@ struct ExitMrg {
 
 int   util_free(void *p);
 void *util_alloc_zeroed(int size, const char *file, int line);
-int   resmgr_mrg_open(...);
+MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
 int   resmgr_entry_ptr(...);
-void *resmgr_mrg_close(...);
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 void *key_read_struct(void);
-void  mouse_poll(...);
+void mouse_poll(MousePollState *state);
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 void  exit_load_art(void);
@@ -84,11 +87,11 @@ bool exit_esc_menu(void)
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
-  screen_draw_image_clipped(0x140, 200, *g_exit_art);
+  screen_draw_image_clipped(0x140, 200, (void *)(*g_exit_art));
   screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
-  screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
+  screen_draw_image_clipped(0xce, 0x137, (void *)g_exit_art[1]);
   screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
-  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
+  screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[3]);
   screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
   screen_update_frame();
   do {
@@ -96,28 +99,28 @@ bool exit_esc_menu(void)
   } while (*key != 0);
   mouse_wait_release(&mouse);
   do {
-    mouse_poll(&mouse);
+    mouse_poll((MousePollState *)&mouse);
     key = (int *)key_read_struct();
     if (*key == 0x1b) {
       escape = 1;
     }
     if (mouse.button != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
         screen_update_frame();
         escape = 1;
         yes = 0;
       }
       if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
+        screen_draw_image_clipped(0xce, 0x137, (void *)g_exit_art[2]);
         screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
         screen_update_frame();
         escape = 1;
         yes = 1;
       }
       if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
         screen_update_frame();
         escape = 1;

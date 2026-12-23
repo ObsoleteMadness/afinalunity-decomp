@@ -147,7 +147,7 @@ void  cpputils_set_palette(byte *colours, int count, int first, int wait);
 int   newwins_run_window_events(void *window, int flags);
 int   key_read(void);
 void  sttng_fatal_error(int code, ...);
-int crt_strcmp(...);  /* stricmp */
+int crt_strcmp(const char *a, const char *b);  /* stricmp */
 
 void streamer_code_start(void);
 void streamer_code_end(void);

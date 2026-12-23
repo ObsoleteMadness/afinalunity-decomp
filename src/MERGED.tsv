@@ -925,7 +925,7 @@ c065c	inverse_build	3d/palette.c
 11e06	adminmnu_tick	main/adminmnu.cpp	
 11e46	adminmnu_key	main/adminmnu.cpp	
 1200d	adminmnu_run	main/adminmnu.cpp	
-124b8	adminmnu_set_layer	main/adminmnu.cpp	
+124b8	newwins_set_layer	main/adminmnu.cpp	
 124dc	sound_get_volume	main/adminmnu.cpp	
 124fc	adminmnu_bind_doubling_option	main/config.cpp	
 142e8	cpputils_show_credits	lib/cpputils.cpp	

@@ -178,7 +178,7 @@ int speeches_announce_hail(void)
     buttons[1] = ignore_btn;
     buttons[2] = 0;
     dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
-    choice = newwins_run_window_events(dlg, 1);
+    choice = newwins_run_window_events((int)dlg, (int)1);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
     return ((short)choice == 0) ? 1 : 0;
@@ -192,7 +192,7 @@ void speeches_say_line(int speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;
-  talk_dispatch_line(0x5f, 0, text, speaker, -1, -1, -1);
+  talk_dispatch_line(0x5f, 0, (byte *)text, (char *)speaker, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.
@@ -207,7 +207,7 @@ short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y
   buttons[1] = btn2;
   buttons[2] = 0;
   dlg = new("..\\bridge\\speeches.cpp", 0xcb) QuestionWindow(x, y, prompt, buttons, flags, 0);
-  choice = newwins_run_window_events(dlg, 1);
+  choice = newwins_run_window_events((int)dlg, (int)1);
   delete dlg;
   return (choice == 0) ? (short)1 : (short)0;
 }
@@ -237,12 +237,12 @@ int speeches_transporter_mode(void)
     if (g_transp_pads[slot].state == -1) {
       if (g_transp_pads[slot].obj != 0) {
         if (awayteam_sprite_has_path(g_transp_pads[slot].obj) &&
-            sprite_get_x(g_transp_pads[slot].obj) < 0xc6) {
+            sprite_get_x((int)(g_transp_pads[slot].obj)) < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (sprite_get_x(g_transp_pads[slot].obj) < 0x94) {
+      if (sprite_get_x((int)(g_transp_pads[slot].obj)) < 0x94) {
         mode = 1;
       }
     }
@@ -255,12 +255,12 @@ int speeches_transporter_mode(void)
 void speeches_transporter_open(void)
 {
   if (g_transporter_anim_state != 1) {
-    sprite_set_animation(g_transporter_sprite, 1);
+    sprite_set_animation((Sprite *)g_transporter_sprite, 1);
     if (g_transporter_open_sfx != 0) {
-      sound_play(g_transporter_open_sfx, g_sound_volume / 2);
+      sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
     }
     while ((sprite_get_flags(g_transporter_sprite) & 4) == 0) {
-      newwins_run_window_events(&g_main_window, 0);
+      newwins_run_window_events((int)&g_main_window, (int)0);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
       sounds_service();
@@ -276,12 +276,12 @@ void speeches_transporter_close(void)
   if (g_transporter_anim_state == 3) {
     return;
   }
-  sprite_set_animation(g_transporter_sprite, 3);
+  sprite_set_animation((Sprite *)g_transporter_sprite, 3);
   if (g_transporter_close_sfx != 0) {
-    sound_play(g_transporter_close_sfx, g_sound_volume / 2);
+    sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((sprite_get_flags(g_transporter_sprite) & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
-    newwins_run_window_events(&g_main_window, 0);
+  while ((sprite_get_flags(g_transporter_sprite) & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
+    newwins_run_window_events((int)&g_main_window, (int)0);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);
     sounds_service();
@@ -312,7 +312,7 @@ void speeches_item_take(int index, int silent)
       g_transporter_medtricorder_taken = 1;
     }
   }
-  moved_node = (TransporterListNode *)lists_copy_node(lists_find_node(g_transporter_src_list, item));
+  moved_node = (TransporterListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_src_list, item)));
   g_transporter_dst_list = (TransporterListNode *)lists_concat(g_transporter_dst_list, moved_node);
   g_transporter_src_list = (TransporterListNode *)lists_remove(g_transporter_src_list, item);
   if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
@@ -375,9 +375,9 @@ void speeches_item_return(int index, int silent)
     }
   }
   if (node->sprite != 0) {
-    sprite_hide(node->sprite);
+    sprite_hide((Sprite *)node->sprite);
   }
-  moved_node = (TransporterListNode *)lists_copy_node(lists_find_node(g_transporter_dst_list, item));
+  moved_node = (TransporterListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_dst_list, item)));
   g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, moved_node);
   g_transporter_dst_list = (TransporterListNode *)lists_remove(g_transporter_dst_list, item);
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;

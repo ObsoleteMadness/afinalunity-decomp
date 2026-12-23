@@ -20,7 +20,7 @@ void  srand(unsigned seed);                           /* 0xb1b79 */
 int   crt_fopen(const char *name, const char *mode);   /* fopen */
 unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
 int   crt_fclose(int f);                           /* fclose */
-void  mono_message(...);
+void mono_message(char *message);
 void stars_randomize(void);
 void  sound_cue_play(int cue, unsigned char flag);
 void  anim_tactical_ai_disable(void);

@@ -56,11 +56,11 @@ extern byte g_palette_dirty;  /**< DOS 0x1896c4 */
 
 /** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] (DOS 0x1896b0) */
 extern int g_palette_busy;  /**< DOS 0x1896b0 */
-int crt_close(...);
+int crt_close(int handle);
 void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
 
-int crt_open(...);
+int crt_open(const char *path, int flags, ...);
 void cpputils_delay(int units);
 void cpputils_load_standard_palette(void);
 void cpputils_set_palette(void *colours,int count,int first,char temporary);
@@ -133,10 +133,10 @@ void cpputils_show_palette(void)
 void cpputils_load_standard_palette(void)
 {
   if (g_palette_busy == 0) {
-    void *colours = (void *)resmgr_load("STANDARD.PAL",0);
+    void *colours = (void *)resmgr_load((int)("STANDARD.PAL"),(SCRIPT *)0);
 
     memcpy(&g_palette_upper_half,colours,0x180);
-    resmgr_free(colours);
+    resmgr_free((Menu *)colours);
     g_palette_busy = 1;
   }
 }
@@ -164,7 +164,7 @@ void cpputils_show_picture(char *name,int flags)
     g_palette_busy = 0;
   }
   cpputils_load_standard_palette();
-  file = (char *)resmgr_load(name,&size);
+  file = (char *)resmgr_load((int)name,(SCRIPT *)&size);
   if (!(flags & 0x40)) {
     cpputils_clear_screen(0x80);
   }
@@ -189,7 +189,7 @@ void cpputils_show_picture(char *name,int flags)
     skip = 0;
   }
   memcpy(g_frame_buffer,file + skip,size - skip);
-  resmgr_free(file);
+  resmgr_free((Menu *)file);
 }
 
 /** @brief Waits for a number of clock ticks.
@@ -244,7 +244,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     }
     *capacity = count;
     if (*array != 0) {
-      mem_free(*array,"..\\lib\\cpputils.cpp",0xf9);
+      mem_free((int)(*array),(int)("..\\lib\\cpputils.cpp"),(int)0xf9);
     }
     *array = grown;
   }

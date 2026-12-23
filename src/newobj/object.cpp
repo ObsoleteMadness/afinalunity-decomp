@@ -59,7 +59,7 @@ struct LoadedObjectNode {
     LoadedObjectNode *next;
 };
 
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 extern void *g_alerts;                                 /**< DOS 0x2115b4 list of ObjectAlert */
 Object *object_find_loaded(int id);                    /**< DOS 0xa9023 */
 
@@ -99,7 +99,7 @@ void sprite_place(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e 
 void sprite_hide(void *sprite);                       /**< DOS 0x24090 */
 void newwins_sprite_show(void *sprite);                      /**< DOS 0x20d30 */
 void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c */
-void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
+void newwins_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
@@ -228,7 +228,7 @@ extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the pha
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
-void adminmnu_set_layer(void *sprite, int depth);
+void newwins_set_layer(void *sprite, int depth);
 int newwins_get_layer(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
 void awayteam_sprite_pause_walk(void *sprite);
 void awayteam_sprite_stop_walk(void *sprite);
@@ -255,7 +255,7 @@ char *object_alert_add(int owner, int value)
 {
     ObjectAlert *alert;
 
-    alert = (ObjectAlert *)sprite_alloc(sizeof(ObjectAlert), "ALERT", "..\\newobj\\object.cpp", 0xbb);
+    alert = (ObjectAlert *)mem_alloc(sizeof(ObjectAlert), "ALERT", "..\\newobj\\object.cpp", 0xbb);
     alert->value = value;
     alert->owner = owner;
     alert->raised = 0;
@@ -549,9 +549,9 @@ void object_rebuild_presence(Object *object)
             }
             bridge_sprite_set_object(object->sprite, object);
             if (object->layer == -1) {
-                adminmnu_set_layer(object->sprite, -object->y);
+                newwins_set_layer(object->sprite, -object->y);
             } else {
-                adminmnu_set_layer(object->sprite, -object->layer);
+                newwins_set_layer(object->sprite, -object->layer);
             }
         } else if (object->sprite == 0 && object->id > 0x10) {
             if (object->x != -1 && object->width != -1) {
@@ -564,9 +564,9 @@ void object_rebuild_presence(Object *object)
                 object->sprite = window;
                 object->spriteKind = 0;
                 if (object->layer == -1) {
-                    adminmnu_set_layer(window, -object->y);
+                    newwins_set_layer(window, -object->y);
                 } else {
-                    adminmnu_set_layer(window, -object->layer);
+                    newwins_set_layer(window, -object->layer);
                 }
                 if (!(object->flags.packed & 0xa0)) {
                     window->flags_15 |= 2;
@@ -657,7 +657,7 @@ Object *object_create(int id)
               "..\\newobj\\object.cpp", 0x2e8);
         return 0;
     }
-    object = (Object *)sprite_alloc(sizeof(Object), "OBJECT", "..\\newobj\\object.cpp", 0x2ec);
+    object = (Object *)mem_alloc(sizeof(Object), "OBJECT", "..\\newobj\\object.cpp", 0x2ec);
     memset(object, sizeof(Object), 0);
     object->signature = 0x424f214a;
     object->id = id;
@@ -1415,7 +1415,7 @@ void object_queue_delayed(CTX *ctx, int queue)
     }
     trace("Delay( %x, %d, %x, %x, %d, %d )\n", ctx->my->id, ctx->action, ctx->who, ctx->other, ctx->x, ctx->y);
     if (entry == 0) {
-        entry = (CTX *)sprite_alloc(sizeof(CTX), "CTX", "..\\newobj\\object.cpp", 0x75c);
+        entry = (CTX *)mem_alloc(sizeof(CTX), "CTX", "..\\newobj\\object.cpp", 0x75c);
         reuse = 0;
     }
     if (entry == 0) {
@@ -1436,7 +1436,7 @@ void object_queue_delayed(CTX *ctx, int queue)
  *  @note [asm] DOS 0xaaa9c. lists[L_INVENTORY] is cleared twice; lists[L_SHIP_VOICED] and lists[L_UNUSED_98] are not cleared. */
 void vmstate_create()
 {
-    g_vmstate = (WorldObj *)sprite_alloc(sizeof(WorldObj), "WorldObj", "..\\newobj\\object.cpp", 0x772);
+    g_vmstate = (WorldObj *)mem_alloc(sizeof(WorldObj), "WorldObj", "..\\newobj\\object.cpp", 0x772);
     if (g_vmstate == 0) {
         object_fatal("malloc failed\n", 0x775);
     }
@@ -1812,9 +1812,9 @@ void object_fire_phaser(Object *shooter, Object *target)
     phasanim_start_beam(g_phaser_beam, &from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        adminmnu_set_layer(beam, newwins_get_layer(target->sprite) - 10);
+        newwins_set_layer(beam, newwins_get_layer(target->sprite) - 10);
     } else {
-        adminmnu_set_layer(beam, newwins_get_layer(shooter->sprite) - 10);
+        newwins_set_layer(beam, newwins_get_layer(shooter->sprite) - 10);
     }
     if (shooter->id < 0x10) {
         awayteam_sprite_pause_walk(shooter->sprite);

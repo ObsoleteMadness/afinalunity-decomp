@@ -60,11 +60,11 @@ void lists_free_pools();
 void blit_set_transparent_color(unsigned char mode);
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
 void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
-int config_read(...);
-int crt_sprintf(...);
-int crt_stat(...);
-int crt_fprintf(...);
-int crt_exit(...);
+void config_read(void);
+int crt_sprintf(char *text, const char *format, ...);
+int crt_stat(const char *path, void *info);
+int crt_fprintf(void *file, const char *format, ...);
+void crt_exit(int code);
 int timer(...);
 
 /** @brief Start-up: debug monitor, config, STTNG.ZIP, timer, VESA, mouse, legal screen, engineering/space/ship environments, VM state,
@@ -121,17 +121,17 @@ void startup_init(void)
     legal_res = 0;
   }
   else {
-    legal_res = resmgr_background_start("legaleze.spr");
+    legal_res = resmgr_background_start((int)("legaleze.spr"));
   }
   if (legal_res != 0) {
     do {
       resmgr_background_read(100, &stream_bytes);
     } while (stream_bytes < 64000);
     legal_sprite = new("..\\main\\sttng.cpp", 0x176) Sprite(0, 0);
-    sprite_set_file(legal_sprite, legal_res);
+    sprite_set_file((Sprite *)legal_sprite, (char *)legal_res);
     sprite_set_animation(legal_sprite, 0);
   }
-  resmgr_init(boot_legal_pump);
+  resmgr_init((int)boot_legal_pump);
   sounds_init();
   if (legal_res != 0) {
     int i;
@@ -145,8 +145,8 @@ void startup_init(void)
       } while (sprite_get_end_time((int)legal_sprite) > (unsigned int)legal_res + stream_bytes);
       if (key_read() == 0x1b) break;
       boot_legal_pump(0);
-    } while (!(sprite_get_flags(legal_sprite) & 4));
-    mem_free(legal_res, "..\\main\\sttng.cpp", 0x18d);
+    } while (!(sprite_get_flags((int)legal_sprite) & 4));
+    mem_free((int)legal_res, (int)("..\\main\\sttng.cpp"), (int)0x18d);
     delete legal_sprite;
     resmgr_background_finish();
   }
@@ -157,7 +157,7 @@ void startup_init(void)
   blit_set_transparent_color(0xd);
   astro_load_state();
   newwins_icon_map();
-  phasanim_load_impact_images(&g_phaser_beam);
+  phasanim_load_impact_images((PhaserBeam *)&g_phaser_beam);
   g_engineering_env = mech_engineering_create();
   if (g_engineering_env == 0) {
     mono_print("%s\n", "Couldn\'t create engineering.");

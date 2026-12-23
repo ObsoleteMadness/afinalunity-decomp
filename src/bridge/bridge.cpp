@@ -163,8 +163,8 @@ extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
 extern int g_bridge_pending_log_text;  /**< DOS 0x210334 */
-int crt_rand(...);
-int crt_sprintf(...);
+int crt_rand(void);
+int crt_sprintf(char *text, const char *format, ...);
 void bridge_load_sounds(void);
 void bridge_free_sounds(void);
 uint bridge_admin_pressed(void);
@@ -259,7 +259,7 @@ void bridge_free_sounds(void)
 
   for (sampleIndex = 0; sampleIndex < 7; sampleIndex++) {
     if ((&g_sound_click)[sampleIndex] != 0) {
-      sound_free_sample((&g_sound_click)[sampleIndex]);
+      sound_free_sample((DosSample *)((&g_sound_click)[sampleIndex]));
       (&g_sound_click)[sampleIndex] = 0;
     }
   }
@@ -348,8 +348,8 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
 
   viewButton = button;
   if (*event == '\x03') {
-    sound_play(g_sound_select,sound_get_volume());
-    while (sound_is_playing(g_sound_select)) {
+    sound_play((DosSample *)g_sound_select,sound_get_volume());
+    while (sound_is_playing((DosSample *)g_sound_select)) {
       sounds_service();
     }
     sounds_fade(2,3);
@@ -358,9 +358,9 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
   screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
   screen_update_frame();
   if ((g_bridge_viewscreen_frame != 0) && ((sprite_get_flags(g_bridge_viewscreen_frame) & 1) != 0)) {
-    sprite_hide(g_bridge_viewscreen_frame);
-    sprite_hide(g_bridge_viewscan_sprite);
-    sprite_hide(g_bridge_viewscreen_image);
+    sprite_hide((Sprite *)g_bridge_viewscreen_frame);
+    sprite_hide((Sprite *)g_bridge_viewscan_sprite);
+    sprite_hide((Sprite *)g_bridge_viewscreen_image);
     for (row = 0; row < 4; row = row + 1) {
       *(byte *)((&g_bridge_row_buttons)[row] + 0x14) |= 4;
     }
@@ -371,7 +371,7 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
     newwins_sprite_show(g_bridge_advice_sprite);
     releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,3);
     pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,2);
-    newwins_button_swap_images(viewButton,&releasedImage,&pressedImage,0);
+    newwins_button_swap_images((NewwinsButton *)viewButton,(void **)&releasedImage,(void **)&pressedImage,0);
     *(byte *)(viewButton + 0x14) |= 4;
     bridge_enable_hotspots(0);
     screen_mark_dirty(0,0,g_screen_width + -1,g_screen_height + -1);
@@ -396,7 +396,7 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
         viewAnimation = *(int *)((char *)ship + 10) >> 0x10;
         if (viewAnimation == -1) {
           int system;
-          astro_origin_kind(&system, &palette);
+          astro_origin_kind((int *)&system, (int *)&palette);
           if (system == -1) {
             viewAnimation = 0x30f;
           }
@@ -407,13 +407,13 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
       }
     }
     if (g_bridge_viewscreen_frame == 0) {
-      sprite_hide(g_bridge_right_door);
-      sprite_hide(g_bridge_left_door);
+      sprite_hide((Sprite *)g_bridge_right_door);
+      sprite_hide((Sprite *)g_bridge_left_door);
       *(Sprite **)&g_bridge_viewscreen_frame = new ("..\\bridge\\bridge.cpp", 0x1a8) Sprite("viewscr.spr", 0);
-      adminmnu_set_layer(g_bridge_viewscreen_frame, 0xfffffa24);
+      newwins_set_layer(g_bridge_viewscreen_frame, 0xfffffa24);
       newwins_sprite_show(g_bridge_viewscreen_frame);
       *(Sprite **)&g_bridge_viewscan_sprite = new ("..\\bridge\\bridge.cpp", 0x1ac) Sprite("viewscan.spr", 0);
-      adminmnu_set_layer(g_bridge_viewscan_sprite, 0xfffffa23);
+      newwins_set_layer(g_bridge_viewscan_sprite, 0xfffffa23);
       newwins_sprite_show(g_bridge_viewscan_sprite);
     }
     if (viewAnimation != g_bridge_view_animation) {
@@ -449,20 +449,20 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
       else {
         *(Sprite **)&g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1dd) Sprite(sprite_file_name(&g_sprite_list, viewAnimation, 0), 0);
       }
-      adminmnu_set_layer(g_bridge_viewscreen_image,0xfffffa23);
+      newwins_set_layer(g_bridge_viewscreen_image,0xfffffa23);
       g_bridge_view_animation = viewAnimation;
     }
     else {
       bridge_sprite_clear_field(g_bridge_viewscreen_image);
-      sprite_set_animation(g_bridge_viewscreen_image,0);
+      sprite_set_animation((Sprite *)g_bridge_viewscreen_image,0);
     }
     bridge_cleanup_sprites(2);
-    sprite_hide(g_bridge_right_door);
-    sprite_hide(g_bridge_left_door);
+    sprite_hide((Sprite *)g_bridge_right_door);
+    sprite_hide((Sprite *)g_bridge_left_door);
     newwins_sprite_show(g_bridge_advice_sprite);
     releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,1);
     pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,0);
-    newwins_button_swap_images(viewButton,&releasedImage,&pressedImage,0);
+    newwins_button_swap_images((NewwinsButton *)viewButton,(void **)&releasedImage,(void **)&pressedImage,0);
     bridge_enable_hotspots(1);
     newwins_sprite_show(g_bridge_viewscreen_frame);
     newwins_sprite_show(g_bridge_viewscan_sprite);
@@ -500,8 +500,8 @@ void bridge_refresh_viewscreen_ship(void)
         g_bridge_viewscreen_image = 0;
       }
       g_bridge_viewscreen_image = (int)new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_file_name(&g_sprite_list,animation,0),0);
-      adminmnu_set_layer(g_bridge_viewscreen_image,0xfffffa23);
-      sprite_set_animation(g_bridge_viewscreen_image,0);
+      newwins_set_layer(g_bridge_viewscreen_image,0xfffffa23);
+      sprite_set_animation((Sprite *)g_bridge_viewscreen_image,0);
       g_bridge_view_animation = animation;
     }
   }
@@ -587,7 +587,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
         }
       }
       if (count == 0) {
-        talk_dispatch_line(0x5f, 0, 4, emptyMessage, voice, (short)speaker, flags);
+        talk_dispatch_line(0x5f, 0, (byte *)4, (char *)emptyMessage, voice, (short)speaker, flags);
         result = 0xfffffffe;
       }
       else {
@@ -608,7 +608,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
           items[i] = first;
         }
         menu = new ("..\\bridge\\bridge.cpp", 0x268) ReplayMenu(x, y, items, count);
-        choice = newwins_run_window_events(menu, 1);
+        choice = newwins_run_window_events((int)menu, (int)1);
         delete menu;
         for (i = 0; i < count; ++i) {
           if (unload[i] != 0) {
@@ -646,27 +646,27 @@ int bridge_room_empty(int unusedWindow, int event)
   result = hotspot->action;
   switch (hotspot->action) {
     case SCREEN_ENGINEERING_A:
-      sound_play(g_bridge_tactical_sample, sound_get_volume());
+      sound_play((DosSample *)g_bridge_tactical_sample, sound_get_volume());
       break;
     case SCREEN_ASTRO:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play((DosSample *)g_sound_select, sound_get_volume());
       break;
     case SCREEN_COMPUTER:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play((DosSample *)g_sound_select, sound_get_volume());
       break;
     case SCREEN_VIEWSCREEN:
-      sound_play(g_sound_select, sound_get_volume());
+      sound_play((DosSample *)g_sound_select, sound_get_volume());
       result = bridge_choose_occupant(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sound_play(openSound, sound_get_volume());
+        sound_play((DosSample *)openSound, sound_get_volume());
       }
       Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
-      sprite_set_animation(g_bridge_left_door, 1);
-      sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
+      sprite_set_animation((Sprite *)g_bridge_left_door, 1);
+      sprite_wait_animation((int)&g_sprite_list, (int)g_bridge_left_door);
       result = bridge_choose_occupant(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
       if (result == 0x30) {
         Object *object = (Object *)object_find(g_hail_target);
@@ -677,25 +677,25 @@ int bridge_room_empty(int unusedWindow, int event)
           object_perform_action(object, 6, 0, -1, -1, -1);
         }
       }
-      sprite_set_animation(g_bridge_left_door, 3);
+      sprite_set_animation((Sprite *)g_bridge_left_door, 3);
       if (closeSound != 0) {
-        sound_play(closeSound, sound_get_volume());
+        sound_play((DosSample *)closeSound, sound_get_volume());
         do {
-          newwins_run_window_events(&g_main_window, 0);
+          newwins_run_window_events((int)&g_main_window, (int)0);
           screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(sprite_get_flags(g_bridge_right_door) & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(sprite_get_flags(g_bridge_right_door) & 4));
       }
       else {
         do {
-          newwins_run_window_events(&g_main_window, 0);
+          newwins_run_window_events((int)&g_main_window, (int)0);
           screen_update_frame();
         } while (!(sprite_get_flags(g_bridge_right_door) & 4));
       }
       if (openSound != 0) {
-        sound_free_sample(openSound);
+        sound_free_sample((DosSample *)openSound);
       }
       if (closeSound != 0) {
-        sound_free_sample(closeSound);
+        sound_free_sample((DosSample *)closeSound);
       }
       result = -2;
       object_save_all_diffs();
@@ -719,11 +719,11 @@ int bridge_room_empty(int unusedWindow, int event)
     case HOTSPOT_ADVICE: {
       Menu *sample = (Menu *)sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
-        sound_play(sample, sound_get_volume());
+        sound_play((DosSample *)sample, sound_get_volume());
       }
       bridge_previous_conversation();
       if (sample != 0) {
-        sound_free_sample(sample);
+        sound_free_sample((DosSample *)sample);
       }
       result = -2;
       break;
@@ -731,36 +731,36 @@ int bridge_room_empty(int unusedWindow, int event)
     case HOTSPOT_TURBOLIFT_DOOR: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sound_play(openSound, sound_get_volume());
+        sound_play((DosSample *)openSound, sound_get_volume());
       }
       Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
-      sprite_set_animation(g_bridge_right_door, 1);
-      sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
+      sprite_set_animation((Sprite *)g_bridge_right_door, 1);
+      sprite_wait_animation((int)&g_sprite_list, (int)g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
-      result = newwins_run_window_events(menu, 1);
+      result = newwins_run_window_events((int)menu, (int)1);
       delete menu;
       if (result == -3) {
         result = -2;
       }
-      sprite_set_animation(g_bridge_right_door, 3);
+      sprite_set_animation((Sprite *)g_bridge_right_door, 3);
       if (closeSound != 0) {
-        sound_play(closeSound, sound_get_volume());
+        sound_play((DosSample *)closeSound, sound_get_volume());
         do {
-          newwins_run_window_events(&g_main_window, 0);
+          newwins_run_window_events((int)&g_main_window, (int)0);
           screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(sprite_get_flags(g_bridge_right_door) & 4));
+        } while (sound_is_playing((DosSample *)closeSound) || !(sprite_get_flags(g_bridge_right_door) & 4));
       }
       else {
         do {
-          newwins_run_window_events(&g_main_window, 0);
+          newwins_run_window_events((int)&g_main_window, (int)0);
           screen_update_frame();
         } while (!(sprite_get_flags(g_bridge_right_door) & 4));
       }
       if (openSound != 0) {
-        sound_free_sample(openSound);
+        sound_free_sample((DosSample *)openSound);
       }
       if (closeSound != 0) {
-        sound_free_sample(closeSound);
+        sound_free_sample((DosSample *)closeSound);
       }
       break;
     }
@@ -799,7 +799,7 @@ int bridge_course_scroll_up(void)
 {
   int row;
 
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + -1;
   for (row = 0; row < 3; row = row + 1) {
     *(byte *)((&g_bridge_row_buttons)[row] + 0x14) |= 4;
@@ -815,7 +815,7 @@ int bridge_course_scroll_down(void)
 {
   int row;
 
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play((DosSample *)g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + 1;
   for (row = 0; row < 3; row = row + 1) {
     *(byte *)((&g_bridge_row_buttons)[row] + 0x14) |= 4;
@@ -831,9 +831,9 @@ int bridge_course_select(int unusedWindow,int event)
 {
   int *entry;
 
-  sound_play(g_sound_select,sound_get_volume());
-  if ((int)(*(int *)(event + 0xc) + g_travel_cursor) < lists_count(g_travel_history)) {
-    entry = (int *)lists_nth(g_travel_history,*(int *)(event + 0xc) + g_travel_cursor);
+  sound_play((DosSample *)g_sound_select,sound_get_volume());
+  if ((int)(*(int *)(event + 0xc) + g_travel_cursor) < lists_count((void *)g_travel_history)) {
+    entry = (int *)lists_nth((void *)g_travel_history,*(int *)(event + 0xc) + g_travel_cursor);
     int destinationRecord = *entry;
     if (g_course_pending == 0) {
       (*(ushort *)((char *)&g_course_sector_word + 2)) = *(ushort *)(destinationRecord + 0x1c);
@@ -873,7 +873,7 @@ int bridge_draw_course_row(int rowWindow,int event)
     case 1:
       break;
     case 2:
-      if (lists_nth(g_travel_history,g_travel_cursor + 3) == 0) {
+      if (lists_nth((void *)g_travel_history,g_travel_cursor + 3) == 0) {
         *(ushort *)(g_bridge_course_down_button + 0x14) |= 0x1004;
       }
       else {
@@ -882,12 +882,12 @@ int bridge_draw_course_row(int rowWindow,int event)
       }
       break;
     }
-    entry = (int *)lists_nth(g_travel_history,g_travel_cursor + *(int *)(event + 0xc));
+    entry = (int *)lists_nth((void *)g_travel_history,g_travel_cursor + *(int *)(event + 0xc));
     if (entry != 0x0) {
       int *destinationRecord = (int *)*entry;
       strcpy(displayText,*destinationRecord);
       string_fit_width((Menu *)displayText,0x122);
-      screen_draw_text(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, displayText);
+      screen_draw_text(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, (const char *)displayText);
     }
     screen_mark_dirty (*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10);
     screen_restore_text_state();
@@ -917,19 +917,19 @@ int bridge_draw_navigation(int statusWindow)
   cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,0x80);
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
-  screen_draw_text(9,0x18b,statusText);
+  screen_draw_text(9,0x18b,(const char *)statusText);
   if (g_bridge_speed_setting != (unsigned short)0) {
-    crt_sprintf(statusText,"LY:%5.1f", *(int *)(g_ast_stat + 0x240) * (1.0 - *(float *)(g_ast_stat + 8)));
+    crt_sprintf((char *)statusText,"LY:%5.1f", *(int *)(g_ast_stat + 0x240) * (1.0 - *(float *)(g_ast_stat + 8)));
   }
   else {
     if (*(int *)(g_ast_stat + 0x23b) >> 0x18 == 0) {
-      crt_sprintf(statusText,"WARP: %.1f",*(int *)(g_ast_stat + 0x10) / (*(double *)&g_bridge_warp_divisor));
+      crt_sprintf((char *)statusText,"WARP: %.1f",*(int *)(g_ast_stat + 0x10) / (*(double *)&g_bridge_warp_divisor));
     }
     else {
-      crt_sprintf(statusText,"IMPL: %.1f",*(int *)(g_ast_stat + 0x10) / (*(double *)&g_bridge_impulse_divisor));
+      crt_sprintf((char *)statusText,"IMPL: %.1f",*(int *)(g_ast_stat + 0x10) / (*(double *)&g_bridge_impulse_divisor));
     }
   }
-  screen_draw_text(0xa8,0x18b,statusText);
+  screen_draw_text(0xa8,0x18b,(const char *)statusText);
   if (!!g_bridge_status_shown) {
     if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
       strcpy(statusText,"DEST: ");
@@ -940,7 +940,7 @@ int bridge_draw_navigation(int statusWindow)
     strcat(statusText,g_ast_stat + 0x7c);
     string_fit_width((Menu *)statusText,0xd0);
     if (*(signed char *)(g_ast_stat + 0x7c) != (signed char)'\0') {
-      screen_draw_text(0xff,0x18b,statusText);
+      screen_draw_text(0xff,0x18b,(const char *)statusText);
     }
   }
   screen_mark_dirty (*(int *)(statusWindow + 0x1e) >> 0x10,*(int *)(statusWindow + 0x20) >> 0x10, *(int *)(statusWindow + 0x22) >> 0x10,*(int *)(statusWindow + 0x24) >> 0x10);
@@ -956,7 +956,7 @@ char *converse_replay_text(int index);
  */
 void bridge_previous_conversation(void)
 {
-  int count = lists_count(g_replay_list);
+  int count = lists_count((void *)g_replay_list);
   if (count != 0) {
     char text[10][30];
     ReplayMenuItem items[10];
@@ -972,7 +972,7 @@ void bridge_previous_conversation(void)
       items[index].id = index;
     }
     menu = new ("..\\bridge\\bridge.cpp", 0x447) ReplayMenu(10, 10, items, count);
-    choice = newwins_run_window_events(menu, 1);
+    choice = newwins_run_window_events((int)menu, (int)1);
     delete menu;
     if (choice >= 0) {
       char *transcript = converse_replay_text(choice);
@@ -981,9 +981,9 @@ void bridge_previous_conversation(void)
         lines[0] = transcript;
         lines[1] = 0;
         ChoiceWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ChoiceWindow(320, 200, lines, 1);
-        newwins_run_window_events(window, 1);
+        newwins_run_window_events((int)window, (int)1);
         delete window;
-        mem_free(transcript, "..\\bridge\\bridge.cpp", 0x459);
+        mem_free((int)transcript, (int)("..\\bridge\\bridge.cpp"), (int)0x459);
       }
     }
   }
@@ -1029,7 +1029,7 @@ void bridge_create_controls(int bridgeWindow)
   handler.event = WIN_KEY;
   handler.arg = 0x0;
   handler.callback = bridge_key_pressed;
-  newwins_add_item(bridgeWindow,&handler);
+  newwins_add_item(bridgeWindow,(byte *)&handler);
   for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         (void *)bridgeWindow,
@@ -1039,19 +1039,19 @@ void bridge_create_controls(int bridgeWindow)
         *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_h + hotspotIndex * 0x24) - 1,
         0);
     *(NewwinsWindow **)(&g_bridge_hotspot_button + hotspotIndex * 0x24) = (NewwinsWindow *)window;
-    adminmnu_set_layer(*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
+    newwins_set_layer(*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
     handler.event = WIN_ENTER;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = bridge_update_hover_label;
-    newwins_add_item(window,&handler);
+    newwins_add_item((int)window,(byte *)&handler);
     handler.event = WIN_PRESS;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = bridge_room_empty;
-    newwins_add_item(window,&handler);
+    newwins_add_item((int)window,(byte *)&handler);
     handler.event = WIN_LEAVE;
     handler.arg = 0x0;
     handler.callback = bridge_update_hover_label;
-    newwins_add_item(window,&handler);
+    newwins_add_item((int)window,(byte *)&handler);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton((void *)bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
       resmgr_entry_ptr(g_bridge_transporter_resources, 0x12), resmgr_entry_ptr(g_bridge_transporter_resources, 0x13), 0, bridge_admin_pressed);
@@ -1067,39 +1067,39 @@ void bridge_create_controls(int bridgeWindow)
   else {
     newwins_sprite_show(g_bridge_advice_sprite);
   }
-  adminmnu_set_layer(g_bridge_advice_sprite,1000);
+  newwins_set_layer(g_bridge_advice_sprite,1000);
   *(NewwinsWindow **)&g_bridge_row_buttons = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow((void *)bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x0;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_row_buttons,&handler);
+  newwins_add_item(g_bridge_row_buttons,(byte *)&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x0;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_row_buttons,&handler);
+  newwins_add_item(g_bridge_row_buttons,(byte *)&handler);
   *(NewwinsWindow **)&g_bridge_course_row_window = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x1;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_course_row_window,&handler);
+  newwins_add_item(g_bridge_course_row_window,(byte *)&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x1;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_course_row_window,&handler);
+  newwins_add_item(g_bridge_course_row_window,(byte *)&handler);
   *(NewwinsWindow **)&g_bridge_course_row2_window = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x2;
   handler.callback = bridge_draw_course_row;
-  newwins_add_item(g_bridge_course_row2_window,&handler);
+  newwins_add_item(g_bridge_course_row2_window,(byte *)&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x2;
   handler.callback = bridge_course_select;
-  newwins_add_item(g_bridge_course_row2_window,&handler);
+  newwins_add_item(g_bridge_course_row2_window,(byte *)&handler);
   *(NewwinsWindow **)&g_bridge_navigation_window = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x3;
   handler.callback = bridge_draw_navigation;
-  newwins_add_item(g_bridge_navigation_window,&handler);
+  newwins_add_item(g_bridge_navigation_window,(byte *)&handler);
   return;
 }
 
@@ -1279,22 +1279,22 @@ void bridge_create_crew_sprites(void)
     crew = &g_bridge_crew_sprites[i];
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
-      bridge_sprite_set_object(crew->sprite, object_find(crew->objectId));
-      *(int *)(newwins_sprite_get_object(crew->sprite) + 0xec) = 1;
+      bridge_sprite_set_object((int)crew->sprite, (Object *)(object_find(crew->objectId)));
+      *(int *)(newwins_sprite_get_object((int)crew->sprite) + 0xec) = 1;
     }
     sprite = crew->sprite;
     sprite_set_animation(sprite, 0);
     if ((crt_rand() & 3) == 3 && i == 1) {
       sprite_set_animation(sprite, 5);
     }
-    adminmnu_set_layer(sprite, crew->animation);
-    newwins_sprite_show(sprite);
+    newwins_set_layer((int)sprite, (int)crew->animation);
+    newwins_sprite_show((int)sprite);
     object = object_find(crew->objectId);
     if (object != 0) {
       object[0x3a] = (int)sprite;
     }
   }
-  newwins_run_window_events(&g_main_window, 5);
+  newwins_run_window_events((int)&g_main_window, (int)5);
 }
 
 /** @brief Run the bridge screen and return the next screen code.
@@ -1320,7 +1320,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   int navigationResult;
   blit_set_transparent_color(0xd);
   bridge_create_controls(g_bridge_window);
-  newwins_talk_set_position(0x53, 0x1da, g_bridge_advice_sprite);
+  newwins_talk_set_position(0x53, 0x1da, (void *)g_bridge_advice_sprite);
   bridge_create_crew_sprites();
   sounds_load_ambient_track("bridgamb.rac", 1, 0, 0x3fff);
   WinHandler handler;
@@ -1330,9 +1330,9 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = bridge_tick;
-  handlerId = newwins_add_item(g_bridge_window, &handler);
+  handlerId = newwins_add_item(g_bridge_window, (byte *)&handler);
   if (g_bridge_title_sprite != 0) {
-    if (sounds_savegame_exists("savegame.idx")) {
+    if (sounds_savegame_exists((int)("savegame.idx"))) {
       newwins_run_window_events(g_bridge_window, 0);
       newwins_run_window_events(g_bridge_window, 0);
       result = adminmnu_run(1);
@@ -1352,7 +1352,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     handler.event = WIN_DRAW;
     result = newwins_run_window_events(g_bridge_window, 2);
   }
-  newwins_remove_item(g_bridge_window, handlerId);
+  newwins_remove_item((NewwinsWindow *)g_bridge_window, handlerId);
   // The main window stays open until any viewscreen session returns.
   delete (Sprite *)g_bridge_right_door;
   delete (Sprite *)g_bridge_left_door;
@@ -1373,7 +1373,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
       delete window;
     }
     if (g_bridge_advice_sprite != 0) {
-      sprite_hide(g_bridge_advice_sprite);
+      sprite_hide((Sprite *)g_bridge_advice_sprite);
     }
     result = bridge_viewscreen_session(result == 2 ? (signed char)0 : (signed char)1, g_hail_target);
   }
@@ -1438,19 +1438,19 @@ void bridge_cleanup_sprites(short cleanupMode)
       }
     }
     if (g_bridge_viewscreen_frame != 0) {
-      sprite_hide(g_bridge_viewscreen_frame);
-      sprite_hide(g_bridge_viewscan_sprite);
-      sprite_hide(g_bridge_viewscreen_image);
+      sprite_hide((Sprite *)g_bridge_viewscreen_frame);
+      sprite_hide((Sprite *)g_bridge_viewscan_sprite);
+      sprite_hide((Sprite *)g_bridge_viewscreen_image);
     }
     if (g_bridge_advice_sprite != 0) {
-      sprite_hide(g_bridge_advice_sprite);
+      sprite_hide((Sprite *)g_bridge_advice_sprite);
     }
     if (cleanupMode == 0) {
-      newwins_discard_backgrounds(&g_main_window);
+      newwins_discard_backgrounds((int)&g_main_window);
     }
   }
   if (g_bridge_sector_cue != 0) {
-    sound_free_sample(g_bridge_sector_cue);
+    sound_free_sample((DosSample *)g_bridge_sector_cue);
     g_bridge_sector_cue = 0x0;
   }
   return;
@@ -1478,17 +1478,17 @@ void bridge_on_arrival(int *nextEvent)
     if ((short)music != *(short *)((char *)&g_bridge_music_word + 2)) {
       *(short *)((char *)&g_bridge_music_word + 2) = music;
       if (g_bridge_sector_cue != 0) {
-        sound_free_sample(g_bridge_sector_cue);
+        sound_free_sample((DosSample *)g_bridge_sector_cue);
         g_bridge_sector_cue = 0;
       }
       if (*(signed char *)(g_ast_stat + 0x23c) == (signed char)'\0') {
         g_bridge_sector_cue = (int)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
-          while (sound_is_playing(g_bridge_sector_cue)) {
-            newwins_run_window_events(&g_main_window, 0);
+          while (sound_is_playing((DosSample *)g_bridge_sector_cue)) {
+            newwins_run_window_events((int)&g_main_window, (int)0);
             screen_update_frame();
           }
-          sound_free_sample(g_bridge_sector_cue);
+          sound_free_sample((DosSample *)g_bridge_sector_cue);
           g_bridge_sector_cue = 0;
         }
       }
@@ -1525,7 +1525,7 @@ void bridge_on_arrival(int *nextEvent)
       *(byte *)((&g_bridge_row_buttons)[i] + 0x14) |= 4;
     }
     if (g_bridge_pending_log_text != 0) {
-      mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
+      mem_free((int)g_bridge_pending_log_text, (int)("..\\bridge\\bridge.cpp"), (int)0x6e2);
       g_bridge_pending_log_text = 0;
     }
     if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags(g_bridge_viewscreen_frame) & 1) != 0) {
@@ -1548,7 +1548,7 @@ void bridge_wait_ticks(int seconds)
   ticks = seconds * 0x123;
   deadline = g_game_clock + ticks;
   while ((int)g_game_clock < deadline) {
-    newwins_run_window_events(&g_main_window,0);
+    newwins_run_window_events((int)&g_main_window,(int)0);
     screen_update_frame();
   }
   return;

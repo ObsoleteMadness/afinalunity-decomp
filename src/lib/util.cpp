@@ -137,8 +137,8 @@ void mono_clear(void);
 void key_enable_held(void);
 void key_disable_held(void);
 
-int crt_rand(...);
-int crt_vsprintf(...);
+int crt_rand(void);
+int crt_vsprintf(char *text, const char *format, void *args);
 unsigned char *mono_newline(void);
 short key_read_one(void);
 short key_read_last(void);
@@ -170,7 +170,7 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->press_counts[0] = 0;
   mouse->press_counts[3] = 0;
   mouse->press_counts[2] = 0;
-  mouse_state_show(mouse);
+  mouse_state_show((byte *)mouse);
   mouse_set_range_x(0,0x27f);
   mouse_set_range_y(0,0x1df);
 }
@@ -294,10 +294,10 @@ void mono_print(char *format,...)
     }
   }
   if (g_mono_window->active == 0) {
-    mono_window_to_front(g_mono_window);
+    mono_window_to_front((MonoWindow *)g_mono_window);
   }
   if (*(char *)&g_mono_window->minimized == (char)0) {
-    mono_text_window_draw(g_mono_window,0);
+    mono_text_window_draw((MonoWindow *)g_mono_window,0);
   }
 }
 
@@ -370,10 +370,10 @@ void mono_clear(void)
     g_mono_column = 0;
     g_mono_row = 0;
     if (g_mono_window->active == 0) {
-      mono_window_to_front(g_mono_window);
+      mono_window_to_front((MonoWindow *)g_mono_window);
     }
     if (!g_mono_window->minimized) {
-      mono_text_window_draw(g_mono_window,0);
+      mono_text_window_draw((MonoWindow *)g_mono_window,0);
     }
   }
   return;
@@ -727,7 +727,7 @@ void util_gauge_drag_percent(int gauge)
     t = a / 113.0 * 100.0;
     *(int *)(gauge + 4) = t;
   }
-  gauge_draw(gauge);
+  gauge_draw((Gauge *)gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 113 pixels. */
@@ -747,7 +747,7 @@ void util_gauge_drag_speed(int gauge)
     t = a / 113.0 * 10.0;
     *(int *)(gauge + 4) = t;
   }
-  gauge_draw(gauge);
+  gauge_draw((Gauge *)gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 95 pixels.
@@ -768,7 +768,7 @@ void util_gauge_drag_impulse(int gauge)
     t = a / 95.0 * 10.0;
     *(int *)(gauge + 4) = t;
   }
-  gauge_draw(gauge);
+  gauge_draw((Gauge *)gauge);
 }
 
 /** @brief Draws a flashing button released when its time is over.
@@ -861,10 +861,10 @@ bool menu_button_release_if_due(PanelTextButton *button)
   }
   if (button->selectable == 0) {
     if (button->menu->open != 0) {
-      menu_heading_close(button->menu);
+      menu_heading_close((int)button->menu);
     }
     else {
-      menu_heading_open(button->menu);
+      menu_heading_open((int)button->menu);
     }
   }
   else if (button->locked != (char)0) {
@@ -922,10 +922,10 @@ void menu_button_press(PanelTextButton *button)
   if (button->selectable == 0) {
     if (button->time < g_clock) {
       if (button->menu->open != 0) {
-        menu_heading_close(button->menu);
+        menu_heading_close((int)button->menu);
       }
       else {
-        menu_heading_open(button->menu);
+        menu_heading_open((int)button->menu);
       }
       screen_draw_transparent(button->left,button->top,button->image);
       if (button->text != 0) {
@@ -950,7 +950,7 @@ void menu_button_press(PanelTextButton *button)
           screen_draw_transparent(button->left,button->top,button->image);
           screen_mark_dirty(button->left,button->top,button->right,button->bottom);
           button->pressed = 0;
-          exit_error_unknown_engage(0);
+          exit_engage_command(0);
         }
         else {
           screen_draw_transparent(button->left,button->top,button->pressed_image);

@@ -8,7 +8,7 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_univrtns_cvt_string
+#define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_open_stream
 #include "protos_loose.h"
 #include "draft_compat.h"
@@ -30,7 +30,7 @@ int crt_strcmp(const char *a, const char *b);
 char *crt_strchr(const char *s, int c);
 }
 
-char **univrtns_cvt_string(char *text, short font, short width);
+char **univrtns_wrap_text(char *text, short font, short width);
 Menu *sound_open_stream(int id, char *name, unsigned char loop, int flags, int volume);
 
 struct BubbleBounds {
@@ -63,7 +63,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int draw_y;
   int skipped;
 
-  raw_text = (char *)resmgr_load(text_res, &res_size);
+  raw_text = (char *)resmgr_load((int)text_res, (SCRIPT *)&res_size);
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
@@ -76,7 +76,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   screen_save_text_state();
   screen_select_font(8);
   raw_text[res_size - 1] = '\0';
-  lines = univrtns_cvt_string(raw_text, 8, 0x2c6);
+  lines = univrtns_wrap_text(raw_text, 8, 0x2c6);
   line_count = 0;
   for (line_ptr = lines; *line_ptr != 0; line_ptr++, line_count++) {
   }
@@ -87,7 +87,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
     cur_line = lines[idx];
     if ((int)key_read() > 0) {
       if (sample != 0) {
-        sound_free_sample(sample);
+        sound_free_sample((DosSample *)sample);
         sample = 0;
       }
       break;
@@ -113,7 +113,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         }
         if (skipped != 0) {
           if (sample != 0) {
-            sound_free_sample(sample);
+            sound_free_sample((DosSample *)sample);
           }
           sample = 0;
           break;
@@ -145,12 +145,12 @@ void cpputils_show_credits(char *text_res, char *audio_res)
     }
   }
   if (sample != 0) {
-    while (sound_is_playing(sample)) {
+    while (sound_is_playing((DosSample *)sample)) {
       sounds_service();
     }
-    sound_free_sample(sample);
+    sound_free_sample((DosSample *)sample);
   }
-  univrtns_free_lines(lines);
+  univrtns_free_lines((void **)lines);
   screen_restore_text_state();
   mouse_show();
 }
@@ -169,7 +169,7 @@ uint cpputils_end_game(int speech_tag)
   g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
   *(endgame_obj + 1) |= 0x20;
-  talk_dispatch_line(0x5f, 0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, 0, 0, (char *)speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
   g_bubble_position = saved_bounds;
   do {
     menu_result = adminmnu_run(0);

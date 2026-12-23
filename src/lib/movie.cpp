@@ -66,8 +66,8 @@ extern ushort g_sound_port;  /**< DOS 0x102aac */
 extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
 
 extern "C" {
-int fvf_lock_memory(...);
-int fvf_unlock_memory(...);
+extern "C" short fvf_lock_memory(void);
+extern "C" short fvf_unlock_memory(void);
 int crt_wcpp_2_mod_register(...);
 }
 void movie_table_load(void);
@@ -89,7 +89,7 @@ void movie_table_load(void)
   char *str_ptr;
 
   total_size = 0;
-  buf = (char *)resmgr_load("movie.map", &file_size);
+  buf = (char *)resmgr_load((int)("movie.map"), (SCRIPT *)&file_size);
   end = buf + file_size;
   line = buf;
   g_movie_count = 0;
@@ -145,7 +145,7 @@ void movie_table_load(void)
     }
     line = strchr(line, '\n') + 1;
   }
-  resmgr_free(buf);
+  resmgr_free((Menu *)buf);
 }
 
 /** @brief Free the loaded movie table.
@@ -153,7 +153,7 @@ void movie_table_load(void)
 void movie_table_free(void)
 {
   if (g_movie_entries != 0) {
-    mem_free(g_movie_entries,"..\\lib\\movie.cpp",0x9e);
+    mem_free((int)g_movie_entries,(int)("..\\lib\\movie.cpp"),(int)0x9e);
     g_movie_entries = 0;
   }
 }
@@ -220,7 +220,7 @@ void movie_play_by_id(int movie_id)
 
   for (i = 0; i < g_movie_count; ++i) {
     if (g_movie_entries[i].id == movie_id) {
-      movie_play(g_movie_entries[i].filename);
+      movie_play((int)(g_movie_entries[i].filename));
       return;
     }
   }
@@ -250,8 +250,8 @@ class MoviePromptWindow {
 public:
   MoviePromptWindow(int x, int y, char *msg, char **buttons);  /**< DOS 0x206df */
   ~MoviePromptWindow();                                     /**< DOS 0x20c2d */
-  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-  void operator delete(void *p) { util_free(p); }
+  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
+  void operator delete(void *p) { util_free((Menu *)p); }
   byte data[0x88];
 };
 
@@ -267,7 +267,7 @@ bool movie_play_cinematic_sequence(int filename)
   int size;
   MoviePromptWindow *win;
 
-  handle = resmgr_stream_open(filename, &size);
+  handle = resmgr_stream_open((int)filename, (int)&size);
   if (handle >= 0) {
     resmgr_stream_close(handle);
     return 1;
@@ -286,10 +286,10 @@ bool movie_play_cinematic_sequence(int filename)
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
     cpputils_close_data_file();
-    choice = (short)newwins_run_window_events(win, 6);
+    choice = (short)newwins_run_window_events((int)win, (int)6);
     delete win;
     if (choice == 1) {
-      handle = resmgr_stream_open(filename, &size);
+      handle = resmgr_stream_open((int)filename, (int)&size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
       }
@@ -297,18 +297,18 @@ bool movie_play_cinematic_sequence(int filename)
       g_ambient_enabled = saved_flag;
       return 0;
     }
-    handle = resmgr_stream_open(filename, &size);
+    handle = resmgr_stream_open((int)filename, (int)&size);
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&g_main_window, 0);
+        newwins_run_window_events((int)&g_main_window, (int)0);
         screen_update_frame();
       }
     }
     else {
       resmgr_stream_close(handle);
       cpputils_open_data_file();
-      handle = resmgr_stream_open(filename, &size);
+      handle = resmgr_stream_open((int)filename, (int)&size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
         g_ambient_enabled = saved_flag;
@@ -316,7 +316,7 @@ bool movie_play_cinematic_sequence(int filename)
       }
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&g_main_window, 0);
+        newwins_run_window_events((int)&g_main_window, (int)0);
         screen_update_frame();
       }
     }
@@ -368,7 +368,7 @@ void movie_play(int filename)
     return;
   }
   sounds_enable_ambient(0);
-  mouse_poll(mouse_state);
+  mouse_poll((MousePollState *)mouse_state);
   mouse_hide();
   switch (g_video_mode) {
     case 0:
@@ -509,7 +509,7 @@ void movie_play(int filename)
     g_fvf_params.stride = pitch;
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free(blit_buf, "..\\lib\\movie.cpp", 0x221);
+      mem_free((int)blit_buf, (int)("..\\lib\\movie.cpp"), (int)0x221);
     }
   }
 done_blit_setup:
@@ -546,14 +546,14 @@ done_blit_setup:
     movie_double_close();
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free(blit_buf, "..\\lib\\movie.cpp", 0x2fe);
+      mem_free((int)blit_buf, (int)("..\\lib\\movie.cpp"), (int)0x2fe);
     }
   }
   mouse_set_range_x(0, g_screen_width - 1);
   mouse_set_range_y(0, g_screen_height - 1);
   mouse_state[0] = 1;
-  mouse_restore_state(mouse_state);
-  mouse_poll(mouse_state);
+  mouse_restore_state((char *)mouse_state);
+  mouse_poll((MousePollState *)mouse_state);
   sounds_enable_ambient(1);
 }
 
@@ -565,7 +565,7 @@ void movie_static_init(void)
   void *win;
 
   crt_wcpp_2_mod_register(&g_movie_static_obj);
-  tmp = newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
+  tmp = newwins_window_init((NewwinsWindow *)&g_main_window,0,0,0,0x27f,0x1df,0);
   win = tmp;
   g_movie_inited = 1;
 }

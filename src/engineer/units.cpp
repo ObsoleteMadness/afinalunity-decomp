@@ -278,7 +278,7 @@ void units_update_request_gauge(EngineeringUnit *unit, Gauge *gauge)
   gauge->marker = cur;
 }
 
-int units_clear_damage(...);
+void units_clear_damage(int units,uint count);
 /** @brief Allocates and initializes an array of system unit records.
  *  @note [asm] DOS VA 0x747c0, 133 bytes. */
 void * units_create(int count)
@@ -293,7 +293,7 @@ void * units_create(int count)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
     return 0;
   }
-  units_clear_damage(units, count);
+  units_clear_damage((int)units, (uint)count);
   return units;
 }
 
@@ -306,7 +306,7 @@ void units_free(SHIPUNIT *self)
     self = g_player_ship;
   }
   if (self->units != 0) {
-    mem_free(self->units,"..\\engineer\\units.cpp",0x42);
+    mem_free((int)self->units,(int)("..\\engineer\\units.cpp"),(int)0x42);
     self->units = 0;
     self->unit_count = 0;
   }
@@ -383,7 +383,7 @@ int * units_filter_by_zone(int *units,int zone)
   for (node = units; node != 0; node = (int *)node[2]) {
     unit = *node;
     if (*(int *)(unit + 0x28) == zone) {
-      result = (Menu *)lists_push_front(result, unit);
+      result = (Menu *)lists_push_front((void *)result, (void *)unit);
     }
   }
   return (int *)result;
@@ -486,9 +486,9 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     }
     for (slot = 0; slot < 3; slot++) {
       if (g_unit_audio_slots[slot].sample == resource) {
-        sound_stop(g_unit_audio_slots[slot].sample);
+        sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
         if (g_unit_audio_slots[slot].state == 2 || g_unit_audio_slots[slot].state == 5) {
-          sound_free_sample(g_unit_audio_slots[slot].sample);
+          sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
         }
         g_unit_audio_slots[slot].speaker_id = -1;
         g_unit_audio_slots[slot].state = -1;
@@ -518,7 +518,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       return 0;
     }
     sound_set_pan(0, g_unit_speaker_volumes[speaker]);
-    sound_play(resource, volume);
+    sound_play((DosSample *)resource, volume);
     g_unit_audio_slots[slot].sample = resource;
     g_unit_audio_slots[slot].state = 1;
     g_unit_audio_slots[slot].start_time = g_game_clock;
@@ -545,9 +545,9 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
   case UNIT_AUDIO_STOP_ALL:
     for (slot = 0; slot < 3; slot++) {
       if (g_unit_audio_slots[slot].sample != 0) {
-        sound_stop(g_unit_audio_slots[slot].sample);
+        sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
         if (g_unit_audio_slots[slot].state == 2 || g_unit_audio_slots[slot].state == 5) {
-          sound_free_sample(g_unit_audio_slots[slot].sample);
+          sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
         }
         g_unit_audio_slots[slot].sample = 0;
       }

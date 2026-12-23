@@ -31,7 +31,7 @@
 
 #define NOPROTO_newwins_dispatch
 #define NOPROTO_newwins_icon_file
-#define NOPROTO_univrtns_cvt_string
+#define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_load_sample
 #define NOPROTO_newwins_get_layer
 #include "platform.h"
@@ -179,14 +179,14 @@ typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input)
 
 int newwins_dispatch(NewwinsWindow *window,WinEventType event,void *input,unsigned which);
 char *newwins_icon_file(int id);
-char **univrtns_cvt_string(char *text,short margin,short width);
+char **univrtns_wrap_text(char *text,short margin,short width);
 void *sound_load_sample(char *file,char decode,char loop);
 void newwins_frame_build(FramedWindow *window,int *width,int *height,WindowBorderTheme *theme);
 int newwins_get_layer(NewwinsWindow *window);
-int crt_sprintf(...);
-int crt_strchr(...);
-int crt_sscanf(...);
-int crt_abs(...);
+int crt_sprintf(char *text, const char *format, ...);
+char *crt_strchr(const char *text, int c);
+int crt_sscanf(const char *text, const char *format, ...);
+int crt_abs(int value);
 void newwins_icon_map(void);
 void newwins_free_images(void);
 int newwins_compare_order(int *first,int *second);
@@ -232,7 +232,7 @@ void newwins_icon_map(void)
   char *names;
 
   size = 0;
-  file = (char *)resmgr_load("icon.map", &length);
+  file = (char *)resmgr_load((int)("icon.map"), (SCRIPT *)&length);
   end = file + length;
   line = file;
   g_icon_count = 0;
@@ -265,7 +265,7 @@ void newwins_icon_map(void)
     }
     line = (char *)(crt_strchr(line, 10) + 1);
   }
-  resmgr_free(file);
+  resmgr_free((Menu *)file);
 }
 
 /** @brief Frees the dialog images and the icon map.
@@ -277,7 +277,7 @@ void newwins_free_images(void)
     g_dialog_images = 0;
   }
   if (g_icon_map != 0) {
-    mem_free(g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
+    mem_free((int)g_icon_map, (int)("..\\lib\\newwins.cpp"), (int)0xc4);
     g_icon_map = 0;
   }
 }
@@ -405,7 +405,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
 int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background)
 {
   self->flags = 4;
-  adminmnu_set_layer(self, (parent != 0) ? (parent->layer - 1) : -100);
+  newwins_set_layer((int)self, (int)((parent != 0) ? (parent->layer - 1) : -100));
   self->inner.left = left;
   self->inner.top = top;
   self->inner.right = right;
@@ -707,7 +707,7 @@ void newwins_restore_background(int window,short *area)
   rect.top = y1;
   rect.right = x2;
   rect.bottom = y2;
-  newwins_mark_overlapped(window, 4, &rect, 0);
+  newwins_mark_overlapped((NewwinsWindow *)window, 4, (WindowRect *)&rect, 0);
   newwins_restore_saved(*(WindowBackingStore **)(window + 0x34), &rect);
   screen_mark_dirty(x1, y1, x2, y2);
   if ((*(unsigned *)(window + 0x14) & 0x20) != 0) {
@@ -744,7 +744,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if (((NewwinsWindow *)&g_main_window)->flags & 0x4000) {
-    newwins_sort(&g_managed_windows, g_managed_window_count, 4, newwins_compare_order);
+    newwins_sort((int *)&g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
     g_main_window_flags &= 0xbf;
   }
 
@@ -818,7 +818,7 @@ void newwins_refresh_and_paint(int *result)
           old_top = -1;
           if (window->saved->capacity < needed_bytes) {
             util_free(window->saved);
-            window->saved = (WindowBackingStore *)util_alloc_zeroed_b(needed_bytes, "..\\lib\\newwins.cpp", 0x2e5);
+            window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), (int)0x2e5);
             window->saved->width = 0;
           }
           else {
@@ -828,7 +828,7 @@ void newwins_refresh_and_paint(int *result)
           }
         }
         else {
-          window->saved = (WindowBackingStore *)util_alloc_zeroed_b(needed_bytes, "..\\lib\\newwins.cpp", 0x2f1);
+          window->saved = (WindowBackingStore *)util_alloc_zeroed_b((size_t)needed_bytes, (int)("..\\lib\\newwins.cpp"), (int)0x2f1);
           window->saved->width = 0;
         }
         window->saved->left = window->rect.left;
@@ -1128,7 +1128,7 @@ int newwins_add_item(int window,byte *item)
   void *dst;
 
   self = *(Menu **)(window + 0x30);
-  dst = util_alloc_zeroed_b((*(int *)(window + 0x28) + 1) * 0x14,"..\\lib\\newwins.cpp",0x44d);
+  dst = util_alloc_zeroed_b((size_t)((*(int *)(window + 0x28) + 1) * 0x14),(int)("..\\lib\\newwins.cpp"),(int)0x44d);
   if (self != 0x0) {
     if (*(int *)(window + 0x28) != 0) {
       memcpy(dst,self,*(int *)(window + 0x28) * 0x14);
@@ -1185,7 +1185,7 @@ int newwins_button_draw(int button,int item,int pressed)
     image = (*(int *)(self + 0x44) != 0) ? *(int *)(self + 0x3c) : *(int *)(self + 0x38);
   }
   if (image != 0) {
-    screen_draw_transparent(*(int *)(self + 0x1e) >> 0x10,*(int *)(self + 0x20) >> 0x10,image);
+    screen_draw_transparent(*(int *)(self + 0x1e) >> 0x10,*(int *)(self + 0x20) >> 0x10,(void *)image);
   }
   screen_mark_dirty (*(int *)(self + 0x1e) >> 0x10,*(int *)(self + 0x20) >> 0x10, *(int *)(self + 0x22) >> 0x10,*(int *)(self + 0x24) >> 0x10);
   if (((*(unsigned *)(self + 0x15) & 0x10) == 0) && (pressed != 0)) {
@@ -1238,7 +1238,7 @@ int * newwins_button_init(int *self,int parent,int left,int top,
                   int right,int bottom,int normal_image,int pressed_image,int disabled_image,
                   int on_click)
 {
-  self = newwins_window_init(self,parent,left,top,right,bottom,0);
+  self = newwins_window_init((NewwinsWindow *)self,(NewwinsWindow *)parent,left,top,right,bottom,0);
   {
   int **self_ref;
   WinHandler handler;
@@ -1251,19 +1251,19 @@ int * newwins_button_init(int *self,int parent,int left,int top,
   handler.event = WIN_DRAW;
   handler.arg = (long)self;
   handler.callback = newwins_button_draw;
-  newwins_add_item(self, &handler);
+  newwins_add_item((int)self, (byte *)&handler);
   handler.event = WIN_PRESS;
   handler.arg = on_click;
   handler.callback = newwins_button_press;
-  newwins_add_item(self, &handler);
+  newwins_add_item((int)self, (byte *)&handler);
   handler.event = WIN_ENTER;
   handler.arg = 0;
   handler.callback = newwins_button_hover;
-  newwins_add_item(self, &handler);
+  newwins_add_item((int)self, (byte *)&handler);
   handler.event = WIN_LEAVE;
   handler.arg = 1;
   handler.callback = newwins_button_hover;
-  newwins_add_item(self, &handler);
+  newwins_add_item((int)self, (byte *)&handler);
   }
   return self;
 }
@@ -1299,7 +1299,7 @@ int * newwins_button_destroy(int self,int delete_flags)
   while (awaycurs_cursor_stack(0xffffffff) > *(int *)(self + 0x48)) {
     awaycurs_cursor_stack(0);
   }
-  self = (int)newwins_window_destroy(self, 1);
+  self = (int)newwins_window_destroy((NewwinsWindow *)self, 1);
   return (int *)self;
 }
 
@@ -1324,7 +1324,7 @@ int * newwins_frame_init(int *self,int parent,int left,int top,
 {
   int **self_ref;
 
-  self = newwins_window_init(self,parent,left,top,left,top,1);
+  self = newwins_window_init((NewwinsWindow *)self,(NewwinsWindow *)parent,left,top,left,top,1);
   self_ref = &self;
   self[0x16] = 2;
   self[0x17] = 8;
@@ -1341,7 +1341,7 @@ int * newwins_frame_init(int *self,int parent,int left,int top,
   *(short *)(self + 0x1f) = left;
   *(short *)((char *)self + 0x7e) = top;
   self[0x14] = style;
-  adminmnu_set_layer(self,0xfffff830);
+  newwins_set_layer((int)self,(int)0xfffff830);
   *((char *)self + 0x15) |= 0x28;
   self[0x20] = g_game_clock;
   return self;
@@ -1354,13 +1354,13 @@ int * newwins_frame_destroy(int self,int delete_flags)
   int paused_ticks;
 
   *(byte *)(self + 0x15) &= 0xdf;
-  newwins_mark_overlapped(self,4,self + 0x20,1);
+  newwins_mark_overlapped((NewwinsWindow *)self,4,(WindowRect *)(self + 0x20),1);
   paused_ticks = g_game_clock - *(int *)(self + 0x80);
   g_game_clock = *(int *)(self + 0x80);
   do {
   } while (key_read() != 0);
   sprite_shift_clock(&g_sprite_list,paused_ticks);
-  self = (int)newwins_window_destroy(self,1);
+  self = (int)newwins_window_destroy((NewwinsWindow *)self,1);
   return (int *)self;
 }
 
@@ -1463,17 +1463,17 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   NewwinsWindow *child;
 
   frame = (FramedWindow *)handler->arg;
-  newwins_remove_item(&g_main_window, frame->drag_handler);
-  newwins_remove_item(&g_main_window, frame->drop_handler);
+  newwins_remove_item((NewwinsWindow *)&g_main_window, frame->drag_handler);
+  newwins_remove_item((NewwinsWindow *)&g_main_window, frame->drop_handler);
   frame->flags |= 0x1c;
   flags = frame->flags;
   frame->flags &= ~0x2000;
   newwins_mark_overlapped(frame, 4, &frame->rect, 1);
   frame->flags = flags;
-  child = (NewwinsWindow *)newwins_get_child(frame);
+  child = (NewwinsWindow *)newwins_get_child((int)frame);
   while (child != 0) {
     child->flags |= 0x1c;
-    child = (NewwinsWindow *)newwins_get_next(child);
+    child = (NewwinsWindow *)newwins_get_next((int)child);
   }
   screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx,
                  frame->rect.bottom + frame->drag_dy);
@@ -1482,7 +1482,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->inner.right += frame->drag_dx;
   frame->inner.bottom += frame->drag_dy;
   g_window_events_busy = 0;
-  mouse_state_show(input);
+  mouse_state_show((byte *)input);
   return -2;
 }
 
@@ -1499,14 +1499,14 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   drag.event = WIN_DRAG;
   drag.arg = (long)frame;
   drag.callback = newwins_frame_drag;
-  frame->drag_handler = newwins_add_item(&g_main_window, &drag);
+  frame->drag_handler = newwins_add_item((int)&g_main_window, (byte *)&drag);
   drag.event = WIN_RELEASE;
   drag.arg = (long)frame;
   drag.callback = newwins_frame_drop;
-  frame->drop_handler = newwins_add_item(&g_main_window, &drag);
+  frame->drop_handler = newwins_add_item((int)&g_main_window, (byte *)&drag);
   frame->drag_x = mouse->x;
   frame->drag_y = mouse->y;
-  mouse_state_hide(mouse);
+  mouse_state_hide((byte *)mouse);
   screen_xor_frame(frame->rect.left, frame->rect.top, frame->rect.right, frame->rect.bottom);
   frame->drag_dx = 0;
   frame->drag_dy = 0;
@@ -1523,7 +1523,7 @@ int newwins_return_arg(int window,int item,int event)
   ev = event;
   if (*(int *)(ev + 0x1c) != 0) {
     while (g_dialog_done == 0) {
-      mouse_poll(&g_dialog_mouse);
+      mouse_poll((MousePollState *)&g_dialog_mouse);
       sounds_service();
     }
     g_dialog_done = 0;
@@ -1546,20 +1546,20 @@ void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBo
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = newwins_draw_themed_frame;
-  newwins_add_item(box, &handler);
+  newwins_add_item((int)box, (byte *)&handler);
   handler.event = WIN_PRESS;
   handler.callback = newwins_frame_grab;
   handler.arg = (long)window;
   edge = new ("..\\lib\\newwins.cpp", 0x632) NewwinsWindow(box, 0, 0, theme->left.width - 1, theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item(edge, &handler);
+  newwins_add_item((int)edge, (byte *)&handler);
   edge = new ("..\\lib\\newwins.cpp", 0x63b) NewwinsWindow(box, 0, 0, theme->left.width + *width + theme->right.width - 1, theme->top.height - 1, 0);
-  newwins_add_item(edge, &handler);
+  newwins_add_item((int)edge, (byte *)&handler);
   edge = new ("..\\lib\\newwins.cpp", 0x643) NewwinsWindow(box, 0, theme->top.height + *height - 1, theme->left.width + *width + theme->right.width - 1,
                                                        theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item(edge, &handler);
+  newwins_add_item((int)edge, (byte *)&handler);
   edge = new ("..\\lib\\newwins.cpp", 0x64b) NewwinsWindow(box, theme->left.width + *width - 1, 0, theme->left.width + *width + theme->right.width - 1,
                                                        theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item(edge, &handler);
+  newwins_add_item((int)edge, (byte *)&handler);
   window->overhang.left = 0;
   window->overhang.top = 0;
   window->overhang.right = 0;
@@ -1577,7 +1577,7 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
   FramedWindow *frame;
   int lit;
 
-  frame = (FramedWindow *)newwins_get_parent(window);
+  frame = (FramedWindow *)newwins_get_parent((int *)window);
   screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
@@ -1586,7 +1586,7 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
     lit = 0;
   }
   screen_select_font(frame->font + lit);
-  screen_draw_text(frame->margin / 2 + window->rect.left, window->rect.top, handler->arg);
+  screen_draw_text(frame->margin / 2 + window->rect.left, window->rect.top, (const char *)handler->arg);
   screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
   screen_restore_text_state();
   return -1;
@@ -1624,7 +1624,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   int height;
   int width;
 
-  self = (PopupMenuWindow *)newwins_frame_init(self, &g_main_window, left, top, &g_popup_theme);
+  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)left, (int)top, (int)&g_popup_theme);
   self_ref = &self;
   box = self;
   frame = self;
@@ -1634,7 +1634,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   frame->right_margin = frame->left_margin;
   frame->top_margin = frame->line_height / 4;
   frame->bottom_margin = frame->line_height / 4;
-  self->rows = (PopupMenuRow *)util_alloc_zeroed_b(row_count * sizeof(PopupMenuRow), "..\\lib\\newwins.cpp", 0x6a3);
+  self->rows = (PopupMenuRow *)util_alloc_zeroed_b((size_t)(row_count * sizeof(PopupMenuRow)), (int)("..\\lib\\newwins.cpp"), (int)0x6a3);
   memcpy(self->rows, rows, row_count * sizeof(PopupMenuRow));
   self->row_count = row_count;
   theme = (WindowBorderTheme *)&g_popup_theme;
@@ -1651,11 +1651,11 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   newwins_frame_build(frame, &width, &height, theme);
 
   self->backdrop = new ("..\\lib\\newwins.cpp", 0x6b9) NewwinsWindow(box, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  adminmnu_set_layer(self->backdrop, 10);
+  newwins_set_layer((int)self->backdrop, (int)10);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = newwins_key_is_escape;
-  newwins_add_item(self->backdrop, &handler);
+  newwins_add_item((int)self->backdrop, (byte *)&handler);
 
   int row_x = theme->left.width;
   int row_y = frame->left_margin + theme->top.height;
@@ -1664,19 +1664,19 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
     handler.event = WIN_ENTER;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item(row_window, &handler);
+    newwins_add_item((int)row_window, (byte *)&handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item(row_window, &handler);
+    newwins_add_item((int)row_window, (byte *)&handler);
     handler.event = WIN_PRESS;
     handler.arg = self->rows[index].command;
     handler.callback = newwins_return_arg;
-    newwins_add_item(row_window, &handler);
+    newwins_add_item((int)row_window, (byte *)&handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item(row_window, &handler);
+    newwins_add_item((int)row_window, (byte *)&handler);
     row_y += frame->line_height + frame->line_gap;
   }
   width += theme->left.width + theme->right.width;
@@ -1695,7 +1695,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   handler.event = WIN_KEY;
   handler.arg = 0;
   handler.callback = newwins_key_is_escape;
-  newwins_add_item(box, &handler);
+  newwins_add_item((int)box, (byte *)&handler);
   g_popup_unused_selection_1 = 0xffffffff;
   g_popup_unused_selection_2 = 0xffffffff;
   awaycurs_cursor_stack(1);
@@ -1742,7 +1742,7 @@ int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler)
   int y;
   int x;
 
-  frame = (FramedWindow *)newwins_get_parent(window);
+  frame = (FramedWindow *)newwins_get_parent((int *)window);
   line = (char **)handler->arg;
   screen_save_text_state();
   screen_select_font(frame->font);
@@ -1784,11 +1784,11 @@ void newwins_talk_stop(TalkWindow *self)
   sprite = 0;
   object = 0;
   if (self->voice != 0) {
-    sound_free_sample(self->voice);
+    sound_free_sample((DosSample *)self->voice);
     self->voice = 0;
   }
   if (self->speaker != -1 && self->speaker == g_stand_in_speaker) {
-    sprite_set_animation(g_stand_in_sprite, 1);
+    sprite_set_animation((Sprite *)g_stand_in_sprite, 1);
   }
   else {
     sprite_set_animation(&self->portrait, 1);
@@ -1807,14 +1807,14 @@ void newwins_talk_stop(TalkWindow *self)
       object = object_find(self->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == 1) {
-          if (newwins_sprite_get_flags(object->sprite) & 1) {
+          if (newwins_sprite_get_flags((int)object->sprite) & 1) {
             sprite = (int)object->sprite;
           }
         }
       }
     }
     if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->rest_animation >= 0) {
-      sprite_set_animation(sprite, self->rest_animation);
+      sprite_set_animation((Sprite *)sprite, self->rest_animation);
     }
   }
 }
@@ -1829,9 +1829,9 @@ int newwins_dialog_event(int window,char *item,int *event)
   sel = event;
   if (*item != (char)5) {
     if (sel[7] != 0) {
-      newwins_talk_stop(*(int *)(item + 0xc));
+      newwins_talk_stop((TalkWindow *)(*(int *)(item + 0xc)));
       while (g_dialog_done == 0) {
-        mouse_poll(&g_dialog_mouse);
+        mouse_poll((MousePollState *)&g_dialog_mouse);
         sounds_service();
       }
       g_dialog_done = 0;
@@ -1842,7 +1842,7 @@ int newwins_dialog_event(int window,char *item,int *event)
       int dialog;
       int *ev = event;
       if (*ev == 8) {
-        dialog = newwins_get_parent(window);
+        dialog = newwins_get_parent((int *)window);
         if (*(int *)(dialog + 0x144) == 0) {
           converse_replay_last_voices();
           return 0xffffffff;
@@ -1903,7 +1903,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   int sprite;
   Object *object;
 
-  self = (TalkWindow *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -1917,7 +1917,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   self->talk_animation = -1;
   self->rest_animation = -1;
   if (speaker != -1 && speaker == g_stand_in_speaker) {
-    sprite_set_animation(g_stand_in_sprite, 2);
+    sprite_set_animation((Sprite *)g_stand_in_sprite, 2);
   }
   else {
     self->portrait.flags |= 0x2400;
@@ -1939,7 +1939,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       object = object_find(self->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == 1) {
-          if (newwins_sprite_get_flags(object->sprite) & 1) {
+          if (newwins_sprite_get_flags((int)object->sprite) & 1) {
             sprite = (int)object->sprite;
             self->talk_animation = talk_animation;
             self->rest_animation = rest_animation;
@@ -1948,19 +1948,19 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       }
     }
     if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->talk_animation >= 0) {
-      sprite_set_animation(sprite, self->talk_animation);
+      sprite_set_animation((Sprite *)sprite, self->talk_animation);
     }
   }
   self->voice = 0;
-  newwins_sprite_show(&self->portrait);
-  adminmnu_set_layer(&self->portrait, newwins_get_layer(self) - 10);
+  newwins_sprite_show((int)(&self->portrait));
+  newwins_set_layer((int)(&self->portrait), (int)(newwins_get_layer(self) - 10));
   self->lines = 0;
   self->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(self, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  adminmnu_set_layer(self->click_window, newwins_get_layer(self) + 10);
+  newwins_set_layer((int)self->click_window, (int)(newwins_get_layer(self) + 10));
   handler.event = WIN_PRESS;
   handler.arg = (long)self;
   handler.callback = newwins_dialog_event;
-  newwins_add_item(self->click_window, &handler);
+  newwins_add_item((int)self->click_window, (byte *)&handler);
   if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
     if (g_bubble_position != -1) {
       x = g_bubble_position;
@@ -1977,7 +1977,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     frame->top_margin = self->line_height;
     frame->bottom_margin = self->line_height * 3 / 4;
     frame->line_gap = self->line_height / 2;
-    self->lines = univrtns_cvt_string(text, self->margin, 0x140);
+    self->lines = univrtns_wrap_text(text, self->margin, 0x140);
     theme = &g_window_theme_default;
     height = 0;
     width = 0;
@@ -2005,20 +2005,20 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     handler.event = WIN_DRAW;
     handler.arg = (long)&self->portrait;
     handler.callback = newwins_draw_portrait;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     child = new ("..\\lib\\newwins.cpp", 0x80d) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width, theme->top.height + height, 0);
     handler.event = WIN_DRAW;
     handler.arg = (long)self->lines;
     handler.callback = newwins_draw_lines;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_PRESS;
     handler.arg = (long)self;
     handler.callback = newwins_dialog_event;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_KEY;
     handler.arg = (long)self;
     handler.callback = newwins_dialog_event;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     width += theme->left.width + theme->right.width;
     height += theme->top.height + theme->bottom.height;
     if (x + width >= (int)g_screen_width) {
@@ -2038,7 +2038,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   else {
     if (g_talk_x != -1) {
       if (g_talk_hidden_sprite != 0) {
-        sprite_hide(g_talk_hidden_sprite);
+        sprite_hide((Sprite *)g_talk_hidden_sprite);
       }
       sprite_place(&self->portrait, g_talk_x, g_talk_y, 0);
     }
@@ -2046,9 +2046,9 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       awaycurs_cursor_stack(1);
     }
   }
-  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists((int)voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
-    sound_play(self->voice, g_sound_volume);
+    sound_play((DosSample *)self->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
       sounds_service();
       if (sound_is_playing((int)self->voice)) {
@@ -2071,18 +2071,18 @@ int *newwins_talk_close(TalkWindow *self, int)
     awaycurs_cursor_stack(0);
   }
   if (g_talk_hidden_sprite != 0 && !g_speech_text_enabled) {
-    newwins_sprite_show(g_talk_hidden_sprite);
+    newwins_sprite_show((int)g_talk_hidden_sprite);
   }
   newwins_talk_stop(self);
   if (self->lines != 0) {
-    univrtns_free_lines(self->lines);
+    univrtns_free_lines((void **)self->lines);
   }
   delete self->click_window;
   if (!g_speech_text_enabled) {
     cpputils_fill_rect(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom, 0x80);
     screen_mark_dirty(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom);
     self->portrait.flags &= ~0x2400;
-    newwins_mark_overlapped(&self->portrait, 4, &self->portrait.left, 1);
+    newwins_mark_overlapped((NewwinsWindow *)(&self->portrait), 4, (WindowRect *)(&self->portrait.left), 1);
   }
   if (newwins_frame_get_drag_x((int)self) != -1) {
     g_bubble_position = self->rect.left;
@@ -2097,7 +2097,7 @@ int *newwins_talk_close(TalkWindow *self, int)
  *  @note DOS VA 0x1edc8, 57 bytes. */
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler)
 {
-  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent(window),handler,(int *)&handler->arg);
+  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent((int *)window),handler,(int *)&handler->arg);
 }
 
 /** @brief The mouse leaves a paragraph: draws the text with none bright.
@@ -2107,7 +2107,7 @@ int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler)
   int none;
 
   none = -1;
-  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent(window),handler,&none);
+  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent((int *)window),handler,&none);
 }
 
 /** @brief Sets the rectangle that the next scrolling text fills and the middle of its buttons; left -1 for none.
@@ -2133,7 +2133,7 @@ int newwins_scroll_up(int button)
   int row;
   int scroll;
 
-  scroll = newwins_get_parent(button);
+  scroll = newwins_get_parent((int *)button);
   if ((*(int *)(scroll + 0x90))-- == 0) {
     if (*(int *)(scroll + 0x8c) != 0) {
       *(int *)(scroll + 0x8c) = *(int *)(scroll + 0x8c) + -1;
@@ -2149,9 +2149,9 @@ int newwins_scroll_up(int button)
       *(int *)(scroll + 0x90) = 0;
     }
   }
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play((DosSample *)g_sound_button,sound_get_volume());
   *(byte *)(scroll + 0x14) |= 4;
-  newwins_mark_overlapped(scroll,4,scroll + 0x20,0);
+  newwins_mark_overlapped((NewwinsWindow *)scroll,4,(WindowRect *)(scroll + 0x20),0);
   return 0xfffffffc;
 }
 
@@ -2163,7 +2163,7 @@ int newwins_scroll_down(int button)
   int row;
   int scroll;
 
-  scroll = newwins_get_parent(button);
+  scroll = newwins_get_parent((int *)button);
   row = *(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4);
   next_line = *(int *)(*(int *)(scroll + 0x90) * 4 + row + 4);
   if (next_line == 0) {
@@ -2175,9 +2175,9 @@ int newwins_scroll_down(int button)
   else {
     *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + 1;
   }
-  sound_play(g_sound_button,sound_get_volume());
+  sound_play((DosSample *)g_sound_button,sound_get_volume());
   *(byte *)(scroll + 0x14) |= 4;
-  newwins_mark_overlapped(scroll,4,scroll + 0x20,0);
+  newwins_mark_overlapped((NewwinsWindow *)scroll,4,(WindowRect *)(scroll + 0x20),0);
   return 0xfffffffc;
 }
 
@@ -2209,15 +2209,15 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
   char **lines;
   int fits;
 
-  frame = (FramedWindow *)newwins_get_parent(window);
+  frame = (FramedWindow *)newwins_get_parent((int *)window);
   self = (ScrollTextWindow *)frame;
   if (hover != 0) {
     self->hover = *hover;
   }
   screen_save_text_state();
   screen_select_font(frame->font);
-  while (newwins_get_child(self->text_window) != 0) {
-    delete (NewwinsWindow *)newwins_get_child(self->text_window);
+  while (newwins_get_child((int)self->text_window) != 0) {
+    delete (NewwinsWindow *)newwins_get_child((int)self->text_window);
   }
   y = frame->top_margin;
   x = frame->left_margin;
@@ -2237,15 +2237,15 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
       handler.event = WIN_LEAVE;
       handler.arg = paragraph;
       handler.callback = newwins_scroll_leave;
-      newwins_add_item(area, &handler);
+      newwins_add_item((int)area, (byte *)&handler);
       handler.event = WIN_ENTER;
       handler.arg = paragraph;
       handler.callback = newwins_scroll_enter;
-      newwins_add_item(area, &handler);
+      newwins_add_item((int)area, (byte *)&handler);
       handler.event = WIN_PRESS;
       handler.arg = paragraph;
       handler.callback = newwins_return_arg;
-      newwins_add_item(area, &handler);
+      newwins_add_item((int)area, (byte *)&handler);
       top = y;
       y += frame->line_height;
       row = 0;
@@ -2319,7 +2319,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   char **paragraph;
   if (0) return 0;
 
-  self = (ScrollTextWindow *)newwins_frame_init(self, &g_main_window, left, top, &g_window_theme_default);
+  self = (ScrollTextWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)left, (int)top, (int)&g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;
@@ -2337,7 +2337,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   frame->bottom_margin = self->line_height * 3 / 4;
   frame->line_gap = self->line_height / 3;
   self->hover = -1;
-  self->paragraphs = (char ***)util_alloc_zeroed_b(count * 4 + 4, "..\\lib\\newwins.cpp", 0x93b);
+  self->paragraphs = (char ***)util_alloc_zeroed_b((size_t)(count * 4 + 4), (int)("..\\lib\\newwins.cpp"), (int)0x93b);
   self->paragraphs[count] = 0;
   paragraph = paragraphs;
   self->first_line = 0;
@@ -2346,14 +2346,14 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   handler.event = WIN_KEY;
   handler.arg = 0;
   handler.callback = newwins_scroll_key;
-  newwins_add_item(self, &handler);
+  newwins_add_item((int)self, (byte *)&handler);
   if (g_scroll_area.left != -1) {
     left = g_scroll_area.left;
     top = g_scroll_area.top;
     width = g_scroll_area.right - g_scroll_area.left + 1;
     height = g_scroll_area.bottom - g_scroll_area.top + 1;
     for (index = 0; index < count; ++index) {
-      self->paragraphs[index] = univrtns_cvt_string(*paragraph, self->margin, width);
+      self->paragraphs[index] = univrtns_wrap_text(*paragraph, self->margin, width);
       paragraph++;
     }
     theme = &g_window_theme_default;
@@ -2364,7 +2364,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
     handler.event = WIN_DRAW;
     handler.arg = 0;
     handler.callback = newwins_scroll_clear;
-    newwins_add_item(box, &handler);
+    newwins_add_item((int)box, (byte *)&handler);
     frame->overhang.left = 0;
     frame->overhang.top = 0;
     frame->overhang.right = 0;
@@ -2375,7 +2375,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   }
   else {
     for (index = 0; index < count; ++index) {
-      self->paragraphs[index] = univrtns_cvt_string(*paragraph, self->margin, 0x140);
+      self->paragraphs[index] = univrtns_wrap_text(*paragraph, self->margin, 0x140);
       paragraph++;
     }
     theme = &g_window_theme_default;
@@ -2434,7 +2434,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   handler.event = WIN_DRAW;
   handler.arg = (long)self;
   handler.callback = newwins_scroll_draw;
-  newwins_add_item(content, &handler);
+  newwins_add_item((int)content, (byte *)&handler);
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
   if (left + width + 0x1e >= (int)g_screen_width) {
@@ -2462,7 +2462,7 @@ int *newwins_scroll_close(ScrollTextWindow *self, int)
   int i;
 
   for (i = 0; i < self->count; i = i + 1) {
-    univrtns_free_lines(self->paragraphs[i]);
+    univrtns_free_lines((void **)self->paragraphs[i]);
   }
   util_free(self->paragraphs);
   if (newwins_frame_get_drag_x((int)self) != -1) {
@@ -2484,7 +2484,7 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
   int width;
   int x;
 
-  frame = (FramedWindow *)newwins_get_parent(newwins_get_parent(window));
+  frame = (FramedWindow *)newwins_get_parent((int *)(newwins_get_parent((int *)window)));
   screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
@@ -2530,7 +2530,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   int widest;
   int button_width;
 
-  self = (TalkWindow *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2540,8 +2540,8 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   self->close_time = g_game_clock + 0x898;
   self->voice = 0;
   sprite_set_animation(&self->portrait, 0);
-  newwins_sprite_show(&self->portrait);
-  adminmnu_set_layer(&self->portrait, newwins_get_layer(self) - 10);
+  newwins_sprite_show((int)(&self->portrait));
+  newwins_set_layer((int)(&self->portrait), (int)(newwins_get_layer(self) - 10));
   screen_save_text_state();
   screen_select_font(self->font);
   frame->left_margin = 0x1d;
@@ -2549,7 +2549,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   frame->top_margin = self->line_height;
   frame->bottom_margin = self->line_height;
   frame->line_gap = self->line_height / 2;
-  self->lines = univrtns_cvt_string(text, self->margin, 0x140);
+  self->lines = univrtns_wrap_text(text, self->margin, 0x140);
   theme = &g_window_theme_default;
   height = 0;
   width = 0;
@@ -2592,13 +2592,13 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   handler.event = WIN_DRAW;
   handler.arg = (long)&self->portrait;
   handler.callback = newwins_draw_portrait;
-  newwins_add_item(child, &handler);
+  newwins_add_item((int)child, (byte *)&handler);
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xa69) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
   handler.event = WIN_DRAW;
   handler.arg = (long)self->lines;
   handler.callback = newwins_draw_lines;
-  newwins_add_item(text_window, &handler);
+  newwins_add_item((int)text_window, (byte *)&handler);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xa74) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
@@ -2606,19 +2606,19 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
     handler.event = WIN_ENTER;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = newwins_return_arg;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2634,9 +2634,9 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   box->inner.right = x + width - 1;
   box->inner.bottom = y + height - 1;
   box->flags |= 0x1c;
-  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists((int)voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
-    sound_play(self->voice, g_sound_volume);
+    sound_play((DosSample *)self->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
       sounds_service();
       if (sound_is_playing((int)self->voice)) {
@@ -2654,10 +2654,10 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
 int *newwins_portrait_question_close(TalkWindow *self, int)
 {
   if (self->voice != 0) {
-    sound_free_sample(self->voice);
+    sound_free_sample((DosSample *)self->voice);
   }
   g_talk_tick = 0;
-  univrtns_free_lines(self->lines);
+  univrtns_free_lines((void **)self->lines);
   awaycurs_cursor_stack(0);
   self = (TalkWindow *)((char *)sprite_destroy(&self->portrait, 0) - 0x8c);
   self = (TalkWindow *)newwins_frame_destroy((int)self, 1);
@@ -2684,7 +2684,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   int widest;
   int button_width;
 
-  self = (QuestionFrame *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
+  self = (QuestionFrame *)newwins_frame_init((int *)self, (int)&g_main_window, (int)x, (int)y, (int)&g_window_theme_default);
   base_self = &self;
   box = self;
   frame = self;
@@ -2695,7 +2695,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   frame->top_margin = self->line_height;
   frame->bottom_margin = self->line_height;
   frame->line_gap = self->line_height / 2;
-  self->lines = univrtns_cvt_string(text, self->margin, 0x140);
+  self->lines = univrtns_wrap_text(text, self->margin, 0x140);
   theme = &g_window_theme_default;
   height = 0;
   width = 0;
@@ -2740,7 +2740,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   handler.event = WIN_DRAW;
   handler.arg = (long)self->lines;
   handler.callback = newwins_draw_lines;
-  newwins_add_item(text_window, &handler);
+  newwins_add_item((int)text_window, (byte *)&handler);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xaff) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
@@ -2748,19 +2748,19 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
     handler.event = WIN_ENTER;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = newwins_return_arg;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item(child, &handler);
+    newwins_add_item((int)child, (byte *)&handler);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2785,7 +2785,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
  *  @note [asm] DOS VA 0x20c2d, 72 bytes. */
 int *newwins_question_close(QuestionFrame *self, int)
 {
-  univrtns_free_lines(self->lines);
+  univrtns_free_lines((void **)self->lines);
   awaycurs_cursor_stack(0);
   self = (QuestionFrame *)newwins_frame_destroy((int)self, 1);
   return (int *)self;
@@ -2862,7 +2862,7 @@ int newwins_get_parent(int *window)
 void newwins_set_resource_path(int path)
 
 {
-  zip_set_path(&g_resource_zip,path);
+  zip_set_path((ZipDir *)&g_resource_zip,(char *)path);
   return;
 }
 
@@ -2918,7 +2918,7 @@ void newwins_register_resource(char *name)
     zip_add_file(&g_resource_zip, &resource, info.st_size);
   }
   else {
-    zip_open(&g_resource_zip, 0, 0);
-    newwins_register_directory(&g_install_path, 0x40);
+    zip_open((ZipDir *)&g_resource_zip, 0, 0);
+    newwins_register_directory((int)&g_install_path, (int)0x40);
   }
 }

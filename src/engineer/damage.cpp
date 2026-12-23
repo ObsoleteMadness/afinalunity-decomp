@@ -114,7 +114,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + 0x369;
       }
       if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->power)) {
-        state.units = (Menu *)units_filter_by_zone(engineering_address->zones[state.shield_index], 0);
+        state.units = (Menu *)units_filter_by_zone((int *)engineering_address->zones[state.shield_index], 0);
         state.feedback_unit = damage_unit_concussion(state.units);
         if (state.feedback_unit && state.play_audio)
           damage_play_unit_alert(state.feedback_unit);
@@ -145,7 +145,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
 
       state.unit_group = 0;
       do {
-        state.units = (Menu *)units_filter_by_zone(engineering_address->zones[state.shield_index], state.unit_group);
+        state.units = (Menu *)units_filter_by_zone((int *)engineering_address->zones[state.shield_index], state.unit_group);
         if (state.units) {
           if (0x123 / (int)g_frame_ticks > 30)
             state.decay_limit = 30;
@@ -283,7 +283,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       deck_group = 0;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8));
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
+      slot_list = (Menu *)units_filter_by_zone((int *)ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -292,12 +292,12 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       deck_group = 1;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 8);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], 0);
+      slot_list = (Menu *)units_filter_by_zone((int *)ship_ptr->zones[shield_idx], 0);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
       }
-      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
+      slot_list = (Menu *)units_filter_by_zone((int *)ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -306,7 +306,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       deck_group = 2;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 0x10);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
+      slot_list = (Menu *)units_filter_by_zone((int *)ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -315,7 +315,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       scanner_add_message(g_scanner_channel, "Photon penetration of ship core.");
       damage_roll_system_failures(ship_ptr, 0);
     }
-    slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
+    slot_list = (Menu *)units_filter_by_zone((int *)ship_ptr->zones[shield_idx], deck_group);
     if (slot_list == 0x0) {
       ai_ship_reports(ship_obj);
       return;

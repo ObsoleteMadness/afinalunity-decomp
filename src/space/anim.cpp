@@ -111,10 +111,10 @@ void anim_fire_phasers(void);
 void anim_fire_torpedo(void);
 void anim_next_camera(void);
 
-int crt_sprintf(...);
-float vec_distance(...);
-int camera_set_scale(...);
-int viewport_set(...);
+int crt_sprintf(char *text, const char *format, ...);
+extern "C" float vec_distance(float *a, float *b);
+extern "C" void camera_set_scale(int scale);
+extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
 void anim_tactical_ai_enable(void);
 void anim_tactical_ai_disable(void);
 void anim_register_callbacks(void);
@@ -372,7 +372,7 @@ T3DANIM * anim_load(int file_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->data = (int *)resmgr_load(file_name,&size);
+  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
   if (self->data == 0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
@@ -463,9 +463,9 @@ bool anim_free(T3DANIM *anim)
     sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
     return 0;
   }
-  resmgr_free(anim->data);
+  resmgr_free((Menu *)anim->data);
   anim->data = 0;
-  mem_free(anim, "..\\space\\anim.cpp", 0xcf);
+  mem_free((int)anim, (int)("..\\space\\anim.cpp"), (int)0xcf);
   return 1;
 }
 
@@ -481,9 +481,9 @@ bool anim_draw_frame(int *anim, int x, int y)
     anim[4] = 0;
   }
   if (*(byte *)(anim + 0x21)) {
-    screen_draw_packed(x, y, anim[5], anim[6], anim[anim[4] + 7]);
+    screen_draw_packed(x, y, anim[5], anim[6], (void *)(anim[anim[4] + 7]));
   } else {
-    screen_draw_image(x, y, anim[anim[4] + 7]);
+    screen_draw_image(x, y, (void *)(anim[anim[4] + 7]));
   }
   screen_mark_dirty(x, y, x + anim[5], y + anim[6]);
   if (anim[2] + anim[1] < (int)g_game_clock) {
@@ -537,11 +537,11 @@ void anim_decompress_frames(int *anim, size_t tag)
       }
       cursor = buffer;
       for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
-        image_unpack(anim[5], anim[6], anim[frame_idx + 7], cursor);
+        image_unpack(anim[5], anim[6], (void *)anim[frame_idx + 7], (void *)cursor);
         anim[frame_idx + 7] = (int)((char *)cursor + 4);
         cursor = (Menu *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
-      mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
+      mem_free((int)anim[0x1f], (int)("..\\space\\anim.cpp"), (int)0x13b);
       anim[0x1f] = (int)buffer;
       anim[0x20] = (int)((char *)buffer + total_bytes);
       *(byte *)(anim + 0x21) = 0;
@@ -640,7 +640,7 @@ void anim_toggle_self_destruct(int button)
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);
   }
-  button_press(button);
+  button_press((PanelButton *)button);
   return;
 }
 
@@ -683,7 +683,7 @@ void anim_set_shields(char raise)
   if (raise != '\0') {
     *(byte *)(widget_or_sec + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw(widget_or_sec);
+      panel_button_draw((PanelButton *)widget_or_sec);
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
@@ -713,7 +713,7 @@ void anim_set_shields(char raise)
   } else {
     *(byte *)(widget_or_sec + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw(widget_or_sec);
+      panel_button_draw((PanelButton *)widget_or_sec);
     }
     sound_cue_play(0x61, 0);
   }
@@ -744,7 +744,7 @@ void anim_set_weapons(char arm)
   if (arm != '\0') {
     *(byte *)(widget + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw(widget);
+      panel_button_draw((PanelButton *)widget);
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
@@ -755,7 +755,7 @@ void anim_set_weapons(char arm)
       g_weapons_armed = 0;
       *(byte *)(widget + 1) = 0;
       if (g_space_init_mode == 3 && g_ui_mode == 7) {
-        panel_button_draw(widget);
+        panel_button_draw((PanelButton *)widget);
       }
     } else {
       for (i = 0; i < (int)ship_eng->unit_count; i++) {
@@ -778,7 +778,7 @@ void anim_set_weapons(char arm)
   } else {
     *(byte *)(widget + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw(widget);
+      panel_button_draw((PanelButton *)widget);
     }
   }
 }
@@ -836,7 +836,7 @@ void anim_speed_button(int button)
   if (!*(byte *)(button + 1)) {
     *(int *)(button + 4) = 0;
     *(byte *)(button + 1) = 0;
-    button_press(button);
+    button_press((PanelButton *)button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
     if ((int)g_space_env->panels[1].items[idx].widget == button) {
@@ -846,9 +846,9 @@ void anim_speed_button(int button)
   }
   readout = (int *)g_space_env->panels[1].items[30].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
-  crt_sprintf(readout[4], "%-2d", speed_pct);
+  crt_sprintf((char *)readout[4], "%-2d", speed_pct);
   g_space_saved_block = speed_pct * 0x2e;
-  label_draw(readout);
+  label_draw((PanelLabel *)readout);
   if (speed_pct == 0) {
     sound_cue_play(0x24, 0);
   }
@@ -873,9 +873,9 @@ void anim_engage_menu_item(int button)
   uint *entry;
 
   if (g_menu_selected == -1) {
-    exit_error_unknown_engage(0);
+    exit_engage_command(0);
   } else if (!*(byte *)(button + 1)) {
-    exit_error_unknown_engage(0);
+    exit_engage_command(0);
     sound_cue_play(0xf, 0);
   } else {
     sound_cue_play(0xe, 0);
@@ -885,20 +885,20 @@ void anim_engage_menu_item(int button)
       switch (*entry) {
       case MENU_ITEM_HEADING:
         if (entry[1] != 0) {
-          menu_heading_close(entry);
+          menu_heading_close((int)entry);
         } else {
-          menu_heading_open(entry);
+          menu_heading_open((int)entry);
         }
         break;
       case MENU_ITEM_BUTTON:
         mono_print("Branch %s\n", *(int *)(item_widget + 0x4c));
-        exit_error_unknown_engage(1);
-        tactics_do_user_branch(g_combat_state->player->tactics, entry[2]);
+        exit_engage_command(1);
+        tactics_do_user_branch((SCRIPT *)g_combat_state->player->tactics, (int *)entry[2]);
         g_combat_state->player->autopilot = 1;
         break;
       }
     } else {
-      exit_error_unknown_engage(0);
+      exit_engage_command(0);
     }
   }
 }
@@ -933,7 +933,7 @@ void anim_menu_scroll_down(void)
   int widget;
   int idx;
 
-  if ((int)g_menu_scroll + 7 < lists_count(g_menu_list)) {
+  if ((int)g_menu_scroll + 7 < lists_count((void *)g_menu_list)) {
     g_menu_scroll = g_menu_scroll + 1;
   } else if ((int)g_menu_selected < 6) {
     g_menu_selected = g_menu_selected + 1;
@@ -963,14 +963,14 @@ void anim_menu_row_clicked(int clicked_widget)
     if (clicked_widget == row_widget) {
       selected = idx;
       *(byte *)(row_widget + 1) = 1;
-      panel_button_draw_text(row_widget);
+      panel_button_draw_text((PanelTextButton *)row_widget);
     } else if (*(byte *)(row_widget + 1)) {
       *(byte *)(row_widget + 1) = 0;
-      panel_button_draw_text(row_widget);
+      panel_button_draw_text((PanelTextButton *)row_widget);
     }
   }
   if (selected != -1) {
-    exit_error_unknown_engage(0);
+    exit_engage_command(0);
     g_menu_selected = selected;
   }
 }

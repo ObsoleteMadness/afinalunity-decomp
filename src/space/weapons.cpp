@@ -18,6 +18,8 @@
 #include "space_env.h"
 #include "math3d.h"
 #include "tactics.h"
+struct Model;
+struct Object3D;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
@@ -135,26 +137,26 @@ extern byte g_phaser_bank_h_primary;  /**< DOS 0x167abc */
 
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
 extern byte g_phaser_bank_h_secondary;  /**< DOS 0x167a74 */
-int euler_to_matrix(...);
-int vec_mul_matrix(...);
-int model_release(...);
+extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
+extern "C" void vec_mul_matrix(float *out, float *v, float *m);
+extern "C" void model_release(Model *m);
 void weapons_create_torpedoes(void);
 void weapons_free_torpedoes(void);
 
-int crt_rand(...);
-int crt_sprintf(...);
-int sin_cos(...);
-int angle_atan2(...);
+int crt_rand(void);
+int crt_sprintf(char *text, const char *format, ...);
+extern "C" void sin_cos(float *s, float *c, int a);
+extern "C" int angle_atan2(float y, float x);
 void vec_from_angles(float *out, float radius, int yaw, int pitch);
 float vec_distance(float *a, float *b);
 float vec_length(float *v);
-int euler_to_matrix_zxy(...);
-int mat_mul(...);
-int camera_get_position(...);
-int model_load(...);
-int material_load(...);
-int object_draw(...);
-int vec_to_renderer(...);
+extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
+extern "C" void mat_mul(float *out, float *a, float *b);
+extern "C" void camera_get_position(float *p);
+extern "C" Model *model_load(char *name);
+extern "C" void material_load(Model *model, char *name);
+extern "C" void object_draw(Object3D *obj);
+extern "C" void vec_to_renderer(float *out, float *in);
 void weapons_fire_torpedo(int firing_ship, char target_lock, int spread);
 void weapons_torpedoes_update(void);
 
@@ -382,7 +384,7 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (int)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
+  g_torpedoes = (int)(util_alloc_zeroed_b((size_t)0x2260,(int)("..\\space\\weapons.cpp"),(int)0x166));
   if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
@@ -397,7 +399,7 @@ void weapons_create_torpedoes(void)
 void weapons_free_torpedoes(void)
 
 {
-  util_free(g_torpedoes);
+  util_free((Menu *)g_torpedoes);
   g_torpedoes = 0x0;
   return;
 }
@@ -428,19 +430,19 @@ void weapons_load_torpedo(CombatShip *ship, int anim_file)
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
   ship->torpedo_frames = anim_load(anim_file);
-  anim_decompress_frames(ship->torpedo_frames, "TORPEDO");
+  anim_decompress_frames((int *)ship->torpedo_frames, (size_t)("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1a7);
     sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
   }
-  ship->torpedo_animation = texture_anim_create(ship->torpedo_frames, "e->t_txtr");
+  ship->torpedo_animation = texture_anim_create((T3DANIM *)ship->torpedo_frames, (size_t)("e->t_txtr"));
   if (ship->torpedo_animation == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1ac);
     sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
   }
-  texture_bind_animation(ship->torpedo_object, ship->torpedo_animation, "PHOTON.LBM");
+  texture_bind_animation((Object3D *)ship->torpedo_object, (AnimTexture *)ship->torpedo_animation, (int)("PHOTON.LBM"));
 }
 
 /** @brief Cancels a ship's torpedoes and frees their model, animation and texture.
@@ -454,8 +456,8 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
   if (keep_model == 0) {
     model_release(ship->torpedo_object->lods->model);
   }
-  mem_free(ship->torpedo_object->lods,"..\\space\\weapons.cpp",0x1be);
-  mem_free(ship->torpedo_object,"..\\space\\weapons.cpp",0x1bf);
+  mem_free((int)ship->torpedo_object->lods,(int)("..\\space\\weapons.cpp"),(int)0x1be);
+  mem_free((int)ship->torpedo_object,(int)("..\\space\\weapons.cpp"),(int)0x1bf);
   ship->torpedo_object = 0;
   ship->torpedo_frames = 0;
   ship->torpedo_animation = 0;
@@ -747,7 +749,7 @@ void weapons_torpedoes_update(void)
         {
           torpedo->position[1] += offset[1];
           torpedo->position[2] += offset[2];
-          vec_to_renderer(torpedo->weapon_model, torpedo->position);
+          vec_to_renderer((float *)torpedo->weapon_model, (float *)torpedo->position);
           range = vec_distance(torpedo->position, torpedo->target_ship->position);
           if (range < torpedo->launch_offset) {
             offset[0] -= torpedo->target_ship->velocity[0];
@@ -770,7 +772,7 @@ void weapons_torpedoes_update(void)
                 }
               }
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
-                shields_could_create_shield(torpedo->target_ship, torpedo->position, side);
+                shields_start((CombatShip *)torpedo->target_ship, (int)torpedo->position, (int)side);
               }
               damage_apply_torpedo_hit(torpedo->target_ship->systems, side, 1);
               torpedo->active = 0;
@@ -1156,9 +1158,9 @@ void weapons_fire_phasers(CombatShip *ship)
         else {
           launcher->end_time = g_game_clock + 0x369 + util_random_below(g_difficulty * 0x246);
         }
-        launcher->effect = texture_anim_create(ship->beam_frames,"Fp->txtr");
+        launcher->effect = texture_anim_create((T3DANIM *)ship->beam_frames,(size_t)("Fp->txtr"));
         if (launcher->effect != 0) {
-          texture_bind_animation(launcher->object,launcher->effect,"PHASER1.LBM");
+          texture_bind_animation((Object3D *)launcher->object,(AnimTexture *)launcher->effect,(int)("PHASER1.LBM"));
         }
         ship->beams_firing += 1;
         if ((int)util_random_below(100) >= hit_chance) {
@@ -1348,11 +1350,11 @@ void weapons_fire_beams(CombatShip *ship)
   for (i = 0; i < ship->beam_count; i++) {
     weap = &ship->beams[i];
     if (weap->active) {
-      weapons_mount_offset(ship, off, weap);
+      weapons_mount_offset((CombatShip *)ship, (int)off, (ShipBeam *)weap);
       pt[0] = ship->position[0] + off[0];
       pt[1] = ship->position[1] + off[2];
       pt[2] = ship->position[2] - off[1];
-      vec_to_renderer(weap->object, pt);
+      vec_to_renderer((float *)weap->object, (float *)pt);
       vec = (float *)weap->object->lods->model->polys->data;
       tgt = ship->target->position;
       vec[0] = tgt[0] - pt[0];
@@ -1385,7 +1387,7 @@ void weapons_fire_beams(CombatShip *ship)
           }
         }
         if (4 == level) {
-          shields_could_create_shield(ship->target, ship->position, side);
+          shields_start((CombatShip *)ship->target, (int)ship->position, (int)side);
         }
         tgt = ship->target->shield_bubble->position;
         vec[0] = tgt[0] - pt[0];
@@ -1413,8 +1415,8 @@ void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount)
 {
   byte matrix [48];
   
-  euler_to_matrix(ship->angles[0],ship->angles[1], ship->angles[2],matrix);
-  vec_mul_matrix(out,mount->origin,matrix);
+  euler_to_matrix(ship->angles[0],ship->angles[1], ship->angles[2],(float *)matrix);
+  vec_mul_matrix((float *)out,(float *)mount->origin,(float *)matrix);
   return;
 }
 
@@ -1552,7 +1554,7 @@ bool weapons_load_phasers(CombatShip *ship,int anim_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
     sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
   }
-  anim_decompress_frames((int)ship->beam_frames, "PHASER");
+  anim_decompress_frames((int *)((int)ship->beam_frames), (size_t)("PHASER"));
   return 1;
 }
 
@@ -1578,8 +1580,8 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
     if (keep_model == 0) {
       model_release(ship->beams[beam].object->lods->model );
     }
-    mem_free(ship->beams[beam].object->lods, "..\\space\\weapons.cpp",0x7fb);
-    mem_free(ship->beams[beam].object,"..\\space\\weapons.cpp",0x7fc);
+    mem_free((int)(ship->beams[beam].object->lods), (int)("..\\space\\weapons.cpp"),(int)0x7fb);
+    mem_free((int)(ship->beams[beam].object),(int)("..\\space\\weapons.cpp"),(int)0x7fc);
   }
   return;
 }

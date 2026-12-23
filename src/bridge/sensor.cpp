@@ -22,7 +22,7 @@ unsigned crt_fgetc(FILE *f);                                             /* fget
 }
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
-void  encountr_copy_description(...);            /* copies a 0x30-byte state record */
+int *encountr_copy_description(int *destination,int *source);            /* copies a 0x30-byte state record */
 void mem_free(void *data, const char *file, int line);
 
 /** @brief Frees a single travel-history entry block. */
@@ -83,7 +83,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
     hdr = (char *)e + 8;
     copy = (char *)e + 0x28;
     e->name = copy + 0x30;
-    encountr_copy_description(copy, state);
+    encountr_copy_description((int *)copy, (int *)state);
     *(char **)(hdr + 0x10) = copy;
     *(short *)(hdr + 2) = 0x10;
   } else {

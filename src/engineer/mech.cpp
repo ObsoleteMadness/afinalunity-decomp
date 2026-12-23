@@ -127,8 +127,8 @@ extern byte g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
 extern byte g_mech_power_divisor;  /**< DOS 0xf7b88 */
 
 
-int crt_sprintf(...);
-int crt_exit(...);
+int crt_sprintf(char *text, const char *format, ...);
+void crt_exit(int code);
 EngEnv * mech_engineering_create(void);
 bool mech_engineering_close(void);
 bool mech_engineering_open(void);
@@ -207,7 +207,7 @@ bool mech_engineering_open(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x179);
     sttng_fatal_error(0,"Bye",config_error_exit_code());
   }
-  mono_mouse_reset(&g_engineering_env->mouse);
+  mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
   cpputils_show_picture("eng00a.pic",0x21);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
@@ -226,7 +226,7 @@ bool mech_engineering_destroy(void)
 {
   if (g_engineering_env == 0)
     return false;
-  mem_free(g_engineering_env, "..\\engineer\\mech.cpp", 0x1a3);
+  mem_free((int)g_engineering_env, (int)("..\\engineer\\mech.cpp"), (int)0x1a3);
   g_engineering_env = 0;
   mono_print("Engineering destroyed.\n");
   return true;
@@ -258,7 +258,7 @@ int mech_engineering_frame(void)
     }
     g_last_difficulty_mech = g_difficulty;
   }
-  mech_autopower_button(g_engineering_env->delegate_switch);
+  mech_autopower_button((char *)g_engineering_env->delegate_switch);
   if ((char)g_engineering_env->delegate_on != (char)0)
     fx_set_alert_level_quiet(g_alert_level);
   audio_update();
@@ -406,7 +406,7 @@ uint mech_run_engineering_panels(void)
       mouse_poll(&g_engineering_env->mouse);
       key_event = (int *)key_read_struct();
       if (*key_event == 0x1b) {
-        esc_exit_menu();
+        exit_esc_menu();
         screen_update_frame();
         panel_done = '\x01';
       }
@@ -433,7 +433,7 @@ uint mech_run_engineering_panels(void)
           hover_index = item_index;
           if (hovered->type == 4) {
             gauge = (int)hovered->widget;
-            mech_draw_unit_info(*(int *)(gauge + 0x2c),showing_gauge);
+            mech_draw_unit_info((EngineeringUnit *)(*(int *)(gauge + 0x2c)),showing_gauge);
             showing_gauge = 1;
             gl_diagram_slot_store(&highlight,*(int *)(gauge + 0x2c));
           }
@@ -474,12 +474,12 @@ uint mech_run_engineering_panels(void)
           hovered->next_click = g_game_clock + 0x91;
           switch (hovered->type) {
           case PANEL_LAMP:
-          panel_index = util_control_get_value(hovered->widget);
+          panel_index = util_control_get_value((int)hovered->widget);
           g_engineering_env->panels[panel_index].items[hover_index].next_click = hovered->next_click;
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag(g_player_ship,&g_engineering_env->panels[panel_index],hovered->widget);
+          gl_gauge_drag((SHIPUNIT *)g_player_ship,(Panel *)(&g_engineering_env->panels[panel_index]),(int *)hovered->widget);
           panel_done = 1;
           break;
           default:
@@ -612,7 +612,7 @@ void mech_space_toggle_button(char *item)
     *(int *)(item + 0x64) = (int)g_space_env->art[14];
   }
   if (g_ui_mode == 7)
-    toggle_draw_released(item);
+    toggle_draw_released((PanelToggle *)item);
 }
 
 #ifndef HAVE_BLK_8
@@ -633,7 +633,7 @@ void mech_autopower_button(char *item)
     *(int *)(item + 0x64) = (int)g_engineering_env->images[11];
   }
   if (g_ui_mode == 9)
-    toggle_draw_released(item);
+    toggle_draw_released((PanelToggle *)item);
 }
 
 /** @brief Switches the tactical computer on or off; switching it on with enemies near raises shields, arms weapons and goes to red alert.
@@ -688,7 +688,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
       g_combat_state->player->steering.axis[2] = 0.0f;
     }
     if (button != 0) {
-      mech_space_toggle_button(button);
+      mech_space_toggle_button((char *)button);
     }
   }
   return;
@@ -708,7 +708,7 @@ void mech_toggle_engineering_delegate(PanelToggle *button)
       fx_set_alert_level(g_alert_level);
     }
     if (button != 0) {
-      mech_autopower_button(button);
+      mech_autopower_button((char *)button);
     }
   }
   return;
@@ -732,7 +732,7 @@ bool mech_build_controls(void)
   unsigned i;
   unsigned panel;
 
-  g_engineering_env->images = (void **)mech_load_bitmaps("eng01b.mrg");
+  g_engineering_env->images = (void **)mech_load_bitmaps((int)("eng01b.mrg"));
   if (g_engineering_env->images == 0) {
     mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
@@ -970,10 +970,10 @@ void mech_engineering_free(void)
 
   for (i = 0; i < 5; i++) {
     if (g_eng_images->panels[i].image != 0)
-      mem_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
+      mem_free((int)(g_eng_images->panels[i].image), (int)("..\\engineer\\mech.cpp"), (int)0x57f);
     g_eng_images->panels[i].image = 0;
   }
-  mem_free(g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
+  mem_free((int)g_engineering_env->images, (int)("..\\engineer\\mech.cpp"), (int)0x584);
   if (g_mech_create_failed != 0) {
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
@@ -1078,7 +1078,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
   cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
   screen_set_text_colors(0xad,0xa1);
-  screen_draw_string(100,0x18d,unit);
+  screen_draw_string(100,0x18d,(const char *)unit);
   if (unit->damage != 0) {
     screen_set_text_colors(0xff,0xa9);
     minutes = *(int *)&g_mech_drawn_unit_damage / 60.0;

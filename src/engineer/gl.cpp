@@ -75,7 +75,7 @@ void gl_debug_stub_b(void);
 void gl_debug_stub_c(void);
 
 
-int crt_sprintf(...);
+int crt_sprintf(char *text, const char *format, ...);
 void gl_palette_flush(void);
 void gl_palette_queue_init(void);
 
@@ -558,10 +558,10 @@ void gl_ship_free(SHIPUNIT *self)
 {
   if (self != 0x0) {
     if (self->units != 0) {
-      mem_free(self->units,"..\\engineer\\gl.cpp",0x188);
+      mem_free((int)self->units,(int)("..\\engineer\\gl.cpp"),(int)0x188);
     }
     self->units = 0;
-    mem_free(self,"..\\engineer\\gl.cpp",0x18c);
+    mem_free((int)self,(int)("..\\engineer\\gl.cpp"),(int)0x18c);
   }
   return;
 }
@@ -911,7 +911,7 @@ void gl_palette_rotate(int from, int to)
     to ^= from;
     from ^= to;
   }
-  gl_palette_queue(from, to - from + 1, &g_gl_palette[from]);
+  gl_palette_queue(from, to - from + 1, (char *)(&g_gl_palette[from]));
 }
 
 /** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
@@ -941,7 +941,7 @@ void gl_update_diagram_colors(Panel *page)
       }
     }
   }
-  gl_palette_queue(1,0xc,&g_palette_c1);
+  gl_palette_queue(1,0xc,(char *)&g_palette_c1);
 }
 
 /** @brief Stores a unit's palette slot in the diagram.
@@ -1704,7 +1704,7 @@ void gl_draw_changed_gauges(Panel *page)
     if (page->items[i].type == 4) {
       gauge = (int *)page->items[i].widget;
       if (((gauge[2] != *gauge) || (gauge[3] != gauge[1])) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
-        gauge_draw(gauge);
+        gauge_draw((Gauge *)gauge);
       }
       gauge[2] = *gauge;
       gauge[3] = gauge[1];

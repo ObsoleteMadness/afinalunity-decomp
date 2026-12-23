@@ -10,7 +10,7 @@
 #include "classes.h"
 
 void  mem_free(void *p, const char *file, int line);   /**< 0x27714 */
-short *point16_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
+short *screen_point_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
 struct Point16 { short x, y; };
@@ -60,6 +60,6 @@ int aststruc_zero_a2(void) { return 0; }
  *  @note DOS VA 0x52430, 36 bytes. Called once from the start-up table (data fixup at 0x189486). */
 void aststruc_static_init(void)
 {
-    short *self = point16_init((short *)&g_aststruc_point);   /* the original keeps the returned pointer in a local */
+    short *self = screen_point_init((short *)&g_aststruc_point);   /* the original keeps the returned pointer in a local */
     self;
 }

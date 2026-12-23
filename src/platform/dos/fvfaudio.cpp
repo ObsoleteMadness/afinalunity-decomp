@@ -38,7 +38,7 @@ void fonts_load(void)
 
   for (i = 0; i < 10; ++i) {
     crt_sprintf(font_name, "FONT%d.FON", i);
-    (&g_font_table)[i] = resmgr_load(font_name, resource_size_unused());
+    (&g_font_table)[i] = resmgr_load((int)font_name, (SCRIPT *)(resource_size_unused()));
   }
   g_current_font = g_font_table;
 }
@@ -51,7 +51,7 @@ void fonts_free(void)
 
   for (i = 9; i >= 0; i -= 1) {
     if ((&g_font_table)[i] != 0) {
-      resmgr_free((&g_font_table)[i]);
+      resmgr_free((Menu *)((&g_font_table)[i]));
     }
   }
 }
@@ -70,13 +70,13 @@ void string_to_upper(Menu *self)
  *  @note [asm] DOS VA 0x16824, 94 bytes. */
 void string_fit_width(Menu *self, int max_width)
 {
-  int cur_width = text_pixel_width(self, 500);
+  int cur_width = text_pixel_width((const char *)self, 500);
   size_t len;
 
   while (cur_width > max_width) {
     len = strlen((const char *)self);
     ((char *)self)[len - 1] = '\0';
-    cur_width = text_pixel_width(self, 500);
+    cur_width = text_pixel_width((const char *)self, 500);
   }
 }
 

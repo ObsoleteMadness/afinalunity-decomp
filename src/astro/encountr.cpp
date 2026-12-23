@@ -22,7 +22,7 @@
 
 
 
-int crt_rand(...);
+int crt_rand(void);
 #include <stdlib.h>
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
@@ -44,7 +44,7 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** The 0x30 bytes of an AstroMapDesc, for whole copies. */
 struct BodyDescriptionData { int word[12]; };
 
-int aststruc_free_buffer(...);
+int *aststruc_free_buffer(int *s, int);
 #ifndef HAVE_BLK_c
 #define HAVE_BLK_c 1
 struct BLK_c { unsigned long d[3]; };
@@ -64,8 +64,8 @@ public:
   AstroCourse(char *name,AstroPoint from,AstroPoint to,long type_value,long reserved_0b,short sector,signed char kind,
               short system,short planet,signed char flag,signed char reserved_0c);
   ~AstroCourse();                                     /**< DOS 0x522e0 */
-  void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
-  void operator delete(void *p) { util_free(p); }
+  void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed((size_t)size,(int)file,(int)line); }
+  void operator delete(void *p) { util_free((Menu *)p); }
   char *name;                                         /**< +0x00 */
   char reserved_04[0x2c];
 };

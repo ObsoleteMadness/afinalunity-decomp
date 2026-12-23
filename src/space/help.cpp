@@ -182,21 +182,21 @@ void lib3d_frame_begin(void);
 void lib3d_present_double(void);
 void screen_double(void);
 }
-int crt_sprintf(...);
+int crt_sprintf(char *text, const char *format, ...);
 int crt_fopen(...);
-int crt_fclose(...);
-int crt_fwrite(...);
-int crt_exit(...);
-int lib3d_shutdown(...);
+int crt_fclose(void *file);
+int crt_fwrite(const void *data, int size, int count, void *file);
+void crt_exit(int code);
+extern "C" void lib3d_shutdown(void);
 void help_reset_bindings(void);
 void help_save_options(void);
 void help_format_float(int out,int format,float value);
 void help_fatal_exit(void);
 
-int crt_fread(...);
-int camera_set_scale(...);
-int viewport_set(...);
-int zbuf_alloc(...);
+int crt_fread(void *data, int size, int count, void *file);
+extern "C" void camera_set_scale(int scale);
+extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
+extern "C" int zbuf_alloc(void);
 void f1_help_screen(void);
 void help_draw_screen(void);
 void help_draw_bindings(void);
@@ -235,7 +235,7 @@ void f1_help_screen(void)
     units_control_audio(0,3,8,0,shiploop_get_sound_volume());
     help_restore_combat_view();
     screen_restore_text_state();
-    sound_free_sample(g_warning_sample);
+    sound_free_sample((DosSample *)g_warning_sample);
     memcpy(&g_palette,saved_palette,0x300);
     g_game_clock = saved_clock;
   }
@@ -290,8 +290,8 @@ void help_draw_screen(void)
 
   background = new ("..\\space\\help.cpp",0x214) Sprite("final.spr",0);
   sprite_place(background,0x140,0x1a2,0x29a);
-  newwins_sprite_show(background);
-  newwins_run_window_events(&g_main_window,0);
+  newwins_sprite_show((int)background);
+  newwins_run_window_events((int)&g_main_window,(int)0);
   screen_mark_dirty(0,0,0x27f,0x1df);
   delete background;
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
@@ -458,9 +458,9 @@ void help_run_flight_preview(void)
 
   help_draw_detail_status();
   screen_mark_dirty(0x19a,0x119,0x21a,0x137);
-  help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
-  help_draw_switch(0xac,0xba,g_help_view_scale,"1x","2x");
-  help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
+  help_draw_switch((int)0x82,(int)0x90,(int)g_help_gouraud_on,(Menu *)("Off"),(Menu *)("On"));
+  help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,(Menu *)("1x"),(Menu *)("2x"));
+  help_draw_switch((int)0xd6,(int)0xe4,(int)g_help_saved_menu_enabled,(Menu *)("Off"),(Menu *)("On"));
   previous_tick = g_game_clock;
   do {
     frame_ticks = previous_tick - g_game_clock;
@@ -529,9 +529,9 @@ void help_run_flight_preview(void)
         if (flash_active != 0) {
           screen_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          screen_draw_string(0x5a,row_y + 3,(Menu *)"????");
+          screen_draw_string(0x5a,row_y + 3,(const char *)((Menu *)"????"));
           screen_set_text_colors(0xa8,0xae);
-          screen_draw_string(column_x + 5,row_y + 3,(Menu *)(&g_text_pitch_down)[selected_binding]) ;
+          screen_draw_string(column_x + 5,row_y + 3,(const char *)((Menu *)(&g_text_pitch_down)[selected_binding])) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
@@ -572,7 +572,7 @@ void help_run_flight_preview(void)
       exit_requested = help_bottom_buttons((int)&mouse);
     }
     key_event = key_read_struct();
-    command = key_to_command_code(key_event);
+    command = key_to_command_code((KeyState *)key_event);
     uint command_modifiers;
 
     command_modifiers = (int)command >> 0x10 & 0xff00;
@@ -585,7 +585,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(Menu *)"ERROR: F1 cannot be reassigned.");
+          screen_draw_string(0x57,0x15a,(const char *)((Menu *)"ERROR: F1 cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -593,7 +593,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(Menu *)"ERROR: ESC cannot be reassigned.");
+          screen_draw_string(0x57,0x15a,(const char *)((Menu *)"ERROR: ESC cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -746,17 +746,17 @@ void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned cha
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
     screen_set_text_colors(0xa9, 0xac);
-    screen_draw_string(0x5a, row_y + 3, key_text);
+    screen_draw_string(0x5a, row_y + 3, (const char *)key_text);
     screen_set_text_colors(0xa8, 0xae);
-    screen_draw_string(col_x + 5, row_y + 3, action_text);
+    screen_draw_string(col_x + 5, row_y + 3, (const char *)action_text);
   }
   else {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
     screen_set_text_colors(0xac, 0xa8);
-    screen_draw_string(0x5a, row_y + 3, key_text);
+    screen_draw_string(0x5a, row_y + 3, (const char *)key_text);
     screen_set_text_colors(0xad, 0xa9);
-    screen_draw_string(col_x + 5, row_y + 3, action_text);
+    screen_draw_string(col_x + 5, row_y + 3, (const char *)action_text);
   }
   screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
   screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
@@ -891,7 +891,7 @@ void help_mark_duplicate(int row)
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
   cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
   screen_set_text_colors(0xa4, 0xa2);
-  screen_draw_string(0x5a, row_y + 3, label);
+  screen_draw_string(0x5a, row_y + 3, (const char *)label);
   screen_set_text_colors(0xa2, 0xa7);
   screen_draw_string(col_x + 5, row_y + 3, (&g_text_pitch_down)[row]);
 }
@@ -913,7 +913,7 @@ void help_option_switches(int mouse)
     if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
-      help_draw_switch(0x82,0x90,on,"Off","On");
+      help_draw_switch((int)0x82,(int)0x90,(int)on,(Menu *)("Off"),(Menu *)("On"));
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -925,12 +925,12 @@ void help_option_switches(int mouse)
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
-      help_draw_switch(0xac,0xba,on,"1x","2x");
+      help_draw_switch((int)0xac,(int)0xba,(int)on,(Menu *)("1x"),(Menu *)("2x"));
     }
     if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
-      help_draw_switch(0xd6,0xe4,on,"Off","On");
+      help_draw_switch((int)0xd6,(int)0xe4,(int)on,(Menu *)("Off"),(Menu *)("On"));
     }
   }
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
@@ -975,16 +975,16 @@ void help_draw_switch(int top,int bottom,int right_chosen,Menu *left_text,Menu *
   if (right_chosen != 0) {
     cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x11e,top + 3,left_text);
+    screen_draw_string(0x11e,top + 3,(const char *)left_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x14c,top + 3,right_text);
+    screen_draw_string(0x14c,top + 3,(const char *)right_text);
   }
   else {
     cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x14c,top + 3,right_text);
+    screen_draw_string(0x14c,top + 3,(const char *)right_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x11e,top + 3,left_text);
+    screen_draw_string(0x11e,top + 3,(const char *)left_text);
   }
   screen_draw_vline(0x144,top,bottom,0xaa);
   screen_mark_dirty(0x116,top,0x174,bottom);
@@ -1036,17 +1036,17 @@ void help_save_options(void)
   int marker;
   
   marker = 0x41322314;
-  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"wb");
   if (file != 0) {
-    crt_fwrite(&marker,4,1,file);
-    crt_fwrite(&g_help_view_scale,4,1,file);
-    crt_fwrite(&g_help_gouraud_on,4,1,file);
-    crt_fwrite(&g_help_saved_render_flags,4,1,file);
-    crt_fwrite(&g_help_saved_menu_enabled,4,1,file);
-    crt_fwrite(&g_help_bindings,4,0x10,file);
-    crt_fwrite(&marker,4,1,file);
-    crt_fclose(file);
+    crt_fwrite((const void *)&marker,4,1,(void *)file);
+    crt_fwrite((const void *)&g_help_view_scale,4,1,(void *)file);
+    crt_fwrite((const void *)&g_help_gouraud_on,4,1,(void *)file);
+    crt_fwrite((const void *)&g_help_saved_render_flags,4,1,(void *)file);
+    crt_fwrite((const void *)&g_help_saved_menu_enabled,4,1,(void *)file);
+    crt_fwrite((const void *)&g_help_bindings,4,0x10,(void *)file);
+    crt_fwrite((const void *)&marker,4,1,(void *)file);
+    crt_fclose((void *)file);
   }
   else {
     mono_print("Could not save to %s\n",file_name);
@@ -1066,31 +1066,31 @@ void help_load_options(void)
   int file;
 
   failed = 0;
-  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"rb");
   if (file != 0) {
-    crt_fread(&marker,4,1,file);
+    crt_fread((void *)&marker,4,1,(void *)file);
     if (marker != 0x41322314) {
       failed = 1;
     }
     else {
-      crt_fread(&g_help_view_scale,4,1,file);
-      crt_fread(&g_help_gouraud_on,4,1,file);
-      crt_fread(&g_help_saved_render_flags,4,1,file);
-      crt_fread(&g_help_saved_menu_enabled,4,1,file);
-      crt_fread(&g_help_bindings,4,0x10,file);
-      crt_fread(&marker,4,1,file);
+      crt_fread((void *)&g_help_view_scale,4,1,(void *)file);
+      crt_fread((void *)&g_help_gouraud_on,4,1,(void *)file);
+      crt_fread((void *)&g_help_saved_render_flags,4,1,(void *)file);
+      crt_fread((void *)&g_help_saved_menu_enabled,4,1,(void *)file);
+      crt_fread((void *)&g_help_bindings,4,0x10,(void *)file);
+      crt_fread((void *)&marker,4,1,(void *)file);
       if (marker != 0x41322314) {
         failed = 1;
       }
     }
-    crt_fclose(file);
+    crt_fclose((void *)file);
   }
   if (failed != 0) {
-    crt_sprintf(message,"%s is unreadable.  Please delete it before retrying.",file_name);
+    crt_sprintf((char *)message,"%s is unreadable.  Please delete it before retrying.",file_name);
     mono_print("%s\n",message);
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\help.cpp",0x6d7);
-    sttng_fatal_error(0,message,config_error_exit_code());
+    sttng_fatal_error(0,(char *)message,config_error_exit_code());
   }
   g_space_view_scale = g_help_view_scale;
   g_stars_disabled = g_help_gouraud_on == 0;
@@ -1105,7 +1105,7 @@ void help_load_options(void)
 void help_format_string(int out,int format,int text)
 
 {
-  crt_sprintf(out,format,text);
+  crt_sprintf((char *)out,(const char *)format,text);
   return;
 }
 
@@ -1113,7 +1113,7 @@ void help_format_string(int out,int format,int text)
 void help_format_float(int out,int format,float value)
 
 {
-  crt_sprintf(out,format,value);
+  crt_sprintf((char *)out,(const char *)format,value);
   return;
 }
 
@@ -1121,7 +1121,7 @@ void help_format_float(int out,int format,float value)
 void help_format_int(int out,int format,int value)
 
 {
-  crt_sprintf(out,format,value);
+  crt_sprintf((char *)out,(const char *)format,value);
   return;
 }
 

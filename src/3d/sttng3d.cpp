@@ -15,11 +15,11 @@
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
-void  mem_free(...);
-int   resmgr_stream_open(...);          /* open a resource by name, returns handle or <0 */
-int   resmgr_stream_read(...);          /* read bytes from a resource handle */
-void  resmgr_stream_seek(...);          /* seek a resource handle */
-void  resmgr_stream_close(...);          /* close a resource handle */
+bool mem_free(int ptr, int file, int line);
+int resmgr_stream_open(int res_name, int out_size);          /* open a resource by name, returns handle or <0 */
+uint resmgr_stream_read(int handle, int dst_buf, int byte_count);          /* read bytes from a resource handle */
+void resmgr_stream_seek(int handle, int offset, int origin);          /* seek a resource handle */
+void resmgr_stream_close(int handle);          /* close a resource handle */
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 int crt_strcmp(int a, int b);
@@ -58,7 +58,7 @@ void *sttng3d_alloc(unsigned size)
 void sttng3d_free(int p)
 {
   if (p != 0) {
-    mem_free(p, "..\\3d\\sttng3d.cpp", 0x141);
+    mem_free((int)p, (int)("..\\3d\\sttng3d.cpp"), (int)0x141);
   }
   return;
 }
@@ -66,7 +66,7 @@ void sttng3d_free(int p)
 /** @brief Opens a 3D file (name without directory) from the resource archive and allocates the read buffer.  [dec] 0x9a7ed
  *  Only one file can be open at a time.  @return 1 on success, 0 on failure.
  *  @note NEAR (273 against 270 bytes): the original keeps one stack slot fewer and loads `name` before incrementing it. */
-int sttng3d_open(char *path, int mode)
+int sttng3d_open(char *path, char *mode)
 {
   char info[4];
   char *name;
@@ -81,7 +81,7 @@ int sttng3d_open(char *path, int mode)
     sttng3d_mono_print_wrapper((int)"File handle has already been used!\n");
     return 0;
   }
-  g_3d_handle = resmgr_stream_open(name, info);
+  g_3d_handle = resmgr_stream_open((int)name, (int)info);
   if (g_3d_handle < 0) {
     return 0;
   }
@@ -100,7 +100,7 @@ void sttng3d_close(void)
 {
   resmgr_stream_close(g_3d_handle);
   if (g_3d_buffer != 0) {
-    mem_free(g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
+    mem_free((int)g_3d_buffer, (int)("..\\3d\\sttng3d.cpp"), (int)0x17f);
     g_3d_buffer = 0;
   }
   g_3d_handle = 0xffffffff;
@@ -114,7 +114,7 @@ unsigned sttng3d_getc(void)
   unsigned char c;
 
   if (g_3d_left-- < 1) {
-    g_3d_left = resmgr_stream_read(g_3d_handle, g_3d_buffer, 0x1000);
+    g_3d_left = resmgr_stream_read((int)g_3d_handle, (int)g_3d_buffer, (int)0x1000);
     if (g_3d_left < 0) {
       return 0xffffffff;
     }
@@ -146,7 +146,7 @@ unsigned sttng3d_read(void *dest, int count)
     g_3d_left = 0;
     while (remaining != 0) {
       chunk = remaining < 0x1000 ? remaining : 0x1000;
-      got = resmgr_stream_read(g_3d_handle, dst, chunk);
+      got = resmgr_stream_read((int)g_3d_handle, (int)dst, (int)chunk);
       if (got < 0) {
         return 0xffffffff;
       }

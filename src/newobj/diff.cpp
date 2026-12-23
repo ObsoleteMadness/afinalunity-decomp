@@ -29,11 +29,9 @@ void sttng_fatal_error(int code, char *message, int unused);
 #define diff_fatal(message) sttng_fatal_error(0, (message), 0)
 #endif
 
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void  mem_free(void *p, const char *file, int line);   /**< DOS 0x27714 */
 extern void *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
-
-extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
@@ -190,8 +188,6 @@ enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 void mem_free(void *item, const char *file, int line);
 void trigger_tick(signed char on_mission);   /* DOS 0xa64e4 */
 
-extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
-
 void object_save_all_diffs();
 void object_write_diff(FILE *file);
 void trigger_save(FILE *file);
@@ -228,7 +224,7 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 /** The sprite's state flags (bit 4: the animation has reached its first ready frame). */
 #define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
 #else
-void adminmnu_set_layer(void *sprite, int depth);
+void newwins_set_layer(void *sprite, int depth);
 void newwins_sprite_show(void *sprite);
 void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
 int sprite_get_flags(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
@@ -254,7 +250,7 @@ void *object_diff_alloc(int bytes, const char *)
 
     if (g_diff_allocations == 0 ||
         ((DiffPoolNode *)g_diff_allocations)->pool->used + bytes + 4 >= ((DiffPoolNode *)g_diff_allocations)->pool->capacity) {
-        pool = (DiffPool *)sprite_alloc(DIFF_POOL_CAPACITY + sizeof(DiffPool), "diffpool", "..\\newobj\\diff.cpp", 0x7e);
+        pool = (DiffPool *)mem_alloc(DIFF_POOL_CAPACITY + sizeof(DiffPool), "diffpool", "..\\newobj\\diff.cpp", 0x7e);
         if (pool == 0) {
             trace("%s\n", "Cannot allocated diff pool");
             trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\diff.cpp", 0x7f);
@@ -1552,7 +1548,7 @@ void diff_load(FILE *file)
                 *(object->sprite + 0x10) = -object->y;
                 *(g_sprite_window + 0x14) |= 0x4000;
 #else
-                adminmnu_set_layer(object->sprite, -object->y);
+                newwins_set_layer(object->sprite, -object->y);
 #endif
                 if (object->anim >= 0) {
 #if defined(PLATFORM_MAC)

@@ -16,7 +16,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
-int awayteam_sprite_has_path(...);
+int awayteam_sprite_has_path(void *sprite);
 #include "draft_compat.h"
 #include "regions.h"
 extern void *g_cursor_shape;  /**< DOS 0x1583b8 */
@@ -184,10 +184,10 @@ int awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
 void awaycurs_free_cursors(void);
 
-int crt_strnicmp(...);
-int crt_strncmp(...);
-int crt_atoi(...);
-int crt_abs(...);
+int crt_strnicmp(const char *a, const char *b, int count);
+int crt_strncmp(const char *a, const char *b, int count);
+int crt_atoi(const char *text);
+int crt_abs(int value);
 void awaycurs_load_cursors(void);
 
 /** @brief Chooses the hint section and the delay before the next hint; -1 keeps a value, -2 clears it. */
@@ -272,26 +272,26 @@ int awaycurs_find_section(int text,int section,int end)
   int cursor;
 
   cursor = text;
-  while (crt_atoi(cursor) != section) {
-    if (awaycurs_skip_line(&cursor,end) == 0) {
+  while (crt_atoi((const char *)cursor) != section) {
+    if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
       return 0;
     }
-    while (awaycurs_find_char_in_line(cursor,0x23) == 0x0) {
-      if (crt_strncmp(cursor,"EOF",3) == 0) {
+    while (awaycurs_find_char_in_line((char *)cursor,0x23) == 0x0) {
+      if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
         return 0;
       }
-      if (awaycurs_skip_line(&cursor,end) == 0) {
+      if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
         return 0;
       }
     }
-    if (awaycurs_skip_line(&cursor,end) == 0) {
+    if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
       return 0;
     }
-    if (crt_strncmp(cursor,"EOF",3) == 0) {
+    if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
       return 0;
     }
   }
-  if (awaycurs_skip_line(&cursor,end) == 0) {
+  if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
     return 0;
   }
   return cursor;
@@ -402,7 +402,7 @@ void awaycurs_idle_chatter(void)
   if ((remaining >= 0) & (party_count == 4)) {
     crew_obj = (byte *)object_find(party_ids[chosen_idx]);
     if (crew_obj != 0x0) {
-      talk_dispatch_line(*(int *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
+      talk_dispatch_line(*(int *)((char *)g_vmstate + 0x24), (Object *)crew_obj, (byte *)party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
@@ -453,16 +453,16 @@ void awaycurs_load_cursors(void)
   g_cursor_bitmaps = (int)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
     words = (void *)(g_cursor_bitmaps);
-    file = (Menu *)resmgr_load("cursor.dat",size);
+    file = (Menu *)resmgr_load((int)("cursor.dat"),(SCRIPT *)size);
     picture = file;
     for (slot = 0; slot < 0xc; slot++) {
       *(void **)(&g_cursor_slot_image + slot * 0xc) = words;
-      image_to_masked_words(picture,*(int *)(&g_cursor_slot_image + slot * 0xc));
+      image_to_masked_words((void *)picture,(void *)(*(int *)(&g_cursor_slot_image + slot * 0xc)));
       picture = (Menu *)((char *)picture + 0x357);
       words = (void *)((int)words + 0x6a6);
     }
     resmgr_free(file);
-    file = (Menu *)resmgr_load("waitcurs.dat",size);
+    file = (Menu *)resmgr_load((int)("waitcurs.dat"),(SCRIPT *)size);
     picture = file;
     for (slot = 0; slot < 0xf; slot++) {
       *(void **)(&g_cursor_slot_bitmap + slot * 0xc) = words;
@@ -470,7 +470,7 @@ void awaycurs_load_cursors(void)
       *(ushort *)(&g_cursor_slot_h + slot * 0xc) = 0x20;
       *(ushort *)(&g_cursor_slot_hot_x + slot * 0xc) = 0x10;
       *(ushort *)(&g_cursor_slot_hot_y + slot * 0xc) = 0x10;
-      image_to_masked_words(picture,*(int *)(&g_cursor_slot_bitmap + slot * 0xc));
+      image_to_masked_words((void *)picture,(void *)(*(int *)(&g_cursor_slot_bitmap + slot * 0xc)));
       picture = (Menu *)((char *)picture + 0x404);
       words = (void *)((int)words + 0x800);
     }
@@ -490,13 +490,13 @@ void awaycurs_free_cursors(void)
 
 {
   if (g_cursor_bitmaps != 0) {
-    mem_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
+    mem_free((int)g_cursor_bitmaps,(int)("..\\objects\\awaycurs.cpp"),(int)0xae);
     g_cursor_bitmaps = 0;
     if (g_cursor_installed != 0) {
-      mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
+      mem_free((int)g_cursor_installed,(int)("..\\objects\\awaycurs.cpp"),(int)0xb3);
       g_cursor_installed = 0;
     }
-    awaycurs_set_cursor(&g_cursor_cur_width);
+    awaycurs_set_cursor((int *)&g_cursor_cur_width);
   }
   return;
 }
@@ -527,7 +527,7 @@ void awaycurs_select_cursor(int kind,int highlighted)
     slot = kind;
     break;
   case -1:
-    awaycurs_set_cursor(&g_cursor_cur_width);
+    awaycurs_set_cursor((int *)&g_cursor_cur_width);
     return;
   }
   if (highlighted != 0) {
@@ -537,7 +537,7 @@ void awaycurs_select_cursor(int kind,int highlighted)
   if (slot == g_cursor_current_slot && g_cursor_shape == *(byte **)(entry + 8)) {
   } else {
     g_cursor_current_slot = slot;
-    awaycurs_set_cursor(entry);
+    awaycurs_set_cursor((int *)entry);
   }
   return;
 }
@@ -556,9 +556,9 @@ int awaycurs_cursor_stack(int push)
     }
     *(int *)(&g_cursor_stack_state + g_cursor_depth * 4) = g_window_item_busy;
     g_window_item_busy = 0;
-    awaycurs_save_cursor(&g_cursor_stack + g_cursor_depth++ * 0xc);
+    awaycurs_save_cursor((ushort *)(&g_cursor_stack + g_cursor_depth++ * 0xc));
     if (g_cursor_cur_image != 0) {
-      awaycurs_set_cursor(&g_cursor_cur_width);
+      awaycurs_set_cursor((int *)&g_cursor_cur_width);
     }
   }
   else {
@@ -566,7 +566,7 @@ int awaycurs_cursor_stack(int push)
       if (0 < g_cursor_depth) {
         g_cursor_depth = g_cursor_depth + -1;
         if (*(int *)(&g_cursor_stack_image + g_cursor_depth * 0xc) != 0) {
-          awaycurs_set_cursor(&g_cursor_stack + g_cursor_depth * 0xc);
+          awaycurs_set_cursor((int *)(&g_cursor_stack + g_cursor_depth * 0xc));
         }
         g_window_item_busy = *(int *)(&g_cursor_stack_state + g_cursor_depth * 4);
         if (g_window_item_busy != 0 && !g_cursor_hidden) {
@@ -613,32 +613,32 @@ void awaycurs_install_cursor(int sprite,int locked_item)
         *(int *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
     }
-    mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
+    mem_free((int)g_cursor_installed,(int)("..\\objects\\awaycurs.cpp"),(int)0x12e);
     g_cursor_installed = 0;
   }
   g_away_locked_cursor = locked_item;
   if (sprite != 0) {
-    if ((sprite_get_width(sprite) < 5) || (sprite_get_height(sprite) < 5)) {
-      sprite_step(sprite);
-      if ((sprite_get_width(sprite) <= 5) || (sprite_get_height(sprite) <= 5)) {
+    if ((sprite_get_width((Sprite *)sprite) < 5) || (sprite_get_height((Sprite *)sprite) < 5)) {
+      sprite_step((Sprite *)sprite);
+      if ((sprite_get_width((Sprite *)sprite) <= 5) || (sprite_get_height((Sprite *)sprite) <= 5)) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
     }
     entry_ptr = (int *)sprite_get_hot_spot(sprite);
-    g_cursor_cur.w = sprite_get_width(sprite);
-    g_cursor_cur.h = sprite_get_height(sprite);
+    g_cursor_cur.w = sprite_get_width((Sprite *)sprite);
+    g_cursor_cur.h = sprite_get_height((Sprite *)sprite);
     if (*(short *)entry_ptr != (short)0) {
       hot_x = *(short *)entry_ptr;
     }
     else {
-      hot_x = sprite_get_width(sprite) / 2;
+      hot_x = sprite_get_width((Sprite *)sprite) / 2;
     }
     g_cursor_cur.hot_x = hot_x;
     if (*(short *)((char *)entry_ptr + 2) != (short)0) {
       hot_y = *entry_ptr >> 16;
     }
     else {
-      hot_y = sprite_get_height(sprite) / 2;
+      hot_y = sprite_get_height((Sprite *)sprite) / 2;
     }
     g_cursor_cur.hot_y = hot_y;
     g_cursor_installed = (int)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
@@ -649,10 +649,10 @@ void awaycurs_install_cursor(int sprite,int locked_item)
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
+    self = (Menu *)util_alloc_zeroed_b((size_t)(CURSOR_H * CURSOR_W + 0x14),(int)("..\\objects\\awaycurs.cpp"),(int)0x147);
     image_unpack(CURSOR_W,CURSOR_H,pixels,self);
-    image_to_masked_words(self,g_cursor_installed);
-    awaycurs_set_cursor(&g_cursor_cur);
+    image_to_masked_words((void *)self,(void *)g_cursor_installed);
+    awaycurs_set_cursor((int *)&g_cursor_cur);
     g_cursor_saved = g_cursor_cur;
     util_free(self);
   }
@@ -661,7 +661,7 @@ void awaycurs_install_cursor(int sprite,int locked_item)
       awaycurs_save_cursor(&g_cursor_cur_width);
     }
     g_cursor_pending = 0;
-    awaycurs_set_cursor(&g_cursor_cur_width);
+    awaycurs_set_cursor((int *)&g_cursor_cur_width);
   }
 }
 
@@ -671,7 +671,7 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
   switch (mode) {
   case 0:
     if (*(char *)&g_cursor_hidden != (char)0) {
-      awaycurs_set_cursor(&g_cursor_idle_anim);
+      awaycurs_set_cursor((int *)&g_cursor_idle_anim);
       g_cursor_hidden = 0;
     }
     g_window_item_busy = 0;
@@ -684,12 +684,12 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
   case 2:
     if (g_window_item_busy != 0 && (int)g_window_item_busy < (int)g_game_clock && mouse_is_visible()) {
           if (*(char *)&g_cursor_hidden == (char)0) {
-            awaycurs_save_cursor(&g_cursor_idle_anim);
+            awaycurs_save_cursor((ushort *)&g_cursor_idle_anim);
             g_cursor_hidden = 1;
           }
           g_window_item_busy = g_game_clock + 100;
           g_cursor_idle_frame = ((int)g_cursor_idle_frame + 1) % 0xf;
-          awaycurs_set_cursor(&g_cursor_slot_w + g_cursor_idle_frame * 0xc);
+          awaycurs_set_cursor((int *)(&g_cursor_slot_w + g_cursor_idle_frame * 0xc));
     }
     break;
   }
@@ -868,7 +868,7 @@ short * awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
           x = out_x;
           y = out_y;
           best = region;
-          awaycurs_snap_to_region_cell(&x,&y,best);
+          awaycurs_snap_to_region_cell((int *)&x,(int *)&y,(char *)best);
         }
       }
     }
@@ -925,7 +925,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
       walker = node->walker;
-      if (walker->id == walker_id || awayteam_sprite_has_path(walker->sprite) != 0) continue;
+      if (walker->id == walker_id || awayteam_sprite_has_path((void *)walker->sprite) != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;
       if (to_x < left || to_x > right) continue;
@@ -1144,7 +1144,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
             y = y2;
           }
         }
-        awaycurs_snap_to_region_cell(&x, &y, &regions->regions[next]);
+        awaycurs_snap_to_region_cell((int *)&x, (int *)&y, (char *)(&regions->regions[next]));
         flag = (int *)regions_flag_ptr(regions->regions[next].id);
         if (flag != 0 && (*flag & 1) != 0) {
           region->shape->visited = depth + 1;
@@ -1176,7 +1176,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
       g_walk_closest_length = length;
       memcpy(g_walk_closest_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
       g_walk_closest_count = *count;
-      if (awaycurs_snap_to_region_cell(&x1, &y1, region) != 0) {
+      if (awaycurs_snap_to_region_cell((int *)&x1, (int *)&y1, (char *)region) != 0) {
         extended = 1;
         g_path_closest[*count].x = x1;
         g_path_closest[*count].y = y1;
@@ -1202,7 +1202,7 @@ bool awaycurs_point_in_region(int x_ptr,int y_ptr,int region)
   base = *(int *)&g_vmstate->screenData;
   idx = regions_find_index(region);
   if (idx >= 0) {
-    if (awaycurs_snap_to_region_cell(x_ptr,y_ptr,base + 2 + idx * 8)) {
+    if (awaycurs_snap_to_region_cell((int *)x_ptr,(int *)y_ptr,(char *)(base + 2 + idx * 8))) {
       return 1;
     }
   }
@@ -1239,16 +1239,16 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
     source = 0x0;
     region = -1;
     if (walker->sprite != 0x0) {
-      region = sprite_get_region(walker->sprite);
+      region = sprite_get_region((int)walker->sprite);
     }
     if (region != -1) {
-      if (awaycurs_point_in_region(&from_x,&from_y,region)) {
+      if (awaycurs_point_in_region((int)&from_x,(int)&from_y,(int)region)) {
         source = (short *)((char *)regions + 2 + regions_find_index(region) * 8);
       }
     }
     if (source == 0x0) {
       if (walker->region != 0xffffffff) {
-        if (awaycurs_point_in_region(&from_x,&from_y,walker->region)) {
+        if (awaycurs_point_in_region((int)&from_x,(int)&from_y,(int)walker->region)) {
           source = (short *)((char *)regions + 2 + regions_find_index(walker->region) * 8);
         }
       }
@@ -1336,7 +1336,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
       f = (signed char *)regions_flag_ptr(p->e[i].key);
       if (f != 0) {
         if (*f == 1) {
-          if (awaycurs_point_in_polygon(p->e[i].poly, px, py) != 0)
+          if (awaycurs_point_in_polygon((int *)(p->e[i].poly), px, py) != 0)
             return (short *)&p->e[i];
         }
       }
@@ -1347,7 +1347,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
   for (i = 0; p->count > i; ++i) {
     f = (signed char *)regions_flag_ptr(p->e[i].key);
     if (f != 0) {
-      if (awaycurs_point_in_polygon(p->e[i].poly, px, py) != 0) {
+      if (awaycurs_point_in_polygon((int *)(p->e[i].poly), px, py) != 0) {
         if (*f == 1)
           return (short *)&p->e[i];
         if (*f == 0)
@@ -1365,7 +1365,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
         x = px + dx;
         y = py + dy;
         for (j = 0; p->count > j; ++j) {
-          if (awaycurs_point_in_polygon(p->e[j].poly, x, y) != 0) {
+          if (awaycurs_point_in_polygon((int *)(p->e[j].poly), x, y) != 0) {
             f = (signed char *)regions_flag_ptr(p->e[j].key);
             if (f != 0) {
               if (*f == 1) {

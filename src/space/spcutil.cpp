@@ -181,11 +181,11 @@ void spcutil_clear_panel(void);
 float vec_distance(float *a, float *b);
 
 
-int crt_sprintf(...);
-int crt_srand(...);
+int crt_sprintf(char *text, const char *format, ...);
+void crt_srand(uint seed);
 float vec_distance(float *a, float *b);
-int lib3d_frame_begin(...);
-int screen_double(...);
+extern "C" void lib3d_frame_begin(void);
+extern "C" void screen_double(void);
 int spcutil_combat_loop(void);
 void spcutil_combat_step(void);
 void spcutil_load_bitmaps(void);
@@ -209,7 +209,7 @@ int spcutil_combat_loop(void)
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
-  mono_mouse_reset(&g_engineering_env->mouse);
+  mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
   mouse_wait_release(&g_engineering_env->mouse);
   do {
     buttons = &g_space_env->panels[*(int *)&g_space_init_mode];
@@ -371,7 +371,7 @@ unsigned char spcutil_handle_input(Panel *list)
   uint i;
 
   leave = 0;
-  mouse_poll(&g_space_mouse);
+  mouse_poll((MousePollState *)&g_space_mouse);
   hit = 0;
   space_flight_keys((FlightControlState *)&g_combat_state->player->steering);
   for (i = 0; i < list->count; i++) {
@@ -408,7 +408,7 @@ unsigned char spcutil_handle_input(Panel *list)
           hit->on_release(hit->widget);
         }
         if (hit->type == 5) {
-          g_space_init_mode = util_control_get_value(hit->widget);
+          g_space_init_mode = util_control_get_value((int)hit->widget);
           leave = 1;
         }
         if (hit->type == 1) {
@@ -423,12 +423,12 @@ unsigned char spcutil_handle_input(Panel *list)
         g_space_click_pending = 0;
       }
       else {
-        mouse_clear_buttons(&g_space_mouse);
+        mouse_clear_buttons((MouseState *)&g_space_mouse);
       }
     }
     else {
       if ((char)g_space_env->full_view != '\0') {
-        int ship = spcutil_ship_at_mouse(&g_space_mouse);
+        int ship = spcutil_ship_at_mouse((int)&g_space_mouse);
         if (ship != -1) {
           geoload_select_target(ship);
         }
@@ -452,7 +452,7 @@ unsigned char spcutil_handle_input(Panel *list)
   }
   for (i = 0; i < list->count; i++) {
     if (list->items[i].type == 1) {
-      if (button_release_if_due(list->items[i].widget)) {
+      if (button_release_if_due((PanelButton *)(list->items[i].widget))) {
         int result;
 
         switch (i) {
@@ -512,7 +512,7 @@ unsigned char spcutil_handle_input(Panel *list)
       }
     }
     if (list->items[i].type == 7) {
-      if (toggle_release_if_due(list->items[i].widget)) {
+      if (toggle_release_if_due((PanelToggle *)(list->items[i].widget))) {
         if (i == 0x22) {
           mech_toggle_tactical_delegate(g_space_env->toggles);
         }
@@ -531,7 +531,7 @@ void spcutil_draw_status_line(Menu *text)
     screen_save_text_state();
     screen_select_font(2);
     cpputils_fill_rect(0,0x10a,0x133,0x125,0);
-    screen_draw_text(0,0x117,text);
+    screen_draw_text(0,0x117,(const char *)text);
     screen_mark_dirty(0,0x10a,0x133,0x125);
     screen_restore_text_state();
   }
@@ -864,7 +864,7 @@ void spcutil_load_bitmaps(void)
 void spcutil_free_bitmaps(void)
 {
   if (g_space_env->art != 0) {
-    mem_free(g_space_env->art,"..\\space\\spcutil.cpp",0x556);
+    mem_free((int)g_space_env->art,(int)("..\\space\\spcutil.cpp"),(int)0x556);
   }
   g_space_env->art = 0;
   if (g_space_mrg != 0) {

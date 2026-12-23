@@ -11,6 +11,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
+struct DosSample;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -18,7 +19,7 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
-char sound_is_playing(...);
+char sound_is_playing(DosSample *handle);
 /** @brief Adds the space screen's animated images lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19215c.
  *  @note DOS VA 0x29621, 365 bytes. */
@@ -395,29 +396,29 @@ void screenio_undefined_item_type(PanelItem *self)
   cur = (PanelItem *)self->next_in_ring;
   for (; cur != self; cur = (PanelItem *)cur->next_in_ring) {
     if (cur->sound != 0) {
-      if (!sound_is_playing(cur->sound))
-        sound_play(cur->sound, sound_get_volume());
+      if (!sound_is_playing((DosSample *)cur->sound))
+        sound_play((DosSample *)cur->sound, sound_get_volume());
     }
     switch (cur->type) {
     case 1:
       button_record = (char *)cur->widget;
       if (button_record[1] != (char)0) {
         *(int *)(button_record + 4) = 0;
-        button_press(button_record);
+        button_press((PanelButton *)button_record);
       }
       break;
     case 10:
       checkbox = (char *)cur->widget;
       if (*checkbox != (char)0) {
         *(int *)(checkbox + 0x18) = 0;
-        checkbox_switch_off(checkbox);
+        checkbox_switch_off((PanelCheckbox *)checkbox);
       }
       break;
     case 11:
       text_button = (char *)cur->widget;
       if (text_button[1] != (char)0) {
         *(int *)(text_button + 4) = 0;
-        menu_button_press(text_button);
+        menu_button_press((PanelTextButton *)text_button);
       }
       break;
     default:
@@ -446,7 +447,7 @@ void screenio_toggle_delegate(int button)
     *(int *)(button + 0x60) = (int)g_engineering_env->images[12];
     *(int *)(button + 100) = (int)g_engineering_env->images[11];
   }
-  toggle_draw_released(button);
+  toggle_draw_released((PanelToggle *)button);
   return;
 }
 

@@ -158,9 +158,9 @@ uch  *hold;                 /**< DOS 0x189738 */
 extern char g_cd_path[];    /**< DOS 0x1895f0: the CD's data directory */
 
 /* ---- the rest of the game ---- */
-ush   makeword(uch *b);                                     /**< DOS 0x14bb0 (cpputils) */
-ulg   makelong(uch *sig);                                   /**< DOS 0x14bc4 (cpputils) */
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+ush   cpputils_read_u16(uch *b);                                     /**< DOS 0x14bb0 (cpputils) */
+ulg   cpputils_read_u32(uch *sig);                                   /**< DOS 0x14bc4 (cpputils) */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void  mem_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line);            /**< DOS 0x279e0 */
 void  util_free(void *p);                                                       /**< DOS 0x279d0 */
@@ -205,7 +205,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         return 0;
     }
     local_hdr_sig[0] = end_central_sig[0] = central_hdr_sig[0] = 'P';
-    slide = (uch *)sprite_alloc(WSIZE, "slide", DOUNZIP_FILE, 175);
+    slide = (uch *)mem_alloc(WSIZE, "slide", DOUNZIP_FILE, 175);
     if (slide == NULL)
         return PK_MEM;
     if (stat(zipname, &statbuf) || (error = (ush)(statbuf.st_mode & S_IFMT) == (ush)S_IFDIR) != 0) {
@@ -220,7 +220,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     }
     cur_zipfile_bufstart = 0;
     inbufsiz = INBUFSIZ;
-    inbuf = (uch *)sprite_alloc(0x5000, "inbuf", DOUNZIP_FILE, 196);
+    inbuf = (uch *)mem_alloc(0x5000, "inbuf", DOUNZIP_FILE, 196);
     if (inbuf == NULL)
         return PK_MEM;
     hold = inbuf + inbufsiz;
@@ -343,7 +343,7 @@ int zip_load(ZipDir *z, char *name, uch **data, ulg *size)
     if (e->offset < 0) {
         zip_entry_path(z->path, path, name, e->offset);
         if ((fd = open(path, O_RDONLY | O_BINARY)) < 0 ||
-            (outbuf = (uch *)sprite_alloc(e->ucsize + strlen(name) + 1, name, DOUNZIP_FILE, 564)) == NULL)
+            (outbuf = (uch *)mem_alloc(e->ucsize + strlen(name) + 1, name, DOUNZIP_FILE, 564)) == NULL)
             return -1;
         read(fd, outbuf, e->ucsize);
         strcpy((char *)outbuf + e->ucsize, name);
@@ -355,7 +355,7 @@ int zip_load(ZipDir *z, char *name, uch **data, ulg *size)
             inbufsiz = e->csize;
         inptr = inbuf;
         incnt = 0;
-        if ((outbuf = (uch *)sprite_alloc(e->ucsize + strlen(name) + 1, name, DOUNZIP_FILE, 590)) == NULL)
+        if ((outbuf = (uch *)mem_alloc(e->ucsize + strlen(name) + 1, name, DOUNZIP_FILE, 590)) == NULL)
             return -1;
         outcnt = 0;
         sounds_service();
@@ -544,13 +544,13 @@ fail:
         return PK_ERR;
     if (readbuf((char *)byterec, ECREC_SIZE + 4) <= 0)
         return PK_EOF;
-    ecrec->number_this_disk = makeword(&byterec[4]);
-    ecrec->num_disk_with_start_central_dir = makeword(&byterec[6]);
-    ecrec->num_entries_centrl_dir_ths_disk = makeword(&byterec[8]);
-    ecrec->total_entries_central_dir = makeword(&byterec[10]);
-    ecrec->size_central_directory = makelong(&byterec[12]);
-    ecrec->offset_start_central_directory = makelong(&byterec[16]);
-    ecrec->zipfile_comment_length = makeword(&byterec[20]);
+    ecrec->number_this_disk = cpputils_read_u16(&byterec[4]);
+    ecrec->num_disk_with_start_central_dir = cpputils_read_u16(&byterec[6]);
+    ecrec->num_entries_centrl_dir_ths_disk = cpputils_read_u16(&byterec[8]);
+    ecrec->total_entries_central_dir = cpputils_read_u16(&byterec[10]);
+    ecrec->size_central_directory = cpputils_read_u32(&byterec[12]);
+    ecrec->offset_start_central_directory = cpputils_read_u32(&byterec[16]);
+    ecrec->zipfile_comment_length = cpputils_read_u16(&byterec[20]);
     return PK_COOL;
 }
 
@@ -566,20 +566,20 @@ int get_cdir_file_hdr(cdir_file_hdr *crec)
     crec->version_made_by[1] = byterec[1];
     crec->version_needed_to_extract[0] = byterec[2];
     crec->version_needed_to_extract[1] = byterec[3];
-    crec->general_purpose_bit_flag = makeword(&byterec[4]);
-    crec->compression_method = makeword(&byterec[6]);
-    crec->last_mod_file_time = makeword(&byterec[8]);
-    crec->last_mod_file_date = makeword(&byterec[10]);
-    crec->crc32 = makelong(&byterec[12]);
-    crec->csize = makelong(&byterec[16]);
-    crec->ucsize = makelong(&byterec[20]);
-    crec->filename_length = makeword(&byterec[24]);
-    crec->extra_field_length = makeword(&byterec[26]);
-    crec->file_comment_length = makeword(&byterec[28]);
-    crec->disk_number_start = makeword(&byterec[30]);
-    crec->internal_file_attributes = makeword(&byterec[32]);
-    crec->external_file_attributes = makelong(&byterec[34]);
-    crec->relative_offset_local_header = makelong(&byterec[38]);
+    crec->general_purpose_bit_flag = cpputils_read_u16(&byterec[4]);
+    crec->compression_method = cpputils_read_u16(&byterec[6]);
+    crec->last_mod_file_time = cpputils_read_u16(&byterec[8]);
+    crec->last_mod_file_date = cpputils_read_u16(&byterec[10]);
+    crec->crc32 = cpputils_read_u32(&byterec[12]);
+    crec->csize = cpputils_read_u32(&byterec[16]);
+    crec->ucsize = cpputils_read_u32(&byterec[20]);
+    crec->filename_length = cpputils_read_u16(&byterec[24]);
+    crec->extra_field_length = cpputils_read_u16(&byterec[26]);
+    crec->file_comment_length = cpputils_read_u16(&byterec[28]);
+    crec->disk_number_start = cpputils_read_u16(&byterec[30]);
+    crec->internal_file_attributes = cpputils_read_u16(&byterec[32]);
+    crec->external_file_attributes = cpputils_read_u32(&byterec[34]);
+    crec->relative_offset_local_header = cpputils_read_u32(&byterec[38]);
     return PK_COOL;
 }
 

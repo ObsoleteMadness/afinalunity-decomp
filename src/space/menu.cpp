@@ -90,9 +90,9 @@ void menu_rebuild_list(void);
 int angle_atan2(float a, float b);
 float vec_distance(float *a, float *b);
 float vec_length(float *vec);
-int euler_to_matrix_zxy(...);
-int vec_mul_matrix(...);
-int crt_sleep(...);
+extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
+extern "C" void vec_mul_matrix(float *out, float *v, float *m);
+void crt_sleep(int seconds);
 void menu_draw_target_arrow(void);
 void menu_draw_list(void);
 
@@ -109,8 +109,8 @@ void menu_update_pickup(CombatShip *obj)
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(2, 2);
-        movie_filename_by_id(0x13, movie_name);
-        movie_play(movie_name);
+        movie_filename_by_id(0x13, (char *)movie_name);
+        movie_play((int)movie_name);
         if (!g_movies_enabled) {
           crt_sleep(3);
         }
@@ -166,8 +166,8 @@ void menu_draw_target_arrow(void)
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
-      euler_to_matrix_zxy(*(int *)((char *)player_pos + 0x24), *(int *)((char *)player_pos + 0x28), *(int *)((char *)player_pos + 0x2c), rot_mat);
-      vec_mul_matrix(rotated, diff, rot_mat);
+      euler_to_matrix_zxy(*(int *)((char *)player_pos + 0x24), *(int *)((char *)player_pos + 0x28), *(int *)((char *)player_pos + 0x2c), (float *)rot_mat);
+      vec_mul_matrix((float *)rotated, (float *)diff, (float *)rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
       diff[1] = 0.0f;
@@ -218,7 +218,7 @@ void menu_draw_target_arrow(void)
         draw_y = (draw_y > -half_h) ? draw_y : -half_h;
         draw_x += (int)(g_view_left + g_view_right) >> 1;
         draw_y += (int)(g_view_top + g_view_bottom) >> 1;
-        screen_draw_image_clipped(draw_x, draw_y, *(int *)((int)g_space_env->art + sprite_id * 4));
+        screen_draw_image_clipped(draw_x, draw_y, (void *)(*(int *)((int)g_space_env->art + sprite_id * 4)));
       }
     }
   }
@@ -387,7 +387,7 @@ void menu_remove_button(int data_ptr)
     }
     if (found != 0) {
       *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
-      mem_free(found, "..\\space\\menu.cpp", 0x165);
+      mem_free((int)found, (int)("..\\space\\menu.cpp"), (int)0x165);
     }
     menu_rebuild_list();
   }
@@ -404,7 +404,7 @@ void menu_add_heading(int data_ptr)
   heading->open = 0;
   heading->buttons = 0;
   heading->kind = 2;
-  g_menu_items = (int)(lists_append(g_menu_items, heading));
+  g_menu_items = (int)(lists_append((void *)g_menu_items, (void *)heading));
   g_open_heading = heading;
   menu_rebuild_list();
 }
@@ -428,7 +428,7 @@ void menu_remove_heading(int target_id)
     if (found != 0) {
       g_menu_items = (int)(lists_remove(g_menu_items, found));
       lists_free(found->buttons, mem_free);
-      mem_free(found, "..\\space\\menu.cpp", 0x1ab);
+      mem_free((int)found, (int)("..\\space\\menu.cpp"), (int)0x1ab);
     }
     if (g_open_heading == found) {
       for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
@@ -454,11 +454,11 @@ void menu_rebuild_list(void)
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = *heading_node;
-      g_menu_list = (int)(lists_append(g_menu_list,heading));
+      g_menu_list = (int)(lists_append((void *)g_menu_list,(void *)heading));
       if (*(int *)(heading + 4) != 0) {
         for (button_node = *(int **)(heading + 0xc); button_node != 0x0;
             button_node = (int *)button_node[2]) {
-          g_menu_list = (int)(lists_append(g_menu_list,*button_node));
+          g_menu_list = (int)(lists_append((void *)g_menu_list,(void *)(*button_node)));
         }
       }
     }
@@ -486,7 +486,7 @@ void menu_draw_list(void)
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
     slot = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
+    list_node = (int *)lists_nth((void *)g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
       item = (uint *)*list_node;
       switch (*item) {
@@ -536,7 +536,7 @@ void menu_draw_list(void)
       *(int *)(slot + 0x40) = 0;
     }
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      panel_button_draw_text(slot);
+      panel_button_draw_text((PanelTextButton *)slot);
     }
     if (*(signed char *)(slot + 1) != (signed char)'\0') {
       active_slot = slot;
@@ -549,7 +549,7 @@ void menu_draw_list(void)
   }
   if (g_space_init_mode == 4 && g_ui_mode == 7) {
     if (active_slot != 0) {
-      panel_button_draw_text(active_slot);
+      panel_button_draw_text((PanelTextButton *)active_slot);
     }
   }
 }
@@ -567,7 +567,7 @@ void exit_engage_command(int cmd)
       break;
     engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x38));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), (void *)(*(int *)((char *)engage_button + 0x38)));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
     *((char *)engage_button + 1) = 0;
@@ -586,7 +586,7 @@ void exit_engage_command(int cmd)
       break;
     engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), *(int *)(engage_button + 0x3c));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)(engage_button + 0x3c)));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
     *(char *)((char *)engage_button + 1) = 1;

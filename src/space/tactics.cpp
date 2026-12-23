@@ -34,8 +34,8 @@ void tactics_do_unknown(void);
 void tactics_do_bearing(void);
 void tactics_do_story(void);
 
-int crt_stricmp(...);
-int vec_distance(...);
+int crt_stricmp(const char *a, const char *b);
+extern "C" float vec_distance(float *a, float *b);
 bool tactics_when_fired_upon(void);
 bool tactics_when_unknown(void);
 bool tactics_when_story(void);
@@ -56,10 +56,10 @@ void tactics_free(SCRIPT *tactics)
     tactics->queues[i] = 0;
   }
   if (tactics->cached == '\0') {
-    mem_free(tactics->image,"..\\space\\tactics.cpp",0x1e6);
+    mem_free((int)tactics->image,(int)("..\\space\\tactics.cpp"),(int)0x1e6);
   }
   tactics->idle_page = 0;
-  mem_free(tactics,"..\\space\\tactics.cpp",0x1ea);
+  mem_free((int)tactics,(int)("..\\space\\tactics.cpp"),(int)0x1ea);
   return;
 }
 
@@ -135,9 +135,9 @@ SCRIPT *tactics_load(char *name)
     *(script + 0x18) = 1;
     *(script + 0x5c) = 0;
   } else {
-    *(int *)(script + 4) = resmgr_load(name, script);
+    *(int *)(script + 4) = resmgr_load((int)name, (SCRIPT *)script);
     if (*(int *)(script + 4) == 0) {
-      mem_free(script, "..\\space\\tactics.cpp", 0x25e);
+      mem_free((int)script, (int)("..\\space\\tactics.cpp"), (int)0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }
@@ -162,7 +162,7 @@ SCRIPT *tactics_load(char *name)
     for (i = 0; i < 10; i++)
       *(int *)(i * 4 + script + 0x2c) = 0;
   }
-  g_tactics_scripts = (int)lists_push_front(g_tactics_scripts, script);
+  g_tactics_scripts = (int)lists_push_front((void *)g_tactics_scripts, (void *)script);
   *(int *)(script + 0x58) = 1;
   *(int *)(script + 0x1c) = 0;
   *(int *)(script + 0x6c) = 0;
@@ -670,7 +670,7 @@ void tactics_do_idle(SCRIPT *script)
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
   idle = (int)script->image + operand[1];
-  script->returns = (ListNode *)lists_append(script->returns, idle);
+  script->returns = (ListNode *)lists_append((void *)script->returns, (void *)idle);
   script->idle_page = idle;
 }
 
@@ -1247,7 +1247,7 @@ void tactics_do_message(int args)
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message(g_tactic_ship->slot,args + 4);
+  scanner_add_message(g_tactic_ship->slot,(char *)(args + 4));
   return;
 }
 
@@ -1399,9 +1399,9 @@ void tactics_do_button(SCRIPT *script)
     mono_print("TACTIC> pagenum = %d\n", operand[1]);
   }
   if (operand[3] != 0)
-    menu_add_button(operand);
+    menu_add_button((int)operand);
   else
-    menu_remove_button(operand);
+    menu_remove_button((int)operand);
   script->current = TACTIC_NEXT(insn);
 }
 
@@ -1430,7 +1430,7 @@ struct TacticEngageAction {
 };
 
 
-/** Run a tactics ENGAGE action: track LOCK/UNLOCK and pass the mode to exit_error_unknown_engage.
+/** Run a tactics ENGAGE action: track LOCK/UNLOCK and pass the mode to exit_engage_command.
  *  @note DOS VA 0x7f9f5 [asm]. */
 void tactics_do_engage(TacticEngageAction *action)
 {
@@ -1460,7 +1460,7 @@ void tactics_do_engage(TacticEngageAction *action)
       g_tactic_unlocked = 1;
     g_tactic_locked = 0;
   }
-  exit_error_unknown_engage(action->mode);
+  exit_engage_command(action->mode);
 }
 
 /** Run a GOTO instruction: jump to the offset (operand +4) from the script base, or to the idle page (+0x10) when the

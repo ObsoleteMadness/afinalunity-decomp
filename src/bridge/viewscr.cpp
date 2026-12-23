@@ -70,7 +70,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
-  newwins_sprite_show(scan_sprite);
+  newwins_sprite_show((int)scan_sprite);
   newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
   newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
@@ -134,13 +134,13 @@ void viewscr_run_transmission(int unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
   sprite_set_animation(contact_sprite, 0);
-  adminmnu_set_layer(contact_sprite, 1000);
+  newwins_set_layer((int)contact_sprite, (int)1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events((int)&g_main_window, (int)0);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
-  talk_dispatch_line(0x5f, object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, (Object *)(object_find(g_hail_target_id.object_id)), 0, (char *)cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 
@@ -155,9 +155,9 @@ void viewscr_hail(int target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((int)contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
-    adminmnu_set_layer(contact_sprite, 1000);
-    newwins_talk_set_stand_in(contact_sprite, contact->id);
-    newwins_run_window_events(&g_main_window, 0);
+    newwins_set_layer((int)contact_sprite, (int)1000);
+    newwins_talk_set_stand_in((void *)contact_sprite, (int)contact->id);
+    newwins_run_window_events((int)&g_main_window, (int)0);
     g_vmstate->world = 0x5f;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
                 *(short *)((char *)&contact->voiceGroup + 4), contact->voiceId);
@@ -169,7 +169,7 @@ void viewscr_hail(int target_id)
  *  @note [asm] DOS VA 0x638a8, 31 bytes. */
 void viewscr_reset_range(void)
 {
-  viewscr_range_init(&g_viewscr_record);
+  viewscr_range_init((int *)&g_viewscr_record);
 }
 
 /** @brief Refresh the astrogation viewscreen state.

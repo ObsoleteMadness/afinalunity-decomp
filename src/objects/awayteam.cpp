@@ -282,8 +282,8 @@ void awayteam_sprite_stop_walk(Sprite *sprite);
 void awayteam_sprite_pause_walk(Sprite *sprite);
 int awayteam_walk_speed(void);
 void panel_draw(Panel *panel);
-int crt_rand(...);
-int crt_sprintf(...);
+int crt_rand(void);
+int crt_sprintf(char *text, const char *format, ...);
 void dbgmenu_combat_enterprise_kill(void);
 void dbgmenu_combat_exit_result(void);
 void dbgmenu_combat_enter_result(void);
@@ -293,12 +293,12 @@ void awayteam_toggle_objs_on(void);
 void awayteam_toggle_bitmaps_on(void);
 void awayteam_start_arrival_track(void);
 
-int crt_strcmp(...);
-int crt_atoi(...);
-int crt_sscanf(...);
-int crt_abs(...);
+int crt_strcmp(const char *a, const char *b);
+int crt_atoi(const char *text);
+int crt_sscanf(const char *text, const char *format, ...);
+int crt_abs(int value);
 int crt_atan(...);
-int crt_itoa(...);
+char *crt_itoa(int value, char *text, int radix);
 void awayteam_update_crew(void);
 int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *input);
@@ -331,8 +331,8 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else if (g_combat_state->player->object->phaser == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
-      mono_message(text);
+      crt_sprintf((char *)text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
+      mono_message((char *)text);
     }
     else {
       event_kind[0] = 6;
@@ -341,7 +341,7 @@ void dbgmenu_combat_enterprise_kill(void)
       event_arg = 0;
       event_x = 0xffffffff;
       event_y = 0xffffffff;
-      ai_run_destroyed_script(event_kind);
+      ai_run_destroyed_script((int)event_kind);
     }
   }
   return;
@@ -357,7 +357,7 @@ void dbgmenu_combat_exit_result(void)
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object(g_combat_state->exit_marker);
+    ai_use_object((Object *)g_combat_state->exit_marker);
   }
   return;
 }
@@ -372,7 +372,7 @@ void dbgmenu_combat_enter_result(void)
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object(g_combat_state->enter_marker);
+    ai_use_object((Object *)g_combat_state->enter_marker);
   }
   return;
 }
@@ -619,7 +619,7 @@ void awayteam_show_panel_text(char *text)
   }
 }
 
-int awayteam_current_person_set(...);
+void awayteam_current_person_set(int next);
 /** @brief Makes a crew member the current one.
  *  @note DOS VA 0x388ab, 35 bytes. */
 void awayteam_select_person(int id)
@@ -675,7 +675,7 @@ void awayteam_redraw_inventory(void)
 int awayteam_inventory_scroll_down(void)
 {
   if (g_away_first_item + 6U < g_away_items_used) {
-    sound_play(g_sound_button, sound_get_volume());
+    sound_play((DosSample *)g_sound_button, sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
@@ -774,7 +774,7 @@ void awayteam_start_arrival_track(void)
   }
   count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
   offset = crt_rand() % count;
-  crt_sprintf(track_name,*(int *)(&g_away_range_fmt + world_index * 0xc), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
+  crt_sprintf((char *)track_name,(const char *)(*(int *)(&g_away_range_fmt + world_index * 0xc)), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
   sounds_load_ambient_track((char *)(track_name),0,0,0x3fff);
   g_ambience_arrival_started = 1;
   return;
@@ -1238,7 +1238,7 @@ void awayteam_say_fail_line(int result, int action)
   g_replay_recording = 0;
   line = lib3d_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
-    talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, g_away_person, line, -1, -1, -1);
+    talk_dispatch_line(g_vmstate->world, (Object *)g_vmstate->teamLead, (byte *)g_away_person, (char *)line, -1, -1, -1);
   }
   g_replay_recording = 1;
 }
@@ -1602,7 +1602,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input
         if (strcmp(icon_name, "deficon.spr") != 0) {
           Sprite *icon = new ("..\\objects\\awayteam.cpp", 0x37b) Sprite(newwins_icon_file(id), 0);
           sprite_step(icon);
-          awaycurs_install_cursor(icon, id);
+          awaycurs_install_cursor((int)icon, (int)id);
           g_away_dragging = 1;
           delete icon;
         }
@@ -1710,8 +1710,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
                   if (g_away_tricorder_sound == 0) {
                     g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
                   }
-                  if (!sound_is_playing(g_away_tricorder_sound)) {
-                    sound_play(g_away_tricorder_sound, sound_get_volume());
+                  if (!sound_is_playing((DosSample *)g_away_tricorder_sound)) {
+                    sound_play((DosSample *)g_away_tricorder_sound, sound_get_volume());
                   }
                 }
                 else {
@@ -1810,8 +1810,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
             if (g_away_tricorder_sound == 0) {
               g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
             }
-            if (!sound_is_playing(g_away_tricorder_sound)) {
-              sound_play(g_away_tricorder_sound, sound_get_volume());
+            if (!sound_is_playing((DosSample *)g_away_tricorder_sound)) {
+              sound_play((DosSample *)g_away_tricorder_sound, sound_get_volume());
             }
           }
           else {
@@ -1960,7 +1960,7 @@ int awayteam_contact_ship(void)
   if (g_away_combadge_sound == 0) {
     g_away_combadge_sound = sound_load_sample("combadge.rac", 0, 0);
   }
-  sound_play(g_away_combadge_sound, sound_get_volume());
+  sound_play((DosSample *)g_away_combadge_sound, sound_get_volume());
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
       QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, TOOL_COMMBADGE, 0);
@@ -2127,7 +2127,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   case WIN_PRESS:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (sprite_get_flags(icon) & 1) {
+      if (sprite_get_flags((int)icon) & 1) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == TOOL_TRICORDER) {
           tricord_run(g_vmstate->world, 0x8000);
         }
@@ -2136,14 +2136,14 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!(sprite_get_flags(g_away_items[i].sprite) & 1)) {
+            if (!(sprite_get_flags((int)(g_away_items[i].sprite)) & 1)) {
               newwins_sprite_show(g_away_items[i].sprite);
             }
           }
           sprite_hide(icon);
           newwins_run_window_events(&g_main_window, 7);
           g_away_selected_item = &g_away_items[g_away_first_item + handler->arg];
-          awaycurs_install_cursor(g_away_selected_item->sprite, g_away_selected_item->id);
+          awaycurs_install_cursor((int)g_away_selected_item->sprite, (int)g_away_selected_item->id);
           g_away_verb = VERB_USE;
           awayteam_draw_verbs(0, 0, 0);
           g_vmstate->teamLead = object_find(g_away_selected_item->id);
@@ -2160,7 +2160,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   case WIN_RELEASE:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (!(sprite_get_flags(icon) & 1)) {
+      if (!(sprite_get_flags((int)icon) & 1)) {
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
@@ -2177,7 +2177,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
 int awayteam_inventory_scroll_up(void)
 {
   if (g_away_first_item > 0) {
-    sound_play(g_sound_button, sound_get_volume());
+    sound_play((DosSample *)g_sound_button, sound_get_volume());
     g_away_first_item--;
     awayteam_redraw_inventory();
   }
@@ -2203,7 +2203,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
         if (&g_away_items[i] != g_away_selected_item) {
           newwins_sprite_show(icon);
         }
-        adminmnu_set_layer(icon, newwins_get_layer(window) - 1);
+        newwins_set_layer((int)icon, (int)(newwins_get_layer(window) - 1));
       }
     }
   }
@@ -2243,7 +2243,7 @@ void awayteam_inventory_add(int id)
   Sprite *icon;
 
   if (g_away_items_used >= g_away_items_size) {
-    items = (AwayItem *)util_alloc_zeroed_b((g_away_items_used + 10) * sizeof(AwayItem), "..\\objects\\awayteam.cpp", 0x6b9);
+    items = (AwayItem *)util_alloc_zeroed_b((size_t)((g_away_items_used + 10) * sizeof(AwayItem)), (int)("..\\objects\\awayteam.cpp"), (int)0x6b9);
     if (g_away_items_used != 0) {
       memcpy(items, g_away_items, g_away_items_used * sizeof(AwayItem));
     }
@@ -2662,14 +2662,14 @@ void away_ui_build(void)
       awayteam_verb_click(0, 0, 0);
     }
     awayteam_set_combadge_state(g_vmstate->startup.argument_22, g_vmstate->startup.argument_21);
-    mouse_poll(&mouse);
+    mouse_poll((MousePollState *)&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
     g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu));
-    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu));
-    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu));
+    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", (void *)awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu));
+    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", (void *)awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu));
+    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", (void *)awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu));
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, 3);
@@ -2916,7 +2916,7 @@ int away_mission_loop(int beam_in)
   g_away_hover_id = -1;
   awayteam_create_hud_windows(g_away_hud_window);
   g_away_verb = VERB_WALK;
-  g_away_person = g_vmstate->selectedId = object_first_crew(g_vmstate->awayTeam);
+  g_away_person = g_vmstate->selectedId = object_first_crew((ListNode *)g_vmstate->awayTeam);
   g_vmstate->selected = object_find(g_away_person);
   newwins_run_window_events(&g_main_window, 3);
   if (beam_in != 0) {
@@ -2968,15 +2968,15 @@ int away_mission_loop(int beam_in)
     }
   } while ((result & 0xff00) && g_vmstate->world < 10);
   if (g_away_combadge_sound != 0) {
-    sound_free_sample(g_away_combadge_sound);
+    sound_free_sample((DosSample *)g_away_combadge_sound);
     g_away_combadge_sound = 0;
   }
   if (g_away_unused_sound != 0) {
-    sound_free_sample(g_away_unused_sound);
+    sound_free_sample((DosSample *)g_away_unused_sound);
     g_away_unused_sound = 0;
   }
   if (g_away_tricorder_sound != 0) {
-    sound_free_sample(g_away_tricorder_sound);
+    sound_free_sample((DosSample *)g_away_tricorder_sound);
     g_away_tricorder_sound = 0;
   }
   if (g_away_screen_window != 0) {
@@ -3068,9 +3068,9 @@ int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
     if (g_away_polys_on != 0) {
       awayteam_draw_path(count, path);
     }
-    sprite_set_path(walker->sprite, count, path, awayteam_walk_speed());
+    sprite_set_path((Sprite *)walker->sprite, count, (SpriteWaypoint *)path, awayteam_walk_speed());
     if (done != 0) {
-      sprite_set_path_callback(walker->sprite, 0, done);
+      sprite_set_path_callback((Sprite *)walker->sprite, 0, (void (*)(Object *))done);
     }
     return 1;
   }
@@ -3097,7 +3097,7 @@ void dbgmenu_objects_display_object(void)
   object = object_find(id);
   g_away_bitmaps_on ^= 1;
   if (object != 0) {
-    mono_window_from_template(&g_text_object_struct, object);
+    mono_window_from_template((MonoTemplate *)&g_text_object_struct, (char *)object);
   }
   else {
     mono_message("Couldn't find the object");

@@ -31,7 +31,7 @@ int resmgr_load(int name, SCRIPT *info);              /**< DOS 0x2160c: loads a 
 void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void  mem_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
 void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
 void *loader_read_entry_list(char **cursor);
@@ -1081,7 +1081,7 @@ void converse_copy_response_text(char *text, char **buffer, int *used, int *capa
 /** @brief Builds the text of replay record @p index (0 is the newest): one "speaker: line" per line, the player's choice lines
  *  and the replies, reloading each line's conversation to find its text.
  *  @return a buffer the caller frees, or 0 when there is no such record.
- *  @note [asm] DOS 0x9d5f6, Mac 0x15f00c.  Formerly `converse_run_chorus`: "Chorus" is the speaker name used when the choice
+ *  @note [asm] DOS 0x9d5f6, Mac 0x15f00c.  Formerly `converse_replay_text`: "Chorus" is the speaker name used when the choice
  *  line was not said by a crew member. */
 char *converse_replay_text(int index)
 {
@@ -1201,7 +1201,7 @@ int saveio_conversations(FILE *file, int mode)
         fread(&g_state_count, 4, 1, file);
         fread(&g_state_capacity, 4, 1, file);
         if (g_conversation_capacity != 0) {
-            g_conversations = (Conversation *)sprite_alloc(g_conversation_capacity * sizeof(Conversation), "convmem", CONVERSE_FILE, 0x547);
+            g_conversations = (Conversation *)mem_alloc(g_conversation_capacity * sizeof(Conversation), "convmem", CONVERSE_FILE, 0x547);
             if (g_conversations == 0) {
                 converse_fatal("no mem", 0x548);
             }
@@ -1210,14 +1210,14 @@ int saveio_conversations(FILE *file, int mode)
                 g_conversations[i].situations = g_situations + g_conversations[i].first_situation;
         }
         if (g_situation_capacity != 0) {
-            g_situations = (ConvSituation *)sprite_alloc(g_situation_capacity * sizeof(ConvSituation), "sitmem", CONVERSE_FILE, 0x551);
+            g_situations = (ConvSituation *)mem_alloc(g_situation_capacity * sizeof(ConvSituation), "sitmem", CONVERSE_FILE, 0x551);
             if (g_situations == 0) {
                 converse_fatal("no mem", 0x552);
             }
             fread(g_situations, g_situation_count, sizeof(ConvSituation), file);
         }
         if (g_state_capacity != 0) {
-            g_response_states = (signed char *)sprite_alloc(g_state_capacity, "actmem", CONVERSE_FILE, 0x557);
+            g_response_states = (signed char *)mem_alloc(g_state_capacity, "actmem", CONVERSE_FILE, 0x557);
             if (g_response_states == 0) {
                 converse_fatal("no mem", 0x558);
             }
@@ -1235,7 +1235,7 @@ int saveio_conversations(FILE *file, int mode)
             void *record;
 
             fread(&length, 4, 1, file);
-            record = sprite_alloc(length, "replay", CONVERSE_FILE, 0x56a);
+            record = mem_alloc(length, "replay", CONVERSE_FILE, 0x56a);
             if (record == 0) {
                 converse_fatal("no mem", 0x56b);
             }

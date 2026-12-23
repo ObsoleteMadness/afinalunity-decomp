@@ -17,7 +17,7 @@
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void mem_free(void *data, const char *file, int line);                          /**< DOS 0x27714 */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
@@ -347,7 +347,7 @@ void trigger_load_saved(FILE *file)
         return;
     }
     trace("Reading %d bytes.\n", chunk);
-    buffer = (char *)sprite_alloc(chunk, "tmp", "..\\newobj\\trigger.cpp", 0x1ec);
+    buffer = (char *)mem_alloc(chunk, "tmp", "..\\newobj\\trigger.cpp", 0x1ec);
     fread(buffer, chunk, 1, file);
     cursor = buffer;
     end = buffer + chunk;
@@ -357,22 +357,22 @@ void trigger_load_saved(FILE *file)
         switch (trigger->kind) {
         case TRIGGER_NORMAL:
             size = trigger->payload + 0x18;
-            copy = sprite_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x1fb);
+            copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x1fb);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_TIMER:
             size = trigger->payload + 0x20;
-            copy = sprite_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x201);
+            copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x201);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_PROXIMITY:
             size = trigger->payload + 0x28;
-            copy = sprite_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x207);
+            copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x207);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_NEVER:
             size = trigger->payload + 0x1c;
-            copy = sprite_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x20d);
+            copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x20d);
             memcpy(copy, trigger, size);
             break;
         default:
@@ -399,7 +399,7 @@ void trigger_write_static(Trigger *trigger, int op, FILE *file)
     dword marker;
 
     if (op == 0) {
-        g_trigger_states = (TriggerState *)sprite_alloc(TRIGGER_BUFFER_SIZE, "trigger", "..\\newobj\\trigger.cpp", 0x235);
+        g_trigger_states = (TriggerState *)mem_alloc(TRIGGER_BUFFER_SIZE, "trigger", "..\\newobj\\trigger.cpp", 0x235);
         if (g_trigger_states == 0) {
             trigger_fatal("Memory exhausted.", 0x236);
         }
@@ -434,7 +434,7 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
     dword marker;
 
     if (op == 0) {
-        g_trigger_buffer = (char *)sprite_alloc(TRIGGER_BUFFER_SIZE, "trigger", "..\\newobj\\trigger.cpp", 0x264);
+        g_trigger_buffer = (char *)mem_alloc(TRIGGER_BUFFER_SIZE, "trigger", "..\\newobj\\trigger.cpp", 0x264);
         if (g_trigger_buffer == 0) {
             trigger_fatal("Memory exhausted.", 0x265);
         }
@@ -491,16 +491,16 @@ Trigger *trigger_create_dynamic(int kind, int payload)
     trigger = 0;
     switch (kind) {
     case TRIGGER_NORMAL:
-        trigger = (Trigger *)sprite_alloc(payload + 0x18, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2ad);
+        trigger = (Trigger *)mem_alloc(payload + 0x18, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2ad);
         break;
     case TRIGGER_TIMER:
-        trigger = (Trigger *)sprite_alloc(payload + 0x20, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b1);
+        trigger = (Trigger *)mem_alloc(payload + 0x20, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b1);
         break;
     case TRIGGER_PROXIMITY:
-        trigger = (Trigger *)sprite_alloc(payload + 0x28, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b5);
+        trigger = (Trigger *)mem_alloc(payload + 0x28, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b5);
         break;
     case TRIGGER_NEVER:
-        trigger = (Trigger *)sprite_alloc(payload + 0x1c, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b9);
+        trigger = (Trigger *)mem_alloc(payload + 0x1c, "DynTrggr", "..\\newobj\\trigger.cpp", 0x2b9);
         break;
     }
     if (trigger) {

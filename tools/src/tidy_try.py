@@ -125,7 +125,7 @@ def restore_undo():
     for u in fs: put_bytes(R / u.relative_to(UNDO), u.read_bytes())
     clear_undo(); return len(fs)
 
-def run(gen, files, log=print, pair=None, rounds=40):
+def run(gen, files, log=print, pair=None, rounds=1000):
     """gen(blanked text, text, types) yields (start, end, new) edits of a whole file."""
     T = types_of(); S = {}; F = {}; total = 0
     for f in files:

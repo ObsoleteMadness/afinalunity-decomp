@@ -2,6 +2,7 @@
  *  @brief Speech bubbles, dialogue/advice string dispatch, voice filenames, attext rendering, and stock fail lines.
  */
 
+#include "colors.h"
 #include "result_status.h"
 #include "platform.h"
 #include "types.h"
@@ -321,7 +322,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
         }
         else {
           screen_select_font(font);
-          cpputils_fill_rect(x, y, x + w, y + h, 0x80);
+          cpputils_fill_rect(x, y, x + w, y + h, COLOR_BLACK);
           screen_mark_dirty(x, y, x + w, y + h);
           while (*p != '@') {
             char line[132];

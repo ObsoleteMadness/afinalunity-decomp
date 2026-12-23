@@ -21,6 +21,11 @@
 #include "math3d.h"
 #include "tactics.h"
 #include "cues.h"
+#include "colors.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define FORE_TORPEDO_COUNT 0x10c, 0x164, 0x122, 0x178   /**< the number under the fore launcher's gauge */
+#define AFT_TORPEDO_COUNT 0x10c, 0x19e, 0x122, 0x1b2
 /** Frees the picture of a phaser beam that stops. */
 #define END_BEAM() \
   texture_anim_free(beam->effect); \
@@ -285,46 +290,46 @@ void weapons_draw_star(int x,int y,int kind)
   
   switch(kind) {
   case DRAW_STAR_POINT_A1:
-    screen_put_pixel(x,y,0xa1);
+    screen_put_pixel(x,y,COLOR_RED_1);
     break;
   case DRAW_STAR_POINT_A9:
-    screen_put_pixel(x,y,0xa9);
+    screen_put_pixel(x,y,COLOR_BLUE_1);
     break;
   case DRAW_STAR_WIDE:
-    screen_put_pixel(x,y,0x84);
-    screen_put_pixel(x + -1,y,0x82);
-    screen_put_pixel(x + 1,y,0x82);
+    screen_put_pixel(x,y,COLOR_GREY_4);
+    screen_put_pixel(x + -1,y,COLOR_GREY_2);
+    screen_put_pixel(x + 1,y,COLOR_GREY_2);
     break;
   case DRAW_STAR_LARGE_CROSS:
-    screen_put_pixel(x,y,0x87);
-    screen_put_pixel(x + -1,y,0x84);
-    screen_put_pixel(x + 1,y,0x84);
-    screen_put_pixel(x + -2,y,0x82);
-    screen_put_pixel(x + 2,y,0x82);
-    screen_put_pixel(x,y + 1,0x82);
-    screen_put_pixel(x,y + -1,0x82);
+    screen_put_pixel(x,y,COLOR_GREY_7);
+    screen_put_pixel(x + -1,y,COLOR_GREY_4);
+    screen_put_pixel(x + 1,y,COLOR_GREY_4);
+    screen_put_pixel(x + -2,y,COLOR_GREY_2);
+    screen_put_pixel(x + 2,y,COLOR_GREY_2);
+    screen_put_pixel(x,y + 1,COLOR_GREY_2);
+    screen_put_pixel(x,y + -1,COLOR_GREY_2);
     break;
   case DRAW_STAR_CROSS:
-    screen_put_pixel(x,y,0x84);
-    screen_put_pixel(x + -1,y,0x82);
-    screen_put_pixel(x + 1,y,0x82);
-    screen_put_pixel(x,y + 1,0x82);
-    screen_put_pixel(x,y + -1,0x82);
+    screen_put_pixel(x,y,COLOR_GREY_4);
+    screen_put_pixel(x + -1,y,COLOR_GREY_2);
+    screen_put_pixel(x + 1,y,COLOR_GREY_2);
+    screen_put_pixel(x,y + 1,COLOR_GREY_2);
+    screen_put_pixel(x,y + -1,COLOR_GREY_2);
     break;
   case DRAW_STAR_DIAGONAL:
-    screen_put_pixel(x,y,0x84);
-    screen_put_pixel(x + -1,y + -1,0x82);
-    screen_put_pixel(x + 1,y + -1,0x82);
-    screen_put_pixel(x + -1,y + 1,0x82);
-    screen_put_pixel(x + 1,y + 1,0x82);
+    screen_put_pixel(x,y,COLOR_GREY_4);
+    screen_put_pixel(x + -1,y + -1,COLOR_GREY_2);
+    screen_put_pixel(x + 1,y + -1,COLOR_GREY_2);
+    screen_put_pixel(x + -1,y + 1,COLOR_GREY_2);
+    screen_put_pixel(x + 1,y + 1,COLOR_GREY_2);
     break;
   case DRAW_STAR_FLICKERING:
   default:
     if (crt_rand() > 0xfff) {
-      screen_put_pixel(x,y,0x84);
+      screen_put_pixel(x,y,COLOR_GREY_4);
     }
     else {
-      screen_put_pixel(x,y,0x87);
+      screen_put_pixel(x,y,COLOR_GREY_7);
     }
     break;
   }
@@ -467,12 +472,6 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
 /** The torpedo launchers, numbered like their gauges on the tactical screen. */
 enum { ENTERPRISE_FORE_LAUNCHER = 6, ENTERPRISE_AFT_LAUNCHER = 7 };
 
-/** Bits of CombatShip::flags that a torpedo launch reads or sets. */
-enum FiringShipFlag {
-  SHIP_ATTACKED = 1, SHIP_UNDER_FIRE = 2, SHIP_ATTACKING = 4, SHIP_WEAPONS_WORK = 0x400,
-  SHIP_ATTACK_PENDING = 0x8000000, SHIP_TORPEDO_REFUSED = 0x10000000
-};
-
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
 #define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
@@ -498,11 +497,11 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
   launcher = 0;
   player_firing = 0;
   if (ship != 0 && ship->target != 0 && ship->systems != 0) {
-    if (!(!(ship->flags & SHIP_WEAPONS_WORK) ? 1 : 0)) {
+    if (!(!(ship->flags & SHIP_HAS_TORPEDOES) ? 1 : 0)) {
       if (ship->ship_class == SHIP_MOTHER && ship->morph_step != 6) {
-        ship->flags |= SHIP_TORPEDO_REFUSED;
+        ship->flags |= SHIP_MORPHING;
       }
-      else if (ship->target->destroyed == 0 && ship->cloak_level != 0x4000) {
+      else if (ship->target->destroyed == 0 && ship->cloak_level != CLOAK_FULL) {
         power = ship->systems;
         if (g_ai_active == 0) {
           anim_tactical_ai_enable();
@@ -655,8 +654,8 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             }
             ship->systems->report.state = 1;
             ship->target->systems->report.state = 2;
-            if ((ship->flags & SHIP_ATTACK_PENDING) ? 1 : 0) {
-              ship->flags &= ~SHIP_ATTACK_PENDING;
+            if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) {
+              ship->flags &= ~SHIP_FRIENDLY;
             }
             if (!(ship->target->flags & SHIP_ATTACKED) ? 1 : 0) {
               ship->target->flags |= SHIP_UNDER_FIRE;
@@ -774,7 +773,7 @@ void weapons_torpedoes_update(void)
           if (g_ui_mode == 7) {
             object_draw(torpedo->weapon_model);
           }
-          if (torpedo->lock_on != (char)0 && ((torpedo->target_ship->flags & 0x80) == 0 ? 1 : 0)) {
+          if (torpedo->lock_on != (char)0 && ((torpedo->target_ship->flags & SHIP_BLOWN_UP) == 0 ? 1 : 0)) {
             if (torpedo->launch_offset < 900) {
               torpedo->launch_offset += 0xf;
             }
@@ -924,8 +923,8 @@ void weapons_torpedo_gauges_update(int init)
       gauge->draw();
     g_torpedo_gauge_level[0] = unit->power;
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
-    cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
-    screen_mark_dirty(0x10c, 0x164, 0x122, 0x178);
+    cpputils_fill_rect(FORE_TORPEDO_COUNT, 0);
+    screen_mark_dirty(FORE_TORPEDO_COUNT);
     awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
     gauge = &g_space_env->gauges[ENTERPRISE_AFT_LAUNCHER];
     unit = gauge->unit;
@@ -934,8 +933,8 @@ void weapons_torpedo_gauges_update(int init)
       gauge->draw();
     g_torpedo_gauge_level[1] = unit->power;
     crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
-    cpputils_fill_rect(0x10c, 0x19e, 0x122, 0x1b2, 0);
-    screen_mark_dirty(0x10c, 0x19e, 0x122, 0x1b2);
+    cpputils_fill_rect(AFT_TORPEDO_COUNT, 0);
+    screen_mark_dirty(AFT_TORPEDO_COUNT);
     awayteam_draw_panel_text(0x10c, 0x19e, g_torpedo_gauge_text);
   }
 }
@@ -1062,10 +1061,10 @@ void weapons_fire_phasers(CombatShip *ship)
   if (ship->target->destroyed != 0) {
     return;
   }
-  if (texture_ship_is_cloaked(ship->target) || ship->cloak_level == 0x4000) {
+  if (texture_ship_is_cloaked(ship->target) || ship->cloak_level == CLOAK_FULL) {
     return;
   }
-  if ((!(ship->flags & 0x200)) ? 1 : 0) {
+  if ((!(ship->flags & SHIP_HAS_PHASERS)) ? 1 : 0) {
     return;
   }
   if (ship->beams_firing != 0) {
@@ -1168,7 +1167,7 @@ void weapons_fire_phasers(CombatShip *ship)
     audio_cue_schedule(CUE_PHASERS_MISSED,0x91,0);
   }
   if (ship->beams_firing != 0) {
-    if ((!(ship->flags & 4)) ? 1 : 0) {
+    if ((!(ship->flags & SHIP_ATTACKING)) ? 1 : 0) {
       if (by_player != 0) {
         ai_run_battle_script(ship,BATTLE_PLAYER_FIRES);
         ai_run_battle_script(ship->target,BATTLE_PLAYER_FIRES);
@@ -1177,19 +1176,19 @@ void weapons_fire_phasers(CombatShip *ship)
         ai_run_battle_script(ship,BATTLE_ENEMY_FIRES);
         ai_run_battle_script(ship->target,BATTLE_ENEMY_FIRES);
       }
-      ship->flags |= 4;
+      ship->flags |= SHIP_ATTACKING;
     }
     ship->systems->report.state = 1;
     ship->target->systems->report.state = 2;
-    if ((ship->flags & 0x8000000) ? 1 : 0) {
-      ship->flags &= ~0x8000000;
+    if ((ship->flags & SHIP_FRIENDLY) ? 1 : 0) {
+      ship->flags &= ~SHIP_FRIENDLY;
     }
-    if ((!(ship->target->flags & 1)) ? 1 : 0) {
-      ship->target->flags |= 2;
-      ship->target->flags |= 1;
+    if ((!(ship->target->flags & SHIP_ATTACKED)) ? 1 : 0) {
+      ship->target->flags |= SHIP_UNDER_FIRE;
+      ship->target->flags |= SHIP_ATTACKED;
     }
     else {
-      ship->target->flags &= 0xfffffffd;
+      ship->target->flags &= ~SHIP_UNDER_FIRE;
     }
     if (by_player != 0) {
       sound_cue_play(CUE_FIRE,0);
@@ -1231,7 +1230,7 @@ void weapons_beams_update(CombatShip *ship)
   char unused;
 
   unused = 0;
-  if (ship->target == 0 || texture_ship_is_cloaked(ship->target) || ship->cloak_level == 0x4000) {
+  if (ship->target == 0 || texture_ship_is_cloaked(ship->target) || ship->cloak_level == CLOAK_FULL) {
     for (i = 0; i < ship->beam_count; i++) {
       beam = &ship->beams[i];
       if (beam->active != 0) {
@@ -1240,7 +1239,7 @@ void weapons_beams_update(CombatShip *ship)
       }
     }
   }
-  else if ((ship->flags & 0x80 ? 1 : 0) || (ship->target->flags & 0x80 ? 1 : 0)) {
+  else if ((ship->flags & SHIP_BLOWN_UP ? 1 : 0) || (ship->target->flags & SHIP_BLOWN_UP ? 1 : 0)) {
     for (i = 0; i < ship->beam_count; i++) {
       beam = &ship->beams[i];
       if (beam->active != 0) {

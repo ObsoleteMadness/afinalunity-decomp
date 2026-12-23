@@ -113,7 +113,7 @@ bool load_world(int world, char reload)
     if (world == 0) {
         g_vmstate->world = 0;
         load_screen(0, 0);
-        g_vmstate->world = 0x5f;
+        g_vmstate->world = WORLD_ENTERPRISE;
         return 1;
     }
     if (g_vmstate->world != world || g_world_screens == 0 || reload) {
@@ -273,7 +273,7 @@ void load_screen(int screen, char reload)
     ((Object *)0)->queue_op(QUEUE_CLEAR);
     lists_free(g_vmstate->textLog, (ListRelease)mem_free);
     g_vmstate->textLog = 0;
-    if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
+    if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
         while (g_vmstate->lists[L_STUNNED] != 0) {
             object = (Object *)(g_vmstate->lists[L_STUNNED])->data;
             g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
@@ -292,7 +292,7 @@ void load_screen(int screen, char reload)
             resmgr_free(g_vmstate->screenData);
             g_vmstate->screenData = 0;
         }
-        g_vmstate->world = 0x5f;
+        g_vmstate->world = WORLD_ENTERPRISE;
         g_loaded_world = -1;
         g_loaded_screen = -1;
     } else {

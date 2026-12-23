@@ -28,6 +28,7 @@
 #define NOPROTO_transporter_room_loop
 #define NOPROTO_transprm_sprite_obj
 
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -42,6 +43,9 @@
 #include "win_handler.h"
 #include "sprite.h"
 #include "resmgr.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define SELECTED_PREVIEW 0xcf, 0x126, 0x104, 0x159   /**< the picture of the person or item that is selected in the list */
 enum {
   TRANSP_RESULT_BEAM_DOWN  = 0x0b,
   TRANSP_DOOR_OPEN         = 1,    /* speeches_transporter_mode: somebody is near the door */
@@ -499,11 +503,11 @@ int transprm_draw_panels(void)
     return EVENT_PASS_ON;
   }
   screen_save_text_state();
-  cpputils_fill_rect(0xcf, 0x126, 0x104, 0x159, 0x80);
-  screen_mark_dirty(0xcf, 0x126, 0x104, 0x159);
+  cpputils_fill_rect(SELECTED_PREVIEW, COLOR_BLACK);
+  screen_mark_dirty(SELECTED_PREVIEW);
   for (row = 0; row < 5; ++row) {
     cpputils_fill_rect(0x32, g_transporter_row_top[row], 199,
-                       g_transporter_row_bottom[row] - 2, 0x80);
+                       g_transporter_row_bottom[row] - 2, COLOR_BLACK);
     if (row < g_transporter_src_count) {
       if (g_transporter_src_scroll + row == g_transporter_src_sel && g_transp_list_mode == 0x32) {
         list_node = lists_nth(g_transporter_src_list, g_transporter_src_scroll + row);
@@ -518,9 +522,9 @@ int transprm_draw_panels(void)
             g_transporter_preview_sprite = preview_sprite;
           }
         }
-        screen_select_font(3);
+        screen_select_font(FONT_GREY);
       } else {
-        screen_select_font(2);
+        screen_select_font(FONT_BLUE);
       }
       screen_draw_text(0x37, g_transporter_row_top[row] + 5,
                      (const char *)(transprm_equipment_name(g_transporter_src_scroll + row)));
@@ -528,7 +532,7 @@ int transprm_draw_panels(void)
   }
   for (row = 0; row < 5; ++row) {
     cpputils_fill_rect(0x10b, g_transporter_row_top[row], 0x1a0,
-                       g_transporter_row_bottom[row] - 2, 0x80);
+                       g_transporter_row_bottom[row] - 2, COLOR_BLACK);
     if (row < g_transporter_crew_count) {
       if (g_transporter_crew_scroll + row == g_transporter_crew_sel && g_transp_list_mode == 0x10b) {
         list_node = lists_nth(g_transporter_crew_list, g_transporter_crew_scroll + row);
@@ -549,9 +553,9 @@ int transprm_draw_panels(void)
                                crew_record->phaser->max_health);
           }
         }
-        screen_select_font(3);
+        screen_select_font(FONT_GREY);
       } else {
-        screen_select_font(2);
+        screen_select_font(FONT_BLUE);
       }
       screen_draw_text(0x110, g_transporter_row_top[row] + 5,
                      (const char *)(transprm_crew_name(g_transporter_crew_scroll + row)));
@@ -1439,7 +1443,7 @@ int transporter_room_loop(void)
   /* 1. Allocate the full-screen transporter window and open transp.mrg. */
   screen_win = new ("..\\bridge\\transprm.cpp",0x768) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   g_transp_mrg = new ("..\\bridge\\transprm.cpp",0x76a) MrgFile("transp.mrg");
-  blit_set_transparent_color(0xd);
+  blit_set_transparent_color(TRANSPARENT_COLOR);
 
   /* 2. Reset transporter pads, scroll positions, and UI selection state. */
   for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {

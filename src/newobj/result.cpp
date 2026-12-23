@@ -775,7 +775,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         }
         g_vmstate->nextEntrance = result->new_entrance;
         g_vmstate->flag0 = 1;
-        if (g_vmstate->world > 0 && g_vmstate->world < 0x10) {
+        if (g_vmstate->world > 0 && g_vmstate->world < WORLD_COMBAT) {
             sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         }
     }
@@ -985,7 +985,7 @@ int result_trigger(CTX *ctx, TriggerR *result)
         if (result->enable_trigger != -1) {
             if (result->enable_trigger) {
                 trigger->enabled = 1;
-                if (trigger->kind == 1) {
+                if (trigger->kind == TRIGGER_TIMER) {
                     trigger->timer.last = 0;
                 }
             } else {

@@ -13,6 +13,9 @@
 struct MonoScreen { ListNode *windows; ListNode *pools; };
 /** A memory pool of the window system. */
 struct MonoPool { unsigned left; char *next; char *start; };
+/** MonoWindow::kind. */
+enum MonoWindowKind { MONO_FIELDS = 0, MONO_DIALOG = 1, MONO_TEXT = 2 /* what mono_print writes */ };
+
 /** A window on the 80 x 25 text screen of the monochrome debug monitor (0x58 bytes). */
 struct MonoWindow {
   int left;                       /**< +0x00 */
@@ -32,7 +35,7 @@ struct MonoWindow {
   int reserved_38;
   char minimized;                 /**< +0x3c */
   char changed;                   /**< +0x3d a value was edited */
-  signed char kind;               /**< +0x3e 0 fields, 1 dialog, 2 the text of mono_print */
+  signed char kind;               /**< +0x3e MonoWindowKind */
   char title[0x15];               /**< +0x3f */
   ListNode *fields;               /**< +0x54 */
   void release();   /**< DOS 0x2cb56: Frees a window and its fields and takes it off the screen. */

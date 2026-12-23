@@ -25,6 +25,7 @@
 #define NOPROTO_adminmnu_create_windows
 #define NOPROTO_adminmnu_show_answer
 #include <stdio.h>
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -37,6 +38,11 @@
 #include "newwins.h"
 #include "resmgr.h"
 #include "sprite.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define YES_BUTTON 0xbc, 0xa8, 0x11a, 0xb9   /**< the YES button of the question */
+#define MOUSE_ON_YES(mouse) ((mouse)->x > 0xbc && (mouse)->x < 0x11a && (mouse)->y > 0xa8 && (mouse)->y < 0xb9)
+#define MOUSE_ON_NO(mouse) ((mouse)->x > 0x165 && (mouse)->x < 0x1c7 && (mouse)->y > 0xa8 && (mouse)->y < 0xb9)
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -484,12 +490,12 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
   case ADMIN_NEW_GAME:
     sound_play(g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
-      if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
+      if (MOUSE_ON_YES(mouse)) {
         screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
-        screen_mark_dirty(0xbc,0xa8,0x11a,0xb9);
+        screen_mark_dirty(YES_BUTTON);
         return load_savegame(-1);
       }
-      if (mouse->x > 0x165 && mouse->x < 0x1c7 && mouse->y > 0xa8 && mouse->y < 0xb9) {
+      if (MOUSE_ON_NO(mouse)) {
         g_admin_mode = 0;
         adminmnu_show_answer(0x1a,0x165,0xa8,0x1c7,0xb9);
       }
@@ -498,17 +504,17 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
   case ADMIN_QUIT:
     sound_play(g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
-      if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
+      if (MOUSE_ON_YES(mouse)) {
         screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
-        screen_mark_dirty(0xbc,0xa8,0x11a,0xb9);
+        screen_mark_dirty(YES_BUTTON);
         screen_update_frame();
         cpputils_delay(1);
         g_vmstate->world = 0;
         g_vmstate->screen = SCREEN_ENDING;
-        g_vmstate->nextEntrance = 0x20;
-        return SCREEN_WITH_ARG(SCREEN_ENDING, 0x20);
+        g_vmstate->nextEntrance = ENDING_CREDITS_B;
+        return SCREEN_WITH_ARG(SCREEN_ENDING, ENDING_CREDITS_B);
       }
-      if (mouse->x > 0x165 && mouse->x < 0x1c7 && mouse->y > 0xa8 && mouse->y < 0xb9) {
+      if (MOUSE_ON_NO(mouse)) {
         g_admin_mode = 0;
         adminmnu_show_answer(0x1a,0x165,0xa8,0x1c7,0xb9);
       }
@@ -550,7 +556,7 @@ int adminmnu_draw_title(NewwinsWindow *window)
   int width;
 
   screen_save_text_state();
-  screen_select_font(3);
+  screen_select_font(FONT_GREY);
   if (g_admin_title != 0) {
     width = text_pixel_width(g_admin_title,strlen(g_admin_title));
     screen_draw_text((window->rect.right - window->rect.left - width) / 2 + window->rect.left,window->rect.top + 5,g_admin_title);
@@ -580,7 +586,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
       for (slot = 0; slot < 9; ++slot) {
         strcpy(name,g_save_names[slot]);
         if (slot == g_admin_slot && g_admin_mode != (char)1) {
-          screen_select_font(3);
+          screen_select_font(FONT_GREY);
           if (g_admin_mode == (char)2) {
             if (slot == 8) {
               marker = (ImageSize *)g_admin_images->entry(5);
@@ -610,7 +616,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
           }
         }
         screen_draw_text(window->rect.left + 2,window->rect.top + (slot + 1) * 0x15,name);
-        screen_select_font(2);
+        screen_select_font(FONT_BLUE);
       }
       if (load != 0) {
         screen_update_frame();
@@ -793,16 +799,16 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
   key = event_data;
   typed[0] = *(char *)key;
   typed[1] = 0;
-  if ((signed char)typed[0] == 0x1b) {
+  if ((signed char)typed[0] == CHAR_ESC) {
     return 0;
   }
   if (g_admin_mode == (char)3) {
-    if ((signed char)typed[0] == 8) {
+    if ((signed char)typed[0] == CHAR_BACKSPACE) {
       if (*g_save_names[g_admin_slot]) {
         g_save_names[g_admin_slot][strlen(g_save_names[g_admin_slot]) - 1] = 0;
       }
     }
-    else if ((signed char)typed[0] == 0xd) {
+    else if ((signed char)typed[0] == CHAR_ENTER) {
       write_savegame(g_admin_slot);
       return 0;
     }
@@ -865,8 +871,8 @@ int adminmnu_run(int in_game)
   g_admin_sprite->set_layer(-2000);
   g_admin_sprite->flags |= WIN_MODAL | WIN_OPAQUE;
   screen_save_text_state();
-  screen_select_font(2);
-  screen_set_text_colors(0x92,0);
+  screen_select_font(FONT_BLUE);
+  screen_set_text_colors(COLOR_MINT,0);
   adminmnu_create_windows(g_admin_sprite,in_game);
   ADD_HANDLER(g_admin_sprite, item, WIN_POLL, 0, adminmnu_tick);
   ADD_HANDLER(g_admin_sprite, item, WIN_KEY, 0, adminmnu_key);

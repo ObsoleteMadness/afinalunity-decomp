@@ -83,6 +83,7 @@
 #define NOPROTO_awayteam_pump
 #define NOPROTO_awayteam_draw_debug_label
 #define NOPROTO_panel_draw
+#include "colors.h"
 #include "result_status.h"
 #include "fatal.h"
 #include "codes.h"
@@ -101,6 +102,13 @@
 #include "newwins.h"
 #include "panel.h"
 #include "mono.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define PHASER_PANEL 0x19a, 0x191, 0x27f, 0x1a4   /**< the strip for the power of the phaser */
+#define PHASER_SLIDER 2, 2, 0x12, 0x15   /**< its slider, inside the strip */
+#define COMBAT_VIEW 0xfe, 0x1b, 0x27b, 0x165   /**< the picture of the tactical screen */
+#define COMBAT_VIEW_STRIP 0xf5, 0x14, 0xf8, 0xc4   /**< the strip to its left */
+#define TEXT_PANEL 0x3e, 0x186, 0xf0, 0x1dc   /**< the lower left panel of the tactical and engineering screens */
 /** Makes the person of the action bar the selected one. */
 #define SELECT_AWAY_PERSON() \
   g_vmstate->selectedId = g_away_person; \
@@ -399,7 +407,7 @@ void panel_draw(Panel *panel)
         awayteam_draw_frame(panel->items[i].frame);
         break;
       case PANEL_GAUGE:
-        (panel->items[i].gauge)->draw();
+        panel->items[i].gauge->draw();
         break;
       case PANEL_IMAGE:
         awayteam_draw_image_item(panel->items[i].image);
@@ -504,7 +512,7 @@ void panel_button_draw_text(PanelTextButton *button)
     screen_draw_transparent(button->left, button->top, button->image);
   }
   if (button->text != 0) {
-    screen_select_font(2);
+    screen_select_font(FONT_BLUE);
     if (button->selectable != 0) {
       screen_draw_string(button->text_x + 0xf, button->text_y, button->text);
     }
@@ -531,10 +539,10 @@ void panel_slider_reset(PanelToggle *slider)
  *  @note DOS VA 0x317c4, 225 bytes. */
 void awayteam_draw_frame(ShortRect *rect)
 {
-  screen_draw_vline(rect->left, rect->top, rect->bottom, 0x84);
-  screen_draw_vline(rect->right, rect->top, rect->bottom, 0x84);
-  screen_draw_hline(rect->top, rect->left, rect->right, 0x84);
-  screen_draw_hline(rect->bottom, rect->left, rect->right, 0x84);
+  screen_draw_vline(rect->left, rect->top, rect->bottom, COLOR_GREY_4);
+  screen_draw_vline(rect->right, rect->top, rect->bottom, COLOR_GREY_4);
+  screen_draw_hline(rect->top, rect->left, rect->right, COLOR_GREY_4);
+  screen_draw_hline(rect->bottom, rect->left, rect->right, COLOR_GREY_4);
   screen_mark_dirty(rect->left - 1, rect->top - 1, rect->right + 1, rect->bottom + 1);
 }
 
@@ -543,7 +551,7 @@ void awayteam_draw_frame(ShortRect *rect)
 void label_draw(PanelLabel *label)
 {
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   if (label->text != 0) {
     screen_draw_string(label->left + 1, label->top + 2, label->text);
   }
@@ -556,8 +564,8 @@ void label_draw(PanelLabel *label)
 void label_draw_highlighted(PanelLabel *label)
 {
   screen_save_text_state();
-  screen_select_font(0);
-  screen_set_text_colors(0xad, 0);
+  screen_select_font(FONT_SMALL);
+  screen_set_text_colors(COLOR_BLUE_5, 0);
   if (label->text != 0) {
     screen_draw_string(label->left + 1, label->top + 2, label->text);
   }
@@ -583,10 +591,10 @@ void color_box_draw(PanelCheckbox *box)
  *  @note DOS VA 0x3287c, 121 bytes. */
 void combat_clear_view(void)
 {
-  cpputils_fill_rect(0xfe, 0x1b, 0x27b, 0x165, 0);
-  cpputils_fill_rect(0xf5, 0x14, 0xf8, 0xc4, 0);
-  screen_mark_dirty(0xf5, 0x14, 0xf8, 0xc4);
-  screen_mark_dirty(0xfe, 0x1b, 0x27b, 0x165);
+  cpputils_fill_rect(COMBAT_VIEW, 0);
+  cpputils_fill_rect(COMBAT_VIEW_STRIP, 0);
+  screen_mark_dirty(COMBAT_VIEW_STRIP);
+  screen_mark_dirty(COMBAT_VIEW);
 }
 
 /** @brief Draws a text in the panel font and marks 100 by 20 pixels as changed.
@@ -594,7 +602,7 @@ void combat_clear_view(void)
 void awayteam_draw_panel_text(int x, int y, char *text)
 {
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   screen_draw_string(x, y, text);
   screen_restore_text_state();
   screen_mark_dirty(x, y, x + 100, y + 0x14);
@@ -605,9 +613,9 @@ void awayteam_draw_panel_text(int x, int y, char *text)
 void awayteam_show_panel_text(char *text)
 {
   if (text != 0) {
-    cpputils_fill_rect(0x3e, 0x186, 0xf0, 0x1dc, 0);
+    cpputils_fill_rect(TEXT_PANEL, 0);
     awayteam_draw_panel_text(0x3e, 400, text);
-    screen_mark_dirty(0x3e, 0x186, 0xf0, 0x1dc);
+    screen_mark_dirty(TEXT_PANEL);
     screen_update_frame();
   }
 }
@@ -640,10 +648,10 @@ int awayteam_next_person(void)
  *  @note DOS VA 0x38eea, 145 bytes. */
 int awayteam_draw_status_line(NewwinsWindow *window)
 {
-  cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, 0x80);
+  cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, COLOR_BLACK);
   if (g_away_status_text != 0) {
     screen_save_text_state();
-    screen_select_font(2);
+    screen_select_font(FONT_BLUE);
     screen_draw_text(window->rect.left, window->rect.top, g_away_status_text);
     screen_restore_text_state();
   }
@@ -803,8 +811,8 @@ void awayteam_pump(unsigned what)
  *  @note DOS VA 0x3c59c, 61 bytes. */
 void awayteam_draw_debug_label(char *text, int x, int y)
 {
-  screen_set_text_colors(0x14, 0);
-  screen_select_font(1);
+  screen_set_text_colors(ENG_ORANGE, 0);
+  screen_select_font(FONT_TINY);
   screen_draw_text((short)x, (short)y, text);
 }
 
@@ -901,14 +909,14 @@ void Gauge::draw_icons()
   if (this->value < 10) {
     for (i = this->value; i < 10; i++) {
       cpputils_fill_rect(this->left + i * 10, this->top, this->left + 9 + i * 10, this->top + 15, 0);
-      cpputils_fill_rect(this->left + 1 + i * 10, this->top, this->left + 8 + i * 10, this->top + 14, 0x84);
+      cpputils_fill_rect(this->left + 1 + i * 10, this->top, this->left + 8 + i * 10, this->top + 14, COLOR_GREY_4);
     }
   }
   if (this->marker != 0) {
-    screen_draw_vline(this->left + this->marker * 10, this->top, this->top + 0x11, 0xad);
-    screen_draw_vline(this->left - 9 + this->marker * 10, this->top, this->top + 0x11, 0xad);
-    screen_draw_hline(this->top, this->left - 9 + this->marker * 10, this->left + this->marker * 10, 0xad);
-    screen_draw_hline(this->top + 0x11, this->left - 9 + this->marker * 10, this->left + this->marker * 10, 0xad);
+    screen_draw_vline(this->left + this->marker * 10, this->top, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_vline(this->left - 9 + this->marker * 10, this->top, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_hline(this->top, this->left - 9 + this->marker * 10, this->left + this->marker * 10, COLOR_BLUE_5);
+    screen_draw_hline(this->top + 0x11, this->left - 9 + this->marker * 10, this->left + this->marker * 10, COLOR_BLUE_5);
   }
 }
 
@@ -929,14 +937,14 @@ void Gauge::draw_wide()
     screen_draw_transparent(this->left, this->top, this->image);
   }
   for (i = this->marker; i < 10; i++) {
-    cpputils_fill_rect(this->left + 2 + i * 12, this->top + 2, this->left + 10 + i * 12, this->top + 0x14, 0x82);
+    cpputils_fill_rect(this->left + 2 + i * 12, this->top + 2, this->left + 10 + i * 12, this->top + 0x14, COLOR_GREY_2);
   }
   if (this->value != 0) {
     for (i = 0; i < this->value; i++) {
-      screen_draw_vline(this->left + i * 12, this->top + 1, this->top + 0x16, 0xaf);
-      screen_draw_vline(this->left + (i + 1) * 12, this->top + 1, this->top + 0x16, 0xaf);
-      screen_draw_hline(this->top + 1, this->left + i * 12, this->left + (i + 1) * 12, 0xaf);
-      screen_draw_hline(this->top + 0x16, this->left + i * 12, this->left + (i + 1) * 12, 0xaf);
+      screen_draw_vline(this->left + i * 12, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
+      screen_draw_vline(this->left + (i + 1) * 12, this->top + 1, this->top + 0x16, COLOR_BLUE_7);
+      screen_draw_hline(this->top + 1, this->left + i * 12, this->left + (i + 1) * 12, COLOR_BLUE_7);
+      screen_draw_hline(this->top + 0x16, this->left + i * 12, this->left + (i + 1) * 12, COLOR_BLUE_7);
     }
   }
 }
@@ -958,16 +966,16 @@ void Gauge::draw_ten()
     screen_draw_transparent(this->left, this->top, this->image);
   }
   for (i = this->value; i < 10; i++) {
-    cpputils_fill_rect(this->left + 1 + i * 10, this->top + 1, this->left + 9 + i * 10, this->top + 0x11, 0x84);
-    cpputils_fill_rect(this->left + 2 + i * 10, this->top + 2, this->left + 8 + i * 10, this->top + 0x10, 0x87);
-    cpputils_fill_rect(this->left + 3 + i * 10, this->top + 3, this->left + 7 + i * 10, this->top + 0xf, 0x85);
+    cpputils_fill_rect(this->left + 1 + i * 10, this->top + 1, this->left + 9 + i * 10, this->top + 0x11, COLOR_GREY_4);
+    cpputils_fill_rect(this->left + 2 + i * 10, this->top + 2, this->left + 8 + i * 10, this->top + 0x10, COLOR_GREY_7);
+    cpputils_fill_rect(this->left + 3 + i * 10, this->top + 3, this->left + 7 + i * 10, this->top + 0xf, COLOR_GREY_5);
   }
   if (this->marker != this->value && this->marker > 0) {
     i = this->marker - 1;
-    screen_draw_vline(this->left + i * 10, this->top + 1, this->top + 0x11, 0xad);
-    screen_draw_vline(this->left + (i + 1) * 10, this->top + 1, this->top + 0x11, 0xad);
-    screen_draw_hline(this->top + 1, this->left + i * 10, this->left + (i + 1) * 10, 0xad);
-    screen_draw_hline(this->top + 0x12, this->left + i * 10, this->left + (i + 1) * 10, 0xad);
+    screen_draw_vline(this->left + i * 10, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_vline(this->left + (i + 1) * 10, this->top + 1, this->top + 0x11, COLOR_BLUE_5);
+    screen_draw_hline(this->top + 1, this->left + i * 10, this->left + (i + 1) * 10, COLOR_BLUE_5);
+    screen_draw_hline(this->top + 0x12, this->left + i * 10, this->left + (i + 1) * 10, COLOR_BLUE_5);
   }
 }
 
@@ -982,16 +990,16 @@ void Gauge::draw_segments()
   if (this->value != 0) {
     count = this->value / 5;
     for (i = 0; i < count; i++) {
-      cpputils_fill_rect(this->left + i * 6, this->top, this->left + 6 + i * 6, this->top + 0x11, 0xaf);
+      cpputils_fill_rect(this->left + i * 6, this->top, this->left + 6 + i * 6, this->top + 0x11, COLOR_BLUE_7);
     }
   }
   count = this->marker / 5;
   for (i = 0; i < count; i++) {
-    cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, 0xad);
+    cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, COLOR_BLUE_5);
   }
   if (count < 20) {
     for (i = count; i < 20; i++) {
-      cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, 0x84);
+      cpputils_fill_rect(this->left + 1 + i * 6, this->top + 1, this->left + 5 + i * 6, this->top + 0x10, COLOR_GREY_4);
     }
   }
 }
@@ -1028,8 +1036,8 @@ void Gauge::draw()
     screen_mark_dirty(this->left, this->top, this->left + 0x65, this->top + 0x13);
   }
   else {
-    screen_draw_vline(this->left - 4, this->top, this->top + 15, 0xad);
-    screen_draw_vline(this->left - 3, this->top, this->top + 15, 0xad);
+    screen_draw_vline(this->left - 4, this->top, this->top + 15, COLOR_BLUE_5);
+    screen_draw_vline(this->left - 3, this->top, this->top + 15, COLOR_BLUE_5);
     if (this->flags & GAUGE_ICONS) {
       this->draw_icons();
       screen_mark_dirty(this->left, this->top, this->left + 0x6c, this->top + 0x13);
@@ -1040,11 +1048,11 @@ void Gauge::draw()
       rest = this->value % 5;
       if (full < 20) {
         for (i = full + 1; i < 20; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top, this->left + 4 + i * 6, this->top + 15, 0x84);
+          cpputils_fill_rect(this->left + i * 6, this->top, this->left + 4 + i * 6, this->top + 15, COLOR_GREY_4);
         }
         if (rest >= 0) {
           for (i = rest; i < 5; i++) {
-            screen_draw_vline(this->left + full * 6 + i, this->top, this->top + 15, 0x84);
+            screen_draw_vline(this->left + full * 6 + i, this->top, this->top + 15, COLOR_GREY_4);
           }
         }
       }
@@ -1058,38 +1066,38 @@ void Gauge::draw()
         end = (int)length + this->left;
         if (end > this->left) {
           for (i = 0; i < 7; i++) {
-            screen_draw_hline(this->top + i, this->left - 2, end, 0xad);
+            screen_draw_hline(this->top + i, this->left - 2, end, COLOR_BLUE_5);
           }
           if (this->left + 4 <= end) {
-            screen_draw_hline(this->top + 6, this->left - 2, end - 5, 0xa9);
+            screen_draw_hline(this->top + 6, this->left - 2, end - 5, COLOR_BLUE_1);
           }
           if (this->left + 3 < end) {
-            screen_draw_hline(this->top + 6, end - 4, end, 0xad);
+            screen_draw_hline(this->top + 6, end - 4, end, COLOR_BLUE_5);
           }
           if (this->left + 2 < end) {
-            screen_draw_hline(this->top + 7, end - 3, end, 0xad);
+            screen_draw_hline(this->top + 7, end - 3, end, COLOR_BLUE_5);
           }
           if (this->left + 1 < end) {
-            screen_draw_hline(this->top + 8, end - 2, end, 0xad);
+            screen_draw_hline(this->top + 8, end - 2, end, COLOR_BLUE_5);
           }
           if (end > this->left) {
-            screen_draw_hline(this->top + 9, end - 1, end, 0xad);
+            screen_draw_hline(this->top + 9, end - 1, end, COLOR_BLUE_5);
           }
         }
-        screen_draw_vline(end, this->top, this->top + 10, 0xae);
+        screen_draw_vline(end, this->top, this->top + 10, COLOR_BLUE_6);
       }
       if (this->flags & GAUGE_TARGET) if (this->unit != 0) {
         target = this->unit;
-        cpputils_fill_rect(this->left, this->top + 0x13, this->left + 4, this->top + 0x17, 0xd);
+        cpputils_fill_rect(this->left, this->top + 0x13, this->left + 4, this->top + 0x17, ENG_BLUE);
         end = target->stability / 5;
         if (end < 1) {
           end = 1;
         }
         for (i = 1; i <= end; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, 0x23);
+          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, ENG_GREEN);
         }
         for (i = end; i < 20; i++) {
-          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, 0x10);
+          cpputils_fill_rect(this->left + i * 6, this->top + 0x13, this->left + 4 + i * 6, this->top + 0x17, ENG_RED);
         }
         screen_mark_dirty(this->left, this->top + 0x13, this->left + 0x77, this->top + 0x1a);
       }
@@ -1266,7 +1274,7 @@ void awayteam_update_crew(void)
     person = (Object *)entry->data;
     if (person->phaser->health <= person->phaser->stun_health) {
       if (person->phaser->health >= 0) {
-        person->state = 2;
+        person->state = PERSON_STUNNED;
         if ((int)person->phaser->deadline_1c < heal_time) {
           person->phaser->health++;
           person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
@@ -1276,14 +1284,14 @@ void awayteam_update_crew(void)
         }
       }
       else {
-        person->state = 3;
+        person->state = PERSON_DEAD;
       }
     }
     else if (person->phaser->health < person->phaser->max_health) {
-      person->state = 1;
+      person->state = PERSON_HURT;
     }
     else {
-      person->state = 0;
+      person->state = PERSON_WELL;
     }
     entry = entry->next;
   }
@@ -1298,7 +1306,7 @@ void awayteam_update_crew(void)
           if (person->phaser->health > person->phaser->stun_health && person->screen == g_vmstate->screen) {
             entry = entry->next;
             person->move_with_result(1);
-            person->state = 1;
+            person->state = PERSON_HURT;
             continue;
           }
           person->diff_record_phaser();
@@ -2221,12 +2229,12 @@ void awayteam_inventory_add(int id)
   if (id == OBJECT_PHASER) {
     if (!(g_away_phaser_panel == 0 || g_away_phaser_slider != 0)) {
       delete g_away_phaser_panel;
-      g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
+      g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, PHASER_PANEL, 0);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_ENTER, 0, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_PRESS, 0, awayteam_phaser_slide);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_DRAG, 0, awayteam_phaser_slide);
-      g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
+      g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, PHASER_SLIDER, 1);
       g_away_phaser_slider->flags |= WIN_CAPTURE;
       ADD_HANDLER(g_away_phaser_slider, handler, WIN_DRAW, 0, awayteam_draw_phaser_slider);
     }
@@ -2275,7 +2283,7 @@ void awayteam_inventory_remove(int id)
       }
       if (id == OBJECT_PHASER) {
         delete g_away_phaser_panel;
-        g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x70f) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
+        g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x70f) NewwinsWindow(g_away_hud_window, PHASER_PANEL, 0);
         g_away_phaser_slider = 0;
         newwins_run_window_events(g_away_phaser_panel, RUN_PLACE_WINDOWS);
         screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(0x16));
@@ -2438,14 +2446,14 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
       g_away_images->entry(6), g_away_images->entry(7), g_away_images->entry(8), awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
-  g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);
+  g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, PHASER_PANEL, 0);
   for (i = 0; i < g_away_items_used; ++i) {
     if (g_away_items[i].id == OBJECT_PHASER) {
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_ENTER, 0, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_PRESS, 0, awayteam_phaser_slide);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_DRAG, 0, awayteam_phaser_slide);
-      g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x794) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
+      g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x794) NewwinsWindow(g_away_phaser_panel, PHASER_SLIDER, 1);
       g_away_phaser_slider->flags |= WIN_CAPTURE;
       ADD_HANDLER(g_away_phaser_slider, handler, WIN_DRAW, 0, awayteam_draw_phaser_slider);
       break;
@@ -2485,7 +2493,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
     g_away_in_world_tick = 0;
   }
   if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
-    if (g_vmstate->screen == 0xfe) {
+    if (g_vmstate->screen == SCREEN_ENDING) {
       return g_vmstate->nextEntrance << 8 | 0xfe;
     }
     return 0;
@@ -2524,7 +2532,7 @@ void away_ui_build(void)
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen != 0) {
-    g_away_debug_menu = (mono_menu_add("Debug", 0, 0x0));
+    g_away_debug_menu = mono_menu_add("Debug", 0, 0x0);
     g_away_polys_label = mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu);
     g_away_objs_label = mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu);
     g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu);
@@ -3003,7 +3011,7 @@ void awayteam_draw_path(int count, PathPoint *path)
   screen_data = g_vmstate->screenData;
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   for (i = 0; i < count - 1; i++) {
-    screen_draw_line(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y, 0xa0);
+    screen_draw_line(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y, COLOR_RED_0);
   }
   screen_update_frame();
 }
@@ -3055,10 +3063,10 @@ void awayteam_draw_object_boxes(void)
     right = sprite->rect.right;
     top = sprite->rect.top;
     bottom = sprite->rect.bottom;
-    screen_draw_line(left, top, right, top, 0xae);
-    screen_draw_line(left, bottom, right, bottom, 0xae);
-    screen_draw_line(left, top, left, bottom, 0xae);
-    screen_draw_line(right, top, right, bottom, 0xae);
+    screen_draw_line(left, top, right, top, COLOR_BLUE_6);
+    screen_draw_line(left, bottom, right, bottom, COLOR_BLUE_6);
+    screen_draw_line(left, top, left, bottom, COLOR_BLUE_6);
+    screen_draw_line(right, top, right, bottom, COLOR_BLUE_6);
   }
 }
 
@@ -3084,12 +3092,12 @@ void awayteam_draw_object_origins(void)
     top = object->y;
     right = left + 6;
     bottom = top;
-    screen_draw_line(left, top, right, bottom, 0xae);
+    screen_draw_line(left, top, right, bottom, COLOR_BLUE_6);
     top = object->y - 3;
     left = object->x;
     bottom = top + 6;
     right = left;
-    screen_draw_line(left, top, right, bottom, 0xae);
+    screen_draw_line(left, top, right, bottom, COLOR_BLUE_6);
   }
 }
 

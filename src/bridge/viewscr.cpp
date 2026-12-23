@@ -7,6 +7,7 @@
 #define NOPROTO_viewscr_refresh
 #define NOPROTO_viewscr_pick_sprite
 
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -64,7 +65,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
   scan_sprite->show_sprite();
   newwins_talk_set_position(0x21, 0x1bc, 0);
-  cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
+  cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, COLOR_BLACK);
   newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
   saved_bubble = g_bubble_position;
   g_bubble_position.x = 0x140;
@@ -132,7 +133,7 @@ void viewscr_run_transmission(int unused_target)
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
   g_pending_hail.conversation = -1;
   g_pending_hail.type = -1;
-  talk_dispatch_line(0x5f, object_find(g_pending_hail.object_id), 0, cmd_buf, -1, -1, -1);
+  talk_dispatch_line(WORLD_ENTERPRISE, object_find(g_pending_hail.object_id), 0, cmd_buf, -1, -1, -1);
   delete contact_sprite;
 }
 
@@ -151,7 +152,7 @@ void viewscr_hail(int target_id)
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     g_vmstate->world = WORLD_ENTERPRISE;
-    talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
+    talk_dispatch_line(WORLD_ENTERPRISE, contact, 0, contact->talk, contact->voiceGroup,
                 contact->voiceSubgroup, contact->voiceId);
     delete contact_sprite;
   }

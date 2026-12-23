@@ -261,7 +261,7 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
   float threshold;
   float dist;
 
-  if (ship2->destroyed != 0 || ((ship2->flags & 0x80) ? 1 : 0)) {
+  if (ship2->destroyed != 0 || ((ship2->flags & SHIP_BLOWN_UP) ? 1 : 0)) {
     return 0;
   }
   dist = vec_distance(ship1->position, ship2->position);
@@ -330,7 +330,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   if (ship->destroyed != 0) {
     failed = 1;
   }
-  if (ship->flags & 0x100000) {
+  if (ship->flags & SHIP_DISABLED) {
     warpBlocked = 1;
   }
   else {
@@ -396,7 +396,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   resmgr_free(pal);
   cpputils_show_palette();
   cpputils_show_picture("cheap.pic", PICTURE_PALETTE | PICTURE_RESET_PALETTE);
-  screen_mark_dirty(0, 0, 0x27f, 0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
   spr1->set_layer(-2000);
   spr1->show_sprite();
@@ -431,7 +431,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     shipData->units[ENT_STARBOARD_WARP].power = 0;
     cpputils_clear_screen(0);
     cpputils_show_picture("spc00a.pic", PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
-    screen_mark_dirty(0, 0, 0x27f, 0x1df);
+    screen_mark_dirty(WHOLE_SCREEN);
     g_viewscr_trigger_arg = -1;
     g_space_redraw = 1;
     if (g_combat_state->ship_count > 1) {

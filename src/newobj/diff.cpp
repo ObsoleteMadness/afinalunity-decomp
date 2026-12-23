@@ -227,7 +227,7 @@ void *object_diff_alloc(int bytes, const char *)
         pool->data = (byte *)(pool + 1);
         g_diff_allocations = lists_push_front(g_diff_allocations, pool);
     } else {
-        pool = ((DiffPool *)g_diff_allocations->data);
+        pool = (DiffPool *)g_diff_allocations->data;
     }
     offset = pool->used;
     pool->used += bytes;

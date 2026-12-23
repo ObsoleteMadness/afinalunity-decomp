@@ -11,6 +11,7 @@
 #define NOPROTO_tricord_static_init
 #define NOPROTO_univrtns_wrap_text
 
+#include "colors.h"
 #include "screen_point.h"
 #include "codes.h"
 #include "platform.h"
@@ -27,6 +28,10 @@
 #include "draft_compat.h"
 #include "computer.h"
 #include "phaser_beam.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define PAGE_NUMBER 0x32, 0xa5, 0x46, 0xb6
+#define PREVIOUS_NUMBER 0x32, 0x104, 0x46, 0x115
 struct TricordPicture;
 extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 
@@ -326,7 +331,7 @@ int tricord_draw_page(void)
   int row;
   int half_width;
 
-  cpputils_fill_rect(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom,0x80);
+  cpputils_fill_rect(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom,COLOR_BLACK);
   screen_mark_dirty(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom);
   line = g_tricord_page_item;
   if (line == 0) {
@@ -361,13 +366,13 @@ int tricord_draw_page(void)
   {
   char text[12];
   crt_sprintf(text,"%d",g_tricord_page_top + 1);
-  screen_select_font(3);
+  screen_select_font(FONT_GREY);
   half_width = (g_tricord_title_win[0]->rect.right - g_tricord_title_win[0]->rect.left) / 2;
   screen_draw_text(g_tricord_title_win[0]->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_title_win[0]->rect.top + 3,text);
   crt_sprintf(text,"%d",g_tricord_page_prev + 1);
   screen_draw_text(half_width + g_tricord_btn_prev_win->rect.left - (strlen(text) * 8) / 2,g_tricord_btn_prev_win->rect.top + 3,text);
-  screen_mark_dirty(0x32,0xa5,0x46,0xb6);
-  screen_mark_dirty(0x32,0x104,0x46,0x115);
+  screen_mark_dirty(PAGE_NUMBER);
+  screen_mark_dirty(PREVIOUS_NUMBER);
   if (g_tricord_page_top == 0) {
     DISABLE_BUTTON(g_tricord_page_up_button[0]);
   }
@@ -398,7 +403,7 @@ int tricord_draw_page(void)
   else {
     ENABLE_BUTTON(g_tricord_log_next_button);
   }
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   }
   return EVENT_PASS_ON;
 }
@@ -417,8 +422,8 @@ void tricord_create_controls(NewwinsWindow *parent)
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow(parent,0x31,0x12a,0x48,0x169,0);
   ADD_HANDLER(title, handler, WIN_PRESS, 0, tricord_mode_switch);
   ADD_HANDLER(title, handler, WIN_DRAW, 0, tricord_mode_switch);
-  g_tricord_title_win[0] = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,0x32,0xa5,0x46,0xb6,0);
-  g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,0x32,0x104,0x46,0x115,0);
+  g_tricord_title_win[0] = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow(parent,PAGE_NUMBER,0);
+  g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,PREVIOUS_NUMBER,0);
   g_tricord_btn_next_win = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,0xe2,0x149,0xf6,0x15a,0);
   g_tricord_btn_close_win = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,0x14e,0x149,0x162,0x15a,0);
   for (int i = 0; i <= 3; ++i) {
@@ -503,8 +508,8 @@ void tricord_run(int world_id, int entry)
   tricord_create_controls(g_tricord_cursor);
   g_tricord_cursor->flags |= WIN_MODAL | WIN_OPAQUE;
   screen_save_text_state();
-  screen_select_font(2);
-  screen_set_text_colors(0x92,0);
+  screen_select_font(FONT_BLUE);
+  screen_set_text_colors(COLOR_MINT,0);
   TricordEntryList *list = (TricordEntryList *)g_computer_screen->reading_list();
   int group;
   g_tricord_entry_count = 0;

@@ -8,6 +8,7 @@
 #define NOPROTO_scanner_show_target_side
 #define NOPROTO_scanner_queue_ship_texts
 
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -18,6 +19,10 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define MESSAGE_ROWS 0x82, 0x1b8, 0x17f, 0x1da   /**< the messages of the ship */
+#define SYSTEM_READOUT 0x102, 0x1a6, 0x17c, 0x1ae   /**< the system that is aimed at, with its power */
 extern char *g_text_chodak_warship[];  /**< DOS 0x167ef0 */
 extern char *g_text_dorsal_fore[];  /**< DOS 0x167f3c */
 
@@ -146,8 +151,8 @@ void scanner_draw_readout(int view)
     return;
   }
   screen_save_text_state();
-  screen_select_font(0);
-  screen_set_text_colors(0xad,0);
+  screen_select_font(FONT_SMALL);
+  screen_set_text_colors(COLOR_BLUE_5,0);
   if (view == 0) {
     target = g_combat_state->player;
     other = g_combat_state->target;
@@ -167,7 +172,7 @@ void scanner_draw_readout(int view)
     other = g_combat_state->player;
     gauge = g_target_sensor_view;
     if (target == 0 || gauge == 0 || target->systems == 0 || texture_ship_is_cloaked(target) || target->destroyed != 0 ||
-        ((g_combat_state->player->flags & 0x800000) ? 1 : 0)) {
+        ((g_combat_state->player->flags & SHIP_SENSORS_DEAD) ? 1 : 0)) {
       memset(g_scanner_line_cur,0,sizeof(g_scanner_line_cur));
       memcpy(g_scanner_line_prev,g_scanner_line_cur,sizeof(g_scanner_line_cur));
       cpputils_show_palette();
@@ -176,7 +181,7 @@ void scanner_draw_readout(int view)
     units = target->systems->units;
     camera_own_system_gauges(units,system_gauges);
     cell = scanner_grid_cell_class(other,target);
-    cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
+    cpputils_fill_rect(SYSTEM_READOUT,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
         scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
@@ -193,9 +198,9 @@ void scanner_draw_readout(int view)
       screen_draw_string(0xea,0x1a6,text);
       crt_sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
       screen_draw_string(0x140,0x1a6,text);
-      screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
+      screen_mark_dirty(SYSTEM_READOUT);
     }
-    if ((g_combat_state->player->flags & 0x1000000) ? 1 : 0) {
+    if ((g_combat_state->player->flags & SHIP_SENSORS_WEAK) ? 1 : 0) {
       memset(&system_gauges[18],0,14 * sizeof(float));
     }
   }
@@ -207,11 +212,11 @@ void scanner_draw_readout(int view)
     float speed;
 
     crt_sprintf(text,"%d",(int)(range * 27.0f));
-    scanner_draw_text_cell(&rows[5],text,0xa9);
+    scanner_draw_text_cell(&rows[5],text,COLOR_BLUE_1);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[0]));
-    scanner_draw_text_cell(&rows[6],text,0xa9);
+    scanner_draw_text_cell(&rows[6],text,COLOR_BLUE_1);
     screen_draw_string(0x1a5,0x18b,"MK");
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
@@ -223,7 +228,7 @@ void scanner_draw_readout(int view)
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
-    scanner_draw_text_cell(&rows[7],text,0xa9);
+    scanner_draw_text_cell(&rows[7],text,COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",target->speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,g_scanner_speed_prefix);
     screen_draw_string(0x1af,0x1c3,g_scanner_speed_colon);
@@ -314,27 +319,27 @@ void scanner_draw_shields(void)
     awayteam_draw_animated_image(&g_space_env->animations[5]);
     awayteam_draw_animated_image(&g_space_env->animations[6]);
     awayteam_draw_animated_image(&g_space_env->animations[7]);
-    panel_button_draw((g_space_env->panels[*&g_space_page].items[16].button));
-    panel_button_draw((g_space_env->panels[*&g_space_page].items[17].button));
-    panel_button_draw((g_space_env->panels[*&g_space_page].items[18].button));
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[16].button);
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[17].button);
+    panel_button_draw(g_space_env->panels[*&g_space_page].items[18].button);
   }
   if (own != 0) {
     rows = g_scanner_row_table;
     screen_save_text_state();
-    screen_select_font(0);
-    screen_set_text_colors(0xad,0);
+    screen_select_font(FONT_SMALL);
+    screen_set_text_colors(COLOR_BLUE_5,0);
     if (g_combat_state->target != 0 && g_combat_state->target->destroyed == 0) {
       facing = scanner_show_target_side();
-      scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],0xa9);
+      scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],COLOR_BLUE_1);
       units = g_player_systems->units;
       crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / g_scanner_dorsal_divisor);
-      scanner_draw_text_cell(&rows[1],text,0xa9);
+      scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(0x23e,0x140,"MW");
     }
-    scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),0xa9);
-    scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),0xa9);
+    scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",own->speed / g_scanner_dorsal_unit_divisor);
-    scanner_draw_text_cell(&rows[4],text,0xa9);
+    scanner_draw_text_cell(&rows[4],text,COLOR_BLUE_1);
     screen_draw_string(0x233,0x161,g_scanner_dorsal_label);
     screen_restore_text_state();
   }
@@ -415,8 +420,8 @@ void scanner_draw_messages(int ship_index)
     if (before_previous < 0) {
       before_previous += 0xf;
     }
-    screen_mark_dirty(0x82,0x1b8,0x17f,0x1da);
-    cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
+    screen_mark_dirty(MESSAGE_ROWS);
+    cpputils_fill_rect(MESSAGE_ROWS,0);
     if (queue->text[queue->first][0] != (char)0) {
       screen_draw_string(0x82,0x1d0,queue->text[queue->first]);
     }

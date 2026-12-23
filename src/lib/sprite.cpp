@@ -14,6 +14,7 @@
 #define NOPROTO_cpputils_set_palette
 
 #include "fatal.h"
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -367,7 +368,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
   if (height <= 0) {
     height = 1;
   }
-  cpputils_fill_rect(this->saved->left,this->saved->top,this->saved->left + width,this->saved->top + height,0xd);
+  cpputils_fill_rect(this->saved->left,this->saved->top,this->saved->left + width,this->saved->top + height,TRANSPARENT_COLOR);
   if ((this->state & SPRITE_FIXED_IMAGE) == 0) {
     if (this->state & SPRITE_IS_SCALED) {
       size = this->image_width * this->image_height + 4;

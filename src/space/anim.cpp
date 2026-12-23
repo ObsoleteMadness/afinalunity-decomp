@@ -38,6 +38,9 @@
 #include "engineering_env.h"
 #include "cues.h"
 
+/* Rectangles of the screen: left, top, right, bottom. */
+#define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
+
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
 
@@ -180,7 +183,7 @@ void anim_face_strongest_shield(CombatShip *ship)
   target = ship->target;
   rot_cmd = ship->steering.axis;
   if (target != 0 && target->destroyed == 0 &&
-      (((target->flags & 0x80) != 0) ? 1 : 0) == 0) {
+      (((target->flags & SHIP_BLOWN_UP) != 0) ? 1 : 0) == 0) {
     shield_diff = ship->systems->strongest_shield();
     shield_diff ^= texture_ship_side_of_point(ship, target->position);
     if ((shield_diff & 1) != 0) {
@@ -256,7 +259,7 @@ void anim_sudden_impact(CombatShip *ship)
     weapons_fire_torpedo(ship, 1, 0);
   } else {
     ship->desired_speed = 0.0f;
-    if (((ship->target->flags & 0x8000000) == 0) != 0) {
+    if (((ship->target->flags & SHIP_FRIENDLY) == 0) != 0) {
       weapons_fire_torpedo(ship, 1, 0);
       weapons_fire_phasers(ship);
     }
@@ -292,8 +295,8 @@ void anim_select_target(CombatShip *ship)
           else {
             fallback = g_combat_state->player;
           }
-          if (((other->flags & 0x8000000) ? 1 : 0) == 0) {
-            if ((((ship->flags & 4) == 0) ? 1 : 0) == 0) {
+          if (((other->flags & SHIP_FRIENDLY) ? 1 : 0) == 0) {
+            if ((((ship->flags & SHIP_ATTACKING) == 0) ? 1 : 0) == 0) {
               if (vec_distance(ship->position, other->position) <= 18000.0f) {
                 if (!texture_ship_is_cloaked(other)) {
                   if (ship->target == 0 || other->strength - ship->target->strength > 0x28) {
@@ -328,10 +331,10 @@ void anim_tactical_ai_enable(void)
         }
       }
     }
-    if ((g_space_flags & 4) != 0) {
+    if ((g_space_flags & TACTICAL_LOADED) != 0) {
       space_panels_hide();
     }
-    if ((g_space_flags & 1) != 0) {
+    if ((g_space_flags & ENGINEERING_LOADED) != 0) {
       mech_panels_hide();
     }
     if (g_ai_active != 0) {
@@ -346,10 +349,10 @@ void anim_tactical_ai_enable(void)
 void anim_tactical_ai_disable(void)
 {
   if (!g_space_resume_requested) {
-    if ((g_space_flags & 4) != 0) {
+    if ((g_space_flags & TACTICAL_LOADED) != 0) {
       space_panels_show();
     }
-    if ((g_space_flags & 1) != 0) {
+    if ((g_space_flags & ENGINEERING_LOADED) != 0) {
       mech_panels_show();
     }
     if (g_ai_active != 0) {
@@ -676,10 +679,10 @@ void anim_set_shields(char raise)
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
-    if (((g_combat_state->player->flags & 0x4000000) == 0) != 0) {
+    if (((g_combat_state->player->flags & SHIP_SHIELDS_DELEGATED) == 0) != 0) {
       if (g_engineering_env->delegate_on) {
         first_raise = 1;
-        g_combat_state->player->flags |= 0x4000000;
+        g_combat_state->player->flags |= SHIP_SHIELDS_DELEGATED;
       }
     }
     for (idx = 0; idx < (int)ship_eng->unit_count; idx++) {
@@ -737,8 +740,8 @@ void anim_set_weapons(char arm)
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
-    if (((flags & 0x800000) != 0) != 0 ||
-        ((flags & 0x1000000) != 0) != 0 ||
+    if (((flags & SHIP_SENSORS_DEAD) != 0) != 0 ||
+        ((flags & SHIP_SENSORS_WEAK) != 0) != 0 ||
         g_combat_state->ship_count <= 1) {
       sound_cue_play(CUE_SOUND_BREACH, 0);
       g_weapons_armed = 0;
@@ -996,13 +999,13 @@ void anim_toggle_full_view(int unused_arg)
     g_view_width = 0x140;
     g_view_height = 0xdc;
     g_viewport_pixel_offset = 0x3abf;
-    cpputils_fill_rect(0, 0, 0x27f, 0x1df, 0);
+    cpputils_fill_rect(WHOLE_SCREEN, 0);
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
     viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
     fx_load_space_background("spc00a.pic");
-    cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
-    screen_mark_dirty(0x7d, 0x12e, 0x1dd, 0x1da);
+    cpputils_fill_rect(MIDDLE_PANEL, 0);
+    screen_mark_dirty(MIDDLE_PANEL);
     for (idx = 0; (unsigned)idx < 6; idx++) {
       ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 1;
       ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 1;
@@ -1011,7 +1014,7 @@ void anim_toggle_full_view(int unused_arg)
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
     panel_draw(&g_space_env->panels[g_space_page]);
-    screen_mark_dirty(0, 0, 0x27f, 0x1df);
+    screen_mark_dirty(WHOLE_SCREEN);
   }
   g_space_redraw = 1;
 }
@@ -1025,7 +1028,7 @@ void anim_hail_target(void)
   hailed = 0;
   if (g_combat_state->target == 0 ||
       g_combat_state->target->destroyed != 0 ||
-      ((g_combat_state->target->flags & 0x80) != 0) != 0) {
+      ((g_combat_state->target->flags & SHIP_BLOWN_UP) != 0) != 0) {
     sound_cue_play(CUE_NO_RESPONSE, 0);
   } else {
     if (g_pending_hail.type != -1) {

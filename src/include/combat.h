@@ -204,6 +204,36 @@ struct ShipBillboard {
     Object3D *object;              /**< +0xb0 */
 };
 
+/** Bits of CombatShip::flags.  geoload_classify_combat_model gives a ship the SHIP_HAS_* and SHIP_FRIENDLY bits by its class; the rest
+ *  is state. */
+enum ShipFlag {
+    SHIP_ATTACKED = 1,             /**< somebody has fired on it (the tactics test "when fired upon") */
+    SHIP_UNDER_FIRE = 2,
+    SHIP_ATTACKING = 4,            /**< it has fired */
+    SHIP_FLAG_8 = 8,               /**< set when an explosion or a shield bubble starts, never tested */
+    SHIP_FLAG_10 = 0x10,           /**< set when an explosion starts, never tested */
+    SHIP_BLOWN_UP = 0x80,          /**< its destruction has started */
+    SHIP_HAS_PHASERS = 0x200, SHIP_HAS_TORPEDOES = 0x400,
+    SHIP_HAS_DAMAGE_PICTURES = 0x800,
+    SHIP_HAS_DEBRIS_MODELS = 0x1000, /**< debris of its own, not the generic one */
+    SHIP_HAS_CLOAK = 0x2000,
+    SHIP_HAS_TACTICS = 0x4000,     /**< its tactics are in <class>.bin unless named */
+    SHIP_HAS_FAR_MODEL = 0x8000,   /**< a simpler model (.3dr, .mtr) for the distance */
+    SHIP_BLAST_HURTS = 0x80000,    /**< its explosion damages its target (self-destruct) */
+    SHIP_DISABLED = 0x100000,      /**< no reactor power or no engines left */
+    SHIP_NO_SHIELDS = 0x200000,
+    SHIP_NO_WEAPONS = 0x400000,    /**< status_report: no weapons; enemy_condition stores its "engines" percentage here */
+    SHIP_SENSORS_DEAD = 0x800000,  /**< the player's: no sensor power at all */
+    SHIP_SENSORS_WEAK = 0x1000000, /**< the player's: sensor power below 40% */
+    SHIP_CLOAKED = 0x2000000,
+    SHIP_SHIELDS_DELEGATED = 0x4000000, /**< the player's: shields were raised once with engineering delegated */
+    SHIP_FRIENDLY = 0x8000000,     /**< not hostile until it fires */
+    SHIP_MORPHING = 0x10000000     /**< the mother ship opens or closes its hull; it cannot launch torpedoes until open */
+};
+
+/** CombatShip::cloak_level of a ship that is wholly cloaked. */
+#define CLOAK_FULL 0x4000
+
 /** Two of the ship flags that ai.cpp sets as bit fields. */
 struct ShipFlagBits {
     unsigned int low : 21;

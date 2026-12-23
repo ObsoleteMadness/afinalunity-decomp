@@ -25,6 +25,11 @@ struct Model;
 struct Object3D;
 /** What geoload_classify_combat_model returns for a model that is not a ship (else a ShipClass)... */
 enum { MODEL_UNKNOWN = -1, MODEL_MARKER = -2 };
+/** What the ships of the different classes have, as geoload_classify_combat_model sets it. */
+#define FULL_ENTERPRISE (SHIP_HAS_PHASERS | SHIP_HAS_TORPEDOES | SHIP_HAS_DAMAGE_PICTURES | SHIP_HAS_DEBRIS_MODELS | SHIP_HAS_TACTICS | SHIP_HAS_FAR_MODEL)
+#define FULL_WARSHIP (FULL_ENTERPRISE | SHIP_HAS_CLOAK)
+#define FULL_MOTHER (FULL_WARSHIP & ~SHIP_HAS_FAR_MODEL)
+#define FULL_PROBE (SHIP_HAS_PHASERS | SHIP_HAS_TORPEDOES | SHIP_HAS_FAR_MODEL)
 /** ...and the flags it gives the markers. */
 enum { MARKER_EXIT = 0x10000, MARKER_WARP = 0x20000, MARKER_ENTER = 0x40000 };
 
@@ -224,7 +229,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
       near_material_name[0] = alternate_ship_prefix;
     }
   }
-  if (tactics_filename == 0 && (load_flags & 0x4000 ? 1 : 0)) {
+  if (tactics_filename == 0 && (load_flags & SHIP_HAS_TACTICS ? 1 : 0)) {
     char default_tactics[16];
 
     strcpy(default_tactics,ship_asset_names[ship_type]);
@@ -246,7 +251,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   models[0].range = ship_model_ranges[ship_type].near_range;
   models[0].render_flags = g_combat_model_render_flags;
   models[0].geometry = mesh;
-  if (load_flags & 0x8000 ? 1 : 0) {
+  if (load_flags & SHIP_HAS_FAR_MODEL ? 1 : 0) {
     mesh = (int *)(model_load(far_mesh_name));
   }
   else {
@@ -276,7 +281,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->model->lods = (ObjectRec *)models;
   material_load(entity->model->lods->model,near_material_name);
   if (model_count >= 2) {
-    if (load_flags & 0x8000 ? 1 : 0) {
+    if (load_flags & SHIP_HAS_FAR_MODEL ? 1 : 0) {
       material_load(entity->model->lods[1].model,far_material_name);
     }
     else {
@@ -286,7 +291,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (model_count == 3) {
     material_load(entity->model->lods[2].model,far_material_name);
   }
-  if (load_flags & 0x800 ? 1 : 0) {
+  if (load_flags & SHIP_HAS_DAMAGE_PICTURES ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
     entity->material_count = ((MaterialLib *)material_table)->count;
     entity->damage_effects = fx_load_damage_textures(damage_name);
@@ -352,14 +357,14 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if ((g_ship_type_effects[ship_type].own & OWN_TORPEDO_PICTURES) != 0) {
     effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
-  if (load_flags & 0x400 ? 1 : 0) {
+  if (load_flags & SHIP_HAS_TORPEDOES ? 1 : 0) {
     weapons_load_torpedo(entity,effect_name);
   }
   strcpy(effect_name,g_text_phaser_spr);
   if ((g_ship_type_effects[ship_type].own & OWN_PHASER_PICTURES) != 0) {
     effect_name[0] = g_ship_type_effects[ship_type].letter;
   }
-  if (load_flags & 0x200 ? 1 : 0) {
+  if (load_flags & SHIP_HAS_PHASERS ? 1 : 0) {
     weapons_load_phasers(entity,effect_name);
   }
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
@@ -367,7 +372,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   crt_strncpy((char *)entity->systems,ship_asset_names[ship_type],0x19);
   entity->flags = load_flags;
-  if (entity->flags & 0x08000000 ? 1 : 0) {
+  if (entity->flags & SHIP_FRIENDLY ? 1 : 0) {
     mono_print("Looks friendly. (%s)\n",entity);
   }
   if (ship_type == SHIP_ENTERPRISE) {
@@ -435,7 +440,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       if (g_combat_state->ship_count > 1) {
         for (i = 0; i < g_combat_state->ship_count; i++) {
-          if ((!(g_combat_state->ships[i]->flags & 0x8000000) ? 1 : 0) && g_combat_state->ships[i]->ship_class != SHIP_ENTERPRISE) {
+          if ((!(g_combat_state->ships[i]->flags & SHIP_FRIENDLY) ? 1 : 0) && g_combat_state->ships[i]->ship_class != SHIP_ENTERPRISE) {
             enemies_left = 1;
             break;
           }
@@ -497,10 +502,10 @@ void geoload_remove_ship(CombatShip *ship)
       if (ship->torpedo_sound != 0) {
         sound_free_sample(ship->torpedo_sound);
       }
-      if ((ship->flags & 0x400) ? 1 : 0) {
+      if ((ship->flags & SHIP_HAS_TORPEDOES) ? 1 : 0) {
         weapons_free_torpedo_model(ship,shared);
       }
-      if ((ship->flags & 0x200) ? 1 : 0) {
+      if ((ship->flags & SHIP_HAS_PHASERS) ? 1 : 0) {
         weapons_free_phasers(ship,shared);
       }
       tactics_detach(ship);
@@ -611,7 +616,7 @@ void geoload_update_ship(CombatShip *ship)
     }
     else {
       if (ship->ship_class == SHIP_MOTHER) {
-        if ((ship->flags & 0x10000000) != 0) {
+        if ((ship->flags & SHIP_MORPHING) != 0) {
           is_cloak9 = 1;
         } else {
           is_cloak9 = 0;
@@ -626,7 +631,7 @@ void geoload_update_ship(CombatShip *ship)
     if (ship->cloak_step != 0) {
       fx_update_cloak(ship);
     }
-    if ((ship->cloak_level != 0x4000) && (g_ui_mode == 7)) {
+    if ((ship->cloak_level != CLOAK_FULL) && (g_ui_mode == 7)) {
       fx_apply_damage_textures(ship);
       object_draw(ship->model);
       fx_restore_textures(ship);
@@ -657,7 +662,7 @@ void geoload_update_ship(CombatShip *ship)
       }
     }
     else {
-      if (ship->cloak_level == 0x4000) {
+      if (ship->cloak_level == CLOAK_FULL) {
         fx_cloak_expire(ship);
       }
     }
@@ -988,7 +993,7 @@ void geoload_load_combat_screen(int room_id)
                 mono_print("Screen %d contains multiple enterprise aliases.\n",room_id);
               }
               else {
-                ship_flags = 0xde00;
+                ship_flags = FULL_ENTERPRISE;
                 g_combat_state->player = geoload_create_combat_ship(2,ship_flags,tactics,0);
                 g_combat_state->player->slot = 0;
                 g_combat_state->ships[0] =
@@ -1258,43 +1263,43 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
     resource_name[10] = '\0';
   }
   if (crt_access(resource_name,"chodak") == 0) {
-    *((char *)object_flags + 1) |= 0xfe;
+    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_CHODAK;
   }
   if (crt_access(resource_name,"romulan") == 0) {
-    *((char *)object_flags + 1) |= 0xfe;
+    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_ROMULAN;
   }
   if (crt_access(resource_name,"enterprise") == 0) {
-    *((char *)object_flags + 1) |= 0xde;
+    *((char *)object_flags + 1) |= FULL_ENTERPRISE >> 8;
     return SHIP_ENTERPRISE;
   }
   if (crt_access(resource_name,"klingon") == 0) {
-    *object_flags = *object_flags | 0x800fe00;
+    *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_WARSHIP);
     return SHIP_KLINGON;
   }
   if (crt_access(resource_name,"mother") == 0) {
-    *object_flags = *object_flags | 0x8007e00;
+    *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_MOTHER);
     return SHIP_MOTHER;
   }
   if (crt_access(resource_name,"probe") == 0) {
-    *((char *)object_flags + 1) |= 0x86;
+    *((char *)object_flags + 1) |= FULL_PROBE >> 8;
     return SHIP_PROBE;
   }
   if (crt_access(resource_name,"ferengi") == 0) {
-    *object_flags = *object_flags | 0x800de00;
+    *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_ENTERPRISE);
     return SHIP_FERENGI;
   }
   if (crt_access(resource_name,"starbase") == 0) {
-    *object_flags = *object_flags | 0x8008000;
+    *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_STARBASE;
   }
   if (crt_access(resource_name,"garidian") == 0) {
-    *((char *)object_flags + 1) |= 0xfe;
+    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_GARIDIAN;
   }
   if (crt_access(resource_name,"shuttle") == 0) {
-    *object_flags = *object_flags | 0x8008000;
+    *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_SHUTTLE;
   }
   if (crt_access(resource_name,"exit") == 0) {

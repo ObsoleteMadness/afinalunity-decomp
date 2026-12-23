@@ -7,12 +7,22 @@
  *  Logic identical on DOS and Mac; no platform code. */
 
 #include "fatal.h"
+#include "colors.h"
+#include "codes.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
 #include "trace.h"
 #include "resmgr.h"
 #include "mouse_state.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define QUESTION_BOX 0x6e, 0x38, 0x212, 0x158   /**< the box with the question */
+#define YES_BUTTON 0x6a, 0x123, 0x133, 0x14b
+#define NO_BUTTON 0x178, 0x123, 0x1ee, 0x14b
+#define MOUSE_OUTSIDE_BOX(mouse) ((mouse).x < 0x6e || 0x212 < (mouse).x || (mouse).y < 0x38 || 0x158 < (mouse).y)
+#define MOUSE_ON_YES(mouse) ((mouse).x >= 0x6a && (mouse).x <= 0x133 && (mouse).y >= 0x123 && (mouse).y <= 0x14b)
+#define MOUSE_ON_NO(mouse) ((mouse).x >= 0x178 && (mouse).x <= 0x1ee && (mouse).y >= 0x123 && (mouse).y <= 0x14b)
 class SCRIPT;
 
 extern "C" {
@@ -76,11 +86,11 @@ bool exit_esc_menu(void)
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
   screen_draw_image_clipped(0x140, 200, g_exit_art[0]);
-  screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
+  screen_mark_dirty(QUESTION_BOX);
   screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
-  screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
+  screen_mark_dirty(YES_BUTTON);
   screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
-  screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+  screen_mark_dirty(NO_BUTTON);
   screen_update_frame();
   do {
     key = key_read_struct();
@@ -89,27 +99,27 @@ bool exit_esc_menu(void)
   do {
     mouse_poll(&mouse);
     key = key_read_struct();
-    if (key->shift == 0x1b) {
+    if (key->shift == CHAR_ESC) {
       escape = 1;
     }
     if (mouse.active != '\0') {
-      if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
+      if (MOUSE_OUTSIDE_BOX(mouse)) {
         screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
-        screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+        screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 0;
       }
-      if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
+      if (MOUSE_ON_YES(mouse)) {
         screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
-        screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
+        screen_mark_dirty(YES_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 1;
       }
-      if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
+      if (MOUSE_ON_NO(mouse)) {
         screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
-        screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+        screen_mark_dirty(NO_BUTTON);
         screen_update_frame();
         escape = 1;
         yes = 0;
@@ -121,11 +131,11 @@ bool exit_esc_menu(void)
     audio_update();
   } while (escape == 0);
   screen_draw_image(0x6e, 0x38, saved);
-  screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
+  screen_mark_dirty(QUESTION_BOX);
   mem_free(saved, "..\\space\\exit.cpp", 0xc9);
   delete (MrgFile *)g_exit_mrg;
   g_exit_mrg = 0;
-  blit_set_transparent_color(0xd);
+  blit_set_transparent_color(TRANSPARENT_COLOR);
   if (yes != 0) {
     g_mono_modal_flag = 1;
     sttng_fatal_error(0, "Program terminated.\n", config_error_exit_code());

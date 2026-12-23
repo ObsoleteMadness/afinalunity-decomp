@@ -1105,7 +1105,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             break;
         }
         if (talker) {
-            if (g_vmstate->world < 0x10 && action != 6
+            if (g_vmstate->world < WORLD_COMBAT && action != 6
                 && !result_within_distance(0xb4, object->x, object->y, talker->x, talker->y)) {
                 ctx.action = 6;
                 object_queue_delayed(&ctx, 0);
@@ -1247,7 +1247,7 @@ void Object::queue_op(int op)
         }
         if (this->sprite && this->spriteKind == 1) {
             this->sprite->free_path();
-            if (this->id < CREW_ID_LIMIT && this->state != 3 && this->state != 2) {
+            if (this->id < CREW_ID_LIMIT && this->state != PERSON_DEAD && this->state != PERSON_STUNNED) {
                 this->sprite->set_animation(0x4e);
             }
         }
@@ -1593,9 +1593,9 @@ void Object::phaser_hit(int effect, int damage)
     if (this->phaser->health <= 0) {
         if (this->phaser->health < 0) {
             this->phaser->health = -1;
-            this->state = 3;
+            this->state = PERSON_DEAD;
         } else {
-            this->state = 2;
+            this->state = PERSON_STUNNED;
         }
         if (this->phaser->entries[2]) {
             result_run_entries(&ctx, this->phaser->entries[2]);
@@ -1610,14 +1610,14 @@ void Object::phaser_hit(int effect, int damage)
         if (this->phaser->entries[0]) {
             result_run_entries(&ctx, this->phaser->entries[0]);
         }
-        this->state = 2;
+        this->state = PERSON_STUNNED;
         this->phaser->stunned = 1;
         this->phaser->deadline_20 = this->phaser->deadline_1c = g_game_clock;
         if (this->id < CREW_ID_LIMIT) {
             object_crew_hit_effect(this->sprite, this->id, effect);
         }
     } else {
-        this->state = 1;
+        this->state = PERSON_HURT;
     }
     this->phaser->dirty |= 4;
     this->diff_record_phaser();

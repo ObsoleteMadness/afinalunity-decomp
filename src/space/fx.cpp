@@ -466,8 +466,8 @@ void fx_explosion_start(CombatShip *ship)
 
   snd_name = "1_EXPLO.MAC";
   if ((signed char)ship->exploding == (signed char)'\0') {
-    ship->flags |= 8;
-    ship->flags |= 0x10;
+    ship->flags |= SHIP_FLAG_8;
+    ship->flags |= SHIP_FLAG_10;
     ship->explosion->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)], (size_t)"e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
@@ -688,7 +688,7 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
   Damage *dmg_tex;
 
   mat = 0;
-  if (((ship->flags & 0x800) == 0) ? 1 : 0) {
+  if (((ship->flags & SHIP_HAS_DAMAGE_PICTURES) == 0) ? 1 : 0) {
     return;
   }
   dmg_tex = ship->damage_effects;
@@ -745,7 +745,7 @@ void fx_ship_destroyed(CombatShip *ship)
   delayed_for_cutscene = 0;
   model_scale = 0.0;
   material = 0;
-  if (ship != 0 && !(ship->flags & 0x80 ? 1 : 0) && ship->destroyed == 0) {
+  if (ship != 0 && !(ship->flags & SHIP_BLOWN_UP ? 1 : 0) && ship->destroyed == 0) {
     camera_cut_to(ship,CAMERA_OVER_SHOULDER);
     if (ship->cloak_level != 0) {
       material = ship->model->lods->model->materials;
@@ -758,7 +758,7 @@ void fx_ship_destroyed(CombatShip *ship)
       ship->cloak_level = 0;
     }
     if (ship->ship_class == SHIP_ENTERPRISE) {
-      if (ship->target != 0 && ((ship->flags & 0x80) == 0 ? 1 : 0)) {
+      if (ship->target != 0 && ((ship->flags & SHIP_BLOWN_UP) == 0 ? 1 : 0)) {
         ai_run_battle_script(ship->target,BATTLE_PLAYER_AHEAD);
       }
       for (piece = 0; piece < g_combat_state->ship_count; piece++) {
@@ -804,7 +804,7 @@ void fx_ship_destroyed(CombatShip *ship)
           }
           ai_handle_pending_screen();
           if (((g_combat_state->player->object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) &&
-            ((g_combat_state->player->flags & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
+            ((g_combat_state->player->flags & SHIP_BLOWN_UP) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,CAMERA_OVER_SHOULDER);
             ship->explode_tick = g_game_clock + SECONDS(10);
             return;
@@ -817,7 +817,7 @@ void fx_ship_destroyed(CombatShip *ship)
         }
       }
     }
-    if (ship->flags & 0x1000 ? 1 : 0) {
+    if (ship->flags & SHIP_HAS_DEBRIS_MODELS ? 1 : 0) {
       strcpy(debris_prefix,ship_debris_prefixes[ship->ship_class]);
     }
     else {
@@ -905,8 +905,8 @@ void fx_ship_destroyed(CombatShip *ship)
     audio_cue_schedule(CUE_SOUND_EXPLOSION_1,0x369,0);
     audio_cue_schedule(CUE_SOUND_EXPLOSION_2,0x48c,1);
     audio_cue_schedule(CUE_SOUND_EXPLOSION_3,0x5af,0);
-    ship->flags |= 0x80;
-    if (ship->flags & 0x80000 ? 1 : 0) {
+    ship->flags |= SHIP_BLOWN_UP;
+    if (ship->flags & SHIP_BLAST_HURTS ? 1 : 0) {
       if (ship->target != 0) {
         SHIPUNIT *target_systems;
         int shield_index;
@@ -1092,8 +1092,8 @@ update_effect:
  *  @note [asm] DOS VA 0x7c554, 91 bytes. */
 void fx_cloak_begin(CombatShip *ship)
 {
-  if (ship->cloak_level != 0x4000) {
-    if (((ship->flags & 0x2000) != 0) ? 1 : 0) {
+  if (ship->cloak_level != CLOAK_FULL) {
+    if (((ship->flags & SHIP_HAS_CLOAK) != 0) ? 1 : 0) {
       ship->cloak_step = 0x444;
       sound_cue_play(CUE_SHIP_CLOAKING, 0);
     }
@@ -1105,7 +1105,7 @@ void fx_cloak_begin(CombatShip *ship)
 void fx_decloak_begin(CombatShip *ship)
 {
   if (ship->cloak_level != 0) {
-    if (((ship->flags & 0x2000) != 0) ? 1 : 0) {
+    if (((ship->flags & SHIP_HAS_CLOAK) != 0) ? 1 : 0) {
       ship->cloak_step = 0xfffffbbc;
       sound_cue_play(CUE_SHIP_DECLOAKING, 0);
     }
@@ -1124,9 +1124,9 @@ void fx_update_cloak(CombatShip *ship)
   part = 0;
   
   ship->cloak_level += ship->cloak_step;
-  if (ship->cloak_level >= 0x4000) {
+  if (ship->cloak_level >= CLOAK_FULL) {
     ship->cloak_step = 0;
-    ship->cloak_level = 0x4000;
+    ship->cloak_level = CLOAK_FULL;
     ship->countdown_tick = g_game_clock + SECONDS(20);
   }
   if (ship->cloak_level <= 0) {
@@ -1205,7 +1205,7 @@ void fx_update_self_destruct(void)
     crt_sprintf((char *)digits, "0%02.05f", secs);
   }
   if (g_game_clock > g_countdown_deadline) {
-    g_combat_state->player->flags |= 0x80000;
+    g_combat_state->player->flags |= SHIP_BLAST_HURTS;
     fx_ship_destroyed(g_combat_state->player);
     g_countdown_deadline = 0;
     crt_sprintf((char *)digits, "%08d", 0);
@@ -1248,7 +1248,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
       ship->morph_tick = (g_game_clock + 0x91) >> 1;
       if (reverse == 0) {
         if (ship->morph_step == 6) {
-          ship->flags &= ~0x10000000;
+          ship->flags &= ~SHIP_MORPHING;
           return;
         }
         base = ship->morph_step++ * 9 + 0xc;
@@ -1261,7 +1261,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
         }
       } else {
         if (ship->morph_step == 0) {
-          ship->flags &= ~0x10000000;
+          ship->flags &= ~SHIP_MORPHING;
           return;
         }
         base = ship->morph_step-- * 9 + 0xc;
@@ -1273,7 +1273,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
           model_flag_clear(ship->model->lods->model, idx + base);
         }
       }
-      ship->flags |= 0x10000000;
+      ship->flags |= SHIP_MORPHING;
     }
   }
 }

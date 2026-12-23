@@ -2,6 +2,7 @@
 
 #define NOPROTO_phasanim_static_init
 
+#include "colors.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -231,68 +232,68 @@ void PhaserBeam::draw(char defer_next_draw)
         case 0:
           screen_draw_line(
           this->start_x - this->offset_x, - this->offset_y + this->start_y,
-          this->end_x - this->offset_x, this->end_y - this->offset_y, 0xa6);
+          this->end_x - this->offset_x, this->end_y - this->offset_y, COLOR_RED_6);
           screen_draw_line(
           this->start_x, this->start_y,
-          this->end_x, this->end_y, 0xcd);
+          this->end_x, this->end_y, COLOR_FIRE_5);
           screen_draw_line(
           this->start_x + this->offset_x, this->start_y + this->offset_y,
-          this->end_x + this->offset_x, this->end_y + this->offset_y, 0xa6);
+          this->end_x + this->offset_x, this->end_y + this->offset_y, COLOR_RED_6);
           for (segment = 0; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
             this->samples[(short)segment].get_x() - this->offset_x, this->samples[(short)segment].get_y() - this->offset_y,
-            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, 0xa7);
+            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, COLOR_RED_7);
             screen_draw_line(
             this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
-            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
-            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,0xa7);
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), COLOR_RED_5);
+            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,COLOR_RED_7);
           }
           break;
         case 1:
           screen_draw_line(
           this->start_x, this->start_y,
-          this->end_x, this->end_y, 0xcd);
+          this->end_x, this->end_y, COLOR_FIRE_5);
           for (segment = 1; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
             this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
-            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), COLOR_RED_5);
           }
           break;
         case 2:
           screen_draw_line(
           this->start_x - this->offset_x, - this->offset_y + this->start_y,
-          this->end_x - this->offset_x, this->end_y - this->offset_y, 0xa6);
+          this->end_x - this->offset_x, this->end_y - this->offset_y, COLOR_RED_6);
           screen_draw_line(
           this->start_x, this->start_y,
-          this->end_x, this->end_y, 0xcd);
+          this->end_x, this->end_y, COLOR_FIRE_5);
           screen_draw_line(
           this->start_x + this->offset_x, this->start_y + this->offset_y,
-          this->end_x + this->offset_x, this->end_y + this->offset_y, 0xa6);
+          this->end_x + this->offset_x, this->end_y + this->offset_y, COLOR_RED_6);
           for (segment = 2; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
             this->samples[(short)segment].get_x() - this->offset_x, this->samples[(short)segment].get_y() - this->offset_y,
-            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, 0xa7);
+            this->samples[(short)segment + 1].get_x() - this->offset_x, this->samples[(short)segment + 1].get_y() - this->offset_y, COLOR_RED_7);
             screen_draw_line(
             this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
-            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
-            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,0xa7);
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), COLOR_RED_5);
+            screen_draw_line(this->samples[(short)segment].get_x() + this->offset_x,this->samples[(short)segment].get_y() + this->offset_y,this->samples[(short)segment + 1].get_x() + this->offset_x,this->samples[(short)segment + 1].get_y() + this->offset_y,COLOR_RED_7);
           }
           break;
         case 3:
           screen_draw_line(
           this->start_x, this->start_y,
-          this->end_x, this->end_y, 0xcd);
+          this->end_x, this->end_y, COLOR_FIRE_5);
           for (segment = 3; (short)segment <= this->sample_count + -2; segment = segment + 4) {
             screen_draw_line(
             this->samples[(short)segment].get_x(), this->samples[(short)segment].get_y(),
-            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), 0xa5);
+            this->samples[(short)segment + 1].get_x(), this->samples[(short)segment + 1].get_y(), COLOR_RED_5);
           }
           break;
       }
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
       impact_frame = (this->cycle * 4 + this->pulse) * this->impact_image_count / 16;
       cpputils_update_rect(0,0,g_screen_width - 1,g_screen_height - 1);
-      screen_draw_scaled(this->start_x,this->start_y,this->impact_images[(short)impact_frame], this->impact_blend,0x80, -0x38, -0x30);
+      screen_draw_scaled(this->start_x,this->start_y,this->impact_images[impact_frame], this->impact_blend,0x80, -0x38, -0x30);
       screen_mark_dirty (this->start_x + -0x38,this->start_y + -0x30,this->start_x + 0x38, this->start_y + 0x30);
       screen_mark_dirty(this->dirty_left,this->dirty_top,this->dirty_right,this->dirty_bottom);
       if (defer_next_draw) {

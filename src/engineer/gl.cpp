@@ -6,6 +6,7 @@
 #define NOPROTO_gl_palette_flush
 #define NOPROTO_gl_palette_queue_init
 
+#include "colors.h"
 #include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
@@ -20,6 +21,10 @@
 #include "space_env.h"
 #include "engineering_env.h"
 #include "cues.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define POWER_GRAPH 0x94, 0xee, 0xee, 0x164   /**< the bars of the power output, use and surplus */
+#define PAUSE_BOX 0x94, 0xe6, 0xed, 0xf4   /**< the "Time Paused" box */
 
 /** The unit table of a ship, the player's when ship is 0. */
 #define SHIP_UNITS(ship, units) \
@@ -825,10 +830,10 @@ void gl_update_diagram_colors(Panel *page)
       if (gauge->unit != 0 && (gauge->flags & GAUGE_SMALL_KNOB)) {
         unit = gauge->unit;
         if (unit->damage > 0) {
-          color = 0x10;
+          color = ENG_RED;
         }
         else {
-          color = 0x23;
+          color = ENG_GREEN;
         }
         color *= 3;
         g_palette[unit->index].r = (&g_palette[0].r)[color];
@@ -993,9 +998,9 @@ void gl_draw_power_columns(ShipPower *self)
   }
   else {
     screen_save_text_state();
-    screen_select_font(0);
-    cpputils_fill_rect(0x94,0xee,0xee,0x164,0);
-    screen_set_text_colors(0xd,0);
+    screen_select_font(FONT_SMALL);
+    cpputils_fill_rect(POWER_GRAPH,0);
+    screen_set_text_colors(ENG_BLUE,0);
     value = self->used;
     if (value < 0) {
       strcpy(text,"---");
@@ -1011,7 +1016,7 @@ void gl_draw_power_columns(ShipPower *self)
       height = (int)(value / 2400.0f * 100.0);
       for (row = 0; row < height; row++) {
         if (((row & 1) != 0) && (row < 100)) {
-          screen_draw_hline(0x163 - row,0x9d,0xb1,0xd);
+          screen_draw_hline(0x163 - row,0x9d,0xb1,ENG_BLUE);
         }
       }
       screen_draw_string(0xa0,0x159 - height,text);
@@ -1032,7 +1037,7 @@ void gl_draw_power_columns(ShipPower *self)
         crt_sprintf(text,"%d",(int)(value / 1.334));
       }
     }
-    screen_set_text_colors(0x10,0);
+    screen_set_text_colors(ENG_RED,0);
     height = 0;
     if (value > 0) {
       height = (int)(value / 2400.0f * 100.0);
@@ -1041,7 +1046,7 @@ void gl_draw_power_columns(ShipPower *self)
       }
       for (row = 0; row < height; row++) {
         if (((row & 1) != 0) && (row < 100)) {
-          screen_draw_hline(0x163 - row,0xb4,0xcf,0x10);
+          screen_draw_hline(0x163 - row,0xb4,0xcf,ENG_RED);
         }
       }
       screen_draw_string(0xb8,0x159 - height,text);
@@ -1049,7 +1054,7 @@ void gl_draw_power_columns(ShipPower *self)
     else {
       screen_draw_string(0xb8,0x159,text);
     }
-    screen_set_text_colors(0x23,0);
+    screen_set_text_colors(ENG_GREEN,0);
     if (self->surplus < 0) {
       strcpy(text,"---");
     }
@@ -1062,7 +1067,7 @@ void gl_draw_power_columns(ShipPower *self)
       for (row = 0; (row < height && (row < 100));
           row++) {
         if ((row & 1) != 0) {
-          screen_draw_hline(0x163 - row,0xd2,0xe6,0x23);
+          screen_draw_hline(0x163 - row,0xd2,0xe6,ENG_GREEN);
         }
       }
       screen_draw_string(0xd2,0x159 - height,text);
@@ -1070,7 +1075,7 @@ void gl_draw_power_columns(ShipPower *self)
     else {
       screen_draw_string(0xd2,0x159,text);
     }
-    screen_mark_dirty(0x94,0xee,0xee,0x164);
+    screen_mark_dirty(POWER_GRAPH);
     screen_restore_text_state();
     g_gl_drawn_power_used = self->used;
     g_gl_drawn_power_available = self->reserve;
@@ -1239,22 +1244,22 @@ void SHIPUNIT::update_power()
   reactor = &this->power;
   totals = &this->report;
   if (g_power_screen_active && g_ui_mode == 9) {
-    cpputils_fill_rect(0x94, 0xe6, 0xed, 0xf4, 0);
-    screen_draw_hline(0xe6, 0x94, 0xed, 0x10);
-    screen_draw_hline(0xf4, 0x94, 0xed, 0x10);
-    screen_draw_vline(0x94, 0xe6, 0xf4, 0x10);
-    screen_draw_vline(0xed, 0xe6, 0xf4, 0x10);
+    cpputils_fill_rect(PAUSE_BOX, 0);
+    screen_draw_hline(0xe6, 0x94, 0xed, ENG_RED);
+    screen_draw_hline(0xf4, 0x94, 0xed, ENG_RED);
+    screen_draw_vline(0x94, 0xe6, 0xf4, ENG_RED);
+    screen_draw_vline(0xed, 0xe6, 0xf4, ENG_RED);
     if (g_power_pause_deadline < g_game_clock) {
       g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
       g_power_pause_deadline = g_game_clock + 0x48;
     }
     screen_save_text_state();
-    screen_select_font(0);
-    screen_set_text_colors(0xff, 0);
+    screen_select_font(FONT_SMALL);
+    screen_set_text_colors(COLOR_WHITE_LAST, 0);
     if (g_power_update_started != 0) {
       screen_draw_string(0xa5, 0xe9, "Time Paused");
     }
-    screen_mark_dirty(0x94, 0xe6, 0xed, 0xf4);
+    screen_mark_dirty(PAUSE_BOX);
     reactor->used = 0;
     for (index = 0; index < this->unit_count; index++) {
       unit = this->units + index;

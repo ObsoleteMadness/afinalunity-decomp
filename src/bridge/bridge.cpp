@@ -3,6 +3,7 @@
  *  The DOS reconstruction is verified with Watcom 10.0a. Mac addresses identify reference routines.
  *  Check changes with tools/src/verify_trek.py bridge.cpp --strict. */
 
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -35,13 +36,16 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/* Rectangles of the screen: left, top, right, bottom. */
+#define HOTSPOT_LABEL 0x1ec, 0x188, 0x251, 0x197   /**< the name of the place under the cursor */
+
 /** Starts the conversation of the waiting hail and clears it. */
 #define SPEAK_PENDING_HAIL() \
   crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation); \
   g_pending_hail.conversation = -1; \
   g_pending_hail.type = -1; \
   speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0; \
-  talk_dispatch_line(0x5f, speaker, 0, message, -1, -1, -1);
+  talk_dispatch_line(WORLD_ENTERPRISE, speaker, 0, message, -1, -1, -1);
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_voice_sector_alignment_lines[];  /**< DOS 0x159e2c */
 extern char *g_text_transporter;  /**< DOS 0x160c98 */
@@ -278,8 +282,8 @@ int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event)
   BridgeHotspot *hotspot;
 
   screen_save_text_state();
-  screen_select_font(2);
-  cpputils_fill_rect(0x1ec,0x188,0x251,0x197,0x80);
+  screen_select_font(FONT_BLUE);
+  cpputils_fill_rect(HOTSPOT_LABEL,COLOR_BLACK);
   hotspot = (BridgeHotspot *)event->arg;
   if (hotspot != 0) {
     int textWidth = text_pixel_width(hotspot->label,strlen(hotspot->label));
@@ -300,7 +304,7 @@ int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event)
   else {
     awaycurs_select_cursor(-1,0);
   }
-  screen_mark_dirty(0x1ec,0x188,0x251,0x197);
+  screen_mark_dirty(HOTSPOT_LABEL);
   screen_restore_text_state();
   return EVENT_PASS_ON;
 }
@@ -561,7 +565,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
         }
       }
       if (count == 0) {
-        talk_dispatch_line(0x5f, 0, 4, emptyMessage, voice, (short)speaker, flags);
+        talk_dispatch_line(WORLD_ENTERPRISE, 0, 4, emptyMessage, voice, (short)speaker, flags);
         result = EVENT_DONE;
       }
       else {
@@ -630,7 +634,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       break;
     case SCREEN_VIEWSCREEN:
       sound_play(g_sound_select, sound_get_volume());
-      result = bridge_choose_occupant(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
+      result = bridge_choose_occupant(WORLD_ENTERPRISE, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
@@ -641,7 +645,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
       g_bridge_left_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
-      result = bridge_choose_occupant(0x5f, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
+      result = bridge_choose_occupant(WORLD_ENTERPRISE, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
       if (result == HOTSPOT_READY_ROOM_DOOR) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {
@@ -831,9 +835,9 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
   ListNode *entry;
 
   if (g_travel_history != 0) {
-    cpputils_fill_rect(rowWindow->rect.left,rowWindow->rect.top, rowWindow->rect.right,rowWindow->rect.bottom,0x80);
+    cpputils_fill_rect(rowWindow->rect.left,rowWindow->rect.top, rowWindow->rect.right,rowWindow->rect.bottom,COLOR_BLACK);
     screen_save_text_state();
-    screen_select_font(2);
+    screen_select_font(FONT_BLUE);
     switch (event->arg) {   /* plain numbers: the rows of the list from the top */
     case 0:
       if (g_travel_cursor == 0) {
@@ -885,10 +889,10 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
     g_bridge_status_shown = '\x01';
   }
   screen_save_text_state();
-  screen_select_font(2);
-  cpputils_fill_rect(5,0x187,0xa1,0x19a,0x80);
-  cpputils_fill_rect(0xa4,0x187,0xf8,0x19a,0x80);
-  cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,0x80);
+  screen_select_font(FONT_BLUE);
+  cpputils_fill_rect(5,0x187,0xa1,0x19a,COLOR_BLACK);
+  cpputils_fill_rect(0xa4,0x187,0xf8,0x19a,COLOR_BLACK);
+  cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,COLOR_BLACK);
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
   screen_draw_text(9,0x18b,statusText);
@@ -1169,7 +1173,7 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
           trigger_tick(0);
         }
         trigger_tick(0);
-        if (g_vmstate->screen == 0xfe) {
+        if (g_vmstate->screen == SCREEN_ENDING) {
           result = SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
         }
         else {
@@ -1247,7 +1251,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   g_bridge_right_door = new ("..\\bridge\\bridge.cpp", 0x5cb) Sprite("brdgdoor.spr", 0);
   g_bridge_left_door = new ("..\\bridge\\bridge.cpp", 0x5cc) Sprite("brdgldor.spr", 0);
   int navigationResult;
-  blit_set_transparent_color(0xd);
+  blit_set_transparent_color(TRANSPARENT_COLOR);
   bridge_create_controls(g_bridge_window);
   newwins_talk_set_position(0x53, 0x1da, g_bridge_advice_sprite);
   bridge_create_crew_sprites();

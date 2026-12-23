@@ -137,6 +137,7 @@
 #define NOPROTO_trigger_save
 
 #include <stdio.h>
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -184,6 +185,23 @@ void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,Screen
 #include "resmgr.h"
 #include "sprite.h"
 #include "globe.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define LOCATION_LINES 0xa, 0x158, 0x183, 0x16c   /**< the lines under the map that describe the selection */
+#define PLANET_PICTURE 0x8c, 0xb0, 0x104, 0x128   /**< the turning planet of the info panel */
+#define MAP_VIEW 0xa, 0x13, 0x183, 0x155   /**< the map */
+#define SECTOR_TITLE 0x61, 0, 0x183, 0x12   /**< the name and place of the sector above the map */
+#define SELECTION_TITLE 0xa, 0x1e, 0x183, 0x27   /**< the name of the selection at the top of the map */
+#define ELEVATION_NUMBER 0x29, 0x158, 0x43, 0x16b
+#define AZIMUTH_NUMBER 0x165, 0x158, 0x17f, 0x16b
+#define CURSOR_CELL 0xc1, 0x19d, 0x119, 0x1b2   /**< the grid cell under the cursor */
+/* The buttons of the display panel. */
+#define SYSTEMS_BUTTON 0x18e, 0x66, 0x208, 0x78
+#define GRID_BUTTON 0x18e, 0x7e, 0x208, 0x90
+#define INHABITED_BUTTON 0x1a7, 0x134, 0x208, 0x146
+#define STARBASES_BUTTON 0x1a7, 0x14c, 0x208, 0x15e
+#define ALLEGIANCE_BUTTON(y) 0x1a7, y, 0x208, y + 0x12     /**< y: ALLEGIANCE_BUTTON_TOP(allegiance) */
+#define ALLEGIANCE_BUTTON_TOP(allegiance) (allegiance * 0x18 + 0xa9)
 
 /** Fills the route's two ends: the chosen place and the origin. */
 #define SET_ROUTE_FROM(from, to, route) \
@@ -446,7 +464,7 @@ extern short g_allegiance_colours[];  /**< DOS 0x159ed0: a colour per sector all
     astro_selection_position(); \
     astro_update_distance(); \
     astro_update_travel_time(); \
-    if (g_astro_screen.which_panel == 1) {} \
+    if (g_astro_screen.which_panel == ASTRO_PANEL_COURSE) {} \
   }
 /** engine.spr. (DOS 0x210674) */
 extern Sprite *g_engine_sprite;  /**< DOS 0x210674: engine.spr */
@@ -722,7 +740,7 @@ void voice_play(char *name,int wait)
         if (!sound_is_playing(g_current_voice)) break;
         newwins_run_window_events(&g_main_window,RUN_ONCE);
         screen_update_frame();
-      } while (key_read() != 0x1b);
+      } while (key_read() != CHAR_ESC);
       sound_free_sample(g_current_voice);
       g_current_voice = 0;
     }
@@ -834,7 +852,7 @@ void astro_open(void)
     }
     g_course_warp = 0;
   }
-  g_astro_screen.which_panel = 1;
+  g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
   astro_open_course_panel(0,0,0);
   sector = &g_sectors[g_selected.loc.sector];
   if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
@@ -944,7 +962,7 @@ int astro_idle_tick(void)
     g_globe_gen_params.spin();
     g_globe_gen_params.render(0);
     screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
-    screen_mark_dirty(0x8c,0xb0,0x104,0x128);
+    screen_mark_dirty(PLANET_PICTURE);
   }
   if (g_astro_idle_enabled == 0) {
     g_astro_idle_enabled = 1;
@@ -1346,9 +1364,9 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
     delete g_astro_display_panel;
     g_astro_display_panel = 0;
   }
-  g_astro_screen.which_panel = 0;
+  g_astro_screen.which_panel = ASTRO_PANEL_INFO;
   screen_draw_image(0x180,0x18,g_astro_images[69]);
-  cpputils_fill_rect(0x187,0x5b,0x27d,0x168,0x80);
+  cpputils_fill_rect(0x187,0x5b,0x27d,0x168,COLOR_BLACK);
   screen_mark_dirty(0x168,0x17,0x27d,0x168);
   astro_draw_info_panel();
   return EVENT_PASS_ON;
@@ -1398,7 +1416,7 @@ void astro_plot_course(signed char under_way)
 
   route.set(0,0,0,0,0,0);
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   char unused_text[4];
 
   unused_text[0] = 0;
@@ -1550,7 +1568,7 @@ void astro_plot_course(signed char under_way)
     days += g_astro_screen.distance_parts[3] / 24.0;
     days += g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
-    switch ((unsigned char)g_astro_screen.speed_mode) {
+    switch (g_astro_screen.speed_mode) {
       case SPEED_WARP:
         if (days < 25.0) {
           days = 25.0;
@@ -1628,27 +1646,27 @@ int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *e
 /** The display panel's voice lines, an (on, off) pair per allegiance filter button (DOS 0x159de4). */
 #define g_filter_voices (&g_voice_allegiance_filter_lines)
 /** Colours of a button of the display panel. */
-#define FILTER_ON_COLOUR 0x90
-#define FILTER_OFF_COLOUR 0xac
+#define FILTER_ON_COLOUR COLOR_CYAN
+#define FILTER_OFF_COLOUR COLOR_BLUE_4
 /** Draws the button of a show_features bit, lit when the bit is set. */
-#define DRAW_FEATURE_BUTTON(bit, left, top, right, bottom) \
+#define DRAW_FEATURE_BUTTON(bit, rect) \
   if ((int)g_astro_screen.show_features & bit) { \
-    cpputils_fill_rect(left,top,right,bottom,FILTER_ON_COLOUR); \
+    cpputils_fill_rect(rect,FILTER_ON_COLOUR); \
   } \
   else { \
-    cpputils_fill_rect(left,top,right,bottom,FILTER_OFF_COLOUR); \
+    cpputils_fill_rect(rect,FILTER_OFF_COLOUR); \
   }
 /** The same after it was pressed, with the line that says so. */
-#define SAY_FEATURE_BUTTON(bit, left, top, right, bottom, shown, hidden) \
+#define SAY_FEATURE_BUTTON(bit, rect, shown, hidden) \
     if ((int)g_astro_screen.show_features & bit) { \
-      cpputils_fill_rect(left,top,right,bottom,FILTER_ON_COLOUR); \
+      cpputils_fill_rect(rect,FILTER_ON_COLOUR); \
       voice_play(shown,0); \
     } \
     else { \
-      cpputils_fill_rect(left,top,right,bottom,FILTER_OFF_COLOUR); \
+      cpputils_fill_rect(rect,FILTER_OFF_COLOUR); \
       voice_play(hidden,0); \
     } \
-    screen_mark_dirty(left,top,right,bottom)
+    screen_mark_dirty(rect)
 /** Frees the click boxes of the view. */
 #define FREE_CLICK_BOXES() \
   if (g_astro_screen.boxes) { \
@@ -1676,12 +1694,12 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
 
   switch (ev->x) {
   case ASTRO_SHOW_SYSTEMS:
-    g_astro_screen.show_features ^= 2;
-    SAY_FEATURE_BUTTON(2, 0x18e,0x66,0x208,0x78, g_voice_systems_shown, g_voice_systems_hidden);
+    g_astro_screen.show_features ^= FEATURE_SYSTEMS;
+    SAY_FEATURE_BUTTON(FEATURE_SYSTEMS, SYSTEMS_BUTTON, g_voice_systems_shown, g_voice_systems_hidden);
     break;
   case ASTRO_SHOW_GRID:
-    g_astro_screen.show_features ^= 1;
-    SAY_FEATURE_BUTTON(1, 0x18e,0x7e,0x208,0x90, g_voice_grid_shown, g_voice_grid_hidden);
+    g_astro_screen.show_features ^= FEATURE_GRID;
+    SAY_FEATURE_BUTTON(FEATURE_GRID, GRID_BUTTON, g_voice_grid_shown, g_voice_grid_hidden);
     break;
   case ASTRO_SHOW_SIDE_0:
   case ASTRO_SHOW_SIDE_1:
@@ -1691,26 +1709,26 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
     n = ev->x - 2;
     g_astro_screen.show_systems ^= 1 << n;
     ASTRO_REBUILD_BOXES();
-    y = n * 0x18 + 0xa9;
+    y = ALLEGIANCE_BUTTON_TOP(n);
     if (g_astro_screen.show_systems & 1 << n) {
-      cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
+      cpputils_fill_rect(ALLEGIANCE_BUTTON(y),COLOR_CYAN);
       voice_play(g_filter_voices[n * 2],0);
     }
     else {
-      cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0xac);
+      cpputils_fill_rect(ALLEGIANCE_BUTTON(y),COLOR_BLUE_4);
       voice_play(g_filter_voices[n * 2 + 1],0);
     }
-    screen_mark_dirty(0x1a7,y,0x208,y + 0x12);
+    screen_mark_dirty(ALLEGIANCE_BUTTON(y));
     break;
   case ASTRO_SHOW_INHABITED:
-    g_astro_screen.show_features ^= 4;
+    g_astro_screen.show_features ^= FEATURE_INHABITED;
     ASTRO_REBUILD_BOXES();
-    SAY_FEATURE_BUTTON(4, 0x1a7,0x134,0x208,0x146, g_voice_inhabited_shown, g_voice_inhabited_hidden);
+    SAY_FEATURE_BUTTON(FEATURE_INHABITED, INHABITED_BUTTON, g_voice_inhabited_shown, g_voice_inhabited_hidden);
     break;
   case ASTRO_SHOW_STARBASES:
-    g_astro_screen.show_features ^= 8;
+    g_astro_screen.show_features ^= FEATURE_STARBASES;
     ASTRO_REBUILD_BOXES();
-    SAY_FEATURE_BUTTON(8, 0x1a7,0x14c,0x208,0x15e, g_voice_starbases_shown, g_voice_starbases_hidden);
+    SAY_FEATURE_BUTTON(FEATURE_STARBASES, STARBASES_BUTTON, g_voice_starbases_shown, g_voice_starbases_hidden);
     break;
   }
   window->flags |= WIN_REDRAW;
@@ -1727,7 +1745,7 @@ void astro_draw_speed(void)
   int x;
 
   screen_save_text_state();
-  screen_select_font(4);
+  screen_select_font(FONT_LARGE_BLUE);
   if (g_astro_screen.speed_mode == 0) {
     x = 0x1a9;
     crt_sprintf(text,"%.1f",g_astro_screen.warp / 100.0);
@@ -1736,7 +1754,7 @@ void astro_draw_speed(void)
     x = 0x242;
     crt_sprintf(text,"%d%%",g_astro_screen.impulse * 10);
   }
-  cpputils_fill_rect(x,0x61,x + 0x23,0x73,0x80);
+  cpputils_fill_rect(x,0x61,x + 0x23,0x73,COLOR_BLACK);
   screen_mark_dirty(x,0x61,x + 0x23,0x73);
   screen_draw_text(x,0x61,text);
   screen_restore_text_state();
@@ -1982,7 +2000,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     }
     return EVENT_PASS_ON;
   }
-  if ((&g_astro_screen)->which_panel == 1) {
+  if ((&g_astro_screen)->which_panel == ASTRO_PANEL_COURSE) {
     screen_draw_image(button->rect.left,button->rect.top,g_astro_images[70]);
     screen_mark_dirty(button->rect.left,button->rect.top,button->rect.right,
                                 button->rect.bottom);
@@ -2064,7 +2082,7 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
     if (!g_ast->moving)
       DISABLE_BUTTON(g_astro_engage_button);
   }
-  g_astro_screen.which_panel = 1;
+  g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
   if (g_astro_display_panel != 0) {
     delete g_astro_display_panel;
     g_astro_display_panel = 0;
@@ -2106,19 +2124,19 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   }
   if (g_astro_display_panel == 0) {
     g_astro_display_panel = new (ASTRO_FILE,0xa14) NewwinsWindow(&g_main_window,0,0,1,1,0);
-    ADD_DISPLAY_FILTER(0xa16, 0x18e,0x66,0x209,0x79, 0);
-    ADD_DISPLAY_FILTER(0xa19, 0x18e,0x7e,0x209,0x91, 1);
-    ADD_DISPLAY_FILTER(0xa1c, 0x1a7,0xa9,0x209,0xbc, 2);
-    ADD_DISPLAY_FILTER(0xa1f, 0x1a7,0xc1,0x209,0xd4, 3);
-    ADD_DISPLAY_FILTER(0xa22, 0x1a7,0xd9,0x209,0xec, 4);
-    ADD_DISPLAY_FILTER(0xa25, 0x1a7,0xf1,0x209,0x104, 5);
-    ADD_DISPLAY_FILTER(0xa28, 0x1a7,0x109,0x209,0x12f, 6);
-    ADD_DISPLAY_FILTER(0xa2b, 0x18e,0x134,0x209,0x147, 7);
-    ADD_DISPLAY_FILTER(0xa2e, 0x18e,0x14c,0x209,0x15f, 8);
+    ADD_DISPLAY_FILTER(0xa16, 0x18e,0x66,0x209,0x79, ASTRO_SHOW_SYSTEMS);
+    ADD_DISPLAY_FILTER(0xa19, 0x18e,0x7e,0x209,0x91, ASTRO_SHOW_GRID);
+    ADD_DISPLAY_FILTER(0xa1c, 0x1a7,0xa9,0x209,0xbc, ASTRO_SHOW_SIDE_0);
+    ADD_DISPLAY_FILTER(0xa1f, 0x1a7,0xc1,0x209,0xd4, ASTRO_SHOW_SIDE_1);
+    ADD_DISPLAY_FILTER(0xa22, 0x1a7,0xd9,0x209,0xec, ASTRO_SHOW_SIDE_2);
+    ADD_DISPLAY_FILTER(0xa25, 0x1a7,0xf1,0x209,0x104, ASTRO_SHOW_SIDE_3);
+    ADD_DISPLAY_FILTER(0xa28, 0x1a7,0x109,0x209,0x12f, ASTRO_SHOW_SIDE_4);
+    ADD_DISPLAY_FILTER(0xa2b, 0x18e,0x134,0x209,0x147, ASTRO_SHOW_INHABITED);
+    ADD_DISPLAY_FILTER(0xa2e, 0x18e,0x14c,0x209,0x15f, ASTRO_SHOW_STARBASES);
   }
-  g_astro_screen.which_panel = 2;
+  g_astro_screen.which_panel = ASTRO_PANEL_DISPLAY;
   screen_save_text_state();
-  screen_select_font(4);
+  screen_select_font(FONT_LARGE_BLUE);
   screen_draw_image(0x185,0x1c,g_astro_images[0x4d]);
   screen_draw_image(0x185,0xa4,g_astro_images[0x4e]);
   screen_draw_text(0x210,0x66,g_text_stars);
@@ -2130,24 +2148,24 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   screen_draw_text(0x210,0x109,g_text_nonaligned);
   screen_draw_text(0x210,0x134,g_text_inhabited);
   screen_draw_text(0x210,0x14c,g_text_starbases);
-  DRAW_FEATURE_BUTTON(2, 0x18e,0x66,0x208,0x78);
-  DRAW_FEATURE_BUTTON(1, 0x18e,0x7e,0x208,0x90);
+  DRAW_FEATURE_BUTTON(FEATURE_SYSTEMS, SYSTEMS_BUTTON);
+  DRAW_FEATURE_BUTTON(FEATURE_GRID, GRID_BUTTON);
   for (feature = 0; feature < 5; feature++) {
-    y = feature * 0x18 + 0xa9;
+    y = ALLEGIANCE_BUTTON_TOP(feature);
     if (g_astro_screen.show_systems & 1 << feature) {
-      cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
+      cpputils_fill_rect(ALLEGIANCE_BUTTON(y),COLOR_CYAN);
     }
     else {
-      cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0xac);
+      cpputils_fill_rect(ALLEGIANCE_BUTTON(y),COLOR_BLUE_4);
     }
   }
-  DRAW_FEATURE_BUTTON(4, 0x1a7,0x134,0x208,0x146);
+  DRAW_FEATURE_BUTTON(FEATURE_INHABITED, INHABITED_BUTTON);
   {
-    if ((int)g_astro_screen.show_features & 8) {
-      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
+    if ((int)g_astro_screen.show_features & FEATURE_STARBASES) {
+      cpputils_fill_rect(STARBASES_BUTTON,COLOR_CYAN);
     }
     else {
-      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
+      cpputils_fill_rect(STARBASES_BUTTON,COLOR_BLUE_4);
     }
     screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
     screen_restore_text_state();
@@ -2269,7 +2287,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   }
   cpputils_show_picture("astropnl.ast",PICTURE_PALETTE | PICTURE_128_COLOURS);
   screen_save_text_state();
-  screen_select_font(4);
+  screen_select_font(FONT_LARGE_BLUE);
   screen_draw_text(0x50,0x8c,g_text_accessing_astrogation_charts);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   screen_update_frame();
@@ -2284,7 +2302,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     memset(&g_astro_screen,0,sizeof(AstroScreenSaved));
     g_astro_screen.rotating = 1;
     g_astro_screen.which_screen = ASTRO_VIEW_SPACE;
-    g_astro_screen.which_panel = 0;
+    g_astro_screen.which_panel = ASTRO_PANEL_INFO;
     g_astro_screen.speed_mode = 0;
     g_astro_screen.warp = 500;
     g_astro_screen.impulse = 10;
@@ -2292,7 +2310,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     g_astro_screen.elevation = 3;
     g_astro_screen.show_filter = 0;
     g_astro_screen.show_systems = 0x1f;
-    g_astro_screen.show_features = 3;
+    g_astro_screen.show_features = FEATURE_GRID | FEATURE_SYSTEMS;
     g_astro_screen.fresh = 1;
   }
   g_astro_screen.zero_68 = 0;
@@ -2381,7 +2399,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       }
       g_course_warp = 0;
     }
-    g_astro_screen.which_panel = 1;
+    g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
     astro_open_course_panel(0,0,0);
     AstroSector *sec = &g_sectors[g_selected.loc.sector];
     kind = astro_selection_kind(&g_selected);
@@ -2686,12 +2704,12 @@ void astro_draw_info_panel(void)
   count = 0x14;
   text_x = 0xd;
   generated = 0;
-  if (g_astro_screen.which_panel != 0)
+  if (g_astro_screen.which_panel != ASTRO_PANEL_INFO)
     return;
-  cpputils_fill_rect(x,y,x + w - 1,y + h - 1,0x80);
+  cpputils_fill_rect(x,y,x + w - 1,y + h - 1,COLOR_BLACK);
   screen_mark_dirty(x,y,x + w - 1,y + h - 1);
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   sector = &g_sectors[g_selected.loc.sector];
   kind = astro_selection_kind(&g_selected);
   if (kind != -1) {
@@ -3037,8 +3055,8 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
 {
   if (kind == g_astro_drawn_planet_kind && image == g_astro_drawn_planet_image)
     return;
-  cpputils_fill_rect(0x8c,0xb0,0xa0,0x128,0x80);
-  screen_mark_dirty(0x8c,0xb0,0x104,0x128);
+  cpputils_fill_rect(0x8c,0xb0,0xa0,0x128,COLOR_BLACK);
+  screen_mark_dirty(PLANET_PICTURE);
   g_astro_drawn_planet_kind = kind;
   g_astro_drawn_planet_image = image;
   if (regenerate) {
@@ -3054,7 +3072,7 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
   }
   g_globe_gen_params.render(0x80);
   screen_draw_image(0x8c,0xb0,(void *)(g_globe_gen_params.image_pixels()));
-  screen_mark_dirty(0x8c,0xb0,0x104,0x128);
+  screen_mark_dirty(PLANET_PICTURE);
   screen_update_frame();
 }
 
@@ -3111,30 +3129,30 @@ void astro_draw_cursor_cube(void)
   }
   max_x += 2;
   max_y += 2;
-  screen_draw_line(corner[0].get_x(),corner[0].get_y(),corner[1].get_x(),corner[1].get_y(),0x8a);
-  screen_draw_line(corner[1].get_x(),corner[1].get_y(),corner[2].get_x(),corner[2].get_y(),0x8a);
-  screen_draw_line(corner[2].get_x(),corner[2].get_y(),corner[3].get_x(),corner[3].get_y(),0x8a);
-  screen_draw_line(corner[3].get_x(),corner[3].get_y(),corner[0].get_x(),corner[0].get_y(),0x8a);
-  screen_draw_line(corner[4].get_x(),corner[4].get_y(),corner[5].get_x(),corner[5].get_y(),0x8a);
-  screen_draw_line(corner[5].get_x(),corner[5].get_y(),corner[6].get_x(),corner[6].get_y(),0x8a);
-  screen_draw_line(corner[6].get_x(),corner[6].get_y(),corner[7].get_x(),corner[7].get_y(),0x8a);
-  screen_draw_line(corner[7].get_x(),corner[7].get_y(),corner[4].get_x(),corner[4].get_y(),0x8a);
-  screen_draw_line(corner[0].get_x(),corner[0].get_y(),corner[4].get_x(),corner[4].get_y(),0x8a);
-  screen_draw_line(corner[1].get_x(),corner[1].get_y(),corner[5].get_x(),corner[5].get_y(),0x8a);
-  screen_draw_line(corner[2].get_x(),corner[2].get_y(),corner[6].get_x(),corner[6].get_y(),0x8a);
-  screen_draw_line(corner[3].get_x(),corner[3].get_y(),corner[7].get_x(),corner[7].get_y(),0x8a);
+  screen_draw_line(corner[0].get_x(),corner[0].get_y(),corner[1].get_x(),corner[1].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[1].get_x(),corner[1].get_y(),corner[2].get_x(),corner[2].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[2].get_x(),corner[2].get_y(),corner[3].get_x(),corner[3].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[3].get_x(),corner[3].get_y(),corner[0].get_x(),corner[0].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[4].get_x(),corner[4].get_y(),corner[5].get_x(),corner[5].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[5].get_x(),corner[5].get_y(),corner[6].get_x(),corner[6].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[6].get_x(),corner[6].get_y(),corner[7].get_x(),corner[7].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[7].get_x(),corner[7].get_y(),corner[4].get_x(),corner[4].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[0].get_x(),corner[0].get_y(),corner[4].get_x(),corner[4].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[1].get_x(),corner[1].get_y(),corner[5].get_x(),corner[5].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[2].get_x(),corner[2].get_y(),corner[6].get_x(),corner[6].get_y(),COLOR_GREY_10);
+  screen_draw_line(corner[3].get_x(),corner[3].get_y(),corner[7].get_x(),corner[7].get_y(),COLOR_GREY_10);
   screen_save_text_state();
-  screen_select_font(0);
+  screen_select_font(FONT_SMALL);
   text[1] = 0;
   if (max_x > 0x16b)
     max_x = 0x16b;
-  screen_set_text_colors(0xd3,0x80);
+  screen_set_text_colors(COLOR_VIOLET_3,COLOR_BLACK);
   text[0] = g_astro_screen.space_cell.x + '0';
   screen_draw_text(max_x,max_y,text);
-  screen_set_text_colors(0xcf,0x80);
+  screen_set_text_colors(COLOR_FIRE_7,COLOR_BLACK);
   text[0] = g_astro_screen.space_cell.y + '0';
   screen_draw_text(max_x + 8,max_y,text);
-  screen_set_text_colors(0xc7,0x80);
+  screen_set_text_colors(COLOR_GREEN_7,COLOR_BLACK);
   text[0] = g_astro_screen.space_cell.z + '0';
   screen_draw_text(max_x + 0x10,max_y,text);
   screen_restore_text_state();
@@ -3176,7 +3194,7 @@ void astro_draw_distance_line(void)
   q.y = g_astro_screen.sector_cell.y + g_astro_screen.space_cell.y * 0x14;
   q.z = g_astro_screen.sector_cell.z + g_astro_screen.space_cell.z * 0x14;
   astgrid_project(q,cursor);
-  screen_draw_line(ship.get_x(),ship.get_y(),cursor.get_x(),cursor.get_y(),0x90);
+  screen_draw_line(ship.get_x(),ship.get_y(),cursor.get_x(),cursor.get_y(),COLOR_CYAN);
   ly = g_astro_screen.distance * 1000.0;
   crt_sprintf(text,"%.3lf LY",ly / 1000.0);
   dx = ship.get_x() - cursor.get_x();
@@ -3185,8 +3203,8 @@ void astro_draw_distance_line(void)
   mx = (ship.get_x() + cursor.get_x()) / 2;
   my = (ship.get_y() + cursor.get_y()) / 2;
   screen_save_text_state();
-  screen_select_font(0);
-  screen_set_text_colors(0x90,0x80);
+  screen_select_font(FONT_SMALL);
+  screen_set_text_colors(COLOR_CYAN,COLOR_BLACK);
   if (left) {
     int tw;
 
@@ -3202,12 +3220,12 @@ void astro_draw_distance_line(void)
   }
   else {
     astgrid_project(g_ast->destination_space,dest);
-    screen_draw_line(ship.get_x(),ship.get_y(),dest.get_x(),dest.get_y(),0xa7);
+    screen_draw_line(ship.get_x(),ship.get_y(),dest.get_x(),dest.get_y(),COLOR_RED_7);
     screen_draw_image_clipped(ship.get_x(),ship.get_y(),g_astro_images[91]);
     screen_draw_image_clipped(dest.get_x(),dest.get_y(),g_astro_images[92]);
     screen_save_text_state();
-    screen_select_font(0);
-    screen_set_text_colors(0xa7,0x80);
+    screen_select_font(FONT_SMALL);
+    screen_set_text_colors(COLOR_RED_7,COLOR_BLACK);
     w = text_pixel_width(g_course_name,1000);
     if (dest.get_x() + 9 + w < 0x180) {
       screen_draw_text(dest.get_x() + 9,dest.get_y() - 4,g_course_name);
@@ -3249,11 +3267,11 @@ int astro_compare_sector_depth(const void *first_item, const void *second_item)
 
 enum {
   SECTOR_UNITS_PER_CELL   = 20,    /**< galaxy units per space grid cell (0x14) */
-  ASTRO_COLOR_CURSOR_XY   = 0xae,  /**< XY-plane wireframe square */
-  ASTRO_COLOR_CURSOR_YZ   = 0xa6,  /**< YZ-plane wireframe square + crosshairs */
-  ASTRO_COLOR_CURSOR_XZ   = 0xc6,  /**< XZ-plane wireframe square + crosshairs */
-  ASTRO_COLOR_DROP_LINE   = 0x86,  /**< vertical drop line from object to sector floor */
-  ASTRO_COLOR_SELECT_BOX  = 0xac,  /**< 32x32 selection frame around chosen body */
+  ASTRO_COLOR_CURSOR_XY   = COLOR_BLUE_6,  /**< XY-plane wireframe square */
+  ASTRO_COLOR_CURSOR_YZ   = COLOR_RED_6,  /**< YZ-plane wireframe square + crosshairs */
+  ASTRO_COLOR_CURSOR_XZ   = COLOR_GREEN_6,  /**< XZ-plane wireframe square + crosshairs */
+  ASTRO_COLOR_DROP_LINE   = COLOR_GREY_6,  /**< vertical drop line from object to sector floor */
+  ASTRO_COLOR_SELECT_BOX  = COLOR_BLUE_4,  /**< 32x32 selection frame around chosen body */
   ASTRO_SPRITE_SCALE_1X   = 0x100, /**< unscaled 1:1 sprite factor */
   ASTRO_SPRITE_SCALE_MIN  = 0x40,
 };
@@ -3694,9 +3712,9 @@ void astro_draw_system_view(void)
 
   /*E*/
   screen_save_text_state();
-  screen_select_font(2);
-  cpputils_fill_rect(10,0x158,0x183,0x16c,0x80);
-  screen_mark_dirty(10,0x158,0x183,0x16c);
+  screen_select_font(FONT_BLUE);
+  cpputils_fill_rect(LOCATION_LINES,COLOR_BLACK);
+  screen_mark_dirty(LOCATION_LINES);
   sector = &g_sectors[g_selected.loc.sector];
   system = &sector->systems[g_selected.loc.system];
   star_class = system->star_class;
@@ -3764,7 +3782,7 @@ void astro_draw_system_view(void)
     }
   }
   if (!(((unsigned short)(g_body_states[system->id] & 1) == (unsigned short)1) ? 1 : 0)) {
-    screen_select_font(4);
+    screen_select_font(FONT_LARGE_BLUE);
     char *uncharted = "UNCHARTED";
     screen_draw_text(0x92,0x83,uncharted);
   }
@@ -3802,11 +3820,11 @@ void astro_draw_system_view(void)
         remaining--;
         cls = planet->size;
         if (remaining != (short)0) {
-          screen_draw_hline(0x4c,line_x,box->x + g_planet_sizes[cls].radius,0x86);
+          screen_draw_hline(0x4c,line_x,box->x + g_planet_sizes[cls].radius,COLOR_GREY_6);
           line_x = box->x + g_planet_sizes[cls].radius;
         }
         else {
-          screen_draw_hline(0x4c,line_x,box->x,0x86);
+          screen_draw_hline(0x4c,line_x,box->x,COLOR_GREY_6);
         }
         screen_draw_image_clipped(box->x,box->y,g_astro_images[cls + 0x35]);
         switch (cls) {
@@ -3864,7 +3882,7 @@ void astro_draw_system_view(void)
         if (n) {
           screen_set_clip(&g_astro_grid_colors);
           screen_draw_line(box->x,box->y - g_planet_sizes[cls].radius,box->x - n * 3,
-                                      0x4c - g_planet_sizes[cls].radius - n * 9,0x86);
+                                      0x4c - g_planet_sizes[cls].radius - n * 9,COLOR_GREY_6);
         }
       }
       box++;
@@ -3898,7 +3916,7 @@ void astro_draw_system_view(void)
   }
   else {
     screen_save_text_state();
-    screen_select_font(4);
+    screen_select_font(FONT_LARGE_BLUE);
     if (!(((bool)(g_body_states[system->id] & 4)) ? 1 : 0)) {
       astgrid_draw_centered_text(0xc3,0xb9,g_text_unscanned_star_system);
     }
@@ -3923,9 +3941,9 @@ void astro_draw_station_panel(void)
   short h;
 
   screen_save_text_state();
-  screen_select_font(2);
-  cpputils_fill_rect(10,0x158,0x183,0x16c,0x80);
-  screen_mark_dirty(10,0x158,0x183,0x16c);
+  screen_select_font(FONT_BLUE);
+  cpputils_fill_rect(LOCATION_LINES,COLOR_BLACK);
+  screen_mark_dirty(LOCATION_LINES);
   sector = &g_sectors[g_selected.loc.sector];
   station = &sector->stations[g_selected.loc.station];
   switch (station->kind) {
@@ -3973,7 +3991,7 @@ void astro_draw_course_line(void)
   p.y = g_astro_screen.space_cell.y * 0x14 + g_astro_screen.sector_cell.y;
   p.z = g_astro_screen.space_cell.z * 0x14 + g_astro_screen.sector_cell.z;
   astgrid_project(p,b);
-  screen_draw_line(a.get_x(),a.get_y(),b.get_x(),b.get_y(),0x90);
+  screen_draw_line(a.get_x(),a.get_y(),b.get_x(),b.get_y(),COLOR_CYAN);
 }
 
 /** @brief Space view: sets the grid projection (view angles, origin DOS 0x15a120, centre (0xc2, 0xb8)).  Without the
@@ -4006,9 +4024,9 @@ void astro_draw_space_map(void)
   p.y = 0;
   p.z = 0;
   grid = 0;
-  if ((int)g_astro_screen.show_features & 1)
+  if ((int)g_astro_screen.show_features & FEATURE_GRID)
     grid = 7;
-  if (!((int)g_astro_screen.show_features & 2))
+  if (!((int)g_astro_screen.show_features & FEATURE_SYSTEMS))
     astro_draw_course_line();
   else {
   if (grid)
@@ -4054,25 +4072,25 @@ void astro_draw_space_map(void)
       kind = astro_selection_kind(box);
       if ((unsigned char)kind == 0xff || (char)(kind & 0x90) != (char)0x90) {
         if (box->loc.sector == g_selected.loc.sector)
-          colour = 0xa7;
+          colour = COLOR_RED_7;
         else
-          colour = 0x8d;
+          colour = COLOR_GREY_13;
         if ((bool)(box->filter & 4)) {
-          if ((int)g_astro_screen.show_features & 8) {
-            screen_put_pixel(box->x - 1,box->y - 1,0x8d);
-            screen_put_pixel(box->x,box->y - 1,0x8d);
-            screen_put_pixel(box->x + 1,box->y - 1,0x8d);
-            screen_put_pixel(box->x - 1,box->y,0x8d);
-            screen_put_pixel(box->x + 1,box->y,0x8d);
-            screen_put_pixel(box->x - 1,box->y + 1,0x8d);
-            screen_put_pixel(box->x,box->y + 1,0x8d);
-            screen_put_pixel(box->x + 1,box->y + 1,0x8d);
+          if ((int)g_astro_screen.show_features & FEATURE_STARBASES) {
+            screen_put_pixel(box->x - 1,box->y - 1,COLOR_GREY_13);
+            screen_put_pixel(box->x,box->y - 1,COLOR_GREY_13);
+            screen_put_pixel(box->x + 1,box->y - 1,COLOR_GREY_13);
+            screen_put_pixel(box->x - 1,box->y,COLOR_GREY_13);
+            screen_put_pixel(box->x + 1,box->y,COLOR_GREY_13);
+            screen_put_pixel(box->x - 1,box->y + 1,COLOR_GREY_13);
+            screen_put_pixel(box->x,box->y + 1,COLOR_GREY_13);
+            screen_put_pixel(box->x + 1,box->y + 1,COLOR_GREY_13);
           }
           else
             screen_put_pixel(box->x,box->y,box->colour);
         }
         else if ((bool)(box->filter & 1)) {
-          if ((int)g_astro_screen.show_features & 4) {
+          if ((int)g_astro_screen.show_features & FEATURE_INHABITED) {
             screen_put_pixel(box->x,box->y - 1,box->colour);
             screen_put_pixel(box->x - 1,box->y,box->colour);
             screen_put_pixel(box->x,box->y,box->colour);
@@ -4091,8 +4109,8 @@ void astro_draw_space_map(void)
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
         screen_save_text_state();
-        screen_select_font(0);
-        screen_set_text_colors(0x8e,0x80);
+        screen_select_font(FONT_SMALL);
+        screen_set_text_colors(COLOR_GREY_14,COLOR_BLACK);
         int w = text_pixel_width(obj->name,1000);
         if (box->x + 9 + w < 0x180)
           screen_draw_text(box->x + 9,box->y - 4,obj->name);
@@ -4105,7 +4123,7 @@ void astro_draw_space_map(void)
     util_free(screen);
     util_free(points);
   }
-  if ((int)g_astro_screen.show_features & 1)
+  if ((int)g_astro_screen.show_features & FEATURE_GRID)
     astro_draw_cursor_cube();
   astro_draw_distance_line();
   }
@@ -4117,31 +4135,31 @@ void astro_redraw_sector_grid(void)
   AstroSector shown;
   char text[200];
 
-  cpputils_fill_rect(10,0x13,0x183,0x155,0x80);
-  screen_mark_dirty(10,0x13,0x183,0x155);
+  cpputils_fill_rect(MAP_VIEW,COLOR_BLACK);
+  screen_mark_dirty(MAP_VIEW);
   screen_save_text_state();
-  screen_select_font(4);
+  screen_select_font(FONT_LARGE_BLUE);
   shown = (*(&g_sectors))[g_astro_sector_index];
-  cpputils_fill_rect(0x61,0,0x183,0x12,0x80);
-  screen_mark_dirty(0x61,0,0x183,0x12);
+  cpputils_fill_rect(SECTOR_TITLE,COLOR_BLACK);
+  screen_mark_dirty(SECTOR_TITLE);
   strcpy(text,astro_sector_name(g_selected.loc.sector));
   crt_sprintf(text,"%s %d-%d-%d",astro_sector_name(g_selected.loc.sector),g_astro_space_cursor_x,g_astro_space_cursor_y,g_astro_space_cursor_z);
   string_to_upper(text);
   screen_draw_text(0x65,1,text);
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   if (g_selected.loc.sector != -1 && ((char *)&g_astro_screen)[0] != (char)ASTRO_VIEW_SYSTEM) {
     astro_location_name(&g_selected.loc,text);
-  cpputils_fill_rect(10,0x1e,0x183,0x27,0x80);
-  screen_mark_dirty(10,0x1e,0x183,0x27);
+  cpputils_fill_rect(SELECTION_TITLE,COLOR_BLACK);
+  screen_mark_dirty(SELECTION_TITLE);
     screen_draw_text(199 - (strlen(text) >> 1) * 4,0x1e,text);
   }
-  screen_select_font(4);
-  cpputils_fill_rect(0x29,0x158,0x43,0x16b,0x80);
-  screen_mark_dirty(0x29,0x158,0x43,0x16b);
+  screen_select_font(FONT_LARGE_BLUE);
+  cpputils_fill_rect(ELEVATION_NUMBER,COLOR_BLACK);
+  screen_mark_dirty(ELEVATION_NUMBER);
   crt_sprintf(text,"@E: %03d",((short *)&g_astro_energy)[1]);
   screen_draw_text(0x10,0x158,text);
-  cpputils_fill_rect(0x165,0x158,0x17f,0x16b,0x80);
-  screen_mark_dirty(0x165,0x158,0x17f,0x16b);
+  cpputils_fill_rect(AZIMUTH_NUMBER,COLOR_BLACK);
+  screen_mark_dirty(AZIMUTH_NUMBER);
   crt_sprintf(text,"@A: %03d",((short *)&g_astro_energy)[0]);
   screen_draw_text(0x145,0x158,text);
   screen_restore_text_state();
@@ -4154,7 +4172,7 @@ void astro_redraw_sector_grid(void)
     break;
   case ASTRO_VIEW_SYSTEM:
     screen_save_text_state();
-    screen_select_font(4);
+    screen_select_font(FONT_LARGE_BLUE);
     if (g_selected.loc.system != -1) {
       AstroSector *sector = &(*(&g_sectors))[g_selected.loc.sector];
       AstroSystem *system = &sector->systems[g_selected.loc.system];
@@ -4340,10 +4358,10 @@ void astro_draw_cursor_cell(void)
 {
   char text[4];
 
-  cpputils_fill_rect(0xc1,0x19d,0x119,0x1b2,0x80);
-  screen_mark_dirty(0xc1,0x19d,0x119,0x1b2);
+  cpputils_fill_rect(CURSOR_CELL,COLOR_BLACK);
+  screen_mark_dirty(CURSOR_CELL);
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     crt_sprintf(text,"%02d",g_astro_screen.space_cell.x);
     screen_draw_text(0xc5,0x1a1,text);
@@ -4370,9 +4388,9 @@ void astro_draw_ship_cell(void)
 {
   char text[4];
 
-  cpputils_fill_rect(0x13b,0x19d,0x193,0x1b2,0x80);
+  cpputils_fill_rect(0x13b,0x19d,0x193,0x1b2,COLOR_BLACK);
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     long x;
     long y;
@@ -4616,7 +4634,7 @@ void astro_build_space_boxes(void)
     astro_selection_to_cursor();
     astro_selection_position();
     astro_update_distance();
-    if (g_astro_screen.which_panel == 1) {
+    if (g_astro_screen.which_panel == ASTRO_PANEL_COURSE) {
     }
   }
 }
@@ -5111,7 +5129,7 @@ void astro_journey_tick(void)
         g_ast->origin_kind = g_ast->destination_kind;
         g_ast->moving = 0;
         universe_mark_system(g_ast->origin_system_id);
-        if (g_ast->origin_kind == 0x83) {
+        if (g_ast->origin_kind == ASTRO_KIND_STARBASE) {
           Trigger *trigger;
           trigger = trigger_find_by_id(8);
           if (trigger == NULL) {

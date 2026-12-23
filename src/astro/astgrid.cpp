@@ -4,6 +4,7 @@
 
 #define NOPROTO_astgrid_draw_centered_text
 
+#include "colors.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -26,7 +27,7 @@
   lines = (end - point_index) / 2; \
   for (line_index = 0; line_index < lines; line_index++) { \
     screen_draw_line(screen_points[point_index].get_x(), screen_points[point_index].get_y(), \
-                     screen_points[point_index + lines].get_x(), screen_points[point_index + lines].get_y(), 0x82); \
+                     screen_points[point_index + lines].get_x(), screen_points[point_index + lines].get_y(), COLOR_GREY_2); \
     point_index++; \
   }
 
@@ -36,7 +37,7 @@
   row_index_or_count = (short)((end - point_index) / 2); \
   for (line_index = 0; line_index < row_index_or_count; line_index++) { \
     screen_draw_line(screen_points[point_index].get_x(), screen_points[point_index].get_y(), \
-                     screen_points[point_index + row_index_or_count].get_x(), screen_points[point_index + row_index_or_count].get_y(), 0x86); \
+                     screen_points[point_index + row_index_or_count].get_x(), screen_points[point_index + row_index_or_count].get_y(), COLOR_GREY_6); \
     point_index++; \
   }
 
@@ -400,7 +401,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, 0xa0, point_index * 20, z);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_GREEN_4, COLOR_GREEN_2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     SET_POINT(*outline_point, point_index * 20, 0, z);
@@ -412,7 +413,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, point_index * 20, 0xa0, z);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_GREEN_4, COLOR_GREEN_2);
   outline_point = world_points;
   y = (unsigned short)(cell_y * 20 + 10);
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -425,7 +426,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, 0xa0, y, point_index * 20);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_RED_4, COLOR_RED_2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     SET_POINT(*outline_point, point_index * 20, y, 0);
@@ -437,7 +438,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, point_index * 20, y, 0xa0);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_RED_4, COLOR_RED_2);
   outline_point = world_points;
   x = cell_x * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -450,7 +451,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, x, 0xa0, point_index * 20);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_VIOLET_5, COLOR_VIOLET_7);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     SET_POINT(*outline_point, x, point_index * 20, 0);
@@ -462,7 +463,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     SET_POINT(*outline_point, x, point_index * 20, 0xa0);
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_VIOLET_5, COLOR_VIOLET_7);
   util_free(screen_points);
   util_free(world_points);
 }
@@ -638,10 +639,10 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   int edge_index;
 
   if (draw_far_faces) {
-    edge_color = 0x84;
+    edge_color = COLOR_GREY_4;
   }
   else {
-    edge_color = 0xad;
+    edge_color = COLOR_BLUE_5;
   }
 
   const int galaxy_edge = 0xa0;

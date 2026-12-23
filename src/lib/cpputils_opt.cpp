@@ -140,7 +140,7 @@ void cpputils_clear_screen(int color)
 
 {
   memset(g_frame_buffer,color,FRAME_BYTES);
-  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();
   return;
 }

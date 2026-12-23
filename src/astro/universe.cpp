@@ -188,7 +188,7 @@ void universe_load(AstroSector **out)
     sec = &sectors[st2->at.in_system.sector];
     sys = &sec->systems[st2->at.in_system.system];
     sys->flags |= WIN_REDRAW;
-    if (st2->kind == 0x83)
+    if (st2->kind == ASTRO_KIND_STARBASE)
       sys->flags |= WIN_RESTORE;
     sys->station_planet = st2->at.in_system.planet;
     sys->station_kind = st2->kind;
@@ -629,7 +629,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     strcat(g_universe_text_buf,univrtns_station_type_text(station->kind));
     strcat(g_universe_text_buf,".  ");
     if (!(((bool)(*(g_body_visited_flags + station->id) & 0x10)) ? 1 : 0)) {
-      if (station->kind == 0x83 || station->kind == 0x84 || station->kind == 0x80) {
+      if (station->kind == ASTRO_KIND_STARBASE || station->kind == ASTRO_KIND_OUTPOST || station->kind == ASTRO_KIND_DEEP_SPACE_STATION) {
         strcat(g_universe_text_buf,g_text_status_fully_operational);
       }
       else {
@@ -657,7 +657,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
         }
       }
     }
-    else if (station->kind == 0x84) {
+    else if (station->kind == ASTRO_KIND_OUTPOST) {
       if (station->id == 0xf4a) {
         strcat(g_universe_text_buf,g_text_outpost_destroyed_by_aliens);
       }
@@ -665,7 +665,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
         strcat(g_universe_text_buf,g_text_outpost_destroyed_by_romulan_fle);
       }
     }
-    else if (station->kind == 0x81) {
+    else if (station->kind == ASTRO_KIND_COMM_RELAY) {
       strcat(g_universe_text_buf,g_text_relay_destroyed_by_romulan_fleet);
     }
     station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);

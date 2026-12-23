@@ -29,6 +29,7 @@
 #define NOPROTO_toggle_draw_pressed
 #define NOPROTO_mono_mouse_reset
 #define NOPROTO_button_draw_released
+#include "colors.h"
 #include "fatal.h"
 #include "platform.h"
 #include "types.h"
@@ -839,7 +840,7 @@ void menu_button_draw_released(PanelTextButton *button)
   LIMIT_RELEASE_TIME(button);
   screen_draw_transparent(button->left,button->top,button->image);
   if (button->text != 0) {
-    screen_select_font(2);
+    screen_select_font(FONT_BLUE);
     if (button->selectable != 0) {
       screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
     }
@@ -870,7 +871,7 @@ void menu_button_press(PanelTextButton *button)
       }
       screen_draw_transparent(button->left,button->top,button->image);
       if (button->text != 0) {
-        screen_select_font(2);
+        screen_select_font(FONT_BLUE);
         if (button->selectable != 0) {
           screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
         }
@@ -906,7 +907,7 @@ void menu_button_press(PanelTextButton *button)
       button->pressed = 1;
     }
     if (button->text != 0) {
-      screen_select_font(2);
+      screen_select_font(FONT_BLUE);
       if (button->selectable != 0) {
         screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
       }

@@ -15,6 +15,7 @@
 #define NOPROTO_computer_wrap_tricorder_text
 
 #include <stdio.h>
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -28,6 +29,10 @@
 #include "newwins.h"
 #include "win_handler.h"
 #include "resmgr.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define SEARCH_LINE 0xe, 0x2e, 0xa7, 0x34   /**< the strip above the list of the entries */
+#define ENTRY_PAGE 0xc4, 0x37, 0x27f, 0x164   /**< the text and pictures of the entry */
 /** Fills in a row of the database list. */
 #define SET_ROW(row, db_entry, children, shown, child_row) \
   this->rows[row].entry = db_entry; \
@@ -597,11 +602,11 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
   if (!item->is_child) {
     this->text_y = row * 5 + 0x19;
     left = this->text_y;
-    screen_select_font(2);
+    screen_select_font(FONT_BLUE);
   }
   else {
     left = this->text_y + 5;
-    screen_select_font(3);
+    screen_select_font(FONT_GREY);
   }
   p = title;
   while (*p) {
@@ -630,8 +635,8 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
   }
   if (item->has_children && item->is_child) {
     bottom = (short)row * 0x17 + 0x44;
-    screen_draw_line(0xa1,bottom,0xa4,bottom - 3,0xff);
-    screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
+    screen_draw_line(0xa1,bottom,0xa4,bottom - 3,COLOR_WHITE_LAST);
+    screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,COLOR_WHITE_LAST);
   }
   width = 0xa1 - left - 2;
   string_fit_width(title,width);
@@ -677,11 +682,11 @@ void Computer::draw_list()
   ComputerRow *row;
   short i;
 
-  cpputils_fill_rect(0xe,0x2e,0xa7,0x34,0x80);
-  screen_mark_dirty(0xe,0x2e,0xa7,0x34);
+  cpputils_fill_rect(SEARCH_LINE,COLOR_BLACK);
+  screen_mark_dirty(SEARCH_LINE);
   screen_set_clip(&g_computer_rect_table);
   for (i = 0; i < (short)0xf; i++) {
-    cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,0x80);
+    cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,COLOR_BLACK);
     screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
     row = &this->rows[i];
     if (row->visible) {
@@ -824,13 +829,13 @@ void Computer::draw_entry(ComputerDbEntry *entry)
   short i;
 
   screen_save_text_state();
-  screen_select_font(2);
+  screen_select_font(FONT_BLUE);
   if (entry != this->entry) {
     this->entry = entry;
     this->index_page_lines(entry);
   }
-  cpputils_fill_rect(0xc4,0x37,0x27f,0x164,0x80);
-  screen_mark_dirty(0xc4,0x37,0x27f,0x164);
+  cpputils_fill_rect(ENTRY_PAGE,COLOR_BLACK);
+  screen_mark_dirty(ENTRY_PAGE);
   y = 0x3e;
   i = 0;
   while (i < this->heading_lines && y < 0x156) {

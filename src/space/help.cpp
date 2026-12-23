@@ -17,6 +17,7 @@
 #define NOPROTO_help_setup_viewport
 #define NOPROTO_units_control_audio
 
+#include "colors.h"
 #include "fatal.h"
 #include "minmax.h"
 #include <stdio.h>
@@ -34,6 +35,13 @@
 #include "mouse_state.h"
 #include "space_env.h"
 #include "cues.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define KEY_LIST 0x55, 0x74, 0xff, 0x168   /**< the list of the keys, with its message line */
+#define KEY_LIST_FOOT 0x57, 0x156, 0xff, 0x161   /**< the line under the list */
+#define KEY_MESSAGE 0x57, 0x15a, 0xff, 0x163   /**< the message line */
+#define DETAIL_STATUS 0x19a, 0x119, 0x21a, 0x137   /**< the detail level */
+#define PREVIEW 0x18f, 0x80, 0x223, 0x10d   /**< the ship that shows the detail level */
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_help_key_names[];  /**< DOS 0x16821c */
 extern char *g_text_pitch_down[];  /**< DOS 0x168344 */
@@ -223,13 +231,13 @@ void f1_help_screen(void)
   if (!!g_tactic_unlocked) {
     saved_clock = g_game_clock;
     screen_save_text_state();
-    screen_select_font(0);
+    screen_select_font(FONT_SMALL);
     g_cheat_enabled = 0;
     memcpy(saved_palette,g_palette,sizeof(saved_palette));
     g_warning_sample[0] = sound_load_sample("WARNINGC.MAC",0,0);
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
-    screen_set_text_colors(0xad,0xa9);
+    screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
     help_draw_screen();
     memset(g_scanner_line_prev,0,sizeof(g_scanner_line_prev));
     cpputils_show_palette();
@@ -295,19 +303,19 @@ void help_draw_screen(void)
   background->place_at(0x140,0x1a2,0x29a);
   background->show_sprite();
   newwins_run_window_events(&g_main_window,RUN_ONCE);
-  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   delete background;
-  cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
+  cpputils_fill_rect(0x55,0x74,0x77,0x154,COLOR_BLUE_0);
   for (i = 0; i < 0x11; i++) {
-    screen_draw_hline(i * 0xe + 0x74,0x55,0xff,0xaa);
+    screen_draw_hline(i * 0xe + 0x74,0x55,0xff,COLOR_BLUE_2);
   }
-  screen_draw_hline(0x74,0x55,0xff,0xaa);
-  screen_draw_hline(0x154,0x55,0xff,0xaa);
+  screen_draw_hline(0x74,0x55,0xff,COLOR_BLUE_2);
+  screen_draw_hline(0x154,0x55,0xff,COLOR_BLUE_2);
   cpputils_fill_rect(399,0x80,0x222,0x10d,0);
   help_draw_bindings();
-  screen_draw_vline(0x55,0x74,0x154,0xaa);
-  screen_draw_vline(0xff,0x74,0x154,0xaa);
-  screen_draw_vline(0x78,0x74,0x154,0xaa);
+  screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
+  screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
+  screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
   g_view_left = 399;
   g_view_top = 0x80;
   g_view_right = 0x223;
@@ -335,12 +343,12 @@ void help_draw_bindings(void)
       help_draw_binding_row(idx, label, g_text_pitch_down[idx], 0);
     }
   }
-  screen_draw_vline(0x55,0x74,0x154,0xaa);
-  screen_draw_vline(0xff,0x74,0x154,0xaa);
-  screen_draw_vline(0x78,0x74,0x154,0xaa);
+  screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
+  screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
+  screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
   screen_mark_dirty(0x55,0x74,0xff,0x154);
-  cpputils_fill_rect(0x57,0x156,0xff,0x161,0);
-  screen_mark_dirty(0x57,0x156,0xff,0x161);
+  cpputils_fill_rect(KEY_LIST_FOOT,0);
+  screen_mark_dirty(KEY_LIST_FOOT);
 }
 
 // The combat record holds the current ship count and an array of ship pointers.
@@ -460,7 +468,7 @@ void help_run_flight_preview(void)
   }
 
   help_draw_detail_status();
-  screen_mark_dirty(0x19a,0x119,0x21a,0x137);
+  screen_mark_dirty(DETAIL_STATUS);
   help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
   help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,"1x","2x");
   help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
@@ -471,13 +479,13 @@ void help_run_flight_preview(void)
     frame_ticks = MIN(frame_ticks, SECONDS(1));
     frame_fraction = frame_ticks / SECONDS(1.0f);
     previous_tick = g_game_clock;
-    cpputils_fill_rect(399,0x80,0x223,0x10d,0);
-    screen_mark_dirty(399,0x80,0x223,0x10d);
+    cpputils_fill_rect(PREVIEW,0);
+    screen_mark_dirty(PREVIEW);
     if (g_help_gouraud_on != 0) {
       for (index = 0; (int)index < 0x50; index++) {
         column_x = (int)stars[index] >> 0x10;
         row_y = stars[index] & 0xffff;
-        screen_put_pixel(column_x,row_y,0x87);
+        screen_put_pixel(column_x,row_y,COLOR_GREY_7);
       }
     }
     if (g_help_saved_menu_enabled != 0) {
@@ -530,15 +538,15 @@ void help_run_flight_preview(void)
         column_x = 0x78;
         row_y = (selected_binding * 0xe) + 0x74;
         if (flash_active != 0) {
-          screen_set_text_colors(0xa9,0xac);
-          cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
+          screen_set_text_colors(COLOR_BLUE_1,COLOR_BLUE_4);
+          cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,COLOR_BLUE_4);
           screen_draw_string(0x5a,row_y + 3,"????");
-          screen_set_text_colors(0xa8,0xae);
+          screen_set_text_colors(COLOR_BLUE_0,COLOR_BLUE_6);
           screen_draw_string(column_x + 5,row_y + 3,g_text_pitch_down[selected_binding]) ;
         }
         else {
-          cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
-          cpputils_fill_rect(column_x + 1,row_y + 1,column_x + 0x87,row_y + 0xd,0xae);
+          cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, COLOR_BLUE_4);
+          cpputils_fill_rect(column_x + 1,row_y + 1,column_x + 0x87,row_y + 0xd,COLOR_BLUE_6);
         }
         screen_mark_dirty(0x55,row_y,0xff,row_y + 0xe);
         next_flash_tick = g_game_clock + 0x48;
@@ -560,9 +568,9 @@ void help_run_flight_preview(void)
             help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
         }
-        screen_draw_vline(0x55,0x74,0x154,0xaa);
-        screen_draw_vline(0xff,0x74,0x154,0xaa);
-        screen_draw_vline(0x78,0x74,0x154,0xaa);
+        screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
+        screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
+        screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
         next_flash_tick = g_game_clock;
       }
       else {
@@ -584,28 +592,28 @@ void help_run_flight_preview(void)
 
       binding_conflict = 1;
       for (index = 0; index < 0x4a; index++) {
-        if (command == (byte *)0x3b00) {
+        if (command == (byte *)KEY_F1) {
           help_play_sound(0);
-          screen_set_text_colors(0xa7,0);
-          cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,("ERROR: F1 cannot be reassigned."));
-          screen_mark_dirty(0x55,0x74,0xff,0x168);
+          screen_set_text_colors(COLOR_RED_7,0);
+          cpputils_fill_rect(KEY_MESSAGE,0);
+          screen_draw_string(0x57,0x15a,"ERROR: F1 cannot be reassigned.");
+          screen_mark_dirty(KEY_LIST);
           break;
         }
-        if (command == (byte *)0x100) {
+        if (command == (byte *)KEY_ESC) {
           help_play_sound(0);
-          screen_set_text_colors(0xa7,0);
-          cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
+          screen_set_text_colors(COLOR_RED_7,0);
+          cpputils_fill_rect(KEY_MESSAGE,0);
           screen_draw_string(0x57,0x15a,"ERROR: ESC cannot be reassigned.");
-          screen_mark_dirty(0x55,0x74,0xff,0x168);
+          screen_mark_dirty(KEY_LIST);
           break;
         }
         if ((int)command == g_help_bindings_default[index]) {
           g_help_bindings[selected_binding] = (int)(command);
           help_draw_bindings();
-          screen_draw_vline(0x55,0x74,0x154,0xaa);
-          screen_draw_vline(0xff,0x74,0x154,0xaa);
-          screen_draw_vline(0x78,0x74,0x154,0xaa);
+          screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
+          screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
+          screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
           binding_conflict = 0;
           next_flash_tick = 0;
           break;
@@ -637,13 +645,13 @@ void help_run_flight_preview(void)
           preview_ship = g_combat_state->ships[g_help_ship_index];
           model = preview_ship->model;
           model->lods->draw_flags = g_help_saved_render_flags;
-          if (0x2000 <= (g_combat_state)->ships[g_help_ship_index]->cloak_level) {
+          if (0x2000 <= g_combat_state->ships[g_help_ship_index]->cloak_level) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
             mesh_part = (HelpMeshPart *)model->lods->model->materials;
             for (index = 0;
-                (int)index < (g_combat_state)->ships[g_help_ship_index]->material_count;
+                (int)index < g_combat_state->ships[g_help_ship_index]->material_count;
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->cloak_level = 0x2000;
@@ -657,7 +665,7 @@ void help_run_flight_preview(void)
           vec_to_renderer(model->pos, camera_position);
           object_set_angles(model, pitch, yaw, roll);
           camera_position[0] = model->pos[0];
-          camera_position[1] = model->pos[1] - (g_combat_state)->ships[g_help_ship_index]->radius * 1.2;
+          camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2;
           camera_position[2] = model->pos[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
@@ -677,8 +685,8 @@ void help_run_flight_preview(void)
         case KEY_ESC:
           exit_requested = '\x01';
           memcpy(g_help_bindings, g_help_bindings_backup, KEY_BINDING_BYTES);
-          for (index = 0; index < (g_combat_state)->ship_count; index++) {
-            (g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
+          for (index = 0; index < g_combat_state->ship_count; index++) {
+            g_combat_state->ships[index]->model->lods->draw_flags = g_help_ship_value;
           }
           break;
         default:
@@ -691,9 +699,9 @@ void help_run_flight_preview(void)
           if (binding_label != 0x0) {
             help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
-          screen_draw_vline(0x55,0x74,0x154,0xaa);
-          screen_draw_vline(0xff,0x74,0x154,0xaa);
-          screen_draw_vline(0x78,0x74,0x154,0xaa);
+          screen_draw_vline(0x55,0x74,0x154,COLOR_BLUE_2);
+          screen_draw_vline(0xff,0x74,0x154,COLOR_BLUE_2);
+          screen_draw_vline(0x78,0x74,0x154,COLOR_BLUE_2);
         }
       }
     }
@@ -723,7 +731,7 @@ void help_run_flight_preview(void)
         ((char *)&g_geoload_flag_block)[3] = 0;
       }
       spawn_index = g_combat_state->ship_count++;
-      (g_combat_state)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
+      g_combat_state->ships[spawn_index] = geoload_create_combat_ship(10,SHIP_HAS_TACTICS | SHIP_HAS_DEBRIS_MODELS,"BX.BIN",spawn_index);
       if (spawn_index == 0) {
         scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }
@@ -731,7 +739,7 @@ void help_run_flight_preview(void)
         scanner_add_message(spawn_index,"Every picture tells a lie.");
         scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
-      geoload_place_ship((g_combat_state)->ships[spawn_index],spawn_position);
+      geoload_place_ship(g_combat_state->ships[spawn_index],spawn_position);
     }
   } while (!exit_requested);
 }
@@ -746,23 +754,23 @@ void help_draw_binding_row(int row,char *key_text,char *action_text,unsigned cha
   row_y = row * 0xe + 0x74;
   col_x = 0x78;
   if (highlighted) {
-    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
-    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
-    screen_set_text_colors(0xa9, 0xac);
+    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, COLOR_BLUE_4);
+    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, COLOR_BLUE_6);
+    screen_set_text_colors(COLOR_BLUE_1, COLOR_BLUE_4);
     screen_draw_string(0x5a, row_y + 3, key_text);
-    screen_set_text_colors(0xa8, 0xae);
+    screen_set_text_colors(COLOR_BLUE_0, COLOR_BLUE_6);
     screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   else {
-    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
-    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
-    screen_set_text_colors(0xac, 0xa8);
+    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, COLOR_BLUE_0);
+    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, COLOR_BLUE_1);
+    screen_set_text_colors(COLOR_BLUE_4, COLOR_BLUE_0);
     screen_draw_string(0x5a, row_y + 3, key_text);
-    screen_set_text_colors(0xad, 0xa9);
+    screen_set_text_colors(COLOR_BLUE_5, COLOR_BLUE_1);
     screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
-  screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
-  screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
+  screen_draw_hline(row_y, 0x55, 0xff, COLOR_BLUE_2);
+  screen_draw_hline(row_y + 0xe, 0x55, 0xff, COLOR_BLUE_2);
 }
 
 /** @brief Restores the 3D view of the tactical screen, small or full, and redraws it. */
@@ -870,9 +878,9 @@ bool help_find_duplicates(void)
     help_play_sound(0);
     help_mark_duplicate(i);
     help_mark_duplicate(j);
-    screen_set_text_colors(0xa7, 0);
+    screen_set_text_colors(COLOR_RED_7, 0);
     screen_draw_string(0x57, 0x15a, "ERROR: Duplicates not allowed.");
-    screen_mark_dirty(0x55, 0x74, 0xff, 0x168);
+    screen_mark_dirty(KEY_LIST);
     return 1;
   }
   return 0;
@@ -891,11 +899,11 @@ void help_mark_duplicate(int row)
   label = help_key_label(key);
   row_y = row * 0xe + 0x74;
   col_x = 0x78;
-  cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
-  cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
-  screen_set_text_colors(0xa4, 0xa2);
+  cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, COLOR_RED_2);
+  cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, COLOR_RED_7);
+  screen_set_text_colors(COLOR_RED_4, COLOR_RED_2);
   screen_draw_string(0x5a, row_y + 3, label);
-  screen_set_text_colors(0xa2, 0xa7);
+  screen_set_text_colors(COLOR_RED_2, COLOR_RED_7);
   screen_draw_string(col_x + 5, row_y + 3, g_text_pitch_down[row]);
 }
 
@@ -945,8 +953,8 @@ void help_option_switches(MouseState *mouse)
       if (g_help_detail_level > DETAIL_LOW) {
         g_help_detail_level = DETAIL_HIGH;
       }
-      cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
-      screen_set_text_colors(0xad,0xa9);
+      cpputils_fill_rect(0x19b,0x12a,0x219,0x136,COLOR_BLUE_1);
+      screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
       switch (g_help_detail_level) {
         case DETAIL_HIGH:
           screen_draw_string(0x1b6,300,"High");
@@ -964,7 +972,7 @@ void help_option_switches(MouseState *mouse)
           *render_flags = g_help_saved_render_flags;
           break;
       }
-      screen_mark_dirty(0x19a,0x119,0x21a,0x137);
+      screen_mark_dirty(DETAIL_STATUS);
       help_draw_detail_status();
     }
   }
@@ -974,22 +982,22 @@ void help_option_switches(MouseState *mouse)
 void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *right_text)
 
 {
-  cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,0xa8);
+  cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,COLOR_BLUE_0);
   if (right_chosen != 0) {
-    cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,0xa9);
-    screen_set_text_colors(0xac,0xa8);
+    cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,COLOR_BLUE_1);
+    screen_set_text_colors(COLOR_BLUE_4,COLOR_BLUE_0);
     screen_draw_string(0x11e,top + 3,left_text);
-    screen_set_text_colors(0xad,0xa9);
+    screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
     screen_draw_string(0x14c,top + 3,right_text);
   }
   else {
-    cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,0xa9);
-    screen_set_text_colors(0xac,0xa8);
+    cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,COLOR_BLUE_1);
+    screen_set_text_colors(COLOR_BLUE_4,COLOR_BLUE_0);
     screen_draw_string(0x14c,top + 3,right_text);
-    screen_set_text_colors(0xad,0xa9);
+    screen_set_text_colors(COLOR_BLUE_5,COLOR_BLUE_1);
     screen_draw_string(0x11e,top + 3,left_text);
   }
-  screen_draw_vline(0x144,top,bottom,0xaa);
+  screen_draw_vline(0x144,top,bottom,COLOR_BLUE_2);
   screen_mark_dirty(0x116,top,0x174,bottom);
   return;
 }
@@ -998,8 +1006,8 @@ void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *
  *  @note [asm] DOS VA 0x9a0cc, 295 bytes. */
 void help_draw_detail_status(void)
 {
-  screen_set_text_colors(0xac,0);
-  cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
+  screen_set_text_colors(COLOR_BLUE_4,0);
+  cpputils_fill_rect(0x193,0x13c,0x21d,0x152,COLOR_BLUE_0);
   switch (g_help_detail_level) {
   case DETAIL_HIGH:
     screen_draw_string(0x198,0x13c,"Gouraud Shading On");

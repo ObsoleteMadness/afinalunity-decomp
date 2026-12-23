@@ -7,6 +7,7 @@
 #define NOPROTO_spcutil_free_bitmaps
 #define NOPROTO_spcutil_setup_screen
 
+#include "colors.h"
 #include "fatal.h"
 #include "codes.h"
 #include "platform.h"
@@ -22,6 +23,10 @@
 #include "resmgr.h"
 #include "engineering_env.h"
 #include "panel.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
+#define GRID_MESSAGE 0, 0x10a, 0x133, 0x125   /**< the message line under the tactical grid */
 
 /** A global read as a signed number. */
 
@@ -208,7 +213,7 @@ int spcutil_combat_loop(void)
       for (i = 0; i < g_combat_state->ship_count; i++) {
         geoload_update_ship(g_combat_state->ships[i]);
       }
-      if (g_combat_state->player == 0 || ((g_combat_state->player->flags & 0x80) ? 1 : 0) ||
+      if (g_combat_state->player == 0 || ((g_combat_state->player->flags & SHIP_BLOWN_UP) ? 1 : 0) ||
           g_combat_state->player->destroyed != 0) {
         player_alive = 0;
       }
@@ -292,7 +297,7 @@ void spcutil_combat_step(void)
   int i;
   int player_alive = 1;
 
-  if (g_combat_state->player == 0 || ((g_combat_state->player->flags & 0x80) ? 1 : 0) ||
+  if (g_combat_state->player == 0 || ((g_combat_state->player->flags & SHIP_BLOWN_UP) ? 1 : 0) ||
       g_combat_state->player->destroyed != 0) {
     player_alive = 0;
   }
@@ -420,12 +425,12 @@ unsigned char spcutil_handle_input(Panel *list)
   }
   for (i = 0; i < list->count; i++) {
     if (list->items[i].type == PANEL_BUTTON) {
-      if (button_release_if_due((list->items[i].button))) {
+      if (button_release_if_due(list->items[i].button)) {
         int result;
 
         switch (i) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to engineering */
           case 0:
-            if ((g_space_flags & 1) && !(g_space_flags & 2)) {
+            if ((g_space_flags & ENGINEERING_LOADED) && !(g_space_flags & TACTICAL_FROM_ENGINEERING)) {
               mech_engineering_close();
             }
             g_reactor_warning_active = 1;
@@ -439,17 +444,17 @@ unsigned char spcutil_handle_input(Panel *list)
               leave = 1;
               break;
             }
-            if (g_space_flags & 2) {
+            if (g_space_flags & TACTICAL_FROM_ENGINEERING) {
               g_reactor_warning_active = 1;
               g_space_mode = 9;
               leave = 1;
             }
             else {
-              g_space_flags |= 8;
-              if (g_space_flags & 1) {
+              g_space_flags |= ENGINEERING_FROM_TACTICAL;
+              if (g_space_flags & ENGINEERING_LOADED) {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
-                screen_mark_dirty(0,0,0x27f,0x1df);
+                screen_mark_dirty(WHOLE_SCREEN);
                 result = mech_run_engineering_panels();
               }
               else {
@@ -468,7 +473,7 @@ unsigned char spcutil_handle_input(Panel *list)
               else {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
-                screen_mark_dirty(0,0,0x27f,0x1df);
+                screen_mark_dirty(WHOLE_SCREEN);
                 units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
                 g_space_redraw = 1;
               }
@@ -480,7 +485,7 @@ unsigned char spcutil_handle_input(Panel *list)
       }
     }
     if (list->items[i].type == PANEL_TOGGLE) {
-      if (toggle_release_if_due((list->items[i].toggle))) {
+      if (toggle_release_if_due(list->items[i].toggle)) {
         if (i == 0x22) {
           mech_toggle_tactical_delegate(g_space_env->toggles);
         }
@@ -497,10 +502,10 @@ void spcutil_draw_status_line(ListNode *text)
 {
   if (text != 0x0) {
     screen_save_text_state();
-    screen_select_font(2);
-    cpputils_fill_rect(0,0x10a,0x133,0x125,0);
+    screen_select_font(FONT_BLUE);
+    cpputils_fill_rect(GRID_MESSAGE,0);
     screen_draw_text(0,0x117,(const char *)text);
-    screen_mark_dirty(0,0x10a,0x133,0x125);
+    screen_mark_dirty(GRID_MESSAGE);
     screen_restore_text_state();
   }
   return;
@@ -511,8 +516,8 @@ void spcutil_draw_status_line(ListNode *text)
 void spcutil_clear_panel(void)
 
 {
-  cpputils_fill_rect(0x7d,0x12e,0x1dd,0x1da,0);
-  screen_mark_dirty(0x7d,0x12e,0x1dd,0x1da);
+  cpputils_fill_rect(MIDDLE_PANEL,0);
+  screen_mark_dirty(MIDDLE_PANEL);
   return;
 }
 
@@ -803,7 +808,7 @@ void spcutil_setup_screen(void)
   g_view_height = 0xdc;
   g_viewport_pixel_offset = 0x3abf;
   help_setup_viewport();
-  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();
   mono_clear();
   crt_srand(g_game_clock & 0xff);

@@ -287,14 +287,14 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (id >= RESPONDER_AWAY_CREW && id <= RESPONDER_END) {
                     id += -RESPONDER_AWAY_CREW;
                     responder = object_find(id);
-                    if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10))
+                    if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < WORLD_COMBAT))
                         responder = 0;
                 } else {
                     if (id >= RESPONDER_CREW && id <= RESPONDER_AWAY_CREW)
                         id += -RESPONDER_CREW;
                     responder = object_find(id);
                     if (id < CREW_ID_LIMIT && response->responder < CREW_ID_LIMIT) {
-                        if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10)) {
+                        if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < WORLD_COMBAT)) {
                             response = response->next;
                             continue;
                         }
@@ -318,7 +318,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     if (speaker_object != 0) {
      if (g_turned_sprite == 0) {
         if (count > 1 || *texts[0]) {
-            if ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10) {
+            if ((*conv_ref)->world > 0 && (*conv_ref)->world < WORLD_COMBAT) {
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
                     if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
@@ -478,7 +478,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             if (who >= RESPONDER_AWAY_CREW && who <= RESPONDER_END) {
                 who += -RESPONDER_AWAY_CREW;
                 responder = object_find(who);
-                if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10))
+                if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < WORLD_COMBAT))
                     responder = 0;
             } else {
                 responder = object_find(who);
@@ -950,7 +950,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
 
     first = 1;
     if (world == 0)
-        world = 0x5f;
+        world = WORLD_ENTERPRISE;
     was_active = g_converse_active;
     if (record && g_converse_active == 0) {
         g_turned_sprite = 0;

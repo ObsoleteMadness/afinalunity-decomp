@@ -3,6 +3,7 @@
  *  @note [asm] DOS STTNG.OVL 0x142e8..0x147d6.
  */
 
+#include "colors.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -70,7 +71,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   cpputils_show_palette();
   sounds_fade(FADE_OUT, FADE_SCREEN);
   screen_save_text_state();
-  screen_select_font(8);
+  screen_select_font(FONT_CREDITS);
   raw_text[res_size - 1] = '\0';
   lines = univrtns_wrap_text(raw_text, 8, 0x2c6);
   line_count = 0;
@@ -165,7 +166,7 @@ uint cpputils_end_game(char *speech_tag)
   g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(OBJECT_STARFLEET);
   endgame_obj->flags.packed |= OBJ_ACTIVE;
-  talk_dispatch_line(0x5f, 0, 0, speech_tag, -1, -1, -1);
+  talk_dispatch_line(WORLD_ENTERPRISE, 0, 0, speech_tag, -1, -1, -1);
   g_bubble_position = saved_bounds;
   do {
     menu_result = adminmnu_run(0);
@@ -198,9 +199,9 @@ uint cpputils_run_ending(uint ending_code)
     {
       int i;
       for (i = 0; i < 0xe; ++i) {
-        converse_apply_change_act(0x5f, 0x22, 0x2b, i, 3);
+        converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, i, 3);
       }
-      converse_apply_change_act(0x5f, 0x22, 0x2b, ending_code - 1, 2);
+      converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, ending_code - 1, 2);
       result = cpputils_end_game("@95,34,43");
     }
     break;

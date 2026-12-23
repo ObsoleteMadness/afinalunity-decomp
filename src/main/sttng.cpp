@@ -8,6 +8,8 @@
  *  `-3s -od -d2 -s` and compared by tools/src/verify_trek.py. */
 
 #include "fatal.h"
+#include "colors.h"
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <stdio.h>
@@ -140,7 +142,7 @@ void startup_init(void)
       do {
         resmgr_background_read(200, &stream_bytes);
       } while (legal_sprite->get_script_position() > (unsigned int)legal_res + stream_bytes);
-      if (key_read() == 0x1b) break;
+      if (key_read() == CHAR_ESC) break;
       boot_legal_pump(0);
     } while (!(legal_sprite->get_flags() & 4));
     mem_free(legal_res, "..\\main\\sttng.cpp", 0x18d);
@@ -151,7 +153,7 @@ void startup_init(void)
   fonts_load();
   sprite_load_names();
   movie_table_load();
-  blit_set_transparent_color(0xd);
+  blit_set_transparent_color(TRANSPARENT_COLOR);
   astro_load_state();
   newwins_icon_map();
   g_phaser_beam.load_impact_images();

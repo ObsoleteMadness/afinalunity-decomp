@@ -538,7 +538,7 @@ int space_run_combat(void)
   if (g_space_env->delegate_on != (signed char)0) {
     if (g_combat_state != 0 && g_combat_state->ship_count > 1) {
       for (i = 1; i < g_combat_state->ship_count; i++) {
-        if ((!(g_combat_state->ships[i]->flags & 0x8000000)) ? 1 : 0) {
+        if ((!(g_combat_state->ships[i]->flags & SHIP_FRIENDLY)) ? 1 : 0) {
           other_ships = 1;
         }
       }
@@ -588,10 +588,10 @@ int space_run_combat(void)
     g_combat_state->target = g_combat_state->player->target;
   }
   spcutil_combat_loop();
-  if ((g_space_flags & 1) && !(g_space_flags & 2)) {
+  if ((g_space_flags & ENGINEERING_LOADED) && !(g_space_flags & TACTICAL_FROM_ENGINEERING)) {
     mech_engineering_close();
   }
-  if (g_space_flags & 2) {
+  if (g_space_flags & TACTICAL_FROM_ENGINEERING) {
     if (g_space_mode == 9) {
       return g_space_mode;
     }
@@ -668,7 +668,7 @@ bool space_combat_close(void)
   if (!g_mono_modal_flag) {
     for (i = 0; i < g_combat_state->ship_count; i++) {
       CombatShip *ship = g_combat_state->ships[i];
-      if (ship != 0) if ((((ship->flags & 0x80) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
+      if (ship != 0) if ((((ship->flags & SHIP_BLOWN_UP) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
         CTX event;
 
         event.action = 6;
@@ -718,8 +718,8 @@ bool space_combat_close(void)
   geoload_free_combat();
   camera_free();
   lib3d_shutdown();
-  g_space_flags &= ~8;
-  g_space_flags &= ~4;
+  g_space_flags &= ~ENGINEERING_FROM_TACTICAL;
+  g_space_flags &= ~TACTICAL_LOADED;
   g_ai_active = 0;
   g_space_env->open = 1;
   g_space_target_id = -1;
@@ -764,7 +764,7 @@ bool space_combat_open(void)
   g_space_env->sounds[4] = sound_load_sample("photonto.mac",0,0);
   g_space_env->sounds[5] = sound_load_sample("klingon1.mac",0,0);
   g_space_env->sounds[6] = sound_load_sample("computer.mac",0,0);
-  g_space_flags = g_space_flags | 4;
+  g_space_flags = g_space_flags | TACTICAL_LOADED;
   g_space_view_scale = 0;
   g_space_page = 3;
   if (!spcutil_init_panels()) {
@@ -791,10 +791,10 @@ bool space_combat_open(void)
   weapons_create_torpedoes();
   texture_grid_init();
   fx_load_explosions();
-  cpputils_update_rect(0,0,0x27f,0x1df);
+  cpputils_update_rect(WHOLE_SCREEN);
   weapons_shield_gauges_update(1);
   weapons_torpedo_gauges_update(1);
-  g_space_flags = g_space_flags | 4;
+  g_space_flags = g_space_flags | TACTICAL_LOADED;
   g_space_env->open = 0;
   help_reset_bindings();
   help_load_options();

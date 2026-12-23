@@ -1,5 +1,6 @@
 /** @file mech.cpp */
 
+#include "colors.h"
 #include "fatal.h"
 #include "minmax.h"
 #include "codes.h"
@@ -29,6 +30,24 @@
 #include "space_env.h"
 #include "cues.h"
 #include "mouse_state.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define UNIT_NAME_ROW 0x64, 0x18d, 0xe6, 0x196   /**< the rows about the unit under the cursor: its name, four values and its condition */
+#define UNIT_VALUE_ROW_1 0x64, 0x19d, 0xe6, 0x1a6
+#define UNIT_VALUE_ROW_2 0x64, 0x1a9, 0xe6, 0x1b2
+#define UNIT_VALUE_ROW_3 0x64, 0x1b5, 0xe6, 0x1be
+#define UNIT_VALUE_ROW_4 0x64, 0x1c2, 0xe6, 0x1cb
+#define UNIT_CONDITION_ROW 0x64, 0x1d3, 0xe6, 0x1dc
+#define UNIT_PANEL 0x62, 0x189, 0xfa, 0x1de   /**< all of those rows */
+/** Empties the rows about the unit. */
+#define BLANK_UNIT_ROWS() \
+  cpputils_fill_rect(UNIT_NAME_ROW,COLOR_BLUE_1); \
+  cpputils_fill_rect(UNIT_VALUE_ROW_1,0); \
+  cpputils_fill_rect(UNIT_VALUE_ROW_2,0); \
+  cpputils_fill_rect(UNIT_VALUE_ROW_3,0); \
+  cpputils_fill_rect(UNIT_VALUE_ROW_4,0); \
+  cpputils_fill_rect(UNIT_CONDITION_ROW,COLOR_RED_1)
+#define TORPEDO_COUNT 0x15e, 0x150, 0x1a4, 0x15e   /**< the number of torpedoes left */
 extern EngEnv *g_engineering_env;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
@@ -178,8 +197,8 @@ bool mech_engineering_close(void)
 {
   mech_engineering_free();
   g_player_systems->unlink_gauges();
-  g_space_flags &= ~2;
-  g_space_flags &= ~1;
+  g_space_flags &= ~TACTICAL_FROM_ENGINEERING;
+  g_space_flags &= ~ENGINEERING_LOADED;
   g_engineering_env->open = 1;
   mono_print("ENGINEERING REDUCED.\n");
   return true;
@@ -204,13 +223,13 @@ bool mech_engineering_open(void)
   if (!mech_build_controls()) {
     FATAL_ERROR("Bye", "..\\engineer\\mech.cpp", 0x179);
   }
-  mono_mouse_reset((&g_engineering_env->mouse));
+  mono_mouse_reset(&g_engineering_env->mouse);
   cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
-  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();
   g_player_systems->link_gauges();
   mouse_wait_release(&g_engineering_env->mouse);
-  g_space_flags |= 1;
+  g_space_flags |= ENGINEERING_LOADED;
   g_engineering_env->open = 0;
   return 1;
 }
@@ -265,12 +284,12 @@ int mech_engineering_frame(void)
     anim_tactical_ai_disable();
   mech_run_engineering_panels();
   g_reactor_warning_active = 0;
-  if (g_space_flags & 4) {
-    if ((g_space_flags & 8) == 0)
+  if (g_space_flags & TACTICAL_LOADED) {
+    if ((g_space_flags & ENGINEERING_FROM_TACTICAL) == 0)
       space_combat_close();
   }
   if (g_space_mode == 7) {
-    if (g_space_flags & 8)
+    if (g_space_flags & ENGINEERING_FROM_TACTICAL)
       return g_space_mode;
   }
   mech_engineering_close();
@@ -347,7 +366,7 @@ uint mech_run_engineering_panels(void)
     /* Advance ship systems and refresh the selected panel while it is open. */
     while ((!panel_done && (g_reactor_warning_active == 0)) && (!g_space_redraw)) {
       if (!g_power_screen_active) {
-        if (!(g_space_flags & 4)) {
+        if (!(g_space_flags & TACTICAL_LOADED)) {
           goto after_simulation;
         }
         if (g_game_clock <= simulation_tick) {
@@ -399,7 +418,7 @@ uint mech_run_engineering_panels(void)
       needs_redraw = 0;
       mouse_poll(&g_engineering_env->mouse);
       key_event = key_read_struct();
-      if (key_event->shift == 0x1b) {
+      if (key_event->shift == CHAR_ESC) {
         exit_esc_menu();
         screen_update_frame();
         panel_done = '\x01';
@@ -412,9 +431,9 @@ uint mech_run_engineering_panels(void)
 
         power = &g_player_systems->power;
         crt_sprintf(reactor_display,"%d",power->torpedoes);
-        cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
+        cpputils_fill_rect(TORPEDO_COUNT,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
-        screen_mark_dirty(0x15e,0x150,0x1a4,0x15e);
+        screen_mark_dirty(TORPEDO_COUNT);
       }
       screen_update_frame();
       audio_update();
@@ -434,13 +453,8 @@ uint mech_run_engineering_panels(void)
           else {
             highlight = 0;
             if (showing_gauge != (byte)0) {
-              cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
-              cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
-              cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
-              cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
-              cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
-              cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
-              screen_mark_dirty(0x62,0x189,0xfa,0x1de);
+              BLANK_UNIT_ROWS();
+              screen_mark_dirty(UNIT_PANEL);
               showing_gauge = 0;
             }
           }
@@ -489,12 +503,7 @@ uint mech_run_engineering_panels(void)
           g_engineering_env->mouse.double_click_armed = g_engineering_env->mouse.double_click = 0;
           g_engineering_env->mouse.last_press_time = 0;
         }
-        cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
-        cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
-        cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
-        cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
-        cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
-        cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
+        BLANK_UNIT_ROWS();
       }
       /* Handle controls that request a mode change or open a secondary panel. */
       for (item_index = 0; item_index < panel->count; item_index++) {
@@ -502,7 +511,7 @@ uint mech_run_engineering_panels(void)
           if (button_release_if_due((char *)panel->items[item_index].widget)) {
           switch (item_index) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to the tactical screen */
           case 0:
-          if (((g_space_flags & 4) != 0) && ((g_space_flags & 8) == 0)) {
+          if (((g_space_flags & TACTICAL_LOADED) != 0) && ((g_space_flags & ENGINEERING_FROM_TACTICAL) == 0)) {
             space_combat_close();
           }
           panel_done = '\x01';
@@ -510,7 +519,7 @@ uint mech_run_engineering_panels(void)
           g_space_mode = 0;
           break;
           case 1:
-          if ((g_space_flags & 8) != 0) {
+          if ((g_space_flags & ENGINEERING_FROM_TACTICAL) != 0) {
             panel_done = '\x01';
             engineering_open = 0;
             g_space_mode = 7;
@@ -518,11 +527,11 @@ uint mech_run_engineering_panels(void)
           else {
             unsigned int combat_result;
 
-            g_space_flags |= 2;
+            g_space_flags |= TACTICAL_FROM_ENGINEERING;
             g_power_screen_active = 0;
-            if ((g_space_flags & 4) != 0) {
+            if ((g_space_flags & TACTICAL_LOADED) != 0) {
               cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
-              screen_mark_dirty(0,0,0x27f,0x1df);
+              screen_mark_dirty(WHOLE_SCREEN);
               g_space_redraw = '\x01';
               combat_result = spcutil_combat_loop();
             }
@@ -541,7 +550,7 @@ uint mech_run_engineering_panels(void)
             else {
               g_reactor_warning_active = 0;
               cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
-              screen_mark_dirty(0,0,0x27f,0x1df);
+              screen_mark_dirty(WHOLE_SCREEN);
               units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
             }
             panel_done = '\x01';
@@ -640,7 +649,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
       sound_cue_queue(CUE_WORF_HONORED,0);
       if ((g_combat_state != 0x0) && (1 < g_combat_state->ship_count)) {
         for (i = 1; i < g_combat_state->ship_count; i++) {
-          if ((g_combat_state->ships[i]->flags & 0x8000000) == 0 ? 1 : 0) {
+          if ((g_combat_state->ships[i]->flags & SHIP_FRIENDLY) == 0 ? 1 : 0) {
             enemy_near = true;
           }
         }
@@ -1040,23 +1049,18 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   }
   g_mech_drawn_unit_damage = unit->damage;
   screen_save_text_state();
-  screen_select_font(0);
-  cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
-  cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
-  cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
-  cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
-  cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
-  cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
-  screen_set_text_colors(0xad,0xa1);
+  screen_select_font(FONT_SMALL);
+  BLANK_UNIT_ROWS();
+  screen_set_text_colors(COLOR_BLUE_5,COLOR_RED_1);
   screen_draw_string(100,0x18d,(const char *)unit);
   if (unit->damage != 0) {
-    screen_set_text_colors(0xff,0xa9);
+    screen_set_text_colors(COLOR_WHITE_LAST,COLOR_BLUE_1);
     minutes = *&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
     screen_draw_string(100,0x1d3,text);
   }
   else {
-    screen_set_text_colors(0xad,0);
+    screen_set_text_colors(COLOR_BLUE_5,0);
     if (unit->type != UNIT_TORPEDO) {
       crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
       screen_draw_string(100,0x19d,text);
@@ -1074,7 +1078,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1c2,text);
       screen_draw_string(0x86,0x1c2,"sec");
-      screen_set_text_colors(0xa3,0xa9);
+      screen_set_text_colors(COLOR_RED_3,COLOR_BLUE_1);
       screen_draw_string(100,0x1d3,"100% OPERATIONAL");
     }
     else {
@@ -1092,11 +1096,11 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
       strcpy(text,"2.35");
       screen_draw_string(100,0x1c2,text);
       screen_draw_string(0x86,0x1c2,"sec");
-      screen_set_text_colors(0xa3,0xa9);
+      screen_set_text_colors(COLOR_RED_3,COLOR_BLUE_1);
       screen_draw_string(100,0x1d3,"100% OPERATIONAL");
     }
   }
-  screen_mark_dirty(0x62,0x189,0xfa,0x1de);
+  screen_mark_dirty(UNIT_PANEL);
   screen_restore_text_state();
 }
 

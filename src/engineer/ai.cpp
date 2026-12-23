@@ -176,16 +176,16 @@ int SHIPUNIT::enemy_condition()
   shields > 0 ? (ship->flag_bits.no_shields = 0, ship->flags) : (ship->flag_bits.no_shields = 1, ship->flags);
   engines > 0 ? (ship->flag_bits.no_engines = 0, ship->flags) : (ship->flag_bits.no_engines = 1, ship->flags);
   if (texture_ship_is_cloaked(ship)) {
-    ship->flags |= 0x2000000;
+    ship->flags |= SHIP_CLOAKED;
   }
   else {
-    ship->flags &= ~0x2000000;
+    ship->flags &= ~SHIP_CLOAKED;
   }
   if (weapons != 0 && hull != 0) {
-    ship->flags &= ~0x100000;
+    ship->flags &= ~SHIP_DISABLED;
   }
   else {
-    ship->flags |= 0x100000;
+    ship->flags |= SHIP_DISABLED;
   }
   health = shields * 2;
   health += weapons * 3;
@@ -250,32 +250,32 @@ int SHIPUNIT::status_report(char update_display)
   frame.propulsion = ship_engines_percent(this);
   if (frame.ship != 0) {
     if (frame.shield > 0) {
-      frame.ship->flags &= ~0x200000;
+      frame.ship->flags &= ~SHIP_NO_SHIELDS;
       frame.shield_flags = &frame.ship->flags;
     }
     else {
-      frame.ship->flags |= 0x200000;
+      frame.ship->flags |= SHIP_NO_SHIELDS;
       frame.shield_flags = &frame.ship->flags;
     }
     if (frame.weapon > 0) {
-      frame.ship->flags &= ~0x400000;
+      frame.ship->flags &= ~SHIP_NO_WEAPONS;
       frame.weapon_flags = &frame.ship->flags;
     }
     else {
-      frame.ship->flags |= 0x400000;
+      frame.ship->flags |= SHIP_NO_WEAPONS;
       frame.weapon_flags = &frame.ship->flags;
     }
     if (!!(texture_ship_is_cloaked(frame.ship))) {
-      frame.ship->flags |= 0x2000000;
+      frame.ship->flags |= SHIP_CLOAKED;
     }
     else {
-      frame.ship->flags &= ~0x2000000;
+      frame.ship->flags &= ~SHIP_CLOAKED;
     }
     if ((frame.power != 0) && (frame.propulsion != 0)) {
-      frame.ship->flags &= ~0x100000;
+      frame.ship->flags &= ~SHIP_DISABLED;
     }
     else {
-      frame.ship->flags |= 0x100000;
+      frame.ship->flags |= SHIP_DISABLED;
     }
   }
   if (frame.dashboard[32].power > 20 &&
@@ -769,7 +769,7 @@ byte ai_handle_pending_screen(void)
   char changed = 0;
   int i;
 
-  if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
+  if (g_vmstate->screen == SCREEN_ENDING) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
@@ -778,10 +778,10 @@ byte ai_handle_pending_screen(void)
   }
   if (g_pending_hail.type != -1) switch (g_pending_hail.type) {
   case HAIL_ON_VIEWSCREEN:
-    if ((g_combat_state->player->flags & 0x80) ? 1 : 0) break;
+    if ((g_combat_state->player->flags & SHIP_BLOWN_UP) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_pending_hail.object_id);
-      if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
+      if (g_vmstate->screen == SCREEN_ENDING) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
         g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
@@ -953,7 +953,7 @@ void ai_restore_combat_screen(void)
     cpputils_fill_rect(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1,0);
     screen_mark_dirty(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1);
   }
-  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_mark_dirty(WHOLE_SCREEN);
   g_space_redraw = 1;
   return;
 }
@@ -1007,7 +1007,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           candidate = g_combat_state->ships[ship_index];
           if (candidate != ship_address->target) {
             if (candidate != ship_address) {
-              if (!(candidate->flags & 0x08000000 ? 1 : 0)) {
+              if (!(candidate->flags & SHIP_FRIENDLY ? 1 : 0)) {
                 if (!texture_ship_is_cloaked(candidate)) {
                   if (candidate->strength - ship_address->target->strength > 0x28) {
                     ship_address->target = candidate;
@@ -1027,7 +1027,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       }
       target = ship_address->target;
       if (player_ship) {
-        if (target->flags & 0x08000000 ? 1 : 0) {
+        if (target->flags & SHIP_FRIENDLY ? 1 : 0) {
           target_unavailable = '\x01';
         }
       }
@@ -1189,12 +1189,12 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             mono_print("Get me outa here.\n");
           }
         }
-        else if ((ship_address->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
+        else if ((ship_address->flags & SHIP_DISABLED ? 1 : 0) && !target_unavailable) {
           mono_print("%s is gonna be nuked.\n",ship_address);
           anim_face_strongest_shield(ship_address);
           ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
         }
-        else if ((target->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
+        else if ((target->flags & SHIP_DISABLED ? 1 : 0) && !target_unavailable) {
           mono_print("%s is lame.\n",target);
           anim_sudden_impact(ship_address);
           ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
@@ -1271,7 +1271,7 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
   int bits;
 
   t = ship->target;
-  if (t == 0 || t->destroyed != 0 || ((t->flags & 0x80) ? 1 : 0)) return;
+  if (t == 0 || t->destroyed != 0 || ((t->flags & SHIP_BLOWN_UP) ? 1 : 0)) return;
   {
     {
       if (!texture_ship_is_cloaked(t)) {

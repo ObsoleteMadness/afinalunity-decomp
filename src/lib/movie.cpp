@@ -380,7 +380,7 @@ void movie_play(char *filename)
   if (!g_movies_enabled) {
     return;
   }
-  if (key_read() == 0x1b) {
+  if (key_read() == CHAR_ESC) {
     return;
   }
   sounds_enable_ambient(0);
@@ -493,7 +493,7 @@ done_blit_setup:
     fvf_start();
   }
   while (!status) {
-    if (key_read() == 0x1b) {
+    if (key_read() == CHAR_ESC) {
       break;
     }
     status = fvf_pump_frame();
@@ -526,7 +526,7 @@ void movie_static_init(void)
   NewwinsWindow *win;
 
   crt_wcpp_2_mod_register(&g_movie_static_obj);
-  tmp = newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
+  tmp = newwins_window_init(&g_main_window,0,WHOLE_SCREEN,0);
   win = tmp;
   g_movie_inited = 1;
 }

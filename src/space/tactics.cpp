@@ -587,7 +587,7 @@ void SCRIPT::reset_script()
  *  @note DOS VA 0x7e20e [asm]. */
 void tactics_do_retreat(int *action)
 {
-  if (g_tactic_ship->destroyed != 0 || ((g_tactic_ship->flags & 0x80) ? 1 : 0))
+  if (g_tactic_ship->destroyed != 0 || ((g_tactic_ship->flags & SHIP_BLOWN_UP) ? 1 : 0))
     return;
   if (g_countdown_deadline == 0)
     if (g_tactic_ship->ship_class == SHIP_ENTERPRISE) {
@@ -1305,7 +1305,7 @@ void tactics_do_fire(TacticFireAction *action)
     mono_print("TACTIC> FIRE!\n");
     mono_print("TACTIC> weapon   = %d\n", action->weapon);
   }
-  if (g_tactic_ship->ship_class == SHIP_ENTERPRISE && ((g_tactic_target->flags & 0x8000000) ? 1 : 0))
+  if (g_tactic_ship->ship_class == SHIP_ENTERPRISE && ((g_tactic_target->flags & SHIP_FRIENDLY) ? 1 : 0))
     return;
   switch (action->weapon) {
   case TACTIC_PHASER:
@@ -1501,7 +1501,7 @@ bool tactics_when_fired_upon(void)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> When Fired Upon\n");
-  if ((g_tactic_ship->flags & 1) ? 1 : 0)
+  if ((g_tactic_ship->flags & SHIP_ATTACKED) ? 1 : 0)
     return 1;
   return 0;
 }

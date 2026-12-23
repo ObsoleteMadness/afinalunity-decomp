@@ -9,6 +9,7 @@
 #define NOPROTO_texture_grid_plot_torpedoes
 #define NOPROTO_texture_grid_plot_torpedoes
 
+#include "colors.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -43,6 +44,10 @@ extern "C" {
 #include "space_env.h"
 #include "mouse_state.h"
 #include "cues.h"
+
+/* Rectangles of the screen: left, top, right, bottom. */
+#define CHEAT_LINE 0xa, 0x113, 0x109, 0x122   /**< the line of the flight cheat menu */
+#define GRID_VIEW 4, 0x17, 0x111, 0x10b   /**< the tactical grid with its frame */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -583,15 +588,15 @@ void texture_grid_draw(void)
       g_space_menu_enabled = 0;
       g_grid_static_on = 0;
       if (g_tex_power_percent == 0) {
-        g_combat_state->player->flags |= 0x800000;
+        g_combat_state->player->flags |= SHIP_SENSORS_DEAD;
       }
       else {
-        g_combat_state->player->flags |= 0x1000000;
+        g_combat_state->player->flags |= SHIP_SENSORS_WEAK;
       }
     }
     else {
-      g_combat_state->player->flags &= ~0x800000;
-      g_combat_state->player->flags &= ~0x1000000;
+      g_combat_state->player->flags &= ~SHIP_SENSORS_DEAD;
+      g_combat_state->player->flags &= ~SHIP_SENSORS_WEAK;
       g_space_selection_active = 1;
       g_grid_static_on = 1;
     }
@@ -644,9 +649,9 @@ void texture_draw_tactical_grid(void *view, int scene)
   frame.depth_inset = 0;
   frame.depth_row = 0;
   texture_grid_erase_ships((CombatShip **)view,scene);
-  cpputils_fill_rect(0x51,0x1c,0x111,0xdc,0x82);
+  cpputils_fill_rect(0x51,0x1c,0x111,0xdc,COLOR_GREY_2);
   while (g_tactical_grid[frame.line_count].y != 0) {
-    screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x82);
+    screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_2);
     frame.line_count++;
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
@@ -682,8 +687,8 @@ void texture_draw_tactical_grid(void *view, int scene)
     g_grid_pixel_y = g_grid_offset_y;
     g_grid_pixel_depth = g_grid_offset_depth;
     for (unsigned int index = 0; index < frame.cell_count; index++) {
-      screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
-      screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
+      screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,COLOR_GREY_3);
+      screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,COLOR_GREY_3);
     }
     frame.line_count = 0;
     for (index = 0; index < (frame.cell_count >> 1); index++) {
@@ -697,7 +702,7 @@ void texture_draw_tactical_grid(void *view, int scene)
         g_tactical_grid[frame.line_count].left = 0x53 - frame.depth_inset;
         g_tactical_grid[frame.line_count].right = 0x10e - frame.depth_inset;
         g_tactical_grid[frame.line_count].y = frame.depth_row;
-        screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x83);
+        screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_3);
         frame.line_count++;
         if (frame.line_count >= 0x23) {
           break;
@@ -707,14 +712,14 @@ void texture_draw_tactical_grid(void *view, int scene)
     g_tactical_grid[frame.line_count].y = 0;
     g_tactical_grid[frame.line_count].left = 0;
     g_tactical_grid[frame.line_count].right = 0;
-    screen_draw_vline(0x51,0x1c,0xdc,0x83);
-    screen_draw_vline(0x111,0x1c,0xdc,0x83);
-    screen_draw_hline(0x1c,0x51,0x111,0x83);
-    screen_draw_hline(0xdc,0x51,0x111,0x83);
-    screen_draw_line(0x50,0xdd,6,0x10a,0x83);
-    screen_draw_line(0xc6,0x10a,0x110,0xdd,0x83);
-    screen_draw_line(5,0x4a,0x50,0x1d,0x83);
-    screen_mark_dirty(4,0x17,0x111,0x10b);
+    screen_draw_vline(0x51,0x1c,0xdc,COLOR_GREY_3);
+    screen_draw_vline(0x111,0x1c,0xdc,COLOR_GREY_3);
+    screen_draw_hline(0x1c,0x51,0x111,COLOR_GREY_3);
+    screen_draw_hline(0xdc,0x51,0x111,COLOR_GREY_3);
+    screen_draw_line(0x50,0xdd,6,0x10a,COLOR_GREY_3);
+    screen_draw_line(0xc6,0x10a,0x110,0xdd,COLOR_GREY_3);
+    screen_draw_line(5,0x4a,0x50,0x1d,COLOR_GREY_3);
+    screen_mark_dirty(GRID_VIEW);
     memcpy(&g_grid_previous_position, &frame.position, sizeof(frame.position));
   }
 }
@@ -840,8 +845,8 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
           cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
         }
         else {
-          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y,0x85);
-          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list,0x85) ;
+          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y,COLOR_GREY_5);
+          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list,COLOR_GREY_5) ;
         }
       }
       else {
@@ -883,8 +888,8 @@ void texture_grid_erase_ships(CombatShip **ships, uint count)
   for (idx = 0; idx < count; idx++) {
     if ((signed char)ships[idx]->marker_visible != (signed char)'\0') {
       if ((signed char)ships[idx]->marker_drawn != (signed char)'\0') {
-        screen_draw_vline(ships[idx]->marker_x, ships[idx]->marker_y + g_tex_ship_list, ships[idx]->marker_ground_y, 0x82);
-        cpputils_fill_rect(ships[idx]->marker_x - g_tex_ship_list, ships[idx]->marker_y - g_tex_ship_list, ships[idx]->marker_x + g_tex_ship_list, ships[idx]->marker_y + g_tex_ship_list, 0x82);
+        screen_draw_vline(ships[idx]->marker_x, ships[idx]->marker_y + g_tex_ship_list, ships[idx]->marker_ground_y, COLOR_GREY_2);
+        cpputils_fill_rect(ships[idx]->marker_x - g_tex_ship_list, ships[idx]->marker_y - g_tex_ship_list, ships[idx]->marker_x + g_tex_ship_list, ships[idx]->marker_y + g_tex_ship_list, COLOR_GREY_2);
       }
       ships[idx]->marker_drawn = 0;
     }
@@ -918,10 +923,10 @@ void texture_grid_zoom_out(void)
       ship = g_combat_state->ships[n];
       marks = ship->marker_points;
       for (i = 0; i < 5; i++)
-        screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
+        screen_put_pixel(marks[i * 2], marks[i * 2 + 1], COLOR_GREY_2);
       i = 10;
       if (marks[i] != 0)
-        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], COLOR_GREY_2);
       memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
       memset(ship->marker_points, 0, sizeof(ship->marker_points));
     }
@@ -956,10 +961,10 @@ void texture_grid_zoom_in(void)
       ship = g_combat_state->ships[n];
       marks = ship->marker_points;
       for (i = 0; i < 5; i++)
-        screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
+        screen_put_pixel(marks[i * 2], marks[i * 2 + 1], COLOR_GREY_2);
       i = 10;
       if (marks[i] != 0)
-        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], COLOR_GREY_2);
       memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
       memset(ship->marker_points, 0, sizeof(ship->marker_points));
     }
@@ -978,11 +983,11 @@ void texture_grid_erase_ship(CombatShip *ship)
   half_sz = g_tex_ship_list >> 1;
   if ((signed char)ship->marker_visible != (signed char)'\0') {
     if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == 7) {
-      screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, 0x82);
-      cpputils_fill_rect(ship->marker_x - g_tex_ship_list, ship->marker_y - g_tex_ship_list, ship->marker_x + g_tex_ship_list, ship->marker_y + g_tex_ship_list, 0x82);
+      screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, COLOR_GREY_2);
+      cpputils_fill_rect(ship->marker_x - g_tex_ship_list, ship->marker_y - g_tex_ship_list, ship->marker_x + g_tex_ship_list, ship->marker_y + g_tex_ship_list, COLOR_GREY_2);
     }
     ship->marker_drawn = 0;
-    screen_mark_dirty(4, 0x17, 0x111, 0x10b);
+    screen_mark_dirty(GRID_VIEW);
   }
 }
 
@@ -1039,13 +1044,13 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point)
  *  @note [asm] Mac TrekGame.ppc: 0x14b8d0; DOS VA 0x8ac6f, 104 bytes. */
 bool texture_ship_is_cloaked(CombatShip *ship)
 {
-  if (ship->cloak_level != 0x4000) {
+  if (ship->cloak_level != CLOAK_FULL) {
     return 0;
   }
   if (ship->ship_class == SHIP_ENTERPRISE) {
     return 0;
   }
-  if (((ship->flags & 0x2000) == 0) ? 1 : 0) {
+  if (((ship->flags & SHIP_HAS_CLOAK) == 0) ? 1 : 0) {
     return 0;
   }
   return 1;
@@ -1084,17 +1089,17 @@ void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 /** Redraws up to five tactical track points and the ship's heading marker.
  *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
 param ship the ship record: its last drawn points are at +0x768 (five x, y pairs, then the ends of the heading line).
  *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
 param points the five new positions in space.
  *      if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
 note DOS VA 0x8acd7, 1781 bytes.
@@ -1127,7 +1132,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
 
   for (i = 0; i < 5; i++) {
     pixel = (char *)g_frame_buffer + track[i * 2 + 1] * g_screen_width + track[i * 2];
-    screen_put_pixel(track[i * 2], track[i * 2 + 1], 0x82);
+    screen_put_pixel(track[i * 2], track[i * 2 + 1], COLOR_GREY_2);
     if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
       continue;
     }
@@ -1159,7 +1164,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   z = body->z + offset.z - tactical_origin_z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
   }
@@ -1174,7 +1179,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   z = body->z - tactical_origin_z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
   }
@@ -1186,14 +1191,14 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   screen_y = 0xf2 - (projected_y + vertical_depth);
   if (heading_x < 0xc || heading_x > 0x133 || heading_y < 0x1e || 0x120 - g_tex_ship_list * 2 < heading_y) {
     if (track[i] != 0) {
-      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
     return;
   }
   if (track[i] != 0) {
-    screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
   }
-  screen_draw_line(screen_x, screen_y, heading_x, heading_y, 0x85);
+  screen_draw_line(screen_x, screen_y, heading_x, heading_y, COLOR_GREY_5);
   pixel = (char *)(heading_y * g_screen_width + (int)g_frame_buffer + heading_x);
   screen_put_pixel(heading_x, heading_y, color);
   track[i] = screen_x;
@@ -1238,7 +1243,7 @@ void texture_grid_plot_torpedoes(void)
   half = grid->size >> 1;
   do {
     if (g_grid_dots[i] != 0)
-      screen_put_pixel(g_grid_dots[i] >> 16, g_grid_dots[i] & 0xffff, 0x82);
+      screen_put_pixel(g_grid_dots[i] >> 16, g_grid_dots[i] & 0xffff, COLOR_GREY_2);
     if ((signed char)g_torpedoes[i].active != (signed char)0) {
       dx = g_torpedoes[i].position[0] - g_grid_previous_position.x;
       dy = g_torpedoes[i].position[1] - g_grid_previous_position.y;
@@ -1257,7 +1262,7 @@ void texture_grid_plot_torpedoes(void)
         g_grid_dots[i] = 0;
         continue;
       }
-      screen_put_pixel(x, y, 0xa4);
+      screen_put_pixel(x, y, COLOR_RED_4);
       g_grid_dots[i] = x << 16 | y & 0xffff;
       continue;
     }
@@ -2038,12 +2043,12 @@ void space_flight_keys(FlightControlState *controls)
         }
       }
       screen_save_text_state();
-      screen_select_font(0);
-      screen_set_text_colors(0xad,0);
-      cpputils_fill_rect(10,0x113,0x109,0x122,0);
+      screen_select_font(FONT_SMALL);
+      screen_set_text_colors(COLOR_BLUE_5,0);
+      cpputils_fill_rect(CHEAT_LINE,0);
       screen_draw_string(10,0x113,"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed");
       g_flight_cheat_menu_drawn = '\x01';
-      screen_mark_dirty(10,0x113,0x109,0x122);
+      screen_mark_dirty(CHEAT_LINE);
       if ((g_flight_cheat_menu_deadline > g_game_clock) && (g_flight_cheat_key_deadline < g_game_clock)) {
         switch (command) {
         case KEY_D:
@@ -2070,7 +2075,7 @@ void space_flight_keys(FlightControlState *controls)
         case KEY_C:
           mono_print("Cloak");
           if (g_combat_state->player != 0) {
-            g_combat_state->player->flags |= 0x2000;
+            g_combat_state->player->flags |= SHIP_HAS_CLOAK;
             camera_cut_to(g_combat_state->player,CAMERA_FRONT);
             if (g_combat_state->player->cloak_level == 0) {
               fx_cloak_begin(g_combat_state->player);
@@ -2112,8 +2117,8 @@ void space_flight_keys(FlightControlState *controls)
         g_flight_cheat_menu_active = 0;
         g_flight_cheat_menu_deadline = 0;
         g_flight_cheat_key_deadline = 0;
-        cpputils_fill_rect(10,0x113,0x109,0x122,0);
-        screen_mark_dirty(10,0x113,0x109,0x122);
+        cpputils_fill_rect(CHEAT_LINE,0);
+        screen_mark_dirty(CHEAT_LINE);
         g_flight_cheat_menu_drawn = 0;
       }
       screen_restore_text_state();
@@ -2121,8 +2126,8 @@ void space_flight_keys(FlightControlState *controls)
     else {
       g_flight_cheat_menu_deadline = 0;
       if (!!g_flight_cheat_menu_drawn) {
-        cpputils_fill_rect(10,0x113,0x109,0x122,0);
-        screen_mark_dirty(10,0x113,0x109,0x122);
+        cpputils_fill_rect(CHEAT_LINE,0);
+        screen_mark_dirty(CHEAT_LINE);
         g_flight_cheat_menu_drawn = 0;
       }
     }

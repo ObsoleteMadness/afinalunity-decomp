@@ -245,6 +245,10 @@ enum AstroDisplayButton {
     ASTRO_SHOW_SYSTEMS = 0, ASTRO_SHOW_GRID = 1, ASTRO_SHOW_SIDE_0 = 2, ASTRO_SHOW_SIDE_1 = 3, ASTRO_SHOW_SIDE_2 = 4, ASTRO_SHOW_SIDE_3 = 5,
     ASTRO_SHOW_SIDE_4 = 6, ASTRO_SHOW_INHABITED = 7, ASTRO_SHOW_STARBASES = 8
 };
+/** Bits of show_features. */
+enum AstroFeature { FEATURE_GRID = 1, FEATURE_SYSTEMS = 2, FEATURE_INHABITED = 4, FEATURE_STARBASES = 8 };
+/** The panel of the astrogation screen that is showing (which_panel). */
+enum AstroPanel { ASTRO_PANEL_INFO = 0, ASTRO_PANEL_COURSE = 1, ASTRO_PANEL_DISPLAY = 2 };
 /** Buttons that turn the space view. */
 enum AstroRotateButton { ASTRO_TURN_UP = 0, ASTRO_TURN_DOWN = 1, ASTRO_TURN_RIGHT = 2, ASTRO_TURN_LEFT = 3, ASTRO_TURN_STOP = 4 };
 /** astro_pick_remark. */
@@ -377,7 +381,14 @@ enum RegionPick {
 /** The sound system's full volume. */
 #define FULL_VOLUME 0x7fff
 
+/** Bits of g_space_flags: which of the two combat screens are loaded, and which was opened from which. */
+enum SpaceFlag {
+    ENGINEERING_LOADED = 1, TACTICAL_FROM_ENGINEERING = 2, TACTICAL_LOADED = 4, ENGINEERING_FROM_TACTICAL = 8
+};
 /** How loud the background tracks play: half of the sound system's full volume 0x7fff. */
 #define AMBIENT_VOLUME 0x3fff
+
+/** The whole screen as a rectangle: left, top, right, bottom. */
+#define WHOLE_SCREEN 0, 0, 0x27f, 0x1df
 
 #endif

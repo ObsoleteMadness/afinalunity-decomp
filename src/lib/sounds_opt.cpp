@@ -1356,7 +1356,7 @@ void sounds_play_cue_blocking(int cue)
                 do {
                     newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                     screen_update_frame();
-                } while (key_read() != 0x1b && sound_is_playing(sample));
+                } while (key_read() != CHAR_ESC && sound_is_playing(sample));
                 sound_free_sample(sample);
             }
             return;

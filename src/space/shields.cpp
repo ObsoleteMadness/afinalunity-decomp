@@ -44,7 +44,7 @@ void shields_start(CombatShip *ship, float *pos, int side)
   SHIPUNIT *sys;
 
   if (ship->shield_bubble != 0 && !ship->shield_shown) {
-    ship->flags |= 8;
+    ship->flags |= SHIP_FLAG_8;
     sys = ship->systems;
     ship->shield_bubble->position[0] = ship->position[0];
     ship->shield_bubble->position[1] = ship->position[1];

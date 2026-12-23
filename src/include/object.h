@@ -27,6 +27,9 @@ enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_W
 /** No object has this id.  As a condition's person it means anybody, as its checked object the selected person. */
 #define ANYBODY_ID 0x10
 
+/** Object::state of a person who can be shot. */
+enum PersonState { PERSON_WELL = 0, PERSON_HURT = 1, PERSON_STUNNED = 2, PERSON_DEAD = 3 };
+
 /** Bits of Object::dirty. */
 enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };
 

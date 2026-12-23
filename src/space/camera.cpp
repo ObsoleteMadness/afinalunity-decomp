@@ -266,7 +266,7 @@ void camera_try_warp_out(CombatShip *ship)
   if (ship->destroyed != 0) {
     failed = 1;
   }
-  if ((ship->flags & 0x100000) ? 1 : 0) {
+  if ((ship->flags & SHIP_DISABLED) ? 1 : 0) {
     failed = 1;
   }
   percent = units->reactor_power_percent();
@@ -304,10 +304,10 @@ void camera_try_warp_out(CombatShip *ship)
     cpputils_show_palette();
     g_course_pending = 1;
     g_course_warp = 0x2da;
-    if (g_space_flags & 4) {
+    if (g_space_flags & TACTICAL_LOADED) {
       space_panels_show();
     }
-    if (g_space_flags & 1) {
+    if (g_space_flags & ENGINEERING_LOADED) {
       mech_panels_show();
     }
     g_space_mode = 0x104;
@@ -505,7 +505,7 @@ void camera_pick_from_stack(void)
     best_slot->mode = 0;
     best_slot->priority = 1;
     best_slot->started = 0;
-    best_slot->update = (g_camera_update_funcs[0]);
+    best_slot->update = g_camera_update_funcs[0];
   }
   g_camera->current_shot = best_slot;
   if (best_slot != 0) {
@@ -962,7 +962,7 @@ bool camera_mode_all_ships(void)
   up_z = 0xbf800000;
   matrix = camera_matrix();
   matrix_from_dir_up((float *)&direction_x,(float *)&up_x,matrix);
-  matrix_to_euler(matrix,(&g_camera->angle_x),(&g_camera->angle_y), (&g_camera->angle_z));
+  matrix_to_euler(matrix,&g_camera->angle_x,&g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   return *active == 0;
@@ -1155,10 +1155,10 @@ bool camera_mode_over_shoulder(void)
   if (ship == ship->target) {
     return 1;
   }
-  if (ship->target->cloak_level == 0x4000) {
+  if (ship->target->cloak_level == CLOAK_FULL) {
     return 1;
   }
-  if (ship->cloak_level == 0x4000) {
+  if (ship->cloak_level == CLOAK_FULL) {
     return 1;
   }
   dist = g_camera_zoom * ship->radius;

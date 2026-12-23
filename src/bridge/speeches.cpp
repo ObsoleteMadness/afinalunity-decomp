@@ -111,7 +111,7 @@ int speeches_announce_hail(void)
   case HAIL_NO_CONVERSATION:
     conv_id = g_pending_hail.conversation;
     g_pending_hail.conversation = -1;
-    converse_run(0x5f, conv_id, g_pending_hail.situation, 0, 1, conv_out);
+    converse_run(WORLD_ENTERPRISE, conv_id, g_pending_hail.situation, 0, 1, conv_out);
     return 0;
   case HAIL_SKIP:
     return 1;
@@ -154,7 +154,7 @@ void speeches_say_line(char *speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;
-  talk_dispatch_line(0x5f, 0, text, speaker, -1, -1, -1);
+  talk_dispatch_line(WORLD_ENTERPRISE, 0, text, speaker, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.

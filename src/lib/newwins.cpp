@@ -30,6 +30,7 @@
 #define NOPROTO_newwins_icon_file
 #define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_load_sample
+#include "colors.h"
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -1046,7 +1047,7 @@ after_right_button:
   }
   if (g_window_events_busy == 0) {
     KeyState *key_event = key_read_struct();
-    if (key_event->scan == 0x3b00) {
+    if (key_event->scan == KEY_F1) {
     }
     if (key_event->shift > 0 || key_event->scan != 0) {
       if ((g_window_last_key != key_event->shift) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
@@ -1054,7 +1055,7 @@ after_right_button:
         result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,3);
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
-        if (key_event->shift == 0xd) {
+        if (key_event->shift == CHAR_ENTER) {
           MouseState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
@@ -1270,7 +1271,7 @@ char *newwins_icon_file(int id)
  *  @note [asm] DOS VA 0x1cb84, 276 bytes. */
 FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style)
     : NewwinsWindow(parent,left,top,left,top,1)
-{  this->font = 2;
+{  this->font = FONT_BLUE;
   this->margin = 8;
   this->line_height = 0x10;
   this->top_margin = 0;
@@ -1323,8 +1324,8 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
   cpputils_fill_rect(window->rect.left + theme->left.width,
                     window->rect.top + theme->top.height,
                     window->rect.right - theme->right.width,
-                    window->rect.bottom - theme->bottom.height, 0x80);
-  blit_set_transparent_color(0xd);
+                    window->rect.bottom - theme->bottom.height, COLOR_BLACK);
+  blit_set_transparent_color(TRANSPARENT_COLOR);
   end = window->rect.right - theme->right.width -
               theme->top.width / 2 + 1;
   for (position = window->rect.left + theme->left.width +
@@ -1534,7 +1535,7 @@ int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event
   sel = event;
   if (item->event == WIN_KEY) {
     int key = sel->key;
-    if (key != 0x1b) {
+    if (key != CHAR_ESC) {
       return EVENT_DONE;
     }
   }
@@ -1749,7 +1750,7 @@ int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
     {
       TalkWindow *dialog;
       WinInput *ev = event;
-      if (ev->key == 8) {
+      if (ev->key == CHAR_BACKSPACE) {
         dialog = (TalkWindow *)window->get_parent();
         if (dialog->voice == 0) {
           converse_replay_last_voices();
@@ -1962,7 +1963,7 @@ TalkWindow::~TalkWindow()
   }
   delete this->click_window;
   if (!g_speech_text_enabled) {
-    cpputils_fill_rect(this->portrait.rect.left, this->portrait.rect.top, this->portrait.rect.right, this->portrait.rect.bottom, 0x80);
+    cpputils_fill_rect(this->portrait.rect.left, this->portrait.rect.top, this->portrait.rect.right, this->portrait.rect.bottom, COLOR_BLACK);
     screen_mark_dirty(this->portrait.rect.left, this->portrait.rect.top, this->portrait.rect.right, this->portrait.rect.bottom);
     this->portrait.flags &= ~(WIN_MASKED | WIN_OPAQUE);
     this->portrait.mark_overlapped(WIN_REDRAW, (WindowRect *)(&this->portrait.rect.left), 1);
@@ -2065,7 +2066,7 @@ int newwins_scroll_down(NewwinsButton *button)
  *  @note DOS VA 0x1f049, 82 bytes. */
 int newwins_scroll_clear(NewwinsWindow *window)
 {
-  cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, 0x80);
+  cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, COLOR_BLACK);
   return EVENT_PASS_ON;
 }
 
@@ -2164,7 +2165,7 @@ int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event)
   WinInput *ev;
 
   ev = event;
-  if (ev->key == 8) {
+  if (ev->key == CHAR_BACKSPACE) {
     converse_replay_last_voices();
   }
   return EVENT_DONE;

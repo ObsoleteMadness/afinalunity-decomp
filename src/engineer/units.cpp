@@ -483,11 +483,11 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     for (slot = 0; slot < 3; slot++) {
       if (g_unit_audio_slots[slot].sample == (DosSample *)resource) {
         sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
-        if (g_unit_audio_slots[slot].state == 2 || g_unit_audio_slots[slot].state == 5) {
+        if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
           sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
         }
         g_unit_audio_slots[slot].speaker_id = -1;
-        g_unit_audio_slots[slot].state = -1;
+        g_unit_audio_slots[slot].state = CHANNEL_FREE;
         if (g_unit_audio_slots[slot].queue != 0) {
           lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
         }
@@ -516,7 +516,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     sound_set_pan(0, g_unit_speaker_volumes[speaker]);
     sound_play((DosSample *)resource, volume);
     g_unit_audio_slots[slot].sample = (DosSample *)resource;
-    g_unit_audio_slots[slot].state = 1;
+    g_unit_audio_slots[slot].state = CHANNEL_SAMPLE;
     g_unit_audio_slots[slot].start_time = g_game_clock;
     g_unit_audio_slots[slot].speaker_id = speaker;
     g_last_unit_audio_slot = slot;
@@ -542,13 +542,13 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     for (slot = 0; slot < 3; slot++) {
       if (g_unit_audio_slots[slot].sample != 0) {
         sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
-        if (g_unit_audio_slots[slot].state == 2 || g_unit_audio_slots[slot].state == 5) {
+        if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
           sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
         }
         g_unit_audio_slots[slot].sample = 0;
       }
       g_unit_audio_slots[slot].speaker_id = -1;
-      g_unit_audio_slots[slot].state = -1;
+      g_unit_audio_slots[slot].state = CHANNEL_FREE;
       if (g_unit_audio_slots[slot].queue != 0) {
         lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
       }

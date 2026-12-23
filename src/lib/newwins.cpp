@@ -2145,15 +2145,15 @@ int newwins_scroll_up(NewwinsButton *button)
  *  @note [asm] DOS VA 0x1ef76, 211 bytes. */
 int newwins_scroll_down(NewwinsButton *button)
 {
-  int next_line;
-  int row;
+  char *next_line;
+  char **row;
   ScrollTextWindow *scroll;
 
   scroll = (ScrollTextWindow *)button->get_parent();
-  row = *(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4);
-  next_line = *(int *)(scroll->first_line * 4 + row + 4);
+  row = scroll->paragraphs[scroll->first_paragraph];
+  next_line = row[scroll->first_line + 1];
   if (next_line == 0) {
-    if (*(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4 + 4) != 0) {
+    if (scroll->paragraphs[scroll->first_paragraph + 1] != 0) {
       scroll->first_paragraph = scroll->first_paragraph + 1;
       scroll->first_line = 0;
     }

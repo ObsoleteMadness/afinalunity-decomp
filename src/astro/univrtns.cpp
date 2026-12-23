@@ -6,6 +6,7 @@
 
 #include "platform.h"
 #include "types.h"
+#include "trigger.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -167,26 +168,26 @@ void univrtns_free_lines(void **lines)
   return;
 }
 
-int univrtns_get_handler(int obj);
+TriggerHandlerFunction univrtns_get_handler(TriggerHandler *handler);
 
-/** @brief Calls the handler stored at +0x2c of @p obj, if any, with @p obj.
+/** @brief Runs what a dynamic trigger does when it fires, if anything.
  *  @note [asm] DOS VA 0x5f2c1, 56 bytes. */
-void univrtns_call_handler(int obj)
+void univrtns_call_handler(TriggerHandler *handler)
 {
-  int o;
-  void (*fn)(int);
+  TriggerHandler *fired;
+  TriggerHandlerFunction run;
 
-  o = obj;
-  fn = (void (*)(int))univrtns_get_handler(o);
-  if (fn != 0) {
-    fn(o);
+  fired = handler;
+  run = univrtns_get_handler(fired);
+  if (run != 0) {
+    run(fired);
   }
   return;
 }
 
-/** @brief Returns the handler pointer stored at +0x2c of @p obj.
+/** @brief Returns the function a dynamic trigger runs.
  *  @note [asm] DOS VA 0x5f31c, 31 bytes. */
-int univrtns_get_handler(int obj)
+TriggerHandlerFunction univrtns_get_handler(TriggerHandler *handler)
 {
-  return *(int *)(obj + 0x2c);
+  return handler->run;
 }

@@ -18,4 +18,12 @@ struct MouseState {
   int press_counts[4];
 };
 
+/** What key_read_struct returns. */
+struct KeyState {
+  int shift;                      /**< +0x00 shift state, or the raw low word when keypad keys are held */
+  int character;                  /**< +0x04 */
+  int scan;                       /**< +0x08 scan code in bits 8-15 */
+  signed char *held;              /**< +0x0c list of held keypad keys, ended by -1; 0 when none */
+};
+
 #endif

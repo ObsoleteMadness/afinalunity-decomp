@@ -998,7 +998,7 @@ Object *loader_read_object_header(ObjectRecord *record)
     object->unused_c1 = record->unused_d1;
     object->signature = 0x424f214a;
     object->abilities = 0;
-    *(dword *)(object->_padfc + 0) = 0;
+    object->unused_fc = 0;
     object->timerDeadline = diff_game_clock();
     return object;
 }

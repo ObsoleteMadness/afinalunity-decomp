@@ -99,6 +99,7 @@
 #include "away.h"
 #include "choice_window.h"
 #include "panel.h"
+#include "mono.h"
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -134,20 +135,20 @@ extern byte g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 /** Debug toggle: polygons shown. [inf] (DOS 0x20fcc4) */
 extern int g_away_polys_on;  /**< DOS 0x20fcc4 */
 
-/** Label buffer "Toggle Polys   ON/OFF". [inf] (DOS 0x20fcdc) */
-extern int g_away_polys_label;  /**< DOS 0x20fcdc */
+/** Debug menu entry "Toggle Polys   ON/OFF". [inf] (DOS 0x20fcdc) */
+extern MonoMenu *g_away_polys_label;  /**< DOS 0x20fcdc */
 
 /** Debug toggle: objects shown. [inf] (DOS 0x20fcc8) */
 extern int g_away_objs_on;  /**< DOS 0x20fcc8 */
 
-/** Label buffer "Toggle Objs    ON/OFF". [inf] (DOS 0x20fcd4) */
-extern int g_away_objs_label;  /**< DOS 0x20fcd4 */
+/** Debug menu entry "Toggle Objs    ON/OFF". [inf] (DOS 0x20fcd4) */
+extern MonoMenu *g_away_objs_label;  /**< DOS 0x20fcd4 */
 
 /** Debug toggle: bitmaps shown. [inf] (DOS 0x20fccc) */
 extern int g_away_bitmaps_on;  /**< DOS 0x20fccc */
 
-/** Label buffer "Toggle Bitmaps ON/OFF". [inf] (DOS 0x20fcd8) */
-extern int g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
+/** Debug menu entry "Toggle Bitmaps ON/OFF". [inf] (DOS 0x20fcd8) */
+extern MonoMenu *g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
 
 /** Table (stride 0xc) upper bound of a range. [inf] (DOS 0x1597ec) */
 extern byte g_away_range_hi;  /**< DOS 0x1597ec */
@@ -310,7 +311,7 @@ void dbgmenu_combat_enterprise_kill(void)
       event_arg = 0;
       event_x = 0xffffffff;
       event_y = 0xffffffff;
-      ai_run_destroyed_script((int)event_kind);
+      ai_run_destroyed_script((CTX *)event_kind);
     }
   }
   return;
@@ -663,13 +664,13 @@ void awayteam_toggle_polys_on(void)
   
   if (g_away_polys_on != 0) {
     g_away_polys_on = 0;
-    strcpy(g_away_polys_label,"Toggle Polys   OFF");
-    *(size_t *)(g_away_polys_label + 0x14) = strlen(g_away_polys_label);
+    strcpy(g_away_polys_label->label,"Toggle Polys   OFF");
+    g_away_polys_label->width = strlen(g_away_polys_label->label);
   }
   else {
     g_away_polys_on = 1;
-    strcpy(g_away_polys_label,"Toggle Polys   ON");
-    *(size_t *)(g_away_polys_label + 0x14) = strlen(g_away_polys_label);
+    strcpy(g_away_polys_label->label,"Toggle Polys   ON");
+    g_away_polys_label->width = strlen(g_away_polys_label->label);
   }
   return;
 }
@@ -682,13 +683,13 @@ void awayteam_toggle_objs_on(void)
   
   if (g_away_objs_on != 0) {
     g_away_objs_on = 0;
-    strcpy(g_away_objs_label,"Toggle Objs    OFF");
-    *(size_t *)(g_away_objs_label + 0x14) = strlen(g_away_objs_label);
+    strcpy(g_away_objs_label->label,"Toggle Objs    OFF");
+    g_away_objs_label->width = strlen(g_away_objs_label->label);
   }
   else {
     g_away_objs_on = 1;
-    strcpy(g_away_objs_label,"Toggle Objs    ON");
-    *(size_t *)(g_away_objs_label + 0x14) = strlen(g_away_objs_label);
+    strcpy(g_away_objs_label->label,"Toggle Objs    ON");
+    g_away_objs_label->width = strlen(g_away_objs_label->label);
   }
   return;
 }
@@ -701,13 +702,13 @@ void awayteam_toggle_bitmaps_on(void)
   
   if (g_away_bitmaps_on != 0) {
     g_away_bitmaps_on = 0;
-    strcpy(g_away_bitmaps_label,"Toggle Bitmaps OFF");
-    *(size_t *)(g_away_bitmaps_label + 0x14) = strlen(g_away_bitmaps_label);
+    strcpy(g_away_bitmaps_label->label,"Toggle Bitmaps OFF");
+    g_away_bitmaps_label->width = strlen(g_away_bitmaps_label->label);
   }
   else {
     g_away_bitmaps_on = 1;
-    strcpy(g_away_bitmaps_label,"Toggle Bitmaps ON");
-    *(size_t *)(g_away_bitmaps_label + 0x14) = strlen(g_away_bitmaps_label);
+    strcpy(g_away_bitmaps_label->label,"Toggle Bitmaps ON");
+    g_away_bitmaps_label->width = strlen(g_away_bitmaps_label->label);
   }
   return;
 }
@@ -2643,9 +2644,9 @@ void away_ui_build(void)
   }
   if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
     g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu));
-    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu));
-    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu));
+    g_away_polys_label = (MonoMenu *)mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu);
+    g_away_objs_label = (MonoMenu *)mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu);
+    g_away_bitmaps_label = (MonoMenu *)mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu);
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
@@ -3152,7 +3153,7 @@ void awayteam_draw_regions(void)
   clip.right = g_screen_width - 1;
   clip.bottom = g_screen_height - 1;
   screen_set_clip(&clip);
-  regions = (ScreenRegions *)g_vmstate->screenData;
+  regions = g_vmstate->screenData;
   for (i = 0; i < regions->count; i++) {
     count = regions->regions[i].shape->count;
     open = (signed char *)regions_flag_ptr(regions->regions[i].id);

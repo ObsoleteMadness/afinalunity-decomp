@@ -438,20 +438,20 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   if (is_new) {
     gl_init_power_block(self,&self->power);
     self->alarm_tick = 0;
-    self->report[0] = 0;
-    self->report[1] = 0;
-    self->report[2] = 0;
-    self->report[3] = 0;
-    self->report[4] = 0;
-    self->report[5] = 0;
-    self->report[6] = 0;
-    self->report[7] = 0;
-    self->report[8] = 0;
-    self->report[9] = 0;
-    self->report[10] = 0;
-    self->report[11] = 0;
-    self->report[12] = 0;
-    self->report[13] = 0;
+    self->report.state = 0;
+    self->report.reserved_04 = 0;
+    self->report.reported = 0;
+    self->report.unused_0c = 0;
+    self->report.unused_10 = 0;
+    self->report.unused_14 = 0;
+    self->report.unused_18 = 0;
+    self->report.damage = 0;
+    self->report.damage_capacity = 0;
+    self->report.power = 0;
+    self->report.maximum_power = 0;
+    self->report.damage_percent = 0;
+    self->report.power_percent = 0;
+    self->report.health = 0;
   }
   if (ship != 0) {
     ship->systems = self;
@@ -1253,21 +1253,12 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
 }
 
 
-/** Running ship power totals stored at ship offset 0xc0. */
-struct EngineeringPowerTotals {
-  char reserved_00[0x1c];
-  int reserve_power;
-  int available_power;
-  int current_power;
-  int maximum_power;
-};
-
 /** Scratch state for updating ship power and the life-support alarm. */
 struct ShipPowerFrame {
   int report_clock_delta;
   unsigned int paused_unit_kind;
   unsigned long *pause_flash_flag;  /**< Saved flag address from the DOS flash branch. */
-  EngineeringPowerTotals *totals;
+  ShipReport *totals;
   int *reactor;
   EngineeringUnit *unit;
   unsigned int index;
@@ -1278,7 +1269,7 @@ struct ShipPowerFrame {
  *  @note DOS VA 0x727c6, 1580 bytes. */
 void gl_update_ship_power(SHIPUNIT *ship)
 {
-  EngineeringPowerTotals *totals;
+  ShipReport *totals;
   ShipPower *reactor;
   EngineeringUnit *unit;
   unsigned int index;
@@ -1290,7 +1281,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     g_power_pause_deadline = g_game_clock;
   }
   reactor = &ship->power;
-  totals = (EngineeringPowerTotals *)ship->report;
+  totals = &ship->report;
   if (g_power_screen_active && g_ui_mode == 9) {
     cpputils_fill_rect(0x94, 0xe6, 0xed, 0xf4, 0);
     screen_draw_hline(0xe6, 0x94, 0xed, 0x10);
@@ -1348,40 +1339,40 @@ void gl_update_ship_power(SHIPUNIT *ship)
       ship->alarm_tick = g_game_clock;
     }
   }
-  totals->available_power = 0;
-  totals->reserve_power = 0;
+  totals->damage_capacity = 0;
+  totals->damage = 0;
   totals->maximum_power = 0;
-  totals->current_power = 0;
+  totals->power = 0;
   for (index = 0; index < ship->unit_count; index++) {
     unit = ship->units + index;
     switch (unit->type) {
     case UNIT_TORPEDO:
-      totals->available_power += unit->damage_capacity;
-      totals->reserve_power += unit->damage;
+      totals->damage_capacity += unit->damage_capacity;
+      totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
-      totals->current_power += unit->power;
+      totals->power += unit->power;
       gl_unit_power_tick(ship, unit);
       gl_unit_damage_tick(ship, unit);
       break;
     case UNIT_FUSION_REACTOR:
     case UNIT_WARP_CORE:
-      totals->available_power += unit->damage_capacity;
-      totals->reserve_power += unit->damage;
+      totals->damage_capacity += unit->damage_capacity;
+      totals->damage += unit->damage;
       units_update_reactor(ship, unit);
       gl_unit_damage_tick(ship, unit);
       break;
     case UNIT_POWER_GRID:
-      totals->available_power += unit->damage_capacity;
-      totals->reserve_power += unit->damage;
+      totals->damage_capacity += unit->damage_capacity;
+      totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
-      totals->current_power += unit->power;
+      totals->power += unit->power;
       gl_unit_damage_tick(ship, unit);
       break;
     default:
-      totals->available_power += unit->damage_capacity;
-      totals->reserve_power += unit->damage;
+      totals->damage_capacity += unit->damage_capacity;
+      totals->damage += unit->damage;
       totals->maximum_power += unit->max_power;
-      totals->current_power += unit->power;
+      totals->power += unit->power;
       gl_unit_power_step(ship, unit);
       gl_unit_damage_tick(ship, unit);
       break;

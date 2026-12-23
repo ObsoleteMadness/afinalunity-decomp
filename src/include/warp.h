@@ -4,12 +4,17 @@
 #ifndef TREK_WARP_H
 #define TREK_WARP_H
 
-/** The ship's available propulsion power and fuel. */
+class AstroCourse;
+
+/** The ship's available propulsion power and fuel, and the course it flies (DOS 0x210980). */
 struct WarpFuelState {
   int warp_power;
   int impulse_power;
   int deuterium;
   int antimatter;
+  unsigned short unused_10;      /**< +0x10 set to 1 */
+  short reserved_12;
+  AstroCourse *course;           /**< +0x14 */
 };
 
 /** Splits an estimated journey duration into calendar and clock components. */

@@ -15,6 +15,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "resmgr.h"
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
 extern byte g_cd_path;  /**< DOS 0x1895f0 */
@@ -24,13 +25,6 @@ extern byte g_resource_zip;  /**< DOS 0x18aafc */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
-struct MrgArchive {
-  uint32_t vtbl_or_flags;
-  short entry_count;
-  short pad_06;
-  uint32_t unused_08;
-  int *offsets;
-};
 
 void resmgr_close_archive(void);
 void resmgr_background_finish(void);

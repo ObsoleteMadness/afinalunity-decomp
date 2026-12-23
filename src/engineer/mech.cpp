@@ -474,7 +474,7 @@ uint mech_run_engineering_panels(void)
           hovered->next_click = g_game_clock + 0x91;
           switch (hovered->type) {
           case PANEL_LAMP:
-          panel_index = util_control_get_value((int)hovered->widget);
+          panel_index = util_control_get_value((PanelLamp *)hovered->widget);
           g_engineering_env->panels[panel_index].items[hover_index].next_click = hovered->next_click;
           panel_done = 1;
           break;
@@ -941,19 +941,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
 struct MrgArchive;
 MrgArchive *resmgr_mrg_close(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
 
-/** One engineering panel's image record (0x10 bytes). */
-struct EngPanelImage {
-  int image;
-  int reserved_04[3];
-};
-/** The engineering environment's five panel image records at +0x38. */
-struct EngPanelImages {
-  char pad[0x38];
-  EngPanelImage panels[5];
-};
-extern EngPanelImages *g_eng_images;   /**< DOS 0x1896a0: the engineering environment */
-
-/** Free the engineering screen's resources: the five panel images (engineering +0x38, 0x10 apart), the
+/** Free the engineering screen's resources: the items of the five panels, the
  *  button image (+0x84) and the engineering archive (DOS 0x210af0), and clear the panel state at +0x88.
  *  @note DOS VA 0x6cf07 [asm]. */
 void mech_engineering_free(void)
@@ -961,9 +949,9 @@ void mech_engineering_free(void)
   unsigned i;
 
   for (i = 0; i < 5; i++) {
-    if (g_eng_images->panels[i].image != 0)
-      mem_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
-    g_eng_images->panels[i].image = 0;
+    if (g_engineering_env->panels[i].items != 0)
+      mem_free((int)g_engineering_env->panels[i].items, "..\\engineer\\mech.cpp", 0x57f);
+    g_engineering_env->panels[i].items = 0;
   }
   mem_free((int)g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
@@ -985,7 +973,7 @@ void * mech_load_bitmaps(char *file_name)
     g_mech_create_failed = 0;
   }
   *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
-  count = (short)mrg_entry_count(g_mech_create_failed);
+  count = (short)mrg_entry_count((MrgArchive *)g_mech_create_failed);
   images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {
     mono_print("Oops! Could not create bitmap lookup table!");
@@ -998,31 +986,31 @@ void * mech_load_bitmaps(char *file_name)
   return images;
 }
 
-/** Hide the five engineering panel windows: each window (panel image record +0) gets visible byte 0, hidden
- *  byte (+0xa8) 1 and the hail-style draw hook (+0xe8, anim_hail_target); then ask for a redraw.
+/** On every engineering panel, puts the button that answers a hail (item 2) in the place of the close button (item 0), and
+ *  asks for a redraw.
  *  @note DOS VA 0x6d13c [asm]. */
 void mech_panels_hide(void)
 {
   int i;
 
   for (i = 0; i < 5; i++) {
-    *(char *)g_eng_images->panels[i].image = 0;
-    *(char *)(g_eng_images->panels[i].image + 0xa8) = 1;
-    *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_target);
+    g_engineering_env->panels[i].items[0].visible = 0;
+    g_engineering_env->panels[i].items[2].visible = 1;
+    g_engineering_env->panels[i].items[2].on_release = (code *)(anim_hail_target);
   }
   g_space_redraw = 1;
 }
 
-/** Show the five engineering panel windows again (visible 1, hidden 0, no draw hook) and ask for a redraw.
+/** Undoes mech_panels_hide: the close button is back and the hail button is gone.
  *  @note DOS VA 0x6d1b4 [asm]. */
 void mech_panels_show(void)
 {
   int i;
 
   for (i = 0; i < 5; i++) {
-    *(char *)g_eng_images->panels[i].image = 1;
-    *(char *)(g_eng_images->panels[i].image + 0xa8) = 0;
-    *(int *)(g_eng_images->panels[i].image + 0xe8) = 0;
+    g_engineering_env->panels[i].items[0].visible = 1;
+    g_engineering_env->panels[i].items[2].visible = 0;
+    g_engineering_env->panels[i].items[2].on_release = 0;
   }
   g_space_redraw = 1;
 }

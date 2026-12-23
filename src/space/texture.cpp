@@ -39,6 +39,7 @@ extern Vec3f g_grid_previous_position;
 extern "C" {
 #include "../3d/lib3d.h"
 #include "space_env.h"
+#include "mouse_state.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -1985,7 +1986,7 @@ void space_flight_keys(FlightControlState *controls)
         camera_auto_cycle();
         break;
       case 0xd:
-        if (*(uint *)(key_event + 4) & 3) {
+        if (((KeyState *)key_event)->character & 3) {
           geoload_cycle_target(0xffffffff);
         }
         else {
@@ -2229,16 +2230,16 @@ void space_flight_keys(FlightControlState *controls)
   return;
 }
 
-/** @brief Clears a flight smoothing record. [inf]
+/** @brief Centres the steering and the throttle. [inf]
  *  @note DOS VA 0x8db70, 79 bytes. */
-void texture_flight_history_init(int history)
+void texture_center_flight_controls(FlightControlState *controls)
 
 {
-  *(int *)(history + 8) = 0;
-  *(int *)(history + 4) = 0;
-  *(int *)(history + 0xc) = 0;
-  *(int *)(history + 0x10) = 0;
-  *(int *)(history + 0x20) = g_game_clock;
-  *(int *)(history + 0x18) = 0;
+  controls->axes[1] = 0;
+  controls->axes[0] = 0;
+  controls->axes[2] = 0;
+  controls->throttle = 0;
+  controls->last_command_tick = g_game_clock;
+  controls->unused_18 = 0;
   return;
 }

@@ -3,7 +3,7 @@
  *  @note [asm] DOS STTNG.OVL 0x63278..0x63929.
  */
 
-#define NOPROTO_viewscr_reset_range
+#define NOPROTO_warp_state_reset
 #define NOPROTO_viewscr_refresh
 #define NOPROTO_viewscr_pick_sprite
 
@@ -16,6 +16,7 @@
 #include "sprite.h"
 #include "astro.h"
 #include "protos_loose.h"
+#include "warp.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -29,12 +30,12 @@ extern byte g_palette;  /**< DOS 0x20f6e8 */
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Record passed to viewscr_range_init. [inf] (DOS 0x210980) */
-extern byte g_viewscr_record;  /**< DOS 0x210980 */
+/** The ship's power, fuel and course. (DOS 0x210980) */
+extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
-void viewscr_reset_range(void);
+void warp_state_reset(void);
 void viewscr_refresh(void);
 char *viewscr_pick_sprite(int obj_id);
 
@@ -166,11 +167,11 @@ void viewscr_hail(int target_id)
   }
 }
 
-/** @brief Initialize the global viewscreen range state with default limits.
+/** @brief Gives the ship full power and fuel.
  *  @note [asm] DOS VA 0x638a8, 31 bytes. */
-void viewscr_reset_range(void)
+void warp_state_reset(void)
 {
-  viewscr_range_init((int *)&g_viewscr_record);
+  warp_state_init(&g_warp_state);
 }
 
 /** @brief Refresh the astrogation viewscreen state.
@@ -180,14 +181,14 @@ void viewscr_refresh(void)
   astro_journey_tick();
 }
 
-/** @brief Populate a viewscreen range configuration block with default distances and active flag.
+/** @brief Fills the ship's drive state with full power and fuel.
  *  @note [asm] DOS VA 0x638dd, 76 bytes. */
-int *viewscr_range_init(int *range_cfg)
+WarpFuelState *warp_state_init(WarpFuelState *state)
 {
-  range_cfg[0] = 200000000;
-  range_cfg[1] = 2000000000;
-  range_cfg[2] = 0x124f80;
-  range_cfg[3] = 0x1e8480;
-  *(uint16_t *)(range_cfg + 4) = 1;
-  return range_cfg;
+  state->warp_power = 200000000;
+  state->impulse_power = 2000000000;
+  state->deuterium = 1200000;
+  state->antimatter = 2000000;
+  state->unused_10 = 1;
+  return state;
 }

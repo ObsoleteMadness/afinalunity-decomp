@@ -1473,8 +1473,8 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 4d80b astro_redraw_sector_grid   # [dec] Redraws the sector cells of the space screen.
 50900 astro_destroy_eight_points   # [dec]
 50930 astro_destroy_three_points   # [dec]
-509fc astro_set_record_text   # [dec]
-50a18 astro_get_record_text   # [dec]
+509fc warp_state_set_course   # [dec]
+50a18 warp_state_course   # [dec]
 50a38 astro_default_view_scale   # [dec]
 50a58 astro_get_embedded_record   # [dec]
 50a7c astro_set_globe_picture   # [dec]
@@ -1567,9 +1567,9 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 6a7fe transprm_take_equipment   # [dec] Adds the chosen equipment to the away team's inventory, then puts the communicator (object 0x7002) on the list. [inf]
 6a910 transprm_sprite_frame   # [dec] Returns the sprite's current animation frame (+0x90).
 635fb viewscr_run_transmission   # [dec]
-638a8 viewscr_reset_range   # [dec]
+638a8 warp_state_reset   # [dec]
 638c7 viewscr_refresh   # [dec]
-638dd viewscr_range_init   # [dec]
+638dd warp_state_init   # [dec]
 76240 ai_hold_current_power   # [dec] Makes each unit's present power its commanded level.
 762b2 ai_power_readiness_0   # [dec] Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
 76308 ai_power_readiness_10   # [dec] Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
@@ -1914,7 +1914,7 @@ b09df talk_parse_reference   # [dec]
 895f9 texture_grid_draw   # [dec] Draws the tactical grid; it flickers or fails when the sensors lack power.
 89ef5 texture_grid_plot_ships   # [dec] Draws the ships' marks and tracks on the tactical grid; the target's mark blinks.
 8c45b texture_move_billboard   # [dec] Moves a billboard by its velocity.
-8db70 texture_flight_history_init   # [dec] Clears a flight smoothing record. [inf]
+8db70 texture_center_flight_controls   # [dec] Clears a flight smoothing record. [inf]
 868ee weapons_torpedoes_update   # [dec]
 8561c weapons_draw_star   # [dec] Draws a star of one of seven kinds.
 85b0f weapons_free_torpedoes   # [dec] Frees the star field.

@@ -34,7 +34,7 @@ extern Combat *g_combat_state;              /**< DOS 0x211380: the battle's shar
 extern Doab *g_tricord_topics;              /**< DOS 0x210088: the lines the tricorder window lists */
 extern ListNode *g_combat_menu;                 /**< DOS 0x2113c8: the open pop-up menu of the space screen */
 extern MonoScreen *g_mono_screen_raw;        /**< DOS 0x20fc58: the monochrome debug screen (typed view: g_mono_screen) */
-extern int g_mono_print_window;      /**< DOS 0x20fc5c: the debug window mono_print writes to */
+extern MonoWindow *g_mono_print_window;      /**< DOS 0x20fc5c: the debug window mono_print writes to */
 extern int g_mono_stdio_buf;         /**< DOS 0x20fc60: text buffer of mono_print */
 extern byte g_mono_modal_flag;        /**< DOS 0x20fc54: nonzero while a debug dialog takes the input */
 #endif

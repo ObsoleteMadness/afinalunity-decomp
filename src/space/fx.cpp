@@ -775,7 +775,7 @@ void fx_ship_destroyed(CombatShip *ship)
     else {
       unsigned int script_result;
       unsigned int event_index;
-      int event_flags;
+      ShipReport *report;
       unsigned int event_bit;
       CTX event;
       SCRIPT *destroyed_script;
@@ -783,10 +783,10 @@ void fx_ship_destroyed(CombatShip *ship)
       script_result = 0;
       event_index = 0xb;
       if ((ship->object != 0) && (ship->scripts[event_index] != 0)) {
-        event_flags = (int)ship->systems + 0xc0;
+        report = &ship->systems->report;
         event_bit = 1U << event_index;
-        if ((*(uint *)(event_flags + 8) & event_bit) == 0) {
-          *(uint *)(event_flags + 8) |= event_bit;
+        if ((report->reported & event_bit) == 0) {
+          report->reported |= event_bit;
           event.action = 2;
           event.my = ship->object;
           event.other = 0xffffffff;
@@ -1077,7 +1077,7 @@ update_effect:
         removal.who = 0;
         removal.x = 0xffffffff;
         removal.y = 0xffffffff;
-        ai_run_destroyed_script((int)&removal);
+        ai_run_destroyed_script(&removal);
       }
       geoload_remove_ship(effect->ship);
       effect->ship = 0;

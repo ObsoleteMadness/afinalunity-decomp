@@ -26,7 +26,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "computer.h"
-extern int g_tricord_picture;  /**< DOS 0x21008c */
+struct TricordPicture;
+extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
@@ -101,7 +102,7 @@ extern NewwinsButton *g_tricord_log_next_button;  /**< DOS 0x210060 */
 extern NewwinsButton *g_tricord_close_button;  /**< DOS 0x210064 */
 
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
-extern int g_tricord_has_selection;  /**< DOS 0x210090 */
+extern ComputerDbEntry *g_tricord_reading;  /**< DOS 0x210090 */
 
 /** Entry pair table (stride 8), first field. [inf] (DOS 0x210098) */
 extern int g_tricord_entry_first;  /**< DOS 0x210098 */
@@ -340,7 +341,7 @@ int tricord_draw_page(void)
     int height;
     int x;
 
-    picture = (TricordPicture *)(g_tricord_picture);
+    picture = g_tricord_picture;
     width = picture->width;
     height = picture->height;
     x = (g_tricord_log_window->rect.left + g_tricord_log_window->rect.right - width) / 2;
@@ -455,14 +456,14 @@ void tricord_show_reading(int world_id, int entry_id)
   int idx;
   TricordEntryList *list;
 
-  if (g_tricord_has_selection != 0) {
-    mem_free(g_tricord_has_selection, "..\\objects\\tricord.cpp", 0x1c3);
-    g_tricord_has_selection = 0;
+  if (g_tricord_reading != 0) {
+    mem_free((int)g_tricord_reading, "..\\objects\\tricord.cpp", 0x1c3);
+    g_tricord_reading = 0;
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (entry_id != -1) {
     entry_id += world_id * 10000;
-    g_tricord_has_selection = (int)(g_computer_screen->record_reading(entry_id));
+    g_tricord_reading = (ComputerDbEntry *)g_computer_screen->record_reading(entry_id);
     list = (TricordEntryList *)g_computer_screen->reading_list();
     g_tricord_entry_count = 0;
     for (idx = 0; idx < list->count; idx++) {
@@ -479,7 +480,7 @@ void tricord_show_reading(int world_id, int entry_id)
     }
   }
   else {
-    g_tricord_has_selection = (int)(g_computer_screen->record_reading(g_tricord_entries[g_tricord_scroll].record));
+    g_tricord_reading = (ComputerDbEntry *)g_computer_screen->record_reading(g_tricord_entries[g_tricord_scroll].record);
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (g_tricord_topics != 0) {
@@ -488,14 +489,14 @@ void tricord_show_reading(int world_id, int entry_id)
     g_tricord_picture = 0;
     g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   }
-  if (g_tricord_has_selection != 0) {
-    g_tricord_topics = (Doab *)g_computer_screen->wrap_tricorder_text((ComputerDbEntry *)g_tricord_has_selection,
+  if (g_tricord_reading != 0) {
+    g_tricord_topics = (Doab *)g_computer_screen->wrap_tricorder_text(g_tricord_reading,
         g_tricord_log_window->inner.right - g_tricord_log_window->inner.left - 8);
-    (*(int **)&g_tricord_picture) = *(int **)(g_tricord_has_selection + 0x10);
+    g_tricord_picture = (TricordPicture *)g_tricord_reading->picture;
   }
   g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   if (g_tricord_picture != 0) {
-    int *picture = *(int **)&g_tricord_picture;
+    int *picture = (int *)g_tricord_picture;
     int height = *picture >> 0x10;
     g_tricord_visible_rows -= (height + 0x16) / 0x14;
   }
@@ -552,9 +553,9 @@ void tricord_run(int world_id, int entry)
     univrtns_free_lines((void **)g_tricord_topics);
   }
   g_tricord_topics = 0;
-  if (g_tricord_has_selection != 0) {
-    mem_free(g_tricord_has_selection,"..\\objects\\tricord.cpp",0x241);
-    g_tricord_has_selection = 0;
+  if (g_tricord_reading != 0) {
+    mem_free((int)g_tricord_reading,"..\\objects\\tricord.cpp",0x241);
+    g_tricord_reading = 0;
   }
   screen_restore_text_state();
 }
@@ -639,6 +640,6 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_
     *out_frame = default_frame;
   }
   screen_point_set_x((ushort *)out_point,(short)origin_x);
-  screen_point_set_y(out_point,(short)origin_y);
+  screen_point_set_y((ScreenPoint *)out_point,(short)origin_y);
   return;
 }

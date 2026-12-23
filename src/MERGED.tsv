@@ -831,8 +831,8 @@ c8670	raster_reset_flag	3d/raster.c
 50960	ScreenPoint::ScreenPoint	astro/astro.cpp	
 50998	astro_coord_pair_destroy_in_place	astro/astro.cpp	
 509c8	astro_coord_pair_init_defaults	astro/astro.cpp	
-509fc	astro_set_record_text	astro/astro.cpp	
-50a18	astro_get_record_text	astro/astro.cpp	
+509fc	warp_state_set_course	astro/astro.cpp	
+50a18	warp_state_course	astro/astro.cpp	
 50a38	astro_default_view_scale	astro/astro.cpp	
 50a58	astro_get_embedded_record	astro/astro.cpp	
 50a7c	astro_set_globe_picture	astro/astro.cpp	
@@ -1580,9 +1580,9 @@ c065c	inverse_build	3d/palette.c
 634ee	viewscr_pick_sprite	bridge/viewscr.cpp	
 635fb	viewscr_run_transmission	bridge/viewscr.cpp	
 6372c	viewscr_hail	bridge/viewscr.cpp	
-638a8	viewscr_reset_range	bridge/viewscr.cpp	
+638a8	warp_state_reset	bridge/viewscr.cpp	
 638c7	viewscr_refresh	bridge/viewscr.cpp	
-638dd	viewscr_range_init	bridge/viewscr.cpp	
+638dd	warp_state_init	bridge/viewscr.cpp	
 63929	astro_split_travel_time	astro/warp.cpp	
 63a60	astro_estimate_travel_time	astro/warp.cpp	
 63cf7	astro_estimate_impulse_power	astro/warp.cpp	
@@ -1946,7 +1946,7 @@ c065c	inverse_build	3d/palette.c
 8c4b1	texture_angles_to_point	space/texture.cpp	
 8c55b	texture_turn_towards	space/texture.cpp	
 8c86c	space_flight_keys	space/texture.cpp	
-8db70	texture_flight_history_init	space/texture.cpp	
+8db70	texture_center_flight_controls	space/texture.cpp	
 8ef28	camera_try_warp_out	space/camera.cpp	
 8f210	camera_within_distance	space/camera.cpp	
 8f250	camera_create	space/camera.cpp	

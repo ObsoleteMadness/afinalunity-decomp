@@ -280,7 +280,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   if (load_flags & 0x800 ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
-    entity->material_count = *(int *)(material_table + 0x54);
+    entity->material_count = ((MaterialLib *)material_table)->count;
     entity->damage_effects = fx_load_damage_textures(damage_name);
   }
   else {
@@ -1133,9 +1133,9 @@ void geoload_load_combat_screen(int room_id)
             if (marker->entries[ENT_LOOK] != 0x0) {
               geoload_set_battle_scripts(entity,(int *)marker->entries[ENT_LOOK]);
             }
-            entity->systems->report[4] =
+            entity->systems->report.unused_10 =
                  marker->exitCursor;
-            entity->systems->report[5] =
+            entity->systems->report.unused_14 =
                  marker->exitFlags;
             entity->object = marker;
             ship_count++;

@@ -104,35 +104,35 @@ void astromap_pos_clear(AstroPos *self)
   self->extra = 0xffffffff;
 }
 
-/** @brief Clear for a record that starts 2 bytes into the structure (position fields from +2).  [dec] 0x520c9 */
-void astromap_selection_clear_places(char *p)
+/** @brief Clears a selection but for its sector.  [dec] 0x520c9 */
+void astromap_selection_clear_places(AstroPos *self)
 {
-  *(short *)(p + 0x10) = 0;
-  *(short *)(p + 0x12) = 0;
-  *(short *)(p + 0x16) = 0;
-  *(short *)(p + 0x18) = 0;
-  *(short *)(p + 0x1a) = 0;
-  *(short *)(p + 2) = 0xffff;
-  *(short *)(p + 4) = 0xffff;
-  *(short *)(p + 6) = 0xffff;
-  *(short *)(p + 8) = 0xffff;
-  *(short *)(p + 10) = 0xffff;
-  *(long *)(p + 0xc) = 0xffffffff;
+  self->unused_10 = 0;
+  self->unused_12 = 0;
+  self->unused_16 = 0;
+  self->unused_18 = 0;
+  self->unused_1a = 0;
+  self->a[1] = 0xffff;
+  self->a[2] = 0xffff;
+  self->a[3] = 0xffff;
+  self->a[4] = 0xffff;
+  self->a[5] = 0xffff;
+  self->extra = 0xffffffff;
 }
 
-/** @brief As astromap_selection_clear_places without the first position short.  [dec] 0x5213e */
-void astromap_selection_clear_inside_sector(char *p)
+/** @brief Clears a selection but for its sector and system.  [dec] 0x5213e */
+void astromap_selection_clear_inside_sector(AstroPos *self)
 {
-  *(short *)(p + 0x10) = 0;
-  *(short *)(p + 0x12) = 0;
-  *(short *)(p + 0x16) = 0;
-  *(short *)(p + 0x18) = 0;
-  *(short *)(p + 0x1a) = 0;
-  *(short *)(p + 4) = 0xffff;
-  *(short *)(p + 6) = 0xffff;
-  *(short *)(p + 8) = 0xffff;
-  *(short *)(p + 10) = 0xffff;
-  *(long *)(p + 0xc) = 0xffffffff;
+  self->unused_10 = 0;
+  self->unused_12 = 0;
+  self->unused_16 = 0;
+  self->unused_18 = 0;
+  self->unused_1a = 0;
+  self->a[2] = 0xffff;
+  self->a[3] = 0xffff;
+  self->a[4] = 0xffff;
+  self->a[5] = 0xffff;
+  self->extra = 0xffffffff;
 }
 
 /** @brief Position record from the default triples (aststruc zero stubs).  [dec] 0x51ad4 */
@@ -320,26 +320,26 @@ int astromap_find_system_images(int x,int y,int z)
   return 0;
 }
 
-/** @brief Frees a list of system images with their bitmaps.
- *  @note DOS VA 0x50ef5, 95 bytes. */
-void astromap_free_images(ListNode *images)
-{
-  int *node;
-  int entry;
-
-  for (node = (int *)images; node != 0; node = (int *)node[2]) {
-    entry = *node;
-    mem_free(*(int *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
-  }
-  lists_free(images, (ListRelease)mem_free);
-}
-
 /** A rendered star, planet, or moon and its position on the system map. */
 struct AstromapBodyImage {
   AstroPoint position;
   int radius;
   short *bitmap;
 };
+
+/** @brief Frees a list of system images with their bitmaps.
+ *  @note DOS VA 0x50ef5, 95 bytes. */
+void astromap_free_images(ListNode *images)
+{
+  ListNode *node;
+  AstromapBodyImage *image;
+
+  for (node = images; node != 0; node = node->next) {
+    image = (AstromapBodyImage *)node->data;
+    mem_free((int)image->bitmap,"..\\astro\\astromap.cpp",0xcb);
+  }
+  lists_free(images, (ListRelease)mem_free);
+}
 
 extern int astromap_star_radii[];  /**< DOS 0x15a18c */
 extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */

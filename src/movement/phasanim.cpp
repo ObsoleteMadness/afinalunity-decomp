@@ -162,7 +162,7 @@ void phasanim_load_impact_images(PhaserBeam *self)
     return;
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
-  self->impact_image_count = mrg_entry_count((int)images);
+  self->impact_image_count = mrg_entry_count((MrgArchive *)images);
   self->impact_images = (ListNode **)util_alloc_zeroed_array(size_t(self->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
@@ -239,7 +239,7 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
       self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
       for (i = 0; i <= self->sample_count; i++) {
         screen_point_set_x((ushort *)(&self->samples[i]),(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-        screen_point_set_y((int)(&self->samples[i]),(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+        screen_point_set_y(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
       }
       self->pulse = 0;
       self->cycle = 0;
@@ -361,10 +361,10 @@ PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 /** @brief Returns the number of entries of an .MRG archive.
  *  @note DOS VA 0x42d80, 32 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-ushort mrg_entry_count(int archive)
+ushort mrg_entry_count(MrgArchive *archive)
 
 {
-  return *(ushort *)(archive + 4);
+  return archive->entry_count;
 }
 
 /** @brief Copies a screen point.
@@ -381,10 +381,10 @@ ushort * screen_point_assign(ushort *self,ListNode *other)
 /** @brief Sets the y of a screen point.
  *  @note DOS VA 0x42dd8, 27 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-void screen_point_set_y(int self,int y)
+void screen_point_set_y(ScreenPoint *self,int y)
 
 {
-  *(ushort *)(self + 2) = y;
+  self->y = y;
   return;
 }
 

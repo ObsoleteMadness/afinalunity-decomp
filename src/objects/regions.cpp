@@ -49,8 +49,8 @@ void regions_load_screen(int world, int screen)
 {
   int info;
   int i;
-  short *table;
-  short *screens;
+  ScreenRegions *table;
+  WorldEntrances *screens;
   int index;
 
   index = 0;
@@ -59,9 +59,9 @@ void regions_load_screen(int world, int screen)
     g_vmstate->screenData = 0;
   }
   screens = g_vmstate->screens;
-  for (i = 0; i < *screens; ++i) {
-    if (IN(screens, i * 8 + 2) == screen) {
-      index = IN(screens, i * 8 + 6);
+  for (i = 0; i < screens->count; ++i) {
+    if (screens->screens[i].screen == screen) {
+      index = (int)screens->screens[i].entrances;
       break;
     }
   }
@@ -72,14 +72,14 @@ void regions_load_screen(int world, int screen)
     sttng_fatal_error(0, "No screen", config_error_exit_code());
   }
   cpputils_show_picture(index + 1, 3);
-  if ((g_vmstate->screenData = (short *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
+  if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
     int *node;
     RegionFlags *rf;
 
     table = g_vmstate->screenData;
-    for (i = 0; i < *table; ++i) {
-      int *off_ptr = &((RegionTableEntry *)(table + 1))[i].offset;
-      IN(table, i * 8 + 6) = (int)table + *off_ptr;
+    for (i = 0; i < table->count; ++i) {
+      int *off_ptr = (int *)&table->regions[i].shape;
+      table->regions[i].shape = (RegionShape *)((int)table + *off_ptr);
     }
     for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
       rf = (RegionFlags *)*node;
@@ -88,15 +88,15 @@ void regions_load_screen(int world, int screen)
       }
     }
     if (node == 0) {
-      rf = (RegionFlags *)mem_alloc(*table + 0x10, "vdata", "..\\objects\\regions.cpp", 0x3af);
+      rf = (RegionFlags *)mem_alloc(table->count + 0x10, "vdata", "..\\objects\\regions.cpp", 0x3af);
       if (rf == 0) {
         trace("No mem\n");
       }
       rf->world = world;
       rf->screen = screen;
-      rf->count = *table;
-      for (i = 0; i < *table; ++i) {
-        rf->flags[i] = **(char **)((char *)table + i * 8 + 6);
+      rf->count = table->count;
+      for (i = 0; i < table->count; ++i) {
+        rf->flags[i] = *(char *)table->regions[i].shape;
       }
       g_vmstate->regionList = lists_push_front(g_vmstate->regionList, rf);
     }
@@ -111,14 +111,14 @@ void regions_load_screen(int world, int screen)
 int regions_find_index(int id)
 {
   int i;
-  short *table;
+  ScreenRegions *table;
 
   table = g_vmstate->screenData;
   if (table == 0) {
     return -1;
   }
-  for (i = 0; i < *table; ++i) {
-    if (IN(table, i * 8 + 2) == id) {
+  for (i = 0; i < table->count; ++i) {
+    if (table->regions[i].id == id) {
       return i;
     }
   }

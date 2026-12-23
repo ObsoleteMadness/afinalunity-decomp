@@ -26,12 +26,6 @@ extern byte g_hail_type;
 #pragma pack(1)
 /** The hail state as a signed number, -1 = none. */
 #define HAIL_STATE (*(signed char *)&g_hail_type)
-struct AiShipReport {
-  int reserved_00[2];
-  uint reported;                    /* +0x08: one bit per event */
-  int reserved_0c[10];
-  int health;                       /* +0x34 */
-};
 #pragma pack()
 
 
@@ -132,12 +126,12 @@ byte ai_handle_pending_screen(void);
 void ai_update_ship_condition(SHIPUNIT *units)
 {
   CombatShip *ship;
-  AiShipReport *report;
+  ShipReport *report;
   int health;
 
   char is_player = 0;
   if (units != 0) {
-    report = (AiShipReport *)units->report;
+    report = &units->report;
     if (units == g_player_systems) {
       is_player = 1;
     }
@@ -214,18 +208,18 @@ struct ShipStatusFrame {
   int score_floor;
   int display_band;
   int adjusted_power;
-  int adjusted_balance;
+  int adjusted_condition;
   int weapon_flags;
   int shield_flags;
   int propulsion;
   int weapon;
   int power;
   int shield;
-  int reactor_balance;
-  int second_reactor;
-  int first_reactor;
+  int condition;
+  int power_percent;
+  int damage_percent;
   CombatShip *ship;
-  int reactor_status;
+  ShipReport *report;
   ShipPower *subsystem_status;
   EngineeringUnit *dashboard;
 };
@@ -246,15 +240,15 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
 
   frame.dashboard = systems->units;
   frame.subsystem_status = &systems->power;
-  frame.reactor_status = (int)systems->report;
+  frame.report = &systems->report;
   frame.ship = systems->ship;
-  frame.first_reactor = (int)((double)*(int *)(frame.reactor_status + 0x1c) /
-                            *(int *)(frame.reactor_status + 0x20) * readiness_percent);
-  frame.second_reactor = (int)((double)*(int *)(frame.reactor_status + 0x24) /
-                             *(int *)(frame.reactor_status + 0x28) * readiness_percent);
-  frame.reactor_balance = 50 - (frame.first_reactor >> 1) + (frame.second_reactor >> 1);
-  *(int *)(frame.reactor_status + 0x2c) = frame.first_reactor;
-  *(int *)(frame.reactor_status + 0x30) = frame.second_reactor;
+  frame.damage_percent = (int)((double)frame.report->damage /
+                            frame.report->damage_capacity * readiness_percent);
+  frame.power_percent = (int)((double)frame.report->power /
+                             frame.report->maximum_power * readiness_percent);
+  frame.condition = 50 - (frame.damage_percent >> 1) + (frame.power_percent >> 1);
+  frame.report->damage_percent = frame.damage_percent;
+  frame.report->power_percent = frame.power_percent;
   frame.shield = ship_shield_percent(systems);
   frame.power = ship_power_percent(systems);
   frame.weapon = ship_weapons_percent(systems);
@@ -292,12 +286,12 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   if (frame.dashboard[32].power > 20 &&
       frame.dashboard[33].power > 20 &&
       frame.dashboard[34].power > 20) {
-    frame.reactor_balance += 35;
-    if (frame.reactor_balance < 100)
-      frame.adjusted_balance = frame.reactor_balance;
+    frame.condition += 35;
+    if (frame.condition < 100)
+      frame.adjusted_condition = frame.condition;
     else
-      frame.adjusted_balance = 100;
-    frame.reactor_balance = frame.adjusted_balance;
+      frame.adjusted_condition = 100;
+    frame.condition = frame.adjusted_condition;
     frame.power += 35;
     if (frame.power < 100)
       frame.adjusted_power = frame.power;
@@ -305,7 +299,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
       frame.adjusted_power = 100;
     frame.power = frame.adjusted_power;
   }
-  frame.display_band = frame.reactor_balance / 10;
+  frame.display_band = frame.condition / 10;
   if (update_display) {
     if (frame.display_band < 0xb && frame.display_band >= 0) {
       display_status_bands[frame.display_band]((int)frame.dashboard);
@@ -323,7 +317,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     if (update_display) {
       ai_units_raise_power(frame.dashboard,&g_ai_shield_units,1.0f);
     }
-    if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
+    if ((frame.power < 5) && (frame.report->power_percent < 5)) {
       if (frame.ship->cripple_tick != 0 &&
           frame.ship->cripple_tick < (int)g_game_clock) {
         if (frame.ship != 0) {
@@ -342,26 +336,26 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   if (update_display && (frame.weapon < 10)) {
     ai_units_raise_power(frame.dashboard,&g_ai_weapon_units,1.0f);
   }
-  frame.reactor_balance += frame.shield * 2;
-  frame.reactor_balance += frame.power * 2;
-  frame.reactor_balance += frame.weapon;
-  frame.reactor_balance += frame.propulsion * 2;
-  frame.reactor_balance >>= 3;
-  if (frame.reactor_balance > 0)
-    frame.score_floor = frame.reactor_balance;
+  frame.condition += frame.shield * 2;
+  frame.condition += frame.power * 2;
+  frame.condition += frame.weapon;
+  frame.condition += frame.propulsion * 2;
+  frame.condition >>= 3;
+  if (frame.condition > 0)
+    frame.score_floor = frame.condition;
   else
     frame.score_floor = 0;
-  frame.reactor_balance = frame.score_floor;
-  if (frame.reactor_balance < 100)
-    frame.score_ceiling = frame.reactor_balance;
+  frame.condition = frame.score_floor;
+  if (frame.condition < 100)
+    frame.score_ceiling = frame.condition;
   else
     frame.score_ceiling = 100;
-  frame.reactor_balance = frame.score_ceiling;
+  frame.condition = frame.score_ceiling;
   // The indicators carry their full-scale value and the current display value.
   frame.first_indicator = &frame.dashboard[34];
   frame.second_indicator = &frame.dashboard[33];
-  if (update_display && frame.reactor_balance < 20) {
-    if (frame.reactor_balance < 15) {
+  if (update_display && frame.condition < 20) {
+    if (frame.condition < 15) {
       ai_units_hold_power(frame.dashboard,&g_ai_all_units);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
@@ -389,8 +383,8 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     frame.second_indicator->requested_power =
          frame.second_indicator->max_power * second_indicator_minimum;
   }
-  mono_print("enterprise hps: %d\n",frame.reactor_balance);
-  return frame.reactor_balance;
+  mono_print("enterprise hps: %d\n",frame.condition);
+  return frame.condition;
 }
 
 /** @brief Makes each unit's present power its commanded level.
@@ -658,7 +652,7 @@ void ai_use_object(Object *object)
  *  @note DOS VA 0x769ad, 317 bytes. */
 char ai_run_ship_script(CombatShip *ship,int number)
 {
-  AiShipReport *report;
+  ShipReport *report;
   Object *object;
   uint mask;
   int *entry;
@@ -670,7 +664,7 @@ char ai_run_ship_script(CombatShip *ship,int number)
   status = 0;
   count = 0;
   object = ship->object;
-  report = (AiShipReport *)ship->systems->report;
+  report = &ship->systems->report;
   mask = 1 << number;
   if ((report->reported & mask) != 0) {
     return 0;
@@ -864,13 +858,13 @@ byte ai_handle_pending_screen(void)
 
 /** @brief Runs an object's destroyed script once.
  *  @note DOS VA 0x76fb9, 129 bytes. */
-void ai_run_destroyed_script(int event)
+void ai_run_destroyed_script(CTX *event)
 {
-  if (*(int *)(*(int *)(event + 4) + 0x44) != 0) if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18) != 0)
-      if (((*(int *)(*(int *)(event + 4) + 5) & 0x40) ? 1 : 0) == 0) {
-    result_run_entries((CTX *)event,(void *)(*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18)));
-    *(byte *)(*(int *)(event + 4) + 5) |= 0x40;
-    *(byte *)(*(int *)(event + 4) + 4) &= 0xdf;
+  if (event->my->phaser != 0) if (event->my->phaser->entries[2] != 0)
+      if (((event->my->flags.packed & 0x4000) ? 1 : 0) == 0) {
+    result_run_entries(event,event->my->phaser->entries[2]);
+    event->my->flags.packed |= 0x4000;
+    event->my->flags.packed &= ~0x20;
     ai_handle_pending_screen();
   }
 }
@@ -893,12 +887,12 @@ void ai_run_damaged_script(CTX *event)
  *  @note DOS VA 0x770b2, 244 bytes. */
 void ai_run_battle_script(CombatShip *ship,int number)
 {
-  AiShipReport *report;
+  ShipReport *report;
   uint status = 0;
   uint mask;
 
   if (ship->scripts[number] != 0) {
-    report = (AiShipReport *)ship->systems->report;
+    report = &ship->systems->report;
     mask = 1 << number;
     if ((report->reported & mask) == 0) {
       CTX event;

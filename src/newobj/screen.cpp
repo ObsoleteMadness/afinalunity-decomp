@@ -97,12 +97,6 @@ struct StartupRecord {
 };
 #pragma pack()
 
-/** An entry of the entrance table sl<world>.scr: the table starts with a short count; each offset is made a pointer. */
-struct ScreenEntrance {
-    short reserved_00, reserved_02;
-    int offset;                  /**< +0x04 from the table's start */
-};
-
 /** @brief Makes `world` the loaded world: frees the previous world's entrance and advice tables and loads its screen list.
  *  World 0 only loads the crew screen and leaves the VM in world 0x5f (the ship).
  *  @return 0 when the world has no screen list.
@@ -160,18 +154,18 @@ WorldScreenNode *screen_load_world_tables(int world)
     int i;
     int *offset;
     void *list;
-    short *table;
+    WorldEntrances *table;
 
     list = 0;
     if (world < 10 && world != 0) {
         sprintf(filename, "sl%03d.scr", world);
-        if ((g_vmstate->screens = (short *)resmgr_load(filename, &length)) == 0) {
+        if ((g_vmstate->screens = (WorldEntrances *)resmgr_load(filename, &length)) == 0) {
             screen_fatal("Can't open screen entrance file", 0xd0);
         }
         table = g_vmstate->screens;
-        for (i = 0; i < *table; ++i) {
-            offset = &((ScreenEntrance *)(table + 1))[i].offset;
-            ((ScreenEntrance *)(table + 1))[i].offset = (int)table + *offset;
+        for (i = 0; i < table->count; ++i) {
+            offset = (int *)&table->screens[i].entrances;
+            table->screens[i].entrances = (ScreenEntrances *)((int)table + *offset);
         }
         sprintf(filename, "w%03da000.dat", world);
         if ((g_vmstate->advice = resmgr_load(filename, &g_vmstate->adviceLength)) == 0) {

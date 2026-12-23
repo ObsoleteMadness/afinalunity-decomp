@@ -21,6 +21,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "mono.h"
 
 /** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] (DOS 0x20fa50) */
 extern int g_mem_current;  /**< DOS 0x20fa50 */
@@ -69,7 +70,6 @@ void util_heap_print_header(void);
 void dbgmenu_tools_memory_sanity_check(void);
 int mono_set_attribute(int attr);
 int dbgmenu_tools_memory_avail(void);
-void util_check_heap_block(unsigned int block_index, int block_ptr);
 int mem_check(void);
 
 /** Tracked heap allocation record linked from g_mem_alloc_list (DOS 0x20fa4c). */
@@ -79,7 +79,11 @@ struct MemAllocBlock {
   char tag[20];          /**< +0x08 caller allocation tag / source label */
   int size;              /**< +0x1c requested payload size in bytes */
   void *payload;         /**< +0x20 pointer returned to caller */
+  int guards[4];         /**< +0x24 HEAP_GUARD_HEAD each */
+  char data[1];          /**< +0x34 the caller's bytes, then HEAP_GUARD_TAIL */
 };
+
+void util_check_heap_block(unsigned int block_index, MemAllocBlock *block);
 
 /** Head of the tracked allocation list (MemAllocBlock) used by the debug memory report. Unrelated to util: debug-menu memory tracking. [inf] (DOS 0x20fa4c) */
 extern MemAllocBlock *g_mem_alloc_list;  /**< DOS 0x20fa4c */
@@ -190,13 +194,13 @@ enum {
 
 /** @brief Validate HEAD and TAIL guard dwords of a tracked heap block and paginate mono output.
  *  @note [asm] DOS VA 0x278cc, 217 bytes. */
-void util_check_heap_block(unsigned int block_index, int block_ptr)
+void util_check_heap_block(unsigned int block_index, MemAllocBlock *block)
 {
-  int *tail_guard = (int *)(block_ptr + 0x34 + *(int *)(block_ptr + 0x1c));
-  if (*(int *)(block_ptr + 0x24) == HEAP_GUARD_HEAD &&
-      *(int *)(block_ptr + 0x28) == HEAP_GUARD_HEAD &&
-      *(int *)(block_ptr + 0x2c) == HEAP_GUARD_HEAD &&
-      *(int *)(block_ptr + 0x30) == HEAP_GUARD_HEAD &&
+  int *tail_guard = (int *)(block->data + block->size);
+  if (block->guards[0] == HEAP_GUARD_HEAD &&
+      block->guards[1] == HEAP_GUARD_HEAD &&
+      block->guards[2] == HEAP_GUARD_HEAD &&
+      block->guards[3] == HEAP_GUARD_HEAD &&
       *tail_guard == HEAP_GUARD_TAIL) {
     mono_print("PASSED    ");
   } else {
@@ -204,9 +208,9 @@ void util_check_heap_block(unsigned int block_index, int block_ptr)
     mono_print("FAILED    ");
     mono_set_attribute(MONO_ATTR_NORMAL);
   }
-  mono_print("%s \n", block_ptr + 8);
+  mono_print("%s \n", block->tag);
   if (g_mono_print_window != 0) {
-    if (block_index % (*(int *)(g_mono_print_window + 0xc) - 2) == 0) {
+    if (block_index % (g_mono_print_window->height - 2) == 0) {
       mono_set_attribute(MONO_ATTR_ALERT);
       mono_print("Press any key to continue!");
       util_heap_print_header();

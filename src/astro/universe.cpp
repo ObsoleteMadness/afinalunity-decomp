@@ -17,6 +17,7 @@
 #include "astro.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "trigger.h"
 extern void *g_text_moon_name_prefix;  /**< DOS 0x103168 */
 extern void *g_text_moon_name_middle;  /**< DOS 0x10316c */
 extern byte *g_text_moon_name_suffix;  /**< DOS 0x103170 */
@@ -108,7 +109,8 @@ extern byte g_star_class_suffix;  /**< DOS 0xf67d8 */
 extern byte g_count_suffix;  /**< DOS 0xf6608 */
 
 /** Scratch word storing the numeric argument of the status text being built (param written as a short). [inf] (DOS 0x21084c) */
-extern int g_universe_text_arg;  /**< DOS 0x21084c */
+struct UniverseTextArgument { short phrase; char unused_02, unused_03; };
+extern UniverseTextArgument g_universe_text_arg;  /**< DOS 0x21084c */
 
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern int g_universe_text_buf;  /**< DOS 0x210698 */
@@ -421,7 +423,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
 
   if (body->text == 0) {
     kind = body->type;
-    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
+    g_universe_text_arg.phrase = text_arg;
     crt_srand(body->seed);
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,body->name);
@@ -472,7 +474,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
 
 {
   if (system->text == 0) {
-    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
+    g_universe_text_arg.phrase = text_arg;
     memset(g_universe_text_buf,0,3000);
     crt_srand(system->seed);
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
@@ -586,7 +588,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
         return;
       }
     }
-    *(short *)&g_universe_text_arg = text_arg;
+    g_universe_text_arg.phrase = text_arg;
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,(&g_text_gas_supergiant_planet_within_its)[body->size]);
@@ -599,7 +601,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 
 {
   if (moon->text == 0) {
-    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
+    g_universe_text_arg.phrase = text_arg;
     crt_srand(moon->picture);
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
@@ -614,7 +616,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 void universe_describe_station(AstroStation *station,short width,short font,int text_arg,AstroSystem *system)
 {
   if (station->text == 0) {
-    *(short *)&g_universe_text_arg = text_arg;
+    g_universe_text_arg.phrase = text_arg;
     crt_srand(station->seed);
     memset(g_universe_text_buf,0,3000);
     if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
@@ -1022,8 +1024,8 @@ int universe_class_cost(int planet_class)
 void universe_set_text_defaults(AstroSystem *system)
 
 {
-  (*((char *)&g_universe_text_arg + 2)) = 0;
-  (*((char *)&g_universe_text_arg + 3)) = 10;
+  g_universe_text_arg.unused_02 = 0;
+  g_universe_text_arg.unused_03 = 10;
   g_universe_text_planet_count = system->planet_count;
   return;
 }
@@ -1281,7 +1283,7 @@ void universe_play_uncalled_line_2(void)
 }
 
 /** @brief Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_first(int hazard)
+void universe_hazard_first(TriggerHandler *hazard)
 
 {
   
@@ -1293,7 +1295,7 @@ void universe_hazard_first(int hazard)
 }
 
 /** @brief Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_second(int hazard)
+void universe_hazard_second(TriggerHandler *hazard)
 
 {
   
@@ -1341,18 +1343,18 @@ void universe_hazard_damage(uint hazard_kind)
 
 /** @brief Returns the hazard's active byte (+0x24). [inf]
  *  @note DOS VA 0x5e55c, 31 bytes. */
-byte universe_hazard_is_active(int hazard)
+byte universe_hazard_is_active(TriggerHandler *hazard)
 
 {
-  return *(byte *)(hazard + 0x24);
+  return hazard->active;
 }
 
 /** @brief Returns the hazard's done byte (+0x23). [inf]
  *  @note DOS VA 0x5e57c, 31 bytes. */
-byte universe_hazard_is_done(int hazard)
+byte universe_hazard_is_done(TriggerHandler *hazard)
 
 {
-  return *(byte *)(hazard + 0x23);
+  return hazard->done;
 }
 
 extern short g_music_index;                 /**< DOS 0x21086c: next sector music entry used for sector -1 */

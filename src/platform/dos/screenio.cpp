@@ -391,9 +391,9 @@ void screenio_link_ring(Panel *panel, unsigned int lo, unsigned int hi)
 void screenio_undefined_item_type(PanelItem *self)
 {
   PanelItem *cur;
-  char *button_record;
-  char *checkbox;
-  char *text_button;
+  PanelButton *button_record;
+  PanelCheckbox *checkbox;
+  PanelTextButton *text_button;
   cur = (PanelItem *)self->next_in_ring;
   for (; cur != self; cur = (PanelItem *)cur->next_in_ring) {
     if (cur->sound != 0) {
@@ -402,24 +402,24 @@ void screenio_undefined_item_type(PanelItem *self)
     }
     switch (cur->type) {
     case PANEL_BUTTON:
-      button_record = (char *)cur->widget;
-      if (button_record[1] != (char)0) {
-        *(int *)(button_record + 4) = 0;
-        button_press((PanelButton *)button_record);
+      button_record = (PanelButton *)cur->widget;
+      if ((char)button_record->pressed != (char)0) {
+        button_record->time = 0;
+        button_press(button_record);
       }
       break;
     case PANEL_CHECKBOX:
-      checkbox = (char *)cur->widget;
-      if (*checkbox != (char)0) {
-        *(int *)(checkbox + 0x18) = 0;
-        checkbox_switch_off((PanelCheckbox *)checkbox);
+      checkbox = (PanelCheckbox *)cur->widget;
+      if (checkbox->on != (char)0) {
+        checkbox->time = 0;
+        checkbox_switch_off(checkbox);
       }
       break;
     case PANEL_TEXT_BUTTON:
-      text_button = (char *)cur->widget;
-      if (text_button[1] != (char)0) {
-        *(int *)(text_button + 4) = 0;
-        menu_button_press((PanelTextButton *)text_button);
+      text_button = (PanelTextButton *)cur->widget;
+      if ((char)text_button->pressed != (char)0) {
+        text_button->time = 0;
+        menu_button_press(text_button);
       }
       break;
     default:

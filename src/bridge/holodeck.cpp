@@ -117,8 +117,8 @@ int holodeck_run(void)
         titles[index] = programs[index].title;
     }
     ChoiceWindow *menu = new (HOLODECK_FILE, 0x78) ChoiceWindow(0x78, 0x28, titles, count);
-    *(int *)(menu->data + 0x74) = 0;
-    *(unsigned short *)(menu->data + 0x14) &= ~0x800;
+    ((FramedWindow *)menu)->line_gap = 0;
+    ((FramedWindow *)menu)->flags &= ~0x800;
 
     for (;;) {
         int choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
@@ -160,8 +160,8 @@ int holodeck_run(void)
         }
         if (menu == 0) {
             menu = new (HOLODECK_FILE, 0xb3) ChoiceWindow(0x78, 0x28, titles, count);
-            *(int *)(menu->data + 0x74) = 0;
-            *(unsigned short *)(menu->data + 0x14) &= ~0x800;
+            ((FramedWindow *)menu)->line_gap = 0;
+            ((FramedWindow *)menu)->flags &= ~0x800;
         }
     }
 

@@ -716,7 +716,7 @@ void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, L
     screen_x = screen_point_get_x(& g_astgrid_screen_center) + (short)(scale * ((Vec3f * )rotated_points)[i].x / depth);
     screen_y = (short)(scale * ((Vec3f *)rotated_points)[i].y / depth) + screen_point_get_y(&g_astgrid_screen_center);
     screen_point_set_x((ushort *)((char *)screen_points + i * 4), screen_x);
-    screen_point_set_y((int)((char *)screen_points + i * 4), screen_y);
+    screen_point_set_y((ScreenPoint *)((char *)screen_points + i * 4), screen_y);
   }
 }
 

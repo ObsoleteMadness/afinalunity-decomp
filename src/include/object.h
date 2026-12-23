@@ -6,6 +6,7 @@
  *  different width or signedness. */
 #ifndef TREK_OBJECT_H
 #define TREK_OBJECT_H
+#include "regions.h"
 #include "types.h"
 #include "diff.h"
 
@@ -82,7 +83,7 @@ struct Object {
     byte  _padf2[2];
     dword signature;         /**< +0xf4 */
     dword abilities;          /**< +0xf8 what a crew member can do, tested by object_who_can (bits 0x100..0x100000) */
-    byte  _padfc[4];
+    dword unused_fc;
     int   timerDeadline;      /**< +0x100 */
     int   dirty;              /**< +0x104 OBJ_DIRTY_* bits: a 4-byte word, cleared with `mov dword ptr [..+0x104],0` [asm] */
 
@@ -158,8 +159,8 @@ struct WorldObj {
     Object *unused_bc;
     dword   unused_c0, unused_c4;
     dword   unused_c8[2];
-    short  *screens;          /**< +0xd0 table of the world's screens: short count, then 8-byte entries {?, id, dataIndex} [dec] */
-    short  *screenData;       /**< +0xd4 current screen's region table (resource) */
+    WorldEntrances *screens;  /**< +0xd0 the entrances of the world's screens */
+    ScreenRegions *screenData;   /**< +0xd4 current screen's region table (resource) */
     void   *regionList;       /**< +0xd8 list of visited-screen region flag blocks */
     void   *advice;           /**< +0xdc the world's advice texts (w%03da000.dat), worlds 1-9 only */
     int     adviceLength;     /**< +0xe0 */

@@ -649,8 +649,8 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               }
               ship->flags |= SHIP_ATTACKING;
             }
-            ship->systems->report[0] = 1;
-            ship->target->systems->report[0] = 2;
+            ship->systems->report.state = 1;
+            ship->target->systems->report.state = 2;
             if ((ship->flags & SHIP_ATTACK_PENDING) ? 1 : 0) {
               ship->flags &= ~SHIP_ATTACK_PENDING;
             }
@@ -1175,8 +1175,8 @@ void weapons_fire_phasers(CombatShip *ship)
       }
       ship->flags |= 4;
     }
-    ship->systems->report[0] = 1;
-    ship->target->systems->report[0] = 2;
+    ship->systems->report.state = 1;
+    ship->target->systems->report.state = 2;
     if ((ship->flags & 0x8000000) ? 1 : 0) {
       ship->flags &= ~0x8000000;
     }

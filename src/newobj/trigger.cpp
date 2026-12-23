@@ -22,7 +22,7 @@ void mem_free(void *data, const char *file, int line);                          
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
 bool astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
-void univrtns_call_handler(void *handler);                                          /**< DOS 0x5f2c1 */
+void univrtns_call_handler(TriggerHandler *handler);                                          /**< DOS 0x5f2c1 */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
 /** Logs a fatal error and stops the game, as each of trigger.cpp's checks does. */
@@ -104,7 +104,7 @@ void trigger_tick(signed char on_mission)
                             break;
                         }
                         node = node->next;
-                        univrtns_call_handler((char *)trigger + size);
+                        univrtns_call_handler((TriggerHandler *)((char *)trigger + size));
                         trigger_remove_dynamic(trigger);
                         continue;
                     }

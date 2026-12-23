@@ -79,8 +79,6 @@ MonoWindow *mono_window_at_pointer(void);
 /** Frame characters of dialogs and of other windows. [data] DOS 0x103374, 0x103388. */
 extern MonoFrameChars g_double_frame;  /**< DOS 0x103374 */
 extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
-/** The window that shows the text of mono_print. [asm] DOS 0x20fc5c. */
-#define g_print_window (*(MonoWindow **)&g_mono_print_window)
 #define g_mono_screen (*(MonoScreen **)&g_mono_screen_raw)
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
 extern ListNode *g_mono_menus;  /**< DOS 0x20fc64 */
@@ -199,10 +197,10 @@ void mono_debug_init(void)
     pool->left = 0x400;
     pool->next = pool->start;
     g_mono_screen->pools = lists_push_front(g_mono_screen->pools,pool);
-    g_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
-    g_print_window->kind = 2;
-    g_print_window->percent_y = 0x5a;
-    g_print_window->percent_x = 0;
+    g_mono_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
+    g_mono_print_window->kind = 2;
+    g_mono_print_window->percent_y = 0x5a;
+    g_mono_print_window->percent_x = 0;
     g_mono_stdio_buf = (int)mem_alloc(4000,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,menu);
@@ -272,7 +270,7 @@ void mono_debug_shutdown(void)
       mono_menu_remove((MonoMenu *)node->data,0);
     }
     g_mono_screen->windows = 0;
-    g_print_window = 0;
+    g_mono_print_window = 0;
     g_mono_stdio_buf = 0;
     mem_free((int)g_mono_screen,"..\\lib\\win.cpp",0x290);
     memset(0xb0000,0,4000);
@@ -350,18 +348,24 @@ void mono_redraw_all(void)
   }
 }
 
+/** A cell of the monochrome text page at 0xb0000: `offset` is its number times two. */
+#define MONO_CHARACTER(offset) (*(byte *)((offset) + 0xb0000))
+#define MONO_ATTRIBUTE(offset) (*(byte *)((offset) + 0xb0001))
+
+/** @brief Fills the debug screen with its background pattern and draws the menu bar's row.
+ *  @note Characters 0xb1 (shaded) and 0xdb (solid) of code page 437. */
 void mono_draw_background(void)
 
 {
   int offset;
   
   for (offset = 0; offset < 4000; offset = offset + 2) {
-    *(byte *)(offset + 0xb0001) = 7;
-    *(byte *)(offset + 0xb0000) = 0xb1;
+    MONO_ATTRIBUTE(offset) = 7;
+    MONO_CHARACTER(offset) = 0xb1;
   }
   for (offset = 0; offset < 0xa0; offset = offset + 2) {
-    *(byte *)(offset + 0xb0001) = 7;
-    *(byte *)(offset + 0xb0000) = 0xdb;
+    MONO_ATTRIBUTE(offset) = 7;
+    MONO_CHARACTER(offset) = 0xdb;
   }
   g_mono_attr = 0x70;
   mono_draw_text(0x47,0,"[RETURN]");
@@ -549,7 +553,7 @@ byte mono_menu_modal_loop(void)
     frame.key = key_read();
     if (frame.key != 0 && frame.exit_code == 0) {
       if (g_mono_print_window != 0) {
-        if (*(int *)(g_mono_print_window + 0x34) != 0) {
+        if (g_mono_print_window->active != 0) {
           frame.key = 0x100;
           frame.exit_code = frame.key;
         }
@@ -653,8 +657,8 @@ void MonoWindow::close_window()
     }
   }
   this->release();
-  if (this == g_print_window) {
-    g_print_window = 0;
+  if (this == g_mono_print_window) {
+    g_mono_print_window = 0;
     mem_free(g_mono_stdio_buf,"..\\lib\\win.cpp",0x460);
     g_mono_stdio_buf = 0;
   }
@@ -2734,7 +2738,7 @@ void dbgmenu_combat_target_kill(void)
       event_arg = 0;
       event_x = 0xffffffff;
       event_y = 0xffffffff;
-      ai_run_destroyed_script((int)event_kind);
+      ai_run_destroyed_script((CTX *)event_kind);
     }
   }
   return;

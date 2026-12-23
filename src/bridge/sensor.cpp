@@ -43,7 +43,7 @@ extern int   g_travel_cursor;      /**< 0x2109bc */
 void sensor_add_entry(char *name, char *text, int mode, int state, short *coords, int flags)
 {
   char *copy;
-  char *hdr;
+  TravelEntry *hdr;
   TravelEntry *e;
   int size;
 
@@ -67,12 +67,12 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
     sttng_fatal_error(0, "No mem", config_error_exit_code());
   }
   if (mode == 0 && state != 0) {
-    hdr = (char *)e + 8;
+    hdr = (TravelEntry *)((char *)e + 8);
     copy = (char *)e + 0x28;
     e->name = copy + 0x30;
     encountr_copy_description((int *)copy, (int *)state);
-    *(char **)(hdr + 0x10) = copy;
-    *(short *)(hdr + 2) = 0x10;
+    hdr->shownName = copy;
+    ((short *)hdr)[1] = 0x10;
   } else {
     e->name = (char *)e + 0x28;
   }

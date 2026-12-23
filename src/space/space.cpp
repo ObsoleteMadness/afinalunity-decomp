@@ -678,7 +678,7 @@ bool space_combat_close(void)
         event.who = 0;
         event.x = -1;
         event.y = -1;
-        ai_run_destroyed_script((int)&event);
+        ai_run_destroyed_script(&event);
       }
     }
   }

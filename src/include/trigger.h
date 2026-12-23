@@ -55,6 +55,16 @@ struct Trigger {
         } never;
     };
 };
+/** The data after a dynamic trigger's record: what happens when it fires (univrtns_call_handler). */
+struct TriggerHandler;
+typedef void (*TriggerHandlerFunction)(TriggerHandler *handler);
+struct TriggerHandler {
+    byte reserved_00[0x23];
+    byte done;                     /**< +0x23 the encounter is over [inf] */
+    byte active;                   /**< +0x24 [inf] */
+    byte reserved_25[7];
+    TriggerHandlerFunction run;    /**< +0x2c or 0 */
+};
 #pragma pack()
 
 Trigger *trigger_find_by_id(int id);                   /**< DOS 0xa6885 */

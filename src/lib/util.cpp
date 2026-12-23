@@ -82,18 +82,11 @@ extern int g_cheat_pos;  /**< DOS 0x20fb60 */
 
 
 /** One key press, split up. */
-struct KeyState {
-  int shift;                      /**< +0x00 shift state, or the raw low word when keypad keys are held */
-  int character;                  /**< +0x04 */
-  int scan;                       /**< +0x08 scan code in bits 8-15 */
-  signed char *held;              /**< +0x0c list of held keypad keys, ended by -1; 0 when none */
-};
 
 
 /** The panel data. [asm] DOS 0x1896a4. */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** The debug monitor's window. */
-#define g_mono_window (*(MonoWindow **)&g_mono_print_window)
 /** Text formatted by mono_print, 0x100 bytes. [asm] DOS 0x20fa5c. */
 extern char g_mono_text[];  /**< DOS 0x20fa5c */
 /** Text cursor of the debug monitor. [asm] DOS 0x20fb5c, 0x20fb5d. */
@@ -201,11 +194,11 @@ void mouse_clear_buttons(MouseState *mouse)
 
 /** @brief Puts the pointer back where it was and shows or hides it.
  *  @note DOS VA 0x27e1f, 71 bytes. */
-void mouse_restore_state(char *state)
+void mouse_restore_state(MouseState *state)
 
 {
-  mouse_set_position(*(ushort *)(state + 0xc),*(ushort *)(state + 0x10));
-  if (*state != '\0') {
+  mouse_set_position((ushort)state->x,(ushort)state->y);
+  if (state->visible != '\0') {
     mouse_show();
   }
   else {
@@ -275,11 +268,11 @@ void mono_print(char *format,...)
       cell = mono_newline();
     }
   }
-  if (g_mono_window->active == 0) {
-    g_mono_window->to_front();
+  if (g_mono_print_window->active == 0) {
+    g_mono_print_window->to_front();
   }
-  if (*&g_mono_window->minimized == (char)0) {
-    g_mono_window->draw_text_window(0);
+  if (*&g_mono_print_window->minimized == (char)0) {
+    g_mono_print_window->draw_text_window(0);
   }
 }
 
@@ -351,11 +344,11 @@ void mono_clear(void)
     }
     g_mono_column = 0;
     g_mono_row = 0;
-    if (g_mono_window->active == 0) {
-      g_mono_window->to_front();
+    if (g_mono_print_window->active == 0) {
+      g_mono_print_window->to_front();
     }
-    if (!g_mono_window->minimized) {
-      g_mono_window->draw_text_window(0);
+    if (!g_mono_print_window->minimized) {
+      g_mono_print_window->draw_text_window(0);
     }
   }
   return;
@@ -627,12 +620,12 @@ void util_control_init(PanelItem *control)
   return;
 }
 
-/** @brief Returns the value at +0x0c of a control: for a tab, its page number.
+/** @brief Returns the page that a tab stands for.
  *  @note DOS VA 0x288ff, 31 bytes. */
-int util_control_get_value(int control)
+int util_control_get_value(PanelLamp *control)
 
 {
-  return *(int *)(control + 0xc);
+  return control->panel;
 }
 
 /** @brief Clears the pressed state of n page tabs.

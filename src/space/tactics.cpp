@@ -110,7 +110,7 @@ SCRIPT *tactics_load(char *name)
 {
   unsigned int i;
   SCRIPT *script;
-  char *cached;
+  SCRIPT *cached;
   int *insn;
 
   cached = 0;
@@ -121,17 +121,17 @@ SCRIPT *tactics_load(char *name)
     sttng_fatal_error(0, "Couldn't create buffer for tactic script!", config_error_exit_code());
   }
   script->kernel = 0;
-  *((char *)script + 0x18) = 0;
+  script->cached = 0;
   script->queue = 0;
-  if (*((char *)script + 0x18)) {
-    script->image = (char *)*(int *)(cached + 4);
-    script->end = (char *)*(int *)(cached + 8);
-    script->size = *(int *)cached;
-    script->current = *(char **)(cached + 4) + 0x6b;
+  if (script->cached) {
+    script->image = cached->image;
+    script->end = cached->end;
+    script->size = cached->size;
+    script->current = cached->image + 0x6b;
     for (i = 0; i < 10; i++)
       script->queues[i] = 0;
-    *((char *)script + 0x18) = 1;
-    *((char *)script + 0x5c) = 0;
+    script->cached = 1;
+    script->name[0] = 0;
   } else {
     script->image = (char *)resmgr_load(name, script);
     if (script->image == 0) {
@@ -139,7 +139,7 @@ SCRIPT *tactics_load(char *name)
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }
-    strcpy((char *)script + 0x5c, name);
+    strcpy(script->name, name);
     script->current = script->image;
     script->end = (char *)((int)script->image + script->size);
     if (script->current[0] == 0x54 && script->current[1] == 0x41 &&
@@ -156,7 +156,7 @@ SCRIPT *tactics_load(char *name)
       }
       return 0;
     }
-    *((char *)script + 0x18) = 0;
+    script->cached = 0;
     for (i = 0; i < 10; i++)
       script->queues[i] = 0;
   }

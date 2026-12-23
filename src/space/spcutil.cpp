@@ -408,7 +408,7 @@ unsigned char spcutil_handle_input(Panel *list)
           hit->on_release(hit->widget);
         }
         if (hit->type == 5) {
-          g_space_page = util_control_get_value((int)hit->widget);
+          g_space_page = util_control_get_value((PanelLamp *)hit->widget);
           leave = 1;
         }
         if (hit->type == 1) {
@@ -811,7 +811,7 @@ void spcutil_load_bitmaps(void)
     g_space_mrg = 0;
   }
   *(MrgFile **)&g_space_mrg = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
-  count = (short)mrg_entry_count(g_space_mrg);
+  count = (short)mrg_entry_count((MrgArchive *)g_space_mrg);
   g_space_env->art = (void **)mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (g_space_env->art == 0) {
     mono_print("%s\n","Out of memory!");

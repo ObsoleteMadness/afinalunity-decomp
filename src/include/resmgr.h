@@ -8,6 +8,15 @@
 void *util_alloc_zeroed(unsigned size, const char *file, int line);   /**< DOS 0x279a8 */
 void util_free(void *data);
 
+/** An open .MRG archive, the data of an MrgFile. */
+struct MrgArchive {
+  uint32_t vtbl_or_flags;
+  short entry_count;
+  short pad_06;
+  uint32_t unused_08;
+  int *offsets;
+};
+
 class MrgFile {
 public:
     MrgFile(const char *name);                          /**< DOS 0x21aa9 resmgr_mrg_open */

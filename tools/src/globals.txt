@@ -902,3 +902,6 @@ fc22c g_escape_set_speed_loss ?   # [dec]
 103278 g_text_status_fully_operational ?   # [dec]
 1032a8 g_text_outpost_destroyed_by_aliens ?   # [dec]
 1896a8 g_player_systems ?   # [dec] The Enterprise's engineering systems.
+210980 g_warp_state ?   # [dec]
+210090 g_tricord_reading ?   # [dec]
+21002c g_walk_work_path ?   # [dec]

@@ -355,7 +355,7 @@ long FvdProcessVideoFrame(FvfChunk *chunk, long *page)
     short result, t, i;
 
     g_fvf->chunk = chunk;
-    flags = *(unsigned short *)(chunk->data + 4);
+    flags = ((FvfChunkHeader *)chunk->data)->flags;
     if (flags & 8) {
         g_fvf->state = 2;
         chunk->pending = 0;

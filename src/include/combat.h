@@ -90,6 +90,17 @@ struct ShipPower {   /* 0x68 bytes */
 };
 
 /** A ship's engineering systems ("SHIP UNIT"). */
+/** What the last status check of a ship found, and which events were reported. */
+struct ShipReport {   /* 0x38 bytes */
+    int state;                     /**< +0x00 1 its beam hit, 2 it was hit [inf] */
+    int reserved_04;
+    unsigned reported;             /**< +0x08 one bit per event whose script ran */
+    int unused_0c, unused_10, unused_14, unused_18;
+    int damage, damage_capacity;   /**< +0x1c sums over the units */
+    int power, maximum_power;      /**< +0x24 */
+    int damage_percent, power_percent;   /**< +0x2c */
+    int health;                    /**< +0x34 */
+};
 class SHIPUNIT {   /* 0xf8 bytes */
 public:
     char name[0x20];
@@ -101,7 +112,7 @@ public:
     int ship_class;                /**< +0x50 */
     int alarm_tick;                /**< +0x54 */
     ShipPower power;          /**< +0x58 */
-    int report[14];                /**< +0xc0 state, reported events and the totals of the last status check */
+    ShipReport report;             /**< +0xc0 */
     void link_gauges();   /**< DOS 0x70220:  */
     void unlink_gauges();   /**< DOS 0x70430: Detaches the gauges from the ship's units and frees its zone lists. */
     void free_systems();   /**< DOS 0x70a3c: Frees a ship's units and the ship's engineering record. */

@@ -553,7 +553,7 @@ done_blit_setup:
   mouse_set_range_x(0, g_screen_width - 1);
   mouse_set_range_y(0, g_screen_height - 1);
   mouse_state[0] = 1;
-  mouse_restore_state((char *)mouse_state);
+  mouse_restore_state((MouseState *)mouse_state);
   mouse_poll((MousePollState *)mouse_state);
   sounds_enable_ambient(1);
 }

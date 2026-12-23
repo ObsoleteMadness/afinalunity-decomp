@@ -25,7 +25,8 @@ void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag);
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
 void mouse_wait_release(void *mouse);
 void audio_update(void);
-short mrg_entry_count(int archive);
+struct MrgArchive;
+short mrg_entry_count(MrgArchive *archive);
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
 void screen_update_frame(void);
 void mem_free(void *data, const char *file, int line);
@@ -154,7 +155,7 @@ void exit_load_art(void)
     g_exit_mrg = 0;
   }
   g_exit_mrg = (int)new("..\\space\\exit.cpp", 0xf6) ExitMrg("EXIT.MRG");
-  count = mrg_entry_count(g_exit_mrg);
+  count = mrg_entry_count((MrgArchive *)g_exit_mrg);
   g_exit_art = (int *)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
   if (g_exit_art == 0) {
     trace("%s\n", "Out of Memory!");

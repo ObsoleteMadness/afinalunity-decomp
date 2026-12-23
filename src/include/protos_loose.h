@@ -17,6 +17,13 @@ struct AstroDesc;
 struct KeyState;
 struct AnimTexture;
 struct AstroPos;
+struct AstroSelection;
+struct WarpFuelState;
+class AstroCourse;
+struct TriggerHandler;
+struct MemAllocBlock;
+struct FlightControlState;
+struct CursorImage;
 struct CombatShip;
 class Damage;
 struct EngineeringUnit;
@@ -286,7 +293,7 @@ void ai_clear_hail(void);
 byte ai_handle_pending_screen(void);
 #endif
 #ifndef NOPROTO_ai_run_destroyed_script
-void ai_run_destroyed_script(int event);
+void ai_run_destroyed_script(CTX *event);
 #endif
 #ifndef NOPROTO_ai_run_damaged_script
 void ai_run_damaged_script(CTX *event);
@@ -439,7 +446,7 @@ int astro_idle_tick(void);
 int astro_draw_screen_tabs(int window,int item,int event);
 #endif
 #ifndef NOPROTO_astro_draw_tab_image
-int astro_draw_tab_image(NewwinsWindow *window,int item);
+int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item);
 #endif
 #ifndef NOPROTO_astro_redraw_space_cells
 int astro_redraw_space_cells(void);
@@ -504,11 +511,11 @@ int astro_coord_pair_destroy_in_place(int pair_ptr);
 #ifndef NOPROTO_astro_coord_pair_init_defaults
 int astro_coord_pair_init_defaults(int pair_ptr);
 #endif
-#ifndef NOPROTO_astro_set_record_text
-void astro_set_record_text(int obj,void *value);
+#ifndef NOPROTO_warp_state_set_course
+void warp_state_set_course(WarpFuelState *state,AstroCourse *course);
 #endif
-#ifndef NOPROTO_astro_get_record_text
-int astro_get_record_text(int obj);
+#ifndef NOPROTO_warp_state_course
+AstroCourse *warp_state_course(WarpFuelState *state);
 #endif
 #ifndef NOPROTO_astro_default_view_scale
 int astro_default_view_scale(void);
@@ -608,10 +615,10 @@ char *awaycurs_find_hint(int speaker,int level,int *length,int *seconds);
 void awaycurs_idle_chatter(void);
 #endif
 #ifndef NOPROTO_awaycurs_set_cursor
-void awaycurs_set_cursor(int *record);
+void awaycurs_set_cursor(CursorImage *record);
 #endif
 #ifndef NOPROTO_awaycurs_save_cursor
-void awaycurs_save_cursor(ushort *record);
+void awaycurs_save_cursor(CursorImage *record);
 #endif
 #ifndef NOPROTO_awaycurs_load_cursors
 void awaycurs_load_cursors(void);
@@ -644,7 +651,7 @@ int awaycurs_distance(int x1,int y1,int x2,int y2);
 int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region);
 #endif
 #ifndef NOPROTO_awaycurs_nearest_region_edge
-short *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
+ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
 #endif
 #ifndef NOPROTO_awaycurs_avoid_walkers
 int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
@@ -663,7 +670,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y, int *length,voi
 int awaycurs_point_in_polygon(RegionShape *polygon,int x,int y);
 #endif
 #ifndef NOPROTO_awaycurs_find_region_at
-short * awaycurs_find_region_at(int x, int y, signed char mode);
+ScreenRegion *awaycurs_find_region_at(int x, int y, signed char mode);
 #endif
 #ifndef NOPROTO_awaycurs_region_depth
 int awaycurs_region_depth(void *coordinates, int count, int x, int y);
@@ -2540,13 +2547,13 @@ struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
 #ifndef NOPROTO_mrg_entry_count
-ushort mrg_entry_count(int archive);
+ushort mrg_entry_count(MrgArchive *archive);
 #endif
 #ifndef NOPROTO_screen_point_assign
 ushort *screen_point_assign(ushort *self,ListNode *other);
 #endif
 #ifndef NOPROTO_screen_point_set_y
-void screen_point_set_y(int self,int y);
+void screen_point_set_y(ScreenPoint *self,int y);
 #endif
 #ifndef NOPROTO_screen_point_set_x
 void screen_point_set_x(ushort *self,int x);
@@ -3503,19 +3510,19 @@ int universe_count_inhabited(AstroSystem *system);
 void universe_set_text_defaults(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_hazard_first
-void universe_hazard_first(int hazard);
+void universe_hazard_first(TriggerHandler *hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_second
-void universe_hazard_second(int hazard);
+void universe_hazard_second(TriggerHandler *hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_damage
 void universe_hazard_damage(uint hazard_kind);
 #endif
 #ifndef NOPROTO_universe_hazard_is_active
-byte universe_hazard_is_active(int hazard);
+byte universe_hazard_is_active(TriggerHandler *hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_is_done
-byte universe_hazard_is_done(int hazard);
+byte universe_hazard_is_done(TriggerHandler *hazard);
 #endif
 #ifndef NOPROTO_universe_binary_star
 void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister_magnitude);
@@ -3569,9 +3576,6 @@ void universe_play_uncalled_line_2(void);
 #ifndef NOPROTO_univrtns_free_lines
 void univrtns_free_lines(void **lines);
 #endif
-#ifndef NOPROTO_univrtns_get_handler
-int univrtns_get_handler(int obj);
-#endif
 #ifndef NOPROTO_univrtns_wrap_text
 int univrtns_wrap_text(char *text,int x,short y);
 #endif
@@ -3591,7 +3595,7 @@ void mouse_wait_release(void *mouse);
 void mouse_clear_buttons(MouseState *mouse);
 #endif
 #ifndef NOPROTO_mouse_restore_state
-void mouse_restore_state(char *state);
+void mouse_restore_state(MouseState *state);
 #endif
 #ifndef NOPROTO_mouse_state_show
 void mouse_state_show(WinInput *state);
@@ -3618,7 +3622,7 @@ void key_disable_held(void);
 void util_control_init(PanelItem *control);
 #endif
 #ifndef NOPROTO_util_control_get_value
-int util_control_get_value(int control);
+int util_control_get_value(PanelLamp *control);
 #endif
 #ifndef NOPROTO_util_tabs_clear
 void util_tabs_clear(PanelLamp *tabs,uint count);
@@ -3671,14 +3675,14 @@ unsigned util_random_below(unsigned limit);
 #ifndef NOPROTO_viewscr_run_transmission
 void viewscr_run_transmission(int unused_target);
 #endif
-#ifndef NOPROTO_viewscr_reset_range
-void viewscr_reset_range(void);
+#ifndef NOPROTO_warp_state_reset
+void warp_state_reset(void);
 #endif
 #ifndef NOPROTO_viewscr_refresh
 void viewscr_refresh(void);
 #endif
-#ifndef NOPROTO_viewscr_range_init
-int *viewscr_range_init(int *range_cfg);
+#ifndef NOPROTO_warp_state_init
+WarpFuelState *warp_state_init(WarpFuelState *state);
 #endif
 #ifndef NOPROTO_viewscr_hail
 void viewscr_hail(int target_id);
@@ -4002,11 +4006,11 @@ AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src);
 /* trek/MERGED.tsv name of astromap_pos_clear */
 /* trek/MERGED.tsv name of astromap_selection_clear_places */
 #ifndef NOPROTO_astromap_selection_clear_places
-void astromap_selection_clear_places(char *p);
+void astromap_selection_clear_places(AstroPos *self);
 #endif
 /* trek/MERGED.tsv name of astromap_selection_clear_inside_sector */
 #ifndef NOPROTO_astromap_selection_clear_inside_sector
-void astromap_selection_clear_inside_sector(char *p);
+void astromap_selection_clear_inside_sector(AstroPos *self);
 #endif
 /* trek/MERGED.tsv name of config_return_to_ship */
 #ifndef NOPROTO_config_return_to_ship
@@ -4159,7 +4163,7 @@ char *univrtns_class_letter(int letter);
 #endif
 /* trek/MERGED.tsv name of univrtns_call_handler */
 #ifndef NOPROTO_univrtns_call_handler
-void univrtns_call_handler(int obj);
+void univrtns_call_handler(TriggerHandler *handler);
 #endif
 
 #ifndef NOPROTO_camera_target_system_gauges

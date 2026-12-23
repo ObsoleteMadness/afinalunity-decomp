@@ -1,5 +1,18 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, sixth round: magic numbers and placeholder fields
+
+- **New headers:** `include/astro_codes.h` (kinds of place, body states, system flags, angles, warp factors) and `include/object_codes.h`
+  (walk types, sprite kinds, the marks of a saved game). Values of one file are `#define`d at the top of that file.
+- **`g_main_window_flags` was not a variable** but the second byte of `g_main_window.flags`; its 0x40 is `WIN_SORT`. `energize.cpp` still
+  reads the byte, because its one unmatched function is closer to the original that way.
+- **Padding:** 65 `reserved_NN` members that only fill up to the next aligned member are now `_padNN`.
+- **Numbers left** (counted by a script that skips 0, 1 and 2): about 1500 screen positions, 1290 call arguments, 1030 indexes,
+  690 source line numbers (the original's `__LINE__`, which must stay), 770 comparisons and 840 assignments.
+- **Fields left:** 139 `reserved_NN` (nothing in `trek/` touches them) and 66 `unused_NN` (set, copied or saved, but nothing in `trek/` acts on them).
+  The code gives no evidence of what they are for.
+- **Limits that do not mirror each other:** a torpedo's lock is tested against 0x564 and 0x3b4c, not 0x3a9c. The bytes say so [asm].
+
 ## 2026-12-23, fifth round: magic numbers
 Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a.
 - **Colours and fonts** (`include/colors.h`) are named after the ramps of STANDARD.PAL and the FONTn.FON files; `ENG_*` are colours of eng00a.pic's own palette.

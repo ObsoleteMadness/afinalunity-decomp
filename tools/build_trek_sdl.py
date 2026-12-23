@@ -2,6 +2,7 @@
 
     python tools/build_trek_sdl.py                     build (build/sdl/<name>) and run
     python tools/build_trek_sdl.py --build-only
+    python tools/build_trek_sdl.py --run-only          start the last build as it is
     python tools/build_trek_sdl.py --bits 32           Windows: the 32-bit compiler of MSYS2 (C:/msys64/mingw32)
     python tools/build_trek_sdl.py --sanitize          AddressSanitizer (Linux and macOS)
     python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (trek/platform/sdl/main.cpp)
@@ -25,9 +26,14 @@ def tool(name):
     return shutil.which(name)
 
 
+def run(exe, a, env):
+    return subprocess.run([str(exe), a.game, "--save", str(OUT / "save"), *a.options], cwd=R, env=env).returncode
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--build-only", action="store_true")
+    p.add_argument("--run-only", action="store_true")
     p.add_argument("--bits", type=int, choices=(32, 64), default=64)
     p.add_argument("--release", action="store_true")
     p.add_argument("--sanitize", action="store_true")
@@ -37,7 +43,12 @@ def main():
     windows = os.name == "nt"
     name = f"{platform.system().lower()}{a.bits}" + ("-release" if a.release else "") + ("-sanitize" if a.sanitize else "")
     build = OUT / name
+    exe = build / ("trek.exe" if windows else "trek")
     env = dict(os.environ)
+    if windows: env["PATH"] = str(MINGW[a.bits][0]) + os.pathsep + env["PATH"]      # the compiler and its libraries
+    if a.run_only:
+        if not exe.is_file(): sys.exit(f"{exe.relative_to(R).as_posix()} is not built yet")
+        return run(exe, a, env)
     cmake = tool("cmake") or sys.exit("CMake is missing: pip install cmake ninja")
     setup = [cmake, "-S", str(R / "trek"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
              f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}"]
@@ -45,7 +56,6 @@ def main():
     if windows:
         path, triple = MINGW[a.bits]
         if not (path / "g++.exe").is_file(): sys.exit(f"MSYS2's compiler is missing: {path}/g++.exe")
-        env["PATH"] = str(path) + os.pathsep + env["PATH"]
         setup += [f"-DCMAKE_C_COMPILER={(path / 'gcc.exe').as_posix()}", f"-DCMAKE_CXX_COMPILER={(path / 'g++.exe').as_posix()}"]
         for d in sorted((OUT / "deps").glob("SDL3-*")):
             if (d / triple).is_dir(): setup += [f"-DCMAKE_PREFIX_PATH={(d / triple).as_posix()}"]
@@ -53,10 +63,9 @@ def main():
         setup += ["-DCMAKE_C_FLAGS=-m32", "-DCMAKE_CXX_FLAGS=-m32"]
     subprocess.run(setup, check=True, env=env, stdout=subprocess.DEVNULL)
     subprocess.run([cmake, "--build", str(build), "--parallel", str(max(1, (os.cpu_count() or 4) - 4))], check=True, env=env)
-    exe = build / ("trek.exe" if windows else "trek")
     print("built", exe.relative_to(R).as_posix())
     if a.build_only: return 0
-    return subprocess.run([str(exe), a.game, "--save", str(OUT / "save"), *a.options], cwd=R, env=env).returncode
+    return run(exe, a, env)
 
 
 if __name__ == "__main__":

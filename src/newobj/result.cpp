@@ -322,7 +322,7 @@ int result_alter(CTX *ctx, AlterR *result)
             }
         } else {
             object->timer = result->flags.fields.timer;
-            object->timerDeadline = g_game_clock + object->timer * 0x123;
+            object->timerDeadline = g_game_clock + SECONDS(object->timer);
             if (IS_SET(object->flags.packed, 0x20) && object->screen == g_vmstate->screen) {
                 if (lists_find_node(g_vmstate->lists[L_TIMED], object) == 0) {
                     g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], object);

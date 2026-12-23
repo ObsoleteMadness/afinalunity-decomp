@@ -220,7 +220,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
       seconds <<= 1;
     }
     g_chatter_interval_sec = seconds;
-    g_next_chatter_tick = g_game_clock + seconds * 0x123;
+    g_next_chatter_tick = g_game_clock + SECONDS(seconds);
   }
 }
 
@@ -358,7 +358,7 @@ extern int g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in 
 /** next g_game_clock tick to trigger idle chatter. (DOS 0x20fdd4) */
 extern int g_next_chatter_tick;  /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
 
-enum { AWAYCURS_TICKS_PER_SECOND = 0x123 };
+enum { AWAYCURS_TICKS_PER_SECOND = SECONDS(1) };
 /** @brief Periodic idle chatter trigger for away-team members: when the idle timer expires,
  *  picks a random away-team member who has an eligible idle remark and speaks it via talk_dispatch_line().
  *  @note [asm] DOS VA 0x3d1f6, 379 bytes. */

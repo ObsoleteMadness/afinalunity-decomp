@@ -212,6 +212,24 @@ void screen_double(void)
     }
 }
 
+/** Sets the depth fade step along a row. */
+#define SPAN_FADE_STEP() \
+    g_span_dfade_hi = g_fill_cur->fade_dx.hi; \
+    g_span_dfade_lo = g_fill_cur->fade_dx.lo; \
+    if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0) \
+        idx++
+
+/** Sets the texture steps along a row and which of u and v change. */
+#define SPAN_TEXTURE_STEP() \
+    g_span_du = g_fill_cur->u_dx.f.lo; \
+    g_span_dv = g_fill_cur->v_dx.f.lo; \
+    g_span_dv_hi = g_fill_cur->v_dx.f.hi; \
+    g_span_tex_w = g_fill_cur->v_dx.w; \
+    if (g_span_du != 0) \
+        g_span_uv_kind++; \
+    if (g_span_dv != 0) \
+        g_span_uv_kind += 2
+
 /** Sets the light step along a row; a step other than 0 takes the routine that shades every pixel. */
 #define SPAN_LIGHT_STEP() \
     g_span_dlight_hi = g_fill_cur->light_dx.hi; \
@@ -238,47 +256,20 @@ void fill_rows_z(int rows)
         /* fall through */
     case FILL_TEXTURE_FADE:
     case FILL_TEXTURE2_FADE:
-        g_span_dfade_hi = g_fill_cur->fade_dx.hi;
-        g_span_dfade_lo = g_fill_cur->fade_dx.lo;
-        if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
-            idx++;
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_FADE_STEP();
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_TEXTURE_LIGHT:
     case FILL_TEXTURE2_LIGHT:
         SPAN_LIGHT_STEP();
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_TEXTURE:
     case FILL_TEXTURE2:
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_SMOOTH_FADE:
-        g_span_dfade_hi = g_fill_cur->fade_dx.hi;
-        g_span_dfade_lo = g_fill_cur->fade_dx.lo;
-        if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
-            idx++;
+        SPAN_FADE_STEP();
         /* fall through */
     case FILL_SMOOTH:
         SPAN_LIGHT_STEP();
@@ -324,47 +315,20 @@ void fill_rows(int rows)
         /* fall through */
     case FILL_TEXTURE_FADE:
     case FILL_TEXTURE2_FADE:
-        g_span_dfade_hi = g_fill_cur->fade_dx.hi;
-        g_span_dfade_lo = g_fill_cur->fade_dx.lo;
-        if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
-            idx++;
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_FADE_STEP();
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_TEXTURE_LIGHT:
     case FILL_TEXTURE2_LIGHT:
         SPAN_LIGHT_STEP();
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_TEXTURE:
     case FILL_TEXTURE2:
-        g_span_du = g_fill_cur->u_dx.f.lo;
-        g_span_dv = g_fill_cur->v_dx.f.lo;
-        g_span_dv_hi = g_fill_cur->v_dx.f.hi;
-        g_span_tex_w = g_fill_cur->v_dx.w;
-        if (g_span_du != 0)
-            g_span_uv_kind++;
-        if (g_span_dv != 0)
-            g_span_uv_kind += 2;
+        SPAN_TEXTURE_STEP();
         break;
     case FILL_SMOOTH_FADE:
-        g_span_dfade_hi = g_fill_cur->fade_dx.hi;
-        g_span_dfade_lo = g_fill_cur->fade_dx.lo;
-        if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
-            idx++;
+        SPAN_FADE_STEP();
         /* fall through */
     case FILL_SMOOTH:
         SPAN_LIGHT_STEP();

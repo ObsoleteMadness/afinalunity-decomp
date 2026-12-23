@@ -710,6 +710,13 @@ void SHIPUNIT::build_zone_lists()
   }
 }
 
+/** Frees one list of build_zone_lists. */
+#define FREE_ZONE(n) \
+    if (this->zones[n] != 0x0) { \
+      lists_free(this->zones[n],0); \
+    } \
+    this->zones[n] = 0x0
+
 /** @brief Frees the eight zone lists of a ship.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x125944.
@@ -718,64 +725,22 @@ void SHIPUNIT::free_zone_lists()
 
 {
   if ((this->ship == 0) || (this == g_player_ship)) {
-    if (this->zones[0] != 0x0) {
-      lists_free(this->zones[0],0);
-    }
-    this->zones[0] = 0x0;
-    if (this->zones[6] != 0x0) {
-      lists_free(this->zones[6],0);
-    }
-    this->zones[6] = 0x0;
-    if (this->zones[1] != 0x0) {
-      lists_free(this->zones[1],0);
-    }
-    this->zones[1] = 0x0;
-    if (this->zones[7] != 0x0) {
-      lists_free(this->zones[7],0);
-    }
-    this->zones[7] = 0x0;
-    if (this->zones[2] != 0x0) {
-      lists_free(this->zones[2],0);
-    }
-    this->zones[2] = 0x0;
-    if (this->zones[4] != 0x0) {
-      lists_free(this->zones[4],0);
-    }
-    this->zones[4] = 0x0;
-    if (this->zones[5] != 0x0) {
-      lists_free(this->zones[5],0);
-    }
-    this->zones[5] = 0x0;
-    if (this->zones[3] != 0x0) {
-      lists_free(this->zones[3],0);
-    }
-    this->zones[3] = 0x0;
+    FREE_ZONE(0);
+    FREE_ZONE(6);
+    FREE_ZONE(1);
+    FREE_ZONE(7);
+    FREE_ZONE(2);
+    FREE_ZONE(4);
+    FREE_ZONE(5);
+    FREE_ZONE(3);
   }
   else {
-    if (this->zones[0] != 0x0) {
-      lists_free(this->zones[0],0);
-    }
-    this->zones[0] = 0x0;
-    if (this->zones[5] != 0x0) {
-      lists_free(this->zones[5],0);
-    }
-    this->zones[5] = 0x0;
-    if (this->zones[4] != 0x0) {
-      lists_free(this->zones[4],0);
-    }
-    this->zones[4] = 0x0;
-    if (this->zones[1] != 0x0) {
-      lists_free(this->zones[1],0);
-    }
-    this->zones[1] = 0x0;
-    if (this->zones[3] != 0x0) {
-      lists_free(this->zones[3],0);
-    }
-    this->zones[3] = 0x0;
-    if (this->zones[2] != 0x0) {
-      lists_free(this->zones[2],0);
-    }
-    this->zones[2] = 0x0;
+    FREE_ZONE(0);
+    FREE_ZONE(5);
+    FREE_ZONE(4);
+    FREE_ZONE(1);
+    FREE_ZONE(3);
+    FREE_ZONE(2);
   }
   return;
 }
@@ -1323,7 +1288,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   totals = 0;
   reactor = 0;
   unit = 0;
-  if (((int)(g_power_pause_deadline - g_game_clock) > 0 ? (int)(g_power_pause_deadline - g_game_clock) : -(int)(g_power_pause_deadline - g_game_clock)) > 0x110d) {
+  if (CLOCK_DISTANCE(g_power_pause_deadline) > SECONDS(15)) {
     g_power_pause_deadline = g_game_clock;
   }
   reactor = &ship->power;
@@ -1378,10 +1343,10 @@ void gl_update_ship_power(SHIPUNIT *ship)
     else if (ship == g_player_ship) {
       ship_status_report(ship, 0);
     }
-    ship->alarm_tick = g_game_clock + 0x5af;
+    ship->alarm_tick = g_game_clock + SECONDS(5);
   }
   else {
-    if ((ship->alarm_tick - (int)g_game_clock > 0 ? ship->alarm_tick - (int)g_game_clock : -(ship->alarm_tick - (int)g_game_clock)) > 0x110d) {
+    if ((ship->alarm_tick - (int)g_game_clock > 0 ? ship->alarm_tick - (int)g_game_clock : -(ship->alarm_tick - (int)g_game_clock)) > SECONDS(15)) {
       ship->alarm_tick = g_game_clock;
     }
   }
@@ -1443,7 +1408,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
       }
       if (unit->power <= 0) {
         if (g_life_support_timer == 0) {
-          g_life_support_timer = g_game_clock + 0x16bc;
+          g_life_support_timer = g_game_clock + SECONDS(20);
           sound_cue_play(0x6b, 0);
           sound_cue_queue(0x5f, 0);
         }
@@ -1548,7 +1513,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       if (frame.state->reactors[0].step_tick < (int)g_game_clock) {
         if (frame.state->reactors[0].override_level == 100) {
           frame.state->reactors[0].override_level = 99;
-          frame.state->reactors[0].step_tick = g_game_clock + 0x5af;
+          frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5);
         }
         else {
           frame.wear = 1;
@@ -1556,7 +1521,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
           if (frame.system->stability < 0) {
             frame.system->stability = 0;
           }
-          frame.state->reactors[0].step_tick = g_game_clock + 0x5af - (100 - frame.system->stability) * 4;
+          frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5) - (100 - frame.system->stability) * 4;
         }
       }
     }
@@ -1566,7 +1531,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
         }
-        frame.state->reactors[0].step_tick = g_game_clock + 0x110d;
+        frame.state->reactors[0].step_tick = g_game_clock + SECONDS(15);
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
@@ -1601,7 +1566,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       if (frame.state->reactors[1].step_tick < (int)g_game_clock) {
         if (frame.state->reactors[1].override_level == 100) {
           frame.state->reactors[1].override_level = 99;
-          frame.state->reactors[1].step_tick = g_game_clock + 0x5af;
+          frame.state->reactors[1].step_tick = g_game_clock + SECONDS(5);
         }
         else {
           frame.wear = 1;
@@ -1610,7 +1575,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
             frame.system->stability = 0;
           }
           frame.tick_delta = (int)((reactor_secondary_wear_base - frame.system->stability) * reactor_secondary_wear_scale);
-          frame.state->reactors[1].step_tick = g_game_clock + 0x5af - frame.tick_delta;
+          frame.state->reactors[1].step_tick = g_game_clock + SECONDS(5) - frame.tick_delta;
         }
       }
     }
@@ -1620,7 +1585,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
         }
-        frame.state->reactors[1].step_tick = g_game_clock + 0x110d;
+        frame.state->reactors[1].step_tick = g_game_clock + SECONDS(15);
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
@@ -1654,7 +1619,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         --frame.system->damage;
         --frame.system->damage_shown;
       }
-      frame.state->grid_tick = g_game_clock + 0x123;
+      frame.state->grid_tick = g_game_clock + SECONDS(1);
     }
   }
   frame.system->power = frame.state->reserve;
@@ -1752,7 +1717,7 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
       pools->reactors[1].delta = pools->reactors[1].delta > 0 ? pools->reactors[1].delta : 0;
       if (unit->damage == 0 && power_gauge != 0)
         power_gauge->marker = (float)unit->power_setting / unit->max_power * 100.0;
-      unit->repair_tick = g_game_clock + 0x123;
+      unit->repair_tick = g_game_clock + SECONDS(1);
     }
   }
   if (gauge != 0) {
@@ -1912,7 +1877,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
         if (donor->damage != 0 && donor->damage_shown != 0) {
           donor->damage--;
           donor->damage_shown--;
-          pools->grid_tick = g_game_clock + 0x123;
+          pools->grid_tick = g_game_clock + SECONDS(1);
         } else {
           pools->reserve++;
         }

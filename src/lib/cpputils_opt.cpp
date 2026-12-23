@@ -73,7 +73,7 @@ extern char zipfn[0x40];
 void cpputils_delay(short units)
 {
   unsigned short elapsed = 0;
-  unsigned long ticks = units * 0x123 / 10;
+  unsigned long ticks = SECONDS(units) / 10;
   unsigned long start = g_game_clock;
 
   do {

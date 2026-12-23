@@ -652,21 +652,25 @@ void util_tabs_clear(PanelLamp *tabs,uint count)
   return;
 }
 
+/** Lets a pressed control go at once when its release time is more than 15 seconds away: the clock was set back. */
+#define LIMIT_RELEASE_TIME(control) \
+  if (control->time - g_clock > 0) { \
+    wait = control->time - g_clock; \
+  } \
+  else { \
+    wait = -(control->time - g_clock); \
+  } \
+  if (wait > SECONDS(15)) { \
+    control->time = g_clock; \
+  }
+
 /** @brief Switches a check box off (at most every 0x24 clock units) and redraws it.
  *  @note [asm] DOS VA 0x28956, 136 bytes. */
 void checkbox_switch_off(PanelCheckbox *box)
 {
   int wait;
 
-  if (box->time - g_clock > 0) {
-    wait = box->time - g_clock;
-  }
-  else {
-    wait = -(box->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    box->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(box);
   if (box->time <= g_clock) {
     box->on = 0;
     box->time = g_clock + 0x24;
@@ -680,15 +684,7 @@ void checkbox_switch_on(PanelCheckbox *box)
 {
   int wait;
 
-  if (box->time - g_clock > 0) {
-    wait = box->time - g_clock;
-  }
-  else {
-    wait = -(box->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    box->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(box);
   if (box->time <= g_clock) {
     box->on = 1;
     box->time = g_clock + 0x24;
@@ -770,15 +766,7 @@ bool button_release_if_due(PanelButton *button)
   if (button->locked != (char)0) {
     return 0;
   }
-  if (button->time - g_clock > 0) {
-    wait = button->time - g_clock;
-  }
-  else {
-    wait = -(button->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    button->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(button);
   if (g_clock < button->time) {
     return 0;
   }
@@ -833,15 +821,7 @@ bool menu_button_release_if_due(PanelTextButton *button)
   if ((char)button->pressed == (char)0) {
     return 0;
   }
-  if (button->time - g_clock > 0) {
-    wait = button->time - g_clock;
-  }
-  else {
-    wait = -(button->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    button->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(button);
   if (g_clock < button->time) {
     return 0;
   }
@@ -866,15 +846,7 @@ void menu_button_draw_released(PanelTextButton *button)
 {
   int wait;
 
-  if (button->time - g_clock > 0) {
-    wait = button->time - g_clock;
-  }
-  else {
-    wait = -(button->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    button->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(button);
   screen_draw_transparent(button->left,button->top,button->image);
   if (button->text != 0) {
     screen_select_font(2);
@@ -896,15 +868,7 @@ void menu_button_press(PanelTextButton *button)
 {
   int wait;
 
-  if (button->time - g_clock > 0) {
-    wait = button->time - g_clock;
-  }
-  else {
-    wait = -(button->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    button->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(button);
   if (button->selectable == 0) {
     if (button->time < g_clock) {
       if (button->menu->open != 0) {
@@ -971,15 +935,7 @@ bool toggle_release_if_due(PanelToggle *button)
 {
   int wait;
 
-  if (button->time - g_clock > 0) {
-    wait = button->time - g_clock;
-  }
-  else {
-    wait = -(button->time - g_clock);
-  }
-  if (wait > 0x110d) {
-    button->time = g_clock;
-  }
+  LIMIT_RELEASE_TIME(button);
   if (button->pressed == (char)0) {
     return 0;
   }

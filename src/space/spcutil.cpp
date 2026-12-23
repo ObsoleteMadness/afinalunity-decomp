@@ -231,8 +231,8 @@ int spcutil_combat_loop(void)
       g_frame_ticks = g_game_clock - g_space_last_tick;
       g_space_last_tick = g_game_clock;
       g_frame_ticks = *&g_frame_ticks > 1 ? g_frame_ticks : 1;
-      g_frame_ticks = *&g_frame_ticks < 0x123 ? g_frame_ticks : 0x123;
-      *(float *)&g_frame_seconds = *&g_frame_ticks / 291.0f;
+      g_frame_ticks = *&g_frame_ticks < SECONDS(1) ? g_frame_ticks : SECONDS(1);
+      *(float *)&g_frame_seconds = *&g_frame_ticks / SECONDS(1.0f);
       cpputils_fill_rect(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1,0);
       screen_mark_dirty(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1);
       stars_update();
@@ -572,6 +572,12 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line);
   g_space_env->button.image = g_space_env->art[up]; \
   g_space_env->button.pressed_image = g_space_env->art[down]
 
+/** Gives the tab of a panel its two pictures: numbers in the combat art file, chosen and not. */
+#define SET_TAB_ART(n, lit, unlit) \
+  g_space_env->tabs[n].lit_image = g_space_env->art[lit]; \
+  g_space_env->tabs[n].unlit_image = g_space_env->art[unlit]; \
+  g_space_env->tabs[n].panel = n
+
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
  */
@@ -646,24 +652,12 @@ bool spcutil_init_panels(void)
   SET_BUTTON_ART(text_buttons[4], 112, 111);
   SET_BUTTON_ART(text_buttons[5], 112, 111);
   SET_BUTTON_ART(text_buttons[6], 112, 111);
-  g_space_env->tabs[0].lit_image = g_space_env->art[73];
-  g_space_env->tabs[0].unlit_image = g_space_env->art[72];
-  g_space_env->tabs[0].panel = 0;
-  g_space_env->tabs[1].lit_image = g_space_env->art[79];
-  g_space_env->tabs[1].unlit_image = g_space_env->art[78];
-  g_space_env->tabs[1].panel = 1;
-  g_space_env->tabs[2].lit_image = g_space_env->art[71];
-  g_space_env->tabs[2].unlit_image = g_space_env->art[70];
-  g_space_env->tabs[2].panel = 2;
-  g_space_env->tabs[3].lit_image = g_space_env->art[69];
-  g_space_env->tabs[3].unlit_image = g_space_env->art[68];
-  g_space_env->tabs[3].panel = 3;
-  g_space_env->tabs[4].lit_image = g_space_env->art[77];
-  g_space_env->tabs[4].unlit_image = g_space_env->art[76];
-  g_space_env->tabs[4].panel = 4;
-  g_space_env->tabs[5].lit_image = g_space_env->art[75];
-  g_space_env->tabs[5].unlit_image = g_space_env->art[74];
-  g_space_env->tabs[5].panel = 5;
+  SET_TAB_ART(0, 73, 72);
+  SET_TAB_ART(1, 79, 78);
+  SET_TAB_ART(2, 71, 70);
+  SET_TAB_ART(3, 69, 68);
+  SET_TAB_ART(4, 77, 76);
+  SET_TAB_ART(5, 75, 74);
   g_space_env->animations[0].frames[0] = g_space_env->art[49];
   g_space_env->animations[0].frames[1] = g_space_env->art[50];
   g_space_env->animations[0].frames[2] = g_space_env->art[51];

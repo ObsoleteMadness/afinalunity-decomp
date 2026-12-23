@@ -183,7 +183,7 @@ bool trigger_test_never(Trigger *trigger)
         if (trigger->chance > 100) {
             trigger->chance = 100;
         }
-        trigger->never.deadline = g_game_clock + 0x110d;
+        trigger->never.deadline = g_game_clock + SECONDS(15);
     } else if (trigger->never.deadline != 0) {
         if (g_game_clock >= trigger->never.deadline) {
         }
@@ -222,11 +222,11 @@ bool trigger_test_timer(Trigger *trigger)
 
     if (trigger->timer.last == 0) {
         trigger->timer.last = now;
-        trigger->timer.next = now + trigger->timer.period * 0x123;
+        trigger->timer.next = now + SECONDS(trigger->timer.period);
         return 0;
     } else if (now >= trigger->timer.next) {
         trigger->timer.last = now;
-        trigger->timer.next = trigger->timer.last + trigger->timer.period * 0x123;
+        trigger->timer.next = trigger->timer.last + SECONDS(trigger->timer.period);
         return 1;
     } else {
         return 0;

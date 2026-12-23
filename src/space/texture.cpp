@@ -557,7 +557,7 @@ void texture_grid_draw(void)
 
   ships = (char * *)g_combat_state->ships;
   count = g_combat_state->ship_count;
-  if (((int)(g_grid_static_deadline - g_game_clock) > 0 ? (int)(g_grid_static_deadline - g_game_clock) : -(int)(g_grid_static_deadline - g_game_clock)) > 0xb5e) {
+  if (CLOCK_DISTANCE(g_grid_static_deadline) > SECONDS(10)) {
     g_grid_static_deadline = g_game_clock;
   }
   if (g_grid_static_deadline < (int)g_game_clock) {
@@ -591,7 +591,7 @@ void texture_grid_draw(void)
       g_space_selection_active = 1;
       g_grid_static_on = 1;
     }
-    g_grid_static_deadline = g_game_clock + 0xb5e;
+    g_grid_static_deadline = g_game_clock + SECONDS(10);
   }
   texture_draw_tactical_grid(ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
@@ -825,7 +825,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   else {
     wait = -(g_grid_ships_flash_deadline - g_game_clock);
   }
-  if (0x110d < wait) {
+  if (SECONDS(15) < wait) {
     g_grid_ships_flash_deadline = g_game_clock;
   }
   for (i = 0; i < count; i++) {
@@ -855,7 +855,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
         ships[i]->trail[4].x = ships[i]->position.x;
         ships[i]->trail[4].y = ships[i]->position.y;
         ships[i]->trail[4].z = ships[i]->position.z;
-        ships[i]->next_trail_tick = g_game_clock + 0x123;
+        ships[i]->next_trail_tick = g_game_clock + SECONDS(1);
       }
     }
   }
@@ -1325,10 +1325,10 @@ void texture_avoid_collision(CombatShip *ship)
     frame.steering_axis = frame.steering->axis;
     if (ship->target != 0 && flight_ships_too_close(ship, ship->target)) {
       mono_print("Collision Imminent\n");
-      ship->tactics_resume_tick = g_game_clock + 0x5af;
-      ship->tactics_tick = g_game_clock + 0x5af;
-      ship->assessment_tick = g_game_clock + 0x5af;
-      ship->combat_update_tick = g_game_clock + 0x5af;
+      ship->tactics_resume_tick = g_game_clock + SECONDS(5);
+      ship->tactics_tick = g_game_clock + SECONDS(5);
+      ship->assessment_tick = g_game_clock + SECONDS(5);
+      ship->combat_update_tick = g_game_clock + SECONDS(5);
       texture_turn_towards(ship,(Vec3f *)ship->target->position,frame.steering_axis);
       if ((*(uint *)&frame.steering_axis[0] & 0x7fffffff) == 0) {
         frame.steering_axis[0] = 1.0f;
@@ -1608,7 +1608,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion = &((TextureShip *)ship_address)->motion;
   controls = &motion->steering;
   axis = &controls->yaw;
-  elapsed = ((int)g_game_clock - motion->last_update_tick > 0x246 ? 0x246 : (int)g_game_clock - motion->last_update_tick) / *(const double *)&g_motion_tick_divisor;
+  elapsed = ((int)g_game_clock - motion->last_update_tick > SECONDS(2) ? SECONDS(2) : (int)g_game_clock - motion->last_update_tick) / *(const double *)&g_motion_tick_divisor;
   if (scaled_steering) {
     turn_speed = motion->speed;
     yaw_change = axis[0];
@@ -1846,25 +1846,25 @@ void space_flight_keys(FlightControlState *controls)
     throttle_fraction = 0.01;
   }
   else {
-    throttle_fraction = (float)(int)(g_game_clock - controls->last_command_tick) / 873.0f;
+    throttle_fraction = (float)(int)(g_game_clock - controls->last_command_tick) / SECONDS(3.0f);
   }
   controls->last_command_tick = g_game_clock;
   throttle_fraction = throttle_fraction > 0.01 ? throttle_fraction : 0.01;
   throttle_fraction = throttle_fraction < 1.0 ? throttle_fraction : 1.0;
   if (controls->last_pitch_tick != 0) {
-    pitch_fraction = (float)(int)(g_game_clock - controls->last_pitch_tick) / 873.0f;
+    pitch_fraction = (float)(int)(g_game_clock - controls->last_pitch_tick) / SECONDS(3.0f);
   }
   else {
     pitch_fraction = 0.01;
   }
   if (controls->last_yaw_tick != 0) {
-    yaw_fraction = (float)(int)(g_game_clock - controls->last_yaw_tick) / 873.0f;
+    yaw_fraction = (float)(int)(g_game_clock - controls->last_yaw_tick) / SECONDS(3.0f);
   }
   else {
     yaw_fraction = 0.01;
   }
   if (controls->last_roll_tick != 0) {
-    roll_fraction = (float)(int)(g_game_clock - controls->last_roll_tick) / 873.0f;
+    roll_fraction = (float)(int)(g_game_clock - controls->last_roll_tick) / SECONDS(3.0f);
   }
   else {
     roll_fraction = 0.01;
@@ -1929,10 +1929,10 @@ void space_flight_keys(FlightControlState *controls)
       case FLIGHT_PHASERS:
         if ((int)g_flight_phaser_key_deadline < (int)g_game_clock) {
           weapons_fire_phasers(g_combat_state->player);
-          g_flight_phaser_key_deadline = g_game_clock + 0x123;
+          g_flight_phaser_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
-          if (0x110d < ((int)(g_flight_phaser_key_deadline - g_game_clock) > 0 ? (int)(g_flight_phaser_key_deadline - g_game_clock) : -(int)(g_flight_phaser_key_deadline - g_game_clock))) {
+          if (SECONDS(15) < CLOCK_DISTANCE(g_flight_phaser_key_deadline)) {
             g_flight_phaser_key_deadline = g_game_clock;
           }
         }
@@ -1940,10 +1940,10 @@ void space_flight_keys(FlightControlState *controls)
       case FLIGHT_TORPEDO:
         if ((int)g_flight_torpedo_key_deadline < (int)g_game_clock) {
           weapons_fire_torpedo((int)g_combat_state->player,0,0);
-          g_flight_torpedo_key_deadline = g_game_clock + 0x123;
+          g_flight_torpedo_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
-          if (0x110d < ((int)(g_flight_torpedo_key_deadline - g_game_clock) > 0 ? (int)(g_flight_torpedo_key_deadline - g_game_clock) : -(int)(g_flight_torpedo_key_deadline - g_game_clock))) {
+          if (SECONDS(15) < CLOCK_DISTANCE(g_flight_torpedo_key_deadline)) {
             g_flight_torpedo_key_deadline = g_game_clock;
           }
         }
@@ -1951,10 +1951,10 @@ void space_flight_keys(FlightControlState *controls)
       case 0xe:
         if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_in();
-          g_flight_zoom_in_key_deadline = g_game_clock + 0x123;
+          g_flight_zoom_in_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
-          if (0x110d < ((int)(g_flight_zoom_in_key_deadline - g_game_clock) > 0 ? (int)(g_flight_zoom_in_key_deadline - g_game_clock) : -(int)(g_flight_zoom_in_key_deadline - g_game_clock))) {
+          if (SECONDS(15) < CLOCK_DISTANCE(g_flight_zoom_in_key_deadline)) {
             g_flight_zoom_in_key_deadline = g_game_clock;
           }
         }
@@ -1962,10 +1962,10 @@ void space_flight_keys(FlightControlState *controls)
       case 0xf:
         if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_out();
-          g_flight_zoom_out_key_deadline = g_game_clock + 0x123;
+          g_flight_zoom_out_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
-          if (0x110d < ((int)(g_flight_zoom_out_key_deadline - g_game_clock) > 0 ? (int)(g_flight_zoom_out_key_deadline - g_game_clock) : -(int)(g_flight_zoom_out_key_deadline - g_game_clock))) {
+          if (SECONDS(15) < CLOCK_DISTANCE(g_flight_zoom_out_key_deadline)) {
             g_flight_zoom_out_key_deadline = g_game_clock;
           }
         }
@@ -1973,10 +1973,10 @@ void space_flight_keys(FlightControlState *controls)
       case 0xb:
         if ((int)g_flight_full_view_key_deadline < (int)g_game_clock) {
           anim_toggle_full_view(0);
-          g_flight_full_view_key_deadline = g_game_clock + 0x123;
+          g_flight_full_view_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
-          if (0x110d < ((int)(g_flight_full_view_key_deadline - g_game_clock) > 0 ? (int)(g_flight_full_view_key_deadline - g_game_clock) : -(int)(g_flight_full_view_key_deadline - g_game_clock))) {
+          if (SECONDS(15) < CLOCK_DISTANCE(g_flight_full_view_key_deadline)) {
             g_flight_full_view_key_deadline = g_game_clock;
           }
         }
@@ -2043,11 +2043,11 @@ void space_flight_keys(FlightControlState *controls)
     }
     if (g_flight_cheat_menu_active != 0) {
       if (g_flight_cheat_menu_deadline == 0) {
-        g_flight_cheat_menu_deadline = g_game_clock + 0x110d;
+        g_flight_cheat_menu_deadline = g_game_clock + SECONDS(15);
         g_flight_cheat_key_deadline = g_game_clock + 0x48;
       }
       else {
-        if (0x110d < ((int)(g_flight_cheat_menu_deadline - g_game_clock) > 0 ? (int)(g_flight_cheat_menu_deadline - g_game_clock) : -(int)(g_flight_cheat_menu_deadline - g_game_clock))) {
+        if (SECONDS(15) < CLOCK_DISTANCE(g_flight_cheat_menu_deadline)) {
           g_flight_cheat_menu_deadline = g_game_clock;
         }
       }
@@ -2146,7 +2146,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_pitch_release_time == 0) {
       g_flight_pitch_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_pitch_release_time) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flight_pitch_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[1] = 0.0f;
       g_flight_pitch_release_time = 0;
@@ -2165,7 +2165,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_yaw_release_time == 0) {
       g_flight_yaw_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_yaw_release_time) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flight_yaw_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       *axes = 0.0;
       g_flight_yaw_release_time = 0;
@@ -2184,7 +2184,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_roll_release_time == 0) {
       g_flight_roll_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_roll_release_time) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flight_roll_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[2] = 0.0f;
       g_flight_roll_release_time = 0;

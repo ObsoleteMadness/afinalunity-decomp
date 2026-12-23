@@ -449,7 +449,7 @@ void scanner_draw_messages(int ship_index)
     else {
       wait = -(queue->scroll_tick - g_game_clock);
     }
-    if (0x8868 < wait) {
+    if (SECONDS(120) < wait) {
       queue->scroll_tick = g_game_clock;
     }
     if ((int)g_game_clock > queue->scroll_tick) {

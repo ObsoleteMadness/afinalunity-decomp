@@ -1226,7 +1226,7 @@ void awayteam_say_fail_line(int result, int action)
 }
 
 /** @brief The away screen's per-frame work on the crew: raises the action squares someone walked onto, moves on from a crew
- *         member who left or fell, and lets the wounded and the stunned recover one point every 0x110d clock units.
+ *         member who left or fell, and lets the wounded and the stunned recover one point every 15 seconds.
  *  @note DOS VA 0x37263, 932 bytes. */
 void awayteam_update_crew(void)
 {
@@ -1269,7 +1269,7 @@ void awayteam_update_crew(void)
   if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
     awayteam_current_person_set(1);
   }
-  heal_time = g_game_clock - 0x110d;
+  heal_time = g_game_clock - SECONDS(15);
   entry = (ListNode *)g_vmstate->awayTeam;
   while (entry != 0) {
     person = (Object *)entry->data;

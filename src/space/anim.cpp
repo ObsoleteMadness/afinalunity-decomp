@@ -636,7 +636,7 @@ void anim_toggle_self_destruct(PanelTextButton *button)
     audio_cue_schedule(0x56,0x246,1);
   }
   else {
-    g_countdown_deadline = g_game_clock + 0x16bc;
+    g_countdown_deadline = g_game_clock + SECONDS(20);
     button->pressed = 0;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);

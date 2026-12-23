@@ -411,7 +411,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
   spr3->set_layer(0xfffffa24);
   spr3->show_sprite();
-  endTime = g_game_clock + 0x369;
+  endTime = g_game_clock + SECONDS(3);
   do {
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();

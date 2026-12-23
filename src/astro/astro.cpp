@@ -2260,6 +2260,14 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
 int display_delete_window(int *window); /* DOS 0x279d0 */
 
 // The DOS allocator returns storage separately from the window constructor result.
+/** Makes one button of the display panel: its line in the original file, its rectangle and its AstroDisplayButton. */
+#define ADD_DISPLAY_FILTER(line, left, top, right, bottom, button) \
+    filter = new (ASTRO_FILE,line) NewwinsWindow(g_astro_display_panel,left,top,right,bottom,0); \
+    handler.event = WIN_PRESS; \
+    handler.arg = button; \
+    handler.callback = astro_display_clicked; \
+    filter->add_item(&handler)
+
 /** @brief The DISPLAY tab's window callback: closes the course panel, builds the display panel's nine filter windows on
  *  first use (each calls astro_display_clicked with its filter number), makes the display panel current and draws it:
  *  the two panel frames, the filter names, and each filter's box lit (0x90) when its bit is set, else dim (0xac).
@@ -2280,51 +2288,15 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   }
   if (g_astro_display_panel == 0) {
     g_astro_display_panel = new (ASTRO_FILE,0xa14) NewwinsWindow(&g_main_window,0,0,1,1,0);
-    filter = new (ASTRO_FILE,0xa16) NewwinsWindow(g_astro_display_panel,0x18e,0x66,0x209,0x79,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 0;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa19) NewwinsWindow(g_astro_display_panel,0x18e,0x7e,0x209,0x91,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 1;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa1c) NewwinsWindow(g_astro_display_panel,0x1a7,0xa9,0x209,0xbc,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 2;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa1f) NewwinsWindow(g_astro_display_panel,0x1a7,0xc1,0x209,0xd4,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 3;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa22) NewwinsWindow(g_astro_display_panel,0x1a7,0xd9,0x209,0xec,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 4;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa25) NewwinsWindow(g_astro_display_panel,0x1a7,0xf1,0x209,0x104,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 5;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa28) NewwinsWindow(g_astro_display_panel,0x1a7,0x109,0x209,0x12f,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 6;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa2b) NewwinsWindow(g_astro_display_panel,0x18e,0x134,0x209,0x147,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 7;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
-    filter = new (ASTRO_FILE,0xa2e) NewwinsWindow(g_astro_display_panel,0x18e,0x14c,0x209,0x15f,0);
-    handler.event = WIN_PRESS;
-    handler.arg = 8;
-    handler.callback = astro_display_clicked;
-    filter->add_item(&handler);
+    ADD_DISPLAY_FILTER(0xa16, 0x18e,0x66,0x209,0x79, 0);
+    ADD_DISPLAY_FILTER(0xa19, 0x18e,0x7e,0x209,0x91, 1);
+    ADD_DISPLAY_FILTER(0xa1c, 0x1a7,0xa9,0x209,0xbc, 2);
+    ADD_DISPLAY_FILTER(0xa1f, 0x1a7,0xc1,0x209,0xd4, 3);
+    ADD_DISPLAY_FILTER(0xa22, 0x1a7,0xd9,0x209,0xec, 4);
+    ADD_DISPLAY_FILTER(0xa25, 0x1a7,0xf1,0x209,0x104, 5);
+    ADD_DISPLAY_FILTER(0xa28, 0x1a7,0x109,0x209,0x12f, 6);
+    ADD_DISPLAY_FILTER(0xa2b, 0x18e,0x134,0x209,0x147, 7);
+    ADD_DISPLAY_FILTER(0xa2e, 0x18e,0x14c,0x209,0x15f, 8);
   }
   g_astro_screen.which_panel = 2;
   screen_save_text_state();

@@ -1093,7 +1093,7 @@ void geoload_load_combat_screen(int room_id)
             if (marker->layer != -1 &&
                 marker->layer != 0) {
               fx_set_cloak_level(entity,0x4000);
-              entity->countdown_tick = g_game_clock + marker->layer * 0x123;
+              entity->countdown_tick = g_game_clock + SECONDS(marker->layer);
               entity->advice_tick = g_game_clock + marker->layer * 0x91;
               if (marker->layer < 2) {
                 audio_cue_schedule(0x3f,0x123,0);
@@ -1181,7 +1181,7 @@ void geoload_load_combat_screen(int room_id)
       *shield_indicator = 1;
     }
     if (g_combat_state->player != 0) {
-      g_combat_state->player->advice_tick = g_game_clock + 0x369;
+      g_combat_state->player->advice_tick = g_game_clock + SECONDS(3);
     }
   }
   return;

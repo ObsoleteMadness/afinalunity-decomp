@@ -87,7 +87,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
     state.scanner_delay = shield_scanner_deadlines[g_scanner_channel] - g_game_clock;
   else
     state.scanner_delay = -(shield_scanner_deadlines[g_scanner_channel] - g_game_clock);
-  if (state.scanner_delay > 0x110d)
+  if (state.scanner_delay > SECONDS(15))
     shield_scanner_deadlines[g_scanner_channel] = g_game_clock;
 
   for (state.section_index = 0; state.section_index < engineering_address->unit_count; state.section_index++) {
@@ -111,7 +111,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
         crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
                      state.shield->power / *(double *)&g_shield_power_divisor);
         scanner_add_message(g_scanner_channel, state.message);
-        shield_scanner_deadlines[g_scanner_channel] = g_game_clock + 0x369;
+        shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(3);
       }
       if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->power)) {
         state.units = (ListNode *)units_filter_by_zone((int *)engineering_address->zones[state.shield_index], 0);
@@ -140,24 +140,24 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
       if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
         crt_sprintf(state.message, "Shield %s penetrated.", state.shield->name);
         scanner_add_message(g_scanner_channel, state.message);
-        shield_scanner_deadlines[g_scanner_channel] = g_game_clock + 0x246;
+        shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
       }
 
       state.unit_group = 0;
       do {
         state.units = (ListNode *)units_filter_by_zone((int *)engineering_address->zones[state.shield_index], state.unit_group);
         if (state.units) {
-          if (0x123 / g_frame_ticks > 30)
+          if (SECONDS(1) / g_frame_ticks > 30)
             state.decay_limit = 30;
           else
-            state.decay_limit = 0x123 / g_frame_ticks;
+            state.decay_limit = SECONDS(1) / g_frame_ticks;
           if (state.decay_limit < 1) {
             state.bounded_decay = 1;
           } else {
-            if (0x123 / g_frame_ticks > 30)
+            if (SECONDS(1) / g_frame_ticks > 30)
               state.maximum_decay = 30;
             else
-              state.maximum_decay = 0x123 / g_frame_ticks;
+              state.maximum_decay = SECONDS(1) / g_frame_ticks;
             state.bounded_decay = state.maximum_decay;
           }
 
@@ -254,7 +254,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
       scanner_add_message(g_scanner_channel, msg_buf);
-      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + 0x246;
+      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
     }
     roll = util_random_below(100);
     if (shield_unit->damage_capacity * 2 < shield_unit->damage) {
@@ -348,7 +348,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
-      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + 0x246;
+      *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
     }
     if (is_player) {
       if (*(volatile int *)&g_game_clock & 1) {
@@ -404,7 +404,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     is_player = true;
   }
   if (check_fps != 0) {
-    int fps = 0x123 / *&g_frame_ticks;
+    int fps = SECONDS(1) / *&g_frame_ticks;
     fps = (fps < 1) ? 1 : fps;
     fps = (fps > 0x1e) ? 0x1e : fps;
     if ((int)util_random_below(0x1e) > 0x28 - fps) {

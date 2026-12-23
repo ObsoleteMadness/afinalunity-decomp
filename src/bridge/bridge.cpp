@@ -1513,7 +1513,7 @@ void bridge_on_arrival(int *nextEvent)
     g_bridge_journey_started = 1;
     if (g_bridge_journey_tick_deadline < (int)g_game_clock) {
       g_bridge_navigation_window->flags |= 4;
-      g_bridge_journey_tick_deadline = g_game_clock + 0x246;
+      g_bridge_journey_tick_deadline = g_game_clock + SECONDS(2);
       g_bridge_speed_setting = g_bridge_speed_setting == (unsigned short)0;
       astro_journey_tick();
     }
@@ -1545,7 +1545,7 @@ void bridge_wait_ticks(int seconds)
   int ticks;
   int deadline;
 
-  ticks = seconds * 0x123;
+  ticks = SECONDS(seconds);
   deadline = g_game_clock + ticks;
   while ((int)g_game_clock < deadline) {
     newwins_run_window_events(&g_main_window,RUN_ONCE);

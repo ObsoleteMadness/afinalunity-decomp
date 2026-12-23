@@ -157,7 +157,7 @@ void ai_update_ship_condition(SHIPUNIT *units)
       if (health < 0x14 && ship->explode_tick == 0) {
         if (ship->cutscene_tick == 0) {
           scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
-          ship->explode_tick = g_game_clock + 0x16bc;
+          ship->explode_tick = g_game_clock + SECONDS(20);
           audio_cue_schedule(0x80,0x246,1);
           audio_cue_schedule(0x80,0x5af,1);
         }
@@ -335,7 +335,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
         }
       }
       else {
-        frame.ship->cripple_tick = g_game_clock + 0x16bc;
+        frame.ship->cripple_tick = g_game_clock + SECONDS(20);
       }
     }
   }
@@ -850,7 +850,7 @@ byte ai_handle_pending_screen(void)
     ai_clear_hail();
     for (i = 0; i < g_combat_state->ship_count; i++) {
       if (g_combat_state->ships[i]->cutscene_tick == 0) {
-        g_combat_state->ships[i]->cutscene_tick = g_game_clock + (3 - i) * 0x5af;
+        g_combat_state->ships[i]->cutscene_tick = g_game_clock + (3 - i) * SECONDS(5);
       }
     }
     break;
@@ -1044,7 +1044,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       /* Compute the target range before handling aim and advice. */
       distance = vec_distance(ship_address->position,target->position);
       if ((ship_address->advice_tick < (int)g_game_clock) && !target_unavailable) {
-        ship_address->advice_tick = g_game_clock + 0x5af;
+        ship_address->advice_tick = g_game_clock + SECONDS(5);
         if (distance < combat_advice_range) {
           if (!player_ship) {
             if (g_difficulty == DIFFICULTY_EASY) {
@@ -1163,7 +1163,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         }
       }
       else {
-        ship_address->tactics_resume_tick = g_game_clock + 0x16bc;
+        ship_address->tactics_resume_tick = g_game_clock + SECONDS(20);
         if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
           ship_address->waypoint[0] = target->position[0];
           ship_address->waypoint[1] = target->position[1];
@@ -1173,7 +1173,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         ship_address->desired_speed = 999.0f;
       }
       if (ship_address->assessment_tick < (int)g_game_clock) {
-        ship_address->assessment_tick = g_game_clock + 0x5af;
+        ship_address->assessment_tick = g_game_clock + SECONDS(5);
         if (target->strength > ship_address->strength * 3 && ship_address->strength <= 0x28) {
           if (vec_distance(ship_address->position,target->position) < combat_retreat_range) {
           if ((!!player_ship) && !target_unavailable) {
@@ -1187,8 +1187,8 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
         }
         if (target->explode_tick != 0) {
-          ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
-          if (!target_unavailable && (0x5af < target->explode_tick - (int)g_game_clock)) {
+          ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
+          if (!target_unavailable && (SECONDS(5) < target->explode_tick - (int)g_game_clock)) {
             anim_sudden_impact(ship_address);
             weapons_fire_torpedo((int)ship_address,1,0x38e);
           }
@@ -1202,12 +1202,12 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         else if ((ship_address->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
           mono_print("%s is gonna be nuked.\n",ship_address);
           anim_face_strongest_shield(ship_address);
-          ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
+          ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
         }
         else if ((target->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
           mono_print("%s is lame.\n",target);
           anim_sudden_impact(ship_address);
-          ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
+          ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
         }
         else {
           if (ship_address->autopilot) {
@@ -1226,7 +1226,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             }
           }
           if (distance > combat_pursuit_range) {
-            ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
+            ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
             if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
               ship_address->waypoint[0] = target->position[0];
               ship_address->waypoint[1] = target->position[1];

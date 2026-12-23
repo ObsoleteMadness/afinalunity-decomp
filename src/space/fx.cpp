@@ -132,7 +132,7 @@ void fx_free_alert_levels(void)
 }
 
 enum {
-  FX_TICKS_PER_SECOND      = 0x123, /**< game clock rate: 291 ticks/sec */
+  FX_TICKS_PER_SECOND      = SECONDS(1), /**< game clock rate: 291 ticks/sec */
   FX_COUNTDOWN_WINDOW      = 0x24,  /**< announce only in first 36 ticks of each second */
   FX_SHIP_FLAG_DESTROYED   = 0x08
 };
@@ -817,12 +817,12 @@ void fx_ship_destroyed(CombatShip *ship)
           if (((g_combat_state->player->object->flags.packed & 0x20) == 0 ? 1 : 0) &&
             ((g_combat_state->player->flags & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,0xc);
-            ship->explode_tick = g_game_clock + 0xb5e;
+            ship->explode_tick = g_game_clock + SECONDS(10);
             return;
           }
           if (delayed_for_cutscene && ship->cutscene_tick == 0) {
             camera_cut_to(ship,0xc);
-            ship->cutscene_tick = g_game_clock + 0x5af;
+            ship->cutscene_tick = g_game_clock + SECONDS(5);
             return;
           }
         }
@@ -902,7 +902,7 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->billboards[piece] = geoload_base_name("bboard");
       effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
-      effect->billboards[piece]->appear_tick = util_random_below(0x246) + g_game_clock;
+      effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
       texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");
       effect->billboards[piece]->position[0] =
          effect->positions[piece][0];
@@ -911,8 +911,8 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->billboards[piece]->position[2] =
          effect->positions[piece][2];
     }
-    effect->fade_tick = g_game_clock + 0x246;
-    effect->expire_tick = g_game_clock + 0xb5e;
+    effect->fade_tick = g_game_clock + SECONDS(2);
+    effect->expire_tick = g_game_clock + SECONDS(10);
     effect->fade_count = ship->material_count;
     effect->ship = ship;
     active_ship_explosions = (ShipExplosionNode *)lists_push_front(active_ship_explosions,effect);
@@ -1142,7 +1142,7 @@ void fx_update_cloak(CombatShip *ship)
   if (ship->cloak_level >= 0x4000) {
     ship->cloak_step = 0;
     ship->cloak_level = 0x4000;
-    ship->countdown_tick = g_game_clock + 0x16bc;
+    ship->countdown_tick = g_game_clock + SECONDS(20);
   }
   if (ship->cloak_level <= 0) {
     ship->cloak_step = 0;

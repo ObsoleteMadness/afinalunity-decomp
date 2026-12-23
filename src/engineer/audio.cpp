@@ -172,7 +172,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
         cue = (QueuedAudioCue *)mem_alloc(sizeof(QueuedAudioCue), "chain", "..\\engineer\\audio.cpp", 0x340);
         cue->flags = flags;
         cue->cue_id = cue_id;
-        cue->expire_time = g_game_clock + 0x5af;
+        cue->expire_time = g_game_clock + SECONDS(5);
         g_unit_audio_slots[g_last_unit_audio_slot].queue = (AudioListNode *)lists_append(g_unit_audio_slots[g_last_unit_audio_slot].queue, cue);
       }
     }
@@ -220,7 +220,7 @@ void audio_channels_advance(void)
             }
             g_unit_audio_slots[ch].speaker_id = speaker_id;
             g_unit_audio_slots[ch].start_time = g_game_clock;
-            def->cooldown_until = g_game_clock + 0x5af;
+            def->cooldown_until = g_game_clock + SECONDS(5);
           }
         }
       }

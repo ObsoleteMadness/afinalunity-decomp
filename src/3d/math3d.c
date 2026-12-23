@@ -600,24 +600,22 @@ void rotate_axis(int angle, float x, float y, float z)
     }
 }
 
+/** Turns the pair (a, b) of a matrix row by the angle with cosine c and sine s. */
+#define TURN(a, b) \
+    t = g_matrix[a]; \
+    g_matrix[a] = t * c - g_matrix[b] * s; \
+    g_matrix[b] = g_matrix[b] * c + t * s
+
 /** @brief Rotate the current transform about x by the angle with cosine c and sine s: each row's (y, z) becomes
  *  (y c - z s, z c + y s).  @note DOS VA 0xb922c [asm]. */
 void rotate_x(float c, float s)
 {
     double t;
 
-    t = g_matrix[1];
-    g_matrix[1] = t * c - g_matrix[2] * s;
-    g_matrix[2] = g_matrix[2] * c + t * s;
-    t = g_matrix[4];
-    g_matrix[4] = t * c - g_matrix[5] * s;
-    g_matrix[5] = g_matrix[5] * c + t * s;
-    t = g_matrix[7];
-    g_matrix[7] = t * c - g_matrix[8] * s;
-    g_matrix[8] = g_matrix[8] * c + t * s;
-    t = g_matrix[10];
-    g_matrix[10] = t * c - g_matrix[11] * s;
-    g_matrix[11] = g_matrix[11] * c + t * s;
+    TURN(1, 2);
+    TURN(4, 5);
+    TURN(7, 8);
+    TURN(10, 11);
 }
 
 /** @brief Rotate the current transform about y: each row's (x, z) becomes (x c + z s, z c - x s).  @note DOS VA 0xb9304 [asm]. */
@@ -644,16 +642,8 @@ void rotate_z(float c, float s)
 {
     double t;
 
-    t = g_matrix[0];
-    g_matrix[0] = t * c - g_matrix[1] * s;
-    g_matrix[1] = g_matrix[1] * c + t * s;
-    t = g_matrix[3];
-    g_matrix[3] = t * c - g_matrix[4] * s;
-    g_matrix[4] = g_matrix[4] * c + t * s;
-    t = g_matrix[6];
-    g_matrix[6] = t * c - g_matrix[7] * s;
-    g_matrix[7] = g_matrix[7] * c + t * s;
-    t = g_matrix[9];
-    g_matrix[9] = t * c - g_matrix[10] * s;
-    g_matrix[10] = g_matrix[10] * c + t * s;
+    TURN(0, 1);
+    TURN(3, 4);
+    TURN(6, 7);
+    TURN(9, 10);
 }

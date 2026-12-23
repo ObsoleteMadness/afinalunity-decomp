@@ -359,7 +359,7 @@ void object_timer_tick()
             object = (Object *)node->data;
             if ((int)g_game_clock >= object->timerDeadline) {
                 trace("Executing timed result on object %lx\n", object->id);
-                object->timerDeadline = g_game_clock + object->timer * 0x123;
+                object->timerDeadline = g_game_clock + SECONDS(object->timer);
                 object_perform_action(object, 3, g_vmstate->selectedId, -1, -1, -1);
             }
         }
@@ -577,7 +577,7 @@ void Object::rebuild_presence()
     if (this->timer != -1) {
         if (IS_SET(this->flags.packed, 0x20) && this->screen == g_vmstate->screen) {
             if (this->timer) {
-                this->timerDeadline = g_game_clock + this->timer * 0x123;
+                this->timerDeadline = g_game_clock + SECONDS(this->timer);
                 if (!lists_find_node(g_vmstate->lists[L_TIMED], this)) {
                     g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], this);
                 }

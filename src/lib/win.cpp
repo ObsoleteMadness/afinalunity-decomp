@@ -2618,11 +2618,11 @@ void mono_show_frame_rate(int ticks)
   if (g_mono_enabled == 0) {
     return;
   }
-  if (ticks < 0 || ticks > 0x123) {
+  if (ticks < 0 || ticks > SECONDS(1)) {
     return;
   }
   if (ticks != 0) {
-    ticks = 0x123 / ticks;
+    ticks = SECONDS(1) / ticks;
   }
   crt_sprintf(g_mono_counter_text,"%4d",ticks);
   g_mono_counter_cell = (char *)0xb0000;

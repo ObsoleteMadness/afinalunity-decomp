@@ -581,7 +581,7 @@ void sound_cue_play(int cue, unsigned char flags)
             units_control_audio(c->sample, 1, c->id, flags, shiploop_get_sound_volume());
           else
             units_control_audio(c->file, 2, c->id, flags, shiploop_get_sound_volume());
-          c->next_time = g_game_clock + 0x5af + c->gap;
+          c->next_time = g_game_clock + SECONDS(5) + c->gap;
         }
     }
 }

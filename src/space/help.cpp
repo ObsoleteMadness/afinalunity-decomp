@@ -465,8 +465,8 @@ void help_run_flight_preview(void)
   do {
     frame_ticks = previous_tick - g_game_clock;
     frame_ticks = frame_ticks > 1 ? frame_ticks : 1;
-    frame_ticks = frame_ticks < 0x123 ? frame_ticks : 0x123;
-    frame_fraction = frame_ticks / 291.0f;
+    frame_ticks = frame_ticks < SECONDS(1) ? frame_ticks : SECONDS(1);
+    frame_fraction = frame_ticks / SECONDS(1.0f);
     previous_tick = g_game_clock;
     cpputils_fill_rect(399,0x80,0x223,0x10d,0);
     screen_mark_dirty(399,0x80,0x223,0x10d);
@@ -494,11 +494,11 @@ void help_run_flight_preview(void)
       }
       if (next_x_direction_tick < (int)g_game_clock) {
         ((int)util_random_below(100) > 0x32) ? (x_step = -2) : (x_step = 2);
-        next_x_direction_tick = g_game_clock + util_random_below(0x48c);
+        next_x_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
       if (next_y_direction_tick < (int)g_game_clock) {
         ((int)util_random_below(100) > 0x32) ? (y_step = -2) : (y_step = 2);
-        next_y_direction_tick = g_game_clock + util_random_below(0x48c);
+        next_y_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
     }
     lib3d_frame_begin();
@@ -515,7 +515,7 @@ void help_run_flight_preview(void)
         last_mouse_y = mouse.y;
       }
       else {
-        if (0x110d < ((mouse_pause_tick - (int)g_game_clock) > 0 ? (mouse_pause_tick - (int)g_game_clock) : 0 - (mouse_pause_tick - (int)g_game_clock))) {
+        if (SECONDS(15) < ((mouse_pause_tick - (int)g_game_clock) > 0 ? (mouse_pause_tick - (int)g_game_clock) : 0 - (mouse_pause_tick - (int)g_game_clock))) {
           mouse_pause_tick = g_game_clock;
         }
       }
@@ -902,7 +902,7 @@ void help_option_switches(MousePollState *mouse)
   int *render_flags;
   int on;
 
-  if (((int)(g_help_deadline - g_game_clock) > 0 ? (int)(g_help_deadline - g_game_clock) : -(int)(g_help_deadline - g_game_clock)) > 0x110d) {
+  if (CLOCK_DISTANCE(g_help_deadline) > SECONDS(15)) {
     g_help_deadline = g_game_clock;
   }
   on = 0;

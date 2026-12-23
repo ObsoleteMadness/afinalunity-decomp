@@ -507,7 +507,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           player_firing = 1;
           if (ship->target->ship_class == SHIP_STARBASE) {
             if (g_combat_state->player->cutscene_tick == 0) {
-              g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(0x369) + 0x5af);
+              g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(SECONDS(3)) + SECONDS(5));
             }
             weapons_fire_phasers(g_combat_state->player->target);
           }
@@ -631,7 +631,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               torpedo->weapon_model = ship->torpedo_object;
               torpedo->expiry_tick = g_game_clock + 0x2d81;
               if (torpedo->lock_on) {
-                torpedo->impact_tick = g_game_clock + 0x246;
+                torpedo->impact_tick = g_game_clock + SECONDS(2);
               }
               else {
                 torpedo->impact_tick = g_game_clock + 0x640;
@@ -1072,7 +1072,7 @@ void weapons_fire_phasers(CombatShip *ship)
     by_player = 1;
     if (ship->target->ship_class == SHIP_STARBASE) {
       if (g_combat_state->player->cutscene_tick == 0) {
-        g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(0x369) + 0x5af);
+        g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(SECONDS(3)) + SECONDS(5));
       }
       weapons_fire_phasers(g_combat_state->player->target);
     }
@@ -1130,7 +1130,7 @@ void weapons_fire_phasers(CombatShip *ship)
           launcher->restore = panel->value;
         }
         else {
-          launcher->end_time = g_game_clock + 0x369 + util_random_below(g_difficulty * 0x246);
+          launcher->end_time = g_game_clock + SECONDS(3) + util_random_below(g_difficulty * SECONDS(2));
         }
         launcher->effect = texture_anim_create(ship->beam_frames,size_t("Fp->txtr"));
         if (launcher->effect != 0) {
@@ -1152,7 +1152,7 @@ void weapons_fire_phasers(CombatShip *ship)
           swap = ((int *)launcher)[9];
           *(float *)&((int *)launcher)[9] = -*(float *)&((int *)launcher)[10];
           ((int *)launcher)[10] = swap;
-          launcher->end_time = g_game_clock + 0x123;
+          launcher->end_time = g_game_clock + SECONDS(1);
         }
         else {
           launcher->timed = 0;

@@ -1839,7 +1839,7 @@ void transprm_sprite_obj(void)
     crew->region = 0xffffffff;
     if (crew->phaser != 0) {
       if (crew->phaser->health < crew->phaser->max_health) {
-        int recharge = (int)(g_game_clock - crew->phaser->deadline_20) / 0x4434;
+        int recharge = (int)(g_game_clock - crew->phaser->deadline_20) / SECONDS(60);
         if (recharge + crew->phaser->health > crew->phaser->stun_health) {
           *((char *)crew->phaser + 7) += recharge;
         }

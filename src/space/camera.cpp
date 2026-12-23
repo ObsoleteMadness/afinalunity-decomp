@@ -360,7 +360,7 @@ void camera_cut_to(CombatShip *ship, int mode)
     if (ship != 0 && ship->destroyed == 0) {
       camera_stack_clear();
       slot = (int *)(g_camera_shots);
-      slot[4] = g_game_clock + 0x16bc;
+      slot[4] = g_game_clock + SECONDS(20);
       slot[1] = (unsigned long)ship;
       slot[2] = mode;
       slot[3] = 0xffffff;
@@ -409,7 +409,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
     mono_print("Try increasing camera stack size.\n");
     return;
   }
-  lifetime = 0x6d2;
+  lifetime = SECONDS(6);
   if (lifetime != 0) {
     free_slot->expires = g_game_clock + lifetime;
   }
@@ -477,7 +477,7 @@ void camera_pick_from_stack(void)
   best_prio = -1;
   for (idx = 0; idx < 0x32; idx++) {
     slot = (CameraShot *)((*(int **)&g_camera_shots) + idx * 6);
-    if ((((int)(slot->expires - g_game_clock) > 0) ? (int)(slot->expires - g_game_clock) : -(int)(slot->expires - g_game_clock)) > 0x4434) {
+    if (CLOCK_DISTANCE(slot->expires) > SECONDS(60)) {
       slot->expires = g_game_clock;
     }
     if (slot->expires > (int)g_game_clock && best_prio < slot->priority) {
@@ -487,7 +487,7 @@ void camera_pick_from_stack(void)
   }
   if (best_slot == (CameraShot *)(int *)0 || best_prio == -1) {
     best_slot = (CameraShot *)(g_camera_shots);
-    best_slot->expires = g_game_clock + 0x369;
+    best_slot->expires = g_game_clock + SECONDS(3);
     best_slot->ship = g_combat_state->player;
     best_slot->mode = 0;
     best_slot->priority = 1;
@@ -568,7 +568,7 @@ void camera_auto_cycle(void)
   ship = 0;
   attempts = 0;
   if (g_camera_cut_deadline > (int)g_game_clock) {
-    if ((((int)(g_camera_cut_deadline - g_game_clock) > 0) ? (int)(g_camera_cut_deadline - g_game_clock) : -(int)(g_camera_cut_deadline - g_game_clock)) > 0x110d) {
+    if (CLOCK_DISTANCE(g_camera_cut_deadline) > SECONDS(15)) {
       g_camera_cut_deadline = g_game_clock;
     }
   } else {
@@ -644,7 +644,7 @@ void camera_push_out_of_ship(void)
  *  @note [asm] DOS VA 0x8fb92, 152 bytes. */
 void camera_step_orbit(int delta_angle)
 {
-  if ((((int)(g_camera_hold_deadline - g_game_clock) > 0) ? (int)(g_camera_hold_deadline - g_game_clock) : -(int)(g_camera_hold_deadline - g_game_clock)) > 0x110d) {
+  if (CLOCK_DISTANCE(g_camera_hold_deadline) > SECONDS(15)) {
     g_camera_hold_deadline = g_game_clock;
   }
   if (g_camera_held_ship == delta_angle && g_camera_hold_deadline > (int)g_game_clock) {
@@ -728,7 +728,7 @@ bool camera_mode_turret(void)
   camera_place_behind_turret();
   camera_stack_clear();
   slot = (int *)(g_camera_shots);
-  slot[4] = g_game_clock + 0x16bc;
+  slot[4] = g_game_clock + SECONDS(20);
   slot[1] = (unsigned long)ship;
   slot[2] = 0x10;
   slot[3] = 0xffffff;
@@ -1308,6 +1308,12 @@ void camera_frame_all_ships(void)
   }
 }
 
+/** Puts the two pictures of the scanned ship in the sensor view and silences the computer's voice. */
+#define SHOW_TARGET(left, right) \
+        g_target_sensor_view->left_image = art[left]; \
+        g_target_sensor_view->right_image = art[right]; \
+        audio_speaker_stop(7)
+
 /** @brief Binds the scanner panel display to a scanned combat ship and plays its faction cue.
  *  @note [asm] DOS VA 0x91368, 1032 bytes. */
 void camera_bind_scanner_ship(CombatShip *ship)
@@ -1334,9 +1340,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
       g_combat_state->player->target = ship;
       switch (ship->ship_class) {
       case SHIP_CHODAK:
-        g_target_sensor_view->left_image = art[87];
-        g_target_sensor_view->right_image = art[88];
-        audio_speaker_stop(7);
+        SHOW_TARGET(87, 88);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x41, 0);
         } else {
@@ -1344,28 +1348,20 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ROMULAN:
-        g_target_sensor_view->left_image = art[85];
-        g_target_sensor_view->right_image = art[86];
-        audio_speaker_stop(7);
+        SHOW_TARGET(85, 86);
         sound_cue_queue(0x45, 0);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
-        g_target_sensor_view->left_image = art[91];
-        g_target_sensor_view->right_image = art[92];
-        audio_speaker_stop(7);
+        SHOW_TARGET(91, 92);
         sound_cue_queue(0x44, 0);
         break;
       case SHIP_FERENGI:
-        g_target_sensor_view->left_image = art[93];
-        g_target_sensor_view->right_image = art[94];
-        audio_speaker_stop(7);
+        SHOW_TARGET(93, 94);
         sound_cue_queue(0x42, 0);
         break;
       case SHIP_PROBE:
-        g_target_sensor_view->left_image = art[89];
-        g_target_sensor_view->right_image = art[90];
-        audio_speaker_stop(7);
+        SHOW_TARGET(89, 90);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x40, 0);
         } else {
@@ -1373,27 +1369,19 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ENTERPRISE:
-        g_target_sensor_view->left_image = art[95];
-        g_target_sensor_view->right_image = art[96];
-        audio_speaker_stop(7);
+        SHOW_TARGET(95, 96);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_STARBASE:
-        g_target_sensor_view->left_image = art[100];
-        g_target_sensor_view->right_image = art[101];
-        audio_speaker_stop(7);
+        SHOW_TARGET(100, 101);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_GARIDIAN:
-        g_target_sensor_view->left_image = art[85];
-        g_target_sensor_view->right_image = art[86];
-        audio_speaker_stop(7);
+        SHOW_TARGET(85, 86);
         sound_cue_queue(0x43, 0);
         break;
       case SHIP_SHUTTLE:
-        g_target_sensor_view->left_image = art[98];
-        g_target_sensor_view->right_image = art[99];
-        audio_speaker_stop(7);
+        SHOW_TARGET(98, 99);
         sound_cue_queue(0x46, 0);
         break;
       default:

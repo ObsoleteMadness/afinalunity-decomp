@@ -3,6 +3,8 @@
 `<module>.h` holds the prototypes, types and codes of `<module>.cpp`, wherever that file is. Exceptions: `lowlevel.h` (the hand-written assembly),
 `crt.h` (the C runtime under the names of the original's calls), `lib3d_api.h` (what the game calls of `trek/3d`), `codes.h` (codes the whole game shares).
 
+`combat_art.h`, `engineering_art.h` and `astro_art.h` name the pictures of those screens' archives by index.
+
 ## Third-party headers
 
 The files in `hmi/` and `scitech/` are the vendors' own headers, unmodified. Include the wrappers, not the headers: they set the linkage,

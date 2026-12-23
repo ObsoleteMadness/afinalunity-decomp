@@ -1,5 +1,16 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, ninth round: unused fields, pictures, animations
+Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
+- **Pictures:** the numbers of the pictures in the screens' archives are named after what each picture shows: `combat_art.h` (SPACE.MRG),
+  `engineering_art.h` (eng01b.mrg), `astro_art.h` (astro.mrg), and an enum in the .cpp file for the smaller archives.
+- **`unused_NN` fields** are named after what they hold (`unused_flag`, `unused_timer`, `always_one`): they are set or saved, and nothing acts on them.
+  `WorldObj` +0xb8 is a `DelayedAction` (24 bytes) that the game saves and never uses.
+- **Codes:** the animations of a conversation, the directions of a step, the battle scripts 0 and 11, and `SCREEN_CODE`/`SCREEN_ARG_BITS` for the packed next screen.
+- **Played in DOSBox** (full build, the world saves): menu, away screen with a crew that walks, bridge, star map panels, tactical with an enemy, engineering, a hail.
+  Not played: a phaser shot on foot, the tricorder, the transporter, the system view, the credits.
+- **Unknown fields:** 92 `reserved_NN` are left. No code in `trek/` touches them, so their number is their offset and nothing more is claimed.
+
 ## 2026-12-23, eighth round: one prototype per function, codes.h split
 Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
 - **Prototypes:** every function has one prototype, in `include/<module>.h`. `protos_loose.h`, the 1228 `NOPROTO_` guards and 1186 prototypes inside

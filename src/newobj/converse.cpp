@@ -1330,7 +1330,8 @@ int saveio_globals(FILE *file, int mode)
 /* ---- the globals that this module owns ---- */
 int g_talk_animation = -1;
 int g_idle_animation = -1;
-char *g_last_voices[3] = {"", "", ""};
+static char last_voice_names[3][VOICE_NAME_SIZE];   /**< 0x2114f4 */
+char *g_last_voices[3] = {last_voice_names[0], last_voice_names[1], last_voice_names[2]};
 int g_replay_recording = 1;
 int g_converse_active;
 Sprite *g_turned_sprite;

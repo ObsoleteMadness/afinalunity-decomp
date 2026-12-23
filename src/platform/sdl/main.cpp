@@ -65,6 +65,7 @@ int main(int argc, char **argv) {
     if (crt_stat("sttng.ini", 0) < 0)
         if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("SDL", SDL_GetError());
+    SDL_InitSubSystem(SDL_INIT_AUDIO);      /* without it the game plays in silence (audio.cpp) */
     if (const char *error = video_open()) return fail("The window cannot be opened", error);
     SDL_PropertiesID thread = SDL_CreateProperties();
     SDL_SetPointerProperty(thread, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)game_thread);

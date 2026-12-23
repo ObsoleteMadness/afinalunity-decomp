@@ -2725,7 +2725,8 @@ void dbgmenu_combat_enterprise_stun(void)
 
 /* ---- the globals that this module owns ---- */
 int g_mono_frame_grab_item;
-MouseState *g_mono_mouse = (struct MouseState *)"";
+static MouseState mono_mouse;
+MouseState *g_mono_mouse = &mono_mouse;
 char g_mono_attr = 7;
 MonoFrameChars g_double_frame = {-55, -56, -69, -68, -52, -71, -51, -70, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};
 MonoFrameChars g_single_frame = {-38, -64, -65, -39, -61, -76, -60, -77, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};

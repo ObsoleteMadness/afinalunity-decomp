@@ -157,20 +157,26 @@ int display_set_movie_mode(int mode) {
     return MOVIE_COLUMNS;
 }
 
-/** 0x343ee: shows what was drawn since the last call, unless the palette is being faded. */
+/** 0x343ee: shows what was drawn since the last call, unless the palette is being faded.
+ *  A changed picture waits for its turn: the window cannot show more.  With nothing to show it returns at once, because the game also calls
+ *  it from its loading loops (once for each of the thousands of files of sttng.zip). */
 void display_update(void) {
     static uint64_t shown;
-    uint64_t now = SDL_GetTicksNS(), frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
-    if (now - shown < frame) SDL_DelayPrecise(frame - (now - shown));   /* the window cannot show more, and the PC's bus was no faster */
+    const uint64_t frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
+    bool changed = false;
+    if (g_palette_fade != 0) return;
+    for (int y = 0; y < SCREEN_HEIGHT && !changed; y++) changed = dirty_right[y] > dirty_left[y];
+    if (!changed) return;
+    uint64_t now = SDL_GetTicksNS();
+    if (now - shown < frame) SDL_DelayPrecise(frame - (now - shown));
     shown = SDL_GetTicksNS();
     g_display_busy = 1;
-    if (g_palette_fade == 0)
-        for (int y = 0; y < SCREEN_HEIGHT; y++) {
-            int left = std::max(dirty_left[y], 0), right = std::min(dirty_right[y], (int)SCREEN_WIDTH);
-            if (right > left) memcpy(screen + y * SCREEN_WIDTH + left, g_frame_buffer + y * SCREEN_WIDTH + left, right - left);
-            dirty_left[y] = 0xffff;
-            dirty_right[y] = 0;
-        }
+    for (int y = 0; y < SCREEN_HEIGHT; y++) {
+        int left = std::max(dirty_left[y], 0), right = std::min(dirty_right[y], (int)SCREEN_WIDTH);
+        if (right > left) memcpy(screen + y * SCREEN_WIDTH + left, g_frame_buffer + y * SCREEN_WIDTH + left, right - left);
+        dirty_left[y] = 0xffff;
+        dirty_right[y] = 0;
+    }
     g_display_busy = 0;
 }
 

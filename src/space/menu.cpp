@@ -136,7 +136,7 @@ void menu_draw_target_arrow(void)
   float rotated[3];
   float diff[3];
   float *target_pos;
-  float *player_pos;
+  ShipMotion *player_motion;
   int yaw;
   int pitch;
   int yaw_neg;
@@ -152,26 +152,26 @@ void menu_draw_target_arrow(void)
   pitch_neg = 0;
   if (g_combat_state->target != 0) {
     if (g_space_menu_enabled) {
-      player_pos = g_combat_state->player->position;
+      player_motion = (ShipMotion *)g_combat_state->player->position;
       target_pos = g_combat_state->target->position;
-      diff[0] = target_pos[0] - player_pos[0];
-      diff[1] = player_pos[2] - target_pos[2];
-      diff[2] = target_pos[1] - player_pos[1];
-      euler_to_matrix_zxy(((ShipMotion *)player_pos)->angles[0], ((ShipMotion *)player_pos)->angles[1], ((ShipMotion *)player_pos)->angles[2], rot_mat);
+      diff[0] = target_pos[0] - player_motion->position[0];
+      diff[1] = player_motion->position[2] - target_pos[2];
+      diff[2] = target_pos[1] - player_motion->position[1];
+      euler_to_matrix_zxy(player_motion->angles[0], player_motion->angles[1], player_motion->angles[2], rot_mat);
       vec_mul_matrix(rotated, diff, rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
       diff[1] = 0.0f;
       yaw = angle_atan2(rotated[0], rotated[2]);
       if (yaw > HALF_TURN) {
-        yaw -= 0x4000;
+        yaw -= FULL_TURN;
       }
       if (yaw < 0) {
         yaw_neg = 1;
       }
       pitch = angle_atan2(-rotated[1], vec_length(diff));
       if (pitch > HALF_TURN) {
-        pitch -= 0x4000;
+        pitch -= FULL_TURN;
       }
       pitch = -pitch;
       if (pitch < 0) {

@@ -778,7 +778,7 @@ bool camera_mode_port(void)
   float dist;
 
   TAKE_SHOT_DISTANCE();
-  camera_place_vertical(ship, 0x1000, dist, 0);
+  camera_place_vertical(ship, QUARTER_TURN, dist, 0);
   return 0;
 }
 
@@ -790,7 +790,7 @@ bool camera_mode_starboard(void)
   float dist;
 
   TAKE_SHOT_DISTANCE();
-  camera_place_vertical(ship, 0x3000, dist, '\x01');
+  camera_place_vertical(ship, THREE_QUARTER_TURN, dist, '\x01');
   return 0;
 }
 
@@ -814,7 +814,7 @@ bool camera_mode_bottom(void)
   float dist;
 
   TAKE_SHOT_DISTANCE();
-  camera_place_vertical(ship, 0x2000, dist, 0);
+  camera_place_vertical(ship, HALF_TURN, dist, 0);
   return 0;
 }
 
@@ -945,12 +945,8 @@ bool camera_mode_torpedo(void)
 bool camera_mode_all_ships(void)
 
 {
-  int up_x;
-  int up_y;
-  int up_z;
-  int direction_x;
-  int direction_y;
-  int direction_z;
+  Vec3f up;
+  Vec3f direction;
   float *matrix;
   int *active;
   
@@ -958,14 +954,14 @@ bool camera_mode_all_ships(void)
   camera_frame_all_ships();
   camera_set_position(&g_camera->position_x);
   *active = 1;
-  direction_x = 0;
-  direction_y = 0x3f800000;
-  direction_z = 0;
-  up_x = 0;
-  up_y = 0;
-  up_z = 0xbf800000;
+  direction.x = 0.0f;
+  direction.y = 1.0f;
+  direction.z = 0.0f;
+  up.x = 0.0f;
+  up.y = 0.0f;
+  up.z = -1.0f;
   matrix = camera_matrix();
-  matrix_from_dir_up((float *)&direction_x,(float *)&up_x,matrix);
+  matrix_from_dir_up(&direction.x,&up.x,matrix);
   matrix_to_euler(matrix,&g_camera->angle_x,&g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
   WRAP_CAMERA_ANGLES();

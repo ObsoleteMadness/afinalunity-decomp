@@ -259,13 +259,13 @@ int angle_atan2(float y, float x)
 
     if (y == 0.0f) {
         if (x < 0.0f)
-            return ANGLE_HALF;
+            return HALF_TURN;
         return 0;
     }
     if (x == 0.0f) {
         if (y < 0.0f)
-            return ANGLE_THREE_QUARTER;
-        return ANGLE_QUARTER;
+            return THREE_QUARTER_TURN;
+        return QUARTER_TURN;
     }
     if (y < 0.0f) {
         y = -y;
@@ -283,7 +283,7 @@ int angle_atan2(float y, float x)
     r = a;
     if (a == 0) {
         if (neg_x)
-            return ANGLE_HALF;
+            return HALF_TURN;
         return a;
     }
     if (neg_y) {

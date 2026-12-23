@@ -233,15 +233,15 @@ void flight_apply_rotation(ShipMotion *ship)
     euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], deltaMat);
     euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], curMat);
     mat_mul(combinedMat, deltaMat, curMat);
-    vec_mul_matrix((float *)&rotRight, (float *)&rightVec, combinedMat);
-    vec_mul_matrix((float *)&rotFwd, (float *)&fwdVec, combinedMat);
+    vec_mul_matrix(&rotRight.x, &rightVec.x, combinedMat);
+    vec_mul_matrix(&rotFwd.x, &fwdVec.x, combinedMat);
     fwdVec.x = rotFwd.x;
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
     ship->angles[0] = angle_atan2(rotFwd.x, rotFwd.z);
     ship->angles[1] = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
     euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, combinedMat);
-    vec_mul_matrix((float *)&rightVec, (float *)&rotRight, combinedMat);
+    vec_mul_matrix(&rightVec.x, &rotRight.x, combinedMat);
     ship->angles[2] = angle_atan2(rightVec.y, rightVec.x);
   }
 }

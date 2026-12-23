@@ -1633,8 +1633,8 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   side.y = 0;
   side.z = -ahead.x;
   euler_to_matrix_zxy(body->angles[0], body->angles[1], body->angles[2], matrix);
-  vec_mul_matrix((float *)&ahead_local, (float *)&ahead, matrix);
-  vec_mul_matrix((float *)&side_local, (float *)&side, matrix);
+  vec_mul_matrix(&ahead_local.x, &ahead.x, matrix);
+  vec_mul_matrix(&side_local.x, &side.x, matrix);
   ahead.x = ahead_local.x;
   ahead.z = ahead_local.z;
   ahead.y = 0;
@@ -1661,7 +1661,7 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
     angles[1] = -128.0F;
   }
   euler_to_matrix_zxy(yaw, pitch, 0, matrix);
-  vec_mul_matrix((float *)&side, (float *)&side_local, matrix);
+  vec_mul_matrix(&side.x, &side_local.x, matrix);
   angles[2] = angle_atan2(side.y, side.x);
   if (angles[2] > 8192.0F) {
     angles[2] += -16384.0F;

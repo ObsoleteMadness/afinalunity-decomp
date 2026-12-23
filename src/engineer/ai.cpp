@@ -22,9 +22,7 @@
 #include "cues.h"
 #include "space_view.h"
 
-/* The 3D code's angles: 0x4000 to the turn. */
-#define HALF_TURN 0x2000
-#define FULL_TURN 0x4000
+#include "angles.h"
 #define AIM_TOLERANCE 0x200         /**< how far off its bow or stern a ship may have its target and still fire torpedoes */
 #define WIDEST_SPREAD 0x800
 #define SPREAD_STEP 0xe6            /**< the angle between two of the torpedo spread buttons */
@@ -1047,17 +1045,17 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         float rotation[12];
         float lateral[3];
         float delta[3];
-        float *position;
+        ShipMotion *motion;
         char aim_aligned;
 
-        position = ship_address->position;
-        delta[0] = target->position[0] - *position;
-        delta[1] = position[2] - target->position[2];
-        delta[2] = target->position[1] - position[1];
+        motion = (ShipMotion *)ship_address->position;
+        delta[0] = target->position[0] - motion->position[0];
+        delta[1] = motion->position[2] - target->position[2];
+        delta[2] = target->position[1] - motion->position[1];
         lateral[0] = delta[2];
         lateral[1] = 0.0;
         lateral[2] = -delta[0];
-        euler_to_matrix_zxy(((ShipMotion *)position)->angles[0],((ShipMotion *)position)->angles[1],((ShipMotion *)position)->angles[2],rotation);
+        euler_to_matrix_zxy(motion->angles[0],motion->angles[1],motion->angles[2],rotation);
         vec_mul_matrix(&transformed_delta[0],&delta[0],rotation);
         vec_mul_matrix(transformed_lateral,&lateral[0],rotation);
         delta[0] = transformed_delta[0];

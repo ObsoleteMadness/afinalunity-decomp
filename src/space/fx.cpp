@@ -985,7 +985,7 @@ update_effect:
               fade_mesh->colour += 0x222;
             }
             else {
-              fade_mesh->colour = 0x4000;
+              fade_mesh->colour = CLOAK_FULL;
             }
             fade_mesh++;
           }

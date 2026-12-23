@@ -640,7 +640,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               torpedo->position[2] = (int)util_random_below(3) + ship->position[2] + torpedo->position[2];
               torpedo->yaw = ship->angles[0] + yaw_offset;
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
-                torpedo->pitch = ship->angles[1] + 0x2000;
+                torpedo->pitch = ship->angles[1] + HALF_TURN;
               }
               else {
                 torpedo->pitch = ship->angles[1];
@@ -859,7 +859,7 @@ int weapons_turn_step(int angle)
 
   if (angle > HALF_TURN) {
     negative = -1;
-    angle = 0x4000 - angle;
+    angle = FULL_TURN - angle;
   }
   else {
     negative = 0;

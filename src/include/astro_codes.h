@@ -39,10 +39,7 @@ enum BoxFilter { BOX_INHABITED = 1, BOX_LISTED = 2, BOX_STARBASE = 4 };
 #define DEGREES 360                     /**< in a full turn */
 /* The 3D code's angles: 0x4000 to the turn. */
 #define TURN_BITS 14
-#define FULL_TURN 0x4000
-#define THREE_QUARTER_TURN 0x3000
-#define HALF_TURN 0x2000
-#define QUARTER_TURN 0x1000
+#include "angles.h"
 
 #define CELL_LIGHT_YEARS 20             /**< the side of a sector */
 #define SECTOR_COUNT 512                /**< 8 x 8 x 8 */

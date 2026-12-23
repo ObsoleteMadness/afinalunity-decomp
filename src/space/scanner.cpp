@@ -16,6 +16,7 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
+#include "angles.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
@@ -224,7 +225,7 @@ void scanner_draw_readout(int view)
     delta.x = other->velocity[0] - target->velocity[0];
     delta.y = other->velocity[1] - target->velocity[1];
     delta.z = other->velocity[2] - target->velocity[2];
-    speed = vec_length((float *)&delta);
+    speed = vec_length(&delta.x);
     if (vec_dot_sign(other->velocity,target->velocity) == 1) {
       speed = -speed;
     }
@@ -600,35 +601,35 @@ void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_
   float b[3];
   float a[3];
   float *pos2;
-  float *pos1;
+  ShipMotion *viewer;
 
-  pos1 = from_ship->position;
+  viewer = (ShipMotion *)from_ship->position;
   pos2 = to_ship->position;
-  a[0] = pos2[0] - pos1[0];
-  a[1] = pos1[2] - pos2[2];
-  a[2] = pos2[1] - pos1[1];
+  a[0] = pos2[0] - viewer->position[0];
+  a[1] = viewer->position[2] - pos2[2];
+  a[2] = pos2[1] - viewer->position[1];
   b[0] = a[2];
   b[1] = 0.0;
   b[2] = -a[0];
-  euler_to_matrix_zxy(((ShipMotion *)pos1)->angles[0],((ShipMotion *)pos1)->angles[1],((ShipMotion *)pos1)->angles[2],m);
+  euler_to_matrix_zxy(viewer->angles[0],viewer->angles[1],viewer->angles[2],m);
   vec_mul_matrix(r1,a,m);
   vec_mul_matrix(r2,b,m);
   a[0] = r1[0];
   a[2] = r1[2];
   a[1] = 0.0;
   *out_heading = angle_atan2(r1[0],r1[2]);
-  if (0x2000 < *out_heading) {
-    *out_heading = *out_heading + -0x4000;
+  if (HALF_TURN < *out_heading) {
+    *out_heading = *out_heading + -FULL_TURN;
   }
   if (*out_heading < 0) {
-    *out_heading = *out_heading + 0x4000;
+    *out_heading = *out_heading + FULL_TURN;
   }
   *out_pitch = angle_atan2(-r1[1],vec_length(a));
-  if (0x2000 < *out_pitch) {
-    *out_pitch = *out_pitch + -0x4000;
+  if (HALF_TURN < *out_pitch) {
+    *out_pitch = *out_pitch + -FULL_TURN;
   }
   if (*out_pitch < 0) {
-    *out_pitch = *out_pitch + 0x4000;
+    *out_pitch = *out_pitch + FULL_TURN;
   }
   return;
 }

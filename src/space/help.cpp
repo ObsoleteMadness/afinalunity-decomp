@@ -628,7 +628,7 @@ void help_run_flight_preview(void)
           preview_ship = g_combat_state->ships[g_help_ship_index];
           model = preview_ship->model;
           model->lods->draw_flags = g_help_saved_render_flags;
-          if (0x2000 <= g_combat_state->ships[g_help_ship_index]->cloak_level) {
+          if (CLOAK_FULL / 2 <= g_combat_state->ships[g_help_ship_index]->cloak_level) {
             Material *mesh_part;
 
             mesh_part = 0;
@@ -637,7 +637,7 @@ void help_run_flight_preview(void)
                 (int)index < g_combat_state->ships[g_help_ship_index]->material_count;
                 index++) {
               if (mesh_part != 0) {
-                mesh_part->colour = 0x2000;
+                mesh_part->colour = CLOAK_FULL / 2;
               }
               mesh_part++;
             }

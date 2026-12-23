@@ -505,7 +505,7 @@ void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, S
     view_pt[0] = scale * ((short)world_pts[(short)idx].x - g_astgrid_origin.x);
     view_pt[1] = scale * (g_astgrid_origin.y - (short)world_pts[(short)idx].y);
     view_pt[2] = scale * ((short)world_pts[(short)idx].z - g_astgrid_origin.z);
-    fractal_vec_mul_matrix((float *)&rotated[(short)idx], view_pt, g_astgrid_view_matrix);
+    fractal_vec_mul_matrix(&rotated[(short)idx].x, view_pt, g_astgrid_view_matrix);
   }
   astgrid_project_rotated_points(count, rotated, screen_pts);
   if (rotated != 0) {
@@ -526,7 +526,7 @@ void astgrid_project(int world_x, int world_y, int world_z, ScreenPoint *screen_
   view[0] = ((short)world_x - (int)g_astgrid_origin.x) * scale;
   view[1] = ((int)g_astgrid_origin.y - (short)world_y) * scale;
   view[2] = ((short)world_z - (int)g_astgrid_origin.z) * scale;
-  fractal_vec_mul_matrix((float *)&rotated, view, g_astgrid_view_matrix);
+  fractal_vec_mul_matrix(&rotated.x, view, g_astgrid_view_matrix);
   astgrid_project_rotated_points(1, &rotated, screen_point);
 }
 
@@ -542,7 +542,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoi
   view[0] = (world_x - (int)g_astgrid_origin.x) * scale;
   view[1] = ((int)g_astgrid_origin.y - world_y) * scale;
   view[2] = (world_z - (int)g_astgrid_origin.z) * scale;
-  fractal_vec_mul_matrix((float *)&rotated, view, g_astgrid_view_matrix);
+  fractal_vec_mul_matrix(&rotated.x, view, g_astgrid_view_matrix);
   *depth = rotated.z;
   astgrid_project_rotated_points(1, &rotated, screen_point);
 }

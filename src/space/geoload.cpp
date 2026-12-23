@@ -1078,7 +1078,7 @@ void geoload_load_combat_screen(int room_id)
             }
             if (marker->layer != -1 &&
                 marker->layer != 0) {
-              fx_set_cloak_level(entity,0x4000);
+              fx_set_cloak_level(entity,CLOAK_FULL);
               entity->countdown_tick = g_game_clock + SECONDS(marker->layer);
               entity->advice_tick = g_game_clock + marker->layer * 0x91;
               if (marker->layer < 2) {

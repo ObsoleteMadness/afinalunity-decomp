@@ -52,15 +52,8 @@ extern char g_space_redraw;  /**< DOS 0x210e04 */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 
-/** A record of the table that gl_reset_timers clears the first word of. */
-struct UnitTimer {
-  int deadline;                  /**< +0x00 [inf] */
-  char reserved_04[0x2c];
-};
-#define UNIT_TIMER_COUNT 70
 #define STARTING_RESERVE 2400        /**< power in the ship\'s reserve */
 #define STARTING_TORPEDOES 275
-extern UnitTimer g_unit_timers[UNIT_TIMER_COUNT];  /**< DOS 0x161388 */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
 extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
@@ -278,7 +271,6 @@ void gl_reset_all_damage(void)
   return;
 }
 
-extern Gauge g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x30 bytes each */
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
 
 
@@ -723,8 +715,8 @@ void gl_reset_timers(SHIPUNIT *self)
       unit->next_tick = 0;
       unit->repair_tick = 0;
     }
-    for (i = 0; i < UNIT_TIMER_COUNT; i++) {
-      g_unit_timers[i].deadline = 0;
+    for (i = 0; i < GAUGE_COUNT; i++) {
+      g_unit_gauges[i].unused_24 = 0;
     }
     self->alarm_tick = 0;
     self->power.reactors[0].tick = 0;

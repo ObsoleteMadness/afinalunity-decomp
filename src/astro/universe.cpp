@@ -99,30 +99,6 @@ extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
 extern short *g_body_flags;  /**< DOS 0x210758: g_body_states, signed in this module */
 
-/** Spectral class letter string "O" (class index 0). [inf] (DOS 0xf67ca) */
-extern byte g_star_class_o;  /**< DOS 0xf67ca */
-
-/** "B" (class index 1). [inf] (DOS 0xf67cc) */
-extern byte g_star_class_b;  /**< DOS 0xf67cc */
-
-/** "A" (class index 2). [inf] (DOS 0xf67ce) */
-extern byte g_star_class_a;  /**< DOS 0xf67ce */
-
-/** "F" (class index 3). [inf] (DOS 0xf67d0) */
-extern byte g_star_class_f;  /**< DOS 0xf67d0 */
-
-/** "G" (class index 4). [inf] (DOS 0xf67d2) */
-extern byte g_star_class_g;  /**< DOS 0xf67d2 */
-
-/** "K" (class index 5). [inf] (DOS 0xf67d4) */
-extern byte g_star_class_k;  /**< DOS 0xf67d4 */
-
-/** "M" (class index 6). [inf] (DOS 0xf67d6) */
-extern byte g_star_class_m;  /**< DOS 0xf67d6 */
-
-/** String appended after the subclass digit (class text suffix). [inf] (DOS 0xf67d8) */
-extern byte g_star_class_suffix;  /**< DOS 0xf67d8 */
-
 /** String appended after a count in universe_system_text. [inf] (DOS 0xf6608) */
 extern byte g_count_suffix;  /**< DOS 0xf6608 */
 
@@ -1560,28 +1536,28 @@ char *universe_star_class_str(int star_class)
 
   letter = (short)star_class / 10;
   if (letter == 0) {
-    strcpy(g_universe_number_text,&g_star_class_o);
+    strcpy(g_universe_number_text,"O");
   }
   else if (letter == 1) {
-    strcpy(g_universe_number_text,&g_star_class_b);
+    strcpy(g_universe_number_text,"B");
   }
   else if (letter == 2) {
-    strcpy(g_universe_number_text,&g_star_class_a);
+    strcpy(g_universe_number_text,"A");
   }
   else if (letter == 3) {
-    strcpy(g_universe_number_text,&g_star_class_f);
+    strcpy(g_universe_number_text,"F");
   }
   else if (letter == 4) {
-    strcpy(g_universe_number_text,&g_star_class_g);
+    strcpy(g_universe_number_text,"G");
   }
   else if (letter == 5) {
-    strcpy(g_universe_number_text,&g_star_class_k);
+    strcpy(g_universe_number_text,"K");
   }
   else {
-    strcpy(g_universe_number_text,&g_star_class_m);
+    strcpy(g_universe_number_text,"M");
   }
   digit = star_class - letter * 10;
   univrtns_append_number(digit,g_universe_number_text);
-  strcat(g_universe_number_text,&g_star_class_suffix);
+  strcat(g_universe_number_text,"");
   return g_universe_number_text;
 }

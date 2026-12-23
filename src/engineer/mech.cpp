@@ -31,7 +31,6 @@
 #include "cues.h"
 #include "mouse_state.h"
 #define ENGINEERING_PANELS 5
-#define GAUGE_COUNT 70                  /**< the gauges of the engineering panels */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define UNIT_NAME_ROW 0x64, 0x18d, 0xe6, 0x196   /**< the rows about the unit under the cursor: its name, four values and its condition */
@@ -98,7 +97,6 @@ extern PanelButton g_engineering_image_buttons[];  /**< DOS 0x162084 */
 extern PanelLabel g_engineering_rect_controls[];  /**< DOS 0x1621ac */
 
 /** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
-extern Gauge g_unit_gauges[];  /**< DOS 0x161364 */
 
 /** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
 extern ShortRect g_engineering_hotspots[];  /**< DOS 0x1628f4 */

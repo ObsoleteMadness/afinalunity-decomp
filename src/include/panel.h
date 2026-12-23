@@ -181,7 +181,7 @@ struct Gauge {   /* 0x30 bytes */
     int left, top;                 /**< +0x10 */
     int flags;                     /**< +0x18 GAUGE_* */
     int reserved_1c[2];
-    int unused_24;
+    int unused_24;                 /**< +0x24 cleared by gl_reset_timers, never read */
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     EngineeringUnit *unit;         /**< +0x2c the unit it shows */
     void draw_icons();   /**< DOS 0x319a4: Draws a gauge of ten icons (GAUGE_ICONS): the image once a point, a border, and a... */
@@ -205,4 +205,7 @@ enum {
     GAUGE_TEN = 0x1000             /**< ten boxes */
 };
 #pragma pack()
+#define GAUGE_COUNT 70                  /**< the gauges of the engineering panels */
+extern Gauge g_unit_gauges[GAUGE_COUNT];   /**< DOS 0x161364 */
+
 #endif

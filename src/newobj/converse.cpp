@@ -27,6 +27,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+/* A replay record, one conversation: its length, then its lines, then two bytes 0xff. */
+#define REPLAY_LENGTH_BYTES 4           /**< the length at the start: a record that is no longer than this has no lines */
+#define REPLAY_LINE_BYTES 6             /**< a line: world, conversation, situation, response, speaker, number of the answer's text */
+#define REPLAY_END_BYTES 2
+#define MOST_REPLAYS 9                  /**< older conversations are dropped */
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
@@ -191,7 +196,7 @@ extern int g_turned_idle;                  /**< DOS 0x2114e0 animation to restor
 extern int g_talk_animation;               /**< DOS 0x1683ac */
 extern int g_idle_animation;               /**< DOS 0x1683b0 */
 extern int g_replay_capacity;              /**< DOS 0x2114e4 */
-extern int g_replay_used;                  /**< DOS 0x2114e8 */
+extern int g_replay_used;                  /**< DOS 0x2114e8 bytes of g_replay_record in use */
 extern byte *g_replay_record;              /**< DOS 0x2114ec the record being written: length dword, then the lines */
 extern ListNode *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
 #define VOICE_NAME_SIZE 0xe                    /**< "fe04025a.vac" and its end, rounded up */
@@ -434,7 +439,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
         delete bubble;
     }
-    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
+    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LINE_BYTES, 1, "replay");
     byte *entry;
     if ((g_replay_recording != 0 && *texts[choice]) || (response->texts != 0 && *response->texts->text)) {
         line = g_replay_record + g_replay_used;
@@ -445,7 +450,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         entry[1] = response->id;
         entry[2] = speaker >= 0x10 ? 0xff : speaker;
         entry[3] = 0;
-        g_replay_used += 6;
+        g_replay_used += REPLAY_LINE_BYTES;
     }
     if (response->texts != 0) {
         int text_count = 0;
@@ -878,14 +883,14 @@ void converse_replay_close()
     void *oldest;
 
     if (g_replay_record != 0) {
-        cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 2, 1, "replay");
+        cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_END_BYTES, 1, "replay");
         end = g_replay_record + g_replay_used;
         end[0] = 0xff;
         end[1] = 0xff;
-        g_replay_used += 2;
+        g_replay_used += REPLAY_END_BYTES;
         header = (int *)g_replay_record;
         *header = g_replay_used;
-        while ((node = lists_nth(g_replay_list, 9)) != 0) {
+        while ((node = lists_nth(g_replay_list, MOST_REPLAYS)) != 0) {
             oldest = node->data;
             g_replay_list = lists_remove(g_replay_list, oldest);
             mem_free(oldest, CONVERSE_FILE, 0x3ef);
@@ -902,8 +907,8 @@ void converse_replay_begin(int)
     g_replay_capacity = 0;
     g_replay_used = 0;
     g_replay_record = 0;
-    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 4, 1, "replay");
-    g_replay_used = 4;
+    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LENGTH_BYTES, 1, "replay");
+    g_replay_used = REPLAY_LENGTH_BYTES;
 }
 
 /** @brief Appends "speaker: text" to the replay record, as a 0x00 0xff marker and the string.
@@ -983,7 +988,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
     *ran = 1;
     if (record) {
         if (g_converse_active == 0) {
-            if (g_replay_used == sizeof(int)) {
+            if (g_replay_used == REPLAY_LENGTH_BYTES) {   /* no line was recorded */
                 mem_free(g_replay_record, CONVERSE_FILE, 0x45a);
                 g_replay_record = 0;
                 *ran = 0;
@@ -1147,7 +1152,7 @@ char *converse_replay_text(int index)
                     }
                     response = response->next;
                 }
-                p += 6;
+                p += REPLAY_LINE_BYTES;
             }
         }
         if (conv.world != -1)

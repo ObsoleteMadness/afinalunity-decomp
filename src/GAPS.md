@@ -7,7 +7,7 @@
 - **Wrong names corrected:** `BridgeCrewSprite::animation` is the sprite's layer, and the two numbers before it a place on the screen; a torpedo's `launch_offset` is its speed; the `font` that the star map passes to the text wrapper is a margin, which the wrapper ignores.
 - **Not a struct:** `g_computer_reading_table` is a plain int table. Indexing a struct of three ints compiles differently.
 - **Unknown fields:** 68 `reserved_NN` are left. No code touches them and no file or table fills them with anything telling, so the binary cannot say what they were for.
-- **Plain numbers:** what is left was listed and read through: screen places, buffer sizes, loop counts, bit packing, random ranges and tuning values.
+- **Plain numbers:** what is left was listed and read through, except about 1,900 arguments of drawing calls (screen places), which were only sorted out by the call they are in. The rest: buffer sizes, loop counts, bit packing, random ranges and tuning values.
 - **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `trek/`.
 
 ## 2026-12-23, ninth round: unused fields, pictures, animations

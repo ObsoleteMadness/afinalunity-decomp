@@ -362,9 +362,9 @@ struct CameraShot {   /* 0x18 bytes */
 class Camera {   /* 0x2c bytes */
 public:
     int reserved_00;
-    unsigned int angle_x;          /**< +0x04 */
-    unsigned int angle_y;          /**< +0x08 */
-    unsigned int angle_z;          /**< +0x0c */
+    int angle_x;          /**< +0x04 */
+    int angle_y;          /**< +0x08 */
+    int angle_z;          /**< +0x0c */
     int orbit_angles[3];           /**< +0x10 */
     float position_x;              /**< +0x1c */
     float position_y;              /**< +0x20 */

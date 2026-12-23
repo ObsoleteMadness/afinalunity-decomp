@@ -549,9 +549,9 @@ int space_run_combat(void)
         g_weapons_armed = 0;
         anim_toggle_weapons();
         anim_sliders_full();
-        panel = (Gauge *)g_space_env->panels[1].items[43].widget;
+        panel = g_space_env->panels[1].items[43].gauge;
         panel->value = 100;
-        panel = (Gauge *)g_space_env->panels[1].items[44].widget;
+        panel = g_space_env->panels[1].items[44].gauge;
         panel->value = 100;
         if (g_alert_level != ALERT_SHIELDS_UP) {
           fx_set_alert_level_quiet(4);

@@ -186,7 +186,7 @@ extern ArrivalMusic g_arrival_music[7];  /**< DOS 0x1597e4 */
 extern int g_away_click_lock;  /**< DOS 0x20fca8 */
 
 /** Away-mission flag tested in away_ui_build. [inf] (DOS 0x20fcd0) */
-extern int g_away_debug_menu;  /**< DOS 0x20fcd0 */
+extern MonoMenu *g_away_debug_menu;  /**< DOS 0x20fcd0 */
 
 /** Linked list of away-mission objects walked by away_mission_loop. [inf] (DOS 0x2115c8) */
 extern int g_delayed_actions;  /**< DOS 0x2115c8 */
@@ -384,40 +384,40 @@ void panel_draw(Panel *panel)
     if (panel->items[i].visible) {
       switch (panel->items[i].type) {
       case PANEL_TOGGLE:
-        panel_slider_reset((PanelToggle *)panel->items[i].widget);
+        panel_slider_reset(panel->items[i].toggle);
         break;
       case PANEL_BUTTON:
-        panel_button_draw((PanelButton *)panel->items[i].widget);
+        panel_button_draw(panel->items[i].button);
         break;
       case PANEL_LABEL:
-        label_draw((PanelLabel *)panel->items[i].widget);
+        label_draw(panel->items[i].label);
         break;
       case PANEL_SMALL_LABEL:
-        label_draw_highlighted((PanelLabel *)panel->items[i].widget);
+        label_draw_highlighted(panel->items[i].label);
         break;
       case PANEL_FRAME:
-        awayteam_draw_frame((ShortRect *)panel->items[i].widget);
+        awayteam_draw_frame(panel->items[i].frame);
         break;
       case PANEL_GAUGE:
-        ((Gauge *)panel->items[i].widget)->draw();
+        (panel->items[i].gauge)->draw();
         break;
       case PANEL_IMAGE:
-        awayteam_draw_image_item((PanelImage *)panel->items[i].widget);
+        awayteam_draw_image_item(panel->items[i].image);
         break;
       case PANEL_LAMP:
-        awayteam_draw_lamp((PanelLamp *)panel->items[i].widget);
+        awayteam_draw_lamp(panel->items[i].lamp);
         break;
       case PANEL_ANIMATION:
-        awayteam_draw_animated_image((PanelAnimation *)panel->items[i].widget);
+        awayteam_draw_animated_image(panel->items[i].animation);
         break;
       case PANEL_CHECKBOX:
-        color_box_draw((PanelCheckbox *)panel->items[i].widget);
+        color_box_draw(panel->items[i].checkbox);
         break;
       case PANEL_SENSOR:
-        awayteam_draw_image_pair((PanelSensor *)panel->items[i].widget);
+        awayteam_draw_image_pair(panel->items[i].sensor);
         break;
       case PANEL_TEXT_BUTTON:
-        panel_button_draw_text((PanelTextButton *)panel->items[i].widget);
+        panel_button_draw_text(panel->items[i].text_button);
         break;
       default:
         mono_print("Undefined type for item[%d] (type: %d?)\n", i, panel->items[i].type);
@@ -1159,11 +1159,11 @@ void awayteam_current_person_set(int next)
     if (next == 0) {
       if (g_vmstate->awayTeam != 0) {
         next = 1;
-        node = (ListNode *)g_vmstate->awayTeam;
+        node = g_vmstate->awayTeam;
       }
     }
     else {
-      node = (ListNode *)g_vmstate->awayTeam;
+      node = g_vmstate->awayTeam;
     }
     if (node == 0) {
       return;
@@ -1174,7 +1174,7 @@ void awayteam_current_person_set(int next)
     do {
       node = node->next;
       if (node == 0) {
-        node = (ListNode *)g_vmstate->awayTeam;
+        node = g_vmstate->awayTeam;
       }
       person = (Object *)node->data;
     } while (!((person->flags.packed & OBJ_ACTIVE) && (person->phaser->health > person->phaser->stun_health || node == start)));
@@ -1211,7 +1211,7 @@ void awayteam_say_fail_line(int result, int action)
   g_replay_recording = 0;
   line = lib3d_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
-    talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, (byte *)g_away_person, (char *)line, -1, -1, -1);
+    talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, g_away_person, (char *)line, -1, -1, -1);
   }
   g_replay_recording = 1;
 }
@@ -1234,7 +1234,7 @@ void awayteam_update_crew(void)
     if (walker->region == -1) {
       awaycurs_depth_scale_at(REGION_NEAREST, walker->x, walker->y, &walker->region, 0);
       if (walker->region != -1) {
-        for (entry = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
+        for (entry = g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
           square = (Object *)entry->data;
           if (walker->region == square->region && walker->sprite->has_path()) {
             if (walker->sprite != 0) {
@@ -1261,7 +1261,7 @@ void awayteam_update_crew(void)
     awayteam_current_person_set(1);
   }
   heal_time = g_game_clock - SECONDS(15);
-  entry = (ListNode *)g_vmstate->awayTeam;
+  entry = g_vmstate->awayTeam;
   while (entry != 0) {
     person = (Object *)entry->data;
     if (person->phaser->health <= person->phaser->stun_health) {
@@ -1287,7 +1287,7 @@ void awayteam_update_crew(void)
     }
     entry = entry->next;
   }
-  entry = (ListNode *)g_vmstate->stunnedCrew;
+  entry = g_vmstate->stunnedCrew;
   if (entry != 0) {
     while (entry != 0) {
       person = (Object *)entry->data;
@@ -2455,7 +2455,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
     screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, g_away_images->entry(0x16));
   }
   g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, 0, 0x192, 0x199, 0x1a2, 0);
-  ADD_HANDLER(g_away_status_window, handler, WIN_DRAW, (long)&g_away_status_text, awayteam_draw_status_line);
+  ADD_HANDLER(g_away_status_window, handler, WIN_DRAW, &g_away_status_text, awayteam_draw_status_line);
 }
 
 /** @brief The hidden window's poll event, run every turn of the event loop: crew, script queue, object timers and idle chatter.
@@ -2524,10 +2524,10 @@ void away_ui_build(void)
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen != 0) {
-    g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu);
-    g_away_objs_label = mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu);
-    g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu);
+    g_away_debug_menu = (mono_menu_add("Debug", 0, 0x0));
+    g_away_polys_label = mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu);
+    g_away_objs_label = mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu);
+    g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu);
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
@@ -2755,7 +2755,7 @@ int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *i
 int away_mission_loop(int beam_in)
 {
   ListNode *node;
-  void *sprites[4];
+  Sprite *sprites[4];
   int i;
   int count;
   WinHandler handler;
@@ -2774,13 +2774,13 @@ int away_mission_loop(int beam_in)
   g_away_hover_id = -1;
   awayteam_create_hud_windows(g_away_hud_window);
   g_away_verb = VERB_WALK;
-  g_away_person = g_vmstate->selectedId = object_first_crew((ListNode *)g_vmstate->awayTeam);
+  g_away_person = g_vmstate->selectedId = object_first_crew(g_vmstate->awayTeam);
   g_vmstate->selected = object_find(g_away_person);
   newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
   if (beam_in != 0) {
     g_away_phaser_row = 0;
     g_vmstate->phaserSetting = 0;
-    for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
+    for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
       if (((Object *)node->data)->sprite != 0) {
         sprites[count++] = ((Object *)node->data)->sprite;
       }
@@ -2788,7 +2788,7 @@ int away_mission_loop(int beam_in)
         mono_print("Object no tengo uno sprite.");
       }
     }
-    energize_run_sprite_effect((int *)sprites, count, 0, 0, 0);
+    energize_run_sprite_effect(sprites, count, 0, 0, 0);
     awayteam_start_arrival_track();
     awayteam_ambience_tick();
   }
@@ -3023,7 +3023,7 @@ void awayteam_draw_regions(void)
   regions = g_vmstate->screenData;
   for (i = 0; i < regions->count; i++) {
     count = regions->regions[i].shape->count;
-    open = (signed char *)regions_flag_ptr(regions->regions[i].id);
+    open = regions_flag_ptr(regions->regions[i].id);
     for (j = 0; j < count; j++) {
       screen_draw_line(regions->regions[i].shape->points[j].x, regions->regions[i].shape->points[j].y,
                                   regions->regions[i].shape->points[(j + 1) % count].x, regions->regions[i].shape->points[(j + 1) % count].y,
@@ -3048,7 +3048,7 @@ void awayteam_draw_object_boxes(void)
 
   object = 0;
   DRAW_ON_WHOLE_SCREEN();
-  for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
+  for (node = g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = object->sprite;
     left = sprite->rect.left;
@@ -3077,7 +3077,7 @@ void awayteam_draw_object_origins(void)
 
   object = 0;
   DRAW_ON_WHOLE_SCREEN();
-  for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
+  for (node = g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = object->sprite;
     left = object->x - 3;

@@ -317,7 +317,7 @@ extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */
  *  @note DOS VA 0x50f54, 2893 bytes. */
 ListNode *astromap_build_system_images(AstroSystem *system)
 {
-  int resmgr_load(const char *name, int *size);
+  void *resmgr_load(const char *name, int *size);
   void resmgr_free(ListNode *buffer);
   void universe_gen_planets(int system_address, int sector_index);
   int planet_index;

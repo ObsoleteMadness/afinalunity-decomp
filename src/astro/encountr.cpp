@@ -37,7 +37,7 @@ extern int g_fractal_level;  /**< DOS 0x210800 */
 /** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] (DOS 0x210802) */
 extern int g_fractal_map_dim;  /**< DOS 0x210802 */
 /** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] (DOS 0x210808) */
-extern byte *g_fractal_map;  /**< DOS 0x210808 */
+extern unsigned char *g_fractal_map;  /**< DOS 0x210808 */
 /** Upper bound the computed height is clamped below. [inf] (DOS 0x15a4c8) */
 extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Height map as bytes, 256 a row. */

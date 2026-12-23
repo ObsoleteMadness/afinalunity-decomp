@@ -70,7 +70,7 @@ extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
-extern byte g_resource_zip;  /**< DOS 0x18aafc */
+extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
 extern DosSample *g_sound_button;  /**< DOS 0x21092c */
@@ -1217,8 +1217,8 @@ NewwinsButton::NewwinsButton(NewwinsWindow *parent, int left, int top, int right
   this->off = disabled_image;
   this->pressed = 0;
   this->cursor_depth = awaycurs_cursor_stack(-1);
-  ADD_HANDLER(this, handler, WIN_DRAW, (long)this, newwins_button_draw);
-  ADD_HANDLER(this, handler, WIN_PRESS, (long)on_click, newwins_button_press);
+  ADD_HANDLER(this, handler, WIN_DRAW, this, newwins_button_draw);
+  ADD_HANDLER(this, handler, WIN_PRESS, on_click, newwins_button_press);
   ADD_HANDLER(this, handler, WIN_ENTER, 0, newwins_button_hover);
   ADD_HANDLER(this, handler, WIN_LEAVE, 1, newwins_button_hover);
   }
@@ -1592,10 +1592,10 @@ PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_
   int row_y = frame->left_margin + theme->top.height;
   for (index = 0; index < row_count; ++index) {
     row_window = new ("..\\lib\\newwins.cpp", 0x6c1) NewwinsWindow(box, row_x, row_y, row_x + width, row_y + frame->line_height + frame->line_gap - 1, 0);
-    ADD_HANDLER(row_window, handler, WIN_ENTER, (long)this->rows[index].label, newwins_popup_draw_row);
-    ADD_HANDLER(row_window, handler, WIN_LEAVE, (long)this->rows[index].label, newwins_popup_draw_row);
+    ADD_HANDLER(row_window, handler, WIN_ENTER, this->rows[index].label, newwins_popup_draw_row);
+    ADD_HANDLER(row_window, handler, WIN_LEAVE, this->rows[index].label, newwins_popup_draw_row);
     ADD_HANDLER(row_window, handler, WIN_PRESS, this->rows[index].command, newwins_return_arg);
-    ADD_HANDLER(row_window, handler, WIN_DRAW, (long)this->rows[index].label, newwins_popup_draw_row);
+    ADD_HANDLER(row_window, handler, WIN_DRAW, this->rows[index].label, newwins_popup_draw_row);
     row_y += frame->line_height + frame->line_gap;
   }
   width += theme->left.width + theme->right.width;
@@ -1861,7 +1861,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   this->lines = 0;
   this->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(this, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
   this->click_window->set_layer(this->get_layer() + 10);
-  ADD_HANDLER(this->click_window, handler, WIN_PRESS, (long)this, newwins_dialog_event);
+  ADD_HANDLER(this->click_window, handler, WIN_PRESS, this, newwins_dialog_event);
   if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
     if (g_bubble_position != -1) {
       x = g_bubble_position;
@@ -1903,11 +1903,11 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     child->inner.right = child->inner.left + 0x1e;
     child->inner.bottom = child->inner.top + 0x39;
     frame->overhang.left = -0x18;
-    ADD_HANDLER(child, handler, WIN_DRAW, (long)&this->portrait, newwins_draw_portrait);
+    ADD_HANDLER(child, handler, WIN_DRAW, &this->portrait, newwins_draw_portrait);
     child = new ("..\\lib\\newwins.cpp", 0x80d) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width, theme->top.height + height, 0);
-    ADD_HANDLER(child, handler, WIN_DRAW, (long)this->lines, newwins_draw_lines);
-    ADD_HANDLER(child, handler, WIN_PRESS, (long)this, newwins_dialog_event);
-    ADD_HANDLER(child, handler, WIN_KEY, (long)this, newwins_dialog_event);
+    ADD_HANDLER(child, handler, WIN_DRAW, this->lines, newwins_draw_lines);
+    ADD_HANDLER(child, handler, WIN_PRESS, this, newwins_dialog_event);
+    ADD_HANDLER(child, handler, WIN_KEY, this, newwins_dialog_event);
     width += theme->left.width + theme->right.width;
     height += theme->top.height + theme->bottom.height;
     if (x + width >= g_screen_width) {
@@ -2296,7 +2296,7 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   else {
     this->text_window->flags |= WIN_MASKED | WIN_OPAQUE;
   }
-  ADD_HANDLER(content, handler, WIN_DRAW, (long)this, newwins_scroll_draw);
+  ADD_HANDLER(content, handler, WIN_DRAW, this, newwins_scroll_draw);
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
   if (left + width + 0x1e >= g_screen_width) {
@@ -2435,18 +2435,18 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   child->inner.right = child->inner.left + 0x1e;
   child->inner.bottom = child->inner.top + 0x39;
   frame->overhang.left = -0x18;
-  ADD_HANDLER(child, handler, WIN_DRAW, (long)&this->portrait, newwins_draw_portrait);
+  ADD_HANDLER(child, handler, WIN_DRAW, &this->portrait, newwins_draw_portrait);
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xa69) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
-  ADD_HANDLER(text_window, handler, WIN_DRAW, (long)this->lines, newwins_draw_lines);
+  ADD_HANDLER(text_window, handler, WIN_DRAW, this->lines, newwins_draw_lines);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xa74) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
                                                          frame->left_margin + offset + button_width, height, 0);
-    ADD_HANDLER(child, handler, WIN_ENTER, (long)answers[i], newwins_draw_answer);
-    ADD_HANDLER(child, handler, WIN_LEAVE, (long)answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_ENTER, answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_LEAVE, answers[i], newwins_draw_answer);
     ADD_HANDLER(child, handler, WIN_PRESS, i, newwins_return_arg);
-    ADD_HANDLER(child, handler, WIN_DRAW, (long)answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_DRAW, answers[i], newwins_draw_answer);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2557,15 +2557,15 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
   frame->overhang.left = -0x18;
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xaf4) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
-  ADD_HANDLER(text_window, handler, WIN_DRAW, (long)this->lines, newwins_draw_lines);
+  ADD_HANDLER(text_window, handler, WIN_DRAW, this->lines, newwins_draw_lines);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xaff) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
                                                          frame->left_margin + offset + button_width, height, 0);
-    ADD_HANDLER(child, handler, WIN_ENTER, (long)answers[i], newwins_draw_answer);
-    ADD_HANDLER(child, handler, WIN_LEAVE, (long)answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_ENTER, answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_LEAVE, answers[i], newwins_draw_answer);
     ADD_HANDLER(child, handler, WIN_PRESS, i, newwins_return_arg);
-    ADD_HANDLER(child, handler, WIN_DRAW, (long)answers[i], newwins_draw_answer);
+    ADD_HANDLER(child, handler, WIN_DRAW, answers[i], newwins_draw_answer);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2667,7 +2667,7 @@ NewwinsWindow *NewwinsWindow::get_parent()
 void newwins_set_resource_path(char *path)
 
 {
-  zip_set_path((ZipDir *)&g_resource_zip,path);
+  zip_set_path(&g_resource_zip,path);
   return;
 }
 
@@ -2700,7 +2700,7 @@ void newwins_register_directory(char *directory_path, int directory_code)
     if (found.size != 0) {
       strcpy(resource.name, found.name);
       resource.directory = directory_code;
-      zip_add_file((ZipDir *)&g_resource_zip, &resource, found.size);
+      zip_add_file(&g_resource_zip, &resource, found.size);
     }
     result = _dos_findnext(&found);
   }
@@ -2720,10 +2720,10 @@ void newwins_register_resource(char *name)
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;
-    zip_add_file((ZipDir *)&g_resource_zip, &resource, info.st_size);
+    zip_add_file(&g_resource_zip, &resource, info.st_size);
   }
   else {
-    zip_open((ZipDir *)&g_resource_zip, 0, 0);
+    zip_open(&g_resource_zip, 0, 0);
     newwins_register_directory((char *)&g_install_path, 0x40);
   }
 }

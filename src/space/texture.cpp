@@ -1505,25 +1505,6 @@ struct TextureShipMotion {
   byte reserved_8c[0x10];
 };
 
-/** One interpolated ship pose, kept in a rolling history for the renderer. */
-struct TextureShipPose {
-  Vec3f position;
-  int yaw;
-  int pitch;
-  int roll;
-};
-
-/** Renderer and flight state used by the ship's texture update. */
-struct TextureShip {
-  byte reserved_00[0x2c];
-  float turn_multiplier_trigger;
-  byte reserved_30[0x94];
-  Object3D *render_object;
-  byte reserved_c8[0x64];
-  TextureShipMotion motion;
-  TextureShipPose trail[31];    /**< +0x1c8 most recent pose followed by 30 saved poses */
-};
-
 /** Intermediate turn-curve lookups and positions used by the ship-motion update. */
 struct TextureMotionUpdate {
   float travel_distance;
@@ -1608,7 +1589,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   roll_change = 0.0f;
   pitch_change = 0.0f;
   target_speed = 0.0f;
-  motion = &((TextureShip *)ship_address)->motion;
+  motion = (TextureShipMotion *)ship_address->position;
   controls = &motion->steering;
   axis = &controls->yaw;
   elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / g_motion_tick_divisor;
@@ -1620,7 +1601,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
     turn_speed = MIN(turn_speed, ship_turn_speed_limit);
     quantized = turn_speed / ship_turn_speed_limit * ship_turn_full_range;
     turn_scale = ship_turn_at_speed[MOTION_ABS(quantized >> 1)];
-    if (((TextureShip *)ship_address)->turn_multiplier_trigger < g_motion_turn_trigger) {
+    if (ship_address->radius < g_motion_turn_trigger) {
       turn_scale *= g_motion_turn_scale;
       turn_scale = MIN(turn_scale, 1.0);
     }
@@ -1695,16 +1676,16 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion->velocity.x = displacement.x;
   motion->velocity.y = displacement.y;
   motion->velocity.z = displacement.z;
-  vec_to_renderer((float *)(((TextureShip *)ship_address)->render_object), &motion->position.x);
-  object_set_angles(((TextureShip *)ship_address)->render_object, motion->yaw, motion->pitch, motion->roll);
+  vec_to_renderer((float *)(ship_address->model), &motion->position.x);
+  object_set_angles(ship_address->model, motion->yaw, motion->pitch, motion->roll);
   motion->last_update_tick = g_game_clock;
   memmove(&ship_address->trail[1], &ship_address->trail[0], 30 * sizeof(ship_address->trail[0]));
-  ((TextureShip *)ship_address)->trail[0].position.x = ((TextureShip *)ship_address)->motion.position.x;
-  ((TextureShip *)ship_address)->trail[0].position.y = ((TextureShip *)ship_address)->motion.position.y;
-  ((TextureShip *)ship_address)->trail[0].position.z = ((TextureShip *)ship_address)->motion.position.z;
-  ((TextureShip *)ship_address)->trail[0].yaw = ((TextureShip *)ship_address)->motion.yaw;
-  ((TextureShip *)ship_address)->trail[0].pitch = ((TextureShip *)ship_address)->motion.pitch;
-  ((TextureShip *)ship_address)->trail[0].roll = ((TextureShip *)ship_address)->motion.roll;
+  ship_address->trail[0].position[0] = ship_address->position[0];
+  ship_address->trail[0].position[1] = ship_address->position[1];
+  ship_address->trail[0].position[2] = ship_address->position[2];
+  ship_address->trail[0].angles[0] = ship_address->angles[0];
+  ship_address->trail[0].angles[1] = ship_address->angles[1];
+  ship_address->trail[0].angles[2] = ship_address->angles[2];
 }
 
 

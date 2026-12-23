@@ -20,7 +20,7 @@
 extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
-extern byte g_resource_zip;  /**< DOS 0x18aafc */
+extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
@@ -53,7 +53,7 @@ void resmgr_init(void *cache_entries)
   char path_buf[144];
 
   crt_sprintf(path_buf, "%s%s", &g_cd_path, "sttng.zip");
-  if (zip_open((ZipDir *)&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
+  if (zip_open(&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
     FATAL_ERROR("Cannot open resource file", "..\\lib\\resmgr.cpp", 0xb1);
   }
   REGISTER_DIRECTORY(g_cd_path, "MISC", 0x21);
@@ -94,7 +94,7 @@ void resmgr_init(void *cache_entries)
  *  @note [asm] DOS VA 0x21595, 31 bytes. */
 void resmgr_close_archive(void)
 {
-  zip_close((ZipDir *)&g_resource_zip);
+  zip_close(&g_resource_zip);
 }
 
 /** @brief Return true if a named resource exists in the archive or registered paths.
@@ -104,17 +104,17 @@ bool resmgr_exists(char *res_name)
   if (res_name == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  return zip_find((ZipDir *)&g_resource_zip, res_name) != 0;
+  return zip_find(&g_resource_zip, res_name) != 0;
 }
 
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
  *  @note Mac TrekGame.ppc: 0x190b4c.
  *  @note [asm] DOS VA 0x2160c, 73 bytes. */
-int resmgr_load(const char *res_name, int *out_size)
+void *resmgr_load(const char *res_name, int *out_size)
 {
-  int buffer = 0;
+  void *buffer = 0;
 
-  if (zip_load((ZipDir *)&g_resource_zip, (char *)res_name, &buffer, (unsigned long *)out_size) == -1) {
+  if (zip_load(&g_resource_zip, (char *)res_name, &buffer, (unsigned long *)out_size) == -1) {
     buffer = 0;
   }
   return buffer;
@@ -135,7 +135,7 @@ void resmgr_free(void *res_buf)
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
 int resmgr_stream_open(char *res_name, int *out_size)
 {
-  int handle = zip_fopen((ZipDir *)&g_resource_zip, res_name, (unsigned long *)out_size);
+  int handle = zip_fopen(&g_resource_zip, res_name, (unsigned long *)out_size);
   if (handle < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -146,7 +146,7 @@ int resmgr_stream_open(char *res_name, int *out_size)
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
 uint resmgr_stream_read(int handle, void *dst_buf, int byte_count)
 {
-  uint bytes_read = zip_fread((ZipDir *)&g_resource_zip, handle, dst_buf, byte_count);
+  uint bytes_read = zip_fread(&g_resource_zip, handle, dst_buf, byte_count);
   if ((int)bytes_read < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -158,7 +158,7 @@ uint resmgr_stream_read(int handle, void *dst_buf, int byte_count)
  *  @note [asm] DOS VA 0x2170f, 43 bytes. */
 void resmgr_stream_seek(int handle, int offset, int origin)
 {
-  zip_fseek((ZipDir *)&g_resource_zip, handle, offset, origin);
+  zip_fseek(&g_resource_zip, handle, offset, origin);
 }
 
 /** @brief Close an open streaming resource handle.
@@ -166,7 +166,7 @@ void resmgr_stream_seek(int handle, int offset, int origin)
  *  @note [asm] DOS VA 0x2173a, 35 bytes. */
 void resmgr_stream_close(int handle)
 {
-  zip_fclose((ZipDir *)&g_resource_zip, handle);
+  zip_fclose(&g_resource_zip, handle);
 }
 
 /** @brief Start asynchronous/chunked background loading of a named resource file.
@@ -178,7 +178,7 @@ void *resmgr_background_start(char *res_name)
   if (g_bg_handle != -1) {
     return 0;
   }
-  handle = zip_fopen((ZipDir *)&g_resource_zip, res_name, (unsigned long *)&g_bg_remaining);
+  handle = zip_fopen(&g_resource_zip, res_name, (unsigned long *)&g_bg_remaining);
   if (handle < 0) {
     FATAL_ERROR("Couldn't open BG file", "..\\lib\\resmgr.cpp", 0x193);
   }
@@ -212,7 +212,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       is_done = 1;
     } else {
       chunk_bytes = 0x800;
-      bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+      bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
         FATAL_ERROR("Bad read in BG res reader", "..\\lib\\resmgr.cpp", 0x1b6);
       }
@@ -228,7 +228,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       chunk_bytes = g_bg_remaining;
       is_done = 1;
     }
-    bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+    bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
     if (bytes_read < 0) {
       FATAL_ERROR("Bad read in BG res reader", "..\\lib\\resmgr.cpp", 0x1c9);
     }
@@ -245,7 +245,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
  *  @note [asm] DOS VA 0x21a7a, 47 bytes. */
 void resmgr_background_finish(void)
 {
-  zip_fclose((ZipDir *)&g_resource_zip, g_bg_handle);
+  zip_fclose(&g_resource_zip, g_bg_handle);
   g_bg_handle = -1;
 }
 

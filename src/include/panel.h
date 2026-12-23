@@ -41,6 +41,17 @@ enum PanelItemType {
     PANEL_SMALL_LABEL = 12         /**< PanelLabel */
 };
 
+struct PanelButton;
+struct PanelLabel;
+struct ShortRect;
+struct Gauge;
+struct PanelLamp;
+struct PanelImage;
+struct PanelToggle;
+struct PanelAnimation;
+struct PanelSensor;
+struct PanelCheckbox;
+struct PanelTextButton;
 /** One item of a panel. */
 struct PanelItem {   /* 0x54 bytes */
     signed char visible;           /**< +0x00 */
@@ -48,7 +59,20 @@ struct PanelItem {   /* 0x54 bytes */
     int left, top, right, bottom;  /**< +0x04 where a click hits it */
     int reserved_14[2];
     int type;                      /**< +0x1c PanelItemType */
-    void *widget;                  /**< +0x20 the control */
+    union {                        /**< +0x20 the control, by type */
+        void *widget;
+        PanelButton *button;
+        PanelLabel *label;
+        ShortRect *frame;
+        Gauge *gauge;
+        PanelLamp *lamp;
+        PanelImage *image;
+        PanelToggle *toggle;
+        PanelAnimation *animation;
+        PanelSensor *sensor;
+        PanelCheckbox *checkbox;
+        PanelTextButton *text_button;
+    };
     DosSample *sound;                   /**< +0x24 played by a click, or 0 */
     int next_click;                /**< +0x28 game clock before which clicks are ignored */
     signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */

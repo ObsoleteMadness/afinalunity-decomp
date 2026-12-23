@@ -124,7 +124,7 @@ void audio_speaker_stop(int speaker_id)
     for (ch = 0; ch < 3; ch++) {
       if (g_unit_audio_slots[ch].sample != 0 && g_unit_audio_slots[ch].speaker_id == speaker_id) {
         if (g_unit_audio_slots[ch].state == 2 || g_unit_audio_slots[ch].state == 5) {
-          sound_free_sample((DosSample *)(g_unit_audio_slots[ch].sample));
+          sound_free_sample((g_unit_audio_slots[ch].sample));
         }
         g_unit_audio_slots[ch].sample = 0;
         if (g_unit_audio_slots[ch].queue != 0) {
@@ -192,9 +192,9 @@ void audio_channels_advance(void)
   for (ch = 0; ch < 3; ch++) {
     if (g_unit_audio_slots[ch].queue != 0) {
       if (g_unit_audio_slots[ch].sample != 0) {
-        if (sound_is_playing((DosSample *)(g_unit_audio_slots[ch].sample))) continue;
+        if (sound_is_playing((g_unit_audio_slots[ch].sample))) continue;
         if (g_unit_audio_slots[ch].state == 2 || g_unit_audio_slots[ch].state == 5) {
-          sound_free_sample((DosSample *)(g_unit_audio_slots[ch].sample));
+          sound_free_sample((g_unit_audio_slots[ch].sample));
         }
       }
       g_unit_audio_slots[ch].sample = 0;
@@ -272,10 +272,10 @@ int audio_channel_find_free(unsigned char force)
 
   for (ch = 0; ch < 3; ch++) {
     if (g_unit_audio_slots[ch].sample != 0) {
-      if (!sound_is_playing((DosSample *)(g_unit_audio_slots[ch].sample))) {
+      if (!sound_is_playing((g_unit_audio_slots[ch].sample))) {
         if (g_unit_audio_slots[ch].queue != 0) continue;
         if (g_unit_audio_slots[ch].state == 2 || g_unit_audio_slots[ch].state == 5) {
-          sound_free_sample((DosSample *)(g_unit_audio_slots[ch].sample));
+          sound_free_sample((g_unit_audio_slots[ch].sample));
         }
         g_unit_audio_slots[ch].sample = 0;
         g_unit_audio_slots[ch].speaker_id = -1;
@@ -311,11 +311,11 @@ int audio_channel_find_free(unsigned char force)
       best_ch = 0;
     }
     if (g_unit_audio_slots[best_ch].state == 2 || g_unit_audio_slots[best_ch].state == 5) {
-      sound_free_sample((DosSample *)(g_unit_audio_slots[best_ch].sample));
+      sound_free_sample((g_unit_audio_slots[best_ch].sample));
       g_unit_audio_slots[best_ch].sample = 0;
     }
     if (g_unit_audio_slots[best_ch].state == 1 || g_unit_audio_slots[best_ch].state == 4) {
-      sound_stop((DosSample *)(g_unit_audio_slots[best_ch].sample));
+      sound_stop((g_unit_audio_slots[best_ch].sample));
       g_unit_audio_slots[best_ch].sample = 0;
     }
     if (g_unit_audio_slots[best_ch].queue != 0) {
@@ -324,7 +324,7 @@ int audio_channel_find_free(unsigned char force)
     }
     if (g_unit_audio_slots[best_ch].state == 2 || g_unit_audio_slots[best_ch].state == 5) {
       if (g_unit_audio_slots[best_ch].sample != 0) {
-        sound_free_sample((DosSample *)(g_unit_audio_slots[best_ch].sample));
+        sound_free_sample((g_unit_audio_slots[best_ch].sample));
       }
     }
     g_unit_audio_slots[best_ch].speaker_id = -1;
@@ -355,7 +355,7 @@ bool audio_speaker_is_busy(int speaker_id)
   }
   for (ch = 0; ch < 3; ch++) {
     if (g_unit_audio_slots[ch].sample != 0 &&
-        sound_is_playing((DosSample *)(g_unit_audio_slots[ch].sample)) &&
+        sound_is_playing((g_unit_audio_slots[ch].sample)) &&
         g_unit_audio_slots[ch].speaker_id == speaker_id) {
       return 1;
     }

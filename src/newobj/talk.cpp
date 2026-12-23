@@ -68,7 +68,7 @@ void Object::show_line(char *text, char *voice)
  * @brief Dispatch a tagged dialogue/action string ('!', '@', '^', '~', '|', or plain speech).
  * @note [asm] DOS VA 0xafd5f
  */
-void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
+void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
                  int voice_group, int voice_subgroup, int voice_id)
 {
   Object *speaker_obj;
@@ -84,7 +84,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
   if (g_vmstate->flag0) {
     return;
   }
-  speaker_obj = object_find((int)speaker_id);
+  speaker_obj = object_find(speaker_id);
   p = str;
   if (*p == '1') {
     mono_print("Wasn\'t expecting an immediate token (1)\n");
@@ -106,17 +106,17 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
-        speaker_id = (actor->id < 15) ? (byte *)actor->id : (byte *)15;
+        speaker_id = (actor->id < 15) ? actor->id : 15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {
-          advice = awaycurs_find_hint((int)speaker_id, level, &advice_len, (int *)advice_flag);
+          advice = awaycurs_find_hint(speaker_id, level, &advice_len, (int *)advice_flag);
         }
         if (advice != 0) {
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            actor->show_line(advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
+            actor->show_line(advice_buf, talk_format_voice_name('h', speaker_id, g_vmstate->world, level, topic));
             return;
           }
           p = advice_buf;
@@ -191,14 +191,14 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
-            talk_dispatch_line(world, actor, (byte *)actor->id, "@95,34,42", -1, -1, -1);
+            talk_dispatch_line(world, actor, actor->id, "@95,34,42", -1, -1, -1);
           }
         }
         else {
           g_replay_recording = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, speaker_obj->id, FAIL_NOTHING_TO_SAY);
           if (fail_line != 0) {
-            talk_dispatch_line(world, 0, (byte *)speaker_obj->id, fail_line, -1, -1, -1);
+            talk_dispatch_line(world, 0, speaker_obj->id, fail_line, -1, -1, -1);
           }
           g_replay_recording = 1;
         }
@@ -217,8 +217,8 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
     sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
       TalkWindow *bubble = new (TALK_FILE, 0xf6) TalkWindow(
-        g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
-        talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
+        g_screen_width >> 1, g_screen_height >> 1, str + 1, speaker_id,
+        talk_format_voice_name('l', speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
       newwins_run_window_events(bubble, RUN_LOOP_RESTING);
       converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;
@@ -228,8 +228,8 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
     sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
       TalkWindow *bubble = new (TALK_FILE, 0x101) TalkWindow(
-        g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
-        talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
+        g_screen_width >> 1, g_screen_height >> 1, str, speaker_id,
+        talk_format_voice_name('t', speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
       newwins_run_window_events(bubble, RUN_LOOP_RESTING);
       converse_replay_add_line(speaker_obj, str);
       delete bubble;

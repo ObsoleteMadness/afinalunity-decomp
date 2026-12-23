@@ -154,7 +154,7 @@ inline void beamPrepareDraw(Sprite *sprite)
     sprite->flags |= WIN_MOVED;
 }
 /** Play the DOS transporter overlay, dissolve, and audio for the selected sprites. */
-void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
+void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code *callback, signed char effect)
 {
     BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
@@ -169,7 +169,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     BeamSprite *last = beams;
     int index = 0;
     for (index = 0; index < count; index++, last++) {
-        last->target = (Sprite *)*sprites++;
+        last->target = *sprites++;
         last->target->flags |= WIN_CAPTURE;
     }
     last--;
@@ -314,7 +314,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 
 #undef DOS_BEAM_REFRESH
 #else
-void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
+void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code *callback, signed char effect)
 {
     static char *const overlayNames[] = {"teffect.spr", "chodbeam.spr"};
     static char *const sampleNames[][2] = {

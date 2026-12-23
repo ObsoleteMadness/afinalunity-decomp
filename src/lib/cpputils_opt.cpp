@@ -128,7 +128,7 @@ void cpputils_show_palette(void)
 void cpputils_load_standard_palette(void)
 {
   if (g_palette_busy == 0) {
-    void *colours = (void *)resmgr_load("STANDARD.PAL",0);
+    void *colours = resmgr_load("STANDARD.PAL",0);
 
     memcpy(&g_palette[PALETTE_UPPER_HALF],colours,PALETTE_BYTES / 2);
     resmgr_free(colours);

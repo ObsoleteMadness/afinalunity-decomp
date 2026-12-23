@@ -25,7 +25,7 @@
 #include <string.h>
 
 class SCRIPT;
-int resmgr_load(const char *name, int *info);
+void *resmgr_load(const char *name, int *info);
 void resmgr_free(void *res_buf);
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 

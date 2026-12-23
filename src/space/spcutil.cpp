@@ -200,7 +200,7 @@ int spcutil_combat_loop(void)
     g_space_env->tabs[g_space_page].lit = 1;
     spcutil_clear_panel();
     if (g_space_page == SPACE_PAGE_TORPEDOES) {
-      PanelLabel *row = (PanelLabel *)g_space_env->panels[1].items[30].widget;
+      PanelLabel *row = g_space_env->panels[1].items[30].label;
       crt_sprintf(row->text,"%-2d",*&g_torpedo_spread / 0x2e);
     }
     panel_draw(buttons);
@@ -391,7 +391,7 @@ unsigned char spcutil_handle_input(Panel *list)
           hit->on_release(hit->widget);
         }
         if (hit->type == 5) {
-          g_space_page = util_control_get_value((PanelLamp *)hit->widget);
+          g_space_page = util_control_get_value(hit->lamp);
           leave = 1;
         }
         if (hit->type == 1) {
@@ -435,7 +435,7 @@ unsigned char spcutil_handle_input(Panel *list)
   }
   for (i = 0; i < list->count; i++) {
     if (list->items[i].type == 1) {
-      if (button_release_if_due((PanelButton *)(list->items[i].widget))) {
+      if (button_release_if_due((list->items[i].button))) {
         int result;
 
         switch (i) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to engineering */
@@ -495,7 +495,7 @@ unsigned char spcutil_handle_input(Panel *list)
       }
     }
     if (list->items[i].type == 7) {
-      if (toggle_release_if_due((PanelToggle *)(list->items[i].widget))) {
+      if (toggle_release_if_due((list->items[i].toggle))) {
         if (i == 0x22) {
           mech_toggle_tactical_delegate(g_space_env->toggles);
         }

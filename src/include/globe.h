@@ -15,14 +15,14 @@ struct PlanetGlobe {   /* 0x30c bytes */
     short width, height;           /**< +0x0a of the map: 256 x 168 */
     short depth;                   /**< +0x0e 3 */
     int seed;                      /**< +0x10 its high byte is the planet class */
-    char *pixels;                  /**< +0x14 the map after a 4-byte size, then at +0xa804 the picture of the globe */
+    unsigned char *pixels;                  /**< +0x14 the map after a 4-byte size, then at +0xa804 the picture of the globe */
     short reserved_18;
     short rotation;                /**< +0x1a */
     short surface_rows[60];        /**< +0x1c the map row for each row of the upper half */
     short *texture_rows[60];       /**< +0x94 for each of them the map column of its 120 pixels, -1 off the globe */
     unsigned char palette[128][3]; /**< +0x184 red, green, blue */
-    char *height_map;              /**< +0x304 */
-    char *work_map;                /**< +0x308 */
+    unsigned char *height_map;              /**< +0x304 */
+    unsigned char *work_map;                /**< +0x308 */
     void set_picture(int value);   /**< DOS 0x50a7c: Sets the short field at offset +0x08 (e.g. planet index). */
     void set_system(int value);   /**< DOS 0x50a98: Sets the short field at offset +0x06 (e.g. system index). */
     void set_kind(int value);   /**< DOS 0x50ab4: Sets the signed short field at offset +0x04 from a signed char argument (e.g. sector... */

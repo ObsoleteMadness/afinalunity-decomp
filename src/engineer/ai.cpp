@@ -650,8 +650,8 @@ char ai_run_ship_script(CombatShip *ship,int number)
   ShipReport *report;
   Object *object;
   uint mask;
-  int *entry;
-  int *script;
+  ListNode *entry;
+  MajorOrd *script;
   uint status;
   int count;
 
@@ -665,8 +665,8 @@ char ai_run_ship_script(CombatShip *ship,int number)
     return 0;
   }
   report->reported |= mask;
-  for (entry = (int *)object->entries[0]; entry != 0; entry = (int *)entry[2]) {
-    if (entry[0] != 0) {
+  for (entry = (ListNode *)object->entries[0]; entry != 0; entry = entry->next) {
+    if (entry->data != 0) {
       if (++count == number) {
         CTX event;
 
@@ -676,15 +676,15 @@ char ai_run_ship_script(CombatShip *ship,int number)
         event.who = 0;
         event.x = -1;
         event.y = -1;
-        script = (int *)entry[0];
-        if (script[0] != 0) {
-          status |= result_check_condition(&event,(Cond *)script[0]);
+        script = (MajorOrd *)entry->data;
+        if (script->condition != 0) {
+          status |= result_check_condition(&event,script->condition);
           if (RESULT_FAILED(status) == 0) {
-            result_run_list(&event,(void *)script[1]);
+            result_run_list(&event,script->results);
           }
         }
         else {
-          result_run_list(&event,(void *)script[1]);
+          result_run_list(&event,script->results);
         }
         changed = ai_handle_pending_screen();
       }
@@ -1119,7 +1119,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               yaw_or_spread++;
             }
             for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
-              spread_control = (PanelTextButton *)g_space_env->panels[1].items[spread_control_index].widget;
+              spread_control = g_space_env->panels[1].items[spread_control_index].text_button;
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;
                 if (g_space_page == SPACE_PAGE_TORPEDOES) {
@@ -1131,7 +1131,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             yaw_or_spread = MIN(yaw_or_spread, 9);
             yaw_or_spread = MAX(yaw_or_spread, 0);
             g_torpedo_spread = yaw_or_spread * 0xe6;
-            spread_control = (PanelTextButton *)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
+            spread_control = g_space_env->panels[1].items[yaw_or_spread + 0x21].text_button;
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
               panel_button_draw(spread_control);

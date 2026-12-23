@@ -296,7 +296,7 @@ extern DosSample *g_transporter_slider_sound;  /**< DOS 0x161310 */
 /** Name buffer of the selected crew member. [inf] (DOS 0x2109e0) */
 extern byte g_transporter_name_buf[];  /**< DOS 0x2109e0 */
 DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
-void energize_run_sprite_effect(int *sprites, int count, char beam_out, code *callback, char effect);
+void energize_run_sprite_effect(Sprite **sprites, int count, char beam_out, code *callback, char effect);
 void awaycurs_idle_cursor_timer(char enable);
 int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, WinInput *user_data);
 void transprm_take_equipment(void);
@@ -334,33 +334,33 @@ void transprm_sprite_obj(void);
  *  @note [asm] DOS VA 0x6659e, 492 bytes. */
 void transprm_pad_assign_crew(int list_index, int pad_slot)
 {
-  void *list_node;
-  ListNode *crew_entry;
+  ListNode *list_node;
+  Object *member;
   ListNode *copied_node;
 
   g_transporter_crew_count = g_transporter_crew_count - 1;
   list_node = lists_nth(g_transporter_crew_list, list_index);
-  crew_entry = *(ListNode **)list_node;
-  copied_node = lists_copy_node(lists_find_node(g_transporter_crew_list, crew_entry));
+  member = (Object *)list_node->data;
+  copied_node = lists_copy_node(lists_find_node(g_transporter_crew_list, member));
   g_transporter_crew_away = lists_concat(g_transporter_crew_away, copied_node);
-  g_transporter_crew_list = lists_remove(g_transporter_crew_list, crew_entry);
+  g_transporter_crew_list = lists_remove(g_transporter_crew_list, member);
   if (g_transporter_crew_count <= g_transporter_crew_scroll + 4) {
     g_transporter_crew_scroll = g_transporter_crew_count - 5;
   }
   if (g_transporter_crew_sel >= g_transporter_crew_count) {
     g_transporter_crew_sel = g_transporter_crew_count - 1;
   }
-  g_transp_pads[pad_slot].crew_obj_id = (int)crew_entry->data;
+  g_transp_pads[pad_slot].crew_obj_id = member->id;
   if (g_vmstate->beamWorld != 6) {
     g_transp_pads[pad_slot].sprite =
-        new("..\\bridge\\transprm.cpp", 0x259) Sprite(g_text_picard_spt[*(int *)crew_entry], 1);
-    g_transp_pads[pad_slot].sprite->set_object((Object *)crew_entry);
+        new("..\\bridge\\transprm.cpp", 0x259) Sprite(g_text_picard_spt[member->id], 1);
+    g_transp_pads[pad_slot].sprite->set_object(member);
     g_transp_pads[pad_slot].sprite->place_at(g_transp_pads[pad_slot].center_x,
                  g_transp_pads[pad_slot].center_y, 0);
     g_transp_pads[pad_slot].sprite->set_scale(g_transp_pads[pad_slot].scale);
     g_transp_pads[pad_slot].sprite->set_animation(0x18);
   }
-  if ((int)crew_entry->data == 5) {
+  if (member->id == 5) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_take_by_id(OBJECT_MEDICAL_KIT);
     }
@@ -377,7 +377,7 @@ void transprm_pad_clear(int pad_slot)
 {
   ListNode *node;
   ListNode *copied_node;
-  int *crew_entry;
+  Object *member;
   int search_id;
 
   copied_node = 0;
@@ -386,20 +386,20 @@ void transprm_pad_clear(int pad_slot)
                   ? g_transp_pads[pad_slot].leaving_obj_id
                   : g_transp_pads[pad_slot].crew_obj_id;
   for (node = g_transporter_crew_away; node != 0; node = node->next) {
-    crew_entry = (int *)node->data;
-    if (*crew_entry == search_id) {
+    member = (Object *)node->data;
+    if (member->id == search_id) {
       copied_node = node;
       break;
     }
   }
   copied_node = lists_copy_node(node);
   g_transporter_crew_list = lists_concat(g_transporter_crew_list, copied_node);
-  g_transporter_crew_away = lists_remove(g_transporter_crew_away, crew_entry);
+  g_transporter_crew_away = lists_remove(g_transporter_crew_away, member);
   g_transp_pads[pad_slot].leaving_obj_id = -1;
   g_transp_pads[pad_slot].crew_obj_id = -1;
   delete g_transp_pads[pad_slot].sprite;
   g_transp_pads[pad_slot].sprite = 0;
-  if (*crew_entry == 5) {
+  if (member->id == 5) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_return_by_id(OBJECT_MEDICAL_KIT);
     }
@@ -493,7 +493,7 @@ int transprm_draw_panels(void)
 {
   Sprite *preview_sprite;
   int row;
-  int *list_node;
+  ListNode *list_node;
 
   if (g_transporter_enabled != 0) {
     return EVENT_PASS_ON;
@@ -506,9 +506,9 @@ int transprm_draw_panels(void)
                        g_transporter_row_bottom[row] - 2, 0x80);
     if (row < g_transporter_src_count) {
       if (g_transporter_src_scroll + row == g_transporter_src_sel && g_transp_list_mode == 0x32) {
-        list_node = (int *)lists_nth(g_transporter_src_list, g_transporter_src_scroll + row);
+        list_node = lists_nth(g_transporter_src_list, g_transporter_src_scroll + row);
         if (list_node != 0) {
-          preview_sprite = (Sprite *)list_node[1];
+          preview_sprite = (Sprite *)list_node->extra;
           if (preview_sprite != 0) {
             preview_sprite->place_at(0xeb, 0x159, 0);
             if (g_transporter_preview_sprite != 0) {
@@ -531,10 +531,10 @@ int transprm_draw_panels(void)
                        g_transporter_row_bottom[row] - 2, 0x80);
     if (row < g_transporter_crew_count) {
       if (g_transporter_crew_scroll + row == g_transporter_crew_sel && g_transp_list_mode == 0x10b) {
-        list_node = (int *)lists_nth(g_transporter_crew_list, g_transporter_crew_scroll + row);
+        list_node = lists_nth(g_transporter_crew_list, g_transporter_crew_scroll + row);
         if (list_node != 0) {
-          Object *crew_record = (Object *)list_node[0];
-          preview_sprite = (Sprite *)list_node[1];
+          Object *crew_record = (Object *)list_node->data;
+          preview_sprite = (Sprite *)list_node->extra;
           if (preview_sprite != 0) {
             preview_sprite->place_at(0xe7, 0x159, 0);
             if (g_transporter_preview_sprite != 0) {
@@ -814,19 +814,19 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
   if ((g_game_clock - g_transporter_crew_click_time) < 0x7d) {
     if (g_transporter_crew_count != 0) {
       for (int pad_slot = 0; pad_slot < 4; ++pad_slot) {
-        int *crew_entry;
+        Object *member;
         int crew_id;
 
         if (g_transp_pads[pad_slot].crew_obj_id == -1 &&
             g_transp_pads[pad_slot].leaving_obj_id == -1) {
-          int *list_node;
+          ListNode *list_node;
           int crew_index;
           char voice_file[20];
 
           crew_index = g_transporter_crew_scroll + control->arg;
-          list_node = (int *)lists_nth(g_transporter_crew_list, crew_index);
-          crew_entry = (int *)*list_node;
-          crew_id = *crew_entry;
+          list_node = lists_nth(g_transporter_crew_list, crew_index);
+          member = (Object *)list_node->data;
+          crew_id = member->id;
           crt_sprintf(voice_file, "fe09%04x.vac", g_transporter_crew_voice_ids[crew_id]);
           voice_play(voice_file, 1);
           transprm_pad_assign_crew(crew_index, pad_slot);
@@ -1327,7 +1327,7 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   g_transporter_room_door->show_sprite();
   g_transporter_sprite = new ("..\\bridge\\transprm.cpp",0x712) Sprite("trnsdoor.spr",0);
   ADD_HANDLER(g_transporter_sprite, handler, WIN_PRESS, 0, transprm_exit_menu);
-  ADD_HANDLER(g_transporter_sprite, handler, WIN_ENTER, (long)g_transporter_sprite, speeches_toggle_team_cursor);
+  ADD_HANDLER(g_transporter_sprite, handler, WIN_ENTER, g_transporter_sprite, speeches_toggle_team_cursor);
   ADD_HANDLER(g_transporter_sprite, handler, WIN_LEAVE, 0, speeches_toggle_team_cursor);
   g_transporter_sprite->show_sprite();
 }
@@ -1347,7 +1347,7 @@ void transprm_beam_out(void)
       pad_sprites[sprite_count++] = g_transp_pads[pad_slot].sprite;
     }
   }
-  energize_run_sprite_effect((int *)pad_sprites, sprite_count, 1, 0, 0);
+  energize_run_sprite_effect(pad_sprites, sprite_count, 1, 0, 0);
 }
 
 /** @brief Animates the three transporter console energy sliders upward while playing the energize sound.
@@ -1572,7 +1572,7 @@ int transporter_room_loop(void)
     g_vmstate->awayTeam = g_transporter_crew_away;
     g_vmstate->lists[L_INVENTORY] = g_transporter_dst_list;
     g_vmstate->lists[L_SHIP_INVENTORY] = g_transporter_src_list;
-    ListNode *away_equip_node = (ListNode *)g_vmstate->lists[L_INVENTORY];
+    ListNode *away_equip_node = g_vmstate->lists[L_INVENTORY];
     while (away_equip_node != 0) {
       Object *carried_item = (Object *)away_equip_node->data;
       carried_item->flags.fields.low |= OBJ_CARRIED;
@@ -1592,7 +1592,7 @@ int transporter_room_loop(void)
   }
 
   /* Clear the carried bit (0x40) on all equipment left on the ship. */
-  for (ListNode *ship_equip_node = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY]; ship_equip_node != 0;
+  for (ListNode *ship_equip_node = g_vmstate->lists[L_SHIP_INVENTORY]; ship_equip_node != 0;
       ship_equip_node = ship_equip_node->next) {
     Object *stowed_item = (Object *)ship_equip_node->data;
     stowed_item->flags.fields.low &= ~OBJ_CARRIED;
@@ -1613,10 +1613,10 @@ int transporter_room_loop(void)
 
   for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
     if (g_transp_pads[slot].sprite != 0) {
-      for (ListNode *party_node = (ListNode *)g_vmstate->awayTeam; party_node != 0;
+      for (ListNode *party_node = g_vmstate->awayTeam; party_node != 0;
           party_node = party_node->next) {
-        int *party_member = (int *)party_node->data;
-        if (g_transp_pads[slot].crew_obj_id == *party_member) {
+        Object *party_member = (Object *)party_node->data;
+        if (g_transp_pads[slot].crew_obj_id == party_member->id) {
           party_node->extra = (void *)slot;
           break;
         }
@@ -1670,7 +1670,7 @@ void transprm_sprite_obj(void)
   int hide_phaser;
   ListNode *obj_handle;
 
-  g_transporter_src_list = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY];
+  g_transporter_src_list = g_vmstate->lists[L_SHIP_INVENTORY];
   g_transporter_src_count = 0;
   obj_handle = (ListNode *)object_find(OBJECT_COMMUNICATOR);
   if (lists_find_node(g_transporter_src_list, obj_handle) != 0) {
@@ -1702,10 +1702,10 @@ void transprm_sprite_obj(void)
     list_node->extra =
         new("..\\bridge\\transprm.cpp", 0x89a) Sprite(newwins_icon_file(crew->id), 0);
     ((Sprite *)list_node->extra)->hide_sprite();
-    mono_print("SPRITE FOR OBJ: %x\n", *(int *)list_node->data);
+    mono_print("SPRITE FOR OBJ: %x\n", ((Object *)list_node->data)->id);
   }
   g_transporter_crew_count = 0;
-  g_transporter_crew_list = (ListNode *)g_vmstate->crewAboard;
+  g_transporter_crew_list = g_vmstate->crewAboard;
   for (list_node = g_transporter_crew_list; list_node != 0;
        list_node = list_node->next) {
     crew = (Object *)list_node->data;
@@ -1718,16 +1718,16 @@ void transprm_sprite_obj(void)
       if (crew->phaser->health < crew->phaser->max_health) {
         int recharge = (int)(g_game_clock - crew->phaser->deadline_20) / SECONDS(60);
         if (recharge + crew->phaser->health > crew->phaser->stun_health) {
-          *((char *)crew->phaser + 7) += recharge;
+          crew->phaser->health += recharge;
         }
         else {
-          *((char *)crew->phaser + 7) = *((char *)crew->phaser + 9) + 3;
+          crew->phaser->health = crew->phaser->stun_health + 3;
         }
         if (g_vmstate->beamWorld == 6) {
-          *((char *)crew->phaser + 7) = *((char *)crew->phaser + 6);
+          crew->phaser->health = crew->phaser->max_health;
         }
         if (crew->phaser->health > crew->phaser->max_health) {
-          *((char *)crew->phaser + 7) = *((char *)crew->phaser + 6);
+          crew->phaser->health = crew->phaser->max_health;
         }
         diff_record_phaser(crew);
       }
@@ -1740,24 +1740,24 @@ void transprm_sprite_obj(void)
  *  @note [asm] DOS VA 0x6a4cf, 69 bytes. */
 byte * transprm_equipment_name(int index)
 {
-  int obj;
-  int *node;
+  Object *object;
+  ListNode *node;
 
-  node = (int *)lists_nth(g_transporter_src_list, index);
-  obj = *node;
-  return transprm_truncate_name((char *)(obj + 0x48));
+  node = lists_nth(g_transporter_src_list, index);
+  object = (Object *)node->data;
+  return transprm_truncate_name(object->name);
 }
 
 /** @brief Returns the truncated display name of the Nth member in the available crew list.
  *  @note [asm] DOS VA 0x6a514, 69 bytes. */
 byte * transprm_crew_name(int index)
 {
-  int obj;
-  int *node;
+  Object *object;
+  ListNode *node;
 
-  node = (int *)lists_nth(g_transporter_crew_list, index);
-  obj = *node;
-  return transprm_truncate_name((char *)(obj + 0x48));
+  node = lists_nth(g_transporter_crew_list, index);
+  object = (Object *)node->data;
+  return transprm_truncate_name(object->name);
 }
 
 /** @brief Puts the crew and the equipment that the current mission calls for on the pads and in the away team's hands.

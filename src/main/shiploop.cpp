@@ -219,15 +219,15 @@ void main_loop(void)
         g_vmstate->nextEntrance = g_vmstate->beamEntrance;
         load_screen(g_vmstate->beamScreen, 0);
         away_ui_build();
-        int *member;
-        for (member = (int *)g_vmstate->awayTeam; member != 0; member = (int *)member[2]) {
-          int recE = *member;
-          int recD = member[1];
-          int recC = 0;
-          int recA[2];
-          recA[0] = *member;
-          recA[1] = 0;
-          screen_place_away_team(recA, 0, 1, recD);
+        ListNode *node;
+        for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
+          Object *member = (Object *)node->data;
+          int slot = (int)node->extra;
+          ListNode alone;                      /* a list of this member only */
+          alone.next = 0;
+          alone.data = node->data;
+          alone.extra = 0;
+          screen_place_away_team(&alone, 0, 1, slot);
         }
         int prevWorld = g_vmstate->world;
         next = away_mission_loop(g_vmstate->world != 6 ? (signed char)1 : (signed char)0);

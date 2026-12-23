@@ -314,9 +314,9 @@ void scanner_draw_shields(void)
     awayteam_draw_animated_image(&g_space_env->animations[5]);
     awayteam_draw_animated_image(&g_space_env->animations[6]);
     awayteam_draw_animated_image(&g_space_env->animations[7]);
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[16].widget));
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[17].widget));
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[18].widget));
+    panel_button_draw((g_space_env->panels[*&g_space_page].items[16].button));
+    panel_button_draw((g_space_env->panels[*&g_space_page].items[17].button));
+    panel_button_draw((g_space_env->panels[*&g_space_page].items[18].button));
   }
   if (own != 0) {
     rows = (PanelLabel *)&g_scanner_row_table;

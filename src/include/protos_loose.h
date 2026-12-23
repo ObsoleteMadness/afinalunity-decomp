@@ -1020,7 +1020,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
 #ifndef NOPROTO_bridge_refresh_viewscreen_ship
 void bridge_refresh_viewscreen_ship(void);
 #endif
-int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMessage, void *x, void *y, void *filter, void *voice, void *speaker, void *flags);
+int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, int x, int y, int filter, int voice, int speaker, int flags);
 #ifndef NOPROTO_bridge_admin_pressed
 uint bridge_admin_pressed(void);
 #endif
@@ -1259,7 +1259,7 @@ void converse_free_situation(Conversation *conv);
 #ifndef NOPROTO_converse_load_situation
 void converse_load_situation(Conversation *conv, int first);
 #endif
-int converse_open_situation(Conversation *conv, int situation, void *speaker, char run, int *first);
+int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first);
 #ifndef NOPROTO_converse_replay_add_line
 void converse_replay_add_line(Object *speaker, char *text);
 #endif
@@ -1276,7 +1276,7 @@ void converse_replay_free_all(void);
 void converse_replay_last_voices(void);
 #endif
 #ifndef NOPROTO_converse_run
-int converse_run(int world,int conversation,int situation,void *speaker,char record,byte *ran);
+int converse_run(int world,int conversation,int situation,int speaker,char record,byte *ran);
 #endif
 #ifndef NOPROTO_cpputils_show_credits
 void cpputils_show_credits(char *text_res, char *audio_res);
@@ -1516,7 +1516,7 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1);
 PlanetGlobe *encountr_globe_params_init(PlanetGlobe *globe);
 #endif
 #ifndef NOPROTO_energize_run_sprite_effect
-void energize_run_sprite_effect(int *sprites,int count,char beamOut,code *callback,signed char effect);
+void energize_run_sprite_effect(Sprite **sprites,int count,char beamOut,code *callback,signed char effect);
 #endif
 #ifndef NOPROTO_exit_esc_menu
 bool exit_esc_menu(void);
@@ -2403,7 +2403,7 @@ void resmgr_close_archive(void);
 bool resmgr_exists(char *res_name);
 #endif
 #ifndef NOPROTO_resmgr_load
-int resmgr_load(const char *res_name, int *out_size);
+void *resmgr_load(const char *res_name, int *out_size);
 #endif
 #ifndef NOPROTO_resmgr_stream_open
 int resmgr_stream_open(char *res_name, int *out_size);
@@ -2987,7 +2987,7 @@ void talk_parse_reference(char *str, int *out_conv, int *out_resp);
 void talk_show_text_overlay(int world, int screen, int text_id);
 #endif
 #ifndef NOPROTO_talk_dispatch_line
-void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str, int voice_group, int voice_subgroup, int voice_id);
+void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str, int voice_group, int voice_subgroup, int voice_id);
 #endif
 #ifndef NOPROTO_texture_hit_chance
 int texture_hit_chance(CombatShip *ship);
@@ -3263,7 +3263,7 @@ void units_update_request_gauge(EngineeringUnit *unit, Gauge *gauge);
 EngineeringUnit *units_pick_random_target(ListNode *self);
 #endif
 #ifndef NOPROTO_units_filter_by_zone
-int *units_filter_by_zone(int *units,int zone);
+ListNode *units_filter_by_zone(ListNode *units,int zone);
 #endif
 #ifndef NOPROTO_units_control_audio
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
@@ -3816,7 +3816,7 @@ int regions_find_index(int id);
 #endif
 /* trek/MERGED.tsv name of regions_flag_ptr */
 #ifndef NOPROTO_regions_flag_ptr
-char *regions_flag_ptr(int id);
+signed char *regions_flag_ptr(int id);
 #endif
 /* trek/MERGED.tsv name of regions_enable */
 #ifndef NOPROTO_regions_enable

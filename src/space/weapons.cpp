@@ -1089,9 +1089,9 @@ void weapons_fire_phasers(CombatShip *ship)
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
-      panel = (Gauge *)g_space_env->panels[1].items[43].widget;
+      panel = g_space_env->panels[1].items[43].gauge;
       panel->value = 100;
-      panel = (Gauge *)g_space_env->panels[1].items[44].widget;
+      panel = g_space_env->panels[1].items[44].gauge;
       panel->value = 100;
       if (g_alert_level != ALERT_SHIELDS_UP) {
         fx_set_alert_level_quiet(4);

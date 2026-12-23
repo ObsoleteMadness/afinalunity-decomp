@@ -714,9 +714,9 @@ void help_run_flight_preview(void)
       float spawn_position[3];
 
       spawn_position[0] = (int)util_random_below(5000);
-      spawn_position[1] = (float)(int)util_random_below(5000);
-      spawn_position[2] = (float)(int)util_random_below(5000);
-      if ((int)g_cheat_match_index >= 0 && (int)g_cheat_match_index <= 7) {
+      spawn_position[1] = (int)util_random_below(5000);
+      spawn_position[2] = (int)util_random_below(5000);
+      if (g_cheat_match_index >= 0 && (int)g_cheat_match_index <= 7) {
         ((char *)&g_geoload_flag_block)[3] = (char)g_cheat_match_index + 'B';
       }
       else {

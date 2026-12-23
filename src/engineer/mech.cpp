@@ -79,7 +79,7 @@ extern byte g_engineering_image_buttons;  /**< DOS 0x162084 */
 extern byte g_engineering_rect_controls;  /**< DOS 0x1621ac */
 
 /** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
-extern byte g_unit_gauges;  /**< DOS 0x161364 */
+extern Gauge g_unit_gauges[];  /**< DOS 0x161364 */
 
 /** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
 extern byte g_engineering_hotspots;  /**< DOS 0x1628f4 */
@@ -425,7 +425,7 @@ uint mech_run_engineering_panels(void)
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->type == 4) {
-            gauge = (Gauge *)hovered->widget;
+            gauge = hovered->gauge;
             mech_draw_unit_info(gauge->unit,showing_gauge);
             showing_gauge = 1;
             gl_diagram_slot_store(&highlight,gauge->unit);
@@ -467,12 +467,12 @@ uint mech_run_engineering_panels(void)
           hovered->next_click = g_game_clock + 0x91;
           switch (hovered->type) {
           case PANEL_LAMP:
-          panel_index = util_control_get_value((PanelLamp *)hovered->widget);
+          panel_index = util_control_get_value(hovered->lamp);
           g_engineering_env->panels[panel_index].items[hover_index].next_click = hovered->next_click;
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          g_player_systems->gauge_drag(&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
+          g_player_systems->gauge_drag(&g_engineering_env->panels[panel_index],hovered->gauge);
           panel_done = 1;
           break;
           default:
@@ -648,9 +648,9 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           g_weapons_armed = 0;
           anim_toggle_weapons();
           anim_sliders_full();
-          gauge = (Gauge *)g_space_env->panels[1].items[43].widget;
+          gauge = g_space_env->panels[1].items[43].gauge;
           gauge->value = 100;
-          gauge = (Gauge *)g_space_env->panels[1].items[44].widget;
+          gauge = g_space_env->panels[1].items[44].gauge;
           gauge->value = 100;
           if (!!g_tactic_unlocked) {
             g_combat_state->player->tactics->delegate_control();
@@ -724,7 +724,7 @@ bool mech_build_controls(void)
   g_engineering_env->delegate_switch = (PanelToggle *)&g_engineering_mode_switches;
   g_engineering_env->buttons = (PanelButton *)&g_engineering_image_buttons;
   g_engineering_env->labels = (PanelLabel *)&g_engineering_rect_controls;
-  g_engineering_env->gauges = (Gauge *)&g_unit_gauges;
+  g_engineering_env->gauges = g_unit_gauges;
   g_engineering_env->frames = (ShortRect *)&g_engineering_hotspots;
   g_engineering_env->tabs = (PanelLamp *)&g_engineering_panel_buttons;
   g_engineering_env->pictures = (PanelImage *)&g_engineering_labels;

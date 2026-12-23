@@ -272,7 +272,7 @@ void gl_reset_all_damage(void)
   return;
 }
 
-extern char g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x30 bytes each */
+extern Gauge g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x30 bytes each */
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
 
 
@@ -293,7 +293,7 @@ void SHIPUNIT::link_gauges()
   int value;
 
   units = this->units;
-  gauges = (Gauge *)g_unit_gauges;
+  gauges = g_unit_gauges;
   if (this->ship == 0 || this == g_player_systems) {
     for (i = 0; i < this->unit_count; i++) {
       if (i <= 7)
@@ -821,7 +821,7 @@ void gl_update_diagram_colors(Panel *page)
 
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
-      gauge = (Gauge *)page->items[i].widget;
+      gauge = page->items[i].gauge;
       if (gauge->unit != 0 && (gauge->flags & 0x10)) {
         unit = gauge->unit;
         if (unit->damage > 0) {
@@ -1587,7 +1587,7 @@ void gl_draw_changed_gauges(Panel *page)
   
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
-      gauge = (Gauge *)page->items[i].widget;
+      gauge = page->items[i].gauge;
       if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((gauge->flags & GAUGE_TARGET) != 0)) {
         gauge->draw();
       }

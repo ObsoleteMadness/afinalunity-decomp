@@ -275,7 +275,7 @@ void load_screen(int screen, char reload)
     g_vmstate->textLog = 0;
     if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         while (g_vmstate->lists[L_STUNNED] != 0) {
-            object = (Object *)((ListNode *)g_vmstate->lists[L_STUNNED])->data;
+            object = (Object *)(g_vmstate->lists[L_STUNNED])->data;
             g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
             object_unload(object);
         }
@@ -345,7 +345,7 @@ void load_screen(int screen, char reload)
         if (g_screen_objects != 0) {
             place = (previous == 0 || !previous->argument_20 || g_vmstate->nextEntrance != -1) && !current->argument_20;
             stunned = 0;
-            for (node = (ListNode *)g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
+            for (node = g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
                 stunned++;
             }
             screen_place_away_team(g_vmstate->lists[L_STUNNED], current->argument_20, place, 0);
@@ -425,7 +425,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
         }
     }
     if (g_vmstate->stunnedCrew != 0) {
-        node = (ListNode *)g_vmstate->stunnedCrew;
+        node = g_vmstate->stunnedCrew;
         while (node != 0) {
             object = (Object *)node->data;
             if (diff_find_screen(object->id) == g_vmstate->screen) {
@@ -452,7 +452,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
         }
     }
     if (g_vmstate->lists[L_STUNNED] != 0) {
-        for (node = (ListNode *)g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
+        for (node = g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
             object = (Object *)node->data;
             object->screen = screen;
         }
@@ -690,7 +690,7 @@ void screen_load_crew_and_inventory(void)
                 }
             }
         }
-        for (node = (ListNode *)g_vmstate->crewAboard; node != 0; node = node->next) {
+        for (node = g_vmstate->crewAboard; node != 0; node = node->next) {
             ((Object *)node->data)->flags.packed |= OBJ_ACTIVE;
         }
         entry = screen_build_object_list(0x70, g_world0_screens);

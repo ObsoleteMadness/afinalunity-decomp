@@ -372,20 +372,20 @@ void units_clear_damage(EngineeringUnit *units,uint count)
 
 /** @brief Filters a linked list of system units, returning a new list of units matching deck/zone zone.
  *  @note [asm] Mac TrekGame.ppc: 0x12ca68; DOS VA 0x749e7, 98 bytes. */
-int * units_filter_by_zone(int *units,int zone)
+ListNode *units_filter_by_zone(ListNode *units,int zone)
 {
   EngineeringUnit *unit;
-  int *node;
+  ListNode *node;
   ListNode *result;
 
   result = 0;
-  for (node = units; node != 0; node = (int *)node[2]) {
-    unit = (EngineeringUnit *)*node;
+  for (node = units; node != 0; node = node->next) {
+    unit = (EngineeringUnit *)node->data;
     if (unit->zone == zone) {
       result = lists_push_front(result, unit);
     }
   }
-  return (int *)result;
+  return result;
 }
 
 /** @brief Clears the damage of all units but the first; 0 is the player's ship.

@@ -154,7 +154,7 @@ void speeches_say_line(char *speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;
-  talk_dispatch_line(0x5f, 0, (byte *)text, speaker, -1, -1, -1);
+  talk_dispatch_line(0x5f, 0, text, speaker, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.

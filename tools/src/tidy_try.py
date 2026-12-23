@@ -108,6 +108,23 @@ def pass_ternary(b, t, T):
 
 PASSES = {k[5:]: v for k, v in list(globals().items()) if k.startswith("pass_")}
 
+UNDO = R / "build/w10/tidy_undo"
+
+def save_undo(S):
+    """keep the sources as they were: a run writes trial edits into trek/, and one that dies would leave them there"""
+    clear_undo()
+    for f, t in S.items():
+        u = UNDO / f.relative_to(R); u.parent.mkdir(parents=True, exist_ok=True); u.write_bytes(t.encode("latin1"))
+
+def clear_undo():
+    import shutil; shutil.rmtree(UNDO, ignore_errors=True)
+
+def restore_undo():
+    """put back what an interrupted run left behind"""
+    fs = [u for u in UNDO.rglob("*") if u.is_file()] if UNDO.exists() else []
+    for u in fs: put_bytes(R / u.relative_to(UNDO), u.read_bytes())
+    clear_undo(); return len(fs)
+
 def run(gen, files, log=print, pair=None, rounds=40):
     """gen(blanked text, text, types) yields (start, end, new) edits of a whole file."""
     T = types_of(); S = {}; F = {}; total = 0
@@ -116,7 +133,7 @@ def run(gen, files, log=print, pair=None, rounds=40):
         for n, s, e in sp:
             x = [q for q in ed if s <= q[0] and q[1] <= e]
             if x: F[(f, s)] = dict(name=n, s=s, e=e, ok=[], todo=[x], cur=None, why=[]); total += len(x)
-    fs = sorted({k[0] for k in F}); log("edits", total, "in", len(F), "functions of", len(fs), "files")
+    fs = sorted({k[0] for k in F}); save_undo({f: S[f] for f in fs}); log("edits", total, "in", len(F), "functions of", len(fs), "files")
     if not fs: return 0
     base = compile_all(fs)
     for f in fs:
@@ -174,6 +191,7 @@ def run(gen, files, log=print, pair=None, rounds=40):
         u, _ = emit(f, False); put_bytes(f, u.encode("latin1"))
     C = compile_all(fs); bad = [f for f in fs if C[f][0] or C[f][1] != base[f][1]]
     for f in bad: log("not identical in the end, restored:", f, C[f][0][:1]); put_bytes(f, S[f].encode("latin1"))
+    clear_undo()
     n = sum(len(v["ok"]) for k, v in F.items() if k[0] not in bad); log("kept", n, "of", total)
     with open(R / "build/w10/tidy_why.tsv", "a", encoding="utf-8") as o:      # why each remaining one stays
         for (f, _), v in F.items():
@@ -190,5 +208,9 @@ if __name__ == "__main__":
     if "--files" in sys.argv: sel = sys.argv[sys.argv.index("--files") + 1].split(","); a.remove(",".join(sel))
     fs = [p for p in sorted((R / "trek").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech") and (not sel or p.name in sel)]
     t0 = time.time()
-    for n in a: print("==", n, flush=True); run(PASSES[n], fs, log=lambda *x: print(*x, flush=True)); print(round(time.time() - t0, 1), "s", flush=True)
+    if "--undo" in sys.argv: print("restored", restore_undo(), "files"); sys.exit()
+    if UNDO.exists(): sys.exit("an earlier run was interrupted: tidy_try.py --undo restores the sources it was editing")
+    try:
+        for n in a: print("==", n, flush=True); run(PASSES[n], fs, log=lambda *x: print(*x, flush=True)); print(round(time.time() - t0, 1), "s", flush=True)
+    except BaseException: print("failed: restored", restore_undo(), "files", flush=True); raise
     import shutil; shutil.rmtree(TMP, ignore_errors=True)

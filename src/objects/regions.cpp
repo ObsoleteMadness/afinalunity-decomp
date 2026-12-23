@@ -22,7 +22,7 @@ void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void resmgr_free(void *res_buf);
 void  cpputils_show_picture(int a, int b);
-int   resmgr_load(const char *index, int *info);
+void   *resmgr_load(const char *index, int *info);
 bool mem_free(void *ptr, char *file, int line);
 
 unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
@@ -42,7 +42,7 @@ struct RegionFlags {
   int world;
   int screen;
   int count;
-  char flags[1];
+  signed char flags[1];
 };
 
 /** @brief Loads the region table of screen @p screen of world @p world and creates its flag block on first visit.
@@ -73,7 +73,7 @@ void regions_load_screen(int world, int screen)
   }
   cpputils_show_picture(index + 1, PICTURE_PALETTE | PICTURE_128_COLOURS);
   if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
-    int *node;
+    ListNode *node;
     RegionFlags *rf;
 
     table = g_vmstate->screenData;
@@ -81,8 +81,8 @@ void regions_load_screen(int world, int screen)
       int *off_ptr = (int *)&table->regions[i].shape;
       table->regions[i].shape = (RegionShape *)((int)table + *off_ptr);
     }
-    for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
-      rf = (RegionFlags *)*node;
+    for (node = g_vmstate->regionList; node != 0; node = node->next) {
+      rf = (RegionFlags *)node->data;
       if (rf->world == world && rf->screen == screen) {
         break;
       }
@@ -127,14 +127,14 @@ int regions_find_index(int id)
 
 /** @brief Address of the flag byte of region @p id on the current screen, or 0.
  *  @note [asm] DOS VA 0x3fe9e, 162 bytes. */
-char *regions_flag_ptr(int id)
+signed char *regions_flag_ptr(int id)
 {
   RegionFlags *rf;
-  int *node;
+  ListNode *node;
   int index;
 
-  for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
-    rf = (RegionFlags *)*node;
+  for (node = g_vmstate->regionList; node != 0; node = node->next) {
+    rf = (RegionFlags *)node->data;
     if (rf->world == g_vmstate->world && rf->screen == g_vmstate->screen) {
       index = regions_find_index(id);
       if (index != -1) {
@@ -151,7 +151,7 @@ char *regions_flag_ptr(int id)
  *  @note [asm] DOS VA 0x3ff40, 46 bytes. */
 void regions_enable(int id)
 {
-  char *flag;
+  signed char *flag;
 
   flag = regions_flag_ptr(id);
   if (flag != 0) {
@@ -163,7 +163,7 @@ void regions_enable(int id)
  *  @note [asm] DOS VA 0x3ff6e, 46 bytes. */
 void regions_disable(int id)
 {
-  char *flag;
+  signed char *flag;
 
   flag = regions_flag_ptr(id);
   if (flag != 0) {
@@ -176,14 +176,14 @@ void regions_disable(int id)
 int saveio_screen_regions(FILE *f, int size)
 {
   RegionFlags *rf;
-  int *node;
+  ListNode *node;
   int result;
   unsigned len;
 
   result = 1;
   if (size == 0) {
-    for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
-      rf = (RegionFlags *)*node;
+    for (node = g_vmstate->regionList; node != 0; node = node->next) {
+      rf = (RegionFlags *)node->data;
       len = rf->count + 0xf;
       if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
         return -1;

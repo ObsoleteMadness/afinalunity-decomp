@@ -29,7 +29,7 @@
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
-int resmgr_load(const char *name, int *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
+void *resmgr_load(const char *name, int *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
 void resmgr_free(void *res_buf);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
@@ -192,7 +192,7 @@ extern int g_idle_animation;               /**< DOS 0x1683b0 */
 extern int g_replay_capacity;              /**< DOS 0x2114e4 */
 extern int g_replay_used;                  /**< DOS 0x2114e8 */
 extern byte *g_replay_record;              /**< DOS 0x2114ec the record being written: length dword, then the lines */
-extern void *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
+extern ListNode *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
 #define VOICE_NAME_SIZE 0xe                    /**< "fe04025a.vac" and its end, rounded up */
 extern char *g_last_voices[3];             /**< DOS 0x1683b4 the last three voice files, replayed by Backspace */
 extern int g_replay_recording;             /**< DOS 0x1683c0 */
@@ -205,7 +205,7 @@ extern int g_course_pending;                /**< DOS 0x210350 */
 extern byte g_warp_video_state;            /**< DOS 0x159ebc */
 extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
 
-Conversation *converse_run(int world, int conversation, int situation, void *speaker, char record, char *ran);
+Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran);
 void converse_load_situation(Conversation *conv, int first);
 void converse_free_situation(Conversation *conv);
 void converse_apply_change_act(int world, int conversation, int situation, int response, int state);
@@ -816,7 +816,7 @@ void converse_free_situation(Conversation *conv)
 
 /** @brief Loads a situation if needed, runs the conversation from it until it ends (when @p record is set), then unloads it.
  *  @note [asm] DOS 0x9ccb4, Mac 0x15e5ac.  With @p record clear it only makes sure the states are loaded. */
-int converse_open_situation(Conversation *conv, int situation, void *speaker, char run, int *first)
+int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first)
 {
     int loaded;
     int start;
@@ -837,7 +837,7 @@ int converse_open_situation(Conversation *conv, int situation, void *speaker, ch
         loaded = 1;
     }
     while (run) {
-        situation = converse_run_situation(&conv, situation, (int)speaker, first);
+        situation = converse_run_situation(&conv, situation, speaker, first);
         if (situation < 0)
             run = 0;
     }
@@ -941,7 +941,7 @@ void converse_replay_add_line(Object *speaker, char *text)
  *  @param ran set to 1, or to 0 when nothing was said.
  *  @return the conversation's entry (it can move whenever the table grows).
  *  @note [asm] DOS 0x9d0fc, Mac 0x15ea50. */
-Conversation *converse_run(int world, int conversation, int situation, void *speaker, char record, char *ran)
+Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran)
 {
     Conversation *conv;
     int i;
@@ -1247,7 +1247,7 @@ int saveio_conversations(FILE *file, int mode)
         fwrite(g_response_states, g_state_count, 1, file);
         i = lists_count(g_replay_list);
         fwrite(&i, sizeof(i), 1, file);
-        for (node = (ListNode *)g_replay_list; node != 0; node = node->next) {
+        for (node = g_replay_list; node != 0; node = node->next) {
             int length;
             int *record;
 

@@ -60,7 +60,7 @@ extern int g_tricord_scroll;  /**< DOS 0x2101b8 */
 extern int g_tricord_last_index;  /**< DOS 0x2101b4 */
 
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
-extern int g_replay_list;  /**< DOS 0x2114f0 */
+extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 /** Number of entries in the current log page. [inf] (DOS 0x210094) */
 extern int g_tricord_entry_count;  /**< DOS 0x210094 */
@@ -160,7 +160,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
       char * text;
 
       g_tricord_scroll = 0;
-      g_tricord_last_index = lists_count((void *)g_replay_list) + -1;
+      g_tricord_last_index = lists_count(g_replay_list) + -1;
       text = converse_replay_text(g_tricord_scroll);
       if (text == 0x0) {
         g_tricord_last_index = 0;

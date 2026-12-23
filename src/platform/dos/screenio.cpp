@@ -368,21 +368,21 @@ void screenio_undefined_item_type(PanelItem *self)
     }
     switch (cur->type) {
     case PANEL_BUTTON:
-      button_record = (PanelButton *)cur->widget;
+      button_record = cur->button;
       if ((char)button_record->pressed != (char)0) {
         button_record->time = 0;
         button_press(button_record);
       }
       break;
     case PANEL_CHECKBOX:
-      checkbox = (PanelCheckbox *)cur->widget;
+      checkbox = cur->checkbox;
       if (checkbox->on != (char)0) {
         checkbox->time = 0;
         checkbox_switch_off(checkbox);
       }
       break;
     case PANEL_TEXT_BUTTON:
-      text_button = (PanelTextButton *)cur->widget;
+      text_button = cur->text_button;
       if ((char)text_button->pressed != (char)0) {
         text_button->time = 0;
         menu_button_press(text_button);

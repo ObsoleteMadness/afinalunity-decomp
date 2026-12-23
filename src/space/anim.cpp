@@ -431,7 +431,7 @@ bool T3DANIM::parse_frames()
 
 /** @brief Loads a resource (passes straight to resmgr_load).
  *  @note DOS VA 0x7898b, 41 bytes. */
-int anim_load_resource(char *file_name,int *out_size)
+void *anim_load_resource(char *file_name,int *out_size)
 
 {
   
@@ -442,7 +442,7 @@ int anim_load_resource(char *file_name,int *out_size)
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
 bool T3DANIM::free_frames()
 {
-  if (this == (T3DANIM *)(int *)0 || this->tag != 'SPRT') {
+  if (this == 0 || this->tag != 'SPRT') {
     FATAL_ERROR("Tried to delete a nonexistent Anim!\n", "..\\space\\anim.cpp", 0xbf);
     return 0;
   }
@@ -604,7 +604,7 @@ void anim_sliders_full(void)
   Gauge *slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = (Gauge *)g_space_env->panels[0].items[idx].widget;
+    slider = g_space_env->panels[0].items[idx].gauge;
     slider->value = 100;
   }
   g_space_redraw = 1;
@@ -641,7 +641,7 @@ void anim_sliders_zero(void)
   Gauge *slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = (Gauge *)g_space_env->panels[0].items[idx].widget;
+    slider = g_space_env->panels[0].items[idx].gauge;
     slider->value = 0;
   }
   g_space_redraw = 1;
@@ -668,7 +668,7 @@ void anim_set_shields(char raise)
   SHIPUNIT *ship_eng;
 
   ship_eng = g_combat_state->player->systems;
-  widget_or_sec = (PanelTextButton *)g_space_env->panels[3].items[31].widget;
+  widget_or_sec = g_space_env->panels[3].items[31].text_button;
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
@@ -729,7 +729,7 @@ void anim_set_weapons(char arm)
   SHIPUNIT *ship_eng;
   PanelTextButton *widget;
 
-  widget = (PanelTextButton *)g_space_env->panels[3].items[32].widget;
+  widget = g_space_env->panels[3].items[32].text_button;
   if (arm != '\0') {
     widget->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
@@ -868,7 +868,7 @@ void anim_engage_menu_item(PanelTextButton *button)
     sound_cue_play(CUE_DISENGAGE_MANEUVER, 0);
   } else {
     sound_cue_play(CUE_ENGAGE_MANEUVER, 0);
-    item_widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+    item_widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
     entry = item_widget->menu;
     if (entry != 0) {
       switch (entry->kind) {
@@ -907,10 +907,10 @@ void anim_menu_scroll_up(void)
     g_menu_selected = 0;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
     widget->pressed = 0;
   }
-  widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+  widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
   widget->pressed = 1;
   menu_draw_list();
 }
@@ -930,10 +930,10 @@ void anim_menu_scroll_down(void)
     g_menu_selected = 6;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
     widget->pressed = 0;
   }
-  widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+  widget = g_space_env->panels[4].items[(g_menu_selected + 0x1e)].text_button;
   widget->pressed = 1;
   menu_draw_list();
 }
@@ -948,7 +948,7 @@ void anim_menu_row_clicked(PanelTextButton *clicked_widget)
 
   selected = -1;
   for (idx = 0; idx < 7; idx++) {
-    row_widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    row_widget = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
     if (clicked_widget == row_widget) {
       selected = idx;
       row_widget->pressed = 1;

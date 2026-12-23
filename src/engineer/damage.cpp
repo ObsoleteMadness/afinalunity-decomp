@@ -139,7 +139,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(3);
       }
       if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->power)) {
-        state.units = (ListNode *)units_filter_by_zone((int *)this->zones[state.shield_index], 0);
+        state.units = units_filter_by_zone(this->zones[state.shield_index], 0);
         state.feedback_unit = damage_unit_concussion(state.units);
         if (state.feedback_unit && state.play_audio)
           damage_play_unit_alert(state.feedback_unit);
@@ -170,7 +170,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
 
       state.unit_group = 0;
       do {
-        state.units = (ListNode *)units_filter_by_zone((int *)this->zones[state.shield_index], state.unit_group);
+        state.units = units_filter_by_zone(this->zones[state.shield_index], state.unit_group);
         if (state.units) {
           if (SECONDS(1) / g_frame_ticks > 30)
             state.decay_limit = 30;
@@ -305,27 +305,27 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       deck_group = 0;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8));
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (ListNode *)units_filter_by_zone((int *)this->zones[shield_idx], deck_group);
+      slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
     } else if (roll < 0x32) {
       deck_group = 1;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 8);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (ListNode *)units_filter_by_zone((int *)this->zones[shield_idx], 0);
+      slot_list = units_filter_by_zone(this->zones[shield_idx], 0);
       CONCUSSION(slot_list);
-      slot_list = (ListNode *)units_filter_by_zone((int *)this->zones[shield_idx], deck_group);
+      slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
     } else if (roll < 0x4b) {
       deck_group = 2;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 0x10);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (ListNode *)units_filter_by_zone((int *)this->zones[shield_idx], deck_group);
+      slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
     } else if (roll > 0x4b) {
       scanner_add_message(g_scanner_channel, "Photon penetration of ship core.");
       this->roll_system_failures(0);
     }
-    slot_list = (ListNode *)units_filter_by_zone((int *)this->zones[shield_idx], deck_group);
+    slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
     if (slot_list == 0x0) {
       ai_ship_reports(ship_obj);
       return;

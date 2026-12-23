@@ -55,7 +55,7 @@ struct LoadedObjectNode {
 };
 
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-extern void *g_alerts;                                 /**< DOS 0x2115b4 list of ObjectAlert */
+extern ListNode *g_alerts;                                 /**< DOS 0x2115b4 list of ObjectAlert */
 Object *object_find_loaded(int id);                    /**< DOS 0xa9023 */
 
 /** An alert record of object_alert_add (tag "ALERT"). */
@@ -116,8 +116,8 @@ extern Object *g_action_object;                        /**< DOS 0x2115c0 the obj
         trace("x,y %hd, %hd ", c->x, c->y);                       \
     }
 
-extern void *g_action_queue;                           /**< DOS 0x2115c4 the pending object operations (object_queue_op) */
-extern void *g_delayed_actions;                        /**< DOS 0x2115c8 actions waiting to run (queue 0) */
+extern ListNode *g_action_queue;                           /**< DOS 0x2115c4 the pending object operations (object_queue_op) */
+extern ListNode *g_delayed_actions;                        /**< DOS 0x2115c8 actions waiting to run (queue 0) */
 
 
 extern int g_crew_rank[9];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
@@ -201,7 +201,7 @@ void object_alert_free(int owner)
     ListNode *node;
     ObjectAlert *alert;
 
-    for (node = (ListNode *)g_alerts; node; node = node->next) {
+    for (node = g_alerts; node; node = node->next) {
         alert = (ObjectAlert *)node->data;
         if (alert->owner == owner) {
             mem_free(node->data, "..\\newobj\\object.cpp", 0xd0);
@@ -407,7 +407,7 @@ void Object::rebuild_presence()
             ListNode *node;
 
             awaycurs_depth_scale_at(REGION_AT_POINT, this->x, this->y, &this->region, 0);
-            for (node = (ListNode *)g_vmstate->awayTeam; node;) {
+            for (node = g_vmstate->awayTeam; node;) {
                 other = (Object *)node->data;
                 if (this->region == other->region) {
                     node = node->next;
@@ -445,10 +445,10 @@ void Object::rebuild_presence()
             int bottom = this->y;
 
             if (left > 0 && top > 0 && right > 0 && bottom > 0 && this->sprite) {
-                ((short *)this->sprite)[0xc] = left;
-                ((short *)this->sprite)[0xd] = top;
-                ((short *)this->sprite)[0xe] = right;
-                ((short *)this->sprite)[0xf] = bottom;
+                this->sprite->inner.left = left;
+                this->sprite->inner.top = top;
+                this->sprite->inner.right = right;
+                this->sprite->inner.bottom = bottom;
             }
         }
         if (this->sprite && this->spriteKind == 1) {
@@ -801,7 +801,7 @@ Object *object_find_action_square(int region)
     ListNode *node;
     Object *object;
 
-    for (node = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; node; node = node->next) {
+    for (node = g_vmstate->lists[L_ACTION_SQUARES]; node; node = node->next) {
         object = (Object *)node->data;
         if (region == object->region) {
             return object;
@@ -1151,11 +1151,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         if (g_vmstate->flag0) {
             Object *member;
 
-            for (node = (ListNode *)g_vmstate->awayTeam; node; node = node->next) {
+            for (node = g_vmstate->awayTeam; node; node = node->next) {
                 member = (Object *)node->data;
                 member->region = -1;
             }
-            for (node = (ListNode *)g_vmstate->lists[L_STUNNED]; node; node = node->next) {
+            for (node = g_vmstate->lists[L_STUNNED]; node; node = node->next) {
                 member = (Object *)node->data;
                 member->region = -1;
             }
@@ -1272,7 +1272,7 @@ void Object::queue_op(int op)
         }
     case QUEUE_RUN:
         while (g_action_queue) {
-            entry = (CTX *)((ListNode *)g_action_queue)->data;
+            entry = (CTX *)(g_action_queue)->data;
             trace("[QUEUE] ");
             if (entry->who >= 0x10) {
                 who = g_vmstate->selectedId;
@@ -1313,7 +1313,7 @@ void object_queue_delayed(CTX *ctx, int queue)
     entry = 0;
     reuse = 1;
     if (queue == 0 && g_delayed_actions) {
-        for (node = (ListNode *)g_delayed_actions; node; node = node->next) {
+        for (node = g_delayed_actions; node; node = node->next) {
             entry = (CTX *)node->data;
             if (entry->my == ctx->my && entry->action == ctx->action && entry->who == ctx->who) {
                 break;

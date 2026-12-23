@@ -468,14 +468,14 @@ int result_reaction(CTX *ctx, ReactR *result)
         }
         break;
     case REACT_AWAY_TEAM:
-        for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
+        for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
             object = (Object *)node->data;
             if (object->spriteKind == 1) {
                 sprites[count++] = object->sprite;
             }
             object->dirty |= OBJ_DIRTY_CORE;
         }
-        for (node = (ListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
+        for (node = g_vmstate->stunnedCrew; node != 0; node = node->next) {
             object = (Object *)node->data;
             if (object->screen == g_vmstate->screen) {
                 if (object->spriteKind == 1) {
@@ -490,7 +490,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         int index;
 
         members = 0;
-        for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
+        for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
             object = (Object *)node->data;
             if (object->spriteKind == 1) {
                 members++;
@@ -539,7 +539,7 @@ int result_reaction(CTX *ctx, ReactR *result)
             effect = !result->effect ? (signed char)0 : (signed char)1;
             if (result->dest_world != -1 && result->dest_world != g_vmstate->world) {
                 if (result->dest_world == 0) {
-                    energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
+                    energize_run_sprite_effect(sprites, count, 1, 0, effect);
                     for (i = 0; i < count; i++) {
                         if (result->dest_world == 0) {
                             object = sprites[i]->get_object();
@@ -568,7 +568,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     result_fatal("aborting", 0x32f);
                 }
                 if (!same_screen) {
-                    energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
+                    energize_run_sprite_effect(sprites, count, 1, 0, effect);
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
                             awaycurs_entrance_position(result->dest_screen, result->dest_entrance, i, &x, &y);
@@ -622,7 +622,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             }
                         }
                     }
-                    energize_run_sprite_effect((int *)sprites, count, 0, 0, effect);
+                    energize_run_sprite_effect(sprites, count, 0, 0, effect);
                 }
             }
             break;
@@ -656,7 +656,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 }
             }
             effect = !result->effect ? (signed char)0 : (signed char)1;
-            energize_run_sprite_effect((int *)sprites, count, 0, 0, effect);
+            energize_run_sprite_effect(sprites, count, 0, 0, effect);
             break;
         }
         case REACT_STUN:
@@ -748,7 +748,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 int now;
 
                 lead = object_find(g_action_who);
-                for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
+                for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member != lead) {
                         position.x = lead->x;
@@ -760,7 +760,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 for (now = g_game_clock; now < deadline; now = g_game_clock) {
                     newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                 }
-                for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
+                for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member->sprite != 0) {
                         member->sprite->free_path();

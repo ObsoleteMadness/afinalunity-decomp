@@ -180,7 +180,7 @@ Sprite::Sprite(char *file, int saves_background)
   this->width = 0;
   this->height = 0;
   WinHandler handler;
-  ADD_HANDLER(this, handler, WIN_DRAW, (long)this, sprite_draw);
+  ADD_HANDLER(this, handler, WIN_DRAW, this, sprite_draw);
 }
 
 /** @brief Gives a sprite the data of a .SPR file in memory.

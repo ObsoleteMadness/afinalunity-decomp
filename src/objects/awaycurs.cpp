@@ -337,7 +337,7 @@ void awaycurs_idle_chatter(void)
   int unused_zero;
   int screen_x;
   int party_count;
-  int *crew_node;
+  ListNode *crew_node;
   int chosen_idx;
   uint current_tick;
   Object *crew_obj;
@@ -353,9 +353,9 @@ void awaycurs_idle_chatter(void)
   }
   unused_zero = 0;
   party_count = 0;
-  for (crew_node = (int *)g_vmstate->awayTeam; crew_node != 0x0; crew_node = (int *)crew_node[2], party_count++) {
-    crew_obj = (Object *)(byte *)*crew_node;
-    party_ids[party_count] = *(unsigned char *)crew_obj;
+  for (crew_node = g_vmstate->awayTeam; crew_node != 0x0; crew_node = crew_node->next, party_count++) {
+    crew_obj = (Object *)crew_node->data;
+    party_ids[party_count] = crew_obj->id;
   }
   for (remaining = party_count - 1; remaining >= 0; --remaining) {
     chosen_idx = rand() % (remaining + 1);
@@ -367,7 +367,7 @@ void awaycurs_idle_chatter(void)
   if ((remaining >= 0) & (party_count == 4)) {
     crew_obj = object_find(party_ids[chosen_idx]);
     if (crew_obj != 0x0) {
-      talk_dispatch_line(g_vmstate->world, crew_obj, (byte *)party_ids[chosen_idx], "!0", -1, -1, -1);
+      talk_dispatch_line(g_vmstate->world, crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
@@ -807,7 +807,7 @@ ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
   int dist;
   int x;
   int y;
-  char *flag;
+  signed char *flag;
 
   list = g_vmstate->screenData;
   region = 0x0;
@@ -821,7 +821,7 @@ ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
     int out_y;
 
     flag = regions_flag_ptr(list->regions[i].id);
-    if ((flag != 0x0) && ((signed char)*flag == 1)) {
+    if ((flag != 0x0) && (*flag == 1)) {
       region = &list->regions[i];
       for (j = 0; j < region->shape->count; ++j) {
         dist = awaycurs_dist_to_segment(region->shape->points[j].x,region->shape->points[j].y,region->shape->points[(j + 1) % region->shape->count].x,region->shape->points[(j + 1) % region->shape->count].y,*x_ptr,*y_ptr,&out_x,&out_y);
@@ -916,7 +916,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
           if (from_x != x || from_y != y) {
             ScreenRegion *region = awaycurs_find_region_at(x,y,REGION_WALKABLE_ONLY);
             if (region != 0) {
-              flag = (signed char *)regions_flag_ptr(region->id);
+              flag = regions_flag_ptr(region->id);
               if (flag != 0 && *flag == 1) {
                 nearest = walker;
                 best_distance = distance;
@@ -1210,7 +1210,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
         }
       }
     }
-    if ((source == 0x0) || (walker->id < CREW_ID_LIMIT && ((signed char)*regions_flag_ptr(source->id) != 1))) {
+    if ((source == 0x0) || (walker->id < CREW_ID_LIMIT && (*regions_flag_ptr(source->id) != 1))) {
       source = awaycurs_find_region_at(from_x,from_y,REGION_NEAREST);
     }
     if (source != 0x0) {
@@ -1288,7 +1288,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
   if (((char)mode) == (char)REGION_WALKABLE_ONLY) {
     cand = 0;
     for (i = 0; p->count > i; ++i) {
-      f = (signed char *)regions_flag_ptr(p->regions[i].id);
+      f = regions_flag_ptr(p->regions[i].id);
       if (f != 0) {
         if (*f == 1) {
           if (awaycurs_point_in_polygon(p->regions[i].shape, px, py) != 0)
@@ -1300,7 +1300,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
   }
   cand = 0;
   for (i = 0; p->count > i; ++i) {
-    f = (signed char *)regions_flag_ptr(p->regions[i].id);
+    f = regions_flag_ptr(p->regions[i].id);
     if (f != 0) {
       if (awaycurs_point_in_polygon(p->regions[i].shape, px, py) != 0) {
         if (*f == 1)
@@ -1321,7 +1321,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
         y = py + dy;
         for (j = 0; p->count > j; ++j) {
           if (awaycurs_point_in_polygon(p->regions[j].shape, x, y) != 0) {
-            f = (signed char *)regions_flag_ptr(p->regions[j].id);
+            f = regions_flag_ptr(p->regions[j].id);
             if (f != 0) {
               if (*f == 1) {
                 cand = &p->regions[j];

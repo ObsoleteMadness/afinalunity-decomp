@@ -10,6 +10,7 @@
 #include "types.h"
 #include "diff.h"
 
+struct ListNode;
 /** Indices into Object::entries (the four entry lists at +0xd8). */
 /** The action codes of object_perform_action: the first three run the entry list of that number. */
 enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3, ACTION_WALK = 4, ACTION_TALK = 5, ACTION_TALK_BATTLE = 6 };
@@ -178,12 +179,12 @@ struct WorldObj {
     byte    _pad61[3];
     dword   unused_64;
     dword   unused_68[3];
-    void   *crewAboard;       /**< +0x74 */
-    void   *stunnedCrew;      /**< +0x78 */
-    void   *awayTeam;         /**< +0x7c */
-    void   *lists[12];        /**< +0x80 object lists (WorldList) */
-    void   *beamQueue;
-    void   *unused_b4;
+    ListNode *crewAboard;       /**< +0x74 */
+    ListNode *stunnedCrew;      /**< +0x78 */
+    ListNode *awayTeam;         /**< +0x7c */
+    ListNode *lists[12];        /**< +0x80 object lists (WorldList) */
+    ListNode *beamQueue;
+    ListNode *unused_b4;
     byte    unused_b8;
     byte    _padb9[3];
     Object *unused_bc;
@@ -191,11 +192,11 @@ struct WorldObj {
     dword   unused_c8[2];
     WorldEntrances *screens;  /**< +0xd0 the entrances of the world's screens */
     ScreenRegions *screenData;   /**< +0xd4 current screen's region table (resource) */
-    void   *regionList;       /**< +0xd8 list of visited-screen region flag blocks */
+    ListNode *regionList;       /**< +0xd8 list of visited-screen region flag blocks */
     void   *advice;           /**< +0xdc the world's advice texts (w%03da000.dat), worlds 1-9 only */
     int     adviceLength;     /**< +0xe0 */
     dword   hintLevel;
-    void   *textLog;          /**< +0xe8 */
+    ListNode *textLog;          /**< +0xe8 */
 };
 
 extern WorldObj *g_vmstate;

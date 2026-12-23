@@ -44,7 +44,13 @@ struct ConfigOption {
   char *name;
   unsigned char type;   /**< 0 flag, 1 number, 2 choice, 3 path */
   char  pad[3];
-  void *target;         /**< variable, choice table or buffer, by type */
+  union {               /**< by type */
+    void *target;
+    signed char *flag;
+    int *number;
+    Choice *choice;
+    char *path;
+  };
 };
 extern char *g_ini_name;                 /**< 0x102aa8: "sttng.ini" */
 extern ConfigOption g_options[18];       /**< 0x102b70 */
@@ -109,18 +115,18 @@ void config_read(void)
         switch (g_options[opt].type) {
         case CONFIG_FLAG:
           if (crt_strnicmp(p, "OFF", 3) == 0) {
-            *(char *)g_options[opt].target = 0;
+            *g_options[opt].flag = 0;
           } else if (crt_strncmp(p, "ON", 2) == 0) {
-            *(char *)g_options[opt].target = 1;
+            *g_options[opt].flag = 1;
           } else if ((bool)isdigit(*p)) {
-            *(char *)g_options[opt].target = crt_strtol(p, 0, 0);
+            *g_options[opt].flag = crt_strtol(p, 0, 0);
           } else {
             trace("Bad value \"%s\"", p);
             FATAL_ERROR("Can't option value", "..\\main\\config.cpp", 0xdc);
           }
           break;
         case CONFIG_NUMBER:
-          *(int *)g_options[opt].target = crt_strtol(p, 0, 0);
+          *g_options[opt].number = crt_strtol(p, 0, 0);
           break;
         case CONFIG_CHOICE:
           {
@@ -152,7 +158,7 @@ void config_read(void)
             int copied;
             char *dstp;
 
-            dstp = (char *)g_options[opt].target;
+            dstp = g_options[opt].path;
             for (copied = 0; copied < 0x8f; ++copied) {
               if ((bool)isspace(*p)) break;
               *dstp++ = *p++;
@@ -195,17 +201,17 @@ void config_write_defaults(void)
     }
     switch (g_options[opt].type) {
     case CONFIG_FLAG:
-      if (*(signed char *)g_options[opt].target == 1) {
+      if (*g_options[opt].flag == 1) {
         value = "ON";
-      } else if (*(signed char *)g_options[opt].target == 0) {
+      } else if (*g_options[opt].flag == 0) {
         value = "OFF";
       } else {
-        crt_sprintf(text, "0x%x", (int)*(signed char *)g_options[opt].target);
+        crt_sprintf(text, "0x%x", (int)*g_options[opt].flag);
         value = text;
       }
       break;
     case CONFIG_NUMBER:
-      crt_sprintf(text, "0x%x", *(int *)g_options[opt].target);
+      crt_sprintf(text, "0x%x", *g_options[opt].number);
       value = text;
       break;
     case CONFIG_CHOICE:
@@ -232,7 +238,7 @@ void config_write_defaults(void)
       }
       break;
     case CONFIG_PATH:
-      value = (char *)g_options[opt].target;
+      value = g_options[opt].path;
       if (*(signed char *)value == 0) {
         value = "";
       }
@@ -260,52 +266,52 @@ void  sounds_enable_ambient(unsigned char a);
  *  @note [asm] DOS VA 0x12e8c, 782 bytes. */
 void config_return_to_ship(int world)
 {
-  int *n;
+  ListNode *n;
   Object *o;
 
   g_vmstate->world = world;
   g_vmstate->flag0 = 0;
-  for (n = (int *)g_vmstate->stunnedCrew; n != 0; ) {
-    o = (Object *)*n;
-    n = (int *)n[2];
+  for (n = g_vmstate->stunnedCrew; n != 0; ) {
+    o = (Object *)n->data;
+    n = n->next;
     o->move_with_result(0);
   }
   g_vmstate->crewAboard = lists_concat(g_vmstate->crewAboard, g_vmstate->awayTeam);
   g_vmstate->awayTeam = 0;
-  for (n = (int *)g_vmstate->crewAboard; n != 0; n = (int *)n[2]) {
-    o = (Object *)*n;
-    n[1] = 0;
+  for (n = g_vmstate->crewAboard; n != 0; n = n->next) {
+    o = (Object *)n->data;
+    n->extra = 0;
     o->screen = 0xff;
     if (o->sprite != 0) {
       delete o->sprite;
       o->sprite = 0;
     }
     if (o->phaser != 0) {
-      *((char *)o->phaser + 7) = *((char *)o->phaser + 6);
+      o->phaser->health = o->phaser->max_health;
       o->diff_record_phaser();
     }
   }
-  for (n = (int *)g_vmstate->lists[L_ORIGINAL_TEAM]; n != 0; n = (int *)n[2]) {
-    o = (Object *)*n;
+  for (n = g_vmstate->lists[L_ORIGINAL_TEAM]; n != 0; n = n->next) {
+    o = (Object *)n->data;
     if (o->sprite != 0) {
       delete o->sprite;
       o->sprite = 0;
     }
     if (o->phaser != 0) {
-      *((char *)o->phaser + 7) = *((char *)o->phaser + 6);
+      o->phaser->health = o->phaser->max_health;
     }
   }
   lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
   g_vmstate->lists[L_ORIGINAL_TEAM] = 0;
   while (g_vmstate->lists[L_STUNNED] != 0) {
-    o = *(Object **)g_vmstate->lists[L_STUNNED];
+    o = (Object *)g_vmstate->lists[L_STUNNED]->data;
     g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], o);
     o->unload();
   }
   g_vmstate->lists[L_STUNNED] = 0;
-  for (n = (int *)g_vmstate->lists[L_INVENTORY]; n != 0; n = (int *)n[2]) {
-    o = (Object *)*n;
-    n[1] = 0;
+  for (n = g_vmstate->lists[L_INVENTORY]; n != 0; n = n->next) {
+    o = (Object *)n->data;
+    n->extra = 0;
     if (o->id >> 0x10 != 0) {
       o->diff_record_screen_move(0xff);
       o->screen = 0xff;

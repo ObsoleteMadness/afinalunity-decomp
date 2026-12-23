@@ -142,7 +142,7 @@ void menu_update_pickup(CombatShip *obj)
  *  @note [asm] DOS VA 0x9694c, 807 bytes. */
 void menu_draw_target_arrow(void)
 {
-  byte rot_mat[48];
+  float rot_mat[12];
   float rotated[3];
   float diff[3];
   float *target_pos;
@@ -167,8 +167,8 @@ void menu_draw_target_arrow(void)
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
-      euler_to_matrix_zxy(((ShipMotion *)player_pos)->angles[0], ((ShipMotion *)player_pos)->angles[1], ((ShipMotion *)player_pos)->angles[2], (float *)rot_mat);
-      vec_mul_matrix(rotated, diff, (float *)rot_mat);
+      euler_to_matrix_zxy(((ShipMotion *)player_pos)->angles[0], ((ShipMotion *)player_pos)->angles[1], ((ShipMotion *)player_pos)->angles[2], rot_mat);
+      vec_mul_matrix(rotated, diff, rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
       diff[1] = 0.0f;
@@ -484,7 +484,7 @@ void menu_draw_list(void)
   btn_data = 0;
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
-    slot = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    slot = g_space_env->panels[4].items[(idx + 0x1e)].text_button;
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
       item = (MenuHeading *)(uint *)*list_node;
@@ -565,7 +565,7 @@ void exit_engage_command(int cmd)
   case ENGAGE_OFF:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
+    engage_button = g_space_env->panels[4].items[39].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
@@ -584,7 +584,7 @@ void exit_engage_command(int cmd)
   case ENGAGE_ON:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
+    engage_button = g_space_env->panels[4].items[39].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->pressed_image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
@@ -625,7 +625,7 @@ void exit_reset(void)
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = (PanelTextButton *)g_space_env->panels[4].items[i + 0x1e].widget;
+    button = g_space_env->panels[4].items[i + 0x1e].text_button;
     button->time = 0;
     button->item = -1;
     button->pressed = 0;

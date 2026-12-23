@@ -325,7 +325,7 @@ void fx_set_alert_level(int level)
       if (level < 4) {
         g_shields_raised = 0;
         if (g_space_env->open == 0) {
-          shield_button = (PanelButton *)g_space_env->panels[3].items[31].widget;
+          shield_button = g_space_env->panels[3].items[31].button;
           shield_button->pressed = 0;
           if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
             panel_button_draw(shield_button);
@@ -425,7 +425,7 @@ void fx_raise_shields_full(void)
 
   ship = g_player_systems;
   if (g_space_env != 0 && g_space_env->open == 0) {
-    btn = (PanelButton *)g_space_env->panels[3].items[31].widget;
+    btn = g_space_env->panels[3].items[31].button;
     btn->pressed = 1;
     if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw(btn);

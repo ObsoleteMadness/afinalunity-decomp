@@ -142,10 +142,10 @@ SCRIPT *tactics_load(char *name)
     strcpy(script->name, name);
     script->current = script->image;
     script->end = (char *)((int)script->image + script->size);
-    if (script->current[0] == 0x54 && script->current[1] == 0x41 &&
-        script->current[2] == 0x43 && script->current[3] == 0x54 &&
-        script->current[4] == 0x49 && script->current[5] == 0x43 &&
-        script->current[6] == 0x53) {
+    if (script->current[0] == (int)'T' && script->current[1] == (int)'A' &&
+        script->current[2] == (int)'C' && script->current[3] == (int)'T' &&
+        script->current[4] == (int)'I' && script->current[5] == (int)'C' &&
+        script->current[6] == (int)'S') {
       script->current += 0x6b;
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");

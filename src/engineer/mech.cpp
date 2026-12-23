@@ -30,6 +30,7 @@
 #include "space_env.h"
 #include "cues.h"
 #include "mouse_state.h"
+#define ENGINEERING_PANELS 5
 #define GAUGE_COUNT 70                  /**< the gauges of the engineering panels */
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -744,7 +745,7 @@ bool mech_build_controls(void)
   g_engineering_env->panels[2].count = 0x30;
   g_engineering_env->panels[3].count = 0x23;
   g_engineering_env->panels[4].count = 0x28;
-  for (panel = 0; panel < 5; panel++) {
+  for (panel = 0; panel < ENGINEERING_PANELS; panel++) {
     g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
@@ -805,7 +806,7 @@ bool mech_build_controls(void)
   g_engineering_env->tabs[4].lit_image = g_engineering_env->images[13];
   g_engineering_env->tabs[4].unlit_image = g_engineering_env->images[18];
   dbgmenu_tools_memory_sanity_check();
-  for (i = 0; i < 5; i++) {
+  for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->tabs[i].lit = 0;
   }
   mech_build_panel_items(&g_engineering_env->panels[0],0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
@@ -948,7 +949,7 @@ void mech_engineering_free(void)
 {
   unsigned i;
 
-  for (i = 0; i < 5; i++) {
+  for (i = 0; i < ENGINEERING_PANELS; i++) {
     if (g_engineering_env->panels[i].items != 0)
       mem_free(g_engineering_env->panels[i].items, "..\\engineer\\mech.cpp", 0x57f);
     g_engineering_env->panels[i].items = 0;
@@ -993,7 +994,7 @@ void mech_panels_hide(void)
 {
   int i;
 
-  for (i = 0; i < 5; i++) {
+  for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->panels[i].items[0].visible = 0;
     g_engineering_env->panels[i].items[2].visible = 1;
     g_engineering_env->panels[i].items[2].on_release = (code *)(anim_hail_target);
@@ -1007,7 +1008,7 @@ void mech_panels_show(void)
 {
   int i;
 
-  for (i = 0; i < 5; i++) {
+  for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->panels[i].items[0].visible = 1;
     g_engineering_env->panels[i].items[2].visible = 0;
     g_engineering_env->panels[i].items[2].on_release = 0;

@@ -23,6 +23,13 @@
 #include "tactics.h"
 #include "cues.h"
 #include "colors.h"
+#include "astro_codes.h"
+#define TORPEDO_SLOTS 100               /**< torpedoes that can be in flight */
+#define STAR_COUNT 1500
+#define MORPH_STEPS 6                   /**< the mother ship is open (fx.cpp) */
+/* A torpedo keeps its lock while the target is within about 30 degrees of its course.  The two limits do not mirror each other: the original's numbers. */
+#define LOCK_ARC 0x564
+#define LOCK_ARC_LEFT 0x3b4c
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define FORE_TORPEDO_COUNT 0x10c, 0x164, 0x122, 0x178   /**< the number under the fore launcher's gauge */
@@ -241,7 +248,7 @@ void weapons_draw_starfield(Star *stars)
   scale = g_view_width / 320.0f;
   if (roll != 0)
     sin_cos(&s, &c, roll);
-  for (i = 0; i < 0x5dc; i++, star++) {
+  for (i = 0; i < STAR_COUNT; i++, star++) {
     x = star->x + dx;
     y = star->y + dy;
     if (x >= g_star_field_half_x)
@@ -499,7 +506,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
   player_firing = 0;
   if (ship != 0 && ship->target != 0 && ship->systems != 0) {
     if (!(!(ship->flags & SHIP_HAS_TORPEDOES) ? 1 : 0)) {
-      if (ship->ship_class == SHIP_MOTHER && ship->morph_step != 6) {
+      if (ship->ship_class == SHIP_MOTHER && ship->morph_step != MORPH_STEPS) {
         ship->flags |= SHIP_MORPHING;
       }
       else if (ship->target->destroyed == 0 && ship->cloak_level != CLOAK_FULL) {
@@ -574,11 +581,11 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               target_lock = 0;
             }
             for (shot = 0; shot < shots; shot++) {
-              if (g_torpedo_count > 0x62) {
+              if (g_torpedo_count > TORPEDO_SLOTS - 2) {
                 break;
               }
               g_torpedo_count += 1;
-              for (slot = 0; slot < 100; slot++) {
+              for (slot = 0; slot < TORPEDO_SLOTS; slot++) {
                 if (g_torpedoes[slot].active == (char)0) {
                   break;
                 }
@@ -780,14 +787,14 @@ void weapons_torpedoes_update(void)
             }
             if (range < torpedo->flight_range || g_game_clock > (int)torpedo->impact_tick) {
               homing = 1;
-              if ((int)torpedo->pitch > 0x1000 && (int)torpedo->pitch < 0x3000) {
-                torpedo->yaw += 0x2000;
-                torpedo->roll += 0x2000;
-                if ((int)torpedo->pitch < 0x2000) {
-                  torpedo->pitch = 0x2000 - torpedo->pitch;
+              if ((int)torpedo->pitch > QUARTER_TURN && (int)torpedo->pitch < THREE_QUARTER_TURN) {
+                torpedo->yaw += HALF_TURN;
+                torpedo->roll += HALF_TURN;
+                if ((int)torpedo->pitch < HALF_TURN) {
+                  torpedo->pitch = HALF_TURN - torpedo->pitch;
                 }
                 else {
-                  torpedo->pitch = 0x4000 - (torpedo->pitch - 0x2000);
+                  torpedo->pitch = FULL_TURN - (torpedo->pitch - HALF_TURN);
                 }
                 torpedo->yaw &= ANGLE_MASK;
                 torpedo->pitch &= ANGLE_MASK;
@@ -816,7 +823,7 @@ void weapons_torpedoes_update(void)
                   }
                 }
                 if (range > torpedo->target_ship->radius * g_weapons_range_scale) {
-                  if (g_weapons_armed && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
+                  if (g_weapons_armed && ((turn_yaw > LOCK_ARC && turn_yaw < LOCK_ARC_LEFT) || (turn_pitch > LOCK_ARC && turn_pitch < LOCK_ARC_LEFT))) {
                     if (g_weapons_armed) {
                       found = weapons_torpedo_find_target(torpedo);
                       if (found != 0) {
@@ -839,7 +846,7 @@ void weapons_torpedoes_update(void)
         }
       }
     }
-  } while (++slot < 100);
+  } while (++slot < TORPEDO_SLOTS);
 }
 
 /** Turn step toward a 14-bit relative angle: the angle itself when it is within 0x170 (about 8 degrees) either
@@ -851,7 +858,7 @@ int weapons_turn_step(int angle)
   int negative;
   int step;
 
-  if (angle > 0x2000) {
+  if (angle > HALF_TURN) {
     negative = -1;
     angle = 0x4000 - angle;
   }
@@ -863,7 +870,7 @@ int weapons_turn_step(int angle)
       return -angle;
     return angle;
   }
-  if (angle > 0x1000)
+  if (angle > QUARTER_TURN)
     step = 0x422;
   else
     step = 0x2b2;
@@ -941,7 +948,7 @@ void weapons_torpedo_gauges_update(int init)
 }
 
 /** Find a ship for a homing torpedo: the first ship other than ours (+0x15 top byte 2) whose bearing from the
- *  torpedo (texture_angles_to_point, from its position +0x24) is within 0x564 (about 30 degrees) of the torpedo's heading
+ *  torpedo (texture_angles_to_point, from its position +0x24) is within LOCK_ARC (about 30 degrees) of the torpedo's heading
  *  (+0x3c) and pitch (+0x40). Plays sound cue 0x26 when the torpedo's launcher (+0x4c) is of kind 2.
  *  @return the ship, or 0.
  *  @note DOS VA 0x87185 [asm].
@@ -962,8 +969,8 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
       dpitch = bearing[1] - torpedo->pitch;
       dyaw &= ANGLE_MASK;
       dpitch &= ANGLE_MASK;
-      if (dyaw < 0x564 || dyaw > 0x3b4c) {
-        if (dpitch < 0x564 || dpitch > 0x3b4c) {
+      if (dyaw < LOCK_ARC || dyaw > LOCK_ARC_LEFT) {
+        if (dpitch < LOCK_ARC || dpitch > LOCK_ARC_LEFT) {
           if (torpedo->firing_ship->slot == 2)
             sound_cue_play(CUE_TORPEDO_REACQUIRED, 0);
           return ship;
@@ -1000,13 +1007,13 @@ void weapons_torpedoes_cancel_for(CombatShip *ship)
   TorpedoFlight *torpedo;
   int i;
 
-  for (i = 0; i < 100; i++) {
+  for (i = 0; i < TORPEDO_SLOTS; i++) {
     torpedo = &g_torpedoes[i];
     if (torpedo->firing_ship == ship)
       torpedo->active = 0;
   }
   g_torpedo_count = 0;
-  for (i = 0; i < 100; i++) {
+  for (i = 0; i < TORPEDO_SLOTS; i++) {
     torpedo = &g_torpedoes[i];
     if (torpedo->active != (char)0)
       g_torpedo_count++;
@@ -1148,8 +1155,8 @@ void weapons_fire_phasers(CombatShip *ship)
 
           missed = 1;
           launcher->timed = 1;
-          yaw = 0x564 - util_random_below(0xa80);
-          pitch = 0x2b2 - util_random_below(0x564);
+          yaw = LOCK_ARC - util_random_below(0xa80);
+          pitch = 0x2b2 - util_random_below(LOCK_ARC);
           yaw &= ANGLE_MASK;
           pitch &= ANGLE_MASK;
           vec_from_angles(launcher->miss_offset,target_radius * 0.75,yaw,pitch);

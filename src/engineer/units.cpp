@@ -15,6 +15,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "cues.h"
+#define UNIT_CHANNELS 3                 /**< as in audio.cpp */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
@@ -480,7 +481,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     if (resource == 0) {
       return 0;
     }
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < UNIT_CHANNELS; slot++) {
       if (g_unit_audio_slots[slot].sample == (DosSample *)resource) {
         sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
         if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
@@ -539,7 +540,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     g_last_unit_audio_slot = slot;
     return (char *)g_unit_audio_slots[slot].sample;
   case UNIT_AUDIO_STOP_ALL:
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < UNIT_CHANNELS; slot++) {
       if (g_unit_audio_slots[slot].sample != 0) {
         sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
         if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) {
@@ -570,7 +571,7 @@ void sound_cue_play(int cue, unsigned char flags)
   UnitCue *c;
 
   if (g_unit_audio_enabled)
-    if (cue >= 0 && cue <= 0x83) {
+    if (cue >= 0 && cue <= CUE_LAST) {
       c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
       if (c->next_time <= g_game_clock)
         if (!audio_speaker_is_busy(c->id)) {

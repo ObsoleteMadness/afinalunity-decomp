@@ -19,6 +19,7 @@
 #include "draft_compat.h"
 #include "panel.h"
 #include "space_env.h"
+#include "astro_codes.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -173,14 +174,14 @@ void menu_draw_target_arrow(void)
       diff[2] = rotated[2];
       diff[1] = 0.0f;
       yaw = angle_atan2(rotated[0], rotated[2]);
-      if (yaw > 0x2000) {
+      if (yaw > HALF_TURN) {
         yaw -= 0x4000;
       }
       if (yaw < 0) {
         yaw_neg = 1;
       }
       pitch = angle_atan2(-rotated[1], vec_length(diff));
-      if (pitch > 0x2000) {
+      if (pitch > HALF_TURN) {
         pitch -= 0x4000;
       }
       pitch = -pitch;

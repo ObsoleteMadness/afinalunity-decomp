@@ -252,10 +252,10 @@ void mono_print(char *format,...)
   }
   va_end(args);
   if (g_mono_stdio_buf != 0) {
-    cell = (unsigned char *)(g_mono_stdio_buf + (g_mono_row * 0xa0 + g_mono_column * 2));
+    cell = (unsigned char *)(g_mono_stdio_buf + (g_mono_row * MONO_ROW_BYTES + g_mono_column * 2));
   }
   else {
-    cell = (unsigned char *)(g_mono_row * 0xa0 + g_mono_column * 2 + 0xb0000);
+    cell = (unsigned char *)(g_mono_row * MONO_ROW_BYTES + g_mono_column * 2 + MONO_PAGE);
   }
   while (g_mono_text[i] != (char)0) {
     if (g_mono_text[i] == '\n') {
@@ -267,7 +267,7 @@ void mono_print(char *format,...)
       *cell++ = g_mono_saved_attr;
     }
     ++g_mono_column;
-    if (g_mono_column > 0x4f) {
+    if (g_mono_column > MONO_LAST_COLUMN) {
       cell = mono_newline();
     }
   }
@@ -286,15 +286,15 @@ unsigned char *mono_newline(void)
 {
   g_mono_column = 0;
   ++g_mono_row;
-  if (g_mono_row > 0x18) {
+  if (g_mono_row > MONO_LAST_ROW) {
     mono_scroll();
     g_mono_row = 0x18;
   }
   if (g_mono_stdio_buf != 0) {
-    return (unsigned char *)(g_mono_stdio_buf + (g_mono_row * 0xa0 + g_mono_column * 2));
+    return (unsigned char *)(g_mono_stdio_buf + (g_mono_row * MONO_ROW_BYTES + g_mono_column * 2));
   }
   else {
-    return (unsigned char *)(g_mono_row * 0xa0 + g_mono_column * 2 + 0xb0000);
+    return (unsigned char *)(g_mono_row * MONO_ROW_BYTES + g_mono_column * 2 + MONO_PAGE);
   }
 }
 

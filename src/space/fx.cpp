@@ -25,6 +25,12 @@
 #include "space_env.h"
 #include "results.h"
 #include "cues.h"
+#define WRECK_PIECES 6                  /**< what a ship breaks into */
+/* The mother ship opens in six steps.  Its model has a set of nine parts for each step, of which one set is drawn. */
+#define MORPH_STEPS 6
+#define MORPH_PARTS 9
+#define MORPH_FIRST_PART 0xc
+#define MORPH_LAST_PART 0x4a
 struct Model;
 struct Object3D;
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
@@ -212,7 +218,7 @@ void fx_free_ship_explosions(void)
   for (node = g_ship_explosions; node != 0x0;
       node = node->next) {
     explosion = (ShipExplosion *)node->data;
-    for (part = 0; part < 6; part++) {
+    for (part = 0; part < WRECK_PIECES; part++) {
       geoload_free_billboard(explosion->billboards[part],0);
       explosion->billboards[part] = 0;
       explosion->parts[part].lods->model->materials = 0;
@@ -835,7 +841,7 @@ void fx_ship_destroyed(CombatShip *ship)
     fx_explosion_start(ship);
     sound_cue_play(CUE_SOUND_EXPLOSION_4,1);
     mesh_owner = ship->model->lods->draw_flags;
-    for (piece = 0; piece < 6; piece++) {
+    for (piece = 0; piece < WRECK_PIECES; piece++) {
       fragment_suffix[3] = fragment_digit + piece;
       strcpy(debris_file,debris_prefix);
       strcat(debris_file,fragment_suffix);
@@ -957,7 +963,7 @@ void fx_update_ship_explosions(void)
 update_effect:
       effect = (ShipExplosion *)node->data;
       /* Move and rotate each fragment, then update its timed billboard. */
-      for (piece = 0; piece < 6; piece++) {
+      for (piece = 0; piece < WRECK_PIECES; piece++) {
         effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * g_frame_seconds);
         effect->rotations[piece][1] += (int)(effect->spin[piece][1] * g_frame_seconds);
         effect->rotations[piece][2] += (int)((float)effect->spin[piece][2] * g_frame_seconds);
@@ -1012,10 +1018,10 @@ update_effect:
 
       ship_role = effect->ship->ship_class;
       preserve_model = geoload_type_has_several(ship_role) & 0xff;
-      if (((ship_role == 5) || (ship_role == 4)) || (ship_role == 8)) {
-        ship_role = 5;
+      if (((ship_role == SHIP_FERENGI) || (ship_role == SHIP_PROBE)) || (ship_role == SHIP_SHUTTLE)) {
+        ship_role = SHIP_FERENGI;
       }
-      for (piece = 0; piece < 6; piece++) {
+      for (piece = 0; piece < WRECK_PIECES; piece++) {
         geoload_free_billboard(effect->billboards[piece],preserve_model);
         effect->billboards[piece] = 0;
         if (preserve_model == 0) {
@@ -1240,23 +1246,23 @@ void fx_morph_step(CombatShip *ship, char reverse)
   int base;
 
   if (ship->cloak_level == 0) {
-    if (ship->morph_step < 0 || ship->morph_step > 6) {
+    if (ship->morph_step < 0 || ship->morph_step > MORPH_STEPS) {
       ship->morph_step = 0;
     }
     if (ship->morph_tick <= g_game_clock) {
       camera_cut_to(ship, CAMERA_OVER_SHOULDER);
       ship->morph_tick = (g_game_clock + SECOND_PART(2)) >> 1;
       if (reverse == 0) {
-        if (ship->morph_step == 6) {
+        if (ship->morph_step == MORPH_STEPS) {
           ship->flags &= ~SHIP_MORPHING;
           return;
         }
-        base = ship->morph_step++ * 9 + 0xc;
-        for (idx = 0; idx < 9; idx++) {
+        base = ship->morph_step++ * MORPH_PARTS + MORPH_FIRST_PART;
+        for (idx = 0; idx < MORPH_PARTS; idx++) {
           model_flag_set(ship->model->lods->model, idx + base);
         }
-        base = ship->morph_step * 9 + 0xc;
-        for (idx = 0; idx < 9; idx++) {
+        base = ship->morph_step * MORPH_PARTS + MORPH_FIRST_PART;
+        for (idx = 0; idx < MORPH_PARTS; idx++) {
           model_flag_clear(ship->model->lods->model, idx + base);
         }
       } else {
@@ -1264,12 +1270,12 @@ void fx_morph_step(CombatShip *ship, char reverse)
           ship->flags &= ~SHIP_MORPHING;
           return;
         }
-        base = ship->morph_step-- * 9 + 0xc;
-        for (idx = 0; idx < 9; idx++) {
+        base = ship->morph_step-- * MORPH_PARTS + MORPH_FIRST_PART;
+        for (idx = 0; idx < MORPH_PARTS; idx++) {
           model_flag_set(ship->model->lods->model, idx + base);
         }
-        base = ship->morph_step * 9 + 0xc;
-        for (idx = 0; idx < 9; idx++) {
+        base = ship->morph_step * MORPH_PARTS + MORPH_FIRST_PART;
+        for (idx = 0; idx < MORPH_PARTS; idx++) {
           model_flag_clear(ship->model->lods->model, idx + base);
         }
       }
@@ -1284,10 +1290,10 @@ void fx_morph_reset(CombatShip *ship)
 {
   int idx;
 
-  for (idx = 0xc; idx <= 0x4a; idx++) {
+  for (idx = MORPH_FIRST_PART; idx <= MORPH_LAST_PART; idx++) {
     model_flag_set(ship->model->lods->model, idx);
   }
-  for (idx = 0; idx < 9; idx++) {
-    model_flag_clear(ship->model->lods->model, idx + 0xc);
+  for (idx = 0; idx < MORPH_PARTS; idx++) {
+    model_flag_clear(ship->model->lods->model, idx + MORPH_FIRST_PART);
   }
 }

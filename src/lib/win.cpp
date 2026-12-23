@@ -397,7 +397,7 @@ void mono_redraw_all(void)
 }
 
 /** A cell of the monochrome text page at 0xb0000: `offset` is its number times two. */
-#define MONO_CHARACTER(offset) (*(byte *)((offset) + 0xb0000))
+#define MONO_CHARACTER(offset) (*(byte *)((offset) + MONO_PAGE))
 #define MONO_ATTRIBUTE(offset) (*(byte *)((offset) + 0xb0001))
 
 /** @brief Fills the debug screen with its background pattern and draws the menu bar's row.
@@ -407,15 +407,15 @@ void mono_draw_background(void)
 {
   int offset;
   
-  for (offset = 0; offset < 4000; offset = offset + 2) {
+  for (offset = 0; offset < MONO_PAGE_BYTES; offset = offset + 2) {
     MONO_ATTRIBUTE(offset) = 7;
     MONO_CHARACTER(offset) = 0xb1;
   }
-  for (offset = 0; offset < 0xa0; offset = offset + 2) {
+  for (offset = 0; offset < MONO_ROW_BYTES; offset = offset + 2) {
     MONO_ATTRIBUTE(offset) = 7;
     MONO_CHARACTER(offset) = 0xdb;
   }
-  g_mono_attr = 0x70;
+  g_mono_attr = MONO_INVERSE;
   mono_draw_text(0x47,0,"[RETURN]");
   return;
 }
@@ -641,13 +641,13 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
   if (window == 0) {
     return 0;
   }
-  if (left > 0x4f) {
+  if (left > MONO_LAST_COLUMN) {
     left = 0x4f;
   }
   if (left < 0) {
     left = 0;
   }
-  if (top > 0x18) {
+  if (top > MONO_LAST_ROW) {
     top = 0x18;
   }
   if (top < 0) {
@@ -818,7 +818,7 @@ void MonoWindow::draw_framed(int active)
     memcpy(&icon[1],this->title,MONO_ICON_CHARS);
     icon[MONO_ICON_CHARS + 1] = 0;
     strcat(icon,"]");
-    g_mono_attr = 0x70;
+    g_mono_attr = MONO_INVERSE;
     mono_draw_text(g_mono_icon_x,g_mono_icon_y,icon);
     this->icon_x = g_mono_icon_x;
     this->icon_y = g_mono_icon_y;
@@ -832,7 +832,7 @@ void MonoWindow::draw_framed(int active)
   }
   this->visible_rect(&rect);
   if (active != 0) {
-    g_mono_attr = 0x70;
+    g_mono_attr = MONO_INVERSE;
   }
   else {
     g_mono_attr = 7;
@@ -920,13 +920,13 @@ void MonoWindow::visible_rect(MonoRect *rect)
   else {
     rect->top = this->top;
   }
-  if (this->width + this->left > 0x50) {
+  if (this->width + this->left > MONO_COLUMNS) {
     rect->width = 0x50 - this->left;
   }
   else {
     rect->width = this->width;
   }
-  if (this->height + this->top > 0x19) {
+  if (this->height + this->top > MONO_ROWS) {
     rect->height = 0x19 - this->top;
   }
   else {
@@ -965,7 +965,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
   }
   count = entries->type;
   for (i = 1; i < count; i++) {
-    if (entries[i].type == 0xa) {
+    if (entries[i].type == MONO_FLAGS) {
       field = mono_field_alloc(x,y++,0x41,entries[i].label);
     }
     else {
@@ -975,10 +975,10 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     if (entries[i].type == 0 && entries[i].count > 1) {
       field->bind_value(8,(char *)(offset + (int)data));
     }
-    else if (entries[i].type == 8) {
+    else if (entries[i].type == MONO_STRING) {
       field->bind_value(entries[i].type,*(char **)(offset + (int)data));
     }
-    else if (entries[i].type == 0xa && entries[i].flags != 0) {
+    else if (entries[i].type == MONO_FLAGS && entries[i].flags != 0) {
       field->bind_value(entries[i].type,(char *)(offset + (int)data));
       field->flags = entries[i].flags;
     }
@@ -1129,11 +1129,11 @@ void MonoWindow::resize()
   mono_poll_ui();
   while (g_mono_mouse->buttons != 0) {
     column = g_mono_mouse->x / 8;
-    if (column > 0x50) {
+    if (column > MONO_COLUMNS) {
       column = 0x50;
     }
     row = g_mono_mouse->y / 0x13;
-    if (row > 0x18) {
+    if (row > MONO_LAST_ROW) {
       row = 0x18;
     }
     this->width = column - this->left;
@@ -1179,10 +1179,10 @@ void MonoWindow::drag()
     if (this->top < 1) {
       this->top = 1;
     }
-    if (this->left + this->width > 0x4f) {
+    if (this->left + this->width > MONO_LAST_COLUMN) {
       this->left = 0x4f - this->width;
     }
-    if (this->top + this->height > 0x18) {
+    if (this->top + this->height > MONO_LAST_ROW) {
       this->top = 0x18 - this->height;
     }
     if (this->left != old_left || this->top != old_top) {
@@ -1309,7 +1309,7 @@ void MonoWindow::draw_dialog(int active)
 
   this->visible_rect(&rect);
   if (active != 0) {
-    g_mono_attr = 0x70;
+    g_mono_attr = MONO_INVERSE;
   }
   else {
     g_mono_attr = 7;
@@ -1524,7 +1524,7 @@ void MonoWindow::draw_fields(int active)
  *  @note [asm] DOS VA 0x2eaac, 79 bytes. */
 void MonoWindow::highlight_field(MonoField *field)
 {
-  g_mono_attr = 0x70;
+  g_mono_attr = MONO_INVERSE;
   this->draw_fields(1);
   g_mono_attr = 7;
   this->draw_field(field,1);
@@ -1560,9 +1560,9 @@ void MonoWindow::draw_text_window(int active)
   this->visible_rect(&rect);
   for (row = 1; row < rect.height; row++) {
     for (column = 1; column < rect.width; column++) {
-      cell = (char * )((rect.left * 2 + 0xb0000) + rect.top * 0xa0 + column * 2 + row * 0xa0);
-      source = g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * 0xa0 + column * 2 + row * 0xa0;
-      if ((int)cell < 0xb0000 || 0xb0fa0 < (int)cell) {
+      cell = (char * )((rect.left * 2 + MONO_PAGE) + rect.top * MONO_ROW_BYTES + column * 2 + row * MONO_ROW_BYTES);
+      source = g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * MONO_ROW_BYTES + column * 2 + row * MONO_ROW_BYTES;
+      if ((int)cell < MONO_PAGE || MONO_PAGE_END < (int)cell) {
         mono_print("Illegal memory write averted.\n");
       }
       else {
@@ -1723,7 +1723,7 @@ void mono_menubar_draw(void)
   if (g_mono_menus == 0 || g_mono_screen == 0) {
     return;
   }
-  g_mono_attr = 0x70;
+  g_mono_attr = MONO_INVERSE;
   for (node = g_mono_menus; node != 0; node = node->next) {
     menu = (MonoMenu *)node->data;
     mono_draw_text(x,0,menu->label);
@@ -1833,7 +1833,7 @@ void mono_menu_draw(MonoMenu *menu,int x,int *width,int *height)
   widest += 2;
   *width = widest;
   *height = lines;
-  g_mono_attr = 0x70;
+  g_mono_attr = MONO_INVERSE;
   mono_draw_line(x,1,g_single_frame.horizontal,widest);
   mono_draw_char(x,1,g_single_frame.top_left);
   mono_draw_char(x + widest,1,g_single_frame.top_right);
@@ -1868,9 +1868,9 @@ void mono_draw_text(int x,int y,char *text)
   char *cell;
 
   i = 0;
-  cell = (char *)(y * 0xa0 + 0xb0000 + x * 2);
-  while (*text != (char)0 && i < 0x50) {
-    if ((int)cell > 0xb0fa0) {
+  cell = (char *)(y * MONO_ROW_BYTES + MONO_PAGE + x * 2);
+  while (*text != (char)0 && i < MONO_COLUMNS) {
+    if ((int)cell > MONO_PAGE_END) {
       mono_print("Illegal memory write averted.\n");
     }
     else {
@@ -1888,8 +1888,8 @@ void mono_draw_char(int x,int y,int character)
 {
   char *cell;
 
-  cell = (char * )(x * 2 + y * 0xa0 + 0xb0000);
-  if ((int)cell < 0xb0000 || (int)cell > 0xb0fa0) {
+  cell = (char * )(x * 2 + y * MONO_ROW_BYTES + MONO_PAGE);
+  if ((int)cell < MONO_PAGE || (int)cell > MONO_PAGE_END) {
     mono_print("Illegal memory write averted.\n");
   }
   else {
@@ -1906,8 +1906,8 @@ void mono_draw_line(int x,int y,signed char character,int count)
   int i;
 
   for (i = 0; i < count; i++) {
-    cell = (char * )((i + x) * 2 + y * 0xa0 + 0xb0000);
-    if ((int)cell < 0xb0000 || (int)cell > 0xb0fa0) {
+    cell = (char * )((i + x) * 2 + y * MONO_ROW_BYTES + MONO_PAGE);
+    if ((int)cell < MONO_PAGE || (int)cell > MONO_PAGE_END) {
       mono_print("Illegal memory write averted.\n");
     }
     else {
@@ -1954,11 +1954,11 @@ void MonoWindow::drag_scroll_bar(int bar)
     old_x = this->percent_x;
     old_y = this->percent_y;
     column = g_mono_mouse->x / 8;
-    if (column > 0x50) {
+    if (column > MONO_COLUMNS) {
       column = 0x50;
     }
     row = g_mono_mouse->y / 0x13;
-    if (row > 0x18) {
+    if (row > MONO_LAST_ROW) {
       row = 0x18;
     }
     if (bar == 1) {
@@ -2022,7 +2022,7 @@ int MonoWindow::update_scroll()
       widest = MAX(widest, width);
       lines++;
     }
-    if (widest > 0x50) {
+    if (widest > MONO_COLUMNS) {
       widest = 0x50;
     }
   }
@@ -2076,7 +2076,7 @@ void MonoWindow::draw_scroll_bars()
   this->visible_rect(&rect);
   bars = this->update_scroll();
   attribute = g_mono_attr;
-  g_mono_attr = 0x70;
+  g_mono_attr = MONO_INVERSE;
   if ((bars & 2) != 0) {
     for (i = 1; i < rect.height; i++) {
       mono_draw_char(rect.left + rect.width,rect.top + i,g_single_frame.track);
@@ -2103,30 +2103,30 @@ void mono_poll_ui(void)
   mouse_poll(g_mono_mouse);
   g_mono_mouse_column = g_mono_mouse->x / 8;
   g_mono_mouse_row = g_mono_mouse->y / 19.9;
-  g_mono_mouse_cell = (signed char *)(g_mono_mouse_column * 2 + 0xb0000 + g_mono_mouse_row * 0xa0 + 1);
+  g_mono_mouse_cell = (signed char *)(g_mono_mouse_column * 2 + MONO_PAGE + g_mono_mouse_row * MONO_ROW_BYTES + 1);
   if (g_mono_mouse_cell != g_mono_last_cell) {
     if (g_mono_last_cell != 0) {
-      if (*g_mono_last_cell == 0x79 || *g_mono_last_cell == 0x78) {
+      if (*g_mono_last_cell == MONO_POINTER_CELL_B || *g_mono_last_cell == MONO_POINTER_CELL) {
         *g_mono_last_cell = g_mono_cell_attr;
       }
     }
     g_mono_cell_attr = *g_mono_mouse_cell;
-    if (*g_mono_mouse_cell == 0x78 || *g_mono_mouse_cell == 0x70) {
-      *g_mono_mouse_cell = 0x79;
+    if (*g_mono_mouse_cell == MONO_POINTER_CELL || *g_mono_mouse_cell == MONO_INVERSE) {
+      *g_mono_mouse_cell = MONO_POINTER_CELL_B;
     }
     else {
-      *g_mono_mouse_cell = 0x78;
+      *g_mono_mouse_cell = MONO_POINTER_CELL;
     }
     g_mono_shown_attr = *g_mono_mouse_cell;
     g_mono_last_cell = g_mono_mouse_cell;
   }
   else if (*g_mono_last_cell != g_mono_shown_attr) {
     g_mono_cell_attr = *g_mono_last_cell;
-    if (g_mono_shown_attr == 0x78) {
-      *g_mono_last_cell = 0x79;
+    if (g_mono_shown_attr == MONO_POINTER_CELL) {
+      *g_mono_last_cell = MONO_POINTER_CELL_B;
     }
     else {
-      *g_mono_last_cell = 0x78;
+      *g_mono_last_cell = MONO_POINTER_CELL;
     }
     g_mono_shown_attr = *g_mono_last_cell;
   }
@@ -2217,7 +2217,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
   g_mono_attr = 0x87;
   do {
     mono_poll_ui();
-    cell = (signed char *)((x + count) * 2 + 0xb0000 + y * 0xa0);
+    cell = (signed char *)((x + count) * 2 + MONO_PAGE + y * MONO_ROW_BYTES);
     old_character = *cell;
     *cell = 0xfe;
     cell[1] = g_mono_attr;
@@ -2225,7 +2225,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
     control = key = 0;
     key = key_read();
     if (key != 0) {
-      if (key < 0x20 || key > 0x7e) {
+      if (key < ' ' || key > '~') {
         control = key;
         key = 0;
       }
@@ -2365,9 +2365,9 @@ void dbgmenu_file_save_to_file(void)
         }
       }
       else if (window->kind == MONO_TEXT) {
-        for (row = 0; row < 0x19; row++) {
-          for (column = 0; column < 0x50; column++) {
-            cell = (signed char *)(g_mono_stdio_buf + (column * 2 + row * 0xa0));
+        for (row = 0; row < MONO_ROWS; row++) {
+          for (column = 0; column < MONO_COLUMNS; column++) {
+            cell = (signed char *)(g_mono_stdio_buf + (column * 2 + row * MONO_ROW_BYTES));
             crt_fprintf(file,"%c",*cell);
           }
           crt_fprintf(file,"\n");
@@ -2516,13 +2516,13 @@ char mono_debug_enabled(void)
   if (g_mono_enabled == 0) {
     return 0;
   }
-  crt_outp(0x3b4,0xf);
-  old = crt_inp(0x3b5);
-  crt_outp(0x3b5,0x2a);
-  if (crt_inp(0x3b5) == 0x2a) {
+  crt_outp(MONO_CRTC_INDEX,0xf);
+  old = crt_inp(MONO_CRTC_DATA);
+  crt_outp(MONO_CRTC_DATA,0x2a);
+  if (crt_inp(MONO_CRTC_DATA) == 0x2a) {
     return 1;
   }
-  crt_outp(0x3b5,old);
+  crt_outp(MONO_CRTC_DATA,old);
   return 0;
 }
 
@@ -2578,7 +2578,7 @@ void mono_show_frame_rate(int ticks)
     ticks = SECONDS(1) / ticks;
   }
   crt_sprintf(g_mono_counter_text,"%4d",ticks);
-  g_mono_counter_cell = (char *)0xb0000;
+  g_mono_counter_cell = (char *)MONO_PAGE;
   *g_mono_counter_cell = g_mono_counter_text[0];
   g_mono_counter_cell = (char *)0xb0002;
   *g_mono_counter_cell = g_mono_counter_text[1];
@@ -2601,7 +2601,7 @@ void mono_show_status(char *text)
   i = 0;
   if (g_mono_enabled != 0) {
     while (i < 0x28 && *text != (char)0) {
-      g_mono_status_cell = (char *)(i * 2 + 0xb0000);
+      g_mono_status_cell = (char *)(i * 2 + MONO_PAGE);
       *g_mono_status_cell++ = *text;
       *g_mono_status_cell = 7;
       text++;

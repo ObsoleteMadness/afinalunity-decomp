@@ -35,6 +35,10 @@
 #include "mouse_state.h"
 #include "space_env.h"
 #include "cues.h"
+#define OPTIONS_MARK 0x41322314         /**< first and last in options.dat */
+#define COMMAND_COUNT 16                /**< the commands that can be given a key */
+#define KEY_COUNT 0x4a                  /**< the keys that can be chosen */
+#define PREVIEW_STARS 80
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define KEY_LIST 0x55, 0x74, 0xff, 0x168   /**< the list of the keys, with its message line */
@@ -261,7 +265,7 @@ void help_reset_bindings(void)
 {
   int i;
   
-  for (i = 0; i < 0x10; i++) {
+  for (i = 0; i < COMMAND_COUNT; i++) {
     g_help_bindings[i] = g_help_bindings_default[i];
   }
   return;
@@ -271,7 +275,7 @@ void help_reset_bindings(void)
  *  @note [asm] DOS VA 0x97f95, 87 bytes. */
 int key_to_binding_slot(int key)
 {
-  for (g_binding_slot_pending = 0; g_binding_slot_pending < 0x10; ++g_binding_slot_pending) {
+  for (g_binding_slot_pending = 0; g_binding_slot_pending < COMMAND_COUNT; ++g_binding_slot_pending) {
     if (g_help_bindings[g_binding_slot_pending] == key) {
       return g_binding_slot_pending;
     }
@@ -285,7 +289,7 @@ char *help_key_label(int key)
 {
   uint idx;
 
-  for (idx = 0; idx < 0x4a; idx++) {
+  for (idx = 0; idx < KEY_COUNT; idx++) {
     if (g_help_bindings_default[idx] == key) {
       return g_help_key_names[idx];
     }
@@ -336,7 +340,7 @@ void help_draw_bindings(void)
   int idx;
   int key;
 
-  for (idx = 0; idx < 0x10; idx++) {
+  for (idx = 0; idx < COMMAND_COUNT; idx++) {
     key = g_help_bindings[idx];
     label = help_key_label(key);
     if (label != 0) {
@@ -441,7 +445,7 @@ void help_run_flight_preview(void)
   camera_position[2] = model->pos[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
-  for (index = 0; (int)index < 0x50; index++) {
+  for (index = 0; (int)index < PREVIEW_STARS; index++) {
     stars[index] = (util_random_below(g_view_width) + 399) * 0x10000 | util_random_below(g_view_height) + 0x80;
   }
   g_help_view_scale = g_space_view_scale;
@@ -482,7 +486,7 @@ void help_run_flight_preview(void)
     cpputils_fill_rect(PREVIEW,0);
     screen_mark_dirty(PREVIEW);
     if (g_help_gouraud_on != 0) {
-      for (index = 0; (int)index < 0x50; index++) {
+      for (index = 0; (int)index < PREVIEW_STARS; index++) {
         column_x = (int)stars[index] >> 0x10;
         row_y = stars[index] & 0xffff;
         screen_put_pixel(column_x,row_y,COLOR_GREY_7);
@@ -559,7 +563,7 @@ void help_run_flight_preview(void)
         selected_binding /= 0xe;
         help_play_sound(1);
         help_draw_bindings();
-        if (selected_binding < 0 || 0x10 < selected_binding) {
+        if (selected_binding < 0 || COMMAND_COUNT < selected_binding) {
           next_flash_tick = 0;
         }
         else {
@@ -591,7 +595,7 @@ void help_run_flight_preview(void)
       int binding_conflict;
 
       binding_conflict = 1;
-      for (index = 0; index < 0x4a; index++) {
+      for (index = 0; index < KEY_COUNT; index++) {
         if (command == (byte *)KEY_F1) {
           help_play_sound(0);
           screen_set_text_colors(COLOR_RED_7,0);
@@ -673,7 +677,7 @@ void help_run_flight_preview(void)
         case KEY_DOWN:
           next_key_tick = g_game_clock + 0x14;
           selected_binding++;
-          if (selected_binding >= 0x10) {
+          if (selected_binding >= COMMAND_COUNT) {
             selected_binding = 0;
           }
           redraw_selection = 1;
@@ -819,7 +823,7 @@ bool help_bottom_buttons(MouseState *mouse)
     for (i = 0; i < g_combat_state->ship_count; i++) {
       g_combat_state->ships[i]->model->lods->draw_flags = 0;
     }
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < COMMAND_COUNT; i++) {
       g_help_bindings[i] = g_help_bindings_default[i];
     }
     g_space_view_scale = 0;
@@ -866,7 +870,7 @@ bool help_find_duplicates(void)
 
   dup = -1;
   for (i = 0; i < 0xf; i++) {
-    for (j = i + 1; j < 0x10; j++) {
+    for (j = i + 1; j < COMMAND_COUNT; j++) {
       if (g_help_bindings[j] == g_help_bindings[i]) {
         dup = j;
         break;
@@ -1046,7 +1050,7 @@ void help_save_options(void)
   FILE *file;
   int marker;
   
-  marker = 0x41322314;
+  marker = OPTIONS_MARK;
   crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"wb");
   if (file != 0) {
@@ -1055,7 +1059,7 @@ void help_save_options(void)
     crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
     crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
     crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-    crt_fwrite(g_help_bindings,sizeof(g_help_bindings[0]),0x10,file);
+    crt_fwrite(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
     crt_fwrite(&marker,sizeof(marker),1,file);
     crt_fclose(file);
   }
@@ -1081,7 +1085,7 @@ void help_load_options(void)
   file = crt_fopen(file_name,"rb");
   if (file != 0) {
     crt_fread(&marker,sizeof(marker),1,file);
-    if (marker != 0x41322314) {
+    if (marker != OPTIONS_MARK) {
       failed = 1;
     }
     else {
@@ -1089,9 +1093,9 @@ void help_load_options(void)
       crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
       crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
       crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-      crt_fread(g_help_bindings,sizeof(g_help_bindings[0]),0x10,file);
+      crt_fread(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
       crt_fread(&marker,sizeof(marker),1,file);
-      if (marker != 0x41322314) {
+      if (marker != OPTIONS_MARK) {
         failed = 1;
       }
     }

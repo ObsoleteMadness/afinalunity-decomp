@@ -44,6 +44,12 @@ extern "C" {
 #include "space_env.h"
 #include "mouse_state.h"
 #include "cues.h"
+/* The tactical grid on the screen; outside it a ship has no marker. */
+#define GRID_LEFT 0xc
+#define GRID_TOP 0x1e
+#define GRID_RIGHT 0x133
+#define GRID_BOTTOM 0x120
+#define TORPEDO_SLOTS 100               /**< as in weapons.cpp */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define CHEAT_LINE 0xa, 0x113, 0x109, 0x122   /**< the line of the flight cheat menu */
@@ -811,8 +817,8 @@ void texture_grid_place_ships(CombatShip **ships, unsigned int count)
       ships[i]->marker_ground_x = right;
       ships[i]->marker_y = top;
       ships[i]->marker_ground_y = bottom;
-      if (left < 0xc || left > 0x133 || top < 0x1e || 0x120 - g_grid_view.icon_size * 2 < top ||
-          bottom < 0x1e || bottom > 0x120 || bottom - g_grid_view.icon_size * 2 < top)
+      if (left < GRID_LEFT || left > GRID_RIGHT || top < GRID_TOP || GRID_BOTTOM - g_grid_view.icon_size * 2 < top ||
+          bottom < GRID_TOP || bottom > GRID_BOTTOM || bottom - g_grid_view.icon_size * 2 < top)
         ships[i]->marker_visible = 0;
       else
         ships[i]->marker_visible = 1;
@@ -1146,7 +1152,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
       projected_x = x / x_divisor;
       screen_x = projected_x + horizontal_skew + 0x8d;
       screen_y = 0xf2 - (projected_y + vertical_depth);
-      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - g_tex_ship_list * 2 >= screen_y) {
+      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && GRID_BOTTOM - g_tex_ship_list * 2 >= screen_y) {
         pixel = (char *)(screen_y * g_screen_width + (int)g_frame_buffer + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
@@ -1189,7 +1195,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   projected_x = x / x_divisor;
   screen_x = projected_x + horizontal_skew + 0x8d;
   screen_y = 0xf2 - (projected_y + vertical_depth);
-  if (heading_x < 0xc || heading_x > 0x133 || heading_y < 0x1e || 0x120 - g_tex_ship_list * 2 < heading_y) {
+  if (heading_x < GRID_LEFT || heading_x > GRID_RIGHT || heading_y < GRID_TOP || GRID_BOTTOM - g_tex_ship_list * 2 < heading_y) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
     }
@@ -1258,7 +1264,7 @@ void texture_grid_plot_torpedoes(void)
       x_px = dx / scale_x;
       x = x_px + height_px + 0x8d;
       y = 0xf2 - (height2_px + depth_px);
-      if (x < 0xc || x > 0x133 || y < 0x1e || 0x120 - g_grid_view.icon_size * 2 < y) {
+      if (x < GRID_LEFT || x > GRID_RIGHT || y < GRID_TOP || GRID_BOTTOM - g_grid_view.icon_size * 2 < y) {
         g_grid_dots[i] = 0;
         continue;
       }
@@ -1267,7 +1273,7 @@ void texture_grid_plot_torpedoes(void)
       continue;
     }
     g_grid_dots[i] = 0;
-  } while (++i < 100);
+  } while (++i < TORPEDO_SLOTS);
 }
 
 /** Steering commands generated during collision avoidance. */

@@ -19,6 +19,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#define MESSAGE_LINES 15                /**< in the ring of messages */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define MESSAGE_ROWS 0x82, 0x1b8, 0x17f, 0x1da   /**< the messages of the ship */
@@ -377,12 +378,12 @@ void scanner_add_message(int ship,char *text)
     log = &g_scanner_msg_queue[ship];
     crt_strncpy(log->text[log->next],text,0x32);
     ++log->next;
-    if (log->next >= 15) {
+    if (log->next >= MESSAGE_LINES) {
       log->next -= 15;
     }
     if (log->next == log->first) {
       ++log->first;
-      if (log->first >= 15) {
+      if (log->first >= MESSAGE_LINES) {
         log->first -= 15;
       }
     }
@@ -442,14 +443,14 @@ void scanner_draw_messages(int ship_index)
     }
     if (g_game_clock > queue->scroll_tick) {
       queue->first = queue->first + 1;
-      if (((queue->first == 0xf) && (queue->next == 0)) || (queue->first == queue->next)) {
+      if (((queue->first == MESSAGE_LINES) && (queue->next == 0)) || (queue->first == queue->next)) {
         queue->first = queue->first - 1;
         if (queue->first < 0) {
           queue->first = queue->first + 0xf;
         }
       }
       queue->scroll_tick = g_game_clock + SECOND_PART(4);
-      if (queue->first >= 0xf) {
+      if (queue->first >= MESSAGE_LINES) {
         queue->first = queue->first - 0xf;
       }
     }

@@ -30,6 +30,13 @@
 #include "space_env.h"
 #include "engineering_env.h"
 #include "results.h"
+/* Marks between the parts of the combat section of a saved game. */
+#define SAVE_MARK_SPACE 0x08080808
+#define SAVE_MARK_SPACE_END 0x80808080
+#define SAVE_MARK_UNITS 0x0a0a0a0a      /**< the Enterprise's engineering units follow */
+#define SAVE_MARK_UNITS_END 0xa0a0a0a0
+#define SAVE_MARK_MORE 0x0b0b0b0b
+#define SAVE_MARK_MORE_END 0xb0b0b0b0
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
@@ -813,12 +820,12 @@ void space_save_block(FILE *file)
   int value;
   int marker;
   
-  marker = 0x8080808;
+  marker = SAVE_MARK_SPACE;
   crt_fwrite(&marker,sizeof(marker),1,file);
   crt_fwrite(&g_ai_active,sizeof(g_ai_active),1,file);
   crt_fwrite(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
   if (g_player_systems != 0) {
-    marker = 0xa0a0a0a;
+    marker = SAVE_MARK_UNITS;
     crt_fwrite(&marker,sizeof(marker),1,file);
     crt_fwrite(g_player_systems,30 /* most of the name */,1,file);
     crt_fwrite(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);
@@ -872,10 +879,10 @@ void space_save_block(FILE *file)
       crt_fwrite(&value,sizeof(value),1,file);
     }
     g_player_systems->unlink_gauges();
-    marker = 0xa0a0a0a0;
+    marker = SAVE_MARK_UNITS_END;
     crt_fwrite(&marker,sizeof(marker),1,file);
   }
-  marker = 0xb0b0b0b;
+  marker = SAVE_MARK_MORE;
   crt_fwrite(&marker,sizeof(marker),1,file);
   crt_fwrite(&g_weapons_armed,1,1,file);
   crt_fwrite(&g_torpedo_spread,sizeof(g_torpedo_spread),1,file);
@@ -884,9 +891,9 @@ void space_save_block(FILE *file)
   crt_fwrite(&g_space_env->delegate_on,1,1,file);
   crt_fwrite(&g_space_env->full_view,1,1,file);
   crt_fwrite(&g_alert_level,sizeof(g_alert_level),1,file);
-  marker = 0xb0b0b0b0;
+  marker = SAVE_MARK_MORE_END;
   crt_fwrite(&marker,sizeof(marker),1,file);
-  marker = 0x80808080;
+  marker = SAVE_MARK_SPACE_END;
   crt_fwrite(&marker,sizeof(marker),1,file);
   return;
 }
@@ -916,13 +923,13 @@ void space_load_block(FILE *file)
     g_player_systems = 0x0;
   }
   crt_fread(&marker,sizeof(marker),1,file);
-  if (marker != 0x8080808) {
+  if (marker != SAVE_MARK_SPACE) {
     FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x361);
   }
   crt_fread(&g_ai_active,sizeof(g_ai_active),1,file);
   crt_fread(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
   crt_fread(&marker,sizeof(marker),1,file);
-  if (marker == 0xa0a0a0a) {
+  if (marker == SAVE_MARK_UNITS) {
     if (g_player_systems == 0) {
       g_player_systems = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
@@ -987,7 +994,7 @@ void space_load_block(FILE *file)
     }
     g_player_systems->unlink_gauges();
     crt_fread(&marker,sizeof(marker),1,file);
-    if (marker != -0x5f5f5f60) {
+    if (marker != (int)SAVE_MARK_UNITS_END) {
       mono_print("Bad file load in LoadSpaceCombat().\n");
     }
   }
@@ -995,7 +1002,7 @@ void space_load_block(FILE *file)
     g_player_systems = gl_ship_create(0);
   }
   crt_fread(&marker,sizeof(marker),1,file);
-  if (marker != 0xb0b0b0b) {
+  if (marker != SAVE_MARK_MORE) {
     FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3c9);
   }
   crt_fread(&g_weapons_armed,1,1,file);

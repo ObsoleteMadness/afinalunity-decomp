@@ -28,9 +28,19 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#define IMAGE_BY_LINES 0xd              /**< first byte of an image that is packed line by line [inf] */
+#define SHIFT_KEYS 3                    /**< of the BIOS shift state: either shift key, which makes walkers hurry */
+#define LONGEST_HURRY 0x40              /**< updates that the shift key can skip in a row */
+#define WALK_DIRECTIONS 12
+#define SCREEN_CENTRE 320
+#define FULL_SCALE 256
+/* Two more modes of sprite_update_all. */
+#define SPRITES_RUN_UNHURRIED 5         /**< run them; the shift key does nothing */
+#define SPRITES_RUN_AWAY 6              /**< run them on an away screen: walkers set off action squares */
 
 /** SETF and UNSE: this number stands for the window flag 0x200 (not drawn); 0 to 31 are bits of script_flags. */
 #define SPRITE_FLAG_HIDDEN 0x20
+#define SPRITE_FLAG_LAST 0x21
 
 /** Copies two neighbouring shorts (x and y, or width and height) in one move, as the original does. */
 #define COPY_PAIR(to, from) (*(long *)&(to) = *(long *)&(from))
@@ -329,7 +339,7 @@ void Sprite::set_animation(int animation)
  *  @note [asm] DOS VA 0x24749, 192 bytes. */
 void Sprite::set_scale(int scale)
 {
-  if (scale > 0 && scale < 256) {
+  if (scale > 0 && scale < FULL_SCALE) {
     this->scale = scale;
     this->state |= SPRITE_IS_SCALED;
   }
@@ -587,7 +597,7 @@ void Sprite::run_script()
       this->cursor = cursor;
       return;
     case 'UNSE':
-      if (block->data[0] > 0x21) {
+      if (block->data[0] > SPRITE_FLAG_LAST) {
         FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x281);
       }
       else {
@@ -603,7 +613,7 @@ void Sprite::run_script()
       cursor += length;
       break;
     case 'SETF':
-      if (block->data[0] > 0x21) {
+      if (block->data[0] > SPRITE_FLAG_LAST) {
         FATAL_ERROR("BAD UNSETF in sprite\n", "..\\lib\\sprite.cpp", 0x295);
       }
       else {
@@ -908,7 +918,7 @@ void Sprite::cache_image(byte *image,int always)
 
   type = (signed char *)image;
   if (image != this->cached_image) {
-    if (*type != 0xd) if (always == 0) {
+    if (*type != IMAGE_BY_LINES) if (always == 0) {
       if (this->cache != 0) {
         mem_free(this->cache,"..\\lib\\sprite.cpp",0x3da);
       }
@@ -1038,14 +1048,14 @@ void sprite_update_all(void * /* table */, int mode)
     deferred_update = g_sprite_update_deferred;
     g_sprite_update_busy = 1;
   }
-  modifiers = bios_kbd_access(2) & 3;
-  if (mode == 5) {
+  modifiers = bios_kbd_access(2) & SHIFT_KEYS;
+  if (mode == SPRITES_RUN_UNHURRIED) {
     modifiers = 0;
     mode = 1;
   }
   if (modifiers != 0) {
     g_sprite_update_depth = g_sprite_update_depth + 1;
-    if (g_sprite_update_depth > 0x40) {
+    if (g_sprite_update_depth > LONGEST_HURRY) {
       g_sprite_update_depth = 0;
       modifiers = 0;
     }
@@ -1053,7 +1063,7 @@ void sprite_update_all(void * /* table */, int mode)
   else {
     g_sprite_update_depth = 0;
   }
-  ignore_fast_forward = mode != 1 && mode != 6;
+  ignore_fast_forward = mode != 1 && mode != SPRITES_RUN_AWAY;
   sprite = g_sprite_head;
   while (sprite != 0) {
     path = sprite->path;
@@ -1087,13 +1097,13 @@ void sprite_update_all(void * /* table */, int mode)
       case SPRITES_HOLD:
         break;
       case SPRITES_FACE_PATH_IDLE:
-        if (sprite->get_animation() >= 0xc) {
+        if (sprite->get_animation() >= WALK_DIRECTIONS) {
           sprite = sprite->next_sprite;
           continue;
         }
         // An idle sprite also uses the animation for its pending waypoint.
       case SPRITES_FACE_PATH:
-        sprite->set_animation(path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction);
+        sprite->set_animation(path->animation_group * WALK_DIRECTIONS + path->waypoints[path->next_waypoint].direction);
         sprite = sprite->next_sprite;
         continue;
       default:
@@ -1198,8 +1208,8 @@ void sprite_update_all(void * /* table */, int mode)
           if (path->x - (sprite->width / 2) < 0 ||
               (sprite->width / 2) + path->x >= g_screen_width ||
               path->y - sprite->height < 0) {
-            if ((path->x > 0x140 && path->x < path->waypoints[path->next_waypoint].x) ||
-                (path->x < 0x140 && path->x > path->waypoints[path->next_waypoint].x)) {
+            if ((path->x > SCREEN_CENTRE && path->x < path->waypoints[path->next_waypoint].x) ||
+                (path->x < SCREEN_CENTRE && path->x > path->waypoints[path->next_waypoint].x)) {
               path->x = path->waypoints[path->next_waypoint].x;
               path->y = path->waypoints[path->next_waypoint].y;
             }
@@ -1213,7 +1223,7 @@ void sprite_update_all(void * /* table */, int mode)
           }
           sprite->last_x = sprite->object->x;
           sprite->last_y = sprite->object->y;
-          if (mode == 6) if (sprite->object != 0 && object_find_action_square(sprite->region)) {
+          if (mode == SPRITES_RUN_AWAY) if (sprite->object != 0 && object_find_action_square(sprite->region)) {
             sprite->set_animation(ANIM_STANDING);
             break;
           }
@@ -1235,7 +1245,7 @@ void sprite_update_all(void * /* table */, int mode)
               sprite->show_sprite();
               path->next_waypoint++;
               if (path->next_waypoint >= path->waypoint_count) {
-                if (mode == 6) {
+                if (mode == SPRITES_RUN_AWAY) {
                   path->next_waypoint--;
                   sprite->set_animation(ANIM_STANDING);
                 }
@@ -1252,7 +1262,7 @@ void sprite_update_all(void * /* table */, int mode)
               }
               else {
                 int pending_frames = sprite->frame;
-                int animation = path->animation_group * 0xc + path->waypoints[path->next_waypoint].direction;
+                int animation = path->animation_group * WALK_DIRECTIONS + path->waypoints[path->next_waypoint].direction;
                 if (sprite->get_animation() != animation) {
                   sprite->set_animation(animation);
                   do {

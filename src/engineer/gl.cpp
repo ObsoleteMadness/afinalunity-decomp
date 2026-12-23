@@ -736,7 +736,7 @@ void gl_reset_timers(SHIPUNIT *self)
       unit->next_tick = 0;
       unit->repair_tick = 0;
     }
-    for (i = 0; i < 0x46; i++) {
+    for (i = 0; i < UNIT_TIMER_COUNT; i++) {
       g_unit_timers[i].deadline = 0;
     }
     self->alarm_tick = 0;
@@ -1028,7 +1028,7 @@ void gl_draw_power_columns(ShipPower *self)
       screen_draw_string(0xa0,0x159,text);
     }
     value = self->reserve - self->used;
-    if (value > 0x960) {
+    if (value > STARTING_RESERVE) {
       crt_sprintf(text,"%d+",0x707);
       value = 0x960;
     }

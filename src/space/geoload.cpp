@@ -22,6 +22,11 @@
 #include "space_env.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define MODEL_COUNT 11
+/* Three objects of battle 0x34 ("Chodak" and two of "Probe"): ships that are not blown up at the start. */
+#define BATTLE_ALIEN_SHIP 0x103401
+#define BATTLE_PROBE_A 0x103405
+#define BATTLE_PROBE_B 0x103406
 struct Model;
 struct Object3D;
 /** What geoload_classify_combat_model returns for a model that is not a ship (else a ShipClass)... */
@@ -212,7 +217,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   int material_table;
 
   model_count = 1;
-  if ((ship_type <= -1) || (ship_type >= 11)) {
+  if ((ship_type <= -1) || (ship_type >= MODEL_COUNT)) {
     FATAL_ERROR("Unkown ship type", "..\\space\\geoload.cpp", 0x16e);
   }
   strcpy(near_material_name,ship_asset_names[ship_type]);
@@ -963,7 +968,7 @@ void geoload_load_combat_screen(int room_id)
       ship_flags = 0;
       marker = (Object *)object_find(screen[object_index + 0xb]);
       ship_type = geoload_classify_combat_model(marker->name,(uint *)&ship_flags);
-      if ((int)marker->id == 0x103401 || (int)marker->id == 0x103405 || (int)marker->id == 0x103406) {
+      if ((int)marker->id == BATTLE_ALIEN_SHIP || (int)marker->id == BATTLE_PROBE_A || (int)marker->id == BATTLE_PROBE_B) {
         g_ship_explosion_active = 0;
       }
       if (ship_type == MODEL_MARKER) {
@@ -981,12 +986,12 @@ void geoload_load_combat_screen(int room_id)
           continue;
         }
       }
-      if (ship_type == MODEL_UNKNOWN || ship_type >= 11) {
+      if (ship_type == MODEL_UNKNOWN || ship_type >= MODEL_COUNT) {
         continue;
       }
           if (!((marker->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0)) {
             tactics = (char *)geoload_tactics_file(marker);
-            if ((-1 < ship_type) && (ship_type < 0xb)) {
+            if ((-1 < ship_type) && (ship_type < MODEL_COUNT)) {
               g_combat_ship_counts[ship_type] += 1;
             }
             if (ship_type == SHIP_ENTERPRISE) {

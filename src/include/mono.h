@@ -7,12 +7,24 @@
 #define MONO_PAGE 0xb0000
 /** The part of its title a minimized window shows. */
 #define MONO_ICON_CHARS 16
-#define MONO_ROW_BYTES (80 * 2)
 
 /** The window system: the open windows, front window last, and the memory pools for field values. */
 struct MonoScreen { ListNode *windows; ListNode *pools; };
 /** A memory pool of the window system. */
 struct MonoPool { unsigned left; char *next; char *start; };
+/* The monochrome text page: 80 x 25 cells of a character and an attribute. */
+#define MONO_COLUMNS 0x50
+#define MONO_ROWS 0x19
+#define MONO_LAST_COLUMN (MONO_COLUMNS - 1)
+#define MONO_LAST_ROW (MONO_ROWS - 1)
+#define MONO_ROW_BYTES (MONO_COLUMNS * 2)
+#define MONO_PAGE_BYTES (MONO_ROWS * MONO_ROW_BYTES)
+#define MONO_PAGE_END (MONO_PAGE + MONO_PAGE_BYTES)
+#define MONO_INVERSE 0x70               /**< attribute: dark on light */
+#define MONO_POINTER_CELL 0x78          /**< the cell under the mouse; on inverse text the second */
+#define MONO_POINTER_CELL_B 0x79
+#define MONO_CRTC_INDEX 0x3b4           /**< ports of the card's display controller */
+#define MONO_CRTC_DATA 0x3b5
 /** MonoWindow::kind. */
 enum MonoWindowKind { MONO_FIELDS = 0, MONO_DIALOG = 1, MONO_TEXT = 2 /* what mono_print writes */ };
 

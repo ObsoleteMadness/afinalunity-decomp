@@ -198,10 +198,10 @@ int result_alter(CTX *ctx, AlterR *result)
         if (object->sprite != 0) {
             if (object->spriteKind == GAME_SPRITE) {
                 if (!g_vmstate->flag0) {
-                    short region;
+                    int region;
 
-                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, (int *)&region);
-                    object->sprite->set_scale(region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, &region);
+                    object->sprite->set_scale((short)region);
                 } else {
                     object->region = -1;
                 }
@@ -589,7 +589,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
-                                awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, (int *)&region);
+                                awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, &region);
                             }
                             if (object->walkType == WALK_PERSON) {
                                 object->sprite->set_scale(region);
@@ -622,7 +622,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
-                    awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, (int *)&moved_region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, &moved_region);
                     if (moved->walkType == WALK_PERSON) {
                         moved->sprite->set_scale(moved_region);
                     }
@@ -1008,12 +1008,12 @@ int result_communicate(CTX *ctx, CommR *result)
             trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Invalid talk string for a hail (ie; no '@')", "..\\newobj\\result.cpp", 0x5c6);
         } else {
             if (target != 0) {
-                short situation;
-                short conversation;
+                int conversation;
+                int situation;
 
-                talk_parse_reference(target->talk, (int *)&conversation, (int *)&situation);
-                g_pending_hail.conversation = conversation;
-                g_pending_hail.situation = situation;
+                talk_parse_reference(target->talk, &conversation, &situation);
+                g_pending_hail.conversation = (short)conversation;
+                g_pending_hail.situation = (short)situation;
                 g_pending_hail.object_id = target->id;
             } else {
                 g_pending_hail.conversation = result->conversation_id;

@@ -221,11 +221,19 @@ extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
         (conv)->situations[situation].states = g_response_states + (conv)->situations[situation].state_offset; \
     }
 
+/** Whether a text ends in a voice code: its character `pos`, at p, is the last one and a '@'.  The original looks at the character first,
+    even when the text is shorter; elsewhere the memory after a text need not exist. */
+#if defined(PLATFORM_DOS)
+#define ENDS_IN_VOICE_CODE(text, pos, p) (*p == '@' && strlen(text) - 1 == pos)
+#else
+#define ENDS_IN_VOICE_CODE(text, pos, p) (strlen(text) - 1 == pos && *p == '@')
+#endif
+
 /** Strips the trailing `@…@` voice codes from a choice line and marks the cut with 0x7f. */
 #define STRIP_VOICE_CODES(text, pos, p) \
     pos = VOICE_CODE_END; \
     p = (text) + pos; \
-    if (*p == '@' && strlen(text) - 1 == pos) { \
+    if (ENDS_IN_VOICE_CODE(text, pos, p)) { \
         do p += -1; while (*p != '@'); \
         p--; \
         while (*p == ' ') p--; \

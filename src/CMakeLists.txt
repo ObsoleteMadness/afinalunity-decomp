@@ -1,0 +1,69 @@
+# The SDL build of the game: Windows, Linux, macOS and whatever else SDL 3 runs on.
+#
+#   cmake -S trek -B build/sdl/linux && cmake --build build/sdl/linux        (or: python tools/build_trek_sdl.py)
+#   trek [GAME DIRECTORY] [--save DIRECTORY]                                 the directory of the game's CD
+#
+# The MS-DOS build does not use this file: it is made with Watcom (tools/build_trek_dos.py).
+cmake_minimum_required(VERSION 3.21)
+project(trek C CXX)
+
+option(TREK_SANITIZE "Check every memory access (AddressSanitizer and UndefinedBehaviorSanitizer)" OFF)
+set(TREK_SDL3_VERSION 3.4.22)
+set(TREK_SDL3_SHA256 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427)
+
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  message(FATAL_ERROR "The game's memory layout needs the options of GCC or Clang (-fpack-struct, -fshort-enums)")
+endif()
+
+# The installed SDL 3, or else its source.
+find_package(SDL3 CONFIG QUIET)
+if(NOT SDL3_FOUND)
+  include(FetchContent)
+  set(SDL_TESTS OFF)
+  set(SDL_EXAMPLES OFF)
+  FetchContent_Declare(SDL3
+    URL https://github.com/libsdl-org/SDL/releases/download/release-${TREK_SDL3_VERSION}/SDL3-${TREK_SDL3_VERSION}.tar.gz
+    URL_HASH SHA256=${TREK_SDL3_SHA256})
+  FetchContent_MakeAvailable(SDL3)
+endif()
+
+# The game, its 3D library and libraries.  platform/dos is the MS-DOS platform layer, but four of its files are the game's own code.
+file(GLOB_RECURSE TREK_SOURCES CONFIGURE_DEPENDS *.c *.cpp)
+list(FILTER TREK_SOURCES EXCLUDE REGEX "/platform/")
+list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c)      # the MS-DOS movie library; platform/sdl/movie.cpp
+foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
+  list(APPEND TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/dos/${file})
+endforeach()
+file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/*.cpp)
+
+# Watcom 10.0a's memory layout (platform/sdl/compat.h).  Its language is older than C++98's: -fpermissive.
+set(TREK_LAYOUT -funsigned-char -fpack-struct=1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/sdl/compat.h)
+
+add_library(trek_game OBJECT ${TREK_SOURCES})
+target_compile_definitions(trek_game PRIVATE PLATFORM_SDL)
+target_include_directories(trek_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
+target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
+  $<$<COMPILE_LANGUAGE:C>:-std=gnu89> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
+  $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-fpermissive>)
+
+add_executable(trek ${TREK_PLATFORM_SOURCES} $<TARGET_OBJECTS:trek_game>)
+target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
+target_include_directories(trek PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
+target_compile_options(trek PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
+target_link_libraries(trek PRIVATE SDL3::SDL3)
+if(WIN32)
+  target_link_options(trek PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
+if(TREK_SANITIZE)
+  foreach(target trek trek_game)
+    target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize=alignment,vptr -fno-omit-frame-pointer)
+  endforeach()
+  target_link_options(trek PRIVATE -fsanitize=address,undefined)
+endif()
+if(WIN32 AND TARGET SDL3::SDL3-shared)
+  add_custom_command(TARGET trek POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3-shared> $<TARGET_FILE_DIR:trek>)
+endif()

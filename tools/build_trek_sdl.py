@@ -1,0 +1,63 @@
+"""Build the ./trek tree for this computer with SDL 3 (Windows with MSYS2's MinGW, Linux, macOS) and start it.
+
+    python tools/build_trek_sdl.py                     build (build/sdl/<name>) and run
+    python tools/build_trek_sdl.py --build-only
+    python tools/build_trek_sdl.py --bits 32           Windows: the 32-bit compiler of MSYS2 (C:/msys64/mingw32)
+    python tools/build_trek_sdl.py --sanitize          AddressSanitizer (Linux and macOS)
+    python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (trek/platform/sdl/main.cpp)
+
+The game's files are read from "game_data"'s CD in tools/local_paths.json, else original/stunity/cd; --game overrides it.
+Options and saved games go to build/sdl/save.  A copy of SDL 3 in build/sdl/deps/SDL3-<version> (its MinGW package) or an installed one is
+used when there is one; otherwise CMake downloads SDL's source."""
+import argparse, os, pathlib, platform, shutil, subprocess, sys
+
+R = pathlib.Path(__file__).resolve().parents[1]
+OUT = R / "build/sdl"
+MSYS = pathlib.Path("C:/msys64")
+MINGW = {32: (MSYS / "mingw32/bin", "i686-w64-mingw32"), 64: (MSYS / "ucrt64/bin", "x86_64-w64-mingw32")}
+
+
+def tool(name):
+    """A build tool from this Python's environment (pip install cmake ninja), else from the path."""
+    for d in (pathlib.Path(sys.executable).parent,):
+        for n in (name, name + ".exe"):
+            if (d / n).is_file(): return str(d / n)
+    return shutil.which(name)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--build-only", action="store_true")
+    p.add_argument("--bits", type=int, choices=(32, 64), default=64)
+    p.add_argument("--release", action="store_true")
+    p.add_argument("--sanitize", action="store_true")
+    p.add_argument("--game", default=str(R / "original/stunity/cd"))
+    p.add_argument("options", nargs="*")
+    a = p.parse_args()
+    windows = os.name == "nt"
+    name = f"{platform.system().lower()}{a.bits}" + ("-release" if a.release else "") + ("-sanitize" if a.sanitize else "")
+    build = OUT / name
+    env = dict(os.environ)
+    cmake = tool("cmake") or sys.exit("CMake is missing: pip install cmake ninja")
+    setup = [cmake, "-S", str(R / "trek"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
+             f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}"]
+    if tool("ninja"): setup += ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}"]
+    if windows:
+        path, triple = MINGW[a.bits]
+        if not (path / "g++.exe").is_file(): sys.exit(f"MSYS2's compiler is missing: {path}/g++.exe")
+        env["PATH"] = str(path) + os.pathsep + env["PATH"]
+        setup += [f"-DCMAKE_C_COMPILER={(path / 'gcc.exe').as_posix()}", f"-DCMAKE_CXX_COMPILER={(path / 'g++.exe').as_posix()}"]
+        for d in sorted((OUT / "deps").glob("SDL3-*")):
+            if (d / triple).is_dir(): setup += [f"-DCMAKE_PREFIX_PATH={(d / triple).as_posix()}"]
+    elif a.bits == 32:
+        setup += ["-DCMAKE_C_FLAGS=-m32", "-DCMAKE_CXX_FLAGS=-m32"]
+    subprocess.run(setup, check=True, env=env, stdout=subprocess.DEVNULL)
+    subprocess.run([cmake, "--build", str(build), "--parallel", str(max(1, (os.cpu_count() or 4) - 4))], check=True, env=env)
+    exe = build / ("trek.exe" if windows else "trek")
+    print("built", exe.relative_to(R).as_posix())
+    if a.build_only: return 0
+    return subprocess.run([str(exe), a.game, "--save", str(OUT / "save"), *a.options], cwd=R, env=env).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

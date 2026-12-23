@@ -2,7 +2,7 @@
 # Applied by tools/src/build_tree.py to every DAT_xxxxxxxx in src/.  Add a line when you work out what a variable is.
 189560 g_install_path        char[]  # [dec] "%ssavegame\savegame.idx": data directory prefix (adminmnu write_savegame_index 0x10010)
 18955c g_difficulty          int     # [dec] difficulty / advice level, not the sound level (docs/engine/debug-and-launch.md)
-189508 g_savegame_index      char[]  # [dec] 0x117-byte slot-name table written to savegame.idx
+189508 g_save_names          char*[9]  # [dec] the names of the saved games, written to savegame.idx (0x117 bytes)
 210764 g_ast_stat            int*    # [asm] pointer to the ast_stat.dat state block (phasanim_042f76); astro_4fe29 loads it: mov eax,[0x210764]
 159554 g_game_clock          uint    # [dec] game clock, 0x123 units = 1 second
 167744 g_ui_mode             int     # [asm] 7 tactical, 9 engineering (docs/engine/engineering.md)

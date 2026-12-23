@@ -19,7 +19,6 @@ extern WorldObj *g_vmstate;                 /**< DOS 0x2115b8: the script VM's w
 extern AstroStat *g_ast_stat;               /**< DOS 0x210764: the astrogation state record */
 extern int g_difficulty;             /**< DOS 0x18955c: the difficulty level */
 extern int g_ui_mode;                /**< DOS 0x167744: which engineering or tactical page is open */
-extern int g_savegame_index;         /**< DOS 0x189508: the save slot in use */
 extern char g_install_path[];           /**< DOS 0x189560: Path= of STTNG.INI, the game's directory */
 struct MovieEntry;
 extern MovieEntry *g_movie_table;        /**< DOS 0x18a630: the movie name table */

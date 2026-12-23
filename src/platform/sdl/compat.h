@@ -28,7 +28,7 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
-#if defined(TREK_NEEDS_SDL)      /* the files of platform/sdl: before the names below change */
+#if defined(TREK_NEEDS_SDL) && defined(__cplusplus)     /* the files of platform/sdl: before the names below change */
 #include <algorithm>
 #include <atomic>
 #include <filesystem>
@@ -46,6 +46,7 @@
 /* The segmented memory of the PC. */
 #define __far
 #define __near
+#undef __cdecl
 #define __cdecl
 #define __pascal
 

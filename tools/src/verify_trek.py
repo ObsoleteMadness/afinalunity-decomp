@@ -59,7 +59,7 @@ def compile_obj(src, obj):
         p = subprocess.run([str(W / "binnt/wasm.exe"), "-zq", "-5pr", "-fo=" + str(obj), str(src)], env=env, capture_output=True, text=True)
         return p.returncode == 0, p.stdout + p.stderr
     w = compiler_for(src)
-    env = dict(os.environ, WATCOM=str(w), INCLUDE=";".join([str(w / "h"), str(T / "include"), str(R / "trek/include"), str(R / "src/include")]))
+    env = dict(os.environ, WATCOM=str(w), INCLUDE=";".join([str(w / "h"), str(T / "include"), str(R / "trek/include")]))
     env["PATH"] = str(w / "binnt") + os.pathsep + env["PATH"]
     cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit (e.g. trekNinja's Binary Ninja drafts)
     p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", "-fo=" + str(obj), str(src)],

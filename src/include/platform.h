@@ -1,0 +1,21 @@
+/** @file platform.h
+ *  @brief Build selector: exactly one of PLATFORM_DOS, PLATFORM_MAC or PLATFORM_SDL is defined by the build.
+ *
+ *  Shared code includes only this header for anything the host provides.  Where DOS and Mac differ the code is
+ *  wrapped in `#if defined(PLATFORM_DOS)` / `#elif defined(PLATFORM_MAC)` / `#elif defined(PLATFORM_SDL)`; the
+ *  functions of the host layer live in platform/<host>/.  The SDL target implements the same layer once. */
+#ifndef STTNG_PLATFORM_H
+#define STTNG_PLATFORM_H
+#if defined(PLATFORM_DOS) + defined(PLATFORM_MAC) + defined(PLATFORM_SDL) != 1
+#error "define exactly one of PLATFORM_DOS, PLATFORM_MAC, PLATFORM_SDL"
+#endif
+#include "types.h"
+
+/** Seconds in units of the game clock, which counts 0x123 a second. */
+#define SECONDS(n) ((n) * 0x123)
+
+/** How far a time of the game clock is from now, before or after.  A distance that is too great means that the clock was set. */
+#define CLOCK_DISTANCE(time) \
+    ((int)(time - g_game_clock) > 0 ? (int)(time - g_game_clock) : -(int)(time - g_game_clock))
+
+#endif /* STTNG_PLATFORM_H */

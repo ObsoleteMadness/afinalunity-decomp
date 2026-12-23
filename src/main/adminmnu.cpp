@@ -85,7 +85,7 @@ extern SaveSection g_save_sections[];  /**< DOS 0x102a60 */
 /** Names of the nine save slots (DOS 0x189508). */
 /** The names of the nine saved games, 31 bytes each, in SAVEGAME.IDX. */
 #define SAVE_NAMES_BYTES (9 * 31)
-#define g_save_names ((char **)&g_savegame_index)
+extern char *g_save_names[SAVE_SLOTS];   /**< DOS 0x189508 */
 /** The menu's background sprite (DOS 0x189538). */
 extern Sprite *g_admin_sprite;  /**< DOS 0x189538 */
 /** The image archive adminmnu.mrg (DOS 0x189548). */
@@ -951,7 +951,7 @@ int g_sound_volume = 0x7fff;
 int g_lights_next_tick;
 signed char g_lights_top[TOP_LIGHTS];
 signed char g_lights_bottom[BOTTOM_LIGHTS];
-int g_savegame_index;
+char *g_save_names[SAVE_SLOTS];
 int g_admin_slot;
 char *g_admin_title;
 char g_admin_mode;

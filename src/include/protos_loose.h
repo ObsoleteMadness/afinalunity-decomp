@@ -4128,74 +4128,14 @@ MonoWindow *mono_create_window(int x, int y, int width, int height, char *title)
 #ifndef NOPROTO_mono_window_alloc
 MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title);
 #endif
-#ifndef NOPROTO_mono_window_free
-void mono_window_free(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_draw
-void mono_window_draw(MonoWindow *self);
-#endif
-#ifndef NOPROTO_mono_window_to_front
-void mono_window_to_front(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_minimize
-void mono_window_minimize(MonoWindow *self);
-#endif
-#ifndef NOPROTO_mono_window_restore
-void mono_window_restore(MonoWindow *self);
-#endif
-#ifndef NOPROTO_mono_window_draw_framed
-void mono_window_draw_framed(MonoWindow *window,int active);
-#endif
-#ifndef NOPROTO_mono_window_visible_rect
-void mono_window_visible_rect(MonoWindow *window,MonoRect *rect);
-#endif
 #ifndef NOPROTO_mono_window_from_template
 MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data);
-#endif
-#ifndef NOPROTO_mono_window_to_back
-void mono_window_to_back(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_store_values
-void mono_window_store_values(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_read_values
-void mono_window_read_values(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_resize
-void mono_window_resize(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_drag
-void mono_window_drag(MonoWindow *window);
 #endif
 #ifndef NOPROTO_mono_confirm
 void mono_confirm(char *message,char *answer);
 #endif
 #ifndef NOPROTO_mono_message
 void mono_message(char *message);
-#endif
-#ifndef NOPROTO_mono_dialog_draw
-void mono_dialog_draw(MonoWindow *window,int active);
-#endif
-#ifndef NOPROTO_mono_field_draw
-void mono_field_draw(MonoWindow *window,MonoField *field,int active);
-#endif
-#ifndef NOPROTO_mono_fields_draw
-void mono_fields_draw(MonoWindow *window,int active);
-#endif
-#ifndef NOPROTO_mono_field_highlight
-void mono_field_highlight(MonoWindow *window,MonoField *field);
-#endif
-#ifndef NOPROTO_mono_field_edit
-void mono_field_edit(MonoWindow *window,MonoField *field);
-#endif
-#ifndef NOPROTO_mono_text_window_draw
-void mono_text_window_draw(MonoWindow *window,int active);
-#endif
-#ifndef NOPROTO_mono_field_bind
-void mono_field_bind(MonoField *field,int type,void *data);
-#endif
-#ifndef NOPROTO_mono_field_at_pointer
-MonoField *mono_field_at_pointer(MonoWindow *window);
 #endif
 #ifndef NOPROTO_mono_menu_remove
 void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
@@ -4218,15 +4158,6 @@ void mono_draw_char(int x,int y,int character);
 #ifndef NOPROTO_mono_draw_line
 void mono_draw_line(int x,int y,signed char character,int count);
 #endif
-#ifndef NOPROTO_mono_window_scroll_drag
-void mono_window_scroll_drag(MonoWindow *window,int bar);
-#endif
-#ifndef NOPROTO_mono_window_update_scroll
-int mono_window_update_scroll(MonoWindow *window);
-#endif
-#ifndef NOPROTO_mono_window_draw_scrollbars
-void mono_window_draw_scrollbars(MonoWindow *window);
-#endif
 #ifndef NOPROTO_mono_dialog_wait
 int mono_dialog_wait(void);
 #endif
@@ -4235,9 +4166,6 @@ void mono_show_frame_rate(int ticks);
 #endif
 #ifndef NOPROTO_mono_field_alloc
 MonoField *mono_field_alloc(int x,int y,int width,char *label);
-#endif
-#ifndef NOPROTO_mono_window_close
-void mono_window_close(MonoWindow *window);
 #endif
 #ifndef NOPROTO_mono_field_free
 void mono_field_free(void *field);

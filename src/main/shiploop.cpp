@@ -16,6 +16,7 @@
 #include "lists.h"
 #include "object.h"
 #include "sprite.h"
+#include "computer.h"
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -33,12 +34,6 @@ extern byte g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873
 extern "C" {
 }
 
-class Computer {
-public:
-    Computer();                                           /**< DOS 0x54d35 */
-    void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte data[0x358];
-};
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 void  astro_reset_status(void);

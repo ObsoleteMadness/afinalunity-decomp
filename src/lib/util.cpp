@@ -280,10 +280,10 @@ void mono_print(char *format,...)
     }
   }
   if (g_mono_window->active == 0) {
-    mono_window_to_front(g_mono_window);
+    g_mono_window->to_front();
   }
   if (*&g_mono_window->minimized == (char)0) {
-    mono_text_window_draw(g_mono_window,0);
+    g_mono_window->draw_text_window(0);
   }
 }
 
@@ -356,10 +356,10 @@ void mono_clear(void)
     g_mono_column = 0;
     g_mono_row = 0;
     if (g_mono_window->active == 0) {
-      mono_window_to_front(g_mono_window);
+      g_mono_window->to_front();
     }
     if (!g_mono_window->minimized) {
-      mono_text_window_draw(g_mono_window,0);
+      g_mono_window->draw_text_window(0);
     }
   }
   return;

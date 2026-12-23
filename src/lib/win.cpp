@@ -180,20 +180,11 @@ void dbgmenu_windows_refresh_data(void);
 
 void mono_pool_free(MonoPool *pool);
 MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title);
-void mono_window_free(MonoWindow *window);
-void mono_window_draw_framed(MonoWindow *window,int active);
 MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data);
-void mono_window_read_values(MonoWindow *window);
-void mono_window_resize(MonoWindow *window);
-void mono_window_drag(MonoWindow *window);
 void mono_confirm(char *message,char *answer);
 void mono_message(char *message);
 int mono_prompt(char *message,char *initial,char *result,int length);
-void mono_dialog_draw(MonoWindow *window,int active);
 MonoField *mono_field_alloc(int x,int y,int width,char *label);
-void mono_field_draw(MonoWindow *window,MonoField *field,int active);
-void mono_fields_draw(MonoWindow *window,int active);
-MonoField *mono_field_at_pointer(MonoWindow *window);
 MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent);
 void mono_menubar_draw(void);
 void mono_dropdown(MonoMenu *menu,int x);
@@ -201,9 +192,6 @@ void mono_menu_draw(MonoMenu *menu,int x,int *width,int *height);
 void mono_draw_text(int x,int y,char *text);
 void mono_draw_char(int x,int y,int character);
 void mono_draw_line(int x,int y,signed char character,int count);
-void mono_window_scroll_drag(MonoWindow *window,int bar);
-int mono_window_update_scroll(MonoWindow *window);
-void mono_window_draw_scrollbars(MonoWindow *window);
 void mono_poll_ui(void);
 int mono_dialog_wait(void);
 int mono_text_entry(int x,int y,char *initial,char *result,int length);
@@ -217,19 +205,7 @@ void mono_debug_show(void);
 void dbgmenu_objects_display_object_name(void);
 void mono_show_frame_rate(int ticks);
 void mono_show_status(char *text);
-void mono_window_draw(MonoWindow *window);
-void mono_window_to_front(MonoWindow *window);
-void mono_window_minimize(MonoWindow *window);
-void mono_window_restore(MonoWindow *window);
-void mono_window_visible_rect(MonoWindow *window,MonoRect *rect);
-void mono_window_to_back(MonoWindow *window);
-void mono_window_store_values(MonoWindow *window);
-void mono_window_close(MonoWindow *window);
 void mono_field_free(void *field);
-void mono_field_highlight(MonoWindow *window,MonoField *field);
-void mono_field_edit(MonoWindow *window,MonoField *field);
-void mono_text_window_draw(MonoWindow *window,int active);
-void mono_field_bind(MonoField *field,int type,void *data);
 void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
 void mono_menubar_click(int column);
 MonoWindow *mono_create_window(int x, int y, int width, int height, char *title);
@@ -319,7 +295,7 @@ void mono_debug_shutdown(void)
     lists_free(g_mono_screen->pools,0);
     g_mono_screen->pools = 0;
     for (node = g_mono_screen->windows; node != 0; node = node->next) {
-      mono_window_free((MonoWindow *)node->data);
+      ((MonoWindow *)node->data)->release();
     }
     lists_free(g_mono_screen->windows,0);
     for (node = g_mono_menus; node != 0; node = node->next) {
@@ -382,10 +358,10 @@ void mono_redraw_all(void)
     for (node = g_mono_screen->windows; node != 0; node = node->next) {
       window = (MonoWindow *)node->data;
       if (window->kind == 1) {
-        mono_dialog_draw(window,0);
+        window->draw_dialog(0);
       }
       else {
-        mono_window_draw_framed(window,0);
+        window->draw_framed(0);
       }
       window->active = 0;
     }
@@ -393,10 +369,10 @@ void mono_redraw_all(void)
       if (window->minimized == (char)0) {
         window->active = 1;
         if (window->kind == 1) {
-          mono_dialog_draw(window,1);
+          window->draw_dialog(1);
         }
         else {
-          mono_window_draw_framed(window,1);
+          window->draw_framed(1);
         }
       }
     }
@@ -481,10 +457,10 @@ byte mono_menu_modal_loop(void)
       frame.clicked_window = mono_window_at_pointer();
       if (frame.clicked_window != 0) {
         if (frame.window != frame.clicked_window) {
-          mono_window_to_front(frame.clicked_window);
+          frame.clicked_window->to_front();
           frame.window = frame.clicked_window;
           if (frame.window->minimized) {
-            mono_window_restore(frame.window);
+            frame.window->restore();
           }
           do {
             mono_poll_ui();
@@ -494,7 +470,7 @@ byte mono_menu_modal_loop(void)
           frame.collapse_or_scroll_end = (frame.window->icon_x << 16) | frame.window->icon_y;
           frame.expand_control = ((frame.window->icon_x + frame.window->icon_width) << 16) | frame.window->icon_y;
           if (frame.hit >= frame.collapse_or_scroll_end && frame.hit <= frame.expand_control) {
-            mono_window_restore(frame.window);
+            frame.window->restore();
             do {
               mono_poll_ui();
             } while (mono_pointer->buttons != 0);
@@ -521,14 +497,14 @@ byte mono_menu_modal_loop(void)
               frame.window->active != 0 &&
               frame.window->kind != 1) {
             if (frame.window->top + 3 < frame.row && frame.row < frame.window->top + frame.window->height - 2) {
-              mono_window_scroll_drag(frame.window,2);
+              frame.window->drag_scroll_bar(2);
             }
           }
           if (frame.window->top + frame.window->height == frame.row &&
               frame.window->active != 0 &&
               frame.window->kind != 1) {
             if (frame.window->left + 3 < frame.column && frame.column < frame.window->left + frame.window->width - 3) {
-              mono_window_scroll_drag(frame.window,1);
+              frame.window->drag_scroll_bar(1);
             }
           }
           if (frame.hit == frame.scroll_up) {
@@ -536,57 +512,57 @@ byte mono_menu_modal_loop(void)
             if (frame.window->percent_y < 0) {
               frame.window->percent_y = 0;
             }
-            mono_window_update_scroll(frame.window);
-            mono_window_draw(frame.window);
+            frame.window->update_scroll();
+            frame.window->draw();
           }
           if (frame.hit == frame.scroll_down) {
             ++frame.window->percent_y;
             if (frame.window->percent_y > 100) {
               frame.window->percent_y = 100;
             }
-            mono_window_update_scroll(frame.window);
-            mono_window_draw(frame.window);
+            frame.window->update_scroll();
+            frame.window->draw();
           }
           if (frame.hit == frame.scroll_left) {
             --frame.window->percent_x;
             if (frame.window->percent_x < 0) {
               frame.window->percent_x = 0;
             }
-            mono_window_update_scroll(frame.window);
-            mono_window_draw(frame.window);
+            frame.window->update_scroll();
+            frame.window->draw();
           }
           if (frame.hit == frame.scroll_right) {
             ++frame.window->percent_x;
             if (frame.window->percent_x > 100) {
               frame.window->percent_x = 100;
             }
-            mono_window_update_scroll(frame.window);
-            mono_window_draw(frame.window);
+            frame.window->update_scroll();
+            frame.window->draw();
           }
           if (frame.hit == frame.close_button && frame.window->kind == 0) {
-            mono_window_close(frame.window);
+            frame.window->close_window();
           }
           if (frame.hit == frame.collapse_or_scroll_end) {
-            mono_window_restore(frame.window);
+            frame.window->restore();
           }
           if (frame.hit == frame.expand_control) {
-            mono_window_minimize(frame.window);
+            frame.window->minimize();
           }
           if (frame.hit == frame.resize_handle || frame.resize_handle + 0x10000 == frame.hit) {
-            mono_window_resize(frame.window);
+            frame.window->resize();
           }
           if (frame.hit > frame.close_button && frame.hit < frame.collapse_or_scroll_end &&
               frame.row == frame.window->top) {
-            mono_window_drag(frame.window);
+            frame.window->drag();
           }
-          frame.field = mono_field_at_pointer(frame.window);
+          frame.field = frame.window->field_at_pointer();
           if (frame.field != 0) {
             if (mono_pointer->double_click) {
-              mono_field_highlight(frame.window,frame.field);
-              mono_field_edit(frame.window,frame.field);
+              frame.window->highlight_field(frame.field);
+              frame.window->edit_field(frame.field);
             }
             else {
-              mono_field_highlight(frame.window,frame.field);
+              frame.window->highlight_field(frame.field);
             }
           }
         }
@@ -695,19 +671,19 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
 
 /** @brief Closes a window, after asking whether to keep changed values.
  *  @note [asm] DOS VA 0x2cac9, 141 bytes. */
-void mono_window_close(MonoWindow *window)
+void MonoWindow::close_window()
 {
   char answer[4];
 
   answer[0] = 0;
-  if (window->changed != (char)0) {
+  if (this->changed != (char)0) {
     mono_confirm("Save changes before exiting?",answer);
     if (answer[0] != (char)0) {
-      mono_window_store_values(window);
+      this->store_values();
     }
   }
-  mono_window_free(window);
-  if (window == g_print_window) {
+  this->release();
+  if (this == g_print_window) {
     g_print_window = 0;
     mem_free(g_mono_stdio_buf,"..\\lib\\win.cpp",0x460);
     g_mono_stdio_buf = 0;
@@ -717,44 +693,44 @@ void mono_window_close(MonoWindow *window)
 
 /** @brief Frees a window and its fields and takes it off the screen.
  *  @note [asm] DOS VA 0x2cb56, 137 bytes. */
-void mono_window_free(MonoWindow *window)
+void MonoWindow::release()
 {
   ListNode *node;
 
-  for (node = window->fields; node != 0; node = node->next) {
+  for (node = this->fields; node != 0; node = node->next) {
     mono_field_free(node->data);
   }
-  lists_free(window->fields,0);
-  window->fields = 0;
-  g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
-  mem_free((int)window,"..\\lib\\win.cpp",0x476);
+  lists_free(this->fields,0);
+  this->fields = 0;
+  g_mono_screen->windows = lists_remove(g_mono_screen->windows,this);
+  mem_free((int)this,"..\\lib\\win.cpp",0x476);
 }
 
 /** @brief Draws a debug window: brings an inactive one to the front, otherwise redraws it as a dialog or a framed text window.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cbdf, 84 bytes. */
-void mono_window_draw(MonoWindow *self)
+void MonoWindow::draw()
 
 {
-  if (self->active == 0) {
-    mono_window_to_front(self);
+  if (this->active == 0) {
+    this->to_front();
   }
-  else if (self->kind == 1) {
-    mono_dialog_draw(self,1);
+  else if (this->kind == 1) {
+    this->draw_dialog(1);
   }
   else {
-    mono_window_draw_framed(self,1);
+    this->draw_framed(1);
   }
   return;
 }
 
 /** @brief Brings a window to the front.
  *  @note [asm] DOS VA 0x2cc33, 87 bytes. */
-void mono_window_to_front(MonoWindow *window)
+void MonoWindow::to_front()
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_remove(g_mono_screen->windows,this);
+    g_mono_screen->windows = lists_append(g_mono_screen->windows,this);
     mono_redraw_all();
   }
 }
@@ -774,11 +750,11 @@ void mono_window_cycle(void)
 /** @brief Minimizes a debug window, sends it to the back and redraws the screen.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cce5, 41 bytes. */
-void mono_window_minimize(MonoWindow *self)
+void MonoWindow::minimize()
 
 {
-  self->minimized = 1;
-  mono_window_to_back(self);
+  this->minimized = 1;
+  this->to_back();
   mono_redraw_all();
   return;
 }
@@ -786,17 +762,17 @@ void mono_window_minimize(MonoWindow *self)
 /** @brief Restores a minimized debug window; one that is not minimized grows to the full screen.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cd0e, 79 bytes. */
-void mono_window_restore(MonoWindow *self)
+void MonoWindow::restore()
 
 {
-  if (!!self->minimized) {
-    self->minimized = 0;
+  if (!!this->minimized) {
+    this->minimized = 0;
   }
   else {
-    self->left = 0;
-    self->top = 1;
-    self->width = 0x4f;
-    self->height = 0x17;
+    this->left = 0;
+    this->top = 1;
+    this->width = 0x4f;
+    this->height = 0x17;
   }
   mono_redraw_all();
   return;
@@ -805,7 +781,7 @@ void mono_window_restore(MonoWindow *self)
 /** @brief Draws a window: its frame, title and contents, or its icon when it is minimized.
  *  @param active nonzero for the front window (bright frame)
  *  @note [asm] DOS VA 0x2cd5d, 1061 bytes. */
-void mono_window_draw_framed(MonoWindow *window,int active)
+void MonoWindow::draw_framed(int active)
 {
   MonoRect rect;
   char icon[20];
@@ -815,16 +791,16 @@ void mono_window_draw_framed(MonoWindow *window,int active)
   if (g_mono_screen == 0) {
     return;
   }
-  if (window->minimized != (char)0) {
+  if (this->minimized != (char)0) {
     icon[0] = '[';
-    memcpy(&icon[1],window->title,0x10);
+    memcpy(&icon[1],this->title,0x10);
     icon[17] = 0;
     strcat(icon,"]");
     g_mono_attr = 0x70;
     mono_draw_text(g_mono_icon_x,g_mono_icon_y,icon);
-    window->icon_x = g_mono_icon_x;
-    window->icon_y = g_mono_icon_y;
-    window->icon_width = strlen(icon);
+    this->icon_x = g_mono_icon_x;
+    this->icon_y = g_mono_icon_y;
+    this->icon_width = strlen(icon);
     g_mono_icon_x += strlen(icon) + 2;
     if (g_mono_icon_x > 0x3c) {
       --g_mono_icon_y;
@@ -832,7 +808,7 @@ void mono_window_draw_framed(MonoWindow *window,int active)
     }
     return;
   }
-  mono_window_visible_rect(window,&rect);
+  this->visible_rect(&rect);
   if (active != 0) {
     g_mono_attr = 0x70;
   }
@@ -850,7 +826,7 @@ void mono_window_draw_framed(MonoWindow *window,int active)
   mono_draw_char(rect.left + rect.width,rect.top,g_single_frame.top_right);
   mono_draw_char(rect.left,rect.top + rect.height,g_single_frame.bottom_left);
   mono_draw_char(rect.left + rect.width,rect.top + rect.height,g_single_frame.bottom_right);
-  if (window->kind == 0) {
+  if (this->kind == 0) {
     mono_draw_char(rect.left + 1,rect.top,g_single_frame.tee_left);
     mono_draw_char(rect.left + 2,rect.top,g_single_frame.close_box);
     mono_draw_char(rect.left + 3,rect.top,g_single_frame.tee_right);
@@ -860,23 +836,23 @@ void mono_window_draw_framed(MonoWindow *window,int active)
   mono_draw_char(rect.left + rect.width - 3,rect.top,g_single_frame.icon_box);
   mono_draw_char(rect.left + rect.width - 1,rect.top,g_single_frame.tee_right);
   mono_draw_char(rect.left + rect.width - 1,rect.top + rect.height,g_single_frame.size_box);
-  half = strlen(window->title) / 2;
+  half = strlen(this->title) / 2;
   if (half + 0xc < rect.width && half != 0) {
     i = rect.width / 2 - 1;
     mono_draw_char(rect.left - half + i,rect.top,g_single_frame.tee_left);
-    if ((strlen(window->title) & 1) != 0) {
+    if ((strlen(this->title) & 1) != 0) {
       mono_draw_char(rect.left + half + i + 2,rect.top,g_single_frame.tee_right);
     }
     else {
       mono_draw_char(rect.left + half + i + 1,rect.top,g_single_frame.tee_right);
     }
-    mono_draw_text(rect.left - half + 1 + i,rect.top,window->title);
+    mono_draw_text(rect.left - half + 1 + i,rect.top,this->title);
   }
-  if (window->kind == 0) {
-    mono_fields_draw(window,active);
+  if (this->kind == 0) {
+    this->draw_fields(active);
   }
-  else if (window->kind == 2) {
-    mono_text_window_draw(window,active);
+  else if (this->kind == 2) {
+    this->draw_text_window(active);
   }
 }
 
@@ -908,31 +884,31 @@ MonoWindow *mono_window_at_pointer(void)
 
 /** @brief The part of a window that is on the screen.
  *  @note [asm] DOS VA 0x2d289, 177 bytes. */
-void mono_window_visible_rect(MonoWindow *window,MonoRect *rect)
+void MonoWindow::visible_rect(MonoRect *rect)
 {
-  if (window->left < 0) {
+  if (this->left < 0) {
     rect->left = 0;
   }
   else {
-    rect->left = window->left;
+    rect->left = this->left;
   }
-  if (window->top < 0) {
+  if (this->top < 0) {
     rect->top = 0;
   }
   else {
-    rect->top = window->top;
+    rect->top = this->top;
   }
-  if (window->width + window->left > 0x50) {
-    rect->width = 0x50 - window->left;
-  }
-  else {
-    rect->width = window->width;
-  }
-  if (window->height + window->top > 0x19) {
-    rect->height = 0x19 - window->top;
+  if (this->width + this->left > 0x50) {
+    rect->width = 0x50 - this->left;
   }
   else {
-    rect->height = window->height;
+    rect->width = this->width;
+  }
+  if (this->height + this->top > 0x19) {
+    rect->height = 0x19 - this->top;
+  }
+  else {
+    rect->height = this->height;
   }
 }
 
@@ -975,23 +951,23 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     }
     window->fields = lists_append(window->fields,field);
     if (entries[i].type == 0 && entries[i].count > 1) {
-      mono_field_bind(field,8,(char *)(offset + (int)data));
+      field->bind_value(8,(char *)(offset + (int)data));
     }
     else if (entries[i].type == 8) {
-      mono_field_bind(field,entries[i].type,*(char **)(offset + (int)data));
+      field->bind_value(entries[i].type,*(char **)(offset + (int)data));
     }
     else if (entries[i].type == 0xa && entries[i].flags != 0) {
-      mono_field_bind(field,entries[i].type,(char *)(offset + (int)data));
+      field->bind_value(entries[i].type,(char *)(offset + (int)data));
       field->flags = entries[i].flags;
     }
     else {
-      mono_field_bind(field,entries[i].type,(char *)(offset + (int)data));
+      field->bind_value(entries[i].type,(char *)(offset + (int)data));
     }
     strcpy(field->format,entries[i].format);
     field->read_only = entries[i].read_only;
     offset += g_type_sizes[entries[i].type] * entries[i].count;
   }
-  mono_window_read_values(window);
+  window->read_values();
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   return window;
@@ -999,25 +975,25 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
 
 /** @brief Puts a window behind all others.
  *  @note [asm] DOS VA 0x2d5c5, 87 bytes. */
-void mono_window_to_back(MonoWindow *window)
+void MonoWindow::to_back()
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = lists_push_front(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_remove(g_mono_screen->windows,this);
+    g_mono_screen->windows = lists_push_front(g_mono_screen->windows,this);
     mono_redraw_all();
   }
 }
 
 /** @brief Converts the text of a window's fields and stores the values in the variables they show.
  *  @note [asm] DOS VA 0x2d61c, 308 bytes. */
-void mono_window_store_values(MonoWindow *window)
+void MonoWindow::store_values()
 {
   MonoField *field;
   ListNode *node;
 
   if (g_mono_screen == 0)
     return;
-  for (node = window->fields; node != 0; node = node->next) {
+  for (node = this->fields; node != 0; node = node->next) {
     field = (MonoField *)node->data;
     if (field->data == 0)
       continue;
@@ -1044,20 +1020,20 @@ void mono_window_store_values(MonoWindow *window)
 
 /** @brief Reads the data of every field of a window again and formats it as text.
  *  @note [asm] DOS VA 0x2d752, 601 bytes. */
-void mono_window_read_values(MonoWindow *window)
+void MonoWindow::read_values()
 {
   MonoField *field;
   MonoFlag *flags;
   ListNode *node;
   int i;
 
-  if (window->fields == 0) {
+  if (this->fields == 0) {
     return;
   }
   if (g_mono_screen == 0) {
     return;
   }
-  for (node = window->fields; node != 0; node = node->next) {
+  for (node = this->fields; node != 0; node = node->next) {
     field = (MonoField *)node->data;
     if (field->data == 0) {
       return;
@@ -1119,7 +1095,7 @@ void mono_window_read_values(MonoWindow *window)
 
 /** @brief Changes a window's size while the mouse button is down on its lower right corner.
  *  @note [asm] DOS VA 0x2d9ab, 256 bytes. */
-void mono_window_resize(MonoWindow *window)
+void MonoWindow::resize()
 {
   int column;
   int row;
@@ -1138,26 +1114,26 @@ void mono_window_resize(MonoWindow *window)
     if (row > 0x18) {
       row = 0x18;
     }
-    window->width = column - window->left;
-    window->height = row - window->top;
-    if (window->width < 8) {
-      window->width = 8;
+    this->width = column - this->left;
+    this->height = row - this->top;
+    if (this->width < 8) {
+      this->width = 8;
     }
-    if (window->height < 2) {
-      window->height = 2;
+    if (this->height < 2) {
+      this->height = 2;
     }
-    if (window->width != old_width || window->height != old_height) {
+    if (this->width != old_width || this->height != old_height) {
       mono_redraw_all();
     }
-    old_width = window->width;
-    old_height = window->height;
+    old_width = this->width;
+    old_height = this->height;
     mono_poll_ui();
   }
 }
 
 /** @brief Moves a window while the mouse button is down on its title.
  *  @note [asm] DOS VA 0x2daab, 321 bytes. */
-void mono_window_drag(MonoWindow *window)
+void MonoWindow::drag()
 {
   int column;
   int row;
@@ -1169,29 +1145,29 @@ void mono_window_drag(MonoWindow *window)
   old_top = 0;
   grip = 0;
   mono_poll_ui();
-  grip = (int)g_mono_mouse->x / 8 - window->left;
+  grip = (int)g_mono_mouse->x / 8 - this->left;
   while (g_mono_mouse->buttons != 0) {
     column = (int)g_mono_mouse->x / 8;
     row = (int)g_mono_mouse->y / 0x13;
-    window->left = column - grip;
-    window->top = row;
-    if (window->left < 0) {
-      window->left = 0;
+    this->left = column - grip;
+    this->top = row;
+    if (this->left < 0) {
+      this->left = 0;
     }
-    if (window->top < 1) {
-      window->top = 1;
+    if (this->top < 1) {
+      this->top = 1;
     }
-    if (window->left + window->width > 0x4f) {
-      window->left = 0x4f - window->width;
+    if (this->left + this->width > 0x4f) {
+      this->left = 0x4f - this->width;
     }
-    if (window->top + window->height > 0x18) {
-      window->top = 0x18 - window->height;
+    if (this->top + this->height > 0x18) {
+      this->top = 0x18 - this->height;
     }
-    if (window->left != old_left || window->top != old_top) {
+    if (this->left != old_left || this->top != old_top) {
       mono_redraw_all();
     }
-    old_left = window->left;
-    old_top = window->top;
+    old_left = this->left;
+    old_top = this->top;
     mono_poll_ui();
   }
 }
@@ -1251,7 +1227,7 @@ void mono_confirm(char *message,char *answer)
   else {
     mono_dialog_wait();
   }
-  mono_window_close(window);
+  window->close_window();
 }
 
 /** @brief Shows a message with an OK button and waits until it is closed.
@@ -1300,7 +1276,7 @@ void mono_message(char *message)
     mono_poll_ui();
   } while (g_mono_mouse->buttons != 0);
   mono_dialog_wait();
-  mono_window_close(window);
+  window->close_window();
 }
 
 /** @brief Asks for a line of text.
@@ -1359,18 +1335,18 @@ int mono_prompt(char *message,char *initial,char *result,int length)
     mono_poll_ui();
   } while (g_mono_mouse->buttons != 0);
   entered = mono_text_entry(window->left + x,window->top + lines + 4,initial,result,length);
-  mono_window_close(window);
+  window->close_window();
   return entered;
 }
 
 /** @brief Draws a dialog window: a double frame and its fields.
  *  @note [asm] DOS VA 0x2e292, 361 bytes. */
-void mono_dialog_draw(MonoWindow *window,int active)
+void MonoWindow::draw_dialog(int active)
 {
   int i;
   MonoRect rect;
 
-  mono_window_visible_rect(window,&rect);
+  this->visible_rect(&rect);
   if (active != 0) {
     g_mono_attr = 0x70;
   }
@@ -1388,7 +1364,7 @@ void mono_dialog_draw(MonoWindow *window,int active)
   mono_draw_char(rect.left + rect.width,rect.top,g_double_frame.top_right);
   mono_draw_char(rect.left,rect.top + rect.height,g_double_frame.bottom_left);
   mono_draw_char(rect.left + rect.width,rect.top + rect.height,g_double_frame.bottom_right);
-  mono_fields_draw(window,active);
+  this->draw_fields(active);
 }
 
 /** @brief Allocates a field with room for its value.
@@ -1439,7 +1415,7 @@ void mono_field_free(void *field)
 /** @brief Draws one field of a window, cut off at the window's edges.
  *  @param active nonzero: also draw the scroll bars (not for dialogs)
  *  @note [asm] DOS VA 0x2e583, 588 bytes. */
-void mono_field_draw(MonoWindow *window,MonoField *field,int active)
+void MonoWindow::draw_field(MonoField *field,int active)
 {
   int x;
   int y;
@@ -1448,21 +1424,21 @@ void mono_field_draw(MonoWindow *window,MonoField *field,int active)
   int length;
 
   memset(g_field_text,0,0x4f);
-  if (active != 0 && window->kind != 1) {
-    mono_window_draw_scrollbars(window);
+  if (active != 0 && this->kind != 1) {
+    this->draw_scroll_bars();
   }
-  if (field->x - window->scroll_x < window->width) {
-    if (field->y - window->scroll_y < window->height) {
-      x = window->left + field->x - window->scroll_x;
-      y = window->top + field->y - window->scroll_y;
-      if (y < window->top) {
+  if (field->x - this->scroll_x < this->width) {
+    if (field->y - this->scroll_y < this->height) {
+      x = this->left + field->x - this->scroll_x;
+      y = this->top + field->y - this->scroll_y;
+      if (y < this->top) {
         return;
       }
       value_x = x + field->label_width;
       value_y = y;
-      if (x + field->label_width > window->left + window->width) {
+      if (x + field->label_width > this->left + this->width) {
         strcat(g_field_text,field->label);
-        length = window->left + window->width - x;
+        length = this->left + this->width - x;
         if (length < 1) {
           return;
         }
@@ -1471,9 +1447,9 @@ void mono_field_draw(MonoWindow *window,MonoField *field,int active)
       else {
         strcpy(g_field_text,field->label);
       }
-      if (window->left + 1 > x) {
-        if (window->left - x < strlen(g_field_text)) {
-          mono_draw_text(window->left + 1,y,&g_field_text[window->left - x]);
+      if (this->left + 1 > x) {
+        if (this->left - x < strlen(g_field_text)) {
+          mono_draw_text(this->left + 1,y,&g_field_text[this->left - x]);
         }
       }
       else {
@@ -1481,9 +1457,9 @@ void mono_field_draw(MonoWindow *window,MonoField *field,int active)
       }
       length = strlen(field->value);
       mono_draw_char(strlen(g_field_text) + x,y,0x20);
-      if (value_x + length > window->left + window->width) {
+      if (value_x + length > this->left + this->width) {
         strcpy(g_field_text,field->value);
-        length = window->left + window->width - value_x;
+        length = this->left + this->width - value_x;
         if (length < 1) {
           return;
         }
@@ -1503,7 +1479,7 @@ void mono_field_draw(MonoWindow *window,MonoField *field,int active)
 /** @brief Draws all fields of a window, cut off at the window's edges.
  *  @param active nonzero: also draw the scroll bars (not for dialogs)
  *  @note [asm] DOS VA 0x2e7cf, 733 bytes. */
-void mono_fields_draw(MonoWindow *window,int active)
+void MonoWindow::draw_fields(int active)
 {
   MonoField *field;
   ListNode *node;
@@ -1516,24 +1492,24 @@ void mono_fields_draw(MonoWindow *window,int active)
 
   unused = 0;
   memset(g_line_text,0,0x4f);
-  if (active != 0 && window->kind != 1) {
-    mono_window_draw_scrollbars(window);
+  if (active != 0 && this->kind != 1) {
+    this->draw_scroll_bars();
   }
-  if (window->fields == 0) {
+  if (this->fields == 0) {
     return;
   }
-  for (node = window->fields; node != 0; node = node->next) {
+  for (node = this->fields; node != 0; node = node->next) {
     field = (MonoField *)node->data;
-    x = window->left + field->x - window->scroll_x;
-    y = window->top + field->y - window->scroll_y;
-    if (field->x - window->scroll_x < window->width) {
-      if (field->y - window->scroll_y < window->height) {
-        if (y > window->top) {
+    x = this->left + field->x - this->scroll_x;
+    y = this->top + field->y - this->scroll_y;
+    if (field->x - this->scroll_x < this->width) {
+      if (field->y - this->scroll_y < this->height) {
+        if (y > this->top) {
           value_x = x + field->label_width;
           value_y = y;
-          if (x + field->label_width > window->left + window->width) {
+          if (x + field->label_width > this->left + this->width) {
             strcpy(g_line_text,field->label);
-            length = window->left + window->width - x;
+            length = this->left + this->width - x;
             if (length < 1) {
               goto next;
             }
@@ -1542,9 +1518,9 @@ void mono_fields_draw(MonoWindow *window,int active)
           else {
             strcpy(g_line_text,field->label);
           }
-          if (window->left + 1 > x) {
-            if (window->left - x < strlen(g_line_text)) {
-              mono_draw_text(window->left + 1,y,&g_line_text[window->left - x]);
+          if (this->left + 1 > x) {
+            if (this->left - x < strlen(g_line_text)) {
+              mono_draw_text(this->left + 1,y,&g_line_text[this->left - x]);
             }
           }
           else {
@@ -1552,9 +1528,9 @@ void mono_fields_draw(MonoWindow *window,int active)
           }
           length = strlen(field->value);
           mono_draw_char(strlen(g_line_text) + x,y,0x20);
-          if (value_x + length > window->left + window->width) {
+          if (value_x + length > this->left + this->width) {
             strcpy(g_line_text,field->value);
-            length = window->left + window->width - value_x;
+            length = this->left + this->width - value_x;
             if (length < 1) {
               goto next;
             }
@@ -1566,9 +1542,9 @@ void mono_fields_draw(MonoWindow *window,int active)
           if (field->value == 0 || length == 0) {
             goto next;
           }
-          if (window->left + 1 > value_x) {
-            if (window->left - value_x < strlen(g_line_text)) {
-              mono_draw_text(window->left + 1,value_y,&g_line_text[window->left - value_x]);
+          if (this->left + 1 > value_x) {
+            if (this->left - value_x < strlen(g_line_text)) {
+              mono_draw_text(this->left + 1,value_y,&g_line_text[this->left - value_x]);
             }
           }
           else {
@@ -1585,12 +1561,12 @@ void mono_fields_draw(MonoWindow *window,int active)
 
 /** @brief Highlights a field while the mouse button is down on it.
  *  @note [asm] DOS VA 0x2eaac, 79 bytes. */
-void mono_field_highlight(MonoWindow *window,MonoField *field)
+void MonoWindow::highlight_field(MonoField *field)
 {
   g_mono_attr = 0x70;
-  mono_fields_draw(window,1);
+  this->draw_fields(1);
   g_mono_attr = 7;
-  mono_field_draw(window,field,1);
+  this->draw_field(field,1);
   do {
     mono_poll_ui();
   } while (g_mono_mouse->buttons != 0);
@@ -1598,18 +1574,18 @@ void mono_field_highlight(MonoWindow *window,MonoField *field)
 
 /** @brief Asks for a new value of a field (double click).
  *  @note [asm] DOS VA 0x2eafb, 70 bytes. */
-void mono_field_edit(MonoWindow *window,MonoField *field)
+void MonoWindow::edit_field(MonoField *field)
 {
   if (field->read_only == (char)0) {
     if (mono_prompt(field->label,field->value,field->value,field->value_size) != 0) {
-      window->changed = 1;
+      this->changed = 1;
     }
   }
 }
 
 /** @brief Copies the text of mono_print into its window.
  *  @note [asm] DOS VA 0x2eb41, 274 bytes. */
-void mono_text_window_draw(MonoWindow *window,int active)
+void MonoWindow::draw_text_window(int active)
 {
   MonoRect rect;
   int column;
@@ -1617,14 +1593,14 @@ void mono_text_window_draw(MonoWindow *window,int active)
   char *cell;
   char *source;
 
-  if (active != 0 && window->kind != 1) {
-    mono_window_draw_scrollbars(window);
+  if (active != 0 && this->kind != 1) {
+    this->draw_scroll_bars();
   }
-  mono_window_visible_rect(window,&rect);
+  this->visible_rect(&rect);
   for (row = 1; row < rect.height; row++) {
     for (column = 1; column < rect.width; column++) {
       cell = (char * )((rect.left * 2 + 0xb0000) + rect.top * 0xa0 + column * 2 + row * 0xa0);
-      source = (char *)(g_mono_stdio_buf + window->scroll_x * 2 + window->scroll_y * 0xa0 + column * 2 + row * 0xa0);
+      source = (char *)(g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * 0xa0 + column * 2 + row * 0xa0);
       if ((int)cell < 0xb0000 || 0xb0fa0 < (int)cell) {
         mono_print("Illegal memory write averted.\n");
       }
@@ -1648,25 +1624,25 @@ void win_read_key_into_field(MonoField *field)
 
 /** @brief Sets the variable that a field shows, and its type.
  *  @note [asm] DOS VA 0x2ec73, 35 bytes. */
-void mono_field_bind(MonoField *field,int type,void *data)
+void MonoField::bind_value(int type,void *data)
 {
-  field->type = type;
-  field->data = (signed char *)data;
+  this->type = type;
+  this->data = (signed char *)data;
 }
 
 /** @brief Clears a dialog field's two pointers at +0x34 and +0x38.
  *  @note DOS VA 0x2ec96, 37 bytes. */
-void mono_field_unbind(MonoField *field)
+void MonoField::unbind_value()
 
 {
-  field->type = 0;
-  field->data = 0;
+  this->type = 0;
+  this->data = 0;
   return;
 }
 
 /** @brief The field of a window under the mouse, or 0.
  *  @note [asm] DOS VA 0x2ecbb, 334 bytes. */
-MonoField *mono_field_at_pointer(MonoWindow *window)
+MonoField *MonoWindow::field_at_pointer()
 {
   ListNode *node;
   MonoField *field;
@@ -1677,24 +1653,24 @@ MonoField *mono_field_at_pointer(MonoWindow *window)
   int column;
   int row;
 
-  for (node = window->fields; node != 0; node = node->next) {
+  for (node = this->fields; node != 0; node = node->next) {
     field = (MonoField *)node->data;
-    left = window->left + field->x - window->scroll_x;
-    top = window->top + field->y - window->scroll_y;
+    left = this->left + field->x - this->scroll_x;
+    top = this->top + field->y - this->scroll_y;
     right = left + field->label_width;
     if (field->value != 0) {
       right += strlen(field->value);
     }
-    if (left < window->left) {
-      right -= window->left - left;
-      left = window->left;
+    if (left < this->left) {
+      right -= this->left - left;
+      left = this->left;
     }
-    if (window->left + window->width < right) {
-      right = window->left + window->width;
+    if (this->left + this->width < right) {
+      right = this->left + this->width;
     }
     column = (int)g_mono_mouse->x / 8;
     row = (int)g_mono_mouse->y / 0x13;
-    mono_window_visible_rect(window,&rect);
+    this->visible_rect(&rect);
     if (rect.left + rect.width == column) {
       return 0;
     }
@@ -1983,7 +1959,7 @@ void mono_draw_line(int x,int y,signed char character,int count)
 /** @brief Follows the mouse on a scroll bar while its button is down.
  *  @param bar 1 the horizontal bar, 2 the vertical one
  *  @note [asm] DOS VA 0x2f64c, 490 bytes. */
-void mono_window_scroll_drag(MonoWindow *window,int bar)
+void MonoWindow::drag_scroll_bar(int bar)
 {
   int column;
   int row;
@@ -2003,19 +1979,19 @@ void mono_window_scroll_drag(MonoWindow *window,int bar)
   top = 0;
   bottom = 0;
   if (bar == 1) {
-    left = window->left + 2;
-    right = window->left + window->width - 2;
+    left = this->left + 2;
+    right = this->left + this->width - 2;
     width = right - left;
   }
   else {
-    top = window->top + 2;
-    bottom = window->top + window->height - 2;
+    top = this->top + 2;
+    bottom = this->top + this->height - 2;
     height = bottom - top;
   }
   mono_poll_ui();
   while (g_mono_mouse->buttons != 0) {
-    old_x = window->percent_x;
-    old_y = window->percent_y;
+    old_x = this->percent_x;
+    old_y = this->percent_y;
     column = (int)g_mono_mouse->x / 8;
     if (column > 0x50) {
       column = 0x50;
@@ -2026,38 +2002,38 @@ void mono_window_scroll_drag(MonoWindow *window,int bar)
     }
     if (bar == 1) {
       if (column < left) {
-        window->percent_x = 0;
+        this->percent_x = 0;
       }
       else if (column > right) {
-        window->percent_x = 0x64;
+        this->percent_x = 0x64;
       }
       else {
-        window->percent_x = (column - left) * 100.0 / (right - left);
+        this->percent_x = (column - left) * 100.0 / (right - left);
       }
     }
     else {
       if (row < top) {
-        window->percent_y = 0;
+        this->percent_y = 0;
       }
       else if (row > bottom) {
-        window->percent_y = 0x64;
+        this->percent_y = 0x64;
       }
       else {
-        window->percent_y = (row - top) * 100.0 / (bottom - top);
+        this->percent_y = (row - top) * 100.0 / (bottom - top);
       }
     }
-    if (old_x != window->percent_x || old_y != window->percent_y) {
-      mono_window_draw_scrollbars(window);
+    if (old_x != this->percent_x || old_y != this->percent_y) {
+      this->draw_scroll_bars();
     }
     mono_poll_ui();
   }
-  mono_window_draw(window);
+  this->draw();
 }
 
 /** @brief Computes the scroll position of a window from its scroll percentages and the size of its contents.
  *  @return bit 0: it needs a horizontal scroll bar, bit 1: a vertical one
  *  @note [asm] DOS VA 0x2f836, 563 bytes. The width test compares with the left edge, like the original. */
-int mono_window_update_scroll(MonoWindow *window)
+int MonoWindow::update_scroll()
 {
   ListNode *node;
   MonoField *field;
@@ -2074,12 +2050,12 @@ int mono_window_update_scroll(MonoWindow *window)
   width = 0;
   track_x = 0;
   track_y = 0;
-  if (window->kind == 2) {
+  if (this->kind == 2) {
     widest = 0x50;
     lines = 0x19;
   }
   else {
-    for (node = window->fields; node != 0; node = node->next) {
+    for (node = this->fields; node != 0; node = node->next) {
       field = (MonoField *)node->data;
       width = strlen(field->value) + field->label_width + 2;
       widest = widest > width ? widest : width;
@@ -2089,43 +2065,43 @@ int mono_window_update_scroll(MonoWindow *window)
       widest = 0x50;
     }
   }
-  if (lines < window->height && widest < window->width) {
-    window->scroll_x = 0;
-    window->scroll_y = 0;
-    window->thumb_x = 0;
-    window->thumb_y = 0;
-    window->percent_x = 0;
-    window->percent_y = 0;
+  if (lines < this->height && widest < this->width) {
+    this->scroll_x = 0;
+    this->scroll_y = 0;
+    this->thumb_x = 0;
+    this->thumb_y = 0;
+    this->percent_x = 0;
+    this->percent_y = 0;
     return 0;
   }
-  if (lines > window->height) {
+  if (lines > this->height) {
     bars |= 2;
-    track_y = window->height - 4;
-    window->scroll_y = (lines - window->height) * (window->percent_y / 100.0);
-    window->thumb_y = window->percent_y / 100.0 * track_y;
+    track_y = this->height - 4;
+    this->scroll_y = (lines - this->height) * (this->percent_y / 100.0);
+    this->thumb_y = this->percent_y / 100.0 * track_y;
   }
   else {
-    window->scroll_y = 0;
-    window->thumb_y = 0;
-    window->percent_y = 0;
+    this->scroll_y = 0;
+    this->thumb_y = 0;
+    this->percent_y = 0;
   }
-  if (widest > window->left) {
+  if (widest > this->left) {
     bars |= 1;
-    track_x = window->width - 5;
-    window->scroll_x = (widest - window->width) * (window->percent_x / 100.0);
-    window->thumb_x = window->percent_x / 100.0 * track_x;
+    track_x = this->width - 5;
+    this->scroll_x = (widest - this->width) * (this->percent_x / 100.0);
+    this->thumb_x = this->percent_x / 100.0 * track_x;
   }
   else {
-    window->scroll_x = 0;
-    window->thumb_x = 0;
-    window->percent_x = 0;
+    this->scroll_x = 0;
+    this->thumb_x = 0;
+    this->percent_x = 0;
   }
   return bars;
 }
 
 /** @brief Draws the scroll bars that a window needs.
  *  @note [asm] DOS VA 0x2fa69, 428 bytes. */
-void mono_window_draw_scrollbars(MonoWindow *window)
+void MonoWindow::draw_scroll_bars()
 {
   MonoRect rect;
   int unused_14;
@@ -2136,8 +2112,8 @@ void mono_window_draw_scrollbars(MonoWindow *window)
 
   unused_14 = 0;
   unused_10 = 0;
-  mono_window_visible_rect(window,&rect);
-  bars = mono_window_update_scroll(window);
+  this->visible_rect(&rect);
+  bars = this->update_scroll();
   attribute = g_mono_attr;
   g_mono_attr = 0x70;
   if ((bars & 2) != 0) {
@@ -2146,7 +2122,7 @@ void mono_window_draw_scrollbars(MonoWindow *window)
     }
     mono_draw_char(rect.left + rect.width,rect.top + 1,g_single_frame.arrow_up);
     mono_draw_char(rect.left + rect.width,rect.top + rect.height - 1,g_single_frame.arrow_down);
-    mono_draw_char(rect.left + rect.width,rect.top + window->thumb_y + 2,g_single_frame.thumb);
+    mono_draw_char(rect.left + rect.width,rect.top + this->thumb_y + 2,g_single_frame.thumb);
   }
   if ((bars & 1) != 0) {
     for (i = 1; rect.width - 1 > i; i++) {
@@ -2154,7 +2130,7 @@ void mono_window_draw_scrollbars(MonoWindow *window)
     }
     mono_draw_char(rect.left + 1,rect.top + rect.height,g_single_frame.arrow_left);
     mono_draw_char(rect.left + rect.width - 2,rect.top + rect.height,g_single_frame.arrow_right);
-    mono_draw_char(rect.left + window->thumb_x + 2,rect.top + rect.height,g_single_frame.thumb);
+    mono_draw_char(rect.left + this->thumb_x + 2,rect.top + rect.height,g_single_frame.thumb);
   }
   g_mono_attr = attribute;
 }
@@ -2216,17 +2192,17 @@ int mono_dialog_wait(void)
       if (window == 0) {
         return 0;
       }
-      field = mono_field_at_pointer(window);
+      field = window->field_at_pointer();
       if (field != 0) {
         if (field->button == 1) {
           g_mono_attr = 7;
-          mono_field_draw(window,field,0);
+          window->draw_field(field,0);
           delay(0x32);
           return 1;
         }
         if (field->button == 2) {
           g_mono_attr = 7;
-          mono_field_draw(window,field,0);
+          window->draw_field(field,0);
           delay(0x32);
           return 0;
         }
@@ -2333,18 +2309,18 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
         accepted = 0;
       }
       else {
-        field = mono_field_at_pointer(window);
+        field = window->field_at_pointer();
         if (field != 0) {
           if (field->button == 1) {
             g_mono_attr = 7;
-            mono_field_draw(window,field,0);
+            window->draw_field(field,0);
             delay(0x32);
             done = 1;
             accepted = 1;
           }
           if (field->button == 2) {
             g_mono_attr = 7;
-            mono_field_draw(window,field,0);
+            window->draw_field(field,0);
             delay(0x32);
             done = 1;
             accepted = 0;
@@ -2462,7 +2438,7 @@ void dbgmenu_windows_update_changes(void)
       window = (MonoWindow *)node->data;
     }
     if (window->active != 0) {
-      mono_window_store_values(window);
+      window->store_values();
     }
   }
 }
@@ -2478,8 +2454,8 @@ void dbgmenu_windows_refresh_data(void)
   }
   if (window != 0) {
     if (window->active != 0) {
-      mono_window_read_values(window);
-      mono_window_draw_framed(window,1);
+      window->read_values();
+      window->draw_framed(1);
     }
   }
 }

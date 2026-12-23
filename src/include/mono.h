@@ -29,6 +29,29 @@ struct MonoWindow {
   signed char kind;               /**< +0x3e 0 fields, 1 dialog, 2 the text of mono_print */
   char title[0x15];               /**< +0x3f */
   ListNode *fields;               /**< +0x54 */
+  void release();   /**< DOS 0x2cb56: Frees a window and its fields and takes it off the screen. */
+  void draw();   /**< DOS 0x2cbdf: Draws a debug window: brings an inactive one to the front, otherwise redraws it as a... */
+  void to_front();   /**< DOS 0x2cc33: Brings a window to the front. */
+  void minimize();   /**< DOS 0x2cce5: Minimizes a debug window, sends it to the back and redraws the screen. */
+  void restore();   /**< DOS 0x2cd0e: Restores a minimized debug window; one that is not minimized grows to the full screen. */
+  void draw_framed(int active);   /**< DOS 0x2cd5d: Draws a window: its frame, title and contents, or its icon when it is minimized. */
+  void visible_rect(MonoRect *rect);   /**< DOS 0x2d289: The part of a window that is on the screen. */
+  void to_back();   /**< DOS 0x2d5c5: Puts a window behind all others. */
+  void store_values();   /**< DOS 0x2d61c: Converts the text of a window's fields and stores the values in the variables they show. */
+  void read_values();   /**< DOS 0x2d752: Reads the data of every field of a window again and formats it as text. */
+  void resize();   /**< DOS 0x2d9ab: Changes a window's size while the mouse button is down on its lower right corner. */
+  void drag();   /**< DOS 0x2daab: Moves a window while the mouse button is down on its title. */
+  void draw_dialog(int active);   /**< DOS 0x2e292: Draws a dialog window: a double frame and its fields. */
+  void draw_field(MonoField *field,int active);   /**< DOS 0x2e583: Draws one field of a window, cut off at the window's edges. */
+  void draw_fields(int active);   /**< DOS 0x2e7cf: Draws all fields of a window, cut off at the window's edges. */
+  void highlight_field(MonoField *field);   /**< DOS 0x2eaac: Highlights a field while the mouse button is down on it. */
+  void edit_field(MonoField *field);   /**< DOS 0x2eafb: Asks for a new value of a field (double click). */
+  void draw_text_window(int active);   /**< DOS 0x2eb41: Copies the text of mono_print into its window. */
+  MonoField *field_at_pointer();   /**< DOS 0x2ecbb: The field of a window under the mouse, or 0. */
+  void drag_scroll_bar(int bar);   /**< DOS 0x2f64c: Follows the mouse on a scroll bar while its button is down. */
+  int update_scroll();   /**< DOS 0x2f836: Computes the scroll position of a window from its scroll percentages and the size of... */
+  void draw_scroll_bars();   /**< DOS 0x2fa69: Draws the scroll bars that a window needs. */
+  void close_window();   /**< DOS 0x2cac9: Closes a window, after asking whether to keep changed values. */
 };
 /** One flag of a flag field; entry 0 holds the number of entries in `mask`. */
 struct MonoFlag { int mask; char name[0x14]; };
@@ -52,6 +75,8 @@ struct MonoField {
   char reserved_41[3];
   int button;                     /**< +0x44 1 OK, 2 CANCEL */
   char format[0xc];               /**< +0x48 printf format of the value */
+  void bind_value(int type,void *data);   /**< DOS 0x2ec73: Sets the variable that a field shows, and its type. */
+  void unbind_value();   /**< DOS 0x2ec96: Clears a dialog field's two pointers at +0x34 and +0x38. */
 };
 /** One entry of a table that describes a structure; entry 0 holds the title and, in `type`, the number of entries. */
 struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char reserved_15[3]; };

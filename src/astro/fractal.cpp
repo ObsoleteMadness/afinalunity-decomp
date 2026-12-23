@@ -15,6 +15,9 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "globe.h"
+#include "astro_codes.h"
+#define PLANET_COLOURS 128
+#define GLOBE_RADIUS 60                 /**< of the picture of a planet, in pixels */
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
 extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
@@ -139,7 +142,7 @@ void PlanetGlobe::generate(char show)
     this->work_map = 0;
   }
   palette = &this->palette[0][0];
-  for (i = 0; i < 0x80; i++) {
+  for (i = 0; i < PLANET_COLOURS; i++) {
     *palette++ = *palette >> 2;
     *palette++ = *palette >> 2;
     *palette++ = *palette >> 2;
@@ -186,7 +189,7 @@ void PlanetGlobe::build_palette(short detail)
   crt_srand(this->seed);
   if (detail < (short)8000) {
     src = g_planet_palettes[detail];
-    for (i = 0; i < 0x80; i++) {
+    for (i = 0; i < PLANET_COLOURS; i++) {
       red = *src++;
       green = *src++;
       blue = *src++;
@@ -222,7 +225,7 @@ void PlanetGlobe::build_palette(short detail)
     }
     if (val_to < 0x14)
       val_to = 0x14;
-    for (i = 0; i < 0x80; i++) {
+    for (i = 0; i < PLANET_COLOURS; i++) {
       hue = hue_from + (hue_to - hue_from) * i / 0x7f;
       sat = sat_from + (sat_to - sat_from) * i / 0x7f;
       val = val_from + (val_to - val_from) * i / 0x7f;
@@ -285,7 +288,7 @@ extern const unsigned char *terrain_height_map; /* DOS 0x210808 */
 void PlanetGlobe::shade_terrain()
 {
   unsigned char *output;
-  TerrainPaletteColor palette[128];
+  TerrainPaletteColor palette[PLANET_COLOURS];
   const unsigned char *height_cursor;
   short x;
   short red_headroom;
@@ -303,7 +306,7 @@ void PlanetGlobe::shade_terrain()
   short red;
   short green;
 
-  for (color_index = 0; color_index < 128; color_index++) {
+  for (color_index = 0; color_index < PLANET_COLOURS; color_index++) {
     palette[color_index].red = this->palette[color_index][0];
     palette[color_index].green = this->palette[color_index][1];
     palette[color_index].blue = this->palette[color_index][2];
@@ -817,12 +820,12 @@ void PlanetGlobe::draw_clouds()
   g_fractal_map = this->work_map;
   this->plasma();
   g_fractal_map = this->height_map;
-  for (i = 0; i < 0x80; i++) {
+  for (i = 0; i < PLANET_COLOURS; i++) {
     palette[i * 3] = this->palette[i][0];
     palette[i * 3 + 1] = this->palette[i][1];
     palette[i * 3 + 2] = this->palette[i][2];
   }
-  for (i = 0; i < 0x80; i++) {
+  for (i = 0; i < PLANET_COLOURS; i++) {
     fade = i & 7;
     band = i >> 3;
     red = palette[((band << 3) + 4) * 3];
@@ -879,7 +882,7 @@ void PlanetGlobe::build_globe_tables()
   short *row;
   short *rows;
 
-  for (x = 0; x < 60; x++) {
+  for (x = 0; x < GLOBE_RADIUS; x++) {
     this->texture_rows[x] = (short *)mem_alloc(120 * sizeof(short), "fract", "..\\astro\\fractal.cpp", 0x7fe);
     if (this->texture_rows[x] == 0)
       return;
@@ -887,7 +890,7 @@ void PlanetGlobe::build_globe_tables()
   rows = this->surface_rows;
   for (y = -60; y < 0; y++) {
     row = this->texture_rows[y + 60];
-    for (x = -60; x < 60; x++) {
+    for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
       fx = x + 0.5;
       fy = y + 0.5;
       if (fx * fx + fy * fy <= 3600.0) {
@@ -936,7 +939,7 @@ void PlanetGlobe::render(char background)
       src = this->texture_rows[y + 60];
       row = *rows++;
       line = this->pixels + ((row << 8) + 4);
-      for (x = -60; x < 60; x++) {
+      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
         u = *src++;
         if (u != -1) {
           u += this->rotation;
@@ -947,12 +950,12 @@ void PlanetGlobe::render(char background)
         }
       }
     }
-    rows = &this->surface_rows[59];
-    for (y = 0; y < 60; y++) {
+    rows = &this->surface_rows[GLOBE_RADIUS - 1];
+    for (y = 0; y < GLOBE_RADIUS; y++) {
       src = this->texture_rows[0x3b - y];
       row = 0xa8 - *rows--;
       line = this->pixels + ((row << 8) + 4);
-      for (x = -60; x < 60; x++) {
+      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
         u = *src++;
         if (u != -1) {
           u += this->rotation;
@@ -969,7 +972,7 @@ void PlanetGlobe::render(char background)
       src = this->texture_rows[y + 60];
       row = *rows++;
       line = this->pixels + ((row << 8) + 4);
-      for (x = -60; x < 60; x++) {
+      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
         u = *src++;
         if (u != -1) {
           u += this->rotation;
@@ -980,12 +983,12 @@ void PlanetGlobe::render(char background)
         }
       }
     }
-    rows = &this->surface_rows[59];
-    for (y = 0; y < 60; y++) {
+    rows = &this->surface_rows[GLOBE_RADIUS - 1];
+    for (y = 0; y < GLOBE_RADIUS; y++) {
       src = this->texture_rows[0x3b - y];
       row = 0xa8 - *rows--;
       line = this->pixels + ((row << 8) + 4);
-      for (x = -60; x < 60; x++) {
+      for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
         u = *src++;
         if (u != -1) {
           u += this->rotation;
@@ -1071,7 +1074,7 @@ void PlanetGlobe::remap_surface()
   short j;
   short best;
 
-  for (i = 0; i < 0x80; i++) {
+  for (i = 0; i < PLANET_COLOURS; i++) {
     best_distance = 16000;
     best = 0;
     p = &g_palette[0].r;
@@ -1155,15 +1158,15 @@ extern float g_quarter_sine[0x1001];   /**< DOS 0x15c4f4: sin over a quarter tur
 void fractal_sin_cos(float *sine, float *cosine, short angle)
 {
   angle &= ANGLE_MASK;
-  if ((short)(angle & 0x1000)) {
-    if ((short)(angle & 0x2000)) {
+  if ((short)(angle & QUARTER_TURN)) {
+    if ((short)(angle & HALF_TURN)) {
       *sine = -g_quarter_sine[angle - 0x3000];
       *cosine = g_quarter_sine[0x4000 - angle];
     } else {
       *sine = g_quarter_sine[angle - 0x1000];
       *cosine = -g_quarter_sine[0x2000 - angle];
     }
-  } else if ((short)(angle & 0x2000)) {
+  } else if ((short)(angle & HALF_TURN)) {
     *sine = -g_quarter_sine[0x3000 - angle];
     *cosine = -g_quarter_sine[angle - 0x2000];
   } else {
@@ -1189,13 +1192,13 @@ short fractal_atan(int a, int b)
   int angle;
 
   if (a < b) {
-    angle = (a << 14) / b;
+    angle = (a << TURN_BITS) / b;
     angle += (0x4000 - angle) * angle / 0xb400;
     angle >>= 3;
   } else {
-    angle = (b << 14) / a;
+    angle = (b << TURN_BITS) / a;
     angle += (0x4000 - angle) * angle / 0xb400;
-    angle = 0x1000 - (angle >> 3);
+    angle = QUARTER_TURN - (angle >> 3);
   }
   return angle;
 }

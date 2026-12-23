@@ -38,6 +38,16 @@
 #include "newwins.h"
 #include "resmgr.h"
 #include "sprite.h"
+/* The two volume sliders of the settings page. */
+#define SLIDER_TOP 0x51
+#define SLIDER_BOTTOM 0xf3
+#define SLIDER_HEIGHT 0xa2
+#define MOUSE_ON_MUSIC_SLIDER(mouse) (mouse)->x > 0x14e && (mouse)->x < 0x1cd && (mouse)->y > SLIDER_TOP && (mouse)->y < SLIDER_BOTTOM
+#define MOUSE_ON_SOUND_SLIDER(mouse) (mouse)->x > 0xb0 && (mouse)->x < 0x12e && (mouse)->y > SLIDER_TOP && (mouse)->y < SLIDER_BOTTOM
+#define QUIETEST_VOLUME 800             /**< anything lower is silence */
+#define SAVE_SLOTS 9
+#define TOP_LIGHTS 11                   /**< the running lights above and below the menu */
+#define BOTTOM_LIGHTS 14
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define YES_BUTTON 0xbc, 0xa8, 0x11a, 0xb9   /**< the YES button of the question */
@@ -105,8 +115,8 @@ extern NewwinsWindow *g_admin_lights;  /**< DOS 0x189550 */
 /** Text, difficulty and resume buttons (DOS 0x18953c). */
 extern NewwinsButton *g_admin_buttons[];  /**< DOS 0x18953c */
 /** Brightness (0-2) of the 11 upper and 14 lower lights (DOS 0x1894ec, 0x1894f8). */
-extern signed char g_lights_top[11];  /**< DOS 0x1894ec */
-extern signed char g_lights_bottom[14];  /**< DOS 0x1894f8 */
+extern signed char g_lights_top[TOP_LIGHTS];  /**< DOS 0x1894ec */
+extern signed char g_lights_bottom[BOTTOM_LIGHTS];  /**< DOS 0x1894f8 */
 /** 0 lets all lights shine instead of running (DOS 0x102a5c). */
 extern int g_lights_running;  /**< DOS 0x102a5c */
 /** Clock time of the next step of the lights (DOS 0x1894e8). */
@@ -199,7 +209,7 @@ int load_savegame(int slot)
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
     if (crt_fread(header,sizeof("STTNG_GAME"),1,file) == 1) {
       if (crt_memcmp(header,"STTNG_GAME",0xb) == 0) {
-        for (section = 0; section < 9; ++section) {
+        for (section = 0; section < SAVE_SLOTS; ++section) {
           if (crt_fread(&tag,sizeof(tag),1,file) != 1) {
             mono_print("Failed to read iotype!\n");
             break;
@@ -218,7 +228,7 @@ int load_savegame(int slot)
           }
           dbgmenu_tools_memory_sanity_check();
         }
-        if (section >= 9) {
+        if (section >= SAVE_SLOTS) {
           loaded = 1;
         }
       }
@@ -253,7 +263,7 @@ void write_savegame(int slot)
   file = crt_fopen(path,"wb");
   if (file != 0) {
     if (crt_fwrite("STTNG_GAME",sizeof("STTNG_GAME"),1,file) == 1) {
-      for (section = 0; section < 9; ++section) {
+      for (section = 0; section < SAVE_SLOTS; ++section) {
         if (crt_fwrite(&g_save_sections[section].tag,sizeof(g_save_sections[section].tag),1,file) != 1) {
           mono_print("Failed to write IO type\n");
           break;
@@ -276,7 +286,7 @@ void write_savegame(int slot)
         }
         crt_fseek(file,end,0);
       }
-      if (section >= 9) {
+      if (section >= SAVE_SLOTS) {
         saved = 1;
       }
     }
@@ -466,7 +476,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     sound_play(g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
       picked = 0;
-      for (slot = 0; slot < 9; ++slot) {
+      for (slot = 0; slot < SAVE_SLOTS; ++slot) {
         top = window->rect.top + 0x12 + slot * 0x15;
         bottom = window->rect.top + 0x12 + (slot + 1) * 0x15;
         if (top < mouse->y && bottom > mouse->y) {
@@ -521,20 +531,20 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     }
     break;
   case ADMIN_SETTINGS:
-    if (mouse->x > 0x14e && mouse->x < 0x1cd && mouse->y > 0x51 && mouse->y < 0xf3) {
+    if (MOUSE_ON_MUSIC_SLIDER(mouse)) {
       int saved_volume;
 
-      g_music_volume = (0xf3 - mouse->y + 1) * 0x7fff / 0xa2;
-      if (g_music_volume < 800)
+      g_music_volume = (SLIDER_BOTTOM - mouse->y + 1) * FULL_VOLUME / SLIDER_HEIGHT;
+      if (g_music_volume < QUIETEST_VOLUME)
         g_music_volume = 0;
       saved_volume = g_sound_volume;
       g_sound_volume = g_music_volume;
       sound_play(g_sound_click,sound_get_volume());
       g_sound_volume = saved_volume;
     }
-    else if (mouse->x > 0xb0 && mouse->x < 0x12e && mouse->y > 0x51 && mouse->y < 0xf3) {
-      g_sound_volume = (0xf3 - mouse->y + 1) * 0x7fff / 0xa2;
-      if (g_sound_volume < 800)
+    else if (MOUSE_ON_SOUND_SLIDER(mouse)) {
+      g_sound_volume = (SLIDER_BOTTOM - mouse->y + 1) * FULL_VOLUME / SLIDER_HEIGHT;
+      if (g_sound_volume < QUIETEST_VOLUME)
         g_sound_volume = 0;
       else
         g_voices_on = 1;
@@ -583,12 +593,12 @@ int adminmnu_draw_panel(NewwinsWindow *window)
     case ADMIN_CHOOSE_LOAD:
     case ADMIN_LOAD:
     case ADMIN_SAVE:
-      for (slot = 0; slot < 9; ++slot) {
+      for (slot = 0; slot < SAVE_SLOTS; ++slot) {
         strcpy(name,g_save_names[slot]);
         if (slot == g_admin_slot && g_admin_mode != (char)1) {
           screen_select_font(FONT_GREY);
           if (g_admin_mode == (char)2) {
-            if (slot == 8) {
+            if (slot == SAVE_SLOTS - 1) {
               marker = (ImageSize *)g_admin_images->entry(5);
             }
             else {
@@ -596,7 +606,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
             }
           }
           else if (g_admin_mode == (char)3) {
-            if (slot == 8) {
+            if (slot == SAVE_SLOTS - 1) {
               marker = (ImageSize *)g_admin_images->entry(4);
             }
             else {
@@ -632,13 +642,13 @@ int adminmnu_draw_panel(NewwinsWindow *window)
 
         screen_draw_image(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_images->entry(0x16));
         screen_mark_dirty(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_sprite->rect.left + 0xb0,g_admin_sprite->rect.top + 0x16b);
-        sound_y = 0xf3 - g_sound_volume * 0xa2 / 0x7fff - 3;
-        music_y = 0xf3 - g_music_volume * 0xa2 / 0x7fff - 3;
-        for (y = 0xed; y >= 0x51; y += -6) {
+        sound_y = SLIDER_BOTTOM - g_sound_volume * SLIDER_HEIGHT / FULL_VOLUME - 3;
+        music_y = SLIDER_BOTTOM - g_music_volume * SLIDER_HEIGHT / FULL_VOLUME - 3;
+        for (y = 0xed; y >= SLIDER_TOP; y += -6) {
           screen_draw_image(0xb0,y,y >= sound_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
           screen_draw_image(0x14e,y,y >= music_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
         }
-        screen_mark_dirty(0xb0,0x51,0x1cd,0xf3);
+        screen_mark_dirty(0xb0,SLIDER_TOP,0x1cd,SLIDER_BOTTOM);
         break;
       }
     default:
@@ -670,7 +680,7 @@ short adminmnu_draw_lights(void)
     if (g_lights_top[light] != (signed char)0) {
       --g_lights_top[light];
       if (g_lights_top[light]) {
-        if (g_lights_running != 0 && (light + 1 < 0xb || light == 0)) {
+        if (g_lights_running != 0 && (light + 1 < TOP_LIGHTS || light == 0)) {
           g_lights_top[light + 1] = 2;
         }
       }
@@ -692,7 +702,7 @@ short adminmnu_draw_lights(void)
     if (g_lights_bottom[light] != (signed char)0) {
       --g_lights_bottom[light];
       if (g_lights_bottom[light]) {
-        if (g_lights_running != 0 && (light + 1 < 0xe || light == 0)) {
+        if (g_lights_running != 0 && (light + 1 < BOTTOM_LIGHTS || light == 0)) {
           g_lights_bottom[light + 1] = 2;
         }
       }
@@ -858,10 +868,10 @@ int adminmnu_run(int in_game)
   if (hum != 0) {
     sound_play(hum,sound_get_volume());
   }
-  for (i = 0; i < 9; ++i) {
+  for (i = 0; i < SAVE_SLOTS; ++i) {
     crt_sprintf(names + i * 0x1f,"Save Game %d",i + 1);
   }
-  for (i = 0; i < 9; ++i) {
+  for (i = 0; i < SAVE_SLOTS; ++i) {
     g_save_names[i] = names + i * 0x1f;
   }
   adminmnu_load_slot_names();

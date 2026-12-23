@@ -103,6 +103,9 @@
 #include "panel.h"
 #include "mono.h"
 #include "object_codes.h"
+/* How loud the background sound of a room is.  The number before it is the byte of the file from which it repeats. */
+#define VOLUME_PERCENT(percent) (FULL_VOLUME * (percent) / 100)
+#define MORASSIA_VOLUME 0x3000          /**< and of the other rooms that are not on Allanor */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define PHASER_PANEL 0x19a, 0x191, 0x27f, 0x1a4   /**< the strip for the power of the phaser */
@@ -2564,28 +2567,28 @@ void awayteam_load_room_ambience(void)
     switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
     case 2:
-      sounds_load_ambient_track("adamb01.rac", 1, 0xab40, 0x1fff);
+      sounds_load_ambient_track("adamb01.rac", 1, 0xab40, VOLUME_PERCENT(25));
       return;
     case 3:
-      sounds_load_ambient_track("adamb03.rac", 1, 0xae80, 0x1999);
+      sounds_load_ambient_track("adamb03.rac", 1, 0xae80, VOLUME_PERCENT(20));
       return;
     case 4:
     case 5:
     case 6:
     case 7:
-      sounds_load_ambient_track("adamb04.rac", 1, 0xcbc0, 0x1fff);
+      sounds_load_ambient_track("adamb04.rac", 1, 0xcbc0, VOLUME_PERCENT(25));
       return;
     case 8:
     case 9:
     case 10:
     case 12:
-      sounds_load_ambient_track("adamb08.rac", 1, 0xa1c0, 0x1999);
+      sounds_load_ambient_track("adamb08.rac", 1, 0xa1c0, VOLUME_PERCENT(20));
       return;
     case 11:
-      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, 0x1999);
+      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, VOLUME_PERCENT(20));
       return;
     default:
-      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, 0x1999);
+      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, VOLUME_PERCENT(20));
       return;
     }
     break;
@@ -2595,29 +2598,29 @@ void awayteam_load_room_ambience(void)
     case 2:
     case 5:
     case 9:
-      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, 0x3000);
+      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, MORASSIA_VOLUME);
       return;
     case 3:
     case 10:
-      sounds_load_ambient_track("zootree.rac", 1, 0x548e, 0x3000);
+      sounds_load_ambient_track("zootree.rac", 1, 0x548e, MORASSIA_VOLUME);
       return;
     case 4:
-      sounds_load_ambient_track("zoolab.rac", 1, 0x5b9c, 0x3000);
+      sounds_load_ambient_track("zoolab.rac", 1, 0x5b9c, MORASSIA_VOLUME);
       return;
     case 6:
-      sounds_load_ambient_track("zoodesrt.rac", 1, 0x8b82, 0x3000);
+      sounds_load_ambient_track("zoodesrt.rac", 1, 0x8b82, MORASSIA_VOLUME);
       return;
     case 7:
-      sounds_load_ambient_track("zooswamp.rac", 1, 0x5c08, 0x3000);
+      sounds_load_ambient_track("zooswamp.rac", 1, 0x5c08, MORASSIA_VOLUME);
       return;
     case 8:
-      sounds_load_ambient_track("zoosulfr.rac", 1, 0x419c, 0x3000);
+      sounds_load_ambient_track("zoosulfr.rac", 1, 0x419c, MORASSIA_VOLUME);
       return;
     case 16:
-      sounds_load_ambient_track("powersta.rac", 1, 0xad80, 0x3000);
+      sounds_load_ambient_track("powersta.rac", 1, 0xad80, MORASSIA_VOLUME);
       return;
     default:
-      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, 0x3000);
+      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, MORASSIA_VOLUME);
       return;
     }
     break;
@@ -2664,28 +2667,28 @@ void awayteam_load_room_ambience(void)
     switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
     case 2:
-      sounds_load_ambient_track("s5amb01.rac", 1, 0xa7c0, 0x1fff);
+      sounds_load_ambient_track("s5amb01.rac", 1, 0xa7c0, VOLUME_PERCENT(25));
       return;
     case 3:
-      sounds_load_ambient_track("s5amb03.rac", 1, 0xeb80, 0x1fff);
+      sounds_load_ambient_track("s5amb03.rac", 1, 0xeb80, VOLUME_PERCENT(25));
       return;
     case 4:
-      sounds_load_ambient_track("s5amb04.rac", 1, 0xb778, 0x1fff);
+      sounds_load_ambient_track("s5amb04.rac", 1, 0xb778, VOLUME_PERCENT(25));
       return;
     case 5:
-      sounds_load_ambient_track("s5amb05.rac", 1, 0x9a00, 0x1fff);
+      sounds_load_ambient_track("s5amb05.rac", 1, 0x9a00, VOLUME_PERCENT(25));
       return;
     case 6:
-      sounds_load_ambient_track("s5amb06.rac", 1, 0xb0c0, 0x1fff);
+      sounds_load_ambient_track("s5amb06.rac", 1, 0xb0c0, VOLUME_PERCENT(25));
       return;
     case 7:
-      sounds_load_ambient_track("s5amb07.rac", 1, 0xb980, 0x1fff);
+      sounds_load_ambient_track("s5amb07.rac", 1, 0xb980, VOLUME_PERCENT(25));
       return;
     case 8:
-      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, 0x1fff);
+      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, VOLUME_PERCENT(25));
       return;
     default:
-      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, 0x1fff);
+      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, VOLUME_PERCENT(25));
       return;
     }
     break;

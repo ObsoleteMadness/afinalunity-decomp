@@ -29,6 +29,11 @@
 #include "newwins.h"
 #include "win_handler.h"
 #include "resmgr.h"
+#define LIST_ROWS 15                    /**< entries of the list that fit on the screen */
+#define READING_COUNT 35                /**< entries that can be read before the game shows them (ComputerReading) */
+#define PAGE_BOTTOM 0x156
+#define LINE_LETTERS 53                 /**< a line of text breaks after so many letters */
+#define MOST_LINES 1024
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define SEARCH_LINE 0xe, 0x2e, 0xa7, 0x34   /**< the strip above the list of the entries */
@@ -301,7 +306,7 @@ int computer_entry_of_reading(int reading_id)
 {
   int i;
 
-  for (i = 0; i < 0x23; i++) {
+  for (i = 0; i < READING_COUNT; i++) {
     if (g_computer_reading_table[i * 3] == reading_id) {
       return g_computer_reading_table[i * 3 + 2];
     }
@@ -316,7 +321,7 @@ int computer_folder_of_reading(int reading_id)
 {
   int i;
 
-  for (i = 0; i < 0x23; i++) {
+  for (i = 0; i < READING_COUNT; i++) {
     if (g_computer_reading_table[i * 3] == reading_id) {
       return g_computer_reading_table[i * 3 + 1];
     }
@@ -331,7 +336,7 @@ int computer_reading_of_entry(int entry_id)
 {
   int i;
 
-  for (i = 0; i < 0x23; i++) {
+  for (i = 0; i < READING_COUNT; i++) {
     if (g_computer_reading_table[i * 3 + 2] == entry_id) {
       return g_computer_reading_table[i * 3];
     }
@@ -347,7 +352,7 @@ bool Computer::has_reading(int reading)
 {
   int idx;
 
-  for (idx = 0; idx < 0x23; idx++) {
+  for (idx = 0; idx < READING_COUNT; idx++) {
     if (g_computer_reading_table[idx * 3] == reading) {
       return 1;
     }
@@ -458,7 +463,7 @@ void computer_create_buttons(NewwinsWindow *window)
   NewwinsButton *button;
   int i;
 
-  for (i = 0; i < 0xf; i++) {
+  for (i = 0; i < LIST_ROWS; i++) {
     button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
     ADD_HANDLER(button, event, WIN_PRESS, i, computer_select_database_entry);
   }
@@ -754,19 +759,19 @@ void Computer::select_row(short row)
     if (!this->rows[row].is_child) {
       this->selected_row = row;
       this->list_scroll = 0;
-      for (i = row + 1; i < 0xf; i++) {
+      for (i = row + 1; i < LIST_ROWS; i++) {
         SET_ROW(i, 0, 0, 0, 0);
       }
       entry = this->rows[row].entry;
       next = row + 1;
-      if (this->count_visible_children(entry) + next - 1 < 0xf) {
+      if (this->count_visible_children(entry) + next - 1 < LIST_ROWS) {
         this->list_scroll_max = 0;
       }
       else {
         this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
       }
       for (i = 0; i < entry->child_count; i++) {
-        if (next < 0xf) {
+        if (next < LIST_ROWS) {
           child = entry->children[i];
           if (!child->hidden) {
             this->rows[next].entry = entry->children[i];
@@ -782,7 +787,7 @@ void Computer::select_row(short row)
       folder = this->rows[row].entry;
       parent = row;
       while (this->rows[parent].is_child) parent--;
-      for (i = parent + 1; i < 0xf; i++) {
+      for (i = parent + 1; i < LIST_ROWS; i++) {
         SET_ROW(i, 0, 0, 0, 0);
       }
       parent++;
@@ -790,14 +795,14 @@ void Computer::select_row(short row)
       SET_ROW(parent, folder, 1, 1, 0);
       entry = this->rows[parent].entry;
       next = parent + 1;
-      if (this->count_visible_children(entry) + next - 1 < 0xf) {
+      if (this->count_visible_children(entry) + next - 1 < LIST_ROWS) {
         this->list_scroll_max = 0;
       }
       else {
         this->list_scroll_max = next + this->count_visible_children(entry) - 0xf;
       }
       for (i = 0; i < entry->child_count; i++) {
-        if (next < 0xf) {
+        if (next < LIST_ROWS) {
           child = entry->children[i];
           if (!child->hidden) {
             this->rows[next].entry = entry->children[i];
@@ -838,7 +843,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
   screen_mark_dirty(ENTRY_PAGE);
   y = 0x3e;
   i = 0;
-  while (i < this->heading_lines && y < 0x156) {
+  while (i < this->heading_lines && y < PAGE_BOTTOM) {
     text = this->lines[i].text;
     length = this->lines[i].length;
     crt_strncpy(line,text,length);
@@ -870,7 +875,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     y += 0x11;
   }
   i = this->text_scroll;
-  while (i < this->body_lines && y < 0x156) {
+  while (i < this->body_lines && y < PAGE_BOTTOM) {
     text = this->lines[i + this->heading_lines].text;
     length = this->lines[i + this->heading_lines].length;
     crt_strncpy(line,text,length);
@@ -914,9 +919,9 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
       do {
         length++;
         scan++;
-      } while ((signed char)*scan != '\r' && length < 0x35 && (signed char)*scan != 0);
+      } while ((signed char)*scan != '\r' && length < LINE_LETTERS && (signed char)*scan != 0);
     }
-    if (length == 0x35) {
+    if (length == LINE_LETTERS) {
       while (*scan != ' ' && (signed char)*scan != 0) {
         scan--;
         length--;
@@ -931,7 +936,7 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
   line = body;
   remaining = strlen(body);
   line = body;
-  while (remaining != 0 && this->body_lines + this->heading_lines < 0x400) {
+  while (remaining != 0 && this->body_lines + this->heading_lines < MOST_LINES) {
     if ((signed char)*line != '\r') {
       while (*line == ' ') {
         line++;
@@ -942,8 +947,8 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
       do {
         length++;
         scan++;
-      } while ((signed char)*scan != '\r' && length < 0x35 && (signed char)*scan != 0);
-      if (length == 0x35) {
+      } while ((signed char)*scan != '\r' && length < LINE_LETTERS && (signed char)*scan != 0);
+      if (length == LINE_LETTERS) {
         while (*scan != ' ' && (signed char)*scan != 0) {
           scan--;
           length--;
@@ -1014,7 +1019,7 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
   line = body;
   remaining = strlen(body);
   line = body;
-  while (remaining != 0 && this->body_lines + this->heading_lines < 0x400) {
+  while (remaining != 0 && this->body_lines + this->heading_lines < MOST_LINES) {
     if ((signed char)*line != '\r') {
       while (*line == ' ') {
         line++;
@@ -1089,14 +1094,14 @@ void Computer::list_children()
   }
   row = 0xe;
   while (this->rows[row].is_child) row--;
-  for (i = row + 1; i < 0xf; i++) {
+  for (i = row + 1; i < LIST_ROWS; i++) {
     SET_ROW(i, 0, 0, 0, 0);
   }
   folder = this->rows[row].entry;
   index = this->list_scroll;
   next = row + 1;
   for (i = 0; i < folder->child_count; i++) {
-    if (next < 0xf) {
+    if (next < LIST_ROWS) {
       child = folder->children[index];
       if (!child->hidden) {
         this->rows[next].entry = folder->children[index];

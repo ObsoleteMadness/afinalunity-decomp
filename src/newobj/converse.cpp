@@ -983,7 +983,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
     *ran = 1;
     if (record) {
         if (g_converse_active == 0) {
-            if (g_replay_used == 4) {
+            if (g_replay_used == sizeof(int)) {
                 mem_free(g_replay_record, CONVERSE_FILE, 0x45a);
                 g_replay_record = 0;
                 *ran = 0;

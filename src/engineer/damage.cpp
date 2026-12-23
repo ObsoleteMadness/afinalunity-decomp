@@ -14,6 +14,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define ROLLED_UNDER(percent) ((int)util_random_below(100) < (percent))
 
 /* The command of damage_modify_system is a DamageCommand, or a damage level with a bit that says so. */
 #define DAMAGE_TO_LEVEL 0xf00
@@ -422,7 +423,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
       return;
     }
   }
-  if ((int)util_random_below(100) < 0x14) {
+  if (ROLLED_UNDER(20)) {
     scanner_add_message(g_scanner_channel, "Shields temporarily offline");
     camera_request(this->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (is_player) {
@@ -442,7 +443,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
       }
     }
   }
-  if ((int)util_random_below(100) < 0x14) {
+  if (ROLLED_UNDER(20)) {
     scanner_add_message(g_scanner_channel, "Phasers offline");
     for (unit_idx = 0; unit_idx < this->unit_count; unit_idx++) {
       unit = &this->units[unit_idx];
@@ -458,7 +459,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
       sound_cue_queue(CUE_PHASER_BANKS_DESTROYED, 0);
     }
   }
-  if ((int)util_random_below(100) < 0xf) {
+  if (ROLLED_UNDER(15)) {
     scanner_add_message(g_scanner_channel, "All major systems offline");
     camera_request(this->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (is_player) {
@@ -486,7 +487,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
       }
     }
   }
-  if ((int)util_random_below(100) < 0x14) {
+  if (ROLLED_UNDER(20)) {
     scanner_add_message(g_scanner_channel, "Warp reactor down");
     camera_request(this->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (this->ship_class == SHIP_ENTERPRISE) {
@@ -500,7 +501,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
     }
     CLEAR_POWER_GAUGE(unit);
   }
-  if ((int)util_random_below(100) < 0x14) {
+  if (ROLLED_UNDER(20)) {
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
     camera_request(this->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (this->ship_class == SHIP_ENTERPRISE) {
@@ -514,7 +515,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
     }
     CLEAR_POWER_GAUGE(unit);
   }
-  if ((int)util_random_below(100) < 0xf) {
+  if (ROLLED_UNDER(15)) {
     camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
     fx_ship_destroyed(ship_obj);
   }

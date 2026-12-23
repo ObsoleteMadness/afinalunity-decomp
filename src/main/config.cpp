@@ -16,6 +16,7 @@
 #include "trace.h"
 #include "object.h"
 #include "sprite.h"
+#define OPTION_COUNT 18                 /**< the options that a configuration file can set */
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
 
@@ -53,7 +54,7 @@ struct ConfigOption {
   };
 };
 extern char *g_ini_name;                 /**< 0x102aa8: "sttng.ini" */
-extern ConfigOption g_options[18];       /**< 0x102b70 */
+extern ConfigOption g_options[OPTION_COUNT];       /**< 0x102b70 */
 extern char g_install_path[];                 /**< 0x189560 */
 extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
@@ -101,7 +102,7 @@ void config_read(void)
       p++;
     }
     if (*p == ';') continue;
-    for (opt = 0; opt < 0x12; ++opt) {
+    for (opt = 0; opt < OPTION_COUNT; ++opt) {
       len = strlen(g_options[opt].name);
       if (crt_strnicmp(buf, g_options[opt].name, len) == 0) {
         if (buf[len] != '=') {
@@ -173,7 +174,7 @@ void config_read(void)
         break;
       }
     }
-    if (opt >= 0x12) {
+    if (opt >= OPTION_COUNT) {
     }
   }
   newwins_set_resource_path(g_install_path);
@@ -195,7 +196,7 @@ void config_write_defaults(void)
   if (fputs("; Star Trek: The Next Generation, IBM Version.\n", f) == -1) {
     FATAL_ERROR("STDIO failure", "..\\main\\config.cpp", 0x12d);
   }
-  for (opt = 0; opt < 0x12; ++opt) {
+  for (opt = 0; opt < OPTION_COUNT; ++opt) {
     if (crt_fprintf(f, "%s=", g_options[opt].name) < 0) {
       FATAL_ERROR("Can't write config file", "..\\main\\config.cpp", 0x135);
     }

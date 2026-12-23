@@ -49,6 +49,8 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "cues.h"
+#define CAMERA_MODE_COUNT 19
+#define CAMERA_REQUESTS 50              /**< shots that can wait for the camera */
 #define SET_VECTOR(v, x, y, z) \
   v[0] = x; \
   v[1] = y; \
@@ -369,7 +371,7 @@ void camera_cut_to(CombatShip *ship, int mode)
 {
   CameraShot *slot;
 
-  if (mode > -1 && mode < 0x13) {
+  if (mode > -1 && mode < CAMERA_MODE_COUNT) {
     if (ship != 0 && ship->destroyed == 0) {
       camera_stack_clear();
       slot = g_camera_shots;
@@ -401,7 +403,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
   if (ship == 0 || ship->destroyed != 0) {
     return;
   }
-  if (mode <= -1 || mode >= 19) {
+  if (mode <= -1 || mode >= CAMERA_MODE_COUNT) {
     return;
   }
   ship_slot = ship->slot;
@@ -410,7 +412,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
       return;
     }
   }
-  for (idx = 0; idx < 0x32; idx++) {
+  for (idx = 0; idx < CAMERA_REQUESTS; idx++) {
     candidate = &g_camera_shots[idx];
     if (candidate->expires < g_game_clock) {
       found_idx = idx;
@@ -433,7 +435,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
   free_slot->mode = g_camera_mode_params[mode];
   free_slot->priority = priority;
   free_slot->started = 0;
-  if ((int)free_slot->mode <= -1 || (int)free_slot->mode >= 19) {
+  if ((int)free_slot->mode <= -1 || (int)free_slot->mode >= CAMERA_MODE_COUNT) {
     free_slot->update = g_camera_update_funcs[0];
   }
   else {
@@ -463,7 +465,7 @@ void camera_remove_ship(CombatShip *ship)
   int i;
   
   if (g_camera_shots != 0) {
-    for (i = 0; i < 0x32; i++) {
+    for (i = 0; i < CAMERA_REQUESTS; i++) {
       shot = &g_camera_shots[i];
       if (shot->ship == ship) {
         shot->expires = 0;
@@ -488,7 +490,7 @@ void camera_pick_from_stack(void)
 
   best_slot = 0;
   best_prio = -1;
-  for (idx = 0; idx < 0x32; idx++) {
+  for (idx = 0; idx < CAMERA_REQUESTS; idx++) {
     slot = &g_camera_shots[idx];
     if (CLOCK_DISTANCE(slot->expires) > SECONDS(60)) {
       slot->expires = g_game_clock;

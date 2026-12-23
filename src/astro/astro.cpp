@@ -2460,7 +2460,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_saved_select_sound = g_sound_select;
   g_astro_refusal_sound = g_bridge_beep1;
   sounds_set_master_volume(FULL_VOLUME);
-  sounds_load_ambient_track("astro.rac",1,0x1b140,0x5fff);
+  sounds_load_ambient_track("astro.rac",1,0x1b140,FULL_VOLUME * 3 / 4);
   WinHandler idle;
 
   ADD_HANDLER(window, idle, WIN_POLL, 0, astro_idle_tick);

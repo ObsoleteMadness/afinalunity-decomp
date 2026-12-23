@@ -19,6 +19,17 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "trigger.h"
+/** True in `percent` of 100 cases (a roll from 0 to 99).  The second form is for the places where the original cuts the roll to 16 bits. */
+#define PERCENT_CHANCE(percent) (diff_random(99) >= 100 - (percent))
+#define PERCENT_CHANCE_16(percent) ((diff_random(99) & 0xffff) >= 100 - (percent))
+/* AstroSystem::star_class: ten times the letter's place in O B A F G K M, plus the digit. */
+#define STAR_CLASS_F 30
+#define STAR_CLASS_G 40
+#define STAR_CLASS_K 50
+#define STAR_CLASS_M 60
+#define SCAN_RATING 35                  /**< the sensors have to work this well to add places to the map */
+#define OUTPOST_LOST_TO_ALIENS 0xf4a      /**< the body state number of the outpost that aliens destroyed; the others fell to the Romulans */
+#define STORY_SYSTEM_POSITION 88045105  /**< x * 1000000 + y * 1000 + z: the system whose planet the story makes inhabited */
 extern void *g_text_moon_name_prefix;  /**< DOS 0x103168 */
 extern void *g_text_moon_name_middle;  /**< DOS 0x10316c */
 extern byte *g_text_moon_name_suffix;  /**< DOS 0x103170 */
@@ -260,11 +271,11 @@ void universe_nplanets(AstroSystem *sys)
 {
   crt_srand(sys->seed);
   if (sys->bits.white_dwarf) {
-    if (diff_random(99) >= 0x5a)
+    if (PERCENT_CHANCE(10))
       sys->planet_count = 1;
     else
       sys->planet_count = 0;
-  } else if (diff_random(99) >= 10) {
+  } else if (PERCENT_CHANCE(90)) {
     sys->planet_count = diff_random(sys->bits.binary ? 5 : 9) + 1;
   } else {
     sys->planet_count = 0;
@@ -311,7 +322,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
         made->index = i;
         universe_planet_init(sys, made++);
       }
-      if (diff_random(99) >= 0x46) {
+      if (PERCENT_CHANCE(30)) {
         if (sys->planet_count == 1)
           which = 0;
         else
@@ -430,7 +441,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
     strcpy(g_universe_text_buf,body->name);
     if (kind == 'C') {
       strcat(g_universe_text_buf,g_text_moon_name_prefix);
-      if ((diff_random(99) & 0xffff) >= 0xf) {
+      if (PERCENT_CHANCE_16(85)) {
         strcat(g_universe_text_buf,"L ");
       }
       else {
@@ -659,7 +670,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
       }
     }
     else if (station->kind == ASTRO_KIND_OUTPOST) {
-      if (station->id == 0xf4a) {
+      if (station->id == OUTPOST_LOST_TO_ALIENS) {
         strcat(g_universe_text_buf,g_text_outpost_destroyed_by_aliens);
       }
       else {
@@ -679,17 +690,17 @@ void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister
 {
   if (system->bits.binary) {
     crt_srand(system->seed);
-    if ((diff_random(99) & 0xffff) >= 0x23) {
-      *sister_class = diff_random(9) + 0x3c;
+    if (PERCENT_CHANCE_16(65)) {
+      *sister_class = diff_random(9) + STAR_CLASS_M;
     }
-    else if ((diff_random(99) & 0xffff) >= 0x55) {
-      *sister_class = diff_random(9) + 0x32;
+    else if (PERCENT_CHANCE_16(15)) {
+      *sister_class = diff_random(9) + STAR_CLASS_K;
     }
-    else if ((diff_random(99) & 0xffff) >= 0x5c) {
-      *sister_class = diff_random(9) + 0x28;
+    else if (PERCENT_CHANCE_16(8)) {
+      *sister_class = diff_random(9) + STAR_CLASS_G;
     }
-    else if ((diff_random(99) & 0xffff) >= 0x62) {
-      *sister_class = diff_random(9) + 0x1e;
+    else if (PERCENT_CHANCE_16(2)) {
+      *sister_class = diff_random(9) + STAR_CLASS_F;
     }
     else {
       *sister_class = diff_random(0x1d);
@@ -788,7 +799,7 @@ int universe_count_inhabited(AstroSystem *system)
   }
   if (count == 0) {
     int position = system->pos.x * 1000000 + system->pos.y * 1000 + system->pos.z;
-    if (position == 0x53f7631 && ((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD) ? 1 : 0)) {
+    if (position == STORY_SYSTEM_POSITION && ((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD) ? 1 : 0)) {
       count = 1;
     }
   }
@@ -811,7 +822,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
   planet->orbit = g_gen_orbit;
   universe_orbit_position(&planet->pos, sys->orbit_scale, planet->orbit);
   planet->size = universe_planet_class(sys, planet);
-  int ring = sys->bits.has_station ? 0 : diff_random(99) >= 0x3c;
+  int ring = sys->bits.has_station ? 0 : PERCENT_CHANCE(40);
   if (ring)
     planet->bits.bit_02 = 1;
   g_gen_orbit++;
@@ -825,16 +836,16 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
   strcat(name, " ");
   strcat(name, g_planet_numerals[planet->index]);
   planet->name = util_strdup(name);
-  if (g_moon_budget <= 0 || diff_random(99) >= 0x3c) {
+  if (g_moon_budget <= 0 || PERCENT_CHANCE(40)) {
     planet->moon_count = 0;
     planet->moons = 0;
   } else {
     planet->moon_count = 1;
-    if (diff_random(99) >= 0x40) {
+    if (PERCENT_CHANCE(36)) {
       planet->moon_count++;
-      if (diff_random(99) >= 0x4e) {
+      if (PERCENT_CHANCE(22)) {
         planet->moon_count++;
-        if (diff_random(99) >= 0x57)
+        if (PERCENT_CHANCE(13))
           planet->moon_count++;
       }
     }
@@ -877,7 +888,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
   {
     zone = universe_star_value(sys->star_class, seed);
     if (zone >= 1 && zone <= 3) {
-      if (diff_random(99) >= 0x2d) {
+      if (PERCENT_CHANCE(55)) {
         if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
@@ -885,7 +896,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
           return universe_class_budget(sys, planet, CLASS_M, CLASS_K);
         }
       }
-      if (diff_random(99) >= 0x5a) {
+      if (PERCENT_CHANCE(10)) {
         r = diff_random(2);
         if (r == 0) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
@@ -897,7 +908,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
           return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
         }
       }
-      if (diff_random(99) >= 0x5d) {
+      if (PERCENT_CHANCE(7)) {
         if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
@@ -917,28 +928,28 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
       }
     }
     else if (zone < 1) {
-      if (diff_random(99) >= 0x2f) {
+      if (PERCENT_CHANCE(53)) {
         return universe_class_budget(sys, planet, CLASS_J, CLASS_I);
       }
-      if (diff_random(99) >= 0x41) {
+      if (PERCENT_CHANCE(35)) {
         return universe_class_budget(sys, planet, CLASS_G, CLASS_J);
       }
       return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
     }
     else {
-      if (diff_random(99) >= 0x32) {
+      if (PERCENT_CHANCE(50)) {
         return universe_class_budget(sys, planet, CLASS_B, CLASS_L);
       }
-      if (diff_random(99) >= 0x50) {
+      if (PERCENT_CHANCE(20)) {
         return universe_class_budget(sys, planet, CLASS_A, CLASS_L);
       }
-      if (diff_random(99) >= 0x5a) {
+      if (PERCENT_CHANCE(10)) {
         return universe_class_budget(sys, planet, CLASS_I, CLASS_I);
       }
-      if (diff_random(99) >= 0x5f) {
+      if (PERCENT_CHANCE(5)) {
         return universe_class_budget(sys, planet, CLASS_L, CLASS_I);
       }
-      if (diff_random(99) >= 0x61) {
+      if (PERCENT_CHANCE(3)) {
         return universe_class_budget(sys, planet, CLASS_T, CLASS_B);
       }
       r = diff_random(2);
@@ -1049,12 +1060,12 @@ long universe_combine_coords(AstroPoint pos)
  *  @note DOS VA 0x5d9ca [asm]. */
 int universe_roll_rarity(void)
 {
-  if (diff_random(99) >= 0x14) {
-    if (diff_random(99) >= 0x62)
+  if (PERCENT_CHANCE(80)) {
+    if (PERCENT_CHANCE(2))
       return 3;
     return 2;
   }
-  if (diff_random(99) >= 0x52)
+  if (PERCENT_CHANCE(18))
     return 1;
   return 0;
 }
@@ -1065,21 +1076,21 @@ char universe_random_chance(int kind, short rare)
 {
   if (kind == 0) {
     char c;
-    if ((diff_random(99) & 0xffff) >= 0x3c) c = 1; else c = 0;
+    if (PERCENT_CHANCE_16(40)) c = 1; else c = 0;
     return c;
   }
   if (kind == 1) {
     char c;
-    if ((diff_random(99) & 0xffff) >= 0x28) c = 1; else c = 0;
+    if (PERCENT_CHANCE_16(60)) c = 1; else c = 0;
     return c;
   }
   if (rare != (short)0) {
     char c;
-    if ((diff_random(99) & 0xffff) >= 0x5f) c = 1; else c = 0;
+    if (PERCENT_CHANCE_16(5)) c = 1; else c = 0;
     return c;
   } else {
     char c;
-    if ((diff_random(99) & 0xffff) >= 0x50) c = 1; else c = 0;
+    if (PERCENT_CHANCE_16(20)) c = 1; else c = 0;
     return c;
   }
 }
@@ -1159,21 +1170,21 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
       inhabited = 1;
     }
     else if (planet->size == 0xf) {
-      inhabited = diff_random(99) >= 0x32;
+      inhabited = PERCENT_CHANCE(50);
     }
     else if (planet->size == 0 || planet->size == 7) {
-      inhabited = diff_random(99) >= 0x50;
+      inhabited = PERCENT_CHANCE(20);
     }
     else if (planet->size == 2 || planet->size == 4 || planet->size == 5 || planet->size == 6 || planet->size == 10) {
-      inhabited = diff_random(99) >= 0x5a;
+      inhabited = PERCENT_CHANCE(10);
     }
     else {
-      inhabited = diff_random(99) >= 0x5f;
+      inhabited = PERCENT_CHANCE(5);
     }
     if (inhabited) {
       planet->bits.inhabited = 1;
       if (planet->moon_count != 0) {
-        inhabited = diff_random(99) >= 0x5f;
+        inhabited = PERCENT_CHANCE(5);
         if (inhabited) {
           planet->moons->moon_flags |= 0x10;
         }
@@ -1209,17 +1220,17 @@ int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
   }
   if (zone < 1) {
     if (planet_class == CLASS_G) {
-      if (diff_random(99) >= 0x2f)
+      if (PERCENT_CHANCE(53))
         return CLASS_J;
     }
     return CLASS_I;
   }
   if (planet_class == CLASS_S || planet_class == CLASS_T || planet_class == CLASS_A) {
-    if (diff_random(99) >= 0x32)
+    if (PERCENT_CHANCE(50))
       return CLASS_B;
   }
   if (planet_class == CLASS_B) {
-    if (diff_random(99) >= 0x5a)
+    if (PERCENT_CHANCE(10))
       return CLASS_I;
     r = diff_random(1);
     if (r == 0)
@@ -1244,7 +1255,7 @@ void universe_mark_sector(int sector)
   int i;
 
   level = damage_shield_rating(0);
-  if (level >= 0x23) {
+  if (level >= SCAN_RATING) {
     first = g_sector_body_base[sector];
     count = g_sector_body_base[sector + 1] - g_sector_body_base[sector];
     state = &g_body_states[first];
@@ -1259,7 +1270,7 @@ void universe_mark_system(int id)
 {
   int level = damage_shield_rating(0);
 
-  if (id != -1 && level >= 0x23)
+  if (id != -1 && level >= SCAN_RATING)
     g_body_states[id] |= BODY_VISITED;
 }
 

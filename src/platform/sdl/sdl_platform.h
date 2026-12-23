@@ -31,6 +31,26 @@ void input_event(const SDL_Event &event);
 /** Moves the mouse where the game asked for it.  Returns false when it did not ask. */
 bool input_take_warp(int *x, int *y);
 void input_forget_keys(void);
+void input_mouse_move(int x, int y);
+/** SDL's number of the button. */
+void input_mouse_button(int button, bool down, int x, int y);
+/** Both buttons are held or let go, without a click: what opens the debug menu. */
+void input_hold_both_buttons(bool down);
+
+/* ---- the monochrome debug monitor (mono_window.cpp) ---- */
+/** `--show-mono`: the game finds a monochrome card. */
+void mono_enable(void);
+/** Opens its window if it is enabled; an error text or 0. */
+const char *mono_open(SDL_Window *game_window);
+/** Handles the events of its window; false for one that the game gets. */
+bool mono_event(SDL_Event &event);
+/** The mouse in its window, over a cell; button 0 for a movement. */
+void mono_mouse(int button, bool down, int column, int row);
+bool mono_menu_is_open(void);
+const unsigned *mono_picture(int *width, int *height);
+void mono_show(void);
+int mono_port_read(int port);
+void mono_port_write(int port, int value);
 
 /* ---- sound (audio.cpp) ---- */
 /** Keeps the mixer and its callbacks out while the game changes what they read. */

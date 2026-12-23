@@ -1055,7 +1055,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
     case ACTION_WALK: {
         Object *walker;
 
+#if defined(PLATFORM_DOS)
         trace("%s WALK %d\n", object->name, other);
+#else                                                       /* a walk to a place has no object */
+        trace("%s WALK %d\n", object && object->name ? object->name : "", other);
+#endif
         walker = object_find(who);
         if (walker) {
             if (object) {

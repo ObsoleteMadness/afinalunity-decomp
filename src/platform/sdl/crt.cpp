@@ -124,9 +124,9 @@ int crt_strnicmp(const char *a, const char *b, int count) { return strncasecmp(a
 char *crt_strstr(const char *text, const char *part) { return (char *)strstr(text, part); }
 void crt_sleep(int seconds) { SDL_Delay(seconds * 1000); }
 
-/** The PC's ports: nothing answers. */
-int crt_inp(int) { return 0xff; }
-int crt_outp(int, int value) { return value; }
+/** The PC's ports: only the monochrome card may answer. */
+int crt_inp(int port) { return mono_port_read(port); }
+int crt_outp(int port, int value) { mono_port_write(port, value); return value; }
 
 int trek_getch(void) { return bios_key_wait() & 0xff; }
 

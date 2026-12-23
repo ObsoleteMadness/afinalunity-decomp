@@ -156,17 +156,27 @@ void input_event(const SDL_Event &event) {
     case SDL_EVENT_KEY_UP: key_event(event.key.scancode, false); break;
     case SDL_EVENT_WINDOW_FOCUS_LOST: input_forget_keys(); break;
     case SDL_EVENT_MOUSE_MOTION:
-        g_mouse_x = clamp((int)event.motion.x, range_left, range_right);
-        g_mouse_y = clamp((int)event.motion.y, range_top, range_bottom);
+        if (!mono_menu_is_open()) input_mouse_move((int)event.motion.x, (int)event.motion.y);
         break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP: {
         if (event.button.button != SDL_BUTTON_LEFT && event.button.button != SDL_BUTTON_RIGHT) break;
-        g_mouse_x = clamp((int)event.button.x, range_left, range_right);
-        g_mouse_y = clamp((int)event.button.y, range_top, range_bottom);
-        button_event(event.button.button == SDL_BUTTON_LEFT ? LEFT_BUTTON : RIGHT_BUTTON, event.button.down, g_mouse_x, g_mouse_y);
+        if (mono_menu_is_open() && event.button.down) break;        /* the mouse is on the debug monitor */
+        input_mouse_button(event.button.button, event.button.down, (int)event.button.x, (int)event.button.y);
         break;
     }
     }
+}
+void input_mouse_move(int x, int y) {
+    g_mouse_x = clamp(x, range_left, range_right);
+    g_mouse_y = clamp(y, range_top, range_bottom);
+}
+void input_mouse_button(int button, bool down, int x, int y) {
+    input_mouse_move(x, y);
+    button_event(button == SDL_BUTTON_LEFT ? LEFT_BUTTON : RIGHT_BUTTON, down, g_mouse_x, g_mouse_y);
+}
+void input_hold_both_buttons(bool down) {
+    std::lock_guard<std::mutex> lock(guard);
+    g_mouse_buttons = down ? 1 << LEFT_BUTTON | 1 << RIGHT_BUTTON : 0;
 }
 void input_forget_keys(void) {
     std::lock_guard<std::mutex> lock(guard);

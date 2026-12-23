@@ -1006,7 +1006,11 @@ void MonoWindow::store_values()
       continue;
     switch (field->type) {
     case MONO_POINTER:
+#if defined(PLATFORM_DOS)
       crt_sscanf(field->value, "%x", field->data);
+#else
+      crt_sscanf(field->value, "%p", field->data);
+#endif
       break;
     case MONO_INT:
     case MONO_INT_B:
@@ -1056,7 +1060,7 @@ void MonoWindow::read_values()
         break;
       case MONO_POINTER:
         if (field->data != 0) {
-          crt_sprintf(field->value,field->format,*(int *)field->data);
+          crt_sprintf(field->value,field->format,*(char **)field->data);
         }
         else {
           strcpy(field->value,"NULL");
@@ -1083,11 +1087,18 @@ void MonoWindow::read_values()
         break;
       case MONO_INT:
       case MONO_INT_B:
+#if defined(PLATFORM_DOS)                  /* the original hands a float over as an int */
       case MONO_FLOAT:
+#endif
       case MONO_INT_C:
       case MONO_INT_D:
         crt_sprintf(field->value,field->format,*(int *)field->data);
         break;
+#if !defined(PLATFORM_DOS)
+      case MONO_FLOAT:
+        crt_sprintf(field->value,field->format,*(float *)field->data);
+        break;
+#endif
       case MONO_DOUBLE:
         crt_sprintf(field->value,field->format,*(double *)field->data);
         break;
@@ -2541,7 +2552,11 @@ void dbgmenu_objects_display_object_name(void)
   crt_sscanf(number,"%x",&id);
   object = object_find(id);
   if (object != 0) {
-    mono_print("[OBJECT %lx -- %s ] \n");
+#if defined(PLATFORM_DOS)
+    mono_print("[OBJECT %lx -- %s ] \n");     /* the original forgets what to print */
+#else
+    mono_print("[OBJECT %lx -- %s ] \n",object->id,object->name != 0 ? object->name : "");
+#endif
   }
   else {
     mono_message("Couldn't find the object");
@@ -2734,7 +2749,7 @@ MouseState *g_mono_mouse = &mono_mouse;
 char g_mono_attr = 7;
 MonoFrameChars g_double_frame = {-55, -56, -69, -68, -52, -71, -51, -70, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};
 MonoFrameChars g_single_frame = {-38, -64, -65, -39, -61, -76, -60, -77, 30, 31, -2, -2, 24, 25, 26, 27, -37, -80};
-int g_type_sizes[12] = {1, 1, 2, 4, 4, 4, 8, 4, 4, 4, 1, 4};   /* by MonoFieldType */
+int g_type_sizes[12] = {1, 1, 2, 4, 4, 4, 8, sizeof(void *), sizeof(char *), 4, 1, 4};   /* by MonoFieldType */
 /** The names of the object flags; the first entry counts the others. */
 MonoFlag mono_object_flags[10] = {{0xa, "Flags"}, {0xa0, "A0? "}, {0x20, "ACTIVE "}, {0x80, "STUN "}, {0x40, "INV "}, {0x10, "LOOK "}, {8, "GET "}, {4, "TALK "}, {2, "USE "}, {1, "WALK "}};
 MonoTemplate g_window_template[3] = {{"LIST_STRUCT", 3, 0, ""}, {"Node", 7, 1, "%p"}, {"List", 7, 1, "%p",

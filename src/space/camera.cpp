@@ -497,7 +497,7 @@ void camera_update(void)
 void camera_reset_view(void)
 
 {
-  float position[3];
+  Vec3f position;
   float distance;
   CombatShip *ship;
   
@@ -507,11 +507,11 @@ void camera_reset_view(void)
   else {
     ship = g_combat_state->player;
   }
-  vec_from_renderer((float *)ship->model,position);
+  vec_from_renderer((float *)ship->model,&position.x);
   distance = g_camera_zoom * ship->radius;
-  g_camera->position_x = position[0];
-  g_camera->position_y = position[1] - distance;
-  g_camera->position_z = position[2];
+  g_camera->position_x = position.x;
+  g_camera->position_y = position.y - distance;
+  g_camera->position_z = position.z;
   camera_push_out_of_ship();
   camera_set_position(&g_camera->position_x);
   camera_set_angles(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
@@ -581,19 +581,19 @@ CombatShip *camera_ship_in_range(void)
 void camera_push_out_of_ship(void)
 
 {
-  float offset[3];
+  Vec3f offset;
   CombatShip *ship;
   
   ship = camera_ship_in_range();
   if (ship != 0) {
-    offset[0] = g_camera->position_x;
-    offset[1] = g_camera->position_y;
-    offset[2] = g_camera->position_z;
-    vec_from_angles(offset,ship->radius,g_camera->angle_x, g_camera->angle_y);
-    g_camera->position_x += offset[0];
-    g_camera->position_y += offset[1];
-    g_camera->position_z += offset[2];
-    camera_set_position(offset);
+    offset.x = g_camera->position_x;
+    offset.y = g_camera->position_y;
+    offset.z = g_camera->position_z;
+    vec_from_angles(&offset.x,ship->radius,g_camera->angle_x, g_camera->angle_y);
+    g_camera->position_x += offset.x;
+    g_camera->position_y += offset.y;
+    g_camera->position_z += offset.z;
+    camera_set_position(&offset.x);
   }
   return;
 }
@@ -626,30 +626,30 @@ void camera_set_orbit(uint angle)
  *  @note [asm] DOS VA 0x8fc4d, 439 bytes. */
 void camera_aim_at_target(void)
 {
-  float direction[3];
+  Vec3f direction;
   float *mat;
   CombatShip *ship;
 
   camera_set_position(&g_camera->position_x);
   if (g_camera->current_shot != 0) {
     ship = g_camera->current_shot->ship;
-    direction[0] = ship->motion.position[0] - g_camera->position_x;
-    direction[1] = g_camera->position_z - ship->motion.position[2];
-    direction[2] = ship->motion.position[1] - g_camera->position_y;
+    direction.x = ship->motion.position[0] - g_camera->position_x;
+    direction.y = g_camera->position_z - ship->motion.position[2];
+    direction.z = ship->motion.position[1] - g_camera->position_y;
   } else {
-    direction[0] = -g_camera->position_x;
-    direction[1] = g_camera->position_z;
-    direction[2] = -g_camera->position_y;
+    direction.x = -g_camera->position_x;
+    direction.y = g_camera->position_z;
+    direction.z = -g_camera->position_y;
   }
-  if ((direction[0] < CAMERA_DIST_MAX && direction[0] > CAMERA_DIST_MIN) && (direction[1] < CAMERA_DIST_MAX && direction[1] > CAMERA_DIST_MIN) && (direction[2] < CAMERA_DIST_MAX && direction[2] > CAMERA_DIST_MIN)) {
+  if ((direction.x < CAMERA_DIST_MAX && direction.x > CAMERA_DIST_MIN) && (direction.y < CAMERA_DIST_MAX && direction.y > CAMERA_DIST_MIN) && (direction.z < CAMERA_DIST_MAX && direction.z > CAMERA_DIST_MIN)) {
     {
       {
-        direction[1] = 1.0f;
+        direction.y = 1.0f;
       }
     }
   }
   mat = camera_matrix();
-  matrix_from_dir(direction, mat);
+  matrix_from_dir(&direction.x, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();

@@ -1115,7 +1115,11 @@ void tactics_do_system(TacticSystemAction *action)
   if (g_tactic_trace) {
     mono_print("TACTIC> Set System\n");
     mono_print("TACTIC> id       = %d\n", action->id);
+#if defined(PLATFORM_DOS)                 /* the original prints through a pointer that it never sets */
     mono_print("TACTIC> type     = %s\n", engineering[action->type]);
+#else
+    mono_print("TACTIC> type     = %d\n", action->type);
+#endif
     mono_print("TACTIC> relation = %s\n", tactic_relation_names[action->op]);
     mono_print("TACTIC> val      = %d\n", action->value);
   }
@@ -1484,7 +1488,11 @@ bool tactics_when_system(TacticSystemCondition *condition)
   if (g_tactic_trace) {
     mono_print("TACTIC> When System\n");
     mono_print("TACTIC> id       = %d\n", condition->id);
+#if defined(PLATFORM_DOS)                 /* the original prints through a pointer that it never sets */
     mono_print("TACTIC> type     = %s\n", engineering[condition->type]);
+#else
+    mono_print("TACTIC> type     = %d\n", condition->type);
+#endif
     mono_print("TACTIC> relation = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> val      = %d\n", condition->value);
   }

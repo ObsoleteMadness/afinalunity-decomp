@@ -83,6 +83,7 @@ const char *video_open(void) {
     if (!texture) return SDL_GetError();
     SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART);
     if (!script_running()) SDL_HideCursor();
+    if (const char *error = mono_open(window)) fprintf(stderr, "The debug monitor cannot be shown: %s\n", error);
     return 0;
 }
 
@@ -94,6 +95,8 @@ void video_run(void) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) return;
+            if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && SDL_GetWindowFromEvent(&event) == window) return;
+            if (mono_event(event)) continue;
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_RETURN && (event.key.mod & SDL_KMOD_ALT)) {
                 if (!event.key.repeat) SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
                 continue;
@@ -113,6 +116,7 @@ void video_run(void) {
         SDL_RenderClear(renderer);
         SDL_RenderTexture(renderer, texture, 0, 0);
         SDL_RenderPresent(renderer);
+        mono_show();
         next += NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
         uint64_t now = SDL_GetTicksNS();
         if (next > now) SDL_DelayPrecise(next - now); else next = now;

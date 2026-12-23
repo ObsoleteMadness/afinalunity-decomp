@@ -1001,8 +1001,6 @@ f9a82 debris_inherited_speed ?
 16125c g_transporter_crew_voice_ids ?
 161280 g_transporter_row_y ?
 161298 g_transporter_item_x ?
-1612ac g_transporter_hit_left ?
-1612b0 g_transporter_hit_right ?
 1612c0 g_transporter_slot_pos_table ?
 1612e4 g_transp_sounds ?
 161314 g_transporter_anim_state ?

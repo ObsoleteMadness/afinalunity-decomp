@@ -93,6 +93,12 @@ void script_step(const unsigned *picture, int width, int height) {
             input_event(event);
         } else if (command.name == "shot") {
             save_picture(command.text, picture, width, height);
+        } else if (command.name == "mclick") {
+            if (!press([&](bool down) { mono_mouse(0, down, command.x, command.y); mono_mouse(SDL_BUTTON_LEFT, down, command.x, command.y); })) return;
+        } else if (command.name == "mshot") {
+            int mono_width, mono_height;
+            const unsigned *mono = mono_picture(&mono_width, &mono_height);
+            save_picture(command.text, mono, mono_width, mono_height);
         } else if (command.name == "quit") {
             video_stop();
         } else {

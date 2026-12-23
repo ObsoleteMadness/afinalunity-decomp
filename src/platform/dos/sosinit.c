@@ -14,7 +14,7 @@ VOID sosDIGIInit_Start(VOID)
 /** @brief Locks the code and data of SOS in memory (DPMI 0600h), as they run in interrupts. */
 WORD sosDIGILockMemory(VOID)
 {
-    sosDRVLockMemory((DWORD)sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
+    sosDRVLockMemory(sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
     sosDRVLockMemory(sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
     sosDRVLockMemory(sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
     sosDRVLockMemory(sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
@@ -34,7 +34,7 @@ WORD sosDIGILockMemory(VOID)
 /** @brief Unlocks what sosDIGILockMemory locked. */
 WORD sosDIGIUnLockMemory(VOID)
 {
-    sosDRVUnLockMemory((DWORD)sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
+    sosDRVUnLockMemory(sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
     sosDRVUnLockMemory(sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
     sosDRVUnLockMemory(sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
     sosDRVUnLockMemory(sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);

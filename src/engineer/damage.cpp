@@ -593,7 +593,7 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
             units[unit_idx].damage += (int)((float)units[unit_idx].damage_capacity * 3.0f);
             break;
           case DAMAGE_REMOVE:
-            units[unit_idx].damage -= (int)((float)units[unit_idx].damage_capacity * 3.0f);
+            units[unit_idx].damage -= (int)(units[unit_idx].damage_capacity * 3.0f);
             break;
           }
         }

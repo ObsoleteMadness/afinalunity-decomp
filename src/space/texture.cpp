@@ -2149,7 +2149,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_pitch_release_time == 0) {
       g_flight_pitch_release_time = g_game_clock;
     }
-    throttle_fraction = (int)(g_game_clock - g_flight_pitch_release_time) / SECONDS(2.0f);
+    throttle_fraction = (g_game_clock - g_flight_pitch_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[1] = 0.0f;
       g_flight_pitch_release_time = 0;
@@ -2168,7 +2168,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_yaw_release_time == 0) {
       g_flight_yaw_release_time = g_game_clock;
     }
-    throttle_fraction = (int)(g_game_clock - g_flight_yaw_release_time) / SECONDS(2.0f);
+    throttle_fraction = (g_game_clock - g_flight_yaw_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       *axes = 0.0;
       g_flight_yaw_release_time = 0;
@@ -2187,7 +2187,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_roll_release_time == 0) {
       g_flight_roll_release_time = g_game_clock;
     }
-    throttle_fraction = (int)(g_game_clock - g_flight_roll_release_time) / SECONDS(2.0f);
+    throttle_fraction = (g_game_clock - g_flight_roll_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[2] = 0.0f;
       g_flight_roll_release_time = 0;

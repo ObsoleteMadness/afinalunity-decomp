@@ -337,7 +337,7 @@ void scanner_draw_shields(void)
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],0xa9);
       units = g_player_systems->units;
-      crt_sprintf(text,"%4.2f",units[((int *)g_scanner_grid_cells)[facing]].power / g_scanner_dorsal_divisor);
+      crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / g_scanner_dorsal_divisor);
       scanner_draw_text_cell(&rows[1],text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }

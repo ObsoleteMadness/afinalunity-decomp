@@ -1033,18 +1033,18 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
 
       switch (g_transporter_click_pending) {
         case PICK_CREW:
-          node = (ListNode *)lists_nth(g_transporter_crew_list,g_transporter_picked_row);
+          node = lists_nth(g_transporter_crew_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
         case PICK_SOURCE_ITEM:
-          node = (ListNode *)lists_nth(g_transporter_src_list,g_transporter_picked_row);
+          node = lists_nth(g_transporter_src_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
         case PICK_PAD:
           object_id = g_transp_pads[g_transporter_picked_row].crew_obj_id;
           break;
         case PICK_DESTINATION_ITEM:
-          node = (ListNode *)lists_nth(g_transporter_dst_list,g_transporter_picked_row);
+          node = lists_nth(g_transporter_dst_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
       }

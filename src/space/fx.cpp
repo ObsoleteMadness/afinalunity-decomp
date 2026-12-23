@@ -467,7 +467,7 @@ void fx_explosion_start(CombatShip *ship)
   if ((signed char)ship->exploding == (signed char)'\0') {
     ship->flags |= 8;
     ship->flags |= 0x10;
-    ship->explosion->animation = texture_anim_create((T3DANIM *)(g_explosion_anim_table[util_random_below(3)]), (size_t)"e->brd->txtr");
+    ship->explosion->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)], (size_t)"e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
@@ -533,7 +533,7 @@ void fx_free_explosions(void)
   fx_free_ship_explosions();
   for (idx = 0; idx < 4; idx++) {
     if (g_explosion_anim_table[idx] != 0) {
-      anim_free((T3DANIM *)(g_explosion_anim_table[idx]));
+      anim_free(g_explosion_anim_table[idx]);
     }
     g_explosion_anim_table[idx] = 0;
   }
@@ -884,7 +884,7 @@ void fx_ship_destroyed(CombatShip *ship)
         object_draw(&effect->parts[piece]);
       }
       effect->billboards[piece] = geoload_base_name("bboard");
-      effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(g_explosion_anim_table[util_random_below(3)]),(size_t)"dbrs->txt");
+      effect->billboards[piece]->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)],(size_t)"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
       texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");

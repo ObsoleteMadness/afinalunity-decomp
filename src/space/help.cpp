@@ -531,7 +531,7 @@ void help_run_flight_preview(void)
         if (flash_active != 0) {
           screen_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          screen_draw_string(0x5a,row_y + 3,(const char *)("????"));
+          screen_draw_string(0x5a,row_y + 3,"????");
           screen_set_text_colors(0xa8,0xae);
           screen_draw_string(column_x + 5,row_y + 3,g_text_pitch_down[selected_binding]) ;
         }
@@ -556,7 +556,7 @@ void help_run_flight_preview(void)
         else {
           binding_label = help_key_label(g_help_bindings[selected_binding]);
           if (binding_label != 0x0) {
-            help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],(signed char)1);
+            help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
         }
         screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -587,7 +587,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(const char *)((ListNode *)"ERROR: F1 cannot be reassigned."));
+          screen_draw_string(0x57,0x15a,(const char *)("ERROR: F1 cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -595,7 +595,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(const char *)((ListNode *)"ERROR: ESC cannot be reassigned."));
+          screen_draw_string(0x57,0x15a,"ERROR: ESC cannot be reassigned.");
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -630,10 +630,10 @@ void help_run_flight_preview(void)
           yaw = roll;
           pitch = yaw;
           ++g_help_ship_index;
-          if (g_help_ship_index >= ((Combat *)g_combat_state)->ship_count) {
+          if (g_help_ship_index >= g_combat_state->ship_count) {
             g_help_ship_index = 0;
           }
-          preview_ship = ((Combat *)g_combat_state)->ships[g_help_ship_index];
+          preview_ship = g_combat_state->ships[g_help_ship_index];
           model_position = (float *)preview_ship->model;
           *(int *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
           if (0x2000 <= ((Combat *)g_combat_state)->ships[g_help_ship_index]->cloak_level) {

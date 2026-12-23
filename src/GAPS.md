@@ -1,5 +1,16 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, third round: classes, macros and tables
+1805 of 1832 game functions (95.4% of the code bytes) are exact with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. What the bytes confirm about the original source:
+- **`MIN` and `MAX` were macros** (`minmax.h`): written with them the functions are exact. `camera_unit_group_gauge` is four of them in a row.
+- **The fatal error block was a macro** (`FATAL_ERROR` in `fatal.h`), with each use's own file and line.
+- **Constructors are real constructors.** `self = base_init(self, ...); self_ref = &self; return self;` in a decompile is what Watcom makes of `X::X(...) : Base(...)`.
+  Windows, sprites, `AstroBox`, `AstroCoordPair`, `AstroCourse`, `Computer`, `PlanetGlobe` and `WarpFuelState` have theirs; static objects still call them by address
+  (`PLACEHOLDER_CTORS` in `tools/src/image_obj.py`).
+- `'\0'` and `0` compile differently in about 50 comparisons of a `char`: do not swap them without a byte check.
+- `energize_run_sprite_effect`: `delete beam->overlay` scores lower (0.69) than the explicit destructor call (0.717), so the call stays.
+- **When a type changes, check with `verify_trek.py`, not only that it compiles:** `*(int *)(i * 4 + p)` with `p` retyped to `int *` still compiles and is wrong.
+
 ## 2026-12-23, second round: the functions with the most differing bytes
 Six more library functions are exact (`palette_set`, `palette_load`, `blend_build`, `shade15_build`, `texture_load`, `euler_to_matrix_zxy`): 2177 of 2245
 checked functions with the reconstructed compiler, 2136 with stock 10.0a. The game code figures below do not change (these are all lib3d).

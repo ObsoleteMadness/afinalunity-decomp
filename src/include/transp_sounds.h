@@ -3,12 +3,12 @@
 #ifndef TRANSP_SOUNDS_H
 #define TRANSP_SOUNDS_H
 
-struct DosSample;
+struct AudioSample;
 struct TranspSoundEntry {
   char *filename;        /**< +0x00 .rac/.voc filename */
   signed char flag;      /**< +0x04 load flag passed to sound_load_sample */
   byte pad[3];
-  DosSample *handle;     /**< +0x08 the loaded sample */
+  AudioSample *handle;     /**< +0x08 the loaded sample */
 };
 enum { TRANSP_SOUND_COUNT = 4 };
 extern TranspSoundEntry g_transp_sounds[TRANSP_SOUND_COUNT];  /**< DOS 0x1612e4 */

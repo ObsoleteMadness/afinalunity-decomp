@@ -3,7 +3,7 @@
 #ifndef BRIDGE_SOUNDS_H
 #define BRIDGE_SOUNDS_H
 
-struct DosSample;
+struct AudioSample;
 enum BridgeSound {
     SOUND_CLICK,                   /**< beep14.mac */
     SOUND_BEEP_11,                 /**< beep11.mac */
@@ -14,6 +14,6 @@ enum BridgeSound {
     SOUND_BEEP_1,                  /**< beep1.mac */
     BRIDGE_SOUND_COUNT
 };
-extern DosSample *g_bridge_sounds[BRIDGE_SOUND_COUNT];   /**< DOS 0x210924 */
+extern AudioSample *g_bridge_sounds[BRIDGE_SOUND_COUNT];   /**< DOS 0x210924 */
 
 #endif

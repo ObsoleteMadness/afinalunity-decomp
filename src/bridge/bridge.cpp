@@ -219,7 +219,7 @@ extern int g_bridge_view_animation;  /**< DOS 0x160cb0 */
 /** Global bridge current sector. [inf] (DOS 0x2108fc) */
 extern int g_bridge_current_sector;  /**< DOS 0x2108fc */
 /** Global bridge sector cue. [inf] (DOS 0x21096c) */
-extern DosSample *g_bridge_sector_cue;  /**< DOS 0x21096c */
+extern AudioSample *g_bridge_sector_cue;  /**< DOS 0x21096c */
 
 /** @brief Load the bridge button and tactical sound samples.
  *  @note [dec] DOS STTNG.OVL 0x5f33c.
@@ -615,11 +615,11 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
 
 /** Opens a door with its sound and loads the sound of its closing. */
 #define PLAY_DOOR_OPENING(door) \
-  DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0); \
+  AudioSample *openSound = sound_load_sample("dooropen.rac", 0, 0); \
   if (openSound != 0) { \
     sound_play(openSound, sound_get_volume()); \
   } \
-  DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0); \
+  AudioSample *closeSound = sound_load_sample("doorclos.mac", 0, 0); \
   door->set_animation(DOOR_OPENS); \
   g_sprite_table.wait_animation(door)
 
@@ -699,7 +699,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       break;
     }
     case HOTSPOT_ADVICE: {
-      DosSample *sample = sound_load_sample("advice.mac", 0, 0);
+      AudioSample *sample = sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
         sound_play(sample, sound_get_volume());
       }
@@ -1506,7 +1506,7 @@ NewwinsWindow *g_bridge_course_windows[COURSE_ROWS];
 NewwinsButton *g_bridge_course_up_button;
 NewwinsButton *g_bridge_course_down_button;
 NewwinsButton *g_bridge_view_button;
-DosSample *g_bridge_sounds[BRIDGE_SOUND_COUNT];
+AudioSample *g_bridge_sounds[BRIDGE_SOUND_COUNT];
 Sprite *g_bridge_right_door;
 Sprite *g_bridge_left_door;
 Sprite *g_bridge_advice_sprite;
@@ -1518,7 +1518,7 @@ Sprite *g_bridge_viewscreen_image;
 Sprite *g_bridge_title_sprite;
 short g_bridge_music;
 byte g_bridge_status_shown;
-DosSample *g_bridge_sector_cue;
+AudioSample *g_bridge_sector_cue;
 NewwinsWindow *g_bridge_window;
 int g_hail_target;
 ListNode *g_travel_history;

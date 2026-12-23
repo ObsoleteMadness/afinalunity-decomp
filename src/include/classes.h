@@ -34,7 +34,7 @@ struct MonoWindow;
 #include "lists.h"
 #include "object.h"
 #include "newwins.h"
-struct DosSample;
+struct AudioSample;
 struct MonoWindow;
 struct MonoScreen;
 #pragma pack(1)

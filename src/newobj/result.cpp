@@ -88,7 +88,7 @@ extern ListNode *g_galaxy_moves;   /**< DOS 0x2115cc list of GalaxyMove */
 
 
 /* the condition test's helpers */
-extern DosSample *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
+extern AudioSample *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
 
 /** A result handler: `result` is the record its Result::type names. */
 typedef int (*ResultHandler)(CTX *ctx, void *result);

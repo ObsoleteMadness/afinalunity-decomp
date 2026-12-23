@@ -159,7 +159,7 @@ struct Object;
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 
 
-struct DosSample;
+struct AudioSample;
 extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 struct PhaserBeam;
@@ -1633,7 +1633,7 @@ void Object::fire_phaser(Object *target)
     int direction;
     int x;
     int y;
-    DosSample *sample;
+    AudioSample *sample;
     int frame;
     ScreenPoint muzzle;
     ScreenPoint from;

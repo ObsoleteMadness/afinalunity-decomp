@@ -452,9 +452,9 @@ int SHIPUNIT::fire_phaser_banks(float fraction,int distance,char drain)
 
 /** units_control_audio: stops the sound of a channel; a stream is freed too. */
 #define STOP_CHANNEL_SOUND() \
-  sound_stop((DosSample *)(g_unit_audio_slots[slot].sample)); \
+  sound_stop((AudioSample *)(g_unit_audio_slots[slot].sample)); \
   if (g_unit_audio_slots[slot].state == CHANNEL_STREAM || g_unit_audio_slots[slot].state == CHANNEL_STREAM_B) { \
-    sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample)); \
+    sound_free_sample((AudioSample *)(g_unit_audio_slots[slot].sample)); \
   }
 
 /** units_control_audio: notes what the channel plays. */
@@ -507,7 +507,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       return 0;
     }
     for (slot = 0; slot < UNIT_CHANNELS; slot++) {
-      if (g_unit_audio_slots[slot].sample == (DosSample *)resource) {
+      if (g_unit_audio_slots[slot].sample == (AudioSample *)resource) {
         STOP_CHANNEL_SOUND();
         FREE_CHANNEL();
         g_unit_audio_slots[slot].sample = 0;
@@ -524,8 +524,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     return 0;
   case UNIT_AUDIO_SAMPLE:
     TAKE_CHANNEL();
-    sound_play((DosSample *)resource, volume);
-    g_unit_audio_slots[slot].sample = (DosSample *)resource;
+    sound_play((AudioSample *)resource, volume);
+    g_unit_audio_slots[slot].sample = (AudioSample *)resource;
     CHANNEL_STARTED(CHANNEL_SAMPLE);
     return resource;
   case UNIT_AUDIO_STREAM:

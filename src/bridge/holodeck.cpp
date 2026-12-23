@@ -29,7 +29,7 @@
 #define PROGRAM_LIST 0x78, 0x28
 
 class SHIPUNIT;
-struct DosSample;
+struct AudioSample;
 struct HoloProgram {
     char *title;
     int movieId;
@@ -77,12 +77,12 @@ int holodeck_run(void)
 
     HoloProgram programs[MOST_PROGRAMS];
     char *titles[MOST_PROGRAMS];
-    DosSample *soundOn;
-    DosSample *soundOff;
-    DosSample *soundAck;
+    AudioSample *soundOn;
+    AudioSample *soundOff;
+    AudioSample *soundAck;
     Point16 savedPos;
     NewwinsWindow *window;
-    DosSample *doorSample;
+    AudioSample *doorSample;
 
     window = new (HOLODECK_FILE, 0x59) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
     doorSample = sound_open_stream(DOOR_SOUND_ID, "holodoor.mac", 0, 0, g_sound_volume);

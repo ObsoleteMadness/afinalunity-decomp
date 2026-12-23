@@ -6,7 +6,7 @@
 #include "panel.h"
 #pragma pack(1)
 
-struct DosSample;
+struct AudioSample;
 /** The class name is the original's (allocator tag "SpcEnv"). */
 class SpcEnv {   /* 0xac bytes */
 public:
@@ -29,7 +29,7 @@ public:
     PanelSensor *sensors;          /**< +0x98 the target's and the player's */
     PanelCheckbox *checkboxes;     /**< +0x9c */
     PanelTextButton *text_buttons; /**< +0xa0 the seven lines of the menu */
-    DosSample **sounds;                 /**< +0xa4 */
+    AudioSample **sounds;                 /**< +0xa4 */
     byte signature;                /**< +0xa8 SPACE_ENV_SIGNATURE while the record is valid */
     byte _pada9[3];
 };

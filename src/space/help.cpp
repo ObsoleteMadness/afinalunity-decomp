@@ -145,13 +145,13 @@ extern char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's
 
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
-extern DosSample *g_warning_sample[];  /**< DOS 0x211498 */
+extern AudioSample *g_warning_sample[];  /**< DOS 0x211498 */
 
 /** Copy of g_bridge_sounds[SOUND_BUTTON] made by f1_help_screen. [inf] (DOS 0x21149c) */
-extern DosSample *g_help_saved_button_sound;  /**< DOS 0x21149c */
+extern AudioSample *g_help_saved_button_sound;  /**< DOS 0x21149c */
 
 /** Copy of g_bridge_sounds[SOUND_CLICK] made by f1_help_screen. [inf] (DOS 0x2114a0) */
-extern DosSample *g_help_saved_click_sound;  /**< DOS 0x2114a0 */
+extern AudioSample *g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 
 /** The 16 key bindings. */
 #define KEY_BINDING_BYTES (16 * sizeof(int))
@@ -1159,9 +1159,9 @@ int g_help_view_scale;
 int g_help_saved_render_flags;
 int g_help_ship_value;
 int g_help_ship_index;
-DosSample *g_warning_sample[1];
-DosSample *g_help_saved_button_sound;
-DosSample *g_help_saved_click_sound;
+AudioSample *g_warning_sample[1];
+AudioSample *g_help_saved_button_sound;
+AudioSample *g_help_saved_click_sound;
 char *g_screen_pixels;
 double g_screen_aspect;
 int g_screen_bpp;

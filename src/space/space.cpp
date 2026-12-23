@@ -763,7 +763,7 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  g_space_env->sounds = (DosSample **)mem_alloc(SPACE_SOUNDS * sizeof(DosSample *),"SndPtr","..\\space\\space.cpp",0x274);
+  g_space_env->sounds = (AudioSample **)mem_alloc(SPACE_SOUNDS * sizeof(AudioSample *),"SndPtr","..\\space\\space.cpp",0x274);
   if (g_space_env->sounds == 0) {
     FATAL_ERROR("Couldn\'t create a table of sound pointers", "..\\space\\space.cpp", 0x277);
   }

@@ -831,7 +831,7 @@ int adminmnu_run(int in_game)
   WinHandler item;
   char names[SAVE_SLOTS * SAVE_NAME_BYTES];
   int i;
-  DosSample *hum;
+  AudioSample *hum;
   int ambient;
   int clock;
   g_lights_next_tick = 0;

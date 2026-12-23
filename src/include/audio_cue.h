@@ -6,7 +6,7 @@
 struct AudioCueDef {
   int speaker_id;
   char *filename;
-  DosSample *preloaded_sample;    /**< +0x08 0: the file is streamed */
+  AudioSample *preloaded_sample;    /**< +0x08 0: the file is streamed */
   int cooldown_until;             /**< +0x0c quiet until this game clock */
   int cooldown;                   /**< +0x10 clock units before the cue may play again */
 };

@@ -153,7 +153,7 @@ What the original's source looked like, seen from these:
   The runtime rules it out too: the game contains 10.0a's `atan387`, `trig387` and `strtod` modules byte for byte (0xb7004, 0xb7702,
   0xc78b8); 10.0b rebuilt all three for the Pentium FDIV fix, and its versions do not occur in the game.
 - **Classes** (checked 2026-12-23): each of the 46 class names in the game's allocator tags (`build/dos/classes.h`) has a real type in `trek/`, some under a
-  clearer name (board = `ShipBillboard`, SndPtr = `DosSample`, OBJLIST = `ObjectRec`, OBJECT = `Object3D`, win* = `Mono*`).
+  clearer name (board = `ShipBillboard`, SndPtr = `AudioSample`, OBJLIST = `ObjectRec`, OBJECT = `Object3D`, win* = `Mono*`).
 - **Functions that seem out of place** (53) carry a comment and were not moved: their addresses lie inside the block of the file they are in, so the
   original compiled them there.
 - **Played in DOSBox** (2026-12-23, full recompile): away room from a save, new game to the bridge, computer, astrogation, engineering, tactical (phasers,
@@ -227,7 +227,7 @@ sound, and the recorded bridge dialogue correlates 0.97 and 0.985 with `fe000125
 - **`lib/sounds.cpp` was built with `-5s -onatx -s -j`**: `-j` makes plain `char` signed (`movsx`), which no other file has shown so far.
 - **Empty functions mark the code ranges that are DPMI-locked.** The compiler folds them into a neighbouring `ret`, so they have no
   address of their own (0x23788, 0x234ec). Name them `*_code_start` / `*_code_end`: the compare tools then leave them out.
-- **A handle and a typed pointer** (`handle = alloc(); sample = (DosSample *)handle;`) give the two registers with the same value.
+- **A handle and a typed pointer** (`handle = alloc(); sample = (AudioSample *)handle;`) give the two registers with the same value.
 - Left: `sounds_load_ambient_track` (0.52: same calls, globals and structure, but `ebp` and `ebx` are assigned the other way round and
   the locals have other slots), `sounds_init` (0.88, order of the stores), and four others at 0.99.
 - **Permuter error, fixed.** `permute.py` could turn `x -= n;` into `x -= n != 0;`. It had done that twice, both in `sounds_opt.cpp`;

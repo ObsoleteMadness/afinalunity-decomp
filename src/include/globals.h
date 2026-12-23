@@ -24,7 +24,7 @@ struct MovieEntry;
 extern MovieEntry *g_movie_table;        /**< DOS 0x18a630: the movie name table */
 struct SoundNode;
 extern SoundNode *g_playing_samples;     /**< DOS 0x18ee78: every sample that plays or waits */
-extern DosSample *g_current_voice;          /**< DOS 0x210750: the voice sample that is being spoken */
+extern AudioSample *g_current_voice;          /**< DOS 0x210750: the voice sample that is being spoken */
 extern int g_hail_target;            /**< DOS 0x210974: the object the ship is hailing */
 extern int g_space_mode;             /**< DOS 0x210ae8: which part of the space screen is active */
 extern int g_countdown_deadline;     /**< DOS 0x210d8c: game time at which the ship is lost */

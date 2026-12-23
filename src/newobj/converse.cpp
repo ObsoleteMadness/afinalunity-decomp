@@ -65,7 +65,7 @@ class SCRIPT;
 class NewwinsWindow;
 class Sprite;
 struct Object;
-struct DosSample;
+struct AudioSample;
 extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
 extern NewwinsWindow g_main_window;                                         /**< DOS 0x18aa44 */
 extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
@@ -1042,7 +1042,7 @@ void converse_replay_free_all()
 void converse_replay_last_voices()
 {
     int i;
-    DosSample *sample;
+    AudioSample *sample;
 
     for (i = 2; i >= 0; i -= 1) {
         if (*g_last_voices[i]) {

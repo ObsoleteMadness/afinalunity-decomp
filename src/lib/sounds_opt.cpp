@@ -4,7 +4,7 @@
  *  @compile optimised
  *  @cflags -5s -onatx -s -j
  *
- *  A sample is a DosSample followed by its data. Up to four play at once, one per driver slot. Each slot has two 64 KB buffers that the
+ *  A sample is a AudioSample followed by its data. Up to four play at once, one per driver slot. Each slot has two 64 KB buffers that the
  *  mixer (sounds_service, called from the game's loops) fills and the driver's callback submits in turn, so a voice file is read and
  *  decoded while it plays. The ambient track is a normal stream, or one looping driver sample ("Direct") when it fits in memory.
  */
@@ -53,7 +53,7 @@ struct SampleDecoderState {
 };
 
 /** A sample known to the mixer; its data buffer usually follows it. */
-struct DosSample {
+struct AudioSample {
     int   slot;                         /**< +0x00 driver slot, -1 = none (a Direct sample: its driver handle) */
     SampleDecoderState decode;          /**< +0x04 */
     SampleDecoderState decode_copy;     /**< +0x14 the second channel's state (stereo) */
@@ -75,7 +75,7 @@ struct DosSample {
     char *buffer;                       /**< +0x74 */
     char  filename[16];                 /**< +0x78 */
 };
-typedef char CheckDosSampleSize[sizeof(DosSample) == 0x88 ? 1 : -1];
+typedef char CheckDosSampleSize[sizeof(AudioSample) == 0x88 ? 1 : -1];
 
 enum SampleFormat { FormatAdpcm = 1, FormatMono = 2, FormatVoice = 4 };
 enum SampleState {
@@ -94,7 +94,7 @@ enum {
 };
 
 /** List node of g_playing_samples. */
-struct SoundNode { DosSample *sample; ListNode *prev; ListNode *next; };
+struct SoundNode { AudioSample *sample; ListNode *prev; ListNode *next; };
 /** A one-off sound of the script VM: id and file name. */
 struct SoundCue { int id; char *name; };
 
@@ -122,8 +122,8 @@ extern char  g_ambient_name[11];        /**< DOS 0x18ee7c: file of the ambient t
 extern signed char g_ambient_loops;     /**< DOS 0x18ee8a */
 extern int   g_ambient_loop_offset;     /**< DOS 0x18ee8c */
 extern int   g_ambient_volume;          /**< DOS 0x18ee90 */
-extern DosSample *g_ambient_sample;     /**< DOS 0x18ee94 */
-extern DosSample *g_sprite_samples[2];  /**< DOS 0x18ee98: the two channels for sounds inside sprites */
+extern AudioSample *g_ambient_sample;     /**< DOS 0x18ee94 */
+extern AudioSample *g_sprite_samples[2];  /**< DOS 0x18ee98: the two channels for sounds inside sprites */
 extern byte  g_timer_lock_start;        /**< DOS 0x18eea0 */
 extern byte  g_sound_driver_up;         /**< DOS 0x18eea1: sounds_timer_tick may call the driver */
 extern byte  g_timer_lock_end;          /**< DOS 0x18eea2 */
@@ -276,11 +276,11 @@ void sounds_shutdown(void)
  *  @param decode nonzero: expand ADPCM now (4 times the size) instead of while playing. @param loop nonzero: it repeats when played.
  *  @return the sample, or 0.
  *  @note [asm] DOS VA 0x21f54, 610 bytes. */
-DosSample *sound_load_sample(char *filename, char decode, signed char loop)
+AudioSample *sound_load_sample(char *filename, char decode, signed char loop)
 {
   int size;
   int format;
-  DosSample *sample;
+  AudioSample *sample;
   int resource;
   SampleDecoderState state[2];  /* the decoder expects the second channel's after the first */
   void *packed;
@@ -294,7 +294,7 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
   }
   format = sounds_format_of_name(filename);
   if (decode && (format & FormatAdpcm)) {
-    sample = (DosSample *)mem_alloc(size * 4 + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x231);
+    sample = (AudioSample *)mem_alloc(size * 4 + sizeof(AudioSample), filename, "..\\lib\\sounds.cpp", 0x231);
     if (sample == 0) {
       return 0;
     }
@@ -321,7 +321,7 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
     mem_free(packed, "..\\lib\\sounds.cpp", 0x250);
   }
   else {
-    sample = (DosSample *)mem_alloc(size + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x256);
+    sample = (AudioSample *)mem_alloc(size + sizeof(AudioSample), filename, "..\\lib\\sounds.cpp", 0x256);
     if (sample == 0) {
       return 0;
     }
@@ -352,9 +352,9 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
 
 /** @brief Stops a sample, returns its driver slot, closes its resource and frees it.
  *  @note [asm] DOS VA 0x221b8, 370 bytes. */
-void sound_free_sample(DosSample *handle)
+void sound_free_sample(AudioSample *handle)
 {
-    DosSample *sample;
+    AudioSample *sample;
 
     if (g_sound_enabled == (char)0)
         return;
@@ -369,7 +369,7 @@ void sound_free_sample(DosSample *handle)
         g_sprite_samples[1] = 0;
     if (sample->state == (char)Direct) {
         sosDIGIStopSample(g_sound_driver, sample->slot);
-        unlock_data_region(sample, sample->length + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE));
+        unlock_data_region(sample, sample->length + sizeof(AudioSample) + sizeof(_SOS_START_SAMPLE));
     } else if (sample->slot != -1) {
         sosDIGIStopSample(g_sound_driver, g_slot_handles[sample->slot]);
         g_slot_requests[sample->slot][0].wSampleID = -1;
@@ -387,7 +387,7 @@ void sound_free_sample(DosSample *handle)
 
 /** @brief File name of a sample.
  *  @note [asm] DOS VA 0x2232c, 8 bytes; [dec] Mac 0x1007a0. */
-char *sound_name(DosSample *sample)
+char *sound_name(AudioSample *sample)
 {
 #if defined(PLATFORM_MAC)
     return (char *)sample + 0x8c;
@@ -398,9 +398,9 @@ char *sound_name(DosSample *sample)
 
 /** @brief Starts a loaded sample from its beginning at the given volume (queued for the mixer, or directly for a Direct sample).
  *  @note [asm] DOS VA 0x22350, 289 bytes. */
-void sound_play(DosSample *handle, int volume)
+void sound_play(AudioSample *handle, int volume)
 {
-    DosSample *sample;
+    AudioSample *sample;
 
     if (g_sound_enabled == (char)0)
         return;
@@ -450,9 +450,9 @@ void sound_play(DosSample *handle, int volume)
 
 /** @brief Stops a sample, returns its driver slot and leaves it ready to play again.
  *  @note [asm] DOS VA 0x22474, 321 bytes. */
-void sound_stop(DosSample *handle)
+void sound_stop(AudioSample *handle)
 {
-    DosSample *sample;
+    AudioSample *sample;
 
     if (g_sound_enabled == (char)0)
         return;
@@ -489,9 +489,9 @@ void sound_stop(DosSample *handle)
 
 /** @brief Whether a sample is still playing; a sample whose data has run out is stopped (and still reported as playing once).
  *  @note [asm] DOS VA 0x225b8, 194 bytes. */
-char sound_is_playing(DosSample *handle)
+char sound_is_playing(AudioSample *handle)
 {
-    DosSample *sample;
+    AudioSample *sample;
     char playing;
 
     if (g_sound_enabled == (char)0 || handle == 0)
@@ -529,9 +529,9 @@ void sounds_disable_pan(void)
 
 /** @brief Sets a playing sample's pan (0 left .. 0xffff right), or that of the next voice when no sample is given.
  *  @note [asm] DOS VA 0x226b0, 86 bytes. */
-void sound_set_pan(DosSample *handle, uint pan)
+void sound_set_pan(AudioSample *handle, uint pan)
 {
-    DosSample *sample;
+    AudioSample *sample;
     int id;
 
     if (g_sound_enabled == (char)0)
@@ -558,9 +558,9 @@ void sound_set_pan(DosSample *handle, uint pan)
  *  @param cue not used. @param loop nonzero: repeat from loop_offset. @param volume 0..0x7fff.
  *  @return the sample, or 0.
  *  @note [asm] DOS VA 0x22708, 285 bytes. */
-DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume)
+AudioSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume)
 {
-    DosSample *sample;
+    AudioSample *sample;
     int resource;
     int size;
     int length;
@@ -571,8 +571,8 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
     if (resource < 0)
         return 0;
     size = MIN(length, VoiceBufferBytes);
-    size += sizeof(DosSample);
-    sample = (DosSample *)mem_alloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
+    size += sizeof(AudioSample);
+    sample = (AudioSample *)mem_alloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
     if (sample == 0)
         return 0;
     sample->slot = -1;
@@ -582,7 +582,7 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
     sample->state = loop ? LoopQueued : Queued;
     sample->format = sounds_format_of_name(name);
     sample->position = 0;
-    sample->buffer_size = size - sizeof(DosSample);
+    sample->buffer_size = size - sizeof(AudioSample);
     sample->volume = volume;
     sample->buffer = (char *)(sample + 1);
     sample->remaining = 0;
@@ -607,7 +607,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   int resource;
   _SOS_START_SAMPLE *request;
   int sample_bytes;
-  DosSample *sample;
+  AudioSample *sample;
   int file_size;
 
   if (crt_strcmp(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
@@ -635,9 +635,9 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     if (AmbientBufferBytes <= bytes) {
       bytes = AmbientBufferBytes;
     }
-    bytes += sizeof(DosSample);
+    bytes += sizeof(AudioSample);
     handle = mem_alloc(bytes, filename, "..\\lib\\sounds.cpp", 0x3f6);
-    sample = (DosSample *)handle;
+    sample = (AudioSample *)handle;
     if (handle == 0) {
       return;
     }
@@ -649,7 +649,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->format = sounds_format_of_name(filename);
     sample->position = 0;
     sample->remaining = 0;
-    sample->buffer_size = bytes - sizeof(DosSample);
+    sample->buffer_size = bytes - sizeof(AudioSample);
     sample->volume = volume * g_music_volume / MaxVolume;
     sample->buffer = (char *)(sample + 1);
     sample->read = (char *)(sample + 1);
@@ -660,9 +660,9 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     g_ambient_sample = sample;
     return;
   }
-  sample_bytes = size + sizeof(DosSample);
-  handle = mem_alloc(size + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE), filename, "..\\lib\\sounds.cpp", 0x415);
-  sample = (DosSample *)handle;
+  sample_bytes = size + sizeof(AudioSample);
+  handle = mem_alloc(size + sizeof(AudioSample) + sizeof(_SOS_START_SAMPLE), filename, "..\\lib\\sounds.cpp", 0x415);
+  sample = (AudioSample *)handle;
   if (handle == 0) {
     return;
   }
@@ -674,7 +674,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   sample->state = Direct;
   sample->position = 0;
   sample->remaining = 0;
-  sample->buffer_size = sample_bytes - sizeof(DosSample);
+  sample->buffer_size = sample_bytes - sizeof(AudioSample);
   sample->volume = volume * g_music_volume / MaxVolume;
   sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
@@ -792,7 +792,7 @@ char sounds_ambient_playing(void)
  *         offset at the end of a looping sample). A plain sample that has finished gives its slot back.
  *  @return 1 while the sample goes on, 0 when no buffer is free or it has ended.
  *  @note [asm] DOS VA 0x22e70, 954 bytes. */
-int sounds_fill_playback_buffer(DosSample *sample)
+int sounds_fill_playback_buffer(AudioSample *sample)
 {
   _SOS_START_SAMPLE *request;
   char *buffer;
@@ -911,7 +911,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
 /** @brief Gives a queued sample a driver slot, fills both of its buffers and starts it. Does nothing when all four slots are busy.
  *  @param state the state to enter: Playing, or LoopPlaying to loop.
  *  @note [asm] DOS VA 0x2322c, 632 bytes. */
-void sounds_start_stream(DosSample *sample, char state)
+void sounds_start_stream(AudioSample *sample, char state)
 {
     ListNode *node;
     _SOS_START_SAMPLE *request;
@@ -919,7 +919,7 @@ void sounds_start_stream(DosSample *sample, char state)
     if (g_free_slot_count < 1) {
         node = g_playing_samples;
         while (node != 0) {
-            DosSample *other = (DosSample *)node->data;
+            AudioSample *other = (AudioSample *)node->data;
             if (!sound_is_playing(other)) {
                 node = node->next;
                 sound_stop(other);
@@ -992,7 +992,7 @@ void sounds_service(void)
 {
     ListNode *node;
     ListNode *other;
-    DosSample *sample;
+    AudioSample *sample;
     char *name;
 
     if (g_mixer_busy != 0)
@@ -1001,7 +1001,7 @@ void sounds_service(void)
     g_mixer_busy = 1;
     node = g_playing_samples;
     while (node != 0) {
-        sample = (DosSample *)node->data;
+        sample = (AudioSample *)node->data;
         node = node->next;
         switch (sample->state) {
         case Stopped:
@@ -1011,7 +1011,7 @@ void sounds_service(void)
         case Queued:
             name = sound_name(sample);
             for (other = g_playing_samples; other != 0; other = other->next) {
-                DosSample *playing = (DosSample *)other->data;
+                AudioSample *playing = (AudioSample *)other->data;
                 if (playing != sample && crt_strcmp(sound_name(playing), name) == 0) {
                     if (playing->state == (char)Playing) {
                         g_playing_samples = lists_remove(g_playing_samples, sample);
@@ -1261,9 +1261,9 @@ struct SpriteSoundChunk { int tag; int channels; int volume; int loop; int unrea
  *  @param chunk the SpriteSoundChunk. @param size chunk size with its 0x1c-byte header. @param name shown as the sample's file name.
  *  @return the sample, or 0 when both channels are busy.
  *  @note [asm] DOS VA 0x239d8, 383 bytes. */
-DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
+AudioSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
 {
-  DosSample *sample;
+  AudioSample *sample;
   int channels;
   int volume;
   int channel;
@@ -1283,7 +1283,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   volume = volume / 100;
   loop = *data;
   data += 2;
-  bytes = sizeof(DosSample);
+  bytes = sizeof(AudioSample);
   channel = -1;
   if (g_sprite_samples[0] == 0) {
     channel = 0;
@@ -1302,7 +1302,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   if (channel == -1) {
     return 0;
   }
-  sample = (DosSample *)mem_alloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
+  sample = (AudioSample *)mem_alloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
   if (sample == 0) {
     return 0;
   }
@@ -1335,7 +1335,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
 void sounds_play_cue_blocking(int cue)
 {
     int i;
-    DosSample *sample;
+    AudioSample *sample;
 
     for (i = 0; i < SOUND_CUE_SLOTS; i++) {
         if (g_sound_cues[i].id == cue) {
@@ -1379,8 +1379,8 @@ char g_ambient_name[11];
 signed char g_ambient_loops;
 int g_ambient_loop_offset;
 int g_ambient_volume;
-DosSample *g_ambient_sample;
-DosSample *g_sprite_samples[2];
+AudioSample *g_ambient_sample;
+AudioSample *g_sprite_samples[2];
 byte g_timer_lock_start;
 byte g_sound_driver_up;
 byte g_timer_lock_end;

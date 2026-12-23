@@ -309,10 +309,10 @@ extern NewwinsButton *g_astro_course_window;  /**< DOS 0x2106b4 */
 /** Game clock of the last rotate click (fast if < 0x3c ticks). [inf] (DOS 0x210234) */
 extern int g_astro_rotate_clock;  /**< DOS 0x210234 */
 /** Astro UI sound sample A. [inf] (DOS 0x210688) */
-extern DosSample *g_astro_button_sound;  /**< DOS 0x210688 */
+extern AudioSample *g_astro_button_sound;  /**< DOS 0x210688 */
 /** Sector index of the cursor cell. [inf] (DOS 0x2102d8) */
 /** Astro UI sound sample B (cursor movement). [inf] (DOS 0x210684) */
-extern DosSample *g_astro_cursor_sound;  /**< DOS 0x210684 */
+extern AudioSample *g_astro_cursor_sound;  /**< DOS 0x210684 */
 /** Astro panel A resource. [inf] (DOS 0x210678) */
 extern NewwinsWindow *g_astro_course_panel;  /**< DOS 0x210678 */
 /** Cleared when the course panel opens or closes. [inf] (DOS 0x2106ac) */
@@ -322,7 +322,7 @@ extern NewwinsWindow *g_astro_display_panel;  /**< DOS 0x21067c */
 /** Speed button record (flag +0x15 & 0x10). [inf] (DOS 0x2106b0) */
 extern NewwinsButton *g_astro_speed_button;  /**< DOS 0x2106b0 */
 /** Astro UI sound sample C (engage). [inf] (DOS 0x210690) */
-extern DosSample *g_astro_refusal_sound;  /**< DOS 0x210690 */
+extern AudioSample *g_astro_refusal_sound;  /**< DOS 0x210690 */
 #define ASTRO_MIN_DISTANCE 3.5
 /** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
 extern char g_ending_requested;  /**< DOS 0x21066c */
@@ -331,7 +331,7 @@ extern NewwinsButton *g_astro_engage_button;  /**< DOS 0x2106b8 */
 /** Set to 1 while a journey is in progress. [inf] (DOS 0x21066d) */
 extern byte g_astro_journey_flag;  /**< DOS 0x21066d */
 /** Copy of g_bridge_sounds[SOUND_SELECT]. [inf] (DOS 0x21068c) */
-extern DosSample *g_astro_saved_select_sound;  /**< DOS 0x21068c */
+extern AudioSample *g_astro_saved_select_sound;  /**< DOS 0x21068c */
 /** AstroPoint template for the cursor cube. [inf] (DOS 0x15a0fc) */
 extern AstroPoint g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
 /** AstroPoint template for the distance line. [inf] (DOS 0x15a108) */
@@ -5391,10 +5391,10 @@ MrgFile *g_astro_mrg;
 Sprite *g_engine_sprite;
 NewwinsWindow *g_astro_course_panel;
 NewwinsWindow *g_astro_display_panel;
-DosSample *g_astro_cursor_sound;
-DosSample *g_astro_button_sound;
-DosSample *g_astro_saved_select_sound;
-DosSample *g_astro_refusal_sound;
+AudioSample *g_astro_cursor_sound;
+AudioSample *g_astro_button_sound;
+AudioSample *g_astro_saved_select_sound;
+AudioSample *g_astro_refusal_sound;
 AstroSector *g_sectors;
 char *g_universe_text_buf;
 NewwinsWindow *g_screen_tabs[3];
@@ -5410,7 +5410,7 @@ char g_course_name[64];
 char g_place_name[64];
 int g_astro_drawn_planet_kind;
 int g_astro_drawn_planet_image;
-DosSample *g_current_voice;
+AudioSample *g_current_voice;
 int g_box_count;
 ushort *g_body_states;
 short *g_sector_body_base;

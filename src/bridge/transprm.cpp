@@ -567,7 +567,7 @@ int transprm_draw_panels(void)
  *  @note [asm] DOS VA 0x67015, 227 bytes. */
 int transprm_selection_up(void)
 {
-  DosSample *click_sound;
+  AudioSample *click_sound;
 
   click_sound = 0;
   if (g_transp_list_mode == TRANSP_PANEL_CREW) {
@@ -608,7 +608,7 @@ int transprm_selection_up(void)
  *  @note [asm] DOS VA 0x670f8, 277 bytes. */
 int transprm_selection_down(void)
 {
-  DosSample *click_sound;
+  AudioSample *click_sound;
 
   click_sound = 0;
   if (g_transp_list_mode == TRANSP_PANEL_CREW) {

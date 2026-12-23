@@ -20,7 +20,7 @@ enum SpriteUpdate {
 /** File kinds of sprite_file_name: .SPR, .SPC, .SPT. */
 enum { SPRITE_FILE_SPR = 0, SPRITE_FILE_SPC = 1, SPRITE_FILE_SPT = 2 };
 
-struct DosSample;
+struct AudioSample;
 #include "sprite_table.h"
 
 struct Object;
@@ -127,7 +127,7 @@ public:
     int animation_count;                                 /**< +0x94 */
     int scale;                                           /**< +0x98 256ths, used with SPRITE_IS_SCALED */
     int wake_time;                                       /**< +0x9c game clock at which the script goes on */
-    DosSample *sound;                                         /**< +0xa0 */
+    AudioSample *sound;                                         /**< +0xa0 */
     Object *object;                                      /**< +0xa4 what the sprite stands for */
     short last_x, last_y;                                /**< +0xa8 of the object before its last step */
     int region;                                          /**< +0xac the walk region it is in */

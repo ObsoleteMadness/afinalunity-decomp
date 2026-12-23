@@ -21,7 +21,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
-struct DosSample;
+struct AudioSample;
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */

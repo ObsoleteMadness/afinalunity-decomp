@@ -95,7 +95,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
     overlay_template->state |= SPRITE_STOPPED;
     overlay_template->hide_sprite();
     overlay_template->image = 0;
-    DosSample *sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
+    AudioSample *sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
 
     BeamSprite *last = beams;
     int index = 0;

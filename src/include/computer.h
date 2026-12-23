@@ -12,7 +12,7 @@ enum Cp437 {
     CP437_O_CIRCUMFLEX = 0x93, CP437_O_DIAERESIS = 0x94, CP437_U_CIRCUMFLEX = 0x96, CP437_U_GRAVE = 0x97
 };
 
-struct DosSample;
+struct AudioSample;
 struct ComputerDbEntry;
 class MrgFile;
 
@@ -70,9 +70,9 @@ public:
   short text_scroll;       /**< First body line shown. */
   short body_lines;
   int text_rows;           /**< Body lines that fit on the page. */
-  DosSample *click_sound;
-  DosSample *select_sound;
-  DosSample *exit_sound;
+  AudioSample *click_sound;
+  AudioSample *select_sound;
+  AudioSample *exit_sound;
   int untouched_after_exit_sound;   /**< +0x24 */
   int *database;           /**< computer.db as loaded. */
   char *entries;           /**< Start of the entry records; entry offsets are relative to it. */

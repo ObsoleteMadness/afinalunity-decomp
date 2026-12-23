@@ -13,7 +13,7 @@ enum WindowRun {
     RUN_ONCE_SPRITES_3 = 4, RUN_ONCE_NO_UPDATE = 5, RUN_LOOP_RESTING_B = 6, RUN_ONCE_SPRITES_4 = 7, RUN_ONCE_RESTING = 8, RUN_ONCE_SPRITES_6 = 9
 };
 
-struct DosSample;
+struct AudioSample;
 /** A point of the screen. */
 struct Point16 { short x, y; };
 
@@ -71,7 +71,7 @@ public:
     int speaker;                   /**< +0x84 an object id, -1 for none */
     int close_time;                /**< +0x88 */
     Sprite portrait;               /**< +0x8c */
-    DosSample *voice;                   /**< +0x144 the voice sample, 0 when silent */
+    AudioSample *voice;                   /**< +0x144 the voice sample, 0 when silent */
     char **lines;                  /**< +0x148 the wrapped text, ended by 0 */
     NewwinsWindow *click_window;   /**< +0x14c covers the screen: a click anywhere closes the box */
     int talk_animation, rest_animation;   /**< +0x150 of the speaker's own sprite, -1 for none */
@@ -86,7 +86,7 @@ public:
     int speaker;                   /**< +0x84 */
     int close_time;                /**< +0x88 */
     Sprite portrait;               /**< +0x8c */
-    DosSample *voice;              /**< +0x144 always 0 */
+    AudioSample *voice;              /**< +0x144 always 0 */
     char **lines;                  /**< +0x148 the wrapped text */
 };
 

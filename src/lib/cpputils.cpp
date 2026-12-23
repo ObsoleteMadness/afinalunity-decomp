@@ -60,7 +60,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int res_size;
   char *raw_text;
   char *tab_pos;
-  DosSample *sample;
+  AudioSample *sample;
   int page_deadline;
   int unused_flag;
   char *cur_line;

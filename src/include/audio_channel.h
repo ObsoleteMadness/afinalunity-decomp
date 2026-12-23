@@ -2,7 +2,7 @@
 #define TREK_AUDIO_CHANNEL_H
 
 struct ListNode;
-struct DosSample;
+struct AudioSample;
 
 /** AudioChannel::state.  4 and 5 are tested like 1 and 2, but nothing sets them. */
 enum ChannelState {
@@ -11,7 +11,7 @@ enum ChannelState {
 
 /** Active sample and queued cues for one combat audio channel. */
 struct AudioChannel {
-  DosSample *sample;
+  AudioSample *sample;
   int state;                       /**< ChannelState */
   int start_time;
   int speaker_id;

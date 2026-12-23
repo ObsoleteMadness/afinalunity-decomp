@@ -1523,9 +1523,9 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 5ce7a universe_count_inhabited   # [dec] Counts the inhabited planets of a system; the system at (88,45,41) counts as inhabited once it has been visited.
 5d956 universe_start_system   # [dec] Sets the description parameters to their defaults and copies the system's class byte.
 5da4a universe_random_chance   # [dec] Rolls a random yes or no; the odds depend on the kind (0: 40%, 1: 60%, others 5% or 20%).
-5e199 universe_play_uncalled_line_2   # [dec] Plays the voice line fe0900bd.
-5e1ba universe_hazard_first   # [dec] Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done.
-5e207 universe_hazard_second   # [dec] Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done.
+5e199 universe_encounter_quasaroid   # [dec] Plays the voice line fe0900bd.
+5e1ba universe_encounter_black_hole   # [dec] Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done.
+5e207 universe_encounter_subspace_vortex   # [dec] Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done.
 5e254 universe_hazard_damage   # [dec] Damages ship systems at random with the hazard's odds per system, and plays the voice line of each damaged one.
 5e55c universe_hazard_is_active   # [dec] Returns the hazard's active byte (+0x24). [inf]
 5e57c universe_hazard_is_done   # [dec] Returns the hazard's done byte (+0x23). [inf]
@@ -1940,7 +1940,7 @@ b0644 talk_show_text_overlay   # [dec]
 5bfaa universe_describe_phenomenon   # [dec] Builds the description text of a nebula, anomaly or other deep-space object once.
 5c6b6 universe_describe_planet   # [dec] Builds a planet's description text once.
 5c901 universe_describe_station   # [dec] Builds a station's description text once: its type and its state.
-5e178 universe_play_uncalled_line_1   # [dec] Plays the voice line fe0900bf.
+5e178 universe_encounter_ion_storm   # [dec] Plays the voice line fe0900bf.
 6659e transprm_pad_assign_crew   # [dec]
 6a934 mech_engineering_create   # [dec] Allocates the engineering environment.
 6aa52 mech_engineering_open   # [dec] Loads the engineering screen's controls and draws it.

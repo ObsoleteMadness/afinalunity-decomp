@@ -196,7 +196,7 @@
 210800 g_fractal_level       int # [asm]
 15a4c8 g_fractal_random_range int # [data] 256
 15c4f4 g_quarter_sine        float[0x1001] # [data] quarter-wave sine table
-160458 g_body_type_values     long[] # [asm] per open-space body type, copied to AstroBody+0x24 by universe_load
+160458 g_body_encounters     long[] # [asm] per open-space body type, copied to AstroBody+0x24 by universe_load
 1604f8 g_planet_budget       signed char # [asm] planet-class budget while a system's planets are made (0x22 each)
 21084e g_gen_orbit           signed char # [asm] next orbit slot while a system's planets are made
 21084f g_moon_budget         signed char # [asm] moons left for the system (10)
@@ -290,8 +290,8 @@
 15a430 g_voice_computer_offline ?   # [dec]
 15a438 g_voice_computer_ready ?   # [dec]
 15a434 g_voice_computer_impaired ?   # [dec]
-159e54 g_voice_hazard_second_warning ?   # [dec]
-159e5c g_voice_hazard_first_warning ?   # [dec]
+159e54 g_voice_subspace_vortex ?   # [dec]
+159e5c g_voice_black_hole ?   # [dec]
 210028 g_walk_whole_path ?   # [dec]
 210018 g_walk_whole_length ?   # [dec]
 21001c g_walk_whole_count ?   # [dec]
@@ -782,8 +782,8 @@ f0873 g_transporter_empty_title ?   # [dec]
 159e48 g_voice_engaging ?   # [dec]
 159e4c g_voice_too_far_for_impulse ?   # [dec]
 159e60 g_voice_too_far_warp_unavailable ?   # [dec]
-159e58 g_voice_uncalled_line_1 ?   # [dec]
-159e50 g_voice_uncalled_line_2 ?   # [dec]
+159e58 g_voice_ion_storm ?   # [dec]
+159e50 g_voice_quasaroid ?   # [dec]
 20feb4 g_cursor_cur_hotspot_x ?   # [dec]
 20feb6 g_cursor_cur_hotspot_y ?   # [dec]
 20feb0 g_cursor_arrow CursorImage   # [dec]

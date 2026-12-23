@@ -677,7 +677,7 @@ undefined1 mono_menu_modal_loop(void)
   mouse_show();
   g_mono_menu_in = 0;
   // The original caller receives only the low byte of the modal result.
-  return (undefined1)frame.exit_code;
+  return frame.exit_code;
 }
 /** @brief Creates a window on the monochrome debug screen and redraws it.
  *  @note [asm] DOS VA 0x2c8c7, 110 bytes. */

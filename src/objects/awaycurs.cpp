@@ -388,7 +388,7 @@ void awaycurs_idle_chatter(void)
   }
   unused_zero = 0;
   party_count = 0;
-  for (crew_node = *(undefined4 **)((char *)g_vmstate + 0x7c); crew_node != (undefined4 *)0x0; crew_node = (undefined4 *)crew_node[2], party_count++) {
+  for (crew_node = *(undefined4 **)((char *)g_vmstate + 0x7c); crew_node != 0x0; crew_node = (undefined4 *)crew_node[2], party_count++) {
     crew_obj = (undefined1 *)*crew_node;
     party_ids[party_count] = *crew_obj;
   }
@@ -401,7 +401,7 @@ void awaycurs_idle_chatter(void)
   }
   if ((remaining >= 0) & (party_count == 4)) {
     crew_obj = (undefined1 *)object_find(party_ids[chosen_idx]);
-    if (crew_obj != (undefined1 *)0x0) {
+    if (crew_obj != 0x0) {
       talk_dispatch_line(*(undefined4 *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
@@ -433,8 +433,8 @@ void awaycurs_set_cursor(int *record)
 void awaycurs_save_cursor(undefined2 *record)
 
 {
-  *record = (undefined2)g_cursor_width;
-  record[1] = (undefined2)g_cursor_height;
+  *record = g_cursor_width;
+  record[1] = g_cursor_height;
   record[2] = g_cursor_hotspot_x;
   record[3] = g_cursor_hotspot_y;
   *(undefined **)(record + 4) = (undefined *)(g_cursor_shape);
@@ -608,7 +608,7 @@ void awaycurs_install_cursor(int sprite,undefined4 locked_item)
   int i;
 
   if (g_cursor_installed != 0) {
-    for (i = 0; i < (int)(*(undefined4 *)&g_cursor_depth); i = i + 1) {
+    for (i = 0; i < g_cursor_depth; i = i + 1) {
       if (*(int *)(&g_cursor_stack_image + i * 0xc) == g_cursor_installed) {
         *(undefined4 *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
@@ -652,7 +652,7 @@ void awaycurs_install_cursor(int sprite,undefined4 locked_item)
     self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(CURSOR_W,CURSOR_H,pixels,self);
     image_to_masked_words(self,g_cursor_installed);
-    awaycurs_set_cursor((undefined4 *)&g_cursor_cur);
+    awaycurs_set_cursor(&g_cursor_cur);
     g_cursor_saved = g_cursor_cur;
     util_free(self);
   }
@@ -797,7 +797,7 @@ int awaycurs_distance(int x1,int y1,int x2,int y2)
   dx = x2 - x1;
   dy = y2 - y1;
   sum = dx * dx + dy * dy;
-  return (int)sqrt(sum);
+  return sqrt(sum);
 }
 
 /** Make (x, y) a cell inside the screen's walk region (screen +4: a count byte at +3, then 6-byte cells of

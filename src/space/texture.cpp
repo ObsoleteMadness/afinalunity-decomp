@@ -387,7 +387,7 @@ void texture_replace(int obj_wrapper, Bitmap *new_tex, undefined4 *old_tex_out, 
   mesh = (Model *)*(int *)(obj + 8);
   entry = texture_find_slot(mesh, name);
   if (entry != 0) {
-    if (old_tex_out != (undefined4 *)0) {
+    if (old_tex_out != 0) {
       *old_tex_out = (unsigned long)entry->bitmap;
     }
     entry->bitmap = new_tex;
@@ -424,7 +424,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
 
   if (sprt->tag != 0x53505254) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
-    return (int *)0;
+    return 0;
   }
   anim = (int *)mem_alloc(0x20, (const char *)tag, "..\\space\\texture.cpp", 0x16a);
   if (sprt->packed) {
@@ -436,13 +436,13 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
   }
   if (anim == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
-    return (int *)0;
+    return 0;
   }
   anim[2] = (int)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
   if (anim[2] == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
     mem_free(anim, "..\\space\\texture.cpp", 0x182);
-    return (int *)0;
+    return 0;
   }
   *anim = (int)sprt;
   anim[3] = 0;
@@ -539,8 +539,8 @@ void texture_grid_init(void)
     color = *(int *)(&g_tex_ship_table + g_combat_state->ships[idx]->ship_class * 4);
     texture_grid_init_ship(g_combat_state->ships[idx], color, color);
   }
-  memset((undefined1 *)g_tactical_grid, 0, 0x1a4);
-  memcpy((undefined4 *)&g_grid_previous_position, g_combat_state->player->position, 0xc);
+  memset(g_tactical_grid, 0, 0x1a4);
+  memcpy(&g_grid_previous_position, g_combat_state->player->position, 0xc);
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */

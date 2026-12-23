@@ -398,7 +398,7 @@ void weapons_free_torpedoes(void)
 
 {
   util_free(g_torpedoes);
-  g_torpedoes = (undefined4)(0x0);
+  g_torpedoes = 0x0;
   return;
 }
 
@@ -835,7 +835,7 @@ void weapons_torpedoes_update(void)
                     torpedo->pitch += weapons_turn_step(turn_pitch);
                   }
                 }
-                if ((float)range > torpedo->target_ship->radius * *(float *)&g_weapons_range_scale) {
+                if (range > torpedo->target_ship->radius * *(float *)&g_weapons_range_scale) {
                   if (g_weapons_armed && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
                     if (g_weapons_armed) {
                       found = weapons_torpedo_find_target((char *)torpedo);
@@ -1043,7 +1043,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
   int side;
 
   if (ship->ship_class == SHIP_ENTERPRISE)
-    return (int)g_space_env->animations[launcher].frame == 0;
+    return g_space_env->animations[launcher].frame == 0;
   if (ship->target == 0)
     return false;
   switch (texture_ship_side_of_point(ship, ship->target->position)) {
@@ -1197,7 +1197,7 @@ void weapons_fire_phasers(CombatShip *ship)
         ai_run_battle_script(ship,3);
         ai_run_battle_script(ship->target,3);
       }
-      *(byte *)&ship->flags |= 4;
+      ship->flags |= 4;
     }
     ship->systems->report[0] = 1;
     ship->target->systems->report[0] = 2;
@@ -1205,8 +1205,8 @@ void weapons_fire_phasers(CombatShip *ship)
       ship->flags &= ~0x8000000;
     }
     if ((!(ship->target->flags & 1)) ? 1 : 0) {
-      *(byte *)&ship->target->flags |= 2;
-      *(byte *)&ship->target->flags |= 1;
+      ship->target->flags |= 2;
+      ship->target->flags |= 1;
     }
     else {
       *(byte *)&ship->target->flags &= 0xfd;

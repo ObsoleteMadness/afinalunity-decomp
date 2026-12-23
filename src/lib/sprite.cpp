@@ -1117,7 +1117,7 @@ void sprite_update_all(void * /* table */, int mode)
       case 4:
         break;
       case 3:
-        if ((int)sprite_get_animation(sprite) >= 0xc) {
+        if (sprite_get_animation(sprite) >= 0xc) {
           sprite = sprite->next_sprite;
           continue;
         }
@@ -1230,8 +1230,8 @@ void sprite_update_all(void * /* table */, int mode)
               path->y - sprite->height < 0) {
             if ((path->x > 0x140 && path->x < path->waypoints[path->next_waypoint].x) ||
                 (path->x < 0x140 && path->x > path->waypoints[path->next_waypoint].x)) {
-              path->x = (short)path->waypoints[path->next_waypoint].x;
-              path->y = (short)path->waypoints[path->next_waypoint].y;
+              path->x = path->waypoints[path->next_waypoint].x;
+              path->y = path->waypoints[path->next_waypoint].y;
             }
           }
           if (sprite->saved != 0) {
@@ -1239,7 +1239,7 @@ void sprite_update_all(void * /* table */, int mode)
             screen_mark_dirty (sprite->inner_left,sprite->inner_top, sprite->inner_right,sprite->inner_bottom);
           }
           if (0 < path->next_waypoint) {
-            sprite->region = (int)path->waypoints[path->next_waypoint - 1].region;
+            sprite->region = path->waypoints[path->next_waypoint - 1].region;
           }
           sprite->last_x = sprite->object->x;
           sprite->last_y = sprite->object->y;
@@ -1248,7 +1248,7 @@ void sprite_update_all(void * /* table */, int mode)
             break;
           }
           {
-            sprite->x = SPRITE_SCALE(sprite, sprite->offset_x) + (int)path->x;
+            sprite->x = SPRITE_SCALE(sprite, sprite->offset_x) + path->x;
             sprite->y = SPRITE_SCALE(sprite, sprite->offset_y) + path->y;
             sprite_update_object(sprite);
             if (sprite->object != 0) {

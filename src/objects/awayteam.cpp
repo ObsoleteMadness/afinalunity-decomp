@@ -1040,22 +1040,22 @@ void gauge_draw(Gauge *gauge)
   if (gauge->marker < 0) {
     gauge->marker = 0;
   }
-  if ((unsigned long)gauge->flags & GAUGE_SEGMENTS) {
+  if (gauge->flags & GAUGE_SEGMENTS) {
     gauge_draw_segments(gauge);
     screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x77, gauge->top + 0x13);
   }
-  else if ((unsigned long)gauge->flags & GAUGE_WIDE) {
+  else if (gauge->flags & GAUGE_WIDE) {
     gauge_draw_wide(gauge);
     screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x7d, gauge->top + 0x19);
   }
-  else if ((unsigned long)gauge->flags & GAUGE_TEN) {
+  else if (gauge->flags & GAUGE_TEN) {
     gauge_draw_ten(gauge);
     screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x65, gauge->top + 0x13);
   }
   else {
     screen_draw_vline(gauge->left - 4, gauge->top, gauge->top + 15, 0xad);
     screen_draw_vline(gauge->left - 3, gauge->top, gauge->top + 15, 0xad);
-    if ((unsigned long)gauge->flags & GAUGE_ICONS) {
+    if (gauge->flags & GAUGE_ICONS) {
       gauge_draw_icons(gauge);
       screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x6c, gauge->top + 0x13);
     }
@@ -1103,7 +1103,7 @@ void gauge_draw(Gauge *gauge)
         }
         screen_draw_vline(end, gauge->top, gauge->top + 10, 0xae);
       }
-      if ((unsigned long)gauge->flags & GAUGE_TARGET) if (gauge->unit != 0) {
+      if (gauge->flags & GAUGE_TARGET) if (gauge->unit != 0) {
         target = gauge->unit;
         cpputils_fill_rect(gauge->left, gauge->top + 0x13, gauge->left + 4, gauge->top + 0x17, 0xd);
         end = target->stability / 5;
@@ -3095,7 +3095,7 @@ void dbgmenu_objects_display_object(void)
   }
   crt_sscanf(text, "%x", &id);
   object = object_find(id);
-  *(byte *)&g_away_bitmaps_on ^= 1;
+  g_away_bitmaps_on ^= 1;
   if (object != 0) {
     mono_window_from_template(&g_text_object_struct, object);
   }

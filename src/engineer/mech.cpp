@@ -336,7 +336,7 @@ uint mech_run_engineering_panels(void)
     g_power_screen_active = '\x01';
   }
   while (engineering_open && g_reactor_warning_active == 0) {
-    panel = &(*&g_engineering_env)->panels[panel_index];
+    panel = &g_engineering_env->panels[panel_index];
     panel_entry_tick = ((*(int *)&g_game_clock) + 0x48) >> 1;
     util_tabs_clear(g_engineering_env->tabs,5);
     for (item_index = 5; item_index < 10; item_index++) {
@@ -427,7 +427,7 @@ uint mech_run_engineering_panels(void)
       /* Find the first visible control under the cursor. */
       hovered = 0;
       hover_index = 0xffffffff;
-      for (item_index = 0; item_index < (int)panel->count; item_index++) {
+      for (item_index = 0; item_index < panel->count; item_index++) {
         if ((int)g_engineering_env->mouse.x > panel->items[item_index].left && (int)g_engineering_env->mouse.y > panel->items[item_index].top && (int)g_engineering_env->mouse.x < panel->items[item_index].right && (int)g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < (*(int *)&g_game_clock) || panel->items[item_index].type == 4)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
@@ -751,12 +751,12 @@ char mech_build_controls(void)
   g_engineering_env->panels[3].count = 0x23;
   g_engineering_env->panels[4].count = 0x28;
   for (panel = 0; panel < 5; panel++) {
-    g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc((int)g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
+    g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
       crt_exit(0xffffffff);
     }
-    for (i = 0; i < (int)g_engineering_env->panels[panel].count; i++) {
+    for (i = 0; i < g_engineering_env->panels[panel].count; i++) {
       util_control_init(&g_engineering_env->panels[panel].items[i]);
     }
   }

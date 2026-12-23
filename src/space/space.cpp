@@ -720,8 +720,8 @@ char space_combat_close(void)
   geoload_free_combat();
   camera_free();
   lib3d_shutdown();
-  *(byte *)&g_space_flags &= 0xf7;
-  *(byte *)&g_space_flags &= 0xfb;
+  g_space_flags &= 0xf7;
+  g_space_flags &= 0xfb;
   g_ai_active = 0;
   *(*(int * *)&g_space_env) = 1;
   g_space_target_id = 0xffffffff;
@@ -854,28 +854,28 @@ void space_save_block(undefined4 file)
       crt_fwrite(&unit->requested_power,4,1,file);
       crt_fwrite(&unit->repair_target,4,1,file);
       if (unit->power_gauge != 0) {
-        value = (unsigned long)unit->power_gauge->marker;
+        value = unit->power_gauge->marker;
       }
       else {
         value = 0xffffffff;
       }
       crt_fwrite(&value,4,1,file);
       if (unit->power_gauge != 0) {
-        value = (unsigned long)unit->power_gauge->value;
+        value = unit->power_gauge->value;
       }
       else {
         value = 0xffffffff;
       }
       crt_fwrite(&value,4,1,file);
       if (unit->damage_gauge != 0) {
-        value = (unsigned long)unit->damage_gauge->marker;
+        value = unit->damage_gauge->marker;
       }
       else {
         value = 0xffffffff;
       }
       crt_fwrite(&value,4,1,file);
       if (unit->damage_gauge != 0) {
-        value = (unsigned long)unit->damage_gauge->value;
+        value = unit->damage_gauge->value;
       }
       else {
         value = 0xffffffff;
@@ -924,7 +924,7 @@ void space_load_block(undefined4 file)
   }
   if (g_player_ship != 0) {
     gl_ship_free(g_player_ship);
-    g_player_ship = (undefined4)(0x0);
+    g_player_ship = 0x0;
   }
   crt_fread(&marker,4,1,file);
   if (marker != 0x8080808) {

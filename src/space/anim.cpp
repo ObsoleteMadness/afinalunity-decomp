@@ -811,17 +811,17 @@ void anim_fire_all(void)
 
   phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[16];
   torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[17];
-  if (phaser_btn->on_press != (code *)0) {
-    (*phaser_btn->on_press)((unsigned long)phaser_btn->widget);
+  if (phaser_btn->on_press != 0) {
+    (*phaser_btn->on_press)(phaser_btn->widget);
   }
-  if (phaser_btn->on_release != (code *)0) {
-    (*phaser_btn->on_release)((unsigned long)phaser_btn->widget);
+  if (phaser_btn->on_release != 0) {
+    (*phaser_btn->on_release)(phaser_btn->widget);
   }
-  if (torp_btn->on_press != (code *)0) {
-    (*torp_btn->on_press)((unsigned long)torp_btn->widget);
+  if (torp_btn->on_press != 0) {
+    (*torp_btn->on_press)(torp_btn->widget);
   }
-  if (torp_btn->on_release != (code *)0) {
-    (*torp_btn->on_release)((unsigned long)torp_btn->widget);
+  if (torp_btn->on_release != 0) {
+    (*torp_btn->on_release)(torp_btn->widget);
   }
 }
 
@@ -879,7 +879,7 @@ void anim_engage_menu_item(int button)
     sound_cue_play(0xf, 0);
   } else {
     sound_cue_play(0xe, 0);
-    item_widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
+    item_widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
     entry = *(uint **)(item_widget + 0x40);
     if (entry != 0) {
       switch (*entry) {
@@ -921,7 +921,7 @@ void anim_menu_scroll_up(void)
     widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
+  widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
   *(undefined1 *)(widget + 1) = 1;
   menu_draw_list();
 }
@@ -944,7 +944,7 @@ void anim_menu_scroll_down(void)
     widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
+  widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
   *(undefined1 *)(widget + 1) = 1;
   menu_draw_list();
 }
@@ -1043,7 +1043,7 @@ void anim_hail_target(void)
       if ((*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 7 ||
           (*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 8 ||
           (*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 0xe) {
-        (*(undefined1 *)((char *)&g_hail_conversation + 4)) = 7;
+        (*((char *)&g_hail_conversation + 4)) = 7;
         mono_print("Hail type had been previously set\n");
         hailed = ai_handle_pending_screen();
       }

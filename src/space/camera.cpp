@@ -472,7 +472,7 @@ void camera_pick_from_stack(void)
   int best_prio;
   int idx;
 
-  best_slot = (undefined4 *)0;
+  best_slot = 0;
   best_prio = -1;
   for (idx = 0; idx < 0x32; idx++) {
     slot = (CameraShot *)((*(int **)&g_camera_shots) + idx * 6);

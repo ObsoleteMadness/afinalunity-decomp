@@ -248,21 +248,21 @@ int astro_split_travel_time(const WarpFuelState * /*unused*/, double interval,
   *middle_parts = 0;
   *small_parts = 0;
   if (interval >= large_unit) {
-    *large_parts = (long)(interval / large_unit);
+    *large_parts = interval / large_unit;
     interval -= *large_parts * large_unit;
-    *middle_parts = (long)(interval / middle_unit);
+    *middle_parts = interval / middle_unit;
     interval -= *middle_parts * middle_unit;
-    *small_parts = (long)(interval / small_unit);
+    *small_parts = interval / small_unit;
     interval -= *small_parts * small_unit;
   }
   else if (interval >= middle_unit) {
-    *middle_parts = (long)(interval / middle_unit);
+    *middle_parts = interval / middle_unit;
     interval -= *middle_parts * middle_unit;
-    *small_parts = (long)(interval / small_unit);
+    *small_parts = interval / small_unit;
     interval -= *small_parts * small_unit;
   }
   else {
-    *small_parts = (long)(interval / small_unit);
+    *small_parts = interval / small_unit;
     interval -= *small_parts * small_unit;
   }
   return interval;

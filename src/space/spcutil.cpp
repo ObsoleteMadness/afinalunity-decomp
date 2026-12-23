@@ -379,7 +379,7 @@ unsigned char spcutil_handle_input(Panel *list)
         *(int *)&g_space_mouse_y < list->items[i].bottom && list->items[i].visible) {
       hit = &list->items[i];
       if (list->items[i].has_draw) {
-        list->items[i].draw((int)list->items[i].widget);
+        list->items[i].draw(list->items[i].widget);
       }
       if (hit->on_over != 0) {
         hit->on_over(hit);
@@ -396,16 +396,16 @@ unsigned char spcutil_handle_input(Panel *list)
           units_control_audio((char *)hit->sound,1,8,0,shiploop_get_sound_volume());
         }
         if (hit->on_press != 0) {
-          hit->on_press((int)hit->widget);
+          hit->on_press(hit->widget);
         }
         if (hit->next_in_ring != 0) {
           screenio_undefined_item_type(hit);
         }
         if (hit->on_click != 0) {
-          hit->on_click((int)hit->widget);
+          hit->on_click(hit->widget);
         }
         if (hit->on_release != 0) {
-          hit->on_release((int)hit->widget);
+          hit->on_release(hit->widget);
         }
         if (hit->type == 5) {
           g_space_init_mode = util_control_get_value(hit->widget);
@@ -477,7 +477,7 @@ unsigned char spcutil_handle_input(Panel *list)
               leave = 1;
             }
             else {
-              *(byte *)&g_space_flags |= 8;
+              g_space_flags |= 8;
               if ((bool)(g_space_flags & 1)) {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("eng00a.pic",0x61);

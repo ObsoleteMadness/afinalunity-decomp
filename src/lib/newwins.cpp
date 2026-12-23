@@ -1342,7 +1342,7 @@ int * newwins_frame_init(int *self,undefined4 parent,undefined4 left,undefined4 
   *(short *)((char *)self + 0x7e) = top;
   self[0x14] = style;
   adminmnu_set_layer(self,0xfffff830);
-  *(byte *)((char *)self + 0x15) |= 0x28;
+  *((char *)self + 0x15) |= 0x28;
   self[0x20] = g_game_clock;
   return self;
 }
@@ -2116,12 +2116,12 @@ void newwins_scroll_set_area(undefined4 left,undefined4 top,undefined4 right,und
                  undefined4 buttons_x,undefined4 buttons_y)
 
 {
-  (*(undefined2 *)(&g_popup_scroll_bounds + 0)) = (undefined2)left;
-  (*(undefined2 *)((char *)&g_popup_scroll_bounds + 2)) = (undefined2)top;
-  (*(undefined2 *)(&g_popup_scroll_bounds_end + 0)) = (undefined2)right;
-  (*(undefined2 *)((char *)&g_popup_scroll_bounds_end + 2)) = (undefined2)bottom;
-  (*(undefined2 *)(&g_popup_button_bounds + 0)) = (undefined2)buttons_x;
-  (*(undefined2 *)((char *)&g_popup_button_bounds + 2)) = (undefined2)buttons_y;
+  (*(undefined2 *)(&g_popup_scroll_bounds + 0)) = left;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds + 2)) = top;
+  (*(undefined2 *)(&g_popup_scroll_bounds_end + 0)) = right;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds_end + 2)) = bottom;
+  (*(undefined2 *)(&g_popup_button_bounds + 0)) = buttons_x;
+  (*(undefined2 *)((char *)&g_popup_button_bounds + 2)) = buttons_y;
   return;
 }
 
@@ -2319,7 +2319,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   char **paragraph;
   if (0) return 0;
 
-  self = (ScrollTextWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_window_theme_default);
+  self = (ScrollTextWindow *)newwins_frame_init(self, &g_main_window, left, top, &g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;

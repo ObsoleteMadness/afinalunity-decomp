@@ -196,7 +196,7 @@ void fx_free_ship_explosions(void)
     mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
   lists_free(g_fx_explosion_list,0);
-  g_fx_explosion_list = (undefined4)(0x0);
+  g_fx_explosion_list = 0x0;
   return;
 }
 
@@ -239,8 +239,8 @@ void fx_free_tactics(void)
   if (g_tactics_scripts != 0) {
     lists_free(g_tactics_scripts,0);
   }
-  g_tactics_scripts = (undefined4)(0x0);
-  g_tactic_buttons = (undefined4)(0x0);
+  g_tactics_scripts = 0x0;
+  g_tactic_buttons = 0x0;
   return;
 }
 
@@ -412,7 +412,7 @@ void fx_raise_shields_full(void)
     unit = &ship->units[idx];
     if (unit->type == 7) {
       if (unit->damage == 0) {
-        if ((byte)g_shields_raised_full == 0) {
+        if (g_shields_raised_full == 0) {
           unit->power = unit->max_power;
         }
         unit->power_setting = unit->max_power;
@@ -440,8 +440,8 @@ void fx_explosion_start(CombatShip *ship)
 
   snd_name = "1_EXPLO.MAC";
   if ((signed char)ship->exploding == (signed char)'\0') {
-    *(byte *)&ship->flags |= 8;
-    *(byte *)&ship->flags |= 0x10;
+    ship->flags |= 8;
+    ship->flags |= 0x10;
     ship->explosion->animation = texture_anim_create(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4), (size_t)"e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
@@ -1259,7 +1259,7 @@ void fx_update_self_destruct(void)
       if (digits[idx] >= 0 && digits[idx] <= 9) {
         screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc));
       } else {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, (int)g_space_env->art[128]);
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[128]);
       }
     }
     screen_mark_dirty(0x91, 0x1aa, 0xff, 0x1be);
@@ -1280,7 +1280,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
     if (ship->morph_tick <= (int)g_game_clock) {
       camera_cut_to(ship, 0xc);
       ship->morph_tick = ((int)g_game_clock + 0x91) >> 1;
-      if ((byte)reverse == 0) {
+      if (reverse == 0) {
         if (ship->morph_step == 6) {
           ship->flags &= ~0x10000000;
           return;

@@ -450,13 +450,13 @@ void menu_rebuild_list(void)
   undefined4 *button_node;
   
   lists_free(g_menu_list,0);
-  g_menu_list = (undefined4)(0x0);
+  g_menu_list = 0x0;
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = *heading_node;
       g_menu_list = (undefined4)(lists_append(g_menu_list,heading));
       if (*(int *)(heading + 4) != 0) {
-        for (button_node = *(undefined4 **)(heading + 0xc); button_node != (undefined4 *)0x0;
+        for (button_node = *(undefined4 **)(heading + 0xc); button_node != 0x0;
             button_node = (undefined4 *)button_node[2]) {
           g_menu_list = (undefined4)(lists_append(g_menu_list,*button_node));
         }
@@ -567,10 +567,10 @@ void exit_engage_command(undefined4 cmd)
       break;
     engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)((char *)engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x38));
-      screen_mark_dirty(*(int *)((char *)engage_button + 8), *(int *)((char *)engage_button + 0xc) + -1, *(int *)((char *)engage_button + 0x10), *(int *)((char *)engage_button + 0x14));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x38));
+      screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
-    *(char *)((char *)engage_button + 1) = 0;
+    *((char *)engage_button + 1) = 0;
     g_combat_state->player->autopilot = 0;
     if (g_menu_engage_pending == 0) {
       if (g_combat_state->player->tactics != 0) {

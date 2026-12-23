@@ -437,7 +437,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
-      if (units == (EngineeringUnit *)(void *)0x0) {
+      if (units == (void *)0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
         sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -455,7 +455,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
     units = (EngineeringUnit *)mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
-    if (units == (EngineeringUnit *)(void *)0x0) {
+    if (units == (void *)0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -468,20 +468,20 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   if (is_new) {
     gl_init_power_block(self,&self->power);
     self->alarm_tick = 0;
-    *(undefined4 *)&self->report[0] = 0;
-    *(undefined4 *)&self->report[1] = 0;
-    *(undefined4 *)&self->report[2] = 0;
-    *(undefined4 *)&self->report[3] = 0;
-    *(undefined4 *)&self->report[4] = 0;
-    *(undefined4 *)&self->report[5] = 0;
-    *(undefined4 *)&self->report[6] = 0;
-    *(undefined4 *)&self->report[7] = 0;
-    *(undefined4 *)&self->report[8] = 0;
-    *(undefined4 *)&self->report[9] = 0;
-    *(undefined4 *)&self->report[10] = 0;
-    *(undefined4 *)&self->report[11] = 0;
-    *(undefined4 *)&self->report[12] = 0;
-    *(undefined4 *)&self->report[13] = 0;
+    self->report[0] = 0;
+    self->report[1] = 0;
+    self->report[2] = 0;
+    self->report[3] = 0;
+    self->report[4] = 0;
+    self->report[5] = 0;
+    self->report[6] = 0;
+    self->report[7] = 0;
+    self->report[8] = 0;
+    self->report[9] = 0;
+    self->report[10] = 0;
+    self->report[11] = 0;
+    self->report[12] = 0;
+    self->report[13] = 0;
   }
   if (ship != 0) {
     ship->systems = self;
@@ -746,61 +746,61 @@ void gl_free_zone_lists(SHIPUNIT *self)
     if (self->zones[0] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[0],0);
     }
-    self->zones[0] = (Menu *)0x0;
+    self->zones[0] = 0x0;
     if (self->zones[6] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[6],0);
     }
-    self->zones[6] = (Menu *)0x0;
+    self->zones[6] = 0x0;
     if (self->zones[1] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[1],0);
     }
-    self->zones[1] = (Menu *)0x0;
+    self->zones[1] = 0x0;
     if (self->zones[7] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[7],0);
     }
-    self->zones[7] = (Menu *)0x0;
+    self->zones[7] = 0x0;
     if (self->zones[2] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[2],0);
     }
-    self->zones[2] = (Menu *)0x0;
+    self->zones[2] = 0x0;
     if (self->zones[4] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[4],0);
     }
-    self->zones[4] = (Menu *)0x0;
+    self->zones[4] = 0x0;
     if (self->zones[5] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[5],0);
     }
-    self->zones[5] = (Menu *)0x0;
+    self->zones[5] = 0x0;
     if (self->zones[3] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[3],0);
     }
-    self->zones[3] = (Menu *)0x0;
+    self->zones[3] = 0x0;
   }
   else {
     if (self->zones[0] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[0],0);
     }
-    self->zones[0] = (Menu *)0x0;
+    self->zones[0] = 0x0;
     if (self->zones[5] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[5],0);
     }
-    self->zones[5] = (Menu *)0x0;
+    self->zones[5] = 0x0;
     if (self->zones[4] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[4],0);
     }
-    self->zones[4] = (Menu *)0x0;
+    self->zones[4] = 0x0;
     if (self->zones[1] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[1],0);
     }
-    self->zones[1] = (Menu *)0x0;
+    self->zones[1] = 0x0;
     if (self->zones[3] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[3],0);
     }
-    self->zones[3] = (Menu *)0x0;
+    self->zones[3] = 0x0;
     if (self->zones[2] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[2],0);
     }
-    self->zones[2] = (Menu *)0x0;
+    self->zones[2] = 0x0;
   }
   return;
 }
@@ -863,7 +863,7 @@ void gl_palette_flush(void)
 {
   palette_write_queue(&g_pal_queue_buf);
   (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
-  **(char **)&(*((undefined4 *)&g_pal_queue_count)) = 0;
+  **&(*(&g_pal_queue_count)) = 0;
 }
 
 /** @brief Empties the palette queue.
@@ -873,7 +873,7 @@ void gl_palette_queue_init(void)
 {
   (*(undefined4 *)&g_pal_queue_count) = (undefined4)(&g_pal_queue_buf);
   (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
-  *(char *)(*(undefined4 *)&g_pal_queue_count) = 0;
+  *g_pal_queue_count = 0;
   return;
 }
 
@@ -1665,7 +1665,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
   frame.damage = frame.system->damage;
   frame.damage_capacity = frame.system->damage_capacity;
   if (frame.system->damage) {
-    frame.reserve_capacity = (int)((frame.damage_capacity - frame.damage) / frame.damage_capacity * frame.system->max_power);
+    frame.reserve_capacity = (frame.damage_capacity - frame.damage) / frame.damage_capacity * frame.system->max_power;
   }
   else {
     frame.reserve_capacity = frame.system->max_power;

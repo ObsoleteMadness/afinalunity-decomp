@@ -485,7 +485,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         object = object_find(result->target);
         if (object != 0) {
             if (object->sprite == 0) {
-                object->screen = (byte)g_vmstate->screen;
+                object->screen = g_vmstate->screen;
                 object_rebuild_presence(object);
             }
             if (object->spriteKind == 1) {
@@ -620,7 +620,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         sprite_hide(sprites[i]);
                         object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
-                            object->screen = (byte)result->dest_screen;
+                            object->screen = result->dest_screen;
                             object->x = x;
                             object->y = y;
                             if (object->id < 0x10) {
@@ -642,7 +642,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         }
                         object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
-                            object->screen = (byte)result->dest_screen;
+                            object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
                                 awaycurs_depth_scale_at(2, x, y, &object->region, (short *)&region);
                             }
@@ -681,7 +681,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     if (moved->walkType == 1) {
                         sprite_set_scale(moved->sprite, moved_region);
                     }
-                    moved->screen = (byte)g_vmstate->screen;
+                    moved->screen = g_vmstate->screen;
                     if (moved->id < 0x10) {
                         result_move_object(moved, 0);
                     } else {
@@ -1274,7 +1274,7 @@ void result_alter_drop_object(Object *object)
     } else if (diff_find_screen(object->id) != -1) {
         diff_remove_screen(object->id);
     }
-    object->screen = (byte)g_vmstate->screen;
+    object->screen = g_vmstate->screen;
     object->flags.fields.low &= 0xbf;
     awayteam_inventory_remove(object->id);
     g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
@@ -1680,7 +1680,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                 }
                 if (check->screen != -1) {
                     checked = 1;
-                    if ((byte)object->screen != (byte)check->screen) {
+                    if (object->screen != check->screen) {
                         trace("> [%lx] RESULT FAIL: screen check.\n", ctx->my->id);
                         status |= 0x400;
                         return status;

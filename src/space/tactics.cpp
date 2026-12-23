@@ -646,7 +646,7 @@ void tactics_do_flush(SCRIPT *script)
 void tactics_do_clear_waypoint(void)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Way point cleared. (%s)\n",g_tactic_owner);
   }
   g_tactic_ship->has_waypoint = 0;
@@ -679,7 +679,7 @@ void tactics_do_idle(SCRIPT *script)
 void tactics_do_user_branch(SCRIPT *tactics,int *branch)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> User Branch!\n");
     mono_print("TACTIC> type    = %d\n",*branch);
     mono_print("TACTIC> len     = %d\n",branch[3]);
@@ -737,7 +737,7 @@ void tactics_do_pop(SCRIPT *tactics)
 
 {
   
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
   if (9 < tactics->queue) {
@@ -772,7 +772,7 @@ void tactics_do_unknown(void)
 void tactics_do_bearing(void)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Set Bearing\n");
   }
   return;
@@ -783,7 +783,7 @@ void tactics_do_bearing(void)
 void tactics_do_oppose(undefined4 args)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Oppose\n");
   }
   return;
@@ -1244,7 +1244,7 @@ void tactics_do_debug_print(int args)
 void tactics_do_message(int args)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
   scanner_add_message(g_tactic_ship->slot,args + 4);
@@ -1294,7 +1294,7 @@ void tactics_do_cloak(int *args)
 void tactics_do_story(void)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Set Story\n");
   }
   return;
@@ -1374,7 +1374,7 @@ void tactics_do_switch(SCRIPT *script)
 void tactics_do_enable(undefined4 *args)
 
 {
-  (*(undefined4 *)&g_tactic_trace) = *args;
+  g_tactic_trace = *args;
   return;
 }
 
@@ -1410,7 +1410,7 @@ void tactics_do_button(SCRIPT *script)
 void tactics_do_menu(int args)
 
 {
-  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+  if (g_tactic_trace != 0) {
     mono_print("TACTIC> Menu\n");
     mono_print("TACTIC> label   = %s\n",args + 0x10);
     mono_print("TACTIC> id      = %d\n",*(undefined4 *)(args + 4));

@@ -182,7 +182,7 @@ void main_loop(void)
       }
       break;
     case SCREEN_ENGINEERING_A:
-      savedEngineering = *(undefined4 *)&g_game_clock;
+      savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 7;
       g_space_mode = (short)lastMode;
@@ -191,10 +191,10 @@ void main_loop(void)
       next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
-      (*(undefined4 *)&g_game_clock) = savedEngineering;
+      g_game_clock = savedEngineering;
       break;
     case SCREEN_ENGINEERING_B:
-      savedEngineering = *(undefined4 *)&g_game_clock;
+      savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 9;
       g_space_mode = (short)lastMode;
@@ -203,7 +203,7 @@ void main_loop(void)
       next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
-      (*(undefined4 *)&g_game_clock) = savedEngineering;
+      g_game_clock = savedEngineering;
       break;
     case SCREEN_HOLODECK:
       lastMode = 0;

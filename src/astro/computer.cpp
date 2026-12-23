@@ -526,7 +526,7 @@ undefined4 computer_select_database_entry(int button,int selection)
   sound_play(*(undefined4 *)((*(undefined4 *)&g_computer_screen) + 0x1c),sound_get_volume());
   screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)((*(undefined4 *)&g_computer_screen) + 4));
   screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
-  computer_select_row(*(undefined4 *)&g_computer_screen,*(int *)(selection + 10) >> 0x10);
+  computer_select_row(g_computer_screen,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
 }
@@ -547,7 +547,7 @@ void computer_create_buttons(undefined4 window)
     newwins_add_item(button,&event);
   }
   g_computer_list_up_button = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_list_down_button = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_list_down);
+  g_computer_list_down_button = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
   g_computer_text_up_button = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
   g_computer_text_down_button = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
   button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
@@ -1229,7 +1229,7 @@ void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden)
   byte *visibility_byte;
 
   visibility_byte = &((byte *)(computer + 300))[(short)entry_id >> 3];
-  entry_mask = '\x01' << ((byte)entry_id & 7);
+  entry_mask = '\x01' << (entry_id & 7);
   if (hidden) {
     *visibility_byte = *visibility_byte | entry_mask;
   }

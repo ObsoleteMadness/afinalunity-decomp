@@ -381,7 +381,7 @@ undefined2 * screen_point_assign(undefined2 *self,Menu *other)
 void screen_point_set_y(int self,undefined4 y)
 
 {
-  *(undefined2 *)(self + 2) = (undefined2)y;
+  *(undefined2 *)(self + 2) = y;
   return;
 }
 
@@ -390,7 +390,7 @@ void screen_point_set_y(int self,undefined4 y)
 void screen_point_set_x(undefined2 *self,undefined4 x)
 
 {
-  *self = (undefined2)x;
+  *self = x;
   return;
 }
 

@@ -478,14 +478,14 @@ void help_run_flight_preview(void)
       }
     }
     if (g_help_saved_menu_enabled != 0) {
-      screen_draw_image_clipped(sprite_x,0x105,(int)g_space_env->art[135]);
+      screen_draw_image_clipped(sprite_x,0x105,g_space_env->art[135]);
       if (next_x_step_tick < (int)g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
         sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
         sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
       }
-      screen_draw_image_clipped(0x21e,sprite_y,(int)g_space_env->art[133]);
+      screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[133]);
       if (next_y_step_tick < (int)g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;

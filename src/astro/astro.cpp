@@ -735,7 +735,7 @@ char astro_at_location(int x,int y,int z);
 void astro_load_state(void)
 {
   g_ast_stat = resmgr_load("ast_stat.dat",&g_ast_stat_script);
-  g_ast_stat_regs = (undefined4)(g_ast_stat + 0x25c);
+  g_ast_stat_regs = g_ast_stat + 0x25c;
   *(BLK_84 *)(&g_astro_screen) = *(BLK_84 *)g_ast_stat_regs;
   g_sector_body_base = g_ast_stat_regs + 0x84;
   g_body_visited_flags = g_sector_body_base + 0x402;
@@ -764,11 +764,11 @@ int saveio_aststat(undefined4 stream,int size)
   if (size == 0) {
     *(undefined2 *)(g_ast_stat + 0x244) = (undefined2)g_astro_selected_pos;
     *(undefined2 *)(g_ast_stat + 0x246) = *(undefined2 *)((char *)&g_astro_selected_pos + 2);
-    *(undefined2 *)(g_ast_stat + 0x248) = (undefined2)g_ast_stat_sector_x;
+    *(undefined2 *)(g_ast_stat + 0x248) = g_ast_stat_sector_x;
     *(undefined2 *)(g_ast_stat + 0x24a) = *(undefined2 *)((char *)&g_ast_stat_sector_x + 2);
-    *(undefined2 *)(g_ast_stat + 0x24c) = (undefined2)g_ast_stat_sector_y;
+    *(undefined2 *)(g_ast_stat + 0x24c) = g_ast_stat_sector_y;
     *(undefined2 *)(g_ast_stat + 0x24e) = *(undefined2 *)((char *)&g_ast_stat_sector_y + 2);
-    *(BLK_84 *)(g_ast_stat_regs) = *(BLK_84 *)((undefined4 *)&g_astro_screen);
+    *(BLK_84 *)(g_ast_stat_regs) = *(BLK_84 *)(&g_astro_screen);
     if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,stream) == 1) {
       result = g_ast_stat_script;
     }
@@ -784,7 +784,7 @@ int saveio_aststat(undefined4 stream,int size)
     (*(undefined2 *)((char *)&g_ast_stat_sector_x + 2)) = *(undefined2 *)(g_ast_stat + 0x24a);
     (*(undefined2 *)(&g_ast_stat_sector_y + 0)) = *(undefined2 *)(g_ast_stat + 0x24c);
     (*(undefined2 *)((char *)&g_ast_stat_sector_y + 2)) = *(undefined2 *)(g_ast_stat + 0x24e);
-    *(BLK_84 *)((undefined4 *)&g_astro_screen) = *(BLK_84 *)(g_ast_stat_regs);
+    *(BLK_84 *)(&g_astro_screen) = *(BLK_84 *)(g_ast_stat_regs);
   }
   return result;
 }
@@ -870,7 +870,7 @@ void astro_open(void)
     g_astro_screen.which_screen = ASTRO_VIEW_SECTOR;
     kind = astro_selection_kind(&g_selected);
     if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
-      kind = (short)astro_place_kind((AstroLocation *)&g_selected);
+      kind = astro_place_kind((AstroLocation *)&g_selected);
       if (kind != -1)
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     }
@@ -882,7 +882,7 @@ void astro_open(void)
       g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     kind = astro_selection_kind(&g_selected);
     if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
-      kind = (short)astro_place_kind((AstroLocation *)&g_selected);
+      kind = astro_place_kind((AstroLocation *)&g_selected);
       if (kind != -1)
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
     }
@@ -1018,7 +1018,7 @@ int astro_idle_tick(void)
       }
       *(byte *)(g_astro_map_window + 0x14) |= 4;
     }
-    else if ((*(undefined4 *)&g_galaxy_moves) != 0 || g_ast->moving) {
+    else if (g_galaxy_moves != 0 || g_ast->moving) {
       *(byte *)(g_astro_map_window + 0x14) |= 4;
     }
   }
@@ -1806,14 +1806,14 @@ undefined4 astro_toggle_warp_impulse(undefined4 window,int item,undefined4 event
   undefined4 pressed_image;
   
   if (*(int *)(item + 0xc) == 0) {
-    sprite_set_animation(*(undefined4 *)&g_engine_sprite,0);
+    sprite_set_animation(g_engine_sprite,0);
     g_astro_moving = 0;
     normal_image = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x11c);
     pressed_image = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x120);
     newwins_button_swap_images(g_astro_warp_impulse_button,&normal_image,&pressed_image,0);
   }
   else {
-    sprite_set_animation(*(undefined4 *)&g_engine_sprite,2);
+    sprite_set_animation(g_engine_sprite,2);
     g_astro_moving = 1;
     normal_image = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x124);
     pressed_image = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x128);
@@ -2541,7 +2541,7 @@ void astro_close_resources(void)
     g_astro_mrg = NULL;
   }
   delete g_engine_sprite;
-  util_free(*(undefined4 *)&g_astro_images);
+  util_free(g_astro_images);
 }
 
 /** @brief The astrogation screen.  Opens the screen window and the astro resources, restores the screen settings
@@ -4449,7 +4449,7 @@ void astro_redraw_sector_grid(void)
   screen_mark_dirty(10,0x13,0x183,0x155);
   screen_save_text_state();
   screen_select_font(4);
-  shown = (*(AstroSector **)((undefined4 *)&g_sectors))[g_astro_sector_index];
+  shown = (*(AstroSector **)(&g_sectors))[g_astro_sector_index];
   cpputils_fill_rect(0x61,0,0x183,0x12,0x80);
   screen_mark_dirty(0x61,0,0x183,0x12);
   strcpy(text,astro_sector_name(((short *)&g_astro_selected_pos)[0]));
@@ -4484,7 +4484,7 @@ void astro_redraw_sector_grid(void)
     screen_save_text_state();
     screen_select_font(4);
     if (((short *)&g_astro_selected_pos)[1] != -1) {
-      AstroSector *sector = &(*(AstroSector **)((undefined4 *)&g_sectors))[((short *)&g_astro_selected_pos)[0]];
+      AstroSector *sector = &(*(&g_sectors))[((short *)&g_astro_selected_pos)[0]];
       AstroSystem *system = &sector->systems[((short *)&g_astro_selected_pos)[1]];
       astro_draw_system_view();
       return;
@@ -5757,14 +5757,14 @@ int astro_get_embedded_record(int obj)
  *  @note [asm] DOS VA 0x50a7c, 27 bytes. */
 void astro_set_globe_picture(int obj,undefined4 value)
 {
-  *(undefined2 *)(obj + 8) = (undefined2)value;
+  *(undefined2 *)(obj + 8) = value;
 }
 
 /** @brief Sets the short field at offset +0x06 (e.g. system index).
  *  @note [asm] DOS VA 0x50a98, 27 bytes. */
 void astro_set_globe_system(int obj,undefined4 value)
 {
-  *(undefined2 *)(obj + 6) = (undefined2)value;
+  *(undefined2 *)(obj + 6) = value;
 }
 
 /** @brief Sets the signed short field at offset +0x04 from a signed char argument (e.g. sector index).

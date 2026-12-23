@@ -220,7 +220,7 @@ void movie_play_by_id(int movie_id)
 
   for (i = 0; i < g_movie_count; ++i) {
     if (g_movie_entries[i].id == movie_id) {
-      movie_play((undefined4)g_movie_entries[i].filename);
+      movie_play(g_movie_entries[i].filename);
       return;
     }
   }

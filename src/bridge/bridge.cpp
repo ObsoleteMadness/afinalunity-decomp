@@ -241,7 +241,7 @@ void bridge_load_sounds(void)
 {
   g_sound_click = (undefined4)(sound_load_sample("beep14.mac",0,0));
   g_sound_button = (undefined4)(sound_load_sample("softbop.mac",0,0));
-  *(undefined4 *)&g_bridge_beep11 = (undefined4)sound_load_sample("beep11.mac",0,0);
+  g_bridge_beep11 = (undefined4)sound_load_sample("beep11.mac",0,0);
   g_sound_select = (undefined4)(sound_load_sample("beep7.mac",0,0));
   g_bridge_tactical_sample = (undefined4)(sound_load_sample("tactical.mac",0,0));
   g_bridge_level21 = (undefined4)(sound_load_sample("level21.mac",0,0));
@@ -419,7 +419,7 @@ undefined4 bridge_toggle_viewscreen(int button,char *event,int transition)
     if (viewAnimation != g_bridge_view_animation) {
       if (g_bridge_viewscreen_image != 0) {
         delete (Sprite *)g_bridge_viewscreen_image;
-        g_bridge_viewscreen_image = (undefined4)(0x0);
+        g_bridge_viewscreen_image = 0x0;
       }
       if (viewAnimation == 0) {
         // Build the view palette from two randomly chosen triplets in the current system palette.
@@ -883,7 +883,7 @@ undefined4 bridge_draw_course_row(int rowWindow,int event)
       break;
     }
     entry = (undefined4 *)lists_nth(g_travel_history,g_travel_cursor + *(int *)(event + 0xc));
-    if (entry != (undefined4 *)0x0) {
+    if (entry != 0x0) {
       undefined4 *destinationRecord = (undefined4 *)*entry;
       strcpy(displayText,*destinationRecord);
       string_fit_width((Menu *)displayText,0x122);
@@ -1451,7 +1451,7 @@ void bridge_cleanup_sprites(short cleanupMode)
   }
   if (g_bridge_sector_cue != 0) {
     sound_free_sample(g_bridge_sector_cue);
-    g_bridge_sector_cue = (undefined4)(0x0);
+    g_bridge_sector_cue = 0x0;
   }
   return;
 }
@@ -1514,7 +1514,7 @@ void bridge_on_arrival(undefined4 *nextEvent)
     if ((int)g_bridge_journey_tick_deadline < (int)g_game_clock) {
       *(byte *)(g_bridge_navigation_window + 0x14) |= 4;
       g_bridge_journey_tick_deadline = g_game_clock + 0x246;
-      g_bridge_speed_setting = (unsigned short)g_bridge_speed_setting == (unsigned short)0;
+      g_bridge_speed_setting = g_bridge_speed_setting == (unsigned short)0;
       astro_journey_tick();
     }
   }

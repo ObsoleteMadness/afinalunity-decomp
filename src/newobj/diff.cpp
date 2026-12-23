@@ -1064,7 +1064,7 @@ int diff_find_screen(int object_id)
 byte diff_find_startup(int screen)
 {
 #if defined(PLATFORM_DOS)
-    return (byte)(dword)diff_find(screen, DIFF_STARTUP);
+    return (dword)diff_find(screen, DIFF_STARTUP);
 #else
     return diff_find(screen, DIFF_STARTUP) != 0;
 #endif

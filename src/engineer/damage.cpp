@@ -346,7 +346,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
   } else {
     shield_unit->power -= 0x19;
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
-      crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, (unsigned long)shield_unit->power);
+      crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + 0x246;
     }
@@ -425,7 +425,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
         unit->power = 0;
         unit->power_setting = 0;
         if (util_random_below(8) == 3) {
-          unit->damage = util_random_below((unsigned long)unit->damage_capacity);
+          unit->damage = util_random_below(unit->damage_capacity);
         }
         if (unit->power_gauge != 0) {
           unit->power_gauge->marker = 0;
@@ -652,7 +652,7 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
   unit = &units[unit_idx];
   if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
     if ((cmd & 0xf00) != 0) {
-      unit->damage = (int)((float)unit->damage_capacity * (float)(cmd & 0xff));
+      unit->damage = (int)(unit->damage_capacity * (float)(cmd & 0xff));
     } else {
       switch (cmd) {
       case DAMAGE_REPAIR:

@@ -67,8 +67,8 @@ void shields_start(CombatShip *ship, int pos, int side)
     *(float *)((char *)(*(int *)((char *)ship + 0x70c)) + 8) = *(float *)((char *)ship + 0x130);
     *(float *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xc) = *(float *)((char *)ship + 0x134);
     if (0 < *(int *)((char *)(*(int *)((char *)sys + 0x20) + side * 0x9c) + 0x30)) {
-      *(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30) = (int)texture_anim_create((T3DANIM *)(int *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x2c), "SHIELD");
-      if (*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30) == 0) {
+      *(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) = (int)texture_anim_create((T3DANIM *)(int *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x2c), "SHIELD");
+      if (*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {
         units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_sound_volume());
@@ -114,7 +114,7 @@ void shields_update(CombatShip *ship)
   vec_from_angles(v, *(float *)((char *)ship + 0x2c), abc[0], abc[1]);
   *(float *)((char *)*(int *)((char *)ship + 0x70c) + 4) = v[0] + *(float *)((char *)ship + 300);
   *(float *)((char *)*(int *)((char *)ship + 0x70c) + 8) = v[1] + *(float *)((char *)ship + 0x130);
-  *(float *)((char *)*(int *)((char *)ship + 0x70c) + 0xc) = v[2] + *(float *)((char *)ship + 0x134);
+  *(float *)(*(int *)((char *)ship + 0x70c) + 0xc) = v[2] + *(float *)((char *)ship + 0x134);
   vec_to_renderer(*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0), (char *)*(int *)((char *)ship + 0x70c) + 4);
   if (texture_anim_step((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30)) == 0) {
     texture_anim_free((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30));

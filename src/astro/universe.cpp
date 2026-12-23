@@ -421,7 +421,7 @@ void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,unde
 
   if (*(int *)(body + 0x18) == 0) {
     kind = *(unsigned char *)(body + 6);
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = (undefined2)text_arg;
+    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
     crt_srand(*(undefined4 *)(body + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,*(char **)(body + 0x1c));
@@ -472,7 +472,7 @@ void universe_system_text (int system,undefined4 unused_arg,undefined4 width,und
 
 {
   if (*(int *)(system + 0x18) == 0) {
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = (undefined2)text_arg;
+    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
     memset(g_universe_text_buf,0,3000);
     crt_srand(*(undefined4 *)(system + 8));
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
@@ -599,7 +599,7 @@ void universe_describe_moon(int moon,undefined4 width,undefined4 font,undefined4
 
 {
   if (*(int *)(moon + 0x18) == 0) {
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = (undefined2)text_arg;
+    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
     crt_srand(*(undefined4 *)(moon + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
@@ -619,7 +619,7 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
     memset(g_universe_text_buf,0,3000);
     if (planet != 0 && *(int *)(planet + 0x38) != 0 && **(char **)(planet + 0x38) == 'm' &&
         (((bool)((*(short **)&g_body_visited_flags)[*(int *)(planet + 2) >> 0x10] & 0x10)) ? 1 : 0)) {
-      strcpy(g_universe_text_buf,(char *)(*(int *)(planet + 0x38) + 2));
+      strcpy(g_universe_text_buf,*(int *)(planet + 0x38) + 2);
       *(int *)(station + 0x18) = univrtns_cvt_string((char *)g_universe_text_buf,width,font);
       return;
     }
@@ -1022,8 +1022,8 @@ int universe_class_cost(int planet_class)
 void universe_set_text_defaults(int system)
 
 {
-  (*(undefined1 *)((char *)&g_universe_text_arg + 2)) = 0;
-  (*(undefined1 *)((char *)&g_universe_text_arg + 3)) = 10;
+  (*((char *)&g_universe_text_arg + 2)) = 0;
+  (*((char *)&g_universe_text_arg + 3)) = 10;
   g_universe_text_planet_count = *(undefined1 *)(system + 0x2c);
   return;
 }

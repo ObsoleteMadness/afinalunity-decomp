@@ -391,7 +391,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  Menu *palette = (Menu *)resmgr_load((undefined4)"STANDARD.PAL", resource_size_unused());
+  Menu *palette = (Menu *)resmgr_load("STANDARD.PAL", resource_size_unused());
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);

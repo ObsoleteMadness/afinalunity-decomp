@@ -175,7 +175,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 {
     BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), (undefined4)"..\\bridge\\energize.cpp", 0x3b);
     srand(count);
-    Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), (undefined4)"..\\bridge\\energize.cpp", 0x40);
+    Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
         template_sprite = (Sprite *)sprite_init((int *)template_sprite, (int)beam_overlay_names[effect], 0);
     sprite_set_animation((int)template_sprite, 0);
@@ -221,7 +221,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         BEAM_STATUS(beam->target) |= 4;
         sprite_free_path((int)beam->target);
         // The original does not check the allocations here.
-        Sprite *overlay = (Sprite *)util_alloc_zeroed(sizeof(Sprite), (undefined4)"..\\bridge\\energize.cpp", 100);
+        Sprite *overlay = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 100);
         if (overlay)
             overlay = (Sprite *)sprite_init((int *)overlay, 0, 1);
         beam->overlay = overlay;

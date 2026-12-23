@@ -33,76 +33,76 @@ extern char *g_voice_computer_impaired;  /**< DOS 0x15a434 */
 extern char *g_voice_computer_ready;  /**< DOS 0x15a438 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern undefined4 g_sound_select;  /**< DOS 0x210930 */
+extern int g_sound_select;  /**< DOS 0x210930 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
-extern undefined4 g_computer_hilite_entry;  /**< DOS 0x2107dc */
+extern int g_computer_hilite_entry;  /**< DOS 0x2107dc */
 
 /** Set to 1 once computer_on_first_idle has initialised the screen. [inf] (DOS 0x2107b8) */
-extern undefined4 g_computer_init_done;  /**< DOS 0x2107b8 */
+extern int g_computer_init_done;  /**< DOS 0x2107b8 */
 
 /** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] (DOS 0x15a1f6) */
-extern undefined1 g_computer_entry_ids;  /**< DOS 0x15a1f6 */
+extern byte g_computer_entry_ids;  /**< DOS 0x15a1f6 */
 
 
 /** Computer index table, stride 0xc: field +0 (value lookup). [inf] (DOS 0x15a28c) */
-extern undefined1 g_computer_reading_table_entry1;  /**< DOS 0x15a28c */
+extern byte g_computer_reading_table_entry1;  /**< DOS 0x15a28c */
 
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
-extern undefined4 g_course_sector_word;  /**< DOS 0x210342 */
+extern int g_course_sector_word;  /**< DOS 0x210342 */
 
 /** Rectangle field written by computer_on_set_course. [inf] (DOS 0x210346) */
-extern undefined2 g_course_system;  /**< DOS 0x210346 */
+extern ushort g_course_system;  /**< DOS 0x210346 */
 
 /** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] (DOS 0x210348) */
-extern undefined4 g_course_planet;  /**< DOS 0x210348 */
+extern int g_course_planet;  /**< DOS 0x210348 */
 
 /** Rectangle field written by computer_on_set_course. [inf] (DOS 0x21034c) */
-extern undefined2 g_course_body;  /**< DOS 0x21034c */
+extern ushort g_course_body;  /**< DOS 0x21034c */
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
-extern undefined4 g_course_pending;  /**< DOS 0x210350 */
+extern int g_course_pending;  /**< DOS 0x210350 */
 
 /** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] (DOS 0x2107e8) */
-extern undefined4 g_computer_text_up_button;  /**< DOS 0x2107e8 */
+extern int g_computer_text_up_button;  /**< DOS 0x2107e8 */
 
 /** Menu button record B. [inf] (DOS 0x2107ec) */
-extern undefined4 g_computer_text_down_button;  /**< DOS 0x2107ec */
+extern int g_computer_text_down_button;  /**< DOS 0x2107ec */
 
 /** Menu button record C (set in computer_create_buttons/56172). [inf] (DOS 0x2107e0) */
-extern undefined4 g_computer_list_up_button;  /**< DOS 0x2107e0 */
+extern int g_computer_list_up_button;  /**< DOS 0x2107e0 */
 
 /** Menu button record D. [inf] (DOS 0x2107e4) */
-extern undefined4 g_computer_list_down_button;  /**< DOS 0x2107e4 */
+extern int g_computer_list_down_button;  /**< DOS 0x2107e4 */
 
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
-extern undefined1 g_computer_rect_table;  /**< DOS 0x15a1e8 */
-undefined4 computer_on_exit(void);
-undefined4 computer_on_astrogation(void);
-undefined4 computer_on_list_up(void);
-undefined4 computer_on_list_down(void);
-undefined4 computer_on_first_idle(void);
+extern byte g_computer_rect_table;  /**< DOS 0x15a1e8 */
+int computer_on_exit(void);
+int computer_on_astrogation(void);
+int computer_on_list_up(void);
+int computer_on_list_down(void);
+int computer_on_first_idle(void);
 
 int crt_rand(...);
 int crt_fread(...);
@@ -110,13 +110,13 @@ int crt_fwrite(...);
 int crt_srand(...);
 int crt_strncpy(...);
 int crt_atoi(...);
-undefined4 computer_on_set_course(void);
-undefined4 computer_on_text_up(void);
-undefined4 computer_on_text_down(void);
-undefined4 computer_select_database_entry(int button,int selection);
-undefined4 computer_paint(void);
+int computer_on_set_course(void);
+int computer_on_text_up(void);
+int computer_on_text_down(void);
+int computer_select_database_entry(int button,int selection);
+int computer_paint(void);
 void computer_highlight_row(int computer,short row,char highlighted);
-void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden);
+void computer_set_entry_hidden(int computer,int entry_id,char hidden);
 void *resmgr_entry_ptr(int res, short idx);
 
 struct ComputerDbEntry;
@@ -227,7 +227,7 @@ Computer *computer_init_state(Computer *self)
 
 /** @brief "Exit" button: closes the computer screen with result 1.
  *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
-undefined4 computer_on_exit(void)
+int computer_on_exit(void)
 {
   sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return 1;
@@ -235,7 +235,7 @@ undefined4 computer_on_exit(void)
 
 /** @brief Third button: closes the computer screen with result 3 (computer_run returns screen 7).
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
-undefined4 computer_on_astrogation(void)
+int computer_on_astrogation(void)
 {
   sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return 3;
@@ -243,7 +243,7 @@ undefined4 computer_on_astrogation(void)
 
 /** @brief Scrolls the database list up one row.
  *  @note [asm] DOS VA 0x54f1d, 96 bytes. */
-undefined4 computer_on_list_up(void)
+int computer_on_list_up(void)
 {
   if (g_computer_screen->list_scroll > 0) {
     g_computer_screen->list_scroll -= 1;
@@ -256,7 +256,7 @@ undefined4 computer_on_list_up(void)
 
 /** @brief Scrolls the database list down one row.
  *  @note [asm] DOS VA 0x54f7d, 102 bytes. */
-undefined4 computer_on_list_down(void)
+int computer_on_list_down(void)
 {
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
     g_computer_screen->list_scroll += 1;
@@ -269,7 +269,7 @@ undefined4 computer_on_list_down(void)
 
 /** @brief Idle handler: plays the access greeting and runs the background game updates; guarded against re-entry.
  *  @note [asm] DOS VA 0x556ba, 105 bytes. */
-undefined4 computer_on_first_idle(void)
+int computer_on_first_idle(void)
 {
   if (g_computer_init_done == 0) {
     g_computer_init_done = 1;
@@ -298,23 +298,23 @@ void computer_free_database(Computer *self)
 
 /** @brief Reveal the database entry selected by a script index.
  *  @note DOS VA 0x572c9, 47 bytes. */
-void computer_show_indexed_entry(undefined4 computer,int script_index)
+void computer_show_indexed_entry(int computer,int script_index)
 {
   computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,0);
 }
 
 /** @brief Hide the database entry selected by a script index.
  *  @note DOS VA 0x572f8, 50 bytes. */
-void computer_hide_indexed_entry(undefined4 computer,int script_index)
+void computer_hide_indexed_entry(int computer,int script_index)
 {
   computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,1);
 }
 
 /** @brief Record a script-selected reading and release its temporary sprite.
  *  @note DOS VA 0x5732a, 87 bytes. */
-void computer_record_indexed_reading(undefined4 computer,int script_index)
+void computer_record_indexed_reading(int computer,int script_index)
 {
-  undefined4 reading_id;
+  int reading_id;
   void *reading_sprite;
   
   reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
@@ -420,7 +420,7 @@ int computer_reading_of_entry(int entry_id)
 /** @brief Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x54cef, 70 bytes. */
-undefined1 computer_has_reading(undefined4 computer,int reading)
+byte computer_has_reading(int computer,int reading)
 {
   int idx;
 
@@ -434,7 +434,7 @@ undefined1 computer_has_reading(undefined4 computer,int reading)
 
 /** @brief "Set course" button: reads the five numbers of the entry's map position into g_computer_course and closes the screen.
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
-undefined4 computer_on_set_course(void)
+int computer_on_set_course(void)
 {
   sound_play(g_computer_screen->exit_sound,sound_get_volume());
   if (g_computer_screen->entry->has_position) {
@@ -471,7 +471,7 @@ undefined4 computer_on_set_course(void)
 
 /** @brief Scrolls the entry text up by one line and updates the scroll buttons.
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
-undefined4 computer_on_text_up(void)
+int computer_on_text_up(void)
 {
   sound_play(g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll > 0) {
@@ -495,7 +495,7 @@ undefined4 computer_on_text_up(void)
 
 /** @brief Scrolls the entry text down by one line and updates the scroll buttons.
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
-undefined4 computer_on_text_down(void)
+int computer_on_text_down(void)
 {
   sound_play(g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
@@ -519,12 +519,12 @@ undefined4 computer_on_text_down(void)
 
 /** @brief Plays the selection sound, redraws the selected button, and selects its database entry.
  *  @note DOS VA 0x5515f, 238 bytes. */
-undefined4 computer_select_database_entry(int button,int selection)
+int computer_select_database_entry(int button,int selection)
 
 {
   
-  sound_play(*(undefined4 *)((*(undefined4 *)&g_computer_screen) + 0x1c),sound_get_volume());
-  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)((*(undefined4 *)&g_computer_screen) + 4));
+  sound_play(*(int *)((*(int *)&g_computer_screen) + 0x1c),sound_get_volume());
+  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(int **)((*(int *)&g_computer_screen) + 4));
   screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
   computer_select_row(g_computer_screen,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
@@ -533,7 +533,7 @@ undefined4 computer_select_database_entry(int button,int selection)
 
 /** @brief Creates the 15 list-row hit areas, the four scroll buttons and the exit / set course / astrogation buttons.
  *  @note [asm] DOS VA 0x5524d, 1033 bytes. */
-void computer_create_buttons(undefined4 window)
+void computer_create_buttons(int window)
 {
   ComputerWindowEvent event;
   void *button;
@@ -546,10 +546,10 @@ void computer_create_buttons(undefined4 window)
     event.handler = computer_select_database_entry;
     newwins_add_item(button,&event);
   }
-  g_computer_list_up_button = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_list_down_button = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
-  g_computer_text_down_button = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
+  g_computer_list_up_button = (int)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
+  g_computer_list_down_button = (int)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
+  g_computer_text_up_button = (int)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_down_button = (int)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
   button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
   button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
   button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
@@ -557,7 +557,7 @@ void computer_create_buttons(undefined4 window)
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
  *  @note [asm] DOS VA 0x55656, 100 bytes. */
-undefined4 computer_paint(void)
+int computer_paint(void)
 {
   computer_draw_list(g_computer_screen);
   if (g_computer_screen->entry != 0) {
@@ -570,14 +570,14 @@ undefined4 computer_paint(void)
 /** @brief Runs the computer screen until a button closes it.
  *  @return the next screen: 0 exit, 4 or 0x104 astrogation (0x104 with a course set), 7, or 0x102.
  *  @note [asm] DOS VA 0x55723, 677 bytes. */
-short computer_run(Computer *self,undefined4 unused_a,undefined4 unused_b)
+short computer_run(Computer *self,int unused_a,int unused_b)
 {
   ComputerWindowEvent event;
   int result;
   int idle_item;
   int start_clock;
 
-  g_computer_hilite_entry = (undefined4)new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
+  g_computer_hilite_entry = (int)new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   event.type = 8;
   event.arg = 0;
   event.handler = (void *)computer_paint;
@@ -736,7 +736,7 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
 
 /** @brief Shows the database root: row 0 is the root entry, the rows below list its visible children.
  *  @note [asm] DOS VA 0x56011, 353 bytes. */
-void computer_reset_list(Computer *self,undefined4 unused_a,undefined4 unused_b)
+void computer_reset_list(Computer *self,int unused_a,int unused_b)
 {
   ComputerDbEntry *root;
   ComputerDbEntry *child;
@@ -1223,7 +1223,7 @@ void computer_list_children(Computer *self)
 
 /** @brief Update one entry's bit in the computer database visibility bitset.
  *  @note [asm] DOS VA 0x57279, 80 bytes. */
-void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden)
+void computer_set_entry_hidden(int computer,int entry_id,char hidden)
 {
   byte entry_mask;
   byte *visibility_byte;
@@ -1285,18 +1285,18 @@ void computer_link_database(Computer *self)
 
 /** @brief Reads or writes the 0x21c-byte COMPSTAT computer visibility table in a savegame stream.
  *  @note [asm] DOS VA 0x574ee, 134 bytes. */
-int saveio_compstat(undefined4 stream,int size)
+int saveio_compstat(int stream,int size)
 {
   int result;
 
   result = -1;
   if (size == 0) {
-    if (crt_fwrite((*(undefined4 *)&g_computer_screen) + 300, 0x21c, 1, stream) == 1) {
+    if (crt_fwrite((*(int *)&g_computer_screen) + 300, 0x21c, 1, stream) == 1) {
       result = 0x21c;
     }
   }
   else if (size == 0x21c) {
-    if (crt_fread((*(undefined4 *)&g_computer_screen) + 300, size, 1, stream) == 1) {
+    if (crt_fread((*(int *)&g_computer_screen) + 300, size, 1, stream) == 1) {
       result = size;
     }
   }

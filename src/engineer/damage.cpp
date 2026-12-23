@@ -13,22 +13,22 @@
 #include "draft_compat.h"
 
 /** Scanner channel index of the current ship (ship->scanner_channel); indexes shield_scanner_deadlines and g_unit_damage_deadlines. [asm] (DOS 0x162a24) */
-extern undefined4 g_scanner_channel;  /**< DOS 0x162a24 */
+extern int g_scanner_channel;  /**< DOS 0x162a24 */
 
 /** Double divisor applied to shield_power when computing the shield hold time. [inf] (DOS 0xf7e27) */
-extern undefined1 g_shield_power_divisor;  /**< DOS 0xf7e27 */
+extern byte g_shield_power_divisor;  /**< DOS 0xf7e27 */
 
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
-extern undefined4 g_frame_ticks;  /**< DOS 0x210e10 */
+extern int g_frame_ticks;  /**< DOS 0x210e10 */
 
 /** Per-scanner-channel deadline (dword array, +0x246 ticks after a unit hit). [asm] (DOS 0x210b14) */
-extern undefined1 g_unit_damage_deadlines;  /**< DOS 0x210b14 */
+extern byte g_unit_damage_deadlines;  /**< DOS 0x210b14 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
-void units_control_audio(char *name, int a, int b, unsigned char c, undefined4 d);
+void units_control_audio(char *name, int a, int b, unsigned char c, int d);
 
 
 
@@ -207,7 +207,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
 
 /** @brief Apply a photon torpedo hit to a ship shield, handling repulsion, penetration, and deck/unit damage.
  *  @note [asm] DOS VA 0x6def7, 1659 bytes. */
-void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unused_arg)
+void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg)
 {
   char msg_buf[80];
   uint unit_idx;
@@ -674,7 +674,7 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
 
 /** @brief Return the current damage value of a specific unit index on a ship.
  *  @note [asm] DOS VA 0x6f0f9, 120 bytes. */
-undefined4 damage_get_unit_damage(SHIPUNIT *ship_ptr, int unit_idx)
+int damage_get_unit_damage(SHIPUNIT *ship_ptr, int unit_idx)
 {
   EngineeringUnit *units;
 

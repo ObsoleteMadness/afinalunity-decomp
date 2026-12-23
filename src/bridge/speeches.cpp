@@ -28,7 +28,7 @@
 #include "draft_compat.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 int awayteam_sprite_has_path(void *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
@@ -70,13 +70,13 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */
 extern int g_transporter_anim_state;  /**< DOS 0x161314 */
 /** Sound played when the transporter panel opens. [inf] (DOS 0x1612f8) */
-extern undefined4 g_transporter_open_sfx;  /**< DOS 0x1612f8 */
+extern int g_transporter_open_sfx;  /**< DOS 0x1612f8 */
 /** Sound played when the transporter panel closes. [inf] (DOS 0x161304) */
-extern undefined4 g_transporter_close_sfx;  /**< DOS 0x161304 */
+extern int g_transporter_close_sfx;  /**< DOS 0x161304 */
 /** Sprite of the transporter room backdrop. [inf] (DOS 0x210a30) */
-extern undefined4 g_transporter_sprite;  /**< DOS 0x210a30 */
+extern int g_transporter_sprite;  /**< DOS 0x210a30 */
 /** Window/panel record of the transporter control screen. [inf] (DOS 0x210a4c) */
-extern undefined4 g_transporter_panel;  /**< DOS 0x210a4c */
+extern int g_transporter_panel;  /**< DOS 0x210a4c */
 /** Destination-list button of the transporter screen. [inf] (DOS 0x210a84) */
 extern int g_transporter_crew_scroll;  /**< DOS 0x210a84 */
 /** Which of the source/destination lists is currently active. [inf] (DOS 0x16131c) */
@@ -100,7 +100,7 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 int speeches_announce_hail(void);
-void speeches_say_line(undefined4 speaker, char unused1, short unused2, undefined4 text);
+void speeches_say_line(int speaker, char unused1, short unused2, int text);
 short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y, int flags);
 int speeches_toggle_team_cursor(void *widget, int *event);
 int speeches_transporter_mode(void);
@@ -188,7 +188,7 @@ int speeches_announce_hail(void)
 /** @brief Display a bridge speech string using speaker ID 0x5f (bridge voice).
  *  @note Mac TrekGame.ppc: 0x17ccf4.
  *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
-void speeches_say_line(undefined4 speaker, char unused1, short unused2, undefined4 text)
+void speeches_say_line(int speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;

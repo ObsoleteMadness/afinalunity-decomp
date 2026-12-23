@@ -439,12 +439,12 @@ void screenio_toggle_delegate(int button)
 {
   g_engineering_env->delegate_on = g_engineering_env->delegate_on == (signed char)'\0';
   if (g_engineering_env->delegate_on != (signed char)'\0') {
-    *(undefined4 *)(button + 0x60) = (int)g_engineering_env->images[11];
-    *(undefined4 *)(button + 100) = (int)g_engineering_env->images[12];
+    *(int *)(button + 0x60) = (int)g_engineering_env->images[11];
+    *(int *)(button + 100) = (int)g_engineering_env->images[12];
   }
   else {
-    *(undefined4 *)(button + 0x60) = (int)g_engineering_env->images[12];
-    *(undefined4 *)(button + 100) = (int)g_engineering_env->images[11];
+    *(int *)(button + 0x60) = (int)g_engineering_env->images[12];
+    *(int *)(button + 100) = (int)g_engineering_env->images[11];
   }
   toggle_draw_released(button);
   return;

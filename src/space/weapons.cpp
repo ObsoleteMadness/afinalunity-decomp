@@ -23,118 +23,118 @@
 
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
+extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_space_saved_block;  /**< DOS 0x210e94 */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
-extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
+extern int g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
-extern undefined4 g_torpedo_count;  /**< DOS 0x210e90 */
+extern int g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Weapons state block (0x2260 bytes, allocated once). [dec] (DOS 0x210e98) */
-extern undefined4 g_torpedoes;  /**< DOS 0x210e98 */
+extern int g_torpedoes;  /**< DOS 0x210e98 */
 
 /** Float threshold of the converted value in weapons_fire_torpedo. [inf] (DOS 0xfbc73) */
-extern undefined1 g_weapons_cloak_threshold;  /**< DOS 0xfbc73 */
+extern byte g_weapons_cloak_threshold;  /**< DOS 0xfbc73 */
 
 /** Float offset added to the aft positive speed. [inf] (DOS 0xfbca0) */
-extern undefined1 g_weapons_speed_offset_aft_pos;  /**< DOS 0xfbca0 */
+extern byte g_weapons_speed_offset_aft_pos;  /**< DOS 0xfbca0 */
 
 /** Float limit for the aft positive speed. [inf] (DOS 0xfbca4) */
-extern undefined1 g_weapons_speed_limit_aft_pos;  /**< DOS 0xfbca4 */
+extern byte g_weapons_speed_limit_aft_pos;  /**< DOS 0xfbca4 */
 
 /** Float offset/limit for the aft negative speed. [inf] (DOS 0xfbcae) */
-extern undefined1 g_weapons_speed_limit_aft_neg;  /**< DOS 0xfbcae */
+extern byte g_weapons_speed_limit_aft_neg;  /**< DOS 0xfbcae */
 
 /** Float offset added to the fore negative speed. [inf] (DOS 0xfbcb9) */
-extern undefined1 g_weapons_speed_offset_fore_neg;  /**< DOS 0xfbcb9 */
+extern byte g_weapons_speed_offset_fore_neg;  /**< DOS 0xfbcb9 */
 
 /** Float limit for the fore negative speed. [inf] (DOS 0xfbcbd) */
-extern undefined1 g_weapons_speed_limit_fore_neg;  /**< DOS 0xfbcbd */
+extern byte g_weapons_speed_limit_fore_neg;  /**< DOS 0xfbcbd */
 
 /** Float offset/limit for the fore positive speed. [inf] (DOS 0xfbcc8) */
-extern undefined1 g_weapons_speed_limit_fore_pos;  /**< DOS 0xfbcc8 */
+extern byte g_weapons_speed_limit_fore_pos;  /**< DOS 0xfbcc8 */
 
 /** Double distance beyond which weapon audio is silent. [inf] (DOS 0xfbcd4) */
-extern undefined1 g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
+extern byte g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
 
 /** Double range used to scale the weapon audio level by distance. [inf] (DOS 0xfbcdc) */
-extern undefined1 g_weapons_audio_range;  /**< DOS 0xfbcdc */
+extern byte g_weapons_audio_range;  /**< DOS 0xfbcdc */
 
 /** Float multiplier of the target's radius for the range test in weapons_torpedoes_update. [inf] (DOS 0xfbce4) */
-extern undefined1 g_weapons_range_scale;  /**< DOS 0xfbce4 */
+extern byte g_weapons_range_scale;  /**< DOS 0xfbce4 */
 
 /** Float minimum distance for auto-defense fire. [inf] (DOS 0xfbd0e) */
-extern undefined1 g_autodefense_min_distance;  /**< DOS 0xfbd0e */
+extern byte g_autodefense_min_distance;  /**< DOS 0xfbd0e */
 
 /** Double scale applied to the beam length. [inf] (DOS 0xfbd26) */
-extern undefined1 g_autodefense_scale;  /**< DOS 0xfbd26 */
+extern byte g_autodefense_scale;  /**< DOS 0xfbd26 */
 
 /** Double maximum distance for auto-defense fire. [inf] (DOS 0xfbd2e) */
-extern undefined1 g_autodefense_max_distance;  /**< DOS 0xfbd2e */
+extern byte g_autodefense_max_distance;  /**< DOS 0xfbd2e */
 
 /** Double range used for the auto-defense audio level. [inf] (DOS 0xfbd36) */
-extern undefined1 g_autodefense_audio_range;  /**< DOS 0xfbd36 */
+extern byte g_autodefense_audio_range;  /**< DOS 0xfbd36 */
 
 /** Phaser bank A primary data table (weapons_load_phasers selects pairs by ship class). [inf] (DOS 0x167858) */
-extern undefined1 g_phaser_bank_a_primary;  /**< DOS 0x167858 */
+extern byte g_phaser_bank_a_primary;  /**< DOS 0x167858 */
 
 /** Phaser bank A secondary table. [inf] (DOS 0x16787c) */
-extern undefined1 g_phaser_bank_a_secondary;  /**< DOS 0x16787c */
+extern byte g_phaser_bank_a_secondary;  /**< DOS 0x16787c */
 
 /** Phaser bank B primary table. [inf] (DOS 0x1677ec) */
-extern undefined1 g_phaser_bank_b_primary;  /**< DOS 0x1677ec */
+extern byte g_phaser_bank_b_primary;  /**< DOS 0x1677ec */
 
 /** Phaser bank B secondary table. [inf] (DOS 0x167810) */
-extern undefined1 g_phaser_bank_b_secondary;  /**< DOS 0x167810 */
+extern byte g_phaser_bank_b_secondary;  /**< DOS 0x167810 */
 
 /** Phaser bank C primary table. [inf] (DOS 0x167780) */
-extern undefined1 g_phaser_bank_c_primary;  /**< DOS 0x167780 */
+extern byte g_phaser_bank_c_primary;  /**< DOS 0x167780 */
 
 /** Phaser bank C secondary table. [inf] (DOS 0x1677a4) */
-extern undefined1 g_phaser_bank_c_secondary;  /**< DOS 0x1677a4 */
+extern byte g_phaser_bank_c_secondary;  /**< DOS 0x1677a4 */
 
 /** Phaser bank D primary table. [inf] (DOS 0x167930) */
-extern undefined1 g_phaser_bank_d_primary;  /**< DOS 0x167930 */
+extern byte g_phaser_bank_d_primary;  /**< DOS 0x167930 */
 
 /** Phaser bank D secondary table. [inf] (DOS 0x167954) */
-extern undefined1 g_phaser_bank_d_secondary;  /**< DOS 0x167954 */
+extern byte g_phaser_bank_d_secondary;  /**< DOS 0x167954 */
 
 /** Phaser bank E primary table. [inf] (DOS 0x16799c) */
-extern undefined1 g_phaser_bank_e_primary;  /**< DOS 0x16799c */
+extern byte g_phaser_bank_e_primary;  /**< DOS 0x16799c */
 
 /** Phaser bank E secondary table. [inf] (DOS 0x1679c0) */
-extern undefined1 g_phaser_bank_e_secondary;  /**< DOS 0x1679c0 */
+extern byte g_phaser_bank_e_secondary;  /**< DOS 0x1679c0 */
 
 /** Phaser bank F primary table. [inf] (DOS 0x1678c4) */
-extern undefined1 g_phaser_bank_f_primary;  /**< DOS 0x1678c4 */
+extern byte g_phaser_bank_f_primary;  /**< DOS 0x1678c4 */
 
 /** Phaser bank F secondary table. [inf] (DOS 0x1678e8) */
-extern undefined1 g_phaser_bank_f_secondary;  /**< DOS 0x1678e8 */
+extern byte g_phaser_bank_f_secondary;  /**< DOS 0x1678e8 */
 
 /** Phaser bank G primary table. [inf] (DOS 0x167a50) */
-extern undefined1 g_phaser_bank_g_primary;  /**< DOS 0x167a50 */
+extern byte g_phaser_bank_g_primary;  /**< DOS 0x167a50 */
 
 /** Phaser bank G secondary table. [inf] (DOS 0x167a08) */
-extern undefined1 g_phaser_bank_g_secondary;  /**< DOS 0x167a08 */
+extern byte g_phaser_bank_g_secondary;  /**< DOS 0x167a08 */
 
 /** Phaser bank H primary table. [inf] (DOS 0x167abc) */
-extern undefined1 g_phaser_bank_h_primary;  /**< DOS 0x167abc */
+extern byte g_phaser_bank_h_primary;  /**< DOS 0x167abc */
 
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
-extern undefined1 g_phaser_bank_h_secondary;  /**< DOS 0x167a74 */
+extern byte g_phaser_bank_h_secondary;  /**< DOS 0x167a74 */
 int euler_to_matrix(...);
 int vec_mul_matrix(...);
 int model_release(...);
@@ -158,7 +158,7 @@ int vec_to_renderer(...);
 void weapons_fire_torpedo(int firing_ship, char target_lock, int spread);
 void weapons_torpedoes_update(void);
 
-void weapons_draw_star(int x,int y,undefined4 kind);
+void weapons_draw_star(int x,int y,int kind);
 bool texture_ship_is_cloaked(CombatShip *ship);
 /** Three floats copied as one value. */
 struct Vec3 { float v[3]; };
@@ -266,7 +266,7 @@ void weapons_draw_starfield(Star *stars)
 
 /** @brief Draws a star of one of seven kinds.
  *  @note DOS VA 0x8561c, 620 bytes. */
-void weapons_draw_star(int x,int y,undefined4 kind)
+void weapons_draw_star(int x,int y,int kind)
 
 {
   
@@ -382,7 +382,7 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_torpedoes = (undefined4)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
+  g_torpedoes = (int)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
   if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
@@ -492,7 +492,7 @@ enum FiringShipFlag {
 };
 struct PlayerLauncher { int selected; int loaded; byte reserved_08[0x24]; EngineeringUnit *unit; };
 
-#define SPACE_LAUNCHERS (*(PlayerLauncher **)((*(undefined4 *)&g_space_env) + 0x88))
+#define SPACE_LAUNCHERS (*(PlayerLauncher **)((*(int *)&g_space_env) + 0x88))
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
 #define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
@@ -1408,10 +1408,10 @@ void weapons_fire_beams(CombatShip *ship)
 
 /** @brief Turns a weapon mount's position with the ship.
  *  @note DOS VA 0x88250, 81 bytes. */
-void weapons_mount_offset(CombatShip *ship,undefined4 out,ShipBeam *mount)
+void weapons_mount_offset(CombatShip *ship,int out,ShipBeam *mount)
 
 {
-  undefined1 matrix [48];
+  byte matrix [48];
   
   euler_to_matrix(ship->angles[0],ship->angles[1], ship->angles[2],matrix);
   vec_mul_matrix(out,mount->origin,matrix);
@@ -1422,7 +1422,7 @@ void weapons_mount_offset(CombatShip *ship,undefined4 out,ShipBeam *mount)
 /** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
  *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
  *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
-undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
+byte weapons_load_phasers(CombatShip *ship,int anim_name)
 {
   ObjectRec *node;
   Model *model;
@@ -1522,7 +1522,7 @@ undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b1);
       sttng_fatal_error(0, "No memory", config_error_exit_code());
     }
-    model = (Model *)(undefined4 *)model_load("PHASER.3DV");
+    model = (Model *)(int *)model_load("PHASER.3DV");
     if (model == 0) {
       mono_print("%s\n", "Couldn't load PHASER.3DV");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b4);
@@ -1552,7 +1552,7 @@ undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
     sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
   }
-  anim_decompress_frames((undefined4)ship->beam_frames, "PHASER");
+  anim_decompress_frames((int)ship->beam_frames, "PHASER");
   return 1;
 }
 

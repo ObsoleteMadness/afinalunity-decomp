@@ -22,19 +22,19 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
-extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
+extern int g_music_volume;  /**< DOS 0x102ac0 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
-extern undefined1 g_sound_enabled;  /**< DOS 0x189558 */
+extern byte g_sound_enabled;  /**< DOS 0x189558 */
 
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
-extern undefined1 g_ambient_enabled;  /**< DOS 0x189559 */
+extern byte g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] (DOS 0x210d4c) */
-extern undefined4 g_delayed_cues;  /**< DOS 0x210d4c */
+extern int g_delayed_cues;  /**< DOS 0x210d4c */
 
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
@@ -366,7 +366,7 @@ void units_clear_damage(int units,uint count)
   uint i;
   
   for (i = 0; i < count; i++) {
-    *(undefined4 *)(i * 0x9c + units + 0x60) = 0;
+    *(int *)(i * 0x9c + units + 0x60) = 0;
   }
   return;
 }
@@ -434,7 +434,7 @@ int units_fire_phaser_banks(int self,float fraction,int distance,char drain)
         *(int *)(u + 0x30) -= need;
       }
       fired++;
-      mono_print("Phaser bank %s delivered %d energy\n",u,*(undefined4 *)(u + 0x30));
+      mono_print("Phaser bank %s delivered %d energy\n",u,*(int *)(u + 0x30));
       if (fired >= 2) break;
     }
   }
@@ -446,7 +446,7 @@ extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
 /** Per-speaker volume table. [asm] (DOS 0x164c20) */
 extern unsigned int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
 /** Index (0..2) of the channel new queued cues chain onto. [asm] (DOS 0x164be0) */
-extern undefined4 g_last_unit_audio_slot;  /**< DOS 0x164be0 */
+extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 
 void *sound_open_stream(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
 void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);

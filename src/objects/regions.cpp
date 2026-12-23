@@ -21,10 +21,10 @@ void  cpputils_show_picture(int a, int b);
 int   resmgr_load(int index, void *info);
 void  mem_free(void *data, const char *file, int line);
 
-unsigned crt_fread(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fread */
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fwrite */
-undefined4 config_error_exit_code(void);
-void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+unsigned crt_fread(void *ptr, unsigned size, unsigned count, int f);   /* fread */
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
+int config_error_exit_code(void);
+void  sttng_fatal_error(int code, char *message, int unused);
 
 #define IN(p, off) (*(int *)((char *)(p) + (off)))
 
@@ -172,11 +172,11 @@ void regions_disable(int id)
 
 /** @brief Save-game block 3: the region flags.
  *  @note [asm] DOS VA 0x3ff9c, 433 bytes. */
-undefined4 saveio_screen_regions(undefined4 f, int size)
+int saveio_screen_regions(int f, int size)
 {
   RegionFlags *rf;
   int *node;
-  undefined4 result;
+  int result;
   unsigned len;
 
   result = 1;
@@ -221,9 +221,9 @@ undefined4 saveio_screen_regions(undefined4 f, int size)
 
 /** @brief Returns the field at +0xac of a record.
  *  @note [asm] DOS VA 0x4015c, 34 bytes. */
-undefined4 sprite_get_region(int rec)
+int sprite_get_region(int rec)
 {
-  return *(undefined4 *)(rec + 0xac);
+  return *(int *)(rec + 0xac);
 }
 
 extern int   g_tricord_page_top;       /**< 0x210080 */

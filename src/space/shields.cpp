@@ -11,19 +11,19 @@
 #include "trace.h"
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
 
 /** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern undefined1 g_palette_c172_r;  /**< DOS 0x20f8ec */
+extern byte g_palette_c172_r;  /**< DOS 0x20f8ec */
 
 /** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern undefined1 g_palette_c172_g;  /**< DOS 0x20f8ed */
+extern byte g_palette_c172_g;  /**< DOS 0x20f8ed */
 
 /** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
 extern unsigned char g_palette, g_palette_c0_g, g_palette_c0_b, g_palette_c172_r, g_palette_c172_g, g_palette_c172_b;  /**< DOS 0x20f8ee */

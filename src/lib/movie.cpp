@@ -45,25 +45,25 @@ extern int g_movie_count;  /**< DOS 0x18a62c */
 extern int g_movie_inited;  /**< DOS 0x102f10 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Argument passed to movie_double_init when setting up the movie blit. [inf] (DOS 0x151350) */
-extern undefined4 g_vesa_banks_per_window;  /**< DOS 0x151350 */
+extern int g_vesa_banks_per_window;  /**< DOS 0x151350 */
 
 /** Palette data block referenced by the FVF parameters. [inf] (DOS 0x102ed8) */
-extern undefined1 g_movie_palette_data;  /**< DOS 0x102ed8 */
+extern byte g_movie_palette_data;  /**< DOS 0x102ed8 */
 
 /** DMA= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab4. */
-extern undefined2 g_sound_dma;  /**< DOS 0x102ab4 */
+extern ushort g_sound_dma;  /**< DOS 0x102ab4 */
 
 /** IRQ= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab0. */
-extern undefined2 g_sound_irq;  /**< DOS 0x102ab0 */
+extern ushort g_sound_irq;  /**< DOS 0x102ab0 */
 
 /** Sound card base port from the INI, passed to the FVF audio. [inf] (DOS 0x102aac) */
-extern undefined2 g_sound_port;  /**< DOS 0x102aac */
+extern ushort g_sound_port;  /**< DOS 0x102aac */
 
 /** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] (DOS 0x102f08) */
-extern undefined1 g_movie_static_obj;  /**< DOS 0x102f08 */
+extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
 
 extern "C" {
 int fvf_lock_memory(...);
@@ -160,7 +160,7 @@ void movie_table_free(void)
 
 /** @brief Save or load the per-movie seen flags in a savegame stream.
  *  @note [asm] DOS VA 0x19d0a, 183 bytes. */
-undefined4 saveio_videos(FILE *fp, int count)
+int saveio_videos(FILE *fp, int count)
 {
   int i;
 
@@ -197,7 +197,7 @@ void movie_filename_by_id(int movie_id, char *out_filename)
 
 /** @brief Collect titles and IDs of all movies marked as seen.
  *  @note [asm] DOS VA 0x19e34, 141 bytes. */
-void movie_list_seen(int *out_count, undefined4 *out_items, int max_count)
+void movie_list_seen(int *out_count, int *out_items, int max_count)
 {
   int i;
 
@@ -205,7 +205,7 @@ void movie_list_seen(int *out_count, undefined4 *out_items, int max_count)
   for (i = 0; i < g_movie_count && max_count > *out_count; ++i) {
     if (g_movie_entries[i].seen) {
       out_items[1] = g_movie_entries[i].id;
-      out_items[0] = (undefined4)g_movie_entries[i].title;
+      out_items[0] = (int)g_movie_entries[i].title;
       ((MovieMenuItem *&)out_items)++;
       (*out_count)++;
     }
@@ -228,7 +228,7 @@ void movie_play_by_id(int movie_id)
 
 /** @brief Mark a movie as seen by case-insensitive filename match.
  *  @note [asm] DOS VA 0x19f1d, 97 bytes. */
-void movie_mark_seen(undefined4 filename)
+void movie_mark_seen(int filename)
 {
   int i;
 
@@ -257,7 +257,7 @@ public:
 
 /** @brief Ensure the CD-ROM containing a cinematic file is inserted, prompting the user if needed.
  *  @note [asm] DOS VA 0x19f7e, 584 bytes. */
-undefined1 movie_play_cinematic_sequence(undefined4 filename)
+byte movie_play_cinematic_sequence(int filename)
 {
   char *buttons[3];
   int handle;
@@ -348,7 +348,7 @@ struct MovieMouseState {
 
 /** @brief Play an FVF cinematic movie file with VESA/VGA mode setup and audio.
  *  @note [asm] DOS VA 0x1a1c6, 1590 bytes. */
-void movie_play(undefined4 filename)
+void movie_play(int filename)
 {
   int buf_size;
   byte mouse_state[48];

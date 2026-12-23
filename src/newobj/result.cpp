@@ -23,13 +23,13 @@
 #include <string.h>
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 void mem_free(void *data, const char *file, int line);
 void *util_alloc_zeroed(unsigned size, const char *file, int line);
 void util_free(void *data);

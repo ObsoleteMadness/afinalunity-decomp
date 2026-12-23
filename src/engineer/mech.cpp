@@ -35,96 +35,96 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
+extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
+extern byte g_space_flags;  /**< DOS 0x210df4 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
-extern undefined1 g_power_screen_active;  /**< DOS 0x210ae4 */
+extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Last difficulty value seen by mech_engineering_frame. [inf] (DOS 0x161360) */
-extern undefined4 g_last_difficulty_mech;  /**< DOS 0x161360 */
+extern int g_last_difficulty_mech;  /**< DOS 0x161360 */
 
 /** Static panel definition table stored at engineering env +0xc8. [dec] (DOS 0x162144) */
-extern undefined1 g_engineering_mode_switches;  /**< DOS 0x162144 */
+extern byte g_engineering_mode_switches;  /**< DOS 0x162144 */
 
 /** Static panel definition table stored at engineering env +0xc4. [dec] (DOS 0x162084) */
-extern undefined1 g_engineering_image_buttons;  /**< DOS 0x162084 */
+extern byte g_engineering_image_buttons;  /**< DOS 0x162084 */
 
 /** Static panel definition table stored at engineering env +0xbc. [dec] (DOS 0x1621ac) */
-extern undefined1 g_engineering_rect_controls;  /**< DOS 0x1621ac */
+extern byte g_engineering_rect_controls;  /**< DOS 0x1621ac */
 
 /** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
-extern undefined1 g_unit_gauges;  /**< DOS 0x161364 */
+extern byte g_unit_gauges;  /**< DOS 0x161364 */
 
 /** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
-extern undefined1 g_engineering_hotspots;  /**< DOS 0x1628f4 */
+extern byte g_engineering_hotspots;  /**< DOS 0x1628f4 */
 
 /** Static panel definition table stored at engineering env +0xb4. [dec] (DOS 0x1627b4) */
-extern undefined1 g_engineering_panel_buttons;  /**< DOS 0x1627b4 */
+extern byte g_engineering_panel_buttons;  /**< DOS 0x1627b4 */
 
 /** Static panel definition table stored at engineering env +0xb0. [dec] (DOS 0x162648) */
-extern undefined1 g_engineering_labels;  /**< DOS 0x162648 */
+extern byte g_engineering_labels;  /**< DOS 0x162648 */
 
 
 
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
-extern undefined4 g_mech_create_failed;  /**< DOS 0x210af0 */
+extern int g_mech_create_failed;  /**< DOS 0x210af0 */
 
 /** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
 extern EngineeringUnit *g_mech_drawn_unit;  /**< DOS 0x210adc */
 
 /** Cached field of the last redraw (change detection). [inf] (DOS 0x210ad4) */
-extern undefined4 g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
+extern int g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
 
 /** Second cached field of the last redraw. [inf] (DOS 0x210ad8) */
-extern undefined4 g_mech_drawn_unit_damage;  /**< DOS 0x210ad8 */
+extern int g_mech_drawn_unit_damage;  /**< DOS 0x210ad8 */
 
 /** Double divisor normalising the gauge value (+0x78). [inf] (DOS 0xf7ae9) */
-extern undefined1 g_mech_gauge_divisor;  /**< DOS 0xf7ae9 */
+extern byte g_mech_gauge_divisor;  /**< DOS 0xf7ae9 */
 
 /** Double limit for the first gauge band. [inf] (DOS 0xf7af1) */
-extern undefined1 g_mech_gauge_limit_1;  /**< DOS 0xf7af1 */
+extern byte g_mech_gauge_limit_1;  /**< DOS 0xf7af1 */
 
 /** Double offset for the first gauge band. [inf] (DOS 0xf7af9) */
-extern undefined1 g_mech_gauge_offset_1;  /**< DOS 0xf7af9 */
+extern byte g_mech_gauge_offset_1;  /**< DOS 0xf7af9 */
 
 /** Double scale for the first gauge band. [inf] (DOS 0xf7b01) */
-extern undefined1 g_mech_gauge_scale_1;  /**< DOS 0xf7b01 */
+extern byte g_mech_gauge_scale_1;  /**< DOS 0xf7b01 */
 
 /** Double limit for the second gauge band. [inf] (DOS 0xf7b11) */
-extern undefined1 g_mech_gauge_limit_2;  /**< DOS 0xf7b11 */
+extern byte g_mech_gauge_limit_2;  /**< DOS 0xf7b11 */
 
 /** Double offset for the second gauge band. [inf] (DOS 0xf7b19) */
-extern undefined1 g_mech_gauge_offset_2;  /**< DOS 0xf7b19 */
+extern byte g_mech_gauge_offset_2;  /**< DOS 0xf7b19 */
 
 /** Double scale for the second gauge band. [inf] (DOS 0xf7b21) */
-extern undefined1 g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
+extern byte g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
 
 /** Double divisor for the '%3.2f' power readout. [inf] (DOS 0xf7b88) */
-extern undefined1 g_mech_power_divisor;  /**< DOS 0xf7b88 */
+extern byte g_mech_power_divisor;  /**< DOS 0xf7b88 */
 
 
 int crt_sprintf(...);
@@ -157,7 +157,7 @@ EngEnv * mech_engineering_create(void)
     sttng_fatal_error(0,"Could not create the engineering structure.",config_error_exit_code());
   }
   env->images = 0;
-  *(undefined1 *)env = 1;
+  *(byte *)env = 1;
   if (g_difficulty == DIFFICULTY_HARD) {
     env->delegate_on = 0;
   }
@@ -284,7 +284,7 @@ int mech_engineering_frame(void)
 
 
 
-#define g_engineering ((EngEnv *)(*(undefined4 *)&g_engineering_env))
+#define g_engineering ((EngEnv *)(*(int *)&g_engineering_env))
 
 /** The engineering screen loop's timers, in-progress input, and redraw state. */
 
@@ -292,8 +292,8 @@ extern const double engineering_ticks_per_second; /* DOS 0xf791e */
 extern unsigned int engineering_space_flags;     /* DOS 0x210df4 */
 
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
-undefined1 button_release_if_due(char *control);
-undefined1 toggle_release_if_due(char *control);
+byte button_release_if_due(char *control);
+byte toggle_release_if_due(char *control);
 
 /** Run the engineering panels, updating ship systems and handling screen transitions.
  *  @note DOS VA 0x6ad1a, 2988 bytes. */
@@ -417,7 +417,7 @@ uint mech_run_engineering_panels(void)
         char *ship_engineering;
 
         ship_engineering = (char *)g_player_ship + 0x58;
-        crt_sprintf(reactor_display,"%d",*(undefined4 *)(ship_engineering + 0x48));
+        crt_sprintf(reactor_display,"%d",*(int *)(ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
         screen_mark_dirty(0x15e,0x150,0x1a4,0x15e);
@@ -433,9 +433,9 @@ uint mech_run_engineering_panels(void)
           hover_index = item_index;
           if (hovered->type == 4) {
             gauge = (int)hovered->widget;
-            mech_draw_unit_info(*(undefined4 *)(gauge + 0x2c),showing_gauge);
+            mech_draw_unit_info(*(int *)(gauge + 0x2c),showing_gauge);
             showing_gauge = 1;
-            gl_diagram_slot_store(&highlight,*(undefined4 *)(gauge + 0x2c));
+            gl_diagram_slot_store(&highlight,*(int *)(gauge + 0x2c));
           }
           else {
             highlight = 0;
@@ -982,7 +982,7 @@ void mech_engineering_free(void)
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */
-void * mech_load_bitmaps(undefined4 file_name)
+void * mech_load_bitmaps(int file_name)
 {
   uint i;
   int *images;
@@ -1133,7 +1133,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
 /** @brief Returns the game-over code 0x1fe when the core breach countdown runs or life support has failed; otherwise the given code.
  *  @note DOS VA 0x6d7a0, 97 bytes. */
 
-undefined4 mech_check_game_over(undefined4 code)
+int mech_check_game_over(int code)
 
 {
   if (g_countdown_deadline != 0) {

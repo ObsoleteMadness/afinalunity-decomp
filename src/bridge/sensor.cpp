@@ -20,8 +20,8 @@ unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwr
 unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
 unsigned crt_fgetc(FILE *f);                                             /* fgetc */
 }
-undefined4 config_error_exit_code(void);
-void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code(void);
+void  sttng_fatal_error(int code, char *message, int unused);
 void  encountr_copy_description(...);            /* copies a 0x30-byte state record */
 void mem_free(void *data, const char *file, int line);
 
@@ -53,7 +53,7 @@ struct TravelEntry {
  *  @param name first string; @param text second string or null; @param mode 0: keep a copy of @p state (if given), 1: append the
  *  marker string; @param state optional 0x30-byte record to copy; @param coords optional position record.
  *  @note [asm] DOS VA 0x652ec, 600 bytes. */
-void sensor_add_entry(char *name, char *text, int mode, int state, short *coords, undefined4 flags)
+void sensor_add_entry(char *name, char *text, int mode, int state, short *coords, int flags)
 {
   char *copy;
   char *hdr;
@@ -125,9 +125,9 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
  *  @param f the save file; @param size 0 to write the block, otherwise the number of bytes to read.
  *  @return 1 on success, 0xffffffff on failure.
  *  @note [asm] DOS VA 0x65544, 649 bytes. */
-undefined4 saveio_travel_history(FILE *f, int size)
+int saveio_travel_history(FILE *f, int size)
 {
-  undefined4 result;
+  int result;
   void *node;
   int hdrSize;
   unsigned len;

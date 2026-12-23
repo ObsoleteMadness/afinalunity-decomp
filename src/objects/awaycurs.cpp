@@ -21,9 +21,9 @@ int awayteam_sprite_has_path(...);
 #include "regions.h"
 extern void *g_cursor_shape;  /**< DOS 0x1583b8 */
 extern char *g_text_anyone;  /**< DOS 0x159838 */
-extern undefined4 g_away_cursor_mode;
-extern undefined4 g_chatter_interval_sec;
-extern undefined4 g_next_chatter_tick;
+extern int g_away_cursor_mode;
+extern int g_chatter_interval_sec;
+extern int g_next_chatter_tick;
 
 /** A corner, normal or position in a room. */
 struct RoomVec { float x, y, z; };
@@ -67,120 +67,120 @@ struct WalkerNode {
 
 
 /** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
-extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
+extern int g_window_item_busy;  /**< DOS 0x20feac */
 
 /** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_find_hint. [inf] (DOS 0x15983c) */
-extern undefined1 g_cursor_slot_ids;  /**< DOS 0x15983c */
+extern byte g_cursor_slot_ids;  /**< DOS 0x15983c */
 
 /** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] (DOS 0x1583e8) */
-extern undefined1 g_cursor_default_image;  /**< DOS 0x1583e8 */
+extern byte g_cursor_default_image;  /**< DOS 0x1583e8 */
 
 /** Argument passed to unlock_data_region when changing the hardware cursor. [inf] (DOS 0x20fea4) */
-extern undefined4 g_cursor_dpmi_arg;  /**< DOS 0x20fea4 */
+extern int g_cursor_dpmi_arg;  /**< DOS 0x20fea4 */
 
 /** Width of the pointer image. [asm] cursor_draw multiplies rows by it (DOS 0x1583a8) */
-extern undefined4 g_cursor_width;  /**< DOS 0x1583a8 */
+extern int g_cursor_width;  /**< DOS 0x1583a8 */
 
 /** Height of the pointer image. [asm] (DOS 0x1583ac) */
-extern undefined4 g_cursor_height;  /**< DOS 0x1583ac */
+extern int g_cursor_height;  /**< DOS 0x1583ac */
 
 /** Hotspot column: cursor_draw subtracts it from the pointer position. [asm] (DOS 0x1583b0) */
-extern undefined2 g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
+extern ushort g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
 
 /** Hotspot row. [asm] (DOS 0x1583b4) */
-extern undefined2 g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
+extern ushort g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
 
 /** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] (DOS 0x20fe9c) */
-extern undefined4 g_cursor_bitmaps;  /**< DOS 0x20fe9c */
+extern int g_cursor_bitmaps;  /**< DOS 0x20fe9c */
 
 /** Per-slot cursor image pointer (stride 0xc). [inf] (DOS 0x159890) */
-extern undefined1 g_cursor_slot_image;  /**< DOS 0x159890 */
+extern byte g_cursor_slot_image;  /**< DOS 0x159890 */
 
 /** Per-slot cursor bitmap pointer (stride 0xc). [inf] (DOS 0x20fdf0) */
-extern undefined1 g_cursor_slot_bitmap;  /**< DOS 0x20fdf0 */
+extern byte g_cursor_slot_bitmap;  /**< DOS 0x20fdf0 */
 
 /** Per-slot cursor width (0x20 default, stride 0xc). [inf] (DOS 0x20fde8) */
-extern undefined1 g_cursor_slot_w;  /**< DOS 0x20fde8 */
+extern byte g_cursor_slot_w;  /**< DOS 0x20fde8 */
 
 /** Per-slot cursor height (0x20). [inf] (DOS 0x20fdea) */
-extern undefined1 g_cursor_slot_h;  /**< DOS 0x20fdea */
+extern byte g_cursor_slot_h;  /**< DOS 0x20fdea */
 
 /** Per-slot cursor hot X (0x10). [inf] (DOS 0x20fdec) */
-extern undefined1 g_cursor_slot_hot_x;  /**< DOS 0x20fdec */
+extern byte g_cursor_slot_hot_x;  /**< DOS 0x20fdec */
 
 /** Per-slot cursor hot Y (0x10). [inf] (DOS 0x20fdee) */
-extern undefined1 g_cursor_slot_hot_y;  /**< DOS 0x20fdee */
+extern byte g_cursor_slot_hot_y;  /**< DOS 0x20fdee */
 
 /** Width of the installed cursor. [inf] (DOS 0x20feb0) */
-extern undefined2 g_cursor_cur_width;  /**< DOS 0x20feb0 */
+extern ushort g_cursor_cur_width;  /**< DOS 0x20feb0 */
 
 /** Height of the installed cursor. [inf] (DOS 0x20feb2) */
-extern undefined2 g_cursor_cur_height;  /**< DOS 0x20feb2 */
+extern ushort g_cursor_cur_height;  /**< DOS 0x20feb2 */
 
 /** Hotspot x of the installed cursor. [inf] (DOS 0x20feb4) */
-extern undefined2 g_cursor_cur_hotspot_x;  /**< DOS 0x20feb4 */
+extern ushort g_cursor_cur_hotspot_x;  /**< DOS 0x20feb4 */
 
 /** Hotspot y of the installed cursor. [inf] (DOS 0x20feb6) */
-extern undefined2 g_cursor_cur_hotspot_y;  /**< DOS 0x20feb6 */
+extern ushort g_cursor_cur_hotspot_y;  /**< DOS 0x20feb6 */
 
 /** Image pointer of the installed cursor. [inf] (DOS 0x20feb8) */
-extern undefined4 g_cursor_cur_image;  /**< DOS 0x20feb8 */
+extern int g_cursor_cur_image;  /**< DOS 0x20feb8 */
 
 /** Non-zero when a cursor is installed. [inf] (DOS 0x20fec4) */
-extern undefined4 g_cursor_installed;  /**< DOS 0x20fec4 */
+extern int g_cursor_installed;  /**< DOS 0x20fec4 */
 
 /** Cursor lock; -1 = unlocked. [inf] (DOS 0x1597cc) */
-extern undefined4 g_away_locked_cursor;  /**< DOS 0x1597cc */
+extern int g_away_locked_cursor;  /**< DOS 0x1597cc */
 
 /** Cursor slot table (stride 0xc: id, image at +8). [inf] (DOS 0x159888) */
-extern undefined1 g_cursor_slot_table;  /**< DOS 0x159888 */
+extern byte g_cursor_slot_table;  /**< DOS 0x159888 */
 
 /** Currently selected cursor slot. [inf] (DOS 0x20fea0) */
-extern undefined4 g_cursor_current_slot;  /**< DOS 0x20fea0 */
+extern int g_cursor_current_slot;  /**< DOS 0x20fea0 */
 
 /** Per-depth saved cursor state (dword array). [inf] (DOS 0x20ffc8) */
-extern undefined1 g_cursor_stack_state;  /**< DOS 0x20ffc8 */
+extern byte g_cursor_stack_state;  /**< DOS 0x20ffc8 */
 
 /** Cursor stack entries (stride 0xc, depth g_cursor_depth). [inf] (DOS 0x20fed8) */
-extern undefined1 g_cursor_stack;  /**< DOS 0x20fed8 */
+extern byte g_cursor_stack;  /**< DOS 0x20fed8 */
 
 /** Image field of each cursor stack entry (+8). [inf] (DOS 0x20fee0) */
-extern undefined1 g_cursor_stack_image;  /**< DOS 0x20fee0 */
+extern byte g_cursor_stack_image;  /**< DOS 0x20fee0 */
 
 /** Non-zero when the cursor is hidden. [inf] (DOS 0x20fea8) */
-extern undefined1 g_cursor_hidden;  /**< DOS 0x20fea8 */
+extern byte g_cursor_hidden;  /**< DOS 0x20fea8 */
 
 /** Cleared by awaycurs_install_cursor. [inf] (DOS 0x20fed0) */
-extern undefined4 g_cursor_pending;  /**< DOS 0x20fed0 */
+extern int g_cursor_pending;  /**< DOS 0x20fed0 */
 
 /** Idle cursor animation record (frame index at +0xc). [inf] (DOS 0x20fdd8) */
-extern undefined1 g_cursor_idle_anim;  /**< DOS 0x20fdd8 */
+extern byte g_cursor_idle_anim;  /**< DOS 0x20fdd8 */
 
 /** Idle cursor animation frame, cycles modulo 0xf. [inf] (DOS 0x20fde4) */
-extern undefined4 g_cursor_idle_frame;  /**< DOS 0x20fde4 */
+extern int g_cursor_idle_frame;  /**< DOS 0x20fde4 */
 
 /** Capacity of cursor buffer A (compared with the incoming count). [inf] (DOS 0x210018) */
 extern int g_walk_whole_length;  /**< DOS 0x210018 */
 
 /** Entry count stored for cursor buffer A. [inf] (DOS 0x21001c) */
-extern undefined4 g_walk_whole_count;  /**< DOS 0x21001c */
+extern int g_walk_whole_count;  /**< DOS 0x21001c */
 
 /** Cursor buffer A (16-byte entries). [inf] (DOS 0x210028) */
-extern undefined4 g_walk_whole_path;  /**< DOS 0x210028 */
+extern int g_walk_whole_path;  /**< DOS 0x210028 */
 
 /** Source buffer copied (16-byte entries) into A and B. [inf] (DOS 0x21002c) */
-extern undefined4 g_cursor_src_buf;  /**< DOS 0x21002c */
+extern int g_cursor_src_buf;  /**< DOS 0x21002c */
 
 /** Capacity of cursor buffer B. [inf] (DOS 0x210020) */
 extern int g_walk_closest_length;  /**< DOS 0x210020 */
 
 /** Entry count stored for cursor buffer B. [inf] (DOS 0x210024) */
-extern undefined4 g_walk_closest_count;  /**< DOS 0x210024 */
+extern int g_walk_closest_count;  /**< DOS 0x210024 */
 
 /** Cursor buffer B (16-byte entries). [inf] (DOS 0x210030) */
-extern undefined4 g_walk_closest_path;  /**< DOS 0x210030 */
+extern int g_walk_closest_path;  /**< DOS 0x210030 */
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
-undefined4 awaycurs_get_hint_section(void);
+int awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
 void awaycurs_free_cursors(void);
 
@@ -229,7 +229,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
 
 /** @brief Returns the current section of the hint file, -1 for none.
  *  @note DOS VA 0x3cdd5, 30 bytes. */
-undefined4 awaycurs_get_hint_section(void)
+int awaycurs_get_hint_section(void)
 
 {
   return g_away_cursor_mode;
@@ -266,10 +266,10 @@ uint awaycurs_skip_line(char **cursor,char *end)
 
 /** @brief Finds a numbered section of a text file whose sections start with '#' lines; returns its first line or 0.
  *  @note DOS VA 0x3ce9a, 271 bytes. */
-undefined4 awaycurs_find_section(undefined4 text,int section,undefined4 end)
+int awaycurs_find_section(int text,int section,int end)
 
 {
-  undefined4 cursor;
+  int cursor;
 
   cursor = text;
   while (crt_atoi(cursor) != section) {
@@ -310,7 +310,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
     return 0;
   }
   end = *(char **)&g_vmstate->advice + *(int *)&g_vmstate->adviceLength;
-  line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->advice,g_away_cursor_mode,(int)end);
+  line = (char *)awaycurs_find_section(*(int *)&g_vmstate->advice,g_away_cursor_mode,(int)end);
   if (line != 0) {
     *seconds = crt_atoi(line);
     skip = level == 2 ? 1 : 0;
@@ -355,11 +355,11 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
 }
 
 /** current away-team cursor mode (-1 = inactive). (DOS 0x20fdcc) */
-extern undefined4 g_away_cursor_mode;  /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
+extern int g_away_cursor_mode;  /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
 /** idle chatter interval in seconds (0 = disabled). (DOS 0x20fdd0) */
-extern undefined4 g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
+extern int g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
 /** next g_game_clock tick to trigger idle chatter. (DOS 0x20fdd4) */
-extern undefined4 g_next_chatter_tick;  /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
+extern int g_next_chatter_tick;  /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
 
 enum { AWAYCURS_TICKS_PER_SECOND = 0x123 };
 /** @brief Periodic idle chatter trigger for away-team members: when the idle timer expires,
@@ -372,10 +372,10 @@ void awaycurs_idle_chatter(void)
   int unused_zero;
   int screen_x;
   int party_count;
-  undefined4 *crew_node;
+  int *crew_node;
   int chosen_idx;
   uint current_tick;
-  undefined1 *crew_obj;
+  byte *crew_obj;
   int remaining;
   int screen_y;
 
@@ -388,21 +388,21 @@ void awaycurs_idle_chatter(void)
   }
   unused_zero = 0;
   party_count = 0;
-  for (crew_node = *(undefined4 **)((char *)g_vmstate + 0x7c); crew_node != 0x0; crew_node = (undefined4 *)crew_node[2], party_count++) {
-    crew_obj = (undefined1 *)*crew_node;
+  for (crew_node = *(int **)((char *)g_vmstate + 0x7c); crew_node != 0x0; crew_node = (int *)crew_node[2], party_count++) {
+    crew_obj = (byte *)*crew_node;
     party_ids[party_count] = *crew_obj;
   }
   for (remaining = party_count - 1; remaining >= 0; --remaining) {
     chosen_idx = rand() % (remaining + 1);
-    if (awaycurs_find_hint(party_ids[chosen_idx], *(undefined4 *)((char *)g_vmstate + 0xe4), &screen_x, &screen_y) != 0) {
+    if (awaycurs_find_hint(party_ids[chosen_idx], *(int *)((char *)g_vmstate + 0xe4), &screen_x, &screen_y) != 0) {
       break;
     }
     party_ids[chosen_idx] = party_ids[remaining];
   }
   if ((remaining >= 0) & (party_count == 4)) {
-    crew_obj = (undefined1 *)object_find(party_ids[chosen_idx]);
+    crew_obj = (byte *)object_find(party_ids[chosen_idx]);
     if (crew_obj != 0x0) {
-      talk_dispatch_line(*(undefined4 *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
+      talk_dispatch_line(*(int *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
@@ -419,7 +419,7 @@ void awaycurs_set_cursor(int *record)
   g_cursor_height = *record >> 0x10;
   *(int *)&g_cursor_hotspot_x = *(int *)((char *)record + 2) >> 0x10;
   *(int *)&g_cursor_hotspot_y = record[1] >> 0x10;
-  g_cursor_shape = (undefined *)record[2];
+  g_cursor_shape = (byte *)record[2];
   g_cursor_dpmi_arg = g_cursor_width * g_cursor_height * 2;
   if (g_cursor_shape != &g_cursor_default_image) {
     lock_data_region(g_cursor_shape,g_cursor_dpmi_arg);
@@ -430,14 +430,14 @@ void awaycurs_set_cursor(int *record)
 
 /** @brief Copies the current cursor (hot spot, size and picture) to a cursor record.
  *  @note DOS VA 0x3d42f, 84 bytes. */
-void awaycurs_save_cursor(undefined2 *record)
+void awaycurs_save_cursor(ushort *record)
 
 {
   *record = g_cursor_width;
   record[1] = g_cursor_height;
   record[2] = g_cursor_hotspot_x;
   record[3] = g_cursor_hotspot_y;
-  *(undefined **)(record + 4) = (undefined *)(g_cursor_shape);
+  *(byte **)(record + 4) = (byte *)(g_cursor_shape);
   return;
 }
 
@@ -445,19 +445,19 @@ void awaycurs_load_cursors(void)
 
 {
   int slot;
-  undefined1 size [4];
+  byte size [4];
   void *words;
   Menu *file;
   Menu *picture;
   
-  g_cursor_bitmaps = (undefined4)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
+  g_cursor_bitmaps = (int)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
     words = (void *)(g_cursor_bitmaps);
     file = (Menu *)resmgr_load("cursor.dat",size);
     picture = file;
     for (slot = 0; slot < 0xc; slot++) {
       *(void **)(&g_cursor_slot_image + slot * 0xc) = words;
-      image_to_masked_words(picture,*(undefined4 *)(&g_cursor_slot_image + slot * 0xc));
+      image_to_masked_words(picture,*(int *)(&g_cursor_slot_image + slot * 0xc));
       picture = (Menu *)((char *)picture + 0x357);
       words = (void *)((int)words + 0x6a6);
     }
@@ -466,11 +466,11 @@ void awaycurs_load_cursors(void)
     picture = file;
     for (slot = 0; slot < 0xf; slot++) {
       *(void **)(&g_cursor_slot_bitmap + slot * 0xc) = words;
-      *(undefined2 *)(&g_cursor_slot_w + slot * 0xc) = 0x20;
-      *(undefined2 *)(&g_cursor_slot_h + slot * 0xc) = 0x20;
-      *(undefined2 *)(&g_cursor_slot_hot_x + slot * 0xc) = 0x10;
-      *(undefined2 *)(&g_cursor_slot_hot_y + slot * 0xc) = 0x10;
-      image_to_masked_words(picture,*(undefined4 *)(&g_cursor_slot_bitmap + slot * 0xc));
+      *(ushort *)(&g_cursor_slot_w + slot * 0xc) = 0x20;
+      *(ushort *)(&g_cursor_slot_h + slot * 0xc) = 0x20;
+      *(ushort *)(&g_cursor_slot_hot_x + slot * 0xc) = 0x10;
+      *(ushort *)(&g_cursor_slot_hot_y + slot * 0xc) = 0x10;
+      image_to_masked_words(picture,*(int *)(&g_cursor_slot_bitmap + slot * 0xc));
       picture = (Menu *)((char *)picture + 0x404);
       words = (void *)((int)words + 0x800);
     }
@@ -479,7 +479,7 @@ void awaycurs_load_cursors(void)
     g_cursor_cur_height = g_cursor_height;
     g_cursor_cur_hotspot_x = g_cursor_hotspot_x;
     g_cursor_cur_hotspot_y = g_cursor_hotspot_y;
-    g_cursor_cur_image = (undefined4)(g_cursor_shape);
+    g_cursor_cur_image = (int)(g_cursor_shape);
   }
   return;
 }
@@ -534,7 +534,7 @@ void awaycurs_select_cursor(int kind,int highlighted)
     slot++;
   }
   entry = (char *)&g_cursor_slot_table + slot * 0xc;
-  if (slot == g_cursor_current_slot && g_cursor_shape == *(undefined **)(entry + 8)) {
+  if (slot == g_cursor_current_slot && g_cursor_shape == *(byte **)(entry + 8)) {
   } else {
     g_cursor_current_slot = slot;
     awaycurs_set_cursor(entry);
@@ -591,13 +591,13 @@ extern CursorImage g_cursor_cur;  /**< DOS 0x20febc: the cursor being installed 
 /** copy of the installed cursor. (DOS 0x20fec8) */
 extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cursor */
 /** the cursor being installed. (DOS 0x20febc) */
-#define CURSOR_W (*(int *)((char *)((undefined4 *)&g_cursor_cur) - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
+#define CURSOR_W (*(int *)((char *)((int *)&g_cursor_cur) - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
 /** the cursor being installed. (DOS 0x20febc) */
-#define CURSOR_H (*(int *)((undefined4 *)&g_cursor_cur) >> 16)                /**< g_cursor_cur.h */
+#define CURSOR_H (*(int *)((int *)&g_cursor_cur) >> 16)                /**< g_cursor_cur.h */
 
 /** @brief Build and install the away-team cursor from sprite sprite (0 restores the default arrow).
  *  @note DOS VA 0x3d89d [asm]. */
-void awaycurs_install_cursor(int sprite,undefined4 locked_item)
+void awaycurs_install_cursor(int sprite,int locked_item)
 
 {
   Menu *self;
@@ -610,7 +610,7 @@ void awaycurs_install_cursor(int sprite,undefined4 locked_item)
   if (g_cursor_installed != 0) {
     for (i = 0; i < g_cursor_depth; i = i + 1) {
       if (*(int *)(&g_cursor_stack_image + i * 0xc) == g_cursor_installed) {
-        *(undefined4 *)(&g_cursor_stack_image + i * 0xc) = 0;
+        *(int *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
     }
     mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
@@ -641,7 +641,7 @@ void awaycurs_install_cursor(int sprite,undefined4 locked_item)
       hot_y = sprite_get_height(sprite) / 2;
     }
     g_cursor_cur.hot_y = hot_y;
-    g_cursor_installed = (undefined4)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    g_cursor_installed = (int)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -697,10 +697,10 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 
 /** @brief Returns the address of the sprite's picture (+0x58).
  *  @note DOS VA 0x3dc90, 31 bytes. */
-undefined4 sprite_get_pixels(int sprite)
+int sprite_get_pixels(int sprite)
 
 {
-  return *(undefined4 *)(sprite + 0x58);
+  return *(int *)(sprite + 0x58);
 }
 
 /** @brief Returns the address of the sprite's hot spot (+0x64).
@@ -754,7 +754,7 @@ int awaycurs_dist_to_segment(int x1,int y1,int x2,int y2,int px,int py,
  *  @see docs/engine/away-mission.md
  *  @note DOS VA 0x3de46, 322 bytes. */
 void awaycurs_segment_intersect(int ax1,int ay1,int ax2,int ay2,int bx1,int by1,
-                 int bx2,int by2,undefined4 *hit_x,undefined4 *hit_y)
+                 int bx2,int by2,int *hit_x,int *hit_y)
 
 {
   float det;
@@ -833,7 +833,7 @@ int awaycurs_snap_to_region_cell(int *x, int *y, char *screen)
 
 /** @brief Moves a point to the nearest edge of an open walk region and returns that region.
  *  @note DOS VA 0x3e100, 425 bytes. */
-short * awaycurs_nearest_region_edge(undefined4 *x_ptr,undefined4 *y_ptr)
+short * awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
 
 {
   int i;
@@ -858,7 +858,7 @@ short * awaycurs_nearest_region_edge(undefined4 *x_ptr,undefined4 *y_ptr)
     int out_x;
     int out_y;
 
-    flag = regions_flag_ptr(*(undefined4 *)(list + i * 4 + 1));
+    flag = regions_flag_ptr(*(int *)(list + i * 4 + 1));
     if ((flag != 0x0) && ((signed char)*flag == 1)) {
       region = (short *)((char *)list + 2 + i * 8);
       for (j = 0; j < **(int **)(region + 2) >> 0x18; ++j) {
@@ -995,8 +995,8 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 
 /** @brief Adds a point to a walk path, going round other walkers, and sets the facing of each step; returns the points added.
  *  @note DOS VA 0x3e65c, 311 bytes. */
-int awaycurs_path_append(int path,int *length,int x,int y,undefined4 region,
-                undefined4 person)
+int awaycurs_path_append(int path,int *length,int x,int y,int region,
+                int person)
 
 {
   int start;
@@ -1017,7 +1017,7 @@ int awaycurs_path_append(int path,int *length,int x,int y,undefined4 region,
   (*length)++;
   count++;
   for (j = start; j < *length; ++j) {
-    *(short *)(j * 0x10 + path + 8) = (signed char)awayteam_facing_for_step(*(undefined4 *)(j * 0x10 + path + -0x10), *(undefined4 *)(j * 0x10 + path + -0xc), *(undefined4 *)(j * 0x10 + path), *(undefined4 *)(j * 0x10 + path + 4));
+    *(short *)(j * 0x10 + path + 8) = (signed char)awayteam_facing_for_step(*(int *)(j * 0x10 + path + -0x10), *(int *)(j * 0x10 + path + -0xc), *(int *)(j * 0x10 + path), *(int *)(j * 0x10 + path + 4));
   }
   return count;
 }
@@ -1193,7 +1193,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
 
 /** @brief Snaps a point into the walk region with the given number; 1 when that worked.
  *  @note DOS VA 0x3f097, 102 bytes. */
-undefined1 awaycurs_point_in_region(undefined4 x_ptr,undefined4 y_ptr,undefined4 region)
+byte awaycurs_point_in_region(int x_ptr,int y_ptr,int region)
 
 {
   int idx;
@@ -1211,30 +1211,30 @@ undefined1 awaycurs_point_in_region(undefined4 x_ptr,undefined4 y_ptr,undefined4
 
 /** @brief Plans a walk from one point to another over the screen's walk regions.
  *  @note DOS VA 0x3f0fd, 743 bytes. */
-void awaycurs_plan_path(undefined4 from_x,undefined4 from_y,undefined4 to_x,undefined4 to_y,
+void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
                  int *length,void *path,Object *walker)
 
 {
   short *target;
   short *source;
   short *regions;
-  undefined1 closest [1024];
+  byte closest [1024];
   int work [256];
   int i;
   int region;
   
-  g_walk_whole_path = (undefined4)(path);
-  g_cursor_src_buf = (undefined4)(work);
+  g_walk_whole_path = (int)(path);
+  g_cursor_src_buf = (int)(work);
   g_walk_whole_count = 0;
   g_walk_whole_length = 999999999;
   *length = 0;
-  g_walk_closest_path = (undefined4)(closest);
+  g_walk_closest_path = (int)(closest);
   g_walk_closest_length = 999999999;
   g_walk_closest_count = 0;
   regions = *(short **)&g_vmstate->screenData;
   if (regions != 0x0) {
     for (i = 0; i < *regions; i = i + 1) {
-      *(undefined1 *)(*(int *)(regions + i * 4 + 3) + 1) = 0;
+      *(byte *)(*(int *)(regions + i * 4 + 3) + 1) = 0;
     }
     source = 0x0;
     region = -1;
@@ -1253,7 +1253,7 @@ void awaycurs_plan_path(undefined4 from_x,undefined4 from_y,undefined4 to_x,unde
         }
       }
     }
-    if ((source == 0x0) || ((int)walker->id < 0x10 && ((signed char)*regions_flag_ptr(*(undefined4 *)source) != 1))) {
+    if ((source == 0x0) || ((int)walker->id < 0x10 && ((signed char)*regions_flag_ptr(*(int *)source) != 1))) {
       source = awaycurs_find_region_at(from_x,from_y,2);
     }
     if (source != 0x0) {
@@ -1454,7 +1454,7 @@ int awaycurs_region_depth(int coordinates, int count, int x, int y)
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x135540.
  *  @note DOS VA 0x3fa61, 342 bytes. */
-undefined4 awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *scale)
+int awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *scale)
 {
   int regions = *(int *)&g_vmstate->screenData;
   RoomRegion *region;

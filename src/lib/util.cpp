@@ -47,40 +47,40 @@
 #include "space_env.h"
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
-extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
+extern int g_mouse_x;  /**< DOS 0x158384 */
 
 /** Mouse pointer Y. [asm] (DOS 0x158388) */
-extern undefined4 g_mouse_y;  /**< DOS 0x158388 */
+extern int g_mouse_y;  /**< DOS 0x158388 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
-extern undefined4 g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
+extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
 /** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
-extern undefined4 g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
+extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
-extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
+extern int g_menu_selected;  /**< DOS 0x1680f0 */
 
 /** Non-zero when the monochrome debug monitor output is enabled. [asm] (DOS 0x1896ac) */
-extern undefined4 g_mono_enabled;  /**< DOS 0x1896ac */
+extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 /** Saved text attribute byte for the monochrome monitor. [inf] (DOS 0x1032b8) */
-extern undefined1 g_mono_saved_attr;  /**< DOS 0x1032b8 */
+extern byte g_mono_saved_attr;  /**< DOS 0x1032b8 */
 
 /** Set to 1 while key_poll_raw is waiting on the keyboard. [inf] (DOS 0x20fb68) */
-extern undefined4 g_key_polling;  /**< DOS 0x20fb68 */
+extern int g_key_polling;  /**< DOS 0x20fb68 */
 
 /** Cheat-word matcher active flag (1 = collecting letters). [inf] (DOS 0x20fb64) */
-extern undefined4 g_cheat_active;  /**< DOS 0x20fb64 */
+extern int g_cheat_active;  /**< DOS 0x20fb64 */
 
 /** Cheat enable flag, copied from g_flight_cheat_menu_active state. [inf] (DOS 0x20fb70) */
-extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
+extern int g_cheat_enabled;  /**< DOS 0x20fb70 */
 
 /** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
-extern undefined4 g_cheat_match_index;  /**< DOS 0x10332c */
+extern int g_cheat_match_index;  /**< DOS 0x10332c */
 
 /** Position in the current cheat word. [inf] (DOS 0x20fb60) */
-extern undefined4 g_cheat_pos;  /**< DOS 0x20fb60 */
+extern int g_cheat_pos;  /**< DOS 0x20fb60 */
 
 
 /** The mouse record of the window code (0x30 bytes). */
@@ -180,7 +180,7 @@ void mono_mouse_reset(MouseState *mouse)
 void mouse_wait_release(MouseState *mouse)
 {
   int presses;
-  unsigned long buttons;
+  int buttons;
   int polls;
   unsigned short x;
   unsigned short y;
@@ -201,7 +201,7 @@ void mouse_wait_release(MouseState *mouse)
 void mouse_clear_buttons(MouseState *mouse)
 {
   int presses;
-  unsigned long buttons;
+  int buttons;
   unsigned short x;
   unsigned short y;
 
@@ -235,7 +235,7 @@ void mouse_restore_state(char *state)
 /** @brief Marks the mouse state visible and shows the pointer.
  *  @note Mac TrekGame.ppc: 0x1906ec.
  *  @note DOS VA 0x27e66, 28 bytes. */
-void mouse_state_show(undefined1 *state)
+void mouse_state_show(byte *state)
 
 {
   *state = 1;
@@ -245,7 +245,7 @@ void mouse_state_show(undefined1 *state)
 
 /** @brief Marks the mouse state hidden and hides the pointer.
  *  @note DOS VA 0x27e82, 28 bytes. */
-void mouse_state_hide(undefined1 *state)
+void mouse_state_hide(byte *state)
 
 {
   *state = 0;
@@ -338,7 +338,7 @@ void mono_scroll(void)
 
 /** @brief Sets the column and row where mono_print writes next.
  *  @note DOS VA 0x2810f, 33 bytes. */
-void mono_set_cursor(undefined1 column,undefined1 row)
+void mono_set_cursor(byte column,byte row)
 
 {
   g_mono_column = column;
@@ -348,7 +348,7 @@ void mono_set_cursor(undefined1 column,undefined1 row)
 
 /** @brief Sets the text attribute kept for monochrome output.
  *  @note DOS VA 0x28130, 25 bytes. */
-void mono_set_attribute(undefined1 attribute)
+void mono_set_attribute(byte attribute)
 
 {
   g_mono_saved_attr = attribute;
@@ -638,7 +638,7 @@ void util_control_init(PanelItem *control)
   control->on_click = 0;
   control->on_release = 0;
   control->next_in_ring = 0;
-  *(undefined2 *)((unsigned char *)control + 0x50) = 0;
+  *(ushort *)((unsigned char *)control + 0x50) = 0;
   control->next_click = 0;
   control->has_draw = 0;
   control->draw = 0;
@@ -647,10 +647,10 @@ void util_control_init(PanelItem *control)
 
 /** @brief Returns the value at +0x0c of a control: for a tab, its page number.
  *  @note DOS VA 0x288ff, 31 bytes. */
-undefined4 util_control_get_value(int control)
+int util_control_get_value(int control)
 
 {
-  return *(undefined4 *)(control + 0xc);
+  return *(int *)(control + 0xc);
 }
 
 /** @brief Clears the pressed state of n page tabs.

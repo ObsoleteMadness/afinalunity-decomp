@@ -32,7 +32,7 @@
 #include "mouse_poll.h"
 #include "space_env.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
-extern undefined1 *g_help_key_names;  /**< DOS 0x16821c */
+extern byte *g_help_key_names;  /**< DOS 0x16821c */
 extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 
 #pragma pack(1)
@@ -42,136 +42,136 @@ extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
+extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
-extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
+extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern undefined4 g_view_width;  /**< DOS 0x16839c */
+extern int g_view_width;  /**< DOS 0x16839c */
 
 /** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
+extern int g_view_height;  /**< DOS 0x1683a0 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Cheat enable flag, copied from g_flight_cheat_menu_active state. [inf] (DOS 0x20fb70) */
-extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
+extern int g_cheat_enabled;  /**< DOS 0x20fb70 */
 
 /** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
-extern undefined4 g_cheat_match_index;  /**< DOS 0x10332c */
+extern int g_cheat_match_index;  /**< DOS 0x10332c */
 
 /** Base render flags for combat ship models (second model ORs 0x3b00). [inf] (DOS 0x211388) */
-extern undefined4 g_combat_model_render_flags;  /**< DOS 0x211388 */
+extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
-extern undefined4 g_geoload_flag_block;  /**< DOS 0x2113fd */
+extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
 
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
+extern byte g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
+extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
-extern undefined4 g_warning_sample;  /**< DOS 0x211498 */
+extern int g_warning_sample;  /**< DOS 0x211498 */
 
 /** Copy of g_sound_button made by f1_help_screen. [inf] (DOS 0x21149c) */
-extern undefined4 g_help_saved_button_sound;  /**< DOS 0x21149c */
+extern int g_help_saved_button_sound;  /**< DOS 0x21149c */
 
 /** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
-extern undefined4 g_help_saved_click_sound;  /**< DOS 0x2114a0 */
+extern int g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 
 /** Working copy of the key binding slots (16 dwords). [inf] (DOS 0x211404) */
-extern undefined4 g_help_bindings;  /**< DOS 0x211404 */
+extern int g_help_bindings;  /**< DOS 0x211404 */
 
 /** Default key binding slots (16 dwords). [inf] (DOS 0x1680f4) */
-extern undefined1 g_help_bindings_default;  /**< DOS 0x1680f4 */
+extern byte g_help_bindings_default;  /**< DOS 0x1680f4 */
 
 /** Cleared by key_to_binding_slot. [inf] (DOS 0x2113e0) */
-extern undefined4 g_binding_slot_pending;  /**< DOS 0x2113e0 */
+extern int g_binding_slot_pending;  /**< DOS 0x2113e0 */
 
 /** Index of the ship shown in the flight preview. [inf] (DOS 0x211494) */
-extern undefined4 g_help_ship_index;  /**< DOS 0x211494 */
+extern int g_help_ship_index;  /**< DOS 0x211494 */
 
 /** Value read from that ship's record in the flight preview. [inf] (DOS 0x211490) */
-extern undefined4 g_help_ship_value;  /**< DOS 0x211490 */
+extern int g_help_ship_value;  /**< DOS 0x211490 */
 
 /** 0x40-byte backup of the key binding slots. [inf] (DOS 0x211444) */
-extern undefined1 g_help_bindings_backup;  /**< DOS 0x211444 */
+extern byte g_help_bindings_backup;  /**< DOS 0x211444 */
 
 /** Saved copy of g_space_view_scale. [inf] (DOS 0x211488) */
-extern undefined4 g_help_view_scale;  /**< DOS 0x211488 */
+extern int g_help_view_scale;  /**< DOS 0x211488 */
 
 /** Gouraud shading on (1) when g_stars_disabled is 0. [inf] (DOS 0x168384) */
-extern undefined4 g_help_gouraud_on;  /**< DOS 0x168384 */
+extern int g_help_gouraud_on;  /**< DOS 0x168384 */
 
 /** Non-zero when Gouraud shading is disabled. [inf] (DOS 0x210e48) */
-extern undefined4 g_stars_disabled;  /**< DOS 0x210e48 */
+extern int g_stars_disabled;  /**< DOS 0x210e48 */
 
 /** Saved copy of g_combat_model_render_flags. [inf] (DOS 0x21148c) */
-extern undefined4 g_help_saved_render_flags;  /**< DOS 0x21148c */
+extern int g_help_saved_render_flags;  /**< DOS 0x21148c */
 
 /** Saved copy of g_space_menu_enabled. [inf] (DOS 0x211484) */
-extern undefined4 g_help_saved_menu_enabled;  /**< DOS 0x211484 */
+extern int g_help_saved_menu_enabled;  /**< DOS 0x211484 */
 
 /** Flag cleared by the help screens. [inf] (DOS 0x168388) */
-extern undefined4 g_help_detail_level;  /**< DOS 0x168388 */
+extern int g_help_detail_level;  /**< DOS 0x168388 */
 
 /** Game-clock deadline used by help_option_switches. [inf] (DOS 0x2113e4) */
-extern undefined4 g_help_deadline;  /**< DOS 0x2113e4 */
+extern int g_help_deadline;  /**< DOS 0x2113e4 */
 
 /** Per-slot game-clock deadlines (dword array). [inf] (DOS 0x2113e8) */
-extern undefined1 g_help_deadlines;  /**< DOS 0x2113e8 */
+extern byte g_help_deadlines;  /**< DOS 0x2113e8 */
 
 /** Help flight-preview viewport enabled flag. [inf] (DOS 0x2114b8) */
-extern undefined4 g_screen_bpp;  /**< DOS 0x2114b8 */
+extern int g_screen_bpp;  /**< DOS 0x2114b8 */
 
 /** Help viewport left. [inf] (DOS 0x2114bc) */
-extern undefined4 g_colour_mode;  /**< DOS 0x2114bc */
+extern int g_colour_mode;  /**< DOS 0x2114bc */
 
 /** Help viewport width (0x280 = 640). [inf] (DOS 0x2114c0) */
-extern undefined4 g_screen_pitch;  /**< DOS 0x2114c0 */
+extern int g_screen_pitch;  /**< DOS 0x2114c0 */
 
 /** Help viewport icon width (g_view_width). [inf] (DOS 0x2114c4) */
-extern undefined4 g_canvas_width;  /**< DOS 0x2114c4 */
+extern int g_canvas_width;  /**< DOS 0x2114c4 */
 
 /** Help viewport icon height (g_view_height). [inf] (DOS 0x2114c8) */
-extern undefined4 g_canvas_height;  /**< DOS 0x2114c8 */
+extern int g_canvas_height;  /**< DOS 0x2114c8 */
 
 /** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
-extern undefined1 g_screen_aspect;  /**< DOS 0x2114b0 */
+extern byte g_screen_aspect;  /**< DOS 0x2114b0 */
 
 /** High dword (0x3ff00000) of the double scale 1.0. [inf] (DOS 0x2114b4) */
-extern undefined4 g_help_view_scale_hi;  /**< DOS 0x2114b4 */
+extern int g_help_view_scale_hi;  /**< DOS 0x2114b4 */
 
 /** Framebuffer address of the help viewport. [inf] (DOS 0x2114ac) */
-extern undefined4 g_screen_pixels;  /**< DOS 0x2114ac */
+extern int g_screen_pixels;  /**< DOS 0x2114ac */
 
 extern "C" {
 struct Object3D;
@@ -190,7 +190,7 @@ int crt_exit(...);
 int lib3d_shutdown(...);
 void help_reset_bindings(void);
 void help_save_options(void);
-void help_format_float(undefined4 out,undefined4 format,float value);
+void help_format_float(int out,int format,float value);
 void help_fatal_exit(void);
 
 int crt_fread(...);
@@ -214,8 +214,8 @@ void help_setup_viewport(void);
 void f1_help_screen(void)
 
 {
-  undefined1 saved_palette [768];
-  undefined4 saved_clock;
+  byte saved_palette [768];
+  int saved_clock;
   
   if (!!g_tactic_unlocked) {
     saved_clock = g_game_clock;
@@ -223,7 +223,7 @@ void f1_help_screen(void)
     screen_select_font(0);
     g_cheat_enabled = 0;
     memcpy(saved_palette,&g_palette,0x300);
-    g_warning_sample = (undefined4)(sound_load_sample("WARNINGC.MAC",0,0));
+    g_warning_sample = (int)(sound_load_sample("WARNINGC.MAC",0,0));
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
@@ -251,7 +251,7 @@ void help_reset_bindings(void)
   int i;
   
   for (i = 0; i < 0x10; i++) {
-    (&g_help_bindings)[i] = *(undefined4 *)(&g_help_bindings_default + i * 4);
+    (&g_help_bindings)[i] = *(int *)(&g_help_bindings_default + i * 4);
   }
   return;
 }
@@ -270,7 +270,7 @@ int key_to_binding_slot(int key)
 
 /** @brief Looks up the display label string for a key command code in the binding table.
  *  @note [asm] Mac TrekGame.ppc: 0x146714; DOS VA 0x97fec, 86 bytes. */
-undefined * help_key_label(int key)
+byte * help_key_label(int key)
 {
   uint idx;
 
@@ -321,7 +321,7 @@ void help_draw_screen(void)
  *  @note [asm] DOS VA 0x98288, 252 bytes. */
 void help_draw_bindings(void)
 {
-  undefined *label;
+  byte *label;
   int idx;
   int key;
 
@@ -358,7 +358,7 @@ void help_run_flight_preview(void)
   int spawn_index;
   int next_flash_tick;
   CombatShip *preview_ship;
-  undefined *binding_label;
+  byte *binding_label;
   int last_mouse_y;
   int mouse_pause_tick;
   int selected_binding;
@@ -384,8 +384,8 @@ void help_run_flight_preview(void)
   int next_y_direction_tick;
   int previous_tick;
   float frame_fraction;
-  undefined *command;
-  undefined *key_event;
+  byte *command;
+  byte *key_event;
   signed char exit_requested;
 
   // Keep the scalar declaration order so Watcom reproduces the DOS frame layout.
@@ -553,7 +553,7 @@ void help_run_flight_preview(void)
         }
         else {
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
-          if (binding_label != (undefined *)0x0) {
+          if (binding_label != (byte *)0x0) {
             help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
         }
@@ -577,11 +577,11 @@ void help_run_flight_preview(void)
 
     command_modifiers = (int)command >> 0x10 & 0xff00;
     if (command != 0 && next_flash_tick != 0) {
-      undefined4 binding_conflict;
+      int binding_conflict;
 
       binding_conflict = 1;
       for (index = 0; index < 0x4a; index++) {
-        if (command == (undefined *)0x3b00) {
+        if (command == (byte *)0x3b00) {
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
@@ -589,7 +589,7 @@ void help_run_flight_preview(void)
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
-        if (command == (undefined *)0x100) {
+        if (command == (byte *)0x100) {
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
@@ -597,8 +597,8 @@ void help_run_flight_preview(void)
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
-        if (command == *(undefined **)(&g_help_bindings_default + index * 4)) {
-          (&g_help_bindings)[selected_binding] = (undefined4)(command);
+        if (command == *(byte **)(&g_help_bindings_default + index * 4)) {
+          (&g_help_bindings)[selected_binding] = (int)(command);
           help_draw_bindings();
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -633,7 +633,7 @@ void help_run_flight_preview(void)
           }
           preview_ship = ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
           model_position = (float *)preview_ship->model;
-          *(undefined4 *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
+          *(int *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
           if (0x2000 <= ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->cloak_level) {
             HelpMeshPart *mesh_part;
 
@@ -685,7 +685,7 @@ void help_run_flight_preview(void)
           help_play_sound(1);
           help_draw_bindings();
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
-          if (binding_label != (undefined *)0x0) {
+          if (binding_label != (byte *)0x0) {
             help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -1023,7 +1023,7 @@ void help_play_sound(int sound)
     *(int *)(&g_help_deadlines + sound * 4) = g_game_clock + 0x48;
   }
   else if (*(int *)(&g_help_deadlines + sound * 4) - (int)g_game_clock > 0x48) {
-    *(undefined4 *)(&g_help_deadlines + sound * 4) = 0;
+    *(int *)(&g_help_deadlines + sound * 4) = 0;
   }
 }
 
@@ -1031,9 +1031,9 @@ void help_play_sound(int sound)
 void help_save_options(void)
 
 {
-  undefined1 file_name [256];
+  byte file_name [256];
   int file;
-  undefined4 marker;
+  int marker;
   
   marker = 0x41322314;
   crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
@@ -1058,8 +1058,8 @@ void help_save_options(void)
 void help_load_options(void)
 
 {
-  undefined1 message [256];
-  undefined1 file_name [256];
+  byte message [256];
+  byte file_name [256];
   int i;
   int marker;
   int failed;
@@ -1102,7 +1102,7 @@ void help_load_options(void)
 }
 
 /** @brief Formats a message with one string. */
-void help_format_string(undefined4 out,undefined4 format,undefined4 text)
+void help_format_string(int out,int format,int text)
 
 {
   crt_sprintf(out,format,text);
@@ -1110,7 +1110,7 @@ void help_format_string(undefined4 out,undefined4 format,undefined4 text)
 }
 
 /** @brief Formats a message with one float. */
-void help_format_float(undefined4 out,undefined4 format,float value)
+void help_format_float(int out,int format,float value)
 
 {
   crt_sprintf(out,format,value);
@@ -1118,7 +1118,7 @@ void help_format_float(undefined4 out,undefined4 format,float value)
 }
 
 /** @brief Formats a message with one integer. */
-void help_format_int(undefined4 out,undefined4 format,undefined4 value)
+void help_format_int(int out,int format,int value)
 
 {
   crt_sprintf(out,format,value);
@@ -1146,7 +1146,7 @@ void help_setup_viewport(void)
   g_screen_pitch = 0x280;
   g_canvas_width = g_view_width;
   g_canvas_height = g_view_height;
-  *(undefined4 *)&g_screen_aspect = 0;
+  *(int *)&g_screen_aspect = 0;
   g_help_view_scale_hi = 0x3ff00000;
   g_screen_pixels = *(int *)&g_frame_buffer + g_viewport_pixel_offset;
   if (zbuf_alloc() != 0) {

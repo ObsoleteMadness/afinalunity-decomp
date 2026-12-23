@@ -87,8 +87,8 @@ extern char g_ambient_enabled;  /**< DOS 0x189559: Music= */
 extern char g_voices_on;  /**< DOS 0x18955a: Voices= */
 extern char g_install_path;  /**< DOS 0x189560: Path= */
 extern char g_cd_path;  /**< DOS 0x1895f0: CD= */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8: shadow VGA palette, 256 x 3 bytes */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_palette;  /**< DOS 0x20f6e8: shadow VGA palette, 256 x 3 bytes */
 
 /* ---- variables of this module ---- */
 typedef void (__far *FarFunction)(void);

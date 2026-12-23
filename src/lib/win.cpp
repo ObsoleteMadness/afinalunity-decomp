@@ -94,10 +94,10 @@
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
 /** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
-extern undefined4 g_mono_menu_in;  /**< DOS 0x20fc6c */
+extern int g_mono_menu_in;  /**< DOS 0x20fc6c */
 
 /** Non-zero when the monochrome debug monitor output is enabled. [asm] (DOS 0x1896ac) */
-extern undefined4 g_mono_enabled;  /**< DOS 0x1896ac */
+extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 
@@ -236,7 +236,7 @@ int crt_outp(...);
 int crt_inp(...);
 void mono_debug_init(void);
 void mono_redraw_all(void);
-undefined1 mono_menu_modal_loop(void);
+byte mono_menu_modal_loop(void);
 void dbgmenu_windows_refresh_data(void);
 
 void mono_pool_free(MonoPool *pool);
@@ -295,7 +295,7 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
 void mono_menubar_click(int column);
 MonoWindow *mono_create_window(int x, int y, int width, int height, char *title);
 
-extern undefined4 _g_mono_frame_grab_item;
+extern int _g_mono_frame_grab_item;
 
 /** @brief Sets up the debug screen when a monochrome adapter is present: a memory pool, the window of mono_print and the menus.
  *  @note [asm] DOS VA 0x2b9e4, 1333 bytes. */
@@ -328,7 +328,7 @@ void mono_debug_init(void)
     mono_menu_add("Update changes",dbgmenu_windows_update_changes,menu);
     mono_menu_add("Refresh data",dbgmenu_windows_refresh_data,menu);
     menu = mono_menu_add("Tools",0,0);
-    _g_mono_frame_grab_item = (undefined4)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
+    _g_mono_frame_grab_item = (int)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
     mono_menu_add("-",0,menu);
     mono_menu_add("Memory Dump",dbgmenu_tools_memory_dump,menu);
     mono_menu_add("Memory Sanity Check",dbgmenu_tools_memory_sanity_check,menu);
@@ -471,12 +471,12 @@ void mono_draw_background(void)
   int offset;
   
   for (offset = 0; offset < 4000; offset = offset + 2) {
-    *(undefined1 *)(offset + 0xb0001) = 7;
-    *(undefined1 *)(offset + 0xb0000) = 0xb1;
+    *(byte *)(offset + 0xb0001) = 7;
+    *(byte *)(offset + 0xb0000) = 0xb1;
   }
   for (offset = 0; offset < 0xa0; offset = offset + 2) {
-    *(undefined1 *)(offset + 0xb0001) = 7;
-    *(undefined1 *)(offset + 0xb0000) = 0xdb;
+    *(byte *)(offset + 0xb0001) = 7;
+    *(byte *)(offset + 0xb0000) = 0xdb;
   }
   g_mono_attr = 0x70;
   mono_draw_text(0x47,0,"[RETURN]");
@@ -511,7 +511,7 @@ extern MousePollState *mono_pointer; /* DOS 0x10336c */
 /** Routes monochrome mouse and keyboard input until the menu is dismissed.
  *  @note DOS VA 0x2c2ce, 1529 bytes.
  */
-undefined1 mono_menu_modal_loop(void)
+byte mono_menu_modal_loop(void)
 {
   MonoMenuFrame frame;
 
@@ -1720,8 +1720,8 @@ void mono_field_bind(MonoField *field,int type,void *data)
 void mono_field_unbind(int field)
 
 {
-  *(undefined4 *)(field + 0x34) = 0;
-  *(undefined4 *)(field + 0x38) = 0;
+  *(int *)(field + 0x34) = 0;
+  *(int *)(field + 0x38) = 0;
   return;
 }
 
@@ -1826,11 +1826,11 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
 void mono_menu_free(int menu)
 
 {
-  *(undefined4 *)(menu + 0x18) = 0;
+  *(int *)(menu + 0x18) = 0;
   if (*(int *)(menu + 0x1c) != 0) {
     lists_free(*(Menu **)(menu + 0x1c),mono_menu_free);
   }
-  *(undefined4 *)(menu + 0x1c) = 0;
+  *(int *)(menu + 0x1c) = 0;
   mem_free(menu,"..\\lib\\win.cpp",0x98e);
   return;
 }
@@ -2776,11 +2776,11 @@ void dbgmenu_combat_target_stun(void)
 {
   char text [60];
   char event_kind [4];
-  undefined4 event_object;
-  undefined4 event_other;
-  undefined4 event_arg;
-  undefined4 event_x;
-  undefined4 event_y;
+  int event_object;
+  int event_other;
+  int event_arg;
+  int event_x;
+  int event_y;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -2818,11 +2818,11 @@ void dbgmenu_combat_target_kill(void)
 {
   char text [60];
   char event_kind [4];
-  undefined4 event_object;
-  undefined4 event_other;
-  undefined4 event_arg;
-  undefined4 event_x;
-  undefined4 event_y;
+  int event_object;
+  int event_other;
+  int event_arg;
+  int event_x;
+  int event_y;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -2889,11 +2889,11 @@ void dbgmenu_combat_enterprise_stun(void)
 {
   char text [60];
   char event_kind [4];
-  undefined4 event_object;
-  undefined4 event_other;
-  undefined4 event_arg;
-  undefined4 event_x;
-  undefined4 event_y;
+  int event_object;
+  int event_other;
+  int event_arg;
+  int event_x;
+  int event_y;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");

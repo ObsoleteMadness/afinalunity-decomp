@@ -19,28 +19,28 @@
 #include "sprite.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
-extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
+extern int g_palette_upper_half;  /**< DOS 0x20f868 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
-extern undefined4 g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
+extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
 /** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
-extern undefined4 g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
+extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
-extern undefined4 g_movie_pick_range;  /**< DOS 0x159eb9 */
+extern int g_movie_pick_range;  /**< DOS 0x159eb9 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
-extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 typedef struct FlightVec3 {
   float x;
   float y;
@@ -261,7 +261,7 @@ void flight_apply_rotation(int ship)
 
 /** @brief Checks whether two ships are within collision/proximity thresholds.
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
-undefined1 flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
+byte flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
 {
   FlightVec3 relVel;
   FlightVec3 next2;

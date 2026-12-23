@@ -18,31 +18,31 @@
 void *operator new[](size_t size, const char *file, int line);
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
-extern undefined1 g_globe_gen_params;  /**< DOS 0x21035c */
+extern byte g_globe_gen_params;  /**< DOS 0x21035c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Global object constructed by the static initialiser phasanim_static_init (crt_wcpp_2_mod_register). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] (DOS 0x159d5c) */
-extern undefined1 g_phasanim_static_obj;  /**< DOS 0x159d5c */
+extern byte g_phasanim_static_obj;  /**< DOS 0x159d5c */
 
 /** Static-initialisation progress counter (1..3) written by phasanim_static_init (CRT-style init guard; unrelated to phaser animation). [inf] (DOS 0x159d64) */
-extern undefined4 g_static_init_stage;  /**< DOS 0x159d64 */
+extern int g_static_init_stage;  /**< DOS 0x159d64 */
 
 /** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
-extern undefined4 g_astro_selected_pos;  /**< DOS 0x2102f0 */
+extern int g_astro_selected_pos;  /**< DOS 0x2102f0 */
 
 /** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
-extern undefined2 g_astro_skip_pos;  /**< DOS 0x210310 */
+extern ushort g_astro_skip_pos;  /**< DOS 0x210310 */
 
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
-extern undefined1 g_static_coord_pair;  /**< DOS 0x210338 */
+extern byte g_static_coord_pair;  /**< DOS 0x210338 */
 
 int crt_wcpp_2_mod_register(...);
 int crt_wcpp_2_ctor_array(...);
@@ -360,34 +360,34 @@ PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 
 /** @brief Returns the number of entries of an .MRG archive.
  *  @note DOS VA 0x42d80, 32 bytes. */
-undefined2 mrg_entry_count(int archive)
+ushort mrg_entry_count(int archive)
 
 {
-  return *(undefined2 *)(archive + 4);
+  return *(ushort *)(archive + 4);
 }
 
 /** @brief Copies a screen point.
  *  @note DOS VA 0x42da0, 54 bytes. */
-undefined2 * screen_point_assign(undefined2 *self,Menu *other)
+ushort * screen_point_assign(ushort *self,Menu *other)
 
 {
-  *self = *(undefined2 *)other;
+  *self = *(ushort *)other;
   self[1] = ((unsigned short *)other)[1];
   return self;
 }
 
 /** @brief Sets the y of a screen point.
  *  @note DOS VA 0x42dd8, 27 bytes. */
-void screen_point_set_y(int self,undefined4 y)
+void screen_point_set_y(int self,int y)
 
 {
-  *(undefined2 *)(self + 2) = y;
+  *(ushort *)(self + 2) = y;
   return;
 }
 
 /** @brief Sets the x of a screen point.
  *  @note DOS VA 0x42df4, 26 bytes. */
-void screen_point_set_x(undefined2 *self,undefined4 x)
+void screen_point_set_x(ushort *self,int x)
 
 {
   *self = x;
@@ -414,7 +414,7 @@ short screen_point_get_x(Menu *self)
 
 /** @brief Destructor of a screen point: does nothing and returns it.
  *  @note DOS VA 0x42e50, 28 bytes. */
-undefined4 screen_point_destructor(undefined4 self,undefined4 flags)
+int screen_point_destructor(int self,int flags)
 
 {
   return self;
@@ -422,7 +422,7 @@ undefined4 screen_point_destructor(undefined4 self,undefined4 flags)
 
 /** @brief Constructor of a screen point: (0,0).
  *  @note DOS VA 0x42e6c, 45 bytes. */
-undefined2 * screen_point_init(undefined2 *self)
+ushort * screen_point_init(ushort *self)
 
 {
   *self = 0;

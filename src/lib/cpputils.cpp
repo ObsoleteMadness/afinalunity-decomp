@@ -14,16 +14,16 @@
 #include "draft_compat.h"
 
 /** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] (DOS 0xf0bb4) */
-extern undefined1 g_ambient_track_name;  /**< DOS 0xf0bb4 */
+extern byte g_ambient_track_name;  /**< DOS 0xf0bb4 */
 
 /** Live 0x18-byte audio settings block, initialised from g_audio_settings_default. [inf] (DOS 0x20f850) */
-extern undefined1 g_audio_settings;  /**< DOS 0x20f850 */
+extern byte g_audio_settings;  /**< DOS 0x20f850 */
 
 /** Default 0x18-byte audio settings block (memcpy source). [inf] (DOS 0x102c8c) */
-extern undefined1 g_audio_settings_default;  /**< DOS 0x102c8c */
+extern byte g_audio_settings_default;  /**< DOS 0x102c8c */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
-extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
+extern int g_music_volume;  /**< DOS 0x102ac0 */
 
 extern "C" {
 int crt_strcmp(const char *a, const char *b);
@@ -31,7 +31,7 @@ char *crt_strchr(const char *s, int c);
 }
 
 char **univrtns_cvt_string(char *text, short font, short width);
-Menu *sound_open_stream(int id, char *name, unsigned char loop, int flags, undefined4 volume);
+Menu *sound_open_stream(int id, char *name, unsigned char loop, int flags, int volume);
 
 struct BubbleBounds {
   short top;
@@ -157,7 +157,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
 
 /** @brief Play an endgame narration speech and open the main title/admin menu.
  *  @note [asm] DOS VA 0x14620, 152 bytes. */
-uint cpputils_end_game(undefined4 speech_tag)
+uint cpputils_end_game(int speech_tag)
 {
   uint menu_result;
   int *endgame_obj;
@@ -205,7 +205,7 @@ uint cpputils_run_ending(uint ending_code)
         converse_apply_change_act(0x5f, 0x22, 0x2b, i, 3);
       }
       converse_apply_change_act(0x5f, 0x22, 0x2b, ending_code - 1, 2);
-      result = cpputils_end_game((undefined4)"@95,34,43");
+      result = cpputils_end_game((int)"@95,34,43");
     }
     break;
   }

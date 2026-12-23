@@ -14,10 +14,10 @@
 #include "protos_loose.h"
 
 /** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
-extern undefined4 g_font_table;  /**< DOS 0x1052fc */
+extern int g_font_table;  /**< DOS 0x1052fc */
 
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
-extern undefined4 g_current_font;  /**< DOS 0x1052f8 */
+extern int g_current_font;  /**< DOS 0x1052f8 */
 
 extern "C" {
 int crt_sprintf(char *dst, const char *fmt, ...);
@@ -26,7 +26,7 @@ int toupper(int c);
 
 void fonts_load(void);
 void fonts_free(void);
-undefined4 resource_size_unused(void);
+int resource_size_unused(void);
 
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.
  *  @note Mac TrekGame.ppc: 0x1871fc.
@@ -82,7 +82,7 @@ void string_fit_width(Menu *self, int max_width)
 
 /** @brief Return a null resource-size output pointer (0).
  *  @note [asm] DOS VA 0x16894, 29 bytes. */
-undefined4 resource_size_unused(void)
+int resource_size_unused(void)
 {
   return 0;
 }

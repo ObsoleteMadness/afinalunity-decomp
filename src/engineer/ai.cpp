@@ -17,7 +17,7 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
-extern undefined1 g_hail_type;
+extern byte g_hail_type;
 
 #ifndef INT
 /** A global read as a signed number. */
@@ -52,79 +52,79 @@ struct AiShipReport {
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
-extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern undefined4 g_hail_conversation;  /**< DOS 0x211580 */
+extern int g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
-extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
+extern int g_space_target_id;  /**< DOS 0x166430 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_space_saved_block;  /**< DOS 0x210e94 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] (DOS 0x1657bc) */
-extern undefined1 g_ai_all_units;  /**< DOS 0x1657bc */
+extern byte g_ai_all_units;  /**< DOS 0x1657bc */
 
 /** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] (DOS 0x1656d4) */
-extern undefined1 g_ai_reserve_units;  /**< DOS 0x1656d4 */
+extern byte g_ai_reserve_units;  /**< DOS 0x1656d4 */
 
 /** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x1656f4) */
-extern undefined1 g_ai_secondary_units;  /**< DOS 0x1656f4 */
+extern byte g_ai_secondary_units;  /**< DOS 0x1656f4 */
 
 /** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x165718) */
-extern undefined1 g_ai_tertiary_units;  /**< DOS 0x165718 */
+extern byte g_ai_tertiary_units;  /**< DOS 0x165718 */
 
 /** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] (DOS 0x16576c) */
-extern undefined1 g_ai_shield_units;  /**< DOS 0x16576c */
+extern byte g_ai_shield_units;  /**< DOS 0x16576c */
 
 /** Dashboard meter B (full scale 1.0). [inf] (DOS 0x165730) */
-extern undefined1 g_ai_weapon_units;  /**< DOS 0x165730 */
+extern byte g_ai_weapon_units;  /**< DOS 0x165730 */
 
 /** Dashboard meter C (full scale 1.0). [inf] (DOS 0x16579c) */
-extern undefined1 g_ai_side_impulse_units;  /**< DOS 0x16579c */
+extern byte g_ai_side_impulse_units;  /**< DOS 0x16579c */
 
 /** Dashboard meter D (full scale 1.0). [inf] (DOS 0x165748) */
-extern undefined1 g_ai_sensor_phaser_units;  /**< DOS 0x165748 */
+extern byte g_ai_sensor_phaser_units;  /**< DOS 0x165748 */
 
 /** Dashboard meter E (full scale 1.0). [inf] (DOS 0x1657ac) */
-extern undefined1 g_ai_computer_warp_units;  /**< DOS 0x1657ac */
+extern byte g_ai_computer_warp_units;  /**< DOS 0x1657ac */
 
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
-extern undefined1 g_ai_auxiliary_units;  /**< DOS 0x16575c */
+extern byte g_ai_auxiliary_units;  /**< DOS 0x16575c */
 
 /** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
-extern undefined1 g_hail_type;  /**< DOS 0x211584 */
+extern byte g_hail_type;  /**< DOS 0x211584 */
 
 /** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
-extern undefined4 g_hail_target_id;  /**< DOS 0x21157c */
+extern int g_hail_target_id;  /**< DOS 0x21157c */
 void ai_clear_hail(void);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void ai_restore_combat_screen(void);
@@ -136,7 +136,7 @@ int vec_length(...);
 int euler_to_matrix(...);
 int euler_to_matrix_zxy(...);
 int vec_mul_matrix(...);
-undefined1 ai_handle_pending_screen(void);
+byte ai_handle_pending_screen(void);
 
 /** @brief Works out a ship's condition; an enemy that cannot flee starts its self-destruct when it falls below 20%. */
 void ai_update_ship_condition(SHIPUNIT *units)
@@ -623,7 +623,7 @@ void ai_units_hold_power(EngineeringUnit *base, int list)
 /** @brief Picks which battle report fits: compares the hull values of the ship and its opponent (5 even, 6-10 ahead or behind).
  *  @note Mac TrekGame.ppc: 0x11ed28.
  *  @note DOS VA 0x768b7, 183 bytes. */
-undefined4 ai_battle_report_number(CombatShip *ship)
+int ai_battle_report_number(CombatShip *ship)
 {
   int target;
   int own;
@@ -721,7 +721,7 @@ void ai_restore_ship_units(CombatShip *ship)
   SHIPUNIT *self;
   EngineeringUnit *units;
   uint i;
-  undefined4 full_power;
+  int full_power;
   
   self = ship->systems;
   units = self->units;
@@ -742,12 +742,12 @@ void ai_restore_ship_units(CombatShip *ship)
 void ai_ship_reports(CombatShip *ship)
 
 {
-  undefined1 event_kind [4];
-  undefined4 event_object;
-  undefined4 event_other;
-  undefined4 event_arg;
-  undefined4 event_x;
-  undefined4 event_y;
+  byte event_kind [4];
+  int event_object;
+  int event_other;
+  int event_arg;
+  int event_x;
+  int event_y;
 
   if ((((ship != 0) && (ship->object != 0)) && (ship->object->phaser != 0)) && (ship->systems != 0)) {
     event_kind[0] = 6;
@@ -775,16 +775,16 @@ void ai_ship_reports(CombatShip *ship)
 void ai_clear_hail(void)
 
 {
-  (*(undefined2 *)(&g_hail_conversation + 0)) = 0xffff;
+  (*(ushort *)(&g_hail_conversation + 0)) = 0xffff;
   g_hail_type = 0xff;
   g_hail_target_id = 0xffffffff;
-  (*(undefined2 *)((char *)&g_hail_conversation + 2)) = 0xffff;
+  (*(ushort *)((char *)&g_hail_conversation + 2)) = 0xffff;
   g_viewscr_trigger_arg = 0xffffffff;
   return;
 }
 
 /** @brief Acts on the screen or hail that a script asked for during a battle; returns 1 when the viewscreen was shown. */
-undefined1 ai_handle_pending_screen(void)
+byte ai_handle_pending_screen(void)
 {
   char changed = 0;
   int i;
@@ -877,7 +877,7 @@ void ai_run_destroyed_script(int event)
 {
   if (*(int *)(*(int *)(event + 4) + 0x44) != 0) if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18) != 0)
       if (((*(int *)(*(int *)(event + 4) + 5) & 0x40) ? 1 : 0) == 0) {
-    screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18));
+    screen_run_entry_list(event,*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18));
     *(byte *)(*(int *)(event + 4) + 5) |= 0x40;
     *(byte *)(*(int *)(event + 4) + 4) &= 0xdf;
     ai_handle_pending_screen();
@@ -890,7 +890,7 @@ void ai_run_destroyed_script(int event)
 void ai_run_damaged_script(int event)
 {
   if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if (((*(int *)(*(int *)(event + 4) + 4) & 0x80) ? 1 : 0) == 0) {
-    screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10));
+    screen_run_entry_list(event,*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10));
     *(byte *)(*(int *)(event + 4) + 4) |= 0x80;
     *(char *)(*(int *)(*(int *)(event + 4) + 0x44) + 10) = 1;
     ai_handle_pending_screen();
@@ -992,7 +992,7 @@ int angle_atan2(float y, float x);
 float vec_distance(float *position, float *target);
 float vec_length(float *vector);
 void ai_aim_beside_target(CombatShip *ship_address, int distance);
-undefined1 texture_ship_is_cloaked(CombatShip *ship_address);
+byte texture_ship_is_cloaked(CombatShip *ship_address);
 
 /** Reassess combat targets, aim, advise the player, and schedule tactics updates.
  *  @note DOS VA 0x77324, 2955 bytes. */
@@ -1130,7 +1130,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             weapons_fire_torpedo((int)ship_address,1,yaw_or_spread);
           }
           if (player_ship) {
-            undefined4 *spread_label;
+            int *spread_label;
             int spread_control;
             unsigned int spread_control_index;
 
@@ -1141,7 +1141,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
               spread_control = (int)g_space_env->panels[1].items[spread_control_index].widget;
               if (*(signed char *)(spread_control + 1) != (signed char)'\0') {
-                *(undefined1 *)(spread_control + 1) = 0;
+                *(byte *)(spread_control + 1) = 0;
                 if (g_space_init_mode == 1) {
                   panel_button_draw(spread_control);
                 }
@@ -1152,10 +1152,10 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
             g_space_saved_block = yaw_or_spread * 0xe6;
             spread_control = (int)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
-            *(undefined1 *)(spread_control + 1) = 1;
+            *(byte *)(spread_control + 1) = 1;
             if (g_space_init_mode == 1) {
               panel_button_draw(spread_control);
-              spread_label = (unsigned long *)g_space_env->panels[1].items[30].widget;
+              spread_label = (int *)g_space_env->panels[1].items[30].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf(spread_label[4],"%-2d",yaw_or_spread * 5);
               mono_print("spread: %d\n",yaw_or_spread * 5);

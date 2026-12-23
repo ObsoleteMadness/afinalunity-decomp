@@ -30,8 +30,8 @@ void  weapons_draw_starfield(Star *stars);
 void *util_alloc_zeroed_b(int size, const char *file, int line);
 void  util_free(void *p);
 unsigned util_random_below(unsigned n);
-undefined4 config_error_exit_code(void);
-void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code(void);
+void  sttng_fatal_error(int code, char *message, int unused);
 
 
 extern SHIPUNIT *g_player_ship;     /**< 0x1896a8: the Enterprise's engineering systems */
@@ -45,7 +45,7 @@ extern float      g_star_field_half_x;  /**< 0x167748 */
 extern float      g_star_field_half_y;  /**< 0x16774c */
 
 /** @brief Writes `level<N>.dat`, the first dword of every engineering unit (a debug dump).  [dec] 0x85057 */
-void stars_save_level_file(undefined4 level)
+void stars_save_level_file(int level)
 {
   int f;
   char name[16];

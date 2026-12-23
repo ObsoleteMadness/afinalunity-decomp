@@ -31,37 +31,37 @@ extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tick counter */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
-extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
+extern int g_palette_upper_half;  /**< DOS 0x20f868 */
 
 /** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] (DOS 0x1896b4) */
-extern undefined4 g_clip_rect_left;  /**< DOS 0x1896b4 */
+extern int g_clip_rect_left;  /**< DOS 0x1896b4 */
 
 /** Clip/update rectangle top. [inf] (DOS 0x1896b8) */
-extern undefined4 g_clip_rect_top;  /**< DOS 0x1896b8 */
+extern int g_clip_rect_top;  /**< DOS 0x1896b8 */
 
 /** Clip/update rectangle right. [inf] (DOS 0x1896bc) */
-extern undefined4 g_clip_rect_right;  /**< DOS 0x1896bc */
+extern int g_clip_rect_right;  /**< DOS 0x1896bc */
 
 /** Clip/update rectangle bottom. [inf] (DOS 0x1896c0) */
-extern undefined4 g_clip_rect_bottom;  /**< DOS 0x1896c0 */
+extern int g_clip_rect_bottom;  /**< DOS 0x1896c0 */
 
 /** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] (DOS 0x1896c4) */
-extern undefined1 g_palette_dirty;  /**< DOS 0x1896c4 */
+extern byte g_palette_dirty;  /**< DOS 0x1896c4 */
 
 /** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] (DOS 0x1896b0) */
-extern undefined4 g_palette_busy;  /**< DOS 0x1896b0 */
+extern int g_palette_busy;  /**< DOS 0x1896b0 */
 int crt_close(...);
 void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
 
 int crt_open(...);
-void cpputils_delay(undefined4 units);
+void cpputils_delay(int units);
 void cpputils_load_standard_palette(void);
 void cpputils_set_palette(void *colours,int count,int first,char temporary);
 void cpputils_open_data_file(void);
@@ -83,7 +83,7 @@ void cpputils_delay(short units)
   } while (!elapsed);
 }
 
-void cpputils_update_rect(undefined4 left,undefined4 top,undefined4 right,undefined4 bottom)
+void cpputils_update_rect(int left,int top,int right,int bottom)
 
 {
   g_clip_rect_left = left;

@@ -37,13 +37,13 @@ struct ScannerMessages {
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
-extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
+extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
-extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
+extern byte g_scanner_row_table;  /**< DOS 0x166434 */
 
 /** Currently displayed scanner target (cleared when it changes). [inf] (DOS 0x211348) */
 extern CombatShip *g_scanner_target;  /**< DOS 0x211348 */
@@ -52,58 +52,58 @@ extern CombatShip *g_scanner_target;  /**< DOS 0x211348 */
 extern PanelSensor *g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** 0x21-byte scanner line buffer (current). [inf] (DOS 0x21134c) */
-extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
+extern byte g_scanner_line_cur;  /**< DOS 0x21134c */
 
 /** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
+extern byte g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
 extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 
 /** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] (DOS 0xfc72a) */
-extern undefined1 g_scanner_power_divisor;  /**< DOS 0xfc72a */
+extern byte g_scanner_power_divisor;  /**< DOS 0xfc72a */
 
 /** Double divisor in the '%1.2f' readouts. [inf] (DOS 0xfc758) */
-extern undefined1 g_scanner_unit_divisor;  /**< DOS 0xfc758 */
+extern byte g_scanner_unit_divisor;  /**< DOS 0xfc758 */
 
 /** Label text drawn at (0x1a0,0x1c3). [inf] (DOS 0xfc752) */
-extern undefined1 g_scanner_speed_prefix;  /**< DOS 0xfc752 */
+extern byte g_scanner_speed_prefix;  /**< DOS 0xfc752 */
 
 /** Label text drawn at (0x1af,0x1c3). [inf] (DOS 0xfc754) */
-extern undefined1 g_scanner_speed_colon;  /**< DOS 0xfc754 */
+extern byte g_scanner_speed_colon;  /**< DOS 0xfc754 */
 
 /** Label text drawn at (0x1cb,0x1c3). [inf] (DOS 0xfc756) */
-extern undefined1 g_scanner_speed_suffix;  /**< DOS 0xfc756 */
+extern byte g_scanner_speed_suffix;  /**< DOS 0xfc756 */
 
 /** Per-row cached value A (compared before redrawing). [inf] (DOS 0x21134d) */
-extern undefined1 g_scanner_drawn_green;  /**< DOS 0x21134d */
+extern byte g_scanner_drawn_green;  /**< DOS 0x21134d */
 
 /** Per-row cached value B (cleared on redraw). [inf] (DOS 0x21134e) */
-extern undefined1 g_scanner_drawn_state;  /**< DOS 0x21134e */
+extern byte g_scanner_drawn_state;  /**< DOS 0x21134e */
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
-extern undefined4 g_scanner_dorsal_active;  /**< DOS 0x167eec */
+extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
 /** Table of scanner grid cell indices (dword per cell). [dec] (DOS 0x167f1c) */
-extern undefined1 g_scanner_grid_cells;  /**< DOS 0x167f1c */
+extern byte g_scanner_grid_cells;  /**< DOS 0x167f1c */
 
 /** Divisor in the '%4.2f' dorsal readout. [inf] (DOS 0xfc76d) */
-extern undefined1 g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
+extern byte g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
 
 /** Double divisor in the '%.2f' dorsal readout. [inf] (DOS 0xfc77c) */
-extern undefined1 g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
+extern byte g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
 
 /** Label drawn at (0x233,0x161) in the dorsal view. [inf] (DOS 0xfc77a) */
-extern undefined1 g_scanner_dorsal_label;  /**< DOS 0xfc77a */
+extern byte g_scanner_dorsal_label;  /**< DOS 0xfc77a */
 
 /** Message queue buffer ('MsgQ', 0x2184 bytes). [dec] (DOS 0x211370) */
-extern undefined4 g_scanner_msg_queue;  /**< DOS 0x211370 */
+extern int g_scanner_msg_queue;  /**< DOS 0x211370 */
 
 /** Bit set of scanner flags (scanner_set_flag / scanner_clear_flag). [dec] (DOS 0x21137c) */
-extern undefined4 g_scanner_flags;  /**< DOS 0x21137c */
+extern int g_scanner_flags;  /**< DOS 0x21137c */
 
 /** Last value shown by scanner_show_target_side (change detection). [inf] (DOS 0x167ee8) */
-extern undefined4 g_scanner_last_value;  /**< DOS 0x167ee8 */
+extern int g_scanner_last_value;  /**< DOS 0x167ee8 */
 int crt_sprintf(...);
 void scanner_messages_free(void);
 
@@ -361,7 +361,7 @@ void scanner_draw_shields(void)
 void scanner_messages_create(void)
 
 {
-  g_scanner_msg_queue = (undefined4)(mem_alloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
+  g_scanner_msg_queue = (int)(mem_alloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
   memset(g_scanner_msg_queue,0,4);
   return;
 }
@@ -470,7 +470,7 @@ void scanner_draw_messages(int ship_index)
 
 /** @brief Draws a number in a table cell.
  *  @note DOS VA 0x92ec0, 163 bytes. */
-void scanner_draw_number_cell(PanelLabel *cell,undefined4 value,undefined4 color)
+void scanner_draw_number_cell(PanelLabel *cell,int value,int color)
 
 {
   crt_sprintf(cell->text,"%d",value);
@@ -487,7 +487,7 @@ void scanner_draw_number_cell(PanelLabel *cell,undefined4 value,undefined4 color
  *  @note DOS VA 0x92f63, 134 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
  */
-void scanner_draw_text_cell(PanelLabel *cell,Menu *text,undefined4 color)
+void scanner_draw_text_cell(PanelLabel *cell,Menu *text,int color)
 
 {
   cpputils_fill_rect(cell->left + 1,cell->top + 1,cell->right,cell->bottom,color);
@@ -620,7 +620,7 @@ void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_
   b[0] = a[2];
   b[1] = 0.0;
   b[2] = -a[0];
-  euler_to_matrix_zxy(*(undefined4 *)((char *)pos1 + 0x24),*(undefined4 *)((char *)pos1 + 0x28),*(undefined4 *)((char *)pos1 + 0x2c),m);
+  euler_to_matrix_zxy(*(int *)((char *)pos1 + 0x24),*(int *)((char *)pos1 + 0x28),*(int *)((char *)pos1 + 0x2c),m);
   vec_mul_matrix(r1,a,m);
   vec_mul_matrix(r2,b,m);
   a[0] = r1[0];
@@ -675,7 +675,7 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
 
 /** @brief The shield grid table entry for the side of the ship that faces another ship; 0 when there is none.
  *  @note DOS VA 0x935f0, 82 bytes. */
-undefined4 scanner_grid_cell_value(CombatShip *ship,int other_ship)
+int scanner_grid_cell_value(CombatShip *ship,int other_ship)
 
 {
   int idx;
@@ -684,5 +684,5 @@ undefined4 scanner_grid_cell_value(CombatShip *ship,int other_ship)
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }
-  return *(undefined4 *)(&g_scanner_grid_cells + idx * 4);
+  return *(int *)(&g_scanner_grid_cells + idx * 4);
 }

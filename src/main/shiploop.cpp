@@ -18,16 +18,16 @@
 #include "sprite.h"
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] (DOS 0xf0872) */
-extern undefined1 g_shiploop_empty_title;  /**< DOS 0xf0872 */
+extern byte g_shiploop_empty_title;  /**< DOS 0xf0872 */
 
 /** Second empty string literal (ui_reset after the transporter room). [inf] (DOS 0xf0873) */
-extern undefined1 g_main_window, g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
+extern byte g_main_window, g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
 
 extern "C" {
 }
@@ -55,7 +55,7 @@ short computer_run(Computer *comp, int a, int b);
 unsigned space_run_combat(void);
 unsigned mech_engineering_frame(void);
 short mech_check_game_over(short code);
-void  units_control_audio(int a, int b, int c, unsigned char d, undefined4 e);
+void  units_control_audio(int a, int b, int c, unsigned char d, int e);
 unsigned holodeck_run(void);
 unsigned cpputils_run_ending(int arg);
 void  converse_replay_free_all(void);
@@ -75,8 +75,8 @@ extern short g_course_planet;                 /**< 0x210348 */
 extern short g_course_body;               /**< 0x21034c */
 extern unsigned short g_astro_flags;    /**< 0x21034a */
 extern Sprite *g_bridge_title_sprite;          /**< 0x210960 */
-extern undefined4 g_space_mode;             /**< 0x210ae8 */
-extern undefined4 g_reactor_warning_active;             /**< 0x210df8 */
+extern int g_space_mode;             /**< 0x210ae8 */
+extern int g_reactor_warning_active;             /**< 0x210df8 */
 
 void  main_loop(void);
 void  boot_sequence(void);
@@ -89,21 +89,21 @@ void  startup_init(...);
 void  sttng_shutdown(void);
 void  crt_exit(...);
 
-undefined4 shiploop_default_body(void);
-undefined4 shiploop_default_station(void);
-undefined4 shiploop_default_moon(void);
-undefined4 shiploop_default_planet(void);
-undefined4 shiploop_default_system(void);
-undefined4 shiploop_default_sector(void);
-undefined4 shiploop_get_sound_volume(void);
-undefined4 shiploop_default_subtopic(void);
-undefined4 shiploop_default_topic(void);
+int shiploop_default_body(void);
+int shiploop_default_station(void);
+int shiploop_default_moon(void);
+int shiploop_default_planet(void);
+int shiploop_default_system(void);
+int shiploop_default_sector(void);
+int shiploop_get_sound_volume(void);
+int shiploop_default_subtopic(void);
+int shiploop_default_topic(void);
 
 /** @brief The game's top-level mode dispatch loop.
  *  @note [asm] DOS VA 0x1319a, 1824 bytes. */
 void main_loop(void)
 {
-  undefined4 savedEngineering;
+  int savedEngineering;
   unsigned next;
   unsigned screen;
   int arg;
@@ -224,12 +224,12 @@ void main_loop(void)
         g_vmstate->nextEntrance = g_vmstate->beamEntrance;
         load_screen(g_vmstate->beamScreen, 0);
         away_ui_build();
-        undefined4 *member;
-        for (member = (undefined4 *)g_vmstate->awayTeam; member != 0; member = (undefined4 *)member[2]) {
-          undefined4 recE = *member;
-          undefined4 recD = member[1];
-          undefined4 recC = 0;
-          undefined4 recA[2];
+        int *member;
+        for (member = (int *)g_vmstate->awayTeam; member != 0; member = (int *)member[2]) {
+          int recE = *member;
+          int recD = member[1];
+          int recC = 0;
+          int recA[2];
           recA[0] = *member;
           recA[1] = 0;
           screen_place_away_team(recA, 0, 1, recD);
@@ -271,28 +271,28 @@ void main_loop(void)
 /** @name Mode-parameter stubs
  *  Retail builds compile these away to constants; the call sites remain.  @{ */
 /** @brief Returns default astrogation body argument (-1). @note [asm] DOS VA 0x13ab4, 29 bytes. */
-undefined4 shiploop_default_body(void) { return 0xffffffff; }
+int shiploop_default_body(void) { return 0xffffffff; }
 /** @brief Returns default astrogation station argument (-1). @note [asm] DOS VA 0x13ad4, 29 bytes. */
-undefined4 shiploop_default_station(void) { return 0xffffffff; }
+int shiploop_default_station(void) { return 0xffffffff; }
 /** @brief Returns default astrogation moon argument (-1). @note [asm] DOS VA 0x13af4, 29 bytes. */
-undefined4 shiploop_default_moon(void) { return 0xffffffff; }
+int shiploop_default_moon(void) { return 0xffffffff; }
 /** @brief Returns default astrogation planet argument (-1). @note [asm] DOS VA 0x13b14, 29 bytes. */
-undefined4 shiploop_default_planet(void) { return 0xffffffff; }
+int shiploop_default_planet(void) { return 0xffffffff; }
 /** @brief Returns default astrogation system argument (-1). @note [asm] DOS VA 0x13b34, 29 bytes. */
-undefined4 shiploop_default_system(void) { return 0xffffffff; }
+int shiploop_default_system(void) { return 0xffffffff; }
 /** @brief Returns default astrogation sector argument (-1). @note [asm] DOS VA 0x13b54, 29 bytes. */
-undefined4 shiploop_default_sector(void) { return 0xffffffff; }
+int shiploop_default_sector(void) { return 0xffffffff; }
 /** @brief UI sound parameter passed to the engineering mode's 0x74bb4 call. @note [asm] DOS VA 0x13b74, 30 bytes. */
-undefined4 shiploop_get_sound_volume(void) { return g_sound_volume; }
+int shiploop_get_sound_volume(void) { return g_sound_volume; }
 /** @brief Returns default computer sub-topic (0). @note [asm] DOS VA 0x13b94, 29 bytes. */
-undefined4 shiploop_default_subtopic(void) { return 0; }
+int shiploop_default_subtopic(void) { return 0; }
 /** @brief Returns default computer topic (0). @note [asm] DOS VA 0x13bb4, 29 bytes. */
-undefined4 shiploop_default_topic(void) { return 0; }
+int shiploop_default_topic(void) { return 0; }
 /** @} */
 
 /** @brief The program's `main`: banner, start-up, intro, game, shut-down.
  *  @note [asm] DOS VA 0x13bd4, 90 bytes. */
-void boot_main(undefined4 argc, undefined4 argv)
+void boot_main(int argc, int argv)
 {
   char banner[] = "\nStar Trek: The Next Generation, \"A Final Unity\", IBM Version 1.01a";
   char *copyright = "  Copyright (c) 1995, Spectrum HoloByte, Inc.\n";
@@ -317,7 +317,7 @@ void boot_sequence(void)
 
 /** @brief Per-frame refresh while legaleze.spr is on screen.
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
-void boot_legal_pump(undefined4 unused)
+void boot_legal_pump(int unused)
 {
   newwins_run_window_events(&g_main_window, 0);
   screen_update_frame();

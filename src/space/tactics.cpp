@@ -22,7 +22,7 @@
 #include "math3d.h"
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
-extern undefined4 g_tactics_scripts;  /**< DOS 0x210d98 */
+extern int g_tactics_scripts;  /**< DOS 0x210d98 */
 
 /** Non-zero when the tactics system is active (set by tactics_do_enable). [dec] (DOS 0x210d90) */
 
@@ -162,7 +162,7 @@ SCRIPT *tactics_load(char *name)
     for (i = 0; i < 10; i++)
       *(int *)(i * 4 + script + 0x2c) = 0;
   }
-  g_tactics_scripts = (undefined4)lists_push_front(g_tactics_scripts, script);
+  g_tactics_scripts = (int)lists_push_front(g_tactics_scripts, script);
   *(int *)(script + 0x58) = 1;
   *(int *)(script + 0x1c) = 0;
   *(int *)(script + 0x6c) = 0;
@@ -561,8 +561,8 @@ void tactics_push_return(SCRIPT *script)
 void tactics_reset(SCRIPT *tactics)
 
 {
-  undefined4 *node;
-  undefined4 first_page;
+  int *node;
+  int first_page;
   int i;
   
   if ((tactics != 0) && (tactics->returns != 0)) {
@@ -573,8 +573,8 @@ void tactics_reset(SCRIPT *tactics)
       }
     }
     tactics->queue = 0;
-    for (node = (unsigned long *)tactics->returns; node[2] != 0;
-        node = (undefined4 *)node[2]) {
+    for (node = (int *)tactics->returns; node[2] != 0;
+        node = (int *)node[2]) {
     }
     first_page = *node;
     lists_free(tactics->returns,0);
@@ -780,7 +780,7 @@ void tactics_do_bearing(void)
 
 /** @brief Tactics action OPPOSE: only prints the trace line. [inf]
  *  @note DOS VA 0x7e837, 40 bytes. */
-void tactics_do_oppose(undefined4 args)
+void tactics_do_oppose(int args)
 
 {
   if (g_tactic_trace != 0) {
@@ -1371,7 +1371,7 @@ void tactics_do_switch(SCRIPT *script)
 
 /** @brief Tactics action: sets whether tactics run.
  *  @note DOS VA 0x7f88c, 27 bytes. */
-void tactics_do_enable(undefined4 *args)
+void tactics_do_enable(int *args)
 
 {
   g_tactic_trace = *args;
@@ -1413,13 +1413,13 @@ void tactics_do_menu(int args)
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> Menu\n");
     mono_print("TACTIC> label   = %s\n",args + 0x10);
-    mono_print("TACTIC> id      = %d\n",*(undefined4 *)(args + 4));
+    mono_print("TACTIC> id      = %d\n",*(int *)(args + 4));
   }
   if (*(int *)(args + 0xc) != 0) {
     menu_add_heading(args);
   }
   else {
-    menu_remove_heading(*(undefined4 *)(args + 4));
+    menu_remove_heading(*(int *)(args + 4));
   }
   return;
 }

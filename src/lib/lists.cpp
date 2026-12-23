@@ -12,8 +12,8 @@ void mac_fatal_error(int code, char *message);
 static const char list_file[] = "lists.cpp";
 enum { list_reclaim_line = 0x175 };
 #else
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 static const char list_file[] = "..\\lib\\lists.cpp";
 enum { list_reclaim_line = 0x174 };
 #endif

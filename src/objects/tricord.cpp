@@ -24,121 +24,121 @@
 #include "win_handler.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
-extern undefined4 g_tricord_picture;  /**< DOS 0x21008c */
+extern int g_tricord_picture;  /**< DOS 0x21008c */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
-extern undefined1 g_phaser_beam;  /**< DOS 0x2101c0 */
+extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
-extern undefined4 g_computer_screen;  /**< DOS 0x2107d8 */
+extern int g_computer_screen;  /**< DOS 0x2107d8 */
 
 /** Non-zero while the tricorder log screen is open. [inf] (DOS 0x21007c) */
-extern undefined4 g_tricord_active;  /**< DOS 0x21007c */
+extern int g_tricord_active;  /**< DOS 0x21007c */
 
 /** Resource block of the tricorder screen (resmgr_entry_ptr index 1). [inf] (DOS 0x21004c) */
-extern undefined4 g_tricord_resource;  /**< DOS 0x21004c */
+extern int g_tricord_resource;  /**< DOS 0x21004c */
 
 /** Number of log rows visible in the window. [inf] (DOS 0x2101bc) */
-extern undefined4 g_tricord_visible_rows;  /**< DOS 0x2101bc */
+extern int g_tricord_visible_rows;  /**< DOS 0x2101bc */
 
 /** Log text window record. [inf] (DOS 0x210078) */
-extern undefined4 g_tricord_log_window;  /**< DOS 0x210078 */
+extern int g_tricord_log_window;  /**< DOS 0x210078 */
 
 /** Log scroll offset. [inf] (DOS 0x2101b8) */
-extern undefined4 g_tricord_scroll;  /**< DOS 0x2101b8 */
+extern int g_tricord_scroll;  /**< DOS 0x2101b8 */
 
 /** Index of the last log entry (count - 1). [inf] (DOS 0x2101b4) */
-extern undefined4 g_tricord_last_index;  /**< DOS 0x2101b4 */
+extern int g_tricord_last_index;  /**< DOS 0x2101b4 */
 
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
-extern undefined4 g_replay_list;  /**< DOS 0x2114f0 */
+extern int g_replay_list;  /**< DOS 0x2114f0 */
 
 /** Number of entries in the current log page. [inf] (DOS 0x210094) */
-extern undefined4 g_tricord_entry_count;  /**< DOS 0x210094 */
+extern int g_tricord_entry_count;  /**< DOS 0x210094 */
 
 /** First entry index of the current page. [inf] (DOS 0x210080) */
-extern undefined4 g_tricord_page_top;  /**< DOS 0x210080 */
+extern int g_tricord_page_top;  /**< DOS 0x210080 */
 
 /** Item pointer at the top of the page. [inf] (DOS 0x210084) */
-extern undefined4 g_tricord_page_item;  /**< DOS 0x210084 */
+extern int g_tricord_page_item;  /**< DOS 0x210084 */
 
 /** Previous page-top index (change detection). [inf] (DOS 0x2101b0) */
-extern undefined4 g_tricord_page_prev;  /**< DOS 0x2101b0 */
+extern int g_tricord_page_prev;  /**< DOS 0x2101b0 */
 
 /** Title window of the tricorder screen. [inf] (DOS 0x210068) */
-extern undefined4 g_tricord_title_win;  /**< DOS 0x210068 */
+extern int g_tricord_title_win;  /**< DOS 0x210068 */
 
 /** 'Previous' button window. [inf] (DOS 0x21006c) */
-extern undefined4 g_tricord_btn_prev_win;  /**< DOS 0x21006c */
+extern int g_tricord_btn_prev_win;  /**< DOS 0x21006c */
 
 /** 'Next' button window. [inf] (DOS 0x210070) */
-extern undefined4 g_tricord_btn_next_win;  /**< DOS 0x210070 */
+extern int g_tricord_btn_next_win;  /**< DOS 0x210070 */
 
 /** 'Close' button window. [inf] (DOS 0x210074) */
-extern undefined4 g_tricord_btn_close_win;  /**< DOS 0x210074 */
+extern int g_tricord_btn_close_win;  /**< DOS 0x210074 */
 
 /** Button record A (flags +0x14 |= 0x1004). [inf] (DOS 0x210054) */
-extern undefined4 g_tricord_page_up_button;  /**< DOS 0x210054 */
+extern int g_tricord_page_up_button;  /**< DOS 0x210054 */
 
 /** Button record B. [inf] (DOS 0x210058) */
-extern undefined4 g_tricord_page_down_button;  /**< DOS 0x210058 */
+extern int g_tricord_page_down_button;  /**< DOS 0x210058 */
 
 /** Button record C. [inf] (DOS 0x21005c) */
-extern undefined4 g_tricord_log_prev_button;  /**< DOS 0x21005c */
+extern int g_tricord_log_prev_button;  /**< DOS 0x21005c */
 
 /** Button record D. [inf] (DOS 0x210060) */
-extern undefined4 g_tricord_log_next_button;  /**< DOS 0x210060 */
+extern int g_tricord_log_next_button;  /**< DOS 0x210060 */
 
 /** Display mode byte of the tricorder screen. [inf] (DOS 0x210064) */
-extern undefined4 g_tricord_close_button;  /**< DOS 0x210064 */
+extern int g_tricord_close_button;  /**< DOS 0x210064 */
 
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
-extern undefined4 g_tricord_has_selection;  /**< DOS 0x210090 */
+extern int g_tricord_has_selection;  /**< DOS 0x210090 */
 
 /** Entry pair table (stride 8), first field. [inf] (DOS 0x210098) */
-extern undefined4 g_tricord_entry_first;  /**< DOS 0x210098 */
+extern int g_tricord_entry_first;  /**< DOS 0x210098 */
 
 /** Entry pair table (stride 8), second field. [inf] (DOS 0x21009c) */
-extern undefined4 g_tricord_entry_second;  /**< DOS 0x21009c */
+extern int g_tricord_entry_second;  /**< DOS 0x21009c */
 
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
-extern undefined4 g_tricord_cursor;  /**< DOS 0x210050 */
+extern int g_tricord_cursor;  /**< DOS 0x210050 */
 
 /** Global object constructed by tricord_static_init (static init). [inf] (DOS 0x159918) */
-extern undefined1 g_tricord_static_obj;  /**< DOS 0x159918 */
+extern byte g_tricord_static_obj;  /**< DOS 0x159918 */
 
 /** Table of 6-byte cells (0x48 per row); first word doubles as an init stage. [inf] (DOS 0x159920) */
-extern undefined4 g_tricord_beam_constructed;  /**< DOS 0x159920 */
+extern int g_tricord_beam_constructed;  /**< DOS 0x159920 */
 
 
 /** Field +4 of a tricorder cell (>>16 = Y). [inf] (DOS 0x159924) */
-extern undefined1 g_phaser_muzzle_offsets;  /**< DOS 0x159924 */
+extern byte g_phaser_muzzle_offsets;  /**< DOS 0x159924 */
 
-undefined4 tricord_result_close(void);
-undefined4 tricord_draw_phaser_beam(void);
+int tricord_result_close(void);
+int tricord_draw_phaser_beam(void);
 
 int crt_sprintf(...);
 int crt_wcpp_2_mod_register(...);
 int resmgr_entry_ptr(int res, short idx);
 void *univrtns_cvt_string(char *str, char font, short width);
-undefined4 tricord_mode_switch(int window,char *event);
-undefined4 tricord_page_up(void);
-undefined4 tricord_page_down(void);
-undefined4 tricord_log_prev(void);
-undefined4 tricord_log_next(void);
-undefined4 tricord_draw_page(void);
+int tricord_mode_switch(int window,char *event);
+int tricord_page_up(void);
+int tricord_page_down(void);
+int tricord_log_prev(void);
+int tricord_log_next(void);
+int tricord_draw_page(void);
 void tricord_static_init(void);
 
 /** @brief The A/B switch: readings or the conversation replay log ("No available conversations.")
  *  @see docs/engine/vm-functions.md
  *  @note DOS VA 0x4021c, 529 bytes. */
-undefined4 tricord_mode_switch(int window,char *event)
+int tricord_mode_switch(int window,char *event)
 
 {
   if (*event == '\b') {
@@ -164,7 +164,7 @@ undefined4 tricord_mode_switch(int window,char *event)
         g_tricord_last_index = 0;
         g_tricord_topics = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
         g_tricord_topics->text = (int)util_strdup("No available conversations.");
-        *(undefined4 *)&g_tricord_topics->next = 0;
+        *(int *)&g_tricord_topics->next = 0;
       }
       else {
         g_tricord_topics = (Doab *)univrtns_cvt_string(text,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
@@ -184,7 +184,7 @@ undefined4 tricord_mode_switch(int window,char *event)
 
 /** @brief Tricorder button: shows the previous page of the list.
  *  @note DOS VA 0x4042d, 215 bytes. */
-undefined4 tricord_page_up(void)
+int tricord_page_up(void)
 
 {
   int rows;
@@ -208,7 +208,7 @@ undefined4 tricord_page_up(void)
       }
       item++;
     }
-    g_tricord_page_item = (undefined4)item;
+    g_tricord_page_item = (int)item;
     *(byte *)(g_tricord_log_window + 0x14) |= 4;
   }
   else {
@@ -219,7 +219,7 @@ undefined4 tricord_page_up(void)
 
 /** @brief Tricorder button: shows the next page of the list.
  *  @note DOS VA 0x40504, 200 bytes. */
-undefined4 tricord_page_down(void)
+int tricord_page_down(void)
 
 {
   int rows;
@@ -251,7 +251,7 @@ extern TricordLogEntry g_tricord_log[]; /**< DOS 0x21009c: the reading log */
 
 /** @brief Tricorder button: shows the previous log entry, a reading or a replayed conversation.
  *  @note DOS VA 0x405cc, 323 bytes. */
-undefined4 tricord_log_prev(void)
+int tricord_log_prev(void)
 
 {
   
@@ -279,7 +279,7 @@ undefined4 tricord_log_prev(void)
 
 /** @brief Tricorder button: shows the next log entry, a reading or a replayed conversation.
  *  @note DOS VA 0x4070f, 319 bytes. */
-undefined4 tricord_log_next(void)
+int tricord_log_next(void)
 
 {
   
@@ -309,14 +309,14 @@ struct TricordPicture { short width, height; };
 
 /** @brief Button callback: ends the tricorder's window loop with result 0.
  *  @note DOS VA 0x4084e, 29 bytes. */
-undefined4 tricord_result_close(void)
+int tricord_result_close(void)
 
 {
   return 0;
 }
 
 /** @brief Draws the visible page of the tricorder: picture, text lines, page numbers and the state of the arrow buttons. */
-undefined4 tricord_draw_page(void)
+int tricord_draw_page(void)
 {
   char **line;
   int y;
@@ -406,7 +406,7 @@ undefined4 tricord_draw_page(void)
 }
 
 /** @brief Creates the tricorder's buttons and windows. */
-void tricord_create_controls(undefined4 parent)
+void tricord_create_controls(int parent)
 {
   NewwinsWindow *title;
 
@@ -460,7 +460,7 @@ void tricord_show_reading(int world_id, int entry_id)
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (entry_id != -1) {
     entry_id += world_id * 10000;
-    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, entry_id));
+    g_tricord_has_selection = (int)(computer_record_reading(g_computer_screen, entry_id));
     list = (TricordEntryList *)computer_entry_list(g_computer_screen);
     g_tricord_entry_count = 0;
     for (idx = 0; idx < list->count; idx++) {
@@ -477,7 +477,7 @@ void tricord_show_reading(int world_id, int entry_id)
     }
   }
   else {
-    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, g_tricord_entries[g_tricord_scroll].record));
+    g_tricord_has_selection = (int)(computer_record_reading(g_computer_screen, g_tricord_entries[g_tricord_scroll].record));
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (g_tricord_topics != 0) {
@@ -581,7 +581,7 @@ void tricord_static_init(void)
 
 /** @brief Window callback: draws the phaser beam.
  *  @note DOS VA 0x41b22, 49 bytes. */
-undefined4 tricord_draw_phaser_beam(void)
+int tricord_draw_phaser_beam(void)
 
 {
   phasanim_draw_beam((PhaserBeam *)&g_phaser_beam, true);
@@ -590,19 +590,19 @@ undefined4 tricord_draw_phaser_beam(void)
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
  *  @note DOS VA 0x41b53, 496 bytes. */
-void tricord_phaser_origin(undefined4 sprite,int *object,undefined4 out_point,int *out_frame,int facing)
+void tricord_phaser_origin(int sprite,int *object,int out_point,int *out_frame,int facing)
 
 {
   int id;
   struct CellOffset { short x, y, frame; };   /* 12 to a person at DOS 0x159924 */
-  undefined1 point_storage [4];
-  undefined2 *point;
+  byte point_storage [4];
+  ushort *point;
   int origin_x;
   int origin_y;
   int dx;
   int dy;
   int scale;
-  undefined4 default_frame;
+  int default_frame;
   
   point = screen_point_init(point_storage);
   default_frame = 6;

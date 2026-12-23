@@ -172,7 +172,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] (DOS 0x189554) */
 extern int g_sound_driver_id;  /**< DOS 0x189554 */
 /** Bits per sample of the sound card's mode. [inf] (DOS 0x18eec8) */
-extern undefined4 g_sound_driver_bits;  /**< DOS 0x18eec8 */
+extern uint g_sound_driver_bits;  /**< DOS 0x18eec8 */
 /** Sound driver handle for movies. [asm] (DOS 0x20ef34) */
 extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 

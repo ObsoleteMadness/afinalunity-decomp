@@ -29,24 +29,24 @@ extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 class Menu;
 
-void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
-void *util_alloc_zeroed(size_t bytes, undefined4 file, undefined4 line);
+void *util_alloc_zeroed_b(size_t bytes, int file, int line);
+void *util_alloc_zeroed(size_t bytes, int file, int line);
 void util_free(Menu *data);
-int *sprite_init(int *storage, int data, undefined4 flags);
-int *sprite_destroy(int sprite, undefined4 flags);
+int *sprite_init(int *storage, int data, int flags);
+int *sprite_destroy(int sprite, int flags);
 void sprite_share_file(int sprite, int source);
 void sprite_hide(int sprite);
-void sprite_place(int sprite, int x, int y, undefined4 region);
+void sprite_place(int sprite, int x, int y, int region);
 void sprite_set_animation(int sprite, int animation);
 void sprite_set_scale(int sprite, int scale);
-void sprite_grab_picture(int sprite, ushort *bitmap, undefined4 *bounds);
+void sprite_grab_picture(int sprite, ushort *bitmap, int *bounds);
 void sprite_set_image(int sprite, ushort *bitmap);
 void sprite_free_path(int sprite);
 void sprite_update_all(void *table, int mode);
 void screen_update_frame(void);
-int newwins_run_window_events(undefined4 window, int mode);
-undefined4 awaycurs_depth_scale_at(undefined4 mode, undefined4 x, undefined4 y, undefined4 *region, int *scale);
-undefined4 *sound_load_sample(char *name, undefined4 mode, undefined4 flags);
+int newwins_run_window_events(int window, int mode);
+int awaycurs_depth_scale_at(int mode, int x, int y, int *region, int *scale);
+int *sound_load_sample(char *name, int mode, int flags);
 void sound_play(uint *sample, uint volume);
 bool sound_is_playing(int *sample);
 void sound_free_sample(Menu *sample);
@@ -61,7 +61,7 @@ struct BeamSprite {
     unsigned bitmap_bytes;
     ushort *work_bitmap;
     ushort *original_bitmap;
-    undefined4 bounds;
+    int bounds;
     int width, height;
     int animation;
 };
@@ -110,7 +110,7 @@ static void prepareDraw(Sprite *sprite)
 
 static void pumpEffect(code *callback)
 {
-    newwins_run_window_events(undefined4&g_main_window, 0);
+    newwins_run_window_events(int&g_main_window, 0);
     if (callback)
         callback();
     screen_update_frame();
@@ -159,7 +159,7 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 #define BEAM_FLAGS(sprite) (*(ushort *)((byte *)(sprite) + DrawFlags))
 #define BEAM_FLAGS_LOW(sprite) (*(byte *)((byte *)(sprite) + DrawFlags))
 #define DOS_BEAM_REFRESH() \
-    newwins_run_window_events((undefined4)&g_main_window, 0); \
+    newwins_run_window_events((int)&g_main_window, 0); \
     if (callback) callback(); \
     screen_update_frame()
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
@@ -173,7 +173,7 @@ inline void beamPrepareDraw(Sprite *sprite)
 /** Play the DOS transporter overlay, dissolve, and audio for the selected sprites. */
 void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
 {
-    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), (undefined4)"..\\bridge\\energize.cpp", 0x3b);
+    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), (int)"..\\bridge\\energize.cpp", 0x3b);
     srand(count);
     Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
@@ -184,7 +184,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     Sprite *overlay_template = template_sprite;
     BEAM_VALUE(template_sprite, Frame) = 0;
     // The two direction tables start one pointer apart and use the same stride.
-    undefined4 *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
+    int *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
 
     BeamSprite *last = beams;
     BeamSprite *beam;
@@ -200,7 +200,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             ++beam;
         } while (index < count);
     }
-    newwins_run_window_events((undefined4)&g_main_window, 5);
+    newwins_run_window_events((int)&g_main_window, 5);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
@@ -240,8 +240,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam->width = beamCoordinate(beam->target, Width);
         beam->height = beamCoordinate(beam->target, Height);
         beam->bitmap_bytes = beam->width * beam->height + 4;
-        beam->original_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (undefined4)"..\\bridge\\energize.cpp", 0x7b);
-        beam->work_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (undefined4)"..\\bridge\\energize.cpp", 0x7c);
+        beam->original_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (int)"..\\bridge\\energize.cpp", 0x7b);
+        beam->work_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (int)"..\\bridge\\energize.cpp", 0x7c);
         sprite_grab_picture((int)beam->target, beam->original_bitmap, &beam->bounds);
         if (!beamOut)
             sprite_hide((int)beam->target);
@@ -364,14 +364,14 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     spriteStatus(overlay_template) |= 4;
     sprite_hide(overlay_template);
     spriteInt(overlay_template, Frame) = 0;
-    undefined4 *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
+    int *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
 
     int i;
     for (i = 0; i < count; ++i) {
         beams[i].target = sprites[i];
         spriteInt(beams[i].target, DrawFlags) |= 0x10;
     }
-    newwins_run_window_events(undefined4&g_main_window, 5);
+    newwins_run_window_events(int&g_main_window, 5);
     if (!beamOut && count) {
         // Both binaries repeatedly update the final entry from the loop above.
         Sprite *last = beams[count - 1].target;

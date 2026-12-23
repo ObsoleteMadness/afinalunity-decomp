@@ -18,10 +18,10 @@ extern void *g_recent_voice_file_b;  /**< DOS 0x1683b8 */
 extern void *g_recent_voice_file_c;  /**< DOS 0x1683bc */
 
 /** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] (DOS 0x2115c0) */
-extern undefined4 g_action_object;  /**< DOS 0x2115c0 */
+extern int g_action_object;  /**< DOS 0x2115c0 */
 
 /** Set to 1 while a talk line is being shown, cleared afterwards. [inf] (DOS 0x1683c0) */
-extern undefined4 g_replay_recording;  /**< DOS 0x1683c0 */
+extern int g_replay_recording;  /**< DOS 0x1683c0 */
 
 #define TALK_FILE "..\\newobj\\talk.cpp"
 
@@ -56,7 +56,7 @@ struct StockFailEntry {
  * @brief Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null.
  * @note [asm] DOS VA 0xafc64
  */
-void talk_show_line(Object *self, int text, undefined4 voice)
+void talk_show_line(Object *self, int text, int voice)
 {
   if (IS_CLEAR(*(dword *)&self->flags, 0x20)) {
     return;
@@ -74,8 +74,8 @@ void talk_show_line(Object *self, int text, undefined4 voice)
  * @brief Dispatch a tagged dialogue/action string ('!', '@', '^', '~', '|', or plain speech).
  * @note [asm] DOS VA 0xafd5f
  */
-void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *str,
-                 undefined4 voice_group, undefined4 voice_subgroup, undefined4 voice_id)
+void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
+                 int voice_group, int voice_subgroup, int voice_id)
 {
   Object *speaker_obj;
   int idx;
@@ -112,7 +112,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
-        speaker_id = ((int)actor->id < 15) ? actor->id : (undefined *)15;
+        speaker_id = ((int)actor->id < 15) ? actor->id : (byte *)15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {
@@ -150,7 +150,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
       int conv_world;
       int conv_id;
       int resp_id;
-      undefined4 saved_speaker;
+      int saved_speaker;
 
       idx = 0;
       while (*(++p) != ',') {
@@ -191,9 +191,9 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
       }
       saved_speaker = g_action_object;
       if (g_action_object == 0) {
-        g_action_object = (undefined4)speaker_obj;
+        g_action_object = (int)speaker_obj;
       }
-      converse_run(conv_world, conv_id, resp_id, (undefined4)speaker_id, 1, (undefined1 *)&talked);
+      converse_run(conv_world, conv_id, resp_id, (int)speaker_id, 1, (byte *)&talked);
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
@@ -248,7 +248,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
  * @brief Format a voice (.vac) filename into the static buffer and rotate the 3-slot history ring.
  * @note [asm] DOS VA 0xb04fb
  */
-undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
+byte * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
 {
   if (line_id == -1 || subgroup == -1 || line_id == -1) {
     return 0;
@@ -269,7 +269,7 @@ undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, 
     g_recent_voice_file_b = g_recent_voice_file_a;
     g_recent_voice_file_a = dst;
     strcpy(dst, g_vac_filename);
-    return (undefined *)g_vac_filename;
+    return (byte *)g_vac_filename;
   }
 }
 
@@ -277,7 +277,7 @@ undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, 
  * @brief Load and render an away-team text overlay (t_XXYY00.bst) matching the requested entry ID.
  * @note [asm] DOS VA 0xb0644
  */
-void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
+void talk_show_text_overlay(int world, int screen, int text_id)
 {
   char filename[80];
   int id;
@@ -357,13 +357,13 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
   }
 }
 
-extern undefined1 g_stock_fail_table;
+extern byte g_stock_fail_table;
 
 /**
  * @brief Look up the best-matching stock failure dialogue line for an action, object ID, and flags.
  * @note [asm] DOS VA 0xb0874
  */
-undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
+byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
 {
   int idx;
   int found_exact;
@@ -416,7 +416,7 @@ undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
       }
       idx++;
     } while (table[idx].action != -1 && !found_exact);
-    return (undefined *)best.text;
+    return (byte *)best.text;
   }
 }
 

@@ -20,8 +20,8 @@
 #include <string.h>
 extern byte g_text_object_struct[];  /**< DOS 0x103b4c */
 
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 
 /** 1 when any of `bits` is set in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_SET(value, bits) (((value) & (bits)) ? 1 : 0)
@@ -71,8 +71,8 @@ struct ObjectAlert {
     byte _pad09[3];
 };
 
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 extern dword g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 

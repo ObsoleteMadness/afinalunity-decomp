@@ -26,40 +26,40 @@
 #include "protos_loose.h"
 
 /** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] (DOS 0x20fa50) */
-extern undefined4 g_mem_current;  /**< DOS 0x20fa50 */
+extern int g_mem_current;  /**< DOS 0x20fa50 */
 
 /** Minimum memory usage seen. [asm] (DOS 0x20fa54) */
-extern undefined4 g_mem_minimum;  /**< DOS 0x20fa54 */
+extern int g_mem_minimum;  /**< DOS 0x20fa54 */
 
 /** Maximum memory usage seen. [asm] (DOS 0x20fa58) */
-extern undefined4 g_mem_maximum;  /**< DOS 0x20fa58 */
+extern int g_mem_maximum;  /**< DOS 0x20fa58 */
 
 /** DPMI get-free-memory record, field 0: largest available block in bytes (record also passed in ES:EDI). [asm] (DOS 0x20fa1c) */
-extern undefined4 g_dpmi_largest_free_block;  /**< DOS 0x20fa1c */
+extern int g_dpmi_largest_free_block;  /**< DOS 0x20fa1c */
 
 /** DPMI record: maximum unlocked page allocation. [asm] (DOS 0x20fa20) */
-extern undefined4 g_dpmi_max_unlocked_pages;  /**< DOS 0x20fa20 */
+extern int g_dpmi_max_unlocked_pages;  /**< DOS 0x20fa20 */
 
 /** DPMI record: pages that can be allocated and locked. [asm] (DOS 0x20fa24) */
-extern undefined4 g_dpmi_max_locked_pages;  /**< DOS 0x20fa24 */
+extern int g_dpmi_max_locked_pages;  /**< DOS 0x20fa24 */
 
 /** DPMI record: total linear address space (pages). [asm] (DOS 0x20fa28) */
-extern undefined4 g_dpmi_linear_space_total;  /**< DOS 0x20fa28 */
+extern int g_dpmi_linear_space_total;  /**< DOS 0x20fa28 */
 
 /** DPMI record: number of free pages available. [asm] (DOS 0x20fa2c) */
-extern undefined4 g_dpmi_free_pages;  /**< DOS 0x20fa2c */
+extern int g_dpmi_free_pages;  /**< DOS 0x20fa2c */
 
 /** DPMI record: physical pages not in use. [asm] (DOS 0x20fa30) */
-extern undefined4 g_dpmi_physical_unused;  /**< DOS 0x20fa30 */
+extern int g_dpmi_physical_unused;  /**< DOS 0x20fa30 */
 
 /** DPMI record: total physical pages managed by the host. [asm] (DOS 0x20fa34) */
-extern undefined4 g_dpmi_physical_total;  /**< DOS 0x20fa34 */
+extern int g_dpmi_physical_total;  /**< DOS 0x20fa34 */
 
 /** DPMI record: free linear address space (pages). [asm] (DOS 0x20fa38) */
-extern undefined4 g_dpmi_free_linear_pages;  /**< DOS 0x20fa38 */
+extern int g_dpmi_free_linear_pages;  /**< DOS 0x20fa38 */
 
 /** DPMI record: size of the paging file partition (pages). [asm] (DOS 0x20fa3c) */
-extern undefined4 g_dpmi_swap_pages;  /**< DOS 0x20fa3c */
+extern int g_dpmi_swap_pages;  /**< DOS 0x20fa3c */
 
 extern "C" {
 void *crt_malloc(size_t bytes);
@@ -107,7 +107,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 
 /** @brief Free a tracked heap allocation after pumping sound state.
  *  @note [asm] DOS VA 0x27714, 24 bytes. */
-undefined1 mem_free(undefined4 ptr, undefined4 file, undefined4 line)
+byte mem_free(int ptr, int file, int line)
 {
   sounds_service();
   crt_plib_free((void *)ptr);
@@ -229,7 +229,7 @@ void dbgmenu_tools_memory_sanity_check(void)
 
 /** @brief Allocate zero-initialized memory for scalar C++ `new(__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279a8, 40 bytes. */
-void *util_alloc_zeroed(size_t bytes, undefined4 file, undefined4 line)
+void *util_alloc_zeroed(size_t bytes, int file, int line)
 {
   void *ptr = crt_malloc(bytes);
   if (ptr != 0) {
@@ -247,7 +247,7 @@ void util_free(Menu *ptr)
 
 /** @brief Allocate zero-initialized memory for array C++ `new[](__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279e0, 40 bytes. */
-void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line)
+void *util_alloc_zeroed_b(size_t bytes, int file, int line)
 {
   void *ptr = crt_malloc(bytes);
   if (ptr != 0) {

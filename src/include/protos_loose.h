@@ -145,7 +145,7 @@ int adminmnu_toggle_text(void *button);
 int adminmnu_cycle_difficulty(void *button);
 #endif
 #ifndef NOPROTO_adminmnu_resume
-undefined4 adminmnu_resume(void);
+int adminmnu_resume(void);
 #endif
 #ifndef NOPROTO_adminmnu_show_answer
 void adminmnu_show_answer(int image,int left,int top,int right,int bottom);
@@ -172,19 +172,19 @@ int adminmnu_key(void *window,int event,char *event_data);
 void adminmnu_set_layer(...);
 #endif
 #ifndef NOPROTO_sound_get_volume
-undefined4 sound_get_volume(...);
+int sound_get_volume(...);
 #endif
 #ifndef NOPROTO_adminmnu_handle_panel_click
 int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data);
 #endif
 #ifndef NOPROTO_adminmnu_quit_game
-undefined4 adminmnu_quit_game(void);
+int adminmnu_quit_game(void);
 #endif
 #ifndef NOPROTO_adminmnu_select_game_load
-undefined4 adminmnu_select_game_load(void);
+int adminmnu_select_game_load(void);
 #endif
 #ifndef NOPROTO_adminmnu_select_slot_save
-undefined4 adminmnu_select_slot_save(void);
+int adminmnu_select_slot_save(void);
 #endif
 #ifndef NOPROTO_adminmnu_select_sound_volume
 int adminmnu_select_sound_volume(void);
@@ -193,7 +193,7 @@ int adminmnu_select_sound_volume(void);
 void adminmnu_bind_doubling_option(void);
 #endif
 #ifndef NOPROTO_adminmnu_start_new_game
-undefined4 adminmnu_start_new_game(void);
+int adminmnu_start_new_game(void);
 #endif
 #ifndef NOPROTO_adminmnu_run
 int adminmnu_run(int in_game);
@@ -244,7 +244,7 @@ void ai_units_raise_power(...);
 void ai_units_hold_power(...);
 #endif
 #ifndef NOPROTO_ai_battle_report_number
-undefined4 ai_battle_report_number(CombatShip *ship);
+int ai_battle_report_number(CombatShip *ship);
 #endif
 #ifndef NOPROTO_ai_use_object
 void ai_use_object(...);
@@ -262,7 +262,7 @@ void ai_ship_reports(CombatShip *ship);
 void ai_clear_hail(void);
 #endif
 #ifndef NOPROTO_ai_handle_pending_screen
-undefined1 ai_handle_pending_screen(void);
+byte ai_handle_pending_screen(void);
 #endif
 #ifndef NOPROTO_ai_run_destroyed_script
 void ai_run_destroyed_script(...);
@@ -367,7 +367,7 @@ void anim_menu_scroll_down(void);
 void anim_menu_row_clicked(int clicked_widget);
 #endif
 #ifndef NOPROTO_anim_toggle_full_view
-void anim_toggle_full_view(undefined4 unused_arg);
+void anim_toggle_full_view(int unused_arg);
 #endif
 #ifndef NOPROTO_anim_alert_box_clicked
 void anim_alert_box_clicked(void);
@@ -382,28 +382,28 @@ T3DANIM * anim_load(...);
 void anim_hail_target(void);
 #endif
 #ifndef NOPROTO_anim_parse_frames
-undefined1 anim_parse_frames(T3DANIM *self);
+byte anim_parse_frames(T3DANIM *self);
 #endif
 #ifndef NOPROTO_anim_free
-undefined1 anim_free(...);
+byte anim_free(...);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
 void astgrid_draw_projected_outline(...);
 #endif
 #ifndef NOPROTO_astgrid_set_view
-void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,undefined4 *world_origin,Menu *screen_center, undefined4 view_distance);
+void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,Menu *screen_center, int view_distance);
 #endif
 #ifndef NOPROTO_astgrid_project
-void astgrid_project(undefined4 world_x, undefined4 world_y, undefined4 world_z, Menu *screen_point);
+void astgrid_project(int world_x, int world_y, int world_z, Menu *screen_point);
 #endif
 #ifndef NOPROTO_astgrid_project_with_depth
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, undefined4 *depth_bits);
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, int *depth_bits);
 #endif
 #ifndef NOPROTO_astgrid_project_rotated_points
 void astgrid_project_rotated_points(int point_count, Menu *rotated_points, Menu *screen_points);
 #endif
 #ifndef NOPROTO_astgrid_draw_centered_text
-void astgrid_draw_centered_text(short center_x,undefined4 y,Menu *label);
+void astgrid_draw_centered_text(short center_x,int y,Menu *label);
 #endif
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
 void astgrid_renderpoints_transformed_buffer(int count, Menu *world_pts, Menu *screen_pts);
@@ -418,34 +418,34 @@ void astro_set_impulse_only(char on);
 int astro_idle_tick(void);
 #endif
 #ifndef NOPROTO_astro_draw_screen_tabs
-undefined4 astro_draw_screen_tabs(undefined4 window,undefined4 item,undefined4 event);
+int astro_draw_screen_tabs(int window,int item,int event);
 #endif
 #ifndef NOPROTO_astro_draw_tab_image
-undefined4 astro_draw_tab_image(WindowHead *window,int item);
+int astro_draw_tab_image(WindowHead *window,int item);
 #endif
 #ifndef NOPROTO_astro_redraw_space_cells
-undefined4 astro_redraw_space_cells(void);
+int astro_redraw_space_cells(void);
 #endif
 #ifndef NOPROTO_astro_result_space
-undefined4 astro_result_space(void);
+int astro_result_space(void);
 #endif
 #ifndef NOPROTO_astro_result_sector
-undefined4 astro_result_sector(void);
+int astro_result_sector(void);
 #endif
 #ifndef NOPROTO_astro_result_system
-undefined4 astro_result_system(void);
+int astro_result_system(void);
 #endif
 #ifndef NOPROTO_astro_toggle_warp_impulse
-undefined4 astro_toggle_warp_impulse(undefined4 window,int item,undefined4 event);
+int astro_toggle_warp_impulse(int window,int item,int event);
 #endif
 #ifndef NOPROTO_astro_speed_window_draw
-undefined4 astro_speed_window_draw(void);
+int astro_speed_window_draw(void);
 #endif
 #ifndef NOPROTO_astro_can_engage
 char astro_can_engage(void);
 #endif
 #ifndef NOPROTO_astro_stop_pressed
-undefined4 astro_stop_pressed(void);
+int astro_stop_pressed(void);
 #endif
 #ifndef NOPROTO_astro_sector_name
 char *astro_sector_name(int n);
@@ -481,7 +481,7 @@ void astro_pick_remark(...);
 void astro_mark_body(int i);
 #endif
 #ifndef NOPROTO_astro_coord_pair_destroy_in_place
-undefined4 astro_coord_pair_destroy_in_place(undefined4 pair_ptr);
+int astro_coord_pair_destroy_in_place(int pair_ptr);
 #endif
 #ifndef NOPROTO_astro_coord_pair_init_defaults
 int astro_coord_pair_init_defaults(...);
@@ -490,10 +490,10 @@ int astro_coord_pair_init_defaults(...);
 void astro_set_record_text(...);
 #endif
 #ifndef NOPROTO_astro_get_record_text
-undefined4 astro_get_record_text(...);
+int astro_get_record_text(...);
 #endif
 #ifndef NOPROTO_astro_default_view_scale
-undefined4 astro_default_view_scale(void);
+int astro_default_view_scale(void);
 #endif
 #ifndef NOPROTO_astro_get_embedded_record
 int astro_get_embedded_record(...);
@@ -508,19 +508,19 @@ void astro_set_globe_system(...);
 void astro_set_globe_kind(...);
 #endif
 #ifndef NOPROTO_astro_course_default_flag
-undefined1 astro_course_default_flag(void);
+byte astro_course_default_flag(void);
 #endif
 #ifndef NOPROTO_astro_box_destructor
-undefined4 astro_box_destructor(undefined4 self,undefined4 delete_flag);
+int astro_box_destructor(int self,int delete_flag);
 #endif
 #ifndef NOPROTO_astro_coord_pair_destructor
-undefined4 astro_coord_pair_destructor(undefined4 self,undefined4 delete_flag);
+int astro_coord_pair_destructor(int self,int delete_flag);
 #endif
 #ifndef NOPROTO_astro_at_location
 char astro_at_location(int x,int y,int z);
 #endif
 #ifndef NOPROTO_astro_engage_pressed
-undefined4 astro_engage_pressed(int button,undefined4 item,undefined4 event);
+int astro_engage_pressed(int button,int item,int event);
 #endif
 #ifndef NOPROTO_astro_load_state
 void astro_load_state(void);
@@ -537,7 +537,7 @@ void astromap_coord3b_init(void *self,unsigned short x,unsigned short y,unsigned
 #ifndef NOPROTO_astromap_pos_clear
 void astromap_pos_clear(...);
 #endif
-undefined4 *
+int *
 astromap_desc_init(...);
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
@@ -582,7 +582,7 @@ char * awaycurs_find_char_in_line(...);
 uint awaycurs_skip_line(...);
 #endif
 #ifndef NOPROTO_awaycurs_find_section
-undefined4 awaycurs_find_section(undefined4 text,int section,undefined4 end);
+int awaycurs_find_section(int text,int section,int end);
 #endif
 #ifndef NOPROTO_awaycurs_find_hint
 char * awaycurs_find_hint(...);
@@ -615,7 +615,7 @@ void awaycurs_install_cursor(...);
 void awaycurs_idle_cursor_timer(unsigned char mode);
 #endif
 #ifndef NOPROTO_sprite_get_pixels
-undefined4 sprite_get_pixels(int sprite);
+int sprite_get_pixels(int sprite);
 #endif
 #ifndef NOPROTO_sprite_get_hot_spot
 int sprite_get_hot_spot(int sprite);
@@ -630,24 +630,24 @@ void awaycurs_segment_intersect(...);
 int awaycurs_distance(int x1,int y1,int x2,int y2);
 #endif
 #ifndef NOPROTO_awaycurs_snap_to_region_cell
-undefined4 awaycurs_snap_to_region_cell(...);
+int awaycurs_snap_to_region_cell(...);
 #endif
 #ifndef NOPROTO_awaycurs_nearest_region_edge
-short *awaycurs_nearest_region_edge(undefined4 *x_ptr,undefined4 *y_ptr);
+short *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
 #endif
 #ifndef NOPROTO_awaycurs_avoid_walkers
 int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
 #endif
 #ifndef NOPROTO_awaycurs_path_append
-int awaycurs_path_append(int path,int *length,int x,int y,undefined4 region, undefined4 person);
+int awaycurs_path_append(int path,int *length,int x,int y,int region, int person);
 #endif
-undefined4
+int
 awaycurs_search_regions(...);
 #ifndef NOPROTO_awaycurs_point_in_region
-undefined1 awaycurs_point_in_region(...);
+byte awaycurs_point_in_region(...);
 #endif
 #ifndef NOPROTO_awaycurs_plan_path
-void awaycurs_plan_path(undefined4 from_x,undefined4 from_y,undefined4 to_x,undefined4 to_y, int *length,void *path,Object *walker);
+void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y, int *length,void *path,Object *walker);
 #endif
 #ifndef NOPROTO_awaycurs_point_in_polygon
 int awaycurs_point_in_polygon(...);
@@ -659,7 +659,7 @@ short * awaycurs_find_region_at(int x, int y, signed char mode);
 int awaycurs_region_depth(int coordinates, int count, int x, int y);
 #endif
 #ifndef NOPROTO_awaycurs_depth_scale_at
-undefined4
+int
 awaycurs_depth_scale_at(...);
 #endif
 #ifndef NOPROTO_awaycurs_set_hint_timer
@@ -669,7 +669,7 @@ void awaycurs_set_hint_timer(int section,int seconds);
 void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,int *out_y);
 #endif
 #ifndef NOPROTO_awaycurs_get_hint_section
-undefined4 awaycurs_get_hint_section(void);
+int awaycurs_get_hint_section(void);
 #endif
 #ifndef NOPROTO_awayteam_draw_image_item
 void awayteam_draw_image_item(PanelImage *item);
@@ -777,10 +777,10 @@ void screen_draw_packed(...);
 void palette_write_queue(...);
 #endif
 #ifndef NOPROTO_palette_write_registers
-undefined1 palette_write_registers(...);
+byte palette_write_registers(...);
 #endif
 #ifndef NOPROTO_vga_wait_retrace
-undefined2 vga_wait_retrace(...);
+ushort vga_wait_retrace(...);
 #endif
 #ifndef NOPROTO_palette_write
 void palette_write(...);
@@ -807,43 +807,43 @@ void text_draw_chars(...);
 void screen_xor_frame(...);
 #endif
 #ifndef NOPROTO_vesa_invert_hline
-void vesa_invert_hline(undefined1 first_byte);
+void vesa_invert_hline(byte first_byte);
 #endif
 #ifndef NOPROTO_vesa_invert_vline
 void vesa_invert_vline(...);
 #endif
 #ifndef NOPROTO_display_init
-undefined4 display_init(...);
+int display_init(...);
 #endif
 #ifndef NOPROTO_display_shutdown
-undefined4 display_shutdown(...);
+int display_shutdown(...);
 #endif
 #ifndef NOPROTO_display_set_movie_mode
 int display_set_movie_mode(...);
 #endif
 #ifndef NOPROTO_display_mode_320x200x256
-undefined4 display_mode_320x200x256(...);
+int display_mode_320x200x256(...);
 #endif
 #ifndef NOPROTO_display_mode_640x480x256
-undefined2 display_mode_640x480x256(...);
+ushort display_mode_640x480x256(...);
 #endif
 #ifndef NOPROTO_display_mode_320x200x32k
-undefined2 display_mode_320x200x32k(...);
+ushort display_mode_320x200x32k(...);
 #endif
 #ifndef NOPROTO_display_mode_640x480x32k
-undefined2 display_mode_640x480x32k(...);
+ushort display_mode_640x480x32k(...);
 #endif
 #ifndef NOPROTO_display_mode_320x200x64k
-undefined2 display_mode_320x200x64k(...);
+ushort display_mode_320x200x64k(...);
 #endif
 #ifndef NOPROTO_display_mode_640x480x64k
-undefined2 display_mode_640x480x64k(...);
+ushort display_mode_640x480x64k(...);
 #endif
 #ifndef NOPROTO_display_mode_320x200x16m
-undefined2 display_mode_320x200x16m(...);
+ushort display_mode_320x200x16m(...);
 #endif
 #ifndef NOPROTO_display_mode_640x480x16m
-undefined2 display_mode_640x480x16m(...);
+ushort display_mode_640x480x16m(...);
 #endif
 #ifndef NOPROTO_display_restore_mode
 void display_restore_mode(...);
@@ -861,10 +861,10 @@ void cursor_draw(...);
 void cursor_erase(...);
 #endif
 #ifndef NOPROTO_vesa_draw_cursor_row
-void vesa_draw_cursor_row(byte *row,undefined1 color);
+void vesa_draw_cursor_row(byte *row,byte color);
 #endif
 #ifndef NOPROTO_vesa_copy_row
-void vesa_copy_row(undefined1 first_byte);
+void vesa_copy_row(byte first_byte);
 #endif
 #ifndef NOPROTO_vesa_set_write_bank
 int vesa_set_write_bank(...);
@@ -873,10 +873,10 @@ int vesa_set_write_bank(...);
 void vesa_set_bank(...);
 #endif
 #ifndef NOPROTO_cursor_redraw_moved
-undefined4 cursor_redraw_moved(...);
+int cursor_redraw_moved(...);
 #endif
 #ifndef NOPROTO_cursor_erase_moved
-undefined4 cursor_erase_moved(...);
+int cursor_erase_moved(...);
 #endif
 #ifndef NOPROTO_vesa_detect_mode
 uint vesa_detect_mode(...);
@@ -885,10 +885,10 @@ uint vesa_detect_mode(...);
 void vesa_free_dos_memory(...);
 #endif
 #ifndef NOPROTO_vesa_set_mode
-undefined4 vesa_set_mode(...);
+int vesa_set_mode(...);
 #endif
 #ifndef NOPROTO_vesa_copy_row_dwords
-void vesa_copy_row_dwords(undefined1 first_byte);
+void vesa_copy_row_dwords(byte first_byte);
 #endif
 #ifndef NOPROTO_line_draw_core
 void line_draw_core(...);
@@ -942,13 +942,13 @@ void timer_set_rate(...);
 double timer_interrupt(...);
 #endif
 #ifndef NOPROTO_lock_code_region
-undefined4 lock_code_region(...);
+int lock_code_region(...);
 #endif
 #ifndef NOPROTO_unlock_code_region
-undefined4 unlock_code_region(...);
+int unlock_code_region(...);
 #endif
 #ifndef NOPROTO_lock_data_region
-undefined4 lock_data_region(...);
+int lock_data_region(...);
 #endif
 #ifndef NOPROTO_dpmi_disable_interrupts
 void dpmi_disable_interrupts(...);
@@ -972,7 +972,7 @@ void critical_error_install(...);
 void critical_error_remove(...);
 #endif
 #ifndef NOPROTO_critical_error_handler
-undefined1 critical_error_handler(...);
+byte critical_error_handler(...);
 #endif
 #ifndef NOPROTO_movie_double_page_address
 void movie_double_page_address(...);
@@ -993,7 +993,7 @@ double movie_double_16bit_split(...);
 double movie_double_16bit(...);
 #endif
 #ifndef NOPROTO_movie_double_init
-undefined4 movie_double_init(...);
+int movie_double_init(...);
 #endif
 #ifndef NOPROTO_movie_double_close
 int movie_double_close(...);
@@ -1032,10 +1032,10 @@ double keyboard_restore_leds(...);
 void keyboard_wait_ready(...);
 #endif
 #ifndef NOPROTO_keyboard_send_byte
-undefined1 keyboard_send_byte(...);
+byte keyboard_send_byte(...);
 #endif
 #ifndef NOPROTO_keyboard_interrupt
-undefined4 keyboard_interrupt(...);
+int keyboard_interrupt(...);
 #endif
 #ifndef NOPROTO_ctrl_break_interrupt
 void ctrl_break_interrupt(...);
@@ -1176,7 +1176,7 @@ void awayteam_sprite_stop_walk(Sprite *sprite);
 void awayteam_sprite_pause_walk(Sprite *sprite);
 #endif
 #ifndef NOPROTO_awayteam_walk_speed
-undefined4 awayteam_walk_speed(...);
+int awayteam_walk_speed(...);
 #endif
 #ifndef NOPROTO_awayteam_describe_use
 void awayteam_describe_use(Object *tool, Object *target);
@@ -1185,7 +1185,7 @@ void awayteam_describe_use(Object *tool, Object *target);
 void awayteam_current_person_set(int next);
 #endif
 #ifndef NOPROTO_unlock_data_region
-undefined4 unlock_data_region(...);
+int unlock_data_region(...);
 #endif
 #ifndef NOPROTO_screen_restore_text_state
 void screen_restore_text_state(...);
@@ -1194,7 +1194,7 @@ void screen_restore_text_state(...);
 void screen_save_text_state(...);
 #endif
 #ifndef NOPROTO_awayteam_say_fail_line
-void awayteam_say_fail_line(undefined4 result, undefined4 action);
+void awayteam_say_fail_line(int result, int action);
 #endif
 #ifndef NOPROTO_screen_select_font
 void screen_select_font(...);
@@ -1233,7 +1233,7 @@ uint bios_kbd_access(...);
 void boot_legal_pump(...);
 #endif
 #ifndef NOPROTO_boot_main
-void boot_main(undefined4 argc, undefined4 argv);
+void boot_main(int argc, int argv);
 #endif
 #ifndef NOPROTO_boot_sequence
 void boot_sequence(void);
@@ -1245,60 +1245,60 @@ void bridge_load_sounds(void);
 void bridge_free_sounds(void);
 #endif
 #ifndef NOPROTO_bridge_update_hover_label
-undefined4 bridge_update_hover_label(undefined4 unusedWindow,int event);
+int bridge_update_hover_label(int unusedWindow,int event);
 #endif
 #ifndef NOPROTO_bridge_enable_hotspots
 void bridge_enable_hotspots(int disabled);
 #endif
 #ifndef NOPROTO_bridge_toggle_viewscreen
-undefined4 bridge_toggle_viewscreen(...);
+int bridge_toggle_viewscreen(...);
 #endif
 #ifndef NOPROTO_bridge_refresh_viewscreen_ship
 void bridge_refresh_viewscreen_ship(void);
 #endif
-undefined4
+int
 bridge_choose_occupant(...);
 #ifndef NOPROTO_bridge_admin_pressed
 uint bridge_admin_pressed(void);
 #endif
 #ifndef NOPROTO_bridge_course_scroll_up
-undefined4 bridge_course_scroll_up(void);
+int bridge_course_scroll_up(void);
 #endif
 #ifndef NOPROTO_bridge_course_scroll_down
-undefined4 bridge_course_scroll_down(void);
+int bridge_course_scroll_down(void);
 #endif
 #ifndef NOPROTO_bridge_course_select
-undefined4 bridge_course_select(undefined4 unusedWindow,int event);
+int bridge_course_select(int unusedWindow,int event);
 #endif
 #ifndef NOPROTO_bridge_draw_course_row
-undefined4 bridge_draw_course_row(int rowWindow,int event);
+int bridge_draw_course_row(int rowWindow,int event);
 #endif
 #ifndef NOPROTO_bridge_draw_navigation
-undefined4 bridge_draw_navigation(int statusWindow);
+int bridge_draw_navigation(int statusWindow);
 #endif
 #ifndef NOPROTO_bridge_key_pressed
-uint bridge_key_pressed(undefined4 unusedWindow,char *event,int *eventKey);
+uint bridge_key_pressed(int unusedWindow,char *event,int *eventKey);
 #endif
 #ifndef NOPROTO_bridge_create_controls
-void bridge_create_controls(undefined4 bridgeWindow);
+void bridge_create_controls(int bridgeWindow);
 #endif
 #ifndef NOPROTO_bridge_dispatch_pending
-undefined4 bridge_dispatch_pending(void);
+int bridge_dispatch_pending(void);
 #endif
 #ifndef NOPROTO_bridge_tick
-uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode);
+uint bridge_tick(int unusedWindow,int unusedEvent,int *idleMode);
 #endif
 #ifndef NOPROTO_bridge_cleanup_sprites
 void bridge_cleanup_sprites(short cleanupMode);
 #endif
 #ifndef NOPROTO_bridge_on_arrival
-void bridge_on_arrival(undefined4 *result);
+void bridge_on_arrival(int *result);
 #endif
 #ifndef NOPROTO_bridge_wait_ticks
 void bridge_wait_ticks(int seconds);
 #endif
 #ifndef NOPROTO_bridge_sprite_get_data
-undefined4 bridge_sprite_get_data(int sprite);
+int bridge_sprite_get_data(int sprite);
 #endif
 #ifndef NOPROTO_bridge_sprite_set_object
 void bridge_sprite_set_object(...);
@@ -1316,16 +1316,16 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject);
 void bridge_previous_conversation(void);
 #endif
 #ifndef NOPROTO_bridge_room_empty
-int bridge_room_empty(undefined4 unusedWindow, int event);
+int bridge_room_empty(int unusedWindow, int event);
 #endif
 #ifndef NOPROTO_bridge_viewscreen_session
-undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id);
+int bridge_viewscreen_session(int is_scripted, int target_id);
 #endif
 #ifndef NOPROTO_camera_try_warp_out
 void camera_try_warp_out(...);
 #endif
 #ifndef NOPROTO_camera_within_distance
-undefined4 camera_within_distance(float *pos_a,float *pos_b,float max_dist);
+int camera_within_distance(float *pos_a,float *pos_b,float max_dist);
 #endif
 #ifndef NOPROTO_camera_free
 void camera_free(void);
@@ -1451,46 +1451,46 @@ int computer_folder_of_reading(int reading_id);
 int computer_reading_of_entry(int entry_id);
 #endif
 #ifndef NOPROTO_computer_has_reading
-undefined1 computer_has_reading(undefined4 computer,int reading);
+byte computer_has_reading(int computer,int reading);
 #endif
 #ifndef NOPROTO_computer_init_state
 Computer *computer_init_state(Computer *self);
 #endif
 #ifndef NOPROTO_computer_on_exit
-undefined4 computer_on_exit(void);
+int computer_on_exit(void);
 #endif
 #ifndef NOPROTO_computer_on_set_course
-undefined4 computer_on_set_course(void);
+int computer_on_set_course(void);
 #endif
 #ifndef NOPROTO_computer_on_astrogation
-undefined4 computer_on_astrogation(void);
+int computer_on_astrogation(void);
 #endif
 #ifndef NOPROTO_computer_on_list_up
-undefined4 computer_on_list_up(void);
+int computer_on_list_up(void);
 #endif
 #ifndef NOPROTO_computer_on_list_down
-undefined4 computer_on_list_down(void);
+int computer_on_list_down(void);
 #endif
 #ifndef NOPROTO_computer_on_text_up
-undefined4 computer_on_text_up(void);
+int computer_on_text_up(void);
 #endif
 #ifndef NOPROTO_computer_on_text_down
-undefined4 computer_on_text_down(void);
+int computer_on_text_down(void);
 #endif
 #ifndef NOPROTO_computer_select_database_entry
-undefined4 computer_select_database_entry(int button,int selection);
+int computer_select_database_entry(int button,int selection);
 #endif
 #ifndef NOPROTO_computer_create_buttons
-void computer_create_buttons(undefined4 window);
+void computer_create_buttons(int window);
 #endif
 #ifndef NOPROTO_computer_paint
-undefined4 computer_paint(void);
+int computer_paint(void);
 #endif
 #ifndef NOPROTO_computer_on_first_idle
-undefined4 computer_on_first_idle(void);
+int computer_on_first_idle(void);
 #endif
 #ifndef NOPROTO_computer_run
-short computer_run(Computer *self,undefined4 unused_a,undefined4 unused_b);
+short computer_run(Computer *self,int unused_a,int unused_b);
 #endif
 #ifndef NOPROTO_computer_free_bitmaps
 void computer_free_bitmaps(Computer *self);
@@ -1506,7 +1506,7 @@ struct ComputerHeadingStyle;
 void computer_draw_database_heading(int panel, int row, char *text, ComputerHeadingStyle *style);
 #endif
 #ifndef NOPROTO_computer_reset_list
-void computer_reset_list(Computer *self,undefined4 unused_a,undefined4 unused_b);
+void computer_reset_list(Computer *self,int unused_a,int unused_b);
 #endif
 #ifndef NOPROTO_computer_draw_list
 void computer_draw_list(Computer *self);
@@ -1527,22 +1527,22 @@ struct ComputerTextSource;
 void *computer_wrap_tricorder_text(int panel, const ComputerTextSource *source, int pixel_width);
 #endif
 #ifndef NOPROTO_computer_highlight_row
-void computer_highlight_row(int computer,undefined4 row,char highlighted);
+void computer_highlight_row(int computer,int row,char highlighted);
 #endif
 #ifndef NOPROTO_computer_list_children
 void computer_list_children(Computer *self);
 #endif
 #ifndef NOPROTO_computer_set_entry_hidden
-void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden);
+void computer_set_entry_hidden(int computer,int entry_id,char hidden);
 #endif
 #ifndef NOPROTO_computer_show_indexed_entry
-void computer_show_indexed_entry(undefined4 computer,int script_index);
+void computer_show_indexed_entry(int computer,int script_index);
 #endif
 #ifndef NOPROTO_computer_hide_indexed_entry
-void computer_hide_indexed_entry(undefined4 computer,int script_index);
+void computer_hide_indexed_entry(int computer,int script_index);
 #endif
 #ifndef NOPROTO_computer_record_indexed_reading
-void computer_record_indexed_reading(undefined4 computer,int script_index);
+void computer_record_indexed_reading(int computer,int script_index);
 #endif
 #ifndef NOPROTO_computer_link_database
 void computer_link_database(Computer *self);
@@ -1566,7 +1566,7 @@ void computer_load_bitmaps(Computer *self);
 void computer_free_sounds(Computer *self);
 #endif
 #ifndef NOPROTO_config_error_exit_code
-undefined4 config_error_exit_code(...);
+int config_error_exit_code(...);
 #endif
 #ifndef NOPROTO_converse_copy_response_text
 void converse_copy_response_text(char *text, char **buffer, int *used, int *capacity);
@@ -1577,7 +1577,7 @@ void converse_free_situation(Conversation *conv);
 #ifndef NOPROTO_converse_load_situation
 void converse_load_situation(Conversation *conv, int first);
 #endif
-undefined4
+int
 converse_open_situation(...);
 #ifndef NOPROTO_converse_replay_add_line
 void converse_replay_add_line(...);
@@ -1595,7 +1595,7 @@ void converse_replay_free_all(void);
 void converse_replay_last_voices(void);
 #endif
 #ifndef NOPROTO_converse_run
-int converse_run(int world,int conversation,int situation,undefined4 speaker,char record,undefined1 *ran);
+int converse_run(int world,int conversation,int situation,int speaker,char record,byte *ran);
 #endif
 #ifndef NOPROTO_converse_run_chorus
 int converse_run_chorus(...);
@@ -1604,7 +1604,7 @@ int converse_run_chorus(...);
 void cpputils_show_credits(char *text_res, char *audio_res);
 #endif
 #ifndef NOPROTO_cpputils_end_game
-uint cpputils_end_game(undefined4 speech_tag);
+uint cpputils_end_game(int speech_tag);
 #endif
 #ifndef NOPROTO_cpputils_run_ending
 uint cpputils_run_ending(uint ending_code);
@@ -1613,7 +1613,7 @@ uint cpputils_run_ending(uint ending_code);
 void cpputils_delay(char units);
 #endif
 #ifndef NOPROTO_cpputils_update_rect
-void cpputils_update_rect(undefined4 left,undefined4 top,undefined4 right,undefined4 bottom);
+void cpputils_update_rect(int left,int top,int right,int bottom);
 #endif
 #ifndef NOPROTO_cpputils_set_palette
 void cpputils_set_palette(...);
@@ -1685,7 +1685,7 @@ void damage_apply_beam_hit(...);
 void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps);
 #endif
 #ifndef NOPROTO_damage_apply_torpedo_hit
-void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unused_arg);
+void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg);
 #endif
 #ifndef NOPROTO_damage_unit_concussion
 EngineeringUnit *damage_unit_concussion(Menu *slot);
@@ -1856,7 +1856,7 @@ void diff_write_lists(FILE *file);
 int readbyte(void);
 #endif
 #ifndef NOPROTO_flush
-undefined4 flush(...);
+int flush(...);
 #endif
 #ifndef NOPROTO_encountr_schedule_route_triggers
 struct AstroPoint;
@@ -1870,7 +1870,7 @@ double encountr_dot_product(double *left,double *right);
 void encountr_subtract_vectors(double *left,double *right,double *difference);
 #endif
 #ifndef NOPROTO_encountr_copy_description
-undefined4 *encountr_copy_description(undefined4 *destination,undefined4 *source);
+int *encountr_copy_description(int *destination,int *source);
 #endif
 #ifndef NOPROTO_encountr_fractal_midpoint
 int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1);
@@ -1879,7 +1879,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1);
 void encountr_fractal_subdivide(int x0,int y0,int x1,int y1);
 #endif
 #ifndef NOPROTO_encountr_globe_params_init
-undefined1 *encountr_globe_params_init(undefined1 *globe);
+byte *encountr_globe_params_init(byte *globe);
 #endif
 #ifndef NOPROTO_energize_run_sprite_effect
 void energize_run_sprite_effect(int *sprites,int count,char beamOut,code *callback,signed char effect);
@@ -1894,7 +1894,7 @@ void exit_error_unknown_engage(...);
 void f1_help_screen(void);
 #endif
 #ifndef NOPROTO_flight_smooth_value
-undefined4 flight_smooth_value(float *history,float maxSpeed,float target);
+int flight_smooth_value(float *history,float maxSpeed,float target);
 #endif
 #ifndef NOPROTO_flight_update_engine_draw
 void flight_update_engine_draw(CombatShip *ship);
@@ -1909,7 +1909,7 @@ void flight_smooth_controls(float *history,float *ch0,float *ch1,float *ch2,floa
 void flight_apply_rotation(int ship);
 #endif
 #ifndef NOPROTO_flight_ships_too_close
-undefined1 flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
+byte flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
 #endif
 #ifndef NOPROTO_flight_combined_reactor_output
 void flight_combined_reactor_output(...);
@@ -1924,10 +1924,10 @@ void fractal_free_buffer(...);
 int fractal_image_pixels(...);
 #endif
 #ifndef NOPROTO_fractal_no_fade
-undefined1 fractal_no_fade(...);
+byte fractal_no_fade(...);
 #endif
 #ifndef NOPROTO_fvf_pump_frame
-undefined4 fvf_pump_frame(void);
+int fvf_pump_frame(void);
 #endif
 #ifndef NOPROTO_fonts_load
 void fonts_load(void);
@@ -1942,7 +1942,7 @@ void string_to_upper(Menu *self);
 void string_fit_width(Menu *self, int max_width);
 #endif
 #ifndef NOPROTO_resource_size_unused
-undefined4 resource_size_unused(...);
+int resource_size_unused(...);
 #endif
 #ifndef NOPROTO_fvf_open_file
 int fvf_open_file(FvfMovie *movie, char *name);
@@ -1960,7 +1960,7 @@ int fvf_set_video_mode(FvfVideoParams *params);
 void fvf_audio_retry(void);
 #endif
 #ifndef NOPROTO_fvf_audio_create_ring
-undefined4 fvf_audio_create_ring(void);
+int fvf_audio_create_ring(void);
 #endif
 #ifndef NOPROTO_fvf_audio_set_sample
 void fvf_audio_set_sample(...);
@@ -2044,7 +2044,7 @@ void fx_decloak_begin(CombatShip *ship);
 void fx_update_cloak(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_set_cloak_level
-void fx_set_cloak_level(CombatShip *ship, undefined4 cloak_level);
+void fx_set_cloak_level(CombatShip *ship, int cloak_level);
 #endif
 #ifndef NOPROTO_fx_cloak_expire
 void fx_cloak_expire(CombatShip *ship);
@@ -2098,7 +2098,7 @@ void geoload_free_ship_animation(CombatShip *ship);
 void geoload_place_ship(...);
 #endif
 #ifndef NOPROTO_geoload_set_ship_angles
-void geoload_set_ship_angles(CombatShip *ship,undefined4 angle_x,undefined4 angle_y,undefined4 angle_z);
+void geoload_set_ship_angles(CombatShip *ship,int angle_x,int angle_y,int angle_z);
 #endif
 #ifndef NOPROTO_geoload_update_ship
 void geoload_update_ship(CombatShip *ship);
@@ -2122,7 +2122,7 @@ void geoload_set_battle_scripts(...);
 void geoload_update_ship_map_cells(void);
 #endif
 #ifndef NOPROTO_geoload_classify_combat_model
-undefined4 geoload_classify_combat_model(...);
+int geoload_classify_combat_model(...);
 #endif
 #ifndef NOPROTO_geoload_type_has_several
 bool geoload_type_has_several(int);
@@ -2221,7 +2221,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit);
 void help_reset_bindings(void);
 #endif
 #ifndef NOPROTO_help_key_label
-undefined *help_key_label(int key);
+byte *help_key_label(int key);
 #endif
 #ifndef NOPROTO_help_draw_screen
 void help_draw_screen(void);
@@ -2254,13 +2254,13 @@ void help_play_sound(int sound);
 void help_load_options(void);
 #endif
 #ifndef NOPROTO_help_format_string
-void help_format_string(undefined4 out,undefined4 format,undefined4 text);
+void help_format_string(int out,int format,int text);
 #endif
 #ifndef NOPROTO_help_format_float
-void help_format_float(undefined4 out,undefined4 format,float value);
+void help_format_float(int out,int format,float value);
 #endif
 #ifndef NOPROTO_help_format_int
-void help_format_int(undefined4 out,undefined4 format,undefined4 value);
+void help_format_int(int out,int format,int value);
 #endif
 #ifndef NOPROTO_bios_key_wait
 int bios_key_wait(...);
@@ -2329,19 +2329,19 @@ short key_read_one(void);
 int key_read_scancode(void);
 #endif
 #ifndef NOPROTO_key_read_struct
-undefined * key_read_struct(...);
+byte * key_read_struct(...);
 #endif
 #ifndef NOPROTO_key_to_binding_slot
 int key_to_binding_slot(int key);
 #endif
 #ifndef NOPROTO_key_to_command_code
-undefined * key_to_command_code(...);
+byte * key_to_command_code(...);
 #endif
 #ifndef NOPROTO_keypad_held_list
-undefined1 * keypad_held_list(...);
+byte * keypad_held_list(...);
 #endif
 #ifndef NOPROTO_lib3d_stock_fail_line
-undefined *lib3d_stock_fail_line(int action, int obj_id, uint flags);
+byte *lib3d_stock_fail_line(int action, int obj_id, uint flags);
 #endif
 #ifndef NOPROTO_lists_free_pools
 void lists_free_pools(void);
@@ -2371,7 +2371,7 @@ int * lists_copy_node(...);
 int lists_sort(...);
 #endif
 #ifndef NOPROTO_lists_append
-undefined4 * lists_append(...);
+int * lists_append(...);
 #endif
 #ifndef NOPROTO_lists_find_node
 int * lists_find_node(...);
@@ -2500,7 +2500,7 @@ void mech_panels_show(void);
 void mech_draw_unit_info(...);
 #endif
 #ifndef NOPROTO_mech_check_game_over
-undefined4 mech_check_game_over(undefined4 code);
+int mech_check_game_over(int code);
 #endif
 #ifndef NOPROTO_mech_build_controls
 char mech_build_controls(void);
@@ -2551,7 +2551,7 @@ void menu_add_button(...);
 void menu_remove_button(...);
 #endif
 #ifndef NOPROTO_menu_add_heading
-void menu_add_heading(undefined4 data_ptr);
+void menu_add_heading(int data_ptr);
 #endif
 #ifndef NOPROTO_menu_remove_heading
 void menu_remove_heading(int target_id);
@@ -2581,7 +2581,7 @@ void mono_dropdown(MonoMenu *menu,int x);
 MENU * mono_menu_add(...);
 #endif
 #ifndef NOPROTO_mono_menu_modal_loop
-undefined1 mono_menu_modal_loop(void);
+byte mono_menu_modal_loop(void);
 #endif
 #ifndef NOPROTO_mono_menubar_click
 void mono_menubar_click(int column);
@@ -2614,16 +2614,16 @@ void mouse_callback(...);
 void mouse_hide(...);
 #endif
 #ifndef NOPROTO_mouse_init
-undefined4 mouse_init(...);
+int mouse_init(...);
 #endif
 #ifndef NOPROTO_mouse_poll
 void mouse_poll(...);
 #endif
 #ifndef NOPROTO_mouse_press_info
-ushort mouse_press_info(char buttons,ushort *out_x,ushort *out_y,undefined4 *out_time);
+ushort mouse_press_info(char buttons,ushort *out_x,ushort *out_y,int *out_time);
 #endif
 #ifndef NOPROTO_mouse_release_info
-ushort mouse_release_info(char buttons,ushort *out_x,ushort *out_y,undefined4 *out_time);
+ushort mouse_release_info(char buttons,ushort *out_x,ushort *out_y,int *out_time);
 #endif
 #ifndef NOPROTO_mouse_show
 void mouse_show(...);
@@ -2635,7 +2635,7 @@ void movie_table_free(void);
 void movie_filename_by_id(...);
 #endif
 #ifndef NOPROTO_movie_list_seen
-void movie_list_seen(int *out_count, undefined4 *out_items, int max_count);
+void movie_list_seen(int *out_count, int *out_items, int max_count);
 #endif
 #ifndef NOPROTO_movie_play_by_id
 void movie_play_by_id(int movie_id);
@@ -2644,7 +2644,7 @@ void movie_play_by_id(int movie_id);
 void movie_static_init(void);
 #endif
 #ifndef NOPROTO_movie_mark_seen
-void movie_mark_seen(undefined4 filename);
+void movie_mark_seen(int filename);
 #endif
 #ifndef NOPROTO_movie_table_load
 void movie_table_load(void);
@@ -2653,7 +2653,7 @@ void movie_table_load(void);
 void movie_play(...);
 #endif
 #ifndef NOPROTO_movie_play_cinematic_sequence
-undefined1 movie_play_cinematic_sequence(undefined4 filename);
+byte movie_play_cinematic_sequence(int filename);
 #endif
 #ifndef NOPROTO_newwins_free_images
 void newwins_free_images(void);
@@ -2692,28 +2692,28 @@ void newwins_discard_backgrounds(...);
 int newwins_run_window_events(...);
 #endif
 #ifndef NOPROTO_newwins_add_item
-undefined4 newwins_add_item(...);
+int newwins_add_item(...);
 #endif
 #ifndef NOPROTO_newwins_remove_item
 void newwins_remove_item(...);
 #endif
 #ifndef NOPROTO_newwins_button_draw
-undefined4 newwins_button_draw(int button,undefined4 item,int pressed);
+int newwins_button_draw(int button,int item,int pressed);
 #endif
 #ifndef NOPROTO_newwins_button_press
-int newwins_button_press(int button,int item,undefined4 event);
+int newwins_button_press(int button,int item,int event);
 #endif
 #ifndef NOPROTO_newwins_button_hover
-undefined4 newwins_button_hover(undefined4 button,int item,int event);
+int newwins_button_hover(int button,int item,int event);
 #endif
 #ifndef NOPROTO_newwins_button_init
-int *newwins_button_init(int *self,undefined4 parent,undefined4 left,undefined4 top, undefined4 right,undefined4 bottom,int normal_image,int pressed_image,int disabled_image, undefined4 on_click);
+int *newwins_button_init(int *self,int parent,int left,int top, int right,int bottom,int normal_image,int pressed_image,int disabled_image, int on_click);
 #endif
 #ifndef NOPROTO_newwins_button_swap_images
 void newwins_button_swap_images(...);
 #endif
 #ifndef NOPROTO_newwins_button_destroy
-int *newwins_button_destroy(int self,undefined4 delete_flags);
+int *newwins_button_destroy(int self,int delete_flags);
 #endif
 #ifndef NOPROTO_newwins_icon_file
 char * newwins_icon_file(...);
@@ -2722,10 +2722,10 @@ char * newwins_icon_file(...);
 int * newwins_frame_init(...);
 #endif
 #ifndef NOPROTO_newwins_frame_destroy
-int *newwins_frame_destroy(int self,undefined4 delete_flags);
+int *newwins_frame_destroy(int self,int delete_flags);
 #endif
 #ifndef NOPROTO_newwins_frame_drag
-undefined4 newwins_frame_drag(undefined4 window,int item,int event);
+int newwins_frame_drag(int window,int item,int event);
 #endif
 #ifndef NOPROTO_newwins_frame_drop
 int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
@@ -2734,7 +2734,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
 int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_newwins_return_arg
-undefined4 newwins_return_arg(undefined4 window,int item,int event);
+int newwins_return_arg(int window,int item,int event);
 #endif
 #ifndef NOPROTO_newwins_frame_build
 void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBorderTheme *theme);
@@ -2743,7 +2743,7 @@ void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBo
 int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
 #endif
 #ifndef NOPROTO_newwins_key_is_escape
-undefined4 newwins_key_is_escape(undefined4 window,char *item,int *event);
+int newwins_key_is_escape(int window,char *item,int *event);
 #endif
 #ifndef NOPROTO_newwins_build_popup_menu
 struct PopupMenu;
@@ -2769,7 +2769,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
 void newwins_talk_stop(...);
 #endif
 #ifndef NOPROTO_newwins_dialog_event
-undefined4 newwins_dialog_event(undefined4 window,char *item,int *event);
+int newwins_dialog_event(int window,char *item,int *event);
 #endif
 #ifndef NOPROTO_newwins_talk_tick
 int newwins_talk_tick(TalkWindow *window);
@@ -2787,13 +2787,13 @@ int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
 int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
 #endif
 #ifndef NOPROTO_newwins_scroll_set_area
-void newwins_scroll_set_area(undefined4 left,undefined4 top,undefined4 right,undefined4 bottom, undefined4 buttons_x,undefined4 buttons_y);
+void newwins_scroll_set_area(int left,int top,int right,int bottom, int buttons_x,int buttons_y);
 #endif
 #ifndef NOPROTO_newwins_scroll_up
-undefined4 newwins_scroll_up(undefined4 button);
+int newwins_scroll_up(int button);
 #endif
 #ifndef NOPROTO_newwins_scroll_down
-undefined4 newwins_scroll_down(undefined4 button);
+int newwins_scroll_down(int button);
 #endif
 #ifndef NOPROTO_newwins_scroll_clear
 int newwins_scroll_clear(NewwinsWindow *window);
@@ -2802,7 +2802,7 @@ int newwins_scroll_clear(NewwinsWindow *window);
 int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover);
 #endif
 #ifndef NOPROTO_newwins_scroll_key
-undefined4 newwins_scroll_key(undefined4 window,undefined4 item,int *event);
+int newwins_scroll_key(int window,int item,int *event);
 #endif
 #ifndef NOPROTO_newwins_create_scrolling_text
 int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count);
@@ -2826,31 +2826,31 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
 int *newwins_question_close(QuestionFrame *self, int);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_object
-undefined4 newwins_sprite_get_object(...);
+int newwins_sprite_get_object(...);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_flags
-undefined4 newwins_sprite_get_flags(...);
+int newwins_sprite_get_flags(...);
 #endif
 #ifndef NOPROTO_newwins_sprite_show
 void newwins_sprite_show(...);
 #endif
 #ifndef NOPROTO_newwins_frame_get_drag_x
-undefined4 newwins_frame_get_drag_x(int frame);
+int newwins_frame_get_drag_x(int frame);
 #endif
 #ifndef NOPROTO_newwins_get_layer
 int newwins_get_layer(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_get_child
-undefined4 newwins_get_child(...);
+int newwins_get_child(...);
 #endif
 #ifndef NOPROTO_newwins_get_next
-undefined4 newwins_get_next(...);
+int newwins_get_next(...);
 #endif
 #ifndef NOPROTO_newwins_get_parent
-undefined4 newwins_get_parent(...);
+int newwins_get_parent(...);
 #endif
 #ifndef NOPROTO_newwins_set_resource_path
-void newwins_set_resource_path(undefined4 path);
+void newwins_set_resource_path(int path);
 #endif
 #ifndef NOPROTO_newwins_register_directory
 void newwins_register_directory(...);
@@ -2886,7 +2886,7 @@ Object *object_find_loaded(int id);
 void object_fire_phaser(Object *shooter, Object *target);
 #endif
 #ifndef NOPROTO_object_first_crew
-undefined4 object_first_crew(...);
+int object_first_crew(...);
 #endif
 #ifndef NOPROTO_object_free_diffs
 void object_free_diffs(void);
@@ -2952,7 +2952,7 @@ void object_write_diff(FILE *file);
 NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to);
 #endif
 #ifndef NOPROTO_phasanim_beam_ctor
-undefined2 * phasanim_beam_ctor(...);
+ushort * phasanim_beam_ctor(...);
 #endif
 #ifndef NOPROTO_phasanim_start_beam
 void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to);
@@ -2962,10 +2962,10 @@ struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
 #ifndef NOPROTO_mrg_entry_count
-undefined2 mrg_entry_count(...);
+ushort mrg_entry_count(...);
 #endif
 #ifndef NOPROTO_screen_point_assign
-undefined2 * screen_point_assign(...);
+ushort * screen_point_assign(...);
 #endif
 #ifndef NOPROTO_screen_point_set_y
 void screen_point_set_y(...);
@@ -2980,10 +2980,10 @@ short screen_point_get_y(...);
 short screen_point_get_x(...);
 #endif
 #ifndef NOPROTO_screen_point_destructor
-undefined4 screen_point_destructor(...);
+int screen_point_destructor(...);
 #endif
 #ifndef NOPROTO_screen_point_init
-undefined2 * screen_point_init(...);
+ushort * screen_point_init(...);
 #endif
 #ifndef NOPROTO_sprite_get_y
 int sprite_get_y(int sprite);
@@ -3001,7 +3001,7 @@ void phasanim_load_impact_images(...);
 void reactor_warning(int side, int countdown, unsigned int stage);
 #endif
 #ifndef NOPROTO_sprite_get_region
-undefined4 sprite_get_region(...);
+int sprite_get_region(...);
 #endif
 #ifndef NOPROTO_regions_count_replay_pages
 void regions_count_replay_pages(void);
@@ -3016,7 +3016,7 @@ void resmgr_close_archive(void);
 bool resmgr_exists(...);
 #endif
 #ifndef NOPROTO_resmgr_load
-undefined4 resmgr_load(...);
+int resmgr_load(...);
 #endif
 #ifndef NOPROTO_resmgr_stream_open
 int resmgr_stream_open(...);
@@ -3025,10 +3025,10 @@ int resmgr_stream_open(...);
 uint resmgr_stream_read(...);
 #endif
 #ifndef NOPROTO_resmgr_stream_seek
-void resmgr_stream_seek(undefined4 handle, undefined4 offset, undefined4 origin);
+void resmgr_stream_seek(int handle, int offset, int origin);
 #endif
 #ifndef NOPROTO_resmgr_stream_close
-void resmgr_stream_close(undefined4 handle);
+void resmgr_stream_close(int handle);
 #endif
 #ifndef NOPROTO_resmgr_background_start
 void * resmgr_background_start(...);
@@ -3052,7 +3052,7 @@ int resmgr_entry_ptr(...);
 void resmgr_free(...);
 #endif
 #ifndef NOPROTO_resmgr_mrg_close
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags);
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 #endif
 #ifndef NOPROTO_result_alter
 int result_alter(CTX *ctx, AlterR *result);
@@ -3133,16 +3133,16 @@ int result_trigger(CTX *ctx, TriggerR *result);
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);
 #endif
 #ifndef NOPROTO_saveio_aststat
-int saveio_aststat(undefined4 stream,int size);
+int saveio_aststat(int stream,int size);
 #endif
 #ifndef NOPROTO_saveio_compstat
-int saveio_compstat(undefined4 stream,int size);
+int saveio_compstat(int stream,int size);
 #endif
 #ifndef NOPROTO_saveio_conversations
 int saveio_conversations(FILE *file, int mode);
 #endif
 #ifndef NOPROTO_saveio_enterprise
-undefined4 saveio_enterprise(undefined4 file,int loading);
+int saveio_enterprise(int file,int loading);
 #endif
 #ifndef NOPROTO_saveio_globals
 int saveio_globals(FILE *file, int mode);
@@ -3151,13 +3151,13 @@ int saveio_globals(FILE *file, int mode);
 dword saveio_objects(FILE *file, int mode);
 #endif
 #ifndef NOPROTO_saveio_screen_regions
-undefined4 saveio_screen_regions(undefined4 f, int size);
+int saveio_screen_regions(int f, int size);
 #endif
 #ifndef NOPROTO_saveio_travel_history
-undefined4 saveio_travel_history(FILE *f, int size);
+int saveio_travel_history(FILE *f, int size);
 #endif
 #ifndef NOPROTO_saveio_videos
-undefined4 saveio_videos(FILE *fp, int count);
+int saveio_videos(FILE *fp, int count);
 #endif
 #ifndef NOPROTO_scanner_messages_create
 void scanner_messages_create(void);
@@ -3286,31 +3286,31 @@ int ship_shield_percent(SHIPUNIT *ship);
 int ship_status_report(SHIPUNIT *systems, char update_display);
 #endif
 #ifndef NOPROTO_shiploop_default_body
-undefined4 shiploop_default_body(void);
+int shiploop_default_body(void);
 #endif
 #ifndef NOPROTO_shiploop_default_station
-undefined4 shiploop_default_station(void);
+int shiploop_default_station(void);
 #endif
 #ifndef NOPROTO_shiploop_default_moon
-undefined4 shiploop_default_moon(void);
+int shiploop_default_moon(void);
 #endif
 #ifndef NOPROTO_shiploop_default_planet
-undefined4 shiploop_default_planet(void);
+int shiploop_default_planet(void);
 #endif
 #ifndef NOPROTO_shiploop_default_system
-undefined4 shiploop_default_system(void);
+int shiploop_default_system(void);
 #endif
 #ifndef NOPROTO_shiploop_default_sector
-undefined4 shiploop_default_sector(void);
+int shiploop_default_sector(void);
 #endif
 #ifndef NOPROTO_shiploop_default_subtopic
-undefined4 shiploop_default_subtopic(void);
+int shiploop_default_subtopic(void);
 #endif
 #ifndef NOPROTO_shiploop_default_topic
-undefined4 shiploop_default_topic(void);
+int shiploop_default_topic(void);
 #endif
 #ifndef NOPROTO_shiploop_get_sound_volume
-undefined4 shiploop_get_sound_volume(void);
+int shiploop_get_sound_volume(void);
 #endif
 #ifndef NOPROTO_sound_cue_play
 void sound_cue_play(int cue, unsigned char flags);
@@ -3325,9 +3325,9 @@ void sound_free_sample(...);
 bool sound_is_playing(...);
 #endif
 #ifndef NOPROTO_sound_load_sample
-undefined4 * sound_load_sample(char *filename,char decode,char loop);
+int * sound_load_sample(char *filename,char decode,char loop);
 #endif
-undefined4 *
+int *
 sound_open_stream(...);
 #ifndef NOPROTO_sounds_savegame_exists
 bool sounds_savegame_exists(...);
@@ -3414,13 +3414,13 @@ void sound_stop(...);
 bool tactics_when_orientation_old(void);
 #endif
 #ifndef NOPROTO_tactics_when_random
-bool tactics_when_random(undefined4 *args);
+bool tactics_when_random(int *args);
 #endif
 #ifndef NOPROTO_space_run_combat
 int space_run_combat(void);
 #endif
 #ifndef NOPROTO_space_save_block
-void space_save_block(undefined4 file);
+void space_save_block(int file);
 #endif
 #ifndef NOPROTO_space_panels_hide
 void space_panels_hide(void);
@@ -3429,7 +3429,7 @@ void space_panels_hide(void);
 void space_panels_show(void);
 #endif
 #ifndef NOPROTO_space_load_block
-void space_load_block(undefined4 file);
+void space_load_block(int file);
 #endif
 #ifndef NOPROTO_space_environment_create
 SpcEnv *space_environment_create(void);
@@ -3460,7 +3460,7 @@ bool tactics_when_speed(TacticSpeedCondition *condition);
 bool tactics_when_waypoint(TacticWayCondition *condition);
 #endif
 #ifndef NOPROTO_spcutil_combat_loop
-undefined4 spcutil_combat_loop(void);
+int spcutil_combat_loop(void);
 #endif
 #ifndef NOPROTO_spcutil_combat_step
 void spcutil_combat_step(void);
@@ -3514,7 +3514,7 @@ void speeches_item_return_by_id(int item_id);
 int speeches_announce_hail(void);
 #endif
 #ifndef NOPROTO_speeches_say_line
-void speeches_say_line(undefined4 speaker,char unused1,short unused2,undefined4 text);
+void speeches_say_line(int speaker,char unused1,short unused2,int text);
 #endif
 #ifndef NOPROTO_sprite_free_names
 void sprite_free_names(void);
@@ -3583,7 +3583,7 @@ void sprite_wait_animation(...);
 int sprite_get_animation(Sprite *sprite);
 #endif
 #ifndef NOPROTO_sprite_get_scale
-undefined4 sprite_get_scale(...);
+int sprite_get_scale(...);
 #endif
 #ifndef NOPROTO_sprite_get_height
 int sprite_get_height(...);
@@ -3598,7 +3598,7 @@ void screen_update_frame(...);
 int *sprite_destroy(Sprite *sprite,int);
 #endif
 #ifndef NOPROTO_mem_free
-undefined1 mem_free(...);
+byte mem_free(...);
 #endif
 #ifndef NOPROTO_sprite_load_names
 void sprite_load_names(void);
@@ -3616,16 +3616,16 @@ void sttng3d_debug_enter_stub(...);
 void sttng3d_debug_leave_stub(...);
 #endif
 #ifndef NOPROTO_sttng3d_compare_names
-undefined4 sttng3d_compare_names(undefined4 a, undefined4 b);
+int sttng3d_compare_names(int a, int b);
 #endif
 #ifndef NOPROTO_sttng3d_alloc
 void * sttng3d_alloc(...);
 #endif
 #ifndef NOPROTO_sttng3d_file_handle_has
-undefined4 sttng3d_file_handle_has(...);
+int sttng3d_file_handle_has(...);
 #endif
 #ifndef NOPROTO_sttng3d_mono_print_wrapper
-void sttng3d_mono_print_wrapper(undefined4 message);
+void sttng3d_mono_print_wrapper(int message);
 #endif
 #ifndef NOPROTO_sttng3d_strcat_wrapper
 void sttng3d_strcat_wrapper(...);
@@ -3634,10 +3634,10 @@ void sttng3d_strcat_wrapper(...);
 void sttng3d_strcpy_wrapper(...);
 #endif
 #ifndef NOPROTO_sprite_get_end_time
-undefined4 sprite_get_end_time(int rec);
+int sprite_get_end_time(int rec);
 #endif
 #ifndef NOPROTO_sprite_get_flags
-undefined4 sprite_get_flags(...);
+int sprite_get_flags(...);
 #endif
 #ifndef NOPROTO_sttng_fatal_error
 void sttng_fatal_error(...);
@@ -3673,7 +3673,7 @@ void tactics_do_unknown(void);
 void tactics_do_debug_print(int args);
 #endif
 #ifndef NOPROTO_tactics_do_enable
-void tactics_do_enable(undefined4 *args);
+void tactics_do_enable(int *args);
 #endif
 #ifndef NOPROTO_tactics_do_acquire
 void tactics_do_acquire(TacticAcquireAction *action);
@@ -3697,7 +3697,7 @@ void tactics_do_menu(int args);
 void tactics_do_message(int args);
 #endif
 #ifndef NOPROTO_tactics_do_oppose
-void tactics_do_oppose(undefined4 args);
+void tactics_do_oppose(int args);
 #endif
 #ifndef NOPROTO_tactics_do_pop
 void tactics_do_pop(SCRIPT *tactics);
@@ -3760,13 +3760,13 @@ bool tactics_when_story(void);
 bool tactics_when_system(TacticSystemCondition *condition);
 #endif
 #ifndef NOPROTO_talk_format_voice_name
-undefined *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id);
+byte *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id);
 #endif
 #ifndef NOPROTO_talk_parse_reference
 void talk_parse_reference(char *str, int *out_conv, int *out_resp);
 #endif
 #ifndef NOPROTO_talk_show_text_overlay
-void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id);
+void talk_show_text_overlay(int world, int screen, int text_id);
 #endif
 #ifndef NOPROTO_talk_show_line
 void talk_show_line(...);
@@ -3778,13 +3778,13 @@ void talk_dispatch_line(...);
 int texture_hit_chance(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_load_file
-undefined4 * texture_load_file(...);
+int * texture_load_file(...);
 #endif
 #ifndef NOPROTO_texture_free
 void texture_free(int texture);
 #endif
 #ifndef NOPROTO_texture_find_slot
-Material *texture_find_slot(Model *mesh, undefined4 name);
+Material *texture_find_slot(Model *mesh, int name);
 #endif
 #ifndef NOPROTO_texture_bind_animation
 bool texture_bind_animation(...);
@@ -3793,7 +3793,7 @@ bool texture_bind_animation(...);
 void texture_grid_init(void);
 #endif
 #ifndef NOPROTO_texture_grid_init_ship
-void texture_grid_init_ship(CombatShip *ship,undefined4 color,undefined4 second_color);
+void texture_grid_init_ship(CombatShip *ship,int color,int second_color);
 #endif
 #ifndef NOPROTO_texture_grid_draw
 void texture_grid_draw(void);
@@ -3823,7 +3823,7 @@ void texture_grid_erase_ship(CombatShip *ship);
 uint texture_ship_side_of_point(...);
 #endif
 #ifndef NOPROTO_texture_ship_is_cloaked
-undefined1 texture_ship_is_cloaked(...);
+byte texture_ship_is_cloaked(...);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_track
 void texture_draw_tactical_track(int ship, int points, unsigned char color);
@@ -3866,55 +3866,55 @@ void transprm_pads_update(...);
 void transprm_walk_crew(int slot,char entering);
 #endif
 #ifndef NOPROTO_transprm_draw_panels
-undefined4 transprm_draw_panels(void);
+int transprm_draw_panels(void);
 #endif
 #ifndef NOPROTO_transprm_selection_up
-undefined4 transprm_selection_up(void);
+int transprm_selection_up(void);
 #endif
 #ifndef NOPROTO_transprm_selection_down
-undefined4 transprm_selection_down(void);
+int transprm_selection_down(void);
 #endif
 #ifndef NOPROTO_transprm_redraw_destination_slots
 void transprm_redraw_destination_slots(void);
 #endif
 #ifndef NOPROTO_transprm_scroll_destinations_up
-undefined4 transprm_scroll_destinations_up(void);
+int transprm_scroll_destinations_up(void);
 #endif
 #ifndef NOPROTO_transprm_scroll_destinations_down
-undefined4 transprm_scroll_destinations_down(void);
+int transprm_scroll_destinations_down(void);
 #endif
 #ifndef NOPROTO_transprm_equipment_clicked
-undefined4 transprm_equipment_clicked(undefined4 window, int control, int event);
+int transprm_equipment_clicked(int window, int control, int event);
 #endif
 #ifndef NOPROTO_transprm_crew_clicked
-undefined4 transprm_crew_clicked(undefined4 window, int control, int event);
+int transprm_crew_clicked(int window, int control, int event);
 #endif
 #ifndef NOPROTO_transprm_scroll_callback
-int transprm_scroll_callback(undefined4 window, undefined4 event_unused, undefined4 user_data);
+int transprm_scroll_callback(int window, int event_unused, int user_data);
 #endif
 #ifndef NOPROTO_transprm_pad_clicked
-undefined4 transprm_pad_clicked(undefined4 window, int control, int event);
+int transprm_pad_clicked(int window, int control, int event);
 #endif
 #ifndef NOPROTO_transprm_destination_clicked
-undefined4 transprm_destination_clicked(undefined4 window, undefined4 control, int event);
+int transprm_destination_clicked(int window, int control, int event);
 #endif
 #ifndef NOPROTO_transprm_window_mouse
-int transprm_window_mouse(undefined4 window,WinHandler *handler,int mouse);
+int transprm_window_mouse(int window,WinHandler *handler,int mouse);
 #endif
 #ifndef NOPROTO_transprm_energize_bar_mouse
-undefined4 transprm_energize_bar_mouse(undefined4 window, undefined1 *control, int event);
+int transprm_energize_bar_mouse(int window, byte *control, int event);
 #endif
 #ifndef NOPROTO_transprm_exit_menu
 int transprm_exit_menu(void);
 #endif
 #ifndef NOPROTO_transprm_map_tick
-undefined4 transprm_map_tick(int tick_speech, undefined4 unused_a, undefined4 unused_b);
+int transprm_map_tick(int tick_speech, int unused_a, int unused_b);
 #endif
 #ifndef NOPROTO_transprm_map_swallow_click
-undefined4 transprm_map_swallow_click(void);
+int transprm_map_swallow_click(void);
 #endif
 #ifndef NOPROTO_transprm_toggle_map
-undefined4 transprm_toggle_map(int play_click, int control, undefined4 unused_event);
+int transprm_toggle_map(int play_click, int control, int unused_event);
 #endif
 #ifndef NOPROTO_transprm_build_room_controls
 void transprm_build_room_controls(...);
@@ -3929,13 +3929,13 @@ void transprm_animate_sliders(void);
 void transprm_free_previews(...);
 #endif
 #ifndef NOPROTO_transprm_truncate_name
-undefined *transprm_truncate_name(char *name);
+byte *transprm_truncate_name(char *name);
 #endif
 #ifndef NOPROTO_transprm_equipment_name
-undefined *transprm_equipment_name(undefined4 index);
+byte *transprm_equipment_name(int index);
 #endif
 #ifndef NOPROTO_transprm_crew_name
-undefined *transprm_crew_name(undefined4 index);
+byte *transprm_crew_name(int index);
 #endif
 #ifndef NOPROTO_transprm_apply_mission_team
 int transprm_apply_mission_team(int difficulty);
@@ -3944,37 +3944,37 @@ int transprm_apply_mission_team(int difficulty);
 void transprm_take_equipment(void);
 #endif
 #ifndef NOPROTO_transprm_sprite_frame
-undefined4 transprm_sprite_frame(int sprite);
+int transprm_sprite_frame(int sprite);
 #endif
 #ifndef NOPROTO_transprm_pad_assign_crew
-void transprm_pad_assign_crew(undefined4 list_index, int pad_slot);
+void transprm_pad_assign_crew(int list_index, int pad_slot);
 #endif
 #ifndef NOPROTO_transprm_sprite_obj
 void transprm_sprite_obj(void);
 #endif
 #ifndef NOPROTO_tricord_mode_switch
-undefined4 tricord_mode_switch(int window,char *event);
+int tricord_mode_switch(int window,char *event);
 #endif
 #ifndef NOPROTO_tricord_page_up
-undefined4 tricord_page_up(void);
+int tricord_page_up(void);
 #endif
 #ifndef NOPROTO_tricord_page_down
-undefined4 tricord_page_down(void);
+int tricord_page_down(void);
 #endif
 #ifndef NOPROTO_tricord_log_prev
-undefined4 tricord_log_prev(void);
+int tricord_log_prev(void);
 #endif
 #ifndef NOPROTO_tricord_log_next
-undefined4 tricord_log_next(void);
+int tricord_log_next(void);
 #endif
 #ifndef NOPROTO_tricord_result_close
-undefined4 tricord_result_close(void);
+int tricord_result_close(void);
 #endif
 #ifndef NOPROTO_tricord_draw_page
-undefined4 tricord_draw_page(void);
+int tricord_draw_page(void);
 #endif
 #ifndef NOPROTO_tricord_create_controls
-void tricord_create_controls(undefined4 parent);
+void tricord_create_controls(int parent);
 #endif
 #ifndef NOPROTO_tricord_show_reading
 void tricord_show_reading(int world_id, int entry_id);
@@ -3989,10 +3989,10 @@ int computer_entry_list(int computer);
 void tricord_static_init(void);
 #endif
 #ifndef NOPROTO_tricord_draw_phaser_beam
-undefined4 tricord_draw_phaser_beam(void);
+int tricord_draw_phaser_beam(void);
 #endif
 #ifndef NOPROTO_tricord_phaser_origin
-void tricord_phaser_origin(undefined4 sprite,int *object,undefined4 out_point,int *out_frame,int facing);
+void tricord_phaser_origin(int sprite,int *object,int out_point,int *out_frame,int facing);
 #endif
 #ifndef NOPROTO_trigger_create_dynamic
 Trigger *trigger_create_dynamic(int kind, int payload);
@@ -4071,19 +4071,19 @@ struct AstroSystem;
 void universe_free_planets(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_system_uninhabited
-undefined1 universe_system_uninhabited(...);
+byte universe_system_uninhabited(...);
 #endif
 #ifndef NOPROTO_universe_describe_moon
-void universe_describe_moon(int moon,char width,char font,undefined4 text_arg);
+void universe_describe_moon(int moon,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_moon_name
-undefined4 universe_moon_name(...);
+int universe_moon_name(...);
 #endif
 #ifndef NOPROTO_universe_planet_name
-undefined4 universe_planet_name(...);
+int universe_planet_name(...);
 #endif
 #ifndef NOPROTO_universe_system_name
-undefined4 universe_system_name(...);
+int universe_system_name(...);
 #endif
 #ifndef NOPROTO_universe_count_inhabited
 int universe_count_inhabited(...);
@@ -4092,19 +4092,19 @@ int universe_count_inhabited(...);
 void universe_set_text_defaults(...);
 #endif
 #ifndef NOPROTO_universe_hazard_first
-void universe_hazard_first(undefined4 hazard);
+void universe_hazard_first(int hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_second
-void universe_hazard_second(undefined4 hazard);
+void universe_hazard_second(int hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_damage
 void universe_hazard_damage(uint hazard_kind);
 #endif
 #ifndef NOPROTO_universe_hazard_is_active
-undefined1 universe_hazard_is_active(int hazard);
+byte universe_hazard_is_active(int hazard);
 #endif
 #ifndef NOPROTO_universe_hazard_is_done
-undefined1 universe_hazard_is_done(int hazard);
+byte universe_hazard_is_done(int hazard);
 #endif
 #ifndef NOPROTO_universe_binary_star
 void universe_binary_star(...);
@@ -4116,15 +4116,15 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
 long universe_combine_coords(AstroPoint pos);
 #endif
 #ifndef NOPROTO_universe_describe_station
-void universe_describe_station(int station,char width,char font,undefined4 text_arg,int planet);
+void universe_describe_station(int station,char width,char font,int text_arg,int planet);
 #endif
 #ifndef NOPROTO_universe_describe_planet
-void universe_describe_planet(undefined4 unused_a,int system,int *body,undefined4 unused_b,char width,char font,undefined4 text_arg);
+void universe_describe_planet(int unused_a,int system,int *body,int unused_b,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_gen_planets
 void universe_gen_planets(...);
 #endif
-undefined4
+int
 universe_moon_class(...);
 #ifndef NOPROTO_universe_moon_orbit
 void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, AstroPoint *out);
@@ -4142,13 +4142,13 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet);
 int universe_set_inhabited(AstroPlanet *planet, int roll, int unused);
 #endif
 #ifndef NOPROTO_universe_star_class_str
-undefined * universe_star_class_str(...);
+byte * universe_star_class_str(...);
 #endif
 #ifndef NOPROTO_universe_star_value
 short universe_star_value(short star_class, unsigned long seed);
 #endif
 #ifndef NOPROTO_universe_describe_phenomenon
-void universe_describe_phenomenon(int body,char width,char font,undefined4 text_arg);
+void universe_describe_phenomenon(int body,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_play_uncalled_line_1
 void universe_play_uncalled_line_1(void);
@@ -4163,10 +4163,10 @@ void univrtns_free_lines(...);
 int univrtns_get_handler(int obj);
 #endif
 #ifndef NOPROTO_univrtns_cvt_string
-int univrtns_cvt_string(char *text,undefined4 x,short y);
+int univrtns_cvt_string(char *text,int x,short y);
 #endif
 #ifndef NOPROTO_univrtns_station_type_text
-undefined *univrtns_station_type_text(unsigned char type);
+byte *univrtns_station_type_text(unsigned char type);
 #endif
 #ifndef NOPROTO_util_heap_check_stub
 void util_heap_check_stub(...);
@@ -4208,7 +4208,7 @@ void key_disable_held(void);
 void util_control_init(...);
 #endif
 #ifndef NOPROTO_util_control_get_value
-undefined4 util_control_get_value(...);
+int util_control_get_value(...);
 #endif
 #ifndef NOPROTO_util_tabs_clear
 void util_tabs_clear(...);
@@ -4226,7 +4226,7 @@ void util_gauge_drag_percent(int gauge);
 void util_gauge_drag_speed(int gauge);
 #endif
 #ifndef NOPROTO_button_release_if_due
-undefined1 button_release_if_due(...);
+byte button_release_if_due(...);
 #endif
 #ifndef NOPROTO_button_draw_released
 void button_draw_released(PanelButton *button);
@@ -4238,7 +4238,7 @@ void button_press(...);
 void menu_button_press(...);
 #endif
 #ifndef NOPROTO_toggle_release_if_due
-undefined1 toggle_release_if_due(...);
+byte toggle_release_if_due(...);
 #endif
 #ifndef NOPROTO_toggle_draw_released
 void toggle_draw_released(...);
@@ -4259,7 +4259,7 @@ int util_free(...);
 unsigned util_random_below(unsigned limit);
 #endif
 #ifndef NOPROTO_viewscr_run_transmission
-void viewscr_run_transmission(undefined4 unused_target);
+void viewscr_run_transmission(int unused_target);
 #endif
 #ifndef NOPROTO_viewscr_reset_range
 void viewscr_reset_range(void);
@@ -4268,13 +4268,13 @@ void viewscr_reset_range(void);
 void viewscr_refresh(void);
 #endif
 #ifndef NOPROTO_viewscr_range_init
-undefined4 * viewscr_range_init(...);
+int * viewscr_range_init(...);
 #endif
 #ifndef NOPROTO_viewscr_hail
-void viewscr_hail(undefined4 target_id);
+void viewscr_hail(int target_id);
 #endif
 #ifndef NOPROTO_viewscr_pick_sprite
-char *viewscr_pick_sprite(undefined4 obj_id);
+char *viewscr_pick_sprite(int obj_id);
 #endif
 #ifndef NOPROTO_vmstate_create
 void vmstate_create(void);
@@ -4289,7 +4289,7 @@ void voice_play(...);
 void weapons_draw_starfield(Star *stars);
 #endif
 #ifndef NOPROTO_weapons_draw_star
-void weapons_draw_star(int x,int y,undefined4 kind);
+void weapons_draw_star(int x,int y,int kind);
 #endif
 #ifndef NOPROTO_weapons_camera_rotate
 void weapons_camera_rotate(Camera *rot);
@@ -4346,7 +4346,7 @@ void weapons_gauge_init_percent(...);
 void weapons_shield_gauges_update(int init);
 #endif
 #ifndef NOPROTO_weapons_load_phasers
-undefined1 weapons_load_phasers(...);
+byte weapons_load_phasers(...);
 #endif
 #ifndef NOPROTO_weapons_fire_phasers
 void weapons_fire_phasers(...);
@@ -4527,11 +4527,11 @@ uint makelong(...);
 /* tools/re/labels.txt name of debug_save_alert_level */
 /* tools/re/labels.txt name of zip_open */
 #ifndef NOPROTO_zip_open
-undefined4 zip_open(...);
+int zip_open(...);
 #endif
 /* tools/re/labels.txt name of zip_close */
 #ifndef NOPROTO_zip_close
-undefined4 zip_close(...);
+int zip_close(...);
 #endif
 /* tools/re/labels.txt name of zip_entry_path */
 #ifndef NOPROTO_zip_entry_path
@@ -4539,7 +4539,7 @@ void zip_entry_path(char *base, char *out, char *name, long offset);
 #endif
 /* tools/re/labels.txt name of zip_load */
 #ifndef NOPROTO_zip_load
-undefined4 zip_load(...);
+int zip_load(...);
 #endif
 /* tools/re/labels.txt name of process_cdir_file_hdr */
 #ifndef NOPROTO_process_cdir_file_hdr
@@ -4614,7 +4614,7 @@ int huft_build(...);
 #endif
 /* tools/re/labels.txt name of memset */
 #ifndef NOPROTO_universe_system_text
-void universe_system_text(int system,undefined4 unused_arg,undefined4 width,undefined4 font, undefined4 text_arg);
+void universe_system_text(int system,int unused_arg,int width,int font, int text_arg);
 #endif
 /* tools/re/labels.txt name of mono_poll_ui */
 /* tools/re/labels.txt name of mono_print */
@@ -4639,7 +4639,7 @@ byte *object_address_a8(byte *block);
 #endif
 /* tools/re/labels.txt name of screen_point_init */
 #ifndef NOPROTO_screen_point_ctor
-undefined2 * screen_point_ctor(...);
+ushort * screen_point_ctor(...);
 #endif
 /* tools/re/labels.txt name of screen_load_expected_objects */
 #ifndef NOPROTO_screen_unload_objects
@@ -4656,7 +4656,7 @@ int result_run_list(CTX *ctx, void *results);
 /* tools/re/labels.txt name of ship_reactor_tick */
 /* trek/MERGED.tsv name of astromap_coord2_init */
 #ifndef NOPROTO_astromap_coord2_init
-undefined2 * astromap_coord2_init(undefined2 *self,char x,char y);
+ushort * astromap_coord2_init(ushort *self,char x,char y);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_from_defaults */
 #ifndef NOPROTO_astromap_pos_from_defaults
@@ -4670,11 +4670,11 @@ void astromap_pos_set(int self,char a,char b,char c,char d,char e,char f);
 /* trek/MERGED.tsv name of astromap_coord3b_init */
 /* trek/MERGED.tsv name of astromap_pos_construct */
 #ifndef NOPROTO_astromap_pos_construct
-undefined4 astromap_pos_construct(...);
+int astromap_pos_construct(...);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_copy */
 #ifndef NOPROTO_astromap_pos_copy
-undefined2 * astromap_pos_copy(...);
+ushort * astromap_pos_copy(...);
 #endif
 /* trek/MERGED.tsv name of astromap_pos_clear */
 /* trek/MERGED.tsv name of astromap_pos_clear_at2 */
@@ -4784,7 +4784,7 @@ void shields_update(CombatShip *ship);
 #endif
 /* trek/MERGED.tsv name of stars_save_level_file */
 #ifndef NOPROTO_stars_save_level_file
-void stars_save_level_file(undefined4 level);
+void stars_save_level_file(int level);
 #endif
 /* trek/MERGED.tsv name of stars_class_cue */
 #ifndef NOPROTO_stars_class_cue
@@ -4820,7 +4820,7 @@ unsigned sttng3d_read(void *dest, int count);
 #endif
 /* trek/MERGED.tsv name of sttng3d_seek */
 #ifndef NOPROTO_sttng3d_seek
-undefined4 sttng3d_seek(undefined4 offset, undefined4 whence);
+int sttng3d_seek(int offset, int whence);
 #endif
 /* trek/MERGED.tsv name of sttng_shutdown */
 #ifndef NOPROTO_sttng_shutdown
@@ -4828,7 +4828,7 @@ void sttng_shutdown(void);
 #endif
 /* trek/MERGED.tsv name of univrtns_format_fixed */
 #ifndef NOPROTO_univrtns_format_fixed
-undefined * univrtns_format_fixed(...);
+byte * univrtns_format_fixed(...);
 #endif
 /* trek/MERGED.tsv name of univrtns_append_number */
 #ifndef NOPROTO_univrtns_append_number
@@ -4836,7 +4836,7 @@ int univrtns_append_number(...);
 #endif
 /* trek/MERGED.tsv name of univrtns_class_letter */
 #ifndef NOPROTO_univrtns_class_letter
-undefined * univrtns_class_letter(...);
+byte * univrtns_class_letter(...);
 #endif
 /* trek/MERGED.tsv name of univrtns_call_handler */
 #ifndef NOPROTO_univrtns_call_handler
@@ -4946,7 +4946,7 @@ void universe_load(AstroSector **out);
 void universe_free_text(void *place);
 #endif
 #ifndef NOPROTO_universe_has_flagged_planet
-undefined4 universe_has_flagged_planet(...);
+int universe_has_flagged_planet(...);
 #endif
 #ifndef NOPROTO_universe_class_cost
 int universe_class_cost(int planet_class);

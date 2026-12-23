@@ -40,52 +40,52 @@ struct ShipScriptEvent {
 };
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
-extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Last difficulty value seen by space_run_combat (detects a change). [inf] (DOS 0x16642c) */
-extern undefined4 g_last_difficulty;  /**< DOS 0x16642c */
+extern int g_last_difficulty;  /**< DOS 0x16642c */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
+extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
+extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
+extern byte g_space_flags;  /**< DOS 0x210df4 */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
-extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
+extern int g_space_target_id;  /**< DOS 0x166430 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern undefined4 g_sound_select;  /**< DOS 0x210930 */
+extern int g_sound_select;  /**< DOS 0x210930 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
+extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
-extern undefined1 g_shields_raised_full;  /**< DOS 0x210d58 */
+extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_space_saved_block;  /**< DOS 0x210e94 */
 int crt_fwrite(...);
 
 int crt_fread(...);
@@ -497,7 +497,7 @@ bool tactics_when_delay(TacticDeltaCondition *condition)
 
 /** @brief Returns true once in n times, at random.
  *  @note DOS VA 0x80e37, 60 bytes. */
-bool tactics_when_random(undefined4 *args)
+bool tactics_when_random(int *args)
 
 {
   uint roll;
@@ -648,7 +648,7 @@ char space_environment_destroy(void)
   if (*(*(int * *)&g_space_env) == 0) {
     space_combat_close();
   }
-  *(undefined1 *)((*(int * *)&g_space_env) + 0x2a) = 0;
+  *(byte *)((*(int * *)&g_space_env) + 0x2a) = 0;
   mem_free(g_space_env,"..\\space\\space.cpp",0x19f);
   g_space_env = 0;
   return 1;
@@ -662,7 +662,7 @@ char space_combat_close(void)
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free(*(undefined4 *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
+  mem_free(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -767,13 +767,13 @@ bool space_combat_open(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
     sttng_fatal_error(0,"Couldn\'t create a table of sound pointers",config_error_exit_code());
   }
-  *(undefined4 *)((*(int * *)&g_space_env)[0x29] + 4) = g_sound_click;
-  *(undefined4 *)((*(int * *)&g_space_env)[0x29] + 8) = g_sound_select;
-  *(undefined4 *)((*(int * *)&g_space_env)[0x29] + 0xc) = g_sound_button;
-  *(undefined4 * *)(*(int * *)&g_space_env)[0x29] = sound_load_sample("beep1.mac",0,0);
-  *(undefined4 * *)((*(int * *)&g_space_env)[0x29] + 0x10) = sound_load_sample("photonto.mac",0,0);
-  *(undefined4 * *)((*(int * *)&g_space_env)[0x29] + 0x14) = sound_load_sample("klingon1.mac",0,0);
-  *(undefined4 * *)((*(int * *)&g_space_env)[0x29] + 0x18) = sound_load_sample("computer.mac",0,0);
+  *(int *)((*(int * *)&g_space_env)[0x29] + 4) = g_sound_click;
+  *(int *)((*(int * *)&g_space_env)[0x29] + 8) = g_sound_select;
+  *(int *)((*(int * *)&g_space_env)[0x29] + 0xc) = g_sound_button;
+  *(int * *)(*(int * *)&g_space_env)[0x29] = sound_load_sample("beep1.mac",0,0);
+  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x10) = sound_load_sample("photonto.mac",0,0);
+  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x14) = sound_load_sample("klingon1.mac",0,0);
+  *(int * *)((*(int * *)&g_space_env)[0x29] + 0x18) = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | 4;
   g_space_view_scale = 0;
   g_space_init_mode = 3;
@@ -816,13 +816,13 @@ bool space_combat_open(void)
 
 /** @brief Writes the ship and battle state to a saved game.
  *  @note DOS VA 0x81ab1, 1165 bytes. */
-void space_save_block(undefined4 file)
+void space_save_block(int file)
 
 {
   EngineeringUnit *unit;
   int i;
-  undefined4 value;
-  undefined4 marker;
+  int value;
+  int marker;
   
   marker = 0x8080808;
   crt_fwrite(&marker,4,1,file);
@@ -903,7 +903,7 @@ void space_save_block(undefined4 file)
 }
 
 /** @brief Reads the ship and battle state from a saved game. */
-void space_load_block(undefined4 file)
+void space_load_block(int file)
 
 {
   EngineeringUnit *reactor_a_unit;
@@ -914,8 +914,8 @@ void space_load_block(undefined4 file)
   int i;
   int value;
 
-  undefined1 skipped [4];
-  undefined1 skipped_byte [4];
+  byte skipped [4];
+  byte skipped_byte [4];
   if (g_combat_state != 0x0) {
     memset(g_combat_state,0,0x40);
     g_combat_state->unused_3c = 0xffffffff;
@@ -937,7 +937,7 @@ void space_load_block(undefined4 file)
   crt_fread(&marker,4,1,file);
   if (marker == 0xa0a0a0a) {
     if (g_player_ship == 0) {
-      g_player_ship = (SHIPUNIT *)(undefined4(gl_ship_create(0)));
+      g_player_ship = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
     crt_fread(g_player_ship,0x1e,1,file);
     crt_fread(&g_player_ship->unit_count,4,1,file);
@@ -1096,7 +1096,7 @@ void space_panels_show(void)
   g_space_redraw = 1;
 }
 
-undefined4 saveio_enterprise(undefined4 file,int loading)
+int saveio_enterprise(int file,int loading)
 
 {
   if (loading != 0) {

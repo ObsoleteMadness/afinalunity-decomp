@@ -20,55 +20,55 @@
 #include "space_env.h"
 #include "engineering_env.h"
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
-extern undefined1 g_pal_queue_buf;  /**< DOS 0x210b38 */
+extern byte g_pal_queue_buf;  /**< DOS 0x210b38 */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
-extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
+extern int g_mouse_x;  /**< DOS 0x158384 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** First data byte of the palette-change queue buffer. [inf] (DOS 0x210b39) */
-extern undefined1 g_pal_queue_buf_data;  /**< DOS 0x210b39 */
+extern byte g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 
 /** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] (DOS 0x161388) */
-extern undefined1 g_gl_slot_table;  /**< DOS 0x161388 */
+extern byte g_gl_slot_table;  /**< DOS 0x161388 */
 
 /** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] (DOS 0x20f6eb) */
-extern undefined1 g_palette_c1;  /**< DOS 0x20f6eb */
+extern byte g_palette_c1;  /**< DOS 0x20f6eb */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
-extern undefined4 g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
+extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
 
 /** Cached copy of object field +0x38. [inf] (DOS 0x164bd4) */
-extern undefined4 g_gl_drawn_power_available;  /**< DOS 0x164bd4 */
+extern int g_gl_drawn_power_available;  /**< DOS 0x164bd4 */
 
 /** Cached copy of object field +0x64. [inf] (DOS 0x164bd8) */
-extern undefined4 g_gl_drawn_repair_power;  /**< DOS 0x164bd8 */
+extern int g_gl_drawn_repair_power;  /**< DOS 0x164bd8 */
 
 /** Game-clock deadline until which the ship power update is paused. [inf] (DOS 0x210d48) */
-extern undefined4 g_power_pause_deadline;  /**< DOS 0x210d48 */
+extern int g_power_pause_deadline;  /**< DOS 0x210d48 */
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
-extern undefined1 g_power_screen_active;  /**< DOS 0x210ae4 */
+extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
 
 /** Set to 1 once the first power update has run. [inf] (DOS 0x210d44) */
-extern undefined4 g_power_update_started;  /**< DOS 0x210d44 */
+extern int g_power_update_started;  /**< DOS 0x210d44 */
 void gl_reset_all_damage(void);
 void gl_debug_stub_a(void);
 void gl_debug_stub_b(void);
@@ -516,7 +516,7 @@ void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent)
 
 /** @brief Sets power, maximum and nominal power of all units of a type (0x100e: every type).
  *  @note DOS VA 0x7095c, 112 bytes. */
-void gl_units_set_power(int self,int type,undefined4 nominal,undefined4 maximum,undefined4 power)
+void gl_units_set_power(int self,int type,int nominal,int maximum,int power)
 
 {
   uint i;
@@ -525,9 +525,9 @@ void gl_units_set_power(int self,int type,undefined4 nominal,undefined4 maximum,
   for (i = 0; i < *(uint *)(self + 0x24); i++) {
     unit = *(int *)(self + 0x20) + i * 0x9c;
     if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
-      *(undefined4 *)(unit + 0x30) = power;
-      *(undefined4 *)(unit + 0x38) = maximum;
-      *(undefined4 *)(unit + 0x3c) = nominal;
+      *(int *)(unit + 0x30) = power;
+      *(int *)(unit + 0x38) = maximum;
+      *(int *)(unit + 0x3c) = nominal;
     }
   }
   return;
@@ -535,7 +535,7 @@ void gl_units_set_power(int self,int type,undefined4 nominal,undefined4 maximum,
 
 /** @brief Sets damage and its limits for all units of a type (0x100e: every type).
  *  @note DOS VA 0x709cc, 112 bytes. */
-void gl_units_set_damage(int self,int type,undefined4 limit_low,undefined4 limit_high,undefined4 damage)
+void gl_units_set_damage(int self,int type,int limit_low,int limit_high,int damage)
 
 {
   uint i;
@@ -544,9 +544,9 @@ void gl_units_set_damage(int self,int type,undefined4 limit_low,undefined4 limit
   for (i = 0; i < *(uint *)(self + 0x24); i++) {
     unit = *(int *)(self + 0x20) + i * 0x9c;
     if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
-      *(undefined4 *)(unit + 0x60) = damage;
-      *(undefined4 *)(unit + 0x70) = limit_high;
-      *(undefined4 *)(unit + 0x6c) = limit_low;
+      *(int *)(unit + 0x60) = damage;
+      *(int *)(unit + 0x70) = limit_high;
+      *(int *)(unit + 0x6c) = limit_low;
     }
   }
   return;
@@ -825,7 +825,7 @@ void gl_reset_timers(SHIPUNIT *self)
       unit->repair_tick = 0;
     }
     for (i = 0; i < 0x46; i++) {
-      *(undefined4 *)(&g_gl_slot_table + i * 0x30) = 0;
+      *(int *)(&g_gl_slot_table + i * 0x30) = 0;
     }
     self->alarm_tick = 0;
     self->power.reactors[0].tick = 0;
@@ -862,7 +862,7 @@ void gl_palette_queue(int first, int count, char *rgb)
 void gl_palette_flush(void)
 {
   palette_write_queue(&g_pal_queue_buf);
-  (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
+  (*(int *)&g_pal_queue_end) = (int)(&g_pal_queue_buf_data);
   **&(*(&g_pal_queue_count)) = 0;
 }
 
@@ -871,8 +871,8 @@ void gl_palette_flush(void)
 void gl_palette_queue_init(void)
 
 {
-  (*(undefined4 *)&g_pal_queue_count) = (undefined4)(&g_pal_queue_buf);
-  (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
+  (*(int *)&g_pal_queue_count) = (int)(&g_pal_queue_buf);
+  (*(int *)&g_pal_queue_end) = (int)(&g_pal_queue_buf_data);
   *g_pal_queue_count = 0;
   return;
 }
@@ -946,19 +946,19 @@ void gl_update_diagram_colors(Panel *page)
 
 /** @brief Stores a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d2d, 28 bytes. */
-void gl_diagram_slot_store(undefined4 *slot,int unit)
+void gl_diagram_slot_store(int *slot,int unit)
 
 {
-  *slot = *(undefined4 *)(unit + 0x2c);
+  *slot = *(int *)(unit + 0x2c);
   return;
 }
 
 /** @brief Returns a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d49, 31 bytes. */
-undefined4 gl_diagram_slot_get(int unit)
+int gl_diagram_slot_get(int unit)
 
 {
-  return *(undefined4 *)(unit + 0x2c);
+  return *(int *)(unit + 0x2c);
 }
 
 /** A palette colour with signed components (the light's saved colour, DOS 0x210b34). */

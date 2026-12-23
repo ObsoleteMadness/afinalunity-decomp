@@ -57,85 +57,85 @@
 #include "mouse_poll.h"
 #include "newwins.h"
 #include "resmgr.h"
-extern undefined1 g_managed_windows;  /**< DOS 0x18a644 */
+extern byte g_managed_windows;  /**< DOS 0x18a644 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
-extern undefined1 g_main_window_flags;  /**< DOS 0x18aa59 */
+extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
+extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
-extern undefined1 g_resource_zip;  /**< DOS 0x18aafc */
+extern byte g_resource_zip;  /**< DOS 0x18aafc */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
-extern undefined1 g_speech_text_enabled;  /**< DOS 0x102abc */
+extern byte g_speech_text_enabled;  /**< DOS 0x102abc */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-extern undefined1 g_voices_on;  /**< DOS 0x18955a */
+extern byte g_voices_on;  /**< DOS 0x18955a */
 
 /** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
-extern undefined4 g_screen_row_table;  /**< DOS 0x150350 */
+extern int g_screen_row_table;  /**< DOS 0x150350 */
 
 /** Sprite mode saved by newwins_run_window_events. [inf] (DOS 0x18a63c) */
-extern undefined4 g_window_sprite_mode;  /**< DOS 0x18a63c */
+extern int g_window_sprite_mode;  /**< DOS 0x18a63c */
 
 /** Re-entrancy guard of newwins_run_window_events. [inf] (DOS 0x18aa88) */
-extern undefined4 g_window_events_busy;  /**< DOS 0x18aa88 */
+extern int g_window_events_busy;  /**< DOS 0x18aa88 */
 
 /** Last key event seen by newwins_run_window_events (with its time). [inf] (DOS 0x18a634) */
-extern undefined4 g_window_last_key;  /**< DOS 0x18a634 */
+extern int g_window_last_key;  /**< DOS 0x18a634 */
 
 /** Number of items added to the window (newwins_add_item). [inf] (DOS 0x18aaf0) */
-extern undefined4 g_window_item_count;  /**< DOS 0x18aaf0 */
+extern int g_window_item_count;  /**< DOS 0x18aaf0 */
 
 /** Set by the dialog event handler when the dialog finishes. [inf] (DOS 0x18aae4) */
-extern undefined4 g_dialog_done;  /**< DOS 0x18aae4 */
+extern int g_dialog_done;  /**< DOS 0x18aae4 */
 
 /** Mouse state record polled by newwins_dialog_event. [asm] (DOS 0x18aac0) */
-extern undefined4 g_dialog_mouse;  /**< DOS 0x18aac0 */
+extern int g_dialog_mouse;  /**< DOS 0x18aac0 */
 
 /** Theme record used for popup menus. [inf] (DOS 0x102f34) */
-extern undefined1 g_popup_theme;  /**< DOS 0x102f34 */
+extern byte g_popup_theme;  /**< DOS 0x102f34 */
 
 /** Selected index A, 0xffffffff = none. [inf] (DOS 0x18aacc) */
-extern undefined4 g_popup_unused_selection_1;  /**< DOS 0x18aacc */
+extern int g_popup_unused_selection_1;  /**< DOS 0x18aacc */
 
 /** Selected index B, 0xffffffff = none. [inf] (DOS 0x18aad0) */
-extern undefined4 g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
+extern int g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
 
 
 
 
 /** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
-extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
+extern int g_window_item_busy;  /**< DOS 0x20feac */
 
 /** Bounds word A of the scrolling text window. [inf] (DOS 0x102f6c) */
-extern undefined4 g_popup_scroll_bounds;  /**< DOS 0x102f6c */
+extern int g_popup_scroll_bounds;  /**< DOS 0x102f6c */
 
 /** Bounds word B. [inf] (DOS 0x102f70) */
-extern undefined4 g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
+extern int g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
 
 /** Bounds word C. [inf] (DOS 0x102f74) */
-extern undefined4 g_popup_button_bounds;  /**< DOS 0x102f74 */
+extern int g_popup_button_bounds;  /**< DOS 0x102f74 */
 
 
 
@@ -189,31 +189,31 @@ int crt_sscanf(...);
 int crt_abs(...);
 void newwins_icon_map(void);
 void newwins_free_images(void);
-int newwins_compare_order(undefined4 *first,undefined4 *second);
+int newwins_compare_order(int *first,int *second);
 void newwins_restore_background(int window,short *area);
-undefined4 newwins_button_draw(int button,undefined4 item,int pressed);
-int newwins_button_press(int button,int item,undefined4 event);
-undefined4 newwins_button_hover(undefined4 button,int item,int event);
+int newwins_button_draw(int button,int item,int pressed);
+int newwins_button_press(int button,int item,int event);
+int newwins_button_hover(int button,int item,int event);
 void *resmgr_entry_ptr(MrgFile *res, short idx);
 unsigned char sound_is_playing(int sample);
 
-undefined4 newwins_frame_drag(undefined4 window,int item,int event);
+int newwins_frame_drag(int window,int item,int event);
 int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
 int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
-undefined4 newwins_return_arg(undefined4 window,int item,int event);
+int newwins_return_arg(int window,int item,int event);
 int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
-undefined4 newwins_key_is_escape(undefined4 window,char *item,int *event);
+int newwins_key_is_escape(int window,char *item,int *event);
 int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler);
 int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
-undefined4 newwins_dialog_event(undefined4 window,char *item,int *event);
+int newwins_dialog_event(int window,char *item,int *event);
 int newwins_talk_tick(TalkWindow *window);
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
 int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
-undefined4 newwins_scroll_up(undefined4 button);
-undefined4 newwins_scroll_down(undefined4 button);
+int newwins_scroll_up(int button);
+int newwins_scroll_down(int button);
 int newwins_scroll_clear(NewwinsWindow *window);
 int newwins_scroll_draw(NewwinsWindow *window,WinHandler *,int *hover);
-undefined4 newwins_scroll_key(undefined4 window,undefined4 item,int *event);
+int newwins_scroll_key(int window,int item,int *event);
 int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
 
 /** @brief Opens the dialog images (dialog.mrg) and reads icon.map, the list "hex id, sprite file" of the portraits.
@@ -561,7 +561,7 @@ void newwins_restore_saved(const WindowBackingStore *backing, const WindowRect *
 /** @brief The list of all windows, in drawing order.
  *  @param count  set to their number
  *  @note DOS VA 0x1b2ba, 40 bytes. */
-NewwinsWindow **newwins_window_list(undefined4,int *count)
+NewwinsWindow **newwins_window_list(int,int *count)
 {
   *count = g_managed_window_count;
   return g_window_list;
@@ -636,7 +636,7 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
 
 /** @brief qsort comparison of two windows by layer, front first.
  *  @note DOS VA 0x1b598, 69 bytes. */
-int newwins_compare_order(undefined4 *first,undefined4 *second)
+int newwins_compare_order(int *first,int *second)
 
 {
   int a;
@@ -650,15 +650,15 @@ int newwins_compare_order(undefined4 *first,undefined4 *second)
 /** @brief Sorts a table of pointers in place (used on the window list, by layer).
  *  @param compare  greater than 0 when its first argument (a pointer to an entry) belongs after the second
  *  @note [asm] DOS VA 0x1b5dd, 196 bytes. */
-void newwins_sort(undefined4 *table, unsigned count, undefined4 size, code *compare)
+void newwins_sort(int *table, unsigned count, int size, code *compare)
 {
   unsigned i;
   unsigned j;
   int moved;
-  undefined4 *first;
-  undefined4 *second;
-  undefined4 *entry;
-  undefined4 saved;
+  int *first;
+  int *second;
+  int *entry;
+  int saved;
 
   moved = 0;
   i = 0;
@@ -712,7 +712,7 @@ void newwins_restore_background(int window,short *area)
   screen_mark_dirty(x1, y1, x2, y2);
   if ((*(unsigned *)(window + 0x14) & 0x20) != 0) {
     util_free(*(Menu **)(window + 0x34));
-    *(undefined4 *)(window + 0x34) = 0;
+    *(int *)(window + 0x34) = 0;
   }
 }
 
@@ -869,7 +869,7 @@ void newwins_refresh_and_paint(int *result)
 
 /** @brief Forgets the saved background of every window, after the whole screen changed, and has them drawn again.
  *  @note [asm] Mac TrekGame.ppc: 0x18ba74; DOS VA 0x1bdea, 99 bytes. */
-void newwins_discard_backgrounds(undefined4)
+void newwins_discard_backgrounds(int)
 {
   int i;
   NewwinsWindow *window;
@@ -903,7 +903,7 @@ struct WinItem {
 
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
  *  @note DOS VA 0x1be4d, 2029 bytes. */
-int newwins_run_window_events(undefined4 context, int mode)
+int newwins_run_window_events(int context, int mode)
 {
   int result;
   int pending_mode;
@@ -1121,7 +1121,7 @@ finish_dispatch:
   return result;
 }
 
-undefined4 newwins_add_item(int window,byte *item)
+int newwins_add_item(int window,byte *item)
 
 {
   Menu *self;
@@ -1171,7 +1171,7 @@ void newwins_remove_item(NewwinsWindow *window, int id)
 
 /** @brief Paints a button window using its disabled, pressed, or normal sprite.
  *  @note [asm] DOS VA 0x1c7b5, 212 bytes. */
-undefined4 newwins_button_draw(int button,undefined4 item,int pressed)
+int newwins_button_draw(int button,int item,int pressed)
 {
   int self;
   int image;
@@ -1197,19 +1197,19 @@ undefined4 newwins_button_draw(int button,undefined4 item,int pressed)
 
 /** @brief Handles a button press: draws pressed state, invokes callback, and resets if negative.
  *  @note [asm] DOS VA 0x1c889, 142 bytes. */
-int newwins_button_press(int button,int item,undefined4 event)
+int newwins_button_press(int button,int item,int event)
 {
   int self;
   code *cb;
   int result;
 
   self = button;
-  *(undefined4 *)(self + 0x44) = 1;
+  *(int *)(self + 0x44) = 1;
   newwins_button_draw(button,item,button);
   cpputils_delay(1);
   cb = *(code **)(item + 0xc);
   result = (*cb)(button,item,event);
-  *(undefined4 *)(self + 0x44) = 0;
+  *(int *)(self + 0x44) = 0;
   if (result < 0) {
     newwins_button_draw(button,item,0);
   }
@@ -1218,7 +1218,7 @@ int newwins_button_press(int button,int item,undefined4 event)
 
 /** @brief Pushes or pops the hover cursor when entering/leaving a button window.
  *  @note [asm] DOS VA 0x1c917, 66 bytes. */
-undefined4 newwins_button_hover(undefined4 button,int item,int event)
+int newwins_button_hover(int button,int item,int event)
 {
   int ev;
 
@@ -1234,9 +1234,9 @@ undefined4 newwins_button_hover(undefined4 button,int item,int event)
 
 /** @brief Constructs a button window with normal/pressed/disabled sprites and click/hover handlers.
  *  @note [asm] Mac TrekGame.ppc: 0x18c788; DOS VA 0x1c959, 260 bytes. */
-int * newwins_button_init(int *self,undefined4 parent,undefined4 left,undefined4 top,
-                  undefined4 right,undefined4 bottom,int normal_image,int pressed_image,int disabled_image,
-                  undefined4 on_click)
+int * newwins_button_init(int *self,int parent,int left,int top,
+                  int right,int bottom,int normal_image,int pressed_image,int disabled_image,
+                  int on_click)
 {
   self = newwins_window_init(self,parent,left,top,right,bottom,0);
   {
@@ -1294,7 +1294,7 @@ void newwins_button_swap_images(NewwinsButton *button, void **up, void **down, v
 
 /** @brief Destroys a button window after restoring the cursor stack to its saved depth.
  *  @note [asm] DOS VA 0x1cad6, 77 bytes. */
-int * newwins_button_destroy(int self,undefined4 delete_flags)
+int * newwins_button_destroy(int self,int delete_flags)
 {
   while (awaycurs_cursor_stack(0xffffffff) > *(int *)(self + 0x48)) {
     awaycurs_cursor_stack(0);
@@ -1319,7 +1319,7 @@ char *newwins_icon_file(int id)
 
 /** @brief Constructs a themed modal dialog window with default font metrics and saves the game clock.
  *  @note [asm] DOS VA 0x1cb84, 276 bytes. */
-int * newwins_frame_init(int *self,undefined4 parent,undefined4 left,undefined4 top,
+int * newwins_frame_init(int *self,int parent,int left,int top,
                   int style)
 {
   int **self_ref;
@@ -1349,14 +1349,14 @@ int * newwins_frame_init(int *self,undefined4 parent,undefined4 left,undefined4 
 
 /** @brief Destroys a modal dialog frame, restoring the game clock and advancing paused sprites.
  *  @note [asm] DOS VA 0x1cc98, 133 bytes. */
-int * newwins_frame_destroy(int self,undefined4 delete_flags)
+int * newwins_frame_destroy(int self,int delete_flags)
 {
   int paused_ticks;
 
   *(byte *)(self + 0x15) &= 0xdf;
   newwins_mark_overlapped(self,4,self + 0x20,1);
   paused_ticks = g_game_clock - *(int *)(self + 0x80);
-  g_game_clock = *(undefined4 *)(self + 0x80);
+  g_game_clock = *(int *)(self + 0x80);
   do {
   } while (key_read() != 0);
   sprite_shift_clock(&g_sprite_list,paused_ticks);
@@ -1424,7 +1424,7 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
 
 /** @brief Updates the XOR drag outline while dragging a themed window across the screen.
  *  @note [asm] DOS VA 0x1d15b, 478 bytes. */
-undefined4 newwins_frame_drag(undefined4 window,int item,int event)
+int newwins_frame_drag(int window,int item,int event)
 {
   int frame;
   int ev;
@@ -1516,7 +1516,7 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
 
 /** @brief Handles a popup/dialog item click, waiting for button release if pressed.
  *  @note [asm] DOS VA 0x1d575, 86 bytes. */
-undefined4 newwins_return_arg(undefined4 window,int item,int event)
+int newwins_return_arg(int window,int item,int event)
 {
   int ev;
 
@@ -1528,7 +1528,7 @@ undefined4 newwins_return_arg(undefined4 window,int item,int event)
     }
     g_dialog_done = 0;
   }
-  return *(undefined4 *)(item + 0xc);
+  return *(int *)(item + 0xc);
 }
 
 /** @brief Gives a framed window its border: rounds its size up to whole border tiles and adds four edge windows that drag it.
@@ -1594,7 +1594,7 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
 
 /** @brief Returns -3 (cancel) on Escape or outside click, -2 on other keys.
  *  @note [asm] DOS VA 0x1d9f6, 66 bytes. */
-undefined4 newwins_key_is_escape(undefined4 window,char *item,int *event)
+int newwins_key_is_escape(int window,char *item,int *event)
 {
   int *sel;
 
@@ -1821,7 +1821,7 @@ void newwins_talk_stop(TalkWindow *self)
 
 /** @brief Click or key in a dialog: stops the talk and waits for the button; Backspace replays the last voices.
  *  @note DOS VA 0x1e26d, 163 bytes. */
-undefined4 newwins_dialog_event(undefined4 window,char *item,int *event)
+int newwins_dialog_event(int window,char *item,int *event)
 
 {
   int *sel;
@@ -1829,7 +1829,7 @@ undefined4 newwins_dialog_event(undefined4 window,char *item,int *event)
   sel = event;
   if (*item != (char)5) {
     if (sel[7] != 0) {
-      newwins_talk_stop(*(undefined4 *)(item + 0xc));
+      newwins_talk_stop(*(int *)(item + 0xc));
       while (g_dialog_done == 0) {
         mouse_poll(&g_dialog_mouse);
         sounds_service();
@@ -2112,22 +2112,22 @@ int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler)
 
 /** @brief Sets the rectangle that the next scrolling text fills and the middle of its buttons; left -1 for none.
  *  @note DOS VA 0x1ee3e, 71 bytes. */
-void newwins_scroll_set_area(undefined4 left,undefined4 top,undefined4 right,undefined4 bottom,
-                 undefined4 buttons_x,undefined4 buttons_y)
+void newwins_scroll_set_area(int left,int top,int right,int bottom,
+                 int buttons_x,int buttons_y)
 
 {
-  (*(undefined2 *)(&g_popup_scroll_bounds + 0)) = left;
-  (*(undefined2 *)((char *)&g_popup_scroll_bounds + 2)) = top;
-  (*(undefined2 *)(&g_popup_scroll_bounds_end + 0)) = right;
-  (*(undefined2 *)((char *)&g_popup_scroll_bounds_end + 2)) = bottom;
-  (*(undefined2 *)(&g_popup_button_bounds + 0)) = buttons_x;
-  (*(undefined2 *)((char *)&g_popup_button_bounds + 2)) = buttons_y;
+  (*(ushort *)(&g_popup_scroll_bounds + 0)) = left;
+  (*(ushort *)((char *)&g_popup_scroll_bounds + 2)) = top;
+  (*(ushort *)(&g_popup_scroll_bounds_end + 0)) = right;
+  (*(ushort *)((char *)&g_popup_scroll_bounds_end + 2)) = bottom;
+  (*(ushort *)(&g_popup_button_bounds + 0)) = buttons_x;
+  (*(ushort *)((char *)&g_popup_button_bounds + 2)) = buttons_y;
   return;
 }
 
 /** @brief Scrolls a scrolling text window up by one line (crossing paragraph boundaries).
  *  @note [asm] DOS VA 0x1ee85, 241 bytes. */
-undefined4 newwins_scroll_up(undefined4 button)
+int newwins_scroll_up(int button)
 {
   int line;
   int row;
@@ -2138,7 +2138,7 @@ undefined4 newwins_scroll_up(undefined4 button)
     if (*(int *)(scroll + 0x8c) != 0) {
       *(int *)(scroll + 0x8c) = *(int *)(scroll + 0x8c) + -1;
       row = *(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4);
-      *(undefined4 *)(scroll + 0x90) = 0xffffffff;
+      *(int *)(scroll + 0x90) = 0xffffffff;
       do {
         *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + 1;
         line = *(int *)(*(int *)(scroll + 0x90) * 4 + row);
@@ -2146,7 +2146,7 @@ undefined4 newwins_scroll_up(undefined4 button)
       *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + -1;
     }
     else {
-      *(undefined4 *)(scroll + 0x90) = 0;
+      *(int *)(scroll + 0x90) = 0;
     }
   }
   sound_play(g_sound_button,sound_get_volume());
@@ -2157,7 +2157,7 @@ undefined4 newwins_scroll_up(undefined4 button)
 
 /** @brief Scrolls a scrolling text window down by one line (crossing paragraph boundaries).
  *  @note [asm] DOS VA 0x1ef76, 211 bytes. */
-undefined4 newwins_scroll_down(undefined4 button)
+int newwins_scroll_down(int button)
 {
   int next_line;
   int row;
@@ -2169,7 +2169,7 @@ undefined4 newwins_scroll_down(undefined4 button)
   if (next_line == 0) {
     if (*(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4 + 4) != 0) {
       *(int *)(scroll + 0x8c) = *(int *)(scroll + 0x8c) + 1;
-      *(undefined4 *)(scroll + 0x90) = 0;
+      *(int *)(scroll + 0x90) = 0;
     }
   }
   else {
@@ -2288,7 +2288,7 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
 
 /** @brief Replays the last spoken conversation voices when Backspace (key 8) is pressed.
  *  @note [asm] DOS VA 0x1f442, 48 bytes. */
-undefined4 newwins_scroll_key(undefined4 window,undefined4 item,int *event)
+int newwins_scroll_key(int window,int item,int *event)
 {
   int *ev;
 
@@ -2793,18 +2793,18 @@ int *newwins_question_close(QuestionFrame *self, int)
 
 /** @brief The object a sprite stands for (+0xa4).
  *  @note DOS VA 0x20cec, 34 bytes. */
-undefined4 newwins_sprite_get_object(int sprite)
+int newwins_sprite_get_object(int sprite)
 
 {
-  return *(undefined4 *)(sprite + 0xa4);
+  return *(int *)(sprite + 0xa4);
 }
 
 /** @brief A sprite's animation flags (+0x3c).
  *  @note DOS VA 0x20d10, 31 bytes. */
-undefined4 newwins_sprite_get_flags(int sprite)
+int newwins_sprite_get_flags(int sprite)
 
 {
-  return *(undefined4 *)(sprite + 0x3c);
+  return *(int *)(sprite + 0x3c);
 }
 
 /** @brief Shows a sprite again (undoes sprite_hide) and has it drawn.
@@ -2820,10 +2820,10 @@ void newwins_sprite_show(int sprite)
 
 /** @brief Where the mouse took hold of a frame, -1 when it was never dragged.
  *  @note DOS VA 0x20d58, 31 bytes. */
-undefined4 newwins_frame_get_drag_x(int frame)
+int newwins_frame_get_drag_x(int frame)
 
 {
-  return *(undefined4 *)(frame + 0x40);
+  return *(int *)(frame + 0x40);
 }
 
 /** @brief The layer of a window or sprite.
@@ -2835,23 +2835,23 @@ int newwins_get_layer(NewwinsWindow *window)
 
 /** @brief The first child of a window.
  *  @note DOS VA 0x20d98, 31 bytes. */
-undefined4 newwins_get_child(int window)
+int newwins_get_child(int window)
 
 {
-  return *(undefined4 *)(window + 0xc);
+  return *(int *)(window + 0xc);
 }
 
 /** @brief The sibling after a window.
  *  @note DOS VA 0x20db8, 31 bytes. */
-undefined4 newwins_get_next(int window)
+int newwins_get_next(int window)
 
 {
-  return *(undefined4 *)(window + 8);
+  return *(int *)(window + 8);
 }
 
 /** @brief The parent of a window.
  *  @note DOS VA 0x20dd8, 30 bytes. */
-undefined4 newwins_get_parent(undefined4 *window)
+int newwins_get_parent(int *window)
 
 {
   return *window;
@@ -2859,7 +2859,7 @@ undefined4 newwins_get_parent(undefined4 *window)
 
 /** @brief Sets the directory that sttng.zip is read from.
  *  @note DOS VA 0x20df8, 35 bytes. */
-void newwins_set_resource_path(undefined4 path)
+void newwins_set_resource_path(int path)
 
 {
   zip_set_path(&g_resource_zip,path);
@@ -2875,7 +2875,7 @@ struct LooseResourceName {
 
 /** @brief Registers the nonempty files of a directory as resources.
  *  @note DOS VA 0x20e1b, 246 bytes. */
-void newwins_register_directory(int directory_path, undefined4 directory_code)
+void newwins_register_directory(int directory_path, int directory_code)
 {
   LooseResourceName resource;
   struct find_t found;

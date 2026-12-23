@@ -124,70 +124,70 @@
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Set to 1 while a talk line is being shown, cleared afterwards. [inf] (DOS 0x1683c0) */
-extern undefined4 g_replay_recording;  /**< DOS 0x1683c0 */
+extern int g_replay_recording;  /**< DOS 0x1683c0 */
 
 /** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
-extern undefined1 g_sound_enabled;  /**< DOS 0x189558 */
+extern byte g_sound_enabled;  /**< DOS 0x189558 */
 
 /** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
-extern undefined1 g_ambient_enabled;  /**< DOS 0x189559 */
+extern byte g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
-extern undefined1 g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
+extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
 
 /** Title screen flag cleared to 0. [inf] (DOS 0x20fd86) */
-extern undefined1 g_ambience_room_loaded;  /**< DOS 0x20fd86 */
+extern byte g_ambience_room_loaded;  /**< DOS 0x20fd86 */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd87) */
-extern undefined1 g_ambience_arrival_started;  /**< DOS 0x20fd87 */
+extern byte g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
 /** Debug toggle: polygons shown. [inf] (DOS 0x20fcc4) */
-extern undefined4 g_away_polys_on;  /**< DOS 0x20fcc4 */
+extern int g_away_polys_on;  /**< DOS 0x20fcc4 */
 
 /** Label buffer "Toggle Polys   ON/OFF". [inf] (DOS 0x20fcdc) */
-extern undefined4 g_away_polys_label;  /**< DOS 0x20fcdc */
+extern int g_away_polys_label;  /**< DOS 0x20fcdc */
 
 /** Debug toggle: objects shown. [inf] (DOS 0x20fcc8) */
-extern undefined4 g_away_objs_on;  /**< DOS 0x20fcc8 */
+extern int g_away_objs_on;  /**< DOS 0x20fcc8 */
 
 /** Label buffer "Toggle Objs    ON/OFF". [inf] (DOS 0x20fcd4) */
-extern undefined4 g_away_objs_label;  /**< DOS 0x20fcd4 */
+extern int g_away_objs_label;  /**< DOS 0x20fcd4 */
 
 /** Debug toggle: bitmaps shown. [inf] (DOS 0x20fccc) */
-extern undefined4 g_away_bitmaps_on;  /**< DOS 0x20fccc */
+extern int g_away_bitmaps_on;  /**< DOS 0x20fccc */
 
 /** Label buffer "Toggle Bitmaps ON/OFF". [inf] (DOS 0x20fcd8) */
-extern undefined4 g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
+extern int g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
 
 /** Table (stride 0xc) upper bound of a range. [inf] (DOS 0x1597ec) */
-extern undefined1 g_away_range_hi;  /**< DOS 0x1597ec */
+extern byte g_away_range_hi;  /**< DOS 0x1597ec */
 
 /** Table (stride 0xc) lower bound of a range. [inf] (DOS 0x1597e8) */
-extern undefined1 g_away_range_lo;  /**< DOS 0x1597e8 */
+extern byte g_away_range_lo;  /**< DOS 0x1597e8 */
 
 /** Table (stride 0xc) format string of the range readout. [inf] (DOS 0x1597e4) */
-extern undefined1 g_away_range_fmt;  /**< DOS 0x1597e4 */
+extern byte g_away_range_fmt;  /**< DOS 0x1597e4 */
 
 /** Click lock flag in awayteam_handle_action_event. [inf] (DOS 0x20fca8) */
-extern undefined4 g_away_click_lock;  /**< DOS 0x20fca8 */
+extern int g_away_click_lock;  /**< DOS 0x20fca8 */
 
 /** Away-mission flag tested in away_ui_build. [inf] (DOS 0x20fcd0) */
-extern undefined4 g_away_debug_menu;  /**< DOS 0x20fcd0 */
+extern int g_away_debug_menu;  /**< DOS 0x20fcd0 */
 
 /** Linked list of away-mission objects walked by away_mission_loop. [inf] (DOS 0x2115c8) */
-extern undefined4 g_delayed_actions;  /**< DOS 0x2115c8 */
+extern int g_delayed_actions;  /**< DOS 0x2115c8 */
 
 extern char g_health_row_empty[12];          /**< DOS 0x15975c one row pair of the health bar (10 bytes) above the health */
 extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun level and the health */
@@ -239,7 +239,7 @@ void gauge_draw_ten(Gauge *gauge);
 void gauge_draw_segments(Gauge *gauge);
 void gauge_draw(Gauge *gauge);
 void dbgmenu_combat_toggle_debug(void);
-void awayteam_say_fail_line(undefined4 result, undefined4 action);
+void awayteam_say_fail_line(int result, int action);
 int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, void *input);
 int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, void *input);
 void away_ui_build(void);
@@ -308,13 +308,13 @@ void awayteam_load_room_ambience(void);
 void dbgmenu_combat_enterprise_kill(void)
 
 {
-  undefined1 text [60];
-  undefined1 event_kind [4];
-  undefined4 event_object;
-  undefined4 event_other;
-  undefined4 event_arg;
-  undefined4 event_x;
-  undefined4 event_y;
+  byte text [60];
+  byte event_kind [4];
+  int event_object;
+  int event_other;
+  int event_arg;
+  int event_x;
+  int event_y;
   
   if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -763,7 +763,7 @@ void awayteam_set_combadge_state(int hidden, int can_call_ship)
 void awayteam_start_arrival_track(void)
 
 {
-  undefined1 track_name [144];
+  byte track_name [144];
   int world_index;
   int offset;
   int count;
@@ -774,7 +774,7 @@ void awayteam_start_arrival_track(void)
   }
   count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
   offset = crt_rand() % count;
-  crt_sprintf(track_name,*(undefined4 *)(&g_away_range_fmt + world_index * 0xc), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
+  crt_sprintf(track_name,*(int *)(&g_away_range_fmt + world_index * 0xc), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
   sounds_load_ambient_track((char *)(track_name),0,0,0x3fff);
   g_ambience_arrival_started = 1;
   return;
@@ -1230,7 +1230,7 @@ void awayteam_current_person_set(int next)
  *  @param result  what object_perform_action returned
  *  @param action  the action tried
  *  @note DOS VA 0x371f5, 110 bytes. */
-void awayteam_say_fail_line(undefined4 result, undefined4 action)
+void awayteam_say_fail_line(int result, int action)
 {
   int unused;
   void *line;
@@ -1631,7 +1631,7 @@ struct AwayActionFrame {
   AwayActionPoint *hit_event;
   int hit_tool_id;
   Object *hit_object;
-  undefined4 result;
+  int result;
   const AwayActionPoint *click;
   unsigned int action_result;
   Object *picked;
@@ -2666,10 +2666,10 @@ void away_ui_build(void)
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
-    g_away_debug_menu = (undefined4)(mono_menu_add("Debug", 0, 0x0));
-    g_away_polys_label = (undefined4)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu));
-    g_away_objs_label = (undefined4)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu));
-    g_away_bitmaps_label = (undefined4)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu));
+    g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
+    g_away_polys_label = (int)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu));
+    g_away_objs_label = (int)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu));
+    g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu));
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, 3);

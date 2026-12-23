@@ -15,11 +15,11 @@
 #include "mouse_poll.h"
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
-extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
+extern int g_mouse_x;  /**< DOS 0x158384 */
 /** Mouse pointer Y. [asm] (DOS 0x158388) */
-extern undefined4 g_mouse_y;  /**< DOS 0x158388 */
+extern int g_mouse_y;  /**< DOS 0x158388 */
 /** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
-extern undefined4 g_mono_menu_in;  /**< DOS 0x20fc6c */
+extern int g_mono_menu_in;  /**< DOS 0x20fc6c */
 /** Pointer to a key override table/byte. [inf] (DOS 0x20fb6c) */
 extern signed char *g_keypad_held;  /**< DOS 0x20fb6c */
 
@@ -52,7 +52,7 @@ void mouse_poll(MousePollState *state)
   state->active = 0;
 
   left_presses = 0;
-  left_presses = mouse_press_info(1, (ushort *)&left_x, (ushort *)&left_y, (undefined4 *)&left_time);
+  left_presses = mouse_press_info(1, (ushort *)&left_x, (ushort *)&left_y, (int *)&left_time);
   if (left_presses != 0) {
     press_time = left_time;
     press_x = left_x;
@@ -60,7 +60,7 @@ void mouse_poll(MousePollState *state)
   }
 
   right_presses = 0;
-  right_presses = mouse_press_info(2, (ushort *)&right_x, (ushort *)&right_y, (undefined4 *)&right_time);
+  right_presses = mouse_press_info(2, (ushort *)&right_x, (ushort *)&right_y, (int *)&right_time);
   if (right_presses != 0) {
     if (left_presses != 0) {
       if ((int)right_time > (int)left_time) {
@@ -76,9 +76,9 @@ void mouse_poll(MousePollState *state)
     }
   }
 
-  state->left_releases = mouse_release_info(1, (ushort *)&left_x, (ushort *)&left_y, (undefined4 *)&left_time);
+  state->left_releases = mouse_release_info(1, (ushort *)&left_x, (ushort *)&left_y, (int *)&left_time);
   state->left_presses = left_presses;
-  state->right_releases = mouse_release_info(2, (ushort *)&right_x, (ushort *)&right_y, (undefined4 *)&right_time);
+  state->right_releases = mouse_release_info(2, (ushort *)&right_x, (ushort *)&right_y, (int *)&right_time);
   state->right_presses = right_presses;
 
   if ((g_mouse_buttons == 3) && (g_mono_menu_in == 0)) {

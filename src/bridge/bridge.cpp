@@ -39,199 +39,199 @@ extern char *g_voice_sector_alignment_lines;  /**< DOS 0x159e2c */
 extern char *g_text_transporter;  /**< DOS 0x160c98 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
-extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern undefined4 g_hail_conversation;  /**< DOS 0x211580 */
+extern int g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
-extern undefined4 g_course_sector_word;  /**< DOS 0x210342 */
+extern int g_course_sector_word;  /**< DOS 0x210342 */
 
 /** Rectangle field written by computer_on_set_course. [inf] (DOS 0x210346) */
-extern undefined2 g_course_system;  /**< DOS 0x210346 */
+extern ushort g_course_system;  /**< DOS 0x210346 */
 
 /** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] (DOS 0x210348) */
-extern undefined4 g_course_planet;  /**< DOS 0x210348 */
+extern int g_course_planet;  /**< DOS 0x210348 */
 
 /** Rectangle field written by computer_on_set_course. [inf] (DOS 0x21034c) */
-extern undefined2 g_course_body;  /**< DOS 0x21034c */
+extern ushort g_course_body;  /**< DOS 0x21034c */
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
-extern undefined4 g_course_pending;  /**< DOS 0x210350 */
+extern int g_course_pending;  /**< DOS 0x210350 */
 
 /** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
-extern undefined1 g_hail_type;  /**< DOS 0x211584 */
+extern byte g_hail_type;  /**< DOS 0x211584 */
 
 /** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
-extern undefined4 g_hail_target_id;  /**< DOS 0x21157c */
+extern int g_hail_target_id;  /**< DOS 0x21157c */
 
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
-extern undefined4 g_replay_list;  /**< DOS 0x2114f0 */
+extern int g_replay_list;  /**< DOS 0x2114f0 */
 
 /** Sample "beep11.mac". [dec] (DOS 0x210928) */
-extern undefined4 g_bridge_beep11;  /**< DOS 0x210928 */
+extern int g_bridge_beep11;  /**< DOS 0x210928 */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern undefined4 g_bridge_level21;  /**< DOS 0x210938 */
+extern int g_bridge_level21;  /**< DOS 0x210938 */
 
 /** Sample "beep1.mac". [dec] (DOS 0x21093c) */
-extern undefined4 g_bridge_beep1;  /**< DOS 0x21093c */
+extern int g_bridge_beep1;  /**< DOS 0x21093c */
 
 /** Hotspot table (stride 0x24): button record pointer at +0x14. [inf] (DOS 0x160ab0) */
-extern undefined1 g_bridge_hotspot_button;  /**< DOS 0x160ab0 */
+extern byte g_bridge_hotspot_button;  /**< DOS 0x160ab0 */
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
-extern undefined4 g_bridge_row_buttons;  /**< DOS 0x210908 */
+extern int g_bridge_row_buttons;  /**< DOS 0x210908 */
 
 /** Non-zero once the warp/impulse status line has been shown. [inf] (DOS 0x21096a) */
-extern undefined1 g_bridge_status_shown;  /**< DOS 0x21096a */
+extern byte g_bridge_status_shown;  /**< DOS 0x21096a */
 
 /** Word: current speed setting shown on the bridge. [inf] (DOS 0x210902) */
-extern undefined2 g_bridge_speed_setting;  /**< DOS 0x210902 */
+extern ushort g_bridge_speed_setting;  /**< DOS 0x210902 */
 
 /** Double divisor for the "WARP: %.1f" status. [inf] (DOS 0xf6a41) */
-extern undefined1 g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
+extern byte g_bridge_warp_divisor;  /**< DOS 0xf6a41 */
 
 /** Double divisor for the "IMPL: %.1f" status. [inf] (DOS 0xf6a54) */
-extern undefined1 g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
+extern byte g_bridge_impulse_divisor;  /**< DOS 0xf6a54 */
 
 /** Hotspot table (stride 0x24): X at +0. [inf] (DOS 0x160a9c) */
-extern undefined1 g_bridge_hotspot_x;  /**< DOS 0x160a9c */
+extern byte g_bridge_hotspot_x;  /**< DOS 0x160a9c */
 
 /** Hotspot table: Y at +4. [inf] (DOS 0x160aa0) */
-extern undefined1 g_bridge_hotspot_y;  /**< DOS 0x160aa0 */
+extern byte g_bridge_hotspot_y;  /**< DOS 0x160aa0 */
 
 /** Hotspot table: width at +8. [inf] (DOS 0x160aa4) */
-extern undefined1 g_bridge_hotspot_w;  /**< DOS 0x160aa4 */
+extern byte g_bridge_hotspot_w;  /**< DOS 0x160aa4 */
 
 /** Hotspot table: height at +0xc. [inf] (DOS 0x160aa8) */
-extern undefined1 g_bridge_hotspot_h;  /**< DOS 0x160aa8 */
+extern byte g_bridge_hotspot_h;  /**< DOS 0x160aa8 */
 
 /** Hotspot table: action id at +0x18. [inf] (DOS 0x160ab4) */
-extern undefined1 g_bridge_hotspot_action;  /**< DOS 0x160ab4 */
+extern byte g_bridge_hotspot_action;  /**< DOS 0x160ab4 */
 
 /** Bridge NewwinsWindow A (created at bridge.cpp:0x4cd). [dec] (DOS 0x21090c) */
-extern undefined4 g_bridge_course_row_window;  /**< DOS 0x21090c */
+extern int g_bridge_course_row_window;  /**< DOS 0x21090c */
 
 /** Bridge NewwinsWindow B (bridge.cpp:0x4d1). [dec] (DOS 0x210910) */
-extern undefined4 g_bridge_course_row2_window;  /**< DOS 0x210910 */
+extern int g_bridge_course_row2_window;  /**< DOS 0x210910 */
 
 /** Bridge NewwinsWindow C (bridge.cpp:0x4d5). [dec] (DOS 0x210914) */
-extern undefined4 g_bridge_navigation_window;  /**< DOS 0x210914 */
+extern int g_bridge_navigation_window;  /**< DOS 0x210914 */
 
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
-extern undefined4 g_bridge_tick_busy;  /**< DOS 0x2108d8 */
+extern int g_bridge_tick_busy;  /**< DOS 0x2108d8 */
 
 /** Bridge music/track id currently set. [inf] (DOS 0x160a90) */
-extern undefined4 g_bridge_music_cur;  /**< DOS 0x160a90 */
+extern int g_bridge_music_cur;  /**< DOS 0x160a90 */
 
 /** Bridge music/track id requested. [inf] (DOS 0x2109c0) */
-extern undefined4 g_bridge_music_requested;  /**< DOS 0x2109c0 */
+extern int g_bridge_music_requested;  /**< DOS 0x2109c0 */
 
 /** Record passed to bridge_on_arrival when the track changes. [inf] (DOS 0x160a8c) */
-extern undefined4 g_bridge_music_state;  /**< DOS 0x160a8c */
+extern int g_bridge_music_state;  /**< DOS 0x160a8c */
 
 /** Cleared by bridge_loop/bridge_on_arrival. [inf] (DOS 0x210904) */
-extern undefined4 g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
+extern int g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
 
 /** Word holding the last played music id (+2). [inf] (DOS 0x210966) */
-extern undefined4 g_bridge_music_word;  /**< DOS 0x210966 */
+extern int g_bridge_music_word;  /**< DOS 0x210966 */
 
 /** Word storing the speed setting. [inf] (DOS 0x210900) */
-extern undefined2 g_bridge_speed_word;  /**< DOS 0x210900 */
+extern ushort g_bridge_speed_word;  /**< DOS 0x210900 */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x2108dc) */
-extern undefined4 g_bridge_journey_started;  /**< DOS 0x2108dc */
+extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
-extern undefined4 g_bridge_pending_log_text;  /**< DOS 0x210334 */
+extern int g_bridge_pending_log_text;  /**< DOS 0x210334 */
 int crt_rand(...);
 int crt_sprintf(...);
 void bridge_load_sounds(void);
 void bridge_free_sounds(void);
 uint bridge_admin_pressed(void);
-undefined4 bridge_course_scroll_up(void);
-undefined4 bridge_course_scroll_down(void);
-undefined4 bridge_update_hover_label(undefined4 unusedWindow,int event);
-undefined4 bridge_toggle_viewscreen(int button,char *event,int transition);
+int bridge_course_scroll_up(void);
+int bridge_course_scroll_down(void);
+int bridge_update_hover_label(int unusedWindow,int event);
+int bridge_toggle_viewscreen(int button,char *event,int transition);
 void bridge_refresh_viewscreen_ship(void);
-int bridge_room_empty(undefined4 unusedWindow,int event);
-undefined4 bridge_course_select(undefined4 unusedWindow,int event);
-undefined4 bridge_draw_course_row(int rowWindow,int event);
-undefined4 bridge_draw_navigation(int statusWindow);
+int bridge_room_empty(int unusedWindow,int event);
+int bridge_course_select(int unusedWindow,int event);
+int bridge_draw_course_row(int rowWindow,int event);
+int bridge_draw_navigation(int statusWindow);
 void bridge_previous_conversation(void);
-uint bridge_key_pressed(undefined4 unusedWindow,char *event,int *eventKey);
-undefined4 bridge_dispatch_pending(void);
-uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode);
+uint bridge_key_pressed(int unusedWindow,char *event,int *eventKey);
+int bridge_dispatch_pending(void);
+uint bridge_tick(int unusedWindow,int unusedEvent,int *idleMode);
 void bridge_create_crew_sprites(void);
-undefined4 *sound_open_stream(undefined4 id, char *name, char loop, undefined4 flags, undefined4 volume);
+int *sound_open_stream(int id, char *name, char loop, int flags, int volume);
 int resmgr_entry_ptr(int archive, short entry);
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
-undefined4 bridge_viewscreen_session(signed char mode, undefined4 target);
+int bridge_viewscreen_session(signed char mode, int target);
 
 // Module-local names for the generated DOS globals used by the bridge.
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_click;  /**< DOS 0x210924 */
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern undefined4 g_sound_select;  /**< DOS 0x210930 */
+extern int g_sound_select;  /**< DOS 0x210930 */
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_button;  /**< DOS 0x21092c */
 /** Global bridge tactical sample. [inf] (DOS 0x210934) */
-extern undefined4 g_bridge_tactical_sample;  /**< DOS 0x210934 */
+extern int g_bridge_tactical_sample;  /**< DOS 0x210934 */
 /** Global bridge right door. [inf] (DOS 0x210940) */
-extern undefined4 g_bridge_right_door;  /**< DOS 0x210940 */
+extern int g_bridge_right_door;  /**< DOS 0x210940 */
 /** Global bridge left door. [inf] (DOS 0x210944) */
-extern undefined4 g_bridge_left_door;  /**< DOS 0x210944 */
+extern int g_bridge_left_door;  /**< DOS 0x210944 */
 /** Global bridge advice sprite. [inf] (DOS 0x210948) */
-extern undefined4 g_bridge_advice_sprite;  /**< DOS 0x210948 */
+extern int g_bridge_advice_sprite;  /**< DOS 0x210948 */
 /** Global bridge transporter resources. [inf] (DOS 0x21094c) */
-extern undefined4 g_bridge_transporter_resources;  /**< DOS 0x21094c */
+extern int g_bridge_transporter_resources;  /**< DOS 0x21094c */
 /** Global bridge panel resources. [inf] (DOS 0x210950) */
-extern undefined4 g_bridge_panel_resources;  /**< DOS 0x210950 */
+extern int g_bridge_panel_resources;  /**< DOS 0x210950 */
 /** Global bridge viewscreen frame. [inf] (DOS 0x210954) */
-extern undefined4 g_bridge_viewscreen_frame;  /**< DOS 0x210954 */
+extern int g_bridge_viewscreen_frame;  /**< DOS 0x210954 */
 /** Global bridge viewscan sprite. [inf] (DOS 0x210958) */
-extern undefined4 g_bridge_viewscan_sprite;  /**< DOS 0x210958 */
+extern int g_bridge_viewscan_sprite;  /**< DOS 0x210958 */
 /** Global bridge viewscreen image. [inf] (DOS 0x21095c) */
-extern undefined4 g_bridge_viewscreen_image;  /**< DOS 0x21095c */
+extern int g_bridge_viewscreen_image;  /**< DOS 0x21095c */
 /** Global bridge title sprite. [inf] (DOS 0x210960) */
-extern undefined4 g_bridge_title_sprite;  /**< DOS 0x210960 */
+extern int g_bridge_title_sprite;  /**< DOS 0x210960 */
 /** Global bridge window. [inf] (DOS 0x210970) */
-extern undefined4 g_bridge_window;  /**< DOS 0x210970 */
+extern int g_bridge_window;  /**< DOS 0x210970 */
 /** Global bridge view button. [inf] (DOS 0x210920) */
-extern undefined4 g_bridge_view_button;  /**< DOS 0x210920 */
+extern int g_bridge_view_button;  /**< DOS 0x210920 */
 /** Global bridge course up button. [inf] (DOS 0x210918) */
-extern undefined4 g_bridge_course_up_button;  /**< DOS 0x210918 */
+extern int g_bridge_course_up_button;  /**< DOS 0x210918 */
 /** Global bridge course down button. [inf] (DOS 0x21091c) */
-extern undefined4 g_bridge_course_down_button;  /**< DOS 0x21091c */
+extern int g_bridge_course_down_button;  /**< DOS 0x21091c */
 /** Global bridge course list. [inf] (DOS 0x2109b8) */
-extern undefined4 g_travel_history;  /**< DOS 0x2109b8 */
+extern int g_travel_history;  /**< DOS 0x2109b8 */
 /** Global bridge course scroll. [inf] (DOS 0x2109bc) */
-extern undefined4 g_travel_cursor;  /**< DOS 0x2109bc */
+extern int g_travel_cursor;  /**< DOS 0x2109bc */
 /** Global bridge view animation. [inf] (DOS 0x160cb0) */
-extern undefined4 g_bridge_view_animation;  /**< DOS 0x160cb0 */
+extern int g_bridge_view_animation;  /**< DOS 0x160cb0 */
 /** Global bridge current sector. [inf] (DOS 0x2108fc) */
-extern undefined4 g_bridge_current_sector;  /**< DOS 0x2108fc */
+extern int g_bridge_current_sector;  /**< DOS 0x2108fc */
 /** Global bridge sector cue. [inf] (DOS 0x21096c) */
-extern undefined4 g_bridge_sector_cue;  /**< DOS 0x21096c */
+extern int g_bridge_sector_cue;  /**< DOS 0x21096c */
 
 /** @brief Load the bridge button and tactical sound samples.
  *  @note [dec] DOS STTNG.OVL 0x5f33c.
@@ -239,13 +239,13 @@ extern undefined4 g_bridge_sector_cue;  /**< DOS 0x21096c */
  */
 void bridge_load_sounds(void)
 {
-  g_sound_click = (undefined4)(sound_load_sample("beep14.mac",0,0));
-  g_sound_button = (undefined4)(sound_load_sample("softbop.mac",0,0));
-  g_bridge_beep11 = (undefined4)sound_load_sample("beep11.mac",0,0);
-  g_sound_select = (undefined4)(sound_load_sample("beep7.mac",0,0));
-  g_bridge_tactical_sample = (undefined4)(sound_load_sample("tactical.mac",0,0));
-  g_bridge_level21 = (undefined4)(sound_load_sample("level21.mac",0,0));
-  g_bridge_beep1 = (undefined4)(sound_load_sample("beep1.mac",0,0));
+  g_sound_click = (int)(sound_load_sample("beep14.mac",0,0));
+  g_sound_button = (int)(sound_load_sample("softbop.mac",0,0));
+  g_bridge_beep11 = (int)sound_load_sample("beep11.mac",0,0);
+  g_sound_select = (int)(sound_load_sample("beep7.mac",0,0));
+  g_bridge_tactical_sample = (int)(sound_load_sample("tactical.mac",0,0));
+  g_bridge_level21 = (int)(sound_load_sample("level21.mac",0,0));
+  g_bridge_beep1 = (int)(sound_load_sample("beep1.mac",0,0));
   return;
 }
 
@@ -283,7 +283,7 @@ struct BridgeHotspot {
  *  @note [dec] DOS STTNG.OVL 0x5f459.
  *  @note Mac TrekGame.ppc reference 0x1770e4.
  */
-undefined4 bridge_update_hover_label(undefined4 unusedWindow,int event)
+int bridge_update_hover_label(int unusedWindow,int event)
 {
   BridgeHotspot *hotspot;
 
@@ -338,7 +338,7 @@ void bridge_enable_hotspots(int disabled)
  *  @note [dec] DOS STTNG.OVL 0x5f5b1.
  *  @note Mac TrekGame.ppc reference 0x17727c.
  */
-undefined4 bridge_toggle_viewscreen(int button,char *event,int transition)
+int bridge_toggle_viewscreen(int button,char *event,int transition)
 {
   int row;
   int viewButton;
@@ -499,7 +499,7 @@ void bridge_refresh_viewscreen_ship(void)
         delete (Sprite *)g_bridge_viewscreen_image;
         g_bridge_viewscreen_image = 0;
       }
-      g_bridge_viewscreen_image = (undefined4)new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_file_name(&g_sprite_list,animation,0),0);
+      g_bridge_viewscreen_image = (int)new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_file_name(&g_sprite_list,animation,0),0);
       adminmnu_set_layer(g_bridge_viewscreen_image,0xfffffa23);
       sprite_set_animation(g_bridge_viewscreen_image,0);
       g_bridge_view_animation = animation;
@@ -529,9 +529,9 @@ int object_unload(...);
  *  @note Mac TrekGame.ppc reference 0x177c04.
  *  The Mac selector calls the world-table loader and builds the same ten-entry menu.
  */
-undefined4 bridge_choose_occupant(undefined4 world, int room, undefined4 action, undefined4 emptyMessage,
-                        undefined4 x, undefined4 y, int filter, undefined4 voice,
-                        undefined4 speaker, undefined4 flags)
+int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
+                        int x, int y, int filter, int voice,
+                        int speaker, int flags)
 {
   // Declaration order preserves the original Watcom stack offsets.
   Menu *unload[10];
@@ -544,7 +544,7 @@ undefined4 bridge_choose_occupant(undefined4 world, int room, undefined4 action,
   Menu *object;
   Menu *rooms;
   Menu *node;
-  undefined4 result;
+  int result;
 
   count = 0;
   rooms = (Menu *)screen_load_world_tables(world);
@@ -637,7 +637,7 @@ undefined4 bridge_choose_occupant(undefined4 world, int room, undefined4 action,
  *  @note [dec] DOS STTNG.OVL 0x601a9.
  *  @note Mac TrekGame.ppc reference 0x177f7c.
  */
-int bridge_room_empty(undefined4 unusedWindow, int event)
+int bridge_room_empty(int unusedWindow, int event)
 {
   BridgeHotspot *hotspot;
   int result;
@@ -795,7 +795,7 @@ uint bridge_admin_pressed(void)
  *  @note [dec] DOS STTNG.OVL 0x6076d.
  *  @note Mac TrekGame.ppc reference 0x17855c.
  */
-undefined4 bridge_course_scroll_up(void)
+int bridge_course_scroll_up(void)
 {
   int row;
 
@@ -811,7 +811,7 @@ undefined4 bridge_course_scroll_up(void)
  *  @note [dec] DOS STTNG.OVL 0x607c8.
  *  @note Mac TrekGame.ppc reference 0x1785e0.
  */
-undefined4 bridge_course_scroll_down(void)
+int bridge_course_scroll_down(void)
 {
   int row;
 
@@ -827,7 +827,7 @@ undefined4 bridge_course_scroll_down(void)
  *  @note [dec] DOS STTNG.OVL 0x60823.
  *  @note Mac TrekGame.ppc reference 0x178664.
  */
-undefined4 bridge_course_select(undefined4 unusedWindow,int event)
+int bridge_course_select(int unusedWindow,int event)
 {
   int *entry;
 
@@ -836,11 +836,11 @@ undefined4 bridge_course_select(undefined4 unusedWindow,int event)
     entry = (int *)lists_nth(g_travel_history,*(int *)(event + 0xc) + g_travel_cursor);
     int destinationRecord = *entry;
     if (g_course_pending == 0) {
-      (*(undefined2 *)((char *)&g_course_sector_word + 2)) = *(undefined2 *)(destinationRecord + 0x1c);
-      g_course_system = *(undefined2 *)(destinationRecord + 0x1e);
-      (*(undefined2 *)(&g_course_planet + 0)) = *(undefined2 *)(destinationRecord + 0x20);
-      (*(undefined2 *)((char *)&g_course_planet + 2)) = *(undefined2 *)(destinationRecord + 0x22);
-      g_course_body = *(undefined2 *)(destinationRecord + 0x24);
+      (*(ushort *)((char *)&g_course_sector_word + 2)) = *(ushort *)(destinationRecord + 0x1c);
+      g_course_system = *(ushort *)(destinationRecord + 0x1e);
+      (*(ushort *)(&g_course_planet + 0)) = *(ushort *)(destinationRecord + 0x20);
+      (*(ushort *)((char *)&g_course_planet + 2)) = *(ushort *)(destinationRecord + 0x22);
+      g_course_body = *(ushort *)(destinationRecord + 0x24);
     }
     return 0x104;
   }
@@ -851,10 +851,10 @@ undefined4 bridge_course_select(undefined4 unusedWindow,int event)
  *  @note [dec] DOS STTNG.OVL 0x608f1.
  *  @note Mac TrekGame.ppc reference 0x178754.
  */
-undefined4 bridge_draw_course_row(int rowWindow,int event)
+int bridge_draw_course_row(int rowWindow,int event)
 {
   signed char displayText [256];
-  undefined4 *entry;
+  int *entry;
 
   if (g_travel_history != 0) {
     cpputils_fill_rect(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10,0x80);
@@ -882,9 +882,9 @@ undefined4 bridge_draw_course_row(int rowWindow,int event)
       }
       break;
     }
-    entry = (undefined4 *)lists_nth(g_travel_history,g_travel_cursor + *(int *)(event + 0xc));
+    entry = (int *)lists_nth(g_travel_history,g_travel_cursor + *(int *)(event + 0xc));
     if (entry != 0x0) {
-      undefined4 *destinationRecord = (undefined4 *)*entry;
+      int *destinationRecord = (int *)*entry;
       strcpy(displayText,*destinationRecord);
       string_fit_width((Menu *)displayText,0x122);
       screen_draw_text(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, displayText);
@@ -903,7 +903,7 @@ undefined4 bridge_draw_course_row(int rowWindow,int event)
  *  @note [dec] DOS STTNG.OVL 0x60ac3.
  *  @note Mac TrekGame.ppc reference 0x17892c.
  */
-undefined4 bridge_draw_navigation(int statusWindow)
+int bridge_draw_navigation(int statusWindow)
 {
   signed char statusText [64];
 
@@ -988,7 +988,7 @@ void bridge_previous_conversation(void)
     }
   }
   else {
-    speeches_say_line((undefined4)"No records", 0x60, 0x189, 4);
+    speeches_say_line((int)"No records", 0x60, 0x189, 4);
   }
 }
 
@@ -996,7 +996,7 @@ void bridge_previous_conversation(void)
  *  @note [dec] DOS STTNG.OVL 0x60fac.
  *  @note Mac TrekGame.ppc reference 0x178df4.
  */
-uint bridge_key_pressed(undefined4 unusedWindow,char *event,int *eventKey)
+uint bridge_key_pressed(int unusedWindow,char *event,int *eventKey)
 {
   int code;
   uint result = 0xfffffffe;
@@ -1020,7 +1020,7 @@ uint bridge_key_pressed(undefined4 unusedWindow,char *event,int *eventKey)
  *  @note [dec] DOS STTNG.OVL 0x61012.
  *  @note Mac TrekGame.ppc reference 0x178e88.
  */
-void bridge_create_controls(undefined4 bridgeWindow)
+void bridge_create_controls(int bridgeWindow)
 {
   unsigned hotspotIndex;
   WinHandler handler;
@@ -1033,13 +1033,13 @@ void bridge_create_controls(undefined4 bridgeWindow)
   for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         (void *)bridgeWindow,
-        *(undefined4 *)(&g_bridge_hotspot_x + hotspotIndex * 0x24),
-        *(undefined4 *)(&g_bridge_hotspot_y + hotspotIndex * 0x24),
+        *(int *)(&g_bridge_hotspot_x + hotspotIndex * 0x24),
+        *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24),
         *(int *)(&g_bridge_hotspot_x + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_w + hotspotIndex * 0x24) - 1,
         *(int *)(&g_bridge_hotspot_y + hotspotIndex * 0x24) + *(int *)(&g_bridge_hotspot_h + hotspotIndex * 0x24) - 1,
         0);
     *(NewwinsWindow **)(&g_bridge_hotspot_button + hotspotIndex * 0x24) = (NewwinsWindow *)window;
-    adminmnu_set_layer(*(undefined4 *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(undefined4 *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
+    adminmnu_set_layer(*(int *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(int *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
     handler.event = WIN_ENTER;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = bridge_update_hover_label;
@@ -1108,7 +1108,7 @@ void bridge_create_controls(undefined4 bridgeWindow)
  *  @note Mac TrekGame.ppc reference 0x17951c.
  *  The Mac idle handler calls 0x17951c, where the dispatcher checks the same event byte and pending conversation ID.
  */
-undefined4 bridge_dispatch_pending(void)
+int bridge_dispatch_pending(void)
 {
   char event[20];
   char message[20];
@@ -1205,7 +1205,7 @@ undefined4 bridge_dispatch_pending(void)
  *  @note [dec] DOS STTNG.OVL 0x61ae7.
  *  @note Mac TrekGame.ppc reference 0x1798bc.
  */
-uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
+uint bridge_tick(int unusedWindow,int unusedEvent,int *idleMode)
 {
   uint result;
   int mode = *idleMode;
@@ -1309,7 +1309,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   result = 0xfffffffe;
   g_bridge_journey_tick_deadline = 0;
   util_heap_check_stub();
-  undefined4 handlerId;
+  int handlerId;
   *(NewwinsWindow **)&g_bridge_window = new ("..\\bridge\\bridge.cpp", 0x5c1) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
   *(MrgFile **)&g_bridge_transporter_resources = new ("..\\bridge\\bridge.cpp", 0x5c4) MrgFile("transp.mrg");
   *(MrgFile **)&g_bridge_panel_resources = new ("..\\bridge\\bridge.cpp", 0x5c5) MrgFile("sensor.mrg");
@@ -1317,7 +1317,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   *(Sprite **)&g_bridge_right_door = new ("..\\bridge\\bridge.cpp", 0x5cb) Sprite("brdgdoor.spr", 0);
   *(Sprite **)&g_bridge_left_door = new ("..\\bridge\\bridge.cpp", 0x5cc) Sprite("brdgldor.spr", 0);
-  undefined4 navigationResult;
+  int navigationResult;
   blit_set_transparent_color(0xd);
   bridge_create_controls(g_bridge_window);
   newwins_talk_set_position(0x53, 0x1da, g_bridge_advice_sprite);
@@ -1460,7 +1460,7 @@ void bridge_cleanup_sprites(short cleanupMode)
  *  @note [dec] DOS STTNG.OVL 0x625c7.
  *  @note Mac TrekGame.ppc reference 0x17a2c4.
  */
-void bridge_on_arrival(undefined4 *nextEvent)
+void bridge_on_arrival(int *nextEvent)
 {
   int speedSetting;
   int sector;
@@ -1482,7 +1482,7 @@ void bridge_on_arrival(undefined4 *nextEvent)
         g_bridge_sector_cue = 0;
       }
       if (*(signed char *)(g_ast_stat + 0x23c) == (signed char)'\0') {
-        g_bridge_sector_cue = (undefined4)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
+        g_bridge_sector_cue = (int)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, 0);
@@ -1557,9 +1557,9 @@ void bridge_wait_ticks(int seconds)
 /** @brief Read the sprite data pointer stored at offset 0x40.
  *  @note [dec] DOS STTNG.OVL 0x62b7c.
  */
-undefined4 bridge_sprite_get_data(int sprite)
+int bridge_sprite_get_data(int sprite)
 {
-  return *(undefined4 *)(sprite + 0x40);
+  return *(int *)(sprite + 0x40);
 }
 
 /** @brief Attach an object to the sprite at offset 0xa4.
@@ -1576,7 +1576,7 @@ void bridge_sprite_set_object(int sprite,Object *object)
  */
 void bridge_sprite_clear_field(int sprite)
 {
-  *(undefined4 *)(sprite + 0x8c) = 0xffffffff;
+  *(int *)(sprite + 0x8c) = 0xffffffff;
   return;
 }
 

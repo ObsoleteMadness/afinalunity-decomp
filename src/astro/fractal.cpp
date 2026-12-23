@@ -15,8 +15,8 @@
 #include "draft_compat.h"
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
-extern undefined4 g_terrain_flat_height;  /**< DOS 0x15c4f0 */
-undefined1 fractal_no_fade(void);
+extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
+byte fractal_no_fade(void);
 
 int crt_rand(...);
 int crt_srand(...);
@@ -769,7 +769,7 @@ void fractal_banded(int planet)
     y = y % *(short *)(planet + 0xc);
     fractal_mound(planet, x, y, radius, height);
   }
-  fractal_blur_rows(planet, *(undefined1 **)(planet + 0x304));
+  fractal_blur_rows(planet, *(byte **)(planet + 0x304));
 }
 
 /** Planet class 'y': eroded bands.  Rows are filled in band gradients as in fractal_soft_bands, then 160
@@ -1047,8 +1047,8 @@ void fractal_free_buffer(int globe)
 
 {
   if (*(int *)(globe + 0x14) != 0) {
-    mem_free(*(undefined4 *)(globe + 0x14),"..\\astro\\fractal.cpp",0x8cf);
-    *(undefined4 *)(globe + 0x14) = 0;
+    mem_free(*(int *)(globe + 0x14),"..\\astro\\fractal.cpp",0x8cf);
+    *(int *)(globe + 0x14) = 0;
   }
   return;
 }
@@ -1129,7 +1129,7 @@ void fractal_remap_surface(int planet)
 
 /** @brief Returns 0: the palette is set without a fade.
  *  @note DOS VA 0x5b1f0, 26 bytes. */
-undefined1 fractal_no_fade(void)
+byte fractal_no_fade(void)
 
 {
   return 0;

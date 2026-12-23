@@ -24,7 +24,7 @@
 #include "space_env.h"
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
-extern undefined4 g_screen_double_flag;  /**< DOS 0x158398 */
+extern int g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -36,16 +36,16 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
+extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
-extern undefined1 g_phaser_beam;  /**< DOS 0x2101c0 */
+extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
-extern undefined1 g_crt_stderr;  /**< DOS 0x168838 */
+extern byte g_crt_stderr;  /**< DOS 0x168838 */
 
 /** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
-extern undefined1 g_univbe_install;  /**< DOS 0x189681 */
+extern byte g_univbe_install;  /**< DOS 0x189681 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern unsigned short g_screen_width;  /**< DOS 0x105340 */
@@ -53,9 +53,9 @@ extern unsigned short g_screen_width;  /**< DOS 0x105340 */
 extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 
 void sttng_shutdown(void);
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
-undefined4 sprite_get_end_time(int rec);
-undefined4 sprite_get_flags(int rec);
+void sttng_fatal_error(int code, char *message, int unused);
+int sprite_get_end_time(int rec);
+int sprite_get_flags(int rec);
 void lists_free_pools();
 void blit_set_transparent_color(unsigned char mode);
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
@@ -225,7 +225,7 @@ void sttng_shutdown(void)
 
 /** @brief Fatal start-up/run-time error: shut the game down, print @p message and exit with @p code.
  *  @note [asm] DOS VA 0x1422c, 46 bytes. */
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused)
+void sttng_fatal_error(int code, char *message, int unused)
 {
   sttng_shutdown();
   puts(message);
@@ -234,14 +234,14 @@ void sttng_fatal_error(undefined4 code, char *message, undefined4 unused)
 
 /** @brief Returns the field at +0x44 of a sprite record (its stored end time).
  *  @note [asm] DOS VA 0x142a8, 31 bytes. */
-undefined4 sprite_get_end_time(int rec)
+int sprite_get_end_time(int rec)
 {
-  return *(undefined4 *)(rec + 0x44);
+  return *(int *)(rec + 0x44);
 }
 
 /** @brief Returns the field at +0x38 of a sprite record (its flag word).
  *  @note [asm] DOS VA 0x142c8, 31 bytes. */
-undefined4 sprite_get_flags(int rec)
+int sprite_get_flags(int rec)
 {
-  return *(undefined4 *)(rec + 0x38);
+  return *(int *)(rec + 0x38);
 }

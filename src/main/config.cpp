@@ -30,9 +30,9 @@ int   crt_strtol(const char *s, char **end, int radix);      /* strtol */
 int   crt_fprintf(FILE *f, const char *fmt, ...);             /* fprintf */
 void  crt_fclose(FILE *f);                                   /* fclose */
 void  newwins_set_resource_path(...);
-void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+void  sttng_fatal_error(int code, char *message, int unused);
 void  config_write_defaults(void);
-undefined4 config_error_exit_code(void);
+int config_error_exit_code(void);
 
 /** One INI option.  [data] table at 0x102b70, 12 bytes each. */
 struct ChoiceEntry { char *name; int value; };
@@ -260,7 +260,7 @@ void config_write_defaults(void)
 
 /** @brief Exit code passed to sttng_fatal_error for internal errors (-1).
  *  @note [asm] DOS VA 0x12e60, 29 bytes. */
-undefined4 config_error_exit_code(void)
+int config_error_exit_code(void)
 {
   return 0xffffffff;
 }

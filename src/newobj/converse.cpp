@@ -27,7 +27,7 @@
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
-undefined4 resmgr_load(undefined4 name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
+int resmgr_load(int name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
 void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
@@ -59,8 +59,8 @@ extern int g_sound_volume;                                           /**< DOS 0x
 void mac_fatal_error(int code, char *message);
 #define converse_fatal(message, line) mac_fatal_error(1, (message))
 #else
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 #define converse_fatal(message, line) \
     trace("%s\n", (message)); \
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\converse.cpp", (line)); \
@@ -597,7 +597,7 @@ void converse_load_situation(Conversation *conv, int first)
 
     unused = 0;
     sprintf(name, "w%03xc%03d.bst", (int)conv->world, (int)conv->id);
-    data = (char *)resmgr_load((undefined4)name, (SCRIPT *)&length);
+    data = (char *)resmgr_load((int)name, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;

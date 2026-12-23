@@ -17,8 +17,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 void mem_free(void *data);
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */

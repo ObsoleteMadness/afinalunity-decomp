@@ -204,9 +204,9 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
 #include "astro.h"
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
-extern undefined1 g_globe_gen_params;  /**< DOS 0x21035c */
+extern byte g_globe_gen_params;  /**< DOS 0x21035c */
 /** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] (DOS 0x21035d) */
-extern undefined1 g_globe_gen_ready;  /**< DOS 0x21035d */
+extern byte g_globe_gen_ready;  /**< DOS 0x21035d */
 void astromap_nop(void);
 
 int crt_rand(...);
@@ -278,7 +278,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
 Menu *astromap_build_system_images(AstroSystem *system);
 /** @brief Reads the sector that holds a cell from astromap.db and builds the images of the system at that cell; 0 when there is none.
  *  @note DOS VA 0x50d03, 498 bytes. */
-undefined4 astromap_find_system_images(int x,int y,int z)
+int astromap_find_system_images(int x,int y,int z)
 {
   int first;
   int next;
@@ -313,7 +313,7 @@ undefined4 astromap_find_system_images(int x,int y,int z)
   system = (AstroSystem *)(sector + 1);
   for (i = 0; i < sector->system_count; i++) {
     if (*(int *)((char *)system + 0xc) == x && *(int *)((char *)system + 0x10) == y && *(int *)((char *)system + 0x14) == z) {
-      return (undefined4)astromap_build_system_images(system);
+      return (int)astromap_build_system_images(system);
     }
     system++;
   }
@@ -330,7 +330,7 @@ void astromap_free_images(Menu *images)
 
   for (node = (int *)images; node != 0; node = (int *)node[2]) {
     entry = *node;
-    mem_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
+    mem_free(*(int *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
   lists_free(images,mem_free);
 }
@@ -353,10 +353,10 @@ struct MrgArchive;
 Menu *astromap_build_system_images(AstroSystem *system)
 {
   void *lists_push_front(void *head, void *data);
-  undefined4 resmgr_load(undefined4 name, SCRIPT *size);
-  int resmgr_entry_ptr(int resource, undefined4 entry);
+  int resmgr_load(int name, SCRIPT *size);
+  int resmgr_entry_ptr(int resource, int entry);
   void resmgr_free(Menu *buffer);
-  void universe_gen_planets(int system_address, undefined4 sector_index);
+  void universe_gen_planets(int system_address, int sector_index);
   int planet_index;
   int moon_index;
   int sector_index;
@@ -529,7 +529,7 @@ void astromap_box_from_corners(int box,ushort *first,ushort *second)
 
 {
   astromap_coord3a_init((void *)box,*first,first[1],first[2]);
-  astromap_coord3b_init((undefined2 *)(box + 6),*second,second[1],second[2]);
+  astromap_coord3b_init((ushort *)(box + 6),*second,second[1],second[2]);
   return;
 }
 
@@ -539,7 +539,7 @@ void astromap_box_from_corner(int box,ushort *first)
 
 {
   astromap_coord3a_init((void *)box,*first,first[1],first[2]);
-  astromap_coord3b_init((undefined2 *)(box + 6),0,0,0);
+  astromap_coord3b_init((ushort *)(box + 6),0,0,0);
   return;
 }
 
@@ -554,16 +554,16 @@ AstroPt12 *astromap_copy_point_b(AstroPt12 *dst, AstroPt12 *src)
 
 /** @brief Copies the first corner and clears the second.
  *  @note DOS VA 0x51cde, 61 bytes. */
-undefined4 * astromap_box_set_first(undefined4 *box,undefined4 *corner)
+int * astromap_box_set_first(int *box,int *corner)
 {
   *(Coord3 *)box = *(Coord3 *)corner;
-  astromap_coord3b_init((undefined2 *)((int)box + 6),0,0,0);
+  astromap_coord3b_init((ushort *)((int)box + 6),0,0,0);
   return box;
 }
 
 /** @brief Copies the second corner and clears the first.
  *  @note DOS VA 0x51d1b, 61 bytes. */
-int astromap_box_set_second(int box,undefined4 *corner)
+int astromap_box_set_second(int box,int *corner)
 {
   ((Coord3 *)box)[1] = *(Coord3 *)corner;
   astromap_coord3a_init((void *)box,0,0,0);
@@ -574,7 +574,7 @@ int astromap_corner_equal_a(...);
 int astromap_corner_equal_b(...);
 /** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
-undefined4 astromap_boxes_equal(int a,int b)
+int astromap_boxes_equal(int a,int b)
 
 {
   return astromap_corner_equal_a(a,b) != 0 && astromap_corner_equal_b(a + 6,b + 6) != 0 ? 1 : 0;
@@ -590,7 +590,7 @@ void astromap_nop(void)
 
 /** @brief Reads the six shorts of a box and returns the address after them.
  *  @note DOS VA 0x51dc5, 135 bytes. */
-undefined2 * astromap_read_box(undefined2 *box,undefined2 *source)
+ushort * astromap_read_box(ushort *box,ushort *source)
 {
   short *in = (short *)source;
 
@@ -600,15 +600,15 @@ undefined2 * astromap_read_box(undefined2 *box,undefined2 *source)
   box[3] = *in++;
   box[4] = *in++;
   box[5] = *in++;
-  return (undefined2 *)in;
+  return (ushort *)in;
 }
 
 /** @brief Returns 1 when two (x,y,z) corners are the same.
  *  @note DOS VA 0x51e7a, 94 bytes. */
-undefined4 astromap_corner_equal_a(short *a,short *b)
+int astromap_corner_equal_a(short *a,short *b)
 
 {
-  undefined4 equal;
+  int equal;
   
   if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
     equal = 1;
@@ -621,10 +621,10 @@ undefined4 astromap_corner_equal_a(short *a,short *b)
 
 /** @brief Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
  *  @note DOS VA 0x51f06, 94 bytes. */
-undefined4 astromap_corner_equal_b(short *a,short *b)
+int astromap_corner_equal_b(short *a,short *b)
 
 {
-  undefined4 equal;
+  int equal;
   
   if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
     equal = 1;

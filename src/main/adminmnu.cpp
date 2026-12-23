@@ -39,34 +39,34 @@
 #include "sprite.h"
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
-extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
-extern undefined1 g_main_window_flags;  /**< DOS 0x18aa59 */
+extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
-extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
+extern int g_music_volume;  /**< DOS 0x102ac0 */
 
 /** Selected save-game slot. [inf] (DOS 0x18952c) */
-extern undefined4 g_admin_slot;  /**< DOS 0x18952c */
+extern int g_admin_slot;  /**< DOS 0x18952c */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-extern undefined1 g_voices_on;  /**< DOS 0x18955a */
+extern byte g_voices_on;  /**< DOS 0x18955a */
 
 /** Word whose high byte (at +2) selects the title screen variant. [inf] (DOS 0x189554) */
-extern undefined4 g_sound_driver_id;  /**< DOS 0x189554 */
+extern int g_sound_driver_id;  /**< DOS 0x189554 */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
-extern undefined1 g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
+extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
 
 /** Title screen flag cleared to 0. [inf] (DOS 0x20fd86) */
-extern undefined1 g_ambience_room_loaded;  /**< DOS 0x20fd86 */
+extern byte g_ambience_room_loaded;  /**< DOS 0x20fd86 */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd87) */
-extern undefined1 g_ambience_arrival_started;  /**< DOS 0x20fd87 */
+extern byte g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
 /** The start of a window or sprite as the menu uses it: flags and screen rectangle. */
 struct AdminWindow {
@@ -119,23 +119,23 @@ extern unsigned char g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Menu sounds: click in the panel, choice of an entry, option button (DOS 0x210924, 0x210930, 0x21092c). */
-extern undefined4 g_sound_click;  /**< DOS 0x210924 */
-extern undefined4 g_sound_select;  /**< DOS 0x210930 */
-extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+extern int g_sound_click;  /**< DOS 0x210924 */
+extern int g_sound_select;  /**< DOS 0x210930 */
+extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Name of the title screen music track. [inf] (DOS 0xf0390) */
-extern undefined1 g_title_music_name;  /**< DOS 0xf0390 */
+extern byte g_title_music_name;  /**< DOS 0xf0390 */
 int crt_sprintf(...);
 int crt_fopen(...);
 int crt_fread(...);
 int crt_fclose(...);
 void adminmnu_load_slot_names(void);
-undefined4 adminmnu_resume(void);
-undefined4 adminmnu_start_new_game(void);
-undefined4 adminmnu_quit_game(void);
-undefined4 adminmnu_select_game_load(void);
-undefined4 adminmnu_select_slot_save(void);
-undefined4 sound_get_volume(void);
+int adminmnu_resume(void);
+int adminmnu_start_new_game(void);
+int adminmnu_quit_game(void);
+int adminmnu_select_game_load(void);
+int adminmnu_select_slot_save(void);
+int sound_get_volume(void);
 
 void config_write_defaults(void);
 int crt_memcmp(...);
@@ -164,7 +164,7 @@ void adminmnu_bind_doubling_option(void);
 void adminmnu_load_slot_names(void)
 
 {
-  undefined1 file_name [256];
+  byte file_name [256];
   int file;
   
   crt_sprintf(file_name,"%ssavegame\\savegame.idx",&g_install_path);
@@ -358,7 +358,7 @@ int adminmnu_cycle_difficulty(void *button)
 
 /** @brief Click callback of the resume button: plays the button sound and returns 0 (leave the menu).
  *  @note [asm] DOS VA 0x106be, 49 bytes. */
-undefined4 adminmnu_resume(void)
+int adminmnu_resume(void)
 
 {
   
@@ -366,7 +366,7 @@ undefined4 adminmnu_resume(void)
   return 0;
 }
 
-undefined4 adminmnu_start_new_game(void)
+int adminmnu_start_new_game(void)
 
 {
   
@@ -377,7 +377,7 @@ undefined4 adminmnu_start_new_game(void)
   return 0xffffffff;
 }
 
-undefined4 adminmnu_quit_game(void)
+int adminmnu_quit_game(void)
 
 {
   
@@ -407,7 +407,7 @@ int adminmnu_select_sound_volume(void)
   return -1;
 }
 
-undefined4 adminmnu_select_game_load(void)
+int adminmnu_select_game_load(void)
 
 {
   
@@ -418,7 +418,7 @@ undefined4 adminmnu_select_game_load(void)
   return 0xffffffff;
 }
 
-undefined4 adminmnu_select_slot_save(void)
+int adminmnu_select_slot_save(void)
 
 {
   
@@ -973,17 +973,17 @@ int adminmnu_run(int in_game)
 /** @brief Sets a window's or sprite's drawing layer (+0x10) and asks for the window list to be sorted again.
  *  @note Mac TrekGame.ppc: 0x193484.
  *  @note DOS VA 0x124b8, 33 bytes. */
-void adminmnu_set_layer(int window,undefined4 layer)
+void adminmnu_set_layer(int window,int layer)
 
 {
-  *(undefined4 *)(window + 0x10) = layer;
+  *(int *)(window + 0x10) = layer;
   g_main_window_flags = g_main_window_flags | 0x40;
   return;
 }
 
 /** @brief Returns the sound effect volume.
  *  @note DOS VA 0x124dc, 30 bytes. */
-undefined4 sound_get_volume(void)
+int sound_get_volume(void)
 
 {
   return g_sound_volume;

@@ -46,13 +46,13 @@ int crt_rand(...);
 int crt_strcmp(...);
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] (DOS 0x189538) */
-extern undefined4 g_admin_sprite;  /**< DOS 0x189538 */
+extern int g_admin_sprite;  /**< DOS 0x189538 */
 
 void sprite_free_names(void);
 void sprite_free_sounds(void);
@@ -72,7 +72,7 @@ unsigned char sound_is_playing(void *sample);
 
 void *sounds_play_sprite_sound(char *data,int length,char *name);
 char *sound_name(void *sample);
-undefined4 awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
+int awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
 void cpputils_set_palette(void *colors,int count,int first,char fade);
 void sprite_free_path(Sprite *sprite);
 void sprite_update_object(Sprite *sprite);
@@ -1332,7 +1332,7 @@ void sprite_shift_clock(void *,int amount)
 
 /** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_wait_animation(undefined4 unused,undefined4 sprite)
+void sprite_wait_animation(int unused,int sprite)
 
 {
   

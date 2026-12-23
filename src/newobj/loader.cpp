@@ -23,7 +23,7 @@
 #include <string.h>
 
 class SCRIPT;
-undefined4 resmgr_load(undefined4 name, SCRIPT *info);
+int resmgr_load(int name, SCRIPT *info);
 void resmgr_free(void *data);
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
@@ -35,8 +35,8 @@ void mac_fatal_error(int code, char *message);
 #define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
 #define LE32(v) ((((v) & 0xff) << 24) | (((v) & 0xff00) << 8) | (((v) >> 8) & 0xff00) | (((v) >> 24) & 0xff))
 #else
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 #define loader_fatal(message, line) \
     trace("%s\n", (message)); \
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\loader.cpp", (line)); \
@@ -648,7 +648,7 @@ Object *loader_load_object_file(const char *filename)
     void *unused = 0;
     Object *object = 0;
 
-    data = (char *)resmgr_load((undefined4)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load((int)filename, (SCRIPT *)&length);
     if (data != 0) {
         int more;
         int size;
@@ -1220,7 +1220,7 @@ PhaserData *loader_load_phaser_file(int id)
 
     phaser = (PhaserData *)loader_alloc(sizeof(PhaserData), "PhaserData", 0x443, 0x54c);
     sprintf(filename, "p_%06x.bst", id);
-    data = (char *)resmgr_load((undefined4)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load((int)filename, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;
@@ -1293,7 +1293,7 @@ void *loader_load_phaser_map(int world)
     int i;
     long value;
 
-    data = (char *)resmgr_load((undefined4)"phaser.map", (SCRIPT *)&length);
+    data = (char *)resmgr_load((int)"phaser.map", (SCRIPT *)&length);
     end = data + length;
     p = data;
     bytes = 8;

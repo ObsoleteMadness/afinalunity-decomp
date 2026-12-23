@@ -44,8 +44,8 @@ int   resmgr_entry_ptr(...);
 void *resmgr_mrg_close(...);
 void *key_read_struct(void);
 void  mouse_poll(...);
-undefined4 config_error_exit_code(void);
-void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code(void);
+void  sttng_fatal_error(int code, char *message, int unused);
 void  exit_load_art(void);
 
 

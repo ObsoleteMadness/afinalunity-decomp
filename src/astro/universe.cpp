@@ -19,7 +19,7 @@
 #include "draft_compat.h"
 extern void *g_text_moon_name_prefix;  /**< DOS 0x103168 */
 extern void *g_text_moon_name_middle;  /**< DOS 0x10316c */
-extern undefined1 *g_text_moon_name_suffix;  /**< DOS 0x103170 */
+extern byte *g_text_moon_name_suffix;  /**< DOS 0x103170 */
 extern char *g_text_gravity_radiation_subspace;  /**< DOS 0x103180 */
 extern char *g_text_distortion_danger_avoid;  /**< DOS 0x103184 */
 extern char *g_text_reduced_sensor_range_hull_ero;  /**< DOS 0x103188 */
@@ -78,54 +78,54 @@ extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern undefined4 g_body_visited_flags;  /**< DOS 0x210758 */
+extern int g_body_visited_flags;  /**< DOS 0x210758 */
 
 /** Spectral class letter string "O" (class index 0). [inf] (DOS 0xf67ca) */
-extern undefined1 g_star_class_o;  /**< DOS 0xf67ca */
+extern byte g_star_class_o;  /**< DOS 0xf67ca */
 
 /** "B" (class index 1). [inf] (DOS 0xf67cc) */
-extern undefined1 g_star_class_b;  /**< DOS 0xf67cc */
+extern byte g_star_class_b;  /**< DOS 0xf67cc */
 
 /** "A" (class index 2). [inf] (DOS 0xf67ce) */
-extern undefined1 g_star_class_a;  /**< DOS 0xf67ce */
+extern byte g_star_class_a;  /**< DOS 0xf67ce */
 
 /** "F" (class index 3). [inf] (DOS 0xf67d0) */
-extern undefined1 g_star_class_f;  /**< DOS 0xf67d0 */
+extern byte g_star_class_f;  /**< DOS 0xf67d0 */
 
 /** "G" (class index 4). [inf] (DOS 0xf67d2) */
-extern undefined1 g_star_class_g;  /**< DOS 0xf67d2 */
+extern byte g_star_class_g;  /**< DOS 0xf67d2 */
 
 /** "K" (class index 5). [inf] (DOS 0xf67d4) */
-extern undefined1 g_star_class_k;  /**< DOS 0xf67d4 */
+extern byte g_star_class_k;  /**< DOS 0xf67d4 */
 
 /** "M" (class index 6). [inf] (DOS 0xf67d6) */
-extern undefined1 g_star_class_m;  /**< DOS 0xf67d6 */
+extern byte g_star_class_m;  /**< DOS 0xf67d6 */
 
 /** String appended after the subclass digit (class text suffix). [inf] (DOS 0xf67d8) */
-extern undefined1 g_star_class_suffix;  /**< DOS 0xf67d8 */
+extern byte g_star_class_suffix;  /**< DOS 0xf67d8 */
 
 /** String appended after a count in universe_system_text. [inf] (DOS 0xf6608) */
-extern undefined1 g_count_suffix;  /**< DOS 0xf6608 */
+extern byte g_count_suffix;  /**< DOS 0xf6608 */
 
 /** Scratch word storing the numeric argument of the status text being built (param written as a short). [inf] (DOS 0x21084c) */
-extern undefined4 g_universe_text_arg;  /**< DOS 0x21084c */
+extern int g_universe_text_arg;  /**< DOS 0x21084c */
 
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
-extern undefined4 g_universe_text_buf;  /**< DOS 0x210698 */
+extern int g_universe_text_buf;  /**< DOS 0x210698 */
 
 /** Scratch byte copied from the body record (+0x2c) by universe_set_text_defaults. [inf] (DOS 0x210850) */
-extern undefined1 g_universe_text_planet_count;  /**< DOS 0x210850 */
+extern byte g_universe_text_planet_count;  /**< DOS 0x210850 */
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] (DOS 0x210870) */
-extern undefined1 g_universe_number_text;  /**< DOS 0x210870 */
+extern byte g_universe_number_text;  /**< DOS 0x210870 */
 void universe_play_uncalled_line_1(void);
 void universe_play_uncalled_line_2(void);
 
 int crt_rand(...);
 int crt_srand(...);
-void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,undefined4 text_arg);
-void universe_describe_moon(int moon,undefined4 width,undefined4 font,undefined4 text_arg);
-void universe_describe_station(int station,undefined4 width,undefined4 font,undefined4 text_arg,int planet);
+void universe_describe_phenomenon(int body,int width,int font,int text_arg);
+void universe_describe_moon(int moon,int width,int font,int text_arg);
+void universe_describe_station(int station,int width,int font,int text_arg,int planet);
 int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
@@ -401,7 +401,7 @@ void universe_free_text(void *place)
 
 /** @brief Returns 1 when the system's inhabited flag is clear and its value at +0x24 is below 60. [inf]
  *  @note DOS VA 0x5bf6d, 61 bytes. */
-undefined1 universe_system_uninhabited(int system)
+byte universe_system_uninhabited(int system)
 
 {
   if ((*(unsigned *)(system + 0x20) & 1) != 0) {
@@ -414,15 +414,15 @@ undefined1 universe_system_uninhabited(int system)
 }
 
 /** @brief Builds the description text of a nebula, anomaly or other deep-space object once. */
-void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,undefined4 text_arg)
+void universe_describe_phenomenon(int body,int width,int font,int text_arg)
 
 {
   int kind;
 
   if (*(int *)(body + 0x18) == 0) {
     kind = *(unsigned char *)(body + 6);
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
-    crt_srand(*(undefined4 *)(body + 8));
+    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
+    crt_srand(*(int *)(body + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,*(char **)(body + 0x1c));
     if (kind == 'C') {
@@ -467,14 +467,14 @@ void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,unde
   return;
 }
 
-void universe_system_text (int system,undefined4 unused_arg,undefined4 width,undefined4 font,
-               undefined4 text_arg)
+void universe_system_text (int system,int unused_arg,int width,int font,
+               int text_arg)
 
 {
   if (*(int *)(system + 0x18) == 0) {
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
+    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
     memset(g_universe_text_buf,0,3000);
-    crt_srand(*(undefined4 *)(system + 8));
+    crt_srand(*(int *)(system + 8));
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
     strcat(g_universe_text_buf,universe_star_class_str(*(int *)(system + 0x22) >> 0x10));
     if ((*(unsigned *)(system + 0x20) & 1) != 0) {
@@ -502,7 +502,7 @@ void universe_system_text (int system,undefined4 unused_arg,undefined4 width,und
     }
     else if (((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 8) ? 1 : 0) != 0) {
       universe_gen_planets(system,unused_arg);
-      crt_srand(*(undefined4 *)(system + 8));
+      crt_srand(*(int *)(system + 8));
       if (*(int *)(system + 0x2c) == 0) {
         strcat(g_universe_text_buf,g_text_it_possesses_no_planets);
       }
@@ -569,7 +569,7 @@ void universe_system_text (int system,undefined4 unused_arg,undefined4 width,und
 }
 
 /** @brief Builds a system's description text once. */
-void universe_describe_planet(undefined4 unused_a,int system,int *body,undefined4 unused_b,short width,short font,int text_arg)
+void universe_describe_planet(int unused_a,int system,int *body,int unused_b,short width,short font,int text_arg)
 {
   int number;
 
@@ -595,12 +595,12 @@ void universe_describe_planet(undefined4 unused_a,int system,int *body,undefined
 }
 
 /** @brief Builds a moon's description text ("This is a class X moon") once. */
-void universe_describe_moon(int moon,undefined4 width,undefined4 font,undefined4 text_arg)
+void universe_describe_moon(int moon,int width,int font,int text_arg)
 
 {
   if (*(int *)(moon + 0x18) == 0) {
-    (*(undefined2 *)(&g_universe_text_arg + 0)) = text_arg;
-    crt_srand(*(undefined4 *)(moon + 8));
+    (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
+    crt_srand(*(int *)(moon + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(*(int *)(moon + 0x1f) >> 0x18));
@@ -615,7 +615,7 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
 {
   if (*(int *)(station + 0x18) == 0) {
     *(short *)&g_universe_text_arg = text_arg;
-    crt_srand(*(undefined4 *)(station + 8));
+    crt_srand(*(int *)(station + 8));
     memset(g_universe_text_buf,0,3000);
     if (planet != 0 && *(int *)(planet + 0x38) != 0 && **(char **)(planet + 0x38) == 'm' &&
         (((bool)((*(short **)&g_body_visited_flags)[*(int *)(planet + 2) >> 0x10] & 0x10)) ? 1 : 0)) {
@@ -670,12 +670,12 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
   }
 }
 
-extern undefined1 tbl_binary_star_mag;
-void universe_binary_star(int system,short *sister_class,undefined2 *sister_magnitude)
+extern byte tbl_binary_star_mag;
+void universe_binary_star(int system,short *sister_class,ushort *sister_magnitude)
 
 {
   if ((*(unsigned *)(system + 0x20) & 2) != 0) {
-    crt_srand(*(undefined4 *)(system + 8));
+    crt_srand(*(int *)(system + 8));
     if ((diff_random(99) & 0xffff) >= 0x23) {
       *sister_class = diff_random(9) + 0x3c;
     }
@@ -691,55 +691,55 @@ void universe_binary_star(int system,short *sister_class,undefined2 *sister_magn
     else {
       *sister_class = diff_random(0x1d);
     }
-    *sister_magnitude = *(undefined2 *)(&tbl_binary_star_mag + *sister_class * 2);
+    *sister_magnitude = *(ushort *)(&tbl_binary_star_mag + *sister_class * 2);
   }
   return;
 }
 
 /** @brief Returns the moon's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd5a, 57 bytes. */
-undefined4 universe_moon_name(int moon)
+int universe_moon_name(int moon)
 
 {
-  undefined4 name;
+  int name;
   
   if (*(int *)(moon + 0x24) != 0) {
-    name = *(undefined4 *)(moon + 0x24);
+    name = *(int *)(moon + 0x24);
   }
   else {
-    name = *(undefined4 *)(moon + 0x1c);
+    name = *(int *)(moon + 0x1c);
   }
   return name;
 }
 
 /** @brief Returns the planet's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd93, 57 bytes. */
-undefined4 universe_planet_name(int planet)
+int universe_planet_name(int planet)
 
 {
-  undefined4 name;
+  int name;
   
   if (*(int *)(planet + 0x2c) != 0) {
-    name = *(undefined4 *)(planet + 0x2c);
+    name = *(int *)(planet + 0x2c);
   }
   else {
-    name = *(undefined4 *)(planet + 0x1c);
+    name = *(int *)(planet + 0x1c);
   }
   return name;
 }
 
 /** @brief Returns the system's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cdcc, 57 bytes. */
-undefined4 universe_system_name(int system)
+int universe_system_name(int system)
 
 {
-  undefined4 name;
+  int name;
   
   if (*(int *)(system + 0x30) != 0) {
-    name = *(undefined4 *)(system + 0x30);
+    name = *(int *)(system + 0x30);
   }
   else {
-    name = *(undefined4 *)(system + 0x1c);
+    name = *(int *)(system + 0x1c);
   }
   return name;
 }
@@ -1024,7 +1024,7 @@ void universe_set_text_defaults(int system)
 {
   (*((char *)&g_universe_text_arg + 2)) = 0;
   (*((char *)&g_universe_text_arg + 3)) = 10;
-  g_universe_text_planet_count = *(undefined1 *)(system + 0x2c);
+  g_universe_text_planet_count = *(byte *)(system + 0x2c);
   return;
 }
 
@@ -1281,7 +1281,7 @@ void universe_play_uncalled_line_2(void)
 }
 
 /** @brief Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_first(undefined4 hazard)
+void universe_hazard_first(int hazard)
 
 {
   
@@ -1293,7 +1293,7 @@ void universe_hazard_first(undefined4 hazard)
 }
 
 /** @brief Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_second(undefined4 hazard)
+void universe_hazard_second(int hazard)
 
 {
   
@@ -1341,18 +1341,18 @@ void universe_hazard_damage(uint hazard_kind)
 
 /** @brief Returns the hazard's active byte (+0x24). [inf]
  *  @note DOS VA 0x5e55c, 31 bytes. */
-undefined1 universe_hazard_is_active(int hazard)
+byte universe_hazard_is_active(int hazard)
 
 {
-  return *(undefined1 *)(hazard + 0x24);
+  return *(byte *)(hazard + 0x24);
 }
 
 /** @brief Returns the hazard's done byte (+0x23). [inf]
  *  @note DOS VA 0x5e57c, 31 bytes. */
-undefined1 universe_hazard_is_done(int hazard)
+byte universe_hazard_is_done(int hazard)
 
 {
-  return *(undefined1 *)(hazard + 0x23);
+  return *(byte *)(hazard + 0x23);
 }
 
 extern short g_music_index;                 /**< DOS 0x21086c: next sector music entry used for sector -1 */
@@ -1483,7 +1483,7 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
 }
 
 /** @brief Returns the text for a type of space station. */
-undefined * univrtns_station_type_text(unsigned char type)
+byte * univrtns_station_type_text(unsigned char type)
 
 {
   if (type == ' ') {
@@ -1534,7 +1534,7 @@ undefined * univrtns_station_type_text(unsigned char type)
   return &g_universe_number_text;
 }
 
-undefined * universe_star_class_str(undefined4 star_class)
+byte * universe_star_class_str(int star_class)
 
 {
   short letter;

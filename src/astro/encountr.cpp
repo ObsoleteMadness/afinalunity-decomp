@@ -26,15 +26,15 @@ int crt_rand(...);
 #include <stdlib.h>
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern undefined4 g_body_states;  /**< DOS 0x210758 */
+extern int g_body_states;  /**< DOS 0x210758 */
 /** Multiplier applied to the scaled height sample in encountr_fractal_midpoint (terrain/encounter noise). [inf] (DOS 0x2107fc) */
 extern int g_fractal_roughness;  /**< DOS 0x2107fc */
 /** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] (DOS 0x210800) */
 extern int g_fractal_level;  /**< DOS 0x210800 */
 /** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] (DOS 0x210802) */
-extern undefined4 g_fractal_map_dim;  /**< DOS 0x210802 */
+extern int g_fractal_map_dim;  /**< DOS 0x210802 */
 /** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] (DOS 0x210808) */
-extern undefined4 g_fractal_map;  /**< DOS 0x210808 */
+extern int g_fractal_map;  /**< DOS 0x210808 */
 /** Upper bound the computed height is clamped below. [inf] (DOS 0x15a4c8) */
 extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Height map as bytes, 256 a row. */
@@ -42,7 +42,7 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
 #define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
 /** The 0x30 bytes of an AstroMapDesc, for whole copies. */
-struct BodyDescriptionData { undefined4 word[12]; };
+struct BodyDescriptionData { int word[12]; };
 
 int aststruc_free_buffer(...);
 #ifndef HAVE_BLK_c
@@ -171,7 +171,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           trigger->proximity.z = body_position.z;
           trigger->proximity.radius = *(short *)((char *)body + 0x20);
           trigger->id = 0x60ffff;
-          encountr_copy_description((undefined4 *)payload,(undefined4 *)course);
+          encountr_copy_description((int *)payload,(int *)course);
           payload->name = (char *)(payload + 1);
           strcpy(payload->name,((AstroCourse *)course)->name);
           delete (AstroCourse *)course;
@@ -318,7 +318,7 @@ int encountr_compare_distance(int *left,int *right)
 /** @brief Copies a 0x30-byte body description (the class's assignment operator).
  *  @return the destination.
  *  @note [asm] DOS VA 0x5846c, 41 bytes. */
-undefined4 *encountr_copy_description(undefined4 *destination,undefined4 *source)
+int *encountr_copy_description(int *destination,int *source)
 {
   *(BodyDescriptionData *)destination = *(BodyDescriptionData *)source;
   return destination;
@@ -405,14 +405,14 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
 
 /** @brief Constructor of the globe picture parameters.
  *  @note DOS VA 0x588b0, 75 bytes. */
-undefined1 * encountr_globe_params_init(undefined1 *globe)
+byte * encountr_globe_params_init(byte *globe)
 
 {
   globe[2] = 0;
   *globe = 1;
   globe[1] = 1;
-  *(undefined2 *)(globe + 4) = 0;
-  *(undefined2 *)(globe + 6) = 0;
-  *(undefined2 *)(globe + 8) = 0;
+  *(ushort *)(globe + 4) = 0;
+  *(ushort *)(globe + 6) = 0;
+  *(ushort *)(globe + 8) = 0;
   return globe;
 }

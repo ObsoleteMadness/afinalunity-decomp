@@ -49,7 +49,7 @@ extern "C" {
 #include "space_env.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
@@ -58,168 +58,168 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
-extern undefined4 g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
+extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
 /** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
-extern undefined4 g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
+extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
+extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
-extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
+extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
 
 /** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
-extern undefined4 g_space_selection_active;  /**< DOS 0x167f94 */
+extern int g_space_selection_active;  /**< DOS 0x167f94 */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
-extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
+extern int g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Per-ship table passed to texture_grid_init_ship (combat ship records). [inf] (DOS 0x167b08) */
-extern undefined1 g_tex_ship_table;  /**< DOS 0x167b08 */
+extern byte g_tex_ship_table;  /**< DOS 0x167b08 */
 
 /** Game-clock deadline of the first HUD flash. [inf] (DOS 0x210f20) */
-extern undefined4 g_grid_static_deadline;  /**< DOS 0x210f20 */
+extern int g_grid_static_deadline;  /**< DOS 0x210f20 */
 
 /** Power percentage from ship_units08_12_percent(0). [inf] (DOS 0x167ae0) */
-extern undefined4 g_tex_power_percent;  /**< DOS 0x167ae0 */
+extern int g_tex_power_percent;  /**< DOS 0x167ae0 */
 
 /** Flag cleared when flash A ends. [inf] (DOS 0x167ae4) */
-extern undefined1 g_grid_static_on;  /**< DOS 0x167ae4 */
+extern byte g_grid_static_on;  /**< DOS 0x167ae4 */
 
 /** Spacing of the tactical grid lines. [inf] (DOS 0x167aec) */
-extern undefined4 g_tactical_grid_spacing;  /**< DOS 0x167aec */
+extern int g_tactical_grid_spacing;  /**< DOS 0x167aec */
 
 /** Double scale of the camera X delta in the tactical grid. [inf] (DOS 0xfc1c4) */
-extern undefined1 g_grid_scale_x;  /**< DOS 0xfc1c4 */
+extern byte g_grid_scale_x;  /**< DOS 0xfc1c4 */
 
 /** Double divisor of the camera Y delta in the tactical grid. [inf] (DOS 0xfc1cc) */
-extern undefined1 g_grid_scale_y;  /**< DOS 0xfc1cc */
+extern byte g_grid_scale_y;  /**< DOS 0xfc1cc */
 
 /** Game-clock deadline of the second HUD flash. [inf] (DOS 0x210f24) */
-extern undefined4 g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
+extern int g_grid_ships_flash_deadline;  /**< DOS 0x210f24 */
 
 /** Flag tested by texture_grid_plot_ships. [inf] (DOS 0x167ae5) */
-extern undefined1 g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
+extern byte g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
 
 /** Ship list passed to screen_draw_vline when drawing ship icons. [inf] (DOS 0x167b04) */
-extern undefined4 g_tex_ship_list;  /**< DOS 0x167b04 */
+extern int g_tex_ship_list;  /**< DOS 0x167b04 */
 
 /** Double lower speed threshold in texture_avoid_collision. [inf] (DOS 0xfc204) */
-extern undefined1 g_collision_speed_low;  /**< DOS 0xfc204 */
+extern byte g_collision_speed_low;  /**< DOS 0xfc204 */
 
 /** Double gain applied below the lower threshold. [inf] (DOS 0xfc20c) */
-extern undefined1 g_escape_speed_gain;  /**< DOS 0xfc20c */
+extern byte g_escape_speed_gain;  /**< DOS 0xfc20c */
 
 /** Double gain applied below the lower threshold (second axis). [inf] (DOS 0xfc214) */
-extern undefined1 g_escape_set_speed_gain;  /**< DOS 0xfc214 */
+extern byte g_escape_set_speed_gain;  /**< DOS 0xfc214 */
 
 /** Double upper speed threshold. [inf] (DOS 0xfc21c) */
-extern undefined1 g_collision_speed_high;  /**< DOS 0xfc21c */
+extern byte g_collision_speed_high;  /**< DOS 0xfc21c */
 
 /** Double gain applied above the upper threshold. [inf] (DOS 0xfc224) */
-extern undefined1 g_escape_speed_loss;  /**< DOS 0xfc224 */
+extern byte g_escape_speed_loss;  /**< DOS 0xfc224 */
 
 /** Double gain applied above the upper threshold (second axis). [inf] (DOS 0xfc22c) */
-extern undefined1 g_escape_set_speed_loss;  /**< DOS 0xfc22c */
+extern byte g_escape_set_speed_loss;  /**< DOS 0xfc22c */
 
 /** Double divisor converting elapsed ticks to seconds. [inf] (DOS 0xfc24f) */
-extern undefined1 g_motion_tick_divisor;  /**< DOS 0xfc24f */
+extern byte g_motion_tick_divisor;  /**< DOS 0xfc24f */
 
 /** Float threshold of the turn multiplier trigger. [inf] (DOS 0xfc25b) */
-extern undefined1 g_motion_turn_trigger;  /**< DOS 0xfc25b */
+extern byte g_motion_turn_trigger;  /**< DOS 0xfc25b */
 
 /** Double applied to the turn scale product. [inf] (DOS 0xfc25f) */
-extern undefined1 g_motion_turn_scale;  /**< DOS 0xfc25f */
+extern byte g_motion_turn_scale;  /**< DOS 0xfc25f */
 
 /** Double minimum slow-decay magnitude. [inf] (DOS 0xfc267) */
-extern undefined1 g_motion_slow_decay_min;  /**< DOS 0xfc267 */
+extern byte g_motion_slow_decay_min;  /**< DOS 0xfc267 */
 
 /** Double minimum fast-decay magnitude. [inf] (DOS 0xfc26f) */
-extern undefined1 g_motion_fast_decay_min;  /**< DOS 0xfc26f */
+extern byte g_motion_fast_decay_min;  /**< DOS 0xfc26f */
 
 /** Float minimum target speed. [inf] (DOS 0xfc297) */
-extern undefined1 g_motion_min_speed;  /**< DOS 0xfc297 */
+extern byte g_motion_min_speed;  /**< DOS 0xfc297 */
 
 /** Float upper trigger of axis 0. [inf] (DOS 0xfc2ab) */
-extern undefined1 g_motion_x_hi;  /**< DOS 0xfc2ab */
+extern byte g_motion_x_hi;  /**< DOS 0xfc2ab */
 
 /** Float step added on axis 0. [inf] (DOS 0xfc2af) */
-extern undefined1 g_motion_x_step;  /**< DOS 0xfc2af */
+extern byte g_motion_x_step;  /**< DOS 0xfc2af */
 
 /** Float maximum of axis 0. [inf] (DOS 0xfc2b3) */
-extern undefined1 g_motion_x_max;  /**< DOS 0xfc2b3 */
+extern byte g_motion_x_max;  /**< DOS 0xfc2b3 */
 
 /** Float minimum of axis 0. [inf] (DOS 0xfc2b7) */
-extern undefined1 g_motion_x_min;  /**< DOS 0xfc2b7 */
+extern byte g_motion_x_min;  /**< DOS 0xfc2b7 */
 
 /** Float upper trigger of axis 1. [inf] (DOS 0xfc2bb) */
-extern undefined1 g_motion_y_hi;  /**< DOS 0xfc2bb */
+extern byte g_motion_y_hi;  /**< DOS 0xfc2bb */
 
 /** Float step added on axis 1. [inf] (DOS 0xfc2bf) */
-extern undefined1 g_motion_y_step;  /**< DOS 0xfc2bf */
+extern byte g_motion_y_step;  /**< DOS 0xfc2bf */
 
 /** Float maximum of axis 1. [inf] (DOS 0xfc2c3) */
-extern undefined1 g_motion_y_max;  /**< DOS 0xfc2c3 */
+extern byte g_motion_y_max;  /**< DOS 0xfc2c3 */
 
 /** Float minimum of axis 1. [inf] (DOS 0xfc2c7) */
-extern undefined1 g_motion_y_min;  /**< DOS 0xfc2c7 */
+extern byte g_motion_y_min;  /**< DOS 0xfc2c7 */
 
 /** Float upper trigger of axis 2. [inf] (DOS 0xfc2cb) */
-extern undefined1 g_motion_z_hi;  /**< DOS 0xfc2cb */
+extern byte g_motion_z_hi;  /**< DOS 0xfc2cb */
 
 /** Float step added on axis 2. [inf] (DOS 0xfc2cf) */
-extern undefined1 g_motion_z_step;  /**< DOS 0xfc2cf */
+extern byte g_motion_z_step;  /**< DOS 0xfc2cf */
 
 /** Float maximum of axis 2. [inf] (DOS 0xfc2d3) */
-extern undefined1 g_motion_z_max;  /**< DOS 0xfc2d3 */
+extern byte g_motion_z_max;  /**< DOS 0xfc2d3 */
 
 /** Float minimum of axis 2. [inf] (DOS 0xfc2d7) */
-extern undefined1 g_motion_z_min;  /**< DOS 0xfc2d7 */
+extern byte g_motion_z_min;  /**< DOS 0xfc2d7 */
 
 /** Float floor for the X input. [inf] (DOS 0xfc2db) */
-extern undefined1 g_motion_x_floor;  /**< DOS 0xfc2db */
+extern byte g_motion_x_floor;  /**< DOS 0xfc2db */
 
 /** Float floor for the Y input. [inf] (DOS 0xfc2df) */
-extern undefined1 g_motion_y_floor;  /**< DOS 0xfc2df */
+extern byte g_motion_y_floor;  /**< DOS 0xfc2df */
 
 /** Float floor for the Z input. [inf] (DOS 0xfc2e3) */
-extern undefined1 g_motion_z_floor;  /**< DOS 0xfc2e3 */
+extern byte g_motion_z_floor;  /**< DOS 0xfc2e3 */
 
 /** Key-repeat deadline A in space_flight_keys. [inf] (DOS 0x211298) */
-extern undefined4 g_flight_phaser_key_deadline;  /**< DOS 0x211298 */
+extern int g_flight_phaser_key_deadline;  /**< DOS 0x211298 */
 
 /** Key-repeat deadline B. [inf] (DOS 0x21129c) */
-extern undefined4 g_flight_torpedo_key_deadline;  /**< DOS 0x21129c */
+extern int g_flight_torpedo_key_deadline;  /**< DOS 0x21129c */
 
 /** Key-repeat deadline C. [inf] (DOS 0x2112a0) */
-extern undefined4 g_flight_zoom_in_key_deadline;  /**< DOS 0x2112a0 */
+extern int g_flight_zoom_in_key_deadline;  /**< DOS 0x2112a0 */
 
 /** Deadline set to now + 1 second (0x123). [inf] (DOS 0x2112a4) */
-extern undefined4 g_flight_zoom_out_key_deadline;  /**< DOS 0x2112a4 */
+extern int g_flight_zoom_out_key_deadline;  /**< DOS 0x2112a4 */
 
 /** Key-repeat deadline E. [inf] (DOS 0x2112a8) */
-extern undefined4 g_flight_full_view_key_deadline;  /**< DOS 0x2112a8 */
+extern int g_flight_full_view_key_deadline;  /**< DOS 0x2112a8 */
 
 /** Deadline set to now + 0x48 ticks. [inf] (DOS 0x2112c4) */
-extern undefined4 g_flight_cheat_key_deadline;  /**< DOS 0x2112c4 */
+extern int g_flight_cheat_key_deadline;  /**< DOS 0x2112c4 */
 
 /** Flag set to 1 when a flight key is held. [inf] (DOS 0x2112b4) */
-extern undefined1 g_flight_cheat_menu_drawn;  /**< DOS 0x2112b4 */
+extern byte g_flight_cheat_menu_drawn;  /**< DOS 0x2112b4 */
 
 /** Flight key state flag B. [inf] (DOS 0x2112bc) */
-extern undefined4 g_flight_pitch_release_time;  /**< DOS 0x2112bc */
+extern int g_flight_pitch_release_time;  /**< DOS 0x2112bc */
 
 /** Flight key state flag C. [inf] (DOS 0x2112b8) */
-extern undefined4 g_flight_yaw_release_time;  /**< DOS 0x2112b8 */
+extern int g_flight_yaw_release_time;  /**< DOS 0x2112b8 */
 
 /** Flight key state flag D. [inf] (DOS 0x2112c0) */
-extern undefined4 g_flight_roll_release_time;  /**< DOS 0x2112c0 */
+extern int g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 
 /** Runtime helper (float compare/convert) called by texture_update_ship_motion/8c405. [inf] (DOS 0xbb658) */
 #define texture_motion_helper_a vec_to_renderer
@@ -229,10 +229,10 @@ extern undefined4 g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 }
 
 bool exit_esc_menu(void);
-void exit_engage_command(undefined4 command);
+void exit_engage_command(int command);
 void f1_help_screen(void);
-undefined *key_read_struct(void);
-undefined *key_to_command_code(uint *event);
+byte *key_read_struct(void);
+byte *key_to_command_code(uint *event);
 int key_to_binding_slot(int command);
 void camera_step_orbit(int angle);
 void sound_cue_play(int cue, unsigned char flags);
@@ -350,14 +350,14 @@ void texture_free(int texture)
 
 {
   if (*(int *)(texture + 0x14) != 0) {
-    mem_free(*(undefined4 *)(texture + 0x14),"..\\space\\texture.cpp",0xae);
+    mem_free(*(int *)(texture + 0x14),"..\\space\\texture.cpp",0xae);
   }
-  *(undefined4 *)(texture + 0x14) = 0;
+  *(int *)(texture + 0x14) = 0;
   mem_free(texture,"..\\space\\texture.cpp",0xb2);
   return;
 }
 
-Material *texture_find_slot(Model *mesh, undefined4 name)
+Material *texture_find_slot(Model *mesh, int name)
 {
   Material *found;
   Material *entry;
@@ -377,7 +377,7 @@ Material *texture_find_slot(Model *mesh, undefined4 name)
 
 /** @brief Replaces a named texture on a 3D object's mesh, optionally returning the previous texture.
  *  @note [asm] DOS VA 0x89008, 88 bytes. */
-void texture_replace(int obj_wrapper, Bitmap *new_tex, undefined4 *old_tex_out, undefined4 name)
+void texture_replace(int obj_wrapper, Bitmap *new_tex, int *old_tex_out, int name)
 {
   int obj;
   Model *mesh;
@@ -396,7 +396,7 @@ void texture_replace(int obj_wrapper, Bitmap *new_tex, undefined4 *old_tex_out, 
 
 /** @brief Assigns a non-null texture pointer to a named material slot on a 3D object's mesh.
  *  @note [asm] DOS VA 0x89060, 79 bytes. */
-void texture_assign(int obj_wrapper, Bitmap *new_tex, undefined4 name)
+void texture_assign(int obj_wrapper, Bitmap *new_tex, int name)
 {
   int obj;
   Model *mesh;
@@ -448,18 +448,18 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
   anim[3] = 0;
   anim[5] = 0;
   anim[4] = 0;
-  *(undefined4 *)anim[2] = 0;
-  *(undefined4 *)(anim[2] + 4) = 0;
-  *(undefined4 *)(anim[2] + 8) = 0;
+  *(int *)anim[2] = 0;
+  *(int *)(anim[2] + 4) = 0;
+  *(int *)(anim[2] + 8) = 0;
   *(int *)(anim[2] + 0xc) = sprt->width;
   *(int *)(anim[2] + 0x10) = sprt->height;
-  *(undefined4 *)(anim[2] + 0x14) = *(undefined4 *)(*anim + 0x1c);
+  *(int *)(anim[2] + 0x14) = *(int *)(*anim + 0x1c);
   return (AnimTexture *)anim;
 }
 
 /** @brief Binds an animated texture object to a named material slot on a 3D ship mesh.
  *  @note [asm] Mac TrekGame.ppc: 0x158b64; DOS VA 0x8927c, 134 bytes. */
-bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, undefined4 name)
+bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, int name)
 {
   ObjectRec *obj;
   Model *mesh;
@@ -544,7 +544,7 @@ void texture_grid_init(void)
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */
-void texture_grid_init_ship(CombatShip *ship,undefined4 color,undefined4 second_color)
+void texture_grid_init_ship(CombatShip *ship,int color,int second_color)
 
 {
   ship->next_trail_tick = 0;
@@ -644,7 +644,7 @@ struct TacticalGridFrame {
 
 /** Update the tactical grid as the ship moves and redraw its projected depth rows.
  *  @note DOS VA 0x897a2, 1193 bytes. */
-void texture_draw_tactical_grid(int view, undefined4 scene)
+void texture_draw_tactical_grid(int view, int scene)
 {
   TacticalGridFrame frame;
 
@@ -843,7 +843,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   for (i = 0; i < count; i++) {
     if (ships[i]->visible != (signed char)'\0') {
       if ((CombatShip *)ships[i] == g_combat_state->target) {
-        if (g_grid_ships_flash_on != (undefined1)0) {
+        if (g_grid_ships_flash_on != (byte)0) {
           screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->color);
           cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
         }
@@ -891,10 +891,10 @@ void texture_grid_erase_ships(int ships, uint count)
   for (idx = 0; idx < count; idx++) {
     if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x7a4) != (signed char)'\0') {
       if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x711) != (signed char)'\0') {
-        screen_draw_vline(*(undefined4 *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
+        screen_draw_vline(*(int *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
         cpputils_fill_rect(*(int *)(*(int *)(idx * 4 + ships) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, 0x82);
       }
-      *(undefined1 *)(*(int *)(idx * 4 + ships) + 0x711) = 0;
+      *(byte *)(*(int *)(idx * 4 + ships) + 0x711) = 0;
     }
   }
 }
@@ -1728,8 +1728,8 @@ void texture_sync_ship_model(int ship)
   int motion;
 
   motion = ship + 300;
-  texture_motion_helper_a(*(undefined4 *)(ship + 0xc4), motion);
-  texture_motion_helper_b(*(undefined4 *)(ship + 0xc4), *(undefined4 *)(motion + 0x24), *(undefined4 *)(motion + 0x28), *(undefined4 *)(motion + 0x2c));
+  texture_motion_helper_a(*(int *)(ship + 0xc4), motion);
+  texture_motion_helper_b(*(int *)(ship + 0xc4), *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
 }
 
 /** @brief Moves a billboard by its velocity.
@@ -1846,7 +1846,7 @@ void space_flight_keys(FlightControlState *controls)
   float pitch_fraction;
   float yaw_fraction;
   float roll_fraction;
-  undefined *key_event;
+  byte *key_event;
 
   // This declaration order preserves the original Watcom stack slots.
   yaw_active = false;
@@ -2090,8 +2090,8 @@ void space_flight_keys(FlightControlState *controls)
 
             for (control_index = 0; control_index < (int)g_player_ship->unit_count; control_index++) {
               int control = (int)&g_player_ship->units[control_index];
-              *(undefined4 *)(control + 0x30) = *(undefined4 *)(control + 0x38);
-              *(undefined4 *)(control + 0x60) = 0;
+              *(int *)(control + 0x30) = *(int *)(control + 0x38);
+              *(int *)(control + 0x60) = 0;
             }
           }
           g_flight_cheat_menu_active = 0;
@@ -2225,8 +2225,8 @@ void space_flight_keys(FlightControlState *controls)
       mech_space_toggle_button(engage_panel);
     }
     else {
-      *(undefined4 *)(engage_panel + 0x60) = (int)g_space_env->art[15];
-      *(undefined4 *)(engage_panel + 100) = (int)g_space_env->art[14];
+      *(int *)(engage_panel + 0x60) = (int)g_space_env->art[15];
+      *(int *)(engage_panel + 100) = (int)g_space_env->art[14];
     }
     if ((signed char)g_combat_state->player->autopilot == (signed char)'\0') {
       sound_cue_play(0xb,0);
@@ -2249,11 +2249,11 @@ void space_flight_keys(FlightControlState *controls)
 void texture_flight_history_init(int history)
 
 {
-  *(undefined4 *)(history + 8) = 0;
-  *(undefined4 *)(history + 4) = 0;
-  *(undefined4 *)(history + 0xc) = 0;
-  *(undefined4 *)(history + 0x10) = 0;
-  *(undefined4 *)(history + 0x20) = g_game_clock;
-  *(undefined4 *)(history + 0x18) = 0;
+  *(int *)(history + 8) = 0;
+  *(int *)(history + 4) = 0;
+  *(int *)(history + 0xc) = 0;
+  *(int *)(history + 0x10) = 0;
+  *(int *)(history + 0x20) = g_game_clock;
+  *(int *)(history + 0x18) = 0;
   return;
 }

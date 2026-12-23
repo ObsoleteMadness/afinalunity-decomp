@@ -27,76 +27,76 @@ extern char *g_text_phaser_mac;  /**< DOS 0x168080 */
 extern char *g_text_photon_mac;  /**< DOS 0x168084 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
-extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
+extern int g_space_target_id;  /**< DOS 0x166430 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
+extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
-extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
+extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
-extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
+extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Base render flags for combat ship models (second model ORs 0x3b00). [inf] (DOS 0x211388) */
-extern undefined4 g_combat_model_render_flags;  /**< DOS 0x211388 */
+extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 
 /** Per-ship-type flags (stride 8; bit 0 and 2 tested). [inf] (DOS 0x168020) */
-extern undefined1 g_ship_type_flags;  /**< DOS 0x168020 */
+extern byte g_ship_type_flags;  /**< DOS 0x168020 */
 
 /** Per-ship-type effect name (stride 8). [inf] (DOS 0x16801c) */
-extern undefined1 g_ship_type_effect_name;  /**< DOS 0x16801c */
+extern byte g_ship_type_effect_name;  /**< DOS 0x16801c */
 
 /** Per-ship-class counters decremented when an instance is skipped. [inf] (DOS 0x21138c) */
-extern undefined1 g_combat_ship_counts;  /**< DOS 0x21138c */
+extern byte g_combat_ship_counts;  /**< DOS 0x21138c */
 
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
-extern undefined4 g_geoload_flag_block;  /**< DOS 0x2113fd */
+extern int g_geoload_flag_block;  /**< DOS 0x2113fd */
 
 /** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
-extern undefined4 g_space_selection_active;  /**< DOS 0x167f94 */
+extern int g_space_selection_active;  /**< DOS 0x167f94 */
 
 /** Non-zero when the target selection box is valid. [inf] (DOS 0x236a08) */
-extern undefined4 g_dirty;  /**< DOS 0x236a08 */
+extern int g_dirty;  /**< DOS 0x236a08 */
 
 /** Target selection box right edge. [inf] (DOS 0x236a00) */
-extern undefined4 g_dirty_x1;  /**< DOS 0x236a00 */
+extern int g_dirty_x1;  /**< DOS 0x236a00 */
 
 /** Target selection box left edge. [inf] (DOS 0x2369fc) */
-extern undefined4 g_dirty_x0;  /**< DOS 0x2369fc */
+extern int g_dirty_x0;  /**< DOS 0x2369fc */
 
 /** Target selection box bottom edge. [inf] (DOS 0x2369f8) */
-extern undefined4 g_dirty_y1;  /**< DOS 0x2369f8 */
+extern int g_dirty_y1;  /**< DOS 0x2369f8 */
 
 /** Target selection box top edge. [inf] (DOS 0x236a04) */
-extern undefined4 g_dirty_y0;  /**< DOS 0x236a04 */
+extern int g_dirty_y0;  /**< DOS 0x236a04 */
 
 /** List of sprites loaded for the combat screen (freed with mem_free). [inf] (DOS 0x211384) */
-extern undefined4 g_geoload_sprites;  /**< DOS 0x211384 */
+extern int g_geoload_sprites;  /**< DOS 0x211384 */
 int object_set_angles(...);
 void geoload_free_combat(void);
 void geoload_print_settings(void);
@@ -127,7 +127,7 @@ extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to ch
 /** @brief Loads the shield flash animation of a ship.
  *  @note Mac TrekGame.ppc: 0x14e8c8.
  *  @note DOS VA 0x93a0d, 122 bytes. */
-void geoload_load_shield_animation(CombatShip *ship,undefined4 file_name)
+void geoload_load_shield_animation(CombatShip *ship,int file_name)
 
 {
   ship->shield_bubble->source = anim_load(file_name);
@@ -160,7 +160,7 @@ struct ShipModelRanges {
 struct ShipModelLod {
   unsigned int range;
   unsigned int render_flags;
-  undefined4 *geometry;
+  int *geometry;
   char reserved_0c[0x28];
 };
 
@@ -174,7 +174,7 @@ extern char shield_model_template[];              /* DOS 0xfcc11 */
 void *mem_alloc(unsigned int size, const char *tag, const char *file, int line);
 /** Create a combat ship, load its models and effects, and attach its tactics program.
  *  @note DOS VA 0x93ac8, 2865 bytes. */
-CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_filename, undefined4 shield_variant)
+CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_filename, int shield_variant)
 {
   float *dimensions;
   char far_material_name[16];
@@ -186,7 +186,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   char far_mesh_name[16];
   char near_mesh_name[16];
   char damage_name[16];
-  undefined4 *mesh;
+  int *mesh;
   int material_table;
 
   model_count = 1;
@@ -227,7 +227,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->model = (Object3D *)((char *)entity + 0x48);
   /* Load the near mesh and an optional far mesh into the model table. */
   models = (ShipModelLod *)(mem_alloc(4 * sizeof(ShipModelLod),"OBJLIST","..\\space\\geoload.cpp",0x194));
-  mesh = (undefined4 *)(model_load(near_mesh_name));
+  mesh = (int *)(model_load(near_mesh_name));
   if (mesh == 0x0) {
     mono_print("%s\n","Can not load object file!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x19f);
@@ -237,7 +237,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   models[0].render_flags = g_combat_model_render_flags;
   models[0].geometry = mesh;
   if (load_flags & 0x8000 ? 1 : 0) {
-    mesh = (undefined4 *)(model_load(far_mesh_name));
+    mesh = (int *)(model_load(far_mesh_name));
   }
   else {
     mesh = 0x0;
@@ -278,7 +278,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   if (load_flags & 0x800 ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
-    entity->material_count = *(undefined4 *)(material_table + 0x54);
+    entity->material_count = *(int *)(material_table + 0x54);
     entity->damage_effects = fx_load_damage_textures(damage_name);
   }
   else {
@@ -546,7 +546,7 @@ void geoload_place_ship(CombatShip *ship,float *position)
 
 /** @brief Sets a ship's angles and passes them to its model.
  *  @note DOS VA 0x94c31, 82 bytes. */
-void geoload_set_ship_angles(CombatShip *ship,undefined4 angle_x,undefined4 angle_y,undefined4 angle_z)
+void geoload_set_ship_angles(CombatShip *ship,int angle_x,int angle_y,int angle_z)
 
 {
   ship->angles[0] = angle_x;
@@ -758,8 +758,8 @@ ShipBillboard *geoload_base_name(char *name)
   signed char model_file [16];
   signed char material_file [16];
   void *board;
-  undefined4 *node;
-  undefined4 *model;
+  int *node;
+  int *model;
   
   if (crt_strcmp(name,"bboard") == 0) {
     mono_print("base_name\n");
@@ -777,7 +777,7 @@ ShipBillboard *geoload_base_name(char *name)
     sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
   }
   *(int *)((char *)board + 0xb0) = (int)board + 0x34;
-  model = (undefined4 *)(model_load(model_file));
+  model = (int *)(model_load(model_file));
   if (model == 0x0) {
     mem_free(board,"..\\space\\geoload.cpp",0x494);
     lib3d_shutdown();
@@ -785,25 +785,25 @@ ShipBillboard *geoload_base_name(char *name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x496);
     sttng_fatal_error(0,"Can not load object file!",config_error_exit_code());
   }
-  node = (undefined4 *)(mem_alloc(0x68,"OBJLIST","..\\space\\geoload.cpp",0x49b));
+  node = (int *)(mem_alloc(0x68,"OBJLIST","..\\space\\geoload.cpp",0x49b));
   *node = 0x3e800;
   node[1] = 0x300;
-  node[2] = (undefined4)(model);
+  node[2] = (int)(model);
   node[0xd] = 0;
   node[0xe] = 0;
-  node[0xf] = (undefined4)(model);
-  *(undefined4 **)(*(int *)((char *)board + 0xb0) + 0x18) = node;
-  *(undefined4 *)((char *)board + 0x2c) = 0;
-  *(undefined4 *)((char *)board + 0x30) = 0;
-  material_load(*(undefined4 *)(*(int *)(*(int *)((char *)board + 0xb0) + 0x18) + 8),material_file);
-  *(undefined4 *)((char *)board + 4) = 0;
-  *(undefined4 *)((char *)board + 8) = 0;
-  *(undefined4 *)((char *)board + 0xc) = 0;
-  *(undefined4 *)((char *)board + 0x10) = 0;
-  *(undefined4 *)((char *)board + 0x14) = 0;
-  *(undefined4 *)((char *)board + 0x18) = 0;
-  *(undefined4 *)((char *)board + 0x1c) = 0;
-  *(undefined4 *)((char *)board + 0x28) = 0;
+  node[0xf] = (int)(model);
+  *(int **)(*(int *)((char *)board + 0xb0) + 0x18) = node;
+  *(int *)((char *)board + 0x2c) = 0;
+  *(int *)((char *)board + 0x30) = 0;
+  material_load(*(int *)(*(int *)(*(int *)((char *)board + 0xb0) + 0x18) + 8),material_file);
+  *(int *)((char *)board + 4) = 0;
+  *(int *)((char *)board + 8) = 0;
+  *(int *)((char *)board + 0xc) = 0;
+  *(int *)((char *)board + 0x10) = 0;
+  *(int *)((char *)board + 0x14) = 0;
+  *(int *)((char *)board + 0x18) = 0;
+  *(int *)((char *)board + 0x1c) = 0;
+  *(int *)((char *)board + 0x28) = 0;
   return (ShipBillboard *)board;
 }
 
@@ -845,7 +845,7 @@ void geoload_create_combat(void)
     lists_free(g_geoload_sprites,mem_free);
     g_geoload_sprites = 0x0;
   }
-  g_geoload_sprites = (undefined4)(screen_load_world_tables(0x10));
+  g_geoload_sprites = (int)(screen_load_world_tables(0x10));
   if (g_geoload_sprites == 0) {
     mono_print("%s\n","Combat world not found in current beast data.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4f7);
@@ -895,7 +895,7 @@ void geoload_load_combat_screen(int room_id)
   unsigned int object_index;
   float effect_scale;
   int *screen;
-  undefined4 *screen_node;
+  uint *screen_node;
   float *dimensions;
   float camera_offset;
   float camera[3];
@@ -907,7 +907,7 @@ void geoload_load_combat_screen(int room_id)
   int slot;
   int heading;
   char *scanner_sample;
-  undefined *tactics;
+  byte *tactics;
   CombatShip *entity;
 
   found = 0;
@@ -918,8 +918,8 @@ void geoload_load_combat_screen(int room_id)
   g_space_target_id = room_id;
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     memset(&g_combat_ship_counts,0,0x34);
-    for (screen_node = (undefined4 *)(g_geoload_sprites); screen_node != 0;
-        screen_node = (undefined4 *)screen_node[2]) {
+    for (screen_node = (uint *)(g_geoload_sprites); screen_node != 0;
+        screen_node = (uint *)screen_node[2]) {
       screen = (int *)*screen_node;
       if (*screen == room_id) {
         found = 1;
@@ -933,8 +933,8 @@ void geoload_load_combat_screen(int room_id)
       mono_print("Steve... USE HEX!!!\n");
       crt_sprintf(decimal_room_id,"%d",room_id);
       crt_sscanf(decimal_room_id,"%x",&room_id);
-      for (screen_node = (undefined4 *)(g_geoload_sprites); screen_node != 0;
-          screen_node = (undefined4 *)screen_node[2]) {
+      for (screen_node = (uint *)(g_geoload_sprites); screen_node != 0;
+          screen_node = (uint *)screen_node[2]) {
         screen = (int *)*screen_node;
         if (*screen == room_id) {
           found = 1;
@@ -983,7 +983,7 @@ void geoload_load_combat_screen(int room_id)
         continue;
       }
           if (!((*(unsigned int *)&marker->flags & 0x20) == 0 ? 1 : 0)) {
-            tactics = (undefined *)geoload_tactics_file(marker);
+            tactics = (byte *)geoload_tactics_file(marker);
             if ((-1 < ship_type) && (ship_type < 0xb)) {
               *(int *)(&g_combat_ship_counts + ship_type * 4) += 1;
             }
@@ -1162,7 +1162,7 @@ void geoload_load_combat_screen(int room_id)
     g_camera->angle_y = 0;
     g_camera->angle_z = 0;
     camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
-    *(undefined4 *)g_camera = 0;
+    *(uint *)g_camera = 0;
     geoload_print_settings();
     if (g_combat_state->enter_marker != 0) {
       ai_use_object(g_combat_state->enter_marker);
@@ -1175,7 +1175,7 @@ void geoload_load_combat_screen(int room_id)
         shield_indicator = (unsigned char *)g_space_env->panels[3].items[object_index + 0x23].widget;
         *shield_indicator = 0;
       }
-      shield_indicator = *(undefined1 * *)((char *)(*(int * *)&g_space_env)[0x12] + (g_alert_level + 0x23) * 0x54 + 0x20);
+      shield_indicator = (byte *)g_space_env->panels[3].items[g_alert_level + 0x23].widget;
       *shield_indicator = 1;
     }
     if (g_combat_state->player != 0) {
@@ -1230,7 +1230,7 @@ void geoload_update_ship_map_cells(void)
           ship->object->x = pos[0] / g_world_units_per_cell;
           ship->object->y = pos[1] / g_world_units_per_cell;
           ship->object->z = pos[2] / g_world_units_per_cell;
-          *(undefined4 *)&ship->object->dirty = 1;
+          *(int *)&ship->object->dirty = 1;
         }
       }
     }
@@ -1258,7 +1258,7 @@ void geoload_print_settings(void)
 
 /** @brief Classifies a model name and fills the flags used by combat object loading.
  *  @note DOS VA 0x964d2. */
-undefined4 geoload_classify_combat_model(char *resource_name,uint *object_flags)
+int geoload_classify_combat_model(char *resource_name,uint *object_flags)
 
 {
   if (10 < strlen(resource_name)) {

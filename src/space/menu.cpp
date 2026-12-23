@@ -20,70 +20,70 @@
 #include "space_env.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
-extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
-extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] (DOS 0x18955b) */
-extern undefined1 g_movies_enabled;  /**< DOS 0x18955b */
+extern byte g_movies_enabled;  /**< DOS 0x18955b */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Double threshold compared in menu_update_pickup. [inf] (DOS 0xfd1a7) */
-extern undefined1 g_menu_threshold;  /**< DOS 0xfd1a7 */
+extern byte g_menu_threshold;  /**< DOS 0xfd1a7 */
 
 /** Float offset added to the parent's +0x12c value in menu_update_pickup. [inf] (DOS 0xfd1af) */
-extern undefined1 g_menu_offset;  /**< DOS 0xfd1af */
+extern byte g_menu_offset;  /**< DOS 0xfd1af */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
-extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
+extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern undefined4 g_view_width;  /**< DOS 0x16839c */
+extern int g_view_width;  /**< DOS 0x16839c */
 
 /** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
+extern int g_view_height;  /**< DOS 0x1683a0 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Head of the linked list of current menu items. [inf] (DOS 0x2113cc) */
-extern undefined4 g_menu_items;  /**< DOS 0x2113cc */
+extern int g_menu_items;  /**< DOS 0x2113cc */
 
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
-extern undefined4 g_menu_list;  /**< DOS 0x2113d0 */
+extern int g_menu_list;  /**< DOS 0x2113d0 */
 
 /** Scroll offset into g_menu_list. [inf] (DOS 0x2113d4) */
-extern undefined4 g_menu_scroll;  /**< DOS 0x2113d4 */
+extern int g_menu_scroll;  /**< DOS 0x2113d4 */
 
 /** Non-zero while an 'engage' command is pending. [inf] (DOS 0x2113c4) */
-extern undefined4 g_menu_engage_pending;  /**< DOS 0x2113c4 */
+extern int g_menu_engage_pending;  /**< DOS 0x2113c4 */
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
-extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
+extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
-extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
+extern int g_menu_selected;  /**< DOS 0x1680f0 */
 void menu_scale_model(Object3D *object,float scale);
 void menu_rebuild_list(void);
 
@@ -100,7 +100,7 @@ void menu_draw_list(void);
  *  @note [asm] DOS VA 0x9677d, 463 bytes. */
 void menu_update_pickup(CombatShip *obj)
 {
-  undefined1 movie_name[16];
+  byte movie_name[16];
 
   if (obj->tactics_tick <= (int)g_game_clock) {
     obj->tactics_tick = g_game_clock + 0x12;
@@ -141,15 +141,15 @@ void menu_update_pickup(CombatShip *obj)
  *  @note [asm] DOS VA 0x9694c, 807 bytes. */
 void menu_draw_target_arrow(void)
 {
-  undefined1 rot_mat[48];
+  byte rot_mat[48];
   float rotated[3];
   float diff[3];
   float *target_pos;
   float *player_pos;
   int yaw;
   int pitch;
-  undefined4 yaw_neg;
-  undefined4 pitch_neg;
+  int yaw_neg;
+  int pitch_neg;
   int sprite_id;
   int draw_x;
   int draw_y;
@@ -166,7 +166,7 @@ void menu_draw_target_arrow(void)
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
-      euler_to_matrix_zxy(*(undefined4 *)((char *)player_pos + 0x24), *(undefined4 *)((char *)player_pos + 0x28), *(undefined4 *)((char *)player_pos + 0x2c), rot_mat);
+      euler_to_matrix_zxy(*(int *)((char *)player_pos + 0x24), *(int *)((char *)player_pos + 0x28), *(int *)((char *)player_pos + 0x2c), rot_mat);
       vec_mul_matrix(rotated, diff, rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
@@ -218,7 +218,7 @@ void menu_draw_target_arrow(void)
         draw_y = (draw_y > -half_h) ? draw_y : -half_h;
         draw_x += (int)(g_view_left + g_view_right) >> 1;
         draw_y += (int)(g_view_top + g_view_bottom) >> 1;
-        screen_draw_image_clipped(draw_x, draw_y, *(undefined4 *)((int)g_space_env->art + sprite_id * 4));
+        screen_draw_image_clipped(draw_x, draw_y, *(int *)((int)g_space_env->art + sprite_id * 4));
       }
     }
   }
@@ -318,9 +318,9 @@ void menu_heading_open(int button)
 {
   int heading;
   
-  heading = menu_find_heading(*(undefined4 *)(button + 8));
+  heading = menu_find_heading(*(int *)(button + 8));
   if (heading != 0) {
-    *(undefined4 *)(heading + 4) = 1;
+    *(int *)(heading + 4) = 1;
     menu_rebuild_list();
   }
   return;
@@ -333,9 +333,9 @@ void menu_heading_close(int button)
 {
   int heading;
   
-  heading = menu_find_heading(*(undefined4 *)(button + 8));
+  heading = menu_find_heading(*(int *)(button + 8));
   if (heading != 0) {
-    *(undefined4 *)(heading + 4) = 0;
+    *(int *)(heading + 4) = 0;
     g_menu_scroll = 0;
     menu_rebuild_list();
   }
@@ -346,14 +346,14 @@ void menu_heading_close(int button)
 
 /** @brief Appends a new button item to the currently active menu heading.
  *  @note [asm] DOS VA 0x96eea, 163 bytes. */
-void menu_add_button(undefined4 data_ptr)
+void menu_add_button(int data_ptr)
 {
-  undefined4 *btn;
+  int *btn;
 
   if (g_combat_menu == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No current menu heading. Cannot add button yet.\n", "..\\space\\menu.cpp", 0x12d);
   } else {
-    btn = (undefined4 *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
+    btn = (int *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
     *btn = 1;
     btn[2] = data_ptr;
     btn[1] = 0;
@@ -395,7 +395,7 @@ void menu_remove_button(int data_ptr)
 
 /** @brief Creates and appends a new menu heading item and sets it as the current heading.
  *  @note [asm] DOS VA 0x9705a, 123 bytes. */
-void menu_add_heading(undefined4 data_ptr)
+void menu_add_heading(int data_ptr)
 {
   MenuHeading *heading;
 
@@ -404,7 +404,7 @@ void menu_add_heading(undefined4 data_ptr)
   heading->open = 0;
   heading->buttons = 0;
   heading->kind = 2;
-  g_menu_items = (undefined4)(lists_append(g_menu_items, heading));
+  g_menu_items = (int)(lists_append(g_menu_items, heading));
   g_open_heading = heading;
   menu_rebuild_list();
 }
@@ -426,7 +426,7 @@ void menu_remove_heading(int target_id)
       }
     }
     if (found != 0) {
-      g_menu_items = (undefined4)(lists_remove(g_menu_items, found));
+      g_menu_items = (int)(lists_remove(g_menu_items, found));
       lists_free(found->buttons, mem_free);
       mem_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
@@ -447,18 +447,18 @@ void menu_rebuild_list(void)
 {
   int heading;
   int *heading_node;
-  undefined4 *button_node;
+  int *button_node;
   
   lists_free(g_menu_list,0);
   g_menu_list = 0x0;
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = *heading_node;
-      g_menu_list = (undefined4)(lists_append(g_menu_list,heading));
+      g_menu_list = (int)(lists_append(g_menu_list,heading));
       if (*(int *)(heading + 4) != 0) {
-        for (button_node = *(undefined4 **)(heading + 0xc); button_node != 0x0;
-            button_node = (undefined4 *)button_node[2]) {
-          g_menu_list = (undefined4)(lists_append(g_menu_list,*button_node));
+        for (button_node = *(int **)(heading + 0xc); button_node != 0x0;
+            button_node = (int *)button_node[2]) {
+          g_menu_list = (int)(lists_append(g_menu_list,*button_node));
         }
       }
     }
@@ -494,24 +494,24 @@ void menu_draw_list(void)
           heading_data = item[2];
           text_len = *(int *)(heading_data + 0xc);
           text_ptr = heading_data + 0x10;
-          *(undefined4 *)(slot + 0x48) = 0;
+          *(int *)(slot + 0x48) = 0;
           if (item[1] != 0) {
-            *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[108];
-            *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[107];
+            *(int *)(slot + 0x38) = (int)g_space_env->art[108];
+            *(int *)(slot + 0x3c) = (int)g_space_env->art[107];
           }
           else {
-            *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[110];
-            *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[109];
+            *(int *)(slot + 0x38) = (int)g_space_env->art[110];
+            *(int *)(slot + 0x3c) = (int)g_space_env->art[109];
           }
-          *(undefined4 *)(slot + 0x44) = 0xffffffff;
+          *(int *)(slot + 0x44) = 0xffffffff;
           break;
         case MENU_ITEM_BUTTON:
           btn_data = item[2];
           text_len = *(int *)(btn_data + 0xc);
           text_ptr = btn_data + 0x10;
-          *(undefined4 *)(slot + 0x48) = 1;
-          *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
-          *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
+          *(int *)(slot + 0x48) = 1;
+          *(int *)(slot + 0x38) = (int)g_space_env->art[112];
+          *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
           *(uint *)(slot + 0x44) = idx;
           break;
         default:
@@ -523,17 +523,17 @@ void menu_draw_list(void)
         *(uint **)(slot + 0x40) = item;
       }
       else {
-        *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
-        *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
-        *(undefined4 *)(slot + 0x4c) = 0;
-        *(undefined4 *)(slot + 0x40) = 0;
+        *(int *)(slot + 0x38) = (int)g_space_env->art[112];
+        *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
+        *(int *)(slot + 0x4c) = 0;
+        *(int *)(slot + 0x40) = 0;
       }
     }
     else if (slot != 0) {
-      *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
-      *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
-      *(undefined4 *)(slot + 0x4c) = 0;
-      *(undefined4 *)(slot + 0x40) = 0;
+      *(int *)(slot + 0x38) = (int)g_space_env->art[112];
+      *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
+      *(int *)(slot + 0x4c) = 0;
+      *(int *)(slot + 0x40) = 0;
     }
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
       panel_button_draw_text(slot);
@@ -557,7 +557,7 @@ void menu_draw_list(void)
 
 /** @brief Engage commands of the combat UI: 0 stop, 1 engage, 2 pause, 3 resume.
  *  @note [asm] DOS VA 0x97545, 613 bytes. */
-void exit_engage_command(undefined4 cmd)
+void exit_engage_command(int cmd)
 {
   int engage_button;
 

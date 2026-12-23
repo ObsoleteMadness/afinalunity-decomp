@@ -17,25 +17,25 @@
 #include "protos_loose.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
-extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Record passed to viewscr_range_init. [inf] (DOS 0x210980) */
-extern undefined1 g_viewscr_record;  /**< DOS 0x210980 */
+extern byte g_viewscr_record;  /**< DOS 0x210980 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
 void viewscr_reset_range(void);
 void viewscr_refresh(void);
-char *viewscr_pick_sprite(undefined4 obj_id);
+char *viewscr_pick_sprite(int obj_id);
 
 struct BubbleBounds {
   short x;
@@ -58,7 +58,7 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** @brief Run an interactive or scripted bridge viewscreen communication session.
  *  @note [asm] DOS VA 0x63278, 630 bytes. */
-undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
+int bridge_viewscreen_session(int is_scripted, int target_id)
 {
   int session_rc = 0;
   sounds_set_master_volume(0x7fff);
@@ -105,7 +105,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
 
 /** @brief Select the background/character sprite resource for a viewscreen contact.
  *  @note [asm] DOS VA 0x634ee, 269 bytes. */
-char *viewscr_pick_sprite(undefined4 obj_id)
+char *viewscr_pick_sprite(int obj_id)
 {
   int *obj = object_find(obj_id);
   if (obj != 0 && *(short *)((char *)obj + 0xe) != -1 && *(short *)((char *)obj + 0xe) != -2) {
@@ -127,7 +127,7 @@ char *viewscr_pick_sprite(undefined4 obj_id)
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.
  *  @note [asm] DOS VA 0x635fb, 305 bytes. */
-void viewscr_run_transmission(undefined4 unused_target)
+void viewscr_run_transmission(int unused_target)
 {
   char cmd_buf[52];
   Sprite *contact_sprite;
@@ -146,14 +146,14 @@ void viewscr_run_transmission(undefined4 unused_target)
 
 /** @brief Hail a target object on the bridge viewscreen or announce signal loss.
  *  @note [asm] DOS VA 0x6372c, 323 bytes. */
-void viewscr_hail(undefined4 target_id)
+void viewscr_hail(int target_id)
 {
   Object *contact = (Object *)object_find(target_id);
 
   if (contact == 0) {
-    speeches_say_line((undefined4)"We've lost their signal, sir", 0x60, 0x189, 4);
+    speeches_say_line((int)"We've lost their signal, sir", 0x60, 0x189, 4);
   } else {
-    Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((undefined4)contact->id), 0);
+    Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((int)contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
     adminmnu_set_layer(contact_sprite, 1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
@@ -181,7 +181,7 @@ void viewscr_refresh(void)
 
 /** @brief Populate a viewscreen range configuration block with default distances and active flag.
  *  @note [asm] DOS VA 0x638dd, 76 bytes. */
-undefined4 *viewscr_range_init(undefined4 *range_cfg)
+int *viewscr_range_init(int *range_cfg)
 {
   range_cfg[0] = 200000000;
   range_cfg[1] = 2000000000;

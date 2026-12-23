@@ -40,143 +40,143 @@ struct HelmPageTable {
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
-extern undefined4 g_frame_ticks;  /**< DOS 0x210e10 */
+extern int g_frame_ticks;  /**< DOS 0x210e10 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
-extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
+extern byte g_palette;  /**< DOS 0x20f6e8 */
 
 /** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
-extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
+extern byte g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
 /** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
-extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
+extern byte g_palette_c0_b;  /**< DOS 0x20f6ea */
 
 /** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
-extern undefined1 g_palette_c172_r;  /**< DOS 0x20f8ec */
+extern byte g_palette_c172_r;  /**< DOS 0x20f8ec */
 
 /** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
-extern undefined1 g_palette_c172_g;  /**< DOS 0x20f8ed */
+extern byte g_palette_c172_g;  /**< DOS 0x20f8ed */
 
 /** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
-extern undefined1 g_palette_c172_b;  /**< DOS 0x20f8ee */
+extern byte g_palette_c172_b;  /**< DOS 0x20f8ee */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
+extern byte g_space_flags;  /**< DOS 0x210df4 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
+extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_space_saved_block;  /**< DOS 0x210e94 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern undefined4 g_ship_explosions;  /**< DOS 0x210d88 */
+extern int g_ship_explosions;  /**< DOS 0x210d88 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern undefined4 g_view_width;  /**< DOS 0x16839c */
+extern int g_view_width;  /**< DOS 0x16839c */
 
 /** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
+extern int g_view_height;  /**< DOS 0x1683a0 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
-extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
+extern byte g_scanner_row_table;  /**< DOS 0x166434 */
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
-extern undefined4 g_scanner_dorsal_active;  /**< DOS 0x167eec */
+extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
 /** Game clock at the last spcutil_combat_loop update. [inf] (DOS 0x210e0c) */
-extern undefined4 g_space_last_tick;  /**< DOS 0x210e0c */
+extern int g_space_last_tick;  /**< DOS 0x210e0c */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
-extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
+extern int g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Float divisor used for g_frame_seconds. [inf] (DOS 0xfb7a2) */
-extern undefined1 g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
+extern byte g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
 
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
-extern undefined4 g_torpedo_count;  /**< DOS 0x210e90 */
+extern int g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Float threshold compared with the target distance in spcutil_combat_step. [inf] (DOS 0xfb7aa) */
-extern undefined1 g_combat_leave_distance;  /**< DOS 0xfb7aa */
+extern byte g_combat_leave_distance;  /**< DOS 0xfb7aa */
 
 /** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
-extern undefined1 g_space_mouse;  /**< DOS 0x210dc4 */
+extern byte g_space_mouse;  /**< DOS 0x210dc4 */
 
 /** Mouse X from g_space_mouse. [inf] (DOS 0x210dd0) */
-extern undefined4 g_space_mouse_x;  /**< DOS 0x210dd0 */
+extern int g_space_mouse_x;  /**< DOS 0x210dd0 */
 
 /** Mouse Y from g_space_mouse. [inf] (DOS 0x210dd4) */
-extern undefined4 g_space_mouse_y;  /**< DOS 0x210dd4 */
+extern int g_space_mouse_y;  /**< DOS 0x210dd4 */
 
 /** Mouse button B state byte. [inf] (DOS 0x210dc6) */
-extern undefined1 g_space_mouse_double_click;  /**< DOS 0x210dc6 */
+extern byte g_space_mouse_double_click;  /**< DOS 0x210dc6 */
 
 /** Mouse button A state byte. [inf] (DOS 0x210dc5) */
-extern undefined1 g_space_mouse_active;  /**< DOS 0x210dc5 */
+extern byte g_space_mouse_active;  /**< DOS 0x210dc5 */
 
 /** Mouse button C state byte. [inf] (DOS 0x210dc7) */
-extern undefined1 g_space_mouse_double_click_armed;  /**< DOS 0x210dc7 */
+extern byte g_space_mouse_double_click_armed;  /**< DOS 0x210dc7 */
 
 /** Cleared once a space-screen click has been handled. [inf] (DOS 0x210dcc) */
-extern undefined4 g_space_click_pending;  /**< DOS 0x210dcc */
+extern int g_space_click_pending;  /**< DOS 0x210dcc */
 
 /** Static panel table stored at space env +0x90. [dec] (DOS 0x166934) */
-extern undefined1 g_space_panel_lights;  /**< DOS 0x166934 */
+extern byte g_space_panel_lights;  /**< DOS 0x166934 */
 
 /** Static panel table stored at space env +0x8c. [dec] (DOS 0x166f04) */
-extern undefined1 g_space_panel_buttons;  /**< DOS 0x166f04 */
+extern byte g_space_panel_buttons;  /**< DOS 0x166f04 */
 
 /** Static panel table stored at space env +0x88. [dec] (DOS 0x16699c) */
-extern undefined1 g_space_panel_gauges;  /**< DOS 0x16699c */
+extern byte g_space_panel_gauges;  /**< DOS 0x16699c */
 
 /** Static panel table stored at space env +0x7c. [dec] (DOS 0x166b1c) */
-extern undefined1 g_space_panel_tabs;  /**< DOS 0x166b1c */
+extern byte g_space_panel_tabs;  /**< DOS 0x166b1c */
 
 /** Static panel table stored at space env +0x78. [dec] (DOS 0x167604) */
-extern undefined1 g_space_panel_pictures;  /**< DOS 0x167604 */
+extern byte g_space_panel_pictures;  /**< DOS 0x167604 */
 
 /** Static panel table stored at space env +0x94. [dec] (DOS 0x166734) */
-extern undefined1 g_space_panel_cyclers;  /**< DOS 0x166734 */
+extern byte g_space_panel_cyclers;  /**< DOS 0x166734 */
 
 /** Static panel table stored at space env +0x98. [dec] (DOS 0x166664) */
-extern undefined1 g_space_panel_scanner;  /**< DOS 0x166664 */
+extern byte g_space_panel_scanner;  /**< DOS 0x166664 */
 
 /** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
-extern undefined1 g_space_unused_panel;  /**< DOS 0x1665d8 */
+extern byte g_space_unused_panel;  /**< DOS 0x1665d8 */
 
 /** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
-extern undefined1 g_space_panel_tab_buttons;  /**< DOS 0x166c9c */
+extern byte g_space_panel_tab_buttons;  /**< DOS 0x166c9c */
 
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
-extern undefined4 g_space_mrg;  /**< DOS 0x210dfc */
+extern int g_space_mrg;  /**< DOS 0x210dfc */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
+extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 void spcutil_clear_panel(void);
 float vec_distance(float *a, float *b);
 
@@ -186,14 +186,14 @@ int crt_srand(...);
 float vec_distance(float *a, float *b);
 int lib3d_frame_begin(...);
 int screen_double(...);
-undefined4 spcutil_combat_loop(void);
+int spcutil_combat_loop(void);
 void spcutil_combat_step(void);
 void spcutil_load_bitmaps(void);
 void spcutil_free_bitmaps(void);
 void spcutil_setup_screen(void);
 
 /** @brief The tactical screen's main loop. */
-undefined4 spcutil_combat_loop(void)
+int spcutil_combat_loop(void)
 {
   char leave;
   float distance;
@@ -562,9 +562,9 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-#define combat_panel_address(index) ((index) * 0x10 + ((*(undefined4 *)&g_space_env) + 0x14))
+#define combat_panel_address(index) ((index) * 0x10 + ((*(int *)&g_space_env) + 0x14))
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-#define combat_panel_pages ((Panel *)((*(undefined4 *)&g_space_env) + 0x14))
+#define combat_panel_pages ((Panel *)((*(int *)&g_space_env) + 0x14))
 
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
@@ -877,10 +877,10 @@ void spcutil_free_bitmaps(void)
 void spcutil_setup_screen(void)
 
 {
-  undefined4 clip_left;
-  undefined4 clip_top;
-  undefined4 clip_right;
-  undefined4 clip_bottom;
+  int clip_left;
+  int clip_top;
+  int clip_right;
+  int clip_bottom;
   
   clip_left = 0;
   clip_top = 0;

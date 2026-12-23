@@ -13,8 +13,8 @@
 #include <string.h>
 
 #if defined(PLATFORM_DOS)
-undefined4 config_error_exit_code(void);
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code(void);
+void sttng_fatal_error(int code, char *message, int unused);
 #define diff_fatal(message) sttng_fatal_error(0, (message), config_error_exit_code())
 #elif defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);  /* 0x176f50 */
@@ -25,7 +25,7 @@ dword diff_game_clock()
     return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * 5;
 }
 #else
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+void sttng_fatal_error(int code, char *message, int unused);
 #define diff_fatal(message) sttng_fatal_error(0, (message), 0)
 #endif
 
@@ -38,8 +38,8 @@ extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, in
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
 #else
-undefined4 config_error_exit_code();
-void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+int config_error_exit_code();
+void sttng_fatal_error(int code, char *message, int unused);
 #endif
 
 struct DiffPool {
@@ -219,7 +219,7 @@ void sprite_set_scale(void *sprite, int scale);
 void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
-                 undefined4 object, undefined4 entry, undefined4 response);
+                 int object, int entry, int response);
 extern dword g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
 extern byte g_sprite_list[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
 

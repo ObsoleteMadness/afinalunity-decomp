@@ -31,64 +31,64 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
-extern undefined4 g_tactics_scripts;  /**< DOS 0x210d98 */
+extern int g_tactics_scripts;  /**< DOS 0x210d98 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
-extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
+extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
+extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
+extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
-extern undefined1 g_shields_raised_full;  /**< DOS 0x210d58 */
+extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] (DOS 0x210d64) */
-extern undefined1 g_fx_texture_table;  /**< DOS 0x210d64 */
+extern byte g_fx_texture_table;  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern undefined4 g_fx_explosion_list;  /**< DOS 0x210d88 */
+extern int g_fx_explosion_list;  /**< DOS 0x210d88 */
 
 /** Second linked list of effects freed by fx_free_tactics. [inf] (DOS 0x210dac) */
-extern undefined4 g_tactic_buttons;  /**< DOS 0x210dac */
+extern int g_tactic_buttons;  /**< DOS 0x210dac */
 
 /** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] (DOS 0x210d78) */
-extern undefined1 g_explosion_anim_table;  /**< DOS 0x210d78 */
+extern byte g_explosion_anim_table;  /**< DOS 0x210d78 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
-extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
+extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
 
 /** Double divisor in the fx_update_self_destruct distance scale. [inf] (DOS 0xf9af7) */
-extern undefined1 g_fx_scale_divisor;  /**< DOS 0xf9af7 */
+extern byte g_fx_scale_divisor;  /**< DOS 0xf9af7 */
 
 /** Double threshold compared against the scaled value in fx_update_self_destruct. [inf] (DOS 0xf9aff) */
-extern undefined1 g_fx_threshold;  /**< DOS 0xf9aff */
+extern byte g_fx_threshold;  /**< DOS 0xf9aff */
 
 /** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] (DOS 0xf9b1d) */
-extern undefined1 g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
+extern byte g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
 
 /** Float lower bound of effect band 1. [inf] (DOS 0xf9b21) */
-extern undefined1 g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
+extern byte g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
 
 /** Float upper bound of effect band 2. [inf] (DOS 0xf9b25) */
-extern undefined1 g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
+extern byte g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
 
 /** Float lower bound of effect band 2. [inf] (DOS 0xf9b29) */
-extern undefined1 g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
+extern byte g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
 
 /** Float upper bound of effect band 3. [inf] (DOS 0xf9b2d) */
-extern undefined1 g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
+extern byte g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
 
 /** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
-extern undefined1 g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
+extern byte g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
 int model_release(...);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
@@ -124,7 +124,7 @@ void fx_free_alert_levels(void)
     if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
       resmgr_free(*(Menu **)(&g_fx_texture_table + level * 4));
     }
-    *(undefined4 *)(&g_fx_texture_table + level * 4) = 0;
+    *(int *)(&g_fx_texture_table + level * 4) = 0;
   }
   return;
 }
@@ -187,11 +187,11 @@ void fx_free_ship_explosions(void)
       node = node->next) {
     explosion = (int)node->data;
     for (part = 0; part < 6; part++) {
-      geoload_free_billboard(*(undefined4 *)(part * 4 + explosion + 0x2e8),0);
-      *(undefined4 *)(part * 4 + explosion + 0x2e8) = 0;
-      *(undefined4 *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
-      model_release(*(undefined4 *)(*(int *)(part * 0x7c + explosion + 0x18) + 8));
-      mem_free(*(undefined4 *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
+      geoload_free_billboard(*(int *)(part * 4 + explosion + 0x2e8),0);
+      *(int *)(part * 4 + explosion + 0x2e8) = 0;
+      *(int *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
+      model_release(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8));
+      mem_free(*(int *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
     }
     mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
@@ -249,7 +249,7 @@ void fx_set_alert_level(int level)
 
 {
   int shield_button;
-  undefined1 *light;
+  byte *light;
   int i;
   signed char file_name [16];
   int powers;
@@ -267,7 +267,7 @@ void fx_set_alert_level(int level)
         strcpy(file_name,"level");
         strcat(file_name,digits);
         strcat(file_name,".dat");
-        *(undefined4 *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
+        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
         if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
           return;
         }
@@ -275,8 +275,8 @@ void fx_set_alert_level(int level)
       }
       for (i = 0; i < (int)g_player_ship->unit_count; i++) {
         unit = &g_player_ship->units[i];
-        unit->requested_power = *(undefined4 *)(i * 4 + powers);
-        unit->power_limit = *(undefined4 *)(i * 4 + powers);
+        unit->requested_power = *(int *)(i * 4 + powers);
+        unit->power_limit = *(int *)(i * 4 + powers);
       }
       switch(level) {
       case 0:
@@ -300,7 +300,7 @@ void fx_set_alert_level(int level)
         g_shields_raised = 0;
         if (g_space_env->open == 0) {
           shield_button = (int)g_space_env->panels[3].items[31].widget;
-          *(undefined1 *)(shield_button + 1) = 0;
+          *(byte *)(shield_button + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
             panel_button_draw(shield_button);
           }
@@ -329,7 +329,7 @@ void fx_set_alert_level(int level)
 void fx_set_alert_level_quiet(int level)
 
 {
-  undefined1 *light;
+  byte *light;
   int i;
   signed char file_name [16];
   int powers;
@@ -345,7 +345,7 @@ void fx_set_alert_level_quiet(int level)
       strcpy(file_name,"level");
       strcat(file_name,digits);
       strcat(file_name,".dat");
-      *(undefined4 *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
+      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,resource_size_unused());
       if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
         return;
       }
@@ -353,8 +353,8 @@ void fx_set_alert_level_quiet(int level)
     }
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
       unit = &g_player_ship->units[i];
-      unit->requested_power = *(undefined4 *)(i * 4 + powers);
-      unit->power_limit = *(undefined4 *)(i * 4 + powers);
+      unit->requested_power = *(int *)(i * 4 + powers);
+      unit->power_limit = *(int *)(i * 4 + powers);
     }
     if ((level == 4) && (!g_shields_raised)) {
       fx_raise_shields_full();
@@ -400,7 +400,7 @@ void fx_raise_shields_full(void)
   ship = g_player_ship;
   if (g_space_env != 0 && g_space_env->open == 0) {
     btn = (int)g_space_env->panels[3].items[31].widget;
-    *(undefined1 *)(btn + 1) = 1;
+    *(byte *)(btn + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(btn);
     }
@@ -495,7 +495,7 @@ void fx_load_explosions(void)
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames(*(undefined4 *)(&g_explosion_anim_table + idx * 4), "EXPLODE");
+    anim_decompress_frames(*(int *)(&g_explosion_anim_table + idx * 4), "EXPLODE");
   }
 }
 
@@ -508,14 +508,14 @@ void fx_free_explosions(void)
   fx_free_ship_explosions();
   for (idx = 0; idx < 4; idx++) {
     if (*(int *)(&g_explosion_anim_table + idx * 4) != 0) {
-      anim_free(*(undefined4 *)(&g_explosion_anim_table + idx * 4));
+      anim_free(*(int *)(&g_explosion_anim_table + idx * 4));
     }
-    *(undefined4 *)(&g_explosion_anim_table + idx * 4) = 0;
+    *(int *)(&g_explosion_anim_table + idx * 4) = 0;
   }
 }
 
 /** @brief Loads a ship's damaged-hull materials. */
-Damage * fx_load_damage_textures(undefined4 file_name)
+Damage * fx_load_damage_textures(int file_name)
 
 {
   void *materials;
@@ -552,15 +552,15 @@ Damage * fx_load_damage_textures(undefined4 file_name)
     damage->texture_pointers = (void **)mem_alloc(count << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
     for (i = 0; i < count; i++) {
       if (*(signed char *)((int)materials + i * 0x24 + 0x10) != (signed char)'\0') {
-        *(undefined4 * *)((int)damage->good_textures + i * 4) = texture_load_file((int)materials + i * 0x24 + 0x10);
-        *(undefined4 *)((int)damage->bad_textures + i * 4) = 0;
-        *(undefined4 *)((int)damage->texture_pointers + i * 4) = 0;
-        mono_print("Texture info:   %d\n", **(undefined4 * *)((int)damage->good_textures + i * 4));
+        *(int * *)((int)damage->good_textures + i * 4) = texture_load_file((int)materials + i * 0x24 + 0x10);
+        *(int *)((int)damage->bad_textures + i * 4) = 0;
+        *(int *)((int)damage->texture_pointers + i * 4) = 0;
+        mono_print("Texture info:   %d\n", **(int * *)((int)damage->good_textures + i * 4));
       }
       else {
-        *(undefined4 *)((int)damage->good_textures + i * 4) = 0;
-        *(undefined4 *)((int)damage->bad_textures + i * 4) = 0;
-        *(undefined4 *)((int)damage->texture_pointers + i * 4) = 0;
+        *(int *)((int)damage->good_textures + i * 4) = 0;
+        *(int *)((int)damage->bad_textures + i * 4) = 0;
+        *(int *)((int)damage->texture_pointers + i * 4) = 0;
       }
     }
     mem_free(buffer,"..\\space\\fx.cpp",0x16d);
@@ -582,7 +582,7 @@ void fx_restore_textures(CombatShip *ship)
     dmg_tex = ship->damage_effects;
     for (idx = 0; idx < dmg_tex->count; idx++) {
       if (*(int *)((int)dmg_tex->bad_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(undefined4 * *)((int)dmg_tex->texture_pointers + idx * 4) = ((undefined4 **)dmg_tex)[2][idx];
+        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[2][idx];
       }
     }
   }
@@ -607,7 +607,7 @@ void fx_apply_damage_textures(CombatShip *ship)
     dmg_tex = ship->damage_effects;
     for (idx = 0; idx < dmg_tex->count; idx++) {
       if (*(int *)((int)dmg_tex->good_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(undefined4 * *)((int)dmg_tex->texture_pointers + idx * 4) = ((undefined4 **)dmg_tex)[1][idx];
+        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[1][idx];
       }
     }
   }
@@ -639,10 +639,10 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose)
     }
     for (idx = 0; idx < dmg_tex->count; idx++) {
       if (*(int *)((int)dmg_tex->bad_textures + idx * 4) != 0 && *(int *)((int)dmg_tex->texture_pointers + idx * 4) != 0) {
-        **(undefined4 * *)((int)dmg_tex->texture_pointers + idx * 4) = ((undefined4 **)dmg_tex)[2][idx];
+        **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[2][idx];
       }
       if (*(int *)((int)dmg_tex->good_textures + idx * 4) != 0) {
-        texture_free(*(undefined4 *)((int)dmg_tex->good_textures + idx * 4));
+        texture_free(*(int *)((int)dmg_tex->good_textures + idx * 4));
       }
     }
     mem_free(dmg_tex->good_textures, "..\\space\\fx.cpp", 0x1c9);
@@ -677,8 +677,8 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
     }
     if (*(int *)((int)dmg_tex->good_textures + tex_idx * 4) != 0) {
       if (*(int *)((int)dmg_tex->bad_textures + tex_idx * 4) == 0) {
-        *(undefined4 *)((int)dmg_tex->bad_textures + tex_idx * 4) = (unsigned long)mat[tex_idx].bitmap;
-        mat[tex_idx].bitmap = (Bitmap *)*(undefined4 *)((int)dmg_tex->good_textures + tex_idx * 4);
+        *(int *)((int)dmg_tex->bad_textures + tex_idx * 4) = (unsigned long)mat[tex_idx].bitmap;
+        mat[tex_idx].bitmap = (Bitmap *)*(int *)((int)dmg_tex->good_textures + tex_idx * 4);
         *(int *)((int)dmg_tex->texture_pointers + tex_idx * 4) = (int)&mat[tex_idx].bitmap;
         dbgmenu_tools_memory_sanity_check();
         mono_print("Swapped %s\n", mat[tex_idx].texture);
@@ -754,8 +754,8 @@ void fx_ship_destroyed(CombatShip *ship)
   char delayed_for_cutscene;
   float model_scale;
   ShipExplosion *effect;
-  undefined4 *mesh_resource;
-  undefined4 *mesh_info;
+  int *mesh_resource;
+  int *mesh_info;
   Material *material;
   unsigned int mesh_owner;
 
@@ -850,7 +850,7 @@ void fx_ship_destroyed(CombatShip *ship)
     ship->destroyed = 1;
     if (ship->object != 0) {
       ship->object->flags &= 0xdf;
-      *(undefined4 *)&ship->object->dirty = 2;
+      *(int *)&ship->object->dirty = 2;
     }
     fx_explosion_start(ship);
     sound_cue_play(0x70,1);
@@ -859,25 +859,25 @@ void fx_ship_destroyed(CombatShip *ship)
       fragment_suffix[3] = fragment_digit + piece;
       strcpy(debris_file,debris_prefix);
       strcat(debris_file,fragment_suffix);
-      mesh_resource = (undefined4 *)(model_load(debris_file));
+      mesh_resource = (int *)(model_load(debris_file));
       if (mesh_resource == 0) {
         strcpy(debris_prefix,"DAMAGE");
         strcpy(debris_file,"DAMAGE");
         strcat(debris_file,".pcn");
-        mesh_resource = (undefined4 *)(model_load(debris_file));
+        mesh_resource = (int *)(model_load(debris_file));
         if (mesh_resource == 0) {
           mono_print("%s\n","No default damage file.");
           mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2c1);
           sttng_fatal_error(0,"No default damage file.",config_error_exit_code());
         }
       }
-      mesh_info = (undefined4 *)mem_alloc(0x68,"OBJLIST","..\\space\\fx.cpp",0x2c4);
+      mesh_info = (int *)mem_alloc(0x68,"OBJLIST","..\\space\\fx.cpp",0x2c4);
       *mesh_info = 0x5b8d8;
       mesh_info[1] = mesh_owner;
-      mesh_info[2] = (undefined4)(mesh_resource);
+      mesh_info[2] = (int)(mesh_resource);
       mesh_info[0xd] = 0;
       mesh_info[0xe] = 0;
-      mesh_info[0xf] = (undefined4)(mesh_resource);
+      mesh_info[0xf] = (int)(mesh_resource);
       effect->parts[piece].sprite = (int)mesh_info;
       if (ship->model->lods->model->materials != 0) {
         ((ObjectRec *)effect->parts[piece].sprite)->model->materials =
@@ -1053,8 +1053,8 @@ update_effect:
         geoload_free_billboard(effect->billboards[piece],preserve_model);
         effect->billboards[piece] = 0;
         if (preserve_model == 0) {
-          *(undefined4 *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
-          model_release(*(undefined4 *)(effect->parts[piece].sprite + 8));
+          *(int *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
+          model_release(*(int *)(effect->parts[piece].sprite + 8));
         }
         mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
       }
@@ -1182,7 +1182,7 @@ void fx_update_cloak(CombatShip *ship)
 
 /** @brief Sets the ship's cloak level and applies it to each mesh part.
  *  @note DOS VA 0x7c71b, 112 bytes. */
-void fx_set_cloak_level(CombatShip *ship, undefined4 cloak_level)
+void fx_set_cloak_level(CombatShip *ship, int cloak_level)
 {
   int part_index;
   Material *part;
@@ -1257,7 +1257,7 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(int *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc));
       } else {
         screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, g_space_env->art[128]);
       }

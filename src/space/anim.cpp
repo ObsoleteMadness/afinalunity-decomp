@@ -46,67 +46,67 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
-extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
+extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
+extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern undefined4 g_hail_conversation;  /**< DOS 0x211580 */
+extern int g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
+extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
+extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
-extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
+extern byte g_space_flags;  /**< DOS 0x210df4 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
+extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_space_saved_block;  /**< DOS 0x210e94 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
-extern undefined4 g_view_width;  /**< DOS 0x16839c */
+extern int g_view_width;  /**< DOS 0x16839c */
 
 /** Height of a menu icon. [inf] (DOS 0x1683a0) */
-extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
+extern int g_view_height;  /**< DOS 0x1683a0 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
-extern undefined4 g_view_left;  /**< DOS 0x16838c */
+extern int g_view_left;  /**< DOS 0x16838c */
 
 /** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
-extern undefined4 g_view_right;  /**< DOS 0x168394 */
+extern int g_view_right;  /**< DOS 0x168394 */
 
 /** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
-extern undefined4 g_view_top;  /**< DOS 0x168390 */
+extern int g_view_top;  /**< DOS 0x168390 */
 
 /** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
-extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
+extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
-extern undefined4 g_menu_list;  /**< DOS 0x2113d0 */
+extern int g_menu_list;  /**< DOS 0x2113d0 */
 
 /** Scroll offset into g_menu_list. [inf] (DOS 0x2113d4) */
-extern undefined4 g_menu_scroll;  /**< DOS 0x2113d4 */
+extern int g_menu_scroll;  /**< DOS 0x2113d4 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
-extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
+extern int g_menu_selected;  /**< DOS 0x1680f0 */
 
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
-extern undefined4 g_game_clock;  /**< DOS 0x159554 */
+extern dword g_game_clock;  /**< DOS 0x159554 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
+extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Float distance above which anim_sudden_impact takes the far branch. [inf] (DOS 0xf8ff4) */
-extern undefined1 g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
+extern byte g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
 void anim_fire_phasers(void);
 void anim_fire_torpedo(void);
 void anim_next_camera(void);
@@ -130,7 +130,7 @@ void anim_engage_menu_item(int button);
 void anim_menu_scroll_up(void);
 void anim_menu_scroll_down(void);
 void anim_menu_row_clicked(int clicked_widget);
-void anim_toggle_full_view(undefined4 unused_arg);
+void anim_toggle_full_view(int unused_arg);
 void anim_hail_target(void);
 void anim_alert_box_clicked(void);
 
@@ -360,7 +360,7 @@ void anim_tactical_ai_disable(void)
 }
 
 /** @brief Loads and parses an animation (SPRT) file. */
-T3DANIM * anim_load(undefined4 file_name)
+T3DANIM * anim_load(int file_name)
 
 {
   T3DANIM *self;
@@ -394,7 +394,7 @@ T3DANIM * anim_load(undefined4 file_name)
 
 /** @brief Parses a loaded SPRT animation buffer into per-frame pointers and dimensions.
  *  @note [asm] DOS VA 0x78830, 347 bytes. */
-undefined1 anim_parse_frames(T3DANIM *self)
+byte anim_parse_frames(T3DANIM *self)
 {
   uint *cursor;
   uint *reader;
@@ -439,7 +439,7 @@ undefined1 anim_parse_frames(T3DANIM *self)
 
 /** @brief Loads a resource (passes straight to resmgr_load).
  *  @note DOS VA 0x7898b, 41 bytes. */
-undefined4 anim_load_resource(undefined4 file_name,SCRIPT *out_size)
+int anim_load_resource(int file_name,SCRIPT *out_size)
 
 {
   
@@ -448,7 +448,7 @@ undefined4 anim_load_resource(undefined4 file_name,SCRIPT *out_size)
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
-undefined1 anim_free(T3DANIM *anim)
+byte anim_free(T3DANIM *anim)
 {
   if (anim == (T3DANIM *)(int *)0 || anim->tag != 0x53505254) {
     mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
@@ -471,7 +471,7 @@ undefined1 anim_free(T3DANIM *anim)
 
 /** @brief Draws the current frame of a 3D animation at (x, y) and advances its frame counter on schedule.
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
-undefined1 anim_draw_frame(int *anim, int x, int y)
+byte anim_draw_frame(int *anim, int x, int y)
 {
   if (*anim != 0x53505254 || anim[3] < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);
@@ -501,17 +501,17 @@ undefined1 anim_draw_frame(int *anim, int x, int y)
  *  @note [asm] DOS VA 0x78bf0, 27 bytes. */
 void anim_reset(int anim)
 {
-  *(undefined4 *)(anim + 0x10) = 0;
+  *(int *)(anim + 0x10) = 0;
 }
 
 /** @brief Returns the frame data pointer for a given frame index, or NULL if out of range.
  *  @note [asm] DOS VA 0x78c0b, 63 bytes. */
-undefined4 anim_get_frame(int anim, int frame_idx)
+int anim_get_frame(int anim, int frame_idx)
 {
   if (frame_idx < 0 || frame_idx >= *(int *)(anim + 0xc)) {
     return 0;
   }
-  return *(undefined4 *)(frame_idx * 4 + anim + 0x18);
+  return *(int *)(frame_idx * 4 + anim + 0x18);
 }
 
 /** @brief Decompresses all RLE frames of a 3D animation into a flat memory buffer.
@@ -544,7 +544,7 @@ void anim_decompress_frames(int *anim, size_t tag)
       mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
       anim[0x1f] = (int)buffer;
       anim[0x20] = (int)((char *)buffer + total_bytes);
-      *(undefined1 *)(anim + 0x21) = 0;
+      *(byte *)(anim + 0x21) = 0;
     }
   }
 }
@@ -616,7 +616,7 @@ void anim_sliders_full(void)
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
     slider = (int)g_space_env->panels[0].items[idx].widget;
-    *(undefined4 *)(slider + 4) = 100;
+    *(int *)(slider + 4) = 100;
   }
   g_space_redraw = 1;
 }
@@ -626,17 +626,17 @@ void anim_sliders_full(void)
 void anim_toggle_self_destruct(int button)
 
 {
-  *(undefined4 *)(button + 4) = 0;
+  *(int *)(button + 4) = 0;
   if (g_countdown_deadline != 0) {
     g_countdown_deadline = 0;
-    *(undefined1 *)(button + 1) = 1;
+    *(byte *)(button + 1) = 1;
     g_space_redraw = 1;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x56,0x246,1);
   }
   else {
     g_countdown_deadline = g_game_clock + 0x16bc;
-    *(undefined1 *)(button + 1) = 0;
+    *(byte *)(button + 1) = 0;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);
   }
@@ -653,7 +653,7 @@ void anim_sliders_zero(void)
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
     slider = (int)g_space_env->panels[0].items[idx].widget;
-    *(undefined4 *)(slider + 4) = 0;
+    *(int *)(slider + 4) = 0;
   }
   g_space_redraw = 1;
 }
@@ -681,7 +681,7 @@ void anim_set_shields(char raise)
   ship_eng = g_combat_state->player->systems;
   widget_or_sec = (int)g_space_env->panels[3].items[31].widget;
   if (raise != '\0') {
-    *(undefined1 *)(widget_or_sec + 1) = 1;
+    *(byte *)(widget_or_sec + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget_or_sec);
     }
@@ -711,7 +711,7 @@ void anim_set_shields(char raise)
     }
     sound_cue_queue(0x60, 0);
   } else {
-    *(undefined1 *)(widget_or_sec + 1) = 0;
+    *(byte *)(widget_or_sec + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget_or_sec);
     }
@@ -742,7 +742,7 @@ void anim_set_weapons(char arm)
 
   widget = (int)g_space_env->panels[3].items[32].widget;
   if (arm != '\0') {
-    *(undefined1 *)(widget + 1) = 1;
+    *(byte *)(widget + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget);
     }
@@ -753,7 +753,7 @@ void anim_set_weapons(char arm)
         g_combat_state->ship_count <= 1) {
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
-      *(undefined1 *)(widget + 1) = 0;
+      *(byte *)(widget + 1) = 0;
       if (g_space_init_mode == 3 && g_ui_mode == 7) {
         panel_button_draw(widget);
       }
@@ -776,7 +776,7 @@ void anim_set_weapons(char arm)
       }
     }
   } else {
-    *(undefined1 *)(widget + 1) = 0;
+    *(byte *)(widget + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget);
     }
@@ -829,13 +829,13 @@ void anim_fire_all(void)
  *  @note [asm] DOS VA 0x797b8, 249 bytes. */
 void anim_speed_button(int button)
 {
-  undefined4 *readout;
+  int *readout;
   uint idx;
   int speed_pct;
 
   if (!*(byte *)(button + 1)) {
-    *(undefined4 *)(button + 4) = 0;
-    *(undefined1 *)(button + 1) = 0;
+    *(int *)(button + 4) = 0;
+    *(byte *)(button + 1) = 0;
     button_press(button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
@@ -844,7 +844,7 @@ void anim_speed_button(int button)
       break;
     }
   }
-  readout = (unsigned long *)g_space_env->panels[1].items[30].widget;
+  readout = (int *)g_space_env->panels[1].items[30].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   crt_sprintf(readout[4], "%-2d", speed_pct);
   g_space_saved_block = speed_pct * 0x2e;
@@ -891,7 +891,7 @@ void anim_engage_menu_item(int button)
         }
         break;
       case MENU_ITEM_BUTTON:
-        mono_print("Branch %s\n", *(undefined4 *)(item_widget + 0x4c));
+        mono_print("Branch %s\n", *(int *)(item_widget + 0x4c));
         exit_error_unknown_engage(1);
         tactics_do_user_branch(g_combat_state->player->tactics, entry[2]);
         g_combat_state->player->autopilot = 1;
@@ -919,10 +919,10 @@ void anim_menu_scroll_up(void)
   }
   for (idx = 0; idx < 7; idx++) {
     widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    *(undefined1 *)(widget + 1) = 0;
+    *(byte *)(widget + 1) = 0;
   }
   widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
-  *(undefined1 *)(widget + 1) = 1;
+  *(byte *)(widget + 1) = 1;
   menu_draw_list();
 }
 
@@ -942,10 +942,10 @@ void anim_menu_scroll_down(void)
   }
   for (idx = 0; idx < 7; idx++) {
     widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    *(undefined1 *)(widget + 1) = 0;
+    *(byte *)(widget + 1) = 0;
   }
   widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
-  *(undefined1 *)(widget + 1) = 1;
+  *(byte *)(widget + 1) = 1;
   menu_draw_list();
 }
 
@@ -962,10 +962,10 @@ void anim_menu_row_clicked(int clicked_widget)
     row_widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     if (clicked_widget == row_widget) {
       selected = idx;
-      *(undefined1 *)(row_widget + 1) = 1;
+      *(byte *)(row_widget + 1) = 1;
       panel_button_draw_text(row_widget);
     } else if (*(byte *)(row_widget + 1)) {
-      *(undefined1 *)(row_widget + 1) = 0;
+      *(byte *)(row_widget + 1) = 0;
       panel_button_draw_text(row_widget);
     }
   }
@@ -977,7 +977,7 @@ void anim_menu_row_clicked(int clicked_widget)
 
 /** @brief Toggles between full-screen viewscreen mode and tactical console split-screen mode.
  *  @note [asm] DOS VA 0x79bf4, 648 bytes. */
-void anim_toggle_full_view(undefined4 unused_arg)
+void anim_toggle_full_view(int unused_arg)
 {
   int idx;
 

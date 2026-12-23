@@ -17,26 +17,26 @@
 #include "screen_point.h"
 
 /** Astrogation grid view distance (a dword; the decompile typed it as a byte). [asm] (DOS 0x2107b4) */
-extern undefined4 g_astgrid_view_distance;  /**< DOS 0x2107b4 */
+extern int g_astgrid_view_distance;  /**< DOS 0x2107b4 */
 
 /** Euler rotation matrix for the astrogation grid (fractal_euler_matrix output). [dec] (DOS 0x210780) */
-extern undefined1 g_astgrid_view_matrix;  /**< DOS 0x210780 */
+extern byte g_astgrid_view_matrix;  /**< DOS 0x210780 */
 
 /** Grid world origin X (GridOrigin record starts here). [dec] (DOS 0x2107a4) */
-extern undefined4 g_astgrid_origin_x;  /**< DOS 0x2107a4 */
+extern int g_astgrid_origin_x;  /**< DOS 0x2107a4 */
 
 /** Grid world origin Y. [dec] (DOS 0x2107a8) */
-extern undefined4 g_astgrid_origin_y;  /**< DOS 0x2107a8 */
+extern int g_astgrid_origin_y;  /**< DOS 0x2107a8 */
 
 /** Grid world origin Z. [dec] (DOS 0x2107ac) */
-extern undefined4 g_astgrid_origin_z;  /**< DOS 0x2107ac */
+extern int g_astgrid_origin_z;  /**< DOS 0x2107ac */
 
 /** Screen centre point record used to offset projected points. [dec] (DOS 0x2107b0) */
-extern undefined1 g_astgrid_screen_center;  /**< DOS 0x2107b0 */
+extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 /** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
 #define ScreenPoint_array_construct crt_wcpp_2_dtor_array
-void astgrid_draw_centered_text(undefined4 center_x, undefined4 y, Menu *label);
+void astgrid_draw_centered_text(int center_x, int y, Menu *label);
 
 int ScreenPoint_array_construct(...);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
@@ -86,7 +86,7 @@ struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
 void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_cells, short z_cells,
                                      short cell_size, AstroPoint origin, void *clip_rect)
 {
-  void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
+  void *util_alloc_zeroed_b(size_t bytes, int file, int line);
   void astgrid_renderpoints_transformed_buffer(int count, Menu *world, Menu *screen);
   void util_free(Menu *memory);
   int line_index;
@@ -285,8 +285,8 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
 
 /** @brief Projects the grid points and draws the clipped outline.
  *  @note [asm] DOS VA 0x52dfd, 463 bytes. */
-void astgrid_draw_projected_outline(undefined4 point_count, Menu *grid_points, ScreenPoint *screen_points, undefined4 clip_rect,
-                                    undefined4 outline_color, undefined4 unused_color)
+void astgrid_draw_projected_outline(int point_count, Menu *grid_points, ScreenPoint *screen_points, int clip_rect,
+                                    int outline_color, int unused_color)
 {
   int edge_index;
 
@@ -621,8 +621,8 @@ struct GridOrigin {
 
 /** @brief Sets the rotation, origin, screen centre and view distance for map projection.
  *  @note DOS VA 0x53df1 [asm].  g_astgrid_view_distance is a dword: the decompile typed it as a byte, which truncated the distance. */
-void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,undefined4 *world_origin,Menu *screen_center,
-                 undefined4 view_distance)
+void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,Menu *screen_center,
+                 int view_distance)
 
 {
   short azimuth;
@@ -670,7 +670,7 @@ struct GridViewPoint {
 
 /** @brief Rotates one world point and projects it onto the astrogation display.
  *  @note [asm] DOS VA 0x53f9c, 145 bytes. */
-void astgrid_project(undefined4 world_x, undefined4 world_y, undefined4 world_z, Menu *screen_point)
+void astgrid_project(int world_x, int world_y, int world_z, Menu *screen_point)
 {
   GridViewPoint rotated;
   float view[3];
@@ -686,7 +686,7 @@ void astgrid_project(undefined4 world_x, undefined4 world_y, undefined4 world_z,
 
 /** @brief Projects a world point and also returns its rotated depth.
  *  @note [asm] DOS VA 0x5402d, 145 bytes. */
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, undefined4 *depth_bits)
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, int *depth_bits)
 {
   GridViewPoint rotated;
   float view[3];
@@ -697,7 +697,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *scr
   view[1] = ((int)g_astgrid_origin_y - world_y) * scale;
   view[2] = (world_z - (int)g_astgrid_origin_z) * scale;
   fractal_vec_mul_matrix(&rotated, view, &g_astgrid_view_matrix);
-  *depth_bits = *(undefined4 *)&rotated.z;
+  *depth_bits = *(int *)&rotated.z;
   astgrid_project_rotated_points(1, (Menu *)&rotated, screen_point);
 }
 
@@ -792,7 +792,7 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
 void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
 {
   void astgrid_renderpoints_transformed_buffer(int count, Menu *world, Menu *screen);
-  undefined2 *screen_point_assign(undefined2 *destination, Menu *source);
+  ushort *screen_point_assign(ushort *destination, Menu *source);
   ScreenPoint projected[8];
   ScreenPoint faces[6][4];
   int edge_color;
@@ -917,7 +917,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
 
 /** @brief Default-constructs 24 screen points in the caller's outline buffer.
  *  @note DOS VA 0x54b2c, 45 bytes. */
-undefined4 astgrid_construct_outline_points(undefined4 outline_points)
+int astgrid_construct_outline_points(int outline_points)
 
 {
   
@@ -926,7 +926,7 @@ undefined4 astgrid_construct_outline_points(undefined4 outline_points)
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.
  *  @note DOS VA 0x54b5c, Mac 0x1121d8. */
-void astgrid_draw_centered_text(undefined4 center_x,undefined4 y,Menu *label)
+void astgrid_draw_centered_text(int center_x,int y,Menu *label)
 
 {
   uint label_width;

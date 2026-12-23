@@ -17,10 +17,10 @@
 #include "protos_loose.h"
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
-extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
+extern byte g_cd_path;  /**< DOS 0x1895f0 */
 
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
-extern undefined1 g_resource_zip;  /**< DOS 0x18aafc */
+extern byte g_resource_zip;  /**< DOS 0x18aafc */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
@@ -36,7 +36,7 @@ void resmgr_close_archive(void);
 void resmgr_background_finish(void);
 int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags);
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
 void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
 /** Handle of the background file being streamed into memory by resmgr. [inf] (DOS 0x102f78) */
@@ -53,7 +53,7 @@ extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
  *  @note [asm] DOS VA 0x20fb9, 1500 bytes. */
-void resmgr_init(undefined4 cache_entries)
+void resmgr_init(int cache_entries)
 {
   char path_buf[144];
 
@@ -147,9 +147,9 @@ bool resmgr_exists(int res_name)
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
  *  @note Mac TrekGame.ppc: 0x190b4c.
  *  @note [asm] DOS VA 0x2160c, 73 bytes. */
-undefined4 resmgr_load(undefined4 res_name, SCRIPT *out_size)
+int resmgr_load(int res_name, SCRIPT *out_size)
 {
-  undefined4 buffer = 0;
+  int buffer = 0;
 
   if (zip_load(&g_resource_zip, res_name, &buffer, out_size) == -1) {
     buffer = 0;
@@ -170,7 +170,7 @@ void resmgr_free(Menu *res_buf)
 /** @brief Open a streaming resource handle inside STTNG.ZIP.
  *  @note Mac TrekGame.ppc: 0x190bfc.
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
-int resmgr_stream_open(undefined4 res_name, undefined4 out_size)
+int resmgr_stream_open(int res_name, int out_size)
 {
   int handle = zip_fopen(&g_resource_zip, res_name, out_size);
   if (handle < 0) {
@@ -181,7 +181,7 @@ int resmgr_stream_open(undefined4 res_name, undefined4 out_size)
 
 /** @brief Read bytes from an open streaming resource handle.
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
-uint resmgr_stream_read(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
+uint resmgr_stream_read(int handle, int dst_buf, int byte_count)
 {
   uint bytes_read = zip_fread(&g_resource_zip, handle, dst_buf, byte_count);
   if ((int)bytes_read < 0) {
@@ -193,7 +193,7 @@ uint resmgr_stream_read(undefined4 handle, undefined4 dst_buf, undefined4 byte_c
 /** @brief Seek within an open streaming resource handle.
  *  @note Mac TrekGame.ppc: 0x190ce0.
  *  @note [asm] DOS VA 0x2170f, 43 bytes. */
-void resmgr_stream_seek(undefined4 handle, undefined4 offset, undefined4 origin)
+void resmgr_stream_seek(int handle, int offset, int origin)
 {
   zip_fseek(&g_resource_zip, handle, offset, origin);
 }
@@ -201,14 +201,14 @@ void resmgr_stream_seek(undefined4 handle, undefined4 offset, undefined4 origin)
 /** @brief Close an open streaming resource handle.
  *  @note Mac TrekGame.ppc: 0x190d20.
  *  @note [asm] DOS VA 0x2173a, 35 bytes. */
-void resmgr_stream_close(undefined4 handle)
+void resmgr_stream_close(int handle)
 {
   zip_fclose(&g_resource_zip, handle);
 }
 
 /** @brief Start asynchronous/chunked background loading of a named resource file.
  *  @note [asm] DOS VA 0x2175d, 291 bytes. */
-void *resmgr_background_start(undefined4 res_name)
+void *resmgr_background_start(int res_name)
 {
   int handle;
 
@@ -314,7 +314,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
 
 /** @brief Destroy an MrgArchive wrapper and free its underlying .MRG resource buffer.
  *  @note [asm] DOS VA 0x21b24, 46 bytes. */
-MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags)
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags)
 {
   resmgr_free((char *)mrg->offsets - 2);
   return mrg;

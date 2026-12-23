@@ -172,10 +172,10 @@ struct AstroDesc {
 
 extern "C" char *util_strdup(char *str);   /* 0x27a08 */
 
-AstroDesc *astromap_desc_init(AstroDesc *self, int name, Int3 from, Int3 to, int p9, int p10, int p11,
+AstroDesc *astromap_desc_init(AstroDesc *self, char *name, Int3 from, Int3 to, int p9, int p10, int p11,
                               int p12, int p13, int p14, int p15, int p16)
 {
-  if (name != 0) self->name = util_strdup((char *)name); else self->name = 0;
+  if (name != 0) self->name = util_strdup(name); else self->name = 0;
   self->from = from;
   self->to = to;
   self->type_value = p9;
@@ -297,7 +297,7 @@ int astromap_find_system_images(int x,int y,int z)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   cell = x / 20 + y / 20 * 8 + z / 20 * 64;
-  file = resmgr_stream_open(("astromap.db"),&size);
+  file = resmgr_stream_open("astromap.db",&size);
   resmgr_stream_seek(file,cell << 2,0);
   resmgr_stream_read(file,&first,4);
   resmgr_stream_read(file,&next,4);
@@ -348,7 +348,7 @@ extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */
  *  @note DOS VA 0x50f54, 2893 bytes. */
 ListNode *astromap_build_system_images(AstroSystem *system)
 {
-  int resmgr_load(char *name, SCRIPT *size);
+  int resmgr_load(const char *name, int *size);
   void resmgr_free(ListNode *buffer);
   void universe_gen_planets(int system_address, int sector_index);
   int planet_index;
@@ -379,13 +379,13 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       system->star_class / 10 > 6) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  int *star_picture = (int *)stars_archive->entry((short)(system->star_class / 10));
+  int *star_picture = (int *)stars_archive->entry(system->star_class / 10);
   memcpy(image->bitmap, star_picture, 2 * sizeof(short) + 100 * 100);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  ListNode *palette = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
+  ListNode *palette = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
@@ -568,10 +568,10 @@ int astromap_sector_corner_equal(short *a,short *b);
 int astromap_place_corner_equal(short *a,short *b);
 /** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
-int astromap_boxes_equal(int a,int b)
+int astromap_boxes_equal(short *a,short *b)
 
 {
-  return astromap_sector_corner_equal((short *)a,(short *)b) != 0 && astromap_place_corner_equal((short *)(a + 6),(short *)(b + 6)) != 0;
+  return astromap_sector_corner_equal(a,b) != 0 && astromap_place_corner_equal(a + 3,b + 3) != 0;
 }
 
 /** @brief Does nothing (an empty inline function).

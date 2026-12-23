@@ -57,7 +57,7 @@ void Object::show_line(char *text, char *voice)
     sound_set_pan(0, (this->x - 0x140) * 0x4c + 0x8000);
     TalkWindow *bubble = new (TALK_FILE, 0x4b) TalkWindow(
       g_screen_width >> 1, g_screen_height >> 1, text, this->id, voice, -1, -1);
-    newwins_run_window_events((NewwinsWindow *)bubble, 1);
+    newwins_run_window_events(bubble, 1);
     delete bubble;
   }
 }
@@ -217,7 +217,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       TalkWindow *bubble = new (TALK_FILE, 0xf6) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
         talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
-      newwins_run_window_events((NewwinsWindow *)bubble, 1);
+      newwins_run_window_events(bubble, 1);
       converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;
     }
@@ -228,7 +228,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       TalkWindow *bubble = new (TALK_FILE, 0x101) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
         talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
-      newwins_run_window_events((NewwinsWindow *)bubble, 1);
+      newwins_run_window_events(bubble, 1);
       converse_replay_add_line(speaker_obj, str);
       delete bubble;
     }
@@ -283,7 +283,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
   int size;
 
   sprintf(filename, "t_%02x%02x00.bst", world, screen);
-  buf = (char *)resmgr_load(filename, (SCRIPT *)&size);
+  buf = (char *)resmgr_load(filename, &size);
   if (buf == 0) {
     mono_print("Cannot find attext file");
   }

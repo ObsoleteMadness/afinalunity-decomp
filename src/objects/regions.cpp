@@ -20,7 +20,7 @@ void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void resmgr_free(void *res_buf);
 void  cpputils_show_picture(int a, int b);
-int   resmgr_load(char *index, void *info);
+int   resmgr_load(const char *index, int *info);
 bool mem_free(void *ptr, char *file, int line);
 
 unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
@@ -230,12 +230,12 @@ int Sprite::get_region()
 }
 
 extern int   g_tricord_page_top;       /**< 0x210080 */
-extern int  *g_tricord_page_item;       /**< 0x210084 */
+extern char **g_tricord_page_item;       /**< 0x210084 */
 extern int   g_tricord_page_prev;    /**< 0x2101b0 */
 extern int   g_tricord_visible_rows; /**< 0x2101bc */
 class NewwinsWindow;
 extern NewwinsWindow *g_tricord_log_window;     /**< 0x210078 */
-extern int  *g_tricord_topics;    /**< 0x210088: pointer to zero-terminated array of dword entries */
+extern char **g_tricord_topics;    /**< 0x210088: pointer to zero-terminated array of dword entries */
 
 /** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.
  *  @note [asm] DOS VA 0x40180, 156 bytes. */
@@ -243,7 +243,7 @@ void regions_count_replay_pages(void)
 {
   int perpage;
   int n;
-  int *p;
+  char **p;
 
   g_tricord_page_top = 0;
   g_tricord_page_item = g_tricord_topics;

@@ -17,6 +17,7 @@
  *  (zip_entry_path()).  Files are read whole into memory (zip_load()) or opened into one of 30 ZipOpen slots (zip_fopen()).
  *  Built optimised (no `mov ebp,esp` frame in the original): verify_trek.py compiles this file with OPT_FLAGS. */
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -457,7 +458,7 @@ int readbuf(char *buf, unsigned size)
             cur_zipfile_bufstart += inbufsiz;
             inptr = inbuf;
         }
-        count = (size < incnt) ? size : incnt;
+        count = MIN(size, incnt);
         memcpy(buf, inptr, count);
         buf += count;
         inptr += count;

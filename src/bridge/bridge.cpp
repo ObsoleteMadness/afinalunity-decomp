@@ -259,7 +259,7 @@ void bridge_free_sounds(void)
 
   for (sampleIndex = 0; sampleIndex < 7; sampleIndex++) {
     if ((&g_sound_click)[sampleIndex] != 0) {
-      sound_free_sample((DosSample *)((&g_sound_click)[sampleIndex]));
+      sound_free_sample((&g_sound_click)[sampleIndex]);
       (&g_sound_click)[sampleIndex] = 0;
     }
   }

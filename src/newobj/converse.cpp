@@ -28,7 +28,7 @@
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
-int resmgr_load(char *name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
+int resmgr_load(const char *name, int *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
 void resmgr_free(void *res_buf);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
@@ -583,12 +583,12 @@ void converse_load_situation(Conversation *conv, int first)
     char *p;
     int unused;
     int size;
-    unsigned long length;
+    int length;
     ConvSituation *sit;
 
     unused = 0;
     sprintf(name, "w%03xc%03d.bst", (int)conv->world, (int)conv->id);
-    data = (char *)resmgr_load(name, (SCRIPT *)&length);
+    data = (char *)resmgr_load(name, &length);
     if (data != 0) {
         end = data + length;
         p = data;

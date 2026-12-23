@@ -313,7 +313,7 @@ int adminmnu_toggle_text(NewwinsButton *button)
     up = g_admin_images->entry(0xc);
     down = g_admin_images->entry(0xd);
   }
-  self->swap_images((void **)&up,(void **)&down,0);
+  self->swap_images(&up,&down,0);
   g_options_changed = 1;
   return EVENT_DONE;
 }
@@ -345,7 +345,7 @@ int adminmnu_cycle_difficulty(NewwinsButton *button)
     down = g_admin_images->entry(0xb);
     break;
   }
-  self->swap_images((void **)&up,(void **)&down,0);
+  self->swap_images(&up,&down,0);
   g_options_changed = 1;
   return EVENT_DONE;
 }
@@ -429,7 +429,7 @@ int adminmnu_select_slot_save(void)
  *  @note [asm] DOS VA 0x108be, 129 bytes. */
 void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
 {
-  screen_draw_image((short)left,(short)top,(void *)(g_admin_images->entry(image)));
+  screen_draw_image((short)left,(short)top,g_admin_images->entry(image));
   screen_mark_dirty(left,top,right,bottom);
   screen_update_frame();
   cpputils_delay(1);
@@ -485,7 +485,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     sound_play(g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
-        screen_draw_image(0xbc,0xa8,(void *)(g_admin_images->entry(0x1b)));
+        screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
         screen_mark_dirty(0xbc,0xa8,0x11a,0xb9);
         return load_savegame(-1);
       }
@@ -499,7 +499,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     sound_play(g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
-        screen_draw_image(0xbc,0xa8,(void *)(g_admin_images->entry(0x1b)));
+        screen_draw_image(0xbc,0xa8,g_admin_images->entry(0x1b));
         screen_mark_dirty(0xbc,0xa8,0x11a,0xb9);
         screen_update_frame();
         cpputils_delay(1);
@@ -624,13 +624,13 @@ int adminmnu_draw_panel(NewwinsWindow *window)
         int music_y;
         int sound_y;
 
-        screen_draw_image(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,(void *)(g_admin_images->entry(0x16)));
+        screen_draw_image(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_images->entry(0x16));
         screen_mark_dirty(g_admin_sprite->rect.left + 0x22,g_admin_sprite->rect.top + 0x141,g_admin_sprite->rect.left + 0xb0,g_admin_sprite->rect.top + 0x16b);
         sound_y = 0xf3 - g_sound_volume * 0xa2 / 0x7fff - 3;
         music_y = 0xf3 - g_music_volume * 0xa2 / 0x7fff - 3;
         for (y = 0xed; y >= 0x51; y += -6) {
-          screen_draw_image(0xb0,y,(void *)(y >= sound_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17)));
-          screen_draw_image(0x14e,y,(void *)(y >= music_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17)));
+          screen_draw_image(0xb0,y,y >= sound_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
+          screen_draw_image(0x14e,y,y >= music_y ? g_admin_images->entry(0x18) : g_admin_images->entry(0x17));
         }
         screen_mark_dirty(0xb0,0x51,0x1cd,0xf3);
         break;

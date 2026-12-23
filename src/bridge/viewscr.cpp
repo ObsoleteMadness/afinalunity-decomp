@@ -103,18 +103,18 @@ char *viewscr_pick_sprite(int obj_id)
   if (obj != 0 && obj->spriteId != -1 && obj->spriteId != -2) {
     obj->x = 0x140;
     obj->y = 0xf0;
-    return (char *)sprite_file_name(&g_sprite_list, obj->spriteId, 0);
+    return sprite_file_name(&g_sprite_list, obj->spriteId, 0);
   }
   obj = object_find(0x5f0100);
   if (obj->anim != -1) {
-    return (char *)sprite_file_name(&g_sprite_list, obj->anim, 0);
+    return sprite_file_name(&g_sprite_list, obj->anim, 0);
   }
   if (g_ast_stat->moving) {
     if (g_ast_stat->impulse == 0) {
-      return (char *)sprite_file_name(&g_sprite_list, 0x30b, 0);
+      return sprite_file_name(&g_sprite_list, 0x30b, 0);
     }
   }
-  return (char *)sprite_file_name(&g_sprite_list, 0x30f, 0);
+  return sprite_file_name(&g_sprite_list, 0x30f, 0);
 }
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.

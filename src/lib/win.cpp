@@ -50,6 +50,7 @@
 #define NOPROTO_mono_menu_remove
 #define NOPROTO_mono_menubar_click
 #define NOPROTO_mono_create_window
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -1555,7 +1556,7 @@ void MonoWindow::draw_text_window(int active)
   for (row = 1; row < rect.height; row++) {
     for (column = 1; column < rect.width; column++) {
       cell = (char * )((rect.left * 2 + 0xb0000) + rect.top * 0xa0 + column * 2 + row * 0xa0);
-      source = (char *)(g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * 0xa0 + column * 2 + row * 0xa0);
+      source = g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * 0xa0 + column * 2 + row * 0xa0;
       if ((int)cell < 0xb0000 || 0xb0fa0 < (int)cell) {
         mono_print("Illegal memory write averted.\n");
       }
@@ -1821,7 +1822,7 @@ void mono_menu_draw(MonoMenu *menu,int x,int *width,int *height)
   lines = 1;
   for (node = menu->entries; node != 0; node = node->next) {
     entry = (MonoMenu *)node->data;
-    widest = widest > entry->width ? widest : entry->width;
+    widest = MAX(widest, entry->width);
     lines++;
   }
   widest += 2;
@@ -2013,7 +2014,7 @@ int MonoWindow::update_scroll()
     for (node = this->fields; node != 0; node = node->next) {
       field = (MonoField *)node->data;
       width = strlen(field->value) + field->label_width + 2;
-      widest = widest > width ? widest : width;
+      widest = MAX(widest, width);
       lines++;
     }
     if (widest > 0x50) {

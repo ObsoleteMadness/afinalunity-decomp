@@ -143,7 +143,7 @@ void universe_load(AstroSector **out)
 {
   int i;
   int j;
-  long size;
+  int size;
   long space_stations;
   long system_stations;
   AstroSector *sectors;
@@ -156,7 +156,7 @@ void universe_load(AstroSector **out)
   AstroStation *st2;
   AstroStation *strings;
 
-  *out = (AstroSector *)resmgr_load("astro.db", (SCRIPT *)&size);
+  *out = (AstroSector *)resmgr_load("astro.db", &size);
   sectors = *out;
   sys = (AstroSystem *)&sectors[0x200];
   sec = sectors;
@@ -396,7 +396,7 @@ void universe_free_text(void *place)
   AstroStation *p = (AstroStation *)place;
 
   if (p->text) {
-    univrtns_free_lines((void **)p->text);
+    univrtns_free_lines(p->text);
     p->text = 0;
   }
 }
@@ -464,7 +464,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
     else {
       strcat(g_universe_text_buf,g_text_light_years);
     }
-    body->text = (char **)univrtns_wrap_text((char *)(g_universe_text_buf),(short)width,font);
+    body->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
   }
   return;
 }
@@ -565,7 +565,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       }
       universe_free_planets(system);
     }
-    system->text = (char **)univrtns_wrap_text((char *)(g_universe_text_buf),(short)width,font);
+    system->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
   }
   return;
 }
@@ -584,7 +584,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
       if (number == body->index) {
         memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
         strcpy(g_universe_text_buf,system->string_38 + 2);
-        body->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
+        body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
         return;
       }
     }
@@ -592,7 +592,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,(&g_text_gas_supergiant_planet_within_its)[body->size]);
-    body->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
+    body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
   }
 }
 
@@ -607,7 +607,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(moon->size));
     strcat(g_universe_text_buf,g_text_moon);
-    moon->text = (char **)univrtns_wrap_text((char *)(g_universe_text_buf),(short)width,font);
+    moon->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
   }
   return;
 }

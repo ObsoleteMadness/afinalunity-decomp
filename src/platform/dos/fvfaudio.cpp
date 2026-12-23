@@ -14,10 +14,10 @@
 #include "protos_loose.h"
 
 /** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
-extern int g_font_table;  /**< DOS 0x1052fc */
+extern char *g_font_table[10];  /**< DOS 0x1052fc */
 
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
-extern int g_current_font;  /**< DOS 0x1052f8 */
+extern char *g_current_font;  /**< DOS 0x1052f8 */
 
 extern "C" {
 int crt_sprintf(char *dst, const char *fmt, ...);
@@ -26,7 +26,7 @@ int toupper(int c);
 
 void fonts_load(void);
 void fonts_free(void);
-int resource_size_unused(void);
+int *resource_size_unused(void);
 
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.
  *  @note Mac TrekGame.ppc: 0x1871fc.
@@ -38,9 +38,9 @@ void fonts_load(void)
 
   for (i = 0; i < 10; ++i) {
     crt_sprintf(font_name, "FONT%d.FON", i);
-    (&g_font_table)[i] = resmgr_load(font_name, (SCRIPT *)(resource_size_unused()));
+    g_font_table[i] = (char *)resmgr_load(font_name, resource_size_unused());
   }
-  g_current_font = g_font_table;
+  g_current_font = g_font_table[0];
 }
 
 /** @brief Release all loaded bitmap font resources in reverse order.
@@ -50,8 +50,8 @@ void fonts_free(void)
   int i;
 
   for (i = 9; i >= 0; i -= 1) {
-    if ((&g_font_table)[i] != 0) {
-      resmgr_free((ListNode *)((&g_font_table)[i]));
+    if (g_font_table[i] != 0) {
+      resmgr_free(g_font_table[i]);
     }
   }
 }
@@ -82,7 +82,7 @@ void string_fit_width(char *text, int max_width)
 
 /** @brief Return a null resource-size output pointer (0).
  *  @note [asm] DOS VA 0x16894, 29 bytes. */
-int resource_size_unused(void)
+int *resource_size_unused(void)
 {
   return 0;
 }

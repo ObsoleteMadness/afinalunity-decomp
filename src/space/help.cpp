@@ -17,6 +17,7 @@
 #define NOPROTO_help_setup_viewport
 #define NOPROTO_units_control_audio
 
+#include "minmax.h"
 #include <stdio.h>
 #include "codes.h"
 #include "platform.h"
@@ -32,7 +33,7 @@
 #include "mouse_poll.h"
 #include "space_env.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
-extern byte *g_help_key_names;  /**< DOS 0x16821c */
+extern char *g_help_key_names;  /**< DOS 0x16821c */
 extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 
 #pragma pack(1)
@@ -203,8 +204,8 @@ void help_draw_bindings(void);
 bool help_bottom_buttons(MousePollState *mouse_state);
 void help_option_switches(MousePollState *mouse_state);
 void help_run_flight_preview(void);
-void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsigned char highlighted);
-void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
+void help_draw_binding_row(int row,char *key_text,char *action_text,unsigned char highlighted);
+void units_control_audio(void *res, int mode, int speaker, unsigned char prio, int vol);
 void help_restore_combat_view(void);
 bool help_find_duplicates(void);
 void help_draw_detail_status(void);
@@ -270,7 +271,7 @@ int key_to_binding_slot(int key)
 
 /** @brief Looks up the display label string for a key command code in the binding table.
  *  @note [asm] Mac TrekGame.ppc: 0x146714; DOS VA 0x97fec, 86 bytes. */
-byte * help_key_label(int key)
+char *help_key_label(int key)
 {
   uint idx;
 
@@ -321,7 +322,7 @@ void help_draw_screen(void)
  *  @note [asm] DOS VA 0x98288, 252 bytes. */
 void help_draw_bindings(void)
 {
-  byte *label;
+  char *label;
   int idx;
   int key;
 
@@ -329,7 +330,7 @@ void help_draw_bindings(void)
     key = (&g_help_bindings)[idx];
     label = help_key_label(key);
     if (label != 0) {
-      help_draw_binding_row(idx, (ListNode *)label, (ListNode *)((&g_text_pitch_down)[idx]), 0);
+      help_draw_binding_row(idx, label, (&g_text_pitch_down)[idx], 0);
     }
   }
   screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -358,7 +359,7 @@ void help_run_flight_preview(void)
   int spawn_index;
   int next_flash_tick;
   CombatShip *preview_ship;
-  byte *binding_label;
+  char *binding_label;
   int last_mouse_y;
   int mouse_pause_tick;
   int selected_binding;
@@ -458,14 +459,14 @@ void help_run_flight_preview(void)
 
   help_draw_detail_status();
   screen_mark_dirty(0x19a,0x119,0x21a,0x137);
-  help_draw_switch((int)0x82,(int)0x90,(int)g_help_gouraud_on,(ListNode *)("Off"),(ListNode *)("On"));
-  help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,(ListNode *)("1x"),(ListNode *)("2x"));
-  help_draw_switch((int)0xd6,(int)0xe4,(int)g_help_saved_menu_enabled,(ListNode *)("Off"),(ListNode *)("On"));
+  help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
+  help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,"1x","2x");
+  help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
   previous_tick = g_game_clock;
   do {
     frame_ticks = previous_tick - g_game_clock;
-    frame_ticks = frame_ticks > 1 ? frame_ticks : 1;
-    frame_ticks = frame_ticks < SECONDS(1) ? frame_ticks : SECONDS(1);
+    frame_ticks = MAX(frame_ticks, 1);
+    frame_ticks = MIN(frame_ticks, SECONDS(1));
     frame_fraction = frame_ticks / SECONDS(1.0f);
     previous_tick = g_game_clock;
     cpputils_fill_rect(399,0x80,0x223,0x10d,0);
@@ -482,15 +483,15 @@ void help_run_flight_preview(void)
       if (next_x_step_tick < g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
-        sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
-        sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
+        sprite_x = MAX(sprite_x, 0x197);
+        sprite_x = MIN(sprite_x, 0x21b);
       }
       screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[133]);
       if (next_y_step_tick < g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;
-        sprite_y = sprite_y > 0x88 ? sprite_y : 0x88;
-        sprite_y = sprite_y < 0x105 ? sprite_y : 0x105;
+        sprite_y = MAX(sprite_y, 0x88);
+        sprite_y = MIN(sprite_y, 0x105);
       }
       if (next_x_direction_tick < g_game_clock) {
         ((int)util_random_below(100) > 0x32) ? (x_step = -2) : (x_step = 2);
@@ -529,9 +530,9 @@ void help_run_flight_preview(void)
         if (flash_active != 0) {
           screen_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          screen_draw_string(0x5a,row_y + 3,(const char *)((ListNode *)"????"));
+          screen_draw_string(0x5a,row_y + 3,(const char *)("????"));
           screen_set_text_colors(0xa8,0xae);
-          screen_draw_string(column_x + 5,row_y + 3,(const char *)((ListNode *)(&g_text_pitch_down)[selected_binding])) ;
+          screen_draw_string(column_x + 5,row_y + 3,(&g_text_pitch_down)[selected_binding]) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
@@ -544,7 +545,7 @@ void help_run_flight_preview(void)
     if (mouse.active) {
       if ((int)mouse.x > 0x55 && (int)mouse.x < 0xff &&
           (int)mouse.y > 0x74 && (int)mouse.y < 0x154) {
-        selected_binding = (int)mouse.y - 0x74;
+        selected_binding = mouse.y - 0x74;
         selected_binding /= 0xe;
         help_play_sound(1);
         help_draw_bindings();
@@ -553,8 +554,8 @@ void help_run_flight_preview(void)
         }
         else {
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
-          if (binding_label != (byte *)0x0) {
-            help_draw_binding_row(selected_binding,(ListNode *)(binding_label),(ListNode *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
+          if (binding_label != 0x0) {
+            help_draw_binding_row(selected_binding,binding_label,(&g_text_pitch_down)[selected_binding],(signed char)1);
           }
         }
         screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -686,7 +687,7 @@ void help_run_flight_preview(void)
           help_draw_bindings();
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (byte *)0x0) {
-            help_draw_binding_row(selected_binding,(ListNode *)(binding_label),(ListNode *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,binding_label,(&g_text_pitch_down)[selected_binding],(signed char)1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -735,7 +736,7 @@ void help_run_flight_preview(void)
 
 /** @brief Draws one key-binding row in normal or highlighted style.
  *  @note [asm] DOS VA 0x99555, 404 bytes. */
-void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsigned char highlighted)
+void help_draw_binding_row(int row,char *key_text,char *action_text,unsigned char highlighted)
 {
   int col_x;
   int row_y;
@@ -746,17 +747,17 @@ void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsi
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
     screen_set_text_colors(0xa9, 0xac);
-    screen_draw_string(0x5a, row_y + 3, (const char *)key_text);
+    screen_draw_string(0x5a, row_y + 3, key_text);
     screen_set_text_colors(0xa8, 0xae);
-    screen_draw_string(col_x + 5, row_y + 3, (const char *)action_text);
+    screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   else {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
     screen_set_text_colors(0xac, 0xa8);
-    screen_draw_string(0x5a, row_y + 3, (const char *)key_text);
+    screen_draw_string(0x5a, row_y + 3, key_text);
     screen_set_text_colors(0xad, 0xa9);
-    screen_draw_string(col_x + 5, row_y + 3, (const char *)action_text);
+    screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
   screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
@@ -835,7 +836,7 @@ bool help_bottom_buttons(MousePollState *mouse)
       g_combat_state->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
     }
     g_space_view_scale = g_help_view_scale;
-    g_stars_disabled = (g_help_gouraud_on == 0);
+    g_stars_disabled = g_help_gouraud_on == 0;
     g_combat_model_render_flags = g_help_saved_render_flags;
     g_space_menu_enabled = g_help_saved_menu_enabled;
     help_play_sound(2);
@@ -879,19 +880,19 @@ bool help_find_duplicates(void)
  *  @note [asm] DOS VA 0x99b33, 228 bytes. */
 void help_mark_duplicate(int row)
 {
-  ListNode *label;
+  char *label;
   int col_x;
   int row_y;
   int key;
 
   key = (&g_help_bindings)[row];
-  label = (ListNode *)help_key_label(key);
+  label = help_key_label(key);
   row_y = row * 0xe + 0x74;
   col_x = 0x78;
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
   cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
   screen_set_text_colors(0xa4, 0xa2);
-  screen_draw_string(0x5a, row_y + 3, (const char *)label);
+  screen_draw_string(0x5a, row_y + 3, label);
   screen_set_text_colors(0xa2, 0xa7);
   screen_draw_string(col_x + 5, row_y + 3, (&g_text_pitch_down)[row]);
 }
@@ -913,7 +914,7 @@ void help_option_switches(MousePollState *mouse)
     if ((int)mouse->y > 0x82 && (int)mouse->y < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
-      help_draw_switch(0x82,0x90,on,(ListNode *)("Off"),(ListNode *)("On"));
+      help_draw_switch(0x82,0x90,on,"Off","On");
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -925,12 +926,12 @@ void help_option_switches(MousePollState *mouse)
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
-      help_draw_switch(0xac,0xba,on,(ListNode *)("1x"),(ListNode *)("2x"));
+      help_draw_switch(0xac,0xba,on,"1x","2x");
     }
     if ((int)mouse->y > 0xd6 && (int)mouse->y < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
-      help_draw_switch(0xd6,0xe4,on,(ListNode *)("Off"),(ListNode *)("On"));
+      help_draw_switch(0xd6,0xe4,on,"Off","On");
     }
   }
   else if ((int)mouse->x > 0x19a && (int)mouse->x < 0x21a && (int)mouse->y > 0x119 && (int)mouse->y < 0x137) {
@@ -968,23 +969,23 @@ void help_option_switches(MousePollState *mouse)
 }
 
 /** @brief Draws a two-way switch with its chosen side lit. */
-void help_draw_switch(int top,int bottom,int right_chosen,ListNode *left_text,ListNode *right_text)
+void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *right_text)
 
 {
   cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,0xa8);
   if (right_chosen != 0) {
     cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x11e,top + 3,(const char *)left_text);
+    screen_draw_string(0x11e,top + 3,left_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x14c,top + 3,(const char *)right_text);
+    screen_draw_string(0x14c,top + 3,right_text);
   }
   else {
     cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x14c,top + 3,(const char *)right_text);
+    screen_draw_string(0x14c,top + 3,right_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x11e,top + 3,(const char *)left_text);
+    screen_draw_string(0x11e,top + 3,left_text);
   }
   screen_draw_vline(0x144,top,bottom,0xaa);
   screen_mark_dirty(0x116,top,0x174,bottom);
@@ -1019,7 +1020,7 @@ void help_draw_detail_status(void)
 void help_play_sound(int sound)
 {
   if (*(int *)(&g_help_deadlines + sound * 4) < g_game_clock) {
-    units_control_audio((char *)(&g_warning_sample)[sound],1,8,0,shiploop_get_sound_volume());
+    units_control_audio((&g_warning_sample)[sound],1,8,0,shiploop_get_sound_volume());
     *(int *)(&g_help_deadlines + sound * 4) = g_game_clock + 0x48;
   }
   else if (*(int *)(&g_help_deadlines + sound * 4) - g_game_clock > 0x48) {

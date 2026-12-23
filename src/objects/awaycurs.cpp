@@ -231,32 +231,32 @@ uint awaycurs_skip_line(char **cursor,char *end)
 
 /** @brief Finds a numbered section of a text file whose sections start with '#' lines; returns its first line or 0.
  *  @note DOS VA 0x3ce9a, 271 bytes. */
-int awaycurs_find_section(int text,int section,void *end)
+int awaycurs_find_section(int text,int section,char *end)
 
 {
   int cursor;
 
   cursor = text;
   while (crt_atoi((const char *)cursor) != section) {
-    if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
+    if (awaycurs_skip_line((char **)&cursor,end) == 0) {
       return 0;
     }
     while (awaycurs_find_char_in_line((char *)cursor,0x23) == 0x0) {
       if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
         return 0;
       }
-      if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
+      if (awaycurs_skip_line((char **)&cursor,end) == 0) {
         return 0;
       }
     }
-    if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
+    if (awaycurs_skip_line((char **)&cursor,end) == 0) {
       return 0;
     }
     if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
       return 0;
     }
   }
-  if (awaycurs_skip_line((char **)&cursor,(char *)end) == 0) {
+  if (awaycurs_skip_line((char **)&cursor,end) == 0) {
     return 0;
   }
   return cursor;
@@ -417,7 +417,7 @@ void awaycurs_load_cursors(void)
 
 {
   int slot;
-  byte size [4];
+  int size;
   void *words;
   ListNode *file;
   ListNode *picture;
@@ -425,7 +425,7 @@ void awaycurs_load_cursors(void)
   g_cursor_bitmaps = mem_alloc((CURSOR_COUNT * CURSOR_PIXELS + WAIT_CURSOR_COUNT * WAIT_CURSOR_PIXELS) * sizeof(short),"cursor","..\\objects\\awaycurs.cpp",0x80);
   if (g_cursor_bitmaps != 0) {
     words = g_cursor_bitmaps;
-    file = (ListNode *)resmgr_load("cursor.dat",(SCRIPT *)size);
+    file = (ListNode *)resmgr_load("cursor.dat",&size);
     picture = file;
     for (slot = 0; slot < CURSOR_COUNT; slot++) {
       g_cursor_images[slot].pixels = words;
@@ -434,7 +434,7 @@ void awaycurs_load_cursors(void)
       words = (void *)((int)words + CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
-    file = (ListNode *)resmgr_load("waitcurs.dat",(SCRIPT *)size);
+    file = (ListNode *)resmgr_load("waitcurs.dat",&size);
     picture = file;
     for (slot = 0; slot < WAIT_CURSOR_COUNT; slot++) {
       g_cursor_idle_images[slot].pixels = words;
@@ -1150,7 +1150,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
 
 /** @brief Snaps a point into the walk region with the given number; 1 when that worked.
  *  @note DOS VA 0x3f097, 102 bytes. */
-bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region)
+bool awaycurs_point_in_region(int *x_ptr,int *y_ptr,int region)
 
 {
   int idx;
@@ -1159,7 +1159,7 @@ bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region)
   regions = g_vmstate->screenData;
   idx = regions_find_index(region);
   if (idx >= 0) {
-    if (awaycurs_snap_to_region_cell((int *)x_ptr,(int *)y_ptr,&regions->regions[idx])) {
+    if (awaycurs_snap_to_region_cell(x_ptr,y_ptr,&regions->regions[idx])) {
       return 1;
     }
   }

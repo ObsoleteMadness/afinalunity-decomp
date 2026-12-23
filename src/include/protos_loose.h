@@ -412,7 +412,7 @@ void anim_hail_target(void);
 bool anim_free(T3DANIM *anim);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
-void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
+void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
 void astgrid_set_view(short azimuth_degrees,short elevation_degrees,AstroPoint *world_origin,ScreenPoint screen_center, int view_distance);
@@ -427,7 +427,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoi
 void astgrid_project_rotated_points(int point_count, Vec3f *rotated_points, ScreenPoint *screen_points);
 #endif
 #ifndef NOPROTO_astgrid_draw_centered_text
-void astgrid_draw_centered_text(short center_x,int y,ListNode *label);
+void astgrid_draw_centered_text(short center_x,int y,char *label);
 #endif
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
 void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, ScreenPoint *screen_pts);
@@ -562,7 +562,7 @@ void astromap_place_corner_init(void *self,unsigned short x,unsigned short y,uns
 void astromap_pos_clear(AstroPos *self);
 #endif
 struct Int3;
-AstroDesc *astromap_desc_init(AstroDesc *self, int name, Int3 from, Int3 to, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
+AstroDesc *astromap_desc_init(AstroDesc *self, char *name, Int3 from, Int3 to, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
 #endif
@@ -606,7 +606,7 @@ char *awaycurs_find_char_in_line(char *text,int wanted);
 uint awaycurs_skip_line(char **cursor,char *end);
 #endif
 #ifndef NOPROTO_awaycurs_find_section
-int awaycurs_find_section(int text,int section,void *end);
+int awaycurs_find_section(int text,int section,char *end);
 #endif
 #ifndef NOPROTO_awaycurs_find_hint
 char *awaycurs_find_hint(int speaker,int level,int *length,int *seconds);
@@ -661,7 +661,7 @@ int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
 #endif
 int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person);
 #ifndef NOPROTO_awaycurs_point_in_region
-bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region);
+bool awaycurs_point_in_region(int *x_ptr,int *y_ptr,int region);
 #endif
 #ifndef NOPROTO_awaycurs_plan_path
 void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y, int *length,void *path,Object *walker);
@@ -1665,7 +1665,7 @@ void string_to_upper(char *text);
 void string_fit_width(char *text, int max_width);
 #endif
 #ifndef NOPROTO_resource_size_unused
-int resource_size_unused(void);
+int *resource_size_unused(void);
 #endif
 #ifndef NOPROTO_fvf_open_file
 int fvf_open_file(FvfMovie *movie, char *name);
@@ -1926,7 +1926,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit);
 void help_reset_bindings(void);
 #endif
 #ifndef NOPROTO_help_key_label
-byte *help_key_label(int key);
+char *help_key_label(int key);
 #endif
 #ifndef NOPROTO_help_draw_screen
 void help_draw_screen(void);
@@ -1935,7 +1935,7 @@ void help_draw_screen(void);
 void help_draw_bindings(void);
 #endif
 #ifndef NOPROTO_help_draw_binding_row
-void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,char highlighted);
+void help_draw_binding_row(int row,char *key_text,char *action_text,char highlighted);
 #endif
 #ifndef NOPROTO_help_restore_combat_view
 void help_restore_combat_view(void);
@@ -1950,7 +1950,7 @@ void help_mark_duplicate(int row);
 void help_option_switches(MousePollState *mouse);
 #endif
 #ifndef NOPROTO_help_draw_switch
-void help_draw_switch(int top,int bottom,int right_chosen,ListNode *left_text,ListNode *right_text);
+void help_draw_switch(int top,int bottom,int right_chosen,char *left_text,char *right_text);
 #endif
 #ifndef NOPROTO_help_play_sound
 void help_play_sound(int sound);
@@ -2526,7 +2526,7 @@ void resmgr_close_archive(void);
 bool resmgr_exists(char *res_name);
 #endif
 #ifndef NOPROTO_resmgr_load
-int resmgr_load(char *res_name, SCRIPT *out_size);
+int resmgr_load(const char *res_name, int *out_size);
 #endif
 #ifndef NOPROTO_resmgr_stream_open
 int resmgr_stream_open(char *res_name, int *out_size);
@@ -2652,7 +2652,7 @@ void scanner_draw_messages(int ship_index);
 void scanner_draw_number_cell(PanelLabel *cell,int value,int color);
 #endif
 #ifndef NOPROTO_scanner_draw_text_cell
-void scanner_draw_text_cell(PanelLabel *cell,ListNode *text,int color);
+void scanner_draw_text_cell(PanelLabel *cell,char *text,int color);
 #endif
 #ifndef NOPROTO_scanner_show_target_side
 uint scanner_show_target_side(void);
@@ -3493,10 +3493,10 @@ void universe_play_uncalled_line_1(void);
 void universe_play_uncalled_line_2(void);
 #endif
 #ifndef NOPROTO_univrtns_free_lines
-void univrtns_free_lines(void **lines);
+void univrtns_free_lines(char **lines);
 #endif
 #ifndef NOPROTO_univrtns_wrap_text
-int univrtns_wrap_text(char *text,int x,short y);
+char **univrtns_wrap_text(char *text,int x,short y);
 #endif
 #ifndef NOPROTO_univrtns_station_type_text
 byte *univrtns_station_type_text(unsigned char type);
@@ -3685,7 +3685,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name);
 void weapons_fire_phasers(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_fire_torpedo
-void weapons_fire_torpedo(int ship,char target_lock,int spread);
+void weapons_fire_torpedo(CombatShip *ship,char target_lock,int spread);
 #endif
 #ifndef NOPROTO_weapons_load_torpedo
 void weapons_load_torpedo(CombatShip *ship, char *anim_file);
@@ -4086,13 +4086,13 @@ void univrtns_call_handler(TriggerHandler *handler);
 #endif
 
 #ifndef NOPROTO_camera_target_system_gauges
-void camera_target_system_gauges(EngineeringUnit *ship,void *gauges);
+void camera_target_system_gauges(EngineeringUnit *ship,float *gauges);
 #endif
 #ifndef NOPROTO_camera_own_system_gauges
-void camera_own_system_gauges(EngineeringUnit *ship,void *gauges);
+void camera_own_system_gauges(EngineeringUnit *ship,float *gauges);
 #endif
 #ifndef NOPROTO_camera_unit_group_gauge
-void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out);
+void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out);
 #endif
 #ifndef NOPROTO_fractal_plasma
 void fractal_plasma(PlanetGlobe *planet);

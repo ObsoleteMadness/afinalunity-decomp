@@ -111,7 +111,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 bool mem_free(void *ptr, char *file, int line)
 {
   sounds_service();
-  crt_plib_free((void *)ptr);
+  crt_plib_free(ptr);
   return 1;
 }
 

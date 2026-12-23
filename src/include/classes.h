@@ -14,7 +14,6 @@ class Cond;
 class ConvR;
 class Damage;
 class Desc;
-class Doab;
 class EngEnv;
 class GeneralR;
 class MajorOrd;
@@ -49,17 +48,10 @@ public:
     void free_textures(char verbose);   /**< DOS 0x7af06: Restores swapped textures and frees a ship's damage-texture descriptor. */
 };
 
-/** @brief Allocator tag: doab. sizeof = 0x8. Globals: [00210088] */
-class Doab {   /* 0x8 bytes */
-public:
-    int text;                          /**< +0x00 */
-    int next;                          /**< +0x04 */
-};
-
 /** A loaded tactics script ("SCRIPT"): the file's image and where the interpreter is in it. */
 class SCRIPT {   /* 0x70 bytes */
 public:
-    unsigned int size;                 /**< +0x00 */
+    int size;                          /**< +0x00 */
     char *image;                       /**< +0x04 the file in memory; the first instruction is at +0x6b */
     char *end;                         /**< +0x08 */
     char *current;                     /**< +0x0c the instruction to run */

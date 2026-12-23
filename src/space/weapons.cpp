@@ -6,6 +6,7 @@
 #define NOPROTO_weapons_torpedoes_update
 #define NOPROTO_texture_ship_is_cloaked
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -157,7 +158,7 @@ extern "C" Model *model_load(char *name);
 extern "C" void material_load(Model *model, char *name);
 extern "C" void object_draw(Object3D *obj);
 extern "C" void vec_to_renderer(float *out, float *in);
-void weapons_fire_torpedo(int firing_ship, char target_lock, int spread);
+void weapons_fire_torpedo(CombatShip *firing_ship, char target_lock, int spread);
 void weapons_torpedoes_update(void);
 
 void weapons_draw_star(int x,int y,int kind);
@@ -522,13 +523,13 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         launcher = weapons_torpedo_launcher_for(ship,ship->target);
         if (ship->ship_class == SHIP_ENTERPRISE) {
           loaded = &g_space_env->gauges[launcher];
-          shots = loaded->marker < loaded->value ? loaded->marker : loaded->value;
+          shots = MIN(loaded->marker, loaded->value);
           loaded->marker -= shots;
           loaded->unit->power -= shots;
         }
         else {
           shots = util_random_below(g_difficulty * 2) + 2;
-          shots = shots < power->power.torpedoes ? shots : power->power.torpedoes;
+          shots = MIN(shots, power->power.torpedoes);
           if (launcher == ENTERPRISE_AFT_LAUNCHER) {
             if (power->units[SHIP_AFT_TORPEDO].power == 0) {
               return;
@@ -1267,8 +1268,8 @@ void weapons_beams_update(CombatShip *ship)
         if (beam->drain != 0) {
           int drain;
 
-          drain = (int)(g_game_clock - beam->start_time) * 0.057214;
-          drain = drain > 1 ? drain : 1;
+          drain = (g_game_clock - beam->start_time) * 0.057214;
+          drain = MAX(drain, 1);
           beam->drain->marker -= drain;
           beam->drain->value -= drain;
           if (beam->drain->value < 0)
@@ -1352,7 +1353,7 @@ void weapons_fire_beams(CombatShip *ship)
       int level = texture_anim_step(weap->effect);
       if (level >= 4 && (char)weap->timed == (char)0 &&
           weapons_beam_hit_roll(dist, (int)ship->target->speed) != 0) {
-        age = (int)(g_game_clock - weap->start_time) * 0.057214;
+        age = (g_game_clock - weap->start_time) * 0.057214;
         float power = weap->unit->discharge_interval * age;
         if (weap->unit->power < power) {
           power = weap->unit->power;

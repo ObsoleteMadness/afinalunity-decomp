@@ -34,6 +34,7 @@
 #define NOPROTO_camera_mode_static_second
 #define NOPROTO_camera_frame_all_ships
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -290,7 +291,7 @@ void camera_try_warp_out(CombatShip *ship)
       g_vmstate->teamLead = g_combat_state->warp_marker;
     }
     cpputils_clear_screen(0);
-    palette = (void *)resmgr_load("STANDARD.PAL",(SCRIPT *)(resource_size_unused()));
+    palette = (void *)resmgr_load("STANDARD.PAL",resource_size_unused());
     memcpy(&g_palette[PALETTE_UPPER_HALF],palette,PALETTE_BYTES / 2);
     resmgr_free(palette);
     cpputils_show_palette();
@@ -701,7 +702,7 @@ void camera_aim_at_target(void)
       }
     }
   }
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   matrix_from_dir(&dx, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -823,7 +824,7 @@ void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_u
   byte up_vec[12];
 
   angle &= 0x3fff;
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   euler_to_matrix(0, 0, angle, (float *)roll_mat);
   euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)ship_mat);
   mat_mul(mat, (float *)roll_mat, (float *)ship_mat);
@@ -883,7 +884,7 @@ bool camera_place_behind_turret(void)
   ang_z &= 0x3fff;
   euler_to_matrix(0, 0xfffffe90, 0, (float *)pitch_mat);
   euler_to_matrix(ang_x, ang_y, ang_z, (float *)ship_mat);
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   mat_mul(mat, (float *)pitch_mat, (float *)ship_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
@@ -932,7 +933,7 @@ bool camera_mode_torpedo(void)
   if (diff[0] == 0.0 && diff[1] == 0.0 && diff[2] == 0.0) {
     diff[1] = 1.0f;
   }
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   matrix_from_dir(diff, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -968,7 +969,7 @@ bool camera_mode_all_ships(void)
   up_x = 0;
   up_y = 0;
   up_z = 0xbf800000;
-  matrix = (float *)(camera_matrix());
+  matrix = camera_matrix();
   matrix_from_dir_up((float *)&direction_x,(float *)&up_x,matrix);
   matrix_to_euler(matrix,(int *)(&g_camera->angle_x),(int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
   camera_set_angles_only(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
@@ -1009,7 +1010,7 @@ char camera_mode_fly_in(void)
   if (0.0 == diff[0] && 0.0 == diff[1] && 0.0 == diff[2]) {
     diff[1] = 1.0f;
   }
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   matrix_from_dir(diff, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -1115,7 +1116,7 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
   angle &= 0x3fff;
   euler_to_matrix(angle, 0xfffffe90, 0, (float *)yaw_mat);
   euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)ship_mat);
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   mat_mul(mat, (float *)yaw_mat, (float *)ship_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
@@ -1184,7 +1185,7 @@ bool camera_mode_over_shoulder(void)
   if (diff[0] == 0.0 && diff[1] == 0.0 && diff[2] == 0.0) {
     diff[1] = 1.0f;
   }
-  mat = (float *)(camera_matrix());
+  mat = camera_matrix();
   matrix_from_dir(diff, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y + 0x170, g_camera->angle_z);
@@ -1409,7 +1410,7 @@ void camera_map_scanner_units(EngineeringUnit **out, EngineeringUnit *units, uin
  *  indices) camera_unit_group_gauge writes the group's lowest level fraction and highest damage fraction
  *  into gauges (pairs of floats at +0x10 .. +0x50).  Used for the scanned ship (scanner, param 0).
  *  @note DOS VA 0x91889 [asm]. */
-void camera_target_system_gauges(EngineeringUnit *ship,void *gauges)
+void camera_target_system_gauges(EngineeringUnit *ship,float *gauges)
 
 {
   int ids[8];
@@ -1418,58 +1419,58 @@ void camera_target_system_gauges(EngineeringUnit *ship,void *gauges)
   ids[1] = ENT_PORT_IMPULSE;
   ids[2] = ENT_STARBOARD_IMPULSE;
   ids[3] = -1;
-  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)((int)gauges + 0x28));
+  camera_unit_group_gauge(ship,ids,&gauges[10]);
   ids[0] = ENT_PORT_WARP;
   ids[1] = ENT_STARBOARD_WARP;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x48));
+  camera_unit_group_gauge(ship,ids,&gauges[18]);
   ids[0] = ENT_DORSAL_PHASERS;
   ids[1] = ENT_FORE_PHASERS;
   ids[2] = ENT_PORT_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x50));
+  camera_unit_group_gauge(ship,ids,&gauges[20]);
   ids[0] = ENT_VENTRAL_PHASERS;
   ids[1] = ENT_AFT_PHASERS;
   ids[2] = ENT_STARBOARD_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x38));
+  camera_unit_group_gauge(ship,ids,&gauges[14]);
   ids[0] = ENT_POWER_GRID;
   ids[1] = ENT_FUSION_REACTOR;
   ids[2] = ENT_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x20));
+  camera_unit_group_gauge(ship,ids,&gauges[8]);
   ids[0] = ENT_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x40));
+  camera_unit_group_gauge(ship,ids,&gauges[16]);
   ids[0] = ENT_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x30));
+  camera_unit_group_gauge(ship,ids,&gauges[12]);
   ids[0] = ENT_DORSAL_FORE_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_HULL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x18));
+  camera_unit_group_gauge(ship,ids,&gauges[6]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_AFT_SHIELD;
   ids[2] = ENT_LATERAL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x10));
+  camera_unit_group_gauge(ship,ids,&gauges[4]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_DORSAL_FORE_SHIELD;
   ids[3] = ENT_NACELLE_STARBOARD_SHIELD;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 8));
+  camera_unit_group_gauge(ship,ids,&gauges[2]);
   ids[0] = ENT_VENTRAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_NACELLE_PORT_SHIELD;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(int)gauges);
+  camera_unit_group_gauge(ship,ids,gauges);
   return;
 }
 
 /** As camera_target_system_gauges, with the shorter group lists of the other scanner display (param 1).
  *  @note DOS VA 0x91aa7 [asm]. */
-void camera_own_system_gauges(EngineeringUnit *ship,void *gauges)
+void camera_own_system_gauges(EngineeringUnit *ship,float *gauges)
 
 {
   int ids[5];
@@ -1477,42 +1478,42 @@ void camera_own_system_gauges(EngineeringUnit *ship,void *gauges)
   ids[0] = SHIP_IMPULSE;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = -1;
-  camera_unit_group_gauge((EngineeringUnit *)ship,(int)ids,(float *)((int)gauges + 0x28));
+  camera_unit_group_gauge(ship,ids,&gauges[10]);
   ids[0] = SHIP_WARP;
   ids[1] = SHIP_WARP_CORE;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x48));
+  camera_unit_group_gauge(ship,ids,&gauges[18]);
   ids[0] = SHIP_FORE_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x50));
+  camera_unit_group_gauge(ship,ids,&gauges[20]);
   ids[0] = SHIP_AFT_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x38));
+  camera_unit_group_gauge(ship,ids,&gauges[14]);
   ids[0] = SHIP_POWER_GRID;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = SHIP_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x20));
+  camera_unit_group_gauge(ship,ids,&gauges[8]);
   ids[0] = SHIP_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x40));
+  camera_unit_group_gauge(ship,ids,&gauges[16]);
   ids[0] = SHIP_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x30));
+  camera_unit_group_gauge(ship,ids,&gauges[12]);
   ids[0] = SHIP_FORE_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x18));
+  camera_unit_group_gauge(ship,ids,&gauges[6]);
   ids[0] = SHIP_VENTRAL_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 0x10));
+  camera_unit_group_gauge(ship,ids,&gauges[4]);
   ids[0] = SHIP_STARBOARD_SHIELD;
   ids[1] = SHIP_AFT_SHIELD;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)((int)gauges + 8));
+  camera_unit_group_gauge(ship,ids,&gauges[2]);
   ids[0] = SHIP_PORT_SHIELD;
   ids[1] = SHIP_DORSAL_SHIELD;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,(int)ids,(float *)(int)gauges);
+  camera_unit_group_gauge(ship,ids,gauges);
   return;
 }
 
@@ -1539,7 +1540,7 @@ void camera_clear_scanner_ships(void)
 /** @brief For a -1 ended list of engineering unit indices (0x9c-byte records at units): the lowest level/max and the
  *  highest damage/damage-max, clamped to 0..1, written to out[0] and out[1].
  *  @note [asm] DOS VA 0x91cf7, 452 bytes. */
-void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out)
+void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out)
 {
   float max_dmg;
   float min_lvl;
@@ -1549,16 +1550,12 @@ void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out)
   min_lvl = 1.0f;
   idx = 0;
   do {
-    min_lvl = (units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power > min_lvl)
-        ? min_lvl
-        : units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power;
-    max_dmg = (max_dmg > units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity)
-        ? max_dmg
-        : units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity;
+    min_lvl = MIN(min_lvl, units[ids[idx]].power / (float)units[ids[idx]].max_power);
+    max_dmg = MAX(max_dmg, units[ids[idx]].damage / (float)units[ids[idx]].damage_capacity);
     ++idx;
-  } while (*(int *)(idx * 4 + ids) != -1);
-  min_lvl = (min_lvl > 0.0) ? min_lvl : 0.0;
-  max_dmg = (max_dmg > 0.0) ? max_dmg : 0.0;
-  *out = (min_lvl < 1.0) ? min_lvl : 1.0;
-  out[1] = (max_dmg < 1.0) ? max_dmg : 1.0;
+  } while (ids[idx] != -1);
+  min_lvl = MAX(min_lvl, 0.0);
+  max_dmg = MAX(max_dmg, 0.0);
+  *out = MIN(min_lvl, 1.0);
+  out[1] = MIN(max_dmg, 1.0);
 }

@@ -7,6 +7,7 @@
 #define NOPROTO_exit_engage_command
 #define NOPROTO_exit_reset
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -212,10 +213,10 @@ void menu_draw_target_arrow(void)
           }
           draw_y = (half_w * pitch) / ((yaw > 0) ? yaw : -yaw);
         }
-        draw_x = (draw_x < half_w) ? draw_x : half_w;
-        draw_x = (draw_x > -half_w) ? draw_x : -half_w;
-        draw_y = (draw_y < half_h) ? draw_y : half_h;
-        draw_y = (draw_y > -half_h) ? draw_y : -half_h;
+        draw_x = MIN(draw_x, half_w);
+        draw_x = MAX(draw_x, -half_w);
+        draw_y = MIN(draw_y, half_h);
+        draw_y = MAX(draw_y, -half_h);
         draw_x += (g_view_left + g_view_right) >> 1;
         draw_y += (g_view_top + g_view_bottom) >> 1;
         screen_draw_image_clipped(draw_x, draw_y, (void *)(*(int *)((int)g_space_env->art + sprite_id * 4)));

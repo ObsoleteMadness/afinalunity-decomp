@@ -138,7 +138,7 @@ Computer *computer_init_state(Computer *self)
   int size;
   void *state;
 
-  state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
+  state = (void *)resmgr_load("COMPSTAT",&size);
   memcpy(self->hidden,state,COMPUTER_SAVED_BYTES);
   resmgr_free(state);
   return self;
@@ -583,7 +583,7 @@ void Computer::load_database()
 {
   int size;
 
-  this->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
+  this->database = (int *)resmgr_load("computer.db",&size);
   this->lines = (ComputerTextLine *)util_alloc_zeroed_array(1024 * sizeof(ComputerTextLine),"..\\astro\\computer.cpp",0x2ed);
   if (this->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
@@ -871,7 +871,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     length = this->lines[i].length;
     crt_strncpy(line,text,length);
     line[length] = 0;
-    astgrid_draw_centered_text(0x19f,y,(ListNode *)line);
+    astgrid_draw_centered_text(0x19f,y,line);
     y += 0x11;
     i++;
   }
@@ -1281,7 +1281,7 @@ void *Computer::record_reading(int reading_id)
     }
     this->readings[0].id = reading_id;
   }
-  file = resmgr_stream_open(("computer.db"),&size);
+  file = resmgr_stream_open("computer.db",&size);
   resmgr_stream_read(file,&this->entry_count,4);
   resmgr_stream_seek(file,entry_id * 4 + 4,0);
   resmgr_stream_read(file,&start,4);
@@ -1291,9 +1291,9 @@ void *Computer::record_reading(int reading_id)
   resmgr_stream_seek(file,(this->entry_count + 1) * 4 + 4 + start,0);
   resmgr_stream_read(file,entry,size);
   resmgr_stream_close(file);
-  if ((entry)[1] != 0) (entry)[1] += (int)entry - start;
-  if ((entry)[2] != 0) (entry)[2] += (int)entry - start;
-  if ((entry)[3] != 0) (entry)[3] += (int)entry - start;
-  if ((entry)[4] != 0) (entry)[4] += (int)entry - start;
+  if (entry[1] != 0) (entry)[1] += (int)entry - start;
+  if (entry[2] != 0) (entry)[2] += (int)entry - start;
+  if (entry[3] != 0) (entry)[3] += (int)entry - start;
+  if (entry[4] != 0) (entry)[4] += (int)entry - start;
   return entry;
 }

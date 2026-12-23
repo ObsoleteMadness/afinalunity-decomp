@@ -1941,7 +1941,7 @@ int awayteam_contact_ship(void)
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
       QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, TOOL_COMMBADGE, 0);
-  answer = newwins_run_window_events((NewwinsWindow *)question, 1);
+  answer = newwins_run_window_events(question, 1);
   delete question;
   }
   if (answer == 0) {
@@ -2438,7 +2438,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   screen->add_item(&handler);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, g_away_images->entry(0));
-  window = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
+  window = new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
       g_away_images->entry(1), g_away_images->entry(2), g_away_images->entry(1), awayteam_open_admin_menu);
   g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, 0x32, 0x1aa, 0x62, 0x1dd, 0);
   g_away_small_window->rect = g_away_small_window->inner;
@@ -2534,9 +2534,9 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.arg = 1;
   handler.callback = awayteam_phaser_hover;
   window->add_item(&handler);
-  g_away_scroll_up = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
+  g_away_scroll_up = new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
       g_away_images->entry(9), g_away_images->entry(10), g_away_images->entry(11), awayteam_inventory_scroll_up);
-  g_away_scroll_down = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
+  g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
       g_away_images->entry(6), g_away_images->entry(7), g_away_images->entry(8), awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);

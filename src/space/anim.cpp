@@ -251,11 +251,11 @@ void anim_sudden_impact(CombatShip *ship)
   ship->has_waypoint = 1;
   if (dist > g_anim_distance_threshold) {
     ship->desired_speed = 500.0f;
-    weapons_fire_torpedo((int)ship, 1, 0);
+    weapons_fire_torpedo(ship, 1, 0);
   } else {
     ship->desired_speed = 0.0f;
-    if ((((ship->target->flags & 0x8000000) == 0)) != 0) {
-      weapons_fire_torpedo((int)ship, 1, 0);
+    if (((ship->target->flags & 0x8000000) == 0) != 0) {
+      weapons_fire_torpedo(ship, 1, 0);
       weapons_fire_phasers(ship);
     }
   }
@@ -370,7 +370,7 @@ T3DANIM * anim_load(char *file_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
+  self->data = (int *)resmgr_load(file_name,&size);
   if (self->data == 0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
@@ -437,11 +437,11 @@ bool T3DANIM::parse_frames()
 
 /** @brief Loads a resource (passes straight to resmgr_load).
  *  @note DOS VA 0x7898b, 41 bytes. */
-int anim_load_resource(int file_name,SCRIPT *out_size)
+int anim_load_resource(char *file_name,int *out_size)
 
 {
   
-  return resmgr_load((char *)file_name,out_size);
+  return resmgr_load(file_name,out_size);
 }
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
@@ -686,7 +686,7 @@ void anim_set_shields(char raise)
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
-    if ((((g_combat_state->player->flags & 0x4000000) == 0)) != 0) {
+    if (((g_combat_state->player->flags & 0x4000000) == 0) != 0) {
       if (g_engineering_env->delegate_on) {
         first_raise = 1;
         g_combat_state->player->flags |= 0x4000000;
@@ -747,8 +747,8 @@ void anim_set_weapons(char arm)
     }
     ship_eng = g_combat_state->player->systems;
     flags = g_combat_state->player->flags;
-    if ((((flags & 0x800000) != 0)) != 0 ||
-        (((flags & 0x1000000) != 0)) != 0 ||
+    if (((flags & 0x800000) != 0) != 0 ||
+        ((flags & 0x1000000) != 0) != 0 ||
         g_combat_state->ship_count <= 1) {
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
@@ -796,7 +796,7 @@ void anim_fire_phasers(void)
 void anim_fire_torpedo(void)
 
 {
-  weapons_fire_torpedo((int)g_combat_state->player,0,0);
+  weapons_fire_torpedo(g_combat_state->player,0,0);
   return;
 }
 
@@ -1035,7 +1035,7 @@ void anim_hail_target(void)
   hailed = '\0';
   if (g_combat_state->target == 0 ||
       g_combat_state->target->destroyed != 0 ||
-      (((g_combat_state->target->flags & 0x80) != 0)) != 0) {
+      ((g_combat_state->target->flags & 0x80) != 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
     if (g_pending_hail.type != -1) {

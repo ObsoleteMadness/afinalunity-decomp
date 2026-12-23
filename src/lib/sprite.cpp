@@ -87,7 +87,7 @@ void sprite_load_names(void)
   char *name;
   int i;
 
-  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",(SCRIPT *)(resource_size_unused()));
+  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",resource_size_unused());
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
   name += 4;
@@ -143,7 +143,7 @@ Sprite::Sprite(char *file, int saves_background)
   this->cached_image = 0;
   if (file != 0) {
     int size;
-    this->file = (char *)resmgr_load(file,(SCRIPT *)&size);
+    this->file = (char *)resmgr_load(file,&size);
     if (this->file == 0) {
     }
     this->file_end = this->file + size;
@@ -1060,7 +1060,7 @@ void sprite_update_all(void * /* table */, int mode)
   else {
     g_sprite_update_depth = 0;
   }
-  ignore_fast_forward = (mode != 1 && mode != 6);
+  ignore_fast_forward = mode != 1 && mode != 6;
   sprite = g_sprite_head;
   while (sprite != 0) {
     path = sprite->path;

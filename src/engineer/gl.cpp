@@ -6,6 +6,7 @@
 #define NOPROTO_gl_palette_flush
 #define NOPROTO_gl_palette_queue_init
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -1117,7 +1118,7 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
   if ((gauge->flags & 0x800) == 0) {
     pool = &ship->power;
     unit = gauge->unit;
-    if ((char *)&ship->units[unit_index] == (char *)unit)
+    if (&ship->units[unit_index] == unit)
       avail = pool->reactors[1].delta + pool->reactors[0].delta;
     else
       avail = pool->reserve - pool->used;
@@ -1561,8 +1562,8 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.reserve_capacity = frame.system->max_power;
   }
   frame.state->reserve += (frame.state->reactors[1].delta + frame.state->reactors[0].delta) >> 1;
-  frame.state->reserve = frame.state->reserve < frame.reserve_capacity ? frame.state->reserve : frame.reserve_capacity;
-  frame.state->reserve = frame.state->reserve > 0 ? frame.state->reserve : 0;
+  frame.state->reserve = MIN(frame.state->reserve, frame.reserve_capacity);
+  frame.state->reserve = MAX(frame.state->reserve, 0);
   if (frame.system->damage && frame.system->damage_shown) {
     if (g_game_clock > frame.state->grid_tick) {
       if (frame.state->reactors[1].delta + frame.state->reactors[0].delta > 0 || frame.state->reserve) {
@@ -1628,8 +1629,8 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   if (unit->repair_target != unit->damage) {
     unit->damage_shown > unit->repair_target ? unit->damage_shown-- :
       unit->damage_shown < unit->repair_target ? unit->damage_shown++ : unit->damage_shown;
-    unit->damage_shown = unit->damage_shown > 0 ? unit->damage_shown : 0;
-    unit->damage_shown = unit->damage_shown < unit->damage_capacity ? unit->damage_shown : unit->damage_capacity;
+    unit->damage_shown = MAX(unit->damage_shown, 0);
+    unit->damage_shown = MIN(unit->damage_shown, unit->damage_capacity);
   }
   if (unit->damage_shown > unit->damage)
     unit->damage_shown = unit->damage;
@@ -1649,22 +1650,22 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   if (unit->damage_shown > 0) {
     if (g_game_clock > unit->repair_tick &&
         (pools->reserve > 0 || pools->reactors[0].delta > 0 || pools->reactors[1].delta > 0)) {
-      step = (int)(g_game_clock - unit->repair_tick) / 291.3f + 0.5;
+      step = (g_game_clock - unit->repair_tick) / 291.3f + 0.5;
       ++step;
-      step = step < 5 ? step : 5;
+      step = MIN(step, 5);
       unit->damage_shown -= step;
       unit->damage -= step;
-      unit->damage_shown = unit->damage_shown > 0 ? unit->damage_shown : 0;
-      unit->damage = unit->damage > 0 ? unit->damage : 0;
+      unit->damage_shown = MAX(unit->damage_shown, 0);
+      unit->damage = MAX(unit->damage, 0);
       if (pools->reserve != 0)
         pools->reserve -= step;
       else if (pools->reactors[0].delta != 0)
         pools->reactors[0].delta -= step;
       else if (pools->reactors[1].delta != 0)
         pools->reactors[1].delta -= step;
-      pools->reserve = pools->reserve > 0 ? pools->reserve : 0;
-      pools->reactors[0].delta = pools->reactors[0].delta > 0 ? pools->reactors[0].delta : 0;
-      pools->reactors[1].delta = pools->reactors[1].delta > 0 ? pools->reactors[1].delta : 0;
+      pools->reserve = MAX(pools->reserve, 0);
+      pools->reactors[0].delta = MAX(pools->reactors[0].delta, 0);
+      pools->reactors[1].delta = MAX(pools->reactors[1].delta, 0);
       if (unit->damage == 0 && power_gauge != 0)
         power_gauge->marker = (float)unit->power_setting / unit->max_power * 100.0;
       unit->repair_tick = g_game_clock + SECONDS(1);
@@ -1707,10 +1708,10 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     if (g_game_clock > unit->next_tick) {
       if (unit->requested_power != unit->power) {
         if (unit->power_limit != 0)
-          unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
+          unit->requested_power = MIN(unit->requested_power, unit->power_limit);
         unit->power_setting > unit->requested_power ? unit->power_setting-- : unit->power_setting < unit->requested_power ? unit->power_setting++ : unit->power_setting;
-        unit->power_setting = unit->power_setting > 0 ? unit->power_setting : 0;
-        unit->power_setting = unit->power_setting < unit->max_power ? unit->power_setting : unit->max_power;
+        unit->power_setting = MAX(unit->power_setting, 0);
+        unit->power_setting = MIN(unit->power_setting, unit->max_power);
       }
     }
   }
@@ -1783,16 +1784,16 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   if (!player)
     unit->power_setting = unit->max_power;
   if (unit->drain_rate != 0 && (g_ui_mode == 7 || g_ui_mode == 9)) {
-    float drain = (int)(g_game_clock - unit->drain_tick) / 291.3;
+    float drain = (g_game_clock - unit->drain_tick) / 291.3;
 
-    drain = drain < 1.0 ? drain : 1.0;
+    drain = MIN(drain, 1.0);
     drain = unit->drain_rate * drain;
     if (drain >= 1.0) {
       if (pools->reserve >= drain) {
         pools->reserve -= (int)drain;
       } else {
         unit->power -= (int)drain;
-        unit->power = unit->power > 0 ? unit->power : 0;
+        unit->power = MAX(unit->power, 0);
       }
       unit->drain_tick = g_game_clock;
     }
@@ -1801,11 +1802,11 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
-        unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
+        unit->requested_power = MIN(unit->requested_power, unit->power_limit);
       unit->power_setting > unit->requested_power ? unit->power_setting-- :
         unit->power_setting < unit->requested_power ? unit->power_setting++ : unit->power_setting;
-      unit->power_setting = unit->power_setting > 0 ? unit->power_setting : 0;
-      unit->power_setting = unit->power_setting < unit->max_power ? unit->power_setting : unit->max_power;
+      unit->power_setting = MAX(unit->power_setting, 0);
+      unit->power_setting = MIN(unit->power_setting, unit->max_power);
     }
     if (unit->power_gauge != 0)
       units_update_request_gauge(unit, unit->power_gauge);
@@ -1813,9 +1814,9 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
   if (unit->power_setting > unit->power) {
     if (pools->reserve > 0)
     if (g_game_clock > unit->next_tick) {
-      step = (int)(g_game_clock - unit->next_tick) / (float)unit->charge_interval + 0.5;
+      step = (g_game_clock - unit->next_tick) / (float)unit->charge_interval + 0.5;
       ++step;
-      step = step < 5 ? step : 5;
+      step = MIN(step, 5);
       unit->power += step;
       pools->reserve -= step;
       unit->next_tick = g_game_clock + unit->charge_interval;

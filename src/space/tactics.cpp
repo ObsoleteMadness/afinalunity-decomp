@@ -7,6 +7,7 @@
 #define NOPROTO_tactics_when_fired_upon
 #define NOPROTO_tactics_when_story
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -133,7 +134,7 @@ SCRIPT *tactics_load(char *name)
     script->cached = 1;
     script->name[0] = 0;
   } else {
-    script->image = (char *)resmgr_load(name, script);
+    script->image = (char *)resmgr_load(name, &script->size);
     if (script->image == 0) {
       mem_free(script, "..\\space\\tactics.cpp", 0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
@@ -1152,8 +1153,8 @@ void tactics_do_orientation(TacticOrientationAction *action)
     mono_print("TACTIC> *ERROR* Unknown operation for orientation\n");
     break;
   }
-  current = current > -100 ? current : -100;
-  current = current < 100 ? current : 100;
+  current = MAX(current, -100);
+  current = MIN(current, 100);
   *rate = current;
 }
 
@@ -1314,7 +1315,7 @@ void tactics_do_fire(TacticFireAction *action)
     weapons_fire_phasers(g_tactic_ship);
     break;
   case TACTIC_PHOTON:
-    weapons_fire_torpedo((int)g_tactic_ship, 0, 0);
+    weapons_fire_torpedo(g_tactic_ship, 0, 0);
     break;
   }
 }

@@ -1,5 +1,6 @@
 /** @file mech.cpp */
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -336,7 +337,7 @@ uint mech_run_engineering_panels(void)
     panel_entry_tick = (g_game_clock + 0x48) >> 1;
     util_tabs_clear(g_engineering_env->tabs,5);
     for (item_index = 5; item_index < 10; item_index++) {
-      panel->items[item_index].next_click = panel->items[item_index].next_click > panel_entry_tick ? panel->items[item_index].next_click : panel_entry_tick;
+      panel->items[item_index].next_click = MAX(panel->items[item_index].next_click, panel_entry_tick);
     }
     g_engineering_env->tabs[panel_index].lit = 1;
     combat_clear_view();
@@ -366,7 +367,7 @@ uint mech_run_engineering_panels(void)
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)(((float)g_countdown_deadline - (double)g_game_clock) / engineering_ticks_per_second);
+          countdown_seconds = (int)((g_countdown_deadline - (double)g_game_clock) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(0x58,0);
           }
@@ -551,7 +552,7 @@ uint mech_run_engineering_panels(void)
               g_power_screen_active = '\x01';
             }
             for (item_index = 5; item_index < 10; item_index++) {
-              panel->items[item_index].next_click = panel->items[item_index].next_click > panel_entry_tick ? panel->items[item_index].next_click : panel_entry_tick;
+              panel->items[item_index].next_click = MAX(panel->items[item_index].next_click, panel_entry_tick);
             }
           }
           break;

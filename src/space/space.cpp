@@ -12,6 +12,7 @@
 #define NOPROTO_space_panels_hide
 #define NOPROTO_space_panels_show
 
+#include "minmax.h"
 #include <stdio.h>
 #include "codes.h"
 #include "platform.h"
@@ -242,10 +243,10 @@ bool tactics_when_waypoint(TacticWayCondition *condition)
     measure = dz;
     break;
   case AXIS_LARGEST:
-    measure = (dx > dy ? dx : dy) > dz ? (dx > dy ? dx : dy) : dz;
+    measure = MAX(MAX(dx, dy), dz);
     break;
   case AXIS_SMALLEST:
-    measure = (dx < dy ? dx : dy) < dz ? (dx < dy ? dx : dy) : dz;
+    measure = MIN(MIN(dx, dy), dz);
     break;
   case AXIS_DISTANCE:
     measure = distance;

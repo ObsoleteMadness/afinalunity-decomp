@@ -8,6 +8,7 @@
 #define NOPROTO_geoload_update_ship_map_cells
 #define NOPROTO_gl_units_scale_power
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -17,7 +18,6 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "space_env.h"
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "draft_compat.h"
 struct Model;
 struct Object3D;
@@ -977,7 +977,7 @@ void geoload_load_combat_screen(int room_id)
           continue;
         }
         else if (ship_flags == MARKER_WARP) {
-          ((Combat *)g_combat_state)->warp_marker = marker;
+          g_combat_state->warp_marker = marker;
           continue;
         }
         else if (ship_flags == MARKER_EXIT) {

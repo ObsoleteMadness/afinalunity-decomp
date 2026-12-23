@@ -703,7 +703,7 @@ void transprm_redraw_destination_slots(void)
     if (slot_idx == 4) {
       col = 5;
     }
-    screen_draw_image(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, (void *)(g_transp_mrg->entry(0xd)));
+    screen_draw_image(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, g_transp_mrg->entry(0xd));
     screen_mark_dirty(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8,
                                 *(int *)(&g_transporter_dst_icon_y + col * 4), 0x1d8);
     if (node != 0) {
@@ -778,7 +778,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
   if (g_transp_list_mode != 0x32) {
     g_transp_list_mode = 0x32;
   }
-  if ((int)(g_game_clock - g_transporter_equipment_click_time) < 0x7d) {
+  if ((g_game_clock - g_transporter_equipment_click_time) < 0x7d) {
     if (g_transporter_src_count != 0) {
       speeches_item_take(g_transporter_src_scroll + control->arg, 0);
     }
@@ -812,7 +812,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
   if (g_transp_list_mode != 0x10b) {
     g_transp_list_mode = 0x10b;
   }
-  if ((int)(g_game_clock - g_transporter_crew_click_time) < 0x7d) {
+  if ((g_game_clock - g_transporter_crew_click_time) < 0x7d) {
     if (g_transporter_crew_count != 0) {
       for (int pad_slot = 0; pad_slot < 4; ++pad_slot) {
         int *crew_entry;
@@ -903,7 +903,7 @@ int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *e
   if (g_transp_pads[control->arg].crew_obj_id == -1) {
     return EVENT_PASS_ON;
   }
-  if ((int)(g_game_clock - g_transporter_pad_click_time) < 0x7d) {
+  if ((g_game_clock - g_transporter_pad_click_time) < 0x7d) {
     if (g_transp_pads[control->arg].sprite->has_path() == 0) {
       transprm_walk_crew(control->arg, 0);
       g_transp_pads[control->arg].leaving_obj_id =
@@ -948,7 +948,7 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
     return EVENT_PASS_ON;
   }
   sound_play(g_sound_click, sound_get_volume());
-  if ((int)(g_game_clock - g_transporter_destination_click_time) < 0x7d) {
+  if ((g_game_clock - g_transporter_destination_click_time) < 0x7d) {
     speeches_item_return(g_transporter_dst_scroll + selected_slot, 0);
     g_transporter_destination_click_time = -1;
     return EVENT_PASS_ON;
@@ -1437,7 +1437,7 @@ void transprm_animate_sliders(void)
   while (slider_y > 0x124) {
     if (next_tick < g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
-        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, (void *)(g_transp_mrg->entry(0xc)));
+        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, g_transp_mrg->entry(0xc));
       }
       screen_mark_dirty(0x1a6, slider_y, 0x230, slider_y + 3);
       slider_y -= 3;

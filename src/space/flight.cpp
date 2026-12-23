@@ -3,6 +3,7 @@
  */
 
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -81,10 +82,10 @@ unsigned char flight_smooth_value(float *history, float maxSpeed, float target)
     changed = 1;
   }
   if (target < 0.0f) {
-    history[0] = (-maxSpeed > avg) ? -maxSpeed : avg;
+    history[0] = MAX(-maxSpeed, avg);
   }
   else {
-    history[0] = (maxSpeed < avg) ? maxSpeed : avg;
+    history[0] = MIN(maxSpeed, avg);
   }
   return changed;
 }
@@ -133,7 +134,7 @@ void flight_update_max_speed(CombatShip *ship)
     reactor2 = (sysTable[34].power / (float)sysTable[34].max_power) * 0.1;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2 + engine3) * 1.2) * (reactor1 + reactor2);
-    scale = (scale < 1.0) ? scale : 1.0;
+    scale = MIN(scale, 1.0);
     if (!scale && (engine1 + engine2 + engine3) > 0.0f) {
       scale = 0.15f;
     }
@@ -147,7 +148,7 @@ void flight_update_max_speed(CombatShip *ship)
     reactor2 = (sysTable[19].power / (float)sysTable[19].max_power) * 0.25;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2) * 1.2) * (reactor1 + reactor2);
-    scale = (scale < 1.0) ? scale : 1.0;
+    scale = MIN(scale, 1.0);
     if (!scale && (engine1 + engine2) > 0.0f) {
       scale = 0.15f;
     }
@@ -249,7 +250,7 @@ void flight_apply_rotation(ShipMotion *ship)
 }
 
 #define FLIGHT_ABS(x) ((x) > 0.0f ? (x) : -(x))
-#define FLIGHT_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define FLIGHT_MAX(a, b) (MAX(a, b))
 
 /** @brief Checks whether two ships are within collision/proximity thresholds.
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
@@ -393,7 +394,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
   cpputils_clear_screen(0);
-  pal = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
+  pal = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());
   memcpy(&g_palette[PALETTE_UPPER_HALF], pal, PALETTE_BYTES / 2);
   resmgr_free(pal);
   cpputils_show_palette();

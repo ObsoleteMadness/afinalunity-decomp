@@ -2,6 +2,7 @@
 
 #define NOPROTO_sounds_load_ambient_track
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "audio_channel.h"
@@ -55,11 +56,11 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
   if (g_game_clock > unit->next_tick) {
     if (unit->requested_power != 0 && unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
-        unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
+        unit->requested_power = MIN(unit->requested_power, unit->power_limit);
       unit->power_setting > unit->requested_power ? unit->power_setting-- :
         unit->power_setting < unit->requested_power ? unit->power_setting++ : unit->power_setting;
-      unit->power_setting = unit->power_setting > 0 ? unit->power_setting : 0;
-      unit->power_setting = unit->power_setting < unit->max_power ? unit->power_setting : unit->max_power;
+      unit->power_setting = MAX(unit->power_setting, 0);
+      unit->power_setting = MIN(unit->power_setting, unit->max_power);
     }
   }
   if (unit->power_setting > unit->power) {
@@ -67,7 +68,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     if (unit->power < unit->max_power) {
       step = (int)((g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
       ++step;
-      step = step < 5 ? step : 5;
+      step = MIN(step, 5);
       unit->power += step;
       unit->next_tick = g_game_clock + unit->charge_interval;
     }
@@ -483,7 +484,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       return 0;
     }
     for (slot = 0; slot < 3; slot++) {
-      if (g_unit_audio_slots[slot].sample == resource) {
+      if (g_unit_audio_slots[slot].sample == (DosSample *)resource) {
         sound_stop((DosSample *)(g_unit_audio_slots[slot].sample));
         if (g_unit_audio_slots[slot].state == 2 || g_unit_audio_slots[slot].state == 5) {
           sound_free_sample((DosSample *)(g_unit_audio_slots[slot].sample));
@@ -517,7 +518,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     }
     sound_set_pan(0, g_unit_speaker_volumes[speaker]);
     sound_play((DosSample *)resource, volume);
-    g_unit_audio_slots[slot].sample = resource;
+    g_unit_audio_slots[slot].sample = (DosSample *)resource;
     g_unit_audio_slots[slot].state = 1;
     g_unit_audio_slots[slot].start_time = g_game_clock;
     g_unit_audio_slots[slot].speaker_id = speaker;

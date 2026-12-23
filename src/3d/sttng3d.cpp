@@ -7,6 +7,7 @@
  *  Mac (Mac TrekGame.ppc 0x19b140..); no platform code here.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by
  *  tools/src/verify_trek.py. */
 
+#include "minmax.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>
@@ -150,7 +151,7 @@ unsigned sttng3d_read(void *dest, int count)
     remaining -= g_3d_left;
     g_3d_left = 0;
     while (remaining != 0) {
-      chunk = remaining < IO_BUFFER_BYTES ? remaining : IO_BUFFER_BYTES;
+      chunk = MIN(remaining, IO_BUFFER_BYTES);
       got = resmgr_stream_read(g_3d_handle, dst, chunk);
       if (got < 0) {
         return READ_FAILED;

@@ -9,6 +9,7 @@
 #define NOPROTO_texture_grid_plot_torpedoes
 #define NOPROTO_texture_grid_plot_torpedoes
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -820,7 +821,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   uint i;
   int wait;
   
-  if ((int)(g_grid_ships_flash_deadline - g_game_clock) > 0) {
+  if ((g_grid_ships_flash_deadline - g_game_clock) > 0) {
     wait = g_grid_ships_flash_deadline - g_game_clock;
   }
   else {
@@ -1395,7 +1396,7 @@ void texture_avoid_collision(CombatShip *ship)
         frame.steering->throttle = 0.0f;
       }
 
-      frame.collision_radius = ship->radius < ship->target->radius ? ship->radius : ship->target->radius;
+      frame.collision_radius = MIN(ship->radius, ship->target->radius);
       frame.separation = vec_distance(ship->position, ship->target->position);
       if (frame.collision_radius > frame.separation) {
         scanner_add_message(ship->slot,"Collision Imminent");
@@ -1609,18 +1610,18 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion = &((TextureShip *)ship_address)->motion;
   controls = &motion->steering;
   axis = &controls->yaw;
-  elapsed = (g_game_clock - motion->last_update_tick > SECONDS(2) ? SECONDS(2) : g_game_clock - motion->last_update_tick) / g_motion_tick_divisor;
+  elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / g_motion_tick_divisor;
   if (scaled_steering) {
     turn_speed = motion->speed;
     yaw_change = axis[0];
     pitch_change = axis[1];
     roll_change = axis[2];
-    turn_speed = turn_speed < ship_turn_speed_limit ? turn_speed : ship_turn_speed_limit;
+    turn_speed = MIN(turn_speed, ship_turn_speed_limit);
     quantized = turn_speed / ship_turn_speed_limit * ship_turn_full_range;
     turn_scale = ship_turn_at_speed[MOTION_ABS(quantized >> 1)];
     if (((TextureShip *)ship_address)->turn_multiplier_trigger < g_motion_turn_trigger) {
       turn_scale *= g_motion_turn_scale;
-      turn_scale = 1.0 > turn_scale ? turn_scale : 1.0;
+      turn_scale = MIN(turn_scale, 1.0);
     }
     yaw_change *= turn_scale;
     pitch_change *= turn_scale;
@@ -1851,8 +1852,8 @@ void space_flight_keys(FlightControlState *controls)
     throttle_fraction = (float)(int)(g_game_clock - controls->last_command_tick) / SECONDS(3.0f);
   }
   controls->last_command_tick = g_game_clock;
-  throttle_fraction = throttle_fraction > 0.01 ? throttle_fraction : 0.01;
-  throttle_fraction = throttle_fraction < 1.0 ? throttle_fraction : 1.0;
+  throttle_fraction = MAX(throttle_fraction, 0.01);
+  throttle_fraction = MIN(throttle_fraction, 1.0);
   if (controls->last_pitch_tick != 0) {
     pitch_fraction = (float)(int)(g_game_clock - controls->last_pitch_tick) / SECONDS(3.0f);
   }
@@ -1871,12 +1872,12 @@ void space_flight_keys(FlightControlState *controls)
   else {
     roll_fraction = 0.01;
   }
-  pitch_fraction = pitch_fraction > 0.01 ? pitch_fraction : 0.01;
-  pitch_fraction = pitch_fraction < 1.0 ? pitch_fraction : 1.0;
-  yaw_fraction = yaw_fraction > 0.01 ? yaw_fraction : 0.01;
-  yaw_fraction = yaw_fraction < 1.0 ? yaw_fraction : 1.0;
-  roll_fraction = roll_fraction > 0.01 ? roll_fraction : 0.01;
-  roll_fraction = roll_fraction < 1.0 ? roll_fraction : 1.0;
+  pitch_fraction = MAX(pitch_fraction, 0.01);
+  pitch_fraction = MIN(pitch_fraction, 1.0);
+  yaw_fraction = MAX(yaw_fraction, 0.01);
+  yaw_fraction = MIN(yaw_fraction, 1.0);
+  roll_fraction = MAX(roll_fraction, 0.01);
+  roll_fraction = MIN(roll_fraction, 1.0);
   do {
     if (!command)
       break;
@@ -1941,7 +1942,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case FLIGHT_TORPEDO:
         if (g_flight_torpedo_key_deadline < g_game_clock) {
-          weapons_fire_torpedo((int)g_combat_state->player,0,0);
+          weapons_fire_torpedo(g_combat_state->player,0,0);
           g_flight_torpedo_key_deadline = g_game_clock + SECONDS(1);
         }
         else {
@@ -2148,7 +2149,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_pitch_release_time == 0) {
       g_flight_pitch_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_pitch_release_time) / SECONDS(2.0f);
+    throttle_fraction = (int)(g_game_clock - g_flight_pitch_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[1] = 0.0f;
       g_flight_pitch_release_time = 0;
@@ -2167,7 +2168,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_yaw_release_time == 0) {
       g_flight_yaw_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_yaw_release_time) / SECONDS(2.0f);
+    throttle_fraction = (int)(g_game_clock - g_flight_yaw_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       *axes = 0.0;
       g_flight_yaw_release_time = 0;
@@ -2186,7 +2187,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_flight_roll_release_time == 0) {
       g_flight_roll_release_time = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - g_flight_roll_release_time) / SECONDS(2.0f);
+    throttle_fraction = (int)(g_game_clock - g_flight_roll_release_time) / SECONDS(2.0f);
     if (throttle_fraction >= 1.0) {
       axes[2] = 0.0f;
       g_flight_roll_release_time = 0;
@@ -2219,14 +2220,14 @@ void space_flight_keys(FlightControlState *controls)
       sound_cue_play(0xb,0);
     }
   }
-  axes[1] = axes[1] > -100.0 ? axes[1] : -100.0;
-  axes[1] = axes[1] < 100.0 ? axes[1] : 100.0;
-  axes[0] = axes[0] > -100.0 ? axes[0] : -100.0;
-  axes[0] = axes[0] < 100.0 ? axes[0] : 100.0;
-  axes[2] = axes[2] > -100.0 ? axes[2] : -100.0;
-  axes[2] = axes[2] < 100.0 ? axes[2] : 100.0;
-  controls->throttle = controls->throttle > -100.0 ? controls->throttle : -100.0;
-  controls->throttle = controls->throttle < 100.0 ? controls->throttle : 100.0;
+  axes[1] = MAX(axes[1], -100.0);
+  axes[1] = MIN(axes[1], 100.0);
+  axes[0] = MAX(axes[0], -100.0);
+  axes[0] = MIN(axes[0], 100.0);
+  axes[2] = MAX(axes[2], -100.0);
+  axes[2] = MIN(axes[2], 100.0);
+  controls->throttle = MAX(controls->throttle, -100.0);
+  controls->throttle = MIN(controls->throttle, 100.0);
   controls->previous_command = command;
   return;
 }

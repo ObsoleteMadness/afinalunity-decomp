@@ -236,8 +236,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
       }
       self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
       for (i = 0; i <= self->sample_count; i++) {
-        self->samples[i].set_x((short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-        self->samples[i].set_y((short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+        self->samples[i].set_x(self->start_x + i * (self->end_x - self->start_x) / self->sample_count);
+        self->samples[i].set_y(self->start_y + i * (self->end_y - self->start_y) / self->sample_count);
       }
       self->pulse = 0;
       self->cycle = 0;

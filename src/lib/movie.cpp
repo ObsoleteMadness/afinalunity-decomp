@@ -90,7 +90,7 @@ void movie_table_load(void)
   char *str_ptr;
 
   total_size = 0;
-  buf = (char *)resmgr_load("movie.map", (SCRIPT *)&file_size);
+  buf = (char *)resmgr_load("movie.map", &file_size);
   end = buf + file_size;
   line = buf;
   g_movie_count = 0;

@@ -50,7 +50,7 @@ short astro_run(short a, short b, short c, short d, short e, short f);
 unsigned space_run_combat(void);
 unsigned mech_engineering_frame(void);
 short mech_check_game_over(short code);
-void  units_control_audio(int a, int b, int c, unsigned char d, int e);
+void  units_control_audio(void *a, int b, int c, unsigned char d, int e);
 unsigned holodeck_run(void);
 unsigned cpputils_run_ending(int arg);
 void  converse_replay_free_all(void);

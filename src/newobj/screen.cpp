@@ -22,7 +22,7 @@ int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
 bool mem_free(void *ptr, char *file, int line);
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
+void *resmgr_load(const char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *res_buf);                                                       /**< DOS 0x21655 */
 void *loader_load_phaser_map(int world);                                            /**< DOS 0xa0a45 */
 
@@ -210,18 +210,18 @@ WorldScreenNode *screen_load_world_tables(int world)
                     }
                     entry->screen = *id;
                     entry->count = count;
-                    entry->startup.screen = (startups)[*id].screen;
-                    entry->startup.target = (startups)[*id].target;
-                    entry->startup.action = (startups)[*id].action;
-                    entry->startup.actor = (startups)[*id].actor;
-                    entry->startup.other = (startups)[*id].other;
-                    entry->startup.argument_14 = (startups)[*id].x;
-                    entry->startup.argument_18 = (startups)[*id].y;
-                    entry->startup.argument_1c = (startups)[*id].advice_id;
-                    entry->startup.argument_1e = (startups)[*id].advice_timer;
-                    entry->startup.argument_20 = (startups)[*id].argument_20;
-                    entry->startup.argument_21 = (startups)[*id].argument_21;
-                    entry->startup.argument_22 = (startups)[*id].argument_22;
+                    entry->startup.screen = startups[*id].screen;
+                    entry->startup.target = startups[*id].target;
+                    entry->startup.action = startups[*id].action;
+                    entry->startup.actor = startups[*id].actor;
+                    entry->startup.other = startups[*id].other;
+                    entry->startup.argument_14 = startups[*id].x;
+                    entry->startup.argument_18 = startups[*id].y;
+                    entry->startup.argument_1c = startups[*id].advice_id;
+                    entry->startup.argument_1e = startups[*id].advice_timer;
+                    entry->startup.argument_20 = startups[*id].argument_20;
+                    entry->startup.argument_21 = startups[*id].argument_21;
+                    entry->startup.argument_22 = startups[*id].argument_22;
                     count = 0;
                     object = objects;
                     while (object < objects_end) {

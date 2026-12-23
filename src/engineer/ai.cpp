@@ -5,6 +5,7 @@
 #define NOPROTO_ai_restore_combat_screen
 #define NOPROTO_ai_handle_pending_screen
 
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -1094,19 +1095,19 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           if (0x2000 < yaw_or_spread) {
             yaw_or_spread = 0x4000 - yaw_or_spread;
           }
-          yaw_or_spread = yaw_or_spread < 0x800 ? yaw_or_spread : 0x800;
+          yaw_or_spread = MIN(yaw_or_spread, 0x800);
           if (!player_ship) {
             if (g_difficulty == DIFFICULTY_EASY) {
               if (util_random_below(3) == 1) {
-                weapons_fire_torpedo((int)ship_address,1,yaw_or_spread);
+                weapons_fire_torpedo(ship_address,1,yaw_or_spread);
               }
             }
             else {
-              weapons_fire_torpedo((int)ship_address,1,yaw_or_spread);
+              weapons_fire_torpedo(ship_address,1,yaw_or_spread);
             }
           }
           else {
-            weapons_fire_torpedo((int)ship_address,1,yaw_or_spread);
+            weapons_fire_torpedo(ship_address,1,yaw_or_spread);
           }
           if (player_ship) {
             int *spread_label;
@@ -1127,8 +1128,8 @@ void ai_update_combat_tactics(CombatShip *ship_address)
                 break;
               }
             }
-            yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
-            yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
+            yaw_or_spread = MIN(yaw_or_spread, 9);
+            yaw_or_spread = MAX(yaw_or_spread, 0);
             g_torpedo_spread = yaw_or_spread * 0xe6;
             spread_control = (PanelTextButton *)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
             spread_control->pressed = 1;
@@ -1179,7 +1180,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
           if (!target_unavailable && (SECONDS(5) < target->explode_tick - g_game_clock)) {
             anim_sudden_impact(ship_address);
-            weapons_fire_torpedo((int)ship_address,1,0x38e);
+            weapons_fire_torpedo(ship_address,1,0x38e);
           }
           else if (player_ship) {
             ai_warp_out_if_target_alive(ship_address);

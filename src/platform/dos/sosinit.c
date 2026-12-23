@@ -15,10 +15,10 @@ VOID sosDIGIInit_Start(VOID)
 WORD sosDIGILockMemory(VOID)
 {
     sosDRVLockMemory((DWORD)sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
-    sosDRVLockMemory((DWORD)sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
-    sosDRVLockMemory((DWORD)sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
-    sosDRVLockMemory((DWORD)sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
-    sosDRVLockMemory((DWORD)sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
+    sosDRVLockMemory(sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
+    sosDRVLockMemory(sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
+    sosDRVLockMemory(sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
+    sosDRVLockMemory(sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
     sosDRVLockMemory(sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
     sosDRVLockMemory(sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
     sosDRVLockMemory(sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);
@@ -35,10 +35,10 @@ WORD sosDIGILockMemory(VOID)
 WORD sosDIGIUnLockMemory(VOID)
 {
     sosDRVUnLockMemory((DWORD)sosDIGIErr_Start, (DWORD)sosDIGIErr_End - (DWORD)sosDIGIErr_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
-    sosDRVUnLockMemory((DWORD)sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
+    sosDRVUnLockMemory(sosDIGICaps_Start, (DWORD)sosDIGICaps_End - (DWORD)sosDIGICaps_Start);
+    sosDRVUnLockMemory(sosDIGIDone_Start, (DWORD)sosDIGIDone_End - (DWORD)sosDIGIDone_Start);
+    sosDRVUnLockMemory(sosDIGIInit_Start, (DWORD)sosDIGIInit_End - (DWORD)sosDIGIInit_Start);
+    sosDRVUnLockMemory(sosDIGILoad_Start, (DWORD)sosDIGILoad_End - (DWORD)sosDIGILoad_Start);
     sosDRVUnLockMemory(sosDIGIPlyng_Start, (DWORD)sosDIGIPlyng_End - (DWORD)sosDIGIPlyng_Start);
     sosDRVUnLockMemory(sosDIGIRate_Start, (DWORD)sosDIGIRate_End - (DWORD)sosDIGIRate_Start);
     sosDRVUnLockMemory(sosDIGIStart_Start, (DWORD)sosDIGIStart_End - (DWORD)sosDIGIStart_Start);

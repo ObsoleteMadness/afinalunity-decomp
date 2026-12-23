@@ -54,7 +54,7 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] (DOS 0x210d64) */
-extern byte g_fx_texture_table;  /**< DOS 0x210d64 */
+extern char *g_fx_texture_table[];  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
 extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
@@ -111,7 +111,7 @@ void fx_free_explosions(void);
 void fx_update_ship_explosions(void);
 void fx_update_self_destruct(void);
 void fx_morph_step(CombatShip *ship, char reverse);
-void units_control_audio(char *name, int a, int b, unsigned char c, int d);
+void units_control_audio(void *name, int a, int b, unsigned char c, int d);
 
 
 /** @brief Frees the five alert level tables (level0.dat to level4.dat).
@@ -122,10 +122,10 @@ void fx_free_alert_levels(void)
   int level;
   
   for (level = 0; level < 5; level++) {
-    if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
-      resmgr_free(*(ListNode **)(&g_fx_texture_table + level * 4));
+    if (g_fx_texture_table[level] != 0) {
+      resmgr_free(g_fx_texture_table[level]);
     }
-    *(int *)(&g_fx_texture_table + level * 4) = 0;
+    g_fx_texture_table[level] = 0;
   }
   return;
 }
@@ -275,27 +275,27 @@ void fx_set_alert_level(int level)
   PanelButton *shield_button;
   byte *light;
   int i;
-  signed char file_name [16];
+  char file_name [16];
   int powers;
   EngineeringUnit *unit;
-  signed char digits [4];
+  char digits [4];
   
   if (level >= 0 && level <= 4) {
     if (g_player_systems != 0) {
       if (level != g_alert_level) {
-      if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
-        powers = *(int *)(&g_fx_texture_table + level * 4);
+      if (g_fx_texture_table[level] != 0) {
+        powers = (int)g_fx_texture_table[level];
       }
       else {
-        crt_itoa(level,(char *)digits,10);
+        crt_itoa(level,digits,10);
         strcpy(file_name,"level");
         strcat(file_name,digits);
         strcat(file_name,".dat");
-        *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((char *)file_name,(SCRIPT *)(resource_size_unused()));
-        if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
+        g_fx_texture_table[level] = (char *)resmgr_load(file_name,resource_size_unused());
+        if (g_fx_texture_table[level] == 0) {
           return;
         }
-        powers = *(int *)(&g_fx_texture_table + level * 4);
+        powers = (int)g_fx_texture_table[level];
       }
       for (i = 0; i < (int)g_player_systems->unit_count; i++) {
         unit = &g_player_systems->units[i];
@@ -355,25 +355,25 @@ void fx_set_alert_level_quiet(int level)
 {
   byte *light;
   int i;
-  signed char file_name [16];
+  char file_name [16];
   int powers;
   EngineeringUnit *unit;
-  signed char digits [4];
+  char digits [4];
   
   if (level >= 0 && level <= 4) {
-    if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
-      powers = *(int *)(&g_fx_texture_table + level * 4);
+    if (g_fx_texture_table[level] != 0) {
+      powers = (int)g_fx_texture_table[level];
     }
     else {
-      crt_itoa(level,(char *)digits,10);
+      crt_itoa(level,digits,10);
       strcpy(file_name,"level");
       strcat(file_name,digits);
       strcat(file_name,".dat");
-      *(int *)(&g_fx_texture_table + level * 4) = resmgr_load((char *)file_name,(SCRIPT *)(resource_size_unused()));
-      if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
+      g_fx_texture_table[level] = (char *)resmgr_load(file_name,resource_size_unused());
+      if (g_fx_texture_table[level] == 0) {
         return;
       }
-      powers = *(int *)(&g_fx_texture_table + level * 4);
+      powers = (int)g_fx_texture_table[level];
     }
     for (i = 0; i < (int)g_player_systems->unit_count; i++) {
       unit = &g_player_systems->units[i];
@@ -405,7 +405,7 @@ void fx_load_space_background(const char *picture_name)
 {
   ListNode *picture;
   
-  picture = (ListNode *)resmgr_load((char *)picture_name,(SCRIPT *)(resource_size_unused()));
+  picture = (ListNode *)resmgr_load(picture_name,resource_size_unused());
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
   memcpy(g_frame_buffer,(char *)picture + PALETTE_BYTES,FRAME_BYTES);
   resmgr_free(picture);
@@ -961,7 +961,7 @@ update_effect:
       /* Move and rotate each fragment, then update its timed billboard. */
       for (piece = 0; piece < 6; piece++) {
         effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * g_frame_seconds);
-        effect->rotations[piece][1] += (int)((float)effect->spin[piece][1] * g_frame_seconds);
+        effect->rotations[piece][1] += (int)(effect->spin[piece][1] * g_frame_seconds);
         effect->rotations[piece][2] += (int)((float)effect->spin[piece][2] * g_frame_seconds);
         effect->positions[piece][0] += g_frame_seconds * effect->velocities[piece][0];
         effect->positions[piece][1] += g_frame_seconds * effect->velocities[piece][1];
@@ -1195,11 +1195,11 @@ void fx_cloak_expire(CombatShip *ship)
  *  @note [asm] DOS VA 0x7c834, 537 bytes. */
 void fx_update_self_destruct(void)
 {
-  signed char digits[12];
+  signed char digits[12];  // signed: "- 48" may go below 0
   int idx;
   float secs;
 
-  secs = (int)(g_countdown_deadline - g_game_clock);
+  secs = g_countdown_deadline - g_game_clock;
   secs = secs / g_fx_scale_divisor;
   if (secs >= g_fx_threshold) {
     crt_sprintf((char *)digits, "%03.05f", secs);

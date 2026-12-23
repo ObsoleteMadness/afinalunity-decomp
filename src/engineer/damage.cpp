@@ -2,6 +2,7 @@
 
 
 #define NOPROTO_units_control_audio
+#include "minmax.h"
 #include "codes.h"
 #include "clock.h"
 #include "platform.h"
@@ -84,7 +85,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
   }
 
   g_scanner_channel = state.ship->slot;
-  if ((int)(shield_scanner_deadlines[g_scanner_channel] - g_game_clock) > 0)
+  if ((shield_scanner_deadlines[g_scanner_channel] - g_game_clock) > 0)
     state.scanner_delay = shield_scanner_deadlines[g_scanner_channel] - g_game_clock;
   else
     state.scanner_delay = -(shield_scanner_deadlines[g_scanner_channel] - g_game_clock);
@@ -406,8 +407,8 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   }
   if (check_fps != 0) {
     int fps = SECONDS(1) / *&g_frame_ticks;
-    fps = (fps < 1) ? 1 : fps;
-    fps = (fps > 0x1e) ? 0x1e : fps;
+    fps = MAX(1, fps);
+    fps = MIN(0x1e, fps);
     if ((int)util_random_below(0x1e) > 0x28 - fps) {
       return;
     }
@@ -720,8 +721,6 @@ int damage_unit_power_percent(EngineeringUnit *unit)
   return (int)(unit->power / (double)unit->max_power * 100.0);
 }
 
-#define DMG_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define DMG_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 /** @brief Compute overall impulse/propulsion efficiency rating (0..100) for a ship.
  *  @note Mac TrekGame.ppc: 0x1239d0.
@@ -758,12 +757,12 @@ int damage_propulsion_rating(SHIPUNIT *ship_ptr)
     reactor_a = damage_unit_power_percent(&ship_ptr->units[SHIP_WARP_CORE]);
   }
   base_rating = ((control_a + control_b >> 1) * reactor_a) / 100;
-  base_rating = DMG_MIN(base_rating, 100);
+  base_rating = MIN(base_rating, 100);
   if (base_rating == 0) {
     return 0;
   }
-  aux_rating = (DMG_MAX(DMG_MAX(engine_a, engine_b), engine_c) * reactor_b) / 100;
-  aux_rating = DMG_MIN(aux_rating, 100);
+  aux_rating = (MAX(MAX(engine_a, engine_b), engine_c) * reactor_b) / 100;
+  aux_rating = MIN(aux_rating, 100);
   return (base_rating + (base_rating + base_rating) + (base_rating >> 1) + (aux_rating >> 1)) >> 2;
 }
 
@@ -802,7 +801,7 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr)
   u_a = damage_unit_power_percent(&ship_ptr->units[ENT_ENGINEERING_COMPUTER]);
   u_b = damage_unit_power_percent(&ship_ptr->units[ENT_PORT_COMPUTER]);
   u_c = damage_unit_power_percent(&ship_ptr->units[ENT_STARBOARD_COMPUTER]);
-  return DMG_MAX(DMG_MAX(u_a, u_b), u_c);
+  return MAX(MAX(u_a, u_b), u_c);
 }
 
 /** A ship's condition in percent from its engineering record: 100 less the damage ratios of the engine units (types

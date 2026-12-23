@@ -24,7 +24,7 @@
 #include <string.h>
 
 class SCRIPT;
-int resmgr_load(char *name, SCRIPT *info);
+int resmgr_load(const char *name, int *info);
 void resmgr_free(void *res_buf);
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
@@ -486,14 +486,14 @@ MajorOrd *loader_alloc_entry(char **cursor)
  *  @note [asm] DOS 0x9eb39, Mac 0x164494. Entry lists of the same kind are concatenated in file order. */
 Object *loader_load_object_file(const char *filename)
 {
-    unsigned long length;
+    int length;
     char *data;
     char *end;
     char *p;
     void *unused = 0;
     Object *object = 0;
 
-    data = (char *)resmgr_load((char *)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load(filename, &length);
     if (data != 0) {
         int more;
         int size;
@@ -1015,7 +1015,7 @@ PhaserData *loader_load_phaser_file(int id)
 {
     char filename[80];
     int size;
-    unsigned long length;
+    int length;
     char *end;
     char *data;
     char *p;
@@ -1025,7 +1025,7 @@ PhaserData *loader_load_phaser_file(int id)
 
     phaser = (PhaserData *)loader_alloc(sizeof(PhaserData), "PhaserData", 0x443, 0x54c);
     sprintf(filename, "p_%06x.bst", id);
-    data = (char *)resmgr_load(filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load(filename, &length);
     if (data != 0) {
         end = data + length;
         p = data;
@@ -1088,7 +1088,7 @@ PhaserData *loader_load_phaser_file(int id)
 void *loader_load_phaser_map(int world)
 {
     size_t bytes = 0;
-    unsigned long length;
+    int length;
     int count;
     long id;
     dword *map;
@@ -1098,7 +1098,7 @@ void *loader_load_phaser_map(int world)
     int i;
     long value;
 
-    data = (char *)resmgr_load("phaser.map", (SCRIPT *)&length);
+    data = (char *)resmgr_load("phaser.map", &length);
     end = data + length;
     p = data;
     bytes = 8;

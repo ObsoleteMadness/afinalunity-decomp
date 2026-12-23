@@ -153,9 +153,9 @@ char **univrtns_wrap_text(char *text, int unused, short width)
 
 /** @brief Frees a null-terminated line array returned by univrtns_wrap_text.
  *  @note [asm] DOS VA 0x5f262, 95 bytes. */
-void univrtns_free_lines(void **lines)
+void univrtns_free_lines(char **lines)
 {
-  void **p;
+  char **p;
 
   if (lines != 0) {
     p = lines;

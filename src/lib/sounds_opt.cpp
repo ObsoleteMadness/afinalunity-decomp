@@ -9,6 +9,7 @@
  *  decoded while it plays. The ambient track is a normal stream, or one looping driver sample ("Direct") when it fits in memory.
  */
 
+#include "minmax.h"
 #include "codes.h"
 #include "clock.h"
 #include "platform.h"
@@ -581,7 +582,7 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
     resource = resmgr_stream_open(name, &length);
     if (resource < 0)
         return 0;
-    size = length < VoiceBufferBytes ? length : VoiceBufferBytes;
+    size = MIN(length, VoiceBufferBytes);
     size += sizeof(DosSample);
     sample = (DosSample *)mem_alloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
     if (sample == 0)
@@ -828,7 +829,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
   }
   if (sample->remaining > 0) {
     if (sample->format & FormatAdpcm) {
-      out_bytes = sample->remaining * 4 > SlotBufferBytes ? SlotBufferBytes : sample->remaining * 4;
+      out_bytes = MIN(SlotBufferBytes, sample->remaining * 4);
       in_bytes = out_bytes / 4;
       if (sample->format & FormatMono) {
         decode = adpcm_decode_mono;
@@ -861,7 +862,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
       }
     }
     else {
-      in_bytes = sample->remaining > SlotBufferBytes ? SlotBufferBytes : sample->remaining;
+      in_bytes = MIN(SlotBufferBytes, sample->remaining);
       out_bytes = in_bytes;
       memcpy(buffer, sample->read, in_bytes);
     }
@@ -910,7 +911,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
       }
     }
     if (sample->resource != -1) {
-      int bytes = sample->length - sample->buffered > sample->buffer_size ? sample->buffer_size : sample->length - sample->buffered;
+      int bytes = MIN(sample->buffer_size, sample->length - sample->buffered);
       resmgr_stream_read(sample->resource, sample->buffer, bytes);
       sample->remaining = bytes;
       sample->read = sample->buffer;

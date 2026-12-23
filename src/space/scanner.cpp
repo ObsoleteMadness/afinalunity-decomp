@@ -160,7 +160,7 @@ void scanner_draw_readout(int view)
     }
     units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(ListNode *)((&g_text_chodak_warship)[target->ship_class]),0);
+    scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
   }
   else {
     target = g_combat_state->target;
@@ -179,14 +179,14 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(ListNode *)((&g_text_chodak_warship)[target->ship_class]),0);
+        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
       }
       else {
-        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(ListNode *)("Alien vessel"),0);
+        scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(ListNode *)((&g_text_chodak_warship)[target->ship_class]),0);
+      scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(&g_text_chodak_warship)[target->ship_class],0);
     }
     if (cell >= 0 && cell <= 5) {
       crt_sprintf(text,"%s",units[cell].name);
@@ -207,11 +207,11 @@ void scanner_draw_readout(int view)
     float speed;
 
     crt_sprintf(text,"%d",(int)(range * 27.0f));
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x64),(ListNode *)text,0xa9);
+    scanner_draw_text_cell((PanelLabel *)(rows + 0x64),text,0xa9);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[0]));
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x78),(ListNode *)text,0xa9);
+    scanner_draw_text_cell((PanelLabel *)(rows + 0x78),text,0xa9);
     screen_draw_string(0x1a5,0x18b,"MK");
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
@@ -223,7 +223,7 @@ void scanner_draw_readout(int view)
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
-    scanner_draw_text_cell((PanelLabel *)(rows + 0x8c),(ListNode *)text,0xa9);
+    scanner_draw_text_cell((PanelLabel *)(rows + 0x8c),text,0xa9);
     crt_sprintf(text,"%.2f",target->speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,(const char *)&g_scanner_speed_prefix);
     screen_draw_string(0x1af,0x1c3,(const char *)&g_scanner_speed_colon);
@@ -335,16 +335,16 @@ void scanner_draw_shields(void)
     screen_set_text_colors(0xad,0);
     if (g_combat_state->target != 0 && g_combat_state->target->destroyed == 0) {
       facing = scanner_show_target_side();
-      scanner_draw_text_cell(rows,(ListNode *)((&g_text_dorsal_fore)[facing]),0xa9);
+      scanner_draw_text_cell(rows,(&g_text_dorsal_fore)[facing],0xa9);
       units = g_player_systems->units;
       crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / g_scanner_dorsal_divisor);
-      scanner_draw_text_cell(&rows[1],(ListNode *)text,0xa9);
+      scanner_draw_text_cell(&rows[1],text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }
     scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),0xa9);
     scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),0xa9);
     crt_sprintf(text,"%.2f",own->speed / g_scanner_dorsal_unit_divisor);
-    scanner_draw_text_cell(&rows[4],(ListNode *)text,0xa9);
+    scanner_draw_text_cell(&rows[4],text,0xa9);
     screen_draw_string(0x233,0x161,(const char *)&g_scanner_dorsal_label);
     screen_restore_text_state();
   }
@@ -436,7 +436,7 @@ void scanner_draw_messages(int ship_index)
     if (queue->text[before_previous][0] != (char)0) {
       screen_draw_string(0x82,0x1b8,queue->text[before_previous]);
     }
-    if ((int)(queue->scroll_tick - g_game_clock) > 0) {
+    if ((queue->scroll_tick - g_game_clock) > 0) {
       wait = queue->scroll_tick - g_game_clock;
     }
     else {
@@ -481,12 +481,12 @@ void scanner_draw_number_cell(PanelLabel *cell,int value,int color)
  *  @note DOS VA 0x92f63, 134 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
  */
-void scanner_draw_text_cell(PanelLabel *cell,ListNode *text,int color)
+void scanner_draw_text_cell(PanelLabel *cell,char *text,int color)
 
 {
   cpputils_fill_rect(cell->left + 1,cell->top + 1,cell->right,cell->bottom,color);
   if (text != 0x0) {
-    screen_draw_string(cell->left + 1,cell->top + 2,(const char *)text);
+    screen_draw_string(cell->left + 1,cell->top + 2,text);
   }
   screen_mark_dirty(cell->left + 1,cell->top + 2,cell->right + 1,cell->bottom + 2);
   return;

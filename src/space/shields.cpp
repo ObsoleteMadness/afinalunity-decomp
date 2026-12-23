@@ -26,7 +26,7 @@ void  texture_bind_animation(Object3D *object, AnimTexture *texture, const char 
 int   texture_anim_step(AnimTexture *texture);
 void  texture_anim_free(AnimTexture *texture);
 void  texture_angles_to_point(unsigned *out, Vec3f from, Vec3f to);
-void  units_control_audio(const char *name, int a, int b, unsigned char c, int d);
+void  units_control_audio(void *name, int a, int b, unsigned char c, int d);
 int   shiploop_get_sound_volume(void);
 struct CombatShip;
 void  camera_request(CombatShip *ship, int a, unsigned flags);

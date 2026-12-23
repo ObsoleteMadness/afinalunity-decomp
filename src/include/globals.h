@@ -37,7 +37,7 @@ extern int g_life_support_timer;     /**< DOS 0x210d40: the time the crew surviv
 extern int g_ai_active;              /**< DOS 0x210dc0: the enemy ships' computer pilots are running */
 extern Camera *g_camera;                    /**< DOS 0x211344: the space camera */
 extern Combat *g_combat_state;              /**< DOS 0x211380: the battle's shared record */
-extern Doab *g_tricord_topics;              /**< DOS 0x210088: the lines the tricorder window lists */
+extern char **g_tricord_topics;              /**< DOS 0x210088: the lines the tricorder window lists */
 struct MenuHeading;
 extern MenuHeading *g_combat_menu;                 /**< DOS 0x2113c8: the open pop-up menu of the space screen */
 extern MonoScreen *g_mono_screen;        /**< DOS 0x20fc58: the monochrome debug screen (lib/win.cpp) */

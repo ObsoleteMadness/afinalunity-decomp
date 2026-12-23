@@ -8,6 +8,7 @@
  *  The sound driver sets the pace: fvf_sync_frames compares the bytes it has played with the frames shown.
  */
 
+#include "minmax.h"
 #include "platform.h"
 #include "clock.h"
 #include "types.h"
@@ -316,7 +317,7 @@ void fvf_read_ahead(FvfMovie *movie)
             movie->writer->next->state = ChunkEnd;
             return;
         }
-        g_fvf_read_bytes = g_fvf_next_bytes > ReadBlockBytes ? ReadBlockBytes : g_fvf_next_bytes;
+        g_fvf_read_bytes = MIN(ReadBlockBytes, g_fvf_next_bytes);
         if (resmgr_stream_read(movie->file, chunk->buffer, g_fvf_read_bytes) != g_fvf_read_bytes) {
             chunk->state = ChunkEnd;
             g_fvf_reading = 0;
@@ -774,7 +775,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     g_fvf_settings.codec = 0;
     if (g_fvf_settings.colour == 0)
         g_fvf_settings.mode |= 2;
-    g_fvf_use_palette = (!((bool)(g_fvf_settings.mode & 2)) && g_fvf_settings.format == 0);
+    g_fvf_use_palette = !((bool)(g_fvf_settings.mode & 2)) && g_fvf_settings.format == 0;
     if (g_fvf_settings.format == 0) {
         if ((bool)(g_fvf_settings.mode & 2)) {
             g_fvf_settings.pal_first = 0xbf;

@@ -30,6 +30,7 @@
 #define NOPROTO_newwins_icon_file
 #define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_load_sample
+#include "minmax.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -216,7 +217,7 @@ void newwins_icon_map(void)
   char *names;
 
   size = 0;
-  file = (char *)resmgr_load("icon.map", (SCRIPT *)&length);
+  file = (char *)resmgr_load("icon.map", &length);
   end = file + length;
   line = file;
   g_icon_count = 0;
@@ -291,8 +292,8 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
   if (!(window->flags & WIN_DISABLED) || event == WIN_DRAW) {
     if (window->handler_count != 0) {
       if (!(event == WIN_DRAW || event == WIN_IDLE || event == WIN_KEY || event == WIN_POLL)) {
-        outside = (window->rect.left > mouse->x || window->rect.right < mouse->x || window->rect.top > mouse->y ||
-                   window->rect.bottom < mouse->y);
+        outside = window->rect.left > mouse->x || window->rect.right < mouse->x || window->rect.top > mouse->y ||
+                   window->rect.bottom < mouse->y;
       }
       if (window->events & (1 << event)) {
         for (i = 0; i < window->handler_count; ++i) {
@@ -599,10 +600,10 @@ void NewwinsWindow::mark_overlapped(unsigned flags, WindowRect *rect, int all)
               right = other->saved->width + left - 1;
               top = other->saved->top;
               bottom = other->saved->height + top - 1;
-              overlap.left = rect->left < left ? left : rect->left;
-              overlap.top = rect->top < top ? top : rect->top;
-              overlap.right = rect->right > right ? right : rect->right;
-              overlap.bottom = rect->bottom > bottom ? bottom : rect->bottom;
+              overlap.left = MAX(left, rect->left);
+              overlap.top = MAX(top, rect->top);
+              overlap.right = MIN(right, rect->right);
+              overlap.bottom = MIN(bottom, rect->bottom);
               newwins_restore_saved(other->saved, &overlap);
             }
           }
@@ -1221,8 +1222,8 @@ NewwinsButton::NewwinsButton(NewwinsWindow *parent, int left, int top, int right
 {  {
   WinHandler handler;
   this->up = (void *)normal_image;
-  this->down = (void *)pressed_image;
-  this->off = (void *)disabled_image;
+  this->down = pressed_image;
+  this->off = disabled_image;
   this->pressed = 0;
   this->cursor_depth = awaycurs_cursor_stack(0xffffffff);
   handler.event = WIN_DRAW;
@@ -2019,7 +2020,7 @@ TalkWindow::~TalkWindow()
   }
   this->stop_talking();
   if (this->lines != 0) {
-    univrtns_free_lines((void **)this->lines);
+    univrtns_free_lines(this->lines);
   }
   delete this->click_window;
   if (!g_speech_text_enabled) {
@@ -2397,7 +2398,7 @@ ScrollTextWindow::~ScrollTextWindow()
   int i;
 
   for (i = 0; i < this->count; i = i + 1) {
-    univrtns_free_lines((void **)this->paragraphs[i]);
+    univrtns_free_lines(this->paragraphs[i]);
   }
   util_free(this->paragraphs);
   if (this->get_drag_x() != -1) {
@@ -2576,7 +2577,7 @@ QuestionWindow::~QuestionWindow()
     sound_free_sample(this->voice);
   }
   g_talk_tick = 0;
-  univrtns_free_lines((void **)this->lines);
+  univrtns_free_lines(this->lines);
   awaycurs_cursor_stack(0);
 }
 
@@ -2696,7 +2697,7 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
  *  @note [asm] DOS VA 0x20c2d, 72 bytes. */
 QuestionFrame::~QuestionFrame()
 {
-  univrtns_free_lines((void **)this->lines);
+  univrtns_free_lines(this->lines);
   awaycurs_cursor_stack(0);
 }
 

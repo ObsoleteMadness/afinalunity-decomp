@@ -7,6 +7,7 @@
 #define NOPROTO_resmgr_background_finish
 #define NOPROTO_resmgr_background_read
 
+#include "minmax.h"
 #include "platform.h"
 #include "types.h"
 #include "classes.h"
@@ -110,11 +111,11 @@ bool resmgr_exists(char *res_name)
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
  *  @note Mac TrekGame.ppc: 0x190b4c.
  *  @note [asm] DOS VA 0x2160c, 73 bytes. */
-int resmgr_load(char *res_name, SCRIPT *out_size)
+int resmgr_load(const char *res_name, int *out_size)
 {
   int buffer = 0;
 
-  if (zip_load((ZipDir *)&g_resource_zip, res_name, &buffer, (unsigned long *)out_size) == -1) {
+  if (zip_load((ZipDir *)&g_resource_zip, (char *)res_name, &buffer, (unsigned long *)out_size) == -1) {
     buffer = 0;
   }
   return buffer;
@@ -225,7 +226,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       g_bg_ticks_per_2k = g_clock_signed - start_clock;
     }
   } else {
-    blocks_2k = target_ticks / (g_bg_ticks_per_2k < 1 ? 1 : g_bg_ticks_per_2k);
+    blocks_2k = target_ticks / (MAX(1, g_bg_ticks_per_2k));
     if (blocks_2k == 0) {
       blocks_2k = 1;
     }
@@ -266,7 +267,7 @@ MrgFile::MrgFile(const char *name)
     this->unused_08 = 0;
     this->offsets = 0;
   } else {
-    char *raw_data = (char *)resmgr_load((char *)name, (SCRIPT *)(resource_size_unused()));
+    char *raw_data = (char *)resmgr_load(name, resource_size_unused());
     short *count_ptr = (short *)raw_data;
     int *offset_table = (int *)(raw_data + 2);
     this->entry_count = *count_ptr;

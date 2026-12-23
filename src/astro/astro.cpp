@@ -563,7 +563,7 @@ void astro_draw_ship_cell(void);
 void astro_build_space_boxes(void);
 void astro_build_sector_boxes(void);
 void astro_build_system_boxes(void);
-int astro_ship_text(Object *ship,short x,short y,short width);
+char **astro_ship_text(Object *ship,short x,short y,short width);
 bool astro_limit_speed(void);
 void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
@@ -647,7 +647,7 @@ void astro_build_sector_boxes(void);
 void astro_build_system_boxes(void);
 int astro_box_at(int x,int y);
 void astro_set_ship_place(long cell);
-int astro_ship_text(Object *ship,short x,short y,short width);
+char **astro_ship_text(Object *ship,short x,short y,short width);
 bool astro_limit_speed(void);
 void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
@@ -664,7 +664,7 @@ bool astro_at_location(int x,int y,int z);
  *  @note [asm] DOS 0x42f76. */
 void astro_load_state(void)
 {
-  g_ast_stat = (AstroStat *)resmgr_load("ast_stat.dat",(SCRIPT *)&g_ast_stat_script);
+  g_ast_stat = (AstroStat *)resmgr_load("ast_stat.dat",&g_ast_stat_script);
   g_ast_stat_regs = (int)g_ast_stat + 0x25c;
   *(AstroScreenSaved *)(&g_astro_screen) = *(AstroScreenSaved *)g_ast_stat_regs;
   g_sector_body_base = g_ast_stat_regs + 0x84;
@@ -925,7 +925,7 @@ int astro_idle_tick(void)
   result = -1;
   if (g_astro_screen.which_screen != ASTRO_VIEW_SYSTEM) {
     if (g_astro_screen.rotating) {
-      angle = (short)((((long)g_game_clock - g_astro_screen.spin_start) / 0x13) % 0x168);
+      angle = (short)(((g_game_clock - g_astro_screen.spin_start) / 0x13) % 0x168);
       if (g_astro_screen.spin_elevation_dir) {
         g_astro_screen.elevation = g_astro_screen.spin_elevation +
             (g_astro_screen.spin_elevation_dir > 0 ? angle : -angle);
@@ -1060,7 +1060,7 @@ int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
  *  @note [asm] DOS 0x43cf0. */
 long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
 {
-  bool fast = (long)g_astro_rotate_clock + 0x3c > (long)g_game_clock ? (bool)1 : (bool)0;
+  bool fast = g_astro_rotate_clock + 0x3c > g_game_clock ? (bool)1 : (bool)0;
   void *image;
 
   sound_play(g_astro_button_sound,sound_get_volume());
@@ -1771,10 +1771,10 @@ int astro_speed_window_draw(void)
  *  @note [asm] DOS 0x45f25. */
 long astro_speed_up(void)
 {
-  if (g_speed_click + 0x78 < (long)g_game_clock) {
+  if (g_speed_click + 0x78 < g_game_clock) {
     g_speed_delay = 100;
   }
-  if (g_speed_click + g_speed_delay > (long)g_game_clock) {
+  if (g_speed_click + g_speed_delay > g_game_clock) {
     return EVENT_REPEAT_PRESS;
   }
   g_speed_delay -= g_speed_delay / 5;
@@ -1822,10 +1822,10 @@ long astro_speed_up(void)
  *  @note [asm] DOS 0x4605a. */
 long astro_speed_down(void)
 {
-  if (g_speed_click + 0x78 < (long)g_game_clock) {
+  if (g_speed_click + 0x78 < g_game_clock) {
     g_speed_delay = 100;
   }
-  if (g_speed_click + g_speed_delay > (long)g_game_clock) {
+  if (g_speed_click + g_speed_delay > g_game_clock) {
     return EVENT_REPEAT_PRESS;
   }
   g_speed_delay -= g_speed_delay / 5;
@@ -2604,10 +2604,10 @@ char *astro_sector_name(int n)
 
   if (g_sector_names == NULL) {
     char *p;
-    long size;
+    int size;
     int j;
 
-    p = (char *)resmgr_load("sector.ast",(SCRIPT *)&size);
+    p = (char *)resmgr_load("sector.ast",&size);
     g_sector_names = p;
     for (j = 0; j < size; j++) {
       if (*p == '\n' || *p == '\r') {
@@ -2835,7 +2835,7 @@ void astro_draw_info_panel(void)
       if (obj == 0)
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       name = obj->name;
-      ship_text = (char **)astro_ship_text(obj,0xd,0xdf,count);
+      ship_text = astro_ship_text(obj,0xd,0xdf,count);
       lines = ship_text;
     }
   }
@@ -2904,9 +2904,9 @@ void astro_draw_info_panel(void)
     else if (system)
       universe_free_text(system);
     else if (ship_text)
-      univrtns_free_lines((void **)ship_text);
+      univrtns_free_lines(ship_text);
     else if (sector_text)
-      univrtns_free_lines((void **)sector_text);
+      univrtns_free_lines(sector_text);
   }
   if (generated)
     universe_free_planets(system);
@@ -3704,12 +3704,12 @@ void astro_draw_sector_view(void)
       screen_draw_line(cur->x,cur->y,cur->base_x,cur->base_y,ASTRO_COLOR_DROP_LINE);
     }
     if (cur->scale == ASTRO_SPRITE_SCALE_1X) {
-      screen_draw_image_clipped(cur->x,cur->y,(void *)cur->image);
+      screen_draw_image_clipped(cur->x,cur->y,cur->image);
     }
     else {
       int bounds_code = 0x314;
       int half_size = (cur->scale * 0xe) / ASTRO_SPRITE_SCALE_1X;
-      screen_draw_scaled(cur->x - half_size,cur->y - half_size,(void *)cur->image,bounds_code,cur->scale,0,0);
+      screen_draw_scaled(cur->x - half_size,cur->y - half_size,cur->image,bounds_code,cur->scale,0,0);
     }
     cur++;
   }
@@ -5051,7 +5051,7 @@ struct SpaceShipEntry {
 /** @brief The sensor text of a ship in open space: its name, its position (cell and sector), and its destination (a star
  *  system, body or station at that exact point, else the position), formatted into the text window by univrtns_wrap_text.
  *  @note [asm] DOS 0x4f88f. */
-int astro_ship_text(Object *ship,short x,short y,short width)
+char **astro_ship_text(Object *ship,short x,short y,short width)
 {
   signed char found;
   SpaceShipEntry *entry;

@@ -59,7 +59,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int draw_y;
   int skipped;
 
-  raw_text = (char *)resmgr_load(text_res, (SCRIPT *)&res_size);
+  raw_text = (char *)resmgr_load(text_res, &res_size);
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
@@ -146,7 +146,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
     }
     sound_free_sample(sample);
   }
-  univrtns_free_lines((void **)lines);
+  univrtns_free_lines(lines);
   screen_restore_text_state();
   mouse_show();
 }

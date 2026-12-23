@@ -220,7 +220,7 @@ void movie_play_by_id(int movie_id)
 
   for (i = 0; i < g_movie_count; ++i) {
     if (g_movie_entries[i].id == movie_id) {
-      movie_play((char *)(g_movie_entries[i].filename));
+      movie_play(g_movie_entries[i].filename);
       return;
     }
   }
@@ -233,7 +233,7 @@ void movie_mark_seen(char *filename)
   int i;
 
   for (i = 0; i < g_movie_count; ++i) {
-    if (stricmp(g_movie_entries[i].filename, (const char *)filename) == 0) {
+    if (stricmp(g_movie_entries[i].filename, filename) == 0) {
       g_movie_entries[i].seen = 1;
       return;
     }

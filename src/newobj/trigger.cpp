@@ -515,7 +515,7 @@ Trigger *trigger_create_dynamic(int kind, int payload)
 void trigger_remove_dynamic(Trigger *trigger)
 {
     if (trigger->payload != 0) {
-        g_triggers = (ListNode *)lists_remove(g_triggers, trigger);
+        g_triggers = lists_remove(g_triggers, trigger);
         mem_free(trigger, "..\\newobj\\trigger.cpp", 0x2d0);
     }
 }
@@ -533,7 +533,7 @@ void trigger_remove_all_dynamic()
             trigger = (Trigger *)node->data;
             if (trigger->payload) {
                 node = node->next;
-                g_triggers = (ListNode *)lists_remove(g_triggers, trigger);
+                g_triggers = lists_remove(g_triggers, trigger);
             } else {
                 node = node->next;
             }

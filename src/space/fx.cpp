@@ -185,7 +185,7 @@ void fx_free_ship_explosions(void)
   ListNode *node;
   int part;
   
-  for (node = (ListNode *)(g_fx_explosion_list); node != 0x0;
+  for (node = g_fx_explosion_list; node != 0x0;
       node = node->next) {
     explosion = (int)node->data;
     for (part = 0; part < 6; part++) {
@@ -197,7 +197,7 @@ void fx_free_ship_explosions(void)
     }
     mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
-  lists_free((ListNode *)g_fx_explosion_list, 0);
+  lists_free(g_fx_explosion_list, 0);
   g_fx_explosion_list = 0x0;
   return;
 }
@@ -236,10 +236,10 @@ void fx_free_tactics(void)
   }
   exit_reset();
   if (g_tactic_buttons != 0) {
-    lists_free((ListNode *)g_tactic_buttons, 0);
+    lists_free(g_tactic_buttons, 0);
   }
   if (g_tactics_scripts != 0) {
-    lists_free((ListNode *)g_tactics_scripts, 0);
+    lists_free(g_tactics_scripts, 0);
   }
   g_tactics_scripts = 0x0;
   g_tactic_buttons = 0x0;
@@ -493,7 +493,7 @@ void fx_load_explosions(void)
   uint idx;
 
   for (idx = 0; idx < 4; idx++) {
-    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((char *)((&g_text_boom_spr)[idx]));
+    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((&g_text_boom_spr)[idx]);
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
@@ -528,7 +528,7 @@ Damage * fx_load_damage_textures(char *file_name)
   int count;
 
   count = 0;
-  i = sttng3d_open((char *)file_name,"rb");
+  i = sttng3d_open(file_name,"rb");
   if (i == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No damage material file found.\n", "..\\space\\fx.cpp",0x13d);
     return 0;
@@ -852,7 +852,7 @@ void fx_ship_destroyed(CombatShip *ship)
     ship->destroyed = 1;
     if (ship->object != 0) {
       ship->object->flags.fields.low &= 0xdf;
-      *(int *)&ship->object->dirty = 2;
+      *&ship->object->dirty = 2;
     }
     fx_explosion_start(ship);
     sound_cue_play(0x70,1);
@@ -1000,7 +1000,7 @@ update_effect:
         effect->positions[piece][0] += g_frame_seconds * effect->velocities[piece][0];
         effect->positions[piece][1] += g_frame_seconds * effect->velocities[piece][1];
         effect->positions[piece][2] += g_frame_seconds * effect->velocities[piece][2];
-        vec_to_renderer((float *)(&effect->parts[piece]),(float *)effect->positions[piece] );
+        vec_to_renderer((float *)(&effect->parts[piece]),effect->positions[piece] );
         object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
         if (g_ui_mode == 7) {
           object_draw((Object3D *)(&effect->parts[piece]));

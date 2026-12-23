@@ -1615,7 +1615,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   int height;
   int width;
 
-  self = (PopupMenuWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, left, top, (void *)&g_popup_theme);
+  self = (PopupMenuWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_popup_theme);
   self_ref = &self;
   box = self;
   frame = self;
@@ -1894,7 +1894,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   int sprite;
   Object *object;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2037,7 +2037,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       awaycurs_cursor_stack(1);
     }
   }
-  if (g_voices_on && voice != 0 && resmgr_exists((char *)voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play((DosSample *)self->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
@@ -2310,7 +2310,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   char **paragraph;
   if (0) return 0;
 
-  self = (ScrollTextWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, (int)left, (int)top, (void *)&g_window_theme_default);
+  self = (ScrollTextWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;
@@ -2521,7 +2521,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   int widest;
   int button_width;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2625,7 +2625,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   box->inner.right = x + width - 1;
   box->inner.bottom = y + height - 1;
   box->flags |= 0x1c;
-  if (g_voices_on && voice != 0 && resmgr_exists((char *)voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play((DosSample *)self->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
@@ -2675,7 +2675,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   int widest;
   int button_width;
 
-  self = (QuestionFrame *)newwins_frame_init((int *)self, (void *)&g_main_window, x, y, (void *)&g_window_theme_default);
+  self = (QuestionFrame *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   box = self;
   frame = self;
@@ -2853,7 +2853,7 @@ int newwins_get_parent(int *window)
 void newwins_set_resource_path(char *path)
 
 {
-  zip_set_path((ZipDir *)&g_resource_zip,(char *)path);
+  zip_set_path((ZipDir *)&g_resource_zip,path);
   return;
 }
 
@@ -2886,7 +2886,7 @@ void newwins_register_directory(char *directory_path, int directory_code)
     if (found.size != 0) {
       strcpy(resource.name, found.name);
       resource.directory = directory_code;
-      zip_add_file((ZipDir *)&g_resource_zip, (void *)&resource, found.size);
+      zip_add_file((ZipDir *)&g_resource_zip, &resource, found.size);
     }
     result = _dos_findnext(&found);
   }
@@ -2906,7 +2906,7 @@ void newwins_register_resource(char *name)
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;
-    zip_add_file((ZipDir *)&g_resource_zip, (void *)&resource, info.st_size);
+    zip_add_file((ZipDir *)&g_resource_zip, &resource, info.st_size);
   }
   else {
     zip_open((ZipDir *)&g_resource_zip, 0, 0);

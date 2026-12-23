@@ -58,71 +58,71 @@ void resmgr_init(void *cache_entries)
   char path_buf[144];
 
   crt_sprintf(path_buf, "%s%s", &g_cd_path, "sttng.zip");
-  if (zip_open((ZipDir *)&g_resource_zip, (char *)path_buf, (void (*)(int))cache_entries) != 0) {
+  if (zip_open((ZipDir *)&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
     mono_print("%s\n", "Cannot open resource file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
   crt_sprintf(path_buf, "%sMISC\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x21);
+  newwins_register_directory(path_buf, 0x21);
   crt_sprintf(path_buf, "%sVOICE\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x22);
+  newwins_register_directory(path_buf, 0x22);
   crt_sprintf(path_buf, "%sSCR\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x25);
+  newwins_register_directory(path_buf, 0x25);
   crt_sprintf(path_buf, "%sBST\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x26);
+  newwins_register_directory(path_buf, 0x26);
   crt_sprintf(path_buf, "%sVOICE.0\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x28);
+  newwins_register_directory(path_buf, 0x28);
   crt_sprintf(path_buf, "%sVOICE.1\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x29);
+  newwins_register_directory(path_buf, 0x29);
   crt_sprintf(path_buf, "%sVOICE.2\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2a);
+  newwins_register_directory(path_buf, 0x2a);
   crt_sprintf(path_buf, "%sVOICE.3\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2b);
+  newwins_register_directory(path_buf, 0x2b);
   crt_sprintf(path_buf, "%sVOICE.4\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2c);
+  newwins_register_directory(path_buf, 0x2c);
   crt_sprintf(path_buf, "%sVOICE.5\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2d);
+  newwins_register_directory(path_buf, 0x2d);
   crt_sprintf(path_buf, "%sVOICE.6\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2e);
+  newwins_register_directory(path_buf, 0x2e);
   crt_sprintf(path_buf, "%sVOICE.7\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x2f);
+  newwins_register_directory(path_buf, 0x2f);
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, (int)0x30);
+  newwins_register_directory(path_buf, 0x30);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, 0x31);
+  newwins_register_directory(path_buf, 0x31);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_cd_path);
-  newwins_register_directory((char *)path_buf, 0x32);
+  newwins_register_directory(path_buf, 0x32);
   crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x41);
+  newwins_register_directory(path_buf, 0x41);
   crt_sprintf(path_buf, "%sVOICE\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x42);
+  newwins_register_directory(path_buf, 0x42);
   crt_sprintf(path_buf, "%sSCR\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x45);
+  newwins_register_directory(path_buf, 0x45);
   crt_sprintf(path_buf, "%sBST\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x46);
+  newwins_register_directory(path_buf, 0x46);
   crt_sprintf(path_buf, "%sVOICE.0\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x50);
+  newwins_register_directory(path_buf, 0x50);
   crt_sprintf(path_buf, "%sVOICE.1\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x51);
+  newwins_register_directory(path_buf, 0x51);
   crt_sprintf(path_buf, "%sVOICE.2\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x52);
+  newwins_register_directory(path_buf, 0x52);
   crt_sprintf(path_buf, "%sVOICE.3\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x53);
+  newwins_register_directory(path_buf, 0x53);
   crt_sprintf(path_buf, "%sVOICE.4\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x54);
+  newwins_register_directory(path_buf, 0x54);
   crt_sprintf(path_buf, "%sVOICE.5\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x55);
+  newwins_register_directory(path_buf, 0x55);
   crt_sprintf(path_buf, "%sVOICE.6\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x56);
+  newwins_register_directory(path_buf, 0x56);
   crt_sprintf(path_buf, "%sVOICE.7\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x57);
+  newwins_register_directory(path_buf, 0x57);
   crt_sprintf(path_buf, "%sVOICE.8\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x58);
+  newwins_register_directory(path_buf, 0x58);
   crt_sprintf(path_buf, "%sVOICE.f\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x59);
+  newwins_register_directory(path_buf, 0x59);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
-  newwins_register_directory((char *)path_buf, 0x5a);
+  newwins_register_directory(path_buf, 0x5a);
   newwins_register_directory((char *)&g_cd_path, 0x20);
   newwins_register_directory((char *)&g_install_path, 0x40);
 }
@@ -141,7 +141,7 @@ bool resmgr_exists(char *res_name)
   if (res_name == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  return zip_find((ZipDir *)&g_resource_zip, (char *)res_name) != 0;
+  return zip_find((ZipDir *)&g_resource_zip, res_name) != 0;
 }
 
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
@@ -151,7 +151,7 @@ int resmgr_load(char *res_name, SCRIPT *out_size)
 {
   int buffer = 0;
 
-  if (zip_load((ZipDir *)&g_resource_zip, (char *)res_name, (void *)&buffer, (unsigned long *)out_size) == -1) {
+  if (zip_load((ZipDir *)&g_resource_zip, res_name, &buffer, (unsigned long *)out_size) == -1) {
     buffer = 0;
   }
   return buffer;
@@ -215,7 +215,7 @@ void *resmgr_background_start(char *res_name)
   if (g_bg_handle != -1) {
     return 0;
   }
-  handle = zip_fopen((ZipDir *)&g_resource_zip, (char *)res_name, (unsigned long *)&g_bg_remaining);
+  handle = zip_fopen((ZipDir *)&g_resource_zip, res_name, (unsigned long *)&g_bg_remaining);
   if (handle < 0) {
     mono_print("%s\n", "Couldn't open BG file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x193);
@@ -253,7 +253,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       is_done = 1;
     } else {
       chunk_bytes = 0x800;
-      bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, (void *)g_bg_write_ptr, chunk_bytes);
+      bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
         mono_print("%s\n", "Bad read in BG res reader");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1b6);
@@ -271,7 +271,7 @@ int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
       chunk_bytes = g_bg_remaining;
       is_done = 1;
     }
-    bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, (void *)g_bg_write_ptr, chunk_bytes);
+    bytes_read = zip_fread((ZipDir *)&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
     if (bytes_read < 0) {
       mono_print("%s\n", "Bad read in BG res reader");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1c9);

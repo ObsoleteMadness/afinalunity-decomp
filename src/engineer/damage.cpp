@@ -665,7 +665,7 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
         unit->damage += (int)(unit->damage_capacity * 3.0f);
         break;
       case DAMAGE_REMOVE:
-        unit->damage -= (int)((float)unit->damage_capacity * 3.0f);
+        unit->damage -= (int)(unit->damage_capacity * 3.0f);
         break;
       }
     }
@@ -707,7 +707,7 @@ ListNode * damage_list_damaged_units(SHIPUNIT *self)
   units = self->units;
   for (i = 0; i < self->unit_count; i++) {
     if (units[i].damage != 0) {
-      list = (ListNode *)lists_push_front(list,units[i].name);
+      list = lists_push_front(list,units[i].name);
     }
   }
   return list;

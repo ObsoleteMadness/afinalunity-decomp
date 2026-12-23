@@ -132,7 +132,7 @@ extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to ch
 void geoload_load_shield_animation(CombatShip *ship,char *file_name)
 
 {
-  ship->shield_bubble->source = anim_load((char *)file_name);
+  ship->shield_bubble->source = anim_load(file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
     anim_decompress_frames((int *)ship->shield_bubble->source,size_t("SHIELD"));
@@ -281,7 +281,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (load_flags & 0x800 ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
     entity->material_count = *(int *)(material_table + 0x54);
-    entity->damage_effects = fx_load_damage_textures((char *)damage_name);
+    entity->damage_effects = fx_load_damage_textures(damage_name);
   }
   else {
     entity->material_count = 0;
@@ -345,20 +345,20 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
       sttng_fatal_error(0,"couldn\'t create shield\n",config_error_exit_code());
     }
   }
-  geoload_load_shield_animation(entity,(char *)effect_name);
+  geoload_load_shield_animation(entity,effect_name);
   strcpy(effect_name,g_text_photon_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 4) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x400 ? 1 : 0) {
-    weapons_load_torpedo(entity,(char *)effect_name);
+    weapons_load_torpedo(entity,effect_name);
   }
   strcpy(effect_name,g_text_phaser_spr);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 2) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x200 ? 1 : 0) {
-    weapons_load_phasers(entity,(char *)effect_name);
+    weapons_load_phasers(entity,effect_name);
   }
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
     tactics_attach(entity,tactics_filename);
@@ -490,10 +490,10 @@ void geoload_remove_ship(CombatShip *ship)
       }
       ship->shield_bubble = 0;
       if (ship->phaser_sound != 0) {
-        sound_free_sample((DosSample *)ship->phaser_sound);
+        sound_free_sample(ship->phaser_sound);
       }
       if (ship->torpedo_sound != 0) {
-        sound_free_sample((DosSample *)ship->torpedo_sound);
+        sound_free_sample(ship->torpedo_sound);
       }
       if ((ship->flags & 0x400) ? 1 : 0) {
         weapons_free_torpedo_model(ship,shared);
@@ -1000,7 +1000,7 @@ void geoload_load_combat_screen(int room_id)
                 g_combat_state->ships[0] =
                      g_combat_state->player;
                 if ((*(int *)&marker->anim) >> 0x10 != -1) {
-                  heading = (int)(marker->spriteId / enterprise_heading_degrees * enterprise_heading_units);
+                  heading = marker->spriteId / enterprise_heading_degrees * enterprise_heading_units;
                 }
                 geoload_set_ship_angles(g_combat_state->player,heading,0,0);
                 mono_print("Radius: %f\n", g_combat_state->player->radius);
@@ -1010,7 +1010,7 @@ void geoload_load_combat_screen(int room_id)
             else {
               g_combat_state->target = geoload_create_combat_ship(ship_type,ship_flags,(char *)tactics,ship_count);
               g_combat_state->target->slot = ship_count;
-              g_combat_state->ships[ship_count] = ((Combat *)g_combat_state)->target;
+              g_combat_state->ships[ship_count] = g_combat_state->target;
               entity = g_combat_state->target;
               effect_scale = (entity->dimensions[0] + entity->dimensions[1] + entity->dimensions[2]) / combat_dimension_count;
               effect_scale = effect_scale / combat_effect_scale;
@@ -1232,7 +1232,7 @@ void geoload_update_ship_map_cells(void)
           ship->object->x = pos[0] / g_world_units_per_cell;
           ship->object->y = pos[1] / g_world_units_per_cell;
           ship->object->z = pos[2] / g_world_units_per_cell;
-          *(int *)&ship->object->dirty = 1;
+          *&ship->object->dirty = 1;
         }
       }
     }

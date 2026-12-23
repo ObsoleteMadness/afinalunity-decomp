@@ -293,7 +293,7 @@ void * units_create(int count)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
     return 0;
   }
-  units_clear_damage((void *)units, count);
+  units_clear_damage(units, count);
   return units;
 }
 
@@ -383,7 +383,7 @@ int * units_filter_by_zone(int *units,int zone)
   for (node = units; node != 0; node = (int *)node[2]) {
     unit = *node;
     if (*(int *)(unit + 0x28) == zone) {
-      result = (ListNode *)lists_push_front(result, (void *)unit);
+      result = lists_push_front(result, (void *)unit);
     }
   }
   return (int *)result;

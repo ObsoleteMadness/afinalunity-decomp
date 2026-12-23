@@ -372,7 +372,7 @@ T3DANIM * anim_load(char *file_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->data = (int *)resmgr_load((char *)file_name,(SCRIPT *)&size);
+  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
   if (self->data == 0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
@@ -933,7 +933,7 @@ void anim_menu_scroll_down(void)
   int widget;
   int idx;
 
-  if (g_menu_scroll + 7 < lists_count((void *)g_menu_list)) {
+  if (g_menu_scroll + 7 < lists_count(g_menu_list)) {
     g_menu_scroll = g_menu_scroll + 1;
   } else if (g_menu_selected < 6) {
     g_menu_selected = g_menu_selected + 1;

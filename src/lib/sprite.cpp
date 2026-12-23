@@ -156,7 +156,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->cache = 0;
   sprite->cached_image = 0;
   if (file != 0) {
-    sprite->file = (char *)resmgr_load((char *)file,(SCRIPT *)&size);
+    sprite->file = (char *)resmgr_load(file,(SCRIPT *)&size);
     if (sprite->file == 0) {
     }
     sprite->file_end = sprite->file + size;
@@ -803,14 +803,14 @@ void sprite_run_script(Sprite *sprite)
       break;
     case 'SNDF':
       if (sprite->sound != 0) {
-        if (crt_strcmp((const char *)(&block->data[2]),(const char *)(sound_name(sprite->sound))) != 0) {
+        if (crt_strcmp((const char *)(&block->data[2]),sound_name(sprite->sound)) != 0) {
           sound_free_sample((DosSample *)sprite->sound);
           sprite->sound = 0;
         }
       }
       if (g_admin_sprite == 0) {
         if (sprite->sound == 0) {
-          sprite->sound = sound_open_stream(0,(char *)&block->data[2],*(signed char *)&block->data[1],0,(block->data[0] * 0x7fff) / 100);
+          sprite->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * 0x7fff) / 100);
         }
         else {
           sound_stop((DosSample *)sprite->sound);

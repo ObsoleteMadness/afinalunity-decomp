@@ -1220,7 +1220,7 @@ PhaserData *loader_load_phaser_file(int id)
 
     phaser = (PhaserData *)loader_alloc(sizeof(PhaserData), "PhaserData", 0x443, 0x54c);
     sprintf(filename, "p_%06x.bst", id);
-    data = (char *)resmgr_load((char *)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load(filename, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;

@@ -182,7 +182,7 @@ void speeches_say_line(char *speaker, char unused1, short unused2, int text)
 {
   unused1;
   unused2;
-  talk_dispatch_line(0x5f, 0, (byte *)text, (char *)speaker, -1, -1, -1);
+  talk_dispatch_line(0x5f, 0, (byte *)text, speaker, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.
@@ -293,7 +293,7 @@ void speeches_item_take(int index, int silent)
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }
-  node = (ListNode *)lists_nth(g_transporter_src_list, index);
+  node = lists_nth(g_transporter_src_list, index);
   item = (Object *)node->data;
   if (silent == 0) {
     if (item->id == OBJECT_MEDICAL_KIT) {
@@ -302,9 +302,9 @@ void speeches_item_take(int index, int silent)
       g_transporter_medtricorder_taken = 1;
     }
   }
-  moved_node = (ListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_src_list, item)));
-  g_transporter_dst_list = (ListNode *)lists_concat(g_transporter_dst_list, moved_node);
-  g_transporter_src_list = (ListNode *)lists_remove(g_transporter_src_list, item);
+  moved_node = lists_copy_node(lists_find_node(g_transporter_src_list, item));
+  g_transporter_dst_list = lists_concat(g_transporter_dst_list, moved_node);
+  g_transporter_src_list = lists_remove(g_transporter_src_list, item);
   if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
     g_transporter_src_scroll = g_transporter_src_count - 5;
     if (g_transporter_src_scroll < 0) {
@@ -355,7 +355,7 @@ void speeches_item_return(int index, int silent)
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }
-  node = (ListNode *)lists_nth(g_transporter_dst_list, index);
+  node = lists_nth(g_transporter_dst_list, index);
   item = (Object *)node->data;
   if (silent == 0) {
     if (item->id == OBJECT_MEDICAL_KIT) {
@@ -367,9 +367,9 @@ void speeches_item_return(int index, int silent)
   if (node->extra != 0) {
     sprite_hide((Sprite *)node->extra);
   }
-  moved_node = (ListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_dst_list, item)));
-  g_transporter_src_list = (ListNode *)lists_concat(g_transporter_src_list, moved_node);
-  g_transporter_dst_list = (ListNode *)lists_remove(g_transporter_dst_list, item);
+  moved_node = lists_copy_node(lists_find_node(g_transporter_dst_list, item));
+  g_transporter_src_list = lists_concat(g_transporter_src_list, moved_node);
+  g_transporter_dst_list = lists_remove(g_transporter_dst_list, item);
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
   transprm_redraw_destination_slots();
 }

@@ -395,7 +395,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  images = (ListNode *)lists_push_front(images, image);
+  images = lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
@@ -446,7 +446,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
-    images = (ListNode *)lists_push_front(images, image);
+    images = lists_push_front(images, image);
     planet_position = image->position;
     for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
       moon = &planet->moons[moon_index];
@@ -499,7 +499,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();
-      images = (ListNode *)lists_push_front(images, image);
+      images = lists_push_front(images, image);
     }
   }
   fractal_free_buffer((int)&g_globe_gen_params);

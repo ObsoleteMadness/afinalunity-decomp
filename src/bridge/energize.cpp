@@ -359,7 +359,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         util_free(beams);
         return;
     }
-    Sprite *overlay_template = (Sprite *)sprite_init(storage, (int)overlayNames[effect], 0);
+    Sprite *overlay_template = (Sprite *)sprite_init(storage, overlayNames[effect], 0);
     sprite_set_animation(overlay_template, 0);
     spriteStatus(overlay_template) |= 4;
     sprite_hide(overlay_template);
@@ -416,8 +416,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.width = spriteShort(target, Width);
         beam.height = spriteShort(target, Height);
         beam.bitmap_bytes = beam.width * beam.height + 4;
-        beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (char *)undefined4sourceFile, 0x7b);
-        beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (char *)undefined4sourceFile, 0x7c);
+        beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7b);
+        beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7c);
         if (!beam.original_bitmap || !beam.work_bitmap) {
             util_free(sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);

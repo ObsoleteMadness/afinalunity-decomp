@@ -212,14 +212,14 @@ void awaycurs_set_hint_timer(int section,int seconds)
     g_chatter_interval_sec = 0;
     return;
   case -1:
-    awaycurs_find_hint(-1,*(int *)&g_vmstate->hintLevel,&length,&listed);
+    awaycurs_find_hint(-1,*&g_vmstate->hintLevel,&length,&listed);
     if (listed == -1) {
       mono_print("Bad timer val in advice timer for %d\n",section);
       return;
     }
     seconds = listed;
   default:
-    if (*(int *)&g_vmstate->hintLevel == 0 && g_difficulty == DIFFICULTY_NORMAL) {
+    if (*&g_vmstate->hintLevel == 0 && g_difficulty == DIFFICULTY_NORMAL) {
       seconds <<= 1;
     }
     g_chatter_interval_sec = seconds;
@@ -309,8 +309,8 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   if (g_away_cursor_mode == -1) {
     return 0;
   }
-  end = *(char **)&g_vmstate->advice + *(int *)&g_vmstate->adviceLength;
-  line = (char *)awaycurs_find_section(*(int *)&g_vmstate->advice,g_away_cursor_mode,(void *)end);
+  end = *(char **)&g_vmstate->advice + *&g_vmstate->adviceLength;
+  line = (char *)awaycurs_find_section(*(int *)&g_vmstate->advice,g_away_cursor_mode,end);
   if (line != 0) {
     *seconds = crt_atoi(line);
     skip = level == 2 ? 1 : 0;
@@ -847,7 +847,7 @@ short * awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
   int y;
   char *flag;
 
-  list = *(short **)&g_vmstate->screenData;
+  list = *&g_vmstate->screenData;
   region = 0x0;
   best = 0x0;
   x = *x_ptr;
@@ -1231,7 +1231,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
   g_walk_closest_path = (int)(closest);
   g_walk_closest_length = 999999999;
   g_walk_closest_count = 0;
-  regions = *(short **)&g_vmstate->screenData;
+  regions = *&g_vmstate->screenData;
   if (regions != 0x0) {
     for (i = 0; i < *regions; i = i + 1) {
       *(byte *)(*(int *)(regions + i * 4 + 3) + 1) = 0;
@@ -1242,18 +1242,18 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       region = sprite_get_region((int)walker->sprite);
     }
     if (region != -1) {
-      if (awaycurs_point_in_region((void *)&from_x,(void *)&from_y,region)) {
+      if (awaycurs_point_in_region(&from_x,&from_y,region)) {
         source = (short *)((char *)regions + 2 + regions_find_index(region) * 8);
       }
     }
     if (source == 0x0) {
       if (walker->region != 0xffffffff) {
-        if (awaycurs_point_in_region((void *)&from_x,(void *)&from_y,walker->region)) {
+        if (awaycurs_point_in_region(&from_x,&from_y,walker->region)) {
           source = (short *)((char *)regions + 2 + regions_find_index(walker->region) * 8);
         }
       }
     }
-    if ((source == 0x0) || ((int)walker->id < 0x10 && ((signed char)*regions_flag_ptr(*(int *)source) != 1))) {
+    if ((source == 0x0) || (walker->id < 0x10 && ((signed char)*regions_flag_ptr(*(int *)source) != 1))) {
       source = awaycurs_find_region_at(from_x,from_y,2);
     }
     if (source != 0x0) {
@@ -1393,7 +1393,7 @@ void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,
   int info;
   int i;
 
-  list = *(short **)&g_vmstate->screens;
+  list = *&g_vmstate->screens;
   for (i = 0; *list > i; ++i) {
     if (*(int *)(list + i * 4 + 1) == entrance) {
       info = *(int *)(list + i * 4 + 3);
@@ -1483,7 +1483,7 @@ int awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *sca
         corners[i].y = region->outline->corners[i][1];
         corners[i].z = region->outline->corners[i][2];
       }
-      depth = awaycurs_region_depth((void *)corners,region->outline->count,x,y);
+      depth = awaycurs_region_depth(corners,region->outline->count,x,y);
       if (depth > 300) {
         depth = 0x100;
       }

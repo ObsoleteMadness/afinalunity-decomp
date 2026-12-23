@@ -251,7 +251,7 @@ void mono_debug_init(void)
     memset(pool->start,0,0x400);
     pool->left = 0x400;
     pool->next = pool->start;
-    g_mono_screen->pools = (ListNode *)lists_push_front(g_mono_screen->pools,pool);
+    g_mono_screen->pools = lists_push_front(g_mono_screen->pools,pool);
     g_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
     g_print_window->kind = 2;
     g_print_window->percent_y = 0x5a;
@@ -357,7 +357,7 @@ char *mono_pool_alloc(unsigned size)
     added->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
     added->left = 0x400;
     added->next = added->start;
-    g_mono_screen->pools = (ListNode *)lists_push_front(g_mono_screen->pools,added);
+    g_mono_screen->pools = lists_push_front(g_mono_screen->pools,added);
     pool = (MonoPool *)g_mono_screen->pools->data;
   }
   result = pool->next;
@@ -627,7 +627,7 @@ MonoWindow *mono_create_window(int x, int y, int width, int height, char *title)
     return 0;
 
   window = mono_window_alloc(x, y, width, height, title);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows, window);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows, window);
   mono_redraw_all();
   return window;
 }
@@ -725,7 +725,7 @@ void mono_window_free(MonoWindow *window)
   }
   lists_free(window->fields,0);
   window->fields = 0;
-  g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
+  g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
   mem_free((int)window,"..\\lib\\win.cpp",0x476);
 }
 
@@ -752,8 +752,8 @@ void mono_window_draw(MonoWindow *self)
 void mono_window_to_front(MonoWindow *window)
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
     mono_redraw_all();
   }
 }
@@ -765,8 +765,8 @@ void mono_window_cycle(void)
   MonoWindow *window;
 
   window = (MonoWindow *)g_mono_screen->windows->data;
-  g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+  g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
 }
 
@@ -972,7 +972,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     else {
       field = mono_field_alloc(x,y++,g_type_sizes[entries[i].type] * entries[i].count * 4,entries[i].label);
     }
-    window->fields = (ListNode *)lists_append(window->fields,field);
+    window->fields = lists_append(window->fields,field);
     if (entries[i].type == 0 && entries[i].count > 1) {
       mono_field_bind(field,8,(char *)(offset + (int)data));
     }
@@ -991,7 +991,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     offset += g_type_sizes[entries[i].type] * entries[i].count;
   }
   mono_window_read_values(window);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   return window;
 }
@@ -1001,8 +1001,8 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
 void mono_window_to_back(MonoWindow *window)
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = (ListNode *)lists_push_front(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_remove(g_mono_screen->windows,window);
+    g_mono_screen->windows = lists_push_front(g_mono_screen->windows,window);
     mono_redraw_all();
   }
 }
@@ -1231,15 +1231,15 @@ void mono_confirm(char *message,char *answer)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (ListNode *)lists_append(window->fields,field);
+    window->fields = lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(5,lines + 4,0,"[ OK ]");
   field->button = 1;
-  window->fields = (ListNode *)lists_append(window->fields,field);
+  window->fields = lists_append(window->fields,field);
   field = mono_field_alloc(0x1c,lines + 4,0,"[CANCEL]");
   field->button = 2;
-  window->fields = (ListNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = lists_append(window->fields,field);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
     mono_poll_ui();
@@ -1288,12 +1288,12 @@ void mono_message(char *message)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (ListNode *)lists_append(window->fields,field);
+    window->fields = lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(0x11,lines + 4,0,"[ OK ]");
   field->button = 1;
-  window->fields = (ListNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = lists_append(window->fields,field);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
     mono_poll_ui();
@@ -1342,15 +1342,15 @@ int mono_prompt(char *message,char *initial,char *result,int length)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (ListNode *)lists_append(window->fields,field);
+    window->fields = lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(5,lines + 6,0,"[ OK ]");
   field->button = 1;
-  window->fields = (ListNode *)lists_append(window->fields,field);
+  window->fields = lists_append(window->fields,field);
   field = mono_field_alloc(0x1c,lines + 6,0,"[CANCEL]");
   field->button = 2;
-  window->fields = (ListNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = lists_append(window->fields,field);
+  g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   g_mono_attr = 7;
   x = 0x14 - length / 2;
@@ -1735,10 +1735,10 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
   menu->entries = 0;
   menu->width = strlen(label);
   if (parent != 0) {
-    parent->entries = (ListNode *)lists_append(parent->entries,menu);
+    parent->entries = lists_append(parent->entries,menu);
   }
   else {
-    g_mono_menus = (ListNode *)lists_append(g_mono_menus,menu);
+    g_mono_menus = lists_append(g_mono_menus,menu);
   }
   return menu;
 }
@@ -1748,13 +1748,13 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
 void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
 {
   if (parent != 0) {
-    parent->entries = (ListNode *)lists_remove(parent->entries,menu);
+    parent->entries = lists_remove(parent->entries,menu);
   }
   else {
     if (lists_find_node(g_mono_menus,menu) != 0) {
       lists_free(menu->entries, (ListRelease)mono_menu_free);
       menu->entries = 0;
-      g_mono_menus = (ListNode *)lists_remove(g_mono_menus,menu);
+      g_mono_menus = lists_remove(g_mono_menus,menu);
     }
   }
 }
@@ -1856,7 +1856,7 @@ void mono_dropdown(MonoMenu *menu,int x)
         break;
       }
       index = row - 2;
-      node = (ListNode *)lists_nth(menu->entries,index);
+      node = lists_nth(menu->entries,index);
       if (node == 0) {
         break;
       }

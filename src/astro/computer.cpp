@@ -812,7 +812,7 @@ void computer_draw_list(Computer *self)
     *(ushort *)(g_computer_list_down_button + 0x14) |= 0x1004;
   }
   if (self->selected_row != -1) {
-    computer_highlight_row((void *)self,self->selected_row,1);
+    computer_highlight_row(self,self->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
       *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
     }
@@ -848,7 +848,7 @@ void computer_select_row(Computer *self,short row)
 
   if (self->rows[row].visible) {
     if (self->selected_row != -1) {
-      computer_highlight_row((void *)self,self->selected_row,0);
+      computer_highlight_row(self,self->selected_row,0);
       self->selected_row = -1;
     }
     if (!self->rows[row].is_child) {
@@ -1192,7 +1192,7 @@ void computer_list_children(Computer *self)
 
   if (self->selected_row != -1) {
     if (self->rows[self->selected_row].is_child) {
-      computer_highlight_row((void *)self,self->selected_row,0);
+      computer_highlight_row(self,self->selected_row,0);
       self->selected_row = -1;
     }
   }

@@ -358,7 +358,7 @@ void menu_add_button(void *data_ptr)
     btn[2] = (int)data_ptr;
     btn[1] = 0;
     btn[3] = 0;
-    g_open_heading->buttons = (ListNode *)lists_append(g_open_heading->buttons, btn);
+    g_open_heading->buttons = lists_append(g_open_heading->buttons, btn);
     menu_rebuild_list();
   }
 }
@@ -418,7 +418,7 @@ void menu_remove_heading(int target_id)
   ListNode *node;
 
   if (g_menu_items != 0) {
-    for (node = (ListNode *)(g_menu_items); node != 0; node = node->next) {
+    for (node = g_menu_items; node != 0; node = node->next) {
       candidate = *(MenuHeading **)node;
       if (target_id == *(int *)(candidate->item + 4)) {
         found = candidate;
@@ -431,7 +431,7 @@ void menu_remove_heading(int target_id)
       mem_free((int)found, "..\\space\\menu.cpp", 0x1ab);
     }
     if (g_open_heading == found) {
-      for (node = (ListNode *)(g_menu_items); node != 0; node = node->next) {
+      for (node = g_menu_items; node != 0; node = node->next) {
         g_combat_menu = *(ListNode **)node;
       }
     }
@@ -486,7 +486,7 @@ void menu_draw_list(void)
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
     slot = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    list_node = (int *)lists_nth((void *)g_menu_list, idx + g_menu_scroll);
+    list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
       item = (uint *)*list_node;
       switch (*item) {
@@ -567,7 +567,7 @@ void exit_engage_command(int cmd)
       break;
     engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)((char *)engage_button + 0x38)));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)(engage_button + 0x38)));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
     *((char *)engage_button + 1) = 0;
@@ -633,7 +633,7 @@ void exit_reset(void)
     *(int *)(button + 0x48) = 0xffffffff;
   }
   if (g_menu_items != 0 && g_menu_list != 0) {
-    for (node = (void *)g_menu_items; node != 0; node = (void *)*(int *)((char *)node + 8)) {
+    for (node = g_menu_items; node != 0; node = (void *)*(int *)((char *)node + 8)) {
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;

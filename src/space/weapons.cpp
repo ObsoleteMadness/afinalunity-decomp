@@ -429,7 +429,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   list[1].model = model;
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
-  ship->torpedo_frames = anim_load((char *)anim_file);
+  ship->torpedo_frames = anim_load(anim_file);
   anim_decompress_frames((int *)ship->torpedo_frames, size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
@@ -772,7 +772,7 @@ void weapons_torpedoes_update(void)
                 }
               }
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
-                shields_start(torpedo->target_ship, (void *)torpedo->position, (int)side);
+                shields_start(torpedo->target_ship, torpedo->position, side);
               }
               damage_apply_torpedo_hit(torpedo->target_ship->systems, side, 1);
               torpedo->active = 0;
@@ -1350,7 +1350,7 @@ void weapons_fire_beams(CombatShip *ship)
   for (i = 0; i < ship->beam_count; i++) {
     weap = &ship->beams[i];
     if (weap->active) {
-      weapons_mount_offset(ship, (void *)off, weap);
+      weapons_mount_offset(ship, off, weap);
       pt[0] = ship->position[0] + off[0];
       pt[1] = ship->position[1] + off[2];
       pt[2] = ship->position[2] - off[1];
@@ -1387,7 +1387,7 @@ void weapons_fire_beams(CombatShip *ship)
           }
         }
         if (4 == level) {
-          shields_start(ship->target, (void *)ship->position, side);
+          shields_start(ship->target, ship->position, side);
         }
         tgt = ship->target->shield_bubble->position;
         vec[0] = tgt[0] - pt[0];

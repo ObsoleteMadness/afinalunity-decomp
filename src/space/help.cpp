@@ -512,7 +512,7 @@ void help_run_flight_preview(void)
       if (mouse_pause_tick > (int)g_game_clock) {
         mouse.active = '\0';
         last_mouse_x = mouse.x;
-        last_mouse_y = (int)mouse.y;
+        last_mouse_y = mouse.y;
       }
       else {
         if (0x110d < ((mouse_pause_tick - (int)g_game_clock) > 0 ? (mouse_pause_tick - (int)g_game_clock) : 0 - (mouse_pause_tick - (int)g_game_clock))) {

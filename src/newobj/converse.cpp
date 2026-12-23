@@ -598,7 +598,7 @@ void converse_load_situation(Conversation *conv, int first)
 
     unused = 0;
     sprintf(name, "w%03xc%03d.bst", (int)conv->world, (int)conv->id);
-    data = (char *)resmgr_load((char *)name, (SCRIPT *)&length);
+    data = (char *)resmgr_load(name, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;
@@ -611,7 +611,7 @@ void converse_load_situation(Conversation *conv, int first)
                 size = sizeof(ResponseRecord);
                 ResponseRecord *record = (ResponseRecord *)p;
                 if (conv->situation_count <= situation) {
-                    sit = (ConvSituation *)util_alloc_zeroed_b((situation + 1) * sizeof(ConvSituation), (char *)CONVERSE_FILE, 0x284);
+                    sit = (ConvSituation *)util_alloc_zeroed_b((situation + 1) * sizeof(ConvSituation), CONVERSE_FILE, 0x284);
                     for (int i = 0; i <= situation; ++i) {
                         sit[i].response_count = 0;
                         sit[i].states = 0;
@@ -626,7 +626,7 @@ void converse_load_situation(Conversation *conv, int first)
                 }
                 sit = &conv->situations[situation];
                 if (record->id >= sit->response_count) {
-                    signed char *states = (signed char *)util_alloc_zeroed_b(record->id + 1, (char *)CONVERSE_FILE, 0x298);
+                    signed char *states = (signed char *)util_alloc_zeroed_b(record->id + 1, CONVERSE_FILE, 0x298);
                     memset(states, 0, record->id + 1);
                     if (sit->states != 0) {
                         memcpy(states, sit->states, sit->response_count);
@@ -639,7 +639,7 @@ void converse_load_situation(Conversation *conv, int first)
                     sit->states[record->id] = record->state;
                 Response *response = (Response *)util_alloc_zeroed(sizeof(Response), CONVERSE_FILE, 0x2a6);
                 response->id = record->id;
-                response->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, (char *)CONVERSE_FILE, 0x2a8);
+                response->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x2a8);
                 strcpy(response->text, record->text);
                 response->voice = record->voice;
                 response->who = 0;
@@ -727,7 +727,7 @@ void converse_load_situation(Conversation *conv, int first)
                     size = NEXT_SHORT(p);
                     TextRecord *record = (TextRecord *)p;
                     ConvText *text = (ConvText *)util_alloc_zeroed(sizeof(ConvText), CONVERSE_FILE, 0x315);
-                    text->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, (char *)CONVERSE_FILE, 0x316);
+                    text->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x316);
                     strcpy(text->text, record->text);
                     text->voice = record->voice;
                     text->next = 0;
@@ -898,7 +898,7 @@ void converse_replay_close()
         while ((node = lists_nth(g_replay_list, 9)) != 0) {
             oldest = node->data;
             g_replay_list = lists_remove(g_replay_list, oldest);
-            mem_free(oldest, (char *)CONVERSE_FILE, 0x3ef);
+            mem_free(oldest, CONVERSE_FILE, 0x3ef);
         }
         g_replay_list = lists_push_front(g_replay_list, g_replay_record);
         g_replay_record = 0;
@@ -988,13 +988,13 @@ Conversation *converse_run(int world, int conversation, int situation, void *spe
         conv = &g_conversations[i];
         CONV_LINK(conv, situation);
     }
-    converse_open_situation(conv, situation, (void *)speaker, record, &first);
+    converse_open_situation(conv, situation, speaker, record, &first);
     g_converse_active = was_active;
     *ran = 1;
     if (record) {
         if (g_converse_active == 0) {
             if (g_replay_used == 4) {
-                mem_free(g_replay_record, (char *)CONVERSE_FILE, 0x45a);
+                mem_free(g_replay_record, CONVERSE_FILE, 0x45a);
                 g_replay_record = 0;
                 *ran = 0;
             } else {
@@ -1048,7 +1048,7 @@ void converse_replay_last_voices()
 
     for (i = 2; i >= 0; i -= 1) {
         if (*g_last_voices[i]) {
-            if (resmgr_exists((char *)(g_last_voices[i]))) {
+            if (resmgr_exists(g_last_voices[i])) {
                 sample = sound_open_stream(0, g_last_voices[i], 0, 0, g_sound_volume);
                 if (sample != 0) {
                     do {
@@ -1181,17 +1181,17 @@ int saveio_conversations(FILE *file, int mode)
         if (fgetc(file))
             return -1;
         if (g_response_states != 0)
-            mem_free(g_response_states, (char *)CONVERSE_FILE, 0x52e);
+            mem_free(g_response_states, CONVERSE_FILE, 0x52e);
         g_response_states = 0;
         g_state_capacity = 0;
         g_state_count = 0;
         if (g_situations != 0)
-            mem_free(g_situations, (char *)CONVERSE_FILE, 0x534);
+            mem_free(g_situations, CONVERSE_FILE, 0x534);
         g_situations = 0;
         g_situation_capacity = 0;
         g_situation_count = 0;
         if (g_conversations != 0)
-            mem_free(g_conversations, (char *)CONVERSE_FILE, 0x53a);
+            mem_free(g_conversations, CONVERSE_FILE, 0x53a);
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;

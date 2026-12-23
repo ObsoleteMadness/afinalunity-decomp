@@ -272,7 +272,7 @@ void tactics_step(SCRIPT *script)
       break;
     case TACTIC_OPPOSE:
       operands = insn + 0xc;
-      tactics_do_oppose((void *)operands);
+      tactics_do_oppose(operands);
       script->current = TACTIC_NEXT(insn);
       break;
     case TACTIC_IDLE:
@@ -397,7 +397,7 @@ void tactics_run_when_list(SCRIPT *script)
           break;
         case TACTIC_OPPOSE: {
           char *operand = action + 0xc;
-          tactics_do_oppose((void *)operand);
+          tactics_do_oppose(operand);
           break;
         }
         case TACTIC_IDLE:
@@ -498,7 +498,7 @@ void tactics_run_when(SCRIPT *script)
         break;
       case TACTIC_OPPOSE: {
         char *operand = action + 0xc;
-        tactics_do_oppose((void *)operand);
+        tactics_do_oppose(operand);
         break;
       }
       default:
@@ -550,7 +550,7 @@ void tactics_push_return(SCRIPT *script)
 
   instruction = script->current;
   next = *(int *)(instruction + 8) + (script->current + 0xc);
-  script->returns = (ListNode *)lists_push_front(script->returns, next);
+  script->returns = lists_push_front(script->returns, next);
   if (g_tactic_trace)
     mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
 }
@@ -670,7 +670,7 @@ void tactics_do_idle(SCRIPT *script)
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
   idle = (int)script->image + operand[1];
-  script->returns = (ListNode *)lists_append(script->returns, (void *)idle);
+  script->returns = lists_append(script->returns, (void *)idle);
   script->idle_page = idle;
 }
 
@@ -721,7 +721,7 @@ void tactics_do_return(SCRIPT *script)
 
   if (script->returns != 0) {
     address = (char *)script->returns->data;
-    script->returns = (ListNode *)lists_remove(script->returns, address);
+    script->returns = lists_remove(script->returns, address);
     script->current = address;
     mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
   } else if (script->idle_page != 0) {
@@ -1113,7 +1113,7 @@ void tactics_do_orientation(TacticOrientationAction *action)
   case TACTIC_CLIMB:
     if (value == 0)
       value = subject_angles[1];
-    current = (int)rates[1];
+    current = rates[1];
     rate = rates + 1;
     break;
   case TACTIC_BANK:
@@ -1399,9 +1399,9 @@ void tactics_do_button(SCRIPT *script)
     mono_print("TACTIC> pagenum = %d\n", operand[1]);
   }
   if (operand[3] != 0)
-    menu_add_button((void *)operand);
+    menu_add_button(operand);
   else
-    menu_remove_button((void *)operand);
+    menu_remove_button(operand);
   script->current = TACTIC_NEXT(insn);
 }
 

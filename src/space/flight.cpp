@@ -399,7 +399,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   sounds_fade(2, 2);
   cpputils_clear_screen(0);
   movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
-  movie_play((char *)movieName);
+  movie_play(movieName);
   cpputils_clear_screen(0);
   pal = (ListNode *)resmgr_load("STANDARD.PAL", (SCRIPT *)(resource_size_unused()));
   memcpy(&g_palette_upper_half, pal, 0x180);

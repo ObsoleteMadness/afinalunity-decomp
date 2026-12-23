@@ -665,8 +665,8 @@ int bridge_room_empty(int unusedWindow, int event)
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_left_door, 1);
-      sprite_wait_animation((void *)&g_sprite_list, g_bridge_left_door);
-      result = bridge_choose_occupant((void *)0x5f, (void *)4, (void *)0x30, "The room is empty.", (void *)10, (void *)100, (void *)0, (void *)0xfe, (void *)0, (void *)0xa4);
+      sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
+      result = bridge_choose_occupant((void *)0x5f, (void *)4, (void *)0x30, "The room is empty.", (void *)10, (void *)100, 0, (void *)0xfe, 0, (void *)0xa4);
       if (result == 0x30) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {
@@ -734,7 +734,7 @@ int bridge_room_empty(int unusedWindow, int event)
       }
       ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_right_door, 1);
-      sprite_wait_animation((void *)&g_sprite_list, g_bridge_right_door);
+      sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
       result = newwins_run_window_events((int)menu, 1);
       delete menu;
@@ -1278,7 +1278,7 @@ void bridge_create_crew_sprites(void)
     crew = &g_bridge_crew_sprites[i];
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
-      bridge_sprite_set_object((int)crew->sprite, (Object *)(object_find(crew->objectId)));
+      bridge_sprite_set_object((int)crew->sprite, object_find(crew->objectId));
       *(int *)(newwins_sprite_get_object((int)crew->sprite) + 0xec) = 1;
     }
     sprite = crew->sprite;
@@ -1484,7 +1484,7 @@ void bridge_on_arrival(int *nextEvent)
         g_bridge_sector_cue = (int)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing((DosSample *)g_bridge_sector_cue)) {
-            newwins_run_window_events((int)&g_main_window, (int)0);
+            newwins_run_window_events((int)&g_main_window, 0);
             screen_update_frame();
           }
           sound_free_sample((DosSample *)g_bridge_sector_cue);

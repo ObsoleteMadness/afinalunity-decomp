@@ -290,7 +290,7 @@ void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, Scre
   int edge_index;
 
   astgrid_renderpoints_transformed_buffer(point_count, grid_points, (ListNode *)screen_points);
-  screen_set_clip((void *)clip_rect);
+  screen_set_clip(clip_rect);
   for (edge_index = 1; edge_index <= 7; edge_index++) {
     screen_draw_line(screen_points[edge_index * 4].get_x(), screen_points[edge_index * 4].get_y(),
                                 screen_points[edge_index * 4 + 1].get_x(), screen_points[edge_index * 4 + 1].get_y(), outline_color);
@@ -327,7 +327,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   short xz_end;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
-  world_points = (AstroPoint *)util_alloc_zeroed_b(size_t(point_count * sizeof(AstroPoint)), "..\\astro\\astgrid.cpp", (int)0x153);
+  world_points = (AstroPoint *)util_alloc_zeroed_b(size_t(point_count * sizeof(AstroPoint)), "..\\astro\\astgrid.cpp", 0x153);
   if (!world_points) {
     sttng_fatal_error(6, "DRAWSELGRIDS() - COORDINATES", config_error_exit_code());
   }
@@ -506,7 +506,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = z;
     outline_point++;
   }
-  astgrid_draw_projected_outline((int)point_count, (ListNode *)world_points, (ScreenPoint *)screen_points, (void *)clip_rect, (int)0xc4, (int)0xc2);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = point_index * 20;
@@ -526,7 +526,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = z;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, (void *)clip_rect, (int)0xc4, (int)0xc2);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   y = (unsigned short)(cell_y * 20 + 10);
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -547,7 +547,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = point_index * 20;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, (void *)clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = point_index * 20;
@@ -567,7 +567,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = 0xa0;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, (void *)clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   x = cell_x * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -588,7 +588,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = point_index * 20;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, (void *)clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xd5, 0xd7);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = x;
@@ -608,7 +608,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = 0xa0;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, (void *)clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xd5, 0xd7);
   util_free((ListNode *)screen_points);
   util_free((ListNode *)world_points);
 }
@@ -908,7 +908,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
         first_y = faces[face_index][edge_index].get_y();
         second_x = faces[face_index][(edge_index + 1) % 4].get_x();
         second_y = faces[face_index][(edge_index + 1) % 4].get_y();
-        screen_draw_line((int)first_x, (int)first_y, (int)second_x, (int)second_y, (short)edge_color);
+        screen_draw_line(first_x, first_y, second_x, second_y, (short)edge_color);
       }
     }
   }
@@ -920,7 +920,7 @@ int astgrid_construct_outline_points(int outline_points)
 
 {
   
-  return ScreenPoint_array_construct((void *)outline_points,0x18,(void *)&ScreenPoint_typesig);
+  return ScreenPoint_array_construct((void *)outline_points,0x18,&ScreenPoint_typesig);
 }
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.

@@ -71,7 +71,7 @@ void lists_free_pools()
     }
     while (pool != 0) {
       next = pool->next;
-      mem_free(pool, (char *)list_file, 0x99);
+      mem_free(pool, list_file, 0x99);
       pool = next;
     }
     current_pool = 0;
@@ -241,7 +241,7 @@ void lists_compact_pools()
                 other = pool->next;
             if (current_pool == pool)
                 current_pool = other;
-            mem_free(pool, (char *)list_file, list_reclaim_line);
+            mem_free(pool, list_file, list_reclaim_line);
             pool = other;
         }
         else {

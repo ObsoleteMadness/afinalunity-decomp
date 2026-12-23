@@ -598,7 +598,7 @@ void texture_grid_draw(void)
     }
     g_grid_static_deadline = g_game_clock + 0xb5e;
   }
-  texture_draw_tactical_grid((void *)ships,count);
+  texture_draw_tactical_grid(ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
     texture_grid_place_ships(ships,count);
     texture_grid_plot_ships((TacticalMark **)ships,count);
@@ -854,7 +854,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
       }
       screen_mark_dirty (ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->ground_y);
       ships[i]->drawn = 1;
-      texture_draw_tactical_track((void *)ships[i],(void *)ships[i]->trail, ships[i]->color_byte);
+      texture_draw_tactical_track(ships[i],ships[i]->trail, ships[i]->color_byte);
       if (ships[i]->next_trail_tick < (int)g_game_clock) {
         memmove(&ships[i]->trail[0], &ships[i]->trail[1],0x30);
         ships[i]->trail[4].x = ships[i]->position.x;
@@ -904,7 +904,7 @@ void texture_grid_zoom_out(void)
 
   if (g_grid_view.detail > 4) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((void *)g_combat_state->ships, g_combat_state->ship_count);
+      texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 2.0f;
@@ -942,7 +942,7 @@ void texture_grid_zoom_in(void)
 
   if (g_grid_view.detail < 0x40) {
     if ((char)g_space_env->full_view != (char)0) {
-      texture_draw_tactical_grid((void *)g_combat_state->ships, g_combat_state->ship_count);
+      texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships((int)g_combat_state->ships, g_combat_state->ship_count);
     }
     g_grid_view.zoom = 0.5f;
@@ -1966,7 +1966,7 @@ void space_flight_keys(FlightControlState *controls)
         }
         break;
       case 0xf:
-        if ((int)g_flight_zoom_in_key_deadline < (int)g_game_clock) {
+        if (g_flight_zoom_in_key_deadline < (int)g_game_clock) {
           texture_grid_zoom_out();
           g_flight_zoom_out_key_deadline = g_game_clock + 0x123;
         }

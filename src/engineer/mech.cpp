@@ -479,7 +479,7 @@ uint mech_run_engineering_panels(void)
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag((SHIPUNIT *)g_player_ship,(Panel *)(&g_engineering_env->panels[panel_index]),(int *)hovered->widget);
+          gl_gauge_drag(g_player_ship,(Panel *)(&g_engineering_env->panels[panel_index]),(int *)hovered->widget);
           panel_done = 1;
           break;
           default:
@@ -503,7 +503,7 @@ uint mech_run_engineering_panels(void)
         cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
       }
       /* Handle controls that request a mode change or open a secondary panel. */
-      for (item_index = 0; item_index < (int)panel->count; item_index++) {
+      for (item_index = 0; item_index < panel->count; item_index++) {
         if (panel->items[item_index].type == 1) {
           if (button_release_if_due((char *)panel->items[item_index].widget)) {
           switch (item_index) {
@@ -570,7 +570,7 @@ uint mech_run_engineering_panels(void)
             continue;
           }
           mech_toggle_engineering_delegate(g_engineering_env->delegate_switch);
-          ai_set_delegate(9,(unsigned char)g_engineering_env->delegate_on);
+          ai_set_delegate(9,g_engineering_env->delegate_on);
           panel_done = '\0';
           engineering_open = '\x01';
         }
@@ -992,7 +992,7 @@ void * mech_load_bitmaps(char *file_name)
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile((const char *)file_name);
+  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile(file_name);
   count = (short)mrg_entry_count(g_mech_create_failed);
   images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {

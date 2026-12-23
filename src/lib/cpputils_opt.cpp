@@ -164,7 +164,7 @@ void cpputils_show_picture(char *name,int flags)
     g_palette_busy = 0;
   }
   cpputils_load_standard_palette();
-  file = (char *)resmgr_load((char *)name,(SCRIPT *)&size);
+  file = (char *)resmgr_load(name,(SCRIPT *)&size);
   if (!(flags & 0x40)) {
     cpputils_clear_screen(0x80);
   }

@@ -347,7 +347,7 @@ void dbgmenu_combat_exit_result(void)
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object((Object *)g_combat_state->exit_marker);
+    ai_use_object(g_combat_state->exit_marker);
   }
   return;
 }
@@ -362,7 +362,7 @@ void dbgmenu_combat_enter_result(void)
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object((Object *)g_combat_state->enter_marker);
+    ai_use_object(g_combat_state->enter_marker);
   }
   return;
 }
@@ -1171,7 +1171,7 @@ void awayteam_current_person_set(int next)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\awayteam.cpp", 0x135);
     sttng_fatal_error(0, "current person not set!", config_error_exit_code());
   }
-  node = (ListNode *)lists_find_node(g_vmstate->awayTeam, person);
+  node = lists_find_node(g_vmstate->awayTeam, person);
   if (node == 0) {
     if (next == 0) {
       if (g_vmstate->awayTeam != 0) {
@@ -1318,7 +1318,7 @@ void awayteam_update_crew(void)
             person->state = 1;
             continue;
           }
-          ((Object *)person)->diff_record_phaser();
+          person->diff_record_phaser();
         }
       }
       entry = entry->next;

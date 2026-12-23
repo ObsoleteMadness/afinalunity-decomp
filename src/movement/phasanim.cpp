@@ -352,8 +352,8 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
 PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)(screen_point_destructor((void *)((char *)self + 0x20),0) - 0x20);
-  self = (PhaserBeam *)(screen_point_destructor((void *)((char *)self + 0x1c),0) - 0x1c);
+  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x20,0) - 0x20);
+  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x1c,0) - 0x1c);
   return self;
 }
 

@@ -2176,7 +2176,7 @@ int astro_engage_pressed(int button,int item,int event)
   else {
     sound_play((DosSample *)g_astro_refusal_sound,sound_get_volume());
   }
-  memcpy(g_ast_stat + 0xbc,astro_get_embedded_record((void *)&g_globe_gen_params),0x180);
+  memcpy(g_ast_stat + 0xbc,astro_get_embedded_record(&g_globe_gen_params),0x180);
   if (*(char *)(g_ast_stat + 0xc) != '\0') {
     if (astro_engage(1)) {
       voice_play(g_voice_engaging,1);
@@ -2211,10 +2211,10 @@ int astro_engage_pressed(int button,int item,int event)
     if (g_ending_requested || ((char *)&g_movie_pick_range)[3] == '\0') {
       g_ending_requested = 0;
       ++((signed char *)&g_movie_pick_range)[3];
-      movie_play((char *)((&g_text_gas_supergiant_within_its_star_s)[*&g_movie_pick_range >> 0x18]));
+      movie_play((&g_text_gas_supergiant_within_its_star_s)[*&g_movie_pick_range >> 0x18]);
     }
     else {
-      movie_play((char *)((&g_text_warpout1_fvf)[(crt_rand() >> 3) % (*&g_movie_pick_range >> 0x18)]));
+      movie_play((&g_text_warpout1_fvf)[(crt_rand() >> 3) % (*&g_movie_pick_range >> 0x18)]);
     }
     g_game_clock = clock;
   }
@@ -2282,7 +2282,7 @@ long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg)
   }
   newwins_sprite_show((int)g_engine_sprite);
   handler.arg = g_astro_screen.speed_mode == 0 ? 0 : 1;
-  astro_toggle_warp_impulse((void *)mode,(int)&handler,arg);
+  astro_toggle_warp_impulse(mode,(int)&handler,arg);
   return -1;
 }
 
@@ -2523,7 +2523,7 @@ void astro_open_resources(void)
   count = (short)mrg_entry_count((int)g_astro_mrg);
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
   sprite_hide(g_engine_sprite);
-  g_astro_images = (int *)util_alloc_zeroed_b(size_t(count << 2), (char *)ASTRO_FILE, 0xac8);
+  g_astro_images = (int *)util_alloc_zeroed_b(size_t(count << 2), ASTRO_FILE, 0xac8);
   for (i = 0; i < count; i++)
     g_astro_images[i] = resmgr_entry_ptr(g_astro_mrg, i);
 }
@@ -2562,7 +2562,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_journey_flag = 1;
   NewwinsWindow *window = new (ASTRO_FILE,0xb22) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   if (g_ast->moving) {
-    Object *ship = (Object *)object_find(0x5f0100);
+    Object *ship = object_find(0x5f0100);
     if (ship == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -2667,7 +2667,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       astro_build_system_boxes();
       break;
   }
-  astro_create_windows((void *)window);
+  astro_create_windows(window);
   if (g_course_pending == 0) {
     astro_close_course_panel(0,0,0);
   }
@@ -2809,7 +2809,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   fractal_free_buffer((int)&g_globe_gen_params);
   astro_close_resources();
   resmgr_free((ListNode *)g_sectors);
-  mem_free(g_universe_text_buf,(char *)ASTRO_FILE,0xc84);
+  mem_free(g_universe_text_buf,ASTRO_FILE,0xc84);
   screen_restore_text_state();
   delete window;
   util_heap_check_stub();
@@ -3851,7 +3851,7 @@ void astro_draw_sector_view(void)
   box = g_astro_screen.boxes;
   item_count = 0;
   items = (SectorDrawItem *)util_alloc_zeroed_b(size_t((g_box_count + 1) * sizeof(SectorDrawItem)),
-                                               (char *)ASTRO_FILE, 0x1177);
+                                               ASTRO_FILE, 0x1177);
   cur = items;
   for (i = 0; i < g_box_count; i++) {
     scale = ASTRO_SPRITE_SCALE_1X;
@@ -4353,7 +4353,7 @@ void astro_draw_space_map(void)
         p = body->pos;
       }
       else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x90) {
-        Object *obj = (Object *)object_find(box->special);
+        Object *obj = object_find(box->special);
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
         p.x = obj->universeX;
@@ -4902,7 +4902,7 @@ void astro_build_space_boxes(void)
         break;
       }
       entry = (int *)node->data;
-      object = (Object *)object_find(*entry);
+      object = object_find(*entry);
       if (object == 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
       }
@@ -5303,7 +5303,7 @@ int astro_ship_text(Object *ship,short x,short y,short width)
   ListNode *node;
   for (i = 0; (node = lists_nth(g_galaxy_moves,i)) != 0; ++i) {
     entry = (SpaceShipEntry *)node->data;
-    if ((Object *)object_find(entry->object) == ship)
+    if (object_find(entry->object) == ship)
       break;
   }
   if (entry == 0)
@@ -5470,7 +5470,7 @@ void astro_journey_tick(void)
         g_ast->current_space.y = (g_ast->destination_space.y - g_ast->origin_space.y) * g_ast->journey_progress + g_ast->origin_space.y;
         g_ast->current_space.z = (g_ast->destination_space.z - g_ast->origin_space.z) * g_ast->journey_progress + g_ast->origin_space.z;
       }
-      ship = (Object *)object_find(0x5f0100);
+      ship = object_find(0x5f0100);
       if (ship != NULL) {
         ship->universeX = g_ast->current_space.x;
         ship->universeY = g_ast->current_space.y;
@@ -5541,7 +5541,7 @@ void astro_origin_kind(int *kind,int *record)
     else {
       *kind = ASTRO_KIND_SYSTEM;
     }
-    *record = astro_get_embedded_record((void *)&g_globe_gen_params);
+    *record = astro_get_embedded_record(&g_globe_gen_params);
   }
   else {
     *kind = 0xffffffff;
@@ -5686,14 +5686,14 @@ int astro_coord_pair_destructor(int self,int delete_flag);
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
 int astro_destroy_points8(int array_ptr)
 {
-  return ScreenPoint_array_construct((void *)array_ptr,8,(void *)&astro_sector_screen_points_cb);
+  return ScreenPoint_array_construct((void *)array_ptr,8,&astro_sector_screen_points_cb);
 }
 
 /** @brief Array-destructor thunk for ScreenPoint[3] (passes count=3 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50930, 45 bytes. */
 int astro_destroy_points3(int array_ptr)
 {
-  return ScreenPoint_array_construct((void *)array_ptr,3,(void *)&astro_sector_screen_points_cb);
+  return ScreenPoint_array_construct((void *)array_ptr,3,&astro_sector_screen_points_cb);
 }
 
 /** @brief Copies the screen coordinates into a new point.

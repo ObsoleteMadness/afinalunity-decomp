@@ -161,7 +161,7 @@ void scanner_draw_readout(int view)
       return;
     }
     units = target->systems->units;
-    camera_target_system_gauges(units,(void *)system_gauges);
+    camera_target_system_gauges(units,system_gauges);
     scanner_draw_text_cell((PanelLabel *)(rows + 0xa0),(ListNode *)((&g_text_chodak_warship)[target->ship_class]),0);
   }
   else {
@@ -176,7 +176,7 @@ void scanner_draw_readout(int view)
       return;
     }
     units = target->systems->units;
-    camera_own_system_gauges(units,(void *)system_gauges);
+    camera_own_system_gauges(units,system_gauges);
     cell = scanner_grid_cell_class(other,target);
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {

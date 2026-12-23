@@ -175,7 +175,7 @@ void config_read(void)
     if (opt >= 0x12) {
     }
   }
-  newwins_set_resource_path((char *)&g_install_path);
+  newwins_set_resource_path(&g_install_path);
 }
 
 /** @brief Writes a default option file with the current values.

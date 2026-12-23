@@ -140,7 +140,7 @@ void viewscr_run_transmission(int unused_target)
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
-  talk_dispatch_line(0x5f, (Object *)(object_find(g_hail_target_id.object_id)), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 
@@ -148,15 +148,15 @@ void viewscr_run_transmission(int unused_target)
  *  @note [asm] DOS VA 0x6372c, 323 bytes. */
 void viewscr_hail(int target_id)
 {
-  Object *contact = (Object *)object_find(target_id);
+  Object *contact = object_find(target_id);
 
   if (contact == 0) {
     speeches_say_line("We've lost their signal, sir", 0x60, 0x189, 4);
   } else {
-    Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((int)contact->id), 0);
+    Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
     newwins_set_layer((int)contact_sprite, 1000);
-    newwins_talk_set_stand_in(contact_sprite, (int)contact->id);
+    newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events((int)&g_main_window, 0);
     g_vmstate->world = 0x5f;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,

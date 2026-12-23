@@ -662,7 +662,7 @@ bool space_combat_close(void)
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free((int)(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10)),"..\\space\\space.cpp",(int)0x1ae);
+  mem_free(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",(int)0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -825,29 +825,29 @@ void space_save_block(int file)
   int marker;
   
   marker = 0x8080808;
-  crt_fwrite((const void *)&marker,4,1,(void *)file);
-  crt_fwrite((const void *)&g_ai_active,4,1,(void *)file);
-  crt_fwrite((const void *)&g_viewscr_trigger_arg,4,1,(void *)file);
+  crt_fwrite(&marker,4,1,(void *)file);
+  crt_fwrite(&g_ai_active,4,1,(void *)file);
+  crt_fwrite(&g_viewscr_trigger_arg,4,1,(void *)file);
   if (g_player_ship != 0) {
     marker = 0xa0a0a0a;
-    crt_fwrite((const void *)&marker,4,1,(void *)file);
-    crt_fwrite((const void *)g_player_ship,0x1e,1,(void *)file);
-    crt_fwrite((const void *)(&g_player_ship->unit_count),4,1,(void *)file);
-    crt_fwrite((const void *)(&g_player_ship->ship_class),4,1,(void *)file);
-    crt_fwrite((const void *)(&g_player_ship->power),0x68,1,(void *)file);
-    crt_fwrite((const void *)(&g_player_ship->report),0x38,1,(void *)file);
+    crt_fwrite(&marker,4,1,(void *)file);
+    crt_fwrite(g_player_ship,0x1e,1,(void *)file);
+    crt_fwrite(&g_player_ship->unit_count,4,1,(void *)file);
+    crt_fwrite(&g_player_ship->ship_class,4,1,(void *)file);
+    crt_fwrite(&g_player_ship->power,0x68,1,(void *)file);
+    crt_fwrite(&g_player_ship->report,0x38,1,(void *)file);
     gl_link_unit_gauges(g_player_ship);
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
       unit = &g_player_ship->units[i];
-      crt_fwrite((const void *)(&unit->power),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->power_setting),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->max_power),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->nominal_draw),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->drain_rate),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->damage),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->damage_shown),4,1,(void *)file);
+      crt_fwrite(&unit->power,4,1,(void *)file);
+      crt_fwrite(&unit->power_setting,4,1,(void *)file);
+      crt_fwrite(&unit->max_power,4,1,(void *)file);
+      crt_fwrite(&unit->nominal_draw,4,1,(void *)file);
+      crt_fwrite(&unit->drain_rate,4,1,(void *)file);
+      crt_fwrite(&unit->damage,4,1,(void *)file);
+      crt_fwrite(&unit->damage_shown,4,1,(void *)file);
       crt_fwrite((const void *)((int)unit + 0x68),4,1,(void *)file);
-      crt_fwrite((const void *)(&unit->minimum_damage),4,1,(void *)file);
+      crt_fwrite(&unit->minimum_damage,4,1,(void *)file);
       crt_fwrite(&unit->damage_capacity,4,1,(void *)file);
       crt_fwrite(&unit->weight,4,1,(void *)file);
       crt_fwrite(&unit->power_limit,4,1,(void *)file);
@@ -933,43 +933,43 @@ void space_load_block(int file)
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
   crt_fread((void *)&g_ai_active,4,1,(void *)file);
-  crt_fread((void *)&g_viewscr_trigger_arg,4,1,(void *)file);
-  crt_fread((void *)&marker,4,1,(void *)file);
+  crt_fread(&g_viewscr_trigger_arg,4,1,(void *)file);
+  crt_fread(&marker,4,1,(void *)file);
   if (marker == 0xa0a0a0a) {
     if (g_player_ship == 0) {
       g_player_ship = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
-    crt_fread((void *)g_player_ship,0x1e,1,(void *)file);
-    crt_fread((void *)(&g_player_ship->unit_count),4,1,(void *)file);
-    crt_fread((void *)(&g_player_ship->ship_class),4,1,(void *)file);
+    crt_fread(g_player_ship,0x1e,1,(void *)file);
+    crt_fread(&g_player_ship->unit_count,4,1,(void *)file);
+    crt_fread(&g_player_ship->ship_class,4,1,(void *)file);
     reactor_a_unit = g_player_ship->power.reactors[0].unit;
     reactor_b_unit = g_player_ship->power.reactors[1].unit;
     battery_unit = g_player_ship->power.battery_unit;
-    crt_fread((void *)(&g_player_ship->power),0x68,1,(void *)file);
+    crt_fread(&g_player_ship->power,0x68,1,(void *)file);
     g_player_ship->power.reactors[0].unit = reactor_a_unit;
     g_player_ship->power.reactors[1].unit = reactor_b_unit;
     g_player_ship->power.battery_unit = battery_unit;
-    crt_fread((void *)(&g_player_ship->report),0x38,1,(void *)file);
+    crt_fread(&g_player_ship->report,0x38,1,(void *)file);
     gl_link_unit_gauges(g_player_ship);
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
       unit = &g_player_ship->units[i];
-      crt_fread((void *)(&unit->power),4,1,(void *)file);
-      crt_fread((void *)(&unit->power_setting),4,1,(void *)file);
-      crt_fread((void *)skipped,4,1,(void *)file);
-      crt_fread((void *)skipped,4,1,(void *)file);
-      crt_fread((void *)(&unit->drain_rate),4,1,(void *)file);
+      crt_fread(&unit->power,4,1,(void *)file);
+      crt_fread(&unit->power_setting,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
+      crt_fread(&unit->drain_rate,4,1,(void *)file);
       unit->drain_tick = 0;
       unit->next_tick = 0;
       unit->repair_tick = 0;
-      crt_fread((void *)(&unit->damage),4,1,(void *)file);
-      crt_fread((void *)(&unit->damage_shown),4,1,(void *)file);
+      crt_fread(&unit->damage,4,1,(void *)file);
+      crt_fread(&unit->damage_shown,4,1,(void *)file);
       if (unit->damage != 0) {
         unit->power = 0;
       }
-      crt_fread((void *)skipped,4,1,(void *)file);
-      crt_fread((void *)skipped,4,1,(void *)file);
-      crt_fread((void *)skipped,4,1,(void *)file);
-      crt_fread((void *)skipped,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
+      crt_fread(skipped,4,1,(void *)file);
       crt_fread(&unit->power_limit,4,1,(void *)file);
       crt_fread(&unit->requested_power,4,1,(void *)file);
       crt_fread(&unit->repair_target,4,1,(void *)file);

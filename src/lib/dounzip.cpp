@@ -201,7 +201,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     if (zipname == NULL) {
         z->count = 0;
         z->capacity = n + 30;
-        z->entries = (ZipEntry *)util_alloc_zeroed_b(z->capacity * sizeof(ZipEntry), (char *)DOUNZIP_FILE, 164);
+        z->entries = (ZipEntry *)util_alloc_zeroed_b(z->capacity * sizeof(ZipEntry), DOUNZIP_FILE, 164);
         return 0;
     }
     local_hdr_sig[0] = end_central_sig[0] = central_hdr_sig[0] = 'P';
@@ -247,7 +247,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     z->count = 0;
     n = ecrec.total_entries_central_dir;
     z->capacity = n + 30;
-    z->entries = (ZipEntry *)util_alloc_zeroed_b(z->capacity * sizeof(ZipEntry), (char *)DOUNZIP_FILE, 304);
+    z->entries = (ZipEntry *)util_alloc_zeroed_b(z->capacity * sizeof(ZipEntry), DOUNZIP_FILE, 304);
     while (n--) {
         (*progress)(n);
         if (readbuf(sig, 4) <= 0)
@@ -694,12 +694,12 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
   if (z->count >= z->capacity) {
     if (!z->capacity) {
       z->capacity = 1;
-      n = (ZipEntry *)util_alloc_zeroed_b(sizeof(ZipEntry), (char *)DOUNZIP_FILE, 1301);
+      n = (ZipEntry *)util_alloc_zeroed_b(sizeof(ZipEntry), DOUNZIP_FILE, 1301);
       n->next = NULL;
       z->entries = n;
     }
     else {
-      n = (ZipEntry *)util_alloc_zeroed_b((z->capacity * 120 / 100) * sizeof(ZipEntry), (char *)DOUNZIP_FILE, 1306);
+      n = (ZipEntry *)util_alloc_zeroed_b((z->capacity * 120 / 100) * sizeof(ZipEntry), DOUNZIP_FILE, 1306);
       memcpy(n, z->entries, z->capacity * sizeof(ZipEntry));
       for (i = 0; i < z->capacity; i++) {
         if (n[i].next != NULL) {
@@ -817,12 +817,12 @@ int zip_fopen(ZipDir *z, char *name, ulg *size)
 void zip_fclose(ZipDir *z, int slot)
 {
     if (z->open[slot].fd == -1)
-        mem_free(z->open[slot].data, (char *)DOUNZIP_FILE, 1431);
+        mem_free(z->open[slot].data, DOUNZIP_FILE, 1431);
     else if (z->open[slot].base == 0)
         close(z->open[slot].fd);
     z->open[slot].size = 0;
     if (z->open[slot].name != NULL)
-        mem_free(z->open[slot].name, (char *)DOUNZIP_FILE, 1440);
+        mem_free(z->open[slot].name, DOUNZIP_FILE, 1440);
 }
 
 /** @brief Moves a slot's read position (SEEK_SET / SEEK_CUR; SEEK_END moves back from the current position).

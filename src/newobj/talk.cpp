@@ -64,7 +64,7 @@ void talk_show_line(Object *self, char *text, void *voice)
   if (text != 0) {
     sound_set_pan(0, (self->x - 0x140) * 0x4c + 0x8000);
     SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
-      g_screen_width >> 1, g_screen_height >> 1, (char *)text, (int)self->id, (void *)voice, -1, -1);
+      g_screen_width >> 1, g_screen_height >> 1, text, self->id, voice, -1, -1);
     newwins_run_window_events((int)bubble, 1);
     delete bubble;
   }
@@ -90,7 +90,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
   if (g_vmstate->flag0) {
     return;
   }
-  speaker_obj = (Object *)object_find((int)speaker_id);
+  speaker_obj = object_find((int)speaker_id);
   p = str;
   if (*p == '1') {
     mono_print("Wasn\'t expecting an immediate token (1)\n");
@@ -112,7 +112,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
-        speaker_id = ((int)actor->id < 15) ? (byte *)actor->id : (byte *)15;
+        speaker_id = (actor->id < 15) ? (byte *)actor->id : (byte *)15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {
@@ -122,7 +122,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line(actor, (char *)advice_buf, (void *)(talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic)));
+            talk_show_line(actor, advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
             return;
           }
           p = advice_buf;
@@ -193,7 +193,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       if (g_action_object == 0) {
         g_action_object = (int)speaker_obj;
       }
-      converse_run(conv_world, conv_id, resp_id, (void *)speaker_id, 1, (byte *)&talked);
+      converse_run(conv_world, conv_id, resp_id, speaker_id, 1, (byte *)&talked);
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
@@ -202,7 +202,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         }
         else {
           g_replay_recording = 0;
-          char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
+          char *fail_line = (char *)lib3d_stock_fail_line(5, speaker_obj->id, 0x4000);
           if (fail_line != 0) {
             talk_dispatch_line(world, 0, (byte *)speaker_obj->id, fail_line, -1, -1, -1);
           }
@@ -291,7 +291,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
   int size;
 
   sprintf(filename, "t_%02x%02x00.bst", world, screen);
-  buf = (char *)resmgr_load((char *)filename, (SCRIPT *)&size);
+  buf = (char *)resmgr_load(filename, (SCRIPT *)&size);
   if (buf == 0) {
     mono_print("Cannot find attext file");
   }

@@ -6,6 +6,7 @@ Passes: addrof   *(T *)&x           -> x
         casts    (T)x               -> x
         parens   (x) after a removed cast, ((x)) -> x
         ternary  (c) ? 1 : 0        -> c     where only the truth of it counts (the compiler decides: same bytes)
+build/w10/tidy_why.tsv gets a line for every rewrite that was refused: the compiler's error, or "bytes" when the code changes.
 Uses the compiler of verify_trek.py (TREK_WATCOM); run match checks afterwards with both compilers."""
 import os, pathlib, re, subprocess, sys, tempfile, time
 R = pathlib.Path(__file__).resolve().parents[2]; os.chdir(R)
@@ -114,7 +115,7 @@ def run(gen, files, log=print, pair=None, rounds=40):
         t = f.read_bytes().decode("latin1"); b, sp = spans(t); ed = sorted(set(gen(b, t, T))); S[f] = t
         for n, s, e in sp:
             x = [q for q in ed if s <= q[0] and q[1] <= e]
-            if x: F[(f, s)] = dict(name=n, s=s, e=e, ok=[], todo=[x], cur=None); total += len(x)
+            if x: F[(f, s)] = dict(name=n, s=s, e=e, ok=[], todo=[x], cur=None, why=[]); total += len(x)
     fs = sorted({k[0] for k in F}); log("edits", total, "in", len(F), "functions of", len(fs), "files")
     if not fs: return 0
     base = compile_all(fs)
@@ -148,10 +149,11 @@ def run(gen, files, log=print, pair=None, rounds=40):
                         for q in v["cur"]:
                             l = a + S[f].count("\n", v["s"], q[0])
                             if l in L: on.setdefault(l, []).append(q)
-                        if not on: split(v); continue
+                        if not on: split(v, "error"); continue
                         v["cur"] = [q for q in v["cur"] if not any(q in x for x in on.values())] or None
                         for x in on.values():
                             if len(x) > 1: h = len(x) // 2; v["todo"] += [x[h:], x[:h]]
+                            else: v["why"].append((x[0], "error", next(e for l, e in er if a + S[f].count("\n", v["s"], x[0][0]) == l)))
                     if any(F[k]["cur"] for k in P[f]): again.append(f); u, P[f] = emit(f, True); put_bytes(f, u.encode("latin1"))
                     continue
                 old = base[f][1]; names = {}
@@ -163,7 +165,7 @@ def run(gen, files, log=print, pair=None, rounds=40):
                     fine = bool(same) and all(pc.get(s) == old[s] for s in same) or (not same and pc == old)
                     for k in ks:
                         if fine: F[k]["ok"] += F[k]["cur"]; F[k]["cur"] = None
-                        else: split(F[k])
+                        else: split(F[k], "bytes")
             left = again
         log("round", it, "active", len(act), "kept", sum(len(v["ok"]) for v in F.values()), "waiting", sum(len(x) for v in F.values() for x in v["todo"]))
     n = 0
@@ -172,10 +174,15 @@ def run(gen, files, log=print, pair=None, rounds=40):
         u, _ = emit(f, False); put_bytes(f, u.encode("latin1"))
     C = compile_all(fs); bad = [f for f in fs if C[f][0] or C[f][1] != base[f][1]]
     for f in bad: log("not identical in the end, restored:", f, C[f][0][:1]); put_bytes(f, S[f].encode("latin1"))
-    n = sum(len(v["ok"]) for k, v in F.items() if k[0] not in bad); log("kept", n, "of", total); return n
+    n = sum(len(v["ok"]) for k, v in F.items() if k[0] not in bad); log("kept", n, "of", total)
+    with open(R / "build/w10/tidy_why.tsv", "a", encoding="utf-8") as o:      # why each remaining one stays
+        for (f, _), v in F.items():
+            for q, why, msg in v["why"]: o.write(f"{f.relative_to(R / 'trek')}\t{S[f].count(chr(10), 0, q[0]) + 1}\t{v['name']}\t{why}\t{' '.join(S[f][q[0]:q[1]].split())}\t{' '.join(S[f][q[1]:q[1] + 50].split())}\t{msg}\n")
+    return n
 
-def split(v):
+def split(v, why):
     c = v["cur"]; v["cur"] = None
+    if len(c) == 1: v["why"].append((c[0], why, ""))
     if len(c) > 1: h = len(c) // 2; v["todo"] += [c[h:], c[:h]]
 
 if __name__ == "__main__":

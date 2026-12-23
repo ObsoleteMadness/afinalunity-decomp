@@ -588,7 +588,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(const char *)("ERROR: F1 cannot be reassigned."));
+          screen_draw_string(0x57,0x15a,("ERROR: F1 cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -637,13 +637,13 @@ void help_run_flight_preview(void)
           preview_ship = g_combat_state->ships[g_help_ship_index];
           model = preview_ship->model;
           model->lods->draw_flags = g_help_saved_render_flags;
-          if (0x2000 <= ((Combat *)g_combat_state)->ships[g_help_ship_index]->cloak_level) {
+          if (0x2000 <= (g_combat_state)->ships[g_help_ship_index]->cloak_level) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
             mesh_part = (HelpMeshPart *)model->lods->model->materials;
             for (index = 0;
-                (int)index < ((Combat *)g_combat_state)->ships[g_help_ship_index]->material_count;
+                (int)index < (g_combat_state)->ships[g_help_ship_index]->material_count;
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->cloak_level = 0x2000;
@@ -657,7 +657,7 @@ void help_run_flight_preview(void)
           vec_to_renderer(model->pos, camera_position);
           object_set_angles(model, pitch, yaw, roll);
           camera_position[0] = model->pos[0];
-          camera_position[1] = model->pos[1] - ((Combat *)g_combat_state)->ships[g_help_ship_index]->radius * 1.2;
+          camera_position[1] = model->pos[1] - (g_combat_state)->ships[g_help_ship_index]->radius * 1.2;
           camera_position[2] = model->pos[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
@@ -677,8 +677,8 @@ void help_run_flight_preview(void)
         case KEY_ESC:
           exit_requested = '\x01';
           memcpy(g_help_bindings, g_help_bindings_backup, KEY_BINDING_BYTES);
-          for (index = 0; index < ((Combat *)g_combat_state)->ship_count; index++) {
-            ((Combat *)g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
+          for (index = 0; index < (g_combat_state)->ship_count; index++) {
+            (g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
           }
           break;
         default:
@@ -688,8 +688,8 @@ void help_run_flight_preview(void)
           help_play_sound(1);
           help_draw_bindings();
           binding_label = help_key_label(g_help_bindings[selected_binding]);
-          if (binding_label != (byte *)0x0) {
-            help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],(signed char)1);
+          if (binding_label != 0x0) {
+            help_draw_binding_row(selected_binding,binding_label,g_text_pitch_down[selected_binding],1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -710,10 +710,10 @@ void help_run_flight_preview(void)
     screen_update_frame();
     audio_update();
     if ((g_cheat_enabled != 0 && g_cheat_match_index != -1) &&
-        (((int)g_geoload_flag_block >> 0x18) == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
+        ((g_geoload_flag_block >> 0x18) == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
       float spawn_position[3];
 
-      spawn_position[0] = (float)(int)util_random_below(5000);
+      spawn_position[0] = (int)util_random_below(5000);
       spawn_position[1] = (float)(int)util_random_below(5000);
       spawn_position[2] = (float)(int)util_random_below(5000);
       if ((int)g_cheat_match_index >= 0 && (int)g_cheat_match_index <= 7) {

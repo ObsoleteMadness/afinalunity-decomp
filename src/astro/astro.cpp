@@ -1370,7 +1370,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
     g_astro_skip_place.loc.body = -1;
   }
   else {
-    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,g_warp_state.get_course(),loc,(signed char)kind);
+    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,g_warp_state.get_course(),loc,kind);
     if (g_bridge_pending_log_text != 0) {
       mem_free(g_bridge_pending_log_text,"..\\astro\\astro.cpp",0x674);
       g_bridge_pending_log_text = 0;

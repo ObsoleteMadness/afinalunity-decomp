@@ -15,7 +15,7 @@ For the file format itself, see discully's `vendor/afinalunity/AFU/Video.py`. Th
 
 The function names are in `tools/re/labels.txt`, and the globals are in `tools/src/globals.txt`.
 
-**Boot-tested [obs].** With `fvfcodec.asm` linked from trek/, the original boot sequence plays `teaser.fvf` correctly and goes on to `title.fvf`. The test is `dos_bisect.py --check --orig "file:*.cpp"` plus a screenshot. `fvf.c` and `fvflock.c` have not been boot-tested yet.
+**Boot-tested [obs].** With `fvfcodec.asm` linked from trek/, the original boot sequence plays `teaser.fvf` correctly and goes on to `title.fvf`. Since 2026-12-23 the whole player, `fvf.c` and `fvflock.c` included, is linked from trek/ and plays every boot movie.
 
 ## Provenance [inf]
 

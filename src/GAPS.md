@@ -101,7 +101,7 @@ Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed 
 - **The fatal error block was a macro** (`FATAL_ERROR` in `fatal.h`), with each use's own file and line.
 - **Constructors are real constructors.** `self = base_init(self, ...); self_ref = &self; return self;` in a decompile is what Watcom makes of `X::X(...) : Base(...)`.
   Windows, sprites, `AstroBox`, `AstroCoordPair`, `AstroCourse`, `Computer`, `PlanetGlobe` and `WarpFuelState` have theirs; static objects still call them by address
-  (`PLACEHOLDER_CTORS` in `tools/src/image_obj.py`).
+  (start-up table 0x18946e; the compiler makes the same calls).
 - `'\0'` and `0` compile differently in about 50 comparisons of a `char`: do not swap them without a byte check.
 - `energize_run_sprite_effect`: `delete beam->overlay` scores lower (0.69) than the explicit destructor call (0.717), so the call stays.
 - **Played in DOSBox** (full recompile of `17b6f5cd`): boot movies, menu, bridge, dialog choice, computer, star map (all three views and tabs), engineering, tactical in a
@@ -169,9 +169,7 @@ What the original's source looked like, seen from these:
 ## Sprites, 2026-12-22: 1606 of 1832 exact (66.9% of the bytes, weighted similarity 98.0%)
 `lib/sprite.cpp` went from 18 to 34 of 34 exact, on a real `Sprite` class (`include/sprite.h`) with `SpritePath`, `SpriteWaypoint` and
 `SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.
-- **`ORIG_KEEP.txt` is empty.** The link still takes from the original image the library code (160 ranges from 0xb0acc up), four small
-  gaps below it, and six 3D functions: `object_draw`, `part_draw`, `tri_gradients`, `fill_rows_z`, `fill_rows`, `palette_load`. The forced range 0x25029-0x261bc in
-  `tools/src/image_obj.py` (from when Ghidra had split the script's switch) is gone too.
+- Since 2026-12-23 nothing of the original image is linked: all code and data come from `trek/` and Watcom's libraries.
 - Bugs of our draft, found by matching: `sprite_run_script` went on after EXIT, PAUS, TIME, RAND, OBJS and SETI, where the original returns;
   `sprite_destroy` called `result_reaction_beam` instead of `sprite_free_path`.
 - **`if (s->width)`** compiles to `cmp word ptr [..],0`; `s->width != 0` loads and sign-extends first.
@@ -211,7 +209,7 @@ What the original's source looked like, seen from these:
 ## Movie player and sound mixer, 2026-12-22: 1529 of 1832 exact (59.3% of the bytes, weighted similarity 96.9%)
 
 `platform/dos/fvfaudio_opt.cpp` and `lib/sounds_opt.cpp` were rewritten from the asm with HMI's own headers (`include/hmi`). Nothing of
-either comes from the original image any more (`ORIG_KEEP.txt`). Checked in DOSBox by recording: the movies and the bridge ambience
+either comes from the original image any more. Checked in DOSBox by recording: the movies and the bridge ambience
 sound, and the recorded bridge dialogue correlates 0.97 and 0.985 with `fe000125.vac` and `fe020002.vac`.
 
 - **`lib/sounds.cpp` was built with `-5s -onatx -s -j`**: `-j` makes plain `char` signed (`movsx`), which no other file has shown so far.

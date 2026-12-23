@@ -196,12 +196,12 @@ void screen_draw_transparent(int x, int y, void *image) {
             if (*from != TRANSPARENT_COLOR) put((short)x + column, (short)y + row, *from);
 }
 
-/** 0x32c44: the picture at `size` / 256 of its size.  (origin_x, origin_y) is the place of the picture's corner relative to (x, y), in
+/** 0x32c44: the picture at `scale` / 256 of its size (the original does not use `size`, its bytes).  (origin_x, origin_y) is the place of the picture's corner relative to (x, y), in
  *  pixels of the unscaled picture. */
-void screen_draw_scaled(int x, int y, void *image, int size, int origin_x, int origin_y, int) {
+void screen_draw_scaled(int x, int y, void *image, int, int scale, int origin_x, int origin_y) {
     const Byte *from = (const Byte *)image;
     int width = read16(from), height = read16(from + 2);
-    int scaled_width = width * (short)size / 256, scaled_height = height * (short)size / 256;
+    int scaled_width = width * (short)scale / 256, scaled_height = height * (short)scale / 256;
     from += 4;
     if (width == 0 || height == 0 || scaled_width <= 0 || scaled_height <= 0) return;
     int left = (short)x + (short)origin_x * scaled_width / width, top = (short)y + (short)origin_y * scaled_height / height;

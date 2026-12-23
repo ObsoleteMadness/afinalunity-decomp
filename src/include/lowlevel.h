@@ -49,7 +49,7 @@ void screen_draw_image(int x, int y, void *image);
 void screen_draw_image_clipped(int x, int y, void *image);
 void screen_draw_line(int x1, int y1, int x2, int y2, int color);
 void screen_draw_packed(int x, int y, int width, int height, void *packed);
-void screen_draw_scaled(int x, int y, void *image, int size, int scale, int flip, int mode);
+void screen_draw_scaled(int x, int y, void *image, int size, int scale, int origin_x, int origin_y);
 void screen_draw_string(int x, int y, const char *text);
 void screen_draw_text(int x, int y, const char *text);
 void screen_draw_transparent(int x, int y, void *image);

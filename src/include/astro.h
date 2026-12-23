@@ -60,6 +60,9 @@ struct TravelEntry {
   short  body;
   short  untouched_after_body;   /**< +0x26 */
 };
+#define TRAVEL_ENTRY_FIELDS "p2 h2 p2 i p h6 "       /* in a file (file_layout.h) */
+RECORD_FIELDS(TravelEntry, TRAVEL_ENTRY_FIELDS)
+#define ASTRO_COURSE_FIELDS "p i7 h b4 h3 p"
 
 /** What every place of the galaxy starts with: a system, a planet, a moon, a station or a body in open space.
  *  [data: astro.db: the index is right for all 2860 systems and 993 bodies; stations have 0] */
@@ -165,6 +168,11 @@ struct AstroSector {
     AstroStation *stations;        /**< +0x1c */
     char *description;             /**< +0x20 extra text after the allegiance line, or 0 */
 };
+/* The records of astro.db and astromap.db (file_layout.h). */
+#define ASTRO_THING_FIELDS "i h b2 i4 p2 "
+RECORD_FIELDS(AstroSystem, ASTRO_THING_FIELDS "b4 h4 i p5")
+RECORD_FIELDS(AstroBody, ASTRO_THING_FIELDS "h b2 p")
+RECORD_FIELDS(AstroSector, "i5 p4")
 
 /** A fixed place of the story (DOS 0x159f38, 23 entries of 0x10 bytes), found by its space cell. */
 struct AstroKnownPlace {
@@ -184,6 +192,7 @@ class AstroBox;
 
 /** The part of AstroScreen that is saved, copied as a whole. */
 struct AstroScreenSaved { unsigned long words[33]; };
+#define ASTRO_SCREEN_FIELDS "b4 i9 d2 i11 h3 b10 h3 b6 i"
 
 /** Which astrogation view is showing (a one-byte enum: the original compares it with cmp byte). */
 enum AstroView { ASTRO_VIEW_SPACE, ASTRO_VIEW_SECTOR, ASTRO_VIEW_SYSTEM };
@@ -340,6 +349,7 @@ struct AstroStat {
     byte lab_cowardice_raised;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
     short untouched_after_lab_cowardice_raised[5];          /**< +0x252 */
     AstroScreenSaved screen;       /**< +0x25c the astrogation screen's settings, copied to g_astro_screen */
+#define ASTRO_STAT_FIELDS "i3 b4 i19 h6 h2 h6 h2 b64 b384 b4 i h6 b2 h5" ASTRO_SCREEN_FIELDS "h*"
     /* +0x2e0: where each sector's bodies start (513 shorts, g_sector_body_base), +0x6e2: the body states (g_body_states). */
 };
 

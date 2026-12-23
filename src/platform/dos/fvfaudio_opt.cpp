@@ -133,9 +133,9 @@ struct FvfMovie {
 
 typedef char CheckChunkHeader[sizeof(ChunkHeader) == 0x10 ? 1 : -1];
 typedef char CheckFrameHeader[sizeof(FrameHeader) == 0x12 ? 1 : -1];
-typedef char CheckMovieChunk[sizeof(MovieChunk) == 0x16 ? 1 : -1];
-typedef char CheckMovie[sizeof(FvfMovie) == MovieStateBytes ? 1 : -1];
-typedef char CheckTotalFrames[offsetof(FvfMovie, video) + offsetof(FvfVideoHeader, total_frames) == 0x23e ? 1 : -1];
+typedef char CheckMovieChunk[DOS_SIZE(MovieChunk, 0x16) ? 1 : -1];
+typedef char CheckMovie[DOS_SIZE(FvfMovie, MovieStateBytes) ? 1 : -1];
+typedef char CheckTotalFrames[offsetof(FvfMovie, video) + offsetof(FvfVideoHeader, total_frames) == 0x23e || sizeof(void *) != 4 ? 1 : -1];
 
 /* ---- variables of this module: initialised data 0x102cbc..0x102d68, the rest 0x18973c..0x1897d8 ---- */
 byte   g_fvf_default_palette[] = {

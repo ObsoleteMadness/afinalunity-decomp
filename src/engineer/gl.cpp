@@ -299,7 +299,7 @@ void gl_reset_all_damage(void)
 
 {
   if (g_player_systems != 0) {
-    memcpy(g_player_systems->units, enterprise_unit_defaults, g_player_systems->unit_count * sizeof(EngineeringUnit));
+    RECORDS_COPY(g_player_systems->units, enterprise_unit_defaults, EngineeringUnit, g_player_systems->unit_count);
   }
   gl_reset_timers(g_player_systems);
   gl_init_power_block(g_player_systems,&g_player_systems->power);
@@ -419,7 +419,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       if (units == 0x0) {
         FATAL_ERROR("Could not create system units.", "..\\engineer\\gl.cpp", 0xfa);
       }
-      memcpy(units, enterprise_unit_defaults, self->unit_count * sizeof(EngineeringUnit));
+      RECORDS_COPY(units, enterprise_unit_defaults, EngineeringUnit, self->unit_count);
       self->units = units;
     }
     strcpy(self,"Enterprise");
@@ -436,7 +436,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->ship_class = ship->ship_class;
     self->unit_count = SHIP_UNIT_COUNT;
     self->units = units;
-    memcpy(units, other_ship_unit_defaults, self->unit_count * sizeof(EngineeringUnit));
+    RECORDS_COPY(units, other_ship_unit_defaults, EngineeringUnit, self->unit_count);
   }
   if (is_new) {
     gl_init_power_block(self,&self->power);

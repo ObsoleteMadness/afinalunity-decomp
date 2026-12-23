@@ -161,7 +161,7 @@ void exit_load_art(void)
   }
   g_exit_mrg = new("..\\space\\exit.cpp", 0xf6) MrgFile("EXIT.MRG");
   count = g_exit_mrg->count();
-  g_exit_art = (void **)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
+  g_exit_art = (void **)mem_alloc(count * sizeof(void *), "BITMAPS", "..\\space\\exit.cpp", 0xfa);
   if (g_exit_art == 0) {
     FATAL_ERROR("Out of Memory!", "..\\space\\exit.cpp", 0xfd);
   }

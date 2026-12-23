@@ -4,7 +4,7 @@
 #define DRAW_LINE_ASM_H
 #include "asm_moves.h"
 
-extern int g_screen_row_table[];            /**< DOS 0x150350 address of each row */
+extern unsigned char *g_screen_row_table[];            /**< DOS 0x150350 address of each row */
 extern int g_screen_width;                  /**< DOS 0x105340 */
 
 /* parts of the original's routines that take their arguments in registers */

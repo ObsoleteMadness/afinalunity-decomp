@@ -70,7 +70,7 @@ struct Trigger {
 struct TriggerHandler;
 typedef void (*TriggerHandlerFunction)(TriggerHandler *handler);
 struct TriggerHandler {
-    byte untouched_at_start[0x23];   /**< +0x00 */
+    byte untouched_at_start[0x1f + sizeof(void *)];   /**< +0x00 */
     byte done;                     /**< +0x23 the encounter is over [inf] */
     byte active;                   /**< +0x24 [inf] */
     byte untouched_after_active[7];   /**< +0x25 */

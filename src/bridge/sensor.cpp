@@ -105,6 +105,25 @@ void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, Ast
   return;
 }
 
+#if !defined(PLATFORM_DOS)
+/** Reads an entry of @p bytes bytes from a saved game: the header, its course if it has one, the texts. */
+static bool sensor_read_entry(TravelEntry *e, int bytes, FILE *f)
+{
+  char *to = (char *)(e + 1);
+
+  if (record_read(e, sizeof(TravelEntry), 1, f) != 1)
+    return 0;
+  bytes -= FILE_BYTES(TravelEntry);
+  if (e->row.kind == TRAVEL_HAS_COURSE) {
+    if (record_read((AstroCourse *)to, sizeof(AstroCourse), 1, f) != 1)
+      return 0;
+    to += sizeof(AstroCourse);
+    bytes -= FILE_BYTES(AstroCourse);
+  }
+  return record_read(to, bytes, 1, f) == 1;
+}
+#endif
+
 /** @brief Save-game block 5: reads or writes the travel history.
  *  @param f the save file; @param size 0 to write the block, otherwise the number of bytes to read.
  *  @return 1 on success, 0xffffffff on failure.
@@ -123,17 +142,18 @@ int saveio_travel_history(FILE *f, int size)
     if (fputc(0, f) != -1) {
       for (node = g_travel_history; node != 0; node = node->next) {
         e = (TravelEntry *)node->data;
-        hdrSize = sizeof(TravelEntry);
+        hdrSize = FILE_BYTES(TravelEntry);
         if (e->row.kind == (short)TRAVEL_HAS_COURSE) {
-          hdrSize += sizeof(AstroCourse);
+          hdrSize += FILE_BYTES(AstroCourse);
         }
         len = strlen(e->name) + 1;
         if (e->text != 0) {
           len += strlen(e->text) + 1;
         }
         total = len + hdrSize;
-        if (crt_fwrite(&total, sizeof(total), 1, f) != 1) break;
-        if (crt_fwrite(e, hdrSize, 1, f) != 1) break;
+        if (record_write(&total, sizeof(total), 1, f) != 1) break;
+        if (record_write_as(e, hdrSize, 1, f, e->row.kind == (short)TRAVEL_HAS_COURSE ? TRAVEL_ENTRY_FIELDS ASTRO_COURSE_FIELDS
+                                                                                         : TRAVEL_ENTRY_FIELDS) != 1) break;
         if (fputs(e->name, f) == -1) break;
         if (fputc(0, f) == -1) break;
         if (e->text != 0) {
@@ -151,15 +171,23 @@ int saveio_travel_history(FILE *f, int size)
     if (crt_fgetc(f) == 0) {
       size--;
       while (size > 0) {
-        if (crt_fread(&len, sizeof(len), 1, f) != 1) break;
+        if (record_read(&len, sizeof(len), 1, f) != 1) break;
         size -= sizeof(len);
-        e = (TravelEntry *)mem_alloc(len, "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
+        e = (TravelEntry *)mem_alloc(LAYOUT_SPACE(len), "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
         if (e == 0) break;
-        if (crt_fread(e, len, 1, f) != 1) break;
+#if defined(PLATFORM_DOS)
+        if (record_read(e, len, 1, f) != 1) break;
+#else
+        if (!sensor_read_entry(e, len, f)) break;
+#endif
         size -= len;
         if (e->row.kind == (short)TRAVEL_HAS_COURSE) {
           AstroCourse *copy = (AstroCourse *)(e + 1);
           e->name = (char *)(copy + 1);
+#if !defined(PLATFORM_DOS)
+          copy->restore(e->name);
+          e->row.course = copy;
+#endif
         } else {
           e->name = (char *)(e + 1);
         }
@@ -168,6 +196,12 @@ int saveio_travel_history(FILE *f, int size)
           do {
           } while (*e->text++ != '\0');
         }
+#if !defined(PLATFORM_DOS)
+        e->row.name = e->name;              /* MS-DOS keeps the pointers of the game that was saved */
+        e->row.text = e->text;
+        if (e->row.kind != (short)TRAVEL_HAS_COURSE)
+          e->row.place = e->name;
+#endif
         g_travel_history = lists_append(g_travel_history, e);
       }
       if (size <= 0) {

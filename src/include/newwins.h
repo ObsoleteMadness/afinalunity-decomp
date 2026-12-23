@@ -16,6 +16,7 @@ enum WindowRun {
 struct AudioSample;
 /** A point of the screen. */
 struct Point16 { short x, y; };
+RECORD_FIELDS(Point16, "h2")
 
 /** What a window's event callback gets as its third argument: a MouseState, or for a key event a KeyState. */
 struct WinInput {

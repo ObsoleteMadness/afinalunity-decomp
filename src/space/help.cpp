@@ -1021,13 +1021,13 @@ void help_save_options(void)
   crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"wb");
   if (file != 0) {
-    crt_fwrite(&marker,sizeof(marker),1,file);
-    crt_fwrite(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
-    crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
-    crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
-    crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-    crt_fwrite(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
-    crt_fwrite(&marker,sizeof(marker),1,file);
+    record_write(&marker,sizeof(marker),1,file);
+    record_write(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
+    record_write(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
+    record_write(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
+    record_write(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
+    record_write(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
+    record_write(&marker,sizeof(marker),1,file);
     crt_fclose(file);
   }
   else {
@@ -1051,17 +1051,17 @@ void help_load_options(void)
   crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen(file_name,"rb");
   if (file != 0) {
-    crt_fread(&marker,sizeof(marker),1,file);
+    record_read(&marker,sizeof(marker),1,file);
     if (marker != OPTIONS_MARK) {
       failed = 1;
     }
     else {
-      crt_fread(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
-      crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
-      crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
-      crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-      crt_fread(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
-      crt_fread(&marker,sizeof(marker),1,file);
+      record_read(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
+      record_read(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
+      record_read(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
+      record_read(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
+      record_read(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
+      record_read(&marker,sizeof(marker),1,file);
       if (marker != OPTIONS_MARK) {
         failed = 1;
       }

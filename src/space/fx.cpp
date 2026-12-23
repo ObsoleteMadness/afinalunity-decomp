@@ -562,16 +562,26 @@ Damage * fx_load_damage_textures(char *file_name)
   }
   else {
     damage = (Damage *)(mem_alloc(sizeof(Damage),"Damage","..\\space\\fx.cpp",0x141));
-    sttng3d_read(&size,sizeof(size));
-    buffer = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
+    sttng3d_read(&size,4);
+    FILE_ORDER(size);
+    buffer = mem_alloc(LAYOUT_SPACE(size),"tmp","..\\space\\fx.cpp",0x145);
     if (buffer == 0x0) {
       FATAL_ERROR("Couldn\'t create buffer for material.\n", "..\\space\\fx.cpp", 0x146);
     }
     sttng3d_read(&count,sizeof(count));
+    FILE_ORDER(count);
     sttng3d_read(&i,2);
     sttng3d_seek(DAMAGE_COLOURS_AT,0);
     sttng3d_read(buffer,size);
     sttng3d_close();
+#if !defined(PLATFORM_DOS)
+    {
+      void *file = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
+      memcpy(file,buffer,size);
+      layout_load(buffer,file,MATERIAL_FIELDS,count);
+      mem_free(file,"..\\space\\fx.cpp",0x16d);
+    }
+#endif
     materials = (Material *)buffer;
     damage->count = count;
     damage->good_textures = (Bitmap **)mem_alloc(count * sizeof(Bitmap *),"GoodTxt","..\\space\\fx.cpp",0x157);

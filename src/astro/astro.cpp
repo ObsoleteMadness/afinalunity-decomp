@@ -572,6 +572,7 @@ void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort 
 void astro_load_state(void)
 {
   g_ast_stat = (AstroStat *)resmgr_load("ast_stat.dat",&g_ast_stat_script);
+  FILE_NUMBERS(g_ast_stat,g_ast_stat_script,ASTRO_STAT_FIELDS);
   g_astro_screen.saved = &g_ast_stat->screen;
   *(AstroScreenSaved *)(&g_astro_screen) = *g_astro_screen.saved;
   g_sector_body_base = (short *)(g_astro_screen.saved + 1);
@@ -602,12 +603,12 @@ int saveio_aststat(FILE *stream,int size)
     g_ast_stat->selected.station = g_selected.loc.station;
     g_ast_stat->selected.body = g_selected.loc.body;
     *g_astro_screen.saved = *(AstroScreenSaved *)(&g_astro_screen);
-    if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,stream) == 1) {
+    if (record_write_as(g_ast_stat,g_ast_stat_script,1,stream,ASTRO_STAT_FIELDS) == 1) {
       result = g_ast_stat_script;
     }
   }
   else if (size == g_ast_stat_script) {
-    if (crt_fread(g_ast_stat,size,1,stream) == 1) {
+    if (record_read_as(g_ast_stat,size,1,stream,ASTRO_STAT_FIELDS) == 1) {
       result = size;
     }
     g_ast_stat->flags[0] = 1;
@@ -2126,7 +2127,7 @@ void astro_open_resources(void)
   count = g_astro_mrg->count();
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
   g_engine_sprite->hide_sprite();
-  g_astro_images = (void **)util_alloc_zeroed_array(size_t(count << 2), ASTRO_FILE, 0xac8);
+  g_astro_images = (void **)util_alloc_zeroed_array(size_t(count * sizeof(void *)), ASTRO_FILE, 0xac8);
   for (i = 0; i < count; i++)
     g_astro_images[i] = g_astro_mrg->entry(i);
 }

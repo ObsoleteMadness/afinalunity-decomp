@@ -67,7 +67,7 @@ void stars_save_level_file(int level)
   } else {
     units = g_player_systems;
     for (i = 0; i < (int)units->unit_count; i++) {
-      crt_fwrite(&units->units[i].power_setting, sizeof(units->units[i].power_setting), 1, f);
+      record_write(&units->units[i].power_setting, sizeof(units->units[i].power_setting), 1, f);
     }
     crt_fclose(f);
   }

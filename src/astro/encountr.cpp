@@ -33,7 +33,7 @@
 
 
 #include <stdlib.h>
-#define ENCOUNTER_BYTES 0x31             /**< an encounter's trigger data: a course and the end of its name */
+#define ENCOUNTER_BYTES (sizeof(AstroCourse) + 1)             /**< an encounter's trigger data: a course and the end of its name */
 #define APPROACH_UNITS 20
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
@@ -50,7 +50,7 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 #define FRACTAL_MAP g_fractal_map
 extern short g_fractal_width;  /**< DOS 0x210804: width of the map */
 /** An AstroCourse, for whole copies. */
-struct AstroCourseBytes { int word[12]; };
+struct AstroCourseBytes { int word[sizeof(AstroCourse) / sizeof(int)]; };
 
 
 /** Floating point position used when finding a body's closest point on a route. */
@@ -313,6 +313,19 @@ AstroCourse &AstroCourse::operator=(const AstroCourse &source)
   *(AstroCourseBytes *)this = *(AstroCourseBytes *)&source;
   return *this;
 }
+
+#if !defined(PLATFORM_DOS)
+extern TriggerHandlerFunction g_body_encounters[];   /**< what happens when the ship meets a body, by kind from ASTRO_KIND_ION_STORM on */
+
+void AstroCourse::restore(char *name)
+{
+  this->name = name;
+  if ((byte)this->kind >= ASTRO_KIND_ION_STORM && (byte)this->kind <= ASTRO_KIND_SUBSPACE_VORTEX)
+    this->encounter = g_body_encounters[(byte)this->kind - ASTRO_KIND_ION_STORM];
+  else
+    this->encounter = 0;
+}
+#endif
 
 /** Returns the destination coordinates from the course description.
  *  @note DOS VA 0x58498, 44 bytes.

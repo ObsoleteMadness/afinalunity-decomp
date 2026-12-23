@@ -107,7 +107,7 @@ void sprite_load_names(void)
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
   name += sizeof(int);
-  g_sprite_name_table = (char **)mem_alloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d);
+  g_sprite_name_table = (char **)mem_alloc(g_sprite_name_count * sizeof(char *),"SprName","..\\lib\\sprite.cpp",0x3d);
   if (g_sprite_name_table == 0) {
     sttng_fatal_error(EXIT_OUT_OF_MEMORY,"SpriteFileName",g_sprite_name_count << 2);
   }

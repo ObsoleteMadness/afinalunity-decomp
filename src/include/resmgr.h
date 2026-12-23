@@ -5,7 +5,7 @@
 #define TREK_RESMGR_H
 #include "types.h"
 
-void *util_alloc_zeroed(unsigned size, const char *file, int line);   /**< DOS 0x279a8 */
+void *util_alloc_zeroed(size_t size, const char *file, int line);   /**< DOS 0x279a8 */
 void util_free(void *ptr);
 
 /** An open .MRG archive: a table of offsets followed by the entries, mostly images. */

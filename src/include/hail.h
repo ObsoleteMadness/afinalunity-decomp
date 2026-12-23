@@ -3,6 +3,8 @@
 #ifndef TREK_HAIL_H
 #define TREK_HAIL_H
 
+#include "file_layout.h"
+
 /** PendingHail::conversation: open the viewscreen and say nothing. */
 #define HAIL_CONVERSATION_NONE 99
 
@@ -41,6 +43,7 @@ struct SavedHail {
     PendingHail pending;
     unsigned char _pad1d[3];
 };
+RECORD_FIELDS(SavedHail, "b20 i h2 b4")
 extern SavedHail g_saved_hail;     /**< DOS 0x211568 */
 #define g_pending_hail g_saved_hail.pending
 

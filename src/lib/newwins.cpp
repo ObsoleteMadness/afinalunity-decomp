@@ -101,7 +101,7 @@ extern char g_speech_text_enabled;  /**< DOS 0x102abc */
 extern char g_voices_on;  /**< DOS 0x18955a */
 
 /** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
-extern "C" int g_screen_row_table[];  /**< DOS 0x150350 */
+extern "C" byte *g_screen_row_table[];  /**< DOS 0x150350 */
 
 /** Sprite mode saved by newwins_run_window_events. [inf] (DOS 0x18a63c) */
 extern int g_window_sprite_mode;  /**< DOS 0x18a63c */
@@ -2664,7 +2664,7 @@ WindowRect g_scroll_area = {-1, -1, -1, -1};
 Point16 g_scroll_buttons = {-1, -1};
 int g_screen_width;
 int g_screen_height;
-int g_screen_row_table[1024];
+byte *g_screen_row_table[1024];
 int g_window_last_key;
 int g_window_sprite_mode;
 int g_managed_window_count;

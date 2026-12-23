@@ -81,6 +81,7 @@ struct PhaserDiff : DiffHeader {
     dword recovery_time_offset, heal_time_offset;
 };
 
+RECORD_FIELDS(PhaserDiff, DIFF_HEADER_FIELDS "h b10 i2")
 typedef char check_sizeof_PhaserDiff[DOS_SIZE(PhaserDiff, 0x24) ? 1 : -1];
 
 /** Creation records contain the initial flags, state and positions. */
@@ -112,6 +113,9 @@ struct CoreDiff : CreatedDiff {
     dword remaining_time;
 };
 
+#define CREATED_DIFF_FIELDS DIFF_HEADER_FIELDS "b6 h3 i6 "
+RECORD_FIELDS(CreatedDiff, CREATED_DIFF_FIELDS)
+RECORD_FIELDS(CoreDiff, CREATED_DIFF_FIELDS "i2 b4 i2 h3 b120 b2 i b4 i h2 b4 h b2 i")
 typedef char check_sizeof_CreatedDiff[DOS_SIZE(CreatedDiff, 0x34) ? 1 : -1];
 typedef char check_sizeof_CoreDiff[DOS_SIZE(CoreDiff, 0xe4) ? 1 : -1];
 
@@ -132,12 +136,15 @@ struct StartupDiff : Diff {
     byte _pad37;
 };
 
+RECORD_FIELDS(StartupDiff, DIFF_HEADER_FIELDS "p i2 b4 i4 h2 b4")
+RECORD_FIELDS(ScreenDiff, DIFF_HEADER_FIELDS "p i2")
 typedef char check_sizeof_StartupDiff[DOS_SIZE(StartupDiff, 0x38) ? 1 : -1];
 
 struct SavedListMember {
     int list_kind;
     dword object_id;
 };
+RECORD_FIELDS(SavedListMember, "i2")
 
 
 struct SavedDelayedAction {
@@ -146,6 +153,7 @@ struct SavedDelayedAction {
     int object_id;
     dword parameters[4];
 };
+RECORD_FIELDS(SavedDelayedAction, "b4 i5")
 
 typedef char check_sizeof_SavedQueuedAction[sizeof(SavedDelayedAction) == 0x18 ? 1 : -1];
 typedef char check_sizeof_QueuedAction[DOS_SIZE(DelayedAction, 0x18) ? 1 : -1];
@@ -237,6 +245,21 @@ void Object::record_diffs()
     }
 }
 
+#if !defined(PLATFORM_DOS)
+/** The fields of a change record, by its kind (file_layout.h). */
+static const char *diff_fields(const Diff *diff)
+{
+    switch (diff->kind) {
+    case DIFF_CORE:    return record_fields((const CoreDiff *)diff);
+    case DIFF_CREATED: return record_fields((const CreatedDiff *)diff);
+    case DIFF_PHASER:  return record_fields((const PhaserDiff *)diff);
+    case DIFF_SCREEN:  return record_fields((const ScreenDiff *)diff);
+    case DIFF_STARTUP: return record_fields((const StartupDiff *)diff);
+    }
+    return 0;
+}
+#endif
+
 /** @brief Writes the saved clock and the chain's persistent diff records.
  *  @note [dec/asm] DOS 0xabf14, Mac 0x15ff78. The PPC jump table
  *  at 0x10018304 confirms that all five serialized kinds and sizes
@@ -247,16 +270,16 @@ void object_write_diff(FILE *file)
     int size;
     dword kind = SAVE_MARK_CHANGES;
 
-    fwrite(&kind, sizeof(kind), 1, file);
+    record_write(&kind, sizeof(kind), 1, file);
 #if !defined(PLATFORM_MAC)
-    fwrite(&g_game_clock, sizeof(g_game_clock), 1, file);
+    record_write(&g_game_clock, sizeof(g_game_clock), 1, file);
 #else
     dword clock = diff_game_clock();
-    fwrite(&clock, sizeof(clock), 1, file);
+    record_write(&clock, sizeof(clock), 1, file);
 #endif
     if (g_diff_chain == 0) {
         kind = -1;
-        fwrite(&kind, sizeof(kind), 1, file);
+        record_write(&kind, sizeof(kind), 1, file);
     } else {
         for (diff = g_diff_chain; diff != 0; diff = diff->next) {
             size = 0;
@@ -270,12 +293,12 @@ void object_write_diff(FILE *file)
             if (size != 0) {
                 trace("Diff file updated for obj %lx.\n", diff->id);
                 kind = diff->kind;
-                fwrite(&kind, sizeof(kind), 1, file);
-                fwrite(diff, size, 1, file);
+                record_write(&kind, sizeof(kind), 1, file);
+                record_write_as(diff, size, 1, file, diff_fields(diff));
             }
         }
         kind = -1;
-        fwrite(&kind, sizeof(kind), 1, file);
+        record_write(&kind, sizeof(kind), 1, file);
     }
 }
 
@@ -297,17 +320,17 @@ void object_read_diff_chunks(FILE *file)
 
     diff = 0;
     last = 0;
-    fread(&chunk, sizeof(chunk), 1, file);
+    record_read(&chunk, sizeof(chunk), 1, file);
     if (chunk != SAVE_MARK_CHANGES) {
         trace("Incorrect chunk identifier.\n");
         return;
     }
-    fread(&g_game_clock, sizeof(g_game_clock), 1, file);
+    record_read(&g_game_clock, sizeof(g_game_clock), 1, file);
     if (g_diff_chain) {
         object_free_diffs();
     }
     for (;;) {
-        read = fread(&kind, sizeof(kind), 1, file);
+        read = record_read(&kind, sizeof(kind), 1, file);
         if (read == 0) {
             return;
         }
@@ -316,40 +339,40 @@ void object_read_diff_chunks(FILE *file)
         }
         switch (kind) {
         case DIFF_CORE:
-            core = (CoreDiff *)object_diff_alloc(DIFF_CORE_BYTES, "diff_obj");
-            read = fread(core, DIFF_CORE_BYTES, 1, file);
+            core = (CoreDiff *)object_diff_alloc(LAYOUT_SPACE(DIFF_CORE_BYTES), "diff_obj");
+            read = record_read(core, sizeof(*core), 1, file);
             if (read == 0) {
                 return;
             }
             diff = (Diff *)core;
             break;
         case DIFF_CREATED:
-            created = (CreatedDiff *)object_diff_alloc(DIFF_CREATED_BYTES, "diff_core");
-            read = fread(created, DIFF_CREATED_BYTES, 1, file);
+            created = (CreatedDiff *)object_diff_alloc(LAYOUT_SPACE(DIFF_CREATED_BYTES), "diff_core");
+            read = record_read(created, sizeof(*created), 1, file);
             if (read == 0) {
                 return;
             }
             diff = (Diff *)created;
             break;
         case DIFF_PHASER:
-            phaser = (PhaserDiff *)object_diff_alloc(DIFF_PHASER_BYTES, "diff_phas");
-            read = fread(phaser, DIFF_PHASER_BYTES, 1, file);
+            phaser = (PhaserDiff *)object_diff_alloc(LAYOUT_SPACE(DIFF_PHASER_BYTES), "diff_phas");
+            read = record_read(phaser, sizeof(*phaser), 1, file);
             if (read == 0) {
                 return;
             }
             diff = (Diff *)phaser;
             break;
         case DIFF_SCREEN:
-            screen = (ScreenDiff *)object_diff_alloc(DIFF_SCREEN_BYTES, "diff_scrn");
-            read = fread(screen, DIFF_SCREEN_BYTES, 1, file);
+            screen = (ScreenDiff *)object_diff_alloc(LAYOUT_SPACE(DIFF_SCREEN_BYTES), "diff_scrn");
+            read = record_read(screen, sizeof(*screen), 1, file);
             if (read == 0) {
                 return;
             }
             diff = screen;
             break;
         case DIFF_STARTUP:
-            startup = (StartupDiff *)object_diff_alloc(DIFF_STARTUP_BYTES, "diff_start");
-            read = fread(startup, DIFF_STARTUP_BYTES, 1, file);
+            startup = (StartupDiff *)object_diff_alloc(LAYOUT_SPACE(DIFF_STARTUP_BYTES), "diff_start");
+            read = record_read(startup, sizeof(*startup), 1, file);
             if (read == 0) {
                 return;
             }
@@ -1022,10 +1045,10 @@ Diff *diff_find(int object_id, int kind)
 #define SAVE_PEOPLE(list) \
   for (node = (list); node != 0; node = node->next) { \
       ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record); \
-      fwrite(&record, sizeof(record), 1, file); \
+      record_write(&record, sizeof(record), 1, file); \
   } \
   record.id = -1; \
-  fwrite(&record, sizeof(record), 1, file)
+  record_write(&record, sizeof(record), 1, file)
 
 /** @brief Writes the object and world state for save-game block 6.
  *  @note [dec] DOS 0xad94e, Mac 0x161858. The block order, markers,
@@ -1043,28 +1066,28 @@ void diff_save(FILE *file)
     object_save_all_diffs();
     object_write_diff(file);
     tag = SAVE_MARK_WORLD;
-    fwrite(&tag, sizeof(tag), 1, file);
-    fwrite(&g_vmstate->flag0, 1, 1, file);
-    fwrite(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
-    fwrite(&g_vmstate->selectedId, sizeof(g_vmstate->selectedId), 1, file);
-    fwrite(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
-    fwrite(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
-    fwrite(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
-    fwrite(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
-    fwrite(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
-    fwrite(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
-    fwrite(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
-    fwrite(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
+    record_write(&tag, sizeof(tag), 1, file);
+    record_write(&g_vmstate->flag0, 1, 1, file);
+    record_write(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
+    record_write(&g_vmstate->selectedId, sizeof(g_vmstate->selectedId), 1, file);
+    record_write(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
+    record_write(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
+    record_write(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
+    record_write(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
+    record_write(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
+    record_write(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
+    record_write(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
+    record_write(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
     diff_write_lists(file);
 
     tag = SAVE_MARK_CREW;
-    fwrite(&tag, sizeof(tag), 1, file);
+    record_write(&tag, sizeof(tag), 1, file);
     SAVE_PEOPLE(g_vmstate->awayTeam);
     SAVE_PEOPLE(g_vmstate->stunnedCrew);
     SAVE_PEOPLE(g_vmstate->lists[L_ORIGINAL_TEAM]);
 
     tag = SAVE_MARK_LISTS;
-    fwrite(&tag, sizeof(tag), 1, file);
+    record_write(&tag, sizeof(tag), 1, file);
     diff_write_list_member(file, g_vmstate->crewAboard, SAVED_CREW_ABOARD);
     diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], SAVED_INVENTORY);
     diff_write_list_member(file, g_vmstate->lists[L_SHIP_INVENTORY], SAVED_SHIP_INVENTORY);
@@ -1080,28 +1103,28 @@ void diff_save(FILE *file)
     diff_write_list_member(file, g_vmstate->beamQueue, SAVED_BEAM_QUEUE);
     diff_write_list_member(file, g_vmstate->unused_list, SAVED_UNUSED_LIST);
     diff_write_list_member(file, 0, SAVED_LISTS_END);
-    fwrite(&g_vmstate->unused_kind, 1, 1, file);
-    fwrite(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
-    fwrite(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
-    fwrite(&g_vmstate->unused_action.kind, 1, 1, file);
+    record_write(&g_vmstate->unused_kind, 1, 1, file);
+    record_write(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
+    record_write(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
+    record_write(&g_vmstate->unused_action.kind, 1, 1, file);
     if (g_vmstate->unused_action.object != 0)
         value = g_vmstate->unused_action.object->id;
     else
         value = -1;
-    fwrite(&value, sizeof(value), 1, file);
-    fwrite(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
-    fwrite(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
-    fwrite(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
-    fwrite(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
+    record_write(&value, sizeof(value), 1, file);
+    record_write(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
+    record_write(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
+    record_write(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
+    record_write(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     trigger_save(file);
     for (node = g_vmstate->textLog; node != 0; node = node->next) {
         line = (char *)(WorldScreen *)node->data;
         value = strlen(line) + 1;
-        fwrite(&value, sizeof(value), 1, file);
-        fwrite(line, value, 1, file);
+        record_write(&value, sizeof(value), 1, file);
+        record_write(line, value, 1, file);
     }
     value = -1;
-    fwrite(&value, sizeof(value), 1, file);
+    record_write(&value, sizeof(value), 1, file);
 }
 
 /** @brief Writes the object IDs in a save list, with a leading marker for kind 0x11.
@@ -1114,14 +1137,14 @@ void diff_write_list_member(FILE *file, ListNode *node, int list_kind)
     if (list_kind == SAVED_LISTS_END) {
         record.list_kind = list_kind;
         record.object_id = -1;
-        fwrite(&record, sizeof(record), 1, file);
+        record_write(&record, sizeof(record), 1, file);
     }
     if (node != 0) {
         for (; node != 0; node = node->next) {
             record.list_kind = list_kind;
             record.object_id = ((Object *)(WorldScreen *)node->data)->id;
             trace("Writing list member %lx\n", record.object_id);
-            fwrite(&record, sizeof(record), 1, file);
+            record_write(&record, sizeof(record), 1, file);
         }
     }
     return;
@@ -1181,7 +1204,7 @@ void diff_unload_before_load()
 /** Loads what SAVE_PEOPLE wrote. */
 #define LOAD_PEOPLE(list) \
   do { \
-      n = fread(&record, sizeof(record), 1, file); \
+      n = record_read(&record, sizeof(record), 1, file); \
       if (record.id != -1) { \
           object = object_find(record.id); \
           if (object != 0) { \
@@ -1226,24 +1249,24 @@ void diff_load(FILE *file)
     diff_unload_before_load();
     object_unload_all();
     object_read_diff_chunks(file);
-    fread(&n, sizeof(n), 1, file);
+    record_read(&n, sizeof(n), 1, file);
     if (n != SAVE_MARK_WORLD) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
-    fread(&g_vmstate->flag0, 1, 1, file);
-    fread(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
-    fread(&selected, sizeof(selected), 1, file);
+    record_read(&g_vmstate->flag0, 1, 1, file);
+    record_read(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
+    record_read(&selected, sizeof(selected), 1, file);
     g_vmstate->selectedId = -1;
     g_vmstate->selected = 0;
-    fread(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
-    fread(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
-    fread(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
-    fread(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
-    fread(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
-    fread(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
-    fread(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
-    fread(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
+    record_read(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
+    record_read(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
+    record_read(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
+    record_read(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
+    record_read(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
+    record_read(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
+    record_read(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
+    record_read(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
     if (g_vmstate->phaser_map != 0) {
         mem_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
     }
@@ -1265,7 +1288,7 @@ void diff_load(FILE *file)
         g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, g_vmstate->selected);
     }
     g_away_person = selected;
-    fread(&n, sizeof(n), 1, file);
+    record_read(&n, sizeof(n), 1, file);
     if (n != SAVE_MARK_CREW) {
         trace("Didn't find correct chunk id.\n");
         return;
@@ -1273,13 +1296,13 @@ void diff_load(FILE *file)
     LOAD_PEOPLE(g_vmstate->awayTeam);
     LOAD_PEOPLE(g_vmstate->stunnedCrew);
     LOAD_PEOPLE(g_vmstate->lists[L_ORIGINAL_TEAM]);
-    fread(&n, sizeof(n), 1, file);
+    record_read(&n, sizeof(n), 1, file);
     if (n != SAVE_MARK_LISTS) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
     do {
-        n = fread(&member, sizeof(member), 1, file);
+        n = record_read(&member, sizeof(member), 1, file);
         if (member.object_id != -1) {
             if (member.list_kind == 0) {
                 world = g_vmstate->world;
@@ -1377,20 +1400,20 @@ void diff_load(FILE *file)
             }
         }
     } while (member.list_kind != SAVED_LISTS_END && n == 1);
-    fread(&g_vmstate->unused_kind, 1, 1, file);
-    fread(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
-    fread(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
-    fread(&g_vmstate->unused_action.kind, 1, 1, file);
-    fread(&value, sizeof(value), 1, file);
+    record_read(&g_vmstate->unused_kind, 1, 1, file);
+    record_read(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
+    record_read(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
+    record_read(&g_vmstate->unused_action.kind, 1, 1, file);
+    record_read(&value, sizeof(value), 1, file);
     if (value != -1) {
         g_vmstate->unused_action.object = object_find(value);
     } else {
         g_vmstate->unused_action.object = 0;
     }
-    fread(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
-    fread(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
-    fread(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
-    fread(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
+    record_read(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
+    record_read(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
+    record_read(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
+    record_read(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     if (g_vmstate->awayTeam != 0) {
         byte placement = g_vmstate->startup.no_walking ? (char)1 : (char)0;
 
@@ -1467,12 +1490,12 @@ void diff_load(FILE *file)
     }
     trigger_load_saved(file);
     for (;;) {
-        fread(&value, sizeof(value), 1, file);
+        record_read(&value, sizeof(value), 1, file);
         if (value == -1) {
             break;
         }
         line = (char *)mem_alloc(value, "txtdraw", "..\\newobj\\diff.cpp", 0x71c);
-        fread(line, value, 1, file);
+        record_read(line, value, 1, file);
         talk_dispatch_line(g_vmstate->world, 0, 0, line, -1, -1, -1);
         g_vmstate->textLog = lists_append(g_vmstate->textLog, line);
     }
@@ -1558,7 +1581,7 @@ void Object::diff_read_lists(const CoreDiff *diff)
   count = 0; \
   for (node = (queue); node != 0; node = node->next, count++) \
       ; \
-  fwrite(&count, sizeof(count), 1, file); \
+  record_write(&count, sizeof(count), 1, file); \
   if (count != 0) { \
       for (node = (queue); node != 0; node = node->next) { \
           action = (DelayedAction *)node->data; \
@@ -1568,7 +1591,7 @@ void Object::diff_read_lists(const CoreDiff *diff)
           record.parameters[1] = action->parameters[1]; \
           record.parameters[2] = action->parameters[2]; \
           record.parameters[3] = action->parameters[3]; \
-          fwrite(&record, sizeof(record), 1, file); \
+          record_write(&record, sizeof(record), 1, file); \
       } \
   }
 
@@ -1585,10 +1608,10 @@ void diff_write_lists(FILE *file)
     dword tag;
 
     tag = SAVE_WALK_QUEUE;
-    fwrite(&tag, sizeof(tag), 1, file);
+    record_write(&tag, sizeof(tag), 1, file);
     SAVE_QUEUE(g_delayed_actions);
     tag = SAVE_ACTION_QUEUE;
-    fwrite(&tag, sizeof(tag), 1, file);
+    record_write(&tag, sizeof(tag), 1, file);
     SAVE_QUEUE(g_action_queue);
 }
 
@@ -1610,15 +1633,15 @@ void diff_fix_list_pointers(FILE *file)
     lists_free(g_action_queue, (ListRelease)mem_free);
     g_action_queue = 0;
 
-    fread(&tag, sizeof(tag), 1, file);
+    record_read(&tag, sizeof(tag), 1, file);
     if (tag != SAVE_WALK_QUEUE) {
         FATAL_ERROR("Chunk type <walk queue> not found.", "..\\newobj\\diff.cpp", 0x817);
     }
-    fread(&count, sizeof(count), 1, file);
+    record_read(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
             action = (DelayedAction *)mem_alloc(sizeof(DelayedAction), "CTX", "..\\newobj\\diff.cpp", 0x81f);
-            fread(&record, sizeof(record), 1, file);
+            record_read(&record, sizeof(record), 1, file);
             action->object = record.object_id != -1 ? object_find(record.object_id) : 0;
             action->kind = record.kind;
             action->parameters[0] = record.parameters[0];
@@ -1629,15 +1652,15 @@ void diff_fix_list_pointers(FILE *file)
         }
     }
 
-    fread(&tag, sizeof(tag), 1, file);
+    record_read(&tag, sizeof(tag), 1, file);
     if (tag != SAVE_ACTION_QUEUE) {
         FATAL_ERROR("Chunk type <walk queue> not found.", "..\\newobj\\diff.cpp", 0x831);
     }
-    fread(&count, sizeof(count), 1, file);
+    record_read(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
             action = (DelayedAction *)mem_alloc(sizeof(DelayedAction), "CTX", "..\\newobj\\diff.cpp", 0x839);
-            fread(&record, sizeof(record), 1, file);
+            record_read(&record, sizeof(record), 1, file);
             action->object = object_find(record.object_id);
             action->kind = record.kind;
             action->parameters[0] = record.parameters[0];

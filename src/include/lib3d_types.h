@@ -53,6 +53,7 @@ typedef struct Material {
     Bitmap *bitmap;         /**< +0x0c: 0 when untextured */
     char texture[0x14];     /**< +0x10: texture file name, empty for none */
 } Material;
+#define MATERIAL_FIELDS "i3 p b20"      /* in a file (file_layout.h) */
 
 /** @brief A material file's materials, on g_material_libs [asm: lib3d_free_all]. */
 typedef struct MaterialLib {
@@ -72,6 +73,7 @@ typedef struct ModelPoly {
     void *data;             /**< +0x0c: the vertices, always present */
     void *opt[7];           /**< +0x10..+0x28: tables, present when nonzero (model_draw loads them into g_part_*) */
 } ModelPoly;
+#define MODEL_POLY_FIELDS "i3 p8"
 
 /** @brief A model: the body of a .3dv file read whole into memory (the file's first 30 bytes are a header, skipped), its
  *  offsets turned into pointers by model_load [asm]. */
@@ -84,6 +86,7 @@ typedef struct Model {
     int untouched_after_centre[3];   /**< +0x1c */
     void **blocks;          /**< +0x28 */
 } Model;
+#define MODEL_FIELDS "p i p2 i6 p"
 
 /** @brief A loaded model shared by name, on g_models (the layout of SharedTexture) [asm: lib3d_free_all]. */
 typedef struct ModelEntry {
@@ -102,6 +105,7 @@ typedef struct ObjectRec {
     char model_name[0x14];  /**< +0x0c */
     char material_name[0x14];   /**< +0x20 */
 } ObjectRec;
+#define OBJECT_REC_FIELDS "i2 p b40"
 
 /** @brief A placed object [asm: object_draw, model_draw]. */
 typedef struct Object3D {

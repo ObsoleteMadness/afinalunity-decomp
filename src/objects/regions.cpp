@@ -44,6 +44,30 @@ struct RegionFlags {
   signed char flags[1];
 };
 
+RECORD_FIELDS(RegionFlags, "i3 b*")
+
+#if !defined(PLATFORM_DOS)
+void *regions_unpack_table(void *file, int size)
+{
+  struct Table { short count; struct { int id; char *data; } rows[1]; } *table;     /* what both kinds of file start with */
+  char *data;
+  int count;
+  int i;
+
+  count = FILE_16(*(short *)file);
+  table = (Table *)mem_alloc(sizeof(Table) + count * sizeof(table->rows[0]) + size, "ZIPLOAD", "..\\objects\\regions.cpp", __LINE__);
+  table->count = count;
+  layout_load(table->rows, (short *)file + 1, "i p", count);
+  data = (char *)&table->rows[count];
+  memcpy(data, file, size);
+  for (i = 0; i < count; i++) {
+    table->rows[i].data += (intptr)data;
+  }
+  resmgr_free(file);
+  return table;
+}
+#endif
+
 /** @brief Loads the region table of screen @p screen of world @p world and creates its flag block on first visit.
  *  @note [asm] DOS VA 0x3fbb7, 635 bytes. */
 void regions_load_screen(int world, int screen)
@@ -75,11 +99,15 @@ void regions_load_screen(int world, int screen)
     ListNode *node;
     RegionFlags *rf;
 
+#if defined(PLATFORM_DOS)
     table = g_vmstate->screenData;
     for (i = 0; i < table->count; ++i) {
       int *off_ptr = (int *)&table->regions[i].shape;
       table->regions[i].shape = (RegionShape *)((int)table + *off_ptr);
     }
+#else
+    table = g_vmstate->screenData = (ScreenRegions *)regions_unpack_table(g_vmstate->screenData, info);
+#endif
     for (node = g_vmstate->regionList; node != 0; node = node->next) {
       rf = (RegionFlags *)node->data;
       if (rf->world == world && rf->screen == screen) {
@@ -184,15 +212,15 @@ int saveio_screen_regions(FILE *f, int size)
     for (node = g_vmstate->regionList; node != 0; node = node->next) {
       rf = (RegionFlags *)node->data;
       len = rf->count + REGION_FLAGS_BYTES;
-      if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
+      if (record_write(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }
-      if (crt_fwrite(rf, len, 1, f) != 1) {
+      if (record_write(rf, len, 1, f) != 1) {
         return -1;
       }
     }
     len = -1;
-    if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
+    if (record_write(&len, sizeof(len), 1, f) != 1) {
       return -1;
     }
   }
@@ -200,7 +228,7 @@ int saveio_screen_regions(FILE *f, int size)
     lists_free(g_vmstate->regionList, (ListRelease)mem_free);
     g_vmstate->regionList = 0;
     while (1) {
-      if (crt_fread(&len, sizeof(len), 1, f) != 1) {
+      if (record_read(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }
       if (len == -1) {
@@ -210,7 +238,7 @@ int saveio_screen_regions(FILE *f, int size)
       if (rf == 0) {
         return -1;
       }
-      if (crt_fread(rf, len, 1, f) != 1) {
+      if (record_read(rf, len, 1, f) != 1) {
         return -1;
       }
       g_vmstate->regionList = lists_append(g_vmstate->regionList, rf);

@@ -39,6 +39,7 @@ struct ComputerDbEntry {
   char *picture;           /**< Picture (width, height, pixels), or the map position text when flag 4 is set. */
   ComputerDbEntry *children[1];
 };
+#define COMPUTER_ENTRY_FIELDS "h b2 p4"     /* in the file, then child_count p */
 
 /** A line of the wrapped entry text. */
 struct ComputerTextLine {
@@ -56,6 +57,7 @@ struct ComputerReading {
 /** The ship's computer screen (COMPSTAT state from 0x12c). */
 /** The part of Computer that COMPSTAT and the saved games keep: hidden, reading_count and readings. */
 #define COMPUTER_SAVED_BYTES (0x100 + sizeof(int) + 35 * sizeof(ComputerReading))
+#define COMPUTER_SAVED_FIELDS "b256 i71"
 
 class Computer {
 public:

@@ -282,11 +282,21 @@ ListNode *astromap_find_system_images(int x,int y,int z)
   resmgr_stream_seek(file,cell << 2,0);
   resmgr_stream_read(file,&first,sizeof(first));
   resmgr_stream_read(file,&next,sizeof(next));
+  FILE_ORDER(first);
+  FILE_ORDER(next);
   size = next - first;
-  sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
+  sector = (AstroSector *)mem_alloc(LAYOUT_SPACE(size),"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_stream_seek(file,first,0);
   resmgr_stream_read(file,sector,size);
   resmgr_stream_close(file);
+#if !defined(PLATFORM_DOS)
+  {
+    char *image = (char *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",__LINE__);
+    memcpy(image,sector,size);
+    RECORDS_COPY(sector + 1,RECORDS_COPY(sector,image,AstroSector,1),AstroSystem,sector->system_count);
+    mem_free(image,"..\\astro\\astromap.cpp",__LINE__);
+  }
+#endif
   unused = 0;
   system = (AstroSystem *)(sector + 1);
   for (i = 0; i < sector->system_count; i++) {

@@ -52,6 +52,10 @@ struct WorldEntrances {
 #pragma pack()
 
 #include <stdio.h>
+#if !defined(PLATFORM_DOS)
+/** Gives a WorldEntrances or a ScreenRegions file the computer's layout and makes the offsets of its table pointers; frees the file. */
+void *regions_unpack_table(void *file, int size);
+#endif
 
 /* functions of regions */
 void regions_count_replay_pages(void);

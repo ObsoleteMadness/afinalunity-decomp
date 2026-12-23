@@ -23,7 +23,13 @@ public:
   char _pad25;
   short system, planet;                               /**< +0x26 -1 where the destination is not that specific */
   short _pad2a;
+#if !defined(PLATFORM_DOS)
+  /** Sets the pointers of a course from a saved game: MS-DOS keeps the old ones. */
+  void restore(char *name);
+#endif
   TriggerHandlerFunction encounter;                   /**< +0x2c what happens when the ship meets a special body: TriggerHandler::run */
 };
+
+RECORD_FIELDS(AstroCourse, ASTRO_COURSE_FIELDS)
 
 #endif

@@ -39,8 +39,64 @@ struct TriggerState {
     int id;
     int enabled;
 };
+RECORD_FIELDS(TriggerState, "i2")
 
 typedef char (*TriggerTest)(Trigger *trigger);
+
+#if !defined(PLATFORM_DOS)
+#include "astro_course.h"
+
+/** The fields of a trigger's record in a file (file_layout.h). */
+static const char *trigger_fields(int kind)
+{
+    switch (kind) {
+    case TRIGGER_NORMAL:    return "i b4 i2 b2 h i";
+    case TRIGGER_TIMER:     return "i b4 i2 b2 h i3";
+    case TRIGGER_PROXIMITY: return "i b4 i2 b2 h h4 i2 b4";
+    case TRIGGER_NEVER:     return "i b4 i2 b2 h i2";
+    }
+    return 0;
+}
+
+/** What a course with its name (the only data that a dynamic trigger has) takes more in memory than in a file. */
+#define PAYLOAD_GROWTH ((int)sizeof(AstroCourse) - layout_file_bytes(ASTRO_COURSE_FIELDS))
+
+/** Puts a dynamic trigger in the image of a saved game.  @return the bytes it takes */
+static int trigger_pack(char *image, const Trigger *trigger)
+{
+    const char *fields = trigger_fields(trigger->kind);
+    int record = layout_memory_bytes(fields);
+    const AstroCourse *course = (const AstroCourse *)((const char *)trigger + record);
+    int name = trigger->payload - (int)sizeof(AstroCourse);
+    char *to = (char *)layout_store(image, trigger, fields, 1);
+
+    ((Trigger *)image)->payload = trigger->payload - PAYLOAD_GROWTH;
+    to = (char *)layout_store(to, course, ASTRO_COURSE_FIELDS, 1);
+    memcpy(to, course + 1, name);
+    return to + name - image;
+}
+
+/** Makes a dynamic trigger from the image of a saved game.  @return the image after it */
+static char *trigger_unpack(char *image, Trigger **out)
+{
+    int payload = ((Trigger *)image)->payload;
+    int kind = FILE_32(((Trigger *)image)->kind);
+    const char *fields = trigger_fields(kind);
+    int record = layout_memory_bytes(fields);
+    int name = payload - layout_file_bytes(ASTRO_COURSE_FIELDS);
+    Trigger *trigger = (Trigger *)mem_alloc(record + payload + PAYLOAD_GROWTH, "trigger", "..\\newobj\\trigger.cpp", __LINE__);
+    AstroCourse *course = (AstroCourse *)((char *)trigger + record);
+    const char *from = (const char *)layout_load(trigger, image, fields, 1);
+
+    trigger->payload = payload + PAYLOAD_GROWTH;
+    trigger->changed = 0;
+    from = (const char *)layout_load(course, from, ASTRO_COURSE_FIELDS, 1);
+    memcpy(course + 1, from, name);
+    course->restore((char *)(course + 1));
+    *out = trigger;
+    return (char *)from + name;
+}
+#endif
 
 extern ListNode *g_triggers;             /**< DOS 0x2115a4 every trigger, static and dynamic */
 extern char *g_trigger_data;             /**< DOS 0x2115a8 TRIGGER.DAT */
@@ -240,6 +296,9 @@ void trigger_load_dat()
     g_trigger_data = (char *)resmgr_load("TRIGGER.DAT", &length);
     do {
         trigger = (Trigger *)(g_trigger_data + offset);
+#if !defined(PLATFORM_DOS)
+        layout_load(trigger, trigger, trigger_fields(FILE_32(trigger->kind)), 1);
+#endif
         trigger->payload = 0;
         trigger->changed = 0;
         switch (trigger->kind) {
@@ -289,7 +348,7 @@ void trigger_save(FILE *file)
 
 /** Reads a mark and gives up when it is another one. */
 #define EXPECT_CHUNK(id, message, line) \
-    fread(&chunk, sizeof(chunk), 1, file); \
+    record_read(&chunk, sizeof(chunk), 1, file); \
     if (chunk != id) { \
         trigger_error(message, line); \
         return; \
@@ -313,11 +372,11 @@ void trigger_load_saved(FILE *file)
     trigger_free_all();
     trigger_load_dat();
     EXPECT_CHUNK(TRIGGER_STATES_CHUNK, "Expected trigger chunk id\n", 0x1b0);
-    fread(&count, sizeof(count), 1, file);
+    record_read(&count, sizeof(count), 1, file);
     if (count != 0) {
         trace("Reading %d saved triggers\n", count);
         for (i = 0; i < count; i++) {
-            fread(&state, sizeof(state), 1, file);
+            record_read(&state, sizeof(state), 1, file);
             trigger = trigger_find_by_id(state.id);
             if (trigger != 0) {
                 trigger->enabled = state.enabled;
@@ -331,7 +390,7 @@ void trigger_load_saved(FILE *file)
     }
     EXPECT_CHUNK(TAIL_CHUNK, "Tail chunk of trigger states not found.\n", 0x1ce);
     EXPECT_CHUNK(TRIGGERS_CHUNK, "Expected trigger chunk id\n", 0x1d6);
-    fread(&chunk, sizeof(chunk), 1, file);
+    record_read(&chunk, sizeof(chunk), 1, file);
     if (chunk == 0) {
         EXPECT_CHUNK(TAIL_CHUNK, "Expected immediate tail chunk.\n", 0x1e2);
         trace("Save game data loaded without error.\n");
@@ -339,10 +398,14 @@ void trigger_load_saved(FILE *file)
     }
     trace("Reading %d bytes.\n", chunk);
     buffer = (char *)mem_alloc(chunk, "tmp", "..\\newobj\\trigger.cpp", 0x1ec);
-    fread(buffer, chunk, 1, file);
+    record_read(buffer, chunk, 1, file);
     cursor = buffer;
     end = buffer + chunk;
     do {
+#if !defined(PLATFORM_DOS)
+        cursor = trigger_unpack(cursor, &trigger);
+        copy = trigger;
+#else
         trigger = (Trigger *)cursor;
         trigger->changed = 0;
         switch (trigger->kind) {
@@ -371,6 +434,7 @@ void trigger_load_saved(FILE *file)
             break;
         }
         cursor = (char *)trigger + size;
+#endif
         trace("Read dynamic trigger\n");
         g_triggers = lists_append(g_triggers, copy);
     } while (cursor < end);
@@ -400,13 +464,13 @@ void trigger_write_static(Trigger *trigger, int op, FILE *file)
         }
     } else if (op == 2) {
         marker = TRIGGER_STATES_CHUNK;
-        fwrite(&marker, sizeof(marker), 1, file);
-        fwrite(&g_trigger_state_count, sizeof(g_trigger_state_count), 1, file);
+        record_write(&marker, sizeof(marker), 1, file);
+        record_write(&g_trigger_state_count, sizeof(g_trigger_state_count), 1, file);
         if (g_trigger_state_count > 0) {
-            fwrite(g_trigger_states, sizeof(TriggerState), g_trigger_state_count, file);
+            record_write(g_trigger_states, sizeof(TriggerState), g_trigger_state_count, file);
         }
         marker = TAIL_CHUNK;
-        fwrite(&marker, sizeof(marker), 1, file);
+        record_write(&marker, sizeof(marker), 1, file);
         mem_free(g_trigger_states, "..\\newobj\\trigger.cpp", 0x252);
         g_trigger_states = 0;
         g_trigger_state_count = 0;
@@ -446,7 +510,11 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
             break;
         }
         if (size != 0) {
+#if defined(PLATFORM_DOS)
             memcpy(g_trigger_buffer_end, trigger, size);
+#else
+            size = trigger_pack(g_trigger_buffer_end, trigger);
+#endif
             g_trigger_buffer_end = g_trigger_buffer_end + size;
             if (g_trigger_buffer_end >= g_trigger_buffer + TRIGGER_BUFFER_SIZE) {
                 trigger_fatal("DATA_BUFFER_SIZE too small", 0x288);
@@ -454,15 +522,15 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
         }
     } else if (op == 2) {
         marker = TRIGGERS_CHUNK;
-        fwrite(&marker, sizeof(marker), 1, file);
+        record_write(&marker, sizeof(marker), 1, file);
         marker = g_trigger_buffer_end - g_trigger_buffer;
-        fwrite(&marker, sizeof(marker), 1, file);
+        record_write(&marker, sizeof(marker), 1, file);
         trace("Writing %d bytes.\n", marker);
         if (marker > 0) {
-            fwrite(g_trigger_buffer, marker, 1, file);
+            record_write(g_trigger_buffer, marker, 1, file);
         }
         marker = TAIL_CHUNK;
-        fwrite(&marker, sizeof(marker), 1, file);
+        record_write(&marker, sizeof(marker), 1, file);
         mem_free(g_trigger_buffer, "..\\newobj\\trigger.cpp", 0x29e);
         g_trigger_buffer = 0;
         g_trigger_buffer_end = 0;

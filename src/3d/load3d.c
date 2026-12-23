@@ -12,6 +12,7 @@
 
 #include "math3d.h"
 #include "lib3d.h"
+#include "file_layout.h"
 
 /** @brief The library's fatal error: print, wait for a key on the debug monitor, and exit [asm: object_list_load]. */
 #define LIB3D_FATAL(print) {                                                \
@@ -33,6 +34,58 @@
 }
 
 /* the image readers (another object module) */
+
+#if defined(PLATFORM_DOS)
+#define READ_RECORDS(list, size, fields, count) sttng3d_read(list, size)
+/** What the offsets of a model file are relative to. */
+#define MODEL_FILE(m) ((int)(m))
+#else
+#include <stdlib.h>
+#define READ_RECORDS(list, size, fields, count) read_records(list, fields, count)
+#define MODEL_FILE(m) model_file
+
+/** @brief Reads records and gives them the computer's layout. */
+static void read_records(void *list, const char *fields, int count)
+{
+    int size = count * layout_file_bytes(fields);
+    char *image = sttng3d_alloc(size);
+
+    sttng3d_read(image, size);
+    layout_load(list, image, fields, count);
+    sttng3d_free(image);
+}
+
+/** @brief Gives the structures of a model file the computer's layout: a new block with the model, its parts and its four block pointers,
+ *  then the file, to which all offsets stay relative.
+ *  @param file the file's body, which is freed  @param model_file set to its new place */
+static Model *model_unpack(char *file, unsigned size, intptr *model_file)
+{
+    Model header;
+    Model *m;
+    ModelPoly *polys;
+    void **blocks;
+    char *body;
+    int count;
+
+    layout_load(&header, file, MODEL_FIELDS, 1);
+    count = abs(header.count);
+    m = sttng3d_alloc(sizeof(Model) + count * sizeof(ModelPoly) + 4 * sizeof(void *) + size);
+    polys = (ModelPoly *)(m + 1);
+    blocks = (void **)(polys + count);
+    body = (char *)(blocks + 4);
+    memcpy(body, file, size);
+    layout_load(polys, file + (intptr)header.polys, MODEL_POLY_FIELDS, count);
+    if (header.count < 0) {
+        layout_load(blocks, file + (intptr)header.blocks, "p4", 1);
+        header.blocks = (void **)((char *)blocks - body);
+    }
+    header.polys = (ModelPoly *)((char *)polys - body);
+    *m = header;
+    *model_file = (intptr)body;
+    sttng3d_free(file);
+    return m;
+}
+#endif
 
 /** @brief Empty the dirty rectangle.  @note DOS VA 0xb9b80 [asm]. */
 void dirty_reset(void)
@@ -304,13 +357,14 @@ ObjectRec *object_list_load(char *name)
     if (n == 0)
         LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&n, 4);
+    FILE_ORDER(n);
     size = (n + 1) * sizeof(ObjectRec);
     list = sttng3d_alloc(size);
     if (list == 0) {
         sttng3d_close();
         LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
-    sttng3d_read(list, size);
+    READ_RECORDS(list, size, OBJECT_REC_FIELDS, n + 1);
     sttng3d_close();
     block_add(list);
     r = list;
@@ -377,6 +431,9 @@ Model *model_load(char *name)
     void **b;
     char path[0x50];
     ModelEntry *found;
+#if !defined(PLATFORM_DOS)
+    intptr model_file;
+#endif
 
     found = model_find(name);
     if (found != 0) {
@@ -393,6 +450,7 @@ Model *model_load(char *name)
     if (n == 0)
         LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&size, 4);
+    FILE_ORDER(size);
     m = sttng3d_alloc(size);
     if (m == 0) {
         sttng3d_close();
@@ -400,6 +458,7 @@ Model *model_load(char *name)
     }
     n = 0;
     sttng3d_read(&n, 2);
+    FILE_ORDER(n);
     if (n != 110) {
         sttng3d_close();
         ver = n * 0.01;
@@ -408,6 +467,7 @@ Model *model_load(char *name)
     }
     n = 0;
     sttng3d_read(&n, 2);
+    FILE_ORDER(n);
     if (n > 5000) {
         sttng3d_close();
         LIB3D_FATAL(help_format_int(msg, "Too many vertices (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
@@ -415,6 +475,7 @@ Model *model_load(char *name)
     }
     n = 0;
     sttng3d_read(&n, 2);
+    FILE_ORDER(n);
     if (n > 5000) {
         sttng3d_close();
         LIB3D_FATAL(help_format_int(msg, "Too many surfaces (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
@@ -423,36 +484,39 @@ Model *model_load(char *name)
     sttng3d_seek(30, 0);
     sttng3d_read(m, size);
     sttng3d_close();
+#if !defined(PLATFORM_DOS)
+    m = model_unpack((char *)m, size, &model_file);
+#endif
     model_add(m, name);
-    m->polys = (char *)m->polys + (int)m;
+    m->polys = (char *)m->polys + MODEL_FILE(m);
     m->palette = 0;
-    m->blocks = (char *)m->blocks + (int)m;
+    m->blocks = (char *)m->blocks + MODEL_FILE(m);
     count = m->count;
     if (count < 0) {
         b = m->blocks;
         count = -count;
-        b[0] = (char *)b[0] + (int)m;
-        b[1] = (char *)b[1] + (int)m;
-        b[2] = (char *)b[2] + (int)m;
-        b[3] = (char *)b[3] + (int)m;
+        b[0] = (char *)b[0] + MODEL_FILE(m);
+        b[1] = (char *)b[1] + MODEL_FILE(m);
+        b[2] = (char *)b[2] + MODEL_FILE(m);
+        b[3] = (char *)b[3] + MODEL_FILE(m);
     }
     p = m->polys;
     for (n = 0; n < count; n++) {
-        p->data = (char *)p->data + (int)m;
+        p->data = (char *)p->data + MODEL_FILE(m);
         if (p->opt[0] != 0)
-            p->opt[0] = (char *)p->opt[0] + (int)m;
+            p->opt[0] = (char *)p->opt[0] + MODEL_FILE(m);
         if (p->opt[1] != 0)
-            p->opt[1] = (char *)p->opt[1] + (int)m;
+            p->opt[1] = (char *)p->opt[1] + MODEL_FILE(m);
         if (p->opt[2] != 0)
-            p->opt[2] = (char *)p->opt[2] + (int)m;
+            p->opt[2] = (char *)p->opt[2] + MODEL_FILE(m);
         if (p->opt[3] != 0)
-            p->opt[3] = (char *)p->opt[3] + (int)m;
+            p->opt[3] = (char *)p->opt[3] + MODEL_FILE(m);
         if (p->opt[4] != 0)
-            p->opt[4] = (char *)p->opt[4] + (int)m;
+            p->opt[4] = (char *)p->opt[4] + MODEL_FILE(m);
         if (p->opt[5] != 0)
-            p->opt[5] = (char *)p->opt[5] + (int)m;
+            p->opt[5] = (char *)p->opt[5] + MODEL_FILE(m);
         if (p->opt[6] != 0)
-            p->opt[6] = (char *)p->opt[6] + (int)m;
+            p->opt[6] = (char *)p->opt[6] + MODEL_FILE(m);
         p++;
     }
     if (m->count < 0) {
@@ -556,14 +620,17 @@ void material_load(Model *model, char *name)
     if (n == 0)
         LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&size, 4);
-    mats = sttng3d_alloc(size);
+    FILE_ORDER(size);
+    mats = sttng3d_alloc(LAYOUT_SPACE(size));
     if (mats == 0) {
         sttng3d_close();
         LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_read(&count, 4);
+    FILE_ORDER(count);
     n = 0;
     sttng3d_read(&n, 2);
+    FILE_ORDER(n);
     if (n != 110) {
         sttng3d_close();
         ver = n * 0.01;
@@ -571,7 +638,7 @@ void material_load(Model *model, char *name)
                     help_format_float(msg, "Current material format is v %.2f!\n", 1.1f); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_seek(30, 0);
-    sttng3d_read(mats, size);
+    READ_RECORDS(mats, size, MATERIAL_FIELDS, count);
     sttng3d_close();
     mt = mats;
     material_lib_add(mats, count, name);

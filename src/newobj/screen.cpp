@@ -154,11 +154,15 @@ ListNode *screen_load_world_tables(int world)
         if ((g_vmstate->screens = (WorldEntrances *)resmgr_load(filename, &length)) == 0) {
             screen_fatal("Can't open screen entrance file", 0xd0);
         }
+#if defined(PLATFORM_DOS)
         table = g_vmstate->screens;
         for (i = 0; i < table->count; ++i) {
             offset = (int *)&table->screens[i].entrances;
             table->screens[i].entrances = (ScreenEntrances *)((int)table + *offset);
         }
+#else
+        g_vmstate->screens = (WorldEntrances *)regions_unpack_table(g_vmstate->screens, length);
+#endif
         sprintf(filename, "w%03da000.dat", world);
         if ((g_vmstate->advice = resmgr_load(filename, &g_vmstate->adviceLength)) == 0) {
             screen_fatal("Can't open advice file", 0xdc);

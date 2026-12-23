@@ -26,6 +26,7 @@ struct DiffHeader {
     dword value;
     Diff *next;
 };
+#define DIFF_HEADER_FIELDS "i3 p "      /* in a file (file_layout.h) */
 
 /** Basic diff record. The last word depends on the kind. */
 struct Diff : DiffHeader {

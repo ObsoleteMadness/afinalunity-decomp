@@ -9,6 +9,7 @@ typedef unsigned long undefined4, ulong, uint32_t;
 typedef struct { unsigned char b[3]; } undefined3;
 typedef unsigned int uint;
 #include "intptr.h"
+#include "file_layout.h"
 typedef struct { unsigned long lo; long hi; } longlong;      /* Watcom 10.0a has no 64-bit integer */
 typedef struct { unsigned long lo, hi; } ulonglong;
 typedef signed char sbyte, int8_t;

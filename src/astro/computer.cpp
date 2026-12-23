@@ -143,6 +143,7 @@ Computer::Computer()
 
   state = (void *)resmgr_load("COMPSTAT",&size);
   memcpy(hidden,state,COMPUTER_SAVED_BYTES);
+  FILE_NUMBERS(hidden,COMPUTER_SAVED_BYTES,COMPUTER_SAVED_FIELDS);
   resmgr_free(state);
 }
 
@@ -546,7 +547,7 @@ void Computer::load_bitmaps()
 
   this->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
   this->bitmap_count = this->picture_archive->count();
-  this->bitmaps = (void **)util_alloc_zeroed_array(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
+  this->bitmaps = (void **)util_alloc_zeroed_array(size_t(this->bitmap_count * sizeof(void *)),"..\\astro\\computer.cpp",0x2bf);
   if (this->bitmaps == 0) {
     sttng_fatal_error(EXIT_OUT_OF_MEMORY,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
@@ -571,6 +572,62 @@ void Computer::free_bitmaps()
 
 /** @brief Loads computer.db and allocates the text line index (0x400 lines).
  *  @note [asm] DOS VA 0x55b4f, 166 bytes. */
+#if !defined(PLATFORM_DOS)
+/** Gives computer.db the computer's layout: the file as it is, then its entries again with pointers of the right size, which the offsets now name. */
+static int *computer_unpack_database(char *file,int size)
+{
+  int count;
+  int i;
+  int k;
+  int used;
+  int *database;
+  int *offsets;
+  char *entries;
+
+  count = FILE_32(*(int *)file);
+  FILE_NUMBERS(file,(count + 2) * sizeof(int),"i");
+  used = size;
+  for (i = 0; i < count; i++) {
+    short children = FILE_16(*(short *)(file + (count + 2) * sizeof(int) + ((int *)file)[1 + i]));
+    used += sizeof(ComputerDbEntry) + children * sizeof(void *);
+  }
+  database = (int *)mem_alloc(used,"ZIPLOAD","..\\astro\\computer.cpp",__LINE__);
+  memcpy(database,file,size);
+  offsets = database + 1;
+  entries = (char *)(offsets + count + 1);
+  used = (char *)database + size - entries;
+  for (i = 0; i < count; i++) {
+    const char *from = file + (entries - (char *)database) + ((int *)file)[1 + i];
+    ComputerDbEntry *entry = (ComputerDbEntry *)(entries + used);
+
+    from = (const char *)layout_load(entry,from,COMPUTER_ENTRY_FIELDS,1);
+    layout_load(entry->children,from,"p",entry->child_count);
+    offsets[i] = used;
+    used += sizeof(ComputerDbEntry) + entry->child_count * sizeof(void *);
+  }
+  for (i = 0; i < count; i++) {
+    ComputerDbEntry *entry = (ComputerDbEntry *)(entries + offsets[i]);
+
+    for (k = 0; k < entry->child_count; k++) {
+      int child;
+
+      for (child = 0; child < count && ((int *)file)[1 + child] != (intptr)entry->children[k]; child++)
+        ;
+      if (child == count)
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"computer.db\n",config_error_exit_code());
+      entry->children[k] = (ComputerDbEntry *)(intptr)offsets[child];
+    }
+  }
+  resmgr_free(file);
+  return database;
+}
+
+#define READING_FILE file_entry
+#else
+/** What the offsets of a single entry are relative to, less its place in the file. */
+#define READING_FILE entry
+#endif
+
 void Computer::load_database()
 {
   int size;
@@ -580,6 +637,9 @@ void Computer::load_database()
   if (this->lines == 0) {
     sttng_fatal_error(EXIT_OUT_OF_MEMORY,"ALLOCATELINES()",config_error_exit_code());
   }
+#if !defined(PLATFORM_DOS)
+  this->database = computer_unpack_database((char *)this->database,size);
+#endif
   this->entry_count = *this->database;
   this->entry_offsets = this->database + 1;
   this->entries = (char *)(this->database + 1) + (this->entry_count + 1) * sizeof(int);
@@ -1122,7 +1182,7 @@ void Computer::set_entry_hidden(int entry_id,char hidden)
 void Computer::link_database()
 {
   ComputerDbEntry *entry;
-  int *child;
+  intptr *child;
   int offset;
   int roll;
   short i;
@@ -1151,13 +1211,13 @@ void Computer::link_database()
         entry->hidden = 0;
       }
     }
-    if (entry->title != 0) entry->title += (int)this->entries;
-    if (entry->heading != 0) entry->heading += (int)this->entries;
-    if (entry->description != 0) entry->description += (int)this->entries;
-    if (entry->picture != 0) entry->picture += (int)this->entries;
-    child = (int *)entry->children;
+    if (entry->title != 0) entry->title += (intptr)this->entries;
+    if (entry->heading != 0) entry->heading += (intptr)this->entries;
+    if (entry->description != 0) entry->description += (intptr)this->entries;
+    if (entry->picture != 0) entry->picture += (intptr)this->entries;
+    child = (intptr *)entry->children;
     for (k = 0; k < entry->child_count; k++) {
-      *child++ += (int)this->entries;
+      *child++ += (intptr)this->entries;
     }
   }
 }
@@ -1170,12 +1230,12 @@ int saveio_compstat(FILE *stream,int size)
 
   result = -1;
   if (size == 0) {
-    if (crt_fwrite(&g_computer_screen->hidden, COMPUTER_SAVED_BYTES, 1, stream) == 1) {
+    if (record_write_as(&g_computer_screen->hidden, COMPUTER_SAVED_BYTES, 1, stream, COMPUTER_SAVED_FIELDS) == 1) {
       result = COMPUTER_SAVED_BYTES;
     }
   }
   else if (size == COMPUTER_SAVED_BYTES) {
-    if (crt_fread(&g_computer_screen->hidden, size, 1, stream) == 1) {
+    if (record_read_as(&g_computer_screen->hidden, size, 1, stream, COMPUTER_SAVED_FIELDS) == 1) {
       result = size;
     }
   }
@@ -1243,18 +1303,32 @@ void *Computer::record_reading(int reading_id)
   }
   file = resmgr_stream_open("computer.db",&size);
   resmgr_stream_read(file,&this->entry_count,sizeof(this->entry_count));
+  FILE_ORDER(this->entry_count);
   resmgr_stream_seek(file,entry_id * sizeof(int) + sizeof(this->entry_count),0);
   resmgr_stream_read(file,&start,sizeof(start));
   resmgr_stream_read(file,&end,sizeof(end));
+  FILE_ORDER(start);
+  FILE_ORDER(end);
   size = end - start;
   entry = (int *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
   resmgr_stream_seek(file,(this->entry_count + 1) * sizeof(int) + sizeof(this->entry_count) + start,0);
   resmgr_stream_read(file,entry,size);
   resmgr_stream_close(file);
-  if (entry[1] != 0) (entry)[1] += (int)entry - start;
-  if (entry[2] != 0) (entry)[2] += (int)entry - start;
-  if (entry[3] != 0) (entry)[3] += (int)entry - start;
-  if (entry[4] != 0) (entry)[4] += (int)entry - start;
+#if !defined(PLATFORM_DOS)
+  char *file_entry;
+  {
+    int *unpacked = (int *)mem_alloc(sizeof(ComputerDbEntry) + size,"CMPENTRY","..\\astro\\computer.cpp",__LINE__);
+    file_entry = (char *)unpacked + sizeof(ComputerDbEntry);
+    memcpy(file_entry,entry,size);
+    layout_load(unpacked,file_entry,COMPUTER_ENTRY_FIELDS,1);
+    mem_free(entry,"..\\astro\\computer.cpp",__LINE__);
+    entry = unpacked;
+  }
+#endif
+  if (((ComputerDbEntry *)entry)->title != 0) ((ComputerDbEntry *)entry)->title += (intptr)READING_FILE - start;
+  if (((ComputerDbEntry *)entry)->heading != 0) ((ComputerDbEntry *)entry)->heading += (intptr)READING_FILE - start;
+  if (((ComputerDbEntry *)entry)->description != 0) ((ComputerDbEntry *)entry)->description += (intptr)READING_FILE - start;
+  if (((ComputerDbEntry *)entry)->picture != 0) ((ComputerDbEntry *)entry)->picture += (intptr)READING_FILE - start;
   return entry;
 }
 

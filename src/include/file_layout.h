@@ -12,14 +12,23 @@
 #ifndef TREK_FILE_LAYOUT_H
 #define TREK_FILE_LAYOUT_H
 
-#include <stdio.h>
-
 #if defined(PLATFORM_DOS)
 
+/** fwrite and fread for records; the _as forms are told the fields, and their sizes are those of the file. */
 #define record_write fwrite
 #define record_read fread
+#define record_write_as(data, size, count, file, fields) fwrite(data, size, count, file)
+#define record_read_as(data, size, count, file, fields) fread(data, size, count, file)
 #define RECORD_FIELDS(type, fields)
-/** A number read in place from a file's image. */
+/** Copies records out of a file's image. */
+#define RECORDS_COPY(to, from, type, count) memcpy(to, from, (count) * sizeof(type))
+/** Enough memory for records that take so many bytes in a file. */
+#define LAYOUT_SPACE(bytes) (bytes)
+/** Bytes that a record takes in a file. */
+#define FILE_BYTES(type) sizeof(type)
+/** Turns a number that was read into the computer's byte order; also one of 2 bytes read into an int that was 0. */
+#define FILE_ORDER(number)
+/** A number in place in a file's image. */
 #define FILE_16(value) (value)
 #define FILE_32(value) (value)
 /** Turns the numbers of a file's image into the computer's byte order, in place. */
@@ -28,6 +37,7 @@
 #else
 
 #include <stddef.h>
+#include <stdio.h>
 #include "intptr.h"
 
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
@@ -37,11 +47,14 @@
 #define FILE_16(value) ((short)SWAP_16(value))
 #define FILE_32(value) ((int)SWAP_32((unsigned)(value)))
 #define FILE_NUMBERS(data, bytes, fields) layout_swap(data, bytes, fields)
+#define FILE_ORDER(number) ((number) = FILE_32(number))
 #else
 #define FILE_16(value) (value)
 #define FILE_32(value) (value)
 #define FILE_NUMBERS(data, bytes, fields)
+#define FILE_ORDER(number)
 #endif
+#define LAYOUT_SPACE(bytes) ((bytes) * sizeof(void *) / 4)
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,9 +64,10 @@ int layout_file_bytes(const char *fields);
 int layout_memory_bytes(const char *fields);
 /** Converts @p count records; returns the place in the file's image after them. */
 const void *layout_load(void *memory, const void *file, const char *fields, int count);
+void *layout_store(void *file, const void *memory, const char *fields, int count);
 /** Swaps the numbers of @p bytes bytes (records without pointers) in place. */
 void layout_swap(void *data, int bytes, const char *fields);
-/** Writes or reads @p bytes bytes of memory that hold records; 0 when that failed. */
+/** Writes or reads records that take @p bytes bytes in the file; 0 when that failed. */
 int layout_write(const void *memory, int bytes, const char *fields, FILE *file);
 int layout_read(void *memory, int bytes, const char *fields, FILE *file);
 #ifdef __cplusplus
@@ -74,14 +88,30 @@ inline const char *record_fields(const float *) { return "i"; }
 inline const char *record_fields(const double *) { return "d"; }
 template <class T, size_t N> inline const char *record_fields(const T (*array)[N]) { return record_fields(*array); }
 
-/** fwrite and fread for records. */
+#define FILE_BYTES(type) layout_file_bytes(record_fields((const type *)0))
+#define RECORDS_COPY(to, from, type, count) layout_load(to, from, record_fields((const type *)0), count)
+
+/** The bytes in a file of @p bytes bytes of records in memory. */
+inline int record_file_bytes(const char *fields, size_t bytes)
+{
+    return (int)bytes / layout_memory_bytes(fields) * layout_file_bytes(fields);
+}
+/** fwrite and fread for records; the _as forms are told the fields, and their sizes are those of the file. */
+inline size_t record_write_as(const void *data, size_t size, size_t count, FILE *file, const char *fields)
+{
+    return layout_write(data, (int)(size * count), fields, file) ? count : 0;
+}
+inline size_t record_read_as(void *data, size_t size, size_t count, FILE *file, const char *fields)
+{
+    return layout_read(data, (int)(size * count), fields, file) ? count : 0;
+}
 template <class T> inline size_t record_write(const T *data, size_t size, size_t count, FILE *file)
 {
-    return layout_write(data, (int)(size * count), record_fields(data), file) ? count : 0;
+    return layout_write(data, record_file_bytes(record_fields(data), size * count), record_fields(data), file) ? count : 0;
 }
 template <class T> inline size_t record_read(T *data, size_t size, size_t count, FILE *file)
 {
-    return layout_read(data, (int)(size * count), record_fields(data), file) ? count : 0;
+    return layout_read(data, record_file_bytes(record_fields((const T *)data), size * count), record_fields((const T *)data), file) ? count : 0;
 }
 #endif
 

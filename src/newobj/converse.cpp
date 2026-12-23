@@ -148,6 +148,7 @@ struct ConvSituation {
     signed char *states;         /**< +0x04 */
     Response *responses;         /**< +0x08 */
 };
+RECORD_FIELDS(ConvSituation, "h2 p2")
 
 /** A conversation seen in this game. */
 struct Conversation {
@@ -158,6 +159,7 @@ struct Conversation {
     short _pad06;
     ConvSituation *situations;   /**< +0x08 */
 };
+RECORD_FIELDS(Conversation, "b2 h3 p")
 
 /** RESPONSE record (tag 0x1128) after its situation number. */
 struct ResponseRecord {
@@ -1193,18 +1195,18 @@ int saveio_conversations(FILE *file, int mode)
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;
-        fread(&g_conversation_count, sizeof(g_conversation_count), 1, file);
-        fread(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
-        fread(&g_situation_count, sizeof(g_situation_count), 1, file);
-        fread(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
-        fread(&g_state_count, sizeof(g_state_count), 1, file);
-        fread(&g_state_capacity, sizeof(g_state_capacity), 1, file);
+        record_read(&g_conversation_count, sizeof(g_conversation_count), 1, file);
+        record_read(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
+        record_read(&g_situation_count, sizeof(g_situation_count), 1, file);
+        record_read(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
+        record_read(&g_state_count, sizeof(g_state_count), 1, file);
+        record_read(&g_state_capacity, sizeof(g_state_capacity), 1, file);
         if (g_conversation_capacity != 0) {
             g_conversations = (Conversation *)mem_alloc(g_conversation_capacity * sizeof(Conversation), "convmem", CONVERSE_FILE, 0x547);
             if (g_conversations == 0) {
                 converse_fatal("no mem", 0x548);
             }
-            fread(g_conversations, g_conversation_count, sizeof(Conversation), file);
+            record_read(g_conversations, g_conversation_count, sizeof(Conversation), file);
             for (i = 0; i < g_conversation_count; ++i)
                 g_conversations[i].situations = g_situations + g_conversations[i].first_situation;
         }
@@ -1213,14 +1215,14 @@ int saveio_conversations(FILE *file, int mode)
             if (g_situations == 0) {
                 converse_fatal("no mem", 0x552);
             }
-            fread(g_situations, g_situation_count, sizeof(ConvSituation), file);
+            record_read(g_situations, g_situation_count, sizeof(ConvSituation), file);
         }
         if (g_state_capacity != 0) {
             g_response_states = (signed char *)mem_alloc(g_state_capacity, "actmem", CONVERSE_FILE, 0x557);
             if (g_response_states == 0) {
                 converse_fatal("no mem", 0x558);
             }
-            fread(g_response_states, g_state_count, 1, file);
+            record_read(g_response_states, g_state_count, 1, file);
         }
         if (g_situations != 0 && g_state_capacity != 0) {
             for (i = 0; i < g_situation_count; ++i)
@@ -1228,45 +1230,45 @@ int saveio_conversations(FILE *file, int mode)
         }
         lists_free(g_replay_list, (ListRelease)mem_free);
         g_replay_list = 0;
-        fread(&i, sizeof(i), 1, file);
+        record_read(&i, sizeof(i), 1, file);
         while (i--) {
             int length;
             void *record;
 
-            fread(&length, sizeof(length), 1, file);
+            record_read(&length, sizeof(length), 1, file);
             record = mem_alloc(length, "replay", CONVERSE_FILE, 0x56a);
             if (record == 0) {
                 converse_fatal("no mem", 0x56b);
             }
-            fread(record, length, 1, file);
+            record_read_as(record, length, 1, file, "i b*");
             g_replay_list = lists_append(g_replay_list, record);
         }
         for (i = 0; i < LAST_VOICES; ++i)
-            fread(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
+            record_read(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     } else {
         fputc(0, file);
-        fwrite(&g_conversation_count, sizeof(g_conversation_count), 1, file);
-        fwrite(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
-        fwrite(&g_situation_count, sizeof(g_situation_count), 1, file);
-        fwrite(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
-        fwrite(&g_state_count, sizeof(g_state_count), 1, file);
-        fwrite(&g_state_capacity, sizeof(g_state_capacity), 1, file);
-        fwrite(g_conversations, g_conversation_count, sizeof(Conversation), file);
-        fwrite(g_situations, g_situation_count, sizeof(ConvSituation), file);
-        fwrite(g_response_states, g_state_count, 1, file);
+        record_write(&g_conversation_count, sizeof(g_conversation_count), 1, file);
+        record_write(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
+        record_write(&g_situation_count, sizeof(g_situation_count), 1, file);
+        record_write(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
+        record_write(&g_state_count, sizeof(g_state_count), 1, file);
+        record_write(&g_state_capacity, sizeof(g_state_capacity), 1, file);
+        record_write(g_conversations, g_conversation_count, sizeof(Conversation), file);
+        record_write(g_situations, g_situation_count, sizeof(ConvSituation), file);
+        record_write(g_response_states, g_state_count, 1, file);
         i = lists_count(g_replay_list);
-        fwrite(&i, sizeof(i), 1, file);
+        record_write(&i, sizeof(i), 1, file);
         for (node = g_replay_list; node != 0; node = node->next) {
             int length;
             int *record;
 
             record = (int *)node->data;
             length = *record;
-            fwrite(&length, sizeof(length), 1, file);
-            fwrite(node->data, length, 1, file);
+            record_write(&length, sizeof(length), 1, file);
+            record_write_as(node->data, length, 1, file, "i b*");
         }
         for (i = 0; i < LAST_VOICES; ++i)
-            fwrite(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
+            record_write(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     }
     return 0;
 }
@@ -1286,51 +1288,51 @@ int saveio_globals(FILE *file, int mode)
 
     if (mode != 0) {
         for (;;) {
-            fread(&tag, sizeof(tag), 1, file);
+            record_read(&tag, sizeof(tag), 1, file);
             if (tag == GLOBAL_END)
                 break;
             switch (tag) {
             case GLOBAL_CHOICE_POSITION:
-                fread(&g_choice_position, sizeof(g_choice_position), 1, file);
+                record_read(&g_choice_position, sizeof(g_choice_position), 1, file);
                 break;
             case GLOBAL_BUBBLE_POSITION:
-                fread(&g_bubble_position, sizeof(g_bubble_position), 1, file);
+                record_read(&g_bubble_position, sizeof(g_bubble_position), 1, file);
                 break;
             case GLOBAL_UNUSED:
-                fread(&g_saved_hail, sizeof(g_saved_hail), 1, file);
+                record_read(&g_saved_hail, sizeof(g_saved_hail), 1, file);
                 break;
             case GLOBAL_ASTRO_UPDATED:
-                fread(&g_course_pending, sizeof(g_course_pending), 1, file);
+                record_read(&g_course_pending, sizeof(g_course_pending), 1, file);
                 break;
             case GLOBAL_WARP_VIDEO:
-                fread(&g_departure_movie, 1, 1, file);
+                record_read(&g_departure_movie, 1, 1, file);
                 break;
             case GLOBAL_PHASER_SETTING:
-                fread(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
+                record_read(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
                 break;
             }
         }
     } else {
         tag = GLOBAL_CHOICE_POSITION;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_choice_position, sizeof(g_choice_position), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_choice_position, sizeof(g_choice_position), 1, file);
         tag = GLOBAL_BUBBLE_POSITION;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_bubble_position, sizeof(g_bubble_position), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_bubble_position, sizeof(g_bubble_position), 1, file);
         tag = GLOBAL_UNUSED;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_saved_hail, sizeof(g_saved_hail), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_saved_hail, sizeof(g_saved_hail), 1, file);
         tag = GLOBAL_ASTRO_UPDATED;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_course_pending, sizeof(g_course_pending), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_course_pending, sizeof(g_course_pending), 1, file);
         tag = GLOBAL_WARP_VIDEO;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_departure_movie, 1, 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_departure_movie, 1, 1, file);
         tag = GLOBAL_PHASER_SETTING;
-        fwrite(&tag, sizeof(tag), 1, file);
-        fwrite(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
+        record_write(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
         tag = GLOBAL_END;
-        fwrite(&tag, sizeof(tag), 1, file);
+        record_write(&tag, sizeof(tag), 1, file);
     }
     return 0;
 }

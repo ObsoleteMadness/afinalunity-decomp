@@ -140,6 +140,41 @@ extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget lef
 
 extern TriggerHandlerFunction g_body_encounters[ASTRO_KIND_SUBSPACE_VORTEX - ASTRO_KIND_ION_STORM + 1];   /**< DOS 0x16055c: what happens when the ship meets a body, by kind from ASTRO_KIND_ION_STORM on */
 
+#if !defined(PLATFORM_DOS)
+/** Gives the records of astro.db the computer's layout, in the same order, and frees the file. */
+static AstroSector *universe_unpack(char *file, int size)
+{
+  AstroSector *sectors = (AstroSector *)mem_alloc(LAYOUT_SPACE(size), "ZIPLOAD", "..\\astro\\universe.cpp", __LINE__);
+  const char *from = (const char *)RECORDS_COPY(sectors, file, AstroSector, SECTOR_COUNT);
+  AstroSystem *system = (AstroSystem *)&sectors[SECTOR_COUNT];
+  AstroBody *body;
+  AstroStation *station;
+  int counts[2];
+  int i;
+
+  for (i = 0; i < SECTOR_COUNT; i++) {
+    from = (const char *)RECORDS_COPY(system, from, AstroSystem, sectors[i].system_count);
+    system += sectors[i].system_count;
+  }
+  body = (AstroBody *)system;
+  for (i = 0; i < SECTOR_COUNT; i++) {
+    from = (const char *)RECORDS_COPY(body, from, AstroBody, sectors[i].body_count);
+    body += sectors[i].body_count;
+  }
+  RECORDS_COPY(counts, from, int, 2);
+  memcpy(body, counts, sizeof(counts));
+  from += sizeof(counts);
+  station = (AstroStation *)((char *)body + sizeof(counts));
+  from = (const char *)layout_load(station, from, ASTRO_THING_FIELDS "i", counts[0]);          /* in open space */
+  station += counts[0];
+  from = (const char *)layout_load(station, from, ASTRO_THING_FIELDS "h b2", counts[1]);       /* in a system */
+  station += counts[1];
+  memcpy(station, from, file + size - from);
+  resmgr_free(file);
+  return sectors;
+}
+#endif
+
 /** Load astro.db and turn it into the universe tables: 512 sectors (0x24 bytes), then every sector's systems
  *  (0x44) and open-space bodies (0x28), then two counted runs of stations (open-space ones, one per sector,
  *  and ones in systems, which flag their system), then the strings.  Each string offset becomes a pointer
@@ -163,6 +198,9 @@ void universe_load(AstroSector **out)
   AstroStation *strings;
 
   *out = (AstroSector *)resmgr_load("astro.db", &size);
+#if !defined(PLATFORM_DOS)
+  *out = universe_unpack((char *)*out, size);
+#endif
   sectors = *out;
   sys = (AstroSystem *)&sectors[SECTOR_COUNT];
   sec = sectors;
@@ -206,41 +244,41 @@ void universe_load(AstroSector **out)
   for (i = 0; i < SECTOR_COUNT; i++) {
     sys = sec->systems;
     for (j = 0; j < sec->system_count; j++) {
-      sys->name += (long)strings;
+      sys->name += (intptr)strings;
       if (sys->class_name != (char *)-1)
-        sys->class_name += (long)strings;
+        sys->class_name += (intptr)strings;
       else
         sys->class_name = 0;
       if (sys->story_planet_name != (char *)-1)
-        sys->story_planet_name += (long)strings;
+        sys->story_planet_name += (intptr)strings;
       else
         sys->story_planet_name = 0;
       if (sys->story_text != (char *)-1)
-        sys->story_text += (long)strings;
+        sys->story_text += (intptr)strings;
       else
         sys->story_text = 0;
       sys++;
     }
     body = sec->bodies;
     for (j = 0; j < sec->body_count; j++) {
-      body->name += (long)strings;
+      body->name += (intptr)strings;
       body->encounter = (g_body_encounters - ASTRO_KIND_ION_STORM)[body->kind];
       body++;
     }
     if (sec->description != (char *)-1)
-      sec->description += (long)strings;
+      sec->description += (intptr)strings;
     else
       sec->description = 0;
     sec++;
   }
   st = first;
   for (i = 0; i < space_stations; i++) {
-    st->name += (long)strings;
+    st->name += (intptr)strings;
     st++;
   }
   st2 = st;
   for (i = 0; i < system_stations; i++) {
-    st2->name += (long)strings;
+    st2->name += (intptr)strings;
     st2++;
   }
 }

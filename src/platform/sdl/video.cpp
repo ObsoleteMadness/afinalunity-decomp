@@ -13,7 +13,7 @@
 
 extern unsigned char *g_frame_buffer;       /**< DOS 0x10534c */
 extern int g_screen_width, g_screen_height; /**< DOS 0x105340 */
-extern int g_screen_row_table[];      /**< DOS 0x150350 */
+extern unsigned char *g_screen_row_table[];      /**< DOS 0x150350 */
 extern int g_display_busy;                  /**< DOS 0x151358 */
 extern int g_palette_fade;                  /**< DOS 0x15135c: the screen keeps its picture during a fade */
 extern int g_mouse_x, g_mouse_y;            /**< DOS 0x158384 */
@@ -133,7 +133,7 @@ int display_init(void) {
     g_screen_width = SCREEN_WIDTH;
     g_screen_height = SCREEN_HEIGHT;
     if (!g_frame_buffer) return -1;
-    for (int y = 0; y < SCREEN_HEIGHT; y++) g_screen_row_table[y] = (int)(size_t)(g_frame_buffer + y * SCREEN_WIDTH);
+    for (int y = 0; y < SCREEN_HEIGHT; y++) g_screen_row_table[y] = (unsigned char *)g_frame_buffer + y * SCREEN_WIDTH;
     clean_rows();
     display_restore_mode();
     return 0;

@@ -774,7 +774,7 @@ void spcutil_load_bitmaps(void)
   }
   g_space_mrg = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
   count = g_space_mrg->count();
-  g_space_env->art = (void **)mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
+  g_space_env->art = (void **)mem_alloc(count * sizeof(void *),"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (g_space_env->art == 0) {
     FATAL_ERROR("Out of memory!", "..\\space\\spcutil.cpp", 0x549);
   }

@@ -67,6 +67,7 @@ struct EngineeringUnit {   /* 0x9c bytes */
     int repair_target;             /**< +0x94 */
     int requested_power;           /**< +0x98 */
 };
+RECORD_FIELDS(EngineeringUnit, "b32 i26 p2 i3")
 
 /** One reactor's timing in a ship's power block. */
 struct ReactorState {   /* 0x1c bytes */
@@ -91,6 +92,7 @@ struct ShipPower {   /* 0x68 bytes */
     int used;                      /**< +0x60 what the units draw */
     int surplus;                   /**< +0x64 what is left of the reactors' output */
 };
+RECORD_FIELDS(ShipPower, "i6 p i6 p i3 p i8")
 
 /** A ship's engineering systems ("SHIP UNIT"). */
 /** What the last status check of a ship found, and which events were reported. */
@@ -104,6 +106,7 @@ struct ShipReport {   /* 0x38 bytes */
     int damage_percent, power_percent;   /**< +0x2c */
     int health;                    /**< +0x34 */
 };
+RECORD_FIELDS(ShipReport, "i14")
 class SHIPUNIT {   /* 0xf8 bytes */
 public:
     char name[0x20];

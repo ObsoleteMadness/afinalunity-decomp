@@ -4,6 +4,7 @@
 
 #include "platform.h"
 #include "types.h"
+#include "astro_codes.h"
 #include "astro.h"
 #include "warp.h"
 #include "classes.h"
@@ -145,8 +146,8 @@ int WarpFuelState::find_max_speed(int target_speed, double distance)
     return 0;
   }
 
-  if (target_speed > 900) {
-    while (speed > 900) {
+  if (target_speed > WARP(9)) {
+    while (speed > WARP(9)) {
       speed -= 10;
       astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
       if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
@@ -157,7 +158,7 @@ int WarpFuelState::find_max_speed(int target_speed, double distance)
 
   whole_warp = (short)(speed / 100);
   speed = (short)(whole_warp * 100);
-  while (speed > 100) {
+  while (speed > WARP(1)) {
     speed -= 100;
     astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
     if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
@@ -394,7 +395,7 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
     hours += extra_hours;
     minutes += extra_minutes;
     seconds += extra_seconds;
-    if (speed != 0 && (speed >= 100 && speed < 900)) {
+    if (speed != 0 && (speed >= WARP(1) && speed < WARP(9))) {
       trip_cost = astro_warp_time_scaled_cost((void *)state,
           astro_warp_power_rate(state, speed, engine), years, months, days, hours, minutes, seconds);
       trip_cost /= 50.0;

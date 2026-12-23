@@ -55,7 +55,7 @@ struct PhaserData {
     byte stunned, unused_0b;
     signed char gtp_max_setting;        /**< +0x0c signed [asm] 0xa9576 */
     signed char damage_min_setting, gtp_min_setting;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
-    byte reserved_0f;
+    byte _pad0f;
     ListNode *entries[3];
     dword deadline_1c, deadline_20;
     int dirty;
@@ -65,7 +65,7 @@ union ObjectFlags {
     dword packed;
     struct {
         byte low, high;
-        short reserved_06;
+        short _pad06;
     } fields;
 };
 

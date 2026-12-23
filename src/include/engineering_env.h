@@ -13,14 +13,14 @@ enum EngineeringSound { ENG_SOUND_PANEL_CHANGE, ENG_SOUND_BUTTON };
 class EngEnv {   /* 0xcc bytes */
 public:
     char open;                     /**< +0x00 */
-    byte reserved_01[3];
+    byte _pad01[3];
     MouseState mouse;          /**< +0x04 */
     Panel panels[5];               /**< +0x34 */
     void **images;                 /**< +0x84 the entries of eng01b.mrg */
     DosSample *sounds[5];               /**< +0x88 EngineeringSound */
     byte reserved_9c[0x10];
     signed char delegate_on;       /**< +0xac power is shared out automatically */
-    byte reserved_ad[3];
+    byte _padad[3];
     PanelImage *pictures;          /**< +0xb0 */
     PanelLamp *tabs;               /**< +0xb4 one per panel */
     ShortRect *frames;             /**< +0xb8 */

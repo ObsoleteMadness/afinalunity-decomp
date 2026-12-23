@@ -26,7 +26,7 @@ struct PhaserBeam {
   void **impact_images;
   short impact_image_count;
   bool active;
-  unsigned char reserved_1b;
+  unsigned char _pad1b;
   ScreenPoint source;
   ScreenPoint target;
   ScreenPoint *samples;

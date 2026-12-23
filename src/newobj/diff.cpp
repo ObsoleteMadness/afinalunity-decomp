@@ -81,7 +81,7 @@ enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are 
 struct PhaserDiff : DiffHeader {
     word unused_04;
     byte max_health, health, initial_stun_health, stun_health, stunned, unused_0b, gtp_max_setting;
-    byte reserved_19[3];
+    byte _pad19[3];
     dword remaining_20, remaining_1c;
 };
 
@@ -91,7 +91,7 @@ typedef char check_sizeof_PhaserDiff[sizeof(PhaserDiff) == 0x24 ? 1 : -1];
 struct CreatedDiff : DiffHeader {
     ObjectFlags flags;
     char state;
-    byte reserved_05;
+    byte _pad05;
     short layer, animation, sprite_id;
     int x, y, z, universe_x, universe_y, universe_z;
 };
@@ -112,7 +112,7 @@ struct CoreDiff : CreatedDiff {
     short timer;
     byte reserved_d8[4];
     short unused_f0;
-    byte reserved_de[2];
+    byte _padde[2];
     dword remaining_time;
 };
 
@@ -123,7 +123,7 @@ struct StartupDiff : Diff {
     int screen;
     int target;
     byte action;
-    byte reserved_1d[3];
+    byte _pad1d[3];
     int actor;
     int other;
     int argument_14;
@@ -133,7 +133,7 @@ struct StartupDiff : Diff {
     byte argument_20;
     byte argument_21;
     byte argument_22;
-    byte reserved_37;
+    byte _pad37;
 };
 
 typedef char check_sizeof_StartupDiff[sizeof(StartupDiff) == 0x38 ? 1 : -1];
@@ -145,14 +145,14 @@ struct SavedListMember {
 
 struct DelayedAction {
     byte kind;
-    byte reserved_01[3];
+    byte _pad01[3];
     Object *object;
     dword parameters[4];
 };
 
 struct SavedDelayedAction {
     byte kind;
-    byte reserved_01[3];
+    byte _pad01[3];
     int object_id;
     dword parameters[4];
 };

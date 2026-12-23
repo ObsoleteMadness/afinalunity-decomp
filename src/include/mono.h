@@ -81,7 +81,7 @@ struct MonoField {
   signed char *data;              /**< +0x38 the variable that it shows */
   MonoFlag *flags;                /**< +0x3c names of the flags */
   char read_only;                 /**< +0x40 */
-  char reserved_41[3];
+  char _pad41[3];
   int button;                     /**< +0x44 1 OK, 2 CANCEL */
   char format[0xc];               /**< +0x48 printf format of the value */
   void bind_value(int type,void *data);   /**< DOS 0x2ec73: Sets the variable that a field shows, and its type. */
@@ -89,7 +89,7 @@ struct MonoField {
   void read_key();   /**< DOS 0x2ec53: Reads one keystroke via C runtime getch() and writes the byte to the widget's target... */
 };
 /** One entry of a table that describes a structure; entry 0 holds the title and, in `type`, the number of entries. */
-struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char reserved_15[3]; };
+struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char _pad15[3]; };
 /** An entry of the debug menu, or a menu of its menu bar (0x20 bytes). */
 struct MonoMenu { char label[0x14]; int width; void *action; ListNode *entries; };
 typedef void (*MonoAction)(MonoMenu *entry);

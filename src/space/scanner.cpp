@@ -29,7 +29,7 @@ extern char *g_text_dorsal_fore[];  /**< DOS 0x167f3c */
 #pragma pack(1)
 struct ScannerMessages {
   char text[15][51];
-  char reserved_2fd[3];
+  char _pad2fd[3];
   int scroll_tick;                  /* +0x300: when the next line is shown */
   int next;                         /* +0x304: line written next */
   int first;                        /* +0x308: oldest line */

@@ -13,7 +13,7 @@ class MrgFile {
 public:
     int reserved_00;
     short entry_count;
-    short reserved_06;
+    short _pad06;
     int unused_08;
     int *offsets;                                       /**< from the start of the file; the file has 2 bytes (the count) before the table */
     MrgFile(const char *name);                          /**< DOS 0x21aa9 */

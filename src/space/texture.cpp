@@ -550,7 +550,7 @@ void texture_grid_init_ship(CombatShip *ship,int color,int second_color)
   ship->marker_color_2 = second_color;
   ship->marker_x = 0;
   ship->marker_y = 0;
-  ship->unused_724 = 0;
+  ship->marker_ground_x = 0;
   ship->marker_ground_y = 0;
   memset(ship->marker_trail,0,sizeof(ship->marker_trail));
   memset(ship->marker_points,0,sizeof(ship->marker_points));
@@ -808,7 +808,7 @@ void texture_grid_place_ships(CombatShip **ships, unsigned int count)
       top = 0xf2 - (height2_px + depth_px);
       bottom = 0xf2 - height2_px;
       ships[i]->marker_x = left;
-      ships[i]->unused_724 = right;
+      ships[i]->marker_ground_x = right;
       ships[i]->marker_y = top;
       ships[i]->marker_ground_y = bottom;
       if (left < 0xc || left > 0x133 || top < 0x1e || 0x120 - g_grid_view.icon_size * 2 < top ||

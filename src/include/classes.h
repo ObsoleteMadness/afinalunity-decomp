@@ -59,7 +59,7 @@ public:
     int idle_page;                     /**< +0x10 where to go on when nothing runs */
     char *kernel;                      /**< +0x14 the page named "kernel", where delegation starts */
     char cached;                       /**< +0x18 the image belongs to another script */
-    unsigned char reserved_19[3];
+    unsigned char _pad19[3];
     int trace;                         /**< +0x1c print what it does on the mono monitor */
     int ship_slot;                     /**< +0x20 */
     CombatShip *ship;                  /**< +0x24 */
@@ -103,7 +103,7 @@ public:
     int *data;                         /**< +0x7c the file */
     unsigned int *data_end;            /**< +0x80 */
     unsigned char packed;              /**< +0x84 */
-    unsigned char reserved_85[0x3];
+    unsigned char _pad85[0x3];
     bool parse_frames();   /**< DOS 0x78830: Parses a loaded SPRT animation buffer into per-frame pointers and dimensions. */
     bool free_frames();   /**< DOS 0x789b4: Validates and frees a 3D animation object and its backing file buffer. */
     bool draw_frame(int x, int y);   /**< DOS 0x78ab5: Draws the current frame of a 3D animation at (x, y) and advances its frame counter on... */

@@ -9,6 +9,7 @@
  *  Compiled with Watcom 10.0a `-5s -od -d2 -s`; tools/src/verify_trek.py compares the bytes with STTNG.OVL. */
 
 #include "codes.h"
+#include "astro_codes.h"
 #include "platform.h"
 #include "types.h"
 #include <stdio.h>
@@ -162,7 +163,7 @@ void main_loop(void)
       if (arg == 0) {
         next = astro_run(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
                                           shiploop_default_moon(), shiploop_default_station(), shiploop_default_body());
-      } else if ((short)(g_astro_flags & 0xf0) == (short)0x40) {
+      } else if ((short)(g_astro_flags & KIND_GROUP) == (short)KIND_GROUP_BODY) {
         next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
       } else {
         next = astro_run(g_course_sector, g_course_system, g_course_planet, -1, g_course_body, -1);

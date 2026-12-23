@@ -8,7 +8,7 @@ struct PlanetGlobe {   /* 0x30c bytes */
     signed char stale;             /**< +0x00 another planet was chosen: generate it before drawing [inf] */
     char unused_01;
     char tables_built;             /**< +0x02 texture_rows and surface_rows are filled */
-    char reserved_03;
+    char _pad03;
     short kind;                    /**< +0x04 the planet's coordinates; the seed is made of these three */
     short system;                  /**< +0x06 */
     short picture;                 /**< +0x08 */

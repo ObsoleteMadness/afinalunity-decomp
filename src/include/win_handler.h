@@ -29,7 +29,7 @@ enum EventResult {
  *  callback, and the callback. */
 struct WinHandler {
     WinEventType event;            /**< +0x00 */
-    byte reserved_01[3];
+    byte _pad01[3];
     long id;                       /**< +0x04 number given by newwins_add_item, for newwins_remove_item */
     long reserved_08;
     long arg;                      /**< +0x0c */

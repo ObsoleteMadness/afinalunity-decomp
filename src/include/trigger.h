@@ -50,11 +50,11 @@ struct Trigger {
         struct {
             short y, z;          /**< +0x14 */
             short radius;        /**< +0x18 */
-            short reserved_1a;
+            short _pad1a;
             int from;            /**< +0x1c the object that moves */
             int to;              /**< +0x20 the object at the centre; -1 = the point (x, y, z) */
             byte inside;         /**< +0x24 passes on entering (0) or on leaving (1) */
-            byte reserved_25[3];
+            byte _pad25[3];
         } proximity;
         /** TRIGGER_NEVER */
         struct {

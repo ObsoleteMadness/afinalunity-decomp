@@ -363,7 +363,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   images = lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
-  system->string_34 = 0;
+  system->story_planet_name = 0;
   universe_gen_planets(system, sector_index);
   g_globe_gen_params.alloc_surface();
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {

@@ -55,7 +55,7 @@ struct PanelTextButton;
 /** One item of a panel. */
 struct PanelItem {   /* 0x54 bytes */
     signed char visible;           /**< +0x00 */
-    byte reserved_01[3];
+    byte _pad01[3];
     int left, top, right, bottom;  /**< +0x04 where a click hits it */
     int reserved_14[2];
     int type;                      /**< +0x1c PanelItemType */
@@ -77,7 +77,7 @@ struct PanelItem {   /* 0x54 bytes */
     int next_click;                /**< +0x28 game clock before which clicks are ignored */
     signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */
     byte unused_2d;
-    byte reserved_2e[2];
+    byte _pad2e[2];
     const char *help_text;         /**< +0x30 */
     code *on_over;                 /**< +0x34 */
     code *on_press;                /**< +0x38 */
@@ -85,10 +85,10 @@ struct PanelItem {   /* 0x54 bytes */
     code *on_release;              /**< +0x40 after on_press */
     void *next_in_ring;            /**< +0x44 the next of a group of which only one can be on */
     char has_draw;                 /**< +0x48 draw is set */
-    byte reserved_49[3];
+    byte _pad49[3];
     code *draw;                    /**< +0x4c drawn while the pointer is on it */
     short unused_50;
-    short reserved_52;
+    short _pad52;
     void init();   /**< DOS 0x28834: Clears a panel control and enables it. */
 };
 
@@ -103,7 +103,7 @@ struct Panel {   /* 0x10 bytes */
 struct PanelButton {   /* 0x40 bytes */
     char locked;                   /**< +0x00 stays lit, or blinks */
     signed char pressed;           /**< +0x01 */
-    byte reserved_02[2];
+    byte _pad02[2];
     int time;                      /**< +0x04 clock time of the next change */
     int left, top, right, bottom;  /**< +0x08 the picture */
     int width, height;             /**< +0x18 of the picture */
@@ -125,12 +125,12 @@ struct PanelTextButton : PanelButton {   /* 0x58 bytes */
 struct PanelLabel { int left, top, right, bottom; char *text; };                                     /* 0x14 bytes */
 struct ShortRect { short left, top, right, bottom; };
 struct PanelImage { int left, top, right, bottom; int reserved_10[2]; void *image; };                /* 0x1c bytes */
-struct PanelCheckbox { char on; byte reserved_01[3]; int left, top, right, bottom; int color; int time; };   /* 0x1c bytes */
+struct PanelCheckbox { char on; byte _pad01[3]; int left, top, right, bottom; int color; int time; };   /* 0x1c bytes */
 
 /** A lamp or page tab: one picture lit, another unlit. */
 struct PanelLamp {   /* 0x40 bytes */
     char lit;                      /**< +0x00 */
-    byte reserved_01[3];
+    byte _pad01[3];
     void *lit_image, *unlit_image; /**< +0x04 */
     int panel;                     /**< +0x0c the page a tab stands for */
     int left, top, right, bottom;  /**< +0x10 */
@@ -142,7 +142,7 @@ struct PanelLamp {   /* 0x40 bytes */
 /** A button with a lamp of its own. */
 struct PanelToggle {   /* 0x68 bytes */
     char pressed;                  /**< +0x00 */
-    byte reserved_01[3];
+    byte _pad01[3];
     int time;                      /**< +0x04 clock time of the release */
     int left, top, right, bottom;  /**< +0x08 */
     int light_x, light_y;          /**< +0x18 */

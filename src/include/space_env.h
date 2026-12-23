@@ -17,7 +17,7 @@ public:
     Panel panels[6];               /**< +0x14 the first 29 items are common to all */
     signed char full_view;         /**< +0x74 the view takes the whole screen */
     signed char delegate_on;       /**< +0x75 tactical is delegated */
-    byte reserved_76[2];
+    byte _pad76[2];
     PanelImage *pictures;          /**< +0x78 */
     PanelLamp *tabs;               /**< +0x7c */
     void *unused_80;
@@ -31,7 +31,7 @@ public:
     PanelTextButton *text_buttons; /**< +0xa0 the seven lines of the menu */
     DosSample **sounds;                 /**< +0xa4 */
     byte signature;                /**< +0xa8 SPACE_ENV_SIGNATURE while the record is valid */
-    byte reserved_a9[3];
+    byte _pada9[3];
 };
 /** SpcEnv::signature of a valid record. */
 #define SPACE_ENV_SIGNATURE 0xcf

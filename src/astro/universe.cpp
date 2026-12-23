@@ -8,6 +8,7 @@
 #define NOPROTO_universe_describe_station
 
 #include "codes.h"
+#include "astro_codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -205,14 +206,14 @@ void universe_load(AstroSector **out)
         sys->class_name += (long)strings;
       else
         sys->class_name = 0;
-      if (sys->string_34 != (char *)-1)
-        sys->string_34 += (long)strings;
+      if (sys->story_planet_name != (char *)-1)
+        sys->story_planet_name += (long)strings;
       else
-        sys->string_34 = 0;
-      if (sys->string_38 != (char *)-1)
-        sys->string_38 += (long)strings;
+        sys->story_planet_name = 0;
+      if (sys->story_text != (char *)-1)
+        sys->story_text += (long)strings;
       else
-        sys->string_38 = 0;
+        sys->story_text = 0;
       sys++;
     }
     body = sec->bodies;
@@ -282,8 +283,8 @@ extern unsigned short *g_body_states;  /**< DOS 0x210758: (as astro.cpp) */
 /** Make a system's planets the first time it is looked at: seeded by the system's seed (+8), the class
  *  budget is reset to 0x22, the count chosen (universe_nplanets), each planet made (universe_planet_init),
  *  one maybe given bit 1, and in a system flagged 0x10 the inhabited planets set (the one named by its
- *  string_34 "n?name" if it has one, else at random with at least one).  Body-state bits 5.. mark planets,
- *  and string_34 names its planet.  Three rolls at the start are made only to step the generator.
+ *  story_planet_name "n?name" if it has one, else at random with at least one).  Body-state bits 5.. mark planets,
+ *  and story_planet_name names its planet.  Three rolls at the start are made only to step the generator.
  *  @note DOS VA 0x5bada [asm]. */
 void universe_gen_planets(AstroSystem *sys, int sector)
 {
@@ -321,8 +322,8 @@ void universe_gen_planets(AstroSystem *sys, int sector)
         int n = 0;
         short state = g_body_state_words[sys->id];
         p = sys->planets;
-        state = (short)(state & 8) ? (short)1 : (short)0;
-        if (sys->string_34 == 0) {
+        state = (short)(state & BODY_EXPLORED) ? (short)1 : (short)0;
+        if (sys->story_planet_name == 0) {
           int j;
           for (j = 0; j < sys->planet_count; j++) {
             n += universe_set_inhabited(p, 1, state);
@@ -333,7 +334,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
             universe_set_inhabited(&sys->planets[j], 0, state);
           }
         } else {
-          int k = (signed char)sys->string_34[0] - '0';
+          int k = (signed char)sys->story_planet_name[0] - '0';
           n = 1;
           p = &sys->planets[k];
           universe_set_inhabited(p, 0, -1);
@@ -345,11 +346,11 @@ void universe_gen_planets(AstroSystem *sys, int sector)
           *&p->id |= 2;
         p++;
       }
-      if (sys->string_34 && ((bool)(g_body_states[sys->id] & 0x10) ? 1 : 0)) {
-        int k = (signed char)sys->string_34[0] - '0';
+      if (sys->story_planet_name && ((bool)(g_body_states[sys->id] & BODY_STORY_TOLD) ? 1 : 0)) {
+        int k = (signed char)sys->story_planet_name[0] - '0';
         if (k < 0 || k >= sys->planet_count)
           sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
-        sys->planets[k].name = util_strdup(sys->string_34 + 2);
+        sys->planets[k].name = util_strdup(sys->story_planet_name + 2);
       }
     }
     p = sys->planets;
@@ -499,10 +500,10 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       strcat(g_universe_text_buf,univrtns_format_fixed(sister_magnitude));
       strcat(g_universe_text_buf,". ");
     }
-    if ((((bool)(g_body_visited_flags[system->id] & 4) ? 1 : 0) == 0) && (((bool)(g_body_visited_flags[system->id] & 8) ? 1 : 0) == 0)) {
+    if ((((bool)(g_body_visited_flags[system->id] & BODY_SCANNED) ? 1 : 0) == 0) && (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED) ? 1 : 0) == 0)) {
       strcat(g_universe_text_buf,g_text_this_star_is_currently_unscanned);
     }
-    else if (((bool)(g_body_visited_flags[system->id] & 8) ? 1 : 0) != 0) {
+    else if (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED) ? 1 : 0) != 0) {
       universe_gen_planets(system,unused_arg);
       crt_srand(system->seed);
       if (system->planet_count == 0) {
@@ -575,15 +576,15 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
 {
   int number;
 
-  if (body->text == 0) if (((bool)(g_body_visited_flags[system->id] & 8)) ? 1 : 0) {
-    if (system->string_38 != 0 && *system->string_38 != 'm' && (((bool)(g_body_visited_flags[system->id] & 0x10)) ? 1 : 0)) {
-      number = (signed char)*system->string_38 - '0';
+  if (body->text == 0) if (((bool)(g_body_visited_flags[system->id] & BODY_EXPLORED)) ? 1 : 0) {
+    if (system->story_text != 0 && *system->story_text != 'm' && (((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
+      number = (signed char)*system->story_text - '0';
       if (number < 0 || number >= system->planet_count) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
       if (number == body->index) {
         memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
-        strcpy(g_universe_text_buf,system->string_38 + 2);
+        strcpy(g_universe_text_buf,system->story_text + 2);
         body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
         return;
       }
@@ -619,16 +620,16 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     g_universe_text_arg.phrase = text_arg;
     crt_srand(station->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
-    if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
-        (((bool)(g_body_visited_flags[system->id] & 0x10)) ? 1 : 0)) {
-      strcpy(g_universe_text_buf,system->string_38 + 2);
+    if (system != 0 && system->story_text != 0 && *system->story_text == 'm' &&
+        (((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
+      strcpy(g_universe_text_buf,system->story_text + 2);
       station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
       return;
     }
     strcpy(g_universe_text_buf,g_text_this_is_a_federation);
     strcat(g_universe_text_buf,univrtns_station_type_text(station->kind));
     strcat(g_universe_text_buf,".  ");
-    if (!(((bool)(*(g_body_visited_flags + station->id) & 0x10)) ? 1 : 0)) {
+    if (!(((bool)(*(g_body_visited_flags + station->id) & BODY_STORY_TOLD)) ? 1 : 0)) {
       if (station->kind == ASTRO_KIND_STARBASE || station->kind == ASTRO_KIND_OUTPOST || station->kind == ASTRO_KIND_DEEP_SPACE_STATION) {
         strcat(g_universe_text_buf,g_text_status_fully_operational);
       }
@@ -787,7 +788,7 @@ int universe_count_inhabited(AstroSystem *system)
   }
   if (count == 0) {
     int position = system->pos.x * 1000000 + system->pos.y * 1000 + system->pos.z;
-    if (position == 0x53f7631 && ((bool)(g_body_visited_flags[system->id] & 0x10) ? 1 : 0)) {
+    if (position == 0x53f7631 && ((bool)(g_body_visited_flags[system->id] & BODY_STORY_TOLD) ? 1 : 0)) {
       count = 1;
     }
   }
@@ -1248,7 +1249,7 @@ void universe_mark_sector(int sector)
     count = g_sector_body_base[sector + 1] - g_sector_body_base[sector];
     state = &g_body_states[first];
     for (i = 0; i < count; i++)
-      *state++ |= 1;
+      *state++ |= BODY_KNOWN;
   }
 }
 
@@ -1259,7 +1260,7 @@ void universe_mark_system(int id)
   int level = damage_shield_rating(0);
 
   if (id != -1 && level >= 0x23)
-    g_body_states[id] |= 0xc;
+    g_body_states[id] |= BODY_VISITED;
 }
 
 /** @brief Plays the voice line fe0900bf.  Nothing calls it directly in the original.
@@ -1519,19 +1520,19 @@ byte * univrtns_station_type_text(unsigned char type)
   else if (type == 'F') {
     strcpy(&g_universe_number_text,"unknown hazard");
   }
-  else if (type == 0x80) {
+  else if (type == ASTRO_KIND_DEEP_SPACE_STATION) {
     strcpy(&g_universe_number_text,"Deepspace Station");
   }
-  else if (type == 0x81) {
+  else if (type == ASTRO_KIND_COMM_RELAY) {
     strcpy(&g_universe_number_text,"subspace communications relay");
   }
-  else if (type == 0x82) {
+  else if (type == ASTRO_KIND_BUOY) {
     strcpy(&g_universe_number_text,"navigational & scanning buoy");
   }
-  else if (type == 0x83) {
+  else if (type == ASTRO_KIND_STARBASE) {
     strcpy(&g_universe_number_text,"Starbase");
   }
-  else if (type == 0x84) {
+  else if (type == ASTRO_KIND_OUTPOST) {
     strcpy(&g_universe_number_text,"Outpost");
   }
   return &g_universe_number_text;

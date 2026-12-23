@@ -7,6 +7,7 @@
 #include "colors.h"
 #include "platform.h"
 #include "types.h"
+#include "astro_codes.h"
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
@@ -477,8 +478,8 @@ void astgrid_set_view(short azimuth_degrees,short elevation_degrees,AstroPoint *
   short azimuth;
   short elevation;
 
-  azimuth = (azimuth_degrees << 0xe) / 0x168;
-  elevation = (elevation_degrees << 0xe) / 0x168;
+  azimuth = (azimuth_degrees << TURN_BITS) / DEGREES;
+  elevation = (elevation_degrees << TURN_BITS) / DEGREES;
   fractal_euler_matrix(azimuth,elevation,0,(float *)(&g_astgrid_view_matrix));
   g_astgrid_origin = *world_origin;
   g_astgrid_screen_center = screen_center;
@@ -587,22 +588,22 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
   int dz = z2 - z1;
   azim = fractal_atan2(dx, dz);
   elev = fractal_atan2(dy, dz);
-  if (elev == 0 || elev == 0x1000) {
+  if (elev == 0 || elev == QUARTER_TURN) {
     ;
   }
   else {
     {
-      if (elev < 0x1000) {
-        elev = 0x1000 - elev;
+      if (elev < QUARTER_TURN) {
+        elev = QUARTER_TURN - elev;
       }
-      else if (elev > 0x1000 && elev < 0x2000) {
-        elev = elev - 0x1000;
+      else if (elev > QUARTER_TURN && elev < HALF_TURN) {
+        elev = elev - QUARTER_TURN;
       }
-      else if (elev > 0x2000 && elev < 0x3000) {
-        elev = 0x3000 - elev;
+      else if (elev > HALF_TURN && elev < THREE_QUARTER_TURN) {
+        elev = THREE_QUARTER_TURN - elev;
       }
-      else if (elev > 0x3000 && elev < 0x4000) {
-        elev = elev - 0x3000;
+      else if (elev > THREE_QUARTER_TURN && elev < FULL_TURN) {
+        elev = elev - THREE_QUARTER_TURN;
       }
     }
   }

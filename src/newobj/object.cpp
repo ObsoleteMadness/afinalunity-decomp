@@ -141,7 +141,7 @@ extern int g_replay_recording;                              /**< DOS 0x1683c0 cl
 struct SpriteAnim {
     byte reserved_00[0xc];
     short frame;          /**< +0x0c */
-    short reserved_0e;
+    short _pad0e;
     int x;                /**< +0x10 */
     int y;                /**< +0x14 */
 };

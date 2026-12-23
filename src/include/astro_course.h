@@ -20,9 +20,9 @@ public:
   short sector;                                       /**< +0x20 */
   signed char kind, flag;                             /**< +0x22 */
   signed char unused_24;                              /**< +0x24 */
-  char reserved_25;
+  char _pad25;
   short system, planet;                               /**< +0x26 -1 where the destination is not that specific */
-  short reserved_2a;
+  short _pad2a;
   long type_value;                                    /**< +0x2c of a special body */
 };
 

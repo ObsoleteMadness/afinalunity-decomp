@@ -11,6 +11,7 @@
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
+#include "astro_codes.h"
 #include "astro.h"
 void *util_alloc_zeroed(size_t bytes, int file, int line);
 void util_free(void *block);
@@ -98,7 +99,7 @@ void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, Ast
     e->system = place->system;
     e->planet = place->planet;
     e->flags = flags;
-    if ((unsigned short)(e->flags & 0xf0) == (unsigned short)0x40) {
+    if ((unsigned short)(e->flags & KIND_GROUP) == (unsigned short)KIND_GROUP_BODY) {
       e->body = place->body;
     } else {
       e->body = place->station;

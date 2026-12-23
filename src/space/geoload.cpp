@@ -84,7 +84,7 @@ extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 /** The effects a type of ship has files of its own for: their names begin with its letter. */
 struct ShipTypeEffects {
   char letter;                   /**< +0x00 */
-  char reserved_01[3];
+  char _pad01[3];
   unsigned int own;              /**< +0x04 OWN_* bits */
 };
 #define OWN_SHIELD_PICTURES 1
@@ -1132,9 +1132,9 @@ void geoload_load_combat_screen(int room_id)
             if (marker->entries[ENT_LOOK] != 0x0) {
               geoload_set_battle_scripts(entity,marker->entries[ENT_LOOK]);
             }
-            entity->systems->report.unused_10 =
+            entity->systems->report.marker_exit_cursor =
                  marker->exitCursor;
-            entity->systems->report.unused_14 =
+            entity->systems->report.marker_exit_flags =
                  marker->exitFlags;
             entity->object = marker;
             ship_count++;

@@ -108,7 +108,7 @@ struct ChangeAct {
 struct ConvText {
     char *text;                  /**< +0x00 */
     ConvVoice voice;             /**< +0x04 */
-    short reserved_0e;
+    short _pad0e;
     ConvText *next;              /**< +0x10 */
 };
 
@@ -117,7 +117,7 @@ struct Response {
     int id;                      /**< +0x00 response number in the situation, index of its state */
     char *text;                  /**< +0x04 the choice-list line; empty or " " for an automatic response */
     ConvVoice voice;             /**< +0x08 voice of the choice line */
-    short reserved_12;
+    short _pad12;
     dword who;                   /**< +0x14 WHOCANSAY bits of the speakers; -1 anyone */
     int unused_18;                /**< +0x18 */
     int next_situation;          /**< +0x1c -1 ends the conversation */
@@ -146,7 +146,7 @@ struct Conversation {
     signed char id;              /**< +0x01 */
     short situation_count;       /**< +0x02 */
     short first_situation;       /**< +0x04 index in g_situations, -1 while the situations are its own allocation */
-    short reserved_06;
+    short _pad06;
     ConvSituation *situations;   /**< +0x08 */
 };
 

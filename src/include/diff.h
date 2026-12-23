@@ -46,10 +46,10 @@ extern Diff *g_diff_chain;
 /** In-memory startup parameters beginning at the screen ID. */
 struct ScreenStartup {
     short screen;
-    byte reserved_02[2];
+    byte _pad02[2];
     int target;
     signed char action;          /**< +0x08 index into the startup action table (DOS 0x1683d0) */
-    byte reserved_09[3];
+    byte _pad09[3];
     int actor;
     int other;
     int argument_14;
@@ -59,7 +59,7 @@ struct ScreenStartup {
     byte argument_20;            /**< nonzero: the team cannot walk on this screen (no WALK verb) [asm] 0x38e38 */
     signed char argument_21;     /**< signed [asm] 0x3b13f */
     signed char argument_22;
-    byte reserved_23;
+    byte _pad23;
 };
 
 /** One screen of the loaded world (allocator tag `slist`), built by screen_load_world_tables (DOS 0xa0da4) from

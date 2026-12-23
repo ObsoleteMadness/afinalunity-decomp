@@ -35,7 +35,7 @@ struct FvfRegion {
     void          *addr;            /**< +0x00 */
     unsigned long  size;            /**< +0x04 */
     unsigned short flags;           /**< +0x08 always 0x4002 here */
-    unsigned short reserved_0a;      /**< +0x0a */
+    unsigned short _pad0a;      /**< +0x0a */
 };
 
 /** The codec state (0x88 bytes, from the locked allocator; g_fvf at 0x2117f8). */

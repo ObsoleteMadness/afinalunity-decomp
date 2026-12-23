@@ -35,7 +35,7 @@ struct WalkPathPoint {
   short facing;            /**< +0x08 awayteam_facing_for_step */
   short reserved_0a;
   short region;            /**< +0x0c id of the walk region it lies in */
-  short reserved_0e;
+  short _pad0e;
 };
 /** A person walking in the room, as the path finder sees it. [asm] 0x3e2a9 */
 struct Walker {

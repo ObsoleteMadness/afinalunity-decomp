@@ -60,7 +60,7 @@ struct TravelEntry {
 struct AstroMoon {
     byte reserved_00[4];
     byte flags;                    /**< +0x04 2 passed to the course record by astro_plot_course [asm] 0x44c10 */
-    byte reserved_05[3];
+    byte _pad05[3];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines, made by universe_describe_moon, ended by "\x02" */
@@ -68,7 +68,7 @@ struct AstroMoon {
     byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
     byte reserved_21;
     signed char size;              /**< +0x22 index into g_planet_sizes */
-    byte reserved_23;
+    byte _pad23;
     char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
 };
 
@@ -76,7 +76,7 @@ struct AstroMoon {
 struct AstroPlanet {
     long index;                    /**< +0x00 its index in the system (planets made before it) */
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte reserved_06[2];
+    byte _pad06[2];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_planet) */
@@ -94,7 +94,7 @@ struct AstroPlanet {
     };
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
     signed char size;              /**< +0x24 index into g_planet_sizes */
-    byte reserved_25[3];
+    byte _pad25[3];
     long moon_count;               /**< +0x28 */
     char *class_name;              /**< +0x2c */
     AstroMoon *moons;              /**< +0x30 */
@@ -106,7 +106,7 @@ struct AstroStation {
     short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     unsigned char kind;            /**< +0x06 0x83 and 0x84 draw beside their planet in the system view */
-    byte reserved_07;
+    byte _pad07;
     long seed;                     /**< +0x08 random seed of its description */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_station) */
@@ -127,13 +127,13 @@ struct AstroBody {
     short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     char type;                     /**< +0x06 'A', 'B', 'D', 'E': which voice line a scanned body gets (astro_selection_to_cursor) */
-    byte reserved_07;
+    byte _pad07;
     long seed;                     /**< +0x08 random seed of its description */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_phenomenon) */
     char *name;                    /**< +0x1c */
     short influence;               /**< +0x20 its zone of influence in light years */
-    byte reserved_22[2];
+    byte _pad22[2];
     long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
 };
 
@@ -152,7 +152,7 @@ struct AstroSystem {
     short index;                   /**< +0x00 its index in the sector */
     short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte reserved_06[2];
+    byte _pad06[2];
     long seed;                     /**< +0x08 random seed its planets are generated from */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_system_text) */
@@ -173,11 +173,11 @@ struct AstroSystem {
     short star_class;              /**< +0x24 spectral type * 10 + subclass: /10 is O B A F G K M (0..6), %10 the digit */
     short magnitude;               /**< +0x26 in tenths ("-1.5" on the system view) */
     short orbit_scale;              /**< +0x28 passed to the orbit placers (universe_orbit_position, universe_moon_orbit) */
-    short reserved_2a;
+    short _pad2a;
     long planet_count;             /**< +0x2c */
     char *class_name;              /**< +0x30 */
-    char *string_34;               /**< +0x34 an astro.db string (0 if none), use unknown */
-    char *string_38;               /**< +0x38 an astro.db string (0 if none), use unknown */
+    char *story_planet_name;               /**< +0x34 "n?name": the name the story gives planet n (0 if none) */
+    char *story_text;               /**< +0x38 "n?text" or "m?text": what the story tells of planet n or the station (0 if none) */
     AstroPlanet *planets;          /**< +0x3c */
     AstroStation *station;         /**< +0x40 */
 };
@@ -203,7 +203,7 @@ struct AstroKnownPlace {
     short planet;                  /**< +0x08 */
     short kind;                    /**< +0x0a 0x21 planet, 0x20 system, 0x48/0x49 body, 0x83/0x84 station */
     short index;                   /**< +0x0c */
-    short reserved_0e;
+    short _pad0e;
 };
 
 class AstroBox;

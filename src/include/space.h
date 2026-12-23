@@ -26,6 +26,7 @@ enum SpaceFlag {
 
 class SpcEnv;
 struct TacticDeltaCondition;
+struct TacticOrientationCondition;
 struct TacticPositionCondition;
 struct TacticProximityCondition;
 struct TacticSpeedCondition;
@@ -42,6 +43,7 @@ void space_panels_show(void);
 int space_run_combat(void);
 void space_save_block(FILE *file);
 bool tactics_when_delay(TacticDeltaCondition *condition);
+bool tactics_when_orientation(TacticOrientationCondition *condition);
 bool tactics_when_orientation_stub(void);
 bool tactics_when_position(TacticPositionCondition *condition);
 bool tactics_when_proximity(TacticProximityCondition *condition);

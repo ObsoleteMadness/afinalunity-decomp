@@ -1,0 +1,146 @@
+/** @file game_functions.cpp
+ *  @brief The functions that the game's tables point to, by their address in the original program.
+ *  Written by tools/src/game_data.py from the declarations in trek/ and the map of the DOS build: do not edit.  See game_data.h. */
+#if defined(PLATFORM_SDL)
+#include "game_data.h"
+#include "ai.h"
+#include "astro.h"
+#include "camera.h"
+#include "computer.h"
+#include "converse.h"
+#include "diff.h"
+#include "movie.h"
+#include "regions.h"
+#include "result.h"
+#include "sensor.h"
+#include "space.h"
+#include "tactics.h"
+#include "trigger.h"
+#include "universe.h"
+
+extern "C" {      /* trek/3d/raster.c */
+void left_switch_ulf(void);
+void left_switch_ul(void);
+void left_switch_uf(void);
+void left_switch_u(void);
+void left_switch_lf(void);
+void left_switch_l(void);
+void left_switch(void);
+void left_step_lfu(void);
+void left_step_lu(void);
+void left_step_fu(void);
+void left_step_u(void);
+void left_step_fl(void);
+void left_step_l(void);
+void left_step(void);
+}
+
+#define FUNCTION(address, name) {address, (void (*)(void))name}
+
+const GameFunction game_functions[] = {
+    FUNCTION(0x19d0a, saveio_videos),
+    FUNCTION(0x3ff9c, saveio_screen_regions),
+    FUNCTION(0x42ffe, saveio_aststat),
+    FUNCTION(0x574ee, saveio_compstat),
+    FUNCTION(0x5e178, universe_encounter_ion_storm),
+    FUNCTION(0x5e199, universe_encounter_quasaroid),
+    FUNCTION(0x5e1ba, universe_encounter_black_hole),
+    FUNCTION(0x5e207, universe_encounter_subspace_vortex),
+    FUNCTION(0x65544, saveio_travel_history),
+    FUNCTION(0x762b2, ai_power_readiness_0),
+    FUNCTION(0x76308, ai_power_readiness_10),
+    FUNCTION(0x7635e, ai_power_readiness_20),
+    FUNCTION(0x7639d, ai_power_readiness_30),
+    FUNCTION(0x763dc, ai_power_readiness_40),
+    FUNCTION(0x76449, ai_power_readiness_50),
+    FUNCTION(0x764cd, ai_power_readiness_60),
+    FUNCTION(0x76551, ai_power_readiness_70),
+    FUNCTION(0x765ec, ai_power_readiness_80),
+    FUNCTION(0x766b5, ai_power_readiness_90),
+    FUNCTION(0x766dd, ai_power_readiness_100),
+    FUNCTION(0x7e20e, tactics_do_retreat),
+    FUNCTION(0x7e409, tactics_do_clear_waypoint),
+    FUNCTION(0x7e7f0, tactics_do_unknown),
+    FUNCTION(0x7e80f, tactics_do_bearing),
+    FUNCTION(0x7e837, tactics_do_oppose),
+    FUNCTION(0x7e85f, tactics_do_speed),
+    FUNCTION(0x7ea1b, tactics_do_position),
+    FUNCTION(0x7ec6f, tactics_do_waypoint),
+    FUNCTION(0x7efc6, tactics_do_orientation),
+    FUNCTION(0x7f2b1, tactics_do_system),
+    FUNCTION(0x7f4d3, tactics_do_debug_print),
+    FUNCTION(0x7f4f9, tactics_do_message),
+    FUNCTION(0x7f53f, tactics_do_acquire),
+    FUNCTION(0x7f5d3, tactics_do_cloak),
+    FUNCTION(0x7f62b, tactics_do_story),
+    FUNCTION(0x7f653, tactics_do_fire),
+    FUNCTION(0x7f88c, tactics_do_enable),
+    FUNCTION(0x7f97f, tactics_do_menu),
+    FUNCTION(0x7f9f5, tactics_do_engage),
+    FUNCTION(0x7fc29, tactics_when_fired_upon),
+    FUNCTION(0x7fc81, tactics_when_unknown),
+    FUNCTION(0x7fca9, tactics_when_story),
+    FUNCTION(0x7fcda, tactics_when_system),
+    FUNCTION(0x7ff9c, tactics_when_position),
+    FUNCTION(0x802a0, tactics_when_waypoint),
+    FUNCTION(0x80700, tactics_when_orientation),
+    FUNCTION(0x809a0, tactics_when_orientation_stub),
+    FUNCTION(0x809d1, tactics_when_speed),
+    FUNCTION(0x80be4, tactics_when_proximity),
+    FUNCTION(0x80dbc, tactics_when_delay),
+    FUNCTION(0x80e37, tactics_when_random),
+    FUNCTION(0x8275a, saveio_enterprise),
+    FUNCTION(0x8fc4d, camera_aim_at_target),
+    FUNCTION(0x8fef1, camera_mode_front),
+    FUNCTION(0x8ff60, camera_mode_port),
+    FUNCTION(0x8ffdb, camera_mode_starboard),
+    FUNCTION(0x90059, camera_mode_top),
+    FUNCTION(0x900d1, camera_mode_bottom),
+    FUNCTION(0x9031e, camera_place_behind_turret),
+    FUNCTION(0x90537, camera_mode_torpedo),
+    FUNCTION(0x906a2, camera_mode_all_ships),
+    FUNCTION(0x907ae, camera_mode_fly_in),
+    FUNCTION(0x90a80, camera_mode_roll_orbit),
+    FUNCTION(0x90b67, camera_mode_yaw_orbit),
+    FUNCTION(0x90c4b, camera_mode_user_orbit),
+    FUNCTION(0x90e5f, camera_mode_hold),
+    FUNCTION(0x90eaa, camera_mode_over_shoulder),
+    FUNCTION(0x910df, camera_mode_static_first),
+    FUNCTION(0x9112a, camera_mode_static_second),
+    FUNCTION(0x9d98f, saveio_conversations),
+    FUNCTION(0x9e025, saveio_globals),
+    FUNCTION(0xa28e6, result_alter),
+    FUNCTION(0xa32ca, result_reaction),
+    FUNCTION(0xa3ff5, result_command),
+    FUNCTION(0xa40ec, result_screen),
+    FUNCTION(0xa45f0, result_path),
+    FUNCTION(0xa471b, result_general),
+    FUNCTION(0xa49bb, result_beamdown),
+    FUNCTION(0xa4a86, result_trigger),
+    FUNCTION(0xa4b4f, result_communicate),
+    FUNCTION(0xa4cd4, result_conversation),
+    FUNCTION(0xa4d91, result_choice),
+    FUNCTION(0xa5047, result_planet),
+    FUNCTION(0xa50a6, result_encounter),
+    FUNCTION(0xa663c, trigger_test_proximity),
+    FUNCTION(0xa6803, trigger_test_never),
+    FUNCTION(0xa68d7, trigger_test_normal),
+    FUNCTION(0xa68f1, trigger_test_timer),
+    FUNCTION(0xaf290, saveio_objects),
+    FUNCTION(0xbe5c8, left_switch_ulf),
+    FUNCTION(0xbe660, left_switch_ul),
+    FUNCTION(0xbe6d8, left_switch_uf),
+    FUNCTION(0xbe758, left_switch_u),
+    FUNCTION(0xbe7b8, left_switch_lf),
+    FUNCTION(0xbe7fc, left_switch_l),
+    FUNCTION(0xbe820, left_switch),
+    FUNCTION(0xbe82c, left_step_lfu),
+    FUNCTION(0xbe8a0, left_step_lu),
+    FUNCTION(0xbe8f4, left_step_fu),
+    FUNCTION(0xbe94c, left_step_u),
+    FUNCTION(0xbe984, left_step_fl),
+    FUNCTION(0xbe9c8, left_step_l),
+    FUNCTION(0xbe9ec, left_step),
+};
+const int game_function_count = sizeof game_functions / sizeof game_functions[0];
+#endif

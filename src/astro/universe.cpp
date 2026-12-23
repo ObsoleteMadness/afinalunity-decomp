@@ -55,9 +55,9 @@
 #define SCAN_RATING 35                  /**< the sensors have to work this well to add places to the map */
 #define OUTPOST_LOST_TO_ALIENS 0xf4a      /**< the body state number of the outpost that aliens destroyed; the others fell to the Romulans */
 #define STORY_SYSTEM_POSITION 88045105  /**< x * 1000000 + y * 1000 + z: the system whose planet the story makes inhabited */
-extern void *g_text_moon_name_prefix;  /**< DOS 0x103168 */
-extern void *g_text_moon_name_middle;  /**< DOS 0x10316c */
-extern byte *g_text_moon_name_suffix;  /**< DOS 0x103170 */
+extern char *g_text_moon_name_prefix;  /**< DOS 0x103168 */
+extern char *g_text_moon_name_middle;  /**< DOS 0x10316c */
+extern char *g_text_moon_name_suffix;  /**< DOS 0x103170 */
 extern char *g_text_gravity_radiation_subspace;  /**< DOS 0x103180 */
 extern char *g_text_distortion_danger_avoid;  /**< DOS 0x103184 */
 extern char *g_text_reduced_sensor_range_hull_ero;  /**< DOS 0x103188 */
@@ -112,7 +112,7 @@ extern char *g_voice_subspace_vortex;  /**< DOS 0x159e54 */
 extern char *g_voice_ion_storm;  /**< DOS 0x159e58 */
 extern char *g_voice_black_hole;  /**< DOS 0x159e5c */
 extern char *g_text_gas_supergiant_planet_within_its[];  /**< DOS 0x159e68 */
-extern int g_damage_voice_files[DAMAGE_VOICES];  /**< DOS 0x160600 */
+extern char *g_damage_voice_files[DAMAGE_VOICES];  /**< DOS 0x160600: by ship system, 0 for none */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
@@ -1331,7 +1331,7 @@ void universe_hazard_damage(uint hazard_kind)
       damage_modify_system(0,system,DAMAGE_ADD);
       after = damage_get_system_average(0,system);
       if (g_damage_voice_files[system] != 0) {
-        voice_play((char *)g_damage_voice_files[system],1);
+        voice_play(g_damage_voice_files[system],1);
       }
     }
   }

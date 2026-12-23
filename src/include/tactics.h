@@ -119,6 +119,7 @@ void tactics_do_system(TacticSystemAction *action);
 void tactics_do_unknown(void);
 void tactics_do_waypoint(TacticPositionAction *action);
 bool tactics_when_fired_upon(void);
+bool tactics_when_unknown(void);
 bool tactics_when_story(void);
 bool tactics_when_system(TacticSystemCondition *condition);
 #endif

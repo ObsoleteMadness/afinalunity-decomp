@@ -28,7 +28,12 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
-#if defined(TREK_NEEDS_SDL)
+#if defined(TREK_NEEDS_SDL)      /* the files of platform/sdl: before the names below change */
+#include <algorithm>
+#include <atomic>
+#include <mutex>
+#include <string>
+#include <vector>
 #include <SDL3/SDL.h>
 #endif
 #pragma pack(pop)

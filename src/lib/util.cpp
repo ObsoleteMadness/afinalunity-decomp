@@ -97,7 +97,9 @@ extern KeyState g_key;  /**< DOS 0x20fb7c */
 /** The last command code. [asm] DOS 0x1032bc. */
 extern int g_key_command;  /**< DOS 0x1032bc */
 /** Command code of each keypad key. [asm] DOS 0x1031a4. */
-extern int g_keypad_codes[];  /**< DOS 0x1031a4 */
+#define SCAN_KEYPAD_HOME 0x47             /**< the first scan code of the table */
+#define KEYPAD_CODES 19
+extern int g_keypad_codes[KEYPAD_CODES];  /**< DOS 0x1032c0: the key code of each scan code from SCAN_KEYPAD_HOME on */
 /** The word that must be typed next. [asm] DOS 0x10330c. */
 extern signed char g_cheat_word[];  /**< DOS 0x10330c */
 /** The seven second words. [asm] DOS 0x103330. */
@@ -498,7 +500,7 @@ int key_to_command_code(KeyState *key)
       key->held = 0;
     }
     else {
-      g_key_command = g_keypad_codes[g_key_command];
+      g_key_command = (g_keypad_codes - SCAN_KEYPAD_HOME)[g_key_command];
     }
   }
   else if (key->scan != 0) {

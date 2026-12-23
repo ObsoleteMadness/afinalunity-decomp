@@ -35,6 +35,12 @@ struct PendingHail {
     short situation;               /**< +0x06 */
     signed char type;              /**< +0x08 HailType, -1 for none */
 };
+#if defined(PLATFORM_DOS)
 extern PendingHail g_pending_hail;  /**< DOS 0x21157c */
+#else
+/* It lies in a block that the saved game keeps whole (converse.cpp). */
+extern unsigned char g_saved_unused_globals[0x20];
+#define g_pending_hail (*(PendingHail *)&g_saved_unused_globals[0x14])
+#endif
 
 #endif

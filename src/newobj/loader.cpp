@@ -24,14 +24,15 @@
 #include <stdio.h>
 #include <string.h>
 #include "object_codes.h"
+#include "config.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "util.h"
 #define PATH_STEPS 16                   /**< steps of a PATH result */
 #define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define CONDITION_CHECKS 4              /**< object checks of one condition */
 
 class SCRIPT;
-void *resmgr_load(const char *name, int *info);
-void resmgr_free(void *res_buf);
-extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
@@ -41,8 +42,6 @@ void mac_fatal_error(int code, char *message);
 #define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
 #define LE32(v) ((((v) & 0xff) << 24) | (((v) & 0xff00) << 8) | (((v) >> 8) & 0xff00) | (((v) >> 24) & 0xff))
 #else
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 #define loader_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\loader.cpp", line)
 #define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "..\\newobj\\loader.cpp", (dos_line))
 #define LE16(v) (v)
@@ -290,26 +289,7 @@ typedef char check_sizeof_ConditionRecord[sizeof(ConditionRecord) == 0x76 ? 1 : 
 typedef char check_sizeof_AlterRecord[sizeof(AlterRecord) == 0xb1 ? 1 : -1];
 typedef char check_sizeof_ObjectRecord[sizeof(ObjectRecord) == 0xd2 ? 1 : -1];
 
-Cond *loader_read_condition(ConditionRecord *record);
-AlterR *loader_read_alter(AlterRecord *record);
-ReactR *loader_read_reaction(ReactionRecord *record);
-CommandR *loader_command_record(CommandRecord *record);
-ScreenR *loader_read_screen(ScreenRecord *record);
-PathR *loader_read_path(PathRecord *record);
-GeneralR *loader_read_general(GeneralRecord *record);
-ConvR *loader_read_conversation(ConversationRecord *record);
-BeamR *loader_read_beamdown(BeamdownRecord *record);
-TriggerR *loader_read_trigger(TriggerRecord *record);
-CommR *loader_read_communicate(CommunicateRecord *record);
-ChoiceR *loader_read_choice(ChoiceRecord *record);
-PlanetR *loader_read_planet(PlanetRecord *record);
-Result *loader_skip_result_1119(void *record);
-Result *loader_skip_result_1121(void *record);
-Object *loader_read_object_header(ObjectRecord *record);
 #define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
-Desc *loader_read_descriptions(char *record);
-MajorOrd *loader_alloc_entry(char **cursor);
-ListNode *loader_read_entry_list(char **cursor);
 
 /** @brief Orders two results of an entry by Result::counter4 (the list sort comparator).
  *  @note [asm] DOS 0x9e294, Mac 0x163990 (the comparator in the Mac loader's transition vector at 0x10003e08). */

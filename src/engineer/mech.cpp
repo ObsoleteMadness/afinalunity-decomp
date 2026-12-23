@@ -11,20 +11,32 @@
 #include "classes.h"
 #include "globals.h"
 #include "resmgr.h"
-#define NOPROTO_mech_engineering_create
-#define NOPROTO_mech_engineering_close
-#define NOPROTO_mech_engineering_open
-#define NOPROTO_mech_engineering_destroy
-#define NOPROTO_mech_engineering_frame
-#define NOPROTO_mech_run_engineering_panels
-#define NOPROTO_mech_build_controls
-#define NOPROTO_dbgmenu_tools_memory_sanity_check
-#define NOPROTO_button_press
-#define NOPROTO_toggle_draw_pressed
-#define NOPROTO_mech_engineering_free
-#define NOPROTO_mech_panels_hide
-#define NOPROTO_mech_panels_show
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "exit.h"
+#include "fx.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "mech.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "space.h"
+#include "spcutil.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
@@ -109,7 +121,6 @@ extern PanelLamp g_engineering_panel_buttons[];  /**< DOS 0x1627b4 */
 extern PanelImage g_engineering_labels[];  /**< DOS 0x162648 */
 
 
-
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
 extern MrgFile *g_engineering_mrg;  /**< DOS 0x210af0 */
 
@@ -123,30 +134,7 @@ extern int g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
 extern int g_mech_drawn_unit_damage;  /**< DOS 0x210ad8 */
 
 
-
-
-
-
-
-
-
-
-int crt_sprintf(char *text, const char *format, ...);
-void crt_exit(int code);
-EngEnv * mech_engineering_create(void);
-bool mech_engineering_close(void);
-bool mech_engineering_open(void);
-bool mech_engineering_destroy(void);
-int mech_engineering_frame(void);
-uint mech_run_engineering_panels(void);
-bool mech_build_controls(void);
 void mech_build_panel_items(Panel *, int, int, int, int, int, int, int, int);
-void mech_engineering_free(void);
-void mech_panels_hide(void);
-void mech_panels_show(void);
-void dbgmenu_tools_memory_sanity_check(void);
-void button_press(char *control);
-void toggle_draw_pressed(byte *control);
 
 /** @brief Allocates the engineering environment. */
 EngEnv * mech_engineering_create(void)
@@ -281,14 +269,10 @@ int mech_engineering_frame(void)
 }
 
 
-
 /** The engineering screen loop's timers, in-progress input, and redraw state. */
 
 #define ENGINEERING_TICKS_PER_SECOND 291.3
 
-char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
-bool button_release_if_due(char *control);
-bool toggle_release_if_due(char *control);
 
 /** Run the engineering panels, updating ship systems and handling screen transitions.
  *  @note DOS VA 0x6ad1a, 2988 bytes. */
@@ -490,7 +474,7 @@ uint mech_run_engineering_panels(void)
       /* Handle controls that request a mode change or open a secondary panel. */
       for (item_index = 0; item_index < panel->count; item_index++) {
         if (panel->items[item_index].type == PANEL_BUTTON) {
-          if (button_release_if_due((char *)panel->items[item_index].widget)) {
+          if (button_release_if_due(panel->items[item_index].button)) {
           switch (item_index) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to the tactical screen */
           case 0:
           if (((g_space_flags & TACTICAL_LOADED) != 0) && ((g_space_flags & ENGINEERING_FROM_TACTICAL) == 0)) {
@@ -548,7 +532,7 @@ uint mech_run_engineering_panels(void)
           }
         }
         if (panel->items[item_index].type == PANEL_TOGGLE) {
-          if (!toggle_release_if_due((char *)panel->items[item_index].widget)) {
+          if (!toggle_release_if_due(panel->items[item_index].toggle)) {
             continue;
           }
           if (item_index != 3) {
@@ -690,13 +674,6 @@ void mech_toggle_engineering_delegate(PanelToggle *button)
   }
   return;
 }
-
-
-
-
-
-
-
 
 
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */

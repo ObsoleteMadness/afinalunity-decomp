@@ -95,4 +95,28 @@ void object_diff_chain_remove(Diff *diff);
 bool object_has_counter_diff(int id);
 void object_free_diffs();
 
+#include <stdio.h>
+
+/* functions of diff */
+struct CounterDiff;
+class Object;
+dword diff_add_object_to_screen(int screen, int world);
+int diff_find_screen(int object_id);
+byte diff_find_startup(int screen);
+void diff_fix_list_pointers(FILE *file);
+void diff_load(FILE *file);
+bool diff_object_has_any(int object_id);
+unsigned short diff_random(unsigned short range);
+void diff_remove_screen(int object_id);
+int diff_run_triggers(void);
+void diff_save(FILE *file);
+int diff_screen_move_direction(int object_id, int screen);
+void diff_unload_before_load(void);
+void diff_write_list_member(FILE *file, ListNode *node, int list_kind);
+void diff_write_lists(FILE *file);
+CounterDiff *object_find_counter(Diff *diff, int order, int slot);
+void object_read_diff_chunks(FILE *file);
+void object_write_diff(FILE *file);
+dword saveio_objects(FILE *file, int mode);
+void diff_record_phaser(Object *object);
 #endif

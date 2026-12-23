@@ -60,7 +60,7 @@ public:
     char *kernel;                      /**< +0x14 the page named "kernel", where delegation starts */
     char cached;                       /**< +0x18 the image belongs to another script */
     unsigned char _pad19[3];
-    int trace;                         /**< +0x1c print what it does on the mono monitor */
+    int tracing;                         /**< +0x1c print what it does on the mono monitor */
     int ship_slot;                     /**< +0x20 */
     CombatShip *ship;                  /**< +0x24 */
     int reserved_28;

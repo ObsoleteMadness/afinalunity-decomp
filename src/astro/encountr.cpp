@@ -3,8 +3,6 @@
  */
 
 
-#define NOPROTO_trigger_create_dynamic
-#define NOPROTO_trigger_remove_all_dynamic
 #include "platform.h"
 #include "map_picture.h"
 #include "types.h"
@@ -13,7 +11,17 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "config.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "encountr.h"
+#include "sttng.h"
+#include "trace.h"
 #include "draft_compat.h"
 #include "astro.h"
 #include "astro_course.h"
@@ -23,12 +31,6 @@
 #include "object_codes.h"
 
 
-
-
-
-
-
-int crt_rand(void);
 #include <stdlib.h>
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */

@@ -1,10 +1,5 @@
 /** @file gl.cpp */
 
-#define NOPROTO_gl_reset_all_damage
-#define NOPROTO_mech_draw_unit_info
-#define NOPROTO_gl_debug_stub_c
-#define NOPROTO_gl_palette_flush
-#define NOPROTO_gl_palette_queue_init
 
 #include "colors.h"
 #include "fatal.h"
@@ -16,7 +11,24 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "audio.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "mech.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "engineering_env.h"
@@ -72,15 +84,9 @@ extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
 
 /** Set to 1 once the first power update has run. [inf] (DOS 0x210d44) */
 extern int g_power_update_started;  /**< DOS 0x210d44 */
-void gl_reset_all_damage(void);
 void gl_debug_stub_a(void);
 void gl_debug_stub_b(void);
-void gl_debug_stub_c(void);
 
-
-int crt_sprintf(char *text, const char *format, ...);
-void gl_palette_flush(void);
-void gl_palette_queue_init(void);
 
 extern const byte enterprise_unit_defaults[35 * 0x9c];  /**< DOS 0x162a28 */
 extern const byte other_ship_unit_defaults[20 * 0x9c];  /**< DOS 0x163f7c */
@@ -272,7 +278,6 @@ void gl_reset_all_damage(void)
 }
 
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
-
 
 
 /** Link each engineering unit to its two gauges (0x30-byte records at 0x161364: gauge 2i+1 its power, gauge 2i its
@@ -1066,8 +1071,6 @@ void gl_draw_power_columns(ShipPower *self)
   return;
 }
 
-void mech_draw_unit_info(char *unit, char redraw);   /**< DOS 0x6d22c: second argument is a byte flag */
-
 
 /** Drag an engineering gauge with the mouse while the button is held. The gauge's value follows the mouse x
  *  from its left edge (+0x10): a 0x1000 gauge (setting in tenths, 101 pixels wide) gives 0..10, others (119
@@ -1186,7 +1189,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
         next_blink = g_game_clock + SECOND_PART(16);
         gl_palette_flush();
       }
-      mech_draw_unit_info((char *)unit, 0);
+      mech_draw_unit_info(unit, 0);
       screen_update_frame();
       audio_update();
     }
@@ -1360,8 +1363,6 @@ void SHIPUNIT::update_power()
 }
 
 
-
-
 /** DOS frame slots for the tick calculation and its x87 scratch values. */
 struct ReactorTickFrame {
   int tick_delta;
@@ -1403,7 +1404,6 @@ struct ReactorTickFrame {
 #define REACTOR_SECONDARY_RECOVERY_THRESHOLD 2.0f
 #define REACTOR_SECONDARY_EFFICIENCY_SCALE 100.0
 #define REACTOR_GAUGE_SCALE 100.0
-void reactor_warning(int channel, int efficiency, unsigned int condition);
 
 /** Update the reactor feeds, reserve, and damage from elapsed game ticks.
  *  @note DOS VA 0x72df2, 1470 bytes. */

@@ -1,38 +1,5 @@
 /** @file camera.cpp */
 
-#define NOPROTO_camera_free
-#define NOPROTO_camera_stack_clear
-#define NOPROTO_camera_reset_view
-#define NOPROTO_camera_mode_all_ships
-#define NOPROTO_camera_clear_scanner_ships
-#define NOPROTO_camera_within_distance
-#define NOPROTO_camera_create
-#define NOPROTO_camera_pick_from_stack
-#define NOPROTO_camera_update
-#define NOPROTO_camera_auto_cycle
-#define NOPROTO_camera_ship_in_range
-#define NOPROTO_camera_push_out_of_ship
-#define NOPROTO_camera_aim_at_target
-#define NOPROTO_camera_mode_rear_chase
-#define NOPROTO_camera_mode_turret
-#define NOPROTO_camera_mode_front
-#define NOPROTO_camera_mode_port
-#define NOPROTO_camera_mode_starboard
-#define NOPROTO_camera_mode_top
-#define NOPROTO_camera_mode_bottom
-#define NOPROTO_camera_place_vertical
-#define NOPROTO_camera_place_behind_turret
-#define NOPROTO_camera_mode_torpedo
-#define NOPROTO_camera_mode_fly_in
-#define NOPROTO_camera_mode_roll_orbit
-#define NOPROTO_camera_mode_yaw_orbit
-#define NOPROTO_camera_mode_user_orbit
-#define NOPROTO_camera_place_horizontal
-#define NOPROTO_camera_mode_hold
-#define NOPROTO_camera_mode_over_shoulder
-#define NOPROTO_camera_mode_static_first
-#define NOPROTO_camera_mode_static_second
-#define NOPROTO_camera_frame_all_ships
 
 #include "fatal.h"
 #include "minmax.h"
@@ -45,7 +12,26 @@
 #include "globals.h"
 #include "astro.h"
 #include "math3d.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lib3d_api.h"
+#include "mech.h"
+#include "resmgr.h"
+#include "scanner.h"
+#include "space.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "cues.h"
@@ -186,55 +172,8 @@ extern int g_camera_yaw_orbit_angle;  /**< DOS 0x211334 */
 #define CAMERA_BOUNDS_HEIGHT 3.0f
 
 #define CAMERA_OVERVIEW_HEIGHT 5.0f
-extern "C" void matrix_to_euler(float *m, int *a, int *b, int *c);
-extern "C" void matrix_from_dir_up(float *dir, float *up, float *out);
-extern "C" float *camera_matrix(void);
-extern "C" void camera_set_angles_only(unsigned x, unsigned y, unsigned z);
-extern "C" void camera_set_position(float *p);
-extern "C" void camera_set_angles(unsigned x, unsigned y, unsigned z);
-extern "C" void vec_from_renderer(float *in, float *out);
-void camera_free(void);
-void camera_stack_clear(void);
-void camera_reset_view(void);
-bool camera_mode_all_ships(void);
-void camera_clear_scanner_ships(void);
 
-extern "C" void matrix_from_dir(float *dir, float *out);
 void vec_from_angles(float *vec, float radius, int yaw, int pitch);
-float vec_distance(float *position, float *target);
-float vec_length(float *vec);
-extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-extern "C" void mat_mul(float *out, float *a, float *b);
-extern "C" void camera_get_position(float *p);
-bool camera_within_distance(float *pos_a, float *pos_b, float max_dist);
-void camera_create(void);
-void camera_pick_from_stack(void);
-void camera_update(void);
-void camera_auto_cycle(void);
-CombatShip *camera_ship_in_range(void);
-void camera_push_out_of_ship(void);
-void camera_aim_at_target(void);
-bool camera_mode_rear_chase(void);
-bool camera_mode_turret(void);
-bool camera_mode_front(void);
-bool camera_mode_port(void);
-bool camera_mode_starboard(void);
-bool camera_mode_top(void);
-bool camera_mode_bottom(void);
-void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_up);
-bool camera_place_behind_turret(void);
-bool camera_mode_torpedo(void);
-char camera_mode_fly_in(void);
-char camera_mode_roll_orbit(void);
-char camera_mode_yaw_orbit(void);
-bool camera_mode_user_orbit(void);
-void camera_place_horizontal(CombatShip *ship, uint angle, float dist);
-bool camera_mode_hold(void);
-bool camera_mode_over_shoulder(void);
-bool camera_mode_static_first(void);
-bool camera_mode_static_second(void);
-void camera_frame_all_ships(void);
 
 /** @brief Takes the ship out of the battle at warp when engines, reactors and hull allow it; otherwise reports the failure.
  *  @note DOS VA 0x8ef28, 716 bytes. */

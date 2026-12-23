@@ -12,6 +12,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "colors.h"
+#include "awaycurs.h"
+#include "newwins.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "util.h"
 #define SPRITES_RUN_UNHURRIED 5         /**< as in sprite.cpp */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
@@ -27,20 +32,10 @@ extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
 
 struct ListNode;
 
-void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
-void *util_alloc_zeroed(size_t bytes, int file, int line);
-void util_free(void *ptr);
 class Sprite;
 Sprite *sprite_init(int *storage, int data, int flags);
 Sprite *sprite_destroy(int sprite, int flags);
-void screen_update_frame(void);
 class NewwinsWindow;
-int newwins_run_window_events(NewwinsWindow *window, int mode);
-int awaycurs_depth_scale_at(int mode, int x, int y, int *region, int *scale);
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);
-void sound_play(DosSample *handle, int volume);
-char sound_is_playing(DosSample *handle);
-void sound_free_sample(DosSample *handle);
 
 
 /** Per-target overlay, saved animation, and bitmap buffers for the dissolve. */

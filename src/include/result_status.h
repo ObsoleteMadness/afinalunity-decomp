@@ -6,7 +6,7 @@
 /** Return bits of a result. */
 enum { RESULT_STOP_HERE = 0x800, RESULT_RAN = 0x8000 };
 
-/** The other bits an action gives back: why nothing happened.  lib3d_stock_fail_line picks the excuse that is spoken by them. */
+/** The other bits an action gives back: why nothing happened.  talk_stock_fail_line picks the excuse that is spoken by them. */
 #define FAIL_OTHER_OBJECT 2            /**< used with the wrong object */
 #define FAIL_TOO_FAR 4                 /**< out of reach, or no way there */
 #define FAIL_SKILL 8

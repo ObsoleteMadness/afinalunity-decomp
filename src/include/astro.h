@@ -340,4 +340,43 @@ struct AstroStat {
     /* +0x2e0: where each sector's bodies start (513 shorts, g_sector_body_base), +0x6e2: the body states (g_body_states). */
 };
 
+#include <stdio.h>
+
+/* functions of astro */
+class NewwinsButton;
+class NewwinsWindow;
+struct WinHandler;
+struct WinInput;
+bool astro_at_location(int x,int y,int z);
+void astro_build_system_boxes(void);
+bool astro_can_engage(void);
+bool astro_course_default_flag(void);
+int astro_default_view_scale(void);
+int astro_draw_screen_tabs(int window,int item,int event);
+void astro_draw_sector_cursor(void);
+void astro_draw_sector_view(void);
+int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item);
+int astro_engage_pressed(NewwinsButton *button,int item,int event);
+int astro_idle_tick(void);
+void astro_journey_tick(void);
+void astro_load_state(void);
+void astro_mark_body(int i);
+void astro_open(void);
+int astro_open_computer(void);
+int astro_open_engineering(void);
+void astro_origin_kind(int *kind,int *record);
+void astro_pick_remark(int event,int place);
+void astro_redraw_sector_grid(void);
+int astro_redraw_space_cells(void);
+void astro_reset_status(void);
+int astro_result_space(void);
+short astro_run(short sector,short system,short planet,short moon,short station,short body);
+char *astro_sector_name(int n);
+void astro_set_impulse_only(signed char on);
+void astro_set_ship_place(long cell);
+int astro_speed_window_draw(void);
+int astro_stop_pressed(void);
+int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *event);
+int saveio_aststat(FILE *stream,int size);
+void voice_play(char *name,int wait);
 #endif

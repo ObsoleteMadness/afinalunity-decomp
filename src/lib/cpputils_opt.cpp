@@ -4,16 +4,6 @@
  *  @cflags -5s -onatx -s
  */
 
-#define NOPROTO_cpputils_show_palette
-#define NOPROTO_cpputils_close_data_file
-#define NOPROTO_cpputils_delay
-#define NOPROTO_cpputils_load_standard_palette
-#define NOPROTO_cpputils_set_palette
-#define NOPROTO_cpputils_show_picture
-#define NOPROTO_cpputils_wait_ticks
-#define NOPROTO_cpputils_grow_array
-#define NOPROTO_cpputils_fill_rect
-#define NOPROTO_cpputils_open_data_file
 
 #include "platform.h"
 #include "types.h"
@@ -24,7 +14,17 @@
 #include "classes.h"
 #include "globals.h"
 #undef g_game_clock
-#include "protos_loose.h"
+#include "panel.h"
+#include "runtime.h"
+#include "lists.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "codes.h"
 #include "clip_rect.h"
@@ -40,22 +40,12 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 extern ClipRect g_clip_rect;  /**< DOS 0x1896b4 */
 
 
-
-
 /** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] (DOS 0x1896c4) */
 extern byte g_palette_dirty;  /**< DOS 0x1896c4 */
 
 /** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] (DOS 0x1896b0) */
 extern int g_palette_busy;  /**< DOS 0x1896b0 */
-int crt_close(int handle);
-void cpputils_show_palette(void);
-void cpputils_close_data_file(void);
 
-int crt_open(const char *path, int flags, ...);
-void cpputils_delay(int units);
-void cpputils_load_standard_palette(void);
-void cpputils_set_palette(void *colours,int count,int first,char temporary);
-void cpputils_open_data_file(void);
 extern int zipfd;
 extern char zipfn[0x40];
 
@@ -89,7 +79,7 @@ void cpputils_update_rect(int left,int top,int right,int bottom)
  *  @param colours 3 bytes for each colour
  *  @param temporary nonzero: show the colours without storing them; the next stored change then restores all 256
  *  @note [asm] DOS VA 0x14874, 129 bytes. */
-void cpputils_set_palette(void *colours,int count,int first,char temporary)
+void cpputils_set_palette(void *colours,int count,int first,signed char temporary)
 {
   char *target = (char *)g_palette + first * 3;
   int size = count * 3;

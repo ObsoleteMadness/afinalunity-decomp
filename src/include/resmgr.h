@@ -24,4 +24,18 @@ public:
     void operator delete(void *p) { util_free(p); }
 };
 
+
+/* functions of resmgr */
+void resmgr_background_finish(void);
+int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
+void *resmgr_background_start(char *res_name);
+void resmgr_close_archive(void);
+bool resmgr_exists(char *res_name);
+void resmgr_free(void *res_buf);
+void resmgr_init(void (*pump)(int));
+void *resmgr_load(const char *res_name, int *out_size);
+void resmgr_stream_close(int handle);
+int resmgr_stream_open(char *res_name, int *out_size);
+uint resmgr_stream_read(int handle, void *dst_buf, int byte_count);
+void resmgr_stream_seek(int handle, int offset, int origin);
 #endif

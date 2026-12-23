@@ -1,12 +1,5 @@
 /** @file scanner.cpp */
 
-#define NOPROTO_scanner_set_flag
-#define NOPROTO_scanner_clear_flag
-#define NOPROTO_scanner_messages_free
-#define NOPROTO_scanner_draw_shields
-#define NOPROTO_scanner_messages_create
-#define NOPROTO_scanner_show_target_side
-#define NOPROTO_scanner_queue_ship_texts
 
 #include "colors.h"
 #include "codes.h"
@@ -17,7 +10,21 @@
 #include "classes.h"
 #include "globals.h"
 #include "angles.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "scanner.h"
+#include "texture.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -72,12 +79,6 @@ extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 
 
-
-
-
-
-
-
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
 extern int g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
@@ -97,22 +98,6 @@ extern int g_scanner_flags;  /**< DOS 0x21137c */
 
 /** Last value shown by scanner_show_target_side (change detection). [inf] (DOS 0x167ee8) */
 extern int g_scanner_last_value;  /**< DOS 0x167ee8 */
-int crt_sprintf(char *text, const char *format, ...);
-void scanner_messages_free(void);
-
-char *crt_strncpy(char *to, const char *from, int count);
-float angle_to_degrees(int angle);
-int angle_atan2(float x, float y);
-float vec_distance(float *a, float *b);
-float vec_length(float *v);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-extern "C" int vec_dot_sign(float *a, float *b);
-char *crt_strstr(const char *text, const char *part);
-void scanner_draw_shields(void);
-void scanner_messages_create(void);
-uint scanner_show_target_side(void);
-void scanner_queue_ship_texts(void);
 
 
 /** Draws one side's readout of the scanner: ship name, the unit the weapon points at with its power, range, heading, relative

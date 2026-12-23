@@ -2,7 +2,6 @@
  *  @brief Astrogation grid drawing and world-to-screen projection.
  */
 
-#define NOPROTO_astgrid_draw_centered_text
 
 #include "colors.h"
 #include "platform.h"
@@ -12,7 +11,18 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "astgrid.h"
+#include "config.h"
+#include "diff.h"
+#include "fractal.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
@@ -60,7 +70,6 @@ extern ScreenPoint g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 /** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
 #define ScreenPoint_array_destroy crt_wcpp_2_dtor_array
-void astgrid_draw_centered_text(int center_x, int y, char *label);
 
 int ScreenPoint_array_destroy(void *points, int count, void *type);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
@@ -572,8 +581,6 @@ void astgrid_project_rotated_points(int point_count, Vec3f *rotated_points, Scre
   }
 }
 
-short fractal_atan2(int x, int y);
-void fractal_sphere_point(float *v, short radius, short a, short b);
 /** @brief Computes a point at distance radius along the direction from (x1,y1,z1) to (x2,y2,z2).
  *  @note [asm] DOS VA 0x541c8, 358 bytes. */
 void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2)
@@ -765,7 +772,7 @@ int astgrid_construct_outline_points(int outline_points)
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.
  *  @note DOS VA 0x54b5c, Mac 0x1121d8. */
-void astgrid_draw_centered_text(int center_x,int y,char *label)
+void astgrid_draw_centered_text(short center_x,short y,char *label)
 
 {
   uint label_width;

@@ -220,4 +220,32 @@ Object *object_load(int id);
 typedef char check_sizeof_Object[sizeof(Object) == 0x108 ? 1 : -1];
 typedef char check_sizeof_PhaserData[sizeof(PhaserData) == 0x28 ? 1 : -1];
 typedef char check_sizeof_WorldObj[sizeof(WorldObj) == 0xec ? 1 : -1];
+
+/* functions of object */
+class CTX;
+char *object_alert_add(int owner, int value);
+void object_alert_free(int owner);
+bool object_any_has_flags(dword mask);
+Object *object_create(int id);
+void object_crew_hit_effect(Sprite *sprite, int crew, int effect);
+void object_debug_message(char *text, char wait);
+void object_empty_stub(void);
+Object *object_find_action_square(int region);
+Object *object_find_loaded(int id);
+int object_first_crew(ListNode *team);
+char object_has_flags(int id, dword mask);
+bool object_is_required(int id);
+void object_move_in_galaxy(void);
+unsigned object_perform_action(Object *object, char action, int who, unsigned other, unsigned x, int y);
+void object_queue_delayed(CTX *ctx, int queue);
+char object_queue_nonempty(void);
+void object_save_all_diffs(void);
+void object_talk_fallback(int speaker, Object *object);
+int object_test_flags(int id, dword mask);
+void object_timer_tick(void);
+void object_unload_all(void);
+void object_walk_done(void *walker);
+ListNode *object_who_can(dword ability);
+void vmstate_create(void);
+void vmstate_free(void);
 #endif

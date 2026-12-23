@@ -2,11 +2,6 @@
  *  @brief Loads space-combat models and maintains their geometry and target selection.
  */
 
-#define NOPROTO_geoload_free_combat
-#define NOPROTO_geoload_print_settings
-#define NOPROTO_geoload_create_combat
-#define NOPROTO_geoload_update_ship_map_cells
-#define NOPROTO_gl_units_scale_power
 
 #include "fatal.h"
 #include "render_flags.h"
@@ -18,7 +13,38 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "camera.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "flight.h"
+#include "fx.h"
+#include "geoload.h"
+#include "gl.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "menu.h"
+#include "object.h"
+#include "scanner.h"
+#include "screen.h"
+#include "shields.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "tactics.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "space_env.h"
 #include "tactical_controls.h"
 #include "draft_compat.h"
@@ -71,9 +97,6 @@ extern char g_ship_explosion_active;  /**< DOS 0x167f90 */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 
-
-
-
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
@@ -120,28 +143,7 @@ extern int g_dirty_y0;  /**< DOS 0x236a04 */
 
 /** List of sprites loaded for the combat screen (freed with mem_free). [inf] (DOS 0x211384) */
 extern ListNode *g_geoload_sprites;  /**< DOS 0x211384 */
-extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
-void geoload_free_combat(void);
-void geoload_print_settings(void);
 
-int crt_sprintf(char *text, const char *format, ...);
-int crt_strcmp(const char *a, const char *b);
-char *crt_strncpy(char *to, const char *from, int count);
-int crt_access(const char *path, const char *mode);
-int crt_sscanf(const char *text, const char *format, ...);
-extern "C" void camera_set_position(float *p);
-extern "C" void camera_set_angles(unsigned x, unsigned y, unsigned z);
-extern "C" Model *model_load(char *name);
-extern "C" void model_release(Model *m);
-extern "C" void material_load(Model *model, char *name);
-extern "C" int material_lib_find(char *name);
-extern "C" void object_draw(Object3D *obj);
-extern "C" void vec_from_renderer(float *in, float *out);
-extern "C" void vec_to_renderer(float *out, float *in);
-extern "C" void lib3d_shutdown(void);
-extern "C" void palette_set(signed char *pal);
-void geoload_create_combat(void);
-void geoload_update_ship_map_cells(void);
 
 #define WORLD_UNITS_PER_CELL 10.0f   /**< world units per tactical-map cell */
 extern int g_billboard_count; /**< DOS 0x2113c0. Live billboard count used to choose resource suffixes. */
@@ -182,7 +184,6 @@ struct ShipModelRanges {
 
 extern const ShipModelRanges ship_model_ranges[]; /* DOS 0x167f98 */
 extern const int ship_default_speed[];            /* DOS 0x16808c */
-void *mem_alloc(unsigned int size, const char *tag, const char *file, int line);
 /** Create a combat ship, load its models and effects, and attach its tactics program.
  *  @note DOS VA 0x93ac8, 2865 bytes. */
 CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_filename, int shield_variant)
@@ -198,7 +199,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   char near_mesh_name[16];
   char damage_name[16];
   Model *mesh;
-  int material_table;
+  MaterialLib *material_table;
 
   model_count = 1;
   if ((ship_type <= -1) || (ship_type >= MODEL_COUNT)) {
@@ -283,7 +284,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   if (load_flags & SHIP_HAS_DAMAGE_PICTURES ? 1 : 0) {
     material_table = material_lib_find(near_material_name);
-    entity->material_count = ((MaterialLib *)material_table)->count;
+    entity->material_count = material_table->count;
     entity->damage_effects = fx_load_damage_textures(damage_name);
   }
   else {

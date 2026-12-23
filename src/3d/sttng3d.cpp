@@ -13,23 +13,18 @@
 #include "types.h"
 #include <string.h>
 #include "trace.h"
+#include "config.h"
+#include "crt.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "sttng3d.h"
+#include "util.h"
 
 /** The read buffer of 3D files, and the most read at once. */
 #define IO_BUFFER_BYTES 0x1000
 /** What sttng3d_getc and sttng3d_read return at the end of the file or on an error. */
 #define READ_FAILED 0xffffffff
 
-extern "C" {
-void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
-}
-bool mem_free(void *ptr, char *file, int line);
-int resmgr_stream_open(char *res_name, int *out_size);          /* open a resource by name, returns handle or <0 */
-uint resmgr_stream_read(int handle, void *dst_buf, int byte_count);          /* read bytes from a resource handle */
-void resmgr_stream_seek(int handle, int offset, int origin);          /* seek a resource handle */
-void resmgr_stream_close(int handle);          /* close a resource handle */
-int config_error_exit_code(void);
-void  sttng_fatal_error(int code, char *message, int unused);
-int crt_strcmp(int a, int b);
 
 extern int   g_3d_handle;          /**< 0x1683a8: resource handle of the open model file, -1 when none */
 extern char *g_3d_buffer;          /**< 0x2114cc: 4096-byte read buffer */
@@ -132,9 +127,9 @@ unsigned sttng3d_getc(void)
 
 /** @brief Reads @p count bytes from the open file into @p dest.  @return @p count, or 0xffffffff on a read error.  [dec] 0x9a9ce
  *  @note NEAR (235 against 234 bytes): frame-slot difference in the loop locals. */
-unsigned sttng3d_read(void *dest, int count)
+unsigned sttng3d_read(void *dest, unsigned count)
 {
-  if (count <= g_3d_left) {
+  if ((int)count <= g_3d_left) {
     memcpy(dest, g_3d_next, count);
     g_3d_next += count;
     g_3d_left -= count;
@@ -163,7 +158,7 @@ unsigned sttng3d_read(void *dest, int count)
 }
 
 /** @brief Seeks the open file (resets the read buffer).  [dec] 0x9aae3 */
-int sttng3d_seek(int offset, int whence)
+unsigned sttng3d_seek(unsigned offset, unsigned whence)
 {
   g_3d_left = 0;
   resmgr_stream_seek(g_3d_handle, offset, whence);
@@ -185,7 +180,7 @@ void sttng3d_strcat_wrapper(char *dst, char *src)
 }
 
 /** @brief Wrapper for a runtime routine (0xb2860, two arguments, 32-bit result; Ghidra typed it 64-bit).  [dec] 0x9ab62 */
-int sttng3d_compare_names(int a, int b)
+int sttng3d_compare_names(char *a, char *b)
 {
   return crt_strcmp(a, b);
 }

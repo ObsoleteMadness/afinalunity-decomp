@@ -1,15 +1,5 @@
 /** @file tricord.cpp */
 
-#define NOPROTO_tricord_result_close
-#define NOPROTO_tricord_draw_phaser_beam
-#define NOPROTO_tricord_mode_switch
-#define NOPROTO_tricord_page_up
-#define NOPROTO_tricord_page_down
-#define NOPROTO_tricord_log_prev
-#define NOPROTO_tricord_log_next
-#define NOPROTO_tricord_draw_page
-#define NOPROTO_tricord_static_init
-#define NOPROTO_univrtns_wrap_text
 
 #include "colors.h"
 #include "screen_point.h"
@@ -24,7 +14,23 @@
 #include "resmgr.h"
 #include "sprite.h"
 #include "win_handler.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awaycurs.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "phasanim.h"
+#include "regions.h"
+#include "sounds.h"
+#include "tricord.h"
+#include "univrtns.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "computer.h"
 #include "phaser_beam.h"
@@ -82,18 +88,12 @@ enum TricordNumber { TRICORD_PAGE, TRICORD_PAGES, TRICORD_ENTRY, TRICORD_ENTRIES
 extern NewwinsWindow *g_tricord_numbers[4];  /**< DOS 0x210068 */
 
 
-
-
 enum TricordButton { TRICORD_PAGE_UP, TRICORD_PAGE_DOWN, TRICORD_LOG_BACK, TRICORD_LOG_ON, TRICORD_RESUME };
 extern NewwinsButton *g_tricord_buttons[TRICORD_BUTTONS];  /**< DOS 0x210054 */
 
 
-
-
-
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
 extern ComputerDbEntry *g_tricord_reading;  /**< DOS 0x210090 */
-
 
 
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
@@ -109,19 +109,6 @@ extern int g_tricord_beam_constructed;  /**< DOS 0x159920 */
 /** Field +4 of a tricorder cell (>>16 = Y). [inf] (DOS 0x159924) */
 extern byte g_phaser_muzzle_offsets;  /**< DOS 0x159924 */
 
-int tricord_result_close(void);
-int tricord_draw_phaser_beam(void);
-
-int crt_sprintf(char *text, const char *format, ...);
-int crt_wcpp_2_mod_register(void *module);
-char **univrtns_wrap_text(char *str, char font, short width);
-int tricord_mode_switch(NewwinsWindow *window,WinHandler *event);
-int tricord_page_up(void);
-int tricord_page_down(void);
-int tricord_log_prev(void);
-int tricord_log_next(void);
-int tricord_draw_page(void);
-void tricord_static_init(void);
 
 /** @brief The A/B switch: readings or the conversation replay log ("No available conversations.")
  *  @see docs/engine/vm-functions.md

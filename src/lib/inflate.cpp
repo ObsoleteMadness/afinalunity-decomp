@@ -17,6 +17,9 @@
 #include "platform.h"
 #include "types.h"
 #include <string.h>
+#include "dounzip.h"
+#include "inflate.h"
+#include "util.h"
 
 /* the original calls inflate_dynamic() etc. from inflate_block(): no inline expansion of this file's functions (-oe would) */
 #pragma inline_depth(0)
@@ -43,10 +46,6 @@ extern uch     *slide;      /**< DOS 0x1896cc: the 32K output window */
 extern uch     *inptr;      /**< DOS 0x1896d0: next input byte */
 extern int      incnt;      /**< DOS 0x1896d4: bytes left in the input buffer */
 extern long     csize;      /**< DOS 0x1896dc: compressed bytes left in this entry */
-int  readbyte(void);                                        /**< DOS 0x15890 (readbyte): refills the input buffer */
-int  flush(uch *rawbuf, ulg size, int unshrink);            /**< DOS 0x15908 (flush): writes size bytes of the window */
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-bool mem_free(void *ptr, char *file, int line);                          /**< DOS 0x27714 */
 
 /* The game's allocator, with the line numbers of the original inflate.cpp [asm 0x18440: push 0x1f7; 0x1871f: push 0x247] */
 #define MALLOC_HUFT(n)  mem_alloc((n), "huft", "..\\lib\\inflate.cpp", 503)
@@ -64,8 +63,6 @@ int inflate_stored(void);
 int inflate_fixed(void);
 int inflate_dynamic(void);
 int inflate_block(int *e);
-int inflate(void);
-int inflate_free(void);
 
 /* ---- globals (DOS addresses) ---- */
 unsigned wp;                        /**< DOS 0x18a5dc: current position in slide */

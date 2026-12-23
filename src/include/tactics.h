@@ -48,4 +48,41 @@ extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO cod
 /** The instruction after insn: its header is 0xc bytes, its operands insn[+8] bytes. */
 #define TACTIC_NEXT(insn) ((insn) + ((TacticInstruction *)(insn))->size + sizeof(TacticInstruction))
 
+#include "types.h"
+
+/* functions of tactics */
+struct CombatShip;
+struct TacticAcquireAction;
+struct TacticEngageAction;
+struct TacticFireAction;
+struct TacticMenu;
+struct TacticOrientationAction;
+struct TacticPositionAction;
+struct TacticSpeedAction;
+struct TacticSystemAction;
+struct TacticSystemCondition;
+void tactics_attach(CombatShip *entity, char *name);
+void tactics_detach(CombatShip *ship);
+void tactics_do_acquire(TacticAcquireAction *action);
+void tactics_do_bearing(void);
+void tactics_do_clear_waypoint(void);
+void tactics_do_cloak(int *args);
+void tactics_do_debug_print(int args);
+void tactics_do_enable(int *args);
+void tactics_do_engage(TacticEngageAction *action);
+void tactics_do_fire(TacticFireAction *action);
+void tactics_do_menu(TacticMenu *menu);
+void tactics_do_message(int args);
+void tactics_do_oppose(void *args);
+void tactics_do_orientation(TacticOrientationAction *action);
+void tactics_do_position(TacticPositionAction *action);
+void tactics_do_retreat(int *action);
+void tactics_do_speed(TacticSpeedAction *action);
+void tactics_do_story(void);
+void tactics_do_system(TacticSystemAction *action);
+void tactics_do_unknown(void);
+void tactics_do_waypoint(TacticPositionAction *action);
+bool tactics_when_fired_upon(void);
+bool tactics_when_story(void);
+bool tactics_when_system(TacticSystemCondition *condition);
 #endif

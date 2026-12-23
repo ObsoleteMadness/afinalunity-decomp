@@ -1,29 +1,6 @@
 /** @file adminmnu.cpp */
 
-#define NOPROTO_adminmnu_load_slot_names
-#define NOPROTO_adminmnu_resume
-#define NOPROTO_adminmnu_start_new_game
-#define NOPROTO_adminmnu_quit_game
-#define NOPROTO_adminmnu_select_game_load
-#define NOPROTO_adminmnu_select_slot_save
-#define NOPROTO_sound_get_volume
-#define NOPROTO_adminmnu_toggle_text
-#define NOPROTO_adminmnu_cycle_difficulty
-#define NOPROTO_adminmnu_select_sound_volume
-#define NOPROTO_adminmnu_handle_panel_click
-#define NOPROTO_adminmnu_draw_title
-#define NOPROTO_adminmnu_draw_panel
-#define NOPROTO_adminmnu_draw_lights
-#define NOPROTO_adminmnu_tick
-#define NOPROTO_adminmnu_key
-#define NOPROTO_adminmnu_bind_doubling_option
 
-#define NOPROTO_load_savegame
-#define NOPROTO_awaycurs_idle_cursor_timer
-#define NOPROTO_write_savegame
-#define NOPROTO_adminmnu_run
-#define NOPROTO_adminmnu_create_windows
-#define NOPROTO_adminmnu_show_answer
 #include <stdio.h>
 #include "colors.h"
 #include "codes.h"
@@ -33,7 +10,21 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awaycurs.h"
+#include "bridge.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "sounds.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "newwins.h"
 #include "resmgr.h"
@@ -130,38 +121,6 @@ extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
 #define LIGHTS_UNITS 0x14              /**< clock units between two redraws of the running lights */
 
-int crt_sprintf(char *text, const char *format, ...);
-FILE *crt_fopen(const char *path, const char *mode);
-int crt_fread(void *data, int size, int count, FILE *file);
-int crt_fclose(FILE *file);
-void adminmnu_load_slot_names(void);
-int adminmnu_resume(void);
-int adminmnu_start_new_game(void);
-int adminmnu_quit_game(void);
-int adminmnu_select_game_load(void);
-int adminmnu_select_slot_save(void);
-int sound_get_volume(void);
-
-void config_write_defaults(void);
-int crt_memcmp(const void *a, const void *b, int bytes);
-void awaycurs_idle_cursor_timer(char show);
-int crt_fwrite(const void *data, int size, int count, FILE *file);
-int crt_fseek(FILE *file, int offset, int origin);
-int load_savegame(int slot);
-void write_savegame(int slot);
-int adminmnu_toggle_text(NewwinsButton *button);
-int adminmnu_cycle_difficulty(NewwinsButton *button);
-int adminmnu_select_sound_volume(void);
-void adminmnu_show_answer(int image,int left,int top,int right,int bottom);
-int adminmnu_handle_panel_click(NewwinsWindow *window,WinHandler *event,WinInput *event_data);
-int adminmnu_draw_title(NewwinsWindow *window);
-int adminmnu_draw_panel(NewwinsWindow *window);
-short adminmnu_draw_lights(void);
-void adminmnu_create_windows(Sprite *parent,int in_game);
-int adminmnu_tick(void);
-int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data);
-int adminmnu_run(int in_game);
-void adminmnu_bind_doubling_option(void);
 
 /** @brief Reads the slot names from savegame\\savegame.idx when there is one.
  *  @note [asm] DOS VA 0x10003. */

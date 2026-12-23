@@ -16,16 +16,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "config.h"
+#include "diff.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "univrtns.h"
+#include "util.h"
 
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-bool mem_free(void *ptr, char *file, int line);                          /**< DOS 0x27714 */
-void *resmgr_load(const char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
-void resmgr_free(void *res_buf);                                                       /**< DOS 0x21655 */
-bool astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
-void univrtns_call_handler(TriggerHandler *handler);                                          /**< DOS 0x5f2c1 */
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
 /** Logs a fatal error and stops the game, as each of trigger.cpp's checks does. */
 #define trigger_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\trigger.cpp", line)
@@ -263,8 +260,6 @@ void trigger_load_dat()
     } while (offset < length);
 }
 
-void trigger_write_static(Trigger *trigger, int op, FILE *file);
-void trigger_write_dynamic(Trigger *trigger, int op, FILE *file);
 
 /** @brief Saves the changed static triggers' states and the dynamic triggers.
  *  @note [asm] DOS 0xa6a29. */

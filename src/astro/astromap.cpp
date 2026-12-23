@@ -15,7 +15,20 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "aststruc.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "universe.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "resmgr.h"
 #include "astro.h"
@@ -23,16 +36,6 @@
 #include "screen_point.h"
 #include "astro_course.h"
 
-
-
-extern "C" {
-int    aststruc_first_default_x(void);
-int    aststruc_first_default_y(void);
-int    aststruc_first_default_z(void);
-int    aststruc_second_default_x(void);
-int    aststruc_second_default_y(void);
-int    aststruc_second_default_z(void);
-}
 
 /** @brief A point at (px, py).
  *  @note DOS VA 0x50b28. */
@@ -172,12 +175,10 @@ AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_v
 }
 
 
-
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
 extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
 void astromap_nop(void);
 
-int crt_rand(void);
 
 /** Remap an image (width, height, then pixels) from its own palette onto the screen palette: colours first..first+count
  *  of the image take the nearest screen colour by summed RGB distance, colour 0xd stays 0xd, the rest map to 0.
@@ -310,7 +311,6 @@ void astromap_free_images(ListNode *images)
 
 extern int astromap_star_radii[];  /**< DOS 0x15a18c */
 extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */
-
 
 
 /** @brief Builds the image list for a star and its planets and moons.
@@ -583,8 +583,6 @@ int SectorCorner::equals(SectorCorner *other)
   return equal;
 }
 
-AstroPoint *aststruc_space_point_init(AstroPoint *point);
-AstroPoint *aststruc_sector_point_init(AstroPoint *point);
 /** @brief Makes an AstroCourse without a name or a destination: the default constructor of the class, with the calls of the empty constructors of
  *  its two points written out.  Nothing calls it.
  *  @note DOS VA 0x521aa, 147 bytes. */

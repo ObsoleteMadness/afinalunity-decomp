@@ -2,139 +2,14 @@
 #define astro_sector_screen_points_cb ScreenPoint_typesig
 
 
-
-
-
-
-
-
-
 /** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
 #define ScreenPoint_array_destroy crt_wcpp_2_dtor_array
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /** @file astro.cpp
  *  @brief The astro module (DOS 0x42f76-0x506a0), in the original's link order.
  *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
 
-#define NOPROTO_astro_load_state
-#define NOPROTO_astro_default_view_scale
-#define NOPROTO_astro_course_default_flag
-#define NOPROTO_saveio_aststat
-#define NOPROTO_voice_play
-#define NOPROTO_astro_open
-#define NOPROTO_astro_set_impulse_only
-#define NOPROTO_astro_idle_tick
-#define NOPROTO_astro_draw_screen_tabs
-#define NOPROTO_astro_draw_tab_image
-#define NOPROTO_astro_redraw_space_cells
-#define NOPROTO_astro_result_space
-#define NOPROTO_astro_open_computer
-#define NOPROTO_astro_open_engineering
-#define NOPROTO_astro_toggle_warp_impulse
-#define NOPROTO_astro_speed_window_draw
-#define NOPROTO_astro_can_engage
-#define NOPROTO_astro_can_engage
-#define NOPROTO_astro_engage_pressed
-#define NOPROTO_astro_stop_pressed
-#define NOPROTO_astro_run
-#define NOPROTO_astro_run
-#define NOPROTO_astro_sector_name
-#define NOPROTO_astro_sector_name
-#define NOPROTO_astro_draw_sector_cursor
-#define NOPROTO_astro_draw_sector_view
-#define NOPROTO_astro_redraw_sector_grid
-#define NOPROTO_astro_build_system_boxes
-#define NOPROTO_astro_set_ship_place
-#define NOPROTO_astro_set_ship_place
-#define NOPROTO_astro_journey_tick
-#define NOPROTO_astro_journey_tick
-#define NOPROTO_astro_reset_status
-#define NOPROTO_astro_origin_kind
-#define NOPROTO_astro_pick_remark
-#define NOPROTO_astro_pick_remark
-#define NOPROTO_astro_mark_body
-#define NOPROTO_astro_mark_body
-#define NOPROTO_astro_at_location
-#define NOPROTO_astgrid_draw_centered_text
-#define NOPROTO_universe_describe_moon
-#define NOPROTO_universe_describe_station
-#define NOPROTO_universe_describe_planet
-#define NOPROTO_universe_describe_phenomenon
-#define NOPROTO_universe_system_text
-#define NOPROTO_trigger_find_by_id
-#define NOPROTO_trigger_tick
-#define NOPROTO_trigger_create_dynamic
-#define NOPROTO_trigger_free_all
-#define NOPROTO_trigger_load_dat
-#define NOPROTO_trigger_load_saved
-#define NOPROTO_trigger_remove_all_dynamic
-#define NOPROTO_trigger_remove_dynamic
-#define NOPROTO_trigger_restart_timers
-#define NOPROTO_trigger_resume_after_pause
-#define NOPROTO_trigger_save
 
 #include <stdio.h>
 #include "colors.h"
@@ -147,42 +22,47 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "astgrid.h"
+#include "awayteam.h"
+#include "bridge.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "encountr.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "movie.h"
+#include "object.h"
+#include "sensor.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "universe.h"
+#include "univrtns.h"
+#include "util.h"
+#include "viewscr.h"
 #include "draft_compat.h"
 #include "trigger.h"
 #include "newwins.h"
 
-void astgrid_draw_centered_text(short x,short y,char *text);
-#define NOPROTO_screen_draw_line
-void screen_draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 (lowlevel.asm), clipped to 0x159518 */
-#define NOPROTO_astgrid_set_view
-#define NOPROTO_astgrid_project
-#define NOPROTO_astgrid_project_with_depth
-#define NOPROTO_universe_sector_of
-#define NOPROTO_astgrid_renderpoints_transformed_buffer
-void *mem_alloc(unsigned size,const char *tag,const char *file,int line);   /**< DOS 0x276ec */   /**< DOS 0x54b5c: draws text centred at (x, y) [inf] */
 #include "astro.h"
 #include "astro_course.h"
 #include "screen_point.h"
 #include "warp.h"
 /* universe.cpp's description texts for the sensor panel: (place, x, y colour?, line height); see astro_plot_course. */
-void universe_describe_planet(AstroSector *sector,AstroSystem *system,AstroPlanet *planet,long unused,
-                                    unsigned char a,unsigned char b,short c);   /**< DOS 0x5c6b6: a planet */
-void universe_describe_moon(AstroMoon *moon,unsigned char a,unsigned char b,short c);    /**< DOS 0x5c84e: a moon */
-void universe_describe_station(AstroStation *station,unsigned char a,unsigned char b,short c,
-                                  AstroSystem *system);                         /**< DOS 0x5c901: a system's station */
-int universe_system_text(AstroSystem *system,short sector,unsigned char a,unsigned char b,short c);  /**< DOS 0x5c20f */
-void universe_describe_phenomenon(AstroBody *body,unsigned char a,unsigned char b,short c);  /**< DOS 0x5bfaa */
 /** The course record astro_plot_course builds for a new destination (0x30 bytes, astromap.cpp); handed to warp_state_set_course and
  *  encountr_schedule_route_triggers. */
-/** Sets the grid projection (astgrid.cpp): view angles in degrees, origin, screen centre and scale. DOS 0x53df1. */
-void astgrid_set_view(short azimuth,short elevation,AstroPoint *origin,ScreenPoint centre,int scale);
 /** Projects a grid point to the screen (astgrid.cpp). DOS 0x53f9c. */
 void astgrid_project(AstroPoint p,ScreenPoint &out);
 /** Projects a grid point to the screen and returns depth (astgrid.cpp). DOS 0x5402d. */
 void astgrid_project_with_depth(AstroPoint p,ScreenPoint &out,float &depth);
 long universe_sector_of(AstroPoint p);   /**< DOS 0x5e609: the sector index of a galaxy position */
-void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,ScreenPoint *out);
 #define g_ast ((AstroStat *)g_ast_stat)   /**< DOS 0x210764: ast_stat.dat */
 #include "resmgr.h"
 #include "sprite.h"
@@ -422,19 +302,8 @@ extern short g_allegiance_colours[];  /**< DOS 0x159ed0: a colour per sector all
   }
 /** engine.spr. (DOS 0x210674) */
 extern Sprite *g_engine_sprite;  /**< DOS 0x210674: engine.spr */
-int crt_fread(void *data, int size, int count, FILE *file);
-int crt_fwrite(const void *data, int size, int count, FILE *file);
 void astro_free_resource(void);
-int astro_redraw_space_cells(void);
-int astro_result_space(void);
-int astro_open_computer(void);
-int astro_open_engineering(void);
-int astro_speed_window_draw(void);
-int astro_stop_pressed(void);
 double astro_get_selection_distance(void);
-void astro_reset_status(void);
-int astro_default_view_scale(void);
-bool astro_course_default_flag(void);
 
 
 /** Cells along an axis of the space grid and of a sector. */
@@ -475,19 +344,9 @@ bool astro_course_default_flag(void);
   astro_cursor_moved(); \
   return EVENT_DONE;
 
-int crt_rand(void);
-int crt_sprintf(char *text, const char *format, ...);
-int crt_strcmp(const char *a, const char *b);
-char *crt_itoa(int value, char *text, int radix);
 /* qsort() (DOS 0xb720d, clib3s.lib) is declared extern "C" in <stdlib.h>. */
-void astro_load_state(void);
 void astro_update_max_warp(void);
-void astro_open(void);
-void astro_set_impulse_only(signed char on);
-int astro_idle_tick(void);
 int astro_tab_clicked(NewwinsWindow *window, WinHandler *tab);
-int astro_draw_screen_tabs(int window,int item,int event);
-int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item);
 long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev);
 void astro_cursor_moved(void);
 int astro_cursor_next_x(void);
@@ -502,9 +361,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev);
 void astro_draw_speed(void);
 long astro_speed_up(void);
 long astro_speed_down(void);
-bool astro_can_engage(void);
 bool astro_engage(signed char under_way);
-int astro_engage_pressed(NewwinsButton *button,int item,int event);
 long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg);
 long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg);
 void astro_open_resources(void);
@@ -521,30 +378,19 @@ void astro_draw_system_view(void);
 void astro_draw_station_panel(void);
 void astro_draw_course_line(void);
 void astro_draw_space_map(void);
-void astro_redraw_sector_grid(void);
 void astro_draw_cursor_cell(void);
 void astro_draw_ship_cell(void);
 void astro_build_space_boxes(void);
 void astro_build_sector_boxes(void);
-void astro_build_system_boxes(void);
 char **astro_ship_text(Object *ship,short x,short y,short width);
 bool astro_limit_speed(void);
-void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
 
 
 /* Forward declarations, so that the functions can stay in address order. */
-void astro_load_state(void);
 void astro_free_resource(void);
-int saveio_aststat(FILE *stream,int size);
-void voice_play(char *name,int wait);
 void astro_update_max_warp(void);
-void astro_open(void);
-void astro_set_impulse_only(signed char on);
-int astro_idle_tick(void);
 int astro_tab_clicked(NewwinsWindow *window, WinHandler *tab);
-int astro_draw_screen_tabs(int window,int item,int event);
-int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item);
 long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev);
 void astro_cursor_moved(void);
 int astro_cursor_next_x(void);
@@ -553,31 +399,20 @@ int astro_cursor_next_y(void);
 int astro_cursor_prev_y(void);
 int astro_cursor_next_z(void);
 int astro_cursor_prev_z(void);
-int astro_redraw_space_cells(void);
 long astro_map_clicked(int window,int item,void *data);
-int astro_result_space(void);
-int astro_open_computer(void);
-int astro_open_engineering(void);
 long astro_close_course_panel(int unused1,int unused2,int unused3);
 void astro_sensor_entry(AstroLocation *loc,int kind,void *window);
 void astro_plot_course(signed char under_way);
-int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *event);
 long astro_display_clicked(NewwinsWindow *window,WinInput *ev);
 void astro_draw_speed(void);
-int astro_speed_window_draw(void);
 long astro_speed_up(void);
 long astro_speed_down(void);
-bool astro_can_engage(void);
 bool astro_engage(signed char under_way);
-int astro_engage_pressed(NewwinsButton *button,int item,int event);
-int astro_stop_pressed(void);
 long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg);
 long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg);
 void astro_create_windows(NewwinsWindow *parent);
 void astro_open_resources(void);
 void astro_close_resources(void);
-int astro_run(short sector,short system,short planet,short moon,short station,short body);
-char *astro_sector_name(int n);
 void astro_selection_to_cursor(void);
 void astro_selection_position(void);
 void astro_draw_info_panel(void);
@@ -591,13 +426,10 @@ double astro_point_key(int a,int b,int c);
 void astro_draw_planet_image(int kind,int image,signed char regenerate);
 void astro_draw_cursor_cube(void);
 void astro_draw_distance_line(void);
-void astro_draw_sector_cursor(void);
-void astro_draw_sector_view(void);
 void astro_draw_system_view(void);
 void astro_draw_station_panel(void);
 void astro_draw_course_line(void);
 void astro_draw_space_map(void);
-void astro_redraw_sector_grid(void);
 int astro_box_of(AstroLocation *loc,short view);
 short astro_place_kind(AstroLocation *loc);
 short astro_place_size(AstroLocation *loc);
@@ -608,19 +440,11 @@ void astro_location_name(AstroLocation *loc,char *name);
 bool astro_allegiance_shown(int filter, int allegiance);
 void astro_build_space_boxes(void);
 void astro_build_sector_boxes(void);
-void astro_build_system_boxes(void);
 int astro_box_at(int x,int y);
-void astro_set_ship_place(long cell);
 char **astro_ship_text(Object *ship,short x,short y,short width);
 bool astro_limit_speed(void);
-void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
-void astro_reset_status(void);
-void astro_origin_kind(int *kind,int *record);
 void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort moon, ushort station,ushort body);
-void astro_pick_remark(int event,int place);
-void astro_mark_body(int i);
-bool astro_at_location(int x,int y,int z);
 
 /** @brief Loads ast_stat.dat, the astrogation state: ship position and course, then at +0x25c the astrogation screen's settings
  *  (copied to 0x210258), the table of where each sector's bodies end (+0x2e0) and the body states (+0x6e2).
@@ -2207,7 +2031,7 @@ void astro_close_resources(void)
  *  first visits raise triggers 2 (after trigger 0x15) and 0x47 (after 0x45).
  *  @return the window's result; 2 and 0x102 (hail) become the viewscreen session's result.
  *  @note [asm] DOS 0x4828f. */
-int astro_run(short sector,short system,short planet,short moon,short station,short body)
+short astro_run(short sector,short system,short planet,short moon,short station,short body)
 {
   AstroSystem *sys;
   util_heap_check_stub();

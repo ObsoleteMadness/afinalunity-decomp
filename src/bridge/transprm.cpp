@@ -1,32 +1,5 @@
 /** @file transprm.cpp */
 
-#define NOPROTO_energize_run_sprite_effect
-#define NOPROTO_awaycurs_idle_cursor_timer
-#define NOPROTO_transprm_scroll_callback
-#define NOPROTO_transprm_take_equipment
-#define NOPROTO_transprm_pads_update
-#define NOPROTO_transprm_walk_crew
-#define NOPROTO_sound_load_sample
-#define NOPROTO_transprm_draw_panels
-#define NOPROTO_transprm_selection_up
-#define NOPROTO_transprm_selection_down
-#define NOPROTO_transprm_redraw_destination_slots
-#define NOPROTO_transprm_scroll_destinations_up
-#define NOPROTO_transprm_scroll_destinations_down
-#define NOPROTO_transprm_equipment_clicked
-#define NOPROTO_transprm_crew_clicked
-#define NOPROTO_transprm_pad_clicked
-#define NOPROTO_transprm_destination_clicked
-#define NOPROTO_transprm_window_mouse
-#define NOPROTO_transprm_energize_bar_mouse
-#define NOPROTO_transprm_exit_menu
-#define NOPROTO_transprm_map_tick
-#define NOPROTO_transprm_map_swallow_click
-#define NOPROTO_transprm_toggle_map
-#define NOPROTO_transprm_beam_out
-#define NOPROTO_transprm_animate_sliders
-#define NOPROTO_transporter_room_loop
-#define NOPROTO_transprm_sprite_obj
 
 #include "colors.h"
 #include "codes.h"
@@ -37,7 +10,26 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "astro.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "energize.h"
+#include "loader.h"
+#include "lowlevel.h"
+#include "object.h"
+#include "sounds.h"
+#include "speeches.h"
+#include "trace.h"
+#include "transprm.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "newwins.h"
 #include "win_handler.h"
@@ -119,24 +111,8 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 #define SCAN_FRAME_UNITS 0x14          /**< clock units between two steps of the target scan, 15 a second */
 
 
-
 /** Counter of active transporter operations (decremented as they finish). [inf] (DOS 0x210a8c) */
 extern int g_transporter_crew_count;  /**< DOS 0x210a8c */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /** Non-zero when the transporter room is operational. [inf] (DOS 0x161320) */
@@ -267,39 +243,9 @@ extern DosSample *g_transporter_slider_sound;  /**< DOS 0x161310 */
 
 /** Name buffer of the selected crew member. [inf] (DOS 0x2109e0) */
 extern byte g_transporter_name_buf[];  /**< DOS 0x2109e0 */
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
-void energize_run_sprite_effect(Sprite **sprites, int count, char beam_out, code *callback, char effect);
-void awaycurs_idle_cursor_timer(char enable);
-int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, WinInput *user_data);
-void transprm_take_equipment(void);
 
 extern int g_transporter_dst_scroll; /**< DOS 0x210aa0. First visible slot in the transporter destination list. */
 extern int g_transporter_dst_count; /**< DOS 0x210aa4. Number of transporter destinations. */
-
-int crt_sprintf(char *text, const char *format, ...);
-int crt_abs(int value);
-void transprm_pads_update(void);
-void transprm_walk_crew(int slot, char entering);
-int transprm_draw_panels(void);
-int transprm_selection_up(void);
-int transprm_selection_down(void);
-void transprm_redraw_destination_slots(void);
-int transprm_scroll_destinations_up(void);
-int transprm_scroll_destinations_down(void);
-int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
-int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
-int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
-int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
-int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mouse);
-int transprm_energize_bar_mouse(NewwinsWindow *window,WinHandler *control,WinInput *event);
-int transprm_exit_menu(void);
-int transprm_map_tick(NewwinsWindow *tick_speech,WinHandler *unused_a,WinInput *unused_b);
-int transprm_map_swallow_click(void);
-int transprm_toggle_map(NewwinsWindow *play_click,WinHandler *control,WinInput *unused_event);
-void transprm_beam_out(void);
-void transprm_animate_sliders(void);
-int transporter_room_loop(void);
-void transprm_sprite_obj(void);
 
 
 /** @brief Assigns a crew member from the available list onto a transporter pad slot and spawns their sprite.
@@ -1645,7 +1591,7 @@ void transprm_sprite_obj(void)
     g_transporter_src_list = lists_remove(g_transporter_src_list, communicator);
   }
   hide_phaser = 1;
-  phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
+  phaser_map = (int *)loader_load_phaser_map(g_vmstate->beamWorld);
   if (phaser_map != 0) {
     for (i = 0; i < *phaser_map; ++i) {
       if (phaser_map[i + 1] >> 0x10 != 0) {

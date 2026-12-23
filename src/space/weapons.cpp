@@ -1,10 +1,5 @@
 /** @file weapons.cpp */
 
-#define NOPROTO_weapons_create_torpedoes
-#define NOPROTO_weapons_free_torpedoes
-#define NOPROTO_weapons_fire_torpedo
-#define NOPROTO_weapons_torpedoes_update
-#define NOPROTO_texture_ship_is_cloaked
 
 #include "fatal.h"
 #include "render_flags.h"
@@ -16,7 +11,31 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "scanner.h"
+#include "shields.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -77,20 +96,11 @@ extern int g_torpedo_count;  /**< DOS 0x210e90 */
 extern TorpedoFlight *g_torpedoes;  /**< DOS 0x210e98 */
 
 
-
-
-
-
-
-
 #define WEAPONS_AUDIO_MAX_DISTANCE 8500.0
 
 #define WEAPONS_AUDIO_RANGE 8500.0
 
 #define WEAPONS_RANGE_SCALE 2.0f
-
-
-
 
 
 /** Three floats copied as one value. */
@@ -152,31 +162,9 @@ extern FloatTriple g_phaser_bank_h_primary[];  /**< DOS 0x167abc */
 
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
 extern FloatTriple g_phaser_bank_h_secondary[];  /**< DOS 0x167a74 */
-extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-extern "C" void model_release(Model *m);
-void weapons_create_torpedoes(void);
-void weapons_free_torpedoes(void);
 
-int crt_rand(void);
-int crt_sprintf(char *text, const char *format, ...);
-extern "C" void sin_cos(float *s, float *c, int a);
-extern "C" int angle_atan2(float y, float x);
 void vec_from_angles(float *out, float radius, int yaw, int pitch);
-float vec_distance(float *a, float *b);
-float vec_length(float *v);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void mat_mul(float *out, float *a, float *b);
-extern "C" void camera_get_position(float *p);
-extern "C" Model *model_load(char *name);
-extern "C" void material_load(Model *model, char *name);
-extern "C" void object_draw(Object3D *obj);
-extern "C" void vec_to_renderer(float *out, float *in);
-void weapons_fire_torpedo(CombatShip *firing_ship, char target_lock, int spread);
-void weapons_torpedoes_update(void);
 
-void weapons_draw_star(int x,int y,int kind);
-bool texture_ship_is_cloaked(CombatShip *ship);
 
 extern float g_star_field_half_x;   /**< DOS 0x167748: 960, half the sky width */
 extern float g_star_field_half_y;   /**< DOS 0x16774c: 960 */
@@ -421,11 +409,11 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
   ship->torpedo_frames = anim_load(anim_file);
-  ship->torpedo_frames->decompress_frames(size_t("TORPEDO"));
+  ship->torpedo_frames->decompress_frames((int)"TORPEDO");
   if (ship->torpedo_frames == 0) {
     FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1a7);
   }
-  ship->torpedo_animation = texture_anim_create(ship->torpedo_frames, size_t("e->t_txtr"));
+  ship->torpedo_animation = texture_anim_create(ship->torpedo_frames, "e->t_txtr");
   if (ship->torpedo_animation == 0) {
     FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1ac);
   }
@@ -1122,7 +1110,7 @@ void weapons_fire_phasers(CombatShip *ship)
         else {
           launcher->end_time = g_game_clock + SECONDS(3) + util_random_below(g_difficulty * SECONDS(2));
         }
-        launcher->effect = texture_anim_create(ship->beam_frames,size_t("Fp->txtr"));
+        launcher->effect = texture_anim_create(ship->beam_frames,"Fp->txtr");
         if (launcher->effect != 0) {
           texture_bind_animation(launcher->object,launcher->effect,"PHASER1.LBM");
         }
@@ -1304,7 +1292,7 @@ void weapons_fire_beams(CombatShip *ship)
       }
       int level = texture_anim_step(weap->effect);
       if (level >= 4 && (char)weap->timed == (char)0 &&
-          weapons_beam_hit_roll(dist, (int)ship->target->motion.speed) != 0) {
+          ((int (*)(int, int))weapons_beam_hit_roll)(dist, (int)ship->target->motion.speed) != 0  /* [asm] the call does not widen the short result */) {
         age = (g_game_clock - weap->start_time) * 0.057214;
         float power = weap->unit->discharge_interval * age;
         if (weap->unit->power < power) {
@@ -1462,7 +1450,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   if (ship->beam_frames == 0) {
     FATAL_ERROR("Could not load phaser animation", "..\\space\\weapons.cpp", 2000);
   }
-  ship->beam_frames->decompress_frames(size_t("PHASER"));
+  ship->beam_frames->decompress_frames((int)"PHASER");
   return 1;
 }
 

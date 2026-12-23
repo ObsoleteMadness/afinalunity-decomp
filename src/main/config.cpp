@@ -17,6 +17,13 @@
 #include "object.h"
 #include "sprite.h"
 #include "object_codes.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "newwins.h"
+#include "screen.h"
+#include "sounds.h"
+#include "sttng.h"
 #define OPTION_COUNT 18                 /**< the options that a configuration file can set */
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
@@ -24,19 +31,6 @@
 extern "C" {
 char *fgets(char *s, int n, FILE *f);
 }
-int   crt_stat(const char *path, void *info);              /* stat-like: <0 if the file does not exist */
-char *crt_getenv(const char *name);                          /* getenv */
-int   crt_sprintf(char *dst, const char *fmt, ...);           /* sprintf */
-FILE *crt_fopen(const char *path, const char *mode);        /* fopen */
-int   crt_strnicmp(const char *a, const char *b, unsigned n);  /* strnicmp */
-int   crt_strncmp(const char *a, const char *b, unsigned n);  /* strnicmp, second spelling */
-int   crt_strtol(const char *s, char **end, int radix);      /* strtol */
-int   crt_fprintf(FILE *f, const char *fmt, ...);             /* fprintf */
-void  crt_fclose(FILE *f);                                   /* fclose */
-void newwins_set_resource_path(char *path);
-void  sttng_fatal_error(int code, char *message, int unused);
-void  config_write_defaults(void);
-int config_error_exit_code(void);
 
 /** One INI option.  [data] table at 0x102b70, 12 bytes each. */
 struct ChoiceEntry { char *name; int value; };
@@ -260,8 +254,6 @@ int config_error_exit_code(void)
   return -1;
 }
 
-char  load_world(int world, char reload);
-void  sounds_enable_ambient(unsigned char a);
 
 /** @brief Returns to the ship after an away mission (or after game over): restores stunned crew and away team,
  *  unloads temporary sprites/stunned objects, transfers inventory to the ship, and reloads world 0.

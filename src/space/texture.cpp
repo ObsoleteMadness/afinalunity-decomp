@@ -1,13 +1,5 @@
 /** @file texture.cpp */
 
-#define NOPROTO_texture_load_file
-#define NOPROTO_flight_smooth_value
-#define NOPROTO_texture_grid_init
-#define NOPROTO_texture_grid_draw
-#define NOPROTO_texture_grid_zoom_out
-#define NOPROTO_texture_grid_zoom_in
-#define NOPROTO_texture_grid_plot_torpedoes
-#define NOPROTO_texture_grid_plot_torpedoes
 
 #include "colors.h"
 #include "minmax.h"
@@ -18,11 +10,32 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_key_read_struct
-#define NOPROTO_f1_help_screen
-#define NOPROTO_sttng3d_close
-#define NOPROTO_sttng3d_free
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "anim.h"
+#include "camera.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "exit.h"
+#include "flight.h"
+#include "fx.h"
+#include "geoload.h"
+#include "gl.h"
+#include "help.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "mech.h"
+#include "menu.h"
+#include "scanner.h"
+#include "sttng3d.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "math3d.h"
 #include "flight_controls.h"
@@ -34,7 +47,6 @@ struct TacticalGridLine {
   int right;
   int y;
 };
-
 
 
 extern TacticalGridLine g_tactical_grid[];
@@ -136,20 +148,6 @@ extern byte g_grid_ships_flash_on;  /**< DOS 0x167ae5 */
 #define MOTION_MIN_SPEED (-500.0f)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /** Key-repeat deadline A in space_flight_keys. [inf] (DOS 0x211298) */
 extern int g_flight_phaser_key_deadline;  /**< DOS 0x211298 */
 
@@ -182,36 +180,11 @@ extern int g_flight_roll_release_time;  /**< DOS 0x2112c0 */
 
 }
 
-bool exit_esc_menu(void);
-void exit_engage_command(int command);
-void f1_help_screen(void);
 struct KeyState;
-KeyState *key_read_struct(void);
-byte *key_to_command_code(uint *event);
-int key_to_binding_slot(int command);
-void camera_step_orbit(int angle);
-void sound_cue_play(int cue, unsigned char flags);
 
-extern "C" void vec_to_renderer(float *out, float *in);
 void texture_nop(void);
 
-int crt_strnicmp(const char *a, const char *b, int count);
-int crt_strcmp(const char *a, const char *b);
-int angle_atan2(float a, float b);
 void vec_from_angles(float *out, float length, int yaw, int pitch);
-float vec_distance(float *a, float *b);
-float vec_length(Vec3f *v);   /**< DOS 0xb8228 */
-extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-extern "C" int vec_dot_sign(float *a, float *b);
-extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
-void *mem_alloc(size_t size, const char *tag, const char *file, int line);
-void texture_grid_init(void);
-void texture_grid_draw(void);
-void texture_grid_zoom_out(void);
-void texture_grid_zoom_in(void);
-void texture_grid_plot_torpedoes(void);
 void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering);
 
 /** |x|, written out with x evaluated again in each branch (as the original). */
@@ -365,7 +338,7 @@ void texture_nop(void)
 
 /** @brief Allocates and initializes an ANIMTEXTURE wrapper around a validated 'SPRT' animation asset.
  *  @note [asm] DOS VA 0x890c0, 444 bytes. */
-AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
+AnimTexture *texture_anim_create(T3DANIM *sprt, const char *tag)
 {
   AnimTexture *anim;
 
@@ -373,7 +346,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
     return 0;
   }
-  anim = (AnimTexture *)mem_alloc(sizeof(AnimTexture), (const char *)tag, "..\\space\\texture.cpp", 0x16a);
+  anim = (AnimTexture *)mem_alloc(sizeof(AnimTexture), tag, "..\\space\\texture.cpp", 0x16a);
   if (sprt->packed) {
     anim->pixels = mem_alloc(sprt->width * sprt->height + 0x14, "expand", "..\\space\\texture.cpp", 0x16e);
     anim->packed = 1;
@@ -1376,10 +1349,6 @@ void texture_avoid_collision(CombatShip *ship)
 /** World-space position or displacement in ship coordinates. */
 
 struct Object3D;
-extern "C" void vec_to_renderer(float *out, float *in);
-extern "C" void object_set_angles(Object3D *object, int yaw, int pitch, int roll);
-unsigned char flight_smooth_value(float *speed, float max_speed, float target);
-void flight_update_engine_draw(CombatShip *ship);
 
 #define SHIP_TURN_FULL_RANGE 23.0f
 #define SHIP_ROTATION_INPUT_LIMIT 100.0
@@ -1527,7 +1496,6 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
 }
 
 
-
 /** @brief Syncs a ship's position and Euler angles into its 3D render object.
  *  @note [asm] DOS VA 0x8c405, 86 bytes. */
 void texture_sync_ship_model(CombatShip *ship)
@@ -1605,7 +1573,7 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   else if (angles[0] < -128.0F) {
     angles[0] = -128.0F;
   }
-  pitch = angle_atan2(-ahead_local.y, vec_length(&ahead));
+  pitch = angle_atan2(-ahead_local.y, vec_length((float *)&ahead));
   angles[1] = pitch;
   if (angles[1] > 8192.0F) {
     angles[1] += -16384.0F;

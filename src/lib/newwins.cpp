@@ -1,35 +1,6 @@
 /** @file newwins.cpp */
 
-#define NOPROTO_newwins_icon_map
-#define NOPROTO_newwins_free_images
-#define NOPROTO_newwins_restore_saved
-#define NOPROTO_newwins_compare_order
-#define NOPROTO_newwins_button_draw
-#define NOPROTO_newwins_button_press
-#define NOPROTO_newwins_button_hover
-#define NOPROTO_newwins_frame_drag
-#define NOPROTO_newwins_frame_drop
-#define NOPROTO_newwins_frame_grab
-#define NOPROTO_newwins_return_arg
-#define NOPROTO_newwins_popup_draw_row
-#define NOPROTO_newwins_key_is_escape
-#define NOPROTO_newwins_draw_lines
-#define NOPROTO_newwins_draw_portrait
-#define NOPROTO_newwins_dialog_event
-#define NOPROTO_newwins_talk_tick
-#define NOPROTO_newwins_scroll_enter
-#define NOPROTO_newwins_scroll_leave
-#define NOPROTO_newwins_scroll_up
-#define NOPROTO_newwins_scroll_down
-#define NOPROTO_newwins_scroll_clear
-#define NOPROTO_newwins_scroll_draw
-#define NOPROTO_newwins_scroll_key
-#define NOPROTO_newwins_draw_answer
-#define NOPROTO_sound_is_playing
 
-#define NOPROTO_newwins_icon_file
-#define NOPROTO_univrtns_wrap_text
-#define NOPROTO_sound_load_sample
 #include "colors.h"
 #include "minmax.h"
 #include "codes.h"
@@ -42,7 +13,25 @@
 #include "classes.h"
 #include "object.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "config.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "dounzip.h"
+#include "lowlevel.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "univrtns.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "newwins.h"
 #include "resmgr.h"
@@ -117,16 +106,8 @@ extern int g_window_item_count;  /**< DOS 0x18aaf0 */
 extern WindowBorderTheme g_popup_theme[];  /**< DOS 0x102f34 */
 
 
-
-
-
-
 /** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
 extern int g_window_item_busy;  /**< DOS 0x20feac */
-
-
-
-
 
 
 /** sttng's dialog.mrg: the window border tiles, buttons and portrait frame. */
@@ -157,39 +138,7 @@ extern WindowBorderTheme g_scrolling_text_theme;   /**< DOS 0x102f4c */
 typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input);
 
 int newwins_dispatch(NewwinsWindow *window,WinEventType event,void *input,unsigned which);
-char *newwins_icon_file(int id);
-char **univrtns_wrap_text(char *text,short margin,short width);
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);
-int crt_sprintf(char *text, const char *format, ...);
-char *crt_strchr(const char *text, int c);
-int crt_sscanf(const char *text, const char *format, ...);
-int crt_abs(int value);
-void newwins_icon_map(void);
-void newwins_free_images(void);
-int newwins_compare_order(int *first,int *second);
-int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
-int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
-int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
-unsigned char sound_is_playing(int sample);
 
-int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
-int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
-int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
-int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event);
-int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
-int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event);
-int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler);
-int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
-int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event);
-int newwins_talk_tick(TalkWindow *window);
-int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
-int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
-int newwins_scroll_up(NewwinsButton *button);
-int newwins_scroll_down(NewwinsButton *button);
-int newwins_scroll_clear(NewwinsWindow *window);
-int newwins_scroll_draw(NewwinsWindow *window,WinHandler *,WinInput *hover);
-int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event);
-int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
 
 /** @brief Opens the dialog images (dialog.mrg) and reads icon.map, the list "hex id, sprite file" of the portraits.
  *  @note [asm] DOS VA 0x1a85c, 466 bytes. */
@@ -457,7 +406,6 @@ NewwinsWindow::~NewwinsWindow()
     }
   }
 }
-
 
 
 /** Stack layout of the original background restore routine. */
@@ -842,7 +790,7 @@ void newwins_refresh_and_paint(int *result)
 
 /** @brief Forgets the saved background of every window, after the whole screen changed, and has them drawn again.
  *  @note [asm] Mac TrekGame.ppc: 0x18ba74; DOS VA 0x1bdea, 99 bytes. */
-void newwins_discard_backgrounds(int)
+void newwins_discard_backgrounds(NewwinsWindow *unused)
 {
   int i;
   NewwinsWindow *window;
@@ -856,7 +804,6 @@ void newwins_discard_backgrounds(int)
     }
   }
 }
-
 
 
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
@@ -1293,8 +1240,6 @@ FramedWindow::~FramedWindow()
   } while (key_read() != 0);
   g_sprite_table.shift_clock(paused_ticks);
 }
-
-
 
 
 /** Fills a window and tiles its four edges and corners from the border theme.
@@ -1766,7 +1711,7 @@ int newwins_talk_tick(TalkWindow *window)
 
   self = window;
   if (self->voice != 0) {
-    done = !sound_is_playing((int)self->voice);
+    done = !sound_is_playing(self->voice);
   }
   else {
     done = g_game_clock > self->close_time;
@@ -1916,7 +1861,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     sound_play(this->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
       sounds_service();
-      if (sound_is_playing((int)this->voice)) {
+      if (sound_is_playing(this->voice)) {
         break;
       }
     }
@@ -2431,7 +2376,7 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
     sound_play(this->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
       sounds_service();
-      if (sound_is_playing((int)this->voice)) {
+      if (sound_is_playing(this->voice)) {
         break;
       }
     }
@@ -2652,7 +2597,7 @@ void newwins_register_directory(char *directory_path, int directory_code)
     if (found.size != 0) {
       strcpy(resource.name, found.name);
       resource.directory = directory_code;
-      zip_add_file(&g_resource_zip, &resource, found.size);
+      zip_add_file(&g_resource_zip, (ZipName *)&resource, found.size);
     }
     result = _dos_findnext(&found);
   }
@@ -2672,7 +2617,7 @@ void newwins_register_resource(char *name)
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;
-    zip_add_file(&g_resource_zip, &resource, info.st_size);
+    zip_add_file(&g_resource_zip, (ZipName *)&resource, info.st_size);
   }
   else {
     zip_open(&g_resource_zip, 0, 0);

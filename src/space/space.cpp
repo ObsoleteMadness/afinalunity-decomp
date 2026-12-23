@@ -1,16 +1,5 @@
 /** @file space.cpp */
 
-#define NOPROTO_tactics_when_orientation_stub
-#define NOPROTO_tactics_when_orientation_stub
-#define NOPROTO_space_run_combat
-#define NOPROTO_space_environment_create
-#define NOPROTO_space_environment_destroy
-#define NOPROTO_space_combat_close
-#define NOPROTO_space_combat_open
-#define NOPROTO_space_panels_hide
-#define NOPROTO_space_panels_show
-#define NOPROTO_space_panels_hide
-#define NOPROTO_space_panels_show
 
 #include "fatal.h"
 #include "render_flags.h"
@@ -23,7 +12,37 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "bridge.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "geoload.h"
+#include "gl.h"
+#include "help.h"
+#include "lib3d_api.h"
+#include "mech.h"
+#include "scanner.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "space.h"
+#include "spcutil.h"
+#include "stars.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "math3d.h"
 #include "tactics.h"
@@ -72,7 +91,6 @@ extern int g_space_target_id;  /**< DOS 0x166430 */
 #include "bridge_sounds.h"
 
 
-
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
@@ -84,24 +102,7 @@ extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
-int crt_fwrite(const void *data, int size, int count, FILE *file);
 
-int crt_fread(void *data, int size, int count, FILE *file);
-extern "C" float vec_distance(float *a, float *b);
-extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
-extern "C" void render_flags_set(int f);
-extern "C" int lib3d_init(void);
-extern "C" void lib3d_shutdown(void);
-extern "C" void light_set_ambient(float level);
-extern "C" int light_add_dir(float x, float y, float z);
-bool tactics_when_orientation_stub(void);
-int space_run_combat(void);
-SpcEnv * space_environment_create(void);
-bool space_environment_destroy(void);
-bool space_combat_close(void);
-bool space_combat_open(void);
-void space_panels_hide(void);
-void space_panels_show(void);
 
 /** Axis, subject, and comparison operands of a tactics position trigger. */
 struct TacticPositionCondition {
@@ -1040,7 +1041,6 @@ void space_load_block(FILE *file)
   g_countdown_deadline = 0;
   return;
 }
-
 
 
 extern char g_space_redraw;            /**< DOS 0x210e04: redraw the space screen */

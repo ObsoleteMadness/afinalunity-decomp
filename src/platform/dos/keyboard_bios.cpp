@@ -6,6 +6,7 @@
 
 #include "platform.h"
 #include "types.h"
+#include "keyboard_bios.h"
 
 #ifdef PLATFORM_DOS
 

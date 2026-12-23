@@ -17,11 +17,33 @@
 #include "globals.h"
 #include "sprite.h"
 #include "uvbelib.h"
-#define NOPROTO_sttng_shutdown
-#define NOPROTO_mouse_set_range_x
-#define NOPROTO_mouse_set_range_y
-#define NOPROTO_blit_set_transparent_color
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "astro.h"
+#include "awaycurs.h"
+#include "bridge.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "fx.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "mech.h"
+#include "movie.h"
+#include "newwins.h"
+#include "object.h"
+#include "resmgr.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "space.h"
+#include "sttng.h"
+#include "trace.h"
+#include "trigger.h"
+#include "util.h"
+#include "win.h"
 #include "engineering_env.h"
 #include "space_env.h"
 #include "phaser_beam.h"
@@ -54,17 +76,6 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern int g_screen_height;  /**< DOS 0x105344 */
 
-void sttng_shutdown(void);
-void sttng_fatal_error(int code, char *message, int unused);
-void lists_free_pools();
-void blit_set_transparent_color(unsigned char mode);
-void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
-void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
-void config_read(void);
-int crt_sprintf(char *text, const char *format, ...);
-int crt_stat(const char *path, void *info);
-int crt_fprintf(FILE *file, const char *format, ...);
-void crt_exit(int code);
 
 /** @brief Start-up: debug monitor, config, STTNG.ZIP, timer, VESA, mouse, legal screen, engineering/space/ship environments, VM state,
  *  trigger table.

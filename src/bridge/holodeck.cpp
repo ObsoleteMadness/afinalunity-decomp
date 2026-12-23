@@ -12,35 +12,22 @@
 #include "resmgr.h"
 #include "trace.h"
 #include "codes.h"
+#include "adminmnu.h"
+#include "astro.h"
+#include "cpputils.h"
+#include "damage.h"
+#include "holodeck.h"
+#include "lowlevel.h"
+#include "movie.h"
+#include "sounds.h"
 
 class SHIPUNIT;
-int   damage_best_computer_core(SHIPUNIT *systemId);
-void  voice_play(const char *name, int mode);
 struct DosSample;
-DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);
-char  sound_is_playing(void *sample);
-void  sounds_service(void);
-void  sound_free_sample(void *sample);
-int   sound_get_volume(void);
-void  sound_play(void *sample, int volume);
-void  sounds_fade(int channel, int mode);
-void  cpputils_show_picture(const char *name, int mode);
-void  cpputils_delay(char mode);
-void  cpputils_show_palette(void);
-void  screen_mark_dirty(int left, int top, int right, int bottom);
 struct HoloProgram {
     char *title;
     int movieId;
 };
-void  movie_list_seen(int *count, HoloProgram *programs, int maxCount);
-void  movie_filename_by_id(int movieId, char *name);
-char  movie_play_cinematic_sequence(char *name);
-void  movie_play(char *name);
-int   resmgr_stream_open(char *name, int *info);
-void  resmgr_stream_close(int handle);
 class NewwinsWindow;
-int   newwins_run_window_events(NewwinsWindow *window, int mode);
 extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
 /** Chosen instead of a program (a movie number): leave the holodeck. */
 #define HOLODECK_LEAVE 0x7fff
@@ -53,7 +40,6 @@ extern Point16 g_choice_position;    /**< DOS 0x102f14 */
 
 #define HOLODECK_FILE "..\\bridge\\holodeck.cpp"
 
-int holodeck_menu_cancel(void);
 
 /** @brief Menu callback returning the cancel result code HOLODECK_LEAVE.
  *  @note [asm] DOS VA 0x64c60. */
@@ -84,12 +70,12 @@ int holodeck_run(void)
 
     HoloProgram programs[40];
     char *titles[40];
-    void *soundOn;
-    void *soundOff;
-    void *soundAck;
+    DosSample *soundOn;
+    DosSample *soundOff;
+    DosSample *soundAck;
     Point16 savedPos;
     NewwinsWindow *window;
-    void *doorSample;
+    DosSample *doorSample;
 
     window = new (HOLODECK_FILE, 0x59) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
     doorSample = sound_open_stream(0x15, "holodoor.mac", 0, 0, g_sound_volume);
@@ -109,7 +95,7 @@ int holodeck_run(void)
     g_choice_position.y = 0x32;
 
     int count;
-    movie_list_seen(&count, programs, 0x28);
+    movie_list_seen(&count, (int *)programs, 0x28);
     int index;
     for (index = 0; index < count; ++index) {
         titles[index] = programs[index].title;

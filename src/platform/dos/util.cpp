@@ -8,9 +8,14 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_mouse_poll
-#define NOPROTO_key_read
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "util.h"
+#include "win.h"
 #include "draft_compat.h"
 #include "mouse_state.h"
 #define DOUBLE_CLICK_MIN 0x18          /**< clock units: a second press sooner is a bounce, one later than MAX is a click of its own */
@@ -26,7 +31,6 @@ extern int g_mono_menu_in;  /**< DOS 0x20fc6c */
 /** Pointer to a key override table/byte. [inf] (DOS 0x20fb6c) */
 extern signed char *g_keypad_held;  /**< DOS 0x20fb6c */
 
-uint key_read(void);
 
 /**
  * @brief Poll DOS mouse press/release counters, position, and double-click state.

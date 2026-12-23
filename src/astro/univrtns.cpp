@@ -9,14 +9,12 @@
 #include "trigger.h"
 #include <ctype.h>
 #include <string.h>
+#include "cpputils.h"
+#include "crt.h"
+#include "lowlevel.h"
+#include "univrtns.h"
+#include "util.h"
 
-extern "C" {
-void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
-void  crt_itoa(int value, char *buf, int radix);                  /* itoa */
-}
-void  cpputils_grow_array(void *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
-int   text_pixel_width(char *text, unsigned len);                         /* pixel width of the first len characters */
-bool mem_free(void *ptr, char *file, int line);
 extern char g_universe_number_text[];               /**< 0x210870: shared result buffer */
 
 /** @brief Appends the decimal digits of @p v (1 to 6) to @p out.
@@ -82,7 +80,7 @@ char *univrtns_class_letter(signed char c)
 /** @brief Wraps @p text into lines no wider than @p width pixels; returns a null-terminated array of heap strings (blank line for each
  *  line break), or 0 when @p text is 0.
  *  @note [asm] DOS VA 0x5efac, 694 bytes. */
-char **univrtns_wrap_text(char *text, int unused, short width)
+char **univrtns_wrap_text(char *text, short unused, short width)
 {
   int count;
   int capacity;
@@ -98,7 +96,7 @@ char **univrtns_wrap_text(char *text, int unused, short width)
     return 0;
   }
   lines = 0;
-  cpputils_grow_array(&lines, &capacity, count + 2, 4, "cvt string");
+  cpputils_grow_array((void **)&lines, &capacity, count + 2, 4, "cvt string");
   p = text;
   while ((bool)isspace(*p)) {
     p++;
@@ -130,14 +128,14 @@ char **univrtns_wrap_text(char *text, int unused, short width)
         }
       }
     }
-    cpputils_grow_array(&lines, &capacity, count + 1, 4, "cvt string");
+    cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
     lines[count] = (char *)mem_alloc(n + 1, "string", "..\\astro\\univrtns.cpp", 0x2a4);
     memcpy(lines[count], p, n);
     lines[count][n] = 0;
     count++;
     p += n;
     if (*q == '\r' || *q == '\n') {
-      cpputils_grow_array(&lines, &capacity, count + 1, 4, "cvt string");
+      cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
       lines[count] = (char *)mem_alloc(1, "crlf", "..\\astro\\univrtns.cpp", 0x2ae);
       *lines[count] = 0;
       count++;
@@ -146,7 +144,7 @@ char **univrtns_wrap_text(char *text, int unused, short width)
       p++;
     }
   }
-  cpputils_grow_array(&lines, &capacity, count + 1, 4, "cvt string");
+  cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
   lines[count] = 0;
   return lines;
 }

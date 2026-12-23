@@ -1,0 +1,19 @@
+/** @file movie.h
+ *  @brief Functions of lib/movie.cpp. */
+#ifndef TREK_MOVIE_H
+#define TREK_MOVIE_H
+#include <stdio.h>
+#include "types.h"
+
+void movie_filename_by_id(int movie_id, char *out_filename);
+void movie_list_seen(int *out_count, int *out_items, int max_count);
+void movie_mark_seen(char *filename);
+void movie_play(char *filename);
+void movie_play_by_id(int movie_id);
+bool movie_play_cinematic_sequence(char *filename);
+void movie_static_init(void);
+void movie_table_free(void);
+void movie_table_load(void);
+int saveio_videos(FILE *fp, int count);
+
+#endif

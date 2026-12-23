@@ -4,17 +4,16 @@
 #include "lists.h"
 #include "trace.h"
 #include <stddef.h>
+#include "config.h"
+#include "sttng.h"
+#include "util.h"
 
-extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
-bool mem_free(void *ptr, char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
 static const char list_file[] = "lists.cpp";
 enum { list_reclaim_line = 0x175 };
 #else
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 static const char list_file[] = "..\\lib\\lists.cpp";
 enum { list_reclaim_line = 0x174 };
 #endif

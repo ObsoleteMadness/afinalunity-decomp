@@ -1,10 +1,5 @@
 /** @file awaycurs.cpp */
 
-#define NOPROTO_awaycurs_idle_cursor_timer
-#define NOPROTO_awaycurs_get_hint_section
-#define NOPROTO_awaycurs_idle_chatter
-#define NOPROTO_awaycurs_free_cursors
-#define NOPROTO_awaycurs_load_cursors
 
 #include "codes.h"
 #include "platform.h"
@@ -13,7 +8,22 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "object.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "talk.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "regions.h"
 #include "screen_point.h"
@@ -123,15 +133,7 @@ extern int g_walk_closest_count;  /**< DOS 0x210024 */
 /** Cursor buffer B (16-byte entries). [inf] (DOS 0x210030) */
 extern SpriteWaypoint *g_walk_closest_path;  /**< DOS 0x210030 */
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
-int awaycurs_get_hint_section(void);
-void awaycurs_idle_chatter(void);
-void awaycurs_free_cursors(void);
 
-int crt_strnicmp(const char *a, const char *b, int count);
-int crt_strncmp(const char *a, const char *b, int count);
-int crt_atoi(const char *text);
-int crt_abs(int value);
-void awaycurs_load_cursors(void);
 
 /** @brief Chooses the hint section and the delay before the next hint; -1 keeps a value, -2 clears it. */
 void awaycurs_set_hint_timer(int section,int seconds)
@@ -961,7 +963,6 @@ int awaycurs_path_append(SpriteWaypoint *path,int *length,int x,int y,int region
 }
 
 
-
 /** Keeps the path found when it is the shortest that arrives. */
 #define KEEP_WHOLE_PATH() \
   if (length < g_walk_whole_length) { \
@@ -1376,7 +1377,7 @@ int awaycurs_region_depth(void *coordinates, int count, int x, int y)
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x135540.
  *  @note DOS VA 0x3fa61, 342 bytes. */
-int awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *scale)
+int awaycurs_depth_scale_at(signed char kind,int x,int y,dword *region_id,int *scale)
 {
   ScreenRegions *regions = g_vmstate->screenData;
   ScreenRegion *region;

@@ -7,7 +7,12 @@
 #include <stdio.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "diff.h"
+#include "sounds.h"
 #include "draft_compat.h"
 
 /* External Watcom C runtime POSIX I/O functions (clib3s.lib). */
@@ -19,7 +24,7 @@ extern "C" {
 /** @brief Returns true if `<g_install_path>SAVEGAME\<filename>` exists and can be opened for reading.
  *  @param filename  savegame file basename inside the SAVEGAME directory.
  *  @note [asm] DOS VA 0x21bab, 101 bytes. */
-bool sounds_savegame_exists(int filename)
+bool sounds_savegame_exists(const char *filename)
 {
   char path[144];
   int fd;

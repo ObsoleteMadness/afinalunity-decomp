@@ -8,10 +8,15 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_fonts_load
-#define NOPROTO_fonts_free
-#define NOPROTO_resource_size_unused
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "resmgr.h"
 #define FONT_COUNT 10                   /**< entries of g_font_table */
 
 /** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
@@ -21,13 +26,9 @@ extern char *g_font_table[FONT_COUNT];  /**< DOS 0x1052fc */
 extern char *g_current_font;  /**< DOS 0x1052f8 */
 
 extern "C" {
-int crt_sprintf(char *dst, const char *fmt, ...);
 int toupper(int c);
 }
 
-void fonts_load(void);
-void fonts_free(void);
-int *resource_size_unused(void);
 
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.
  *  @note Mac TrekGame.ppc: 0x1871fc.

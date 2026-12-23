@@ -10,7 +10,6 @@
 #include "codes.h"
 #include "platform.h"
 #include "newwins.h"
-int newwins_run_window_events(NewwinsWindow *window, int mode);
 #include "computer.h"
 #include "diff.h"
 #include "energize.h"
@@ -26,6 +25,26 @@ int newwins_run_window_events(NewwinsWindow *window, int mode);
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#include "adminmnu.h"
+#include "astro.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "bridge.h"
+#include "config.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "damage.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "movie.h"
+#include "regions.h"
+#include "resmgr.h"
+#include "result.h"
+#include "sounds.h"
+#include "speeches.h"
+#include "sttng.h"
+#include "talk.h"
+#include "util.h"
 #define CONDITION_CHECKS 4              /**< object checks of one condition */
 #define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define ON_NO_SCREEN 0xff
@@ -37,28 +56,8 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern int g_screen_height;  /**< DOS 0x105344 */
 
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
-bool mem_free(void *ptr, char *file, int line);
-void *util_alloc_zeroed(unsigned size, const char *file, int line);
-void util_free(void *ptr);
 
-void regions_enable(int region);
-void regions_disable(int region);
-void movie_play_by_id(int movie);
-void cpputils_show_palette();
-void cpputils_clear_screen(int color);
-void screen_mark_dirty(int left, int top, int right, int bottom);
-void sounds_play_cue_blocking(int sound);
-void astro_mark_body(int index);
-void bridge_wait_ticks(int index);
 class SHIPUNIT;
-void damage_modify_system(SHIPUNIT *ship, int system, int command);
-void gl_reset_all_damage();
-int speeches_announce_hail();
-void talk_parse_reference(char *talk, short *conversation, short *situation);
-void converse_apply_change_act(int world, int conversation, int response, int state, int action);
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 
 extern signed char g_movies_enabled;    /**< DOS 0x18955b */
 extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
@@ -69,24 +68,10 @@ extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */
 #define RESULT_TRACE(name, result) trace(">   " name " result -- order: %d,%d\n", (result)->counter4, (result)->counter2)
 
 /* object.cpp, diff.cpp, awayteam.cpp */
-void object_talk_fallback(int who, Object *object);
-void talk_dispatch_line(int world, Object *my, int who, char *text, int voice_group, int voice_subgroup, int voice_id);
-int diff_find_screen(int object_id);
-void diff_remove_screen(int object_id);
-void awayteam_inventory_add(int id);
-void awayteam_inventory_remove(int id);
-void awayteam_current_person_set(int next);
-void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
-void screen_update_frame();
 class Sprite;
 class NewwinsWindow;
-void astro_set_ship_place(int position);
-void bridge_refresh_viewscreen_ship();
 
-void awayteam_set_combadge_state(int hidden, int can_call_ship);
-void awaycurs_set_hint_timer(int advice, int timer);
-void sounds_fade(int channel, int mode);
 
 extern Sprite *g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
 extern int g_action_who;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
@@ -94,25 +79,14 @@ extern int g_course_pending;         /**< DOS 0x210350 set when an ALTER moves t
 extern int g_course_warp;       /**< DOS 0x210354 */
 extern ListNode *g_galaxy_moves;   /**< DOS 0x2115cc list of GalaxyMove */
 
-void sounds_service();
 
 /* the condition test's helpers */
-Object *object_find_loaded(int id);                       /**< DOS 0xa9023 */
-void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
-ListNode *object_who_can(int mask);                            /**< DOS 0xa78a5 list of the crew members */
-int util_random_below(int limit);                          /**< DOS 0x281dd */
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
-char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
-void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
-int sound_get_volume();                             /**< DOS 0x124dc the effects volume [inf] */
 extern DosSample *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
 
 /** A result handler: `result` is the record its Result::type names. */
 typedef int (*ResultHandler)(CTX *ctx, void *result);
 extern ResultHandler g_result_handlers[];
 
-unsigned result_check_condition(CTX *ctx, Cond *condition);
-int result_run_list(CTX *ctx, ListNode *results);
 
 /** @brief Runs a list of entries (MajorOrd): each entry whose condition passes (or that has none) runs its results,
  *  until one returns RESULT_STOP_HERE.
@@ -173,7 +147,6 @@ int result_run_list(CTX *ctx, ListNode *results)
 /** A sprite of sprite.cpp: only its destructor is called here. */
 
 struct Object;
-void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);
 
 /** The original's fatal-error idiom: logs the message, the file and line, and ends the game. */
 #define result_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\result.cpp", line)
@@ -220,7 +193,7 @@ int result_alter(CTX *ctx, AlterR *result)
                 if (!g_vmstate->flag0) {
                     short region;
 
-                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, &region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, (int *)&region);
                     object->sprite->set_scale(region);
                 } else {
                     object->region = -1;
@@ -609,7 +582,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
-                                awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, (short *)&region);
+                                awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, (int *)&region);
                             }
                             if (object->walkType == WALK_PERSON) {
                                 object->sprite->set_scale(region);
@@ -642,7 +615,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
-                    awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, (short *)&moved_region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, (int *)&moved_region);
                     if (moved->walkType == WALK_PERSON) {
                         moved->sprite->set_scale(moved_region);
                     }
@@ -1031,7 +1004,7 @@ int result_communicate(CTX *ctx, CommR *result)
                 short situation;
                 short conversation;
 
-                talk_parse_reference(target->talk, &conversation, &situation);
+                talk_parse_reference(target->talk, (int *)&conversation, (int *)&situation);
                 g_pending_hail.conversation = conversation;
                 g_pending_hail.situation = situation;
                 g_pending_hail.object_id = target->id;

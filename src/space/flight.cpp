@@ -11,11 +11,27 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_flight_smooth_value
-#define NOPROTO_flight_smooth_controls
-#define NOPROTO_camera_within_distance
-#define NOPROTO_sound_cue_play
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "anim.h"
+#include "audio.h"
+#include "camera.h"
+#include "cpputils.h"
+#include "diff.h"
+#include "flight.h"
+#include "fvfaudio.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "movie.h"
+#include "newwins.h"
+#include "resmgr.h"
+#include "scanner.h"
+#include "sounds.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "sprite.h"
 #include "cues.h"
@@ -52,18 +68,7 @@ typedef struct FlightCombat {
   FlightShipPos *ships[16];
 } FlightCombat;
 
-int angle_atan2(float y, float x);
 void vec_from_angles(Vec3f *out, float dist, int yaw, int pitch);
-float vec_distance(float *a, float *b);
-float vec_length(void *vec);
-extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-extern "C" void mat_mul(float *out, float *a, float *b);
-void sound_cue_play(int cue, unsigned char flags);
-unsigned char camera_within_distance(void *p1, void *p2, float radius);
-unsigned char flight_smooth_value(float *history, float maxSpeed, float target);
-void flight_smooth_controls(float *yawOut, float *pitchOut, float *rollOut, float *distOut, float *dirOut);
 
 /** @brief Smooths a ship control/speed value over a 3-sample history and clamps it.
  *  @note [asm] DOS VA 0x8dbbf, 246 bytes. */
@@ -239,7 +244,7 @@ void flight_apply_rotation(ShipMotion *ship)
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
     ship->angles[0] = angle_atan2(rotFwd.x, rotFwd.z);
-    ship->angles[1] = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
+    ship->angles[1] = angle_atan2(-rotFwd.y, vec_length((float *)&fwdVec));
     euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, combinedMat);
     vec_mul_matrix(&rightVec.x, &rotRight.x, combinedMat);
     ship->angles[2] = angle_atan2(rightVec.y, rightVec.x);
@@ -286,16 +291,16 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
   threshold = FLIGHT_MAX(vec_length(ship2->motion.velocity), vec_length(ship1->motion.velocity));
   threshold = threshold * 4.5;
   threshold += FLIGHT_MAX(ship2->radius, ship1->radius);
-  if (camera_within_distance(&pos1, &pos2, threshold)) {
+  if (camera_within_distance((float *)&pos1, (float *)&pos2, threshold)) {
     return 1;
   }
-  if (camera_within_distance(&next1, &next2, threshold)) {
+  if (camera_within_distance((float *)&next1, (float *)&next2, threshold)) {
     return 1;
   }
   relVel.x = ship1->motion.velocity[0] - ship2->motion.velocity[0];
   relVel.y = ship1->motion.velocity[1] - ship2->motion.velocity[1];
   relVel.z = ship1->motion.velocity[2] - ship2->motion.velocity[2];
-  if (camera_within_distance(&pos1, &pos2, vec_length(&relVel) * 4.0)) {
+  if (camera_within_distance((float *)&pos1, (float *)&pos2, vec_length((float *)&relVel) * 4.0)) {
     return 1;
   }
   return 0;

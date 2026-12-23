@@ -16,11 +16,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "config.h"
+#include "screen.h"
+#include "sttng.h"
+#include "talk.h"
+#include "trigger.h"
+#include "util.h"
 #define ENTRY_LISTS 4                   /**< entry lists of an object: USE, GET, LOOK, TIMER */
 
 #if defined(PLATFORM_DOS)
-int config_error_exit_code(void);
-void sttng_fatal_error(int code, char *message, int unused);
 #define diff_fatal(message) sttng_fatal_error(0, (message), config_error_exit_code())
 #elif defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);  /* 0x176f50 */
@@ -31,19 +37,14 @@ dword diff_game_clock()
     return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * 5;
 }
 #else
-void sttng_fatal_error(int code, char *message, int unused);
 #define diff_fatal(message) sttng_fatal_error(0, (message), 0)
 #endif
 
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-bool mem_free(void *ptr, char *file, int line);   /**< DOS 0x27714 */
 extern ListNode *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
 #else
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 #endif
 
 struct DiffPool {
@@ -158,30 +159,8 @@ extern ListNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x10000
 extern ListNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
 enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 
-bool mem_free(void *ptr, char *file, int line);
-void trigger_tick(signed char on_mission);   /* DOS 0xa64e4 */
 
-void object_save_all_diffs();
-void object_write_diff(FILE *file);
-void trigger_save(FILE *file);
-
-void awayteam_inventory_remove(int id);
-
-void screen_free_sprites(void *list);
-void object_unload_all();
-void object_read_diff_chunks(FILE *file);
-void load_screen(int screen, char reload);              /**< DOS 0xa139a */
-void awayteam_inventory_add(int id);
-void screen_place_away_team(ListNode *team, char keep, char place, int position);   /**< DOS 0xa1c49 */
-void away_ui_build();
-void awayteam_current_person_set(int person);
-void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
-Object *object_load(int id);                           /**< DOS 0xa7a3b */
 class Sprite;
-int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);
-void trigger_load_saved(FILE *file);
-void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
-                 int object, int entry, int response);
 extern int g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
 #include "sprite_table.h"
 
@@ -195,10 +174,6 @@ class NewwinsWindow;
 #endif
 
 /* Defined later in this file, in the original link order. */
-CounterDiff *object_find_counter(Diff *diff, int order, int slot);
-void diff_write_list_member(FILE *file, ListNode *node, int list_kind);
-void diff_write_lists(FILE *file);
-void diff_fix_list_pointers(FILE *file);
 
 /** @brief Reserves bytes in the current diff pool, adding a pool when needed.
  *  @note [asm] DOS 0xabd08, Mac 0x15fd30. Both keep a 12-byte header,

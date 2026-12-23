@@ -19,6 +19,29 @@
 #include "object.h"
 #include "sprite.h"
 #include "computer.h"
+#include "adminmnu.h"
+#include "astro.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "bridge.h"
+#include "config.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "holodeck.h"
+#include "mech.h"
+#include "movie.h"
+#include "newwins.h"
+#include "resmgr.h"
+#include "screen.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "space.h"
+#include "sttng.h"
+#include "transprm.h"
+#include "units.h"
+#include "viewscr.h"
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -31,63 +54,15 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern byte g_transporter_empty_title;  /**< DOS 0xf0873 */
 
-extern "C" {
-}
-
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
-void  astro_reset_status(void);
 class NewwinsWindow;
-unsigned char sounds_savegame_exists(const char *name);                   /**< DOS 0x21bab */
-void  write_savegame(int slot);
-void  sounds_load_ambient_track(void *tag, unsigned char a, int b, int c);      /**< DOS 0x22828 */
-void  sounds_set_master_volume(int mask);                                   /**< DOS 0x237a0 */
-int   awaycurs_cursor_stack(int arg);                                  /**< DOS 0x3d791 */
-unsigned bridge_loop(int arg, Object *lead);
-unsigned transporter_room_loop(void);
-unsigned bridge_viewscreen_session(int mode, int arg);
-short astro_run(short a, short b, short c, short d, short e, short f);
-unsigned space_run_combat(void);
-unsigned mech_engineering_frame(void);
-short mech_check_game_over(short code);
-void  units_control_audio(void *a, int b, int c, unsigned char d, int e);
-unsigned holodeck_run(void);
-unsigned cpputils_run_ending(int arg);
-void  converse_replay_free_all(void);
-void  sounds_fade(int ch, int mode);
-void  bridge_cleanup_sprites(unsigned char flag);
-char  load_world(int world, char reload);
-void  load_screen(int screen, unsigned char flag);
-void  away_ui_build(void);
-void  screen_place_away_team(ListNode *rec, unsigned char a, unsigned char b, int d);
-unsigned away_mission_loop(int flag);
-void  config_return_to_ship(int world);
 
 extern Computer *g_computer_screen;
 extern Sprite *g_bridge_title_sprite;          /**< 0x210960 */
 extern int g_space_mode;             /**< 0x210ae8 */
 extern int g_reactor_warning_active;             /**< 0x210df8 */
 
-void  main_loop(void);
-void  boot_sequence(void);
-void movie_play(char *filename);
-void movie_mark_seen(char *filename);
-void cpputils_show_palette(void);
-int newwins_run_window_events(NewwinsWindow *context, int mode);
-void screen_update_frame(void);
-void startup_init(void);
-void  sttng_shutdown(void);
-void crt_exit(int code);
-
-int shiploop_default_body(void);
-int shiploop_default_station(void);
-int shiploop_default_moon(void);
-int shiploop_default_planet(void);
-int shiploop_default_system(void);
-int shiploop_default_sector(void);
-int shiploop_get_sound_volume(void);
-int shiploop_default_subtopic(void);
-int shiploop_default_topic(void);
 
 /** @brief The game's top-level mode dispatch loop.
  *  @note [asm] DOS VA 0x1319a, 1824 bytes. */
@@ -178,7 +153,7 @@ void main_loop(void)
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = space_run_combat();
-      next = mech_check_game_over(next);
+      next = (short)mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, UNIT_AUDIO_STOP_ALL, SPEAKER_SOUND, 0, shiploop_get_sound_volume());
       g_game_clock = savedEngineering;
@@ -190,7 +165,7 @@ void main_loop(void)
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = mech_engineering_frame();
-      next = mech_check_game_over(next);
+      next = (short)mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, UNIT_AUDIO_STOP_ALL, SPEAKER_SOUND, 0, shiploop_get_sound_volume());
       g_game_clock = savedEngineering;
@@ -202,7 +177,7 @@ void main_loop(void)
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
-      sounds_load_ambient_track(&g_transporter_empty_title, 0, 0, 0);
+      sounds_load_ambient_track((char *)&g_transporter_empty_title, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
       if (screen == 0xb /* TRANSP_RESULT_BEAM_DOWN */) {

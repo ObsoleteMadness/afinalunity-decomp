@@ -16,6 +16,11 @@
 #include "dos_audio.h"
 #include "fvd_codec.h"
 #include "fvf_video.h"
+#include "fvfaudio.h"
+#include "fvflock.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "util.h"
 /** g_fvf_settings.format: what the codec writes. */
 enum FvfFormat { FVF_PALETTE = 0, FVF_RGB555 = 1, FVF_RGB565 = 3, FVF_RGB888 = 5, FVF_RGB888_ASKED = 6 };
 
@@ -34,8 +39,6 @@ enum {
     MovieStateBytes = 0x298
 };
 
-void *util_alloc_zeroed(size_t size, const char *file, int line);
-void util_free(void *ptr);
 
 #pragma pack(1)
 /** Header of one chunk in the file; its frames follow. */
@@ -168,8 +171,6 @@ extern dword  g_fvf_read_bytes;         /**< DOS 0x1897d0: size of the current d
 extern int    g_fvf_reading;            /**< DOS 0x1897d4: a chunk is partly read */
 extern byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
 
-extern "C" {
-}
 extern int  g_game_clock;
 /** Master sound volume, 0..0x7fff (INI VolSound). [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
@@ -181,20 +182,6 @@ extern uint g_sound_driver_bits;  /**< DOS 0x18eec8 */
 extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 
 /* ---- the rest of the game ---- */
-extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
-bool mem_free(void *ptr, char *file, int line);
-int   resmgr_stream_open(char *name, int *size);
-uint  resmgr_stream_read(int file, void *buffer, uint bytes);
-void  resmgr_stream_seek(int file, dword offset, int origin);
-void  resmgr_stream_close(int file);
-int   lock_code_region(void (*code)(void), int bytes);        /* DPMI-lock code */
-int   unlock_code_region(void (*code)(void), int bytes);        /* DPMI-unlock code */
-int   lock_data_region(void *data, int bytes);        /* DPMI-lock data */
-int   unlock_data_region(void *data, int bytes);   /* DPMI-unlock data */
-int   movie_double_present(void);                         /* copy the decoded frame to the screen through VBE */
-extern "C" int fvf_unlock_memory(void);                 /* fvf_unlock_memory */
-extern "C" int svga_select_bank_switch(int chipset);          /* svga_select_bank_switch */
-extern "C" void fvf_queue_pcm(uint samples, char *pcm);
 #pragma aux fvf_queue_pcm "fvf_queue_pcm" parm caller [] modify exact [eax ecx edx];
 
 int   fvf_open_file(FvfMovie *movie, char *name);

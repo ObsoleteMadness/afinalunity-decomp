@@ -1,11 +1,5 @@
 /** @file universe.cpp */
 
-#define NOPROTO_universe_sector_music
-#define NOPROTO_universe_play_uncalled_line_1
-#define NOPROTO_universe_play_uncalled_line_2
-#define NOPROTO_universe_describe_phenomenon
-#define NOPROTO_universe_describe_moon
-#define NOPROTO_universe_describe_station
 
 #include "codes.h"
 #include "astro_codes.h"
@@ -16,7 +10,19 @@
 #include "classes.h"
 #include "globals.h"
 #include "astro.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "config.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "universe.h"
+#include "univrtns.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "trigger.h"
 #define DAMAGE_VOICES 14                /**< the voice lines of g_damage_voice_files */
@@ -113,14 +119,7 @@ extern byte g_system_planet_count;  /**< DOS 0x210850 */
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] (DOS 0x210870) */
 extern char g_universe_number_text[];  /**< DOS 0x210870 */
-void universe_play_uncalled_line_1(void);
-void universe_play_uncalled_line_2(void);
 
-int crt_rand(void);
-void crt_srand(uint seed);
-void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_arg);
-void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg);
-void universe_describe_station(AstroStation *station,int width,int font,int text_arg,AstroSystem *system);
 int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
@@ -408,7 +407,7 @@ bool universe_system_uninhabited(AstroSystem *system)
 }
 
 /** @brief Builds the description text of a nebula, anomaly or other deep-space object once. */
-void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_arg)
+void universe_describe_phenomenon(AstroBody *body,short font,short width,short text_arg)
 
 {
   int kind;
@@ -456,13 +455,12 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
     else {
       strcat(g_universe_text_buf,g_text_light_years);
     }
-    body->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
+    body->text = univrtns_wrap_text(g_universe_text_buf,font,width);
   }
   return;
 }
 
-void universe_system_text (AstroSystem *system,int unused_arg,int width,int font,
-               int text_arg)
+void universe_system_text(AstroSystem *system,int sector,short font,short width,short text_arg)
 
 {
   if (system->text == 0) {
@@ -495,7 +493,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       strcat(g_universe_text_buf,g_text_this_star_is_currently_unscanned);
     }
     else if (((bool)(g_body_flags[system->id] & BODY_EXPLORED) ? 1 : 0) != 0) {
-      universe_gen_planets(system,unused_arg);
+      universe_gen_planets(system,sector);
       crt_srand(system->seed);
       if (system->planet_count == 0) {
         strcat(g_universe_text_buf,g_text_it_possesses_no_planets);
@@ -557,13 +555,13 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       }
       universe_free_planets(system);
     }
-    system->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
+    system->text = univrtns_wrap_text(g_universe_text_buf,font,width);
   }
   return;
 }
 
 /** @brief Builds a system's description text once. */
-void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body,int unused_b,short width,short font,int text_arg)
+void universe_describe_planet(AstroSector *sector,AstroSystem *system,AstroPlanet *body,int unused_b,short font,short width,short text_arg)
 {
   int number;
 
@@ -576,7 +574,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
       if (number == body->index) {
         memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
         strcpy(g_universe_text_buf,system->story_text + 2);
-        body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
+        body->text = univrtns_wrap_text(g_universe_text_buf,font,width);
         return;
       }
     }
@@ -584,12 +582,12 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     crt_srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->planet_class]);
-    body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
+    body->text = univrtns_wrap_text(g_universe_text_buf,font,width);
   }
 }
 
 /** @brief Builds a moon's description text ("This is a class X moon") once. */
-void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
+void universe_describe_moon(AstroMoon *moon,short font,short width,short text_arg)
 
 {
   if (moon->text == 0) {
@@ -599,13 +597,13 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(moon->planet_class));
     strcat(g_universe_text_buf,g_text_moon);
-    moon->text = univrtns_wrap_text(g_universe_text_buf,(short)width,font);
+    moon->text = univrtns_wrap_text(g_universe_text_buf,font,width);
   }
   return;
 }
 
 /** @brief Builds a station's description text once: its type and its state. */
-void universe_describe_station(AstroStation *station,short width,short font,int text_arg,AstroSystem *system)
+void universe_describe_station(AstroStation *station,short font,short width,short text_arg,AstroSystem *system)
 {
   if (station->text == 0) {
     g_universe_phrase = text_arg;
@@ -614,7 +612,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     if (system != 0 && system->story_text != 0 && *system->story_text == 'm' &&
         (((bool)(g_body_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
       strcpy(g_universe_text_buf,system->story_text + 2);
-      station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
+      station->text = (char **)univrtns_wrap_text(g_universe_text_buf,font,width);
       return;
     }
     strcpy(g_universe_text_buf,g_text_this_is_a_federation);
@@ -660,7 +658,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     else if (station->kind == ASTRO_KIND_COMM_RELAY) {
       strcat(g_universe_text_buf,g_text_relay_destroyed_by_romulan_fleet);
     }
-    station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
+    station->text = (char **)univrtns_wrap_text(g_universe_text_buf,font,width);
   }
 }
 
@@ -847,12 +845,6 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
   planet->bits.before_belt = 0;
 }
 
-/** Choose a planet's class.  The star's zone value at the planet's position (universe_star_value: 1..3 the
- *  temperate band, below 1 hot, above 3 cold) and a run of percentage rolls pick a class and a budget,
- *  which universe_class_budget turns into the class actually given.  Big hot stars (star class above 25)
- *  in systems flagged 0x10 get classes 12/13 where others would get 2.
- *  @note DOS VA 0x5d355 [asm]; universe_planet_init calls it. */
-int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, int class_b);
 
 int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
 {

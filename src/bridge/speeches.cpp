@@ -13,17 +13,22 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_speeches_announce_hail
-#define NOPROTO_speeches_say_line
-#define NOPROTO_speeches_toggle_team_cursor
-#define NOPROTO_speeches_transporter_mode
-#define NOPROTO_speeches_transporter_open
-#define NOPROTO_speeches_transporter_close
-#define NOPROTO_speeches_item_take
-#define NOPROTO_speeches_item_take_by_id
-#define NOPROTO_speeches_item_return
-#define NOPROTO_speeches_item_return_by_id
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awaycurs.h"
+#include "config.h"
+#include "converse.h"
+#include "diff.h"
+#include "sensor.h"
+#include "sounds.h"
+#include "speeches.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "talk.h"
+#include "trace.h"
+#include "transprm.h"
 #include "draft_compat.h"
 enum { TRANSP_DOOR_OPEN = 1, TRANSP_DOOR_CLOSED = 3, TRANSP_PAD_COUNT = 4 };   /* as in transprm.cpp */
 /** The question to the captain, the button that answers it and the line for the ship's log. */
@@ -72,17 +77,7 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 /** Transporter flag set by the trigger 0x7000. [inf] (DOS 0x210abc) */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
-int speeches_announce_hail(void);
-void speeches_say_line(char *speaker, char unused1, short unused2, int text);
 short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y, int flags);
-int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
-int speeches_transporter_mode(void);
-void speeches_transporter_open(void);
-void speeches_transporter_close(void);
-void speeches_item_take(int index, int silent);
-void speeches_item_take_by_id(int item_id);
-void speeches_item_return(int index, int silent);
-void speeches_item_return_by_id(int item_id);
 
 /** @brief Prompt the captain on an incoming hail/subspace transmission and log it to sensors.
  *  @note [asm] DOS VA 0x659b0, 957 bytes. */
@@ -112,7 +107,7 @@ int speeches_announce_hail(void)
   case HAIL_NO_CONVERSATION:
     conv_id = g_pending_hail.conversation;
     g_pending_hail.conversation = -1;
-    converse_run(WORLD_ENTERPRISE, conv_id, g_pending_hail.situation, 0, 1, conv_out);
+    converse_run(WORLD_ENTERPRISE, conv_id, g_pending_hail.situation, 0, 1, (char *)conv_out);
     return 0;
   case HAIL_SKIP:
     return 1;

@@ -87,4 +87,13 @@ void trigger_free_all();                               /**< DOS 0xa7573 */
 void trigger_resume_after_pause(char paused);          /**< DOS 0xa7611 */
 void trigger_restart_timers();                         /**< DOS 0xa76c9 */
 
+#include "types.h"
+
+/* functions of trigger */
+bool trigger_test_never(Trigger *trigger);
+bool trigger_test_normal(Trigger *trigger);
+char trigger_test_proximity(Trigger *trigger);
+bool trigger_test_timer(Trigger *trigger);
+void trigger_write_dynamic(Trigger *trigger, int op, FILE *file);
+void trigger_write_static(Trigger *trigger, int op, FILE *file);
 #endif

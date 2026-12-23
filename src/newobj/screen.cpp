@@ -20,17 +20,20 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#include "awaycurs.h"
+#include "config.h"
+#include "loader.h"
+#include "lowlevel.h"
+#include "regions.h"
+#include "resmgr.h"
+#include "screen.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "util.h"
 /* Record sizes of the screen index file. */
 #define OBJECT_ENTRY_BYTES 0x128
 #define SCREEN_ENTRY_BYTES 0x1b
 
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
-bool mem_free(void *ptr, char *file, int line);
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void *resmgr_load(const char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
-void resmgr_free(void *res_buf);                                                       /**< DOS 0x21655 */
-void *loader_load_phaser_map(int world);                                            /**< DOS 0xa0a45 */
 
 extern int g_loaded_world;       /**< DOS 0x1683cc the world whose tables are loaded; -1 = none */
 extern int g_loaded_screen;      /**< DOS 0x1683c4 the screen last loaded; -1 = none */
@@ -50,36 +53,16 @@ extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
 extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 
-void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
-Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
-void sounds_enable_ambient(char unknown);
-void sounds_set_master_volume(int volume);
-void newwins_discard_backgrounds(void *window);
-void regions_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
-void screen_mark_dirty(int left, int top, int right, int bottom);
-void awaycurs_set_hint_timer(int advice, int timer);        /**< DOS 0x3ccc4 */
-char diff_find_startup(int screen);                        /**< DOS 0xad823 */
-int diff_find_screen(int object_id);                       /**< DOS 0xad7e4 the screen a diff moved the object to; -1 = none */
-int diff_add_object_to_screen(int screen, int world);      /**< DOS 0xad1e7 the next object a diff moved to the screen; -1 = none */
-Object *object_load(int id);                               /**< DOS 0xa7a3b */
-void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 class Sprite;
 class NewwinsWindow;
-void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);   /**< DOS 0x3f7b5 */
 void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 extern signed char g_step_directions[3];                   /**< DOS 0x1683c8 -1, 0, 1 [inf] */
 
 
 /** 1 when `bit` is clear in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_CLEAR(value, bit) ((((value) & (bit)) == 0) ? 1 : 0)
 
-void load_screen(int screen, char reload);
-ListNode *screen_load_world_tables(int world);
-WorldScreen *screen_build_object_list(int screen, ListNode *screens);
-void screen_place_away_team(ListNode *team, char keep, char place, int position);
-void screen_unload_objects(WorldScreen *entry, int screen);
 
 #pragma pack(1)
 /** One screen's startup record in w_<world>strt.bst (0x2d bytes, indexed by screen id). */
@@ -437,7 +420,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
                     int region;
 
                     object->sprite->show_sprite();
-                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, (short *)&region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, (int *)&region);
                     object->sprite->set_scale(region);
                     if (object->x != -1 && object->y != -1) {
                         object->sprite->place_at(object->x, object->y, object->region);
@@ -537,7 +520,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                         member->sprite->place_at(member->x, member->y, member->region);
                     }
                     if (!IS_CLEAR(member->flags.packed, 0x40)) {
-                        awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (short *)&region);
+                        awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (int *)&region);
                     }
                     member->sprite->set_scale(region);
                 }
@@ -546,7 +529,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 int region;
 
                 member->sprite->free_path();
-                awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (short *)&region);
+                awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (int *)&region);
                 member->sprite->set_scale(region);
                 if (member->x != -1 && member->y != -1) {
                     member->sprite->place_at(member->x, member->y, member->region);

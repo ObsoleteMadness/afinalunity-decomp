@@ -2,16 +2,6 @@
  *  @brief Hand-merged sprite routines.
  */
 
-#define NOPROTO_sprite_free_names
-#define NOPROTO_dbgmenu_tools_start_frame_grabs
-#define NOPROTO_screen_update_frame
-#define NOPROTO_sprite_load_names
-#define NOPROTO_sprite_draw
-#define NOPROTO_sound_is_playing
-#define NOPROTO_sounds_play_sprite_sound
-#define NOPROTO_sound_name
-#define NOPROTO_awaycurs_depth_scale_at
-#define NOPROTO_cpputils_set_palette
 
 #include "fatal.h"
 #include "colors.h"
@@ -26,7 +16,24 @@
 #include "object.h"
 #include "newwins.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awaycurs.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #define IMAGE_BY_LINES 0xd              /**< first byte of an image that is packed line by line [inf] */
 #define SHIFT_KEYS 3                    /**< of the BIOS shift state: either shift key, which makes walkers hurry */
@@ -47,8 +54,6 @@
 /** Copies four neighbouring shorts: x, y, width and height. */
 #define COPY_BOX(to, from) (*(WindowRect *)&(to) = *(WindowRect *)&(from))
 class NewwinsWindow;
-int crt_rand(void);
-int crt_strcmp(const char *a, const char *b);
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -59,22 +64,11 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 /** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] (DOS 0x189538) */
 extern Sprite *g_admin_sprite;  /**< DOS 0x189538 */
 
-void sprite_free_names(void);
 void sprite_free_sounds(void);
-void dbgmenu_tools_start_frame_grabs(void);
 void sprite_debug_stub_a(void);
 void sprite_debug_stub_b(void);
-void screen_update_frame(void);
 
-char *crt_strchr(const char *text, int c);
-void sprite_load_names(void);
-int sprite_draw(NewwinsWindow *window,WinHandler *handler);
-unsigned char sound_is_playing(void *sample);
 
-DosSample *sounds_play_sprite_sound(char *data,int length,char *name);
-char *sound_name(void *sample);
-int awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
-void cpputils_set_palette(void *colors,int count,int first,char fade);
 extern int *g_sprite_lst;                  /**< DOS 0x20fa04 the file SPRITE.LST: the count, then the names */
 extern int g_sprite_name_count;            /**< DOS 0x20fa08 */
 extern char **g_sprite_name_table;         /**< DOS 0x20fa0c */
@@ -441,7 +435,7 @@ void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
     for (i = 0; i < count; ++i) {
       if (i != 0) {
         byte scale;
-        awaycurs_depth_scale_at(REGION_NEAREST,path->waypoints[i].x,path->waypoints[i].y,0,&scale);
+        awaycurs_depth_scale_at(REGION_NEAREST,path->waypoints[i].x,path->waypoints[i].y,0,(int *)&scale);
         path->waypoints[i].scale = scale;
       }
       else {
@@ -771,7 +765,7 @@ void Sprite::run_script()
         sound_free_sample(this->sound);
       }
       if (g_admin_sprite == 0) {
-        this->sound = sounds_play_sprite_sound(cursor + 8,length - 8,this->file_end != 0 ? this->file_end : "hack");
+        this->sound = sounds_play_sprite_sound((int *)(cursor + 8),length - 8,this->file_end != 0 ? this->file_end : "hack");
       }
       else {
         this->sound = 0;

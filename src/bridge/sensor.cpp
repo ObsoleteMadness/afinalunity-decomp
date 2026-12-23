@@ -13,22 +13,16 @@
 #include "types.h"
 #include "astro_codes.h"
 #include "astro.h"
-void *util_alloc_zeroed(size_t bytes, int file, int line);
-void util_free(void *block);
 #include "astro_course.h"
 #include <stdio.h>
 #include <string.h>
 #include "trace.h"
+#include "config.h"
+#include "crt.h"
+#include "sensor.h"
+#include "sttng.h"
+#include "util.h"
 
-extern "C" {
-void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
-unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
-unsigned crt_fgetc(FILE *f);                                             /* fgetc */
-}
-int config_error_exit_code(void);
-void  sttng_fatal_error(int code, char *message, int unused);
-bool mem_free(void *ptr, char *file, int line);
 
 /** @brief Frees a single travel-history entry block. */
 static void free_travel_entry(void *data)

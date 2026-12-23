@@ -3,9 +3,6 @@
  *  @note [asm] DOS STTNG.OVL 0x63278..0x63929.
  */
 
-#define NOPROTO_warp_state_reset
-#define NOPROTO_viewscr_refresh
-#define NOPROTO_viewscr_pick_sprite
 
 #include "colors.h"
 #include "codes.h"
@@ -16,7 +13,21 @@
 #include "globals.h"
 #include "sprite.h"
 #include "astro.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "newwins.h"
+#include "object.h"
+#include "sounds.h"
+#include "speeches.h"
+#include "talk.h"
+#include "util.h"
+#include "viewscr.h"
 #include "warp.h"
 /* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
 #define VIEW_AT_WARP 0x30b
@@ -34,13 +45,6 @@ extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** The ship's power, fuel and course. (DOS 0x210980) */
 extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
-
-extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
-
-void warp_state_reset(void);
-void viewscr_refresh(void);
-char *viewscr_pick_sprite(int obj_id);
-
 
 
 extern Point16 g_bubble_position;  /**< DOS 0x102f18 */

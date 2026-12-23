@@ -14,29 +14,26 @@
 #include "trace.h"
 #include "classes.h"
 #include "cues.h"
+#include "anim.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "resmgr.h"
+#include "stars.h"
+#include "sttng.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
+#include "win.h"
 
 extern Combat    *g_combat_state;   /**< DOS 0x211380 */
 extern "C" {
 char *itoa(int value, char *buf, int radix);          /* 0xb70af */
 void  srand(unsigned seed);                           /* 0xb1b79 */
 }
-FILE *crt_fopen(const char *name, const char *mode);   /* fopen */
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
-int   crt_fclose(FILE *f);                           /* fclose */
-void mono_message(char *message);
-void stars_randomize(void);
-void  sound_cue_play(int cue, unsigned char flag);
-void  anim_tactical_ai_disable(void);
 /** One star: brightness class and a position relative to the camera offset.  [dec] */
 struct Star { unsigned cls; float x, y; };
 #define STAR_COUNT 1500
-void  weapons_camera_rotate(int *rot);
-void  weapons_draw_starfield(Star *stars);
-void *util_alloc_zeroed_array(int size, const char *file, int line);
-void util_free(void *ptr);
-unsigned util_random_below(unsigned n);
-int config_error_exit_code(void);
-void  sttng_fatal_error(int code, char *message, int unused);
 
 
 extern SHIPUNIT *g_player_systems;     /**< 0x1896a8: the Enterprise's engineering systems */
@@ -147,7 +144,7 @@ void stars_update(void)
 {
   if (g_stars_disabled == 0) {
     if (g_camera != 0) {
-      weapons_camera_rotate((int *)&g_camera_saved);
+      weapons_camera_rotate((Camera *)&g_camera_saved);
       weapons_draw_starfield((Star *)g_stars);
       memcpy(&g_camera_saved, g_camera, sizeof(Camera));
     }

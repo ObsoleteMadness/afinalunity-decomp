@@ -126,7 +126,7 @@ aadf9 vmstate_free  # frees it and its lists
 6fc4f ship_power_percent  # [asm] units 32-34 charge / max x 100
 160a94 g_bridge_hotspots   # [data] 11 x 0x24-byte records {name*, objid, x, y, w, h, code, 0, prio}; read by bridge_178e88
 9f6da loader_command_record [dec] file command id 2..6 -> action 2,1,4,5,0
-b0874 lib3d_stock_fail_line [asm] table 0x168484 lookup (action, who, flags)
+b0874 talk_stock_fail_line [asm] table 0x168484 lookup (action, who, flags)
 371f5 awayteam_say_fail_line [dec] speaks the stock failure line for the selected crew
 168484 g_stock_fail_table [data] 16-byte {action, who, flags, string*}
 6372c viewscr_hail [dec] viewscr.rm + hailer sprite at (320,240), talk string spoken

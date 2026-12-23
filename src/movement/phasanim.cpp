@@ -1,6 +1,5 @@
 /** @file phasanim.cpp */
 
-#define NOPROTO_phasanim_static_init
 
 #include "colors.h"
 #include "platform.h"
@@ -10,7 +9,20 @@
 #include "classes.h"
 #include "astro.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "encountr.h"
+#include "lowlevel.h"
+#include "phasanim.h"
+#include "sttng.h"
+#include "tricord.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "screen_point.h"
 #include "newwins.h"
@@ -49,9 +61,6 @@ extern AstroBox g_astro_skip_place;  /**< DOS 0x210310 */
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
 AstroPlace *astro_place_ctor(AstroPlace *place);   /* DOS 0x509c8: the constructor of AstroPlace, called by address below */
 extern AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
-
-int crt_wcpp_2_mod_register(void *module);
-void phasanim_static_init(void);
 
 
 /** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around the target) and hooks its redraw.

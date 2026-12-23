@@ -1,11 +1,5 @@
 /** @file menu.cpp */
 
-#define NOPROTO_menu_scale_model
-#define NOPROTO_menu_rebuild_list
-#define NOPROTO_menu_draw_target_arrow
-#define NOPROTO_menu_draw_list
-#define NOPROTO_exit_engage_command
-#define NOPROTO_exit_reset
 
 #include "minmax.h"
 #include "codes.h"
@@ -15,7 +9,23 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "menu.h"
+#include "movie.h"
+#include "sounds.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "panel.h"
 #include "space_env.h"
@@ -52,11 +62,6 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
 
 
-
-
-
-
-
 /** Head of the linked list of current menu items. [inf] (DOS 0x2113cc) */
 extern ListNode *g_menu_items;  /**< DOS 0x2113cc */
 
@@ -74,17 +79,7 @@ extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
 extern int g_menu_selected;  /**< DOS 0x1680f0 */
-void menu_scale_model(Object3D *object,float scale);
-void menu_rebuild_list(void);
 
-int angle_atan2(float a, float b);
-float vec_distance(float *a, float *b);
-float vec_length(float *vec);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-void crt_sleep(int seconds);
-void menu_draw_target_arrow(void);
-void menu_draw_list(void);
 
 /** @brief Advances a rotating space object and triggers the docking/pickup movie when the player ship nears it.
  *  @note [asm] DOS VA 0x9677d, 463 bytes. */

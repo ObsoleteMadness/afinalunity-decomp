@@ -1,9 +1,5 @@
 /** @file fractal.cpp */
 
-#define NOPROTO_fractal_no_fade
-#define NOPROTO_fractal_generate_planet
-#define NOPROTO_fractal_render_globe
-#define NOPROTO_fractal_euler_matrix
 
 #include "math3d.h"
 #include "map_picture.h"
@@ -13,7 +9,17 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awayteam.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "encountr.h"
+#include "fractal.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
@@ -22,11 +28,7 @@
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
 extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
-bool fractal_no_fade(void);
 
-int crt_rand(void);
-void crt_srand(uint seed);
-void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
 
 extern short g_fractal_width;           /**< DOS 0x210804 */
 extern short g_fractal_height;          /**< DOS 0x210806 */

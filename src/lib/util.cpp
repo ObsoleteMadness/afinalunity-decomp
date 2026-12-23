@@ -1,34 +1,6 @@
 /** @file util.cpp */
 
-#define NOPROTO_mono_scroll
-#define NOPROTO_mono_clear
-#define NOPROTO_key_enable_held
-#define NOPROTO_key_disable_held
-#define NOPROTO_mono_newline
-#define NOPROTO_key_read_one
-#define NOPROTO_key_read_last
-#define NOPROTO_key_read_scancode
-#define NOPROTO_key_read_struct
-#define NOPROTO_key_poll_raw
 
-#define NOPROTO_mono_print
-#define NOPROTO_mouse_set_range_x
-#define NOPROTO_mouse_set_range_y
-#define NOPROTO_mouse_wait_release
-#define NOPROTO_mouse_clear_buttons
-#define NOPROTO_util_random_below
-#define NOPROTO_key_to_command_code
-#define NOPROTO_cheat_word_matcher
-#define NOPROTO_checkbox_switch_off
-#define NOPROTO_checkbox_switch_on
-#define NOPROTO_button_release_if_due
-#define NOPROTO_button_press
-#define NOPROTO_menu_button_press
-#define NOPROTO_toggle_release_if_due
-#define NOPROTO_toggle_draw_released
-#define NOPROTO_toggle_draw_pressed
-#define NOPROTO_mono_mouse_reset
-#define NOPROTO_button_draw_released
 #include "colors.h"
 #include "fatal.h"
 #include "platform.h"
@@ -39,7 +11,19 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awayteam.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "menu.h"
+#include "sttng.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "panel.h"
 #include "mouse_state.h"
@@ -112,28 +96,8 @@ extern signed char *g_cheat_list[];  /**< DOS 0x103330 */
 /** The clock as a signed number. */
 #define g_clock g_game_clock
 
-void mono_scroll(void);
-void mono_clear(void);
-void key_enable_held(void);
-void key_disable_held(void);
 
-int crt_rand(void);
-int crt_vsprintf(char *text, const char *format, void *args);
-unsigned char *mono_newline(void);
-short key_read_one(void);
-short key_read_last(void);
-int key_read_scancode(void);
-KeyState *key_read_struct(void);
-int key_poll_raw(void);
-void mono_print(char *format,...);
-void mouse_set_range_x(short left,short right);
-void mouse_set_range_y(short top,short bottom);
-void mouse_clear_buttons(MouseState *mouse);
-void cheat_word_matcher(int key);
-void button_draw_released(PanelButton *button);
 void menu_button_draw_released(PanelTextButton *button);
-void toggle_draw_released(PanelToggle *button);
-void toggle_draw_pressed(PanelToggle *button);
 
 /** @brief Resets the mouse record: pointer in the middle of the screen, no buttons, full-screen limits; shows the pointer.
  *  @note [asm] DOS VA 0x27a54, 160 bytes. */

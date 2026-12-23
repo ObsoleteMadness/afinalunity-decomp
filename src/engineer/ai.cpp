@@ -1,9 +1,5 @@
-#define NOPROTO_object_perform_action
 /** @file ai.cpp */
 
-#define NOPROTO_ai_clear_hail
-#define NOPROTO_ai_restore_combat_screen
-#define NOPROTO_ai_handle_pending_screen
 
 #include "fatal.h"
 #include "minmax.h"
@@ -14,7 +10,36 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "flight.h"
+#include "fx.h"
+#include "gl.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "mech.h"
+#include "object.h"
+#include "result.h"
+#include "scanner.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "viewscr.h"
+#include "weapons.h"
 #include "space_env.h"
 #include "tactical_controls.h"
 #include "draft_compat.h"
@@ -72,9 +97,6 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 
-
-
-
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern char g_tactic_unlocked;  /**< DOS 0x210d95 */
 
@@ -108,19 +130,6 @@ extern int g_ai_computer_warp_units[];  /**< DOS 0x1657ac */
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
 extern int g_ai_auxiliary_units[];  /**< DOS 0x16575c */
 
-
-void ai_clear_hail(void);
-unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
-void ai_restore_combat_screen(void);
-
-int crt_sprintf(char *text, const char *format, ...);
-extern "C" int angle_atan2(float y, float x);
-extern "C" float vec_distance(float *a, float *b);
-extern "C" float vec_length(float *v);
-extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-extern "C" void vec_mul_matrix(float *out, float *v, float *m);
-byte ai_handle_pending_screen(void);
 
 /** @brief Works out a ship's condition; an enemy that cannot flee starts its self-destruct when it falls below 20%. */
 void SHIPUNIT::update_condition()
@@ -955,11 +964,6 @@ void ai_restore_combat_screen(void)
 #define COMBAT_PURSUIT_RANGE 15000.0f
 #define COMBAT_MANEUVER_RANGE 75000.0f
 
-int angle_atan2(float y, float x);
-float vec_distance(float *position, float *target);
-float vec_length(float *vector);
-void ai_aim_beside_target(CombatShip *ship_address, int distance);
-bool texture_ship_is_cloaked(CombatShip *ship_address);
 
 /** Reassess combat targets, aim, advise the player, and schedule tactics updates.
  *  @note DOS VA 0x77324, 2955 bytes. */

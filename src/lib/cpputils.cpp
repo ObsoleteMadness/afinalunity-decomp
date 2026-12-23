@@ -10,8 +10,23 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_univrtns_wrap_text
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "object.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "talk.h"
+#include "univrtns.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "object_codes.h"
 #define ENDING_COUNT 14                /**< the last speech has a line for every ending */
@@ -23,13 +38,6 @@ extern PaletteRgb g_credits_ramp_colours[8];  /**< DOS 0x102c8c */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
 extern int g_music_volume;  /**< DOS 0x102ac0 */
-
-extern "C" {
-int crt_strcmp(const char *a, const char *b);
-char *crt_strchr(const char *s, int c);
-}
-
-char **univrtns_wrap_text(char *text, short font, short width);
 
 
 extern Point16 g_bubble_position;  /**< DOS 0x102f18 */

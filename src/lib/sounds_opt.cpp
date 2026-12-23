@@ -20,6 +20,16 @@
 #include "palette.h"
 #include <ctype.h>
 #include <string.h>
+#include "lists.h"
+#include "awaycurs.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "lowlevel.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "util.h"
 #define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
 #define ADPCM_CODEC 7                  /**< SOS's number for its 4-bit ADPCM [inf] */
 
@@ -75,7 +85,7 @@ enum {
 };
 
 /** List node of g_playing_samples. */
-struct SoundNode { DosSample *sample; SoundNode *prev; SoundNode *next; };
+struct SoundNode { DosSample *sample; ListNode *prev; ListNode *next; };
 /** A one-off sound of the script VM: id and file name. */
 struct SoundCue { int id; char *name; };
 
@@ -98,7 +108,7 @@ extern int   g_pan_enabled;             /**< DOS 0x102f80: new voices get the pa
 extern int   g_next_pan;                /**< DOS 0x102f84: pan of the next voice; 0x7fff = centre */
 extern SoundCue g_sound_cues[SOUND_CUE_SLOTS];       /**< DOS 0x102f88: script VM sounds 500-559 */
 extern int   g_mixer_busy;              /**< DOS 0x18ee74: guards sounds_service against itself */
-extern SoundNode *g_playing_samples;    /**< DOS 0x18ee78: every sample that plays or waits */
+extern ListNode *g_playing_samples;    /**< DOS 0x18ee78: every sample that plays or waits */
 extern char  g_ambient_name[11];        /**< DOS 0x18ee7c: file of the ambient track, kept while it is switched off */
 extern signed char g_ambient_loops;     /**< DOS 0x18ee8a */
 extern int   g_ambient_loop_offset;     /**< DOS 0x18ee8c */
@@ -128,43 +138,12 @@ extern int   g_display_busy;         /**< DOS 0x151358: nonzero while lowlevel.a
 extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
 
 /* ---- the rest of the game ---- */
-extern "C" void *mem_alloc(unsigned size, const char *tag, const char *file, int line);
-SoundNode *lists_push_front(SoundNode *head, DosSample *data);
-SoundNode *lists_remove(SoundNode *head, DosSample *data);
-int   resmgr_stream_open(char *name, int *size);
-int   resmgr_stream_read(int file, void *buffer, int bytes);
-void  resmgr_stream_seek(int file, int offset, int origin);
-void  resmgr_stream_close(int file);
-bool mem_free(void *ptr, char *file, int line);
-void  screen_update_frame(void);
-void  adpcm_decode_mono(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode mono ADPCM */
-void  adpcm_decode_stereo(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode stereo ADPCM */
-int   lock_code_region(void *code, int bytes);        /* DPMI-lock code */
-int   unlock_code_region(void *code, int bytes);        /* DPMI-unlock code */
-int   lock_data_region(void *data, int bytes);        /* DPMI-lock data */
-int   unlock_data_region(void *data, int bytes);   /* DPMI-unlock data */
-void  timer_set_callback(void (*tick)(void));  /* routine the game's timer interrupt calls */
-void  awaycurs_idle_cursor_timer(int event);
-void  cpputils_set_palette(byte *colours, int count, int first, int wait);
 class NewwinsWindow;
-int   newwins_run_window_events(NewwinsWindow *window, int flags);
-int   key_read(void);
 void  sttng_fatal_error(int code, ...);
-int crt_strcmp(const char *a, const char *b);  /* stricmp */
 
 void streamer_code_start(void);
 void streamer_code_end(void);
 void timer_code_start(void);
-void sounds_lock_timer(void);
-void sounds_unlock_timer(void);
-void sounds_timer_tick(void);
-void sounds_timer_tick_end(void);
-void sound_free_sample(DosSample *handle);
-void sound_stop(DosSample *handle);
-char sound_is_playing(DosSample *handle);
-void sounds_service(void);
-char sounds_ambient_playing(void);
-int  sounds_fill_playback_buffer(DosSample *sample);
 void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample);
 
 /** @brief Locks the streaming code and data (0x18eea3-0x20f3d8) in physical memory for the interrupt handler.
@@ -812,7 +791,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
   int in_bytes;
   int before_loop;
 
-  void (*decode)(void *from, void *to, int bytes, SampleDecoderState *state);
+  void (*decode)(void *from, void *to, int bytes, void *state);
   if (sample->slot == -1) {
     return 0;
   }
@@ -925,13 +904,13 @@ int sounds_fill_playback_buffer(DosSample *sample)
  *  @note [asm] DOS VA 0x2322c, 632 bytes. */
 void sounds_start_stream(DosSample *sample, char state)
 {
-    SoundNode *node;
+    ListNode *node;
     _SOS_START_SAMPLE *request;
 
     if (g_free_slot_count < 1) {
         node = g_playing_samples;
         while (node != 0) {
-            DosSample *other = node->sample;
+            DosSample *other = (DosSample *)node->data;
             if (!sound_is_playing(other)) {
                 node = node->next;
                 sound_stop(other);
@@ -1002,8 +981,8 @@ void sounds_start_stream(DosSample *sample, char state)
  *  @note [asm] DOS VA 0x234a4, 277 bytes. */
 void sounds_service(void)
 {
-    SoundNode *node;
-    SoundNode *other;
+    ListNode *node;
+    ListNode *other;
     DosSample *sample;
     char *name;
 
@@ -1013,7 +992,7 @@ void sounds_service(void)
     g_mixer_busy = 1;
     node = g_playing_samples;
     while (node != 0) {
-        sample = node->sample;
+        sample = (DosSample *)node->data;
         node = node->next;
         switch (sample->state) {
         case Stopped:
@@ -1023,7 +1002,7 @@ void sounds_service(void)
         case Queued:
             name = sound_name(sample);
             for (other = g_playing_samples; other != 0; other = other->next) {
-                DosSample *playing = other->sample;
+                DosSample *playing = (DosSample *)other->data;
                 if (playing != sample && crt_strcmp(sound_name(playing), name) == 0) {
                     if (playing->state == (char)Playing) {
                         g_playing_samples = lists_remove(g_playing_samples, sample);

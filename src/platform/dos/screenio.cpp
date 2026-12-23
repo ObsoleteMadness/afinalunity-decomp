@@ -1,6 +1,5 @@
 /** @file screenio.cpp */
 
-#define NOPROTO_sound_is_playing
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -8,7 +7,17 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awayteam.h"
+#include "diff.h"
+#include "screenio.h"
+#include "sounds.h"
+#include "trace.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "space_env.h"
@@ -20,7 +29,6 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
-char sound_is_playing(DosSample *handle);
 /** The panel item that is being filled in. */
 #define ITEM panel->items[*count]
 /** Takes the item's click area from a control: from its area, or from the rectangle it is drawn in. */

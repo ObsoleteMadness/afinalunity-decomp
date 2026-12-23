@@ -11,7 +11,7 @@ public:
               short system,short planet,signed char flag,signed char unused_24);
   AstroCourse &operator=(const AstroCourse &source);  /**< DOS 0x5846c */
   ~AstroCourse();                                     /**< DOS 0x522e0 */
-  void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed((size_t)size,(int)file,(int)line); }
+  void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed((size_t)size,file,(int)line); }
   void operator delete(void *p) { util_free(p); }
   char *name;                                         /**< +0x00 */
   AstroPoint from;                                    /**< +0x04 the cell of the space grid */

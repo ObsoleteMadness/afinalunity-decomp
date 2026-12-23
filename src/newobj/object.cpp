@@ -23,6 +23,20 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#include "astro.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "config.h"
+#include "phasanim.h"
+#include "resmgr.h"
+#include "result.h"
+#include "screen.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "talk.h"
+#include "tricord.h"
+#include "util.h"
+#include "win.h"
 #define CREW_SPEAKERS 15                /**< speakers of a crew conversation */
 #define CREW_RANKS 9                    /**< entries of g_crew_rank */
 #define PHASER_DIRTY 4                  /**< PhaserData::dirty: the phaser state has to be saved */
@@ -40,8 +54,6 @@ struct MonoScreen;
 extern MonoScreen *g_mono_screen;                      /**< DOS 0x20fc58 the debug monitor; 0 = none */
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 
 /** 1 when any of `bits` is set in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_SET(value, bits) (((value) & (bits)) ? 1 : 0)
@@ -50,14 +62,10 @@ void sttng_fatal_error(int code, char *message, int unused);
 #define object_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\object.cpp", line)
 
 /* ---- what this file needs from the rest of the engine ---- */
-void  result_free_entry_list(ListNode *entries);           /**< 0xa50f3 */
-void mem_free(void *ptr, char *file, int line);/**< 0x27714 */
 
 extern ListNode   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 extern ListNode *g_alerts;                                 /**< DOS 0x2115b4 list of ObjectAlert */
-Object *object_find_loaded(int id);                    /**< DOS 0xa9023 */
 
 /** An alert record of object_alert_add (tag "ALERT"). */
 struct ObjectAlert {
@@ -67,31 +75,16 @@ struct ObjectAlert {
     byte _pad09[3];
 };
 
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 extern int g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
 extern ListNode *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
-int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
 class Sprite;
 class NewwinsWindow;
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 
-void mono_window_from_template(MonoTemplate *entries, char *data);              /**< DOS 0x2d33a [inf] prints in a debug window */
-void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
 /* ---- object_perform_action ---- */
-unsigned result_run_entries(CTX *ctx, ListNode *entries);  /**< DOS 0xa26ec */
-void object_queue_delayed(CTX *ctx, int queue);       /**< DOS 0xaa8fa */
-void object_talk_fallback(int speaker, Object *object);   /**< DOS 0xaaf8e */
-char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**< DOS 0xa58e2 */
-void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
-char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
-void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
-void load_screen(int screen, char restoring);          /**< DOS 0xa139a */
-void away_ui_build();                                  /**< DOS 0x3b13f */
 
 extern int g_action_depth;                             /**< DOS 0x2115ac 1 while object_perform_action runs (it nests) */
 extern int g_action_who;                               /**< DOS 0x2115bc the actor of the outermost action */
@@ -122,7 +115,6 @@ extern ListNode *g_delayed_actions;                        /**< DOS 0x2115c8 act
 
 extern int g_crew_rank[CREW_RANKS];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
 
-void screen_load_crew_and_inventory();                 /**< DOS 0xa248e */
 
 /** The speech of a description line, passed through to talk_dispatch_line. */
 struct SpeechRef {
@@ -138,38 +130,24 @@ struct ObjectDescription {
     SpeechRef speech;     /**< +0xa8 */
 };
 
-void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
-char *lib3d_stock_fail_line(int kind, int who, int flags);                                           /**< DOS 0xb0874 */
 extern int g_replay_recording;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
 
 struct Object;
-void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
-unsigned result_run_entries(CTX *ctx, ListNode *entries);  /**< DOS 0xa26ec */
-void awayteam_current_person_set(int next);                      /**< DOS 0x36f51 */
 
 
-void tricord_phaser_origin(Sprite *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
-void newwins_run_window_events(NewwinsWindow *window, int mode);
-void screen_update_frame();
 struct DosSample;
-DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
-char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
-void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
-NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 struct PhaserBeam;
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
     ((sprite->get_flags() & SPRITE_IS_SCALED) ? ((value) * sprite->get_scale() + 0x80) / 256 : (value))
 
-bool diff_object_has_any(int id);
 
 /* Defined later in this file, in the original link order. */
-bool object_is_required(int id);
 
 /** @brief Adds an alert for `owner` and returns its flag.
  *  @note [asm] DOS 0xa7748. Never called in the DOS build. */
@@ -671,7 +649,7 @@ void Object::unload()
         if (this->phaser->entries[2] != 0) {
             result_free_entry_list(this->phaser->entries[2]);
         }
-        mem_free(this->phaser, "..\\newobj\\object.cpp", 0x364);
+        MEM_FREE_NO_RESULT(this->phaser, "..\\newobj\\object.cpp", 0x364);
     }
     if (this->sprite != 0) {
         if (this->spriteKind == WINDOW_SPRITE) {
@@ -689,7 +667,7 @@ void Object::unload()
     result_free_entry_list(this->entries[ENT_GET]);
     result_free_entry_list(this->entries[ENT_LOOK]);
     result_free_entry_list(this->entries[ENT_TIMER]);
-    mem_free(this, "..\\newobj\\object.cpp", 0x37c);
+    MEM_FREE_NO_RESULT(this, "..\\newobj\\object.cpp", 0x37c);
 }
 
 /** @brief Unloads all currently loaded objects, then frees the list.
@@ -1162,7 +1140,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         g_action_object = 0;
     }
     if (status) {
-        trace("FAIL STRING: %s, value 0x%x.\n", lib3d_stock_fail_line(action, who, status), status);
+        trace("FAIL STRING: %s, value 0x%x.\n", talk_stock_fail_line(action, who, status), status);
     }
     return status;
 }
@@ -1471,7 +1449,7 @@ void object_talk_fallback(int speaker, Object *object)
     if (text == 0) {
         SpeechRef fallback;
 
-        text = lib3d_stock_fail_line(2, speaker, 0);
+        text = talk_stock_fail_line(2, speaker, 0);
         fallback.value4 = -1;
         fallback.value0 = -1;
         fallback.value8 = -1;
@@ -1633,7 +1611,7 @@ void Object::fire_phaser(Object *target)
     int direction;
     int x;
     int y;
-    void *sample;
+    DosSample *sample;
     int frame;
     ScreenPoint muzzle;
     ScreenPoint from;

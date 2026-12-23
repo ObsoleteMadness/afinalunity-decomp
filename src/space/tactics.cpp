@@ -1,11 +1,5 @@
 /** @file tactics.cpp */
 
-#define NOPROTO_tactics_do_clear_waypoint
-#define NOPROTO_tactics_do_unknown
-#define NOPROTO_tactics_do_bearing
-#define NOPROTO_tactics_do_story
-#define NOPROTO_tactics_when_fired_upon
-#define NOPROTO_tactics_when_story
 
 #include "fatal.h"
 #include "minmax.h"
@@ -17,7 +11,24 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "camera.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "flight.h"
+#include "fx.h"
+#include "menu.h"
+#include "resmgr.h"
+#include "scanner.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "tactics.h"
 #include "math3d.h"
@@ -31,16 +42,8 @@ extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
 /** Name of the running tactic, printed in TACTIC> mono messages. [dec] (DOS 0x210da4) */
 
 /** Ship the running tactic controls (+0x1c4 flag byte, +0x1c scanner). [inf] (DOS 0x210d9c) */
-void tactics_do_clear_waypoint(void);
-void tactics_do_unknown(void);
-void tactics_do_bearing(void);
-void tactics_do_story(void);
 
-int crt_stricmp(const char *a, const char *b);
-extern "C" float vec_distance(float *a, float *b);
-bool tactics_when_fired_upon(void);
 bool tactics_when_unknown(void);
-bool tactics_when_story(void);
 
 /** @brief Frees a ship's tactics with its stacks and script.
  *  @note DOS VA 0x7cf24, 187 bytes. */
@@ -164,7 +167,7 @@ SCRIPT *tactics_load(char *name)
   }
   g_tactics_scripts = lists_push_front(g_tactics_scripts, script);
   script->running = 1;
-  script->trace = 0;
+  script->tracing = 0;
   script->returns = 0;
   script->idle_page = 0;
   do {
@@ -187,7 +190,7 @@ SCRIPT *tactics_load(char *name)
  *  @note DOS VA 0x7d458 [asm]. */
 void SCRIPT::run_script()
 {
-  g_tactic_trace = this->trace;
+  g_tactic_trace = this->tracing;
   g_tactic_ship = this->ship;
   g_tactic_target = g_tactic_ship->target;
   if (g_tactic_ship->ship_class == SHIP_ENTERPRISE)
@@ -207,7 +210,7 @@ void SCRIPT::run_script()
       this->step_instruction();
     } while (g_tactic_locked);
   }
-  this->trace = g_tactic_trace;
+  this->tracing = g_tactic_trace;
   if (g_tactic_trace)
     mono_print("TACTIC> ------------\n");
 }

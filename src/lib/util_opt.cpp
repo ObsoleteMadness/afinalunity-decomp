@@ -5,12 +5,6 @@
 
 #pragma inline_depth(0)
 
-#define NOPROTO_mem_alloc
-#define NOPROTO_dbgmenu_tools_memory_usage
-#define NOPROTO_util_heap_check_stub
-#define NOPROTO_dbgmenu_tools_memory_sanity_check
-#define NOPROTO_dbgmenu_tools_memory_avail
-#define NOPROTO_dbgmenu_tools_memory_dump
 
 #include "platform.h"
 #include "types.h"
@@ -20,7 +14,16 @@
 #endif
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "crt.h"
+#include "diff.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "trace.h"
+#include "util.h"
 #include "mono.h"
 
 enum {
@@ -57,24 +60,7 @@ struct DpmiMemoryInfo {
 extern DpmiMemoryInfo g_dpmi_memory;  /**< DOS 0x20fa1c */
 
 
-
-
-
-
-
-
-
-extern "C" {
-void *crt_malloc(size_t bytes);
-void crt_plib_free(void *ptr);
-}
-
-void dbgmenu_tools_memory_usage(void);
-void util_heap_check_stub(void);
 void util_heap_print_header(void);
-void dbgmenu_tools_memory_sanity_check(void);
-int mono_set_attribute(int attr);
-int dbgmenu_tools_memory_avail(void);
 int mem_check(void);
 
 /** Tracked heap allocation record linked from g_mem_alloc_list (DOS 0x20fa4c). */
@@ -227,7 +213,7 @@ void dbgmenu_tools_memory_sanity_check(void)
 
 /** @brief Allocate zero-initialized memory for scalar C++ `new(__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279a8, 40 bytes. */
-void *util_alloc_zeroed(size_t bytes, int file, int line)
+void *util_alloc_zeroed(size_t bytes, const char *file, int line)
 {
   void *ptr = crt_malloc(bytes);
   if (ptr != 0) {

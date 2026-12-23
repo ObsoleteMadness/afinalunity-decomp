@@ -116,4 +116,26 @@ public:
 
 typedef char check_sizeof_Computer[sizeof(Computer) == 0x358 ? 1 : -1];
 
+#include <stdio.h>
+#include "types.h"
+
+/* functions of computer */
+class NewwinsButton;
+class NewwinsWindow;
+struct WinHandler;
+void computer_create_buttons(NewwinsWindow *window);
+int computer_entry_of_reading(int reading_id);
+int computer_folder_of_reading(int reading_id);
+int computer_on_exit(void);
+int computer_on_first_idle(void);
+int computer_on_list_down(void);
+int computer_on_list_up(void);
+int computer_on_set_course(void);
+int computer_on_tactical(void);
+int computer_on_text_down(void);
+int computer_on_text_up(void);
+int computer_paint(void);
+int computer_reading_of_entry(int entry_id);
+int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
+int saveio_compstat(FILE *stream,int size);
 #endif

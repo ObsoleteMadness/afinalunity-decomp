@@ -1,0 +1,40 @@
+/** @file sounds.h
+ *  @brief Functions of lib/sounds.cpp, lib/sounds_opt.cpp. */
+#ifndef TREK_SOUNDS_H
+#define TREK_SOUNDS_H
+#include "types.h"
+
+struct DosSample;
+
+void sound_free_sample(DosSample *handle);
+char sound_is_playing(DosSample *handle);
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);
+char *sound_name(DosSample *sample);
+DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
+void sound_play(DosSample *handle, int volume);
+void sound_set_pan(DosSample *handle, uint pan);
+void sound_stop(DosSample *handle);
+char sounds_ambient_playing(void);
+void sounds_enable_ambient(char enable);
+void sounds_fade(int direction, uint what);
+int sounds_fade_palette_step(void);
+void sounds_fade_volume_step(void);
+int sounds_fill_playback_buffer(DosSample *sample);
+char sounds_format_of_name(char *name);
+int sounds_init(void);
+void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int volume);
+void sounds_lock_streamer(void);
+void sounds_lock_timer(void);
+void sounds_play_cue_blocking(int cue);
+DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name);
+bool sounds_savegame_exists(const char *filename);
+void sounds_service(void);
+void sounds_set_master_volume(int volume);
+void sounds_shutdown(void);
+void sounds_start_stream(DosSample *sample, char state);
+void sounds_timer_tick(void);
+void sounds_timer_tick_end(void);
+void sounds_unlock_streamer(void);
+void sounds_unlock_timer(void);
+
+#endif

@@ -8,14 +8,14 @@
 #include "platform.h"
 #include "types.h"
 #include "classes.h"
+#include "aststruc.h"
+#include "diff.h"
+#include "util.h"
 
-bool mem_free(void *ptr, char *file, int line);   /**< 0x27714 */
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
 
 #include "screen_point.h"
-void *util_alloc_zeroed(size_t bytes, int file, int line);
-void util_free(void *block);
 #include "astro_course.h"
 ScreenPoint *screen_point_init(ScreenPoint *point);   /**< DOS 0x42e6c: the constructor ScreenPoint::ScreenPoint(), called by address */
 

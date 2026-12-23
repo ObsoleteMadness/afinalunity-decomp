@@ -147,4 +147,50 @@ typedef char check_sizeof_PopupMenuWindow[sizeof(PopupMenuWindow) == 0x90 ? 1 : 
   (button)->flags |= WIN_REDRAW
 #define DISABLE_BUTTON(button) (button)->flags |= WIN_REDRAW | WIN_DISABLED
 
+#include "types.h"
+
+/* functions of newwins */
+class NewwinsWindow;
+struct PopupMenu;
+class Sprite;
+struct WinHandler;
+struct WindowBackingStore;
+struct WindowRect;
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
+int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
+int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
+int newwins_compare_order(int *first,int *second);
+int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event);
+void newwins_discard_backgrounds(NewwinsWindow *unused);
+int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
+int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler);
+int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
+int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
+int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
+int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
+void newwins_free_images(void);
+char *newwins_icon_file(int id);
+void newwins_icon_map(void);
+int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event);
+int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
+void newwins_refresh_and_paint(int *result);
+void newwins_register_directory(char *directory_path, int directory_code);
+void newwins_register_resource(char *name);
+void newwins_restore_saved(const WindowBackingStore *backing, const WindowRect *rect);
+int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event);
+int newwins_run_window_events(NewwinsWindow *context, int mode);
+int newwins_scroll_clear(NewwinsWindow *window);
+int newwins_scroll_down(NewwinsButton *button);
+int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover);
+int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
+int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event);
+int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
+void newwins_scroll_set_area(int left,int top,int right,int bottom, int buttons_x,int buttons_y);
+int newwins_scroll_up(NewwinsButton *button);
+void newwins_set_resource_path(char *path);
+void newwins_sort(int *table, unsigned count, int size, code *compare);
+void newwins_talk_set_position(int x, int y, Sprite *hidden_sprite);
+void newwins_talk_set_stand_in(Sprite *sprite, int speaker);
+int newwins_talk_tick(TalkWindow *window);
+PopupMenuWindow *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *rows, int row_count);
 #endif

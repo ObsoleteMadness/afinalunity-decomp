@@ -13,14 +13,24 @@
 #include "globals.h"
 #include "mouse_state.h"
 #include "fvf_video.h"
-#define NOPROTO_movie_table_free
-#define NOPROTO_movie_static_init
-#define NOPROTO_movie_table_load
-#define NOPROTO_mouse_set_range_x
-#define NOPROTO_mouse_set_range_y
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "fvflock.h"
+#include "lowlevel.h"
+#include "movie.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "util.h"
 #include "draft_compat.h"
-void movie_table_free(void);
 
 struct MovieEntry {
   int id;
@@ -68,13 +78,6 @@ extern int g_sound_port;  /**< DOS 0x102aac */
 /** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] (DOS 0x102f08) */
 extern byte g_movie_static_obj;  /**< DOS 0x102f08 */
 
-extern "C" {
-extern "C" short fvf_lock_memory(void);
-extern "C" short fvf_unlock_memory(void);
-int crt_wcpp_2_mod_register(void *module);
-}
-void movie_table_load(void);
-void movie_static_init(void);
 
 /** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] (DOS 0x18955b) */
 extern signed char g_movies_enabled;  /**< DOS 0x18955b */
@@ -333,8 +336,6 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern int g_screen_height;  /**< DOS 0x105344 */
 
-void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
-void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
 
 /** The movie player's settings for a 320x200 screen. */
 #define MOVIE_320(fvf_mode, bits) \

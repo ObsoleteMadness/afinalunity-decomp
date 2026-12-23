@@ -1,16 +1,5 @@
 /** @file fx.cpp */
 
-#define NOPROTO_fx_free_alert_levels
-#define NOPROTO_fx_free_ship_explosions
-#define NOPROTO_fx_detonation_countdown
-#define NOPROTO_fx_free_tactics
-#define NOPROTO_fx_raise_shields_full
-#define NOPROTO_fx_load_explosions
-#define NOPROTO_fx_free_explosions
-#define NOPROTO_fx_update_ship_explosions
-#define NOPROTO_fx_update_self_destruct
-#define NOPROTO_fx_morph_step
-#define NOPROTO_units_control_audio
 
 #include "fatal.h"
 #include "codes.h"
@@ -20,7 +9,40 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fractal.h"
+#include "fvfaudio.h"
+#include "fx.h"
+#include "geoload.h"
+#include "gl.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "menu.h"
+#include "resmgr.h"
+#include "result.h"
+#include "scanner.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "sttng3d.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -94,27 +116,6 @@ extern char g_ship_explosion_active;  /**< DOS 0x167f90 */
 #define DESTRUCT_BAND3_MAX_SECONDS 6.0f
 
 #define DESTRUCT_BAND3_MIN_SECONDS 4.0f
-extern "C" void model_release(Model *m);
-void fx_free_alert_levels(void);
-void fx_free_ship_explosions(void);
-void fx_detonation_countdown(CombatShip *ship);
-void fx_free_tactics(void);
-
-int crt_sprintf(char *text, const char *format, ...);
-char *crt_itoa(int value, char *text, int radix);
-extern "C" Model *model_load(char *name);
-extern "C" void model_flag_set(Model *m, int i);
-extern "C" void model_flag_clear(Model *m, int i);
-extern "C" void object_draw(Object3D *obj);
-extern "C" void vec_to_renderer(float *out, float *in);
-extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
-void fx_raise_shields_full(void);
-void fx_load_explosions(void);
-void fx_free_explosions(void);
-void fx_update_ship_explosions(void);
-void fx_update_self_destruct(void);
-void fx_morph_step(CombatShip *ship, char reverse);
-void units_control_audio(void *name, int a, int b, unsigned char c, int d);
 
 
 /** @brief Frees the five alert level tables (level0.dat to level4.dat).
@@ -455,7 +456,7 @@ void fx_explosion_start(CombatShip *ship)
   if ((signed char)ship->exploding == (signed char)'\0') {
     ship->flags |= SHIP_FLAG_8;
     ship->flags |= SHIP_FLAG_10;
-    ship->explosion->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)], (size_t)"e->brd->txtr");
+    ship->explosion->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)], "e->brd->txtr");
     if (ship->explosion->animation == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
       ship->exploding = 0;
@@ -697,8 +698,6 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
 
 
 extern const float debris_inherited_speed;   /**< DOS 0xf9a82: 2.0; written as a number it makes fx_ship_destroyed differ in the order of one sum */
-void *mem_alloc(size_t size, const char *tag, const char *file, int line);
-
 
 
 /** Runs destruction scripts and starts timed debris and shockwave effects.
@@ -865,7 +864,7 @@ void fx_ship_destroyed(CombatShip *ship)
         object_draw(&effect->parts[piece]);
       }
       effect->billboards[piece] = geoload_base_name("bboard");
-      effect->billboards[piece]->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)],(size_t)"dbrs->txt");
+      effect->billboards[piece]->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)],"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
       texture_bind_animation(effect->billboards[piece]->object, effect->billboards[piece]->animation,"BOOM.LBM");

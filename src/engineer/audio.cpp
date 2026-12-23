@@ -10,18 +10,17 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_audio_cue_schedule
-#define NOPROTO_audio_cue_stop_speaker
-#define NOPROTO_audio_speaker_stop
-#define NOPROTO_audio_delayed_cues_poll
-#define NOPROTO_audio_channels_advance
-#define NOPROTO_audio_init_stub
-#define NOPROTO_audio_shutdown_stub
-#define NOPROTO_audio_update
-#define NOPROTO_audio_channel_find_free
-#define NOPROTO_audio_speaker_is_busy
-#define NOPROTO_sound_cue_queue
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "audio.h"
+#include "damage.h"
+#include "diff.h"
+#include "sounds.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
 #define UNIT_CHANNELS 3                 /**< sounds that combat and engineering play at once */
@@ -60,18 +59,6 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 #define COMBAT_IS_PAUSED() \
   (((g_combat_state->player->flags & SHIP_BLOWN_UP) != 0) ? 1 : 0)
 
-
-void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags);
-void audio_cue_stop_speaker(int cue_id);
-void audio_speaker_stop(int speaker_id);
-void audio_delayed_cues_poll(void);
-void sound_cue_queue(int cue_id, unsigned char flags);
-void audio_channels_advance(void);
-void audio_init_stub(void);
-void audio_shutdown_stub(void);
-void audio_update(void);
-int audio_channel_find_free(unsigned char force);
-bool audio_speaker_is_busy(int speaker_id);
 
 /** @brief Schedule an audio cue to play after a delay in game clock ticks.
  *  @note [asm] DOS VA 0x7515c, 132 bytes. */

@@ -1,18 +1,5 @@
 /** @file computer.cpp */
 
-#define NOPROTO_computer_on_exit
-#define NOPROTO_computer_on_tactical
-#define NOPROTO_computer_on_list_up
-#define NOPROTO_computer_on_list_down
-#define NOPROTO_computer_on_first_idle
-#define NOPROTO_computer_on_set_course
-#define NOPROTO_computer_on_text_up
-#define NOPROTO_computer_on_text_down
-#define NOPROTO_computer_select_database_entry
-#define NOPROTO_computer_paint
-#define NOPROTO_computer_index_page_lines
-#define NOPROTO_computer_draw_database_heading
-#define NOPROTO_computer_wrap_tricorder_text
 
 #include <stdio.h>
 #include "colors.h"
@@ -24,7 +11,24 @@
 #include "classes.h"
 #include "globals.h"
 #include "course_place.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "astgrid.h"
+#include "astro.h"
+#include "awayteam.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "computer.h"
 #include "newwins.h"
@@ -69,7 +73,6 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 #include "bridge_sounds.h"
 
 
-
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
 extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
 
@@ -78,11 +81,6 @@ extern int g_computer_init_done;  /**< DOS 0x2107b8 */
 
 /** The database entries that a script can hide and show, by the number it uses. [asm] (DOS 0x15a1f8) */
 extern short g_computer_entry_ids[];  /**< DOS 0x15a1f8 */
-
-
-
-
-
 
 
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
@@ -102,23 +100,6 @@ extern NewwinsButton *g_computer_list_down_button;  /**< DOS 0x2107e4 */
 
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
 extern ClipRect g_computer_view_clip;  /**< DOS 0x15a1e8: 10,10 to 620,470 [data] */
-int computer_on_exit(void);
-int computer_on_tactical(void);
-int computer_on_list_up(void);
-int computer_on_list_down(void);
-int computer_on_first_idle(void);
-
-int crt_rand(void);
-int crt_fread(void *data, int size, int count, FILE *file);
-int crt_fwrite(const void *data, int size, int count, FILE *file);
-void crt_srand(uint seed);
-char *crt_strncpy(char *to, const char *from, int count);
-int crt_atoi(const char *text);
-int computer_on_set_course(void);
-int computer_on_text_up(void);
-int computer_on_text_down(void);
-int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
-int computer_paint(void);
 
 
 /** The computer screen being shown. [asm] DOS 0x2107d8. */

@@ -1,6 +1,5 @@
 /** @file units.cpp */
 
-#define NOPROTO_sounds_load_ambient_track
 
 #include "minmax.h"
 #include "codes.h"
@@ -11,7 +10,18 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "audio.h"
+#include "diff.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "cues.h"
@@ -148,7 +158,6 @@ void SHIPUNIT::set_target_by_type(int key, int amount)
 
 
 #include "audio_cue.h"
-void sound_cue_play(int cue, unsigned char flags);
 
 /** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
  *  game (g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1)); the countdown value adds the "time to breach" line for side 1 or the other side.  Two of
@@ -472,7 +481,6 @@ extern int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
 /** Index (0..2) of the channel new queued cues chain onto. [asm] (DOS 0x164be0) */
 extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 
-void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);
 
 /** Play, replace, or release audio in the shared unit sound slots.
  *  @note DOS VA 0x74bb4, 1244 bytes. */

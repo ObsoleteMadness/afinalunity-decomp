@@ -1,88 +1,6 @@
 /** @file awayteam.cpp */
 
-#define NOPROTO_dbgmenu_combat_enterprise_kill
-#define NOPROTO_dbgmenu_combat_exit_result
-#define NOPROTO_dbgmenu_combat_enter_result
-#define NOPROTO_dbgmenu_break_out
-#define NOPROTO_engineering_clear_diagram
-#define NOPROTO_awayteam_next_person
-#define NOPROTO_awayteam_redraw_inventory
-#define NOPROTO_awayteam_inventory_scroll_down
-#define NOPROTO_awayteam_toggle_polys_on
-#define NOPROTO_awayteam_toggle_objs_on
-#define NOPROTO_awayteam_toggle_bitmaps_on
-#define NOPROTO_awayteam_start_arrival_track
-#define NOPROTO_awayteam_start_room_ambience
-#define NOPROTO_awayteam_walk_speed
-#define NOPROTO_dbgmenu_combat_toggle_debug
-#define NOPROTO_awayteam_update_crew
-#define NOPROTO_awayteam_inventory_hover
-#define NOPROTO_awayteam_screen_hover
-#define NOPROTO_awayteam_screen_drag
-#define NOPROTO_awayteam_handle_action_event
-#define NOPROTO_awayteam_draw_phaser_slider
-#define NOPROTO_awayteam_phaser_slide
-#define NOPROTO_awayteam_open_admin_menu
-#define NOPROTO_awayteam_contact_ship
-#define NOPROTO_awayteam_draw_verbs
-#define NOPROTO_awayteam_draw_status_line
-#define NOPROTO_awayteam_verb_click
-#define NOPROTO_awayteam_phaser_hover
-#define NOPROTO_awayteam_key
-#define NOPROTO_awayteam_inventory_click
-#define NOPROTO_awayteam_inventory_scroll_up
-#define NOPROTO_awayteam_draw_inventory_slot
-#define NOPROTO_awayteam_world_tick
-#define NOPROTO_away_ui_build
-#define NOPROTO_awayteam_load_room_ambience
-#define NOPROTO_awayteam_ambience_tick
-#define NOPROTO_awayteam_screen_tick
-#define NOPROTO_dbgmenu_objects_display_object
-#define NOPROTO_awayteam_draw_regions
-#define NOPROTO_awayteam_draw_object_boxes
-#define NOPROTO_awayteam_draw_object_origins
 
-#define NOPROTO_awaycurs_depth_scale_at
-#define NOPROTO_awayteam_draw_health_bar
-#define NOPROTO_awayteam_object_at
-#define NOPROTO_awayteam_pick_object
-#define NOPROTO_awayteam_current_person_set
-#define NOPROTO_newwins_icon_file
-#define NOPROTO_newwins_run_window_events
-#define NOPROTO_object_perform_action
-#define NOPROTO_sound_load_sample
-#define NOPROTO_awayteam_inventory_add
-#define NOPROTO_awayteam_unlock_cursor
-#define NOPROTO_awayteam_inventory_remove
-#define NOPROTO_trigger_tick
-#define NOPROTO_util_alloc_zeroed
-#define NOPROTO_util_free
-#define NOPROTO_away_mission_loop
-#define NOPROTO_awayteam_draw_animated_image
-#define NOPROTO_gauge_draw_icons
-#define NOPROTO_gauge_draw_ten
-#define NOPROTO_gauge_draw_segments
-#define NOPROTO_gauge_draw
-#define NOPROTO_awayteam_label_region
-#define NOPROTO_awayteam_draw_path
-#define NOPROTO_awayteam_say_fail_line
-#define NOPROTO_awaycurs_idle_cursor_timer
-#define NOPROTO_awayteam_draw_image_item
-#define NOPROTO_awayteam_draw_lamp
-#define NOPROTO_awayteam_draw_image_pair
-#define NOPROTO_panel_button_draw
-#define NOPROTO_panel_button_draw_text
-#define NOPROTO_panel_slider_reset
-#define NOPROTO_awayteam_draw_frame
-#define NOPROTO_label_draw
-#define NOPROTO_label_draw_highlighted
-#define NOPROTO_gauge_draw_wide
-#define NOPROTO_color_box_draw
-#define NOPROTO_awayteam_draw_panel_text
-#define NOPROTO_awayteam_set_combadge_state
-#define NOPROTO_awayteam_pump
-#define NOPROTO_awayteam_draw_debug_label
-#define NOPROTO_panel_draw
 #include "colors.h"
 #include "result_status.h"
 #include "fatal.h"
@@ -94,7 +12,32 @@
 #include "classes.h"
 #include "object.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "adminmnu.h"
+#include "ai.h"
+#include "awaycurs.h"
+#include "awayteam.h"
+#include "config.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "energize.h"
+#include "lowlevel.h"
+#include "regions.h"
+#include "resmgr.h"
+#include "screen.h"
+#include "sounds.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "talk.h"
+#include "trace.h"
+#include "tricord.h"
+#include "trigger.h"
+#include "util.h"
+#include "viewscr.h"
+#include "win.h"
 #include "results.h"
 #include "draft_compat.h"
 #include <stdlib.h>
@@ -192,7 +135,6 @@ extern int g_away_bitmaps_on;  /**< DOS 0x20fccc */
 extern MonoMenu *g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
 
 
-
 /** The music played on beaming down to a world: one of the tracks first..last. */
 struct ArrivalMusic {
   char *file_format;             /**< the file name, with %d for the track */
@@ -216,16 +158,6 @@ extern ListNode *g_delayed_actions;  /**< DOS 0x2115c8 */
 extern char g_health_row_empty[12];          /**< DOS 0x15975c one row pair of the health bar (10 bytes) above the health */
 extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun level and the health */
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
-char *newwins_icon_file(int id);
-int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int scale);
-DosSample *sound_load_sample(char *filename, char decode, signed char loop);
-int newwins_run_window_events(NewwinsWindow *window, int count);
-unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
-void awayteam_draw_health_bar(int x, int y, int health, int stunned);
-void awayteam_current_person_set(int next);
-Object *awayteam_object_at(WinInput *click, ListNode *list);
-Object *awayteam_pick_object(WinInput *click);
-void trigger_tick(char on_mission);
 extern char *g_away_contact_answers[];       /**< DOS 0x159780 */
 /** Puts the tool in hand back into the inventory row. */
 #define DESELECT_ITEM() \
@@ -235,84 +167,12 @@ extern char *g_away_contact_answers[];       /**< DOS 0x159780 */
     g_away_selected_item = 0; \
   }
 void awayteam_enable_walk(char enabled);
-int awayteam_draw_phaser_slider(NewwinsWindow *window);
-int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_contact_ship(void);
-int awayteam_draw_verbs(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_verb_click(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_phaser_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_inventory_scroll_up(void);
-int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler);
-void awayteam_inventory_add(int id);
-void awayteam_unlock_cursor(int id);
-void awayteam_inventory_remove(int id);
-int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 void awayteam_create_hud_windows(NewwinsWindow *screen);
-void awayteam_draw_animated_image(PanelAnimation *image);
-void dbgmenu_combat_toggle_debug(void);
-void awayteam_say_fail_line(int result, int action);
-int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-void away_ui_build(void);
-int away_mission_loop(int beam_in);
-void dbgmenu_objects_display_object(void);
-void awayteam_label_region(ScreenRegion *region);
-void awayteam_draw_path(int count, PathPoint *path);
-void awayteam_draw_regions(void);
-void awayteam_draw_object_boxes(void);
-void awayteam_draw_object_origins(void);
 extern signed char g_ctype_table[];          /**< DOS 0x102880 the C library's character classes; 0xe0: a letter or digit */
-void awaycurs_idle_cursor_timer(char enable);
-void awayteam_draw_image_item(PanelImage *item);
-void awayteam_draw_lamp(PanelLamp *lamp);
-void awayteam_draw_image_pair(PanelSensor *pair);
-void panel_button_draw(PanelButton *button);
-void panel_button_draw_text(PanelTextButton *button);
-void panel_slider_reset(PanelToggle *slider);
-void awayteam_draw_frame(ShortRect *rect);
-void label_draw(PanelLabel *label);
-void label_draw_highlighted(PanelLabel *label);
-void color_box_draw(PanelCheckbox *box);
-void engineering_clear_diagram(void);
-void awayteam_draw_panel_text(int x, int y, char *text);
 void awayteam_show_panel_text(char *text);
 void awayteam_select_person(int id);
 int awayteam_current_person(void);
-int awayteam_next_person(void);
-int awayteam_draw_status_line(NewwinsWindow *window);
-void awayteam_redraw_inventory(void);
-int awayteam_inventory_scroll_down(void);
-void awayteam_set_combadge_state(int hidden, int can_call_ship);
-void awayteam_start_room_ambience(void);
-void awayteam_ambience_tick(void);
-void awayteam_pump(unsigned what);
-void awayteam_draw_debug_label(char *text, int x, int y);
-int awayteam_walk_speed(void);
-void panel_draw(Panel *panel);
-int crt_rand(void);
-int crt_sprintf(char *text, const char *format, ...);
-void dbgmenu_combat_enterprise_kill(void);
-void dbgmenu_combat_exit_result(void);
-void dbgmenu_combat_enter_result(void);
-void dbgmenu_break_out(void);
-void awayteam_toggle_polys_on(void);
-void awayteam_toggle_objs_on(void);
-void awayteam_toggle_bitmaps_on(void);
-void awayteam_start_arrival_track(void);
 
-int crt_strcmp(const char *a, const char *b);
-int crt_atoi(const char *text);
-int crt_sscanf(const char *text, const char *format, ...);
-int crt_abs(int value);
-char *crt_itoa(int value, char *text, int radix);
-void awayteam_update_crew(void);
-int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *input);
-void awayteam_load_room_ambience(void);
 
 void dbgmenu_combat_enterprise_kill(void)
 
@@ -615,7 +475,6 @@ void awayteam_show_panel_text(char *text)
   }
 }
 
-void awayteam_current_person_set(int next);
 /** @brief Makes a crew member the current one.
  *  @note DOS VA 0x388ab, 35 bytes. */
 void awayteam_select_person(int id)
@@ -853,7 +712,7 @@ void dbgmenu_combat_toggle_debug(void)
         mono_message("ERROR: Illegal ship type");
       }
       else {
-        flag = &g_combat_state->ships[ship]->tactics->trace;
+        flag = &g_combat_state->ships[ship]->tactics->tracing;
         *flag = !*flag;
       }
     }
@@ -1212,7 +1071,7 @@ void awayteam_say_fail_line(int result, int action)
   void *line;
 
   g_replay_recording = 0;
-  line = lib3d_stock_fail_line(action, g_away_person, result);
+  line = talk_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
     talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, g_away_person, (char *)line, -1, -1, -1);
   }

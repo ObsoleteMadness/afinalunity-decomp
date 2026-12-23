@@ -27,6 +27,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#include "config.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "diff.h"
+#include "resmgr.h"
+#include "result.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "talk.h"
+#include "util.h"
 /* A replay record, one conversation: its length, then its lines, then two bytes 0xff. */
 #define REPLAY_LENGTH_BYTES 4           /**< the length at the start: a record that is no longer than this has no lines */
 #define REPLAY_LINE_BYTES 6             /**< a line: world, conversation, situation, response, speaker, number of the answer's text */
@@ -35,28 +45,10 @@
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
-void *resmgr_load(const char *name, int *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
-void resmgr_free(void *res_buf);                                       /**< DOS 0x21655 */
-char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
-void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void mem_free(void *ptr, char *file, int line);              /**< DOS 0x27714 */
-void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
-ListNode *loader_read_entry_list(char **cursor);
-void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
-unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
 class NewwinsWindow;
-short newwins_run_window_events(NewwinsWindow *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
 class Sprite;
 struct Object;
-void  screen_update_frame();
-void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 struct DosSample;
-DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
-char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
-void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
-int   key_read();                                                    /**< DOS 0x283d0 */
-char *talk_format_voice_name(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
 extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
 extern NewwinsWindow g_main_window;                                         /**< DOS 0x18aa44 */
 extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
@@ -65,8 +57,6 @@ extern int g_sound_volume;                                           /**< DOS 0x
 void mac_fatal_error(int code, char *message);
 #define converse_fatal(message, line) mac_fatal_error(1, (message))
 #else
-int config_error_exit_code();
-void sttng_fatal_error(int code, char *message, int unused);
 #define converse_fatal(message, line) FATAL_ERROR(message, "..\\newobj\\converse.cpp", line)
 #endif
 #define CONVERSE_FILE "..\\newobj\\converse.cpp"
@@ -207,13 +197,6 @@ extern int g_course_pending;                /**< DOS 0x210350 */
 extern signed char g_departure_movie;      /**< DOS 0x159ebc: how many of the warp movies have been shown */
 extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
 
-Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran);
-void converse_load_situation(Conversation *conv, int first);
-void converse_free_situation(Conversation *conv);
-void converse_apply_change_act(int world, int conversation, int situation, int response, int state);
-void converse_replay_close();
-void converse_replay_begin(int unused);
-void converse_copy_response_text(char *text, char **buffer, int *used, int *capacity);
 
 /** Points a conversation whose situations were moved to the shared tables at them again (they move when the tables grow). */
 #define CONV_LINK(conv, situation) \
@@ -361,7 +344,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     int choice;
     if (count > 1) {
         ScrollTextWindow *window = new (CONVERSE_FILE, 0x122) ScrollTextWindow(0x140, 200, texts, count);
-        choice = newwins_run_window_events(window, RUN_LOOP_RESTING_B);
+        choice = (short)newwins_run_window_events(window, RUN_LOOP_RESTING_B);
         delete window;
         response = responses[choice];
     } else {
@@ -435,7 +418,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
         delete bubble;
     }
-    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LINE_BYTES, 1, "replay");
+    cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LINE_BYTES, 1, "replay");
     byte *entry;
     if ((g_replay_recording != 0 && *texts[choice]) || (response->texts != 0 && *response->texts->text)) {
         line = g_replay_record + g_replay_used;
@@ -561,7 +544,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     ctx.x = -1;
     ctx.y = -1;
     if (response->results != 0) {
-        result_run_entries(&ctx, response->results);
+        result_run_entries(&ctx, (ListNode *)response->results);
         *conv_ref = &g_conversations[index];
         CONV_LINK(*conv_ref, situation);
     }
@@ -760,7 +743,7 @@ void converse_free_situation(Conversation *conv)
 
     if (conv->first_situation == -1) {
         conv->first_situation = g_situation_count;
-        cpputils_grow_array(&g_situations, &g_situation_capacity, conv->situation_count + g_situation_count, sizeof(ConvSituation), "Sitbuffer");
+        cpputils_grow_array((void **)&g_situations, &g_situation_capacity, conv->situation_count + g_situation_count, sizeof(ConvSituation), "Sitbuffer");
         memcpy(&g_situations[g_situation_count], conv->situations, conv->situation_count * sizeof(ConvSituation));
         util_free(conv->situations);
         conv->situations = &g_situations[g_situation_count];
@@ -769,7 +752,7 @@ void converse_free_situation(Conversation *conv)
             sit = &conv->situations[i];
             sit->state_offset = g_state_count;
             if (sit->response_count) {
-                cpputils_grow_array(&g_response_states, &g_state_capacity, sit->response_count + g_state_count, 1, "action buffer");
+                cpputils_grow_array((void **)&g_response_states, &g_state_capacity, sit->response_count + g_state_count, 1, "action buffer");
                 memcpy(g_response_states + g_state_count, sit->states, sit->response_count);
                 util_free(sit->states);
                 g_state_count += sit->response_count;
@@ -799,7 +782,7 @@ void converse_free_situation(Conversation *conv)
                 }
             }
             if (response->results != 0)
-                result_free_entry_list(response->results);
+                result_free_entry_list((ListNode *)response->results);
             ConvText *text = response->texts;
             while (text != 0) {
                 if (text->text != 0)
@@ -879,7 +862,7 @@ void converse_replay_close()
     void *oldest;
 
     if (g_replay_record != 0) {
-        cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_END_BYTES, 1, "replay");
+        cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_END_BYTES, 1, "replay");
         end = g_replay_record + g_replay_used;
         end[0] = 0xff;
         end[1] = 0xff;
@@ -903,7 +886,7 @@ void converse_replay_begin(int)
     g_replay_capacity = 0;
     g_replay_used = 0;
     g_replay_record = 0;
-    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LENGTH_BYTES, 1, "replay");
+    cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_LENGTH_BYTES, 1, "replay");
     g_replay_used = REPLAY_LENGTH_BYTES;
 }
 
@@ -919,7 +902,7 @@ void converse_replay_add_line(Object *speaker, char *text)
         length = strlen(speaker->name) + 4 + strlen(text) + 1;
         if (g_replay_record == 0) {
             converse_replay_begin(1);
-            cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
             line[1] = 0xff;
@@ -927,7 +910,7 @@ void converse_replay_add_line(Object *speaker, char *text)
             g_replay_used += length;
             converse_replay_close();
         } else {
-            cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
             line[1] = 0xff;
@@ -967,7 +950,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
             break;
     }
     if (i == g_conversation_capacity) {
-        cpputils_grow_array(&g_conversations, &g_conversation_capacity, g_conversation_count + 1, sizeof(Conversation), "conv buffer");
+        cpputils_grow_array((void **)&g_conversations, &g_conversation_capacity, g_conversation_count + 1, sizeof(Conversation), "conv buffer");
         conv = &g_conversations[g_conversation_count];
         conv->world = world;
         conv->id = conversation;
@@ -1035,7 +1018,7 @@ void converse_replay_free_all()
 void converse_replay_last_voices()
 {
     int i;
-    void *sample;
+    DosSample *sample;
 
     for (i = 2; i >= 0; i -= 1) {
         if (*g_last_voices[i]) {
@@ -1064,7 +1047,7 @@ void converse_copy_response_text(char *text, char **buffer, int *used, int *capa
 
     unused = 0;
     length = strlen(text);
-    cpputils_grow_array(buffer, capacity, *used + length + 6, 1, "rep buffer");
+    cpputils_grow_array((void **)buffer, capacity, *used + length + 6, 1, "rep buffer");
     strcat(*buffer, text);
     strcat(*buffer, "\n");
     *used += length + 1;
@@ -1172,17 +1155,17 @@ int saveio_conversations(FILE *file, int mode)
         if (fgetc(file))
             return -1;
         if (g_response_states != 0)
-            mem_free(g_response_states, CONVERSE_FILE, 0x52e);
+            MEM_FREE_NO_RESULT(g_response_states, CONVERSE_FILE, 0x52e);
         g_response_states = 0;
         g_state_capacity = 0;
         g_state_count = 0;
         if (g_situations != 0)
-            mem_free(g_situations, CONVERSE_FILE, 0x534);
+            MEM_FREE_NO_RESULT(g_situations, CONVERSE_FILE, 0x534);
         g_situations = 0;
         g_situation_capacity = 0;
         g_situation_count = 0;
         if (g_conversations != 0)
-            mem_free(g_conversations, CONVERSE_FILE, 0x53a);
+            MEM_FREE_NO_RESULT(g_conversations, CONVERSE_FILE, 0x53a);
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;

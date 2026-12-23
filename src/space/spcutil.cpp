@@ -1,11 +1,5 @@
 /** @file spcutil.cpp */
 
-#define NOPROTO_spcutil_clear_panel
-#define NOPROTO_spcutil_combat_loop
-#define NOPROTO_spcutil_combat_step
-#define NOPROTO_spcutil_load_bitmaps
-#define NOPROTO_spcutil_free_bitmaps
-#define NOPROTO_spcutil_setup_screen
 
 #include "colors.h"
 #include "fatal.h"
@@ -16,7 +10,38 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "geoload.h"
+#include "help.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "math3d.h"
+#include "mech.h"
+#include "scanner.h"
+#include "screenio.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "spcutil.h"
+#include "sprite.h"
+#include "stars.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
+#include "win.h"
 #include "flight_controls.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -80,11 +105,6 @@ extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 extern ListNode *g_ship_explosions;  /**< DOS 0x210d88 */
 
 
-
-
-
-
-
 /** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
 extern PanelLabel g_scanner_row_table[];  /**< DOS 0x166434 */
 
@@ -96,7 +116,6 @@ extern int g_space_last_tick;  /**< DOS 0x210e0c */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
 extern float g_frame_seconds;  /**< DOS 0x210e00 */
-
 
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
@@ -138,20 +157,6 @@ extern PanelTextButton g_space_panel_tab_buttons[];  /**< DOS 0x166c9c */
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
 extern MrgFile *g_space_mrg;  /**< DOS 0x210dfc */
 
-void spcutil_clear_panel(void);
-float vec_distance(float *a, float *b);
-
-
-int crt_sprintf(char *text, const char *format, ...);
-void crt_srand(uint seed);
-float vec_distance(float *a, float *b);
-extern "C" void lib3d_frame_begin(void);
-extern "C" void screen_double(void);
-int spcutil_combat_loop(void);
-void spcutil_combat_step(void);
-void spcutil_load_bitmaps(void);
-void spcutil_free_bitmaps(void);
-void spcutil_setup_screen(void);
 
 /** @brief The tactical screen's main loop. */
 int spcutil_combat_loop(void)
@@ -499,10 +504,6 @@ struct CombatPanelInitFrame {
   int next_control;
   unsigned char *indicator;
 };
-
-void *mem_alloc(size_t size, const char *tag, const char *file, int line);
-
-
 
 
 /** Gives a panel button its two pictures: numbers in the combat art file, released and pressed. */

@@ -16,19 +16,14 @@
 #include "object.h"
 #include "classes.h"
 #include "codes.h"
-
-extern "C" {
-void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
-}
-void resmgr_free(void *res_buf);
-void  cpputils_show_picture(char *name, int flags);
-void   *resmgr_load(const char *index, int *info);
-bool mem_free(void *ptr, char *file, int line);
-
-unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
-unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
-int config_error_exit_code(void);
-void  sttng_fatal_error(int code, char *message, int unused);
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "regions.h"
+#include "resmgr.h"
+#include "sttng.h"
+#include "util.h"
 
 
 /** Packed 8-byte region entry starting immediately after the 2-byte count header. */

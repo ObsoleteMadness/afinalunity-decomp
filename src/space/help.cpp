@@ -1,21 +1,5 @@
 /** @file help.cpp */
 
-#define NOPROTO_help_reset_bindings
-#define NOPROTO_help_save_options
-#define NOPROTO_help_format_float
-#define NOPROTO_help_fatal_exit
-#define NOPROTO_f1_help_screen
-#define NOPROTO_help_draw_screen
-#define NOPROTO_help_draw_bindings
-#define NOPROTO_help_draw_binding_row
-#define NOPROTO_help_bottom_buttons
-#define NOPROTO_help_option_switches
-#define NOPROTO_help_restore_combat_view
-#define NOPROTO_help_find_duplicates
-#define NOPROTO_help_draw_detail_status
-#define NOPROTO_help_load_options
-#define NOPROTO_help_setup_viewport
-#define NOPROTO_units_control_audio
 
 #include "colors.h"
 #include "fatal.h"
@@ -28,7 +12,29 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "audio.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "geoload.h"
+#include "help.h"
+#include "lib3d_api.h"
+#include "lowlevel.h"
+#include "newwins.h"
+#include "scanner.h"
+#include "shiploop.h"
+#include "sounds.h"
+#include "sttng.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "math3d.h"
 #include "sprite.h"
@@ -70,11 +76,6 @@ extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
-
-
-
-
-
 
 
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
@@ -174,41 +175,9 @@ extern char *g_screen_pixels;  /**< DOS 0x2114ac */
 
 extern "C" {
 struct Object3D;
-void vec_to_renderer(float *out, float *in);
-void object_set_angles(Object3D *object, int x, int y, int z);
-void object_draw(Object3D *object);
-void lib3d_frame_begin(void);
-void lib3d_present_double(void);
-void screen_double(void);
 }
-int crt_sprintf(char *text, const char *format, ...);
-FILE *crt_fopen(const char *path, const char *mode);
-int crt_fclose(FILE *file);
-int crt_fwrite(const void *data, int size, int count, FILE *file);
-void crt_exit(int code);
-extern "C" void lib3d_shutdown(void);
-void help_reset_bindings(void);
-void help_save_options(void);
-void help_format_float(int out,int format,float value);
-void help_fatal_exit(void);
 
-int crt_fread(void *data, int size, int count, FILE *file);
-extern "C" void camera_set_scale(int scale);
-extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
-extern "C" int zbuf_alloc(void);
-void f1_help_screen(void);
-void help_draw_screen(void);
-void help_draw_bindings(void);
-bool help_bottom_buttons(MouseState *mouse_state);
-void help_option_switches(MouseState *mouse_state);
 void help_run_flight_preview(void);
-void help_draw_binding_row(int row,char *key_text,char *action_text,unsigned char highlighted);
-void units_control_audio(void *res, int mode, int speaker, unsigned char prio, int vol);
-void help_restore_combat_view(void);
-bool help_find_duplicates(void);
-void help_draw_detail_status(void);
-void help_load_options(void);
-void help_setup_viewport(void);
 
 void f1_help_screen(void)
 
@@ -569,7 +538,7 @@ void help_run_flight_preview(void)
       exit_requested = help_bottom_buttons(&mouse);
     }
     key_event = key_read_struct();
-    command = key_to_command_code(key_event);
+    command = (byte *)key_to_command_code(key_event);
     uint command_modifiers;
 
     command_modifiers = (int)command >> 0x10 & 0xff00;
@@ -995,7 +964,7 @@ void help_draw_detail_status(void)
 void help_play_sound(int sound)
 {
   if (g_help_deadlines[sound] < g_game_clock) {
-    units_control_audio(g_warning_sample[sound],UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
+    units_control_audio((char *)g_warning_sample[sound],UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     g_help_deadlines[sound] = g_game_clock + SECOND_PART(4);
   }
   else if (g_help_deadlines[sound] - g_game_clock > SECOND_PART(4)) {
@@ -1076,26 +1045,26 @@ void help_load_options(void)
 }
 
 /** @brief Formats a message with one string. */
-void help_format_string(int out,int format,int text)
+void help_format_string(char *out,char *format,char *text)
 
 {
-  crt_sprintf((char *)out,(const char *)format,text);
+  crt_sprintf(out,format,text);
   return;
 }
 
 /** @brief Formats a message with one float. */
-void help_format_float(int out,int format,float value)
+void help_format_float(char *out,char *format,float value)
 
 {
-  crt_sprintf((char *)out,(const char *)format,value);
+  crt_sprintf(out,format,value);
   return;
 }
 
 /** @brief Formats a message with one integer. */
-void help_format_int(int out,int format,int value)
+void help_format_int(char *out,char *format,int value)
 
 {
-  crt_sprintf((char *)out,(const char *)format,value);
+  crt_sprintf(out,format,value);
   return;
 }
 

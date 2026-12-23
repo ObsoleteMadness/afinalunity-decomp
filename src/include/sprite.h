@@ -149,4 +149,13 @@ public:
 
 typedef char check_sizeof_Sprite[sizeof(Sprite) == 0xb8 ? 1 : -1];
 
+
+/* functions of sprite */
+class NewwinsWindow;
+struct WinHandler;
+void dbgmenu_tools_start_frame_grabs(void);
+void screen_update_frame(void);
+int sprite_draw(NewwinsWindow *,WinHandler *handler);
+void sprite_free_names(void);
+void sprite_load_names(void);
 #endif

@@ -1,0 +1,61 @@
+/** @file universe.h
+ *  @brief Functions of astro/universe.cpp. */
+#ifndef TREK_UNIVERSE_H
+#define TREK_UNIVERSE_H
+#include "types.h"
+#include "vesa_vbe.h"
+
+struct AstroBody;
+struct AstroMoon;
+struct AstroPlanet;
+struct AstroPoint;
+struct AstroSector;
+struct AstroStation;
+struct AstroSystem;
+struct TriggerHandler;
+
+void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister_magnitude);
+int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, int class_b);
+int universe_class_cost(int planet_class);
+long universe_combine_coords(AstroPoint pos);
+int universe_count_inhabited(AstroSystem *system);
+void universe_describe_moon(AstroMoon *moon,short font,short width,short text_arg);
+void universe_describe_phenomenon(AstroBody *body,short font,short width,short text_arg);
+void universe_describe_planet(AstroSector *sector,AstroSystem *system,AstroPlanet *body,int unused_b,short font,short width,short text_arg);
+void universe_describe_station(AstroStation *station,short font,short width,short text_arg,AstroSystem *system);
+void universe_free_planets(AstroSystem *system);
+void universe_free_text(void *place);
+void universe_gen_planets(AstroSystem *sys, int sector);
+bool universe_has_flagged_planet(AstroSystem *sys);
+void universe_hazard_damage(uint hazard_kind);
+void universe_hazard_first(TriggerHandler *hazard);
+byte universe_hazard_is_active(TriggerHandler *hazard);
+byte universe_hazard_is_done(TriggerHandler *hazard);
+void universe_hazard_second(TriggerHandler *hazard);
+void universe_load(AstroSector **out);
+void universe_mark_sector(int sector);
+void universe_mark_system(int id);
+int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class);
+int universe_moon_name(AstroMoon *moon);
+void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, AstroPoint *out);
+void universe_nplanets(AstroSystem *sys);
+void universe_orbit_position(AstroPoint *out, short scale, short orbit);
+int universe_planet_class(AstroSystem *sys, AstroPlanet *planet);
+void universe_planet_init(AstroSystem *sys, AstroPlanet *planet);
+int universe_planet_name(AstroPlanet *planet);
+void universe_play_uncalled_line_1(void);
+void universe_play_uncalled_line_2(void);
+int universe_sector_index(int x, int y, int z);
+short universe_sector_music(short sector);
+int universe_sector_of(int x, int y, int z);
+int universe_set_inhabited(AstroPlanet *planet, int roll, int unused);
+char *universe_star_class_str(int star_class);
+short universe_star_value(short star_class, unsigned long seed);
+void universe_start_system(AstroSystem *system);
+int universe_system_name(AstroSystem *system);
+void universe_system_text(AstroSystem *system,int sector,short font,short width,short text_arg);
+bool universe_system_uninhabited(AstroSystem *system);
+void universe_unpack_sector(int packed,uint *low,uint *middle,uint *high);
+char *univrtns_station_type_text(unsigned char type);
+
+#endif

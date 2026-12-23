@@ -15,6 +15,14 @@
 #include "trace.h"
 #include "resmgr.h"
 #include "mouse_state.h"
+#include "audio.h"
+#include "config.h"
+#include "cpputils.h"
+#include "exit.h"
+#include "lowlevel.h"
+#include "sprite.h"
+#include "sttng.h"
+#include "util.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define QUESTION_BOX 0x6e, 0x38, 0x212, 0x158   /**< the box with the question */
@@ -25,29 +33,12 @@
 #define MOUSE_ON_NO(mouse) ((mouse).x >= 0x178 && (mouse).x <= 0x1ee && (mouse).y >= 0x123 && (mouse).y <= 0x14b)
 class SCRIPT;
 
-extern "C" {
-void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
-}
-void screen_draw_image_clipped(int x, int y, void *image);                 /* blit a sprite */
-void screen_mark_dirty(int left, int top, int right, int bottom);
-void  blit_set_transparent_color(char mode);
-void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
-void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
-void mouse_wait_release(void *mouse);
-void audio_update(void);
-void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
-void screen_update_frame(void);
-bool mem_free(void *ptr, char *file, int line);
 
 void *operator new(size_t size, const char *file, int line);
 void  operator delete(void *p);
 
 
 struct KeyState;
-KeyState *key_read_struct(void);
-void mouse_poll(MouseState *state);
-int config_error_exit_code(void);
-void  sttng_fatal_error(int code, char *message, int unused);
 void  exit_load_art(void);
 
 

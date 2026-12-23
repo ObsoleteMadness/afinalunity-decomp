@@ -45,4 +45,14 @@ struct WorldEntrances {
 };
 #pragma pack()
 
+#include <stdio.h>
+
+/* functions of regions */
+void regions_count_replay_pages(void);
+void regions_disable(int id);
+void regions_enable(int id);
+int regions_find_index(int id);
+signed char *regions_flag_ptr(int id);
+void regions_load_screen(int world, int screen);
+int saveio_screen_regions(FILE *f, int size);
 #endif

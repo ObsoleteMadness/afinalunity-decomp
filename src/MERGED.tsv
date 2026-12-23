@@ -853,7 +853,7 @@ afc64	Object::show_line	newobj/talk.cpp
 afd5f	talk_dispatch_line	newobj/talk.cpp	
 b04fb	talk_format_voice_name	newobj/talk.cpp	
 b0644	talk_show_text_overlay	newobj/talk.cpp	
-b0874	lib3d_stock_fail_line	newobj/talk.cpp	
+b0874	talk_stock_fail_line	newobj/talk.cpp	
 b09df	talk_parse_reference	newobj/talk.cpp	
 8dbbf	flight_smooth_value	space/flight.cpp	
 8dcb5	flight_update_engine_draw	space/flight.cpp	

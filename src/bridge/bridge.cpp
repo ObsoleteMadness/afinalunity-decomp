@@ -16,26 +16,29 @@
 #include "resmgr.h"
 #define BRIDGE_CREW 5                   /**< people who sit or stand on the bridge */
 #define COURSE_ROWS 4                   /**< windows of the course panel */
-#define NOPROTO_bridge_load_sounds
-#define NOPROTO_bridge_update_hover_label
-#define NOPROTO_bridge_toggle_viewscreen
-#define NOPROTO_bridge_refresh_viewscreen_ship
-#define NOPROTO_bridge_room_empty
-#define NOPROTO_bridge_course_select
-#define NOPROTO_bridge_draw_course_row
-#define NOPROTO_bridge_draw_navigation
-#define NOPROTO_bridge_previous_conversation
-#define NOPROTO_bridge_key_pressed
-#define NOPROTO_bridge_dispatch_pending
-#define NOPROTO_bridge_tick
-#define NOPROTO_bridge_create_crew_sprites
-#define NOPROTO_converse_replay_text
-#define NOPROTO_bridge_free_sounds
-#define NOPROTO_bridge_admin_pressed
-#define NOPROTO_bridge_course_scroll_up
-#define NOPROTO_bridge_course_scroll_down
 #include "astro.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "adminmnu.h"
+#include "awaycurs.h"
+#include "bridge.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fvfaudio.h"
+#include "lowlevel.h"
+#include "object.h"
+#include "screen.h"
+#include "sounds.h"
+#include "speeches.h"
+#include "talk.h"
+#include "trigger.h"
+#include "universe.h"
+#include "util.h"
+#include "viewscr.h"
 #include "draft_compat.h"
 #include "object_codes.h"
 /* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
@@ -81,21 +84,14 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 
-
-
-
-
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
-
 
 
 /** List of tricorder log entries. [inf] (DOS 0x2114f0) */
 extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
-
-
 
 
 /** Array of per-row button record pointers (flag +0x14 |= 4 highlights). [inf] (DOS 0x210908) */
@@ -112,13 +108,6 @@ extern ushort g_bridge_course_blink;  /**< DOS 0x210902 */
 #define BRIDGE_WARP_DIVISOR 100.0
 
 #define BRIDGE_IMPULSE_DIVISOR 10.0
-
-
-
-
-
-
-
 
 
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
@@ -147,27 +136,6 @@ extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
 extern char *g_bridge_pending_log_text;  /**< DOS 0x210334 */
-int crt_rand(void);
-int crt_sprintf(char *text, const char *format, ...);
-void bridge_load_sounds(void);
-void bridge_free_sounds(void);
-uint bridge_admin_pressed(void);
-int bridge_course_scroll_up(void);
-int bridge_course_scroll_down(void);
-int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event);
-int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transition);
-void bridge_refresh_viewscreen_ship(void);
-int bridge_room_empty(NewwinsWindow *unusedWindow,WinHandler *event);
-int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event);
-int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event);
-int bridge_draw_navigation(NewwinsWindow *statusWindow);
-void bridge_previous_conversation(void);
-uint bridge_key_pressed(NewwinsWindow *unusedWindow,WinHandler *event,WinInput *eventKey);
-int bridge_dispatch_pending(void);
-uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *idleMode);
-void bridge_create_crew_sprites(void);
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
-int bridge_viewscreen_session(signed char mode, int target);
 
 // Module-local names for the generated DOS globals used by the bridge.
 /** Global bridge right door. [inf] (DOS 0x210940) */
@@ -893,7 +861,6 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   return EVENT_PASS_ON;
 }
 
-char *converse_replay_text(int index);
 
 /** @brief Choose a recorded conversation and display its transcript.
  *  @note [dec] DOS STTNG.OVL 0x60d19.
@@ -1222,7 +1189,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   g_vmstate->screen = -1;
   handlerId = ADD_HANDLER(g_bridge_window, handler, WIN_POLL, 0, bridge_tick);
   if (g_bridge_title_sprite != 0) {
-    if (sounds_savegame_exists((int)("savegame.idx"))) {
+    if (sounds_savegame_exists("savegame.idx")) {
       newwins_run_window_events(g_bridge_window, RUN_ONCE);
       newwins_run_window_events(g_bridge_window, RUN_ONCE);
       result = adminmnu_run(1);
@@ -1336,7 +1303,7 @@ void bridge_cleanup_sprites(short cleanupMode)
       g_bridge_advice_sprite->hide_sprite();
     }
     if (cleanupMode == 0) {
-      newwins_discard_backgrounds((int)&g_main_window);
+      newwins_discard_backgrounds(&g_main_window);
     }
   }
   if (g_bridge_sector_cue != 0) {
@@ -1361,18 +1328,18 @@ void bridge_on_arrival(int *nextEvent)
     g_bridge_current_sector = sector;
     universe_mark_sector(g_bridge_current_sector);
     g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
-    int music = universe_sector_music(sector);
-    if ((short)music != g_bridge_music || (short)music == 1) {
-      astro_pick_remark((short)music, g_bridge_music);
+    short music = universe_sector_music(sector);
+    if (music != g_bridge_music || music == 1) {
+      astro_pick_remark(music, g_bridge_music);
     }
-    if ((short)music != g_bridge_music) {
+    if (music != g_bridge_music) {
       g_bridge_music = music;
       if (g_bridge_sector_cue != 0) {
         sound_free_sample(g_bridge_sector_cue);
         g_bridge_sector_cue = 0;
       }
       if ((signed char)g_ast_stat->flags[0] == (signed char)'\0') {
-        g_bridge_sector_cue = sound_open_stream(0, g_voice_sector_alignment_lines[(short)music], 0, 0, g_sound_volume);
+        g_bridge_sector_cue = sound_open_stream(0, g_voice_sector_alignment_lines[music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE);

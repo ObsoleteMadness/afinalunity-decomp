@@ -29,6 +29,12 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include "cpputils.h"
+#include "dounzip.h"
+#include "inflate.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "util.h"
 
 /* the original calls each of these functions; no inline expansion of this file's functions (-oe would) */
 #pragma inline_depth(0)
@@ -161,16 +167,6 @@ uch  *hold;                 /**< DOS 0x189738 */
 extern char g_cd_path[];    /**< DOS 0x1895f0: the CD's data directory */
 
 /* ---- the rest of the game ---- */
-ush   cpputils_read_u16(uch *b);                                     /**< DOS 0x14bb0 (cpputils) */
-ulg   cpputils_read_u32(uch *sig);                                   /**< DOS 0x14bc4 (cpputils) */
-void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-bool mem_free(void *ptr, char *file, int line);                          /**< DOS 0x27714 */
-void *util_alloc_zeroed_array(unsigned size, const char *file, int line);            /**< DOS 0x279e0 */
-void util_free(void *ptr);                                                       /**< DOS 0x279d0 */
-char *util_strdup(const char *s);                                                /**< DOS 0x27a08: copy of a string */
-void  sounds_service(void);                                                       /**< DOS 0x234a4: keeps the sound going */
-int   inflate(void);                                                            /**< DOS 0x198f4 (inflate.cpp) */
-int   inflate_free(void);                                                       /**< DOS 0x1995c (inflate.cpp) */
 
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen);
 int  process_cdir_file_hdr(cdir_file_hdr *crec);
@@ -178,7 +174,6 @@ int  get_cdir_file_hdr(cdir_file_hdr *crec);
 int  do_string(unsigned len, unsigned option, char *buf);
 int  readbuf(char *buf, unsigned size);
 int  zip_hash(char *name);
-ZipEntry *zip_find(ZipDir *z, char *name);
 int  zip_extract(unsigned method, long ucsize);
 
 /** @brief Opens the archive and reads its directory from `<zipname>.dir`; with no archive, only makes the empty table.

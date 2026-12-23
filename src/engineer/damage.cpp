@@ -1,7 +1,6 @@
 /** @file damage.cpp */
 
 
-#define NOPROTO_units_control_audio
 #include "minmax.h"
 #include "codes.h"
 #include "clock.h"
@@ -11,7 +10,22 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "audio.h"
+#include "camera.h"
+#include "crt.h"
+#include "damage.h"
+#include "diff.h"
+#include "fx.h"
+#include "scanner.h"
+#include "shiploop.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
 #define ROLLED_UNDER(percent) ((int)util_random_below(100) < (percent))
@@ -39,11 +53,6 @@ extern int g_unit_damage_deadlines[];  /**< DOS 0x210b14 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
-
-extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
-void units_control_audio(char *name, int a, int b, unsigned char c, int d);
-
-
 
 
 /** Scratch values used while applying a hit and reporting its effects. */

@@ -36,4 +36,8 @@ int astro_estimate_impulse_power(const WarpFuelState *state, int speed,
 int astro_estimate_warp_power(const WarpFuelState *state, int speed,
                              int years, int months, int days, int hours, int minutes, int seconds);
 
+#include "types.h"
+
+/* functions of warp */
+WarpFuelState *warp_state_init(WarpFuelState *state);
 #endif

@@ -13,7 +13,22 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "awaycurs.h"
+#include "converse.h"
+#include "cpputils.h"
+#include "diff.h"
+#include "lowlevel.h"
+#include "object.h"
+#include "resmgr.h"
+#include "sounds.h"
+#include "talk.h"
+#include "trace.h"
+#include "tricord.h"
+#include "util.h"
 #include "draft_compat.h"
 #include "newwins.h"
 #include "codes.h"
@@ -192,7 +207,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       if (g_action_object == 0) {
         g_action_object = speaker_obj;
       }
-      converse_run(conv_world, conv_id, resp_id, speaker_id, 1, (byte *)&talked);
+      converse_run(conv_world, conv_id, resp_id, speaker_id, 1, (char *)&talked);
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
@@ -201,7 +216,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
         }
         else {
           g_replay_recording = 0;
-          char *fail_line = (char *)lib3d_stock_fail_line(5, speaker_obj->id, FAIL_NOTHING_TO_SAY);
+          char *fail_line = talk_stock_fail_line(5, speaker_obj->id, FAIL_NOTHING_TO_SAY);
           if (fail_line != 0) {
             talk_dispatch_line(world, 0, speaker_obj->id, fail_line, -1, -1, -1);
           }
@@ -362,7 +377,7 @@ extern StockFailEntry g_stock_fail_table[];
  * @brief Look up the best-matching stock failure dialogue line for an action, object ID, and flags.
  * @note [asm] DOS VA 0xb0874
  */
-byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
+char *talk_stock_fail_line(int action, int obj_id, uint flags)
 {
   int idx;
   int found_exact;
@@ -415,7 +430,7 @@ byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
       }
       idx++;
     } while (table[idx].action != -1 && !found_exact);
-    return (byte *)best.text;
+    return best.text;
   }
 }
 

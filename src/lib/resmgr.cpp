@@ -3,9 +3,6 @@
  *  @note [asm] DOS STTNG.OVL 0x20fb9..0x21bab.
  */
 
-#define NOPROTO_resmgr_close_archive
-#define NOPROTO_resmgr_background_finish
-#define NOPROTO_resmgr_background_read
 
 #include "fatal.h"
 #include "minmax.h"
@@ -13,7 +10,19 @@
 #include "types.h"
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "config.h"
+#include "crt.h"
+#include "diff.h"
+#include "dounzip.h"
+#include "fvfaudio.h"
+#include "newwins.h"
+#include "sttng.h"
+#include "trace.h"
+#include "util.h"
 #include "resmgr.h"
 
 /* The background reader reads whole sectors of the CD. */
@@ -26,12 +35,6 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
-extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
-
-
-void resmgr_close_archive(void);
-void resmgr_background_finish(void);
-int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 
 /** Handle of the background file being streamed into memory by resmgr. [inf] (DOS 0x102f78) */
 extern int g_bg_handle;  /**< DOS 0x102f78 */
@@ -118,7 +121,7 @@ void *resmgr_load(const char *res_name, int *out_size)
 {
   void *buffer = 0;
 
-  if (zip_load(&g_resource_zip, (char *)res_name, &buffer, (unsigned long *)out_size) == -1) {
+  if (zip_load(&g_resource_zip, (char *)res_name, (unsigned char **)&buffer, (unsigned long *)out_size) == -1) {
     buffer = 0;
   }
   return buffer;

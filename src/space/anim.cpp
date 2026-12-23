@@ -1,26 +1,5 @@
 /** @file anim.cpp */
 
-#define NOPROTO_anim_fire_phasers
-#define NOPROTO_anim_fire_torpedo
-#define NOPROTO_anim_next_camera
-#define NOPROTO_anim_tactical_ai_enable
-#define NOPROTO_anim_tactical_ai_disable
-#define NOPROTO_anim_register_callbacks
-#define NOPROTO_anim_sliders_full
-#define NOPROTO_anim_sliders_zero
-#define NOPROTO_anim_toggle_shields
-#define NOPROTO_anim_set_shields
-#define NOPROTO_anim_toggle_weapons
-#define NOPROTO_anim_set_weapons
-#define NOPROTO_anim_fire_all
-#define NOPROTO_anim_speed_button
-#define NOPROTO_anim_engage_menu_item
-#define NOPROTO_anim_menu_scroll_up
-#define NOPROTO_anim_menu_scroll_down
-#define NOPROTO_anim_menu_row_clicked
-#define NOPROTO_anim_toggle_full_view
-#define NOPROTO_anim_hail_target
-#define NOPROTO_anim_alert_box_clicked
 
 #include "fatal.h"
 #include "codes.h"
@@ -30,7 +9,34 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#include "protos_loose.h"
+#include "panel.h"
+#include "clip_rect.h"
+#include "runtime.h"
+#include "lists.h"
+#include "ai.h"
+#include "anim.h"
+#include "audio.h"
+#include "awayteam.h"
+#include "camera.h"
+#include "config.h"
+#include "cpputils.h"
+#include "crt.h"
+#include "diff.h"
+#include "fx.h"
+#include "geoload.h"
+#include "help.h"
+#include "lowlevel.h"
+#include "mech.h"
+#include "menu.h"
+#include "resmgr.h"
+#include "scanner.h"
+#include "space.h"
+#include "sttng.h"
+#include "texture.h"
+#include "trace.h"
+#include "units.h"
+#include "util.h"
+#include "weapons.h"
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -78,11 +84,6 @@ extern int g_space_page;  /**< DOS 0x210e18 */
 extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 
-
-
-
-
-
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
 extern ListNode *g_menu_list;  /**< DOS 0x2113d0 */
 
@@ -97,32 +98,7 @@ extern int g_game_clock;  /**< DOS 0x159554 */
 
 
 #define ANIM_DISTANCE_THRESHOLD 3500.0f
-void anim_fire_phasers(void);
-void anim_fire_torpedo(void);
-void anim_next_camera(void);
 
-int crt_sprintf(char *text, const char *format, ...);
-extern "C" float vec_distance(float *a, float *b);
-extern "C" void camera_set_scale(int scale);
-extern "C" void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov);
-void anim_tactical_ai_enable(void);
-void anim_tactical_ai_disable(void);
-void anim_register_callbacks(void);
-void anim_sliders_full(void);
-void anim_sliders_zero(void);
-void anim_toggle_shields(void);
-void anim_set_shields(char enable);
-void anim_toggle_weapons(void);
-void anim_set_weapons(char enable);
-void anim_fire_all(void);
-void anim_speed_button(PanelTextButton *button);
-void anim_engage_menu_item(PanelTextButton *button);
-void anim_menu_scroll_up(void);
-void anim_menu_scroll_down(void);
-void anim_menu_row_clicked(PanelTextButton *clicked_widget);
-void anim_toggle_full_view(int unused_arg);
-void anim_hail_target(void);
-void anim_alert_box_clicked(void);
 
 /** @brief Finds the weakest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x78046, 241 bytes. */

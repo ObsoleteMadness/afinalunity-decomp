@@ -10,6 +10,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "runtime.h"
+#include "diff.h"
 
 /* The calendar of a journey: every month has 30 days. */
 #define SECONDS_A_MINUTE 60

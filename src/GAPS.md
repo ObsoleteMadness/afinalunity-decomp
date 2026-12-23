@@ -1,5 +1,26 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, second round: the functions with the most differing bytes
+Six more library functions are exact (`palette_set`, `palette_load`, `blend_build`, `shade15_build`, `texture_load`, `euler_to_matrix_zxy`): 2177 of 2245
+checked functions with the reconstructed compiler, 2136 with stock 10.0a. The game code figures below do not change (these are all lib3d).
+| function | before | now | | function | before | now |
+|---|---|---|---|---|---|---|
+| `FvdInit` | 0.58 | 0.84 | | `tri_setup` | 0.19 | 0.91 |
+| `energize_run_sprite_effect` | 0.60 | 0.72 | | `fog_set` | 0.44 | 0.84 |
+| `rotate_axis` | 0.35 | 0.69 | | `pal_fade` | 0.46 | 0.88 |
+| `viewport_update` | 0.34 | 0.60 | | `light_tables_build` | 0.36 | 0.95 |
+| `viewport_set_rect` | 0.20 | 0.61 | | `tri_grad_uv` | 0.66 | 0.78 |
+
+What the original's source looked like, seen from these:
+- **lib3d works on its globals directly.** The compiler caches them in registers and writes them back before a call or at the end; a reload after the call gives it away.
+- **`x / len` twice becomes `x * (1 / len)`** (`-on`): the source divides. Doubles go straight into `float` parameters, without a `float` local.
+- **`*pal++`** three times becomes `[eax]`, `[eax+1]`, `[eax+2]`, `add eax,3`. Fill loops walk one pointer per table.
+- **`T *p = &table[i]` declared inside the loop** gives a walking pointer and a copy of it.
+- `sounds_load_ambient_track` has the original's instructions; most of what differs is `ebx` and `ebp` swapped. `gif_decode` (0.53) is the largest one left: the original returns through a
+  register copy, and no form tried gives that.
+- Tools: `tools/src/climb_match.py` (climbs over declaration order, independent statements, operands and comparisons) and `tools/src/variant_try.py` (scores rewrites).
+- Tested in DOSBox after a full rebuild: boot movies, away room, new game, bridge, view screen, tactical with phasers and a ship exploding. The transporter effect was not run.
+
 ## 2026-12-23: 95.2% of the code bytes with the reconstructed compiler, 90.1% with stock 10.0a
 | compiler | exact functions | exact bytes |
 |---|---|---|

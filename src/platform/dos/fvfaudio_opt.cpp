@@ -873,7 +873,7 @@ void fvf_sync_frames(void)
     if (g_fvf_ring)
         due = sosDIGIGetBytesProcessed(g_fvf_driver, g_fvf_sample_handle) / g_fvf_bytes_per_frame - g_fvf_frame_count;
     else
-        due = (g_game_clock - g_fvf_start_clock) * 15 / 0x123 - g_fvf_frame_count;
+        due = (g_game_clock - g_fvf_start_clock) * 15 / SECONDS(1) - g_fvf_frame_count;
     if (due > 0)
         fvf_show_frame(due > 1 ? 1 : 0);
 }

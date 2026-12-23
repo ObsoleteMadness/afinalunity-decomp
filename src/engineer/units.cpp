@@ -421,7 +421,7 @@ int SHIPUNIT::fire_phaser_banks(float fraction,int distance,char drain)
   i = 0;
   for (; i < this->unit_count; i++) {
     u = (EngineeringUnit *)this->units[i].name;
-    if (u->type == 1) {
+    if (u->type == UNIT_PHASER) {
       need = u->discharge_interval * fraction;
       if (u->power < need) {
         need = u->power;

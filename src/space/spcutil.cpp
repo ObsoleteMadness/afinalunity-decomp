@@ -352,7 +352,7 @@ unsigned char spcutil_handle_input(Panel *list)
       if (hit->on_over != 0) {
         hit->on_over(hit);
       }
-      if (hit->type == 1) {
+      if (hit->type == PANEL_BUTTON) {
         break;
       }
     }
@@ -375,15 +375,15 @@ unsigned char spcutil_handle_input(Panel *list)
         if (hit->on_release != 0) {
           hit->on_release(hit->widget);
         }
-        if (hit->type == 5) {
+        if (hit->type == PANEL_LAMP) {
           g_space_page = util_control_get_value(hit->lamp);
           leave = 1;
         }
-        if (hit->type == 1) {
+        if (hit->type == PANEL_BUTTON) {
           hit->next_click = g_game_clock + 0x48;
         }
         if (g_space_page == SPACE_PAGE_TACTICS) {
-          if (hit->type == 1) {
+          if (hit->type == PANEL_BUTTON) {
             hit->next_click = g_game_clock + 0x24;
           }
         }
@@ -419,7 +419,7 @@ unsigned char spcutil_handle_input(Panel *list)
     }
   }
   for (i = 0; i < list->count; i++) {
-    if (list->items[i].type == 1) {
+    if (list->items[i].type == PANEL_BUTTON) {
       if (button_release_if_due((list->items[i].button))) {
         int result;
 
@@ -479,7 +479,7 @@ unsigned char spcutil_handle_input(Panel *list)
         }
       }
     }
-    if (list->items[i].type == 7) {
+    if (list->items[i].type == PANEL_TOGGLE) {
       if (toggle_release_if_due((list->items[i].toggle))) {
         if (i == 0x22) {
           mech_toggle_tactical_delegate(g_space_env->toggles);
@@ -694,12 +694,12 @@ bool spcutil_init_panels(void)
   screenio_debug_gauge(&g_space_env->panels[0],0,5,&frame.next_control);
   screenio_debug_pic(&g_space_env->panels[0],9,&frame.next_control);
   screenio_add_texts(&g_space_env->panels[0],10,0xf,&frame.next_control);
-  g_space_env->gauges->init_percent(0xd);
-  g_space_env->gauges[1].init_percent(0xe);
-  g_space_env->gauges[2].init_percent(0xf);
-  g_space_env->gauges[3].init_percent(0x10);
-  g_space_env->gauges[4].init_percent(0x11);
-  g_space_env->gauges[5].init_percent(0x12);
+  g_space_env->gauges->init_percent(ENT_DORSAL_PHASERS);
+  g_space_env->gauges[1].init_percent(ENT_VENTRAL_PHASERS);
+  g_space_env->gauges[2].init_percent(ENT_FORE_PHASERS);
+  g_space_env->gauges[3].init_percent(ENT_AFT_PHASERS);
+  g_space_env->gauges[4].init_percent(ENT_PORT_PHASERS);
+  g_space_env->gauges[5].init_percent(ENT_STARBOARD_PHASERS);
   frame.next_control = 0x1d;
   screenio_debug_pic(&g_space_env->panels[1],1,&frame.next_control);
   screenio_add_text(&g_space_env->panels[1],9,&frame.next_control);
@@ -707,8 +707,8 @@ bool spcutil_init_panels(void)
   screenio_debug_pic(&g_space_env->panels[1],3,&frame.next_control);
   screenio_add_buttons(&g_space_env->panels[1],4,0xd,&frame.next_control);
   screenio_debug_gauge(&g_space_env->panels[1],6,7,&frame.next_control);
-  g_space_env->gauges[6].init_tenths(0x13);
-  g_space_env->gauges[7].init_tenths(0x14);
+  g_space_env->gauges[6].init_tenths(ENT_FORE_TORPEDO);
+  g_space_env->gauges[7].init_tenths(ENT_AFT_TORPEDO);
   screenio_link_ring(&g_space_env->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
   screenio_debug_sensor(&g_space_env->panels[2],1,&frame.next_control);

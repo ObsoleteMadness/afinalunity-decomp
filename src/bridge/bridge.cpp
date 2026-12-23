@@ -400,10 +400,10 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       g_bridge_right_door->hide_sprite();
       g_bridge_left_door->hide_sprite();
       g_bridge_viewscreen_frame = new ("..\\bridge\\bridge.cpp", 0x1a8) Sprite("viewscr.spr", 0);
-      g_bridge_viewscreen_frame->set_layer(0xfffffa24);
+      g_bridge_viewscreen_frame->set_layer(-1500);
       g_bridge_viewscreen_frame->show_sprite();
       g_bridge_viewscan_sprite = new ("..\\bridge\\bridge.cpp", 0x1ac) Sprite("viewscan.spr", 0);
-      g_bridge_viewscan_sprite->set_layer(0xfffffa23);
+      g_bridge_viewscan_sprite->set_layer(-1501);
       g_bridge_viewscan_sprite->show_sprite();
     }
     if (viewAnimation != g_bridge_view_animation) {
@@ -439,7 +439,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       else {
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1dd) Sprite(sprite_file_name(&g_sprite_list, viewAnimation, 0), 0);
       }
-      g_bridge_viewscreen_image->set_layer(0xfffffa23);
+      g_bridge_viewscreen_image->set_layer(-1501);
       g_bridge_view_animation = viewAnimation;
     }
     else {
@@ -490,7 +490,7 @@ void bridge_refresh_viewscreen_ship(void)
         g_bridge_viewscreen_image = 0;
       }
       g_bridge_viewscreen_image = new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_file_name(&g_sprite_list,animation,0),0);
-      g_bridge_viewscreen_image->set_layer(0xfffffa23);
+      g_bridge_viewscreen_image->set_layer(-1501);
       g_bridge_viewscreen_image->set_animation(0);
       g_bridge_view_animation = animation;
     }

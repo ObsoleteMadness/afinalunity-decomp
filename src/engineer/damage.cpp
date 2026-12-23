@@ -547,17 +547,17 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
 
   DEFAULT_SHIP(ship_ptr);
   units = ship_ptr->units;
-  if ((system_type > 0 && system_type < 0xe) || system_type == 0x100e) {
+  if ((system_type > 0 && system_type < 0xe) || system_type == UNIT_ANY) {
     if ((cmd & 0xf00) != 0) {
       for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
-        if (units[unit_idx].type == system_type || system_type == 0x100e) {
+        if (units[unit_idx].type == system_type || system_type == UNIT_ANY) {
           units[unit_idx].damage = cmd & 0xff;
           units[unit_idx].power = 0;
         }
       }
     } else {
       for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
-        if (units[unit_idx].type == system_type || system_type == 0x100e) {
+        if (units[unit_idx].type == system_type || system_type == UNIT_ANY) {
           units[unit_idx].power = 0;
           switch (cmd) {
           case DAMAGE_REPAIR:
@@ -598,7 +598,7 @@ int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type)
   avg_damage = 0;
   DEFAULT_SHIP(ship_ptr);
   units = ship_ptr->units;
-  if (system_type == 0x100e) {
+  if (system_type == UNIT_ANY) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n",
                "Cannot perform DamageGetSystem using wildcard system.\n",
                "..\\engineer\\damage.cpp", 0x477);

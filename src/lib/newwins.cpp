@@ -1285,7 +1285,7 @@ FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style
   this->overhang.right = left;
   this->overhang.bottom = top;
   this->theme = (WindowBorderTheme *)style;
-  this->set_layer(0xfffff830);
+  this->set_layer(-2000);
   this->flags |= 0x2800;
   this->opened = g_game_clock;
 }

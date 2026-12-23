@@ -987,7 +987,7 @@ void toggle_add_click_areas(Panel *list,unsigned first,unsigned last,int *count)
     button = &g_space_env->toggles[i];
     button->pressed = 0;
     button->time = 0;
-    list->items[*count].type = 7;
+    list->items[*count].type = PANEL_TOGGLE;
     list->items[*count].widget = button;
     list->items[*count].left = g_space_env->toggles[i].area_left;
     list->items[*count].top = g_space_env->toggles[i].area_top;

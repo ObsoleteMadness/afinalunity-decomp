@@ -1347,9 +1347,9 @@ void SCRIPT::do_switch()
     }
   }
   choice = 0;
-  if (sw->type == 0x1e)
+  if (sw->type == TACTIC_SKILL)
     choice = g_difficulty;
-  if (sw->type == 0x16)
+  if (sw->type == TACTIC_RAND)
     choice = util_random_below(sw->total - 1);
   if (choice < 0 || choice >= sw->total) {
     FATAL_ERROR("Bad tactic branch address.", "..\\space\\tactics.cpp", 0x905);

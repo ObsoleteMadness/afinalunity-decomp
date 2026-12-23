@@ -443,7 +443,7 @@ void SHIPUNIT::scale_power(int unit_type, int percent)
   scale = percent / 100.0;
   for (i = 0; i < this->unit_count; i++) {
     unit = &this->units[i];
-    if (unit_type == 0x100e || unit->type == unit_type) {
+    if (unit_type == UNIT_ANY || unit->type == unit_type) {
       unit->power = unit->power * scale;
       unit->max_power = unit->max_power * scale;
       unit->requested_power = unit->max_power;
@@ -462,7 +462,7 @@ void SHIPUNIT::set_unit_power(int type,int nominal,int maximum,int power)
   
   for (i = 0; i < this->unit_count; i++) {
     unit = (EngineeringUnit *)this->units[i].name;
-    if ((type == 0x100e) || (unit->type == type)) {
+    if ((type == UNIT_ANY) || (unit->type == type)) {
       unit->power = power;
       unit->max_power = maximum;
       unit->nominal_draw = nominal;
@@ -481,7 +481,7 @@ void SHIPUNIT::set_unit_damage(int type,int limit_low,int limit_high,int damage)
   
   for (i = 0; i < this->unit_count; i++) {
     unit = (EngineeringUnit *)this->units[i].name;
-    if ((type == 0x100e) || (unit->type == type)) {
+    if ((type == UNIT_ANY) || (unit->type == type)) {
       unit->damage = damage;
       unit->damage_capacity = limit_high;
       unit->minimum_damage = limit_low;
@@ -820,9 +820,9 @@ void gl_update_diagram_colors(Panel *page)
   int color;
 
   for (i = 0; i < page->count; i++) {
-    if (page->items[i].type == 4) {
+    if (page->items[i].type == PANEL_GAUGE) {
       gauge = page->items[i].gauge;
-      if (gauge->unit != 0 && (gauge->flags & 0x10)) {
+      if (gauge->unit != 0 && (gauge->flags & GAUGE_SMALL_KNOB)) {
         unit = gauge->unit;
         if (unit->damage > 0) {
           color = 0x10;
@@ -954,20 +954,20 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   }
   power->reactors[0].unused_00 = 0xffff;
   power->reactors[0].delta = 0x14;
-  power->reactors[0].unused_08 = 0x123;
+  power->reactors[0].unused_08 = SECONDS(1);
   power->reactors[0].tick = g_game_clock;
   power->reactors[0].step_tick = g_game_clock;
   power->reactors[0].override_level = 100;
   power->reactors[0].unit = &units[reactor_a];
   power->reactors[1].unused_00 = 0xffff;
   power->reactors[1].delta = 0x4b;
-  power->reactors[1].unused_08 = 0x123;
+  power->reactors[1].unused_08 = SECONDS(1);
   power->reactors[1].tick = g_game_clock;
   power->reactors[1].step_tick = g_game_clock;
   power->reactors[1].override_level = 100;
   power->reactors[1].unit = &units[reactor_b];
   power->reserve = 0x960;
-  power->unused_3c = 0x123;
+  power->unused_3c = SECONDS(1);
   power->grid_tick = g_game_clock;
   power->torpedoes = 0x113;
   power->unused_4c[0] = 0;
@@ -1109,7 +1109,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
   else
     unit_index = 0x11;
   next_blink = 0;
-  if ((gauge->flags & 0x800) == 0) {
+  if ((gauge->flags & GAUGE_FIXED) == 0) {
     pool = &this->power;
     unit = gauge->unit;
     if (&this->units[unit_index] == unit)
@@ -1123,7 +1123,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
         value = 0;
         frac = 0;
       }
-      else if (gauge->flags == 0x1000) {
+      else if (gauge->flags == GAUGE_TEN) {
         if (gauge->left + 100 <= mouse_x) {
           value = 10;
           frac = 1.0f;
@@ -1153,8 +1153,8 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
         value = scaled;
         frac = value / 98.0;
       }
-      if (gauge->flags & 0xf) {
-        if ((gauge->flags & 0xf0) == 0x10) {
+      if (gauge->flags & GAUGE_SETS_UNIT) {
+        if ((gauge->flags & GAUGE_KNOB_SIZE) == GAUGE_SMALL_KNOB) {
           power = unit->damage_capacity * frac;
           if (power - unit->damage_shown < avail)
             avail -= power - unit->damage_shown;
@@ -1163,8 +1163,8 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
           gauge->marker = value;
           unit->damage_shown = power;
         }
-        else if ((gauge->flags & 0xf0) == 0x20) {
-          if (gauge->flags & 0x200) {
+        else if ((gauge->flags & GAUGE_KNOB_SIZE) == GAUGE_LARGE_KNOB) {
+          if (gauge->flags & GAUGE_TARGET) {
             if (unit->damage == 0) {
               gauge->marker = value;
               power = unit->max_power * frac;
@@ -1180,7 +1180,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
           }
         }
       }
-      if (gauge->flags == 0x1000) {
+      if (gauge->flags == GAUGE_TEN) {
         if (value <= 0)
           gauge->marker = 0;
         else if (value >= 10)
@@ -1586,7 +1586,7 @@ void gl_draw_changed_gauges(Panel *page)
   Gauge *gauge;
   
   for (i = 0; i < page->count; i++) {
-    if (page->items[i].type == 4) {
+    if (page->items[i].type == PANEL_GAUGE) {
       gauge = page->items[i].gauge;
       if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((gauge->flags & GAUGE_TARGET) != 0)) {
         gauge->draw();

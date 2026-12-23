@@ -194,11 +194,14 @@ struct Gauge {   /* 0x30 bytes */
 };
 /** Gauge::flags. */
 enum {
+    GAUGE_SETS_UNIT = 0xf,         /**< mask: not 0 when dragging the gauge changes its unit [inf] */
     GAUGE_SMALL_KNOB = 0x10, GAUGE_LARGE_KNOB = 0x20,
+    GAUGE_KNOB_SIZE = 0xf0,        /**< mask of the two */
     GAUGE_WIDE = 0x40,             /**< ten wide boxes */
     GAUGE_ICONS = 0x100,           /**< one icon a point, 0..10 */
     GAUGE_TARGET = 0x200,          /**< a second bar for the unit's stability */
     GAUGE_SEGMENTS = 0x400,        /**< twenty segments, both values in per cent */
+    GAUGE_FIXED = 0x800,           /**< cannot be dragged */
     GAUGE_TEN = 0x1000             /**< ten boxes */
 };
 #pragma pack()

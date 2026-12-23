@@ -84,7 +84,8 @@ enum DetailFlags {
 enum UnitType {
     UNIT_PHASER = 1, UNIT_TORPEDO = 2, UNIT_IMPULSE = 3, UNIT_WARP = 4, UNIT_FUSION_REACTOR = 5, UNIT_WARP_CORE = 6,
     UNIT_SHIELD = 7, UNIT_SENSOR = 8, UNIT_TRACTOR = 9, UNIT_LIFE_SUPPORT = 10, UNIT_COMPUTER = 11, UNIT_TYPE_12 = 12,
-    UNIT_POWER_GRID = 13
+    UNIT_POWER_GRID = 13,
+    UNIT_ANY = 0x100e              /**< every type, for the functions that change all units of a type */
 };
 
 /** The Enterprise's engineering units, in the order of SHIPUNIT::units (names from the unit table, tools/re/ship_units.py). */

@@ -282,8 +282,8 @@ void camera_try_warp_out(CombatShip *ship)
   }
   if (failed) {
     scanner_add_message(ship->slot,"Warp engage failed.");
-    audio_cue_schedule(CUE_SOUND_WARNING_C,0x123,0);
-    audio_cue_schedule(CUE_NOT_ENOUGH_POWER,0x246,1);
+    audio_cue_schedule(CUE_SOUND_WARNING_C,SECONDS(1),0);
+    audio_cue_schedule(CUE_NOT_ENOUGH_POWER,SECONDS(2),1);
   }
   else {
     to_first = sqrt((g_ast_stat->current_space.x - 38) * (g_ast_stat->current_space.x - 38) + (g_ast_stat->current_space.y - 63) * (g_ast_stat->current_space.y - 63) + (g_ast_stat->current_space.z - 25) * (g_ast_stat->current_space.z - 25));

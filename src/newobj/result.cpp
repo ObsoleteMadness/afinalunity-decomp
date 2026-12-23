@@ -935,7 +935,7 @@ int result_general(CTX *ctx, GeneralR *result)
             trigger_restart_timers();
             break;
         case GENERAL_REPAIR_SHIP:
-            damage_modify_system(0, 0x100e, 1);
+            damage_modify_system(0, UNIT_ANY, DAMAGE_REPAIR);
             gl_reset_all_damage();
             break;
         case GENERAL_RECORD_READING:

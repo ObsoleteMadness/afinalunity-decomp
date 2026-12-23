@@ -1119,7 +1119,7 @@ void geoload_load_combat_screen(int room_id)
                   break;
               }
               if (strength_scale != 100) {
-                entity->systems->scale_power(0x100e,strength_scale);
+                entity->systems->scale_power(UNIT_ANY,strength_scale);
                 mono_print("Scaled ship system %d\n",strength_scale);
               }
             }

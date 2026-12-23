@@ -1234,10 +1234,10 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       g_transporter_src_sprite->flags |= WIN_MASKED;
       g_transporter_blip_sprite = new("..\\bridge\\transprm.cpp", 0x671) Sprite("tranblip.spr", 1);
       g_transporter_blip_sprite->flags |= WIN_OPAQUE;
-      g_transporter_map_sprite->set_layer(0xfffffc13);
-      g_transporter_blip_sprite->set_layer(0xfffffc12);
-      g_transporter_src_sprite->set_layer(0xfffffc11);
-      g_transporter_dst_sprite->set_layer(0xfffffc11);
+      g_transporter_map_sprite->set_layer(-1005);
+      g_transporter_blip_sprite->set_layer(-1006);
+      g_transporter_src_sprite->set_layer(-1007);
+      g_transporter_dst_sprite->set_layer(-1007);
     }
     g_transporter_blip_sprite->hide_sprite();
     g_transporter_dst_sprite->hide_sprite();
@@ -1323,7 +1323,7 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,0x141,0x88,0x15a,0xbc,g_transp_mrg->entry(9),g_transp_mrg->entry(10),g_transp_mrg->entry(0xb), transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
   g_transporter_room_door = new ("..\\bridge\\transprm.cpp",0x70e) Sprite("tdoor.spr",0);
-  g_transporter_room_door->set_layer(0xfffffc18);
+  g_transporter_room_door->set_layer(-1000);
   g_transporter_room_door->show_sprite();
   g_transporter_sprite = new ("..\\bridge\\transprm.cpp",0x712) Sprite("trnsdoor.spr",0);
   ADD_HANDLER(g_transporter_sprite, handler, WIN_PRESS, 0, transprm_exit_menu);

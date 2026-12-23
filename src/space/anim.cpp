@@ -621,13 +621,13 @@ void anim_toggle_self_destruct(PanelTextButton *button)
     button->pressed = 1;
     g_space_redraw = 1;
     audio_cue_stop_speaker(CUE_SELF_DESTRUCT_CANCELLED);
-    audio_cue_schedule(CUE_SELF_DESTRUCT_CANCELLED,0x246,1);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_CANCELLED,SECONDS(2),1);
   }
   else {
     g_countdown_deadline = g_game_clock + SECONDS(20);
     button->pressed = 0;
     audio_cue_stop_speaker(CUE_SELF_DESTRUCT_CANCELLED);
-    audio_cue_schedule(CUE_SELF_DESTRUCT_STARTED,0x246,1);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_STARTED,SECONDS(2),1);
   }
   button_press(button);
   return;
@@ -684,7 +684,7 @@ void anim_set_shields(char raise)
     }
     for (idx = 0; idx < (int)ship_eng->unit_count; idx++) {
       EngineeringUnit *section = &ship_eng->units[idx];
-      if (section->type == 7) {
+      if (section->type == UNIT_SHIELD) {
         if (section->damage == 0) {
           section->power_setting = section->max_power;
           section->requested_power = section->max_power;
@@ -749,7 +749,7 @@ void anim_set_weapons(char arm)
     } else {
       for (i = 0; i < (int)ship_eng->unit_count; i++) {
         EngineeringUnit *section = &ship_eng->units[i];
-        if (section->type == 1 || section->type == 2) {
+        if (section->type == UNIT_PHASER || section->type == UNIT_TORPEDO) {
           if (section->damage == 0) {
             section->power_setting = section->max_power;
             section->requested_power = section->max_power;

@@ -422,10 +422,10 @@ uint mech_run_engineering_panels(void)
       hovered = 0;
       hover_index = -1;
       for (item_index = 0; item_index < panel->count; item_index++) {
-        if (g_engineering_env->mouse.x > panel->items[item_index].left && g_engineering_env->mouse.y > panel->items[item_index].top && g_engineering_env->mouse.x < panel->items[item_index].right && g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == 4)) {
+        if (g_engineering_env->mouse.x > panel->items[item_index].left && g_engineering_env->mouse.y > panel->items[item_index].top && g_engineering_env->mouse.x < panel->items[item_index].right && g_engineering_env->mouse.y < panel->items[item_index].bottom && panel->items[item_index].visible && (panel->items[item_index].next_click < g_game_clock || panel->items[item_index].type == PANEL_GAUGE)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
-          if (hovered->type == 4) {
+          if (hovered->type == PANEL_GAUGE) {
             gauge = hovered->gauge;
             mech_draw_unit_info(gauge->unit,showing_gauge);
             showing_gauge = 1;
@@ -451,7 +451,7 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (hovered) {
-        if (hovered->next_click < g_game_clock || hovered->type == 4) {
+        if (hovered->next_click < g_game_clock || hovered->type == PANEL_GAUGE) {
         if (g_engineering_env->mouse.double_click || g_engineering_env->mouse.active) {
           if (hovered->sound != 0) {
             units_control_audio((char *)hovered->sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
@@ -498,7 +498,7 @@ uint mech_run_engineering_panels(void)
       }
       /* Handle controls that request a mode change or open a secondary panel. */
       for (item_index = 0; item_index < panel->count; item_index++) {
-        if (panel->items[item_index].type == 1) {
+        if (panel->items[item_index].type == PANEL_BUTTON) {
           if (button_release_if_due((char *)panel->items[item_index].widget)) {
           switch (item_index) {   /* plain numbers: the first buttons of a panel: 0 leaves for the bridge, 1 goes to the tactical screen */
           case 0:
@@ -556,7 +556,7 @@ uint mech_run_engineering_panels(void)
           }
           }
         }
-        if (panel->items[item_index].type == 7) {
+        if (panel->items[item_index].type == PANEL_TOGGLE) {
           if (!toggle_release_if_due((char *)panel->items[item_index].widget)) {
             continue;
           }

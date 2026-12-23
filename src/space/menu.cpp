@@ -119,7 +119,7 @@ void menu_update_pickup(CombatShip *obj)
         cpputils_show_palette();
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
-        damage_modify_system(0, 0x100e, 1);
+        damage_modify_system(0, UNIT_ANY, DAMAGE_REPAIR);
         player->position[0] = obj->position[0] + g_menu_offset;
         player->position[1] = obj->position[1];
         player->position[2] = obj->position[2];

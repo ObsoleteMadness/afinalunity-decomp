@@ -52,12 +52,22 @@ struct PanelAnimation;
 struct PanelSensor;
 struct PanelCheckbox;
 struct PanelTextButton;
+/** The place of a picture or of a click area on the screen, with its size.  The original's static tables fill in all
+ *  six numbers: width is right - left and height bottom - top. [data: 0x166f04, 0x166934, 0x166b1c, 0x167604] */
+struct PanelRect { int left, top, right, bottom, width, height; };   /* 0x18 bytes */
+/** Gives a panel item the click area of the control it shows. */
+#define TAKE_CLICK_AREA(ITEM, CONTROL) \
+    ITEM.left = CONTROL.area.left; \
+    ITEM.top = CONTROL.area.top; \
+    ITEM.right = CONTROL.area.right; \
+    ITEM.bottom = CONTROL.area.bottom
+
 /** One item of a panel. */
 struct PanelItem {   /* 0x54 bytes */
     signed char visible;           /**< +0x00 */
     byte _pad01[3];
     int left, top, right, bottom;  /**< +0x04 where a click hits it */
-    int reserved_14[2];
+    int width, height;             /**< +0x14 set by nothing: the items keep only the four edges */
     int type;                      /**< +0x1c PanelItemType */
     union {                        /**< +0x20 the control, by type */
         void *widget;
@@ -105,10 +115,8 @@ struct PanelButton {   /* 0x40 bytes */
     signed char pressed;           /**< +0x01 */
     byte _pad02[2];
     int time;                      /**< +0x04 clock time of the next change */
-    int left, top, right, bottom;  /**< +0x08 the picture */
-    int width, height;             /**< +0x18 of the picture */
-    int area_left, area_top, area_right, area_bottom;   /**< +0x20 takes the clicks */
-    int reserved_30[2];
+    PanelRect picture;             /**< +0x08 */
+    PanelRect area;                /**< +0x20 takes the clicks */
     void *image;                   /**< +0x38 */
     void *pressed_image;           /**< +0x3c */
 };
@@ -124,7 +132,7 @@ struct PanelTextButton : PanelButton {   /* 0x58 bytes */
 
 struct PanelLabel { int left, top, right, bottom; char *text; };                                     /* 0x14 bytes */
 struct ShortRect { short left, top, right, bottom; };
-struct PanelImage { int left, top, right, bottom; int reserved_10[2]; void *image; };                /* 0x1c bytes */
+struct PanelImage : PanelRect { void *image; };                                                      /* 0x1c bytes */
 struct PanelCheckbox { char on; byte _pad01[3]; int left, top, right, bottom; int color; int time; };   /* 0x1c bytes */
 
 /** A lamp or page tab: one picture lit, another unlit. */
@@ -133,10 +141,8 @@ struct PanelLamp {   /* 0x40 bytes */
     byte _pad01[3];
     void *lit_image, *unlit_image; /**< +0x04 */
     int panel;                     /**< +0x0c the page a tab stands for */
-    int left, top, right, bottom;  /**< +0x10 */
-    int reserved_20[2];
-    int area_left, area_top, area_right, area_bottom;   /**< +0x28 */
-    int reserved_38[2];
+    PanelRect picture;             /**< +0x10 */
+    PanelRect area;                /**< +0x28 takes the clicks */
 };
 
 /** A button with a lamp of its own. */
@@ -144,31 +150,27 @@ struct PanelToggle {   /* 0x68 bytes */
     char pressed;                  /**< +0x00 */
     byte _pad01[3];
     int time;                      /**< +0x04 clock time of the release */
-    int left, top, right, bottom;  /**< +0x08 */
-    int light_x, light_y;          /**< +0x18 */
-    int reserved_20[4];
-    int area_left, area_top, area_right, area_bottom;   /**< +0x30 */
-    int reserved_40[2];
+    int left, top, right, bottom;  /**< +0x08 the picture */
+    int light_x, light_y, light_right, light_bottom;   /**< +0x18 */
+    int width, height;             /**< +0x28 of the picture */
+    PanelRect area;                /**< +0x30 takes the clicks */
     void *image, *pressed_image;   /**< +0x48 */
-    int reserved_50[4];
+    int light_width, light_height;                     /**< +0x50 the sizes of the two light pictures */
+    int pressed_light_width, pressed_light_height;     /**< +0x58 */
     void *light, *pressed_light;   /**< +0x60 */
 };
 
 /** One of three pictures. */
-struct PanelAnimation {   /* 0x40 bytes */
-    int left, top, right, bottom;
-    int reserved_10[2];
-    int area_left, area_top, area_right, area_bottom;   /**< +0x18 */
-    int reserved_28[2];
+struct PanelAnimation : PanelRect {   /* 0x40 bytes */
+    PanelRect area;                /**< +0x18 takes the clicks */
     void *frames[3];               /**< +0x30 */
     unsigned frame;                /**< +0x3c */
 };
 
 /** The sensor view of a ship: two pictures side by side. */
 struct PanelSensor {   /* 0x68 bytes */
-    int reserved_00[6];
-    int area_left, area_top, area_right, area_bottom;   /**< +0x18 */
-    int reserved_28[2];
+    PanelRect picture;             /**< +0x00 */
+    PanelRect area;                /**< +0x18 takes the clicks */
     void *left_image, *right_image;   /**< +0x30 */
     void *units[12];               /**< +0x38 the engineering units it lights up (camera_map_scanner_units) */
 };
@@ -180,7 +182,7 @@ struct Gauge {   /* 0x30 bytes */
     int drawn_marker, drawn_value; /**< +0x08 what is drawn, -1 for nothing */
     int left, top;                 /**< +0x10 */
     int flags;                     /**< +0x18 GAUGE_* */
-    int reserved_1c[2];
+    int reserved_1c[2];            /**< +0x1c not read; the original's table holds 1, then 18 (0 for some) */
     int unused_24;                 /**< +0x24 cleared by gl_reset_timers, never read */
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     EngineeringUnit *unit;         /**< +0x2c the unit it shows */

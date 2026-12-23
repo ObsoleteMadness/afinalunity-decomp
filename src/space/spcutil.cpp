@@ -345,7 +345,7 @@ unsigned char spcutil_handle_input(Panel *list)
           hit->on_press(hit->widget);
         }
         if (hit->next_in_ring != 0) {
-          screenio_undefined_item_type(hit);
+          screenio_release_other_items(hit);
         }
         if (hit->on_click != 0) {
           hit->on_click(hit->widget);
@@ -649,8 +649,8 @@ bool spcutil_init_panels(void)
     frame.next_control = 0;
     g_space_env->tabs[frame.control_index].lit = 0;
     screenio_add_buttons(&g_space_env->panels[frame.control_index],0,1,&frame.next_control);
-    screenio_other_screen_selection(&g_space_env->panels[frame.control_index],0,5,&frame.next_control);
-    screenio_debug_tristate(&g_space_env->panels[frame.control_index],0,7,&frame.next_control);
+    screenio_add_tabs(&g_space_env->panels[frame.control_index],0,5,&frame.next_control);
+    screenio_add_animations(&g_space_env->panels[frame.control_index],0,7,&frame.next_control);
     screenio_add_button(&g_space_env->panels[frame.control_index],0xf,&frame.next_control);
     screenio_add_button(&g_space_env->panels[frame.control_index],0x10,&frame.next_control);
     screenio_add_button(&g_space_env->panels[frame.control_index],0x11,&frame.next_control);
@@ -669,8 +669,8 @@ bool spcutil_init_panels(void)
   // The first 29 controls are common to all six panels.
   frame.next_control = 0x1d;
   screenio_add_buttons(&g_space_env->panels[0],2,3,&frame.next_control);
-  screenio_debug_gauge(&g_space_env->panels[0],0,5,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[0],9,&frame.next_control);
+  screenio_add_gauges(&g_space_env->panels[0],0,5,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[0],9,&frame.next_control);
   screenio_add_texts(&g_space_env->panels[0],10,0xf,&frame.next_control);
   g_space_env->gauges->init_percent(ENT_DORSAL_PHASERS);
   g_space_env->gauges[1].init_percent(ENT_VENTRAL_PHASERS);
@@ -679,38 +679,38 @@ bool spcutil_init_panels(void)
   g_space_env->gauges[4].init_percent(ENT_PORT_PHASERS);
   g_space_env->gauges[5].init_percent(ENT_STARBOARD_PHASERS);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space_env->panels[1],1,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[1],1,&frame.next_control);
   screenio_add_text(&g_space_env->panels[1],9,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[1],2,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[1],3,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[1],2,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[1],3,&frame.next_control);
   screenio_add_buttons(&g_space_env->panels[1],4,0xd,&frame.next_control);
-  screenio_debug_gauge(&g_space_env->panels[1],6,7,&frame.next_control);
+  screenio_add_gauges(&g_space_env->panels[1],6,7,&frame.next_control);
   g_space_env->gauges[6].init_tenths(ENT_FORE_TORPEDO);
   g_space_env->gauges[7].init_tenths(ENT_AFT_TORPEDO);
   screenio_link_ring(&g_space_env->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(&g_space_env->panels[2],1,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[2],4,&frame.next_control);
+  screenio_add_sensor(&g_space_env->panels[2],1,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[2],4,&frame.next_control);
   screenio_add_live_texts(&g_space_env->panels[2],5,7,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space_env->panels[3],5,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[3],6,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[3],5,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[3],6,&frame.next_control);
   screenio_add_button(&g_space_env->panels[3],0x12,&frame.next_control);
   screenio_add_button(&g_space_env->panels[3],0x13,&frame.next_control);
   screenio_add_button(&g_space_env->panels[3],0x14,&frame.next_control);
-  screenio_debug_toggle(&g_space_env->panels[3],0,&frame.next_control);
+  screenio_add_toggle(&g_space_env->panels[3],0,&frame.next_control);
   g_space_env->panels[frame.control_index].items[34].enabled = g_space_env->delegate_on;
-  screenio_debug_hilight(&g_space_env->panels[3],0,4,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[3],8,&frame.next_control);
+  screenio_add_checkboxes(&g_space_env->panels[3],0,4,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[3],8,&frame.next_control);
   g_space_env->panels[3].items[33].sound = g_space_env->sounds[6];
   screenio_link_ring(&g_space_env->panels[3],0x23,0x27);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space_env->panels[4],7,&frame.next_control);
-  screenio_debug_txtbutton(&g_space_env->panels[4],0,6,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[4],7,&frame.next_control);
+  screenio_add_text_buttons(&g_space_env->panels[4],0,6,&frame.next_control);
   screenio_add_buttons(&g_space_env->panels[4],0x15,0x17,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(&g_space_env->panels[5],0,&frame.next_control);
-  screenio_debug_pic(&g_space_env->panels[5],4,&frame.next_control);
+  screenio_add_sensor(&g_space_env->panels[5],0,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[5],4,&frame.next_control);
   screenio_add_live_texts(&g_space_env->panels[5],5,8,&frame.next_control);
   anim_register_callbacks();
   for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {

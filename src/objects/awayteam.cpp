@@ -157,6 +157,7 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
+#define PHASER_SLIDER_UNITS 0x32       /**< clock units between two redraws of the phaser setting: 6 a second */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
 extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
@@ -447,12 +448,12 @@ void awayteam_draw_lamp(PanelLamp *lamp)
 {
   if (lamp->lit_image != 0 && lamp->unlit_image != 0) {
     if (lamp->lit) {
-      screen_draw_transparent(lamp->left, lamp->top, lamp->lit_image);
+      screen_draw_transparent(lamp->picture.left, lamp->picture.top, lamp->lit_image);
     }
     else {
-      screen_draw_transparent(lamp->left, lamp->top, lamp->unlit_image);
+      screen_draw_transparent(lamp->picture.left, lamp->picture.top, lamp->unlit_image);
     }
-    screen_mark_dirty(lamp->left, lamp->top, lamp->right, lamp->bottom);
+    screen_mark_dirty(lamp->picture.left, lamp->picture.top, lamp->picture.right, lamp->picture.bottom);
   }
 }
 
@@ -474,13 +475,13 @@ void awayteam_draw_image_pair(PanelSensor *pair)
     if (button->pressed_image == 0) { \
       return; \
     } \
-    screen_draw_transparent(button->left, button->top, button->pressed_image); \
+    screen_draw_transparent(button->picture.left, button->picture.top, button->pressed_image); \
   } \
   else { \
     if (button->image == 0) { \
       return; \
     } \
-    screen_draw_transparent(button->left, button->top, button->image); \
+    screen_draw_transparent(button->picture.left, button->picture.top, button->image); \
   }
 
 /** @brief Draws a panel button, up or pressed.
@@ -490,7 +491,7 @@ void awayteam_draw_image_pair(PanelSensor *pair)
 void panel_button_draw(PanelButton *button)
 {
   DRAW_BUTTON_IMAGE();
-  screen_mark_dirty(button->left, button->top, button->right, button->bottom);
+  screen_mark_dirty(button->picture.left, button->picture.top, button->picture.right, button->picture.bottom);
 }
 
 /** @brief Draws a panel button with its text; the text moves right when there is an icon.
@@ -498,7 +499,7 @@ void panel_button_draw(PanelButton *button)
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void panel_button_draw_text(PanelTextButton *button)
 {
-  cpputils_fill_rect(button->left + 1, button->top + 1, button->right, button->bottom, 0);
+  cpputils_fill_rect(button->picture.left + 1, button->picture.top + 1, button->picture.right, button->picture.bottom, 0);
   DRAW_BUTTON_IMAGE();
   if (button->text != 0) {
     screen_select_font(FONT_BLUE);
@@ -509,7 +510,7 @@ void panel_button_draw_text(PanelTextButton *button)
       screen_draw_string(button->text_x, button->text_y, button->text);
     }
   }
-  screen_mark_dirty(button->left, button->top, button->right, button->bottom);
+  screen_mark_dirty(button->picture.left, button->picture.top, button->picture.right, button->picture.bottom);
 }
 
 /** @brief Draws a slider with its knob at rest and marks it as not dragged.
@@ -2727,7 +2728,7 @@ int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *i
   if (g_away_phaser_slider != 0) {
     if (g_away_phaser_redraw_time < g_game_clock) {
       g_away_phaser_slider->flags |= WIN_REDRAW;
-      g_away_phaser_redraw_time = g_game_clock + 0x32;
+      g_away_phaser_redraw_time = g_game_clock + PHASER_SLIDER_UNITS;
     }
   }
   return EVENT_PASS_ON;

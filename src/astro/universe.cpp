@@ -107,8 +107,8 @@ extern signed char g_moon_budget;        /**< DOS 0x21084f: moons left to hand o
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 
-/** Scratch byte copied from the body record (+0x2c) by universe_set_text_defaults. [inf] (DOS 0x210850) */
-extern byte g_universe_text_planet_count;  /**< DOS 0x210850 */
+/** The number of planets of the system that is being generated. [asm] (DOS 0x210850) */
+extern byte g_system_planet_count;  /**< DOS 0x210850 */
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] (DOS 0x210870) */
 extern char g_universe_number_text[];  /**< DOS 0x210870 */
@@ -294,7 +294,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   if (sys->planets == 0) {
     universe_nplanets(sys);
     if (sys->planet_count != 0) {
-      universe_set_text_defaults(sys);
+      universe_start_system(sys);
       made = (AstroPlanet *)util_alloc_zeroed_array(size_t(sys->planet_count * sizeof(AstroPlanet)), "..\\astro\\universe.cpp", 0x157);
       sys->planets = made;
       for (i = 0; i < sys->planet_count; ++i) {
@@ -1007,15 +1007,15 @@ int universe_class_cost(int planet_class)
   return cost;
 }
 
-/** @brief Sets the description parameters to their defaults and copies the system's class byte.
+/** @brief Starts the generation of a system's bodies: orbit 0, ten moons to give away, and the number of planets.
  *  @note Mac TrekGame.ppc: 0x11b7d4.
  *  @note DOS VA 0x5d956, 42 bytes. */
-void universe_set_text_defaults(AstroSystem *system)
+void universe_start_system(AstroSystem *system)
 
 {
   g_gen_orbit = 0;
   g_moon_budget = 10;
-  g_universe_text_planet_count = system->planet_count;
+  g_system_planet_count = system->planet_count;
   return;
 }
 

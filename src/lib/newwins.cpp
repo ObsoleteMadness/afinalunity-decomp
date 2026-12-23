@@ -77,6 +77,9 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 #include "bridge_sounds.h"
+#define SPEECH_BOX_UNITS 0x898         /**< clock units a speech box stays open: 7.6 seconds */
+#define READING_UNITS 0x96             /**< clock units a message box stays open for every 12 letters of its text */
+#define READING_LETTERS 0xc
 
 /** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
 extern char g_speech_text_enabled;  /**< DOS 0x102abc */
@@ -1802,7 +1805,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   Object *object = 0;
   g_talk_tick = (code *)newwins_talk_tick;
   this->speaker = speaker;
-  this->close_time = g_game_clock + strlen(text) / 0xc * 0x96;
+  this->close_time = g_game_clock + strlen(text) / READING_LETTERS * READING_UNITS;
   this->talk_animation = -1;
   this->rest_animation = -1;
   if (speaker != -1 && speaker == g_stand_in_speaker) {
@@ -2354,7 +2357,7 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   box = this;
   frame = this;
   this->speaker = speaker;
-  this->close_time = g_game_clock + 0x898;
+  this->close_time = g_game_clock + SPEECH_BOX_UNITS;
   this->voice = 0;
   this->portrait.set_animation(0);
   this->portrait.show_sprite();

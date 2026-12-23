@@ -5,7 +5,7 @@
 #ifndef COMBAT_H
 #define COMBAT_H
 #include "lib3d_types.h"
-#include "panel.h"
+struct Panel; struct Gauge;
 #pragma pack(1)
 
 class Object;

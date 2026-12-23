@@ -756,7 +756,7 @@
 f0873 g_transporter_empty_title ?   # [dec]
 21132c g_camera_roll_orbit_radius ?   # [dec]
 211330 g_camera_yaw_orbit_radius ?   # [dec]
-210850 g_universe_text_planet_count ?   # [dec]
+210850 g_system_planet_count ?   # [dec]
 159d5c g_phasanim_static_obj ?   # [dec]
 1665d8 g_space_unused_panel ?   # [dec]
 210298 g_astro_space_cursor_x ?   # [dec]

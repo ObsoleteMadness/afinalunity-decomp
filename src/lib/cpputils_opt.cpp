@@ -28,6 +28,7 @@
 #include "draft_compat.h"
 #include "codes.h"
 #include "clip_rect.h"
+#define OPEN_RETRY_UNITS 0xc0          /**< clock units before a file that did not open is tried again */
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
 extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
@@ -266,7 +267,7 @@ void cpputils_open_data_file(void)
     if (zipfd >= 0) {
       break;
     }
-    deadline = g_game_clock + 0xc0;
+    deadline = g_game_clock + OPEN_RETRY_UNITS;
     while (g_game_clock < deadline) {
     }
   }

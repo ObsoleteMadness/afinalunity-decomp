@@ -269,6 +269,8 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
+#define SPIN_UNITS_PER_DEGREE 0x13     /**< a spinning map turns by a degree in this many clock units */
+#define DOUBLE_CLICK_UNITS 0x3c        /**< a second click on a turn button within a fifth of a second starts a spin */
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
 extern int g_course_pending;  /**< DOS 0x210350 */
 /** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
@@ -429,7 +431,7 @@ int astro_open_computer(void);
 int astro_open_engineering(void);
 int astro_speed_window_draw(void);
 int astro_stop_pressed(void);
-double astro_get_zero_constant(void);
+double astro_get_selection_distance(void);
 void astro_reset_status(void);
 int astro_default_view_scale(void);
 bool astro_course_default_flag(void);
@@ -582,7 +584,7 @@ void astro_draw_info_panel(void);
 void astro_find_at_point(AstroPoint where,AstroLocation *loc);
 short astro_selection_kind(AstroBox *sel);
 void astro_update_distance(void);
-double astro_get_zero_constant(void);
+double astro_get_selection_distance(void);
 void astro_update_travel_time(void);
 AstroPoint astro_cell_offset(AstroPoint *p);
 double astro_point_key(int a,int b,int c);
@@ -895,7 +897,7 @@ int astro_idle_tick(void)
   result = -1;
   if (g_astro_screen.which_screen != ASTRO_VIEW_SYSTEM) {
     if (g_astro_screen.rotating) {
-      angle = (short)(((g_game_clock - g_astro_screen.spin_start) / 0x13) % DEGREES);
+      angle = (short)(((g_game_clock - g_astro_screen.spin_start) / SPIN_UNITS_PER_DEGREE) % DEGREES);
       if (g_astro_screen.spin_elevation_dir) {
         g_astro_screen.elevation = g_astro_screen.spin_elevation +
             (g_astro_screen.spin_elevation_dir > 0 ? angle : -angle);
@@ -1030,7 +1032,7 @@ int astro_draw_tab_image(NewwinsWindow *window,WinHandler *item)
  *  @note [asm] DOS 0x43cf0. */
 long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
 {
-  bool fast = g_astro_rotate_clock + 0x3c > g_game_clock ? (bool)1 : (bool)0;
+  bool fast = g_astro_rotate_clock + DOUBLE_CLICK_UNITS > g_game_clock ? (bool)1 : (bool)0;
   void *image;
 
   sound_play(g_astro_button_sound,sound_get_volume());
@@ -2904,11 +2906,9 @@ void astro_update_distance(void)
   g_astro_screen.distance = distance;
 }
 
-/** @brief Returns the double constant at DOS 0x210288.
+/** @brief Returns the distance to the selection (g_astro_screen.distance, DOS 0x210288).
  *  @note DOS VA 0x4a017, 41 bytes. */
-/** @note DOS VA 0x4a017. */
-/** @brief Returns the double constant at DOS 0x210288. */
-double astro_get_zero_constant(void)
+double astro_get_selection_distance(void)
 
 {
   return g_astro_screen.distance;

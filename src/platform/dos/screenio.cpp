@@ -23,12 +23,8 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 char sound_is_playing(DosSample *handle);
 /** The panel item that is being filled in. */
 #define ITEM panel->items[*count]
-/** Takes the item's click area from a control: from its area_ members, or from the rectangle it is drawn in. */
-#define ITEM_AREA(controls, n) \
-    ITEM.left = g_space_env->controls[n].area_left; \
-    ITEM.top = g_space_env->controls[n].area_top; \
-    ITEM.right = g_space_env->controls[n].area_right; \
-    ITEM.bottom = g_space_env->controls[n].area_bottom
+/** Takes the item's click area from a control: from its area, or from the rectangle it is drawn in. */
+#define ITEM_AREA(controls, n) TAKE_CLICK_AREA(ITEM, g_space_env->controls[n])
 #define ITEM_RECT(controls, n) \
     ITEM.left = g_space_env->controls[n].left; \
     ITEM.top = g_space_env->controls[n].top; \
@@ -38,7 +34,7 @@ char sound_is_playing(DosSample *handle);
 /** @brief Adds the space screen's animated images lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19215c.
  *  @note DOS VA 0x29621, 365 bytes. */
-void screenio_debug_tristate(Panel *panel, unsigned int lo, unsigned int hi, int *count)
+void screenio_add_animations(Panel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   PanelAnimation *record;
@@ -58,7 +54,7 @@ void screenio_debug_tristate(Panel *panel, unsigned int lo, unsigned int hi, int
 
 /** @brief Adds a three-state indicator to a panel.
  *  @note DOS VA 0x2978e, 334 bytes. */
-void screenio_add_tristate(Panel *panel, int index, int *count)
+void screenio_add_animation(Panel *panel, int index, int *count)
 {
   PanelAnimation *record;
   record = &g_space_env->animations[index];
@@ -76,7 +72,7 @@ void screenio_add_tristate(Panel *panel, int index, int *count)
 /** @brief Adds the screen selection buttons lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x1922d0.
  *  @note DOS VA 0x298dc, 338 bytes. */
-void screenio_other_screen_selection(Panel *panel, unsigned int lo, unsigned int hi, int *count)
+void screenio_add_tabs(Panel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   PanelLamp *record;
@@ -96,7 +92,7 @@ void screenio_other_screen_selection(Panel *panel, unsigned int lo, unsigned int
 /** @brief Adds the highlight checkboxes lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19244c.
  *  @note DOS VA 0x29a2e, 322 bytes. */
-void screenio_debug_hilight(Panel *panel, unsigned int lo, unsigned int hi, int *count)
+void screenio_add_checkboxes(Panel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   PanelCheckbox *record;
@@ -136,7 +132,7 @@ void screenio_add_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *c
 
 /** @brief Adds the text buttons lo..hi to a window's item list, cleared to not pressed.
  *  @note DOS VA 0x29cde, 396 bytes. */
-void screenio_debug_txtbutton(Panel *panel, unsigned int lo, unsigned int hi, int *count)
+void screenio_add_text_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   PanelTextButton *record;
@@ -216,7 +212,7 @@ void screenio_add_live_text(Panel *panel, int index, int *count)
 /** @brief Adds the gauges lo..hi to a window's item list, with the speed or the percentage drag handler.
  *  @note Mac TrekGame.ppc: 0x192c44.
  *  @note DOS VA 0x2a2d8, 417 bytes. */
-void screenio_debug_gauge(Panel *panel, unsigned int lo, unsigned int hi, int *count)
+void screenio_add_gauges(Panel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   Gauge *record;
@@ -246,7 +242,7 @@ void screenio_debug_gauge(Panel *panel, unsigned int lo, unsigned int hi, int *c
 /** @brief Adds one toggle switch to a window's item list.
  *  @note Mac TrekGame.ppc: 0x192df4.
  *  @note DOS VA 0x2a479, 291 bytes. */
-void screenio_debug_toggle(Panel *panel, int index, int *count)
+void screenio_add_toggle(Panel *panel, int index, int *count)
 {
   PanelToggle *record;
   record = &g_space_env->toggles[index];
@@ -262,7 +258,7 @@ void screenio_debug_toggle(Panel *panel, int index, int *count)
 
 /** @brief Adds a page tag to a panel.
  *  @note DOS VA 0x2a59c, 307 bytes. */
-void screenio_add_tag(Panel *panel, int index, int *count)
+void screenio_add_tab(Panel *panel, int index, int *count)
 {
   PanelLamp *record;
   record = &g_space_env->tabs[index];
@@ -279,7 +275,7 @@ void screenio_add_tag(Panel *panel, int index, int *count)
 /** @brief Adds one picture to a window's item list.
  *  @note Mac TrekGame.ppc: 0x192f34.
  *  @note DOS VA 0x2a6cf, 252 bytes. */
-void screenio_debug_pic(Panel *panel, int index, int *count)
+void screenio_add_picture(Panel *panel, int index, int *count)
 {
   ITEM.type = PANEL_IMAGE;
   ITEM.widget = &g_space_env->pictures[index];
@@ -331,7 +327,7 @@ void screenio_add_text_button(Panel *panel, int index, int *count)
 /** @brief Adds one sensor view to a window's item list.
  *  @note Mac TrekGame.ppc: 0x1931b8.
  *  @note DOS VA 0x2aa87, 268 bytes. */
-void screenio_debug_sensor(Panel *panel, int index, int *count)
+void screenio_add_sensor(Panel *panel, int index, int *count)
 {
   ITEM.type = PANEL_SENSOR;
   ITEM.widget = &g_space_env->sensors[index];
@@ -354,7 +350,7 @@ void screenio_link_ring(Panel *panel, unsigned int lo, unsigned int hi)
 /** @brief Releases the other items of a window's list when one is pressed, each by its type.
  *  @note Mac TrekGame.ppc: 0x193340.
  *  @note DOS VA 0x2abf8, 337 bytes. */
-void screenio_undefined_item_type(PanelItem *self)
+void screenio_release_other_items(PanelItem *self)
 {
   PanelItem *cur;
   PanelButton *button_record;
@@ -398,19 +394,19 @@ void screenio_undefined_item_type(PanelItem *self)
 
 /** @brief Switches automatic power control and shows the matching picture on its button.
  *  @note DOS VA 0x2ad49, 167 bytes. */
-void screenio_toggle_delegate(PanelTextButton *button)
+void screenio_toggle_delegate(PanelToggle *button)
 
 {
   g_engineering_env->delegate_on = g_engineering_env->delegate_on == (signed char)'\0';
   if (g_engineering_env->delegate_on != (signed char)'\0') {
-    button[1].left = (int)g_engineering_env->images[11];
-    button[1].top = (int)g_engineering_env->images[12];
+    button->light = g_engineering_env->images[11];
+    button->pressed_light = g_engineering_env->images[12];
   }
   else {
-    button[1].left = (int)g_engineering_env->images[12];
-    button[1].top = (int)g_engineering_env->images[11];
+    button->light = g_engineering_env->images[12];
+    button->pressed_light = g_engineering_env->images[11];
   }
-  toggle_draw_released((PanelToggle *)button);
+  toggle_draw_released(button);
   return;
 }
 

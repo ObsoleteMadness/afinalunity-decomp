@@ -1469,7 +1469,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 43295 astro_open   # [dec]
 43772 astro_set_impulse_only   # [dec]
 43b17 astro_draw_screen_tabs   # [dec]
-4a017 astro_get_zero_constant   # [dec] Returns the double constant at DOS 0x210288.
+4a017 astro_get_selection_distance   # [dec] Returns the double constant at DOS 0x210288.
 4d80b astro_redraw_sector_grid   # [dec] Redraws the sector cells of the space screen.
 50900 astro_destroy_eight_points   # [dec]
 50930 astro_destroy_three_points   # [dec]
@@ -1521,7 +1521,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 5cd93 universe_planet_name   # [dec] Returns the planet's own name, or its catalogue name when it has none.
 5cdcc universe_system_name   # [dec] Returns the system's own name, or its catalogue name when it has none.
 5ce7a universe_count_inhabited   # [dec] Counts the inhabited planets of a system; the system at (88,45,41) counts as inhabited once it has been visited.
-5d956 universe_set_text_defaults   # [dec] Sets the description parameters to their defaults and copies the system's class byte.
+5d956 universe_start_system   # [dec] Sets the description parameters to their defaults and copies the system's class byte.
 5da4a universe_random_chance   # [dec] Rolls a random yes or no; the odds depend on the kind (0: 40%, 1: 60%, others 5% or 20%).
 5e199 universe_play_uncalled_line_2   # [dec] Plays the voice line fe0900bd.
 5e1ba universe_hazard_first   # [dec] Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done.
@@ -1734,13 +1734,13 @@ b09df talk_parse_reference   # [dec]
 41abc computer_entry_list   # [dec] Returns the address of the computer's list of entries (+0x22c).
 41b22 tricord_draw_phaser_beam   # [dec] Window callback: draws the phaser beam.
 41b53 tricord_phaser_origin   # [dec] Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
-2978e screenio_add_tristate   # [dec] Adds a three-state indicator to a panel.
+2978e screenio_add_animation   # [dec] Adds a three-state indicator to a panel.
 29b70 screenio_add_buttons   # [dec] Adds a range of buttons to a panel.
 29e6a screenio_add_texts   # [dec] Adds a range of text fields to a panel.
 29f96 screenio_add_text   # [dec] Adds one text field to a panel.
 2a0a1 screenio_add_live_texts   # [dec] Adds a range of text fields of kind 12 to a panel.
 2a1cd screenio_add_live_text   # [dec] Adds one text field of kind 12 to a panel.
-2a59c screenio_add_tag   # [dec] Adds a page tag to a panel.
+2a59c screenio_add_tab   # [dec] Adds a page tag to a panel.
 2a7cb screenio_add_button   # [dec] Adds one button to a panel.
 2a91a screenio_add_text_button   # [dec] Adds one text button to a panel.
 2ab93 screenio_link_ring   # [dec] Links a range of panel items in a ring.
@@ -2275,3 +2275,12 @@ c7d84 model_commands_run   # [dec]
 c86c0 sphere_is_visible   # [dec]
 c87b8 vertex_project   # [dec]
 c8fb8 polygon_clip   # [dec]
+29621 screenio_add_animations   # [dec]
+298dc screenio_add_tabs   # [dec]
+29a2e screenio_add_checkboxes   # [dec]
+29cde screenio_add_text_buttons   # [dec]
+2a2d8 screenio_add_gauges   # [dec]
+2a479 screenio_add_toggle   # [dec]
+2a6cf screenio_add_picture   # [dec]
+2aa87 screenio_add_sensor   # [dec]
+2abf8 screenio_release_other_items   # [dec]

@@ -555,10 +555,10 @@ void exit_engage_command(int cmd)
       break;
     engage_button = g_space_env->panels[4].items[39].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
-      screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->image);
-      screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
+      screen_draw_image_clipped((engage_button->picture.width >> 1) + engage_button->picture.left, (engage_button->picture.height >> 1) + engage_button->picture.top, engage_button->image);
+      screen_mark_dirty(engage_button->picture.left, engage_button->picture.top + -1, engage_button->picture.right, engage_button->picture.bottom);
     }
-    *((char *)engage_button + 1) = 0;
+    engage_button->pressed = 0;
     g_combat_state->player->autopilot = 0;
     if (g_menu_engage_pending == 0) {
       if (g_combat_state->player->tactics != 0) {
@@ -574,8 +574,8 @@ void exit_engage_command(int cmd)
       break;
     engage_button = g_space_env->panels[4].items[39].text_button;
     if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
-      screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->pressed_image);
-      screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
+      screen_draw_image_clipped((engage_button->picture.width >> 1) + engage_button->picture.left, (engage_button->picture.height >> 1) + engage_button->picture.top, engage_button->pressed_image);
+      screen_mark_dirty(engage_button->picture.left, engage_button->picture.top + -1, engage_button->picture.right, engage_button->picture.bottom);
     }
     *((char *)engage_button + 1) = 1;
     g_combat_state->player->autopilot = 1;

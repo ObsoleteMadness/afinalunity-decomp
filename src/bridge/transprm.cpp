@@ -115,6 +115,7 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
+#define SCAN_FRAME_UNITS 0x14          /**< clock units between two steps of the target scan, 15 a second */
 
 
 
@@ -1125,7 +1126,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
           }
         }
       }
-      g_transporter_anim_deadline = g_game_clock + 0x14;
+      g_transporter_anim_deadline = g_game_clock + SCAN_FRAME_UNITS;
     }
     if (scan_complete) {
       g_transporter_blip_sprite->place_at(g_transporter_dst_target, g_transporter_src_target + 0x12, 0);

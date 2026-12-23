@@ -1079,7 +1079,7 @@ void geoload_load_combat_screen(int room_id)
                 marker->layer != 0) {
               fx_set_cloak_level(entity,CLOAK_FULL);
               entity->countdown_tick = g_game_clock + SECONDS(marker->layer);
-              entity->advice_tick = g_game_clock + marker->layer * 0x91;
+              entity->advice_tick = g_game_clock + marker->layer * SECOND_PART(2);
               if (marker->layer < 2) {
                 audio_cue_schedule(CUE_SHIP_DECLOAKING,0x123,0);
               }

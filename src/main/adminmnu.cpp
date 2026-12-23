@@ -73,7 +73,6 @@ extern int g_admin_slot;  /**< DOS 0x18952c */
 extern char g_voices_on;  /**< DOS 0x18955a */
 
 /** Word whose high byte (at +2) selects the title screen variant. [inf] (DOS 0x189554) */
-extern int g_sound_driver_id;  /**< DOS 0x189554 */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
 extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
@@ -129,6 +128,7 @@ extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
+#define LIGHTS_UNITS 0x14              /**< clock units between two redraws of the running lights */
 
 int crt_sprintf(char *text, const char *format, ...);
 FILE *crt_fopen(const char *path, const char *mode);
@@ -776,7 +776,7 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
 int adminmnu_tick(void)
 {
   if (g_lights_next_tick < g_game_clock) {
-    g_lights_next_tick = g_game_clock + 0x14;
+    g_lights_next_tick = g_game_clock + LIGHTS_UNITS;
     g_admin_lights->flags |= WIN_REDRAW;
   }
   return EVENT_DONE;

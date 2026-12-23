@@ -77,10 +77,8 @@ struct SoundNode { DosSample *sample; SoundNode *prev; SoundNode *next; };
 /** A one-off sound of the script VM: id and file name. */
 struct SoundCue { int id; char *name; };
 
+extern int g_game_clock;   /* used by CLOCK_NOW */
 /* ---- settings from STTNG.INI ---- */
-extern "C" {
-}
-extern int g_game_clock;
 extern int g_sound_port;  /**< DOS 0x102aac: Port= */
 extern int g_sound_irq;  /**< DOS 0x102ab0: IRQ= */
 extern int g_sound_dma;  /**< DOS 0x102ab4: DMA= */

@@ -824,10 +824,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   for (control_index = 0; control_index < 3; control_index++) {
     panel->items[item_index].type = PANEL_BUTTON;
     panel->items[item_index].widget = &g_engineering_env->buttons[control_index];
-    panel->items[item_index].left = g_engineering_env->buttons[control_index].area_left;
-    panel->items[item_index].top = g_engineering_env->buttons[control_index].area_top;
-    panel->items[item_index].right = g_engineering_env->buttons[control_index].area_right;
-    panel->items[item_index].bottom = g_engineering_env->buttons[control_index].area_bottom;
+    TAKE_CLICK_AREA(panel->items[item_index], g_engineering_env->buttons[control_index]);
     panel->items[item_index].help_text = 0;
     panel->items[item_index].on_press = (code *)button_press;
     panel->items[item_index].sound = g_engineering_env->sounds[ENG_SOUND_BUTTON];
@@ -837,10 +834,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   panel->items[item_index].type = PANEL_TOGGLE;
   panel->items[item_index].widget = g_engineering_env->delegate_switch;
   panel->items[item_index].enabled = g_engineering_env->delegate_on;
-  panel->items[item_index].left = g_engineering_env->delegate_switch->area_left;
-  panel->items[item_index].top = g_engineering_env->delegate_switch->area_top;
-  panel->items[item_index].right = g_engineering_env->delegate_switch->area_right;
-  panel->items[item_index].bottom = g_engineering_env->delegate_switch->area_bottom;
+  TAKE_CLICK_AREA(panel->items[item_index], (*g_engineering_env->delegate_switch));
   panel->items[item_index].help_text = 0;
   panel->items[item_index].on_press = (code *)toggle_draw_pressed;
   ++item_index;
@@ -848,10 +842,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   for (control_index = 0; control_index < 5; control_index++) {
     panel->items[item_index].type = PANEL_LAMP;
     panel->items[item_index].widget = &g_engineering_env->tabs[control_index];
-    panel->items[item_index].left = g_engineering_env->tabs[control_index].area_left;
-    panel->items[item_index].top = g_engineering_env->tabs[control_index].area_top;
-    panel->items[item_index].right = g_engineering_env->tabs[control_index].area_right;
-    panel->items[item_index].bottom = g_engineering_env->tabs[control_index].area_bottom;
+    TAKE_CLICK_AREA(panel->items[item_index], g_engineering_env->tabs[control_index]);
     panel->items[item_index].help_text = 0;
     panel->items[item_index].sound = g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE];
     ++item_index;

@@ -13,6 +13,7 @@
 #define NOPROTO_univrtns_wrap_text
 #include "protos_loose.h"
 #include "draft_compat.h"
+#define CREDITS_PAGE_UNITS 0x451       /**< clock units a page of the credits stays: 3.8 seconds */
 
 
 /** The blue ramp the credits are drawn with, for the palette colours from PALETTE_CREDITS_RAMP. [data] (DOS 0x102c8c) */
@@ -72,7 +73,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   for (line_ptr = lines; *line_ptr != 0; line_ptr++, line_count++) {
   }
   sample = sound_open_stream(0, audio_res, 0, 0, g_music_volume);
-  page_deadline = g_game_clock + 0x451;
+  page_deadline = g_game_clock + CREDITS_PAGE_UNITS;
   draw_y = 0x19;
   for (idx = 0; idx < line_count; ++idx) {
     cur_line = lines[idx];
@@ -111,7 +112,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         }
         sounds_fade(FADE_OUT, FADE_SCREEN);
         cpputils_clear_screen(0x80);
-        page_deadline = g_game_clock + 0x451;
+        page_deadline = g_game_clock + CREDITS_PAGE_UNITS;
         draw_y = 0x19;
       }
       else {

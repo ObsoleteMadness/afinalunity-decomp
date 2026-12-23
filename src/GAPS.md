@@ -224,7 +224,7 @@ Near misses left, with the reason (each had two or more rounds):
 - `cpputils_set_palette`, `cpputils_show_picture` (optimised `-oneatx` code): register choice and the order of the two
   `count * 3` products differ; four variants each, no match.
 - Signed vs unsigned (the recurring cause): Watcom `char` is unsigned. A `movsx` load in the original means
-  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_find_region_at` region flags, the `adminmnu_key`
+  `signed char` (`screenio_release_other_items` flag bytes, `awaycurs_find_region_at` region flags, the `adminmnu_key`
   key buffer); a plain `cmp byte ptr [x], k` needs `x == (char)k`; a `jb/jbe` pair means an unsigned
   switch/parameter (`damage_leak_chance`, `ai_set_delegate`); `jl/jg` after a `movzx`-free load means `int`.
 
@@ -749,7 +749,7 @@ Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decomp
 - **BIOS keyboard.** bios_key_poll/bios_key_wait are `bios_key_poll`/`bios_key_wait` (trek/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
   sequence is inline code (`66 89 c2` is Watcom's encoding of `mov dx,ax`), rebuilt as a `#pragma aux` byte sequence.
 - **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (draft_compat.h); `undefined8` locals and returns that
-  hold doubles are `double` (astro_get_zero_constant is now byte-identical).
+  hold doubles are `double` (astro_get_selection_distance is now byte-identical).
 - **Pointer retypes only where the line dereferences.** An integer global (`g_game_clock`) is no longer made a pointer because another global
   on its line is indexed; `tools/src/globals.txt` types win; `(*G)(…)` makes G a code pointer.
 - **Void results.** `v = (T)mono_print(…)`: mono_print sets no EAX [asm 0x27eac-0x28006], so only the call is kept.

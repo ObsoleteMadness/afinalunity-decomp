@@ -23,6 +23,7 @@
 #include "space_view.h"
 
 #include "angles.h"
+#define RETREAT_PAUSE 0x2223           /**< clock units before a ship that could not flee runs its tactics again: 30 seconds */
 #define AIM_TOLERANCE 0x200         /**< how far off its bow or stern a ship may have its target and still fire torpedoes */
 #define WIDEST_SPREAD 0x800
 #define SPREAD_STEP 0xe6            /**< the angle between two of the torpedo spread buttons */
@@ -1159,7 +1160,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           else {
             mono_print("Get me outa here.\n");
           }
-          ship_address->tactics_resume_tick = g_game_clock + 0x2223;
+          ship_address->tactics_resume_tick = g_game_clock + RETREAT_PAUSE;
           return;
           }
         }

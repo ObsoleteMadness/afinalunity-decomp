@@ -45,6 +45,7 @@
 #include "mouse_state.h"
 #include "mono.h"
 #include "space_env.h"
+#include "codes.h"
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
@@ -663,7 +664,7 @@ void checkbox_switch_off(PanelCheckbox *box)
   LIMIT_RELEASE_TIME(box);
   if (box->time <= g_clock) {
     box->on = 0;
-    box->time = g_clock + 0x24;
+    box->time = g_clock + SECOND_PART(8);
     color_box_draw(box);
   }
 }
@@ -677,7 +678,7 @@ void checkbox_switch_on(PanelCheckbox *box)
   LIMIT_RELEASE_TIME(box);
   if (box->time <= g_clock) {
     box->on = 1;
-    box->time = g_clock + 0x24;
+    box->time = g_clock + SECOND_PART(8);
     color_box_draw(box);
   }
 }
@@ -770,10 +771,10 @@ bool button_release_if_due(PanelButton *button)
  *  @note [asm] DOS VA 0x28ca2, 130 bytes. */
 void button_draw_released(PanelButton *button)
 {
-  cpputils_fill_rect(button->left,button->top,button->right,button->bottom,0);
-  screen_draw_transparent(button->left,button->top,button->image);
-  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-  button->time = g_clock + 0x48;
+  cpputils_fill_rect(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom,0);
+  screen_draw_transparent(button->picture.left,button->picture.top,button->image);
+  screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
+  button->time = g_clock + SECOND_PART(4);
   button->pressed = 0;
 }
 
@@ -784,23 +785,23 @@ void button_press(PanelButton *button)
   if (button->locked != (char)0) {
     if (button->time < g_clock) {
       if ((char)button->pressed != (char)0) {
-        screen_draw_transparent(button->left,button->top,button->image);
-        screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
+        screen_draw_transparent(button->picture.left,button->picture.top,button->image);
+        screen_mark_dirty(button->picture.left,button->picture.top - 1,button->picture.right,button->picture.bottom);
         button->pressed = 0;
       }
       else {
-        screen_draw_transparent(button->left,button->top,button->pressed_image);
-        screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
+        screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
+        screen_mark_dirty(button->picture.left,button->picture.top - 1,button->picture.right,button->picture.bottom);
         button->pressed = 1;
       }
     }
   }
   else {
-    screen_draw_transparent(button->left,button->top,button->pressed_image);
-    screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
+    screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
+    screen_mark_dirty(button->picture.left,button->picture.top - 1,button->picture.right,button->picture.bottom);
     button->pressed = 1;
   }
-  button->time = g_clock + 0x91;
+  button->time = g_clock + SECOND_PART(2);
 }
 
 /** @brief Draws a lit menu button released when its time is over, and redraws its menu.
@@ -841,7 +842,7 @@ void menu_button_draw_released(PanelTextButton *button)
   int wait;
 
   LIMIT_RELEASE_TIME(button);
-  screen_draw_transparent(button->left,button->top,button->image);
+  screen_draw_transparent(button->picture.left,button->picture.top,button->image);
   if (button->text != 0) {
     screen_select_font(FONT_BLUE);
     if (button->selectable != 0) {
@@ -851,8 +852,8 @@ void menu_button_draw_released(PanelTextButton *button)
       screen_draw_string(button->text_x,button->text_y,button->text);
     }
   }
-  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-  button->time = g_clock + 0x48;
+  screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
+  button->time = g_clock + SECOND_PART(4);
   button->pressed = 0;
 }
 
@@ -872,7 +873,7 @@ void menu_button_press(PanelTextButton *button)
       else {
         menu_heading_open(button->menu);
       }
-      screen_draw_transparent(button->left,button->top,button->image);
+      screen_draw_transparent(button->picture.left,button->picture.top,button->image);
       if (button->text != 0) {
         screen_select_font(FONT_BLUE);
         if (button->selectable != 0) {
@@ -882,9 +883,9 @@ void menu_button_press(PanelTextButton *button)
           screen_draw_string(button->text_x,button->text_y,button->text);
         }
       }
-      button->time = g_clock + 0x48;
+      button->time = g_clock + SECOND_PART(4);
       button->pressed = 0;
-      screen_mark_dirty(button->left,button->top,button->right,button->bottom);
+      screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
       g_menu_selected = -1;
     }
   }
@@ -892,21 +893,21 @@ void menu_button_press(PanelTextButton *button)
     if (button->locked != (char)0) {
       if (button->time < g_clock) {
         if ((char)button->pressed != (char)0) {
-          screen_draw_transparent(button->left,button->top,button->image);
-          screen_mark_dirty(button->left,button->top,button->right,button->bottom);
+          screen_draw_transparent(button->picture.left,button->picture.top,button->image);
+          screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
           button->pressed = 0;
           exit_engage_command(0);
         }
         else {
-          screen_draw_transparent(button->left,button->top,button->pressed_image);
-          screen_mark_dirty(button->left,button->top,button->right,button->bottom);
+          screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
+          screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
           button->pressed = 1;
         }
       }
     }
     else {
-      screen_draw_transparent(button->left,button->top,button->pressed_image);
-      screen_mark_dirty(button->left,button->top,button->right,button->bottom);
+      screen_draw_transparent(button->picture.left,button->picture.top,button->pressed_image);
+      screen_mark_dirty(button->picture.left,button->picture.top,button->picture.right,button->picture.bottom);
       button->pressed = 1;
     }
     if (button->text != 0) {
@@ -918,7 +919,7 @@ void menu_button_press(PanelTextButton *button)
         screen_draw_string(button->text_x,button->text_y,button->text);
       }
     }
-    button->time = g_clock + 0x48;
+    button->time = g_clock + SECOND_PART(4);
     g_menu_selected = button->item;
   }
 }
@@ -959,7 +960,7 @@ void toggle_draw_pressed(PanelToggle *button)
   screen_draw_transparent(button->left,button->top,button->pressed_image);
   screen_draw_transparent(button->light_x - 1,button->light_y + 1,button->pressed_light);
   screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-  button->time = g_clock + 0x24;
+  button->time = g_clock + SECOND_PART(8);
   button->pressed = 1;
 }
 
@@ -993,10 +994,7 @@ void toggle_add_click_areas(Panel *list,unsigned first,unsigned last,int *count)
     button->time = 0;
     list->items[*count].type = PANEL_TOGGLE;
     list->items[*count].widget = button;
-    list->items[*count].left = g_space_env->toggles[i].area_left;
-    list->items[*count].top = g_space_env->toggles[i].area_top;
-    list->items[*count].right = g_space_env->toggles[i].area_right;
-    list->items[*count].bottom = g_space_env->toggles[i].area_bottom;
+    TAKE_CLICK_AREA(list->items[*count], g_space_env->toggles[i]);
     list->items[*count].help_text = "DEBUG: Toggle";
     list->items[*count].on_press = (code *)toggle_draw_pressed;
     ++*count;

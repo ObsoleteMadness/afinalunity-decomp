@@ -13,6 +13,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "mouse_state.h"
+#define DOUBLE_CLICK_MIN 0x18          /**< clock units: a second press sooner is a bounce, one later than MAX is a click of its own */
+#define DOUBLE_CLICK_MAX 0x5a
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
@@ -104,7 +106,7 @@ void mouse_poll(MouseState *state)
   if ((total_presses != 0) || (state->buttons != 0)) {
     state->active = 1;
     if (state->double_click_armed) {
-      if ((state->last_press_time + 0x18 < press_time) && (state->last_press_time + 0x5a > press_time)) {
+      if ((state->last_press_time + DOUBLE_CLICK_MIN < press_time) && (state->last_press_time + DOUBLE_CLICK_MAX > press_time)) {
         state->double_click = 1;
         state->double_click_armed = 0;
       }

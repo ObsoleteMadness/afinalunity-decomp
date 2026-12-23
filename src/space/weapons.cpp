@@ -25,6 +25,8 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+#define TORPEDO_LIFE 0x2d81            /**< clock units a torpedo flies at most: 40 seconds */
+#define UNGUIDED_TORPEDO_FLIGHT 0x640  /**< clock units before a torpedo without a lock can hit: 5.5 seconds */
 #define TORPEDO_SLOTS 100               /**< torpedoes that can be in flight */
 #define STAR_COUNT 1500
 #define MORPH_STEPS 6                   /**< the mother ship is open (fx.cpp) */
@@ -636,12 +638,12 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               }
               torpedo->target_ship = ship->target;
               torpedo->weapon_model = ship->torpedo_object;
-              torpedo->expiry_tick = g_game_clock + 0x2d81;
+              torpedo->expiry_tick = g_game_clock + TORPEDO_LIFE;
               if (torpedo->lock_on) {
                 torpedo->impact_tick = g_game_clock + SECONDS(2);
               }
               else {
-                torpedo->impact_tick = g_game_clock + 0x640;
+                torpedo->impact_tick = g_game_clock + UNGUIDED_TORPEDO_FLIGHT;
               }
               torpedo->launch_tick = shot * (util_random_below(0x1e) + 0x28) + g_game_clock;
             }

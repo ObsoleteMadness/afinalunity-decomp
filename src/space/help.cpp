@@ -61,6 +61,7 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 #include "bridge_sounds.h"
+#define KEY_REPEAT_UNITS 0x14          /**< clock units before a held key counts again in the key list */
 
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
@@ -471,14 +472,14 @@ void help_run_flight_preview(void)
     if (g_help_saved_menu_enabled != 0) {
       screen_draw_image_clipped(sprite_x,0x105,g_space_env->art[135]);
       if (next_x_step_tick < g_game_clock) {
-        next_x_step_tick = g_game_clock + util_random_below(0x48);
+        next_x_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_x += x_step;
         sprite_x = MAX(sprite_x, 0x197);
         sprite_x = MIN(sprite_x, 0x21b);
       }
       screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[133]);
       if (next_y_step_tick < g_game_clock) {
-        next_y_step_tick = g_game_clock + util_random_below(0x48);
+        next_y_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_y += y_step;
         sprite_y = MAX(sprite_y, 0x88);
         sprite_y = MIN(sprite_y, 0x105);
@@ -608,7 +609,7 @@ void help_run_flight_preview(void)
         switch ((uint)command) {
         case KEY_UP:
           selected_binding--;
-          next_key_tick = g_game_clock + 0x14;
+          next_key_tick = g_game_clock + KEY_REPEAT_UNITS;
           if (selected_binding < 0) {
             selected_binding = 0xf;
           }
@@ -651,7 +652,7 @@ void help_run_flight_preview(void)
           camera_set_angles(0, 0, 0);
           // Selecting another ship also advances to the next binding.
         case KEY_DOWN:
-          next_key_tick = g_game_clock + 0x14;
+          next_key_tick = g_game_clock + KEY_REPEAT_UNITS;
           selected_binding++;
           if (selected_binding >= COMMAND_COUNT) {
             selected_binding = 0;
@@ -659,7 +660,7 @@ void help_run_flight_preview(void)
           redraw_selection = 1;
           break;
         case KEY_ENTER:
-          next_key_tick = g_game_clock + 0x14;
+          next_key_tick = g_game_clock + KEY_REPEAT_UNITS;
           next_flash_tick = g_game_clock;
           break;
         case KEY_ESC:
@@ -1001,7 +1002,7 @@ void help_play_sound(int sound)
     units_control_audio(g_warning_sample[sound],UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     g_help_deadlines[sound] = g_game_clock + SECOND_PART(4);
   }
-  else if (g_help_deadlines[sound] - g_game_clock > 0x48) {
+  else if (g_help_deadlines[sound] - g_game_clock > SECOND_PART(4)) {
     g_help_deadlines[sound] = 0;
   }
 }

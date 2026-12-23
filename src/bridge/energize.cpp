@@ -16,7 +16,7 @@
 extern dword g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] (DOS 0x160cb4) */
 extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
@@ -32,8 +32,9 @@ struct ListNode;
 void *util_alloc_zeroed_b(size_t bytes, char *file, int line);
 void *util_alloc_zeroed(size_t bytes, int file, int line);
 void util_free(ListNode *data);
-int *sprite_init(int *storage, int data, int flags);
-int *sprite_destroy(int sprite, int flags);
+class Sprite;
+Sprite *sprite_init(int *storage, int data, int flags);
+Sprite *sprite_destroy(int sprite, int flags);
 void sprite_share_file(int sprite, int source);
 void sprite_hide(int sprite);
 void sprite_place(int sprite, int x, int y, int region);
@@ -44,7 +45,8 @@ void sprite_set_image(int sprite, ushort *bitmap);
 void sprite_free_path(int sprite);
 void sprite_update_all(void *table, int mode);
 void screen_update_frame(void);
-int newwins_run_window_events(int window, int mode);
+class NewwinsWindow;
+int newwins_run_window_events(NewwinsWindow *window, int mode);
 int awaycurs_depth_scale_at(int mode, int x, int y, int *region, int *scale);
 int *sound_load_sample(char *name, int mode, int flags);
 void sound_play(uint *sample, uint volume);
@@ -159,7 +161,7 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 #define BEAM_FLAGS(sprite) (*(ushort *)((byte *)(sprite) + DrawFlags))
 #define BEAM_FLAGS_LOW(sprite) (*(byte *)((byte *)(sprite) + DrawFlags))
 #define DOS_BEAM_REFRESH() \
-    newwins_run_window_events((int)&g_main_window, 0); \
+    newwins_run_window_events(&g_main_window, 0); \
     if (callback) callback(); \
     screen_update_frame()
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
@@ -177,7 +179,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     srand(count);
     Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
-        template_sprite = (Sprite *)sprite_init((int *)template_sprite, (int)beam_overlay_names[effect], 0);
+        template_sprite = sprite_init((int *)template_sprite, (int)beam_overlay_names[effect], 0);
     sprite_set_animation((int)template_sprite, 0);
     BEAM_STATUS(template_sprite) |= 4;
     sprite_hide((int)template_sprite);
@@ -200,7 +202,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             ++beam;
         } while (index < count);
     }
-    newwins_run_window_events((int)&g_main_window, 5);
+    newwins_run_window_events(&g_main_window, 5);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
@@ -223,7 +225,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         // The original does not check the allocations here.
         Sprite *overlay = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 100);
         if (overlay)
-            overlay = (Sprite *)sprite_init((int *)overlay, 0, 1);
+            overlay = sprite_init((int *)overlay, 0, 1);
         beam->overlay = overlay;
         sprite_share_file((int)overlay, (int)overlay_template);
         sprite_place((int)beam->overlay, beamCoordinate(beam->target, ScreenX), beamCoordinate(beam->target, ScreenY), 0);
@@ -323,14 +325,14 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_set_animation((int)beam->target, beam->animation);
             BEAM_STATUS(beam->target) &= 0xdb;
             if (beam->overlay)
-                util_free(sprite_destroy((int)beam->overlay, 0));
+                util_free((ListNode *)sprite_destroy((int)beam->overlay, 0));
             util_free(beam->original_bitmap);
             util_free(beam->work_bitmap);
         }
     }
     util_free(beams);
     if (overlay_template)
-        util_free(sprite_destroy((int)overlay_template, 0));
+        util_free((ListNode *)sprite_destroy((int)overlay_template, 0));
     if (sample)
         sound_free_sample((ListNode *)sample);
 }
@@ -350,16 +352,16 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (count < 0 || effect >= sizeof(overlayNames) / sizeof(*overlayNames))
         return;
 
-    BeamSprite *beams = util_alloc_zeroed_b(count * sizeof(*beams), (char *)undefined4sourceFile, 0x3b);
+    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(*beams), (char *)undefined4sourceFile, 0x3b);
     if (count && !beams)
         return;
     srand(count);
-    int *storage = util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 0x40);
+    int *storage = (int *)util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 0x40);
     if (!storage) {
         util_free(beams);
         return;
     }
-    Sprite *overlay_template = (Sprite *)sprite_init(storage, overlayNames[effect], 0);
+    Sprite *overlay_template = sprite_init(storage, overlayNames[effect], 0);
     sprite_set_animation(overlay_template, 0);
     spriteStatus(overlay_template) |= 4;
     sprite_hide(overlay_template);
@@ -419,7 +421,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7b);
         beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7c);
         if (!beam.original_bitmap || !beam.work_bitmap) {
-            util_free(sprite_destroy(beam.overlay, 0));
+            util_free((ListNode *)sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);
             util_free(beam.work_bitmap);
             spriteStatus(target) = status;
@@ -471,13 +473,13 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             prepareDraw(beam.target);
             sprite_set_animation(beam.target, beam.animation);
             spriteStatus(beam.target) &= ~0x24;
-            util_free(sprite_destroy(beam.overlay, 0));
+            util_free((ListNode *)sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);
             util_free(beam.work_bitmap);
         }
     }
     util_free(beams);
-    util_free(sprite_destroy(overlay_template, 0));
+    util_free((ListNode *)sprite_destroy(overlay_template, 0));
     if (sample)
         sound_free_sample(sample);
 }

@@ -48,7 +48,7 @@ extern int g_tricord_resource;  /**< DOS 0x21004c */
 extern int g_tricord_visible_rows;  /**< DOS 0x2101bc */
 
 /** Log text window record. [inf] (DOS 0x210078) */
-extern int g_tricord_log_window;  /**< DOS 0x210078 */
+extern NewwinsWindow *g_tricord_log_window;  /**< DOS 0x210078 */
 
 /** Log scroll offset. [inf] (DOS 0x2101b8) */
 extern int g_tricord_scroll;  /**< DOS 0x2101b8 */
@@ -84,19 +84,19 @@ extern int g_tricord_btn_next_win;  /**< DOS 0x210070 */
 extern int g_tricord_btn_close_win;  /**< DOS 0x210074 */
 
 /** Button record A (flags +0x14 |= 0x1004). [inf] (DOS 0x210054) */
-extern int g_tricord_page_up_button;  /**< DOS 0x210054 */
+extern NewwinsButton *g_tricord_page_up_button;  /**< DOS 0x210054 */
 
 /** Button record B. [inf] (DOS 0x210058) */
-extern int g_tricord_page_down_button;  /**< DOS 0x210058 */
+extern NewwinsButton *g_tricord_page_down_button;  /**< DOS 0x210058 */
 
 /** Button record C. [inf] (DOS 0x21005c) */
-extern int g_tricord_log_prev_button;  /**< DOS 0x21005c */
+extern NewwinsButton *g_tricord_log_prev_button;  /**< DOS 0x21005c */
 
 /** Button record D. [inf] (DOS 0x210060) */
-extern int g_tricord_log_next_button;  /**< DOS 0x210060 */
+extern NewwinsButton *g_tricord_log_next_button;  /**< DOS 0x210060 */
 
 /** Display mode byte of the tricorder screen. [inf] (DOS 0x210064) */
-extern int g_tricord_close_button;  /**< DOS 0x210064 */
+extern NewwinsButton *g_tricord_close_button;  /**< DOS 0x210064 */
 
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
 extern int g_tricord_has_selection;  /**< DOS 0x210090 */
@@ -108,7 +108,7 @@ extern int g_tricord_entry_first;  /**< DOS 0x210098 */
 extern int g_tricord_entry_second;  /**< DOS 0x21009c */
 
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
-extern int g_tricord_cursor;  /**< DOS 0x210050 */
+extern NewwinsWindow *g_tricord_cursor;  /**< DOS 0x210050 */
 
 /** Global object constructed by tricord_static_init (static init). [inf] (DOS 0x159918) */
 extern byte g_tricord_static_obj;  /**< DOS 0x159918 */
@@ -127,7 +127,7 @@ int crt_sprintf(char *text, const char *format, ...);
 int crt_wcpp_2_mod_register(void *module);
 int resmgr_entry_ptr(int res, short idx);
 void *univrtns_wrap_text(char *str, char font, short width);
-int tricord_mode_switch(int window,char *event);
+int tricord_mode_switch(NewwinsWindow *window,WinHandler *event);
 int tricord_page_up(void);
 int tricord_page_down(void);
 int tricord_log_prev(void);
@@ -138,11 +138,11 @@ void tricord_static_init(void);
 /** @brief The A/B switch: readings or the conversation replay log ("No available conversations.")
  *  @see docs/engine/vm-functions.md
  *  @note DOS VA 0x4021c, 529 bytes. */
-int tricord_mode_switch(int window,char *event)
+int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
 
 {
-  if (*event == '\b') {
-    screen_draw_image(*(int *)(window + 0x1e) >> 0x10, *(int *)(window + 0x20) >> 0x10,
+  if (event->event == WIN_DRAW) {
+    screen_draw_image(window->rect.left, window->rect.top,
                    (void *)(g_tricord_active != 0 ? resmgr_entry_ptr(g_tricord_resource, 1) : resmgr_entry_ptr(g_tricord_resource, 0)));
   }
   else {
@@ -152,7 +152,7 @@ int tricord_mode_switch(int window,char *event)
     }
     g_tricord_topics = 0x0;
     g_tricord_picture = 0;
-    g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+    g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
     g_tricord_active = g_tricord_active == 0;
     if (g_tricord_active != 0) {
       char * text;
@@ -167,7 +167,7 @@ int tricord_mode_switch(int window,char *event)
         *(int *)&g_tricord_topics->next = 0;
       }
       else {
-        g_tricord_topics = (Doab *)univrtns_wrap_text(text,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+        g_tricord_topics = (Doab *)univrtns_wrap_text(text,8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
         mem_free((int)text,"..\\objects\\tricord.cpp",0x8f);
       }
       regions_count_replay_pages();
@@ -177,7 +177,7 @@ int tricord_mode_switch(int window,char *event)
       tricord_show_reading(0xffffffff,0xffffffff);
       g_tricord_last_index = g_tricord_entry_count + -1;
     }
-    *(byte *)(window + 0x14) |= 4;
+    *(byte *)&window->flags |= 4;
   }
   return 0xffffffff;
 }
@@ -189,7 +189,7 @@ int tricord_page_up(void)
 {
   int rows;
 
-  rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) + -0x10) / 0x14 + 1;
+  rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top + -0x10) / 0x14 + 1;
   if (g_tricord_page_top >= 0) {
     int *item;
     int n;
@@ -209,7 +209,7 @@ int tricord_page_up(void)
       item++;
     }
     g_tricord_page_item = (int)item;
-    *(byte *)(g_tricord_log_window + 0x14) |= 4;
+    *(byte *)&g_tricord_log_window->flags |= 4;
   }
   else {
     g_tricord_page_top = 0;
@@ -224,12 +224,12 @@ int tricord_page_down(void)
 {
   int rows;
 
-  rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+  rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
   if (g_tricord_page_top == 0) {
     rows = g_tricord_visible_rows;
   }
   else {
-    rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+    rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
     sound_play((DosSample *)g_sound_button,sound_get_volume());
@@ -237,7 +237,7 @@ int tricord_page_down(void)
       g_tricord_page_item = g_tricord_page_item + 4;
     }
     g_tricord_page_top++;
-    *(byte *)(g_tricord_log_window + 0x14) |= 4;
+    *(byte *)&g_tricord_log_window->flags |= 4;
   }
   return 0xffffffff;
 }
@@ -265,15 +265,15 @@ int tricord_log_prev(void)
       univrtns_free_lines((void **)g_tricord_topics);
       g_tricord_topics = 0x0;
       g_tricord_picture = 0;
-      g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+      g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
     }
-    g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+    g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
     regions_count_replay_pages();
   }
   else {
     tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
   }
-  *(byte *)(g_tricord_log_window + 0x14) |= 4;
+  *(byte *)&g_tricord_log_window->flags |= 4;
   return 0xffffffff;
 }
 
@@ -291,15 +291,15 @@ int tricord_log_next(void)
         univrtns_free_lines((void **)g_tricord_topics);
         g_tricord_topics = 0x0;
         g_tricord_picture = 0;
-        g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+        g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
       }
-      g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+      g_tricord_topics = (Doab *)univrtns_wrap_text(converse_replay_text(g_tricord_scroll),8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
       regions_count_replay_pages();
     }
     else {
       tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000);
     }
-    *(byte *)(g_tricord_log_window + 0x14) |= 4;
+    *(byte *)&g_tricord_log_window->flags |= 4;
   }
   return 0xffffffff;
 }
@@ -324,14 +324,14 @@ int tricord_draw_page(void)
   int row;
   int half_width;
 
-  cpputils_fill_rect((*(NewwinsWindow **)&g_tricord_log_window)->rect.left,(*(NewwinsWindow **)&g_tricord_log_window)->rect.top,(*(NewwinsWindow **)&g_tricord_log_window)->rect.right,(*(NewwinsWindow **)&g_tricord_log_window)->rect.bottom,0x80);
-  screen_mark_dirty((*(NewwinsWindow **)&g_tricord_log_window)->rect.left,(*(NewwinsWindow **)&g_tricord_log_window)->rect.top,(*(NewwinsWindow **)&g_tricord_log_window)->rect.right,(*(NewwinsWindow **)&g_tricord_log_window)->rect.bottom);
+  cpputils_fill_rect(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom,0x80);
+  screen_mark_dirty(g_tricord_log_window->rect.left,g_tricord_log_window->rect.top,g_tricord_log_window->rect.right,g_tricord_log_window->rect.bottom);
   line = (char **)g_tricord_page_item;
   if (line == 0) {
     return -1;
   }
-  y = (*(NewwinsWindow **)&g_tricord_log_window)->rect.top + 8;
-  rows = ((*(NewwinsWindow **)&g_tricord_log_window)->inner.bottom - (*(NewwinsWindow **)&g_tricord_log_window)->inner.top - 0x10) / 0x14 + 1;
+  y = g_tricord_log_window->rect.top + 8;
+  rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   if (g_tricord_picture != 0 && g_tricord_page_top == 0) {
     TricordPicture *picture;
     int width;
@@ -341,19 +341,19 @@ int tricord_draw_page(void)
     picture = (TricordPicture *)(g_tricord_picture);
     width = picture->width;
     height = picture->height;
-    x = ((*(NewwinsWindow **)&g_tricord_log_window)->rect.left + (*(NewwinsWindow **)&g_tricord_log_window)->rect.right - width) / 2;
+    x = (g_tricord_log_window->rect.left + g_tricord_log_window->rect.right - width) / 2;
     screen_draw_image(x,y - 2,(void *)g_tricord_picture);
     y += height + 6;
     rows = g_tricord_visible_rows;
   }
   else {
-    rows = ((*(NewwinsWindow **)&g_tricord_log_window)->inner.bottom - (*(NewwinsWindow **)&g_tricord_log_window)->inner.top - 0x10) / 0x14 + 1;
+    rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   }
   for (row = 0; row < rows; ++row) {
     if (*line == 0) {
       break;
     }
-    screen_draw_text((*(NewwinsWindow **)&g_tricord_log_window)->rect.left + 4,y,*line++);
+    screen_draw_text(g_tricord_log_window->rect.left + 4,y,*line++);
     y += 0x14;
   }
   {
@@ -367,18 +367,18 @@ int tricord_draw_page(void)
   screen_mark_dirty(0x32,0xa5,0x46,0xb6);
   screen_mark_dirty(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
-    (*(NewwinsWindow **)&g_tricord_page_up_button)->flags |= 0x1004;
+    g_tricord_page_up_button->flags |= 0x1004;
   }
   else {
-    (*(NewwinsWindow **)&g_tricord_page_up_button)->flags &= ~0x1000;
-    (*(NewwinsWindow **)&g_tricord_page_up_button)->flags |= 4;
+    g_tricord_page_up_button->flags &= ~0x1000;
+    g_tricord_page_up_button->flags |= 4;
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
-    (*(NewwinsWindow **)&g_tricord_page_down_button)->flags |= 0x1004;
+    g_tricord_page_down_button->flags |= 0x1004;
   }
   else {
-    (*(NewwinsWindow **)&g_tricord_page_down_button)->flags &= ~0x1000;
-    (*(NewwinsWindow **)&g_tricord_page_down_button)->flags |= 4;
+    g_tricord_page_down_button->flags &= ~0x1000;
+    g_tricord_page_down_button->flags |= 4;
   }
   crt_sprintf(text,"%d",g_tricord_scroll + 1);
   screen_draw_text((*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.left + half_width - (strlen(text) * 8) / 2,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.top + 3,text);
@@ -387,18 +387,18 @@ int tricord_draw_page(void)
   screen_mark_dirty((*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.left,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.top,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.right,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.bottom);
   screen_mark_dirty((*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.left,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.top,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.right,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.bottom);
   if (g_tricord_scroll == 0) {
-    (*(NewwinsWindow **)&g_tricord_log_prev_button)->flags |= 0x1004;
+    g_tricord_log_prev_button->flags |= 0x1004;
   }
   else {
-    (*(NewwinsWindow **)&g_tricord_log_prev_button)->flags &= ~0x1000;
-    (*(NewwinsWindow **)&g_tricord_log_prev_button)->flags |= 4;
+    g_tricord_log_prev_button->flags &= ~0x1000;
+    g_tricord_log_prev_button->flags |= 4;
   }
   if (g_tricord_scroll == g_tricord_last_index) {
-    (*(NewwinsWindow **)&g_tricord_log_next_button)->flags |= 0x1004;
+    g_tricord_log_next_button->flags |= 0x1004;
   }
   else {
-    (*(NewwinsWindow **)&g_tricord_log_next_button)->flags &= ~0x1000;
-    (*(NewwinsWindow **)&g_tricord_log_next_button)->flags |= 4;
+    g_tricord_log_next_button->flags &= ~0x1000;
+    g_tricord_log_next_button->flags |= 4;
   }
   screen_select_font(2);
   }
@@ -406,39 +406,39 @@ int tricord_draw_page(void)
 }
 
 /** @brief Creates the tricorder's buttons and windows. */
-void tricord_create_controls(int parent)
+void tricord_create_controls(NewwinsWindow *parent)
 {
   NewwinsWindow *title;
 
-  *(NewwinsButton **)&g_tricord_page_up_button = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton((void *)parent,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(g_tricord_resource,3),resmgr_entry_ptr(g_tricord_resource,4),resmgr_entry_ptr(g_tricord_resource,2),tricord_page_up);
-  *(NewwinsButton **)&g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton((void *)parent,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),tricord_page_down);
-  *(NewwinsButton **)&g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton((void *)parent,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),tricord_log_prev);
-  *(NewwinsButton **)&g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton((void *)parent,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,12),resmgr_entry_ptr(g_tricord_resource,13),resmgr_entry_ptr(g_tricord_resource,11),tricord_log_next);
-  *(NewwinsButton **)&g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton((void *)parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,14),resmgr_entry_ptr(g_tricord_resource,15),0,tricord_result_close);
+  g_tricord_page_up_button = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton((void *)parent,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(g_tricord_resource,3),resmgr_entry_ptr(g_tricord_resource,4),resmgr_entry_ptr(g_tricord_resource,2),tricord_page_up);
+  g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton((void *)parent,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),tricord_page_down);
+  g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton((void *)parent,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),tricord_log_prev);
+  g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton((void *)parent,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,12),resmgr_entry_ptr(g_tricord_resource,13),resmgr_entry_ptr(g_tricord_resource,11),tricord_log_next);
+  g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton((void *)parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,14),resmgr_entry_ptr(g_tricord_resource,15),0,tricord_result_close);
   WinHandler handler;
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow((void *)parent,0x31,0x12a,0x48,0x169,0);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = tricord_mode_switch;
-  newwins_add_item((int)title,(byte *)&handler);
+  newwins_add_item(title,&handler);
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = tricord_mode_switch;
-  newwins_add_item((int)title,(byte *)&handler);
+  newwins_add_item(title,&handler);
   *(NewwinsWindow **)&g_tricord_title_win = new ("..\\objects\\tricord.cpp",0x1ad) NewwinsWindow((void *)parent,0x32,0xa5,0x46,0xb6,0);
   *(NewwinsWindow **)&g_tricord_btn_prev_win = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow((void *)parent,0x32,0x104,0x46,0x115,0);
   *(NewwinsWindow **)&g_tricord_btn_next_win = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow((void *)parent,0xe2,0x149,0xf6,0x15a,0);
   *(NewwinsWindow **)&g_tricord_btn_close_win = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow((void *)parent,0x14e,0x149,0x162,0x15a,0);
   for (int i = 0; i <= 3; ++i) {
-    (*(NewwinsWindow **)&(&g_tricord_page_up_button)[i])->flags |= 0x3000;
+    (&g_tricord_page_up_button)[i]->flags |= 0x3000;
     (*(NewwinsWindow **)&(&g_tricord_title_win)[i])->flags |= 0x2000;
   }
-  *(NewwinsWindow **)&g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow((void *)parent,0x79,0x61,0x157,0x11f,0);
-  (*(NewwinsWindow **)&g_tricord_log_window)->flags |= 0x2000;
+  g_tricord_log_window = new ("..\\objects\\tricord.cpp",0x1b8) NewwinsWindow((void *)parent,0x79,0x61,0x157,0x11f,0);
+  g_tricord_log_window->flags |= 0x2000;
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = tricord_draw_page;
-  newwins_add_item(g_tricord_log_window,(byte *)&handler);
+  newwins_add_item(g_tricord_log_window,&handler);
 }
 
 /** A line of the tricorder log: what it is about and the computer record it opens. */
@@ -484,15 +484,15 @@ void tricord_show_reading(int world_id, int entry_id)
     univrtns_free_lines((void **)g_tricord_topics);
     g_tricord_topics = 0;
     g_tricord_picture = 0;
-    g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
+    g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   }
   if (g_tricord_has_selection != 0) {
     g_tricord_topics = (Doab *)computer_wrap_tricorder_text(
         g_computer_screen, (const ComputerTextSource *)g_tricord_has_selection,
-        (*(int *)(g_tricord_log_window + 0x1a) >> 16) - (*(int *)(g_tricord_log_window + 0x16) >> 16) - 8);
+        g_tricord_log_window->inner.right - g_tricord_log_window->inner.left - 8);
     (*(int **)&g_tricord_picture) = *(int **)(g_tricord_has_selection + 0x10);
   }
-  g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
+  g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
   if (g_tricord_picture != 0) {
     int *picture = *(int **)&g_tricord_picture;
     int height = *picture >> 0x10;
@@ -507,13 +507,13 @@ void tricord_run(int world_id, int entry)
 {
   int result;
   int i;
-  *(Sprite **)&g_tricord_cursor = new ("..\\objects\\tricord.cpp",0x209) Sprite("tricord.spr",1);
+  g_tricord_cursor = new ("..\\objects\\tricord.cpp",0x209) Sprite("tricord.spr",1);
   *(MrgFile **)&g_tricord_resource = new ("..\\objects\\tricord.cpp",0x20a) MrgFile("tricord.mrg");
   newwins_set_layer(g_tricord_cursor,-2000);
   g_tricord_active = 0;
   g_tricord_scroll = 0;
   tricord_create_controls(g_tricord_cursor);
-  (*(NewwinsWindow **)&g_tricord_cursor)->flags |= 0x2800;
+  g_tricord_cursor->flags |= 0x2800;
   screen_save_text_state();
   screen_select_font(2);
   screen_set_text_colors(0x92,0);
@@ -542,11 +542,11 @@ void tricord_run(int world_id, int entry)
     awaycurs_cursor_stack(0);
   }
   for (i = 0; i < 5; ++i) {
-    delete (*(NewwinsButton **)&(&g_tricord_page_up_button)[i]);
+    delete (&g_tricord_page_up_button)[i];
   }
   delete *(MrgFile **)&g_tricord_resource;
-  (*(NewwinsWindow **)&g_tricord_cursor)->flags &= ~0x2000;
-  delete *(Sprite **)&g_tricord_cursor;
+  g_tricord_cursor->flags &= ~0x2000;
+  delete g_tricord_cursor;
   if (g_tricord_topics != 0) {
     univrtns_free_lines((void **)g_tricord_topics);
   }
@@ -590,7 +590,7 @@ int tricord_draw_phaser_beam(void)
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
  *  @note DOS VA 0x41b53, 496 bytes. */
-void tricord_phaser_origin(int sprite,int *object,int out_point,int *out_frame,int facing)
+void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_frame,int facing)
 
 {
   int id;
@@ -608,7 +608,7 @@ void tricord_phaser_origin(int sprite,int *object,int out_point,int *out_frame,i
   default_frame = 6;
   id = *object;
   if (id <= 0xf) {
-    scale = sprite_get_scale((Sprite *)sprite);
+    scale = sprite_get_scale(sprite);
     origin_x = sprite_get_x(sprite);
     origin_y = sprite_get_y(sprite);
     *out_frame = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].frame;

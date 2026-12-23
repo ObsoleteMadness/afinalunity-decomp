@@ -42,7 +42,7 @@ extern int g_loaded_screen;      /**< DOS 0x1683c4 the screen last loaded; -1 = 
 extern WorldScreenNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen list (crew and ship's inventory), loaded once */
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */
 extern int g_startup_actions[];          /**< DOS 0x1683d0 the CTX::action of each startup action */
-extern byte g_main_window[];             /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;             /**< DOS 0x18aa44 */
 extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 
@@ -62,15 +62,17 @@ int diff_add_object_to_screen(int screen, int world);      /**< DOS 0xad1e7 the 
 Object *object_load(int id);                               /**< DOS 0xa7a3b */
 void result_move_object(Object *object, int stand);        /**< DOS 0xa52f8 */
 void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
-void newwins_sprite_show(void *sprite);
+class Sprite;
+void newwins_sprite_show(Sprite *sprite);
 void sprite_set_scale(void *sprite, int region);
 void sprite_place(void *sprite, int x, int y, int region);
 void sprite_hide(void *sprite);
-void newwins_set_layer(void *sprite, int depth);
+class NewwinsWindow;
+void newwins_set_layer(NewwinsWindow *sprite, int depth);
 void sprite_free_path(void *sprite);
 void sprite_set_animation(void *sprite, int anim);
 int sprite_get_animation(void *sprite);
-void bridge_sprite_set_object(void *sprite, Object *object);
+void bridge_sprite_set_object(Sprite *sprite, Object *object);
 void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);   /**< DOS 0x3f7b5 */
 void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
@@ -327,7 +329,7 @@ void load_screen(int screen, char reload)
         g_vmstate->flag0 = 0;
         sounds_enable_ambient(0);
         sounds_set_master_volume(0x7fff);
-        newwins_discard_backgrounds(g_main_window);
+        newwins_discard_backgrounds(&g_main_window);
         current = 0;
         previous = 0;
         for (node = (ListNode *)g_world_screens; node != 0; node = node->next) {
@@ -633,7 +635,7 @@ void screen_free_sprites(void *list)
         object = (Object *)((ListNode *)list)->data;
         if (object->sprite != 0) {
             if (object->spriteKind == 1) {
-                delete (Sprite *)object->sprite;
+                delete object->sprite;
             } else if (object->spriteKind == 0) {
                 delete (GameWindow *)object->sprite;
             }

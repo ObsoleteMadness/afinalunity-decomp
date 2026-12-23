@@ -43,7 +43,6 @@ struct PanelToggle;
 struct PanelAnimation;
 struct PanelSensor;
 struct PanelTextButton;
-struct AdminWindow;
 struct AlterR;
 struct AlterRecord;
 struct AstroPlanet;
@@ -121,6 +120,10 @@ class ScrollTextWindow;
 struct ShipR;
 struct ShortRect;
 class SpcEnv;
+struct AstroMoon;
+struct AstroStation;
+struct AstroBody;
+struct AstroStat;
 class Sprite;
 struct Star;
 class T3DANIM;
@@ -147,7 +150,6 @@ struct WinInput;
 struct MonoWindow;
 struct WindowBackingStore;
 struct WindowBorderTheme;
-struct WindowHead;
 struct WindowRect;
 struct WorldScreen;
 struct WorldScreenNode;
@@ -160,10 +162,10 @@ struct huft;
 void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 #endif
 #ifndef NOPROTO_adminmnu_toggle_text
-int adminmnu_toggle_text(void *button);
+int adminmnu_toggle_text(NewwinsButton *button);
 #endif
 #ifndef NOPROTO_adminmnu_cycle_difficulty
-int adminmnu_cycle_difficulty(void *button);
+int adminmnu_cycle_difficulty(NewwinsButton *button);
 #endif
 #ifndef NOPROTO_adminmnu_resume
 int adminmnu_resume(void);
@@ -172,31 +174,31 @@ int adminmnu_resume(void);
 void adminmnu_show_answer(int image,int left,int top,int right,int bottom);
 #endif
 #ifndef NOPROTO_adminmnu_draw_title
-int adminmnu_draw_title(AdminWindow *window);
+int adminmnu_draw_title(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_adminmnu_draw_panel
-int adminmnu_draw_panel(AdminWindow *window);
+int adminmnu_draw_panel(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_adminmnu_draw_lights
 short adminmnu_draw_lights(void);
 #endif
 #ifndef NOPROTO_adminmnu_create_windows
-void adminmnu_create_windows(void *parent,int in_game);
+void adminmnu_create_windows(Sprite *parent,int in_game);
 #endif
 #ifndef NOPROTO_adminmnu_tick
 int adminmnu_tick(void);
 #endif
 #ifndef NOPROTO_adminmnu_key
-int adminmnu_key(void *window,int event,char *event_data);
+int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data);
 #endif
 #ifndef NOPROTO_newwins_set_layer
-void newwins_set_layer(int window,int layer);
+void newwins_set_layer(NewwinsWindow *window,int layer);
 #endif
 #ifndef NOPROTO_sound_get_volume
 int sound_get_volume(void);
 #endif
 #ifndef NOPROTO_adminmnu_handle_panel_click
-int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data);
+int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInput *event_data);
 #endif
 #ifndef NOPROTO_adminmnu_quit_game
 int adminmnu_quit_game(void);
@@ -442,7 +444,7 @@ int astro_idle_tick(void);
 int astro_draw_screen_tabs(int window,int item,int event);
 #endif
 #ifndef NOPROTO_astro_draw_tab_image
-int astro_draw_tab_image(WindowHead *window,int item);
+int astro_draw_tab_image(NewwinsWindow *window,int item);
 #endif
 #ifndef NOPROTO_astro_redraw_space_cells
 int astro_redraw_space_cells(void);
@@ -457,7 +459,7 @@ int astro_result_sector(void);
 int astro_result_system(void);
 #endif
 #ifndef NOPROTO_astro_toggle_warp_impulse
-int astro_toggle_warp_impulse(void *window,int item,int event);
+int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_astro_speed_window_draw
 int astro_speed_window_draw(void);
@@ -541,7 +543,7 @@ int astro_coord_pair_destructor(int self,int delete_flag);
 bool astro_at_location(int x,int y,int z);
 #endif
 #ifndef NOPROTO_astro_engage_pressed
-int astro_engage_pressed(int button,int item,int event);
+int astro_engage_pressed(NewwinsButton *button,int item,int event);
 #endif
 #ifndef NOPROTO_astro_load_state
 void astro_load_state(void);
@@ -629,16 +631,16 @@ void awaycurs_select_cursor(int kind,int highlighted);
 int awaycurs_cursor_stack(int push);
 #endif
 #ifndef NOPROTO_awaycurs_install_cursor
-void awaycurs_install_cursor(int sprite,int locked_item);
+void awaycurs_install_cursor(Sprite *sprite,int locked_item);
 #endif
 #ifndef NOPROTO_awaycurs_idle_cursor_timer
 void awaycurs_idle_cursor_timer(unsigned char mode);
 #endif
 #ifndef NOPROTO_sprite_get_pixels
-int sprite_get_pixels(int sprite);
+int sprite_get_pixels(Sprite *sprite);
 #endif
 #ifndef NOPROTO_sprite_get_hot_spot
-int sprite_get_hot_spot(int sprite);
+int sprite_get_hot_spot(Sprite *sprite);
 #endif
 #ifndef NOPROTO_awaycurs_dist_to_segment
 int awaycurs_dist_to_segment(int x1,int y1,int x2,int y2,int px,int py, int *near_x,int *near_y);
@@ -909,13 +911,13 @@ Object *awayteam_pick_object(WinInput *click);
 int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_screen_hover
-int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_screen_drag
-int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_handle_action_event
-int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_next_person
 int awayteam_next_person(void);
@@ -924,7 +926,7 @@ int awayteam_next_person(void);
 int awayteam_draw_phaser_slider(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_awayteam_phaser_slide
-int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_open_admin_menu
 int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInput *input);
@@ -942,16 +944,16 @@ int awayteam_verb_click(NewwinsWindow *window, WinHandler *handler, WinInput *in
 int awayteam_draw_status_line(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_awayteam_phaser_hover
-int awayteam_phaser_hover(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_phaser_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_key
-int awayteam_key(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_key(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_redraw_inventory
 void awayteam_redraw_inventory(void);
 #endif
 #ifndef NOPROTO_awayteam_inventory_click
-int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_inventory_scroll_up
 int awayteam_inventory_scroll_up(void);
@@ -972,7 +974,7 @@ void awayteam_unlock_cursor(int id);
 void awayteam_inventory_remove(int id);
 #endif
 #ifndef NOPROTO_awayteam_world_tick
-int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_set_combadge_state
 void awayteam_set_combadge_state(int hidden, int can_call_ship);
@@ -993,7 +995,7 @@ void awayteam_start_room_ambience(void);
 void awayteam_pump(unsigned what);
 #endif
 #ifndef NOPROTO_awayteam_screen_tick
-int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, void *input);
+int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_awayteam_facing_for_step
 int awayteam_facing_for_step(int x0, int y0, int x1, int y1);
@@ -1020,7 +1022,7 @@ void awayteam_draw_object_boxes(void);
 void awayteam_draw_object_origins(void);
 #endif
 #ifndef NOPROTO_awayteam_sprite_has_path
-int awayteam_sprite_has_path(void *sprite);
+int awayteam_sprite_has_path(Sprite *sprite);
 #endif
 #ifndef NOPROTO_awayteam_sprite_stop_walk
 void awayteam_sprite_stop_walk(Sprite *sprite);
@@ -1098,13 +1100,13 @@ void bridge_load_sounds(void);
 void bridge_free_sounds(void);
 #endif
 #ifndef NOPROTO_bridge_update_hover_label
-int bridge_update_hover_label(int unusedWindow,int event);
+int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event);
 #endif
 #ifndef NOPROTO_bridge_enable_hotspots
 void bridge_enable_hotspots(int disabled);
 #endif
 #ifndef NOPROTO_bridge_toggle_viewscreen
-int bridge_toggle_viewscreen(int button,char *event,int transition);
+int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transition);
 #endif
 #ifndef NOPROTO_bridge_refresh_viewscreen_ship
 void bridge_refresh_viewscreen_ship(void);
@@ -1120,25 +1122,25 @@ int bridge_course_scroll_up(void);
 int bridge_course_scroll_down(void);
 #endif
 #ifndef NOPROTO_bridge_course_select
-int bridge_course_select(int unusedWindow,int event);
+int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event);
 #endif
 #ifndef NOPROTO_bridge_draw_course_row
-int bridge_draw_course_row(int rowWindow,int event);
+int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event);
 #endif
 #ifndef NOPROTO_bridge_draw_navigation
-int bridge_draw_navigation(int statusWindow);
+int bridge_draw_navigation(NewwinsWindow *statusWindow);
 #endif
 #ifndef NOPROTO_bridge_key_pressed
-uint bridge_key_pressed(int unusedWindow,char *event,int *eventKey);
+uint bridge_key_pressed(NewwinsWindow *unusedWindow,WinHandler *event,WinInput *eventKey);
 #endif
 #ifndef NOPROTO_bridge_create_controls
-void bridge_create_controls(int bridgeWindow);
+void bridge_create_controls(NewwinsWindow *bridgeWindow);
 #endif
 #ifndef NOPROTO_bridge_dispatch_pending
 int bridge_dispatch_pending(void);
 #endif
 #ifndef NOPROTO_bridge_tick
-uint bridge_tick(int unusedWindow,int unusedEvent,int *idleMode);
+uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *idleMode);
 #endif
 #ifndef NOPROTO_bridge_cleanup_sprites
 void bridge_cleanup_sprites(short cleanupMode);
@@ -1150,13 +1152,13 @@ void bridge_on_arrival(int *result);
 void bridge_wait_ticks(int seconds);
 #endif
 #ifndef NOPROTO_bridge_sprite_get_data
-int bridge_sprite_get_data(int sprite);
+int bridge_sprite_get_data(Sprite *sprite);
 #endif
 #ifndef NOPROTO_bridge_sprite_set_object
-void bridge_sprite_set_object(int sprite,Object *object);
+void bridge_sprite_set_object(Sprite *sprite,Object *object);
 #endif
 #ifndef NOPROTO_bridge_sprite_clear_field
-void bridge_sprite_clear_field(int sprite);
+void bridge_sprite_clear_field(Sprite *sprite);
 #endif
 #ifndef NOPROTO_bridge_create_crew_sprites
 void bridge_create_crew_sprites(void);
@@ -1168,7 +1170,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject);
 void bridge_previous_conversation(void);
 #endif
 #ifndef NOPROTO_bridge_room_empty
-int bridge_room_empty(int unusedWindow, int event);
+int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event);
 #endif
 #ifndef NOPROTO_bridge_viewscreen_session
 int bridge_viewscreen_session(int is_scripted, int target_id);
@@ -1333,7 +1335,7 @@ int computer_on_text_down(void);
 int computer_select_database_entry(int button,int selection);
 #endif
 #ifndef NOPROTO_computer_create_buttons
-void computer_create_buttons(int window);
+void computer_create_buttons(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_computer_paint
 int computer_paint(void);
@@ -1898,7 +1900,7 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx);
 void fx_load_explosions(void);
 #endif
 #ifndef NOPROTO_fx_detonation_countdown
-void fx_detonation_countdown(int ship);
+void fx_detonation_countdown(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_ship_destroyed
 void fx_ship_destroyed(CombatShip *ship);
@@ -2432,10 +2434,10 @@ bool movie_play_cinematic_sequence(int filename);
 void newwins_free_images(void);
 #endif
 #ifndef NOPROTO_newwins_window_init
-int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
+NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
 #endif
 #ifndef NOPROTO_newwins_window_destroy
-int *newwins_window_destroy(NewwinsWindow *window, int);
+NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
 #endif
 #ifndef NOPROTO_newwins_restore_saved
 void newwins_restore_saved(const WindowBackingStore *backing, const WindowRect *rect);
@@ -2450,7 +2452,7 @@ int newwins_compare_order(int *first,int *second);
 void newwins_sort(int *table, unsigned count, int size, code *compare);
 #endif
 #ifndef NOPROTO_newwins_restore_background
-void newwins_restore_background(int window,short *area);
+void newwins_restore_background(NewwinsWindow *window,short *area);
 #endif
 #ifndef NOPROTO_newwins_refresh_and_paint
 void newwins_refresh_and_paint(int *result);
@@ -2459,43 +2461,43 @@ void newwins_refresh_and_paint(int *result);
 void newwins_discard_backgrounds(int);
 #endif
 #ifndef NOPROTO_newwins_run_window_events
-int newwins_run_window_events(int context, int mode);
+int newwins_run_window_events(NewwinsWindow *context, int mode);
 #endif
 #ifndef NOPROTO_newwins_add_item
-int newwins_add_item(int window,byte *item);
+int newwins_add_item(NewwinsWindow *window,WinHandler *item);
 #endif
 #ifndef NOPROTO_newwins_remove_item
 void newwins_remove_item(NewwinsWindow *window, int id);
 #endif
 #ifndef NOPROTO_newwins_button_draw
-int newwins_button_draw(int button,int item,int pressed);
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
 #endif
 #ifndef NOPROTO_newwins_button_press
-int newwins_button_press(int button,int item,int event);
+int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_button_hover
-int newwins_button_hover(int button,int item,int event);
+int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_button_init
-int *newwins_button_init(int *self,int parent,int left,int top, int right,int bottom,int normal_image,int pressed_image,int disabled_image, int on_click);
+NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top, int right,int bottom,int normal_image,int pressed_image,int disabled_image, int on_click);
 #endif
 #ifndef NOPROTO_newwins_button_swap_images
 void newwins_button_swap_images(NewwinsButton *button, void **up, void **down, void **off);
 #endif
 #ifndef NOPROTO_newwins_button_destroy
-int *newwins_button_destroy(int self,int delete_flags);
+NewwinsButton *newwins_button_destroy(NewwinsButton *self,int delete_flags);
 #endif
 #ifndef NOPROTO_newwins_icon_file
 char *newwins_icon_file(int id);
 #endif
 #ifndef NOPROTO_newwins_frame_init
-int *newwins_frame_init(int *self,void *parent,int left,int top, void *style);
+FramedWindow *newwins_frame_init(FramedWindow *self,NewwinsWindow *parent,int left,int top, void *style);
 #endif
 #ifndef NOPROTO_newwins_frame_destroy
-int *newwins_frame_destroy(int self,int delete_flags);
+FramedWindow *newwins_frame_destroy(FramedWindow *self,int delete_flags);
 #endif
 #ifndef NOPROTO_newwins_frame_drag
-int newwins_frame_drag(int window,int item,int event);
+int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_frame_drop
 int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
@@ -2504,7 +2506,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
 int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
 #endif
 #ifndef NOPROTO_newwins_return_arg
-int newwins_return_arg(int window,int item,int event);
+int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_frame_build
 void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBorderTheme *theme);
@@ -2513,21 +2515,21 @@ void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBo
 int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
 #endif
 #ifndef NOPROTO_newwins_key_is_escape
-int newwins_key_is_escape(int window,char *item,int *event);
+int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_build_popup_menu
 struct PopupMenu;
 struct PopupMenuRow;
-int *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *rows, int row_count);
+PopupMenuWindow *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *rows, int row_count);
 #endif
 #ifndef NOPROTO_newwins_popup_destroy
-int *newwins_popup_destroy(PopupMenuWindow *self, int);
+PopupMenuWindow *newwins_popup_destroy(PopupMenuWindow *self, int);
 #endif
 #ifndef NOPROTO_newwins_talk_set_position
-void newwins_talk_set_position(int x, int y, void *hidden_sprite);
+void newwins_talk_set_position(int x, int y, Sprite *hidden_sprite);
 #endif
 #ifndef NOPROTO_newwins_talk_set_stand_in
-void newwins_talk_set_stand_in(void *sprite, int speaker);
+void newwins_talk_set_stand_in(Sprite *sprite, int speaker);
 #endif
 #ifndef NOPROTO_newwins_draw_lines
 int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler);
@@ -2539,16 +2541,16 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
 void newwins_talk_stop(TalkWindow *self);
 #endif
 #ifndef NOPROTO_newwins_dialog_event
-int newwins_dialog_event(int window,char *item,int *event);
+int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_talk_tick
 int newwins_talk_tick(TalkWindow *window);
 #endif
 #ifndef NOPROTO_newwins_talk_open
-int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation);
+TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation);
 #endif
 #ifndef NOPROTO_newwins_talk_close
-int *newwins_talk_close(TalkWindow *self, int);
+TalkWindow *newwins_talk_close(TalkWindow *self, int);
 #endif
 #ifndef NOPROTO_newwins_scroll_enter
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
@@ -2560,34 +2562,34 @@ int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
 void newwins_scroll_set_area(int left,int top,int right,int bottom, int buttons_x,int buttons_y);
 #endif
 #ifndef NOPROTO_newwins_scroll_up
-int newwins_scroll_up(int button);
+int newwins_scroll_up(NewwinsButton *button);
 #endif
 #ifndef NOPROTO_newwins_scroll_down
-int newwins_scroll_down(int button);
+int newwins_scroll_down(NewwinsButton *button);
 #endif
 #ifndef NOPROTO_newwins_scroll_clear
 int newwins_scroll_clear(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_scroll_draw
-int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover);
+int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover);
 #endif
 #ifndef NOPROTO_newwins_scroll_key
-int newwins_scroll_key(int window,int item,int *event);
+int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
 #ifndef NOPROTO_newwins_create_scrolling_text
-int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count);
+ScrollTextWindow *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count);
 #endif
 #ifndef NOPROTO_newwins_scroll_close
-int *newwins_scroll_close(ScrollTextWindow *self, int);
+ScrollTextWindow *newwins_scroll_close(ScrollTextWindow *self, int);
 #endif
 #ifndef NOPROTO_newwins_draw_answer
 int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
 #endif
 #ifndef NOPROTO_newwins_portrait_question_open
-int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, char **answers, int speaker, char *voice);
+TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, char **answers, int speaker, char *voice);
 #endif
 #ifndef NOPROTO_newwins_portrait_question_close
-int *newwins_portrait_question_close(TalkWindow *self, int);
+TalkWindow *newwins_portrait_question_close(TalkWindow *self, int);
 #endif
 #ifndef NOPROTO_newwins_question_open
 int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char **answers);
@@ -2596,28 +2598,28 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
 int *newwins_question_close(QuestionFrame *self, int);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_object
-int newwins_sprite_get_object(int sprite);
+int newwins_sprite_get_object(Sprite *sprite);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_flags
-int newwins_sprite_get_flags(int sprite);
+int newwins_sprite_get_flags(Sprite *sprite);
 #endif
 #ifndef NOPROTO_newwins_sprite_show
-void newwins_sprite_show(int sprite);
+void newwins_sprite_show(Sprite *sprite);
 #endif
 #ifndef NOPROTO_newwins_frame_get_drag_x
-int newwins_frame_get_drag_x(int frame);
+int newwins_frame_get_drag_x(FramedWindow *frame);
 #endif
 #ifndef NOPROTO_newwins_get_layer
 int newwins_get_layer(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_get_child
-int newwins_get_child(int window);
+NewwinsWindow *newwins_get_child(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_get_next
-int newwins_get_next(int window);
+NewwinsWindow *newwins_get_next(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_get_parent
-int newwins_get_parent(int *window);
+NewwinsWindow *newwins_get_parent(NewwinsWindow *window);
 #endif
 #ifndef NOPROTO_newwins_set_resource_path
 void newwins_set_resource_path(char *path);
@@ -2632,7 +2634,7 @@ void newwins_register_resource(char *name);
 void newwins_icon_map(void);
 #endif
 #ifndef NOPROTO_object_crew_hit_effect
-void object_crew_hit_effect(void *sprite, int crew, int effect);
+void object_crew_hit_effect(Sprite *sprite, int crew, int effect);
 #endif
 #ifndef NOPROTO_object_diff_alloc
 void *object_diff_alloc(int bytes, const char *);
@@ -2750,10 +2752,10 @@ int screen_point_destructor(void *self,int flags);
 ushort *screen_point_init(ushort *self);
 #endif
 #ifndef NOPROTO_sprite_get_y
-int sprite_get_y(int sprite);
+int sprite_get_y(Sprite *sprite);
 #endif
 #ifndef NOPROTO_sprite_get_x
-int sprite_get_x(int sprite);
+int sprite_get_x(Sprite *sprite);
 #endif
 #ifndef NOPROTO_phasanim_static_init
 void phasanim_static_init(void);
@@ -3238,7 +3240,7 @@ void spcutil_setup_screen(void);
 int spcutil_ship_at_mouse(int mouse);
 #endif
 #ifndef NOPROTO_speeches_toggle_team_cursor
-int speeches_toggle_team_cursor(void *widget, int *event);
+int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
 #endif
 #ifndef NOPROTO_speeches_transporter_mode
 int speeches_transporter_mode(void);
@@ -3271,7 +3273,7 @@ void speeches_say_line(char *speaker,char unused1,short unused2,int text);
 void sprite_free_names(void);
 #endif
 #ifndef NOPROTO_sprite_init
-int *sprite_init(Sprite *sprite,char *file,int saves_background);
+Sprite *sprite_init(Sprite *sprite,char *file,int saves_background);
 #endif
 #ifndef NOPROTO_sprite_set_file
 void sprite_set_file(Sprite *sprite,char *file);
@@ -3328,7 +3330,7 @@ void sprite_update_all(void *table, int mode);
 void sprite_shift_clock(void *,int amount);
 #endif
 #ifndef NOPROTO_sprite_wait_animation
-void sprite_wait_animation(void *unused,int sprite);
+void sprite_wait_animation(void *unused,Sprite *sprite);
 #endif
 #ifndef NOPROTO_sprite_get_animation
 int sprite_get_animation(Sprite *sprite);
@@ -3346,7 +3348,7 @@ int sprite_get_width(Sprite *sprite);
 void screen_update_frame(void);
 #endif
 #ifndef NOPROTO_sprite_destroy
-int *sprite_destroy(Sprite *sprite,int);
+Sprite *sprite_destroy(Sprite *sprite,int);
 #endif
 #ifndef NOPROTO_mem_free
 bool mem_free(int ptr, char *file, int line);
@@ -3635,40 +3637,40 @@ int transprm_scroll_destinations_up(void);
 int transprm_scroll_destinations_down(void);
 #endif
 #ifndef NOPROTO_transprm_equipment_clicked
-int transprm_equipment_clicked(int window, int control, int event);
+int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
 #endif
 #ifndef NOPROTO_transprm_crew_clicked
-int transprm_crew_clicked(int window, int control, int event);
+int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
 #endif
 #ifndef NOPROTO_transprm_scroll_callback
-int transprm_scroll_callback(int window, int event_unused, int user_data);
+int transprm_scroll_callback(NewwinsWindow *window, WinHandler *event_unused, WinInput *user_data);
 #endif
 #ifndef NOPROTO_transprm_pad_clicked
-int transprm_pad_clicked(int window, int control, int event);
+int transprm_pad_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
 #endif
 #ifndef NOPROTO_transprm_destination_clicked
-int transprm_destination_clicked(int window, int control, int event);
+int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, WinInput *event);
 #endif
 #ifndef NOPROTO_transprm_window_mouse
-int transprm_window_mouse(int window,WinHandler *handler,int mouse);
+int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mouse);
 #endif
 #ifndef NOPROTO_transprm_energize_bar_mouse
-int transprm_energize_bar_mouse(int window, byte *control, int event);
+int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinInput *event);
 #endif
 #ifndef NOPROTO_transprm_exit_menu
 int transprm_exit_menu(void);
 #endif
 #ifndef NOPROTO_transprm_map_tick
-int transprm_map_tick(int tick_speech, int unused_a, int unused_b);
+int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput *unused_b);
 #endif
 #ifndef NOPROTO_transprm_map_swallow_click
 int transprm_map_swallow_click(void);
 #endif
 #ifndef NOPROTO_transprm_toggle_map
-int transprm_toggle_map(int play_click, int control, int unused_event);
+int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput *unused_event);
 #endif
 #ifndef NOPROTO_transprm_build_room_controls
-void transprm_build_room_controls(void *screen_window);
+void transprm_build_room_controls(NewwinsWindow *screen_window);
 #endif
 #ifndef NOPROTO_transprm_beam_out
 void transprm_beam_out(void);
@@ -3695,7 +3697,7 @@ int transprm_apply_mission_team(int difficulty);
 void transprm_take_equipment(void);
 #endif
 #ifndef NOPROTO_transprm_sprite_frame
-int transprm_sprite_frame(int sprite);
+int transprm_sprite_frame(Sprite *sprite);
 #endif
 #ifndef NOPROTO_transprm_pad_assign_crew
 void transprm_pad_assign_crew(int list_index, int pad_slot);
@@ -3704,7 +3706,7 @@ void transprm_pad_assign_crew(int list_index, int pad_slot);
 void transprm_sprite_obj(void);
 #endif
 #ifndef NOPROTO_tricord_mode_switch
-int tricord_mode_switch(int window,char *event);
+int tricord_mode_switch(NewwinsWindow *window,WinHandler *event);
 #endif
 #ifndef NOPROTO_tricord_page_up
 int tricord_page_up(void);
@@ -3725,7 +3727,7 @@ int tricord_result_close(void);
 int tricord_draw_page(void);
 #endif
 #ifndef NOPROTO_tricord_create_controls
-void tricord_create_controls(int parent);
+void tricord_create_controls(NewwinsWindow *parent);
 #endif
 #ifndef NOPROTO_tricord_show_reading
 void tricord_show_reading(int world_id, int entry_id);
@@ -3743,7 +3745,7 @@ void tricord_static_init(void);
 int tricord_draw_phaser_beam(void);
 #endif
 #ifndef NOPROTO_tricord_phaser_origin
-void tricord_phaser_origin(int sprite,int *object,int out_point,int *out_frame,int facing);
+void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_frame,int facing);
 #endif
 #ifndef NOPROTO_trigger_create_dynamic
 Trigger *trigger_create_dynamic(int kind, int payload);
@@ -3822,25 +3824,25 @@ struct AstroSystem;
 void universe_free_planets(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_system_uninhabited
-bool universe_system_uninhabited(int system);
+bool universe_system_uninhabited(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_describe_moon
-void universe_describe_moon(int moon,char width,char font,int text_arg);
+void universe_describe_moon(AstroMoon *moon,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_moon_name
-int universe_moon_name(int moon);
+int universe_moon_name(AstroMoon *moon);
 #endif
 #ifndef NOPROTO_universe_planet_name
-int universe_planet_name(int planet);
+int universe_planet_name(AstroPlanet *planet);
 #endif
 #ifndef NOPROTO_universe_system_name
-int universe_system_name(int system);
+int universe_system_name(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_count_inhabited
-int universe_count_inhabited(int system);
+int universe_count_inhabited(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_set_text_defaults
-void universe_set_text_defaults(int system);
+void universe_set_text_defaults(AstroSystem *system);
 #endif
 #ifndef NOPROTO_universe_hazard_first
 void universe_hazard_first(int hazard);
@@ -3858,7 +3860,7 @@ byte universe_hazard_is_active(int hazard);
 byte universe_hazard_is_done(int hazard);
 #endif
 #ifndef NOPROTO_universe_binary_star
-void universe_binary_star(int system,short *sister_class,ushort *sister_magnitude);
+void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister_magnitude);
 #endif
 #ifndef NOPROTO_universe_class_budget
 int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, int class_b);
@@ -3867,10 +3869,10 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
 long universe_combine_coords(AstroPoint pos);
 #endif
 #ifndef NOPROTO_universe_describe_station
-void universe_describe_station(int station,char width,char font,int text_arg,int planet);
+void universe_describe_station(AstroStation *station,char width,char font,int text_arg,AstroSystem *planet);
 #endif
 #ifndef NOPROTO_universe_describe_planet
-void universe_describe_planet(int unused_a,int system,int *body,int unused_b,char width,char font,int text_arg);
+void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body,int unused_b,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_gen_planets
 void universe_gen_planets(AstroSystem *sys, int sector);
@@ -3898,7 +3900,7 @@ byte *universe_star_class_str(int star_class);
 short universe_star_value(short star_class, unsigned long seed);
 #endif
 #ifndef NOPROTO_universe_describe_phenomenon
-void universe_describe_phenomenon(int body,char width,char font,int text_arg);
+void universe_describe_phenomenon(AstroBody *body,char width,char font,int text_arg);
 #endif
 #ifndef NOPROTO_universe_play_uncalled_line_1
 void universe_play_uncalled_line_1(void);
@@ -3934,10 +3936,10 @@ void mouse_clear_buttons(MouseState *mouse);
 void mouse_restore_state(char *state);
 #endif
 #ifndef NOPROTO_mouse_state_show
-void mouse_state_show(byte *state);
+void mouse_state_show(WinInput *state);
 #endif
 #ifndef NOPROTO_mouse_state_hide
-void mouse_state_hide(byte *state);
+void mouse_state_hide(WinInput *state);
 #endif
 #ifndef NOPROTO_mono_newline
 unsigned char *mono_newline(void);
@@ -4352,7 +4354,7 @@ uint zip_fread(ZipDir *zip, int slot, void *buffer, unsigned long bytes);
 /* tools/re/labels.txt name of memset */
 /* tools/re/labels.txt name of memset */
 #ifndef NOPROTO_universe_system_text
-void universe_system_text(int system,int unused_arg,int width,int font, int text_arg);
+void universe_system_text(AstroSystem *system,int unused_arg,int width,int font, int text_arg);
 #endif
 /* tools/re/labels.txt name of mono_poll_ui */
 /* tools/re/labels.txt name of mono_print */
@@ -4369,11 +4371,11 @@ byte object_byte_1a(byte *state);
 #endif
 /* tools/re/labels.txt name of object_sprite_70 */
 #ifndef NOPROTO_object_sprite_70
-byte *object_sprite_70(byte *sprite);
+byte *object_sprite_70(Sprite *sprite);
 #endif
 /* tools/re/labels.txt name of object_address_a8 */
 #ifndef NOPROTO_object_address_a8
-byte *object_address_a8(byte *block);
+byte *object_address_a8(Sprite *block);
 #endif
 /* tools/re/labels.txt name of screen_point_init */
 /* tools/re/labels.txt name of screen_load_expected_objects */

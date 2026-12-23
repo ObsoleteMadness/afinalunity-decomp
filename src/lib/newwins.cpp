@@ -60,7 +60,7 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
 extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
@@ -147,12 +147,12 @@ extern NewwinsWindow *g_window_list[];     /**< DOS 0x18a644 */
 extern short g_talk_x;                     /**< DOS 0x18aaf4 */
 extern short g_talk_y;                     /**< DOS 0x18aaf6 */
 /** The sprite hidden while the portrait talks in its place. */
-extern void *g_talk_hidden_sprite;         /**< DOS 0x18aaf8 */
+extern Sprite *g_talk_hidden_sprite;         /**< DOS 0x18aaf8 */
 /** A sprite that stands for the portrait of g_stand_in_speaker (newwins_talk_set_stand_in). */
-extern void *g_stand_in_sprite;            /**< DOS 0x102f64 */
+extern Sprite *g_stand_in_sprite;            /**< DOS 0x102f64 */
 extern int g_stand_in_speaker;             /**< DOS 0x102f68 */
 /** The speaker's sprite while it faces the responder (converse.cpp). */
-extern int g_turned_sprite;                /**< DOS 0x2114dc */
+extern Sprite *g_turned_sprite;                /**< DOS 0x2114dc */
 /** Where the player left the last talk box, x -1 before the first. */
 extern short g_bubble_position;                 /**< DOS 0x102f18 */
 extern short g_talk_box_y;                 /**< DOS 0x102f1a */
@@ -181,30 +181,30 @@ int crt_abs(int value);
 void newwins_icon_map(void);
 void newwins_free_images(void);
 int newwins_compare_order(int *first,int *second);
-void newwins_restore_background(int window,short *area);
-int newwins_button_draw(int button,int item,int pressed);
-int newwins_button_press(int button,int item,int event);
-int newwins_button_hover(int button,int item,int event);
+void newwins_restore_background(NewwinsWindow *window,short *area);
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
+int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
+int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
 void *resmgr_entry_ptr(MrgFile *res, short idx);
 unsigned char sound_is_playing(int sample);
 
-int newwins_frame_drag(int window,int item,int event);
+int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
 int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input);
 int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input);
-int newwins_return_arg(int window,int item,int event);
+int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event);
 int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler);
-int newwins_key_is_escape(int window,char *item,int *event);
+int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event);
 int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler);
 int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler);
-int newwins_dialog_event(int window,char *item,int *event);
+int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event);
 int newwins_talk_tick(TalkWindow *window);
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
 int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
-int newwins_scroll_up(int button);
-int newwins_scroll_down(int button);
+int newwins_scroll_up(NewwinsButton *button);
+int newwins_scroll_down(NewwinsButton *button);
 int newwins_scroll_clear(NewwinsWindow *window);
-int newwins_scroll_draw(NewwinsWindow *window,WinHandler *,int *hover);
-int newwins_scroll_key(int window,int item,int *event);
+int newwins_scroll_draw(NewwinsWindow *window,WinHandler *,WinInput *hover);
+int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event);
 int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
 
 /** @brief Opens the dialog images (dialog.mrg) and reads icon.map, the list "hex id, sprite file" of the portraits.
@@ -289,7 +289,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
   int i;
   WinHandler *handler;
 
-  if ((NewwinsWindow *)&g_main_window != window) {
+  if (&g_main_window != window) {
     window->rect.left = window->parent->rect.left + window->inner.left;
     window->rect.top = window->parent->rect.top + window->inner.top;
     window->rect.right = window->parent->rect.left + window->inner.right;
@@ -393,10 +393,10 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
 /** @brief Sets up a window: links it in front of its parent's children and enters it in the window list, one layer below its parent.
  *  @param saves_background  nonzero: keep what is under the window and put it back when it goes
  *  @note [asm] DOS VA 0x1ae45, 332 bytes. */
-int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background)
+NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background)
 {
   self->flags = 4;
-  newwins_set_layer((int)self, (parent != 0) ? (parent->layer - 1) : -100);
+  newwins_set_layer(self, (parent != 0) ? (parent->layer - 1) : -100);
   self->inner.left = left;
   self->inner.top = top;
   self->inner.right = right;
@@ -427,16 +427,16 @@ int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, i
     parent->child = self;
     g_main_window_flags = g_main_window_flags | 0x40;
   }
-  return (int *)self;
+  return self;
 }
 
 /** @brief Destroys a window and its children, unlinks it and puts its saved background back.
  *  @note [asm] DOS VA 0x1af91, 405 bytes. */
-int *newwins_window_destroy(NewwinsWindow *window, int)
+NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int)
 {
   int i;
 
-  if ((NewwinsWindow *)&g_main_window != window) {
+  if (&g_main_window != window) {
     for (i = 0; i < g_managed_window_count; ++i) {
       if (g_window_list[i] == window) {
         g_window_list[i] = g_window_list[g_managed_window_count - 1];
@@ -467,13 +467,13 @@ int *newwins_window_destroy(NewwinsWindow *window, int)
       if (window->saved->top < 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
       }
-      newwins_restore_background((int)window, &window->saved->left);
+      newwins_restore_background(window, &window->saved->left);
       if (window->saved != 0) {
         util_free(window->saved);
       }
     }
   }
-  return (int *)window;
+  return window;
 }
 
 
@@ -571,7 +571,7 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
   if ((window->events & 0x100) && !(window->flags & 0x200)) {
     for (i = 0; i < g_managed_window_count; ++i) {
       other = g_window_list[i];
-      if ((NewwinsWindow *)&g_main_window != other) {
+      if (&g_main_window != other) {
         if ((other->flags & flags) != flags) {
           if (all == 0) {
             if ((window->flags & 0x2000) && !(flags & 8)) {
@@ -630,12 +630,12 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
 int newwins_compare_order(int *first,int *second)
 
 {
-  int a;
-  int b;
+  NewwinsWindow *a;
+  NewwinsWindow *b;
 
-  a = *first;
-  b = *second;
-  return newwins_get_layer((NewwinsWindow *)b) - newwins_get_layer((NewwinsWindow *)a);
+  a = (NewwinsWindow *)*first;
+  b = (NewwinsWindow *)*second;
+  return newwins_get_layer(b) - newwins_get_layer(a);
 }
 
 /** @brief Sorts a table of pointers in place (used on the window list, by layer).
@@ -679,7 +679,7 @@ void newwins_sort(int *table, unsigned count, int size, code *compare)
 
 /** @brief Restores a window's saved background rectangle, updates screen bounds, and optionally frees the backing store.
  *  @note [asm] DOS VA 0x1b6a1, 230 bytes. */
-void newwins_restore_background(int window,short *area)
+void newwins_restore_background(NewwinsWindow *window,short *area)
 {
   WindowRect rect;
   short y1;
@@ -698,12 +698,12 @@ void newwins_restore_background(int window,short *area)
   rect.top = y1;
   rect.right = x2;
   rect.bottom = y2;
-  newwins_mark_overlapped((NewwinsWindow *)window, 4, &rect, 0);
-  newwins_restore_saved(*(WindowBackingStore **)(window + 0x34), &rect);
+  newwins_mark_overlapped(window, 4, &rect, 0);
+  newwins_restore_saved(window->saved, &rect);
   screen_mark_dirty(x1, y1, x2, y2);
-  if ((*(unsigned *)(window + 0x14) & 0x20) != 0) {
-    util_free(*(ListNode **)(window + 0x34));
-    *(int *)(window + 0x34) = 0;
+  if ((window->flags & 0x20) != 0) {
+    util_free((ListNode *)window->saved);
+    window->saved = 0;
   }
 }
 
@@ -727,14 +727,14 @@ void newwins_refresh_and_paint(int *result)
 
   for (index = 0; index < g_managed_window_count; ++index) {
     window = g_window_list[index];
-    if ((NewwinsWindow *)&g_main_window != window) {
+    if (&g_main_window != window) {
       window->rect.left = window->parent->rect.left + window->inner.left;
       window->rect.top = window->parent->rect.top + window->inner.top;
       window->rect.right = window->parent->rect.left + window->inner.right;
       window->rect.bottom = window->parent->rect.top + window->inner.bottom;
     }
   }
-  if (((NewwinsWindow *)&g_main_window)->flags & 0x4000) {
+  if ((&g_main_window)->flags & 0x4000) {
     newwins_sort((int *)&g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
     g_main_window_flags &= 0xbf;
   }
@@ -793,7 +793,7 @@ void newwins_refresh_and_paint(int *result)
     window = g_window_list[index];
     if ((window->flags & 0x108) == 0x108) {
       if (window->saved != 0) {
-        newwins_restore_background((int)window, &window->saved->left);
+        newwins_restore_background(window, &window->saved->left);
       }
     }
   }
@@ -894,7 +894,7 @@ struct WinItem {
 
 /** Run the window input loop or refresh sprites, as selected by the caller's mode.
  *  @note DOS VA 0x1be4d, 2029 bytes. */
-int newwins_run_window_events(int context, int mode)
+int newwins_run_window_events(NewwinsWindow *context, int mode)
 {
   int result;
   int pending_mode;
@@ -951,7 +951,7 @@ int newwins_run_window_events(int context, int mode)
     sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     for (window_index = 0; window_index < g_managed_window_count; ++window_index) {
       window = g_window_list[window_index];
-      if ((NewwinsWindow *)&g_main_window != window) {
+      if (&g_main_window != window) {
         window->rect.left = window->parent->rect.left + window->inner.left;
         window->rect.top = window->parent->rect.top + window->inner.top;
         window->rect.right = window->parent->rect.left + window->inner.right;
@@ -983,13 +983,13 @@ dispatch_events:
     screen_update_frame();
     if (result < 0) {
       if (g_talk_tick) {
-        result = (*g_talk_tick)(context, 0, 0);
+        result = (*g_talk_tick)((int)context, 0, 0);
         if (result >= 0) goto finish_dispatch;
       }
     }
   }
   awayteam_pump(1);
-  result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_POLL,&pending_mode,3);
+  result = newwins_dispatch(&g_main_window,WIN_POLL,&pending_mode,3);
   if (result >= 0 || result == -3) goto finish_dispatch;
   /* Preserve the last position before polling and draining button events. */
   window_previous_mouse = window_mouse;
@@ -1006,7 +1006,7 @@ dispatch_events:
   while (window_left_presses > 0 || window_left_releases > 0) {
     if (g_window_events_busy == 0) {
       if (window_left_presses > 0) {
-        result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_PRESS,&window_mouse,3);
+        result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,3);
         if (result >= 0 || result == -3) goto after_left_button;
         if (result == -4) {
           repeat_click = 1;
@@ -1026,7 +1026,7 @@ dispatch_events:
       window_left_presses = 0;
     }
     if (0 < window_left_releases) {
-      result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_RELEASE,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,3);
       if (result >= 0 || result == -3) goto after_left_button;
       --window_left_releases;
       repeat_click = 0;
@@ -1041,12 +1041,12 @@ after_left_button:
   if (result >= 0 || result == -3) goto finish_dispatch;
   while (window_right_presses > 0 || window_right_releases > 0) {
     if (0 < window_right_presses) {
-      result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_RIGHT_PRESS,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,3);
       if (result >= 0 || result == -3) goto after_right_button;
       --window_right_presses;
     }
     if (0 < window_right_releases) {
-      result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,3);
       if (result >= 0 || result == -3) goto after_right_button;
       --window_right_releases;
     }
@@ -1060,10 +1060,10 @@ after_right_button:
   if (result >= 0 || result == -3) goto finish_dispatch;
   if (window_mouse.x != window_previous_mouse.x || window_mouse.y != window_previous_mouse.y) {
     if (g_window_events_busy == 0) {
-      newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_LEAVE,&window_mouse,3);
-      newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_ENTER,&window_mouse,3);
+      newwins_dispatch(&g_main_window,WIN_LEAVE,&window_mouse,3);
+      newwins_dispatch(&g_main_window,WIN_ENTER,&window_mouse,3);
     }
-    result = newwins_dispatch((NewwinsWindow *)&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,3);
+    result = newwins_dispatch(&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,3);
     if (result >= 0 || result == -3) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
@@ -1073,16 +1073,16 @@ after_right_button:
     if (*key_event > 0 || key_event[2] != 0) {
       if ((g_window_last_key != *key_event) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
-        result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_KEY,key_event,3);
+        result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,3);
         if (result >= 0 || result == -3) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
         if (*key_event == 0xd) {
           MousePollState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
-          result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_PRESS,&keyboard_click,3);
+          result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,3);
           if (result >= 0 || result == -3) goto finish_dispatch;
-          result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_RELEASE,&keyboard_click,3);
+          result = newwins_dispatch(&g_main_window,WIN_RELEASE,&keyboard_click,3);
           if (result >= 0 || result == -3) goto finish_dispatch;
         }
       }
@@ -1112,26 +1112,26 @@ finish_dispatch:
   return result;
 }
 
-int newwins_add_item(int window,byte *item)
+int newwins_add_item(NewwinsWindow *window,WinHandler *item)
 
 {
   ListNode *self;
-  void *dst;
+  WinHandler *dst;
 
-  self = *(ListNode **)(window + 0x30);
-  dst = util_alloc_zeroed_b(size_t((*(int *)(window + 0x28) + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
+  self = (ListNode *)window->handlers;
+  dst = (WinHandler *)util_alloc_zeroed_b(size_t((window->handler_count + 1) * 0x14),"..\\lib\\newwins.cpp",0x44d);
   if (self != 0x0) {
-    if (*(int *)(window + 0x28) != 0) {
-      memcpy(dst,self,*(int *)(window + 0x28) * 0x14);
+    if (window->handler_count != 0) {
+      memcpy(dst,self,window->handler_count * 0x14);
     }
     util_free(self);
   }
   g_window_item_count = g_window_item_count + 1;
   ((WinItem *)item)->key = g_window_item_count;
-  *(WinItem *)((int)dst + *(int *)(window + 0x28) * 0x14) = *(WinItem *)item;
-  *(void **)(window + 0x30) = dst;
-  *(uint *)(window + 0x2c) |= 1 << ((WinItem *)item)->kind;
-  *(int *)(window + 0x28) = *(int *)(window + 0x28) + 1;
+  *(WinItem *)&dst[window->handler_count].event = *(WinItem *)item;
+  window->handlers = dst;
+  window->events |= 1 << ((WinItem *)item)->kind;
+  window->handler_count = window->handler_count + 1;
   return ((WinItem *)item)->key;
 }
 
@@ -1162,25 +1162,25 @@ void newwins_remove_item(NewwinsWindow *window, int id)
 
 /** @brief Paints a button window using its disabled, pressed, or normal sprite.
  *  @note [asm] DOS VA 0x1c7b5, 212 bytes. */
-int newwins_button_draw(int button,int item,int pressed)
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed)
 {
-  int self;
+  NewwinsButton *self;
   int image;
 
   self = button;
   image = 0;
-  if ((*(unsigned *)(self + 0x15) & 0x10) != 0) {
-    image = *(int *)(self + 0x40);
+  if ((self->flags & 0x1000) != 0) {
+    image = (int)self->off;
   }
   else {
-    image = (*(int *)(self + 0x44) != 0) ? *(int *)(self + 0x3c) : *(int *)(self + 0x38);
+    image = (int)((self->pressed != 0) ? self->down : self->up);
   }
   if (image != 0) {
-    screen_draw_transparent(*(int *)(self + 0x1e) >> 0x10,*(int *)(self + 0x20) >> 0x10,(void *)image);
+    screen_draw_transparent(self->rect.left,self->rect.top,(void *)image);
   }
-  screen_mark_dirty (*(int *)(self + 0x1e) >> 0x10,*(int *)(self + 0x20) >> 0x10, *(int *)(self + 0x22) >> 0x10,*(int *)(self + 0x24) >> 0x10);
-  if (((*(unsigned *)(self + 0x15) & 0x10) == 0) && (pressed != 0)) {
-    *(byte *)(self + 0x14) |= 4;
+  screen_mark_dirty (self->rect.left,self->rect.top, self->rect.right,self->rect.bottom);
+  if (((self->flags & 0x1000) == 0) && (pressed != 0)) {
+    *(byte *)&self->flags |= 4;
     screen_update_frame();
   }
   return 0xffffffff;
@@ -1188,19 +1188,19 @@ int newwins_button_draw(int button,int item,int pressed)
 
 /** @brief Handles a button press: draws pressed state, invokes callback, and resets if negative.
  *  @note [asm] DOS VA 0x1c889, 142 bytes. */
-int newwins_button_press(int button,int item,int event)
+int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
 {
-  int self;
+  NewwinsButton *self;
   code *cb;
   int result;
 
   self = button;
-  *(int *)(self + 0x44) = 1;
-  newwins_button_draw(button,item,button);
+  self->pressed = 1;
+  newwins_button_draw(button,item,(int)button);
   cpputils_delay(1);
-  cb = *(code **)(item + 0xc);
-  result = (*cb)(button,item,event);
-  *(int *)(self + 0x44) = 0;
+  cb = *(code * *)&item->arg;
+  result = (*cb)((int)button,(int)item,(int)event);
+  self->pressed = 0;
   if (result < 0) {
     newwins_button_draw(button,item,0);
   }
@@ -1209,12 +1209,12 @@ int newwins_button_press(int button,int item,int event)
 
 /** @brief Pushes or pops the hover cursor when entering/leaving a button window.
  *  @note [asm] DOS VA 0x1c917, 66 bytes. */
-int newwins_button_hover(int button,int item,int event)
+int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event)
 {
-  int ev;
+  WinInput *ev;
 
   ev = event;
-  if (*(int *)(item + 0xc) == 0) {
+  if (item->arg == 0) {
     awaycurs_cursor_stack(1);
   }
   else {
@@ -1225,36 +1225,36 @@ int newwins_button_hover(int button,int item,int event)
 
 /** @brief Constructs a button window with normal/pressed/disabled sprites and click/hover handlers.
  *  @note [asm] Mac TrekGame.ppc: 0x18c788; DOS VA 0x1c959, 260 bytes. */
-int * newwins_button_init(int *self,int parent,int left,int top,
+NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top,
                   int right,int bottom,int normal_image,int pressed_image,int disabled_image,
                   int on_click)
 {
-  self = newwins_window_init((NewwinsWindow *)self,(NewwinsWindow *)parent,left,top,right,bottom,0);
+  self = (NewwinsButton *)newwins_window_init((NewwinsWindow *)self,parent,left,top,right,bottom,0);
   {
   int **self_ref;
   WinHandler handler;
-  self_ref = &self;
-  self[0xe] = normal_image;
-  self[0xf] = pressed_image;
-  self[0x10] = disabled_image;
-  self[0x11] = 0;
-  self[0x12] = awaycurs_cursor_stack(0xffffffff);
+  self_ref = (int **)&self;
+  self->up = (void *)normal_image;
+  self->down = (void *)pressed_image;
+  self->off = (void *)disabled_image;
+  self->pressed = 0;
+  self->cursor_depth = awaycurs_cursor_stack(0xffffffff);
   handler.event = WIN_DRAW;
   handler.arg = (long)self;
   handler.callback = newwins_button_draw;
-  newwins_add_item((int)self, (byte *)&handler);
+  newwins_add_item(self, &handler);
   handler.event = WIN_PRESS;
   handler.arg = on_click;
   handler.callback = newwins_button_press;
-  newwins_add_item((int)self, (byte *)&handler);
+  newwins_add_item(self, &handler);
   handler.event = WIN_ENTER;
   handler.arg = 0;
   handler.callback = newwins_button_hover;
-  newwins_add_item((int)self, (byte *)&handler);
+  newwins_add_item(self, &handler);
   handler.event = WIN_LEAVE;
   handler.arg = 1;
   handler.callback = newwins_button_hover;
-  newwins_add_item((int)self, (byte *)&handler);
+  newwins_add_item(self, &handler);
   }
   return self;
 }
@@ -1285,13 +1285,13 @@ void newwins_button_swap_images(NewwinsButton *button, void **up, void **down, v
 
 /** @brief Destroys a button window after restoring the cursor stack to its saved depth.
  *  @note [asm] DOS VA 0x1cad6, 77 bytes. */
-int * newwins_button_destroy(int self,int delete_flags)
+NewwinsButton *newwins_button_destroy(NewwinsButton *self,int delete_flags)
 {
-  while (awaycurs_cursor_stack(0xffffffff) > *(int *)(self + 0x48)) {
+  while (awaycurs_cursor_stack(0xffffffff) > self->cursor_depth) {
     awaycurs_cursor_stack(0);
   }
-  self = (int)newwins_window_destroy((NewwinsWindow *)self, 1);
-  return (int *)self;
+  self = (NewwinsButton *)newwins_window_destroy((NewwinsWindow *)self, 1);
+  return self;
 }
 
 /** @brief The sprite file of a portrait or icon id, "deficon.spr" when icon.map does not have it.
@@ -1310,49 +1310,49 @@ char *newwins_icon_file(int id)
 
 /** @brief Constructs a themed modal dialog window with default font metrics and saves the game clock.
  *  @note [asm] DOS VA 0x1cb84, 276 bytes. */
-int * newwins_frame_init(int *self,void *parent,int left,int top,
+FramedWindow *newwins_frame_init(FramedWindow *self,NewwinsWindow *parent,int left,int top,
                   void *style)
 {
   int **self_ref;
 
-  self = newwins_window_init((NewwinsWindow *)self,(NewwinsWindow *)parent,left,top,left,top,1);
-  self_ref = &self;
-  self[0x16] = 2;
-  self[0x17] = 8;
-  self[0x18] = 0x10;
-  self[0x19] = 0;
-  self[0x1a] = 0;
-  self[0x1b] = 0;
-  self[0x1c] = 0;
-  self[0x10] = -1;
-  self[0x11] = -1;
-  self[0x1d] = self[0x18] / 4;
-  *(short *)(self + 0x1e) = left;
-  *(short *)((char *)self + 0x7a) = top;
-  *(short *)(self + 0x1f) = left;
-  *(short *)((char *)self + 0x7e) = top;
-  self[0x14] = (int)style;
-  newwins_set_layer((int)self,0xfffff830);
+  self = (FramedWindow *)newwins_window_init((NewwinsWindow *)self,parent,left,top,left,top,1);
+  self_ref = (int **)&self;
+  self->font = 2;
+  self->margin = 8;
+  self->line_height = 0x10;
+  self->top_margin = 0;
+  self->bottom_margin = 0;
+  self->left_margin = 0;
+  self->right_margin = 0;
+  self->drag_x = -1;
+  self->drag_y = -1;
+  self->line_gap = self->line_height / 4;
+  self->overhang.left = left;
+  self->overhang.top = top;
+  self->overhang.right = left;
+  self->overhang.bottom = top;
+  self->theme = (WindowBorderTheme *)style;
+  newwins_set_layer(self,0xfffff830);
   *((char *)self + 0x15) |= 0x28;
-  self[0x20] = g_game_clock;
+  self->opened = g_game_clock;
   return self;
 }
 
 /** @brief Destroys a modal dialog frame, restoring the game clock and advancing paused sprites.
  *  @note [asm] DOS VA 0x1cc98, 133 bytes. */
-int * newwins_frame_destroy(int self,int delete_flags)
+FramedWindow *newwins_frame_destroy(FramedWindow *self,int delete_flags)
 {
   int paused_ticks;
 
-  *(byte *)(self + 0x15) &= 0xdf;
-  newwins_mark_overlapped((NewwinsWindow *)self,4,(WindowRect *)(self + 0x20),1);
-  paused_ticks = g_game_clock - *(int *)(self + 0x80);
-  g_game_clock = *(int *)(self + 0x80);
+  self->flags &= ~0x2000;
+  newwins_mark_overlapped((NewwinsWindow *)self,4,&self->rect,1);
+  paused_ticks = g_game_clock - self->opened;
+  g_game_clock = self->opened;
   do {
   } while (key_read() != 0);
   sprite_shift_clock(&g_sprite_list,paused_ticks);
-  self = (int)newwins_window_destroy((NewwinsWindow *)self,1);
-  return (int *)self;
+  self = (FramedWindow *)newwins_window_destroy((NewwinsWindow *)self,1);
+  return self;
 }
 
 
@@ -1415,33 +1415,33 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
 
 /** @brief Updates the XOR drag outline while dragging a themed window across the screen.
  *  @note [asm] DOS VA 0x1d15b, 478 bytes. */
-int newwins_frame_drag(int window,int item,int event)
+int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event)
 {
-  int frame;
-  int ev;
+  FramedWindow *frame;
+  WinInput *ev;
   int dx;
   int dy;
 
-  frame = *(int *)(item + 0xc);
+  frame = (FramedWindow *)item->arg;
   ev = event;
-  dx = *(int *)(ev + 0xc) - *(int *)(frame + 0x40);
-  dy = *(int *)(ev + 0x10) - *(int *)(frame + 0x44);
-  if ((*(int *)(frame + 0x22) >> 0x10) + dx + (*(int *)(frame + 0x7a) >> 0x10) >= (int)g_screen_width) {
-    dx = (((int)g_screen_width - (*(int *)(frame + 0x22) >> 0x10)) - (*(int *)(frame + 0x7a) >> 0x10)) - 1;
+  dx = ev->x - frame->drag_x;
+  dy = ev->y - frame->drag_y;
+  if (frame->rect.right + dx + frame->overhang.right >= (int)g_screen_width) {
+    dx = (((int)g_screen_width - frame->rect.right) - frame->overhang.right) - 1;
   }
-  else if ((*(int *)(frame + 0x1e) >> 0x10) + dx + (*(int *)(frame + 0x76) >> 0x10) < 0) {
-    dx = -((*(int *)(frame + 0x1e) >> 0x10) + (*(int *)(frame + 0x76) >> 0x10));
+  else if (frame->rect.left + dx + frame->overhang.left < 0) {
+    dx = -(frame->rect.left + frame->overhang.left);
   }
-  if ((*(int *)(frame + 0x24) >> 0x10) + dy + (*(int *)(frame + 0x7c) >> 0x10) >= (int)g_screen_height) {
-    dy = ((g_screen_height - (*(int *)(frame + 0x24) >> 0x10)) - (*(int *)(frame + 0x7c) >> 0x10)) - 1;
+  if (frame->rect.bottom + dy + frame->overhang.bottom >= (int)g_screen_height) {
+    dy = ((g_screen_height - frame->rect.bottom) - frame->overhang.bottom) - 1;
   }
-  else if ((*(int *)(frame + 0x20) >> 0x10) + dy + (*(int *)(frame + 0x78) >> 0x10) < 0) {
-    dy = -((*(int *)(frame + 0x20) >> 0x10) + (*(int *)(frame + 0x78) >> 0x10));
+  else if (frame->rect.top + dy + frame->overhang.top < 0) {
+    dy = -(frame->rect.top + frame->overhang.top);
   }
-  screen_xor_frame((*(int *)(frame + 0x1e) >> 0x10) + *(int *)(frame + 0x48), (*(int *)(frame + 0x20) >> 0x10) + *(int *)(frame + 0x4c), (*(int *)(frame + 0x22) >> 0x10) + *(int *)(frame + 0x48), (*(int *)(frame + 0x24) >> 0x10) + *(int *)(frame + 0x4c));
-  *(int *)(frame + 0x48) = dx;
-  *(int *)(frame + 0x4c) = dy;
-  screen_xor_frame((*(int *)(frame + 0x1e) >> 0x10) + *(int *)(frame + 0x48), (*(int *)(frame + 0x20) >> 0x10) + *(int *)(frame + 0x4c), (*(int *)(frame + 0x22) >> 0x10) + *(int *)(frame + 0x48), (*(int *)(frame + 0x24) >> 0x10) + *(int *)(frame + 0x4c));
+  screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx, frame->rect.bottom + frame->drag_dy);
+  frame->drag_dx = dx;
+  frame->drag_dy = dy;
+  screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx, frame->rect.bottom + frame->drag_dy);
   return 0xfffffffe;
 }
 
@@ -1454,17 +1454,17 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   NewwinsWindow *child;
 
   frame = (FramedWindow *)handler->arg;
-  newwins_remove_item((NewwinsWindow *)&g_main_window, frame->drag_handler);
-  newwins_remove_item((NewwinsWindow *)&g_main_window, frame->drop_handler);
+  newwins_remove_item(&g_main_window, frame->drag_handler);
+  newwins_remove_item(&g_main_window, frame->drop_handler);
   frame->flags |= 0x1c;
   flags = frame->flags;
   frame->flags &= ~0x2000;
   newwins_mark_overlapped(frame, 4, &frame->rect, 1);
   frame->flags = flags;
-  child = (NewwinsWindow *)newwins_get_child((int)frame);
+  child = newwins_get_child(frame);
   while (child != 0) {
     child->flags |= 0x1c;
-    child = (NewwinsWindow *)newwins_get_next((int)child);
+    child = newwins_get_next(child);
   }
   screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx,
                  frame->rect.bottom + frame->drag_dy);
@@ -1473,7 +1473,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->inner.right += frame->drag_dx;
   frame->inner.bottom += frame->drag_dy;
   g_window_events_busy = 0;
-  mouse_state_show((byte *)input);
+  mouse_state_show(input);
   return -2;
 }
 
@@ -1490,14 +1490,14 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   drag.event = WIN_DRAG;
   drag.arg = (long)frame;
   drag.callback = newwins_frame_drag;
-  frame->drag_handler = newwins_add_item((int)&g_main_window, (byte *)&drag);
+  frame->drag_handler = newwins_add_item(&g_main_window, &drag);
   drag.event = WIN_RELEASE;
   drag.arg = (long)frame;
   drag.callback = newwins_frame_drop;
-  frame->drop_handler = newwins_add_item((int)&g_main_window, (byte *)&drag);
+  frame->drop_handler = newwins_add_item(&g_main_window, &drag);
   frame->drag_x = mouse->x;
   frame->drag_y = mouse->y;
-  mouse_state_hide((byte *)mouse);
+  mouse_state_hide(mouse);
   screen_xor_frame(frame->rect.left, frame->rect.top, frame->rect.right, frame->rect.bottom);
   frame->drag_dx = 0;
   frame->drag_dy = 0;
@@ -1507,19 +1507,19 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
 
 /** @brief Handles a popup/dialog item click, waiting for button release if pressed.
  *  @note [asm] DOS VA 0x1d575, 86 bytes. */
-int newwins_return_arg(int window,int item,int event)
+int newwins_return_arg(NewwinsWindow *window,WinHandler *item,WinInput *event)
 {
-  int ev;
+  WinInput *ev;
 
   ev = event;
-  if (*(int *)(ev + 0x1c) != 0) {
+  if (ev->buttons != 0) {
     while (g_dialog_done == 0) {
       mouse_poll((MousePollState *)&g_dialog_mouse);
       sounds_service();
     }
     g_dialog_done = 0;
   }
-  return *(int *)(item + 0xc);
+  return item->arg;
 }
 
 /** @brief Gives a framed window its border: rounds its size up to whole border tiles and adds four edge windows that drag it.
@@ -1537,20 +1537,20 @@ void newwins_frame_build(FramedWindow *window, int *width, int *height, WindowBo
   handler.event = WIN_DRAW;
   handler.arg = 0;
   handler.callback = newwins_draw_themed_frame;
-  newwins_add_item((int)box, (byte *)&handler);
+  newwins_add_item(box, &handler);
   handler.event = WIN_PRESS;
   handler.callback = newwins_frame_grab;
   handler.arg = (long)window;
   edge = new ("..\\lib\\newwins.cpp", 0x632) NewwinsWindow(box, 0, 0, theme->left.width - 1, theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item((int)edge, (byte *)&handler);
+  newwins_add_item(edge, &handler);
   edge = new ("..\\lib\\newwins.cpp", 0x63b) NewwinsWindow(box, 0, 0, theme->left.width + *width + theme->right.width - 1, theme->top.height - 1, 0);
-  newwins_add_item((int)edge, (byte *)&handler);
+  newwins_add_item(edge, &handler);
   edge = new ("..\\lib\\newwins.cpp", 0x643) NewwinsWindow(box, 0, theme->top.height + *height - 1, theme->left.width + *width + theme->right.width - 1,
                                                        theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item((int)edge, (byte *)&handler);
+  newwins_add_item(edge, &handler);
   edge = new ("..\\lib\\newwins.cpp", 0x64b) NewwinsWindow(box, theme->left.width + *width - 1, 0, theme->left.width + *width + theme->right.width - 1,
                                                        theme->top.height + *height + theme->bottom.height - 1, 0);
-  newwins_add_item((int)edge, (byte *)&handler);
+  newwins_add_item(edge, &handler);
   window->overhang.left = 0;
   window->overhang.top = 0;
   window->overhang.right = 0;
@@ -1568,7 +1568,7 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
   FramedWindow *frame;
   int lit;
 
-  frame = (FramedWindow *)newwins_get_parent((int *)window);
+  frame = (FramedWindow *)newwins_get_parent(window);
   screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
@@ -1585,13 +1585,13 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
 
 /** @brief Returns -3 (cancel) on Escape or outside click, -2 on other keys.
  *  @note [asm] DOS VA 0x1d9f6, 66 bytes. */
-int newwins_key_is_escape(int window,char *item,int *event)
+int newwins_key_is_escape(NewwinsWindow *window,WinHandler *item,WinInput *event)
 {
-  int *sel;
+  WinInput *sel;
 
   sel = event;
-  if (*item == (char)5) {
-    int key = *sel;
+  if (item->event == WIN_KEY) {
+    int key = sel->key;
     if (key != 0x1b) {
       return -2;
     }
@@ -1602,7 +1602,7 @@ int newwins_key_is_escape(int window,char *item,int *event)
 
 /** Create the popup, register its row and backdrop events, and fit it on screen.
  *  @note DOS VA 0x1da38, 1174 bytes. */
-int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMenuRow *rows, int row_count)
+PopupMenuWindow *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMenuRow *rows, int row_count)
 {
   PopupMenuWindow **self_ref;
   WinHandler handler;
@@ -1615,7 +1615,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   int height;
   int width;
 
-  self = (PopupMenuWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_popup_theme);
+  self = (PopupMenuWindow *)newwins_frame_init(self, &g_main_window, left, top, &g_popup_theme);
   self_ref = &self;
   box = self;
   frame = self;
@@ -1642,11 +1642,11 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   newwins_frame_build(frame, &width, &height, theme);
 
   self->backdrop = new ("..\\lib\\newwins.cpp", 0x6b9) NewwinsWindow(box, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  newwins_set_layer((int)self->backdrop, 10);
+  newwins_set_layer(self->backdrop, 10);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = newwins_key_is_escape;
-  newwins_add_item((int)self->backdrop, (byte *)&handler);
+  newwins_add_item(self->backdrop, &handler);
 
   int row_x = theme->left.width;
   int row_y = frame->left_margin + theme->top.height;
@@ -1655,19 +1655,19 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
     handler.event = WIN_ENTER;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item((int)row_window, (byte *)&handler);
+    newwins_add_item(row_window, &handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item((int)row_window, (byte *)&handler);
+    newwins_add_item(row_window, &handler);
     handler.event = WIN_PRESS;
     handler.arg = self->rows[index].command;
     handler.callback = newwins_return_arg;
-    newwins_add_item((int)row_window, (byte *)&handler);
+    newwins_add_item(row_window, &handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)self->rows[index].label;
     handler.callback = newwins_popup_draw_row;
-    newwins_add_item((int)row_window, (byte *)&handler);
+    newwins_add_item(row_window, &handler);
     row_y += frame->line_height + frame->line_gap;
   }
   width += theme->left.width + theme->right.width;
@@ -1686,29 +1686,29 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   handler.event = WIN_KEY;
   handler.arg = 0;
   handler.callback = newwins_key_is_escape;
-  newwins_add_item((int)box, (byte *)&handler);
+  newwins_add_item(box, &handler);
   g_popup_unused_selection_1 = 0xffffffff;
   g_popup_unused_selection_2 = 0xffffffff;
   awaycurs_cursor_stack(1);
   screen_restore_text_state();
-  return (int *)self;
+  return self;
 }
 
 /** @brief Destroys a popup menu with its backdrop and its rows.
  *  @note [asm] DOS VA 0x1dece, 124 bytes. */
-int *newwins_popup_destroy(PopupMenuWindow *self, int)
+PopupMenuWindow *newwins_popup_destroy(PopupMenuWindow *self, int)
 {
   awaycurs_cursor_stack(0);
   delete self->backdrop;
   util_free(self->rows);
-  self = (PopupMenuWindow *)newwins_frame_destroy((int)self, 1);
-  return (int *)self;
+  self = (PopupMenuWindow *)newwins_frame_destroy(self, 1);
+  return self;
 }
 
 /** @brief Sets where a talk box shows its portrait when only that is shown.
  *  @param hidden_sprite  a sprite to hide meanwhile, or 0
  *  @note DOS VA 0x1df4a, 43 bytes. */
-void newwins_talk_set_position(int x, int y, void *hidden_sprite)
+void newwins_talk_set_position(int x, int y, Sprite *hidden_sprite)
 {
   g_talk_x = x;
   g_talk_y = y;
@@ -1718,7 +1718,7 @@ void newwins_talk_set_position(int x, int y, void *hidden_sprite)
 /** @brief Names a sprite that is animated in place of a speaker's portrait.
  *  @note Mac TrekGame.ppc: 0x18dcf8.
  *  @note DOS VA 0x1df75, 33 bytes. */
-void newwins_talk_set_stand_in(void *sprite, int speaker)
+void newwins_talk_set_stand_in(Sprite *sprite, int speaker)
 {
   g_stand_in_sprite = sprite;
   g_stand_in_speaker = speaker;
@@ -1733,7 +1733,7 @@ int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler)
   int y;
   int x;
 
-  frame = (FramedWindow *)newwins_get_parent((int *)window);
+  frame = (FramedWindow *)newwins_get_parent(window);
   line = (char **)handler->arg;
   screen_save_text_state();
   screen_select_font(frame->font);
@@ -1769,7 +1769,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler)
  *  @note [asm] DOS VA 0x1e0f6, 375 bytes. */
 void newwins_talk_stop(TalkWindow *self)
 {
-  int sprite;
+  Sprite *sprite;
   Object *object;
 
   sprite = 0;
@@ -1779,7 +1779,7 @@ void newwins_talk_stop(TalkWindow *self)
     self->voice = 0;
   }
   if (self->speaker != -1 && self->speaker == g_stand_in_speaker) {
-    sprite_set_animation((Sprite *)g_stand_in_sprite, 1);
+    sprite_set_animation(g_stand_in_sprite, 1);
   }
   else {
     sprite_set_animation(&self->portrait, 1);
@@ -1798,29 +1798,29 @@ void newwins_talk_stop(TalkWindow *self)
       object = object_find(self->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == 1) {
-          if (newwins_sprite_get_flags((int)object->sprite) & 1) {
-            sprite = (int)object->sprite;
+          if (newwins_sprite_get_flags(object->sprite) & 1) {
+            sprite = object->sprite;
           }
         }
       }
     }
-    if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->rest_animation >= 0) {
-      sprite_set_animation((Sprite *)sprite, self->rest_animation);
+    if (sprite != 0 && (sprite_get_flags((int)sprite) & 1) && self->rest_animation >= 0) {
+      sprite_set_animation(sprite, self->rest_animation);
     }
   }
 }
 
 /** @brief Click or key in a dialog: stops the talk and waits for the button; Backspace replays the last voices.
  *  @note DOS VA 0x1e26d, 163 bytes. */
-int newwins_dialog_event(int window,char *item,int *event)
+int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
 
 {
-  int *sel;
+  WinInput *sel;
 
   sel = event;
-  if (*item != (char)5) {
-    if (sel[7] != 0) {
-      newwins_talk_stop((TalkWindow *)(*(int *)(item + 0xc)));
+  if (item->event != WIN_KEY) {
+    if (sel->buttons != 0) {
+      newwins_talk_stop((TalkWindow *)item->arg);
       while (g_dialog_done == 0) {
         mouse_poll((MousePollState *)&g_dialog_mouse);
         sounds_service();
@@ -1830,11 +1830,11 @@ int newwins_dialog_event(int window,char *item,int *event)
   }
   else {
     {
-      int dialog;
-      int *ev = event;
-      if (*ev == 8) {
-        dialog = newwins_get_parent((int *)window);
-        if (*(int *)(dialog + 0x144) == 0) {
+      TalkWindow *dialog;
+      WinInput *ev = event;
+      if (ev->key == 8) {
+        dialog = (TalkWindow *)newwins_get_parent(window);
+        if (dialog->voice == 0) {
           converse_replay_last_voices();
           return 0xffffffff;
         }
@@ -1883,7 +1883,7 @@ int newwins_talk_tick(TalkWindow *window)
  *  @param voice    the voice file, or 0
  *  @param talk_animation,rest_animation  animations for the speaker's own sprite, -1 for none
  *  @note [asm] DOS VA 0x1e3d0, 2058 bytes. */
-int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation)
+TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation)
 {
   TalkWindow **base_self;
   WinHandler handler;
@@ -1891,10 +1891,10 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   FramedWindow *frame;
   NewwinsWindow *child;
   TalkWindow **portrait_self;
-  int sprite;
+  Sprite *sprite;
   Object *object;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -1908,7 +1908,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   self->talk_animation = -1;
   self->rest_animation = -1;
   if (speaker != -1 && speaker == g_stand_in_speaker) {
-    sprite_set_animation((Sprite *)g_stand_in_sprite, 2);
+    sprite_set_animation(g_stand_in_sprite, 2);
   }
   else {
     self->portrait.flags |= 0x2400;
@@ -1930,28 +1930,28 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       object = object_find(self->speaker);
       if (object != 0) {
         if (object->sprite != 0 && object->spriteKind == 1) {
-          if (newwins_sprite_get_flags((int)object->sprite) & 1) {
-            sprite = (int)object->sprite;
+          if (newwins_sprite_get_flags(object->sprite) & 1) {
+            sprite = object->sprite;
             self->talk_animation = talk_animation;
             self->rest_animation = rest_animation;
           }
         }
       }
     }
-    if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->talk_animation >= 0) {
-      sprite_set_animation((Sprite *)sprite, self->talk_animation);
+    if (sprite != 0 && (sprite_get_flags((int)sprite) & 1) && self->talk_animation >= 0) {
+      sprite_set_animation(sprite, self->talk_animation);
     }
   }
   self->voice = 0;
-  newwins_sprite_show((int)(&self->portrait));
-  newwins_set_layer((int)(&self->portrait), newwins_get_layer(self) - 10);
+  newwins_sprite_show((&self->portrait));
+  newwins_set_layer((&self->portrait), newwins_get_layer(self) - 10);
   self->lines = 0;
   self->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(self, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  newwins_set_layer((int)self->click_window, newwins_get_layer(self) + 10);
+  newwins_set_layer(self->click_window, newwins_get_layer(self) + 10);
   handler.event = WIN_PRESS;
   handler.arg = (long)self;
   handler.callback = newwins_dialog_event;
-  newwins_add_item((int)self->click_window, (byte *)&handler);
+  newwins_add_item(self->click_window, &handler);
   if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
     if (g_bubble_position != -1) {
       x = g_bubble_position;
@@ -1996,20 +1996,20 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     handler.event = WIN_DRAW;
     handler.arg = (long)&self->portrait;
     handler.callback = newwins_draw_portrait;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     child = new ("..\\lib\\newwins.cpp", 0x80d) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width, theme->top.height + height, 0);
     handler.event = WIN_DRAW;
     handler.arg = (long)self->lines;
     handler.callback = newwins_draw_lines;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_PRESS;
     handler.arg = (long)self;
     handler.callback = newwins_dialog_event;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_KEY;
     handler.arg = (long)self;
     handler.callback = newwins_dialog_event;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     width += theme->left.width + theme->right.width;
     height += theme->top.height + theme->bottom.height;
     if (x + width >= g_screen_width) {
@@ -2029,7 +2029,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   else {
     if (g_talk_x != -1) {
       if (g_talk_hidden_sprite != 0) {
-        sprite_hide((Sprite *)g_talk_hidden_sprite);
+        sprite_hide(g_talk_hidden_sprite);
       }
       sprite_place(&self->portrait, g_talk_x, g_talk_y, 0);
     }
@@ -2047,12 +2047,12 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       }
     }
   }
-  return (int *)self;
+  return self;
 }
 
 /** @brief Destroys a talk box: stops the voice, frees the text and removes the portrait.
  *  @note [asm] DOS VA 0x1ebda, 494 bytes. */
-int *newwins_talk_close(TalkWindow *self, int)
+TalkWindow *newwins_talk_close(TalkWindow *self, int)
 {
   int unused;
 
@@ -2062,7 +2062,7 @@ int *newwins_talk_close(TalkWindow *self, int)
     awaycurs_cursor_stack(0);
   }
   if (g_talk_hidden_sprite != 0 && !g_speech_text_enabled) {
-    newwins_sprite_show((int)g_talk_hidden_sprite);
+    newwins_sprite_show(g_talk_hidden_sprite);
   }
   newwins_talk_stop(self);
   if (self->lines != 0) {
@@ -2070,25 +2070,25 @@ int *newwins_talk_close(TalkWindow *self, int)
   }
   delete self->click_window;
   if (!g_speech_text_enabled) {
-    cpputils_fill_rect(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom, 0x80);
-    screen_mark_dirty(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom);
+    cpputils_fill_rect(self->portrait.rect.left, self->portrait.rect.top, self->portrait.rect.right, self->portrait.rect.bottom, 0x80);
+    screen_mark_dirty(self->portrait.rect.left, self->portrait.rect.top, self->portrait.rect.right, self->portrait.rect.bottom);
     self->portrait.flags &= ~0x2400;
-    newwins_mark_overlapped((NewwinsWindow *)(&self->portrait), 4, (WindowRect *)(&self->portrait.left), 1);
+    newwins_mark_overlapped((NewwinsWindow *)&self->portrait, 4, (WindowRect *)(&self->portrait.rect.left), 1);
   }
-  if (newwins_frame_get_drag_x((int)self) != -1) {
+  if (newwins_frame_get_drag_x(self) != -1) {
     g_bubble_position = self->rect.left;
     g_talk_box_y = self->rect.top;
   }
   self = (TalkWindow *)((char *)sprite_destroy(&self->portrait, 0) - 0x8c);
-  self = (TalkWindow *)newwins_frame_destroy((int)self, 1);
-  return (int *)self;
+  self = (TalkWindow *)newwins_frame_destroy(self, 1);
+  return self;
 }
 
 /** @brief The mouse enters a paragraph of a scrolling text: draws it bright.
  *  @note DOS VA 0x1edc8, 57 bytes. */
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler)
 {
-  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent((int *)window),handler,(int *)&handler->arg);
+  return newwins_scroll_draw(newwins_get_parent(window),handler,(WinInput *)&handler->arg);
 }
 
 /** @brief The mouse leaves a paragraph: draws the text with none bright.
@@ -2098,7 +2098,7 @@ int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler)
   int none;
 
   none = -1;
-  return newwins_scroll_draw((NewwinsWindow *)newwins_get_parent((int *)window),handler,&none);
+  return newwins_scroll_draw(newwins_get_parent(window),handler,(WinInput *)&none);
 }
 
 /** @brief Sets the rectangle that the next scrolling text fills and the middle of its buttons; left -1 for none.
@@ -2118,57 +2118,57 @@ void newwins_scroll_set_area(int left,int top,int right,int bottom,
 
 /** @brief Scrolls a scrolling text window up by one line (crossing paragraph boundaries).
  *  @note [asm] DOS VA 0x1ee85, 241 bytes. */
-int newwins_scroll_up(int button)
+int newwins_scroll_up(NewwinsButton *button)
 {
   int line;
   int row;
-  int scroll;
+  ScrollTextWindow *scroll;
 
-  scroll = newwins_get_parent((int *)button);
-  if ((*(int *)(scroll + 0x90))-- == 0) {
-    if (*(int *)(scroll + 0x8c) != 0) {
-      *(int *)(scroll + 0x8c) = *(int *)(scroll + 0x8c) + -1;
-      row = *(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4);
-      *(int *)(scroll + 0x90) = 0xffffffff;
+  scroll = (ScrollTextWindow *)newwins_get_parent(button);
+  if (scroll->first_line-- == 0) {
+    if (scroll->first_paragraph != 0) {
+      scroll->first_paragraph = scroll->first_paragraph + -1;
+      row = *(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4);
+      scroll->first_line = 0xffffffff;
       do {
-        *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + 1;
-        line = *(int *)(*(int *)(scroll + 0x90) * 4 + row);
+        scroll->first_line = scroll->first_line + 1;
+        line = *(int *)(scroll->first_line * 4 + row);
       } while (line != 0);
-      *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + -1;
+      scroll->first_line = scroll->first_line + -1;
     }
     else {
-      *(int *)(scroll + 0x90) = 0;
+      scroll->first_line = 0;
     }
   }
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)(scroll + 0x14) |= 4;
-  newwins_mark_overlapped((NewwinsWindow *)scroll,4,(WindowRect *)(scroll + 0x20),0);
+  *(byte *)&scroll->flags |= 4;
+  newwins_mark_overlapped((NewwinsWindow *)scroll,4,&scroll->rect,0);
   return 0xfffffffc;
 }
 
 /** @brief Scrolls a scrolling text window down by one line (crossing paragraph boundaries).
  *  @note [asm] DOS VA 0x1ef76, 211 bytes. */
-int newwins_scroll_down(int button)
+int newwins_scroll_down(NewwinsButton *button)
 {
   int next_line;
   int row;
-  int scroll;
+  ScrollTextWindow *scroll;
 
-  scroll = newwins_get_parent((int *)button);
-  row = *(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4);
-  next_line = *(int *)(*(int *)(scroll + 0x90) * 4 + row + 4);
+  scroll = (ScrollTextWindow *)newwins_get_parent(button);
+  row = *(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4);
+  next_line = *(int *)(scroll->first_line * 4 + row + 4);
   if (next_line == 0) {
-    if (*(int *)(*(int *)(scroll + 0x88) + *(int *)(scroll + 0x8c) * 4 + 4) != 0) {
-      *(int *)(scroll + 0x8c) = *(int *)(scroll + 0x8c) + 1;
-      *(int *)(scroll + 0x90) = 0;
+    if (*(int *)((int)scroll->paragraphs + scroll->first_paragraph * 4 + 4) != 0) {
+      scroll->first_paragraph = scroll->first_paragraph + 1;
+      scroll->first_line = 0;
     }
   }
   else {
-    *(int *)(scroll + 0x90) = *(int *)(scroll + 0x90) + 1;
+    scroll->first_line = scroll->first_line + 1;
   }
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)(scroll + 0x14) |= 4;
-  newwins_mark_overlapped((NewwinsWindow *)scroll,4,(WindowRect *)(scroll + 0x20),0);
+  *(byte *)&scroll->flags |= 4;
+  newwins_mark_overlapped((NewwinsWindow *)scroll,4,&scroll->rect,0);
   return 0xfffffffc;
 }
 
@@ -2183,7 +2183,7 @@ int newwins_scroll_clear(NewwinsWindow *window)
 /** @brief Draws a scrolling text window from its first visible line, and lays a hover window over each paragraph.
  *  @param hover  the paragraph under the mouse (-1 none), or 0 to leave it
  *  @note [asm] DOS VA 0x1f09b, 935 bytes. */
-int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
+int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover)
 {
   WinHandler handler;
   ScrollTextWindow *self;
@@ -2200,15 +2200,15 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
   char **lines;
   int fits;
 
-  frame = (FramedWindow *)newwins_get_parent((int *)window);
+  frame = (FramedWindow *)newwins_get_parent(window);
   self = (ScrollTextWindow *)frame;
   if (hover != 0) {
-    self->hover = *hover;
+    self->hover = hover->key;
   }
   screen_save_text_state();
   screen_select_font(frame->font);
-  while (newwins_get_child((int)self->text_window) != 0) {
-    delete (NewwinsWindow *)newwins_get_child((int)self->text_window);
+  while (newwins_get_child(self->text_window) != 0) {
+    delete newwins_get_child(self->text_window);
   }
   y = frame->top_margin;
   x = frame->left_margin;
@@ -2228,15 +2228,15 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
       handler.event = WIN_LEAVE;
       handler.arg = paragraph;
       handler.callback = newwins_scroll_leave;
-      newwins_add_item((int)area, (byte *)&handler);
+      newwins_add_item(area, &handler);
       handler.event = WIN_ENTER;
       handler.arg = paragraph;
       handler.callback = newwins_scroll_enter;
-      newwins_add_item((int)area, (byte *)&handler);
+      newwins_add_item(area, &handler);
       handler.event = WIN_PRESS;
       handler.arg = paragraph;
       handler.callback = newwins_return_arg;
-      newwins_add_item((int)area, (byte *)&handler);
+      newwins_add_item(area, &handler);
       top = y;
       y += frame->line_height;
       row = 0;
@@ -2279,12 +2279,12 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
 
 /** @brief Replays the last spoken conversation voices when Backspace (key 8) is pressed.
  *  @note [asm] DOS VA 0x1f442, 48 bytes. */
-int newwins_scroll_key(int window,int item,int *event)
+int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event)
 {
-  int *ev;
+  WinInput *ev;
 
   ev = event;
-  if (*ev == 8) {
+  if (ev->key == 8) {
     converse_replay_last_voices();
   }
   return 0xfffffffe;
@@ -2294,7 +2294,7 @@ int newwins_scroll_key(int window,int item,int *event)
  *  @details With a rectangle set by newwins_scroll_set_area the text fills it and has no visible border; otherwise the frame fits the text, up to
  *  250 lines of pixels high, at the place where the player left the last one.
  *  @note [asm] DOS VA 0x1f472, 2292 bytes. */
-int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count)
+ScrollTextWindow *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count)
 {
   ScrollTextWindow **self_ref;
   NewwinsWindow *box;
@@ -2310,7 +2310,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   char **paragraph;
   if (0) return 0;
 
-  self = (ScrollTextWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_window_theme_default);
+  self = (ScrollTextWindow *)newwins_frame_init(self, &g_main_window, left, top, &g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;
@@ -2337,7 +2337,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   handler.event = WIN_KEY;
   handler.arg = 0;
   handler.callback = newwins_scroll_key;
-  newwins_add_item((int)self, (byte *)&handler);
+  newwins_add_item(self, &handler);
   if (g_scroll_area.left != -1) {
     left = g_scroll_area.left;
     top = g_scroll_area.top;
@@ -2355,7 +2355,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
     handler.event = WIN_DRAW;
     handler.arg = 0;
     handler.callback = newwins_scroll_clear;
-    newwins_add_item((int)box, (byte *)&handler);
+    newwins_add_item(box, &handler);
     frame->overhang.left = 0;
     frame->overhang.top = 0;
     frame->overhang.right = 0;
@@ -2425,7 +2425,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   handler.event = WIN_DRAW;
   handler.arg = (long)self;
   handler.callback = newwins_scroll_draw;
-  newwins_add_item((int)content, (byte *)&handler);
+  newwins_add_item(content, &handler);
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
   if (left + width + 0x1e >= g_screen_width) {
@@ -2443,12 +2443,12 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   awaycurs_cursor_stack(1);
   g_popup_unused_selection_1 = 0xffffffff;
   g_popup_unused_selection_2 = 0xffffffff;
-  return (int *)self;
+  return self;
 }
 
 /** @brief Destroys a scrolling text window; remembers its place if the player moved it.
  *  @note [asm] DOS VA 0x1fd66, 170 bytes. */
-int *newwins_scroll_close(ScrollTextWindow *self, int)
+ScrollTextWindow *newwins_scroll_close(ScrollTextWindow *self, int)
 {
   int i;
 
@@ -2456,13 +2456,13 @@ int *newwins_scroll_close(ScrollTextWindow *self, int)
     univrtns_free_lines((void **)self->paragraphs[i]);
   }
   util_free(self->paragraphs);
-  if (newwins_frame_get_drag_x((int)self) != -1) {
+  if (newwins_frame_get_drag_x(self) != -1) {
     g_choice_position = self->rect.left;
     g_scroll_box_y = self->rect.top;
   }
   awaycurs_cursor_stack(0);
-  self = (ScrollTextWindow *)newwins_frame_destroy((int)self, 1);
-  return (int *)self;
+  self = (ScrollTextWindow *)newwins_frame_destroy(self, 1);
+  return self;
 }
 
 /** @brief Draws an answer button of a question, centred, with a bullet; bright with the mouse on it.
@@ -2475,7 +2475,7 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
   int width;
   int x;
 
-  frame = (FramedWindow *)newwins_get_parent((int *)(newwins_get_parent((int *)window)));
+  frame = (FramedWindow *)newwins_get_parent(newwins_get_parent(window));
   screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
@@ -2503,7 +2503,7 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
  *  @param speaker  the id for the portrait
  *  @param voice    the voice file, or 0
  *  @note [asm] DOS VA 0x1ffb2, 1699 bytes. */
-int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, char **answers, int speaker, char *voice)
+TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, char **answers, int speaker, char *voice)
 {
   WinHandler handler;
   TalkWindow **portrait_self;
@@ -2521,7 +2521,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   int widest;
   int button_width;
 
-  self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
+  self = (TalkWindow *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   self = (TalkWindow *)((char *)sprite_init(&self->portrait, newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
@@ -2531,8 +2531,8 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   self->close_time = g_game_clock + 0x898;
   self->voice = 0;
   sprite_set_animation(&self->portrait, 0);
-  newwins_sprite_show((int)(&self->portrait));
-  newwins_set_layer((int)(&self->portrait), newwins_get_layer(self) - 10);
+  newwins_sprite_show((&self->portrait));
+  newwins_set_layer((&self->portrait), newwins_get_layer(self) - 10);
   screen_save_text_state();
   screen_select_font(self->font);
   frame->left_margin = 0x1d;
@@ -2583,13 +2583,13 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   handler.event = WIN_DRAW;
   handler.arg = (long)&self->portrait;
   handler.callback = newwins_draw_portrait;
-  newwins_add_item((int)child, (byte *)&handler);
+  newwins_add_item(child, &handler);
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xa69) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
   handler.event = WIN_DRAW;
   handler.arg = (long)self->lines;
   handler.callback = newwins_draw_lines;
-  newwins_add_item((int)text_window, (byte *)&handler);
+  newwins_add_item(text_window, &handler);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xa74) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
@@ -2597,19 +2597,19 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
     handler.event = WIN_ENTER;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = newwins_return_arg;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2637,12 +2637,12 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   }
   screen_restore_text_state();
   awaycurs_cursor_stack(1);
-  return (int *)self;
+  return self;
 }
 
 /** @brief Destroys a question with a portrait, and its voice.
  *  @note [asm] DOS VA 0x20655, 138 bytes. */
-int *newwins_portrait_question_close(TalkWindow *self, int)
+TalkWindow *newwins_portrait_question_close(TalkWindow *self, int)
 {
   if (self->voice != 0) {
     sound_free_sample((DosSample *)self->voice);
@@ -2651,8 +2651,8 @@ int *newwins_portrait_question_close(TalkWindow *self, int)
   univrtns_free_lines((void **)self->lines);
   awaycurs_cursor_stack(0);
   self = (TalkWindow *)((char *)sprite_destroy(&self->portrait, 0) - 0x8c);
-  self = (TalkWindow *)newwins_frame_destroy((int)self, 1);
-  return (int *)self;
+  self = (TalkWindow *)newwins_frame_destroy(self, 1);
+  return self;
 }
 
 /** @brief Opens a question: a framed text with a row of answer buttons under it.
@@ -2675,7 +2675,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   int widest;
   int button_width;
 
-  self = (QuestionFrame *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
+  self = (QuestionFrame *)newwins_frame_init(self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
   box = self;
   frame = self;
@@ -2731,7 +2731,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   handler.event = WIN_DRAW;
   handler.arg = (long)self->lines;
   handler.callback = newwins_draw_lines;
-  newwins_add_item((int)text_window, (byte *)&handler);
+  newwins_add_item(text_window, &handler);
   int offset = 0;
   for (int i = 0; i < count; ++i) {
     child = new ("..\\lib\\newwins.cpp", 0xaff) NewwinsWindow(text_window, frame->left_margin + offset, height - 0x15,
@@ -2739,19 +2739,19 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
     handler.event = WIN_ENTER;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_LEAVE;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_PRESS;
     handler.arg = i;
     handler.callback = newwins_return_arg;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     handler.event = WIN_DRAW;
     handler.arg = (long)answers[i];
     handler.callback = newwins_draw_answer;
-    newwins_add_item((int)child, (byte *)&handler);
+    newwins_add_item(child, &handler);
     offset += button_width;
   }
   width += theme->left.width + theme->right.width;
@@ -2778,43 +2778,43 @@ int *newwins_question_close(QuestionFrame *self, int)
 {
   univrtns_free_lines((void **)self->lines);
   awaycurs_cursor_stack(0);
-  self = (QuestionFrame *)newwins_frame_destroy((int)self, 1);
+  self = (QuestionFrame *)newwins_frame_destroy(self, 1);
   return (int *)self;
 }
 
 /** @brief The object a sprite stands for (+0xa4).
  *  @note DOS VA 0x20cec, 34 bytes. */
-int newwins_sprite_get_object(int sprite)
+int newwins_sprite_get_object(Sprite *sprite)
 
 {
-  return *(int *)(sprite + 0xa4);
+  return (int)sprite->object;
 }
 
 /** @brief A sprite's animation flags (+0x3c).
  *  @note DOS VA 0x20d10, 31 bytes. */
-int newwins_sprite_get_flags(int sprite)
+int newwins_sprite_get_flags(Sprite *sprite)
 
 {
-  return *(int *)(sprite + 0x3c);
+  return (int)sprite->script_flags;
 }
 
 /** @brief Shows a sprite again (undoes sprite_hide) and has it drawn.
  *  @note DOS VA 0x20d30, 40 bytes. */
-void newwins_sprite_show(int sprite)
+void newwins_sprite_show(Sprite *sprite)
 
 {
-  *(byte *)(sprite + 0x38) |= 1;
-  *(ushort *)(sprite + 0x14) &= 0xfddf;
-  *(byte *)(sprite + 0x14) |= 0x1c;
+  *(byte *)&sprite->state |= 1;
+  *(ushort *)&sprite->flags &= 0xfddf;
+  *(byte *)&sprite->flags |= 0x1c;
   return;
 }
 
 /** @brief Where the mouse took hold of a frame, -1 when it was never dragged.
  *  @note DOS VA 0x20d58, 31 bytes. */
-int newwins_frame_get_drag_x(int frame)
+int newwins_frame_get_drag_x(FramedWindow *frame)
 
 {
-  return *(int *)(frame + 0x40);
+  return frame->drag_x;
 }
 
 /** @brief The layer of a window or sprite.
@@ -2826,26 +2826,26 @@ int newwins_get_layer(NewwinsWindow *window)
 
 /** @brief The first child of a window.
  *  @note DOS VA 0x20d98, 31 bytes. */
-int newwins_get_child(int window)
+NewwinsWindow *newwins_get_child(NewwinsWindow *window)
 
 {
-  return *(int *)(window + 0xc);
+  return window->child;
 }
 
 /** @brief The sibling after a window.
  *  @note DOS VA 0x20db8, 31 bytes. */
-int newwins_get_next(int window)
+NewwinsWindow *newwins_get_next(NewwinsWindow *window)
 
 {
-  return *(int *)(window + 8);
+  return window->next;
 }
 
 /** @brief The parent of a window.
  *  @note DOS VA 0x20dd8, 30 bytes. */
-int newwins_get_parent(int *window)
+NewwinsWindow *newwins_get_parent(NewwinsWindow *window)
 
 {
-  return *window;
+  return window->parent;
 }
 
 /** @brief Sets the directory that sttng.zip is read from.

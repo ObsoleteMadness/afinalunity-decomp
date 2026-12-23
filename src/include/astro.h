@@ -6,6 +6,7 @@
 
 #include "codes.h"
 #include "types.h"
+#include "newwins.h"
 
 /** A position in galaxy units (x, y, z). */
 struct AstroPoint {
@@ -79,7 +80,8 @@ struct AstroStation {
     short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     unsigned char kind;            /**< +0x06 0x83 and 0x84 draw beside their planet in the system view */
-    byte reserved_07[5];
+    byte reserved_07;
+    long seed;                     /**< +0x08 random seed of its description */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_station) */
     char *name;                    /**< +0x1c */
@@ -99,11 +101,13 @@ struct AstroBody {
     short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     char type;                     /**< +0x06 'A', 'B', 'D', 'E': which voice line a scanned body gets (astro_selection_to_cursor) */
-    byte reserved_07[5];
+    byte reserved_07;
+    long seed;                     /**< +0x08 random seed of its description */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_phenomenon) */
     char *name;                    /**< +0x1c */
-    byte reserved_20[4];
+    short influence;               /**< +0x20 its zone of influence in light years */
+    byte reserved_22[2];
     long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
 };
 
@@ -271,19 +275,6 @@ struct PlanetSize {
     short radius;                  /**< +0 the planet's box is radius*2 square */
     short spacing;                 /**< +2 the room its orbit slot takes */
 };
-
-/** The screen rectangle every newwins window keeps at +0x20 (left, top, right, bottom). */
-struct WindowHead {
-    byte reserved_00[0x14];
-    byte flags;                    /**< +0x14 4: redraw (set by the astro button handlers) */
-    byte reserved_15[0xb];
-    short left;                    /**< +0x20 */
-    short top;                     /**< +0x22 */
-    short right;                   /**< +0x24 */
-    short bottom;                  /**< +0x26 */
-};
-
-
 
 /** ast_stat.dat: the ship's journey and the astrogation screen's settings.  The game keeps it at g_ast_stat (DOS 0x210764). */
 struct AstroStat {

@@ -230,7 +230,8 @@ extern int   g_tricord_page_top;       /**< 0x210080 */
 extern int  *g_tricord_page_item;       /**< 0x210084 */
 extern int   g_tricord_page_prev;    /**< 0x2101b0 */
 extern int   g_tricord_visible_rows; /**< 0x2101bc */
-extern char *g_tricord_log_window;     /**< 0x210078 */
+class NewwinsWindow;
+extern NewwinsWindow *g_tricord_log_window;     /**< 0x210078 */
 extern int  *g_tricord_topics;    /**< 0x210088: pointer to zero-terminated array of dword entries */
 
 /** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.

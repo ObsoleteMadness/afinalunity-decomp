@@ -94,7 +94,7 @@ extern byte g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
 extern "C" void model_release(Model *m);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
-void fx_detonation_countdown(int ship);
+void fx_detonation_countdown(CombatShip *ship);
 void fx_free_tactics(void);
 
 int crt_sprintf(char *text, const char *format, ...);
@@ -141,22 +141,22 @@ enum {
  *  @param ship  pointer to the combat ship record (detonation tick at +0x7a8, flags at +0x2a,
  *               scanner label handle at +0x1c).
  *  @note [asm] DOS VA 0x7ca4d, 284 bytes. */
-void fx_detonation_countdown(int ship)
+void fx_detonation_countdown(CombatShip *ship)
 
 {
   int ticks_remaining;
   int ship_label;
 
-  if (*(int *)(ship + 0x7a8) < (int)g_game_clock) {
-    *(byte *)(ship + 0x2a) |= FX_SHIP_FLAG_DESTROYED;
-    fx_ship_destroyed((CombatShip *)ship);
+  if (ship->explode_tick < (int)g_game_clock) {
+    ((byte *)&ship->flags)[2] |= FX_SHIP_FLAG_DESTROYED;
+    fx_ship_destroyed(ship);
     return;
   }
-  ticks_remaining = *(int *)(ship + 0x7a8) - g_game_clock;
+  ticks_remaining = ship->explode_tick - g_game_clock;
   if (ticks_remaining % FX_TICKS_PER_SECOND > FX_COUNTDOWN_WINDOW) {
     return;
   }
-  ship_label = *(int *)(ship + 0x1c);
+  ship_label = ship->slot;
   ticks_remaining = ticks_remaining / FX_TICKS_PER_SECOND;
   switch (ticks_remaining) {
   case 7:

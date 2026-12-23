@@ -191,11 +191,11 @@ int astro_warp_commit_trip(WarpFuelState *state, int speed, double distance)
     return limits;
   }
 
-  ((AstroStat *)g_ast_stat)->speed = speed;
+  g_ast_stat->speed = speed;
   {
-    int remaining_power = astro_estimate_impulse_power(state, ((AstroStat *)g_ast_stat)->speed, years, months, days, hours, minutes, seconds);
+    int remaining_power = astro_estimate_impulse_power(state, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
     state->impulse_power = (int)(remaining_power * 2000000000.0 / 100000.0);
-    remaining_power = astro_estimate_warp_power(state, ((AstroStat *)g_ast_stat)->speed, years, months, days, hours, minutes, seconds);
+    remaining_power = astro_estimate_warp_power(state, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
     state->warp_power = (int)(remaining_power * 200000000.0 / 100000.0);
   }
   {

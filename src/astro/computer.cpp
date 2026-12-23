@@ -39,7 +39,7 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
@@ -57,7 +57,7 @@ extern int g_sound_select;  /**< DOS 0x210930 */
 extern int g_sound_button;  /**< DOS 0x21092c */
 
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
-extern int g_computer_hilite_entry;  /**< DOS 0x2107dc */
+extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
 
 /** Set to 1 once computer_on_first_idle has initialised the screen. [inf] (DOS 0x2107b8) */
 extern int g_computer_init_done;  /**< DOS 0x2107b8 */
@@ -85,16 +85,16 @@ extern ushort g_course_body;  /**< DOS 0x21034c */
 extern int g_course_pending;  /**< DOS 0x210350 */
 
 /** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] (DOS 0x2107e8) */
-extern int g_computer_text_up_button;  /**< DOS 0x2107e8 */
+extern NewwinsButton *g_computer_text_up_button;  /**< DOS 0x2107e8 */
 
 /** Menu button record B. [inf] (DOS 0x2107ec) */
-extern int g_computer_text_down_button;  /**< DOS 0x2107ec */
+extern NewwinsButton *g_computer_text_down_button;  /**< DOS 0x2107ec */
 
 /** Menu button record C (set in computer_create_buttons/56172). [inf] (DOS 0x2107e0) */
-extern int g_computer_list_up_button;  /**< DOS 0x2107e0 */
+extern NewwinsButton *g_computer_list_up_button;  /**< DOS 0x2107e0 */
 
 /** Menu button record D. [inf] (DOS 0x2107e4) */
-extern int g_computer_list_down_button;  /**< DOS 0x2107e4 */
+extern NewwinsButton *g_computer_list_down_button;  /**< DOS 0x2107e4 */
 
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
 extern byte g_computer_rect_table;  /**< DOS 0x15a1e8 */
@@ -113,7 +113,7 @@ int crt_atoi(const char *text);
 int computer_on_set_course(void);
 int computer_on_text_up(void);
 int computer_on_text_down(void);
-int computer_select_database_entry(int button,int selection);
+int computer_select_database_entry(NewwinsButton *button,WinHandler *selection);
 int computer_paint(void);
 void computer_highlight_row(void *computer,short row,char highlighted);
 void computer_set_entry_hidden(int computer,int entry_id,char hidden);
@@ -250,7 +250,7 @@ int computer_on_list_up(void)
   }
   computer_list_children(g_computer_screen);
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
+  *(byte *)&g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
 }
 
@@ -263,7 +263,7 @@ int computer_on_list_down(void)
   }
   computer_list_children(g_computer_screen);
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
+  *(byte *)&g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
 }
 
@@ -478,17 +478,17 @@ int computer_on_text_up(void)
     g_computer_screen->text_scroll -= 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
+      *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
-      *(byte *)(g_computer_text_up_button + 0x14) |= 4;
+      g_computer_text_up_button->flags &= ~0x1000;
+      *(byte *)&g_computer_text_up_button->flags |= 4;
     }
-    *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
-    *(byte *)(g_computer_text_down_button + 0x14) |= 4;
+    g_computer_text_down_button->flags &= ~0x1000;
+    *(byte *)&g_computer_text_down_button->flags |= 4;
   }
   else {
-    *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
+    *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -502,54 +502,54 @@ int computer_on_text_down(void)
     g_computer_screen->text_scroll += 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
+      *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
-      *(byte *)(g_computer_text_down_button + 0x14) |= 4;
+      g_computer_text_down_button->flags &= ~0x1000;
+      *(byte *)&g_computer_text_down_button->flags |= 4;
     }
-    *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
-    *(byte *)(g_computer_text_up_button + 0x14) |= 4;
+    g_computer_text_up_button->flags &= ~0x1000;
+    *(byte *)&g_computer_text_up_button->flags |= 4;
   }
   else {
-    *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
+    *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
   }
   return 0xfffffffc;
 }
 
 /** @brief Plays the selection sound, redraws the selected button, and selects its database entry.
  *  @note DOS VA 0x5515f, 238 bytes. */
-int computer_select_database_entry(int button,int selection)
+int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
 
 {
   
   sound_play((DosSample *)(*(int *)((*(int *)&g_computer_screen) + 0x1c)),sound_get_volume());
-  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,(void *)(**(int **)((*(int *)&g_computer_screen) + 4)));
-  screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
-  computer_select_row(g_computer_screen,*(int *)(selection + 10) >> 0x10);
-  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
+  screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,(void *)(**(int **)((*(int *)&g_computer_screen) + 4)));
+  screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
+  computer_select_row(g_computer_screen,*(short *)&selection->arg);
+  g_computer_hilite_entry->flags |= WIN_REDRAW;
   return 0xfffffffe;
 }
 
 /** @brief Creates the 15 list-row hit areas, the four scroll buttons and the exit / set course / astrogation buttons.
  *  @note [asm] DOS VA 0x5524d, 1033 bytes. */
-void computer_create_buttons(int window)
+void computer_create_buttons(NewwinsWindow *window)
 {
   ComputerWindowEvent event;
-  void *button;
+  NewwinsButton *button;
   int i;
 
   for (i = 0; i < 0xf; i++) {
-    button = new("..\\astro\\computer.cpp",0x212) NewwinsWindow((void *)window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
+    button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow((void *)window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
     event.type = 3;
     event.arg = i;
     event.handler = computer_select_database_entry;
-    newwins_add_item((int)button,(byte *)&event);
+    newwins_add_item(button,(WinHandler *)&event);
   }
-  g_computer_list_up_button = (int)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_list_down_button = (int)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = (int)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
-  g_computer_text_down_button = (int)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
+  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
+  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
   button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
   button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
   button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
@@ -577,11 +577,11 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   int idle_item;
   int start_clock;
 
-  g_computer_hilite_entry = (int)new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
+  g_computer_hilite_entry = new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   event.type = 8;
   event.arg = 0;
   event.handler = (void *)computer_paint;
-  newwins_add_item(g_computer_hilite_entry,(byte *)&event);
+  newwins_add_item(g_computer_hilite_entry,(WinHandler *)&event);
   computer_load_bitmaps(self);
   cpputils_show_picture("compupnl.ast",3);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
@@ -594,7 +594,7 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   event.type = 10;
   event.arg = 0;
   event.handler = (void *)computer_on_first_idle;
-  idle_item = newwins_add_item(g_computer_hilite_entry,(byte *)&event);
+  idle_item = newwins_add_item(g_computer_hilite_entry,(WinHandler *)&event);
   computer_draw_entry(self,self->rows[0].entry);
   self->greeted = 0;
   start_clock = g_game_clock;
@@ -602,14 +602,14 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   int elapsed = g_game_clock - start_clock;
   g_game_clock = start_clock;
   sprite_shift_clock(&g_sprite_list,elapsed);
-  newwins_remove_item((NewwinsWindow *)g_computer_hilite_entry,idle_item);
+  newwins_remove_item(g_computer_hilite_entry,idle_item);
   self->entry = 0;
   computer_free_database(self);
   computer_free_bitmaps(self);
   computer_free_sounds(self);
   sounds_fade(2,3);
   sounds_enable_ambient(0);
-  delete (NewwinsWindow *)g_computer_hilite_entry;
+  delete g_computer_hilite_entry;
   switch (result) {
   case 1:
     return 0;
@@ -767,7 +767,7 @@ void computer_reset_list(Computer *self,int unused_a,int unused_b)
       self->rows[row++].is_child = 1;
     }
   }
-  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
+  *(byte *)&g_computer_hilite_entry->flags |= 4;
 }
 
 /** @brief Draws the 15 list rows, enables or disables the scroll buttons, and highlights the selected row.
@@ -798,39 +798,39 @@ void computer_draw_list(Computer *self)
     }
   }
   if (g_computer_screen->list_scroll == 0) {
-    *(ushort *)(g_computer_list_up_button + 0x14) |= 0x1004;
+    *(ushort *)&g_computer_list_up_button->flags |= 0x1004;
   }
   else {
-    *(byte *)(g_computer_list_up_button + 0x15) &= 0xef;
-    *(byte *)(g_computer_list_up_button + 0x14) |= 4;
+    g_computer_list_up_button->flags &= ~0x1000;
+    *(byte *)&g_computer_list_up_button->flags |= 4;
   }
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
-    *(byte *)(g_computer_list_down_button + 0x15) &= 0xef;
-    *(byte *)(g_computer_list_down_button + 0x14) |= 4;
+    g_computer_list_down_button->flags &= ~0x1000;
+    *(byte *)&g_computer_list_down_button->flags |= 4;
   }
   else {
-    *(ushort *)(g_computer_list_down_button + 0x14) |= 0x1004;
+    *(ushort *)&g_computer_list_down_button->flags |= 0x1004;
   }
   if (self->selected_row != -1) {
     computer_highlight_row(self,self->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
+      *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
-      *(byte *)(g_computer_text_up_button + 0x14) |= 4;
+      g_computer_text_up_button->flags &= ~0x1000;
+      *(byte *)&g_computer_text_up_button->flags |= 4;
     }
     if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
-      *(byte *)(g_computer_text_down_button + 0x14) |= 4;
+      g_computer_text_down_button->flags &= ~0x1000;
+      *(byte *)&g_computer_text_down_button->flags |= 4;
     }
     else {
-      *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
+      *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
     }
   }
   else {
-    *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
-    *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
+    *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
+    *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
   }
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }

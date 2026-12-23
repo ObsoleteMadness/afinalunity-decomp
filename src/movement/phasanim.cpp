@@ -27,7 +27,7 @@ extern int g_screen_width;  /**< DOS 0x105340 */
 extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Global object constructed by the static initialiser phasanim_static_init (crt_wcpp_2_mod_register). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] (DOS 0x159d5c) */
 extern byte g_phasanim_static_obj;  /**< DOS 0x159d5c */
@@ -134,7 +134,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = tricord_draw_phaser_beam;
-  newwins_add_item((int)window,(byte *)&item);
+  newwins_add_item(window,&item);
   return window;
 }
 
@@ -431,18 +431,18 @@ ushort * screen_point_init(ushort *self)
 
 /** @brief Returns the sprite's y on the screen.
  *  @note DOS VA 0x42e9c, 34 bytes. */
-int sprite_get_y(int sprite)
+int sprite_get_y(Sprite *sprite)
 
 {
-  return *(int *)(sprite + 0x50) >> 0x10;
+  return sprite->y;
 }
 
 /** @brief Returns the sprite's x on the screen.
  *  @note DOS VA 0x42ec0, 34 bytes. */
-int sprite_get_x(int sprite)
+int sprite_get_x(Sprite *sprite)
 
 {
-  return *(int *)(sprite + 0x4e) >> 0x10;
+  return sprite->x;
 }
 
 /** @brief Compiler-generated static initialiser of the astro map module's global objects.

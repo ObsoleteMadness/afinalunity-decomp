@@ -27,9 +27,9 @@ def nopp(b):
 class Types:
     """Struct layouts, typedefs and enums (pack(1), 32-bit flat model)."""
     def __init__(self):
-        self.structs = {}; self.typedefs = dict(ALIAS); self.enums = set(); self.kind = {}; self.names = set(); self.alias = {}
+        self.structs = {}; self.typedefs = dict(ALIAS); self.enums = set(); self.kind = {}; self.names = set(); self.alias = {}; self.esize = {}
     def copy(self):
-        n = Types(); n.structs = dict(self.structs); n.typedefs = dict(self.typedefs); n.enums = set(self.enums); n.kind = dict(self.kind); n.names = set(self.names); n.alias = dict(self.alias)
+        n = Types(); n.structs = dict(self.structs); n.typedefs = dict(self.typedefs); n.enums = set(self.enums); n.kind = dict(self.kind); n.names = set(self.names); n.alias = dict(self.alias); n.esize = dict(self.esize)
         return n
     def is_type(self, w):
         return w in WORDS or w in self.typedefs or w in self.structs or w in self.enums or w in self.names
@@ -87,14 +87,22 @@ class Types:
             except (ValueError, TypeError): return None
         if t.endswith("*"): return 4
         if t in BASE: return BASE[t]
-        if t in self.enums: return 4
+        if t in self.enums: return self.esize.get(t, 4)
         s = self.structs.get(t)
         return s["size"] if s else None
     # ---- parsing declarations
     def load(self, text):
         b = nopp(blank(text))
         for m in re.finditer(r"\b(struct|class|union)\s+(\w+)\s*;", b): self.names.add(m[2]); self.kind.setdefault(m[2], m[1])
-        for m in re.finditer(r"\benum\s+(\w+)\s*\{", b): self.enums.add(m[1])
+        for m in re.finditer(r"\benum\s+(\w+)\s*\{", b):
+            self.enums.add(m[1]); v = -1; V = [0]; env = {}
+            for x in b[m.end():match(b, m.end() - 1)].split(","):       # Watcom C++ gives an enum the smallest type that holds its values
+                q = re.match(r"\s*(\w+)\s*(?:=\s*(.*?)\s*)?$", x, re.S)
+                if not q: continue
+                try: v = eval(q[2], {"__builtins__": {}}, env) if q[2] else v + 1
+                except Exception: v = 0x10000
+                env[q[1]] = v; V.append(v)
+            lo, hi = min(V), max(V); self.esize[m[1]] = 1 if hi < 256 and lo >= 0 or hi < 128 and lo >= -128 else 2 if hi < 65536 and lo >= 0 or hi < 32768 and lo >= -32768 else 4
         for m in re.finditer(r"\btypedef\s+([\w ]+?[\s\*]+)(\w+)\s*((?:\[\w+\])*)\s*;", b): self.typedefs[m[2]] = m[1].strip() + m[3]
         for m in re.finditer(r"\btypedef\s+[^;{}()]*\(\s*(?:\w+\s*)?\*\s*(\w+)\s*\)\s*\([^;]*\)\s*;", b): self.typedefs[m[1]] = "code *"
         i = 0
@@ -147,8 +155,8 @@ class Types:
                 q = re.match(r"\s*((?:\*|\s|const)*)(\w*)\s*((?:\[[^\]]*\])*)\s*(?::\s*(\d+))?\s*$", dc)
                 if not q: ok = False; continue
                 if q[4]:
-                    w = int(q[4])
-                    if bits is None or bits + w > 32: bits = 0; bo = off; off += 4
+                    w = int(q[4]); us = self.size(self.norm(base)) or 4
+                    if bits is None or bits + w > us * 8: bits = 0; bo = off; off += us; big = max(big, us)
                     fields.append((bo, q[2], "$bits")); bits += w; continue
                 bits = None
                 arr = ""

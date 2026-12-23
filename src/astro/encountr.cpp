@@ -145,7 +145,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       distance = encountr_project_route_point(&start.x,&end.x,&center.x,&nearest.x,&along_route);
       body_kind = body->type - 0x40;
       required_radius = *(int *)((char *)encounter_required_radius + body_kind * 0x14 + warp * 2 - 2) >> 16;
-      scaled_radius = *(int *)((char *)body + 0x1e) >> 16;
+      scaled_radius = body->influence;
       distance_units = distance + encounter_distance_rounding;
       scaled_radius = (scaled_radius * sensor_percent) / 100;
       if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
@@ -169,7 +169,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           trigger->x = body_position.x;
           trigger->proximity.y = body_position.y;
           trigger->proximity.z = body_position.z;
-          trigger->proximity.radius = *(short *)((char *)body + 0x20);
+          trigger->proximity.radius = body->influence;
           trigger->id = 0x60ffff;
           encountr_copy_description((int *)payload,(int *)course);
           payload->name = (char *)(payload + 1);

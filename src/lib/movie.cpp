@@ -45,10 +45,10 @@ extern int g_movie_count;  /**< DOS 0x18a62c */
 extern int g_movie_inited;  /**< DOS 0x102f10 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Argument passed to movie_double_init when setting up the movie blit. [inf] (DOS 0x151350) */
-extern int g_vesa_banks_per_window;  /**< DOS 0x151350 */
+extern NewwinsWindow *g_vesa_banks_per_window;  /**< DOS 0x151350 */
 
 /** Palette data block referenced by the FVF parameters. [inf] (DOS 0x102ed8) */
 extern byte g_movie_palette_data;  /**< DOS 0x102ed8 */
@@ -286,7 +286,7 @@ bool movie_play_cinematic_sequence(int filename)
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
     cpputils_close_data_file();
-    choice = (short)newwins_run_window_events((int)win, 6);
+    choice = (short)newwins_run_window_events((NewwinsWindow *)win, 6);
     delete win;
     if (choice == 1) {
       handle = resmgr_stream_open(filename, (int)&size);
@@ -301,7 +301,7 @@ bool movie_play_cinematic_sequence(int filename)
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events((int)&g_main_window, 0);
+        newwins_run_window_events(&g_main_window, 0);
         screen_update_frame();
       }
     }
@@ -316,7 +316,7 @@ bool movie_play_cinematic_sequence(int filename)
       }
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events((int)&g_main_window, 0);
+        newwins_run_window_events(&g_main_window, 0);
         screen_update_frame();
       }
     }
@@ -498,7 +498,7 @@ void movie_play(char *filename)
       lock_data_region(blit_buf, buf_size);
     }
     if (g_fvf_use_vbe != 0) {
-      if (movie_double_init(bpp_arg, y_offset, g_vesa_banks_per_window, blit_buf) != 0) {
+      if (movie_double_init(bpp_arg, y_offset, (int)g_vesa_banks_per_window, blit_buf) != 0) {
         goto done_blit_setup;
       }
       g_fvf_use_vbe = 0;
@@ -561,11 +561,11 @@ done_blit_setup:
  *  @note [asm] DOS VA 0x1a808, 84 bytes. */
 void movie_static_init(void)
 {
-  void *tmp;
-  void *win;
+  NewwinsWindow *tmp;
+  NewwinsWindow *win;
 
   crt_wcpp_2_mod_register(&g_movie_static_obj);
-  tmp = newwins_window_init((NewwinsWindow *)&g_main_window,0,0,0,0x27f,0x1df,0);
+  tmp = newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
   win = tmp;
   g_movie_inited = 1;
 }

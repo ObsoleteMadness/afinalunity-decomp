@@ -13,6 +13,7 @@
 #include "types.h"
 #include "dos_audio.h"
 #include "trace.h"
+#include "newwins.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -87,7 +88,7 @@ extern char g_ambient_enabled;  /**< DOS 0x189559: Music= */
 extern char g_voices_on;  /**< DOS 0x18955a: Voices= */
 extern char g_install_path;  /**< DOS 0x189560: Path= */
 extern char g_cd_path;  /**< DOS 0x1895f0: CD= */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern byte g_palette;  /**< DOS 0x20f6e8: shadow VGA palette, 256 x 3 bytes */
 
 /* ---- variables of this module ---- */
@@ -144,7 +145,8 @@ int   unlock_data_region(void *data, int bytes);   /* DPMI-unlock data */
 void  timer_set_callback(void (*tick)(void));  /* routine the game's timer interrupt calls */
 void  awaycurs_idle_cursor_timer(int event);
 void  cpputils_set_palette(byte *colours, int count, int first, int wait);
-int   newwins_run_window_events(void *window, int flags);
+class NewwinsWindow;
+int   newwins_run_window_events(NewwinsWindow *window, int flags);
 int   key_read(void);
 void  sttng_fatal_error(int code, ...);
 int crt_strcmp(const char *a, const char *b);  /* stricmp */

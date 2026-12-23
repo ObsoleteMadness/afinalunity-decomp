@@ -579,7 +579,7 @@ void geoload_update_ship(CombatShip *ship)
       gl_update_ship_power(ship->systems);
     }
     if (ship->explode_tick != 0) {
-      fx_detonation_countdown((int)ship);
+      fx_detonation_countdown(ship);
     }
     if (ship->cutscene_tick != 0) {
       if (ship->cutscene_tick < (int)g_game_clock) {
@@ -962,7 +962,7 @@ void geoload_load_combat_screen(int room_id)
 
       ship_flags = 0;
       marker = (Object *)object_find(screen[object_index + 0xb]);
-      ship_type = geoload_classify_combat_model((char *)marker->name,(uint *)&ship_flags);
+      ship_type = geoload_classify_combat_model(marker->name,(uint *)&ship_flags);
       if ((int)marker->id == 0x103401 || (int)marker->id == 0x103405 || (int)marker->id == 0x103406) {
         g_ship_explosion_active = '\0';
       }
@@ -999,7 +999,7 @@ void geoload_load_combat_screen(int room_id)
                 g_combat_state->player->slot = 0;
                 g_combat_state->ships[0] =
                      g_combat_state->player;
-                if ((*(int *)&marker->anim) >> 0x10 != -1) {
+                if (marker->spriteId != -1) {
                   heading = marker->spriteId / enterprise_heading_degrees * enterprise_heading_units;
                 }
                 geoload_set_ship_angles(g_combat_state->player,heading,0,0);
@@ -1049,7 +1049,7 @@ void geoload_load_combat_screen(int room_id)
               }
             }
             entity = g_combat_state->ships[slot];
-            if ((*(int *)&marker->anim) >> 0x10 != -1) {
+            if (marker->spriteId != -1) {
               heading = marker->spriteId / ship_heading_degrees * ship_heading_units;
             }
             geoload_set_ship_angles(entity,heading,0,0);
@@ -1066,7 +1066,7 @@ void geoload_load_combat_screen(int room_id)
               camera[0] = position[0] * combat_camera_scale;
               camera[1] = position[1] * combat_camera_scale;
               camera[2] = position[2] * combat_camera_scale;
-              dimensions = (float *)((int)entity->model->lods->model + 0x10);
+              dimensions = entity->model->lods->model->centre;
               camera_offset = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]) * combat_camera_extent;
             }
             geoload_place_ship(entity,position);
@@ -1090,17 +1090,17 @@ void geoload_load_combat_screen(int room_id)
             else {
               entity->alert_level = 0;
             }
-            if ((*(int *)&marker->state >> 16) != -1 &&
-                (*(int *)&marker->state >> 16) != 0) {
+            if (marker->layer != -1 &&
+                marker->layer != 0) {
               fx_set_cloak_level(entity,0x4000);
-              entity->countdown_tick = g_game_clock + (*(int *)&marker->state >> 16) * 0x123;
-              entity->advice_tick = g_game_clock + (*(int *)&marker->state >> 16) * 0x91;
-              if ((*(int *)&marker->state >> 16) < 2) {
+              entity->countdown_tick = g_game_clock + marker->layer * 0x123;
+              entity->advice_tick = g_game_clock + marker->layer * 0x91;
+              if (marker->layer < 2) {
                 audio_cue_schedule(0x3f,0x123,0);
               }
             }
-            else if ((*(int *)&marker->state >> 16) == -1 ||
-                     (*(int *)&marker->state >> 16) == 0) {
+            else if (marker->layer == -1 ||
+                     marker->layer == 0) {
               entity->cloak_level = 0;
             }
             if (marker->phaser != (PhaserData *)(void *)0x0) {
@@ -1134,9 +1134,9 @@ void geoload_load_combat_screen(int room_id)
               geoload_set_battle_scripts((CombatShip *)entity,(int *)marker->entries[ENT_LOOK]);
             }
             entity->systems->report[4] =
-                 *(int *)((int)&marker->unused_2c + 2) >> 0x18;
+                 marker->exitCursor;
             entity->systems->report[5] =
-                 *(int *)((int)&marker->unused_2c + 3) >> 0x18;
+                 marker->exitFlags;
             entity->object = marker;
             ship_count++;
             sounds_service();

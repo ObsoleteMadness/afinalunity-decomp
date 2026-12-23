@@ -61,7 +61,8 @@ extern char *g_trigger_buffer_end;       /**< DOS 0x211594 its end of data */
 extern char g_triggers_paused;           /**< DOS 0x211598 */
 extern dword g_pause_time;               /**< DOS 0x21159c the clock when the triggers were paused */
 extern TriggerTest g_trigger_tests[];    /**< DOS 0x168420 the test of each TriggerKind */
-extern byte *g_ast_stat;                 /**< DOS 0x210764 ast_stat.dat; byte +0x0c [inf] the ship is at the location */
+struct AstroStat;
+extern AstroStat *g_ast_stat;                 /**< DOS 0x210764 ast_stat.dat; byte +0x0c [inf] the ship is at the location */
 extern dword g_game_clock;               /**< DOS 0x159554 0x123 units = 1 second */
 
 /** @brief Tests the enabled triggers of this mode and fires the first that passes.
@@ -152,7 +153,7 @@ char trigger_test_proximity(Trigger *trigger)
         at_location = astro_at_location(other->universeX, other->universeY, other->universeZ);
     }
     if (dist <= radius2 && trigger->proximity.inside) {
-        if (radius2 == 0 && g_ast_stat[0xc]) {
+        if (radius2 == 0 && ((unsigned char *)g_ast_stat)[0xc]) {
             return 0;
         } else if (other && radius2 == 0) {
             return at_location;

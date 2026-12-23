@@ -33,6 +33,7 @@ struct MonoWindow;
 #include "types.h"
 #include "lists.h"
 #include "object.h"
+#include "newwins.h"
 struct DosSample;
 struct MonoWindow;
 struct MonoScreen;

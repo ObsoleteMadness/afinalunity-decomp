@@ -37,9 +37,11 @@ void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size
 void *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
 unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
-short newwins_run_window_events(void *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
-void *newwins_sprite_get_object(void *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
-int   newwins_sprite_get_flags(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
+class NewwinsWindow;
+short newwins_run_window_events(NewwinsWindow *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
+class Sprite;
+void *newwins_sprite_get_object(Sprite *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
+int   newwins_sprite_get_flags(Sprite *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
 void  sprite_set_animation(void *sprite, int animation);
 int   sprite_get_animation(void *sprite);
 void  screen_update_frame();
@@ -53,7 +55,7 @@ void  sound_free_sample(void *sample);                               /**< DOS 0x
 int   key_read();                                                    /**< DOS 0x283d0 */
 void *talk_format_voice_name(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
 extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
-extern byte g_main_window[];                                         /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;                                         /**< DOS 0x18aa44 */
 extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
 
 #if defined(PLATFORM_MAC)
@@ -197,7 +199,7 @@ extern Conversation *g_conversations;      /**< DOS 0x211540 */
 
 /* ---- the conversation in progress and the replay history ---- */
 extern int g_converse_active;              /**< DOS 0x2114d8 set while a conversation runs */
-extern void *g_turned_sprite;              /**< DOS 0x2114dc the speaker's sprite while it faces the responder */
+extern Sprite *g_turned_sprite;              /**< DOS 0x2114dc the speaker's sprite while it faces the responder */
 extern int g_turned_idle;                  /**< DOS 0x2114e0 animation to restore afterwards, -1 none */
 extern int g_talk_animation;               /**< DOS 0x1683ac */
 extern int g_idle_animation;               /**< DOS 0x1683b0 */
@@ -370,7 +372,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     int choice;
     if (count > 1) {
         ChoiceWindow *window = new (CONVERSE_FILE, 0x122) ChoiceWindow(0x140, 200, texts, count);
-        choice = newwins_run_window_events(window, 6);
+        choice = (short)newwins_run_window_events((NewwinsWindow *)window, 6);
         delete window;
         response = responses[choice];
     } else {
@@ -438,10 +440,10 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     if (*texts[choice]) {
         if (speaker_object != 0)
             sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
-        newwins_run_window_events(g_main_window, 8);
+        newwins_run_window_events(&g_main_window, 8);
         SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
-        newwins_run_window_events(bubble, 6);
+        newwins_run_window_events((NewwinsWindow *)bubble, 6);
         delete bubble;
     }
     cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
@@ -521,10 +523,10 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 }
                 if (responder != 0)
                     sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
-                newwins_run_window_events(g_main_window, 8);
+                newwins_run_window_events(&g_main_window, 8);
                 SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
-                newwins_run_window_events(bubble, 6);
+                newwins_run_window_events((NewwinsWindow *)bubble, 6);
                 delete bubble;
             }
         }
@@ -574,7 +576,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         *conv_ref = &g_conversations[index];
         CONV_LINK(*conv_ref, situation);
     }
-    newwins_run_window_events(g_main_window, 8);
+    newwins_run_window_events(&g_main_window, 8);
     screen_update_frame();
     *first = 0;
     return response->next_situation;
@@ -1054,7 +1056,7 @@ void converse_replay_last_voices()
                     do {
                         if (!sound_is_playing(sample))
                             break;
-                        newwins_run_window_events(g_main_window, 9);
+                        newwins_run_window_events(&g_main_window, 9);
                         screen_update_frame();
                     } while (key_read() == 0);
                     sound_free_sample(sample);

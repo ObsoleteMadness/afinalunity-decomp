@@ -1,27 +1,9 @@
 #ifndef TREK_NEWWINS_H
 #define TREK_NEWWINS_H
 
+#include "window.h"
 #include "sprite.h"
 #include "win_handler.h"
-
-/** A rectangle of a window or sprite: inclusive screen coordinates. */
-struct WindowRect {
-    short left, top, right, bottom;
-};
-
-/** Bits of NewwinsWindow::flags. */
-#define WIN_ENTERED 1              /**< the mouse is inside */
-#define WIN_REDRAW 4               /**< draw the window at the next pass */
-#define WIN_SAVES_BACKGROUND 0x100 /**< what is under the window is kept in NewwinsWindow::saved */
-#define WIN_MODAL 0x800            /**< no event but WIN_DRAW and WIN_IDLE goes to the windows after this one */
-#define WIN_DISABLED 0x1000        /**< a button that cannot be clicked */
-
-/** What was on the screen under a window. */
-struct WindowBackingStore {
-    int capacity;                  /**< bytes allocated */
-    short left, top, width, height;
-    byte pixels[4];
-};
 
 /** What a window's event callback gets as its third argument. */
 struct WinInput {
@@ -29,31 +11,11 @@ struct WinInput {
     long reserved_04[2];
     long x;                        /**< +0x0c the mouse */
     long y;                        /**< +0x10 */
-    long reserved_14[7];
+    long reserved_14[2];
+    long buttons;                  /**< +0x1c not 0 while a button is down */
+    long left_presses, left_releases;     /**< +0x20 */
+    long right_presses, right_releases;   /**< +0x28 */
 };
-
-/** A window managed by lib/newwins.cpp (0x38 bytes). */
-class NewwinsWindow {
-public:
-    /** DOS 0x1ae45 (newwins_window_init): a child of parent covering (left, top) .. (right, bottom). */
-    NewwinsWindow(void *parent,int left,int top,int right,int bottom,int flags);         /**< DOS 0x1ae45 */
-    ~NewwinsWindow();                                   /**< DOS 0x1af91 newwins_window_destroy */
-    void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
-    void operator delete(void *p) { util_free(p); }
-    NewwinsWindow *parent;         /**< +0x00 */
-    NewwinsWindow *previous;       /**< +0x04 the sibling before this window */
-    NewwinsWindow *next;           /**< +0x08 and after it */
-    NewwinsWindow *child;          /**< +0x0c the first child */
-    int layer;                     /**< +0x10 the drawing order: the lowest first */
-    unsigned long flags;           /**< +0x14 WIN_* bits */
-    WindowRect inner;              /**< +0x18 relative to the parent */
-    WindowRect rect;               /**< +0x20 on the screen */
-    int handler_count;             /**< +0x28 */
-    unsigned long events;          /**< +0x2c a bit (1 << event) for each event there is a handler for */
-    WinHandler *handlers;          /**< +0x30 */
-    WindowBackingStore *saved;     /**< +0x34 */
-};
-typedef char check_sizeof_NewwinsWindow[sizeof(NewwinsWindow) == 0x38 ? 1 : -1];
 
 /** Sprite number (dialog.mrg) and size of one border tile. */
 struct WindowBorderTile {
@@ -140,21 +102,19 @@ public:
 };
 
 /** A newwins image button (lib/newwins.cpp, 0x4c bytes): three images and a click callback. */
-class NewwinsButton {
+class NewwinsButton : public NewwinsWindow {
 public:
     /** DOS 0x1c959 (newwins_button_init). */
     NewwinsButton(void *parent,int left,int top,int right,int bottom,long up,long down,long off,void *callback);   /**< DOS 0x1c959 */
     ~NewwinsButton();                                   /**< DOS 0x1cad6 newwins_button_destroy */
     void operator delete(void *p) { util_free(p); }
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
-    byte reserved_00[0x14];
-    unsigned short flags;          /**< +0x14 4 redraw, 0x1000 disabled [inf] (WindowHead::flags) */
-    byte reserved_16[0x22];
     void *up, *down, *off;         /**< +0x38 images: normal, pressed, disabled */
     int pressed;                   /**< +0x44 */
     int cursor_depth;              /**< +0x48 the cursor stack when it was made */
 };
 
+typedef char check_sizeof_NewwinsButton[sizeof(NewwinsButton) == 0x4c ? 1 : -1];
 typedef char check_sizeof_FramedWindow[sizeof(FramedWindow) == 0x84 ? 1 : -1];
 typedef char check_sizeof_TalkWindow[sizeof(TalkWindow) == 0x158 ? 1 : -1];
 typedef char check_sizeof_ScrollTextWindow[sizeof(ScrollTextWindow) == 0xa4 ? 1 : -1];

@@ -35,6 +35,14 @@ def flt(v):
     if "e" in t and 1e-5 < abs(v) < 1e9: t = ("%.9f" % float(t)).rstrip("0")
     return (t + "0" if t.endswith(".") else t if "." in t or "e" in t else t + ".0") + "f"
 
+BASES = {}      # class -> its base class (Project fills it)
+def derives(a, b):
+    """Is class a derived from b?"""
+    while a in BASES:
+        a = BASES[a]
+        if a == b: return True
+    return False
+
 class Scope:
     def __init__(self, T): self.T = T; self.v = {}; self.f = {}
 
@@ -72,6 +80,8 @@ class Rewriter:
         if T.isfloat(w) and T.isfloat(n) and T.isint(r.o): return r                 # the bits of a float, copied to a float
         if T.isint(w) and r.lv and T.isint(r.o) and T.isfloat(n): return self.value(r)
         if n == w: return r
+        if T.isptr(w) and T.isptr(n) and derives(T.deref(n), T.deref(w)): return r
+        if r.raw is not None and T.isptr(w) and T.isptr(r.raw.n) and derives(T.deref(r.raw.n), T.deref(w)): return r.raw
         if r.raw is not None and r.raw.n is not None:
             q = r.raw; qn = q.n if "[" not in q.n else T.ptr(T.deref(q.n))
             if qn == w or w == "void *" and T.isptr(qn): return q
@@ -281,6 +291,7 @@ class Rewriter:
             else:
                 q = T.at(sn, fo[0], z)
                 if q: return Res(par(b, 15) + op + q[0], fo[1], q[1], 15, lv=True)
+            if fm and fm[0] == fo[0] and T.isint(fm[1]) and self.oT.isint(fo[1]): return Res(par(b, 15) + op + nm, fo[1], fm[1], 15, lv=True)      # only its width differs
             raise Fail("member %s of %s" % (nm, sn))
         fn = T.member(sn, nm) if sn else None
         ot = fo[1] if fo else None; nt = fn[1] if fn else None
@@ -539,6 +550,8 @@ class Project:
         self.dirs = set(dirs)
         self.log = log; self.alias = alias or {}
         self.old_headers = old_headers; self.new_headers = {p: p.read_bytes().decode() for p in HDR if p.exists()}; self.cache = {}
+        for t in self.new_headers.values():
+            for m in re.finditer(r"(?m)^(?:class|struct) (\w+) : (?:public )?(\w+) \{", t): BASES[m[1]] = m[2]
         self.oT = self.types(old_headers); self.T = self.newtypes(self.new_headers)
         self.targets = set(targets); self.text = {p: p.read_bytes().decode() for p in SRC}; self.funcs = []; self.byname = collections.defaultdict(list)
         self.votes = {}; self.black = set(black); self.fixed = {}; self.lvl = collections.Counter(); self.conf = collections.Counter(); self.ftypes = {}; self.keep = {}; self.hp = {}
@@ -652,7 +665,13 @@ class Project:
             d = self.byname[key[1][1] if key[0] == "v" else key[1]]
             if not any(f.p.parent.name in self.dirs for f in d if key[0] == "r" or f.key == key[1]): return False
         o = self.votes.get(key)
-        if o == t: return False
+        if o == t or key in self.fixed: return False
+        if o is not None and self.T.isptr(o) and self.T.isptr(t):
+            a, b = self.T.deref(o), self.T.deref(t)
+            if derives(a, b):
+                if why.startswith("arg "): self.votes[key] = t; return True      # a parameter takes the common base
+                return False
+            if derives(b, a): return False
         if o is not None: self.conf[key] += 1; self.black.add(key); self.votes.pop(key); self.log("  conflict", key, o, t, why); return True
         self.votes[key] = t; return True
     def keyof(self, f, n):

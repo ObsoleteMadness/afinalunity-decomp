@@ -14,10 +14,11 @@
 #include "classes.h"
 #include "globals.h"
 #include "sprite.h"
+#include "astro.h"
 #include "protos_loose.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
@@ -70,7 +71,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
-  newwins_sprite_show((int)scan_sprite);
+  newwins_sprite_show(scan_sprite);
   newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
   newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
@@ -117,8 +118,8 @@ char *viewscr_pick_sprite(int obj_id)
   if (obj->anim != -1) {
     return (char *)sprite_file_name(&g_sprite_list, obj->anim, 0);
   }
-  if (*(signed char *)(g_ast_stat + 0xc)) {
-    if ((*(int *)(g_ast_stat + 0x23b) >> 0x18) == 0) {
+  if (g_ast_stat->moving) {
+    if (g_ast_stat->impulse == 0) {
       return (char *)sprite_file_name(&g_sprite_list, 0x30b, 0);
     }
   }
@@ -134,9 +135,9 @@ void viewscr_run_transmission(int unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
   sprite_set_animation(contact_sprite, 0);
-  newwins_set_layer((int)contact_sprite, 1000);
+  newwins_set_layer(contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
-  newwins_run_window_events((int)&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, 0);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
@@ -155,12 +156,12 @@ void viewscr_hail(int target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
-    newwins_set_layer((int)contact_sprite, 1000);
+    newwins_set_layer(contact_sprite, 1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
-    newwins_run_window_events((int)&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
-                *(short *)((char *)&contact->voiceGroup + 4), contact->voiceId);
+                contact->voiceSubgroup, contact->voiceId);
     delete contact_sprite;
   }
 }

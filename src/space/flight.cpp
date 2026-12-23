@@ -19,7 +19,7 @@
 #include "sprite.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
 extern int g_palette_upper_half;  /**< DOS 0x20f868 */
@@ -408,17 +408,17 @@ void flight_combined_reactor_output(CombatShip *ship)
   cpputils_show_picture("cheap.pic", 0x21);
   screen_mark_dirty(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
-  newwins_set_layer((int)spr1, 0xfffff830);
-  newwins_sprite_show((int)spr1);
+  newwins_set_layer(spr1, 0xfffff830);
+  newwins_sprite_show(spr1);
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
-  newwins_set_layer((int)spr2, 0xfffffa24);
-  newwins_sprite_show((int)spr2);
+  newwins_set_layer(spr2, 0xfffffa24);
+  newwins_sprite_show(spr2);
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
-  newwins_set_layer((int)spr3, 0xfffffa24);
-  newwins_sprite_show((int)spr3);
+  newwins_set_layer(spr3, 0xfffffa24);
+  newwins_sprite_show(spr3);
   endTime = g_game_clock + 0x369;
   do {
-    newwins_run_window_events((int)&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, 0);
     screen_update_frame();
   } while ((int)g_game_clock < endTime);
   delete spr3;

@@ -42,7 +42,7 @@ extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
 extern byte g_palette;  /**< DOS 0x20f6e8 */
@@ -290,8 +290,8 @@ void help_draw_screen(void)
 
   background = new ("..\\space\\help.cpp",0x214) Sprite("final.spr",0);
   sprite_place(background,0x140,0x1a2,0x29a);
-  newwins_sprite_show((int)background);
-  newwins_run_window_events((int)&g_main_window,0);
+  newwins_sprite_show(background);
+  newwins_run_window_events(&g_main_window,0);
   screen_mark_dirty(0,0,0x27f,0x1df);
   delete background;
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);

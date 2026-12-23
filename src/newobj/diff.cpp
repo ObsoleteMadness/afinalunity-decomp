@@ -205,7 +205,8 @@ void away_ui_build();
 void awayteam_current_person_set(int person);
 void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
 Object *object_load(int id);                           /**< DOS 0xa7a3b */
-int awayteam_sprite_has_path(void *sprite);
+class Sprite;
+int awayteam_sprite_has_path(Sprite *sprite);
 void sprite_place(void *sprite, int x, int y, dword region);
 void sprite_set_animation(void *sprite, int animation);
 void sprite_step(void *sprite);
@@ -224,9 +225,10 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 /** The sprite's state flags (bit 4: the animation has reached its first ready frame). */
 #define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
 #else
-void newwins_set_layer(void *sprite, int depth);
-void newwins_sprite_show(void *sprite);
-void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
+class NewwinsWindow;
+void newwins_set_layer(NewwinsWindow *sprite, int depth);
+void newwins_sprite_show(Sprite *sprite);
+void bridge_sprite_set_object(Sprite *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
 int sprite_get_flags(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
 #define SPRITE_FLAGS(sprite) sprite_get_flags(sprite)
 #endif
@@ -1519,7 +1521,7 @@ void diff_load(FILE *file)
                     object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_sprite_list, object->spriteId, 0), 1);
                     object->spriteKind = 1;
 #if defined(PLATFORM_MAC)
-                    *(object->sprite + 0xa4) = object;
+                    *((void *)object->sprite + 0xa4) = object;
 #else
                     bridge_sprite_set_object(object->sprite, object);
 #endif
@@ -1545,15 +1547,15 @@ void diff_load(FILE *file)
                     sprite_set_scale(object->sprite, scale);
                 }
 #if defined(PLATFORM_MAC)
-                *(object->sprite + 0x10) = -object->y;
+                *((void *)object->sprite + 0x10) = -object->y;
                 *(g_sprite_window + 0x14) |= 0x4000;
 #else
                 newwins_set_layer(object->sprite, -object->y);
 #endif
                 if (object->anim >= 0) {
 #if defined(PLATFORM_MAC)
-                    *(object->sprite + 0x38) |= 1;
-                    *(object->sprite + 0x14) = (*(object->sprite + 0x14) & 0xfffffddf) | 0x1c;
+                    *((void *)object->sprite + 0x38) |= 1;
+                    *((void *)object->sprite + 0x14) = (*((void *)object->sprite + 0x14) & 0xfffffddf) | 0x1c;
 #else
                     newwins_sprite_show(object->sprite);
 #endif

@@ -311,7 +311,7 @@ int astromap_find_system_images(int x,int y,int z)
   unused = 0;
   system = (AstroSystem *)(sector + 1);
   for (i = 0; i < sector->system_count; i++) {
-    if (*(int *)((char *)system + 0xc) == x && *(int *)((char *)system + 0x10) == y && *(int *)((char *)system + 0x14) == z) {
+    if (system->pos.x == x && system->pos.y == y && system->pos.z == z) {
       return (int)astromap_build_system_images(system);
     }
     system++;
@@ -374,16 +374,16 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   short *star_dimensions = image->bitmap;
   *star_dimensions++ = 100;
   *star_dimensions = 100;
-  image->radius = astromap_star_radii[(*(int *)((char *)system + 0x22) >> 16) / 10];
+  image->radius = astromap_star_radii[system->star_class / 10];
   int star_radius_variation = crt_rand() % 0x140;
   star_radius_variation += 0x348;
   image->radius = image->radius * star_radius_variation / 1000;
   MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
-  if ((*(int *)((char *)system + 0x22) >> 16) / 10 < 0 ||
-      (*(int *)((char *)system + 0x22) >> 16) / 10 > 6) {
+  if (system->star_class / 10 < 0 ||
+      system->star_class / 10 > 6) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  int *star_picture = (int *)resmgr_entry_ptr(stars_archive, (short)((*(int *)((char *)system + 0x22) >> 16) / 10));
+  int *star_picture = (int *)resmgr_entry_ptr(stars_archive, (short)(system->star_class / 10));
   memcpy(image->bitmap, star_picture, 0x2714);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
@@ -398,7 +398,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   images = lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
-  *(int *)((char *)system + 0x34) = 0;
+  system->string_34 = 0;
   universe_gen_planets(system, sector_index);
   fractal_alloc_surface((int)&g_globe_gen_params);
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
@@ -431,11 +431,11 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       image->position.x = (long)(planet_distance * cos(planet_angle * 3.1415962 / 180.0));
       image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
-    image->radius = astromap_body_radii[(*(int *)((char *)planet + 0x21) >> 24)];
+    image->radius = astromap_body_radii[planet->size];
     int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    astro_set_globe_kind((int)&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
+    astro_set_globe_kind((int)&g_globe_gen_params, planet->size);
     astro_set_globe_system((int)&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
     astro_set_globe_picture((int)&g_globe_gen_params, (short)(planet->picture & 0xff));
     g_globe_gen_params = 1;

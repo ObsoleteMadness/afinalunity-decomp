@@ -21,13 +21,14 @@
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Empty string literal passed as the first argument of sounds_load_ambient_track in main_loop. [inf] (DOS 0xf0872) */
 extern byte g_shiploop_empty_title;  /**< DOS 0xf0872 */
 
 /** Second empty string literal (sounds_load_ambient_track after the transporter room). [inf] (DOS 0xf0873) */
-extern byte g_main_window, g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
 
 extern "C" {
 }
@@ -41,7 +42,8 @@ public:
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
 void  astro_reset_status(void);
-void  newwins_set_layer(void *spr, int z);                           /**< DOS 0x124b8 */
+class NewwinsWindow;
+void  newwins_set_layer(NewwinsWindow *spr, int z);                           /**< DOS 0x124b8 */
 unsigned char sounds_savegame_exists(const char *name);                   /**< DOS 0x21bab */
 void  write_savegame(int slot);
 void  sounds_load_ambient_track(void *tag, unsigned char a, int b, int c);      /**< DOS 0x22828 */
@@ -83,7 +85,7 @@ void  boot_sequence(void);
 void movie_play(char *filename);
 void movie_mark_seen(char *filename);
 void cpputils_show_palette(void);
-int newwins_run_window_events(int context, int mode);
+int newwins_run_window_events(NewwinsWindow *context, int mode);
 void screen_update_frame(void);
 void startup_init(void);
 void  sttng_shutdown(void);
@@ -319,6 +321,6 @@ void boot_sequence(void)
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
 void boot_legal_pump(int unused)
 {
-  newwins_run_window_events((int)&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, 0);
   screen_update_frame();
 }

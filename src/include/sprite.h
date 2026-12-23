@@ -6,9 +6,7 @@
 #ifndef TREK_SPRITE_H
 #define TREK_SPRITE_H
 #include "types.h"
-
-void *util_alloc_zeroed(unsigned size, const char *file, int line);   /**< DOS 0x279a8 */
-void util_free(void *data);
+#include "window.h"
 
 /** The sprite table of the away-mission screen (DOS 0x20fa10). */
 extern byte g_game_sprites[];
@@ -16,7 +14,6 @@ extern byte g_game_sprites[];
 void *sprite_file_name(void *table, int id, int kind);
 
 struct Object;
-struct WindowBackingStore;
 
 /** Bits of Sprite::state. */
 #define SPRITE_SHOWN 1
@@ -60,18 +57,13 @@ struct SpriteCache {
     byte pixels[4];
 };
 
-class Sprite {
+/** A picture on the screen run by a script; it is a window to the window code. */
+class Sprite : public NewwinsWindow {
 public:
     Sprite(void *data, int visible);                     /**< DOS 0x23ce6 */
     ~Sprite();                                          /**< DOS 0x240f2 sprite_destroy */
     void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
     void operator delete(void *p) { util_free(p); }
-    byte reserved_00[0x14];                               /**< a sprite starts like a NewwinsWindow (newwins.h) */
-    unsigned long flags;                                 /**< +0x14 WIN_* bits; 0x200: hidden */
-    short inner_left, inner_top, inner_right, inner_bottom;
-    short left, top, right, bottom;                      /**< +0x20 screen rectangle of the current frame */
-    byte reserved_28[0xc];
-    WindowBackingStore *saved;                           /**< +0x34 what is under it */
     unsigned long state;                                 /**< +0x38 SPRITE_* bits */
     unsigned long script_flags;                          /**< +0x3c set by the script (SETF, UNSE), read by the game */
     char *file;                                          /**< +0x40 the .SPR file */

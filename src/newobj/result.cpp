@@ -62,7 +62,7 @@ extern int g_hail_target_id; /**< DOS 0x21157c */
 extern short g_hail_conversation;   /**< DOS 0x211580 */
 extern short g_hail_situation;   /**< DOS 0x211582 */
 extern signed char g_hail_type;  /**< DOS 0x211584 */
-extern byte g_main_window[];     /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */
 
 /** Logs a result's name and order, as each handler does first. */
 #define RESULT_TRACE(name, result) trace(">   " name " result -- order: %d,%d\n", (result)->counter4, (result)->counter2)
@@ -88,8 +88,10 @@ void sprite_free_path(void *sprite);
 int sprite_get_animation(void *sprite);
 void screen_update_frame();
 int sprite_get_flags(void *sprite);
-void newwins_sprite_show(void *sprite);
-void newwins_set_layer(void *sprite, int depth);
+class Sprite;
+void newwins_sprite_show(Sprite *sprite);
+class NewwinsWindow;
+void newwins_set_layer(NewwinsWindow *sprite, int depth);
 void astro_set_ship_place(int position);
 void bridge_refresh_viewscreen_ship();
 
@@ -98,7 +100,7 @@ void awayteam_set_combadge_state(int hidden, int can_call_ship);
 void awaycurs_set_hint_timer(int advice, int timer);
 void sounds_fade(int channel, int mode);
 
-extern int g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
+extern Sprite *g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
 extern int g_action_who;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
 extern int g_course_pending;         /**< DOS 0x210350 set when an ALTER moves the Enterprise */
 extern int g_course_warp;       /**< DOS 0x210354 */
@@ -182,7 +184,7 @@ int result_run_list(CTX *ctx, void *results)
 
 /** A sprite of sprite.cpp: only its destructor is called here. */
 
-Object *newwins_sprite_get_object(void *sprite);
+Object *newwins_sprite_get_object(Sprite *sprite);
 void object_phaser_hit(Object *object, int direction, int damage);
 void object_fire_phaser(Object *my, Object *target);
 void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);
@@ -374,7 +376,7 @@ int result_alter(CTX *ctx, AlterR *result)
                         object->height = height;
                         if (result->anim != anim) {
                             do {
-                                ((QuestionWindow *)g_main_window)->run(9);
+                                ((QuestionWindow *)&g_main_window)->run(9);
                                 screen_update_frame();
                                 if (sprite_get_flags(object->sprite) & 4) {
                                     break;
@@ -543,7 +545,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         index = (rand() >> 8) % members;
         count = 1;
         sprites[0] = sprites[index];
-        newwins_sprite_get_object(sprites[0])->dirty |= OBJ_DIRTY_CORE;
+        newwins_sprite_get_object((Sprite *)sprites[0])->dirty |= OBJ_DIRTY_CORE;
         break;
     }
     default:
@@ -556,7 +558,7 @@ int result_reaction(CTX *ctx, ReactR *result)
     }
     if (result->damage_amount) {
         for (i = 0; i < count; i++) {
-            target = newwins_sprite_get_object(sprites[i]);
+            target = newwins_sprite_get_object((Sprite *)sprites[i]);
             if (result->damage_amount != 0x7f) {
                 if (result->effect) {
                     object_fire_phaser(ctx->my, target);
@@ -582,7 +584,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
                     for (i = 0; i < count; i++) {
                         if (result->dest_world == 0) {
-                            object = newwins_sprite_get_object(sprites[i]);
+                            object = newwins_sprite_get_object((Sprite *)sprites[i]);
                             g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
                             g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
                             g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
@@ -618,7 +620,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             y = 0xf0;
                         }
                         sprite_hide(sprites[i]);
-                        object = newwins_sprite_get_object(sprites[i]);
+                        object = newwins_sprite_get_object((Sprite *)sprites[i]);
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             object->x = x;
@@ -640,7 +642,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             awaycurs_entrance_position(g_vmstate->screen, result->dest_entrance, i, &x, &y);
                             sprite_place(sprites[i], x, y, 0);
                         }
-                        object = newwins_sprite_get_object(sprites[i]);
+                        object = newwins_sprite_get_object((Sprite *)sprites[i]);
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
@@ -673,7 +675,7 @@ int result_reaction(CTX *ctx, ReactR *result)
 
             for (i = 0; i < count; i++) {
                 sprite_place(sprites[i], result->dest_x, result->dest_y, 0);
-                moved = newwins_sprite_get_object(sprites[i]);
+                moved = newwins_sprite_get_object((Sprite *)sprites[i]);
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
@@ -701,7 +703,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         }
         case REACT_STUN:
             for (i = 0; i < count; i++) {
-                target = newwins_sprite_get_object(sprites[i]);
+                target = newwins_sprite_get_object((Sprite *)sprites[i]);
                 trace("Stun object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->health > target->phaser->stun_health) {
                     if (result->effect) {
@@ -717,7 +719,7 @@ int result_reaction(CTX *ctx, ReactR *result)
             break;
         case REACT_KILL:
             for (i = 0; i < count; i++) {
-                target = newwins_sprite_get_object(sprites[i]);
+                target = newwins_sprite_get_object((Sprite *)sprites[i]);
                 trace("Kill object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->health) {
                     if (result->effect) {
@@ -807,7 +809,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 }
                 deadline = g_game_clock + 0x61;
                 for (now = g_game_clock; now < deadline; now = g_game_clock) {
-                    ((QuestionWindow *)g_main_window)->run(9);
+                    ((QuestionWindow *)&g_main_window)->run(9);
                 }
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
@@ -1151,7 +1153,7 @@ int result_choice(CTX *ctx, ChoiceR *result)
     window = new ("..\\newobj\\result.cpp", 0x622) QuestionWindow(result->x, result->y, result->question, answers, result->target, 0);
     answer = window->run(1);
     delete window;
-    ((QuestionWindow *)g_main_window)->run(7);
+    ((QuestionWindow *)&g_main_window)->run(7);
     if (answer == 0) {
         if (result->branches[0] != 0) {
             status = result_run_list(ctx, result->branches[0]);

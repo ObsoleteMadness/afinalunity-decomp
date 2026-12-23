@@ -5,10 +5,13 @@
 #define TREK_GLOBALS_H
 #include "types.h"
 
+struct AstroStat;
+class Sprite;
+class NewwinsWindow;
 extern dword g_game_clock;                 /**< DOS 0x159554: the game clock, 0x123 units a second */
 extern int g_mouse_buttons;          /**< DOS 0x158394: the mouse buttons held down */
 extern WorldObj *g_vmstate;                 /**< DOS 0x2115b8: the script VM's world state (screen, world, inventory, flags) */
-extern int g_ast_stat;               /**< DOS 0x210764: the astrogation state record */
+extern AstroStat *g_ast_stat;               /**< DOS 0x210764: the astrogation state record */
 extern int g_difficulty;             /**< DOS 0x18955c: the difficulty level */
 extern int g_ui_mode;                /**< DOS 0x167744: which engineering or tactical page is open */
 extern int g_savegame_index;         /**< DOS 0x189508: the save slot in use */

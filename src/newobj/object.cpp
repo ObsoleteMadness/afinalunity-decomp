@@ -97,10 +97,12 @@ int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);
 void sprite_set_scale(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
 void sprite_place(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
 void sprite_hide(void *sprite);                       /**< DOS 0x24090 */
-void newwins_sprite_show(void *sprite);                      /**< DOS 0x20d30 */
-void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c */
-void newwins_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
-extern byte g_main_window[];                           /**< DOS 0x18aa44 */
+class Sprite;
+void newwins_sprite_show(Sprite *sprite);                      /**< DOS 0x20d30 */
+void bridge_sprite_set_object(Sprite *sprite, Object *object);       /**< DOS 0x62b9c */
+class NewwinsWindow;
+void newwins_set_layer(NewwinsWindow *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
+extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
 void mono_window_from_template(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
@@ -189,10 +191,10 @@ struct SpriteAnim {
     int y;                /**< +0x14 */
 };
 
-int sprite_get_x(void *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
-int sprite_get_y(void *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
+int sprite_get_x(Sprite *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
+int sprite_get_y(Sprite *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
 void sprite_place(void *sprite, int x, int y, int region);
-SpriteAnim *newwins_sprite_get_object(void *sprite);
+SpriteAnim *newwins_sprite_get_object(Sprite *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
@@ -210,15 +212,15 @@ public:
     short x, y;
 };
 
-short *sprite_get_hot_spot(void *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
+short *sprite_get_hot_spot(Sprite *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
 int sprite_get_flags(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
 int sprite_get_scale(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
 int sprite_get_height(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
-int awayteam_sprite_has_path(void *sprite);
-void bridge_sprite_clear_field(void *sprite);
-void tricord_phaser_origin(void *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
-int transprm_sprite_frame(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
-void newwins_run_window_events(void *window, int mode);
+int awayteam_sprite_has_path(Sprite *sprite);
+void bridge_sprite_clear_field(Sprite *sprite);
+void tricord_phaser_origin(Sprite *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
+int transprm_sprite_frame(Sprite *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
+void newwins_run_window_events(NewwinsWindow *window, int mode);
 void screen_update_frame();
 struct DosSample;
 DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
@@ -226,10 +228,10 @@ char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the phaser beam's state (byte +0x1a: still drawing) */
-extern byte g_main_window[];                           /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
-void newwins_set_layer(void *sprite, int depth);
+void newwins_set_layer(NewwinsWindow *sprite, int depth);
 int newwins_get_layer(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
 void awayteam_sprite_pause_walk(void *sprite);
 void awayteam_sprite_stop_walk(void *sprite);
@@ -247,8 +249,8 @@ void object_rebuild_presence(Object *object);
 /* Defined later in this file, in the original link order. */
 bool object_is_required(int id);
 byte object_byte_1a(byte *state);
-byte *object_sprite_70(byte *sprite);
-byte *object_address_a8(byte *block);
+byte *object_sprite_70(Sprite *sprite);
+byte *object_address_a8(Sprite *block);
 
 /** @brief Adds an alert for `owner` and returns its flag.
  *  @note [asm] DOS 0xa7748. Never called in the DOS build. */
@@ -560,14 +562,14 @@ void object_rebuild_presence(Object *object)
                 int right = left + object->width;
                 int top = object->y - object->height;
                 int bottom = object->y;
-                GameWindow *window = new ("..\\newobj\\object.cpp", 0x26b) GameWindow(g_main_window, left, top, right, bottom, 0);
+                GameWindow *window = new ("..\\newobj\\object.cpp", 0x26b) GameWindow(&g_main_window, left, top, right, bottom, 0);
 
-                object->sprite = window;
+                object->sprite = (Sprite *)window;
                 object->spriteKind = 0;
                 if (object->layer == -1) {
-                    newwins_set_layer(window, -object->y);
+                    newwins_set_layer((NewwinsWindow *)window, -object->y);
                 } else {
-                    newwins_set_layer(window, -object->layer);
+                    newwins_set_layer((NewwinsWindow *)window, -object->layer);
                 }
                 if (!(object->flags.packed & 0xa0)) {
                     window->flags_15 |= 2;
@@ -578,7 +580,7 @@ void object_rebuild_presence(Object *object)
     if (!(object->flags.packed & 0x20) || object_test_flag(object, 0x40) || object->screen != g_vmstate->screen) {
         if (object->sprite) {
             if (object->spriteKind == 1) {
-                delete (Sprite *)object->sprite;
+                delete object->sprite;
             } else if (object->spriteKind == 0) {
                 delete (GameWindow *)object->sprite;
             }
@@ -1639,13 +1641,13 @@ bool object_is_required(int id)
  *  pixels, and says the crew member's hurt line.
  *  @note [asm] DOS 0xab260. The first abs() call is compiled without pushing its argument (0xab29c), so it tests whatever is on
  *  the stack; this compiler does the same. */
-void object_crew_hit_effect(void *sprite, int crew, int effect)
+void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
 {
     char name[20];
     SpriteAnim *anim;
     short *origin;
 
-    origin = (short *)object_address_a8((byte *)sprite);
+    origin = (short *)object_address_a8(sprite);
     sprite_free_path(sprite);
     if (abs(origin[0] - sprite_get_x(sprite)) < 10 && abs(origin[1] - sprite_get_y(sprite)) < 10) {
         sprite_place(sprite, origin[0], origin[1], 0);
@@ -1743,7 +1745,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     x = -1;
     if (target->sprite && target->spriteKind == 1) {
         hot = sprite_get_hot_spot(target->sprite);
-        origin = (short *)object_sprite_70((byte *)target->sprite);
+        origin = (short *)object_sprite_70(target->sprite);
         if (hot[0] || hot[1]) {
             ox = SPRITE_SCALED(target->sprite, hot[0]);
             oy = SPRITE_SCALED(target->sprite, hot[1]);
@@ -1798,7 +1800,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
     if (shooter->id < 0x10) {
         while (transprm_sprite_frame(shooter->sprite) <= frame && !(sprite_get_flags(shooter->sprite) & 4)) {
-            newwins_run_window_events(g_main_window, 8);
+            newwins_run_window_events(&g_main_window, 8);
             screen_update_frame();
         }
         sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_sound_volume);
@@ -1813,9 +1815,9 @@ void object_fire_phaser(Object *shooter, Object *target)
     phasanim_start_beam(g_phaser_beam, &from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        newwins_set_layer(beam, newwins_get_layer(target->sprite) - 10);
+        newwins_set_layer((NewwinsWindow *)beam, newwins_get_layer(target->sprite) - 10);
     } else {
-        newwins_set_layer(beam, newwins_get_layer(shooter->sprite) - 10);
+        newwins_set_layer((NewwinsWindow *)beam, newwins_get_layer(shooter->sprite) - 10);
     }
     if (shooter->id < 0x10) {
         awayteam_sprite_pause_walk(shooter->sprite);
@@ -1825,7 +1827,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         if (next + 6 <= (int)g_game_clock) {
             next += 6;
             beam->flags |= 8;
-            newwins_run_window_events(g_main_window, 8);
+            newwins_run_window_events(&g_main_window, 8);
             screen_update_frame();
             phasanim_draw_beam((PhaserBeam *)g_phaser_beam, 0);
         }
@@ -1833,7 +1835,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     delete beam;
     if (sample) {
         while (sound_is_playing(sample)) {
-            newwins_run_window_events(g_main_window, 8);
+            newwins_run_window_events(&g_main_window, 8);
             screen_update_frame();
         }
         sound_free_sample(sample);
@@ -1853,14 +1855,14 @@ byte object_byte_1a(byte *state)
 
 /** @brief Returns the address of +0x70 of a sprite (called by object_fire_phaser).
  *  @note [asm] DOS 0xabcc4. Probably an inline accessor, as object_byte_1a. */
-byte *object_sprite_70(byte *sprite)
+byte *object_sprite_70(Sprite *sprite)
 {
-    return sprite + 0x70;
+    return (unsigned char *)&sprite->offset_x;
 }
 
 /** @brief Returns the address of +0xa8 of a block (called by object_crew_hit_effect).
  *  @note [asm] DOS 0xabce4. Probably an inline accessor, as object_byte_1a. */
-byte *object_address_a8(byte *block)
+byte *object_address_a8(Sprite *block)
 {
-    return block + 0xa8;
+    return (unsigned char *)&block->last_x;
 }

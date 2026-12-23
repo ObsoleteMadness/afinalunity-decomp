@@ -41,6 +41,7 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
+#include "astro.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
@@ -268,8 +269,8 @@ void camera_try_warp_out(CombatShip *ship)
     audio_cue_schedule(0x82,0x246,1);
   }
   else {
-    to_first = sqrt((*(int *)(g_ast_stat + 0x14) - 38) * (*(int *)(g_ast_stat + 0x14) - 38) + (*(int *)(g_ast_stat + 0x18) - 63) * (*(int *)(g_ast_stat + 0x18) - 63) + (*(int *)(g_ast_stat + 0x1c) - 25) * (*(int *)(g_ast_stat + 0x1c) - 25));
-    to_second = sqrt((*(int *)(g_ast_stat + 0x14) - 3) * (*(int *)(g_ast_stat + 0x14) - 3) + (*(int *)(g_ast_stat + 0x18) - 90) * (*(int *)(g_ast_stat + 0x18) - 90) + (*(int *)(g_ast_stat + 0x1c) - 110) * (*(int *)(g_ast_stat + 0x1c) - 110));
+    to_first = sqrt((g_ast_stat->current_space.x - 38) * (g_ast_stat->current_space.x - 38) + (g_ast_stat->current_space.y - 63) * (g_ast_stat->current_space.y - 63) + (g_ast_stat->current_space.z - 25) * (g_ast_stat->current_space.z - 25));
+    to_second = sqrt((g_ast_stat->current_space.x - 3) * (g_ast_stat->current_space.x - 3) + (g_ast_stat->current_space.y - 90) * (g_ast_stat->current_space.y - 90) + (g_ast_stat->current_space.z - 110) * (g_ast_stat->current_space.z - 110));
     if (to_first > to_second) {
       astro_set_ship_place(1);
     }
@@ -693,7 +694,7 @@ void camera_aim_at_target(void)
   }
   mat = (byte *)(camera_matrix());
   matrix_from_dir(&dx, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
@@ -851,7 +852,7 @@ void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_u
   }
   vec_mul_matrix((float *)up_vec, in_vec, (float *)mat);
   matrix_from_dir_up((float *)fwd_vec, (float *)up_vec, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
   g_camera->angle_z &= 0x3fff;
@@ -908,7 +909,7 @@ bool camera_place_behind_turret(void)
   in_vec[2] = 0.0f;
   vec_mul_matrix((float *)up_vec, in_vec, (float *)mat);
   matrix_from_dir_up((float *)fwd_vec, (float *)up_vec, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
   g_camera->angle_z &= 0x3fff;
@@ -942,7 +943,7 @@ bool camera_mode_torpedo(void)
   }
   mat = (byte *)(camera_matrix());
   matrix_from_dir(diff, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
@@ -1023,7 +1024,7 @@ char camera_mode_fly_in(void)
   }
   mat = (byte *)(camera_matrix());
   matrix_from_dir(diff, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
@@ -1152,7 +1153,7 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
   in_vec[2] = 0.0f;
   vec_mul_matrix((float *)up_vec, in_vec, (float *)mat);
   matrix_from_dir_up((float *)fwd_vec, (float *)up_vec, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
   g_camera->angle_z &= 0x3fff;
@@ -1206,7 +1207,7 @@ bool camera_mode_over_shoulder(void)
   }
   mat = (byte *)(camera_matrix());
   matrix_from_dir(diff, (float *)mat);
-  matrix_to_euler((float *)mat, (int *)(&g_camera->angle_x), (int *)(&g_camera->angle_y), (int *)(&g_camera->angle_z));
+  matrix_to_euler((float *)mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y + 0x170, g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;

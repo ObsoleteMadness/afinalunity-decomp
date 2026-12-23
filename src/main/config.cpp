@@ -292,7 +292,7 @@ void config_return_to_ship(int world)
     n[1] = 0;
     o->screen = 0xff;
     if (o->sprite != 0) {
-      delete (Sprite *)o->sprite;
+      delete o->sprite;
       o->sprite = 0;
     }
     if (o->phaser != 0) {
@@ -303,7 +303,7 @@ void config_return_to_ship(int world)
   for (n = (int *)g_vmstate->lists[L_ORIGINAL_TEAM]; n != 0; n = (int *)n[2]) {
     o = (Object *)*n;
     if (o->sprite != 0) {
-      delete (Sprite *)o->sprite;
+      delete o->sprite;
       o->sprite = 0;
     }
     if (o->phaser != 0) {
@@ -321,7 +321,7 @@ void config_return_to_ship(int world)
   for (n = (int *)g_vmstate->lists[L_INVENTORY]; n != 0; n = (int *)n[2]) {
     o = (Object *)*n;
     n[1] = 0;
-    if (*(int *)o >> 0x10 != 0) {
+    if (o->id >> 0x10 != 0) {
       diff_record_screen_move(o, 0xff);
       o->screen = 0xff;
       *(byte *)&o->flags.packed &= 0xbf;

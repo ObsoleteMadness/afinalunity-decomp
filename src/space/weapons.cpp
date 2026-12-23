@@ -749,7 +749,7 @@ void weapons_torpedoes_update(void)
         {
           torpedo->position[1] += offset[1];
           torpedo->position[2] += offset[2];
-          vec_to_renderer((float *)torpedo->weapon_model, (float *)torpedo->position);
+          vec_to_renderer((float *)torpedo->weapon_model, torpedo->position);
           range = vec_distance(torpedo->position, torpedo->target_ship->position);
           if (range < torpedo->launch_offset) {
             offset[0] -= torpedo->target_ship->velocity[0];

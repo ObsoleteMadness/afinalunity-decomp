@@ -28,9 +28,9 @@
 #include "draft_compat.h"
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-int awayteam_sprite_has_path(void *obj);
+int awayteam_sprite_has_path(Sprite *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
 struct HailInfo {
@@ -42,7 +42,7 @@ struct HailInfo {
 struct AwayTeamSlot {
   int state;
   int reserved_04;
-  void *obj;
+  Sprite *obj;
   int reserved_0c;
   int reserved_10;
   int reserved_14;
@@ -64,9 +64,9 @@ extern int g_transporter_open_sfx;  /**< DOS 0x1612f8 */
 /** Sound played when the transporter panel closes. [inf] (DOS 0x161304) */
 extern int g_transporter_close_sfx;  /**< DOS 0x161304 */
 /** Sprite of the transporter room backdrop. [inf] (DOS 0x210a30) */
-extern int g_transporter_sprite;  /**< DOS 0x210a30 */
+extern Sprite *g_transporter_sprite;  /**< DOS 0x210a30 */
 /** Window/panel record of the transporter control screen. [inf] (DOS 0x210a4c) */
-extern int g_transporter_panel;  /**< DOS 0x210a4c */
+extern NewwinsWindow *g_transporter_panel;  /**< DOS 0x210a4c */
 /** Destination-list button of the transporter screen. [inf] (DOS 0x210a84) */
 extern int g_transporter_crew_scroll;  /**< DOS 0x210a84 */
 /** Which of the source/destination lists is currently active. [inf] (DOS 0x16131c) */
@@ -92,7 +92,7 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 int speeches_announce_hail(void);
 void speeches_say_line(char *speaker, char unused1, short unused2, int text);
 short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y, int flags);
-int speeches_toggle_team_cursor(void *widget, int *event);
+int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
 int speeches_transporter_mode(void);
 void speeches_transporter_open(void);
 void speeches_transporter_close(void);
@@ -168,7 +168,7 @@ int speeches_announce_hail(void)
     buttons[1] = ignore_btn;
     buttons[2] = 0;
     dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
-    choice = newwins_run_window_events((int)dlg, 1);
+    choice = newwins_run_window_events((NewwinsWindow *)dlg, 1);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
     return ((short)choice == 0) ? 1 : 0;
@@ -197,17 +197,17 @@ short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y
   buttons[1] = btn2;
   buttons[2] = 0;
   dlg = new("..\\bridge\\speeches.cpp", 0xcb) QuestionWindow(x, y, prompt, buttons, flags, 0);
-  choice = newwins_run_window_events((int)dlg, 1);
+  choice = newwins_run_window_events((NewwinsWindow *)dlg, 1);
   delete dlg;
   return (choice == 0) ? (short)1 : (short)0;
 }
 
 /** @brief Widget event handler that toggles the away-team cursor mode based on event state.
  *  @note [asm] DOS VA 0x66058, 64 bytes. */
-int speeches_toggle_team_cursor(void *widget, int *event)
+int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event)
 {
   widget;
-  if (event[3] != 0) {
+  if (event->arg != 0) {
     awaycurs_select_cursor(3, 1);
   } else {
     awaycurs_select_cursor(-1, 0);
@@ -227,12 +227,12 @@ int speeches_transporter_mode(void)
     if (g_transp_pads[slot].state == -1) {
       if (g_transp_pads[slot].obj != 0) {
         if (awayteam_sprite_has_path(g_transp_pads[slot].obj) &&
-            sprite_get_x((int)(g_transp_pads[slot].obj)) < 0xc6) {
+            sprite_get_x((g_transp_pads[slot].obj)) < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (sprite_get_x((int)(g_transp_pads[slot].obj)) < 0x94) {
+      if (sprite_get_x((g_transp_pads[slot].obj)) < 0x94) {
         mode = 1;
       }
     }
@@ -245,12 +245,12 @@ int speeches_transporter_mode(void)
 void speeches_transporter_open(void)
 {
   if (g_transporter_anim_state != 1) {
-    sprite_set_animation((Sprite *)g_transporter_sprite, 1);
+    sprite_set_animation(g_transporter_sprite, 1);
     if (g_transporter_open_sfx != 0) {
       sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
     }
-    while ((sprite_get_flags(g_transporter_sprite) & 4) == 0) {
-      newwins_run_window_events((int)&g_main_window, 0);
+    while ((sprite_get_flags((int)g_transporter_sprite) & 4) == 0) {
+      newwins_run_window_events(&g_main_window, 0);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
       sounds_service();
@@ -266,12 +266,12 @@ void speeches_transporter_close(void)
   if (g_transporter_anim_state == 3) {
     return;
   }
-  sprite_set_animation((Sprite *)g_transporter_sprite, 3);
+  sprite_set_animation(g_transporter_sprite, 3);
   if (g_transporter_close_sfx != 0) {
     sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((sprite_get_flags(g_transporter_sprite) & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
-    newwins_run_window_events((int)&g_main_window, 0);
+  while ((sprite_get_flags((int)g_transporter_sprite) & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
+    newwins_run_window_events(&g_main_window, 0);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);
     sounds_service();
@@ -317,7 +317,7 @@ void speeches_item_take(int index, int silent)
   if (g_transporter_src_count == 0) {
     g_transporter_picked_row = g_transporter_crew_scroll;
   }
-  *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
+  *(unsigned char *)&g_transporter_panel->flags |= 2;
   transprm_redraw_destination_slots();
 }
 
@@ -370,7 +370,7 @@ void speeches_item_return(int index, int silent)
   moved_node = lists_copy_node(lists_find_node(g_transporter_dst_list, item));
   g_transporter_src_list = lists_concat(g_transporter_src_list, moved_node);
   g_transporter_dst_list = lists_remove(g_transporter_dst_list, item);
-  *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
+  *(unsigned char *)&g_transporter_panel->flags |= 2;
   transprm_redraw_destination_slots();
 }
 

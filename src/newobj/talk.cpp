@@ -65,7 +65,7 @@ void talk_show_line(Object *self, char *text, void *voice)
     sound_set_pan(0, (self->x - 0x140) * 0x4c + 0x8000);
     SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
       g_screen_width >> 1, g_screen_height >> 1, text, self->id, voice, -1, -1);
-    newwins_run_window_events((int)bubble, 1);
+    newwins_run_window_events((NewwinsWindow *)bubble, 1);
     delete bubble;
   }
 }
@@ -225,7 +225,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       SpeechWindow *bubble = new (TALK_FILE, 0xf6) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
         talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
-      newwins_run_window_events((int)bubble, 1);
+      newwins_run_window_events((NewwinsWindow *)bubble, 1);
       converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;
     }
@@ -236,7 +236,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       SpeechWindow *bubble = new (TALK_FILE, 0x101) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
         talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
-      newwins_run_window_events((int)bubble, 1);
+      newwins_run_window_events((NewwinsWindow *)bubble, 1);
       converse_replay_add_line(speaker_obj, str);
       delete bubble;
     }

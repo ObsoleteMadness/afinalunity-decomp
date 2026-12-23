@@ -1,0 +1,54 @@
+/** @file window.h  The base of everything lib/newwins.cpp draws: windows, buttons and sprites. */
+#ifndef TREK_WINDOW_H
+#define TREK_WINDOW_H
+
+#include <stddef.h>
+#include "types.h"
+#include "win_handler.h"
+
+void *util_alloc_zeroed(size_t size,const char *file,int line);
+void util_free(void *);
+
+/** A rectangle of a window or sprite: inclusive screen coordinates. */
+struct WindowRect {
+    short left, top, right, bottom;
+};
+
+/** Bits of NewwinsWindow::flags. */
+#define WIN_ENTERED 1              /**< the mouse is inside */
+#define WIN_REDRAW 4               /**< draw the window at the next pass */
+#define WIN_SAVES_BACKGROUND 0x100 /**< what is under the window is kept in NewwinsWindow::saved */
+#define WIN_MODAL 0x800            /**< no event but WIN_DRAW and WIN_IDLE goes to the windows after this one */
+#define WIN_DISABLED 0x1000        /**< a button that cannot be clicked */
+
+/** What was on the screen under a window. */
+struct WindowBackingStore {
+    int capacity;                  /**< bytes allocated */
+    short left, top, width, height;
+    byte pixels[4];
+};
+
+/** A window managed by lib/newwins.cpp (0x38 bytes). */
+class NewwinsWindow {
+public:
+    /** DOS 0x1ae45 (newwins_window_init): a child of parent covering (left, top) .. (right, bottom). */
+    NewwinsWindow(void *parent,int left,int top,int right,int bottom,int flags);         /**< DOS 0x1ae45 */
+    ~NewwinsWindow();                                   /**< DOS 0x1af91 newwins_window_destroy */
+    void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
+    void operator delete(void *p) { util_free(p); }
+    NewwinsWindow *parent;         /**< +0x00 */
+    NewwinsWindow *previous;       /**< +0x04 the sibling before this window */
+    NewwinsWindow *next;           /**< +0x08 and after it */
+    NewwinsWindow *child;          /**< +0x0c the first child */
+    int layer;                     /**< +0x10 the drawing order: the lowest first */
+    unsigned long flags;           /**< +0x14 WIN_* bits */
+    WindowRect inner;              /**< +0x18 relative to the parent */
+    WindowRect rect;               /**< +0x20 on the screen */
+    int handler_count;             /**< +0x28 */
+    unsigned long events;          /**< +0x2c a bit (1 << event) for each event there is a handler for */
+    WinHandler *handlers;          /**< +0x30 */
+    WindowBackingStore *saved;     /**< +0x34 */
+};
+typedef char check_sizeof_NewwinsWindow[sizeof(NewwinsWindow) == 0x38 ? 1 : -1];
+
+#endif

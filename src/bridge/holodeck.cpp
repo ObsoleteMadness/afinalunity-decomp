@@ -44,8 +44,9 @@ void  movie_play(char *name);
 int   resmgr_stream_open(char *name, char *info);
 void  resmgr_stream_close(int handle);
 int   resmgr_entry_ptr(MrgFile *archive, unsigned char index);
-int   newwins_run_window_events(void *window, int mode);
-extern byte g_main_window[];           /**< DOS 0x18aa44 */
+class NewwinsWindow;
+int   newwins_run_window_events(NewwinsWindow *window, int mode);
+extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
 extern int  g_sound_volume;            /**< DOS 0x102ac4 */
 extern int  g_screen_width;            /**< DOS 0x105340 */
 extern int  g_screen_height;           /**< DOS 0x105344 */
@@ -92,7 +93,7 @@ int holodeck_run(void)
     NewwinsWindow *window;
     void *doorSample;
 
-    window = new (HOLODECK_FILE, 0x59) NewwinsWindow(g_main_window, 0, 0, 1, 1, 0);
+    window = new (HOLODECK_FILE, 0x59) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
     doorSample = sound_open_stream(0x15, "holodoor.mac", 0, 0, g_sound_volume);
     soundOff = sound_load_sample("holooff.mac", 0, 0);
     soundOn = sound_load_sample("holoon.mac", 0, 0);
@@ -120,7 +121,7 @@ int holodeck_run(void)
     *(unsigned short *)(menu->data + 0x14) &= ~0x800;
 
     for (;;) {
-        int choice = newwins_run_window_events(menu, 1);
+        int choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
         if (choice != 0x7fff) {
             choice = programs[choice].movieId;
         }

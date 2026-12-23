@@ -15,6 +15,7 @@ enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3 };
 /** Bits of Object::dirty. */
 enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };
 
+class Sprite;
 struct CoreDiff;
 
 /** Phaser reactions loaded from p_<id>.bst. */
@@ -73,7 +74,7 @@ struct Object {
     short timer;              /**< +0xd2 */
     void *descriptions;       /**< +0xd4 */
     void *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
-    void *sprite;             /**< +0xe8 */
+    Sprite *sprite;             /**< +0xe8 */
     int   spriteKind;         /**< +0xec 0 = window sprite, 1 = game sprite, -1 = none */
     short unused_f0;               /**< +0xf0 */
     byte  _padf2[2];

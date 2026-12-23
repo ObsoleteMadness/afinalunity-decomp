@@ -111,74 +111,74 @@ void tactics_detach(CombatShip *ship)
 SCRIPT *tactics_load(char *name)
 {
   unsigned int i;
-  char *script;
+  SCRIPT *script;
   char *cached;
   int *insn;
 
   cached = 0;
-  script = (char *)mem_alloc(0x70, "SCRIPT", "..\\space\\tactics.cpp", 0x233);
+  script = (SCRIPT *)mem_alloc(0x70, "SCRIPT", "..\\space\\tactics.cpp", 0x233);
   if (script == 0) {
     mono_print("%s\n", "Couldn't create buffer for tactic script!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x234);
     sttng_fatal_error(0, "Couldn't create buffer for tactic script!", config_error_exit_code());
   }
-  *(int *)(script + 0x14) = 0;
-  *(script + 0x18) = 0;
-  *(int *)(script + 0x54) = 0;
-  if (*(script + 0x18)) {
-    *(int *)(script + 4) = *(int *)(cached + 4);
-    *(int *)(script + 8) = *(int *)(cached + 8);
-    *(int *)script = *(int *)cached;
-    *(char **)(script + 0xc) = *(char **)(cached + 4) + 0x6b;
+  script->kernel = 0;
+  *((char *)script + 0x18) = 0;
+  script->queue = 0;
+  if (*((char *)script + 0x18)) {
+    script->image = (char *)*(int *)(cached + 4);
+    script->end = (char *)*(int *)(cached + 8);
+    script->size = *(int *)cached;
+    script->current = *(char **)(cached + 4) + 0x6b;
     for (i = 0; i < 10; i++)
-      *(int *)(i * 4 + script + 0x2c) = 0;
-    *(script + 0x18) = 1;
-    *(script + 0x5c) = 0;
+      script->queues[i] = 0;
+    *((char *)script + 0x18) = 1;
+    *((char *)script + 0x5c) = 0;
   } else {
-    *(int *)(script + 4) = resmgr_load((char *)name, (SCRIPT *)script);
-    if (*(int *)(script + 4) == 0) {
+    script->image = (char *)resmgr_load((char *)name, script);
+    if (script->image == 0) {
       mem_free((int)script, "..\\space\\tactics.cpp", (int)0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }
-    strcpy(script + 0x5c, name);
-    *(int *)(script + 0xc) = *(int *)(script + 4);
-    *(int *)(script + 8) = *(int *)(script + 4) + *(int *)script;
-    if ((*(char **)(script + 0xc))[0] == 0x54 && (*(char **)(script + 0xc))[1] == 0x41 &&
-        (*(char **)(script + 0xc))[2] == 0x43 && (*(char **)(script + 0xc))[3] == 0x54 &&
-        (*(char **)(script + 0xc))[4] == 0x49 && (*(char **)(script + 0xc))[5] == 0x43 &&
-        (*(char **)(script + 0xc))[6] == 0x53) {
-      *(int *)(script + 0xc) += 0x6b;
+    strcpy((char *)script + 0x5c, name);
+    script->current = script->image;
+    script->end = (char *)((int)script->image + script->size);
+    if (script->current[0] == 0x54 && script->current[1] == 0x41 &&
+        script->current[2] == 0x43 && script->current[3] == 0x54 &&
+        script->current[4] == 0x49 && script->current[5] == 0x43 &&
+        script->current[6] == 0x53) {
+      script->current += 0x6b;
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
       for (i = 0; i < 0x80; i++) {
-        mono_print("%X ", *(*(unsigned char **)(script + 0xc))++);
+        mono_print("%X ", (unsigned char)*script->current++);
         if (!(i & 0x1f))
           mono_print("\n");
       }
       return 0;
     }
-    *(script + 0x18) = 0;
+    *((char *)script + 0x18) = 0;
     for (i = 0; i < 10; i++)
-      *(int *)(i * 4 + script + 0x2c) = 0;
+      script->queues[i] = 0;
   }
   g_tactics_scripts = lists_push_front(g_tactics_scripts, script);
-  *(int *)(script + 0x58) = 1;
-  *(int *)(script + 0x1c) = 0;
-  *(int *)(script + 0x6c) = 0;
-  *(int *)(script + 0x10) = 0;
+  script->running = 1;
+  script->trace = 0;
+  script->returns = 0;
+  script->idle_page = 0;
   do {
-    insn = *(int **)(script + 0xc);
+    insn = (int *)script->current;
     if (*insn == 3) {
       int *page = insn + 3;
       mono_print("page: %s\n", (char *)page + 8);
       if (crt_stricmp((char *)page + 8, "kernel") == 0)
-        *(int *)(script + 0x14) = *(int *)(script + 4) + *page;
+        script->kernel = (char *)((int)script->image + *page);
     }
-    *(char **)(script + 0xc) = (char *)insn + insn[2] + 0xc;
-  } while (*(unsigned int *)(script + 0xc) < *(unsigned int *)(script + 8));
-  *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
-  return (SCRIPT *)script;
+    script->current = (char *)insn + insn[2] + 0xc;
+  } while (script->current < script->end);
+  script->current = script->image + 0x6b;
+  return script;
 }
 
 /** Run a ship's tactic script for one frame: set the interpreter state (trace flag +0x1c, ship +0x24, its target), lock

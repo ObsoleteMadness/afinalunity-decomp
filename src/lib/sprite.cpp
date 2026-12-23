@@ -41,10 +41,10 @@ int crt_strcmp(const char *a, const char *b);
 extern int g_screen_width;  /**< DOS 0x105340 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
-extern byte g_main_window;  /**< DOS 0x18aa44 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] (DOS 0x189538) */
-extern int g_admin_sprite;  /**< DOS 0x189538 */
+extern Sprite *g_admin_sprite;  /**< DOS 0x189538 */
 
 void sprite_free_names(void);
 void sprite_free_sounds(void);
@@ -56,10 +56,10 @@ void screen_update_frame(void);
 char *crt_strchr(const char *text, int c);
 void sprite_load_names(void);
 int sprite_draw(NewwinsWindow *window,WinHandler *handler);
-int newwins_add_item(void *window,WinHandler *handler);
+int newwins_add_item(NewwinsWindow *window,WinHandler *handler);
 void newwins_mark_overlapped(void *window,unsigned flags,void *rect,int all);
-int *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
-int *newwins_window_destroy(NewwinsWindow *window, int);
+NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
+NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
 unsigned char sound_is_playing(void *sample);
 
 void *sounds_play_sprite_sound(char *data,int length,char *name);
@@ -124,7 +124,7 @@ void sprite_free_names(void)
 /** @brief Sets up a sprite, puts it on the list, and with a file runs its script to the first stop.
  *  @param file  the name of the .SPR file, 0 for a sprite that is given its data later
  *  @note [asm] DOS VA 0x23ce6, 645 bytes. */
-int *sprite_init(Sprite *sprite,char *file,int saves_background)
+Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
 {
   char *start;
   WinHandler handler;
@@ -133,7 +133,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   Sprite *next;
   Sprite **self_ref;
 
-  sprite = (Sprite *)newwins_window_init((NewwinsWindow *)sprite,(NewwinsWindow *)&g_main_window,0,0,0,0,saves_background);
+  sprite = (Sprite *)newwins_window_init((NewwinsWindow *)sprite,&g_main_window,0,0,0,0,saves_background);
   self_ref = &sprite;
   next = g_sprite_head;
   g_sprite_head = sprite;
@@ -146,7 +146,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->mouth_x = 0;
   sprite->mouth_y = 0;
   sprite->script_flags = 0;
-  newwins_set_layer((int)sprite,0);
+  newwins_set_layer(sprite,0);
   sprite->object = 0;
   sprite->scale = 0;
   sprite->sound = 0;
@@ -195,7 +195,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   handler.arg = (long)sprite;
   handler.callback = sprite_draw;
   newwins_add_item(sprite,&handler);
-  return (int *)sprite;
+  return sprite;
 }
 
 /** @brief Gives a sprite the data of a .SPR file in memory.
@@ -241,7 +241,7 @@ void sprite_share_file(Sprite *sprite,Sprite *other)
 void sprite_hide(Sprite *sprite)
 {
   sprite->state &= ~SPRITE_SHOWN;
-  newwins_mark_overlapped(sprite,4,&sprite->left,1);
+  newwins_mark_overlapped(sprite,4,&sprite->rect.left,1);
   sprite->flags |= 0x228;
   if (sprite->sound != 0) {
     sound_stop((DosSample *)sprite->sound);
@@ -251,7 +251,7 @@ void sprite_hide(Sprite *sprite)
 
 /** @brief Destroys a sprite: takes it off the list, frees its path, sound, file and cache.
  *  @note [asm] DOS VA 0x240f2, 300 bytes. */
-int *sprite_destroy(Sprite *sprite,int)
+Sprite *sprite_destroy(Sprite *sprite,int)
 {
   int found;
   Sprite **link;
@@ -281,7 +281,7 @@ int *sprite_destroy(Sprite *sprite,int)
     mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0xf6);
   }
   sprite = (Sprite *)newwins_window_destroy((NewwinsWindow *)sprite,1);
-  return (int *)sprite;
+  return sprite;
 }
 
 /** @brief Puts a sprite with its feet at (x, y), in the middle of the screen when either is not positive.
@@ -303,13 +303,13 @@ void sprite_place(Sprite *sprite,int x,int y,int)
   if (sprite->state & SPRITE_IS_SCALED) {
     sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
     sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-    newwins_set_layer((int)sprite,-(sprite->y + sprite->offset_y));
+    newwins_set_layer(sprite,-(sprite->y + sprite->offset_y));
   }
-  sprite->inner_left = sprite->x - sprite->width / 2;
-  sprite->inner_top = sprite->y - sprite->height;
-  sprite->inner_right = sprite->inner_left + sprite->width - 1;
-  sprite->inner_bottom = sprite->y - 1;
-  *(WindowRect *)&sprite->left = *(WindowRect *)&sprite->inner_left;
+  sprite->inner.left = sprite->x - sprite->width / 2;
+  sprite->inner.top = sprite->y - sprite->height;
+  sprite->inner.right = sprite->inner.left + sprite->width - 1;
+  sprite->inner.bottom = sprite->y - 1;
+  sprite->rect = sprite->inner;
   sprite->flags |= 0x1c;
 }
 
@@ -375,7 +375,7 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
   out[1] = sprite_get_height(sprite);
   if (sprite->saved == 0) {
     sprite->flags |= 0x10;
-    newwins_run_window_events((int)&g_main_window,5);
+    newwins_run_window_events(&g_main_window,5);
   }
   *saved = sprite->saved;
   width = sprite->saved->width - 1;
@@ -693,7 +693,7 @@ void sprite_run_script(Sprite *sprite)
         }
         sprite->state |= SPRITE_SPEAKING;
         sprite->flags |= WIN_REDRAW;
-        newwins_mark_overlapped(sprite,4,&sprite->left,0);
+        newwins_mark_overlapped(sprite,4,&sprite->rect.left,0);
         if (sprite->saved != 0) {
           if (sprite->saved->width != sprite->mark_image_width || sprite->saved->height != sprite->mark_image_height ||
               sprite->saved->left != sprite->mark_x || sprite->saved->top != sprite->mark_y) {
@@ -1216,7 +1216,7 @@ void sprite_update_all(void * /* table */, int mode)
           }
           sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
           sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
-          newwins_set_layer((int)sprite,-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
+          newwins_set_layer(sprite,-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
           if (path->x - (sprite->width / 2) < 0 ||
               (sprite->width / 2) + path->x >= g_screen_width ||
               path->y - sprite->height < 0) {
@@ -1227,8 +1227,8 @@ void sprite_update_all(void * /* table */, int mode)
             }
           }
           if (sprite->saved != 0) {
-            newwins_mark_overlapped(sprite, 2, &sprite->left, 0);
-            screen_mark_dirty (sprite->inner_left,sprite->inner_top, sprite->inner_right,sprite->inner_bottom);
+            newwins_mark_overlapped(sprite, 2, &sprite->rect.left, 0);
+            screen_mark_dirty (sprite->inner.left,sprite->inner.top, sprite->inner.right,sprite->inner.bottom);
           }
           if (0 < path->next_waypoint) {
             sprite->region = path->waypoints[path->next_waypoint - 1].region;
@@ -1244,7 +1244,7 @@ void sprite_update_all(void * /* table */, int mode)
             sprite->y = SPRITE_SCALE(sprite, sprite->offset_y) + path->y;
             sprite_update_object(sprite);
             if (sprite->object != 0) {
-              ((Object *)newwins_sprite_get_object((int)sprite))->region = -1;
+              ((Object *)newwins_sprite_get_object(sprite))->region = -1;
             }
             if (sprite->x - (sprite->width / 2) < 0) {
               sprite->x =
@@ -1254,7 +1254,7 @@ void sprite_update_all(void * /* table */, int mode)
               sprite->y = sprite->height;
             }
             if ((path->y == path->waypoints[path->next_waypoint].y) && (path->x == path->waypoints[path->next_waypoint].x)) {
-              newwins_sprite_show((int)sprite);
+              newwins_sprite_show(sprite);
               path->next_waypoint++;
               if (path->next_waypoint >= path->waypoint_count) {
                 if (mode == 6) {
@@ -1297,11 +1297,11 @@ void sprite_update_all(void * /* table */, int mode)
         continue;
       }
     }
-    sprite->inner_left = sprite->x - (sprite->width / 2);
-    sprite->inner_top = sprite->y - sprite->height;
-    sprite->inner_right = sprite->inner_left + sprite->width + -1;
-    sprite->inner_bottom = sprite->y + -1;
-    *(WindowRect *)&sprite->left = *(WindowRect *)&sprite->inner_left;
+    sprite->inner.left = sprite->x - (sprite->width / 2);
+    sprite->inner.top = sprite->y - sprite->height;
+    sprite->inner.right = sprite->inner.left + sprite->width + -1;
+    sprite->inner.bottom = sprite->y + -1;
+    sprite->rect = sprite->inner;
     sprite = sprite->next_sprite;
   }
   g_sprite_update_busy = previous_update;
@@ -1324,13 +1324,13 @@ void sprite_shift_clock(void *,int amount)
 
 /** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_wait_animation(void *unused,int sprite)
+void sprite_wait_animation(void *unused,Sprite *sprite)
 
 {
   
   while( true ) {
-    if ((sprite_get_flags(sprite) & 4) != 0) break;
-    newwins_run_window_events((int)&g_main_window,9);
+    if ((sprite_get_flags((int)sprite) & 4) != 0) break;
+    newwins_run_window_events(&g_main_window,9);
     screen_update_frame();
   }
   return;

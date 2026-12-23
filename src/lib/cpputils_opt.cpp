@@ -6,6 +6,7 @@
 
 
 #include "platform.h"
+#include "colors.h"
 #include "types.h"
 #include <ctype.h>
 #include <string.h>
@@ -147,7 +148,7 @@ void cpputils_show_picture(char *name,int flags)
   cpputils_load_standard_palette();
   file = (char *)resmgr_load(name,&size);
   if (!(flags & PICTURE_KEEP_SCREEN)) {
-    cpputils_clear_screen(0x80);
+    cpputils_clear_screen(COLOR_BLACK);
   }
   if ((flags & PICTURE_PALETTE) && !(flags & PICTURE_SKIP_PALETTE)) {
     skip = 0x100;

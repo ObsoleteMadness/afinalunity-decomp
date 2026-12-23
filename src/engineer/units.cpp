@@ -289,7 +289,7 @@ void * units_create(int count)
   int bytes;
 
   units = 0;
-  bytes = count * 0x9c;
+  bytes = count * sizeof(EngineeringUnit);
   units = mem_alloc(bytes, "SYSUNIT", "..\\engineer\\units.cpp", 0x2b);
   if (units == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);

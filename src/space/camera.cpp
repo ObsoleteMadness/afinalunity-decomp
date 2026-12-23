@@ -39,6 +39,7 @@
 #include "space_env.h"
 #include "cues.h"
 #include "combat_art.h"
+#define CAMERA_TILT 0x170               /**< 8 degrees */
 #define ORBIT_STEP 0x100                /**< the angle between two frames of an orbit shot: 64 to the turn */
 #define ORBIT_STEPS 63
 #define CAMERA_MODE_COUNT 19
@@ -813,7 +814,7 @@ bool camera_place_behind_turret(void)
   ang_x &= ANGLE_MASK;
   ang_y &= ANGLE_MASK;
   ang_z &= ANGLE_MASK;
-  euler_to_matrix(0, 0xfffffe90, 0, pitch_mat);
+  euler_to_matrix(0, -CAMERA_TILT, 0, pitch_mat);
   euler_to_matrix(ang_x, ang_y, ang_z, ship_mat);
   mat = camera_matrix();
   mat_mul(mat, pitch_mat, ship_mat);
@@ -1033,7 +1034,7 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
   float up_vec[3];
 
   angle &= ANGLE_MASK;
-  euler_to_matrix(angle, 0xfffffe90, 0, yaw_mat);
+  euler_to_matrix(angle, -CAMERA_TILT, 0, yaw_mat);
   euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], ship_mat);
   mat = camera_matrix();
   mat_mul(mat, yaw_mat, ship_mat);
@@ -1201,7 +1202,7 @@ void camera_frame_all_ships(void)
 #define SHOW_TARGET(left, right) \
         g_target_sensor_view->left_image = art[left]; \
         g_target_sensor_view->right_image = art[right]; \
-        audio_speaker_stop(7)
+        audio_speaker_stop(SPEAKER_COMPUTER)
 
 /** @brief Binds the scanner panel display to a scanned combat ship and plays its faction cue.
  *  @note [asm] DOS VA 0x91368, 1032 bytes. */
@@ -1276,7 +1277,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
       default:
         g_target_sensor_view->left_image = 0;
         g_target_sensor_view->right_image = 0;
-        audio_speaker_stop(7);
+        audio_speaker_stop(SPEAKER_COMPUTER);
         sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       }

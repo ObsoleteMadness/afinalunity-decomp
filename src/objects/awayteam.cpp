@@ -106,6 +106,7 @@ extern char g_sound_enabled;  /**< DOS 0x189558 */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
+#define ITEM_WINDOWS 6                  /**< places of the inventory bar */
 
 /** Pictures of the away screen's archive. */
 enum AwayPicture {
@@ -538,7 +539,7 @@ void awayteam_redraw_inventory(void)
  *  @note DOS VA 0x39613, 76 bytes. */
 int awayteam_inventory_scroll_down(void)
 {
-  if (g_away_first_item + 6U < g_away_items_used) {
+  if (g_away_first_item + (unsigned)ITEM_WINDOWS < g_away_items_used) {
     sound_play(g_bridge_sounds[SOUND_BUTTON], sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
@@ -1294,8 +1295,8 @@ void Object::describe_use(Object *target)
 
   verb = "Use";
   preposition = "on";
-  if (this->talk[98] == '-') {
-    end = &this->talk[97];
+  if (this->talk[TALK_LAST] == '-') {
+    end = &this->talk[TALK_LAST - 1];
     while (*end != '-') {
       end--;
     }
@@ -1655,7 +1656,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       SELECT_AWAY_PERSON();
       result = object_perform_action(g_vmstate->teamLead, ACTION_TALK, g_away_person, tool_id, mouse->x, mouse->y);
       if (result != 0) {
-        awayteam_say_fail_line(result, 5);
+        awayteam_say_fail_line(result, ACTION_TALK);
       }
       break;
     }
@@ -1957,7 +1958,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
           awayteam_handle_action_event(0, 0, (WinInput *)object_find(g_away_items[g_away_first_item + handler->arg].id));
         }
         else {
-          for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
+          for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + (ITEM_WINDOWS - 1) > i; ++i) {
             if (!(g_away_items[i].sprite->get_flags() & SPRITE_SHOWN)) {
               g_away_items[i].sprite->show_sprite();
             }
@@ -2014,7 +2015,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
 
   for (i = 0; i < g_away_items_used; ++i) {
     icon = g_away_items[i].sprite;
-    if (i < g_away_first_item || g_away_first_item + 6 <= i) {
+    if (i < g_away_first_item || g_away_first_item + ITEM_WINDOWS <= i) {
       icon->hide_sprite();
     }
     else if (i - g_away_first_item == handler->arg) {
@@ -2037,7 +2038,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
   else {
     ENABLE_BUTTON(g_away_scroll_up);
   }
-  if (g_away_first_item + 7 <= g_away_items_used) {
+  if (g_away_first_item + (ITEM_WINDOWS + 1) <= g_away_items_used) {
     ENABLE_BUTTON(g_away_scroll_down);
   }
   else {
@@ -2046,7 +2047,7 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
     }
     g_away_scroll_down->flags |= WIN_DISABLED | WIN_REDRAW;
   }
-  if (i == g_away_items_used || g_away_first_item + 5 == i) {
+  if (i == g_away_items_used || g_away_first_item + (ITEM_WINDOWS - 1) == i) {
     screen_draw_image(window->rect.left, window->rect.top, g_away_images->entry(PIC_EMPTY_ITEM));
   }
   return EVENT_PASS_ON;
@@ -2096,7 +2097,7 @@ void awayteam_inventory_add(int id)
   items[g_away_items_used].sprite = icon;
   icon->hide_sprite();
   g_away_items_used++;
-  g_away_first_item = g_away_items_used - 6;
+  g_away_first_item = g_away_items_used - ITEM_WINDOWS;
   if (g_away_first_item < 0) {
     g_away_first_item = 0;
   }
@@ -2142,8 +2143,8 @@ void awayteam_inventory_remove(int id)
       break;
     }
   }
-  if (g_away_first_item + 6 > g_away_items_used) {
-    g_away_first_item = g_away_items_used - 6;
+  if (g_away_first_item + ITEM_WINDOWS > g_away_items_used) {
+    g_away_first_item = g_away_items_used - ITEM_WINDOWS;
     if (g_away_first_item < 0) {
       g_away_first_item = 0;
     }

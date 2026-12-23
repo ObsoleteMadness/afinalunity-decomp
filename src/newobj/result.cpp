@@ -7,6 +7,7 @@
  *  name and the result's order and returns RESULT_STOP_HERE when the result ends the entry.
  *  The records are declared in results.h; docs/engine/script-vm.md describes what each result does. */
 #include "fatal.h"
+#include "colors.h"
 #include "codes.h"
 #include "clock.h"
 #include "units.h"
@@ -103,7 +104,7 @@ unsigned result_run_entries(CTX *ctx, ListNode *entries)
 
     for (node = entries; node != 0 && (status & RESULT_STOP_HERE) == 0; node = node->next) {
         entry = (MajorOrd *)(WorldScreen *)node->data;
-        status &= 0xa004;
+        status &= RESULT_RAN | RESULT_OTHER_MATCHED | FAIL_TOO_FAR;
         if (entry->condition != 0) {
             status |= result_check_condition(ctx, entry->condition);
             if (RESULT_FAILED(status) == 0) {
@@ -354,10 +355,10 @@ int result_alter(CTX *ctx, AlterR *result)
             object->voiceGroup = result->voice_group;
             object->voiceSubgroup = result->voice_subgroup;
             object->voiceId = result->voice_id;
-            if (object->talk[0x62] == '-') {
+            if (object->talk[TALK_LAST] == '-') {
                 char *p;
 
-                p = &object->talk[0x61];
+                p = &object->talk[TALK_LAST - 1];
                 while (*p != '-') {
                     p--;
                 }
@@ -501,7 +502,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (result->effect) {
                     ctx->my->fire_phaser(target);
                 }
-                target->phaser_hit(target->sprite->get_animation() % 12, result->damage_amount);
+                target->phaser_hit(target->sprite->get_animation() % ANIMATION_GROUP, result->damage_amount);
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                     target->reaction_beam();
                 }
@@ -647,7 +648,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     if (result->effect) {
                         ctx->my->fire_phaser(target);
                     }
-                    target->phaser_hit(target->sprite->get_animation() % 12,
+                    target->phaser_hit(target->sprite->get_animation() % ANIMATION_GROUP,
                                       target->phaser->health - target->phaser->stun_health + 1);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
@@ -663,7 +664,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     if (result->effect) {
                         ctx->my->fire_phaser(target);
                     }
-                    target->phaser_hit(target->sprite->get_animation() % 12, target->phaser->health);
+                    target->phaser_hit(target->sprite->get_animation() % ANIMATION_GROUP, target->phaser->health);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                     target->reaction_beam();
@@ -878,7 +879,7 @@ int result_general(CTX *ctx, GeneralR *result)
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {
             cpputils_show_palette();
-            cpputils_clear_screen(0x80);
+            cpputils_clear_screen(COLOR_BLACK);
         }
     }
     if (result->sound_id != -1) {

@@ -153,6 +153,10 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
 #include "astro_art.h"
+#define MAP_CENTRE 0xc2,0xb8            /**< of the space and sector views */
+#define INFO_MARGIN 0xd                 /**< the text of the info panel; nothing uses the margin and the lines */
+#define INFO_WIDTH 0xdf
+#define INFO_LINES 20
 #define WARP_MOVIES 5                   /**< shown one after the other, then at random */
 #define SPIN_UNITS_PER_DEGREE 0x13     /**< a spinning map turns by a degree in this many clock units */
 #define DOUBLE_CLICK_UNITS 0x3c        /**< a second click on a turn button within a fifth of a second starts a spin */
@@ -1263,7 +1267,7 @@ void astro_plot_course(signed char under_way)
             course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_planet_name(planet),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_PLANET,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       ((unsigned short)(g_body_states[system->id] & BODY_EXPLORED)) ? (signed char)1 : (signed char)0,astro_course_default_flag());
-            universe_describe_planet(sector,system,planet,0,0xd,0xdf,0x14);
+            universe_describe_planet(sector,system,planet,0,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
             g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
             universe_free_text(planet);
           }
@@ -1276,7 +1280,7 @@ void astro_plot_course(signed char under_way)
             course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       moon->id_flags & MOON_KNOWN,astro_course_default_flag());
-            universe_describe_moon(moon,0xd,0xdf,0x14);
+            universe_describe_moon(moon,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
             g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
             universe_free_text(moon);
           }
@@ -1291,7 +1295,7 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,station->name);
             course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                       g_selected.loc.system,g_selected.loc.planet,1,astro_course_default_flag());
-            universe_describe_station((AstroStation *)&station,0xd,0xdf,0x14,system);  /* [asm] 0x44e57: the original passes the address of its local, not the station */
+            universe_describe_station((AstroStation *)&station,INFO_MARGIN,INFO_WIDTH,INFO_LINES,system);  /* [asm] 0x44e57: the original passes the address of its local, not the station */
             g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
             universe_free_text(station);
           }
@@ -1304,7 +1308,7 @@ void astro_plot_course(signed char under_way)
           course = new (ASTRO_FILE,0x70a) AstroCourse((char *)universe_system_name(system),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_SYSTEM,
                                                     g_selected.loc.system,-1,
                                                     ((unsigned short)(g_body_states[system->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? (signed char)1 : (signed char)0,astro_course_default_flag());
-          universe_system_text(system,g_selected.loc.sector,0xd,0xdf,0x14);
+          universe_system_text(system,g_selected.loc.sector,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
           g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
           universe_free_text(system);
         }
@@ -1333,7 +1337,7 @@ void astro_plot_course(signed char under_way)
         course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->type_value,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.body,-1,
                                                   ((unsigned short)(g_body_states[body->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? (signed char)1 : (signed char)0,astro_course_default_flag());
-        universe_describe_phenomenon(body,0xd,0xdf,0x14);
+        universe_describe_phenomenon(body,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
         g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
         universe_free_text(body);
       }
@@ -2449,7 +2453,7 @@ void astro_draw_info_panel(void)
   y = 0x62;
   w = 0xe7;
   h = 0x100;
-  count = 0x14;
+  count = INFO_LINES;
   text_x = 0xd;
   generated = 0;
   if (g_astro_screen.which_panel != ASTRO_PANEL_INFO)
@@ -2466,7 +2470,7 @@ void astro_draw_info_panel(void)
       if (g_astro_screen.which_screen != ASTRO_VIEW_SYSTEM) {
         class_name = system->class_name;
         name = system->name;
-        universe_system_text(system,g_selected.loc.sector,0xd,0xdf,count);
+        universe_system_text(system,g_selected.loc.sector,INFO_MARGIN,INFO_WIDTH,count);
         lines = system->text;
       }
       else {
@@ -2478,19 +2482,19 @@ void astro_draw_info_panel(void)
           if (kind == ASTRO_KIND_PLANET) {
             class_name = planet->class_name;
             name = planet->name;
-            universe_describe_planet(sector,system,planet,0,0xd,0xdf,count);
+            universe_describe_planet(sector,system,planet,0,INFO_MARGIN,INFO_WIDTH,count);
             lines = planet->text;
           }
           else if (kind == ASTRO_KIND_MOON) {
             moon = &planet->moons[g_selected.loc.moon];
-            universe_describe_moon(moon,0xd,0xdf,count);
+            universe_describe_moon(moon,INFO_MARGIN,INFO_WIDTH,count);
             lines = moon->text;
             class_name = moon->class_name;
             name = moon->name;
           }
           else if (KIND_IS_STATION(kind)) {
             system_station = system->station;
-            universe_describe_station(system_station,0xd,0xdf,count,system);
+            universe_describe_station(system_station,INFO_MARGIN,INFO_WIDTH,count,system);
             lines = system_station->text;
             name = system_station->name;
           }
@@ -2499,7 +2503,7 @@ void astro_draw_info_panel(void)
     }
     else if (KIND_IS_STATION(kind)) {
       station = &sector->stations[g_selected.loc.station];
-      universe_describe_station(station,0xd,0xdf,count,0);
+      universe_describe_station(station,INFO_MARGIN,INFO_WIDTH,count,0);
       lines = station->text;
       name = station->name;
     }
@@ -2509,7 +2513,7 @@ void astro_draw_info_panel(void)
         screen_restore_text_state();
         return;
       }
-      universe_describe_phenomenon(body,0xd,0xdf,count);
+      universe_describe_phenomenon(body,INFO_MARGIN,INFO_WIDTH,count);
       lines = body->text;
       name = body->name;
     }
@@ -2518,7 +2522,7 @@ void astro_draw_info_panel(void)
       if (obj == 0)
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       name = obj->name;
-      ship_text = astro_ship_text(obj,0xd,0xdf,count);
+      ship_text = astro_ship_text(obj,INFO_MARGIN,INFO_WIDTH,count);
       lines = ship_text;
     }
   }
@@ -2838,7 +2842,7 @@ void astro_draw_cursor_cube(void)
   ScreenPoint corner[8];
 
   p = g_astro_cursor_cube_points;
-  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
+  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(MAP_CENTRE),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
   p.z = 0;
@@ -2918,7 +2922,7 @@ void astro_draw_distance_line(void)
   AstroPoint p;
 
   p = g_astro_distance_line_points;
-  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
+  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(MAP_CENTRE),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
   p.z = 0;
@@ -3231,7 +3235,7 @@ void astro_draw_sector_view(void)
   float triangle_c_y;
   int scale;
 
-  ScreenPoint screen_pt(0xc2,0xb8);
+  ScreenPoint screen_pt(MAP_CENTRE);
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
@@ -3719,7 +3723,7 @@ void astro_draw_course_line(void)
   AstroPoint p;
 
   p = g_astro_course_line_points;
-  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
+  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(MAP_CENTRE),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
   p.z = 0;
@@ -3762,7 +3766,7 @@ void astro_draw_space_map(void)
   ScreenPoint unused[8];
 
   p = g_astro_space_map_points;
-  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_default_view_scale());
+  astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(MAP_CENTRE),astro_default_view_scale());
   p.x = 0;
   p.y = 0;
   p.z = 0;

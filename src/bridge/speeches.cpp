@@ -32,6 +32,8 @@
 #include "trace.h"
 #include "transprm.h"
 #include "draft_compat.h"
+#define LIST_ROWS 5                     /**< rows of the transporter's inventory */
+#define PAD_ITEMS 8                     /**< places for what is beamed down */
 enum { TRANSP_DOOR_OPEN = 1, TRANSP_DOOR_CLOSED = 3, TRANSP_PAD_COUNT = 4 };   /* as in transprm.cpp */
 /** The question to the captain, the button that answers it and the line for the ship's log. */
 #define HAIL_TEXTS(question, button, log_line) \
@@ -178,7 +180,7 @@ int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event)
 {
   widget;
   if (event->arg != 0) {
-    awaycurs_select_cursor(3, 1);
+    awaycurs_select_cursor(VERB_USE,1);
   } else {
     awaycurs_select_cursor(-1, 0);
   }
@@ -259,7 +261,7 @@ void speeches_item_take(int index, int silent)
 
   g_transporter_src_count--;
   g_transporter_dst_count++;
-  g_transporter_dst_scroll = g_transporter_dst_count - 9;
+  g_transporter_dst_scroll = g_transporter_dst_count - PAD_ITEMS - 1;
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }
@@ -275,8 +277,8 @@ void speeches_item_take(int index, int silent)
   moved_node = lists_copy_node(lists_find_node(g_transporter_src_list, item));
   g_transporter_dst_list = lists_concat(g_transporter_dst_list, moved_node);
   g_transporter_src_list = lists_remove(g_transporter_src_list, item);
-  if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
-    g_transporter_src_scroll = g_transporter_src_count - 5;
+  if (g_transporter_src_scroll + LIST_ROWS - 1 >= g_transporter_src_count) {
+    g_transporter_src_scroll = g_transporter_src_count - LIST_ROWS;
     if (g_transporter_src_scroll < 0) {
       g_transporter_src_scroll = 0;
     }
@@ -321,7 +323,7 @@ void speeches_item_return(int index, int silent)
 
   g_transporter_src_count++;
   g_transporter_dst_count--;
-  g_transporter_dst_scroll = g_transporter_dst_count - 9;
+  g_transporter_dst_scroll = g_transporter_dst_count - PAD_ITEMS - 1;
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }

@@ -108,6 +108,8 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
 #include "object_codes.h"
+#define LIST_ROWS 5                     /**< rows of the crew list and of the inventory */
+#define PAD_ITEMS 8                     /**< places for what is beamed down */
 
 /** Pictures of the transporter room's archive. */
 enum TransporterPicture {
@@ -271,8 +273,8 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
   copied_node = lists_copy_node(lists_find_node(g_transporter_crew_list, member));
   g_transporter_crew_away = lists_concat(g_transporter_crew_away, copied_node);
   g_transporter_crew_list = lists_remove(g_transporter_crew_list, member);
-  if (g_transporter_crew_count <= g_transporter_crew_scroll + 4) {
-    g_transporter_crew_scroll = g_transporter_crew_count - 5;
+  if (g_transporter_crew_count <= g_transporter_crew_scroll + LIST_ROWS - 1) {
+    g_transporter_crew_scroll = g_transporter_crew_count - LIST_ROWS;
   }
   if (g_transporter_crew_sel >= g_transporter_crew_count) {
     g_transporter_crew_sel = g_transporter_crew_count - 1;
@@ -428,7 +430,7 @@ int transprm_draw_panels(void)
   screen_save_text_state();
   cpputils_fill_rect(SELECTED_PREVIEW, COLOR_BLACK);
   screen_mark_dirty(SELECTED_PREVIEW);
-  for (row = 0; row < 5; ++row) {
+  for (row = 0; row < LIST_ROWS; ++row) {
     cpputils_fill_rect(0x32, g_transporter_row_y[row], 199,
                        g_transporter_row_y[row + 1] - 2, COLOR_BLACK);
     if (row < g_transporter_src_count) {
@@ -453,7 +455,7 @@ int transprm_draw_panels(void)
                      (const char *)(transprm_equipment_name(g_transporter_src_scroll + row)));
     }
   }
-  for (row = 0; row < 5; ++row) {
+  for (row = 0; row < LIST_ROWS; ++row) {
     cpputils_fill_rect(0x10b, g_transporter_row_y[row], 0x1a0,
                        g_transporter_row_y[row + 1] - 2, COLOR_BLACK);
     if (row < g_transporter_crew_count) {
@@ -572,7 +574,7 @@ int transprm_selection_down(void)
 
   click_sound = 0;
   if (g_transp_list_mode == TRANSP_PANEL_CREW) {
-    if (g_transporter_crew_scroll + 4 == g_transporter_crew_sel) {
+    if (g_transporter_crew_scroll + LIST_ROWS - 1 == g_transporter_crew_sel) {
       if (g_transporter_crew_sel < g_transporter_crew_count - 1) {
         click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_crew_sel = g_transporter_crew_sel + 1;
@@ -587,7 +589,7 @@ int transprm_selection_down(void)
       g_transp_list_mode = TRANSP_PANEL_CREW;
       return EVENT_DONE;
     }
-    if (g_transporter_src_scroll + 4 == g_transporter_src_sel) {
+    if (g_transporter_src_scroll + LIST_ROWS - 1 == g_transporter_src_sel) {
       if (g_transporter_src_sel < g_transporter_src_count - 1) {
         click_sound = g_bridge_sounds[SOUND_BUTTON];
         g_transporter_src_sel = g_transporter_src_sel + 1;
@@ -625,7 +627,7 @@ void transprm_redraw_destination_slots(void)
     }
   }
   col = 0;
-  for (slot_idx = 0; slot_idx < 8; ++slot_idx, ++col) {
+  for (slot_idx = 0; slot_idx < PAD_ITEMS; ++slot_idx, ++col) {
     if (slot_idx == 4) {
       col = 5;
     }
@@ -653,7 +655,7 @@ void transprm_redraw_destination_slots(void)
   } else {
     g_transporter_destinations_up_button->flags &= ~WIN_DISABLED;
   }
-  if (g_transporter_dst_scroll >= g_transporter_dst_count - 8) {
+  if (g_transporter_dst_scroll >= g_transporter_dst_count - PAD_ITEMS) {
     g_transporter_destinations_down_button->flags |= WIN_DISABLED;
   } else {
     g_transporter_destinations_down_button->flags &= ~WIN_DISABLED;
@@ -682,7 +684,7 @@ int transprm_scroll_destinations_down(void)
 
 {
   
-  if (g_transporter_dst_scroll < g_transporter_dst_count + -8) {
+  if (g_transporter_dst_scroll < g_transporter_dst_count + -PAD_ITEMS) {
     sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
     g_transporter_dst_scroll = g_transporter_dst_scroll + 1;
     transprm_redraw_destination_slots();
@@ -992,7 +994,7 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
   case WIN_ENTER:
     g_transporter_selected_id.x = -1;
     g_transporter_selected_id.y = -1;
-    awaycurs_select_cursor(3, 1);
+    awaycurs_select_cursor(VERB_USE,1);
     return EVENT_PASS_ON;
   case WIN_LEAVE:
     g_transporter_selected_id.x = -1;

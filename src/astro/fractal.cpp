@@ -23,6 +23,9 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define HUE_CIRCLE 240                  /**< all the hues */
+#define HUE_SIXTH (HUE_CIRCLE / 6)
+#define MAP_BYTES (256 * 168)           /**< of a planet's surface map; its size comes before it (4 bytes) */
 #define DETAIL_HUE_RAMP 8000            /**< PlanetLook::detail: the palette is a ramp between two colours; below it, a preset */
 #define PLANET_COLOURS 128
 #define GLOBE_RADIUS 60                 /**< of the picture of a planet, in pixels */
@@ -216,12 +219,12 @@ void PlanetGlobe::build_palette(short detail)
       sat_to = crt_rand() & 0xff;
       val_to = crt_rand() & 0xff;
     }
-    if (hue_from > 0xf0)
-      hue_from = 0xf0;
-    if (hue_to > 0xf0)
-      hue_to = 0xf0;
+    if (hue_from > HUE_CIRCLE)
+      hue_from = HUE_CIRCLE;
+    if (hue_to > HUE_CIRCLE)
+      hue_to = HUE_CIRCLE;
     if (hue_to < hue_from)
-      hue_to += 0xf0;
+      hue_to += HUE_CIRCLE;
     if (val_from > val_to) {
       t = val_from;
       val_from = val_to;
@@ -233,37 +236,37 @@ void PlanetGlobe::build_palette(short detail)
       hue = hue_from + (hue_to - hue_from) * i / 0x7f;
       sat = sat_from + (sat_to - sat_from) * i / 0x7f;
       val = val_from + (val_to - val_from) * i / 0x7f;
-      if (hue > 0xf0)
-        hue -= 0xf0;
-      if (hue <= 0x28) {
+      if (hue > HUE_CIRCLE)
+        hue -= HUE_CIRCLE;
+      if (hue <= HUE_SIXTH) {
         red = 0xff;
-        green = hue * 0xff / 0x28;
+        green = hue * 0xff / HUE_SIXTH;
         blue = 0;
-      } else if (hue <= 0x50) {
-        hue -= 0x28;
-        red = 0xff - hue * 0xff / 0x28;
+      } else if (hue <= 2 * HUE_SIXTH) {
+        hue -= HUE_SIXTH;
+        red = 0xff - hue * 0xff / HUE_SIXTH;
         green = 0xff;
         blue = 0;
-      } else if (hue <= 0x78) {
-        hue -= 0x50;
+      } else if (hue <= 3 * HUE_SIXTH) {
+        hue -= 2 * HUE_SIXTH;
         red = 0;
         green = 0xff;
-        blue = hue * 0xff / 0x28;
-      } else if (hue <= 0xa0) {
-        hue -= 0x78;
+        blue = hue * 0xff / HUE_SIXTH;
+      } else if (hue <= 4 * HUE_SIXTH) {
+        hue -= 3 * HUE_SIXTH;
         red = 0;
-        green = 0xff - hue * 0xff / 0x28;
+        green = 0xff - hue * 0xff / HUE_SIXTH;
         blue = 0xff;
-      } else if (hue <= 0xc8) {
-        hue -= 0xa0;
-        red = hue * 0xff / 0x28;
+      } else if (hue <= 5 * HUE_SIXTH) {
+        hue -= 4 * HUE_SIXTH;
+        red = hue * 0xff / HUE_SIXTH;
         green = 0;
         blue = 0xff;
-      } else if (hue <= 0xf0) {
-        hue -= 0xc8;
+      } else if (hue <= HUE_CIRCLE) {
+        hue -= 5 * HUE_SIXTH;
         red = 0xff;
         green = 0;
-        blue = 0xff - hue * 0xff / 0x28;
+        blue = 0xff - hue * 0xff / HUE_SIXTH;
       }
       red += (0xff - red) * (0xff - sat) / 0xff;
       green += (0xff - green) * (0xff - sat) / 0xff;
@@ -936,7 +939,7 @@ void PlanetGlobe::build_globe_tables()
     } \
   }
 
-/** Draw the planet as a 120 x 120 globe image (header 120, 120 at the buffer +0xa804) from its surface map: each
+/** Draw the planet as a 120 x 120 globe image (header 120, 120 at the buffer +4 + MAP_BYTES) from its surface map: each
  *  row of the disc maps through its texture offsets (+0x184 rows, -1 = off the globe) into a surface row (+0x1c / +0x92
  *  tables), turned by the rotation (+0x1a).  Off-globe pixels take the background colour, or are left as they are when
  *  the background is 0.  The offset tables are built once (fractal_build_globe_tables, flag +2).
@@ -956,7 +959,7 @@ void PlanetGlobe::render(char background)
     this->build_globe_tables();
     this->tables_built = 1;
   }
-  src = (short *)(this->pixels + 0xa804);
+  src = (short *)(this->pixels + 4 + MAP_BYTES);
   *src++ = GLOBE_RADIUS * 2;
   *src++ = GLOBE_RADIUS * 2;
   dst = (char *)src;
@@ -1025,12 +1028,12 @@ void PlanetGlobe::free_buffer()
   return;
 }
 
-/** @brief Returns the finished picture inside the work buffer (+0xa804).
+/** @brief Returns the finished picture inside the work buffer (+4 + MAP_BYTES).
  *  @note DOS VA 0x5affe, 36 bytes. */
 int PlanetGlobe::image_pixels()
 
 {
-  return (int)(this->pixels + 0xa804);
+  return (int)(this->pixels + 4 + MAP_BYTES);
 }
 
 /** @brief Adds an amount to the globe's rotation.
@@ -1093,7 +1096,7 @@ void PlanetGlobe::remap_surface()
     map[i] = best;
   }
   p = this->pixels + 4;
-  count = 0xa800;
+  count = MAP_BYTES;
   map[0x80] = 0xd;
   for (i = 0; i < count; i++)
     *p++ = map[*p];

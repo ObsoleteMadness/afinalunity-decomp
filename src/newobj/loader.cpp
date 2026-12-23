@@ -972,10 +972,10 @@ Object *loader_read_object_header(ObjectRecord *record)
     object->entries[ENT_LOOK] = 0;
     object->entries[ENT_TIMER] = 0;
     strcpy(object->talk, record->talk);
-    if (object->talk[0x62] == '-') {
+    if (object->talk[TALK_LAST] == '-') {
         char *p;
 
-        p = object->talk + 0x61;
+        p = object->talk + TALK_LAST - 1;
         while (*p != '-')
             p--;
         p--;

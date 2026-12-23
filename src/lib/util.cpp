@@ -31,6 +31,7 @@
 #include "space_env.h"
 #include "codes.h"
 #include "clock.h"
+#include "combat_art.h"
 #define CHEAT_WORDS 7                   /**< words of g_cheat_list */
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
@@ -926,12 +927,12 @@ void toggle_debug_option(PanelToggle *button)
 {
   g_space_env->delegate_on = !g_space_env->delegate_on;
   if ((char)g_space_env->delegate_on != (char)0) {
-    button->light = g_space_env->art[14];
-    button->pressed_light = g_space_env->art[15];
+    button->light = g_space_env->art[ART_ON];
+    button->pressed_light = g_space_env->art[ART_OFF];
   }
   else {
-    button->light = g_space_env->art[15];
-    button->pressed_light = g_space_env->art[14];
+    button->light = g_space_env->art[ART_OFF];
+    button->pressed_light = g_space_env->art[ART_ON];
   }
   toggle_draw_released(button);
 }

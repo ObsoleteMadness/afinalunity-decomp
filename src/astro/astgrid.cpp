@@ -26,6 +26,9 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
+#define CELL_UNITS 20                   /**< light years to a sector */
+#define MAP_SECTORS 8                   /**< sectors to a side of the map */
+#define EDGE_TICK 6                     /**< length of the marks at the edges */
 #define SET_POINT(point, px, py, pz) \
   (point).x = px; \
   (point).y = py; \
@@ -315,8 +318,8 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     x = 0;
     y = 0;
   }
-  z = cell_z * 20 + 10;
-  span = x_cells * 20;
+  z = cell_z * CELL_UNITS + CELL_UNITS / 2;
+  span = x_cells * CELL_UNITS;
   for (lines = 0; y_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + y_cells + 1].x = x + span;
@@ -327,7 +330,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   }
   point_index = xy_second;
   y = origin.y;
-  span = y_cells * 20;
+  span = y_cells * CELL_UNITS;
   for (lines = 0; x_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + x_cells + 1].x = x;
@@ -339,10 +342,10 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   yz_start = xy_start + ((x_cells + y_cells) * 2 + 4);
   yz_second = yz_start + (y_cells * 2 + 2);
   point_index = yz_start;
-  x = cell_x * 20 + 10;
+  x = cell_x * CELL_UNITS + CELL_UNITS / 2;
   y = 0;
   z = 0;
-  span = z_cells * 20;
+  span = z_cells * CELL_UNITS;
   for (lines = 0; y_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + y_cells + 1].x = x;
@@ -353,13 +356,13 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   }
   point_index = yz_second;
   y = 0;
-  span = y_cells * 20;
+  span = y_cells * CELL_UNITS;
   for (lines = 0; z_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + z_cells + 1].x = x;
     world_points[point_index + z_cells + 1].y = y + span;
     world_points[point_index + z_cells + 1].z = z;
-    z += 20;
+    z += CELL_UNITS;
     point_index++;
   }
   xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
@@ -367,20 +370,20 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
   point_index = xz_start;
   x = 0;
-  y = cell_y * 20 + 10;
+  y = cell_y * CELL_UNITS + CELL_UNITS / 2;
   z = 0;
-  span = x_cells * 20;
+  span = x_cells * CELL_UNITS;
   for (lines = 0; z_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + z_cells + 1].x = x + span;
     world_points[point_index + z_cells + 1].y = y;
     world_points[point_index + z_cells + 1].z = z;
-    z += 20;
+    z += CELL_UNITS;
     point_index++;
   }
   point_index = xz_second;
   z = origin.z;
-  span = z_cells * 20;
+  span = z_cells * CELL_UNITS;
   for (lines = 0; x_cells + 1 > lines; lines++) {
     SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + x_cells + 1].x = x;
@@ -400,77 +403,77 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_count = 0x24;
   astgrid_draw_galaxy_bound_faces(0);
   outline_point = world_points;
-  z = cell_z * 20 + 10;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, 0, point_index * 20, z);
+  z = cell_z * CELL_UNITS + CELL_UNITS / 2;
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, 0, point_index * CELL_UNITS, z);
     outline_point++;
-    SET_POINT(*outline_point, 6, point_index * 20, z);
+    SET_POINT(*outline_point, EDGE_TICK, point_index * CELL_UNITS, z);
     outline_point++;
-    SET_POINT(*outline_point, 0x9a, point_index * 20, z);
+    SET_POINT(*outline_point, GALAXY_CELLS - EDGE_TICK, point_index * CELL_UNITS, z);
     outline_point++;
-    SET_POINT(*outline_point, 0xa0, point_index * 20, z);
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_GREEN_4, COLOR_GREEN_2);
-  outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, point_index * 20, 0, z);
-    outline_point++;
-    SET_POINT(*outline_point, point_index * 20, 6, z);
-    outline_point++;
-    SET_POINT(*outline_point, point_index * 20, 0x9a, z);
-    outline_point++;
-    SET_POINT(*outline_point, point_index * 20, 0xa0, z);
+    SET_POINT(*outline_point, GALAXY_CELLS, point_index * CELL_UNITS, z);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_GREEN_4, COLOR_GREEN_2);
   outline_point = world_points;
-  y = (unsigned short)(cell_y * 20 + 10);
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, 0, y, point_index * 20);
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, point_index * CELL_UNITS, 0, z);
     outline_point++;
-    SET_POINT(*outline_point, 6, y, point_index * 20);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, EDGE_TICK, z);
     outline_point++;
-    SET_POINT(*outline_point, 0x9a, y, point_index * 20);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, GALAXY_CELLS - EDGE_TICK, z);
     outline_point++;
-    SET_POINT(*outline_point, 0xa0, y, point_index * 20);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, GALAXY_CELLS, z);
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_GREEN_4, COLOR_GREEN_2);
+  outline_point = world_points;
+  y = (unsigned short)(cell_y * CELL_UNITS + 10);
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, 0, y, point_index * CELL_UNITS);
+    outline_point++;
+    SET_POINT(*outline_point, EDGE_TICK, y, point_index * CELL_UNITS);
+    outline_point++;
+    SET_POINT(*outline_point, GALAXY_CELLS - EDGE_TICK, y, point_index * CELL_UNITS);
+    outline_point++;
+    SET_POINT(*outline_point, GALAXY_CELLS, y, point_index * CELL_UNITS);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_RED_4, COLOR_RED_2);
   outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, point_index * 20, y, 0);
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, point_index * CELL_UNITS, y, 0);
     outline_point++;
-    SET_POINT(*outline_point, point_index * 20, y, 6);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, y, EDGE_TICK);
     outline_point++;
-    SET_POINT(*outline_point, point_index * 20, y, 0x9a);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, y, GALAXY_CELLS - EDGE_TICK);
     outline_point++;
-    SET_POINT(*outline_point, point_index * 20, y, 0xa0);
+    SET_POINT(*outline_point, point_index * CELL_UNITS, y, GALAXY_CELLS);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_RED_4, COLOR_RED_2);
   outline_point = world_points;
-  x = cell_x * 20 + 10;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, x, 0, point_index * 20);
+  x = cell_x * CELL_UNITS + CELL_UNITS / 2;
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, x, 0, point_index * CELL_UNITS);
     outline_point++;
-    SET_POINT(*outline_point, x, 6, point_index * 20);
+    SET_POINT(*outline_point, x, 6, point_index * CELL_UNITS);
     outline_point++;
-    SET_POINT(*outline_point, x, 0x9a, point_index * 20);
+    SET_POINT(*outline_point, x, GALAXY_CELLS - EDGE_TICK, point_index * CELL_UNITS);
     outline_point++;
-    SET_POINT(*outline_point, x, 0xa0, point_index * 20);
+    SET_POINT(*outline_point, x, GALAXY_CELLS, point_index * CELL_UNITS);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_VIOLET_5, COLOR_VIOLET_7);
   outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    SET_POINT(*outline_point, x, point_index * 20, 0);
+  for (point_index = 0; point_index <= MAP_SECTORS; point_index++) {
+    SET_POINT(*outline_point, x, point_index * CELL_UNITS, 0);
     outline_point++;
-    SET_POINT(*outline_point, x, point_index * 20, 6);
+    SET_POINT(*outline_point, x, point_index * CELL_UNITS, EDGE_TICK);
     outline_point++;
-    SET_POINT(*outline_point, x, point_index * 20, 0x9a);
+    SET_POINT(*outline_point, x, point_index * CELL_UNITS, GALAXY_CELLS - EDGE_TICK);
     outline_point++;
-    SET_POINT(*outline_point, x, point_index * 20, 0xa0);
+    SET_POINT(*outline_point, x, point_index * CELL_UNITS, GALAXY_CELLS);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, COLOR_VIOLET_5, COLOR_VIOLET_7);
@@ -506,7 +509,7 @@ void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, S
 
   scale = 0x20;
   rotated = 0;
-  rotated = (Vec3f *)util_alloc_zeroed_array(size_t(count * 0xc), "..\\astro\\astgrid.cpp", 0x308);
+  rotated = (Vec3f *)util_alloc_zeroed_array(size_t(count * sizeof(Vec3f)), "..\\astro\\astgrid.cpp", 0x308);
   if (rotated == 0) {
     sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
@@ -653,7 +656,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
     edge_color = COLOR_BLUE_5;
   }
 
-  const int galaxy_edge = 0xa0;
+  const int galaxy_edge = GALAXY_CELLS;
   AstroPoint galaxy_bounds[8];
   AstroPoint *corner = galaxy_bounds;
   corner->x = 0;

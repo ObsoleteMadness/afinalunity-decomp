@@ -34,6 +34,7 @@
 #include "draft_compat.h"
 #include "tactics.h"
 #include "math3d.h"
+#define TACTIC_HEADER_BYTES 0x6b        /**< "TACTICS" and what the compiler of the scripts left */
 #define TACTIC_QUEUES 10                /**< priority queues of a script: TacticScript::queues */
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
@@ -134,7 +135,7 @@ SCRIPT *tactics_load(char *name)
     script->image = cached->image;
     script->end = cached->end;
     script->size = cached->size;
-    script->current = cached->image + 0x6b;
+    script->current = cached->image + TACTIC_HEADER_BYTES;
     for (i = 0; i < TACTIC_QUEUES; i++)
       script->queues[i] = 0;
     script->cached = 1;
@@ -153,7 +154,7 @@ SCRIPT *tactics_load(char *name)
         script->current[2] == (int)'C' && script->current[3] == (int)'T' &&
         script->current[4] == (int)'I' && script->current[5] == (int)'C' &&
         script->current[6] == (int)'S') {
-      script->current += 0x6b;
+      script->current += TACTIC_HEADER_BYTES;
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
       for (i = 0; i < 0x80; i++) {
@@ -182,7 +183,7 @@ SCRIPT *tactics_load(char *name)
     }
     script->current = (char *)insn + insn[2] + sizeof(TacticInstruction);
   } while (script->current < script->end);
-  script->current = script->image + 0x6b;
+  script->current = script->image + TACTIC_HEADER_BYTES;
   return script;
 }
 
@@ -254,7 +255,7 @@ void SCRIPT::step_instruction()
     this->running = 0;
     if (TACTIC_QUEUE(this) == 0) {
       mono_print("TACTIC> Queue empty. (%s)\n", g_tactic_owner);
-      this->current = this->image + 0x6b;
+      this->current = this->image + TACTIC_HEADER_BYTES;
     }
     return;
   }
@@ -404,7 +405,7 @@ void SCRIPT::run_when_list()
   }
   for (node = (int *)TACTIC_QUEUE(this); node != 0; node = (int *)node[2]) {
     entry = (TacticInstruction *)(char *)node[0];
-    action = (TacticInstruction *)((char *)entry + entry->size + 0xc);
+    action = (TacticInstruction *)((char *)entry + entry->size + sizeof(TacticInstruction));
     condition = (char *)entry + sizeof(TacticInstruction);
     code = entry->code;
     if (code > TACTIC_WORDS_LIMIT) {
@@ -714,7 +715,7 @@ void SCRIPT::do_return()
     this->current = (char *)this->idle_page;
     mono_print("TACTIC> Returning to idle address (%p) (%s)\n", this->current, g_tactic_owner);
   } else if (g_tactic_trace) {
-    this->current = this->image + 0x6b;
+    this->current = this->image + TACTIC_HEADER_BYTES;
   }
 }
 

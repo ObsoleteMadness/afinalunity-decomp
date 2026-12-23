@@ -356,12 +356,12 @@ void scanner_add_message(int ship,char *text)
     crt_strncpy(log->text[log->next],text,0x32);
     ++log->next;
     if (log->next >= MESSAGE_LINES) {
-      log->next -= 15;
+      log->next -= MESSAGE_LINES;
     }
     if (log->next == log->first) {
       ++log->first;
       if (log->first >= MESSAGE_LINES) {
-        log->first -= 15;
+        log->first -= MESSAGE_LINES;
       }
     }
   }
@@ -393,10 +393,10 @@ void scanner_draw_messages(int ship_index)
     previous = queue->first - 1;
     before_previous = queue->first - 2;
     if (previous < 0) {
-      previous += 0xf;
+      previous += MESSAGE_LINES;
     }
     if (before_previous < 0) {
-      before_previous += 0xf;
+      before_previous += MESSAGE_LINES;
     }
     screen_mark_dirty(MESSAGE_ROWS);
     cpputils_fill_rect(MESSAGE_ROWS,0);
@@ -423,12 +423,12 @@ void scanner_draw_messages(int ship_index)
       if (((queue->first == MESSAGE_LINES) && (queue->next == 0)) || (queue->first == queue->next)) {
         queue->first = queue->first - 1;
         if (queue->first < 0) {
-          queue->first = queue->first + 0xf;
+          queue->first = queue->first + MESSAGE_LINES;
         }
       }
       queue->scroll_tick = g_game_clock + SECOND_PART(4);
       if (queue->first >= MESSAGE_LINES) {
-        queue->first = queue->first - 0xf;
+        queue->first = queue->first - MESSAGE_LINES;
       }
     }
   }

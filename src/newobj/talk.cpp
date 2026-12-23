@@ -74,7 +74,7 @@ struct StockFailEntry {
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 void Object::show_line(char *text, char *voice)
 {
-  if (IS_CLEAR(this->flags.packed, 0x20)) {
+  if (IS_CLEAR(this->flags.packed, OBJ_ACTIVE)) {
     return;
   }
   if (text != 0) {
@@ -240,7 +240,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
     {
       TalkWindow *bubble = new (TALK_FILE, 0xf6) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, speaker_id,
-        talk_format_voice_name('l', speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
+        talk_format_voice_name('l', speaker_id, voice_group, voice_subgroup, voice_id), ANIM_TALK, ANIM_TALK_IDLE);
       newwins_run_window_events(bubble, RUN_LOOP_RESTING);
       converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;

@@ -260,7 +260,7 @@ int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event)
       awaycurs_select_cursor(2,1);
       break;
     default:
-      awaycurs_select_cursor(3,1);
+      awaycurs_select_cursor(VERB_USE,1);
       break;
     }
   }

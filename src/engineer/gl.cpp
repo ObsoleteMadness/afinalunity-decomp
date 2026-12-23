@@ -35,6 +35,13 @@
 #include "space_env.h"
 #include "engineering_env.h"
 #include "cues.h"
+#include "texture.h"
+#define PANEL_LIGHTS 12                 /**< palette colours 1 to 12 are lights of the engineering panels */
+#define LIGHT_OFF 0x20                  /**< the grey of a light that is off: each component */
+#define BLEED_STEP 25                   /**< power taken from one source at a time */
+#define POWER_COLUMN_FULL 2400          /**< the height of a power column stands for this much */
+#define FULL_OUTPUT 100                 /**< percent of a reactor's output */
+#define OVERLOAD_STABILITY 95           /**< a reactor that is run above its rating is at most this stable */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define POWER_GRAPH 0x94, 0xee, 0xee, 0x164   /**< the bars of the power output, use and surplus */
@@ -269,7 +276,7 @@ void gl_reset_all_damage(void)
 
 {
   if (g_player_systems != 0) {
-    memcpy(g_player_systems->units, enterprise_unit_defaults, g_player_systems->unit_count * 0x9c);
+    memcpy(g_player_systems->units, enterprise_unit_defaults, g_player_systems->unit_count * sizeof(EngineeringUnit));
   }
   gl_reset_timers(g_player_systems);
   gl_init_power_block(g_player_systems,&g_player_systems->power);
@@ -383,13 +390,13 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       FATAL_ERROR("Could not create global enterprise system.", "..\\engineer\\gl.cpp", 0xf2);
     }
     self->ship_class = SHIP_ENTERPRISE;
-    self->unit_count = 0x23;
+    self->unit_count = ENT_UNIT_COUNT;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(35 * sizeof(EngineeringUnit),"Units","..\\engineer\\gl.cpp",0xf9);
       if (units == 0x0) {
         FATAL_ERROR("Could not create system units.", "..\\engineer\\gl.cpp", 0xfa);
       }
-      memcpy(units, enterprise_unit_defaults, self->unit_count * 0x9c);
+      memcpy(units, enterprise_unit_defaults, self->unit_count * sizeof(EngineeringUnit));
       self->units = units;
     }
     strcpy(self,"Enterprise");
@@ -404,9 +411,9 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       FATAL_ERROR("Could not create system units.", "..\\engineer\\gl.cpp", 0x109);
     }
     self->ship_class = ship->ship_class;
-    self->unit_count = 0x14;
+    self->unit_count = SHIP_UNIT_COUNT;
     self->units = units;
-    memcpy(units, other_ship_unit_defaults, self->unit_count * 0x9c);
+    memcpy(units, other_ship_unit_defaults, self->unit_count * sizeof(EngineeringUnit));
   }
   if (is_new) {
     gl_init_power_block(self,&self->power);
@@ -685,22 +692,22 @@ void SHIPUNIT::free_zone_lists()
 
 {
   if ((this->ship == 0) || (this == g_player_systems)) {
-    FREE_ZONE(0);
-    FREE_ZONE(6);
-    FREE_ZONE(1);
-    FREE_ZONE(7);
-    FREE_ZONE(2);
-    FREE_ZONE(4);
-    FREE_ZONE(5);
-    FREE_ZONE(3);
+    FREE_ZONE(SIDE_DORSAL_FORE);
+    FREE_ZONE(SIDE_DORSAL_AFT);
+    FREE_ZONE(SIDE_VENTRAL_FORE);
+    FREE_ZONE(SIDE_VENTRAL_AFT);
+    FREE_ZONE(SIDE_NACELLE_PORT);
+    FREE_ZONE(SIDE_NACELLE_STARBOARD);
+    FREE_ZONE(SIDE_ENGINEERING);
+    FREE_ZONE(SIDE_LATERAL);
   }
   else {
-    FREE_ZONE(0);
-    FREE_ZONE(5);
-    FREE_ZONE(4);
-    FREE_ZONE(1);
-    FREE_ZONE(3);
-    FREE_ZONE(2);
+    FREE_ZONE(SIDE_DORSAL_FORE);
+    FREE_ZONE(SIDE_ENGINEERING);
+    FREE_ZONE(SIDE_NACELLE_STARBOARD);
+    FREE_ZONE(SIDE_VENTRAL_FORE);
+    FREE_ZONE(SIDE_LATERAL);
+    FREE_ZONE(SIDE_NACELLE_PORT);
   }
   return;
 }
@@ -831,7 +838,7 @@ void gl_update_diagram_colors(Panel *page)
       }
     }
   }
-  gl_palette_queue(1,0xc,(char *)&g_palette[1]);
+  gl_palette_queue(1,PANEL_LIGHTS,(char *)&g_palette[1]);
 }
 
 /** @brief Stores a unit's palette slot in the diagram.
@@ -868,11 +875,11 @@ void gl_panel_light(int light, int on)
 {
   int i;
 
-  if (light < 1 || light > 0xc)
+  if (light < 1 || light > PANEL_LIGHTS)
     return;
   i = light * 3;
   if (i != g_light_saved_index) {
-    if (((signed char *)g_light_saved)[i] != 0x20 || ((signed char *)g_light_saved)[i + 1] != 0x20) {
+    if (((signed char *)g_light_saved)[i] != LIGHT_OFF || ((signed char *)g_light_saved)[i + 1] != LIGHT_OFF) {
       g_light_saved[0].r = ((char *)g_palette)[i];
       g_light_saved[0].g = ((char *)g_palette)[i + 1];
       g_light_saved[0].b = ((char *)g_palette)[i + 2];
@@ -889,9 +896,9 @@ void gl_panel_light(int light, int on)
     }
   }
   else {
-    ((char *)g_palette)[i] = 0x20;
-    ((char *)g_palette)[i + 1] = 0x20;
-    ((char *)g_palette)[i + 2] = 0x20;
+    ((char *)g_palette)[i] = LIGHT_OFF;
+    ((char *)g_palette)[i + 1] = LIGHT_OFF;
+    ((char *)g_palette)[i + 2] = LIGHT_OFF;
   }
   gl_palette_queue(light, 1, (char *)g_palette + i);
 }
@@ -951,14 +958,14 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   power->reactors[0].step_interval = SECONDS(1);
   power->reactors[0].tick = g_game_clock;
   power->reactors[0].step_tick = g_game_clock;
-  power->reactors[0].override_level = 100;
+  power->reactors[0].override_level = FULL_OUTPUT;
   power->reactors[0].unit = &units[reactor_a];
   power->reactors[1].unused_mask = 0xffff;
   power->reactors[1].delta = 0x4b;
   power->reactors[1].step_interval = SECONDS(1);
   power->reactors[1].tick = g_game_clock;
   power->reactors[1].step_tick = g_game_clock;
-  power->reactors[1].override_level = 100;
+  power->reactors[1].override_level = FULL_OUTPUT;
   power->reactors[1].unit = &units[reactor_b];
   power->reserve = STARTING_RESERVE;
   power->grid_interval = SECONDS(1);
@@ -999,8 +1006,8 @@ void gl_draw_power_columns(ShipPower *self)
     }
     height = 0;
     if (value > 0) {
-      if (0x960 < value) {
-        value = 0x960;
+      if (POWER_COLUMN_FULL < value) {
+        value = POWER_COLUMN_FULL;
       }
       height = (int)(value / 2400.0f * 100.0);
       for (row = 0; row < height; row++) {
@@ -1016,7 +1023,7 @@ void gl_draw_power_columns(ShipPower *self)
     value = self->reserve - self->used;
     if (value > STARTING_RESERVE) {
       crt_sprintf(text,"%d+",0x707);
-      value = 0x960;
+      value = POWER_COLUMN_FULL;
     }
     else {
       if (value < 0) {
@@ -1445,8 +1452,8 @@ void SHIPUNIT::reactor_tick()
     frame.state->reactors[0].delta = (int)(frame.load * REACTOR_PRIMARY_DELTA_SCALE * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
       if (frame.state->reactors[0].step_tick < g_game_clock) {
-        if (frame.state->reactors[0].override_level == 100) {
-          frame.state->reactors[0].override_level = 99;
+        if (frame.state->reactors[0].override_level == FULL_OUTPUT) {
+          frame.state->reactors[0].override_level = FULL_OUTPUT - 1;
           frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5);
         }
         else {
@@ -1462,8 +1469,8 @@ void SHIPUNIT::reactor_tick()
     else if (frame.load * REACTOR_PRIMARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
       if (frame.state->reactors[0].step_tick < g_game_clock) {
         ++frame.system->stability;
-        if (frame.system->stability > 95) {
-          frame.system->stability = 95;
+        if (frame.system->stability > OVERLOAD_STABILITY) {
+          frame.system->stability = OVERLOAD_STABILITY;
         }
         frame.state->reactors[0].step_tick = g_game_clock + SECONDS(15);
       }
@@ -1498,8 +1505,8 @@ void SHIPUNIT::reactor_tick()
     frame.state->reactors[1].delta = (int)(frame.load * REACTOR_SECONDARY_DELTA_SCALE * frame.condition * frame.elapsed);
     if (frame.load > frame.condition) {
       if (frame.state->reactors[1].step_tick < g_game_clock) {
-        if (frame.state->reactors[1].override_level == 100) {
-          frame.state->reactors[1].override_level = 99;
+        if (frame.state->reactors[1].override_level == FULL_OUTPUT) {
+          frame.state->reactors[1].override_level = FULL_OUTPUT - 1;
           frame.state->reactors[1].step_tick = g_game_clock + SECONDS(5);
         }
         else {
@@ -1516,8 +1523,8 @@ void SHIPUNIT::reactor_tick()
     else if (frame.load * REACTOR_SECONDARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
       if (frame.state->reactors[1].step_tick < g_game_clock) {
         ++frame.system->stability;
-        if (frame.system->stability > 95) {
-          frame.system->stability = 95;
+        if (frame.system->stability > OVERLOAD_STABILITY) {
+          frame.system->stability = OVERLOAD_STABILITY;
         }
         frame.state->reactors[1].step_tick = g_game_clock + SECONDS(15);
       }
@@ -1701,21 +1708,21 @@ void SHIPUNIT::unit_power_tick(EngineeringUnit *unit)
   if (unit->power_setting > unit->power) {
     if (pool->torpedoes > 0) {
       if (g_game_clock > unit->next_tick) {
-        if (pool->reserve >= 0x19) {
+        if (pool->reserve >= BLEED_STEP) {
           pool->torpedoes--;
-          pool->reserve -= 0x19;
+          pool->reserve -= BLEED_STEP;
           unit->power++;
           unit->next_tick = g_game_clock + unit->charge_interval;
         }
-        else if (pool->reactors[0].delta >= 0x19) {
+        else if (pool->reactors[0].delta >= BLEED_STEP) {
           pool->torpedoes--;
-          pool->reactors[0].delta -= 0x19;
+          pool->reactors[0].delta -= BLEED_STEP;
           unit->power++;
           unit->next_tick = g_game_clock + unit->charge_interval;
         }
-        else if (pool->reactors[1].delta >= 0x19) {
+        else if (pool->reactors[1].delta >= BLEED_STEP) {
           pool->torpedoes--;
-          pool->reactors[1].delta -= 0x19;
+          pool->reactors[1].delta -= BLEED_STEP;
           unit->power++;
           unit->next_tick = g_game_clock + unit->charge_interval;
         }

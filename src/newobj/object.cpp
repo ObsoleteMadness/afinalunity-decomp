@@ -38,6 +38,7 @@
 #include "tricord.h"
 #include "util.h"
 #include "win.h"
+#define HIGHEST_OBJECT_ID 0x610000
 #define CREW_SPEAKERS 15                /**< speakers of a crew conversation */
 #define CREW_RANKS 9                    /**< entries of g_crew_rank */
 #define PHASER_DIRTY 4                  /**< PhaserData::dirty: the phaser state has to be saved */
@@ -715,7 +716,7 @@ Object *object_find(int id)
 {
     Object *object = 0;
 
-    if ((id < 0 || id > 0x610000) || id == CREW_ID_LIMIT) {
+    if ((id < 0 || id > HIGHEST_OBJECT_ID) || id == CREW_ID_LIMIT) {
         trace("ObjectFind(%lx) incorrect?\n", id);
         return 0;
     }
@@ -1533,7 +1534,7 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     anim = sprite->get_object();
     anim->x = origin[0];
     anim->y = origin[1];
-    anim->anim = effect + 0x3c;
+    anim->anim = effect + ANIM_HIT;
     sprite->set_animation(anim->anim);
     if (g_crew_hurt_voice[crew] >= 0) {
         sprintf(name, "fe%02x%04x.vac", crew, g_crew_hurt_voice[crew]);
@@ -1563,7 +1564,7 @@ void Object::phaser_hit(int effect, int damage)
         awayteam_current_person_set(0);
     }
     if (effect < 0) {
-        effect = 6;
+        effect = WALK_TO_VIEWER;
     }
     if (this->phaser->health <= 0) {
         if (this->phaser->health < 0) {

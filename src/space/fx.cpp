@@ -52,6 +52,7 @@
 #include "results.h"
 #include "cues.h"
 #include "combat_art.h"
+#define CLOAK_STEP 0x444                /**< change of the cloak level at a time: 15 steps */
 #define STARDATE_DIGITS 8               /**< digits of the counter */
 #define EXPLOSION_ANIMS 4               /**< boom sprites */
 #define WRECK_PIECES 6                  /**< what a ship breaks into */
@@ -978,8 +979,8 @@ update_effect:
         fade_mesh = effect->parts[0].lods->model->materials;
         if (fade_mesh != 0) {
           for (piece = 0; piece < effect->fade_count; piece++) {
-            if ((fade_mesh != 0) && (fade_mesh->colour < 0x3dde)) {
-              fade_mesh->colour += 0x222;
+            if ((fade_mesh != 0) && (fade_mesh->colour < CLOAK_FULL - CLOAK_STEP / 2)) {
+              fade_mesh->colour += CLOAK_STEP / 2;
             }
             else {
               fade_mesh->colour = CLOAK_FULL;
@@ -1077,7 +1078,7 @@ void fx_cloak_begin(CombatShip *ship)
 {
   if (ship->cloak_level != CLOAK_FULL) {
     if (((ship->flags & SHIP_HAS_CLOAK) != 0) ? 1 : 0) {
-      ship->cloak_step = 0x444;
+      ship->cloak_step = CLOAK_STEP;
       sound_cue_play(CUE_SHIP_CLOAKING, 0);
     }
   }
@@ -1089,7 +1090,7 @@ void fx_decloak_begin(CombatShip *ship)
 {
   if (ship->cloak_level != 0) {
     if (((ship->flags & SHIP_HAS_CLOAK) != 0) ? 1 : 0) {
-      ship->cloak_step = 0xfffffbbc;
+      ship->cloak_step = -CLOAK_STEP;
       sound_cue_play(CUE_SHIP_DECLOAKING, 0);
     }
     ship->countdown_tick = 0;

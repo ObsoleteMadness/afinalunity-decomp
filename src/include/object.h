@@ -113,6 +113,7 @@ struct Object {
     PhaserData *phaser;       /**< +0x44 */
     char  name[20];           /**< +0x48 */
     char  talk[100];          /**< +0x5c */
+#define TALK_LAST 98                    /**< the last character of talk before the ending zero */
     byte  unused_exit_byte_a, unused_exit_byte_b, _padc2[2];
     dword region;             /**< +0xc4 */
     char  unused_byte;               /**< +0xc8 */

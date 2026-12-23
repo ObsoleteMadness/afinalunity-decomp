@@ -71,6 +71,9 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 #include "bridge_sounds.h"
+#define LIST_ROWS 15                    /**< rows of the topic list */
+#define COMPUTER_LINES 1024             /**< lines of text of one entry */
+enum { CP437_C_CEDILLA_CAPITAL = 0x80, CP437_A_DIAERESIS_CAPITAL = 0x8e, CP437_O_DIAERESIS_CAPITAL = 0x99, CP437_U_DIAERESIS_CAPITAL = 0x9a };
 
 
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
@@ -262,8 +265,11 @@ int Computer::count_visible_children(ComputerDbEntry *entry)
   return count;
 }
 
-/** 35 (reading, folder, entry) ID triples linking tricorder readings to computer.db. [asm] DOS 0x15a288. */
-extern int g_computer_reading_table[];  /**< DOS 0x15a288 */
+/** 35 tricorder readings, three numbers each: the reading, and its folder and entry in computer.db. A plain int table: indexing a struct compiles differently. (DOS 0x15a288) */
+extern int g_computer_reading_table[];
+#define TABLE_READING(row) g_computer_reading_table[(row) * 3]
+#define TABLE_FOLDER(row) g_computer_reading_table[(row) * 3 + 1]
+#define TABLE_ENTRY(row) g_computer_reading_table[(row) * 3 + 2]  /**< DOS 0x15a288 */
 
 /** @brief Maps a tricorder reading ID to its computer database entry ID (-1 and a fatal error if unknown).
  *  @note [asm] DOS VA 0x54ba8, 109 bytes. */
@@ -272,8 +278,8 @@ int computer_entry_of_reading(int reading_id)
   int i;
 
   for (i = 0; i < READING_COUNT; i++) {
-    if (g_computer_reading_table[i * 3] == reading_id) {
-      return g_computer_reading_table[i * 3 + 2];
+    if (TABLE_READING(i) == reading_id) {
+      return TABLE_ENTRY(i);
     }
   }
   sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -287,8 +293,8 @@ int computer_folder_of_reading(int reading_id)
   int i;
 
   for (i = 0; i < READING_COUNT; i++) {
-    if (g_computer_reading_table[i * 3] == reading_id) {
-      return g_computer_reading_table[i * 3 + 1];
+    if (TABLE_READING(i) == reading_id) {
+      return TABLE_FOLDER(i);
     }
   }
   sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -302,8 +308,8 @@ int computer_reading_of_entry(int entry_id)
   int i;
 
   for (i = 0; i < READING_COUNT; i++) {
-    if (g_computer_reading_table[i * 3 + 2] == entry_id) {
-      return g_computer_reading_table[i * 3];
+    if (TABLE_ENTRY(i) == entry_id) {
+      return TABLE_READING(i);
     }
   }
   sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -318,7 +324,7 @@ bool Computer::has_reading(int reading)
   int idx;
 
   for (idx = 0; idx < READING_COUNT; idx++) {
-    if (g_computer_reading_table[idx * 3] == reading) {
+    if (TABLE_READING(idx) == reading) {
       return 1;
     }
   }
@@ -545,7 +551,7 @@ void Computer::load_database()
   int size;
 
   this->database = (int *)resmgr_load("computer.db",&size);
-  this->lines = (ComputerTextLine *)util_alloc_zeroed_array(1024 * sizeof(ComputerTextLine),"..\\astro\\computer.cpp",0x2ed);
+  this->lines = (ComputerTextLine *)util_alloc_zeroed_array(COMPUTER_LINES * sizeof(ComputerTextLine),"..\\astro\\computer.cpp",0x2ed);
   if (this->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
@@ -582,20 +588,20 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
   while (*p) {
     if (*(int *)p & 0x80) {
       switch (*p) {
-      case CP437_E_ACUTE: *p++ = 0x45; break;
-      case CP437_E_GRAVE: *p++ = 0x45; break;
-      case CP437_E_CIRCUMFLEX: *p++ = 0x45; break;
-      case CP437_A_GRAVE: *p++ = 0x41; break;
-      case CP437_A_CIRCUMFLEX: *p++ = 0x41; break;
-      case CP437_I_CIRCUMFLEX: *p++ = 0x49; break;
-      case CP437_U_DIAERESIS: *p++ = 0x9a; break;
-      case CP437_I_DIAERESIS: *p++ = 0x49; break;
-      case CP437_C_CEDILLA: *p++ = 0x80; break;
-      case CP437_O_CIRCUMFLEX: *p++ = 0x4f; break;
-      case CP437_U_CIRCUMFLEX: *p++ = 0x55; break;
-      case CP437_U_GRAVE: *p++ = 0x55; break;
-      case CP437_A_DIAERESIS: *p++ = 0x8e; break;
-      case CP437_O_DIAERESIS: *p++ = 0x99; break;
+      case CP437_E_ACUTE: *p++ = 'E'; break;
+      case CP437_E_GRAVE: *p++ = 'E'; break;
+      case CP437_E_CIRCUMFLEX: *p++ = 'E'; break;
+      case CP437_A_GRAVE: *p++ = 'A'; break;
+      case CP437_A_CIRCUMFLEX: *p++ = 'A'; break;
+      case CP437_I_CIRCUMFLEX: *p++ = 'I'; break;
+      case CP437_U_DIAERESIS: *p++ = CP437_U_DIAERESIS_CAPITAL; break;
+      case CP437_I_DIAERESIS: *p++ = 'I'; break;
+      case CP437_C_CEDILLA: *p++ = CP437_C_CEDILLA_CAPITAL; break;
+      case CP437_O_CIRCUMFLEX: *p++ = 'O'; break;
+      case CP437_U_CIRCUMFLEX: *p++ = 'U'; break;
+      case CP437_U_GRAVE: *p++ = 'U'; break;
+      case CP437_A_DIAERESIS: *p++ = CP437_A_DIAERESIS_CAPITAL; break;
+      case CP437_O_DIAERESIS: *p++ = CP437_O_DIAERESIS_CAPITAL; break;
       default: p++; break;
       }
     }
@@ -628,7 +634,7 @@ void Computer::reset_list(int unused_a,int unused_b)
   this->list_scroll_max = 0;
   root = (ComputerDbEntry *)this->entries;
   SET_ROW(0, root, 1, 1, 0);
-  for (i = 1; i < (short)0xf; i++) {
+  for (i = 1; i < (short)LIST_ROWS; i++) {
     SET_ROW(i, 0, 0, 0, 0);
   }
   row = 1;
@@ -655,7 +661,7 @@ void Computer::draw_list()
   cpputils_fill_rect(SEARCH_LINE,COLOR_BLACK);
   screen_mark_dirty(SEARCH_LINE);
   screen_set_clip(&g_computer_view_clip);
-  for (i = 0; i < (short)0xf; i++) {
+  for (i = 0; i < (short)LIST_ROWS; i++) {
     cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,COLOR_BLACK);
     screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
     row = &this->rows[i];
@@ -711,7 +717,7 @@ void Computer::draw_list()
     this->list_scroll_max = 0; \
   } \
   else { \
-    this->list_scroll_max = next + this->count_visible_children(entry) - 0xf; \
+    this->list_scroll_max = next + this->count_visible_children(entry) - LIST_ROWS; \
   } \
   for (i = 0; i < entry->child_count; i++) { \
     if (next < LIST_ROWS) { \
@@ -880,7 +886,7 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
   line = heading;
   remaining = strlen(heading);
   line = heading;
-  while (remaining != 0 && this->heading_lines < (short)0x400) {
+  while (remaining != 0 && this->heading_lines < (short)COMPUTER_LINES) {
     SKIP_BLANKS();
     scan = line;
     length = 0;

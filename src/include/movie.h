@@ -2,6 +2,9 @@
  *  @brief Functions of lib/movie.cpp. */
 #ifndef TREK_MOVIE_H
 #define TREK_MOVIE_H
+
+/** Numbers of movies in movie.map that the code itself plays [data]. */
+enum { MOVIE_STARBASE_DOCKING = 19, MOVIE_WARP_1 = 21 };   /* warpout1 to warpout5 */
 #include <stdio.h>
 #include "types.h"
 

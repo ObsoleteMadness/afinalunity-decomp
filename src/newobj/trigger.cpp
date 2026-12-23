@@ -347,22 +347,22 @@ void trigger_load_saved(FILE *file)
         trigger->changed = 0;
         switch (trigger->kind) {
         case TRIGGER_NORMAL:
-            size = trigger->payload + 0x18;
+            size = trigger->payload + TRIGGER_NORMAL_BYTES;
             copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x1fb);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_TIMER:
-            size = trigger->payload + 0x20;
+            size = trigger->payload + TRIGGER_TIMER_BYTES;
             copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x201);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_PROXIMITY:
-            size = trigger->payload + 0x28;
+            size = trigger->payload + TRIGGER_PROXIMITY_BYTES;
             copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x207);
             memcpy(copy, trigger, size);
             break;
         case TRIGGER_NEVER:
-            size = trigger->payload + 0x1c;
+            size = trigger->payload + TRIGGER_NEVER_BYTES;
             copy = mem_alloc(size, "trigger", "..\\newobj\\trigger.cpp", 0x20d);
             memcpy(copy, trigger, size);
             break;
@@ -429,16 +429,16 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
     } else if (op == 1) {
         switch (trigger->kind) {
         case TRIGGER_NORMAL:
-            size = trigger->payload + 0x18;
+            size = trigger->payload + TRIGGER_NORMAL_BYTES;
             break;
         case TRIGGER_TIMER:
-            size = trigger->payload + 0x20;
+            size = trigger->payload + TRIGGER_TIMER_BYTES;
             break;
         case TRIGGER_PROXIMITY:
-            size = trigger->payload + 0x28;
+            size = trigger->payload + TRIGGER_PROXIMITY_BYTES;
             break;
         case TRIGGER_NEVER:
-            size = trigger->payload + 0x1c;
+            size = trigger->payload + TRIGGER_NEVER_BYTES;
             break;
         default:
             trace("Unknown trigger type %d\n", trigger->kind);

@@ -2625,11 +2625,11 @@ void newwins_register_resource(char *name)
     crt_sprintf(path, "%s%s", g_cd_path, name);
     stat(path, &info);
     strcpy(resource.name, name);
-    resource.directory = 0x20;
+    resource.directory = CD_ROOT;
     zip_add_file(&g_resource_zip, (ZipName *)&resource, info.st_size);
   }
   else {
     zip_open(&g_resource_zip, 0, 0);
-    newwins_register_directory(g_install_path, 0x40);
+    newwins_register_directory(g_install_path, BASE_ROOT);
   }
 }

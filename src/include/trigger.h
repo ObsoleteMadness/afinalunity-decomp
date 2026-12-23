@@ -19,6 +19,9 @@ enum TriggerKind {
     TRIGGER_NEVER = 3        /**< 0x1c bytes; never passes */
 };
 
+/** Bytes of a record of each kind, without the payload. */
+enum { TRIGGER_NORMAL_BYTES = 0x18, TRIGGER_TIMER_BYTES = 0x20, TRIGGER_PROXIMITY_BYTES = 0x28, TRIGGER_NEVER_BYTES = 0x1c };
+
 /** Triggers of the story (trigger.dat) that the code itself reads or turns on; the names are those of the data [data]. */
 enum StoryTrigger {
     TRIGGER_FORCE_GARIDIANS = 2, TRIGGER_STARBASE = 8, TRIGGER_STANDARD_ORBIT = 10, TRIGGER_GARIDIAN_SECTOR = 0x15,

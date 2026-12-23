@@ -30,6 +30,7 @@
 #include "sounds.h"
 #include "sttng.h"
 #include "util.h"
+#define INVENTORY_SCREEN 0x70           /**< the list of world 0 that holds the ship's inventory */
 #define CREW_NOT_ABOARD 9               /**< world 0 lists this person, who never joins the crew */
 /* Record sizes of the screen index file. */
 #define OBJECT_ENTRY_BYTES 0x128
@@ -472,7 +473,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
         first = team;
         for (; team != 0; team = team->next) {
             member = (Object *)team->data;
-            if (keep || IS_CLEAR(member->flags.packed, 0x20)) {
+            if (keep || IS_CLEAR(member->flags.packed, OBJ_ACTIVE)) {
                 if (list != g_vmstate->lists[L_ORIGINAL_TEAM]) {
                     member->screen = g_vmstate->screen;
                 }
@@ -520,13 +521,13 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                     if (member->x != -1 && member->y != -1) {
                         member->sprite->place_at(member->x, member->y, member->region);
                     }
-                    if (!IS_CLEAR(member->flags.packed, 0x40)) {
+                    if (!IS_CLEAR(member->flags.packed, OBJ_CARRIED)) {
                         awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (int *)&region);
                     }
                     member->sprite->set_scale(region);
                 }
             }
-            if (member->sprite != 0 && IS_CLEAR(member->flags.packed, 0x40)) {
+            if (member->sprite != 0 && IS_CLEAR(member->flags.packed, OBJ_CARRIED)) {
                 int region;
 
                 member->sprite->free_path();
@@ -536,7 +537,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                     member->sprite->place_at(member->x, member->y, member->region);
                     if (member->phaser != 0 && member->phaser->health > member->phaser->stun_health) {
                         member->sprite->set_animation(ANIM_STANDING);
-                    } else if (member->sprite->get_animation() < 0xc || member->sprite->get_animation() > 0x46) {
+                    } else if (member->sprite->get_animation() < ANIMATION_GROUP || member->sprite->get_animation() > ANIM_LAST_LYING) {
                         member->sprite->set_animation(ANIM_STANDING);
                     } else if (member->anim >= 0) {
                         member->sprite->set_animation(member->anim);
@@ -574,7 +575,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 member->sprite->show_sprite();
                 slot++;
             }
-            if (member->sprite != 0 && IS_CLEAR(member->flags.packed, 0x20)) {
+            if (member->sprite != 0 && IS_CLEAR(member->flags.packed, OBJ_ACTIVE)) {
                 member->sprite->hide_sprite();
             }
             if (list == g_vmstate->lists[L_ORIGINAL_TEAM]) {
@@ -681,7 +682,7 @@ void screen_load_crew_and_inventory(void)
         for (node = g_vmstate->crewAboard; node != 0; node = node->next) {
             ((Object *)node->data)->flags.packed |= OBJ_ACTIVE;
         }
-        entry = screen_build_object_list(0x70, g_world0_screens);
+        entry = screen_build_object_list(INVENTORY_SCREEN, g_world0_screens);
         if (entry == 0) {
             screen_fatal("Couldn't load inventory data.", 0x3ec);
         }

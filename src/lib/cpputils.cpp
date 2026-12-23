@@ -29,6 +29,8 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "object_codes.h"
+#define ENDING_CONVERSATION 0x22        /**< the last speech */
+#define ENDING_SITUATION 0x2b
 #define ENDING_COUNT 14                /**< the last speech has a line for every ending */
 #define CREDITS_PAGE_UNITS 0x451       /**< clock units a page of the credits stays: 3.8 seconds */
 
@@ -71,7 +73,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   sounds_load_ambient_track("", 0, 0, 0);
   sounds_set_master_volume(FULL_VOLUME);
   mouse_hide();
-  cpputils_clear_screen(0x80);
+  cpputils_clear_screen(COLOR_BLACK);
   memcpy(&g_palette[PALETTE_CREDITS_RAMP], g_credits_ramp_colours, sizeof(g_credits_ramp_colours));
   cpputils_show_palette();
   sounds_fade(FADE_OUT, FADE_SCREEN);
@@ -121,7 +123,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
           break;
         }
         sounds_fade(FADE_OUT, FADE_SCREEN);
-        cpputils_clear_screen(0x80);
+        cpputils_clear_screen(COLOR_BLACK);
         page_deadline = g_game_clock + CREDITS_PAGE_UNITS;
         draw_y = 0x19;
       }
@@ -204,9 +206,9 @@ uint cpputils_run_ending(uint ending_code)
     {
       int i;
       for (i = 0; i < ENDING_COUNT; ++i) {
-        converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, i, RESPONSE_DISABLED);
+        converse_apply_change_act(WORLD_ENTERPRISE, ENDING_CONVERSATION, ENDING_SITUATION, i, RESPONSE_DISABLED);
       }
-      converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, ending_code - 1, RESPONSE_ENABLED);
+      converse_apply_change_act(WORLD_ENTERPRISE, ENDING_CONVERSATION, ENDING_SITUATION, ending_code - 1, RESPONSE_ENABLED);
       result = cpputils_end_game("@95,34,43");
     }
     break;

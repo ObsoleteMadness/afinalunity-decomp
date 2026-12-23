@@ -912,12 +912,12 @@ int SHIPUNIT::reactor_power_percent()
   int cur_total;
   int max_total;
   sys = this->units;
-  cur_total = sys[17].power;
-  max_total = sys[17].max_power;
-  cur_total += sys[18].power;
-  max_total += sys[18].max_power;
-  cur_total += sys[19].power;
-  max_total += sys[19].max_power;
+  cur_total = sys[SHIP_POWER_GRID].power;
+  max_total = sys[SHIP_POWER_GRID].max_power;
+  cur_total += sys[SHIP_FUSION_REACTOR].power;
+  max_total += sys[SHIP_FUSION_REACTOR].max_power;
+  cur_total += sys[SHIP_WARP_CORE].power;
+  max_total += sys[SHIP_WARP_CORE].max_power;
   if (cur_total == 0)
     return 0;
   return (int)(cur_total / (double)max_total * 100.0);

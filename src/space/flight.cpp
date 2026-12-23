@@ -36,6 +36,10 @@
 #include "draft_compat.h"
 #include "sprite.h"
 #include "cues.h"
+/** The history of the four steering channels: four samples, the newest first, each with the smoothed and the raw values. */
+#define SAMPLE_FLOATS 8
+#define SMOOTH(age, channel) history[(age) * SAMPLE_FLOATS + (channel)]
+#define RAW(age, channel) history[(age) * SAMPLE_FLOATS + 4 + (channel)]
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -78,17 +82,17 @@ unsigned char flight_smooth_value(float *history, float maxSpeed, float target)
   unsigned char changed = 0;
   float avg;
 
-  avg = history[0] + history[1] + history[2] + target + target;
+  avg = SMOOTH(0, 0) + SMOOTH(0, 1) + SMOOTH(0, 2) + target + target;
   memmove(history + 1, history, 2 * sizeof(float));
   avg /= 5.0;
-  if (((avg - history[0] > 0.0f) ? (avg - history[0]) : -(avg - history[0])) > 20.0f) {
+  if (((avg - SMOOTH(0, 0) > 0.0f) ? (avg - SMOOTH(0, 0)) : -(avg - SMOOTH(0, 0))) > 20.0f) {
     changed = 1;
   }
   if (target < 0.0f) {
-    history[0] = MAX(-maxSpeed, avg);
+    SMOOTH(0, 0) = MAX(-maxSpeed, avg);
   }
   else {
-    history[0] = MIN(maxSpeed, avg);
+    SMOOTH(0, 0) = MIN(maxSpeed, avg);
   }
   return changed;
 }
@@ -103,12 +107,12 @@ void flight_update_engine_draw(CombatShip *ship)
   speedRatio = ship->motion.speed / ship->motion.default_speed;
   sysTable = ship->systems->units;
   if (ship->ship_class == SHIP_ENTERPRISE) {
-    sysTable[29].drain_rate = (int)((sysTable[29].max_power * 0.025) * speedRatio);
-    sysTable[30].drain_rate = (int)((sysTable[30].max_power * 0.025) * speedRatio);
-    sysTable[31].drain_rate = (int)((sysTable[31].max_power * 0.025) * speedRatio);
+    sysTable[ENT_MAIN_IMPULSE].drain_rate = (int)((sysTable[ENT_MAIN_IMPULSE].max_power * 0.025) * speedRatio);
+    sysTable[ENT_PORT_IMPULSE].drain_rate = (int)((sysTable[ENT_PORT_IMPULSE].max_power * 0.025) * speedRatio);
+    sysTable[ENT_STARBOARD_IMPULSE].drain_rate = (int)((sysTable[ENT_STARBOARD_IMPULSE].max_power * 0.025) * speedRatio);
   }
   else {
-    sysTable[16].drain_rate = (int)((sysTable[16].max_power * 0.025) * speedRatio);
+    sysTable[SHIP_IMPULSE].drain_rate = (int)((sysTable[SHIP_IMPULSE].max_power * 0.025) * speedRatio);
   }
 }
 
@@ -128,13 +132,13 @@ void flight_update_max_speed(CombatShip *ship)
   sysTable = ship->systems->units;
   powerTable = &ship->systems->power;
   if (ship->ship_class == SHIP_ENTERPRISE) {
-    engine1 = (sysTable[29].power / (float)sysTable[29].max_power) * 0.5;
-    engine2 = (sysTable[30].power / (float)sysTable[30].max_power) * 0.25;
-    engine3 = (sysTable[31].power / (float)sysTable[31].max_power) * 0.25;
-    reactor1 = (sysTable[33].power / (float)sysTable[33].max_power) * 0.25;
+    engine1 = (sysTable[ENT_MAIN_IMPULSE].power / (float)sysTable[ENT_MAIN_IMPULSE].max_power) * 0.5;
+    engine2 = (sysTable[ENT_PORT_IMPULSE].power / (float)sysTable[ENT_PORT_IMPULSE].max_power) * 0.25;
+    engine3 = (sysTable[ENT_STARBOARD_IMPULSE].power / (float)sysTable[ENT_STARBOARD_IMPULSE].max_power) * 0.25;
+    reactor1 = (sysTable[ENT_FUSION_REACTOR].power / (float)sysTable[ENT_FUSION_REACTOR].max_power) * 0.25;
     reactor1 += 0.65f;
     reactor1 *= powerTable->reactors[0].override_level / 100.0;
-    reactor2 = (sysTable[34].power / (float)sysTable[34].max_power) * 0.1;
+    reactor2 = (sysTable[ENT_WARP_CORE].power / (float)sysTable[ENT_WARP_CORE].max_power) * 0.1;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2 + engine3) * 1.2) * (reactor1 + reactor2);
     scale = MIN(scale, 1.0);
@@ -144,11 +148,11 @@ void flight_update_max_speed(CombatShip *ship)
     ship->motion.max_speed = scale * ship->motion.default_speed;
   }
   else {
-    engine1 = (sysTable[16].power / (float)sysTable[16].max_power) * 0.85;
-    engine2 = (sysTable[15].power / (float)sysTable[15].max_power) * 0.15;
-    reactor1 = (sysTable[18].power / (float)sysTable[18].max_power) * 0.75;
+    engine1 = (sysTable[SHIP_IMPULSE].power / (float)sysTable[SHIP_IMPULSE].max_power) * 0.85;
+    engine2 = (sysTable[SHIP_WARP].power / (float)sysTable[SHIP_WARP].max_power) * 0.15;
+    reactor1 = (sysTable[SHIP_FUSION_REACTOR].power / (float)sysTable[SHIP_FUSION_REACTOR].max_power) * 0.75;
     reactor1 *= powerTable->reactors[0].override_level / 100.0;
-    reactor2 = (sysTable[19].power / (float)sysTable[19].max_power) * 0.25;
+    reactor2 = (sysTable[SHIP_WARP_CORE].power / (float)sysTable[SHIP_WARP_CORE].max_power) * 0.25;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2) * 1.2) * (reactor1 + reactor2);
     scale = MIN(scale, 1.0);
@@ -178,40 +182,40 @@ void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, 
   float raw2;
   float raw3;
 
-  if (FLIGHT_SIGN(*ch0) != FLIGHT_SIGN(history[4])) {
+  if (FLIGHT_SIGN(*ch0) != FLIGHT_SIGN(RAW(0, 0))) {
     *ch0 = *ch0 * 0.25;
   }
-  if (FLIGHT_SIGN(*ch1) != FLIGHT_SIGN(history[5])) {
+  if (FLIGHT_SIGN(*ch1) != FLIGHT_SIGN(RAW(0, 1))) {
     *ch1 = *ch1 * 0.25;
   }
-  if (FLIGHT_SIGN(*ch2) != FLIGHT_SIGN(history[6])) {
+  if (FLIGHT_SIGN(*ch2) != FLIGHT_SIGN(RAW(0, 2))) {
     *ch2 = *ch2 * 0.25;
   }
-  raw0 = history[4] + history[12] + history[20] + history[28] + *ch0;
-  smooth0 = history[0] + history[8] + history[16] + history[24] + *ch0;
-  raw1 = history[5] + history[13] + history[21] + history[29] + *ch1;
-  smooth1 = history[1] + history[9] + history[17] + history[25] + *ch1;
-  raw2 = history[6] + history[14] + history[22] + history[30] + *ch2;
-  smooth2 = history[2] + history[10] + history[18] + history[26] + *ch2;
-  raw3 = history[7] + history[15] + history[23] + history[31] + *ch3;
-  smooth3 = history[3] + history[11] + history[19] + history[27] + *ch3;
-  memmove(history + 8, history, 24 * sizeof(float));
+  raw0 = RAW(0, 0) + RAW(1, 0) + RAW(2, 0) + RAW(3, 0) + *ch0;
+  smooth0 = SMOOTH(0, 0) + SMOOTH(1, 0) + SMOOTH(2, 0) + SMOOTH(3, 0) + *ch0;
+  raw1 = RAW(0, 1) + RAW(1, 1) + RAW(2, 1) + RAW(3, 1) + *ch1;
+  smooth1 = SMOOTH(0, 1) + SMOOTH(1, 1) + SMOOTH(2, 1) + SMOOTH(3, 1) + *ch1;
+  raw2 = RAW(0, 2) + RAW(1, 2) + RAW(2, 2) + RAW(3, 2) + *ch2;
+  smooth2 = SMOOTH(0, 2) + SMOOTH(1, 2) + SMOOTH(2, 2) + SMOOTH(3, 2) + *ch2;
+  raw3 = RAW(0, 3) + RAW(1, 3) + RAW(2, 3) + RAW(3, 3) + *ch3;
+  smooth3 = SMOOTH(0, 3) + SMOOTH(1, 3) + SMOOTH(2, 3) + SMOOTH(3, 3) + *ch3;
+  memmove(history + SAMPLE_FLOATS, history, 3 * SAMPLE_FLOATS * sizeof(float));
   out0 = (smooth0 + raw0) / 10.0;
-  out0 = (out0 + history[8]) * 0.5;
+  out0 = (out0 + SMOOTH(1, 0)) * 0.5;
   out1 = (smooth1 + raw1) / 10.0;
-  out1 = (out1 + history[9]) * 0.5;
+  out1 = (out1 + SMOOTH(1, 1)) * 0.5;
   out2 = (smooth2 + raw2) / 10.0;
-  out2 = (out2 + history[10]) * 0.5;
+  out2 = (out2 + SMOOTH(1, 2)) * 0.5;
   out3 = (smooth3 + raw3) / 10.0;
-  out3 = (out3 + history[11]) * 0.5;
-  history[4] = *ch0;
-  history[0] = out0;
-  history[5] = *ch1;
-  history[1] = out1;
-  history[6] = *ch2;
-  history[2] = out2;
-  history[7] = *ch3;
-  history[3] = out3;
+  out3 = (out3 + SMOOTH(1, 3)) * 0.5;
+  RAW(0, 0) = *ch0;
+  SMOOTH(0, 0) = out0;
+  RAW(0, 1) = *ch1;
+  SMOOTH(0, 1) = out1;
+  RAW(0, 2) = *ch2;
+  SMOOTH(0, 2) = out2;
+  RAW(0, 3) = *ch3;
+  SMOOTH(0, 3) = out3;
   *ch0 = out0;
   *ch1 = out1;
   *ch2 = out2;
@@ -394,7 +398,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   sound_cue_play(CUE_GET_US_OUT, 0);
   sounds_fade(FADE_OUT, FADE_SCREEN);
   cpputils_clear_screen(0);
-  movie_filename_by_id(util_random_below(g_departure_movie - 1) + 0x15, movieName);
+  movie_filename_by_id(util_random_below(g_departure_movie - 1) + MOVIE_WARP_1, movieName);
   movie_play(movieName);
   cpputils_clear_screen(0);
   pal = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());

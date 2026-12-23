@@ -99,7 +99,7 @@ void menu_update_pickup(CombatShip *obj)
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(FADE_OUT, FADE_SCREEN);
-        movie_filename_by_id(0x13, movie_name);
+        movie_filename_by_id(MOVIE_STARBASE_DOCKING, movie_name);
         movie_play(movie_name);
         if (!g_movies_enabled) {
           crt_sleep(3);

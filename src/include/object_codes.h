@@ -69,6 +69,8 @@ enum WalkDirection {
 #define ANIM_GET_UP_A 0x39              /**< getting up after a stun: two animations, for the two ways to lie */
 #define ANIM_GET_UP_B 0x3a
 #define ANIM_FIRST_LYING_B 0x42
+#define ANIM_HIT 0x3c                   /**< plus the direction of the hit: falls down stunned */
+#define ANIM_LAST_LYING 0x46
 
 /* The marks between the parts of a saved game. */
 #define SAVE_MARK_CHANGES 0x01010101    /**< the changed objects */

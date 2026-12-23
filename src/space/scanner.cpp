@@ -124,7 +124,7 @@ void scanner_draw_readout(int view)
 
   gauge = 0;
   rows = g_scanner_row_table;
-  if (view == 0x10) {
+  if (view == SCANNER_NO_TARGET) {
     g_scanner_target = 0;
     return;
   }

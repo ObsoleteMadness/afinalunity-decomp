@@ -1033,7 +1033,7 @@ int bridge_dispatch_pending(void)
         SPEAK_PENDING_HAIL();
         break;
       case HAIL_ON_VIEWSCREEN:
-        if (g_pending_hail.conversation == 99) {
+        if (g_pending_hail.conversation == HAIL_CONVERSATION_NONE) {
           g_pending_hail.conversation = -1;
           g_hail_target = g_pending_hail.object_id;
           return SCREEN_VIEWSCREEN;

@@ -414,10 +414,10 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->report.state = 0;
     self->report.reserved_04 = 0;
     self->report.reported = 0;
-    self->report.unused_0c = 0;
+    self->report.unused_marker_value = 0;
     self->report.marker_exit_cursor = 0;
     self->report.marker_exit_flags = 0;
-    self->report.unused_18 = 0;
+    self->report.unused_value = 0;
     self->report.damage = 0;
     self->report.damage_capacity = 0;
     self->report.power = 0;
@@ -723,7 +723,7 @@ void gl_reset_timers(SHIPUNIT *self)
       unit->repair_tick = 0;
     }
     for (i = 0; i < GAUGE_COUNT; i++) {
-      g_unit_gauges[i].unused_24 = 0;
+      g_unit_gauges[i].unused_timer = 0;
     }
     self->alarm_tick = 0;
     self->power.reactors[0].tick = 0;
@@ -946,14 +946,14 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
     reactor_b = SHIP_FUSION_REACTOR;
     battery = SHIP_WARP_CORE;
   }
-  power->reactors[0].unused_00 = 0xffff;
+  power->reactors[0].unused_mask = 0xffff;
   power->reactors[0].delta = 0x14;
   power->reactors[0].step_interval = SECONDS(1);
   power->reactors[0].tick = g_game_clock;
   power->reactors[0].step_tick = g_game_clock;
   power->reactors[0].override_level = 100;
   power->reactors[0].unit = &units[reactor_a];
-  power->reactors[1].unused_00 = 0xffff;
+  power->reactors[1].unused_mask = 0xffff;
   power->reactors[1].delta = 0x4b;
   power->reactors[1].step_interval = SECONDS(1);
   power->reactors[1].tick = g_game_clock;
@@ -964,8 +964,8 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   power->grid_interval = SECONDS(1);
   power->grid_tick = g_game_clock;
   power->torpedoes = STARTING_TORPEDOES;
-  power->unused_4c[0] = 0;
-  power->unused_4c[1] = 2;
+  power->unused_counts[0] = 0;
+  power->unused_counts[1] = 2;
   power->used = 0;
   power->surplus = 0;
   power->battery_unit = &units[battery];

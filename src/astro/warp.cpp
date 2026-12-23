@@ -11,6 +11,7 @@
 #include "globals.h"
 #include "runtime.h"
 #include "diff.h"
+#define WARP_TABLE_TENTHS 9             /**< from this warp on, the power tables go by tenths */
 
 /* The calendar of a journey: every month has 30 days. */
 #define SECONDS_A_MINUTE 60
@@ -481,7 +482,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
 
   whole_warp = speed / 100;
   tenth_warp = (speed - (speed / 100) * 100) / 10;
-  if ((short)whole_warp == 9) {
+  if ((short)whole_warp == WARP_TABLE_TENTHS) {
     if (engine == 1) {
       return g_warp9_impulse_power_rates[(short)tenth_warp];
     }

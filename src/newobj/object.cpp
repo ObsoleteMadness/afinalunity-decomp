@@ -1321,17 +1321,17 @@ void vmstate_create()
     if (g_vmstate == 0) {
         object_fatal("malloc failed\n", 0x775);
     }
-    g_vmstate->unused_bc = 0;
-    g_vmstate->unused_c0 = -1;
-    g_vmstate->unused_c4 = -1;
-    g_vmstate->unused_c8[0] = -1;
-    g_vmstate->unused_c8[1] = -1;
-    g_vmstate->unused_60 = -1;
-    g_vmstate->unused_64 = -1;
-    g_vmstate->unused_68[0] = -1;
-    g_vmstate->unused_68[1] = -1;
-    g_vmstate->unused_68[2] = -1;
-    g_vmstate->unused_1c = -1;
+    g_vmstate->unused_action.object = 0;
+    g_vmstate->unused_action.parameters[0] = -1;
+    g_vmstate->unused_action.parameters[1] = -1;
+    g_vmstate->unused_action.parameters[2] = -1;
+    g_vmstate->unused_action.parameters[3] = -1;
+    g_vmstate->unused_kind = -1;
+    g_vmstate->unused_id = -1;
+    g_vmstate->unused_ids[0] = -1;
+    g_vmstate->unused_ids[1] = -1;
+    g_vmstate->unused_ids[2] = -1;
+    g_vmstate->unused_phaser_value = -1;
     g_vmstate->flag0 = 0;
     g_vmstate->teamLeadId = -1;
     g_vmstate->teamLead = 0;

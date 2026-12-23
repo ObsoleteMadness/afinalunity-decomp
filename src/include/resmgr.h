@@ -14,7 +14,7 @@ public:
     int reserved_00;
     short entry_count;
     short _pad06;
-    int unused_08;
+    int unused_zero;
     int *offsets;                                       /**< from the start of the file; the file has 2 bytes (the count) before the table */
     MrgFile(const char *name);                          /**< DOS 0x21aa9 */
     ~MrgFile();                                         /**< DOS 0x21b24 */

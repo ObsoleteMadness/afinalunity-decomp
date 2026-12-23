@@ -35,6 +35,8 @@
 #include "resmgr.h"
 #include "sounds.h"
 #include "util.h"
+#define ZIP_OPEN_FILES 30               /**< entries that can be open at once */
+#define HUFT_NO_MEMORY 3                /**< inflate(): not enough memory for a table */
 
 /* the original calls each of these functions; no inline expansion of this file's functions (-oe would) */
 #pragma inline_depth(0)
@@ -134,7 +136,7 @@ struct ZipDir {
     int       count;        /**< +0x4004 */
     int       capacity;     /**< +0x4008 */
     char      path[0x90];   /**< +0x400c install directory, for the loose files of codes 0x40.. (zip_set_path()) */
-    ZipOpen   open[30];     /**< +0x409c */
+    ZipOpen   open[ZIP_OPEN_FILES];     /**< +0x409c */
 };
 
 /** A file name with the code of its directory in the last byte, as zip_add_file() takes it (newwins 0x20e1b). */
@@ -420,7 +422,7 @@ int zip_extract(unsigned method, long ucsize)
         csize = ucsize;
         unzip_busy = 1;
         if ((r = inflate()) != 0) {
-            if (r == 3)
+            if (r == HUFT_NO_MEMORY)
                 error = PK_MEM2;
             else
                 error = PK_ERR;
@@ -777,11 +779,11 @@ int zip_fopen(ZipDir *z, char *name, ulg *size)
     ZipEntry *e;
     int i;
 
-    for (i = 0; i < 30; i++)
+    for (i = 0; i < ZIP_OPEN_FILES; i++)
         if (z->open[i].size == 0)
             break;
-    if (i == 30) {
-        for (i = 0; i < 30; i++)
+    if (i == ZIP_OPEN_FILES) {
+        for (i = 0; i < ZIP_OPEN_FILES; i++)
             ;
         return -1;
     }

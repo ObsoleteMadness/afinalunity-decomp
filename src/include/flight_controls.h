@@ -17,7 +17,7 @@ struct FlightControlState {
   float axes[3];                 /**< Yaw, pitch and roll input. */
   float throttle;
   unsigned brake_requested;
-  unsigned unused_18;
+  unsigned unused_zero;
   unsigned previous_command;
   unsigned last_command_tick;
   unsigned last_pitch_tick;

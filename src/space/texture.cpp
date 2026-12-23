@@ -257,7 +257,7 @@ Bitmap *texture_load_file(char *file)
       return 0;
     }
     mem_free(image.palette,"..\\space\\texture.cpp",0x9c);
-    texture->unused_00 = 0;
+    texture->unused_zero = 0;
     texture->width = image.width;
     texture->height = image.height;
     texture->pixels = image.pixels;
@@ -371,7 +371,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, const char *tag)
   anim->old_bitmap = 0;
   anim->frame = 0;
   anim->frame_tick = 0;
-  anim->bitmap->unused_00 = 0;
+  anim->bitmap->unused_zero = 0;
   anim->bitmap->reserved_04 = 0;
   anim->bitmap->reserved_08 = 0;
   anim->bitmap->width = sprt->width;
@@ -2033,6 +2033,6 @@ void texture_center_flight_controls(FlightControlState *controls)
   controls->axes[2] = 0;
   controls->throttle = 0;
   controls->last_command_tick = g_game_clock;
-  controls->unused_18 = 0;
+  controls->unused_zero = 0;
   return;
 }

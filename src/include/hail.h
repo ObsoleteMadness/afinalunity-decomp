@@ -3,6 +3,9 @@
 #ifndef TREK_HAIL_H
 #define TREK_HAIL_H
 
+/** PendingHail::conversation: open the viewscreen and say nothing. */
+#define HAIL_CONVERSATION_NONE 99
+
 /** The kind of a hail (COMMUNICATE result, g_pending_hail.type). */
 enum HailType {
     HAIL_FROM_SHIP = 0,            /**< "Captain, we are being hailed." */

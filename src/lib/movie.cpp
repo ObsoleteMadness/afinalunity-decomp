@@ -481,7 +481,7 @@ done_blit_setup:
   g_fvf_params.audio_dma = g_sound_dma;
   g_fvf_params.audio_irq = g_sound_irq;
   g_fvf_params.audio_port = g_sound_port;
-  g_fvf_params.unused_26 = 2;
+  g_fvf_params.unused_audio_value = 2;
   g_fvf_params.audio_vol = (signed char)g_sound_enabled;
   fvf_lock_memory();
   status = fvf_set_video_mode(&g_fvf_params);

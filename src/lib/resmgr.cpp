@@ -262,7 +262,7 @@ MrgFile::MrgFile(const char *name)
 {
   if (name == 0) {
     this->entry_count = 0;
-    this->unused_08 = 0;
+    this->unused_zero = 0;
     this->offsets = 0;
   } else {
     char *raw_data = (char *)resmgr_load(name, resource_size_unused());

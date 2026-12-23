@@ -4,6 +4,9 @@
 #define TREK_TRANSPRM_H
 #include "types.h"
 
+/** What transporter_room_loop returns, in place of a Screen, when the team beams down. */
+#define TRANSPORTER_BEAM_DOWN 0xb
+
 /** Which list of the transporter room the dragged thing came from (g_transporter_click_pending). */
 enum TransporterPick { PICK_CREW = 0, PICK_SOURCE_ITEM = 1, PICK_PAD = 2, PICK_DESTINATION_ITEM = 3 };
 

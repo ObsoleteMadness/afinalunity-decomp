@@ -52,6 +52,8 @@
 #include "draft_compat.h"
 #include "cues.h"
 #include "space_view.h"
+#define NORMAL_STRENGTH 100             /**< percent */
+#define MODEL_LODS 3                    /**< levels of detail of a ship model */
 #define BATTLE_SCRIPTS 0x10             /**< CombatShip::scripts */
 #define MODEL_COUNT 11
 /* Three objects of battle 0x34 ("Chodak" and two of "Probe"): ships that are not blown up at the start. */
@@ -281,7 +283,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
       material_load(entity->model->lods[1].model,near_material_name);
     }
   }
-  if (model_count == 3) {
+  if (model_count == MODEL_LODS) {
     material_load(entity->model->lods[2].model,far_material_name);
   }
   if (load_flags & SHIP_HAS_DAMAGE_PICTURES ? 1 : 0) {
@@ -301,10 +303,10 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->motion.max_speed = ship_default_speed[ship_type];
   entity->motion.default_speed = ship_default_speed[ship_type];
   entity->motion.speed = 0.0f;
-  entity->motion.unused_6c[0] = 0;
-  entity->motion.unused_6c[1] = 0;
-  entity->motion.unused_6c[2] = 0;
-  entity->motion.unused_6c[3] = 0;
+  entity->motion.unused_zeros[0] = 0;
+  entity->motion.unused_zeros[1] = 0;
+  entity->motion.unused_zeros[2] = 0;
+  entity->motion.unused_zeros[3] = 0;
   entity->motion.last_update_tick = 0;
   entity->waypoint[0] = 0.0f;
   entity->waypoint[1] = 0.0f;
@@ -314,7 +316,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->morph_tick = 0;
   entity->think_count = 0;
   memset(&entity->explode_tick,0,offsetof(CombatShip,morph_step) - offsetof(CombatShip,explode_tick));   /* all the timers */
-  entity->motion.unused_60 = 0;
+  entity->motion.unused_zero = 0;
   memset(entity->trail,0,30 * sizeof(ShipPose));
   memset(entity->steering_samples,0,24 * sizeof(float));
   entity->destroyed = 0;
@@ -844,7 +846,7 @@ void geoload_create_combat(void)
   if (g_geoload_sprites == 0) {
     FATAL_ERROR("Combat world not found in current beast data.", "..\\space\\geoload.cpp", 0x4f7);
   }
-  g_combat_state->unused_3c = -1;
+  g_combat_state->unused_marker = -1;
   g_combat_state->enter_marker = 0;
   g_combat_state->exit_marker = 0;
   g_combat_state->warp_marker = 0;
@@ -1103,7 +1105,7 @@ void geoload_load_combat_screen(int room_id)
             else {
               entity->max_strength = 0x32;
               entity->strength = 100;
-              strength_scale = 100;
+              strength_scale = NORMAL_STRENGTH;
             }
             if (ship_type != SHIP_ENTERPRISE) {
               switch (g_difficulty) {
@@ -1115,7 +1117,7 @@ void geoload_load_combat_screen(int room_id)
                 default:
                   break;
               }
-              if (strength_scale != 100) {
+              if (strength_scale != NORMAL_STRENGTH) {
                 entity->systems->scale_power(UNIT_ANY,strength_scale);
                 mono_print("Scaled ship system %d\n",strength_scale);
               }

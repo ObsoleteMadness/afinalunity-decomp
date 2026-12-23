@@ -363,7 +363,7 @@ int adminmnu_select_sound_volume(void)
 {
   sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Select sound volume";
-  if (g_admin_mode == (char)4) {
+  if (g_admin_mode == (char)ADMIN_SETTINGS) {
     g_admin_sprite->set_animation(0);
     g_admin_mode = 0;
     g_admin_title = "Game paused";
@@ -563,7 +563,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
               marker = (ImageSize *)g_admin_images->entry(3);
             }
           }
-          else if (g_admin_mode == (char)3) {
+          else if (g_admin_mode == (char)ADMIN_SAVE) {
             if (slot == SAVE_SLOTS - 1) {
               marker = (ImageSize *)g_admin_images->entry(4);
             }
@@ -756,7 +756,7 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
   if ((signed char)typed[0] == CHAR_ESC) {
     return 0;
   }
-  if (g_admin_mode == (char)3) {
+  if (g_admin_mode == (char)ADMIN_SAVE) {
     if ((signed char)typed[0] == CHAR_BACKSPACE) {
       if (*g_save_names[g_admin_slot]) {
         g_save_names[g_admin_slot][strlen(g_save_names[g_admin_slot]) - 1] = 0;

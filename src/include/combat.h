@@ -54,7 +54,7 @@ struct EngineeringUnit {   /* 0x9c bytes */
     int repair_tick;               /**< +0x5c */
     int damage;                    /**< +0x60 */
     int damage_shown;              /**< +0x64 what the damage gauge has reached */
-    int unused_68;                 /**< +0x68 only saved and loaded; 1 in the unit table */
+    int unused_saved_value;                 /**< +0x68 only saved and loaded; 1 in the unit table */
     int minimum_damage;            /**< +0x6c */
     int damage_capacity;           /**< +0x70 */
     int reserved_74;               /**< -1 in the unit table [data] */
@@ -70,7 +70,7 @@ struct EngineeringUnit {   /* 0x9c bytes */
 
 /** One reactor's timing in a ship's power block. */
 struct ReactorState {   /* 0x1c bytes */
-    int unused_00;                 /**< +0x00 set to 0xffff, never read */
+    int unused_mask;                 /**< +0x00 set to 0xffff, never read */
     int delta;                     /**< +0x04 change of output per step */
     int step_interval;                 /**< +0x08 set to one second, never read */
     int tick;                      /**< +0x0c */
@@ -86,7 +86,7 @@ struct ShipPower {   /* 0x68 bytes */
     int grid_tick;                 /**< +0x40 */
     EngineeringUnit *battery_unit; /**< +0x44 */
     int torpedoes;                 /**< +0x48 */
-    int unused_4c[2];              /**< +0x4c set to 0 and 2, never read */
+    int unused_counts[2];              /**< +0x4c set to 0 and 2, never read */
     int reserved_54[3];
     int used;                      /**< +0x60 what the units draw */
     int surplus;                   /**< +0x64 what is left of the reactors' output */
@@ -98,7 +98,7 @@ struct ShipReport {   /* 0x38 bytes */
     int state;                     /**< +0x00 1 its beam hit, 2 it was hit [inf] */
     int reserved_04;
     unsigned reported;             /**< +0x08 one bit per event whose script ran */
-    int unused_0c, marker_exit_cursor, marker_exit_flags, unused_18;
+    int unused_marker_value, marker_exit_cursor, marker_exit_flags, unused_value;
     int damage, damage_capacity;   /**< +0x1c sums over the units */
     int power, maximum_power;      /**< +0x24 */
     int damage_percent, power_percent;   /**< +0x2c */
@@ -172,10 +172,10 @@ struct ShipMotion {   /* 0x8c bytes */
     int angles[3];                 /**< +0x24 yaw, pitch, roll */
     ShipSteering steering;         /**< +0x30 */
     int reserved_48[6];
-    int unused_60;
+    int unused_zero;
     float desired_speed;           /**< +0x64 */
     float speed;                   /**< +0x68 */
-    int unused_6c[4];
+    int unused_zeros[4];
     float max_speed;               /**< +0x7c */
     float default_speed;           /**< +0x80 */
     int reserved_84;
@@ -374,7 +374,7 @@ public:
     Object *enter_marker;          /**< +0x30 screen object with load flag 0x40000 */
     Object *exit_marker;           /**< +0x34 load flag 0x10000; becomes the team lead */
     Object *warp_marker;           /**< +0x38 load flag 0x20000 */
-    int unused_3c;
+    int unused_marker;
 };
 
 

@@ -627,7 +627,7 @@ SpcEnv * space_environment_create(void)
   env->art = 0;
   env->pictures = 0;
   env->tabs = 0;
-  env->unused_80 = 0;
+  env->unused_art = 0;
   env->labels = 0;
   env->gauges = 0;
   env->buttons = 0;
@@ -842,7 +842,7 @@ void space_save_block(FILE *file)
       crt_fwrite(&unit->drain_rate,sizeof(unit->drain_rate),1,file);
       crt_fwrite(&unit->damage,sizeof(unit->damage),1,file);
       crt_fwrite(&unit->damage_shown,sizeof(unit->damage_shown),1,file);
-      crt_fwrite(&unit->unused_68,sizeof(unit->unused_68),1,file);
+      crt_fwrite(&unit->unused_saved_value,sizeof(unit->unused_saved_value),1,file);
       crt_fwrite(&unit->minimum_damage,sizeof(unit->minimum_damage),1,file);
       crt_fwrite(&unit->damage_capacity,sizeof(unit->damage_capacity),1,file);
       crt_fwrite(&unit->weight,sizeof(unit->weight),1,file);
@@ -914,9 +914,9 @@ void space_load_block(FILE *file)
   byte skipped_byte [4];
   if (g_combat_state != 0x0) {
     memset(g_combat_state,0,sizeof(Combat));
-    g_combat_state->unused_3c = -1;
+    g_combat_state->unused_marker = -1;
     g_combat_state->ship_slot = -1;
-    g_combat_state->unused_3c = -1;
+    g_combat_state->unused_marker = -1;
   }
   if (g_player_systems != 0) {
     g_player_systems->free_systems();
@@ -1014,11 +1014,11 @@ void space_load_block(FILE *file)
   crt_fread(&g_alert_level,sizeof(g_alert_level),1,file);
   fx_set_alert_level(g_alert_level);
   crt_fread(&marker,sizeof(marker),1,file);
-  if (marker != -0x4f4f4f50) {
+  if (marker != (int)SAVE_MARK_MORE_END) {
     FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3dc);
   }
   crt_fread(&marker,sizeof(marker),1,file);
-  if (marker != -0x7f7f7f80) {
+  if (marker != (int)SAVE_MARK_SPACE_END) {
     FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x3e1);
   }
   if (g_engineering_env != 0) {

@@ -251,7 +251,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
   uint shield_idx;
   EngineeringUnit *shield_unit;
   EngineeringUnit *hit_unit;
-  int unused_14;
+  int unused_zero;
   EngineeringUnit *concussed_unit;
   ListNode *slot_list;
   CombatShip *ship_obj;
@@ -261,7 +261,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
   shield_idx = 0;
   found_shields = 0;
   hit_unit = 0;
-  unused_14 = 0;
+  unused_zero = 0;
   concussed_unit = 0;
   slot_list = 0x0;
   is_player = 0;

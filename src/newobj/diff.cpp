@@ -75,7 +75,7 @@ enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are 
 
 /** The saved phaser fields start at +0x10 and store times relative to the game clock. */
 struct PhaserDiff : DiffHeader {
-    word unused_04;
+    word unused_value;
     byte max_health, health, initial_stun_health, stun_health, stunned, damage_max_setting, gtp_max_setting;
     byte _pad19[3];
     dword recovery_time_offset, heal_time_offset;
@@ -94,20 +94,20 @@ struct CreatedDiff : DiffHeader {
 
 /** Core records extend creation records with the rest of the persistent fields. */
 struct CoreDiff : CreatedDiff {
-    int unused_28, unused_2c;
+    int unused_value_a, unused_value_b;
     byte screen, exit_cursor, exit_flags, reserved_3f;
     int voice_id, voice_group;
     short voice_subgroup, width, height;
     char name[20], talk[100];
-    byte unused_c0, unused_c1;
+    byte unused_exit_byte_a, unused_exit_byte_b;
     dword region;
-    char unused_c8;
+    char unused_byte;
     byte walk_type, reserved_ce[2];
     dword transition;
     short skills;
     short timer;
     byte reserved_d8[4];
-    short unused_f0;
+    short unused_short;
     byte _padde[2];
     dword remaining_time;
 };
@@ -139,12 +139,6 @@ struct SavedListMember {
     dword object_id;
 };
 
-struct DelayedAction {
-    byte kind;
-    byte _pad01[3];
-    Object *object;
-    dword parameters[4];
-};
 
 struct SavedDelayedAction {
     byte kind;
@@ -588,8 +582,8 @@ void Object::diff_update_core()
     }
     diff->kind = DIFF_CORE;
     SAVE_CREATED_FIELDS();
-    diff->unused_28 = this->unused_28;
-    diff->unused_2c = this->unused_2c;
+    diff->unused_value_a = this->unused_value_a;
+    diff->unused_value_b = this->unused_value_b;
     diff->screen = this->screen;
     diff->exit_cursor = this->exitCursor;
     diff->exit_flags = this->exitFlags;
@@ -600,15 +594,15 @@ void Object::diff_update_core()
     diff->height = this->height;
     strcpy(diff->name, this->name);
     memcpy(diff->talk, this->talk, sizeof(diff->talk));
-    diff->unused_c0 = this->unused_c0;
-    diff->unused_c1 = this->unused_c1;
+    diff->unused_exit_byte_a = this->unused_exit_byte_a;
+    diff->unused_exit_byte_b = this->unused_exit_byte_b;
     diff->region = this->region;
-    diff->unused_c8 = this->unused_c8;
+    diff->unused_byte = this->unused_byte;
     diff->walk_type = this->walkType;
     diff->transition = this->transition;
     diff->skills = this->skills;
     diff->timer = this->timer;
-    diff->unused_f0 = this->unused_f0;
+    diff->unused_short = this->unused_short;
     diff->remaining_time = this->timer - diff_game_clock();
 }
 
@@ -632,7 +626,7 @@ void Object::diff_update_core()
   this->region = diff->region; \
   this->flags.packed = diff->flags.packed; \
   this->state = diff->state; \
-  this->unused_c8 = diff->unused_c8; \
+  this->unused_byte = diff->unused_byte; \
   this->walkType = diff->walk_type; \
   memcpy(this->name, diff->name, sizeof(this->name)); \
   this->transition = diff->transition; \
@@ -640,14 +634,14 @@ void Object::diff_update_core()
   this->timer = diff->timer; \
   this->timerDeadline = diff->remaining_time + diff_game_clock(); \
   memcpy(this->talk, diff->talk, sizeof(this->talk)); \
-  this->unused_28 = diff->unused_28; \
-  this->unused_2c = diff->unused_2c; \
+  this->unused_value_a = diff->unused_value_a; \
+  this->unused_value_b = diff->unused_value_b; \
   this->voiceId = diff->voice_id; \
   this->voiceGroup = diff->voice_group; \
   this->voiceSubgroup = diff->voice_subgroup; \
-  this->unused_c0 = diff->unused_c0; \
-  this->unused_c1 = diff->unused_c1; \
-  this->unused_f0 = diff->unused_f0
+  this->unused_exit_byte_a = diff->unused_exit_byte_a; \
+  this->unused_exit_byte_b = diff->unused_exit_byte_b; \
+  this->unused_short = diff->unused_short
 
 /** @brief Applies a full core diff to a loaded object.
  *  @note [dec/asm] DOS 0xacb8c, Mac 0x160b30. Both restore the same
@@ -709,7 +703,7 @@ void Object::diff_record_phaser()
         }
         diff->kind = DIFF_PHASER;
         diff->id = this->id;
-        diff->unused_04 = this->phaser->unused_04;
+        diff->unused_value = this->phaser->unused_value;
         diff->max_health = this->phaser->max_health;
         diff->health = this->phaser->health;
         diff->initial_stun_health = this->phaser->initial_stun_health;
@@ -735,7 +729,7 @@ void Object::diff_apply_screen()
         diff = (PhaserDiff *)diff_find(this->id, DIFF_PHASER);
         if (diff == 0)
             return;
-        this->phaser->unused_04 = diff->unused_04;
+        this->phaser->unused_value = diff->unused_value;
         this->phaser->max_health = diff->max_health;
         this->phaser->health = diff->health;
         this->phaser->initial_stun_health = diff->initial_stun_health;
@@ -1068,33 +1062,33 @@ void diff_save(FILE *file)
 
     tag = SAVE_MARK_LISTS;
     fwrite(&tag, sizeof(tag), 1, file);
-    diff_write_list_member(file, g_vmstate->crewAboard, 0);
-    diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], 3);
-    diff_write_list_member(file, g_vmstate->lists[L_SHIP_INVENTORY], 4);
-    diff_write_list_member(file, g_vmstate->lists[L_ACTION_SQUARES], 5);
-    diff_write_list_member(file, g_vmstate->lists[L_STUNNED], 6);
-    diff_write_list_member(file, g_vmstate->lists[L_ON_SCREEN], 7);
-    diff_write_list_member(file, g_vmstate->lists[L_SHIP_VOICED], 8);
-    diff_write_list_member(file, g_vmstate->lists[L_NEVER_FILLED], 9);
-    diff_write_list_member(file, g_vmstate->lists[L_SPRITES], 10);
-    diff_write_list_member(file, g_vmstate->lists[L_SCALED], 0x0b);
-    diff_write_list_member(file, g_vmstate->lists[L_TIMED], 0x0d);
-    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_AC], 0x0e);
-    diff_write_list_member(file, g_vmstate->beamQueue, 0x0f);
-    diff_write_list_member(file, g_vmstate->unused_b4, 0x10);
-    diff_write_list_member(file, 0, 0x11);
-    fwrite(&g_vmstate->unused_60, 1, 1, file);
-    fwrite(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
-    fwrite(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
-    fwrite(&g_vmstate->unused_b8, 1, 1, file);
-    if (g_vmstate->unused_bc != 0)
-        value = g_vmstate->unused_bc->id;
+    diff_write_list_member(file, g_vmstate->crewAboard, SAVED_CREW_ABOARD);
+    diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], SAVED_INVENTORY);
+    diff_write_list_member(file, g_vmstate->lists[L_SHIP_INVENTORY], SAVED_SHIP_INVENTORY);
+    diff_write_list_member(file, g_vmstate->lists[L_ACTION_SQUARES], SAVED_ACTION_SQUARES);
+    diff_write_list_member(file, g_vmstate->lists[L_STUNNED], SAVED_STUNNED);
+    diff_write_list_member(file, g_vmstate->lists[L_ON_SCREEN], SAVED_ON_SCREEN);
+    diff_write_list_member(file, g_vmstate->lists[L_SHIP_VOICED], SAVED_SHIP_VOICED);
+    diff_write_list_member(file, g_vmstate->lists[L_NEVER_FILLED], SAVED_NEVER_FILLED);
+    diff_write_list_member(file, g_vmstate->lists[L_SPRITES], SAVED_SPRITES);
+    diff_write_list_member(file, g_vmstate->lists[L_SCALED], SAVED_SCALED);
+    diff_write_list_member(file, g_vmstate->lists[L_TIMED], SAVED_TIMED);
+    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_AC], SAVED_UNUSED_AC);
+    diff_write_list_member(file, g_vmstate->beamQueue, SAVED_BEAM_QUEUE);
+    diff_write_list_member(file, g_vmstate->unused_list, SAVED_UNUSED_LIST);
+    diff_write_list_member(file, 0, SAVED_LISTS_END);
+    fwrite(&g_vmstate->unused_kind, 1, 1, file);
+    fwrite(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
+    fwrite(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
+    fwrite(&g_vmstate->unused_action.kind, 1, 1, file);
+    if (g_vmstate->unused_action.object != 0)
+        value = g_vmstate->unused_action.object->id;
     else
         value = -1;
     fwrite(&value, sizeof(value), 1, file);
-    fwrite(&g_vmstate->unused_c4, sizeof(g_vmstate->unused_c4), 1, file);
-    fwrite(&g_vmstate->unused_c0, sizeof(g_vmstate->unused_c0), 1, file);
-    fwrite(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
+    fwrite(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
+    fwrite(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
+    fwrite(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
     fwrite(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     trigger_save(file);
     for (node = g_vmstate->textLog; node != 0; node = node->next) {
@@ -1177,8 +1171,8 @@ void diff_unload_before_load()
     g_vmstate->lists[L_UNUSED_AC] = 0;
     lists_free(g_vmstate->beamQueue, 0);
     g_vmstate->beamQueue = 0;
-    lists_free(g_vmstate->unused_b4, 0);
-    g_vmstate->unused_b4 = 0;
+    lists_free(g_vmstate->unused_list, 0);
+    g_vmstate->unused_list = 0;
 }
 
 /** Loads what SAVE_PEOPLE wrote. */
@@ -1366,9 +1360,9 @@ void diff_load(FILE *file)
                         g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, object);
                     }
                     break;
-                case SAVED_UNUSED_B4:
-                    if (!lists_find_node(g_vmstate->unused_b4, object)) {
-                        g_vmstate->unused_b4 = lists_append(g_vmstate->unused_b4, object);
+                case SAVED_UNUSED_LIST:
+                    if (!lists_find_node(g_vmstate->unused_list, object)) {
+                        g_vmstate->unused_list = lists_append(g_vmstate->unused_list, object);
                     }
                     break;
                 case SAVED_LISTS_END:
@@ -1380,19 +1374,19 @@ void diff_load(FILE *file)
             }
         }
     } while (member.list_kind != SAVED_LISTS_END && n == 1);
-    fread(&g_vmstate->unused_60, 1, 1, file);
-    fread(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
-    fread(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
-    fread(&g_vmstate->unused_b8, 1, 1, file);
+    fread(&g_vmstate->unused_kind, 1, 1, file);
+    fread(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
+    fread(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
+    fread(&g_vmstate->unused_action.kind, 1, 1, file);
     fread(&value, sizeof(value), 1, file);
     if (value != -1) {
-        g_vmstate->unused_bc = object_find(value);
+        g_vmstate->unused_action.object = object_find(value);
     } else {
-        g_vmstate->unused_bc = 0;
+        g_vmstate->unused_action.object = 0;
     }
-    fread(&g_vmstate->unused_c4, sizeof(g_vmstate->unused_c4), 1, file);
-    fread(&g_vmstate->unused_c0, sizeof(g_vmstate->unused_c0), 1, file);
-    fread(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
+    fread(&g_vmstate->unused_action.parameters[1], sizeof(g_vmstate->unused_action.parameters[1]), 1, file);
+    fread(&g_vmstate->unused_action.parameters[0], sizeof(g_vmstate->unused_action.parameters[0]), 1, file);
+    fread(&g_vmstate->unused_action.parameters[2], 2 * sizeof(dword), 1, file);
     fread(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     if (g_vmstate->awayTeam != 0) {
         byte placement = g_vmstate->startup.no_walking ? (char)1 : (char)0;
@@ -1522,8 +1516,8 @@ void Object::diff_write_chain(CoreDiff *record)
     record->universe_x = this->universe.x;
     record->universe_y = this->universe.y;
     record->universe_z = this->universe.z;
-    record->unused_28 = this->unused_28;
-    record->unused_2c = this->unused_2c;
+    record->unused_value_a = this->unused_value_a;
+    record->unused_value_b = this->unused_value_b;
     record->screen = this->screen;
     record->exit_cursor = this->exitCursor;
     record->exit_flags = this->exitFlags;
@@ -1534,15 +1528,15 @@ void Object::diff_write_chain(CoreDiff *record)
     record->height = this->height;
     strcpy(record->name, this->name);
     strcpy(record->talk, this->talk);
-    record->unused_c0 = this->unused_c0;
-    record->unused_c1 = this->unused_c1;
+    record->unused_exit_byte_a = this->unused_exit_byte_a;
+    record->unused_exit_byte_b = this->unused_exit_byte_b;
     record->region = this->region;
-    record->unused_c8 = this->unused_c8;
+    record->unused_byte = this->unused_byte;
     record->walk_type = this->walkType;
     record->transition = this->transition;
     record->skills = this->skills;
     record->timer = this->timer;
-    record->unused_f0 = this->unused_f0;
+    record->unused_short = this->unused_short;
     record->remaining_time = this->timer - diff_game_clock();
 }
 

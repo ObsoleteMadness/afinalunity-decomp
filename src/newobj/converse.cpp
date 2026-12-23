@@ -111,7 +111,7 @@ struct Response {
     ConvVoice voice;             /**< +0x08 voice of the choice line */
     short _pad12;
     dword who;                   /**< +0x14 WHOCANSAY bits of the speakers; -1 anyone */
-    int unused_18;                /**< +0x18 */
+    int unused_who_value;                /**< +0x18 */
     int next_situation;          /**< +0x1c -1 ends the conversation */
     ChangeAct *disables;         /**< +0x20 CHANGEACT 0x1130: state 3 */
     ChangeAct *sets;             /**< +0x24 CHANGEACT 0x1131: state 1 */
@@ -119,7 +119,7 @@ struct Response {
     ChangeAct *locks;            /**< +0x2c CHANGEACT 0x1133: state 4 */
     void *results;               /**< +0x30 RESULT entry list */
     int responder;               /**< +0x34 who answers (object id, 0x10 the selected crew member, 0x20/0x30 + crew id) */
-    int unused_38;                /**< +0x38 */
+    int unused_responder_value;                /**< +0x38 */
     ConvText *texts;             /**< +0x3c */
     Response *next;              /**< +0x40 */
 };
@@ -148,11 +148,11 @@ struct ResponseRecord {
     char text[0xff];             /**< +0x002 */
     signed char state;           /**< +0x101 initial state */
     byte reserved_102[4];        /**< in the files it looks like an old pointer of the editor [data] */
-    short unused_106;             /**< +0x106 0 or -1 in the files; copied, never tested */
+    short unused_who_value;             /**< +0x106 0 or -1 in the files; copied, never tested */
     short next_situation;        /**< +0x108 */
     byte reserved_10a[0x14];     /**< old editor pointers [data] */
     int responder;               /**< +0x11e */
-    short unused_122;             /**< +0x122 -1 or 0 in the files; copied, never tested */
+    short unused_responder_value;             /**< +0x122 -1 or 0 in the files; copied, never tested */
     byte reserved_124[8];        /**< old editor pointers [data] */
     ConvVoice voice;             /**< +0x12c */
 };
@@ -617,7 +617,7 @@ void converse_load_situation(Conversation *conv, int first)
                 strcpy(response->text, record->text);
                 response->voice = record->voice;
                 response->who = 0;
-                response->unused_18 = record->unused_106;
+                response->unused_who_value = record->unused_who_value;
                 response->next_situation = record->next_situation;
                 response->disables = 0;
                 response->sets = 0;
@@ -625,7 +625,7 @@ void converse_load_situation(Conversation *conv, int first)
                 response->locks = 0;
                 response->results = 0;
                 response->responder = record->responder;
-                response->unused_38 = record->unused_122;
+                response->unused_responder_value = record->unused_responder_value;
                 response->texts = 0;
                 response->next = conv->situations[situation].responses;
                 conv->situations[situation].responses = response;

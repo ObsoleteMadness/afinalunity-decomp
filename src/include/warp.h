@@ -13,7 +13,7 @@ struct WarpFuelState {
   int impulse_power;
   int deuterium;
   int antimatter;
-  unsigned short unused_10;      /**< +0x10 set to 1 */
+  unsigned short unused_flag;      /**< +0x10 set to 1 */
   short _pad12;
   AstroCourse *course;           /**< +0x14 */
   void set_course(AstroCourse *course);   /**< DOS 0x509fc: Sets the course the ship flies. */

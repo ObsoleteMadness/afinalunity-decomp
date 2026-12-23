@@ -97,7 +97,7 @@ Texture *texture_load(char *name)
             if (bm != 0) {
                 t = sttng3d_alloc(sizeof(Texture));
                 if (t != 0) {
-                    bm->unused_00 = 0;
+                    bm->unused_zero = 0;
                     bm->width = img.width;
                     bm->height = img.height;
                     bm->pixels = img.pixels;
@@ -156,7 +156,7 @@ void texture_attach(char *name, Material *m, Model *model)
                     sttng3d_free(img.palette);
                 else
                     model->palette = img.palette;
-                bm->unused_00 = 0;
+                bm->unused_zero = 0;
                 bm->width = img.width;
                 bm->height = img.height;
                 bm->pixels = img.pixels;

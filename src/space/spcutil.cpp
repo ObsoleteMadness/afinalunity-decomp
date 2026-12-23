@@ -267,7 +267,7 @@ int spcutil_combat_loop(void)
         break;
       }
     }
-    scanner_draw_readout(0x10);
+    scanner_draw_readout(SCANNER_NO_TARGET);
     if (g_combat_state->ship_count <= 1) {
       g_space_resume_requested = 0;
       anim_tactical_ai_disable();
@@ -538,7 +538,7 @@ bool spcutil_init_panels(void)
   g_space_env->buttons = g_space_panel_buttons;
   g_space_env->labels = g_scanner_row_table;
   g_space_env->gauges = g_space_panel_gauges;
-  g_space_env->unused_80 = 0;
+  g_space_env->unused_art = 0;
   g_space_env->tabs = g_space_panel_tabs;
   g_space_env->pictures = g_space_panel_pictures;
   g_space_env->animations = g_space_panel_cyclers;

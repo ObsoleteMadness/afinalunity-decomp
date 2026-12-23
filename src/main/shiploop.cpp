@@ -181,7 +181,7 @@ void main_loop(void)
       sounds_load_ambient_track((char *)&g_transporter_empty_title, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
-      if (screen == 0xb /* TRANSP_RESULT_BEAM_DOWN */) {
+      if (screen == TRANSPORTER_BEAM_DOWN) {
         lastMode = 0;
         bridge_cleanup_sprites(1);
         sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);

@@ -86,7 +86,7 @@ struct PanelItem {   /* 0x54 bytes */
     DosSample *sound;                   /**< +0x24 played by a click, or 0 */
     int next_click;                /**< +0x28 game clock before which clicks are ignored */
     signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */
-    byte unused_2d;
+    byte unused_flag;
     byte _pad2e[2];
     const char *help_text;         /**< +0x30 */
     code *on_over;                 /**< +0x34 */
@@ -97,7 +97,7 @@ struct PanelItem {   /* 0x54 bytes */
     char has_draw;                 /**< +0x48 draw is set */
     byte _pad49[3];
     code *draw;                    /**< +0x4c drawn while the pointer is on it */
-    short unused_50;
+    short unused_value;
     short _pad52;
     void init();   /**< DOS 0x28834: Clears a panel control and enables it. */
 };
@@ -184,7 +184,7 @@ struct Gauge {   /* 0x30 bytes */
     int left, top;                 /**< +0x10 */
     int flags;                     /**< +0x18 GAUGE_* */
     int reserved_1c[2];            /**< +0x1c not read; the original's table holds 1, then 18 (0 for some) */
-    int unused_24;                 /**< +0x24 cleared by gl_reset_timers, never read */
+    int unused_timer;                 /**< +0x24 cleared by gl_reset_timers, never read */
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     EngineeringUnit *unit;         /**< +0x2c the unit it shows */
     void draw_icons();   /**< DOS 0x319a4: Draws a gauge of ten icons (GAUGE_ICONS): the image once a point, a border, and a... */

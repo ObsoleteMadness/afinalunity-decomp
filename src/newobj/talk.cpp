@@ -33,6 +33,8 @@
 #include "newwins.h"
 #include "codes.h"
 #include "object_codes.h"
+#define ADVICE_LEVEL_NONE 3             /**< the text after it is no advice */
+#define OTHER_SPEAKER 15                /**< anybody who is not of the crew */
 /* How well a remark of the failure table fits what was tried: the highest sum is spoken. */
 #define SAME_ACTION 0x200
 #define SAME_TOOL 0x20
@@ -125,8 +127,8 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       if (actor != 0) {
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
-        can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
-        speaker_id = (actor->id < 15) ? actor->id : 15;
+        can_advise = (level == ADVICE_LEVEL_NONE || topic == -1) ? (signed char)0 : (signed char)1;
+        speaker_id = (actor->id < OTHER_SPEAKER) ? actor->id : OTHER_SPEAKER;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {

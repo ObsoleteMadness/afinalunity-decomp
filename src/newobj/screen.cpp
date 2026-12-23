@@ -30,6 +30,7 @@
 #include "sounds.h"
 #include "sttng.h"
 #include "util.h"
+#define CREW_NOT_ABOARD 9               /**< world 0 lists this person, who never joins the crew */
 /* Record sizes of the screen index file. */
 #define OBJECT_ENTRY_BYTES 0x128
 #define SCREEN_ENTRY_BYTES 0x1b
@@ -670,7 +671,7 @@ void screen_load_crew_and_inventory(void)
             screen_fatal("Couldn't load crew data.", 0x3d2);
         }
         for (i = 0; i < entry->count; i++) {
-            if (entry->objects[i] != 9) {
+            if (entry->objects[i] != CREW_NOT_ABOARD) {
                 object = object_find(entry->objects[i]);
                 if (object != 0) {
                     g_vmstate->crewAboard = lists_append(g_vmstate->crewAboard, object);

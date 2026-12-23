@@ -110,7 +110,7 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->active = 0;
   mouse->double_click = 0;
   mouse->visible = 1;
-  mouse->unused_05 = 1;
+  mouse->always_one = 1;
   mouse->left_releases = 0;
   mouse->left_presses = 0;
   mouse->right_releases = 0;
@@ -574,14 +574,14 @@ void PanelItem::init()
   this->widget = 0;
   this->sound = 0;
   this->enabled = 0;
-  this->unused_2d = 0;
+  this->unused_flag = 0;
   this->help_text = 0;
   this->on_over = 0;
   this->on_press = 0;
   this->on_click = 0;
   this->on_release = 0;
   this->next_in_ring = 0;
-  this->unused_50 = 0;
+  this->unused_value = 0;
   this->next_click = 0;
   this->has_draw = 0;
   this->draw = 0;

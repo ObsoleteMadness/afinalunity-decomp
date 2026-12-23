@@ -2083,7 +2083,7 @@ void awayteam_inventory_add(int id)
     }
   }
   items[g_away_items_used].id = id;
-  items[g_away_items_used].unused_04 = 0;
+  items[g_away_items_used].always_zero = 0;
   icon = new ("..\\objects\\awayteam.cpp", 0x6dd) Sprite(newwins_icon_file(id), 0);
   items[g_away_items_used].sprite = icon;
   icon->hide_sprite();

@@ -46,6 +46,8 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "space_view.h"
+#define SPREAD_MAXIMUM 0x2d             /**< degrees */
+#define SPREAD_UNITS_PER_DEGREE 0x2e    /**< of the renderer's 0x4000 a circle */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define MIDDLE_PANEL 0x7d, 0x12e, 0x1dd, 0x1da   /**< the panel in the middle of the tactical screen */
@@ -803,12 +805,12 @@ void anim_speed_button(PanelTextButton *button)
   readout = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   crt_sprintf((char *)readout[4], "%-2d", speed_pct);
-  g_torpedo_spread = speed_pct * 0x2e;
+  g_torpedo_spread = speed_pct * SPREAD_UNITS_PER_DEGREE;
   label_draw((PanelLabel *)readout);
   if (speed_pct == 0) {
     sound_cue_play(CUE_SPREAD_MINIMUM, 0);
   }
-  if (speed_pct == 0x2d) {
+  if (speed_pct == SPREAD_MAXIMUM) {
     sound_cue_play(CUE_SPREAD_MAXIMUM, 0);
   }
 }

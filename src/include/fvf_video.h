@@ -20,7 +20,7 @@ struct FvfVideoParams {
   short audio_dma;
   short audio_irq;
   short audio_port;
-  short unused_26;
+  short unused_audio_value;
   short audio_vol;
   short buffer_chunks;   /**< Requested number of queued movie chunks. */
 };

@@ -18,7 +18,7 @@ typedef struct Image {
 
 /** @brief A texture's pixels, 0x1c bytes [asm: texture_load]. */
 typedef struct Bitmap {
-    int unused_00;      /**< zeroed, never read */
+    int unused_zero;      /**< zeroed, never read */
     int reserved_04;
     int reserved_08;
     int width;          /**< +0x0c */

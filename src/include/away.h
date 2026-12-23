@@ -16,7 +16,7 @@
 /** One tool of the inventory row (0xc bytes). */
 struct AwayItem {
     int id;                        /**< +0x00 object id */
-    int unused_04;                /**< +0x04 always 0 */
+    int always_zero;                /**< +0x04 always 0 */
     Sprite *sprite;                /**< +0x08 its icon */
 };
 

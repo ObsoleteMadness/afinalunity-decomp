@@ -7,6 +7,7 @@
  *  Object ids are the packed `id | screen << 8 | world << 16` of Object::id; -1 means none. */
 #ifndef TREK_RESULTS_H
 #define TREK_RESULTS_H
+#define DAMAGE_REVIVES 0x7f             /**< ReactR::damage_amount: a stunned crew member wakes up */
 #include "result_status.h"
 #include "types.h"
 #include "diff.h"
@@ -119,7 +120,7 @@ struct ReactR : Result {
     int dest_x, dest_y, dest_z; /**< +0x20 the position for REACT_MOVE */
     signed char target_type;     /**< +0x2c ReactTarget */
     byte action_type;            /**< +0x2d ReactAction, when damage_amount is 0 */
-    signed char damage_amount;   /**< +0x2e phaser damage; 0x7f revives a stunned crew member */
+    signed char damage_amount;   /**< +0x2e phaser damage; DAMAGE_REVIVES revives a stunned crew member */
     signed char effect;          /**< +0x2f shows the phaser or transporter effect */
 };
 
@@ -159,7 +160,7 @@ struct ScreenR : Result {
 
 struct PathStep {
     dword x, y;
-    word direction, unused_0a, region, scale;   /**< direction and unused_0a are 0xffff in every file [data] */
+    word direction, unused_direction, region, scale;   /**< direction and unused_direction are 0xffff in every file [data] */
 };
 
 /** PATH (allocator tag `pathR`). Not derived from Result: its region lists start at +0x13, inside the common
@@ -232,8 +233,8 @@ struct ChoiceR : Result {
 
 /** PLANET (allocator tag `planetR`). */
 struct PlanetR : Result {
-    int unused_14, unused_18, unused_1c; /**< +0x14 */
-    byte unused_20, _pad21[3];
+    int unused_value_a, unused_value_b, unused_value_c; /**< +0x14 */
+    byte unused_byte, _pad21[3];
 };
 
 /** A ship result (DOS 0xa4f28; no loader or dispatch entry reaches it). */

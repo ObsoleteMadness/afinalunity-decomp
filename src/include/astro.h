@@ -42,11 +42,11 @@ struct TravelEntry {
   char  *name;       /**< +0x00 first string (place name) */
   char  *text;       /**< +0x04 second string, may be null */
   struct TravelRow {         /**< the entry as a line of a list */
-    short unused_00;
+    short unused_flags;
     short kind;              /**< +0x02 TRAVEL_HAS_COURSE when an AstroCourse follows the entry */
     char *text;              /**< +0x04 copies of the two strings */
     char *name;
-    int   unused_0c;
+    int   unused_value;
     union {
       AstroCourse *course;   /**< +0x10 the course that follows the entry */
       char *place;           /**< or the name again */
@@ -205,8 +205,8 @@ struct AstroScreen {
     AstroPoint selected_system;    /**< +0x58 */
     short azimuth;                 /**< +0x64 (0x2102bc) space-view rotation, degrees 0..359 */
     short elevation;               /**< +0x66 (0x2102be) degrees 0..359 */
-    short unused_68;                 /**< +0x68 set to 0, never read */
-    byte unused_6a[10];            /**< +0x6a */
+    short unused_state;                 /**< +0x68 set to 0, never read */
+    byte unused_bytes[10];            /**< +0x6a */
     short show_filter;             /**< +0x74 tested, never set */
     short show_systems;            /**< +0x76 federation, romulan, neutral, nebula, non-aligned bits */
     short show_features;           /**< +0x78 grid, stars, inhabited, starbases bits */

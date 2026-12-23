@@ -2017,14 +2017,14 @@ int MonoWindow::update_scroll()
 void MonoWindow::draw_scroll_bars()
 {
   MonoRect rect;
-  int unused_14;
-  int unused_10;
+  int unused_a;
+  int unused_b;
   int bars;
   int i;
   char attribute;
 
-  unused_14 = 0;
-  unused_10 = 0;
+  unused_a = 0;
+  unused_b = 0;
   this->visible_rect(&rect);
   bars = this->update_scroll();
   attribute = g_mono_attr;

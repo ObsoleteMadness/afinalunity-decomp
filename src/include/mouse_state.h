@@ -8,7 +8,7 @@ struct MouseState {
   char double_click;     /**< +0x02 */
   char double_click_armed; /**< +0x03 */
   char reserved_04;
-  char unused_05;
+  char always_one;
   short _pad06;
   int last_press_time;            /**< +0x08 */
   int x;                          /**< +0x0c */

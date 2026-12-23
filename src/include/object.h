@@ -47,7 +47,7 @@ struct CoreDiff;
 /** Phaser reactions loaded from p_<id>.bst. */
 struct PhaserData {
     dword id;
-    word unused_04;
+    word unused_value;
     signed char max_health;        /**< +0x06 the full strength: compared bytewise with health by object_perform_action [asm] 0xa97f7 */
     signed char health;        /**< +0x07 compared signed with stun_health by result_reaction [asm] */
     byte initial_stun_health;
@@ -100,7 +100,7 @@ struct Object {
     short spriteId;           /**< +0x0e */
     int   x, y, z;            /**< +0x10 screen position */
     GalaxyPoint universe;     /**< +0x1c galaxy position */
-    int   unused_28, unused_2c;         /**< +0x28 */
+    int   unused_value_a, unused_value_b;         /**< +0x28 */
     signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
     signed char exitCursor;         /**< +0x31 exit cursor number [inf] 0x37b64 */
     union {
@@ -113,9 +113,9 @@ struct Object {
     PhaserData *phaser;       /**< +0x44 */
     char  name[20];           /**< +0x48 */
     char  talk[100];          /**< +0x5c */
-    byte  unused_c0, unused_c1, _padc2[2];
+    byte  unused_exit_byte_a, unused_exit_byte_b, _padc2[2];
     dword region;             /**< +0xc4 */
-    char  unused_c8;               /**< +0xc8 */
+    char  unused_byte;               /**< +0xc8 */
     signed char walkType;     /**< +0xc9 signed: loaded `mov r,[p+0xc6]; sar r,24` [asm] */
     byte  _padca[2];
     dword transition;         /**< +0xcc */
@@ -125,11 +125,11 @@ struct Object {
     ListNode *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
     Sprite *sprite;             /**< +0xe8 */
     int   spriteKind;         /**< +0xec 0 = window sprite, 1 = game sprite, -1 = none */
-    short unused_f0;               /**< +0xf0 */
+    short unused_short;               /**< +0xf0 */
     byte  _padf2[2];
     dword signature;         /**< +0xf4 */
     dword abilities;          /**< +0xf8 what a crew member can do, tested by object_who_can (bits 0x100..0x100000) */
-    dword unused_fc;
+    dword unused_zero;
     int   timerDeadline;      /**< +0x100 */
     int   dirty;              /**< +0x104 OBJ_DIRTY_* bits: a 4-byte word, cleared with `mov dword ptr [..+0x104],0` [asm] */
 
@@ -176,6 +176,14 @@ enum WorldList {
     L_ORIGINAL_TEAM = 9, L_TIMED = 10, L_UNUSED_AC = 11
 };
 
+/** An action that waits to be run on an object (g_action_queue, g_delayed_actions). */
+struct DelayedAction {
+    byte kind;
+    byte _pad01[3];
+    Object *object;
+    dword parameters[4];
+};
+
 /** The VM's world state block (DOS global 0x2115xx, `g_vmstate`).  [dec] 0xec bytes. */
 struct WorldObj {
     byte    flag0;
@@ -186,25 +194,21 @@ struct WorldObj {
     Object *selected;         /**< +0x10 */
     void   *phaser_map;       /**< +0x14 */
     int     phaserSetting;         /**< +0x18 signed: compared with `jg`/`jge` against the phaser data by object_perform_action [asm] */
-    int     unused_1c;
+    int     unused_phaser_value;
     int     screen, world, nextEntrance, entrance;   /**< +0x20 */
     int     beamScreen, beamWorld, beamEntrance;   /**< +0x30 */
     ScreenStartup startup;    /**< +0x3c the current screen's startup, copied by load_screen (DOS 0xa139a) */
-    byte    unused_60;
+    byte    unused_kind;
     byte    _pad61[3];
-    dword   unused_64;
-    dword   unused_68[3];
+    dword   unused_id;
+    dword   unused_ids[3];
     ListNode *crewAboard;       /**< +0x74 */
     ListNode *stunnedCrew;      /**< +0x78 */
     ListNode *awayTeam;         /**< +0x7c */
     ListNode *lists[12];        /**< +0x80 object lists (WorldList) */
     ListNode *beamQueue;
-    ListNode *unused_b4;
-    byte    unused_b8;
-    byte    _padb9[3];
-    Object *unused_bc;
-    dword   unused_c0, unused_c4;
-    dword   unused_c8[2];
+    ListNode *unused_list;
+    DelayedAction unused_action;   /**< +0xb8 cleared, saved and loaded, never run */
     WorldEntrances *screens;  /**< +0xd0 the entrances of the world's screens */
     ScreenRegions *screenData;   /**< +0xd4 current screen's region table (resource) */
     ListNode *regionList;       /**< +0xd8 list of visited-screen region flag blocks */

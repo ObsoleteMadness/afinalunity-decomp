@@ -497,7 +497,7 @@ int result_reaction(CTX *ctx, ReactR *result)
     if (result->damage_amount) {
         for (i = 0; i < count; i++) {
             target = sprites[i]->get_object();
-            if (result->damage_amount != 0x7f) {
+            if (result->damage_amount != DAMAGE_REVIVES) {
                 if (result->effect) {
                     ctx->my->fire_phaser(target);
                 }

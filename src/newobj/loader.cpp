@@ -152,7 +152,7 @@ struct ScreenRecord {
 
 struct PathStepRecord {
     dword x, y;
-    word direction, unused_0a, region, scale;
+    word direction, unused_direction, region, scale;
 };
 
 struct PathRecord {
@@ -166,7 +166,7 @@ struct GeneralRecord {
     RecordHeader header;
     word movie_id;               /**< +0x0f */
     word sound_id;
-    byte option_flag, unused_14;
+    byte option_flag, unused_option;
     word misc;
 };
 
@@ -206,14 +206,14 @@ struct ChoiceRecord {
 
 struct PlanetRecord {
     RecordHeader header;
-    short unused_0f, unused_11, unused_13; /**< +0x0f */
-    byte unused_15;
+    short unused_value_a, unused_value_b, unused_value_c; /**< +0x0f */
+    byte unused_byte;
 };
 
 /** The header of a phaser file (p_<id>.bst): PhaserData with its settings in another order. [data: 97 files] */
 struct PhaserRecord {
     dword id;
-    word unused_04;                /**< +0x04 0 in every file */
+    word unused_value;                /**< +0x04 0 in every file */
     signed char max_health, reserved_07;
     byte initial_stun_health, reserved_09;
     byte damage_min_setting, gtp_min_setting;   /**< +0x0a 255 = never */
@@ -235,7 +235,7 @@ struct ObjectRecord {
     signed char flags;           /**< +0x20 */
     char state;                  /**< +0x21 */
     byte entry_counts[3];
-    char unused_25;              /**< 0 in every file */
+    char unused_byte;              /**< 0 in every file */
     byte walk_type;              /**< +0x26 */
     byte description_count;
     char name[24];               /**< +0x28 */
@@ -243,11 +243,11 @@ struct ObjectRecord {
     dword editor_pointers[4];    /**< +0x44 addresses left over from the script editor, never read */
     short skills, timer;         /**< +0x54 */
     char talk[100];              /**< +0x58 */
-    short unused_bc, unused_be;  /**< 0 in every file */
+    short unused_value_a, unused_value_b;  /**< 0 in every file */
     byte reserved_c0[4];         /**< +0xc0 00 00 09 00 in every file, never read */
     dword voice_id, voice_group;
     short voice_subgroup;
-    byte exit_cursor, exit_flags, unused_d0, unused_d1;
+    byte exit_cursor, exit_flags, unused_exit_byte_a, unused_exit_byte_b;
 };
 
 /** The 10-byte context that may follow a description (record 0x1140). */
@@ -793,7 +793,7 @@ PathR *loader_read_path(PathRecord *record)
         result->steps[i].x = LE32(record->steps[i].x);
         result->steps[i].y = LE32(record->steps[i].y);
         result->steps[i].direction = LE16(record->steps[i].direction);
-        result->steps[i].unused_0a = LE16(record->steps[i].unused_0a);
+        result->steps[i].unused_direction = LE16(record->steps[i].unused_direction);
         result->steps[i].region = LE16(record->steps[i].region);
         result->steps[i].scale = LE16(record->steps[i].scale);
     }
@@ -813,7 +813,7 @@ GeneralR *loader_read_general(GeneralRecord *record)
     result->movie_id = LE16(record->movie_id);
     result->sound_id = LE16(record->sound_id);
     result->option_flag = record->option_flag;
-    result->_pad19 = record->unused_14;
+    result->_pad19 = record->unused_option;
     result->misc = LE16(record->misc);
     return result;
 }
@@ -911,10 +911,10 @@ PlanetR *loader_read_planet(PlanetRecord *record)
         loader_fatal("malloc failed.", 0x3cc);
     }
     result->type = RESULT_PLANET;
-    result->unused_14 = LE16(record->unused_0f);
-    result->unused_18 = LE16(record->unused_11);
-    result->unused_1c = LE16(record->unused_13);
-    result->unused_20 = record->unused_15;
+    result->unused_value_a = LE16(record->unused_value_a);
+    result->unused_value_b = LE16(record->unused_value_b);
+    result->unused_value_c = LE16(record->unused_value_c);
+    result->unused_byte = record->unused_byte;
     result->stop_here = record->header.stop_here;
     return result;
 }
@@ -960,7 +960,7 @@ Object *loader_read_object_header(ObjectRecord *record)
     object->region = LE32(record->region);
     object->flags.packed = record->flags;
     object->state = record->state;
-    object->unused_c8 = record->unused_25;
+    object->unused_byte = record->unused_byte;
     object->walkType = record->walk_type;
     strcpy(object->name, record->name);
     object->descriptions = 0;
@@ -986,18 +986,18 @@ Object *loader_read_object_header(ObjectRecord *record)
             p--;
         *p = '\0';
     }
-    object->unused_28 = LE16(record->unused_bc);
-    object->unused_2c = LE16(record->unused_be);
+    object->unused_value_a = LE16(record->unused_value_a);
+    object->unused_value_b = LE16(record->unused_value_b);
     object->voiceId = LE32(record->voice_id);
     object->voiceGroup = LE32(record->voice_group);
     object->voiceSubgroup = LE16(record->voice_subgroup);
     object->exitCursor = record->exit_cursor;
     object->exitFlags = record->exit_flags;
-    object->unused_c0 = record->unused_d0;
-    object->unused_c1 = record->unused_d1;
+    object->unused_exit_byte_a = record->unused_exit_byte_a;
+    object->unused_exit_byte_b = record->unused_exit_byte_b;
     object->signature = OBJECT_SIGNATURE;
     object->abilities = 0;
-    object->unused_fc = 0;
+    object->unused_zero = 0;
     object->timerDeadline = diff_game_clock();
     return object;
 }
@@ -1033,7 +1033,7 @@ PhaserData *loader_load_phaser_file(int id)
         header->entries[1] = 0;
         header->entries[2] = 0;
         phaser->id = LE32(header->id);
-        phaser->unused_04 = LE16(header->unused_04);
+        phaser->unused_value = LE16(header->unused_value);
         phaser->max_health = header->max_health;
         phaser->health = phaser->max_health;
         phaser->initial_stun_health = header->initial_stun_health;

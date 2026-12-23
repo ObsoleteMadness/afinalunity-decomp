@@ -20,6 +20,9 @@
 #include "dounzip.h"
 #include "inflate.h"
 #include "util.h"
+#define INVALID_CODE 99                 /**< huft::e of a code that no symbol has */
+#define LITERAL_CODE 16                 /**< huft::e of a literal; less: a length or distance with that many extra bits */
+#define END_OF_BLOCK 15                 /**< huft::e */
 
 /* the original calls inflate_dynamic() etc. from inflate_block(): no inline expansion of this file's functions (-oe would) */
 #pragma inline_depth(0)
@@ -350,14 +353,14 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
     NEEDBITS(bl)
     if ((e = (t = tl + (b & ml))->e) > 16)
       do {
-        if (e == 99)
+        if (e == INVALID_CODE)
           return 1;
         DUMPBITS(t->b)
         e -= 16;
         NEEDBITS(e)
       } while ((e = (t = t->v.t + (b & mask_bits[e]))->e) > 16);
     DUMPBITS(t->b)
-    if (e == 16)                /* then it's a literal */
+    if (e == LITERAL_CODE)                /* then it's a literal */
     {
       slide[w++] = t->v.n;
       if (w == WSIZE)
@@ -369,7 +372,7 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
     else                        /* it's an EOB or a length */
     {
       /* exit if end of block */
-      if (e == 15)
+      if (e == END_OF_BLOCK)
         break;
 
       /* get length of block to copy */
@@ -381,7 +384,7 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
       NEEDBITS(bd)
       if ((e = (t = td + (b & md))->e) > 16)
         do {
-          if (e == 99)
+          if (e == INVALID_CODE)
             return 1;
           DUMPBITS(t->b)
           e -= 16;

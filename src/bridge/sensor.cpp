@@ -84,10 +84,10 @@ void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, Ast
     e->row.place = e->name;
     e->row.kind = 0;
   }
-  e->row.unused_00 = 0;
+  e->row.unused_flags = 0;
   e->row.text = e->text;
   e->row.name = e->name;
-  e->row.unused_0c = 0;
+  e->row.unused_value = 0;
   if (place != 0) {
     e->sector = place->sector;
     e->system = place->system;

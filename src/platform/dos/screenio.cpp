@@ -230,7 +230,7 @@ void screenio_add_gauges(Panel *panel, unsigned int lo, unsigned int hi, int *co
     record->value = 0;
     record->drawn_marker = -1;
     record->drawn_value = -1;
-    record->unused_24 = 0;
+    record->unused_timer = 0;
     record->unit = 0;
     ITEM.type = PANEL_GAUGE;
     ITEM.widget = record;

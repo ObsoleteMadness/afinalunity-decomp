@@ -4,6 +4,8 @@
 #define TREK_SCANNER_H
 #include "types.h"
 
+#define SCANNER_NO_TARGET 0x10          /**< scanner_draw_readout: forget the last target */
+
 struct CombatShip;
 struct PanelLabel;
 

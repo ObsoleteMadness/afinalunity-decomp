@@ -158,20 +158,20 @@ void AstroCoordPair::set(short a0, short a1, short a2, short b0, short b1, short
 
 /** @brief A destination with its own copy of the name (0 for none).
  *  @note DOS VA 0x5223d. */
-AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_value, long unused_1c, short sector, signed char kind,
-                         short system, short planet, signed char flag, signed char unused_24)
+AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_value, long unused_id, short sector, signed char kind,
+                         short system, short planet, signed char flag, signed char unused_default_flag)
 {
   if (name != 0) this->name = util_strdup(name); else this->name = 0;
   this->from = from;
   this->to = to;
   this->type_value = type_value;
-  this->unused_1c = unused_1c;
+  this->unused_id = unused_id;
   this->sector = sector;
   this->kind = kind;
   this->system = system;
   this->planet = planet;
   this->flag = flag;
-  this->unused_24 = unused_24;
+  this->unused_default_flag = unused_default_flag;
 }
 
 
@@ -591,11 +591,11 @@ AstroCourse *astro_course_init_default(AstroCourse *self)
   self->name = 0;
   self = (AstroCourse *)((char *)aststruc_space_point_init(&self->from) - offsetof(AstroCourse, from));
   self = (AstroCourse *)((char *)aststruc_sector_point_init(&self->to) - offsetof(AstroCourse, to));
-  self->unused_1c = -1;
+  self->unused_id = -1;
   self->sector = -1;
   self->kind = -1;
   self->flag = 0;
-  self->unused_24 = 0;
+  self->unused_default_flag = 0;
   self->system = -1;
   self->planet = -1;
   self->type_value = 0;

@@ -185,5 +185,5 @@ WarpFuelState::WarpFuelState()
   impulse_power = 2000000000;
   deuterium = 1200000;
   antimatter = 2000000;
-  unused_10 = 1;
+  unused_flag = 1;
 }

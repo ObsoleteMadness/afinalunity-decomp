@@ -20,7 +20,7 @@ public:
     byte _pad76[2];
     PanelImage *pictures;          /**< +0x78 */
     PanelLamp *tabs;               /**< +0x7c */
-    void *unused_80;
+    void *unused_art;
     PanelLabel *labels;            /**< +0x84 21 text rows */
     Gauge *gauges;                 /**< +0x88 */
     PanelButton *buttons;          /**< +0x8c */

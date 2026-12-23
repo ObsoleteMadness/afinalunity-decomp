@@ -23,6 +23,7 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define DETAIL_HUE_RAMP 8000            /**< PlanetLook::detail: the palette is a ramp between two colours; below it, a preset */
 #define PLANET_COLOURS 128
 #define GLOBE_RADIUS 60                 /**< of the picture of a planet, in pixels */
 
@@ -190,7 +191,7 @@ void PlanetGlobe::build_palette(short detail)
   int val;
 
   crt_srand(this->seed);
-  if (detail < (short)8000) {
+  if (detail < (short)DETAIL_HUE_RAMP) {
     src = g_planet_palettes[detail];
     for (i = 0; i < PLANET_COLOURS; i++) {
       red = *src++;
@@ -200,7 +201,7 @@ void PlanetGlobe::build_palette(short detail)
     }
   } else {
     cls = &g_planet_classes[this->seed >> 8];
-    if (detail == (short)8000) {
+    if (detail == (short)DETAIL_HUE_RAMP) {
       hue_from = cls->hue_from;
       sat_from = cls->sat_from;
       val_from = cls->val_from;

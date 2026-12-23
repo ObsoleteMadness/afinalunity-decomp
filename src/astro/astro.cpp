@@ -152,6 +152,7 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
+#define WARP_MOVIES 5                   /**< shown one after the other, then at random */
 #define SPIN_UNITS_PER_DEGREE 0x13     /**< a spinning map turns by a degree in this many clock units */
 #define DOUBLE_CLICK_UNITS 0x3c        /**< a second click on a turn button within a fifth of a second starts a spin */
 /** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
@@ -1791,7 +1792,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     int clock;
 
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
-    if (g_ending_requested && g_departure_movie == 5) {
+    if (g_ending_requested && g_departure_movie == WARP_MOVIES) {
       g_ending_requested = 0;
     }
     sounds_load_ambient_track("",0,0,AMBIENT_VOLUME);
@@ -2085,7 +2086,7 @@ short astro_run(short sector,short system,short planet,short moon,short station,
     g_astro_screen.show_features = FEATURE_GRID | FEATURE_SYSTEMS;
     g_astro_screen.fresh = 1;
   }
-  g_astro_screen.unused_68 = 0;
+  g_astro_screen.unused_state = 0;
   g_astro_screen.spin_start = g_game_clock;
   g_astro_screen.spin_elevation = g_astro_screen.elevation;
   g_astro_screen.spin_azimuth = g_astro_screen.azimuth;

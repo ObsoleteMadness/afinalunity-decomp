@@ -25,6 +25,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "trigger.h"
+#define SEED_DIVISOR 0x1f2              /**< a coordinate in seconds * 1024 / 498 is a seed */
 #define DAMAGE_VOICES 14                /**< the voice lines of g_damage_voice_files */
 
 /* A place in a system is written as degrees, minutes and seconds. */
@@ -1022,7 +1023,7 @@ long universe_combine_coords(AstroPoint pos)
   v += pos.y * SECONDS_A_MINUTE;
   v += pos.x;
   v <<= 10;
-  v /= 0x1f2;
+  v /= SEED_DIVISOR;
   return v;
 }
 
@@ -1413,7 +1414,7 @@ unsigned long universe_dms_seed(UniverseDms dms)
 
   v = universe_dms_value(dms.deg, dms.min, dms.sec);
   v <<= 10;
-  v /= 0x1f2;
+  v /= SEED_DIVISOR;
   return v;
 }
 

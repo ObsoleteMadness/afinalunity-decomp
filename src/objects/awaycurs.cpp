@@ -31,25 +31,6 @@ extern int g_next_chatter_tick;
 struct RoomPlane { float x, y, z, offset; };
 /** A corner of a walk region with the size of a person there. [asm] 0x3fa61 */
 struct RoomCorner { int x, y, z; };
-/** A step of a walking path (0x10 bytes). */
-struct WalkPathPoint {
-  int x, y;
-  short facing;            /**< +0x08 awayteam_facing_for_step */
-  short reserved_0a;
-  short region;            /**< +0x0c id of the walk region it lies in */
-  short _pad0e;
-};
-/** A person walking in the room, as the path finder sees it. [asm] 0x3e2a9 */
-struct Walker {
-  int id;
-  char reserved_04[0xc];
-  int x;                   /**< +0x10 feet */
-  int y;                   /**< +0x14 */
-  char reserved_18[0x26];
-  short width;             /**< +0x3e */
-  char reserved_40[0xa8];
-  Sprite *sprite;              /**< +0xe8 */
-};
 
 /** A cursor image header: size, hotspot and the pixel buffer (12 bytes, copied whole). */
 struct CursorImage {
@@ -126,10 +107,10 @@ extern int g_walk_whole_length;  /**< DOS 0x210018 */
 extern int g_walk_whole_count;  /**< DOS 0x21001c */
 
 /** Cursor buffer A (16-byte entries). [inf] (DOS 0x210028) */
-extern WalkPathPoint *g_walk_whole_path;  /**< DOS 0x210028 */
+extern SpriteWaypoint *g_walk_whole_path;  /**< DOS 0x210028 */
 
 /** Source buffer copied (16-byte entries) into A and B. [inf] (DOS 0x21002c) */
-extern WalkPathPoint *g_walk_work_path;  /**< DOS 0x21002c */
+extern SpriteWaypoint *g_walk_work_path;  /**< DOS 0x21002c */
 
 /** Capacity of cursor buffer B. [inf] (DOS 0x210020) */
 extern int g_walk_closest_length;  /**< DOS 0x210020 */
@@ -138,7 +119,7 @@ extern int g_walk_closest_length;  /**< DOS 0x210020 */
 extern int g_walk_closest_count;  /**< DOS 0x210024 */
 
 /** Cursor buffer B (16-byte entries). [inf] (DOS 0x210030) */
-extern WalkPathPoint *g_walk_closest_path;  /**< DOS 0x210030 */
+extern SpriteWaypoint *g_walk_closest_path;  /**< DOS 0x210030 */
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
 int awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
@@ -835,10 +816,10 @@ ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
 
 /** @brief Adds points to a path so that it goes round the standing people between its last point and the goal; returns how many.
  *  @note DOS VA 0x3e2a9, 947 bytes. */
-int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id)
+int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int *depth,int walker_id)
 {
-  Walker *walker;
-  Walker *nearest;
+  Object *walker;
+  Object *nearest;
   int hit_x;
   int hit_y;
   int best_distance;
@@ -879,7 +860,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
     from_x = path[*count - 1].x;
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
-      walker = (Walker *)node->data;
+      walker = (Object *)node->data;
       if (walker->id == walker_id || walker->sprite->has_path() != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;
@@ -950,7 +931,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 
 /** @brief Adds a point to a walk path, going round other walkers, and sets the facing of each step; returns the points added.
  *  @note DOS VA 0x3e65c, 311 bytes. */
-int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
+int awaycurs_path_append(SpriteWaypoint *path,int *length,int x,int y,int region,
                 int person)
 
 {
@@ -972,7 +953,7 @@ int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
   (*length)++;
   count++;
   for (j = start; j < *length; ++j) {
-    path[j].facing = (signed char)awayteam_facing_for_step(path[j - 1].x, path[j - 1].y, path[j].x, path[j].y);
+    path[j].direction = (signed char)awayteam_facing_for_step(path[j - 1].x, path[j - 1].y, path[j].x, path[j].y);
   }
   return count;
 }
@@ -984,7 +965,7 @@ int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
   if (length < g_walk_whole_length) { \
     g_walk_whole_length = length; \
     g_walk_whole_count = *count; \
-    memcpy(g_walk_whole_path, g_walk_work_path, *count * sizeof(WalkPathPoint)); \
+    memcpy(g_walk_whole_path, g_walk_work_path, *count * sizeof(SpriteWaypoint)); \
   }
 
 /** Goes by the end of the edge that makes the shorter way. */
@@ -1024,7 +1005,7 @@ struct RegionLinks {
  *  @param path the steps so far, *count of them; put back before it returns.
  *  @return 1 when the target region was reached from this region itself.
  *  @note DOS VA 0x3e793, 2308 bytes. */
-int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person)
+int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, SpriteWaypoint *path, int to_x, int to_y, int person)
 {
   int i;
   int j;
@@ -1094,7 +1075,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
           if (length < g_walk_closest_length) {
             g_walk_closest_length = length;
             g_walk_closest_count = *count;
-            memcpy(g_walk_closest_path, g_walk_work_path, *count * sizeof(WalkPathPoint));
+            memcpy(g_walk_closest_path, g_walk_work_path, *count * sizeof(SpriteWaypoint));
           }
           if (regions->regions[next].shape->count >= 0) {
             result = awaycurs_search_regions(&regions->regions[next], target, depth + 1, count, path, to_x, to_y, person);
@@ -1115,14 +1096,14 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     length = awaycurs_distance(x1, y1, to_x, to_y);
     if (length < g_walk_closest_length) {
       g_walk_closest_length = length;
-      memcpy(g_walk_closest_path, g_walk_work_path, *count * sizeof(WalkPathPoint));
+      memcpy(g_walk_closest_path, g_walk_work_path, *count * sizeof(SpriteWaypoint));
       g_walk_closest_count = *count;
       if (awaycurs_snap_to_region_cell(&x1, &y1, region) != 0) {
         extended = 1;
         g_walk_closest_path[*count].x = x1;
         g_walk_closest_path[*count].y = y1;
         g_walk_closest_path[*count].region = (signed char)region->id;
-        g_walk_closest_path[*count].facing = (signed char)awayteam_facing_for_step(g_walk_closest_path[*count - 1].x, g_walk_closest_path[*count - 1].y, g_walk_closest_path[*count].x, g_walk_closest_path[*count].y);
+        g_walk_closest_path[*count].direction = (signed char)awayteam_facing_for_step(g_walk_closest_path[*count - 1].x, g_walk_closest_path[*count - 1].y, g_walk_closest_path[*count].x, g_walk_closest_path[*count].y);
       }
     }
   }
@@ -1159,17 +1140,17 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
   ScreenRegion *target;
   ScreenRegion *source;
   ScreenRegions *regions;
-  byte closest [1024];
-  WalkPathPoint work [64];
+  SpriteWaypoint closest [64];
+  SpriteWaypoint work [64];
   int i;
   int region;
   
-  g_walk_whole_path = (WalkPathPoint *)path;
+  g_walk_whole_path = (SpriteWaypoint *)path;
   g_walk_work_path = work;
   g_walk_whole_count = 0;
   g_walk_whole_length = NO_PATH_LENGTH;
   *length = 0;
-  g_walk_closest_path = (WalkPathPoint *)closest;
+  g_walk_closest_path = closest;
   g_walk_closest_length = NO_PATH_LENGTH;
   g_walk_closest_count = 0;
   regions = g_vmstate->screenData;
@@ -1205,7 +1186,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       work[*length].x = from_x;
       work[*length].y = from_y;
       work[*length].region = (signed char)source->id;
-      work[*length].facing = 6;
+      work[*length].direction = 6;
       *length = *length + 1;
       if (source->shape->count >= 0) {
         awaycurs_search_regions(source,target,1,length,work,to_x,to_y,walker->id);

@@ -68,7 +68,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
 extern char g_cd_path[];  /**< DOS 0x1895f0 */
@@ -913,7 +913,7 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     int window_index;
     NewwinsWindow *window;
     g_window_sprite_mode = SPRITES_WALK;
-    sprite_update_all(&g_sprite_list,g_window_sprite_mode);
+    g_sprite_table.update_all(g_window_sprite_mode);
     for (window_index = 0; window_index < g_managed_window_count; ++window_index) {
       window = g_window_list[window_index];
       if (&g_main_window != window) {
@@ -943,7 +943,7 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
 dispatch_events:
   if (pending_mode == 0) goto finish_dispatch;
   if (g_window_events_busy == 0) {
-    sprite_update_all(&g_sprite_list,g_window_sprite_mode);
+    g_sprite_table.update_all(g_window_sprite_mode);
     newwins_refresh_and_paint(&result);
     screen_update_frame();
     if (result < 0) {
@@ -997,7 +997,7 @@ dispatch_events:
       repeat_click = 0;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
-      sprite_update_all(&g_sprite_list,g_window_sprite_mode);
+      g_sprite_table.update_all(g_window_sprite_mode);
     }
     newwins_refresh_and_paint(&result);
     sounds_service();
@@ -1016,7 +1016,7 @@ after_left_button:
       --g_window_mouse.right_releases;
     }
     if ((g_window_events_busy == 0) && (result < 0)) {
-      sprite_update_all(&g_sprite_list,g_window_sprite_mode);
+      g_sprite_table.update_all(g_window_sprite_mode);
     }
     newwins_refresh_and_paint(&result);
     sounds_service();
@@ -1060,7 +1060,7 @@ after_right_button:
 
 finish_dispatch:
   if (g_window_events_busy == 0) {
-    sprite_update_all(&g_sprite_list,pending_mode == 1 ? 2 : finish_mode);
+    g_sprite_table.update_all(pending_mode == 1 ? 2 : finish_mode);
     if ((result < 0) && ((mode == 0 || (mode == 1)) || (mode == RUN_ONCE_NO_UPDATE))) {
       int post_update_result = -1;
       newwins_refresh_and_paint(&post_update_result);
@@ -1289,7 +1289,7 @@ FramedWindow::~FramedWindow()
   g_game_clock = this->opened;
   do {
   } while (key_read() != 0);
-  sprite_shift_clock(&g_sprite_list,paused_ticks);
+  g_sprite_table.shift_clock(paused_ticks);
 }
 
 

@@ -473,7 +473,7 @@ void Sprite::set_path_callback(int data,void (*on_complete)(Object *))
 
 /** @brief The file name of sprite number id: its name of SPRITE.LST and .SPR, .SPC (kind 1) or .SPT (kind 2).
  *  @note [asm] DOS VA 0x24e12, 194 bytes. */
-char *sprite_file_name(void *,int id,unsigned kind)
+char *SpriteTable::file_name(int id,unsigned kind)
 {
   char *space;
 
@@ -1021,7 +1021,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
 }
 
 /** @brief Advances active sprite animations and movement paths. */
-void sprite_update_all(void * /* table */, int mode)
+void SpriteTable::update_all(int mode)
 {
   Object *object_find_action_square(int region);
   Sprite *sprite;
@@ -1290,7 +1290,7 @@ void sprite_update_all(void * /* table */, int mode)
 
 /** @brief Moves the waiting times of all sprites after the game clock was put back.
  *  @note Mac TrekGame.ppc: 0x196e50. DOS VA 0x2754c, 61 bytes. */
-void sprite_shift_clock(void *,int amount)
+void SpriteTable::shift_clock(int amount)
 {
   Sprite *sprite;
 
@@ -1301,7 +1301,7 @@ void sprite_shift_clock(void *,int amount)
 
 /** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_wait_animation(void *unused,Sprite *sprite)
+void SpriteTable::wait_animation(Sprite *sprite)
 
 {
   

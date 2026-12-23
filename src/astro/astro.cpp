@@ -338,8 +338,7 @@ extern DosSample *g_astro_saved_select_sound;  /**< DOS 0x21068c */
 extern AstroPoint g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
 /** AstroPoint template for the distance line. [inf] (DOS 0x15a108) */
 extern AstroPoint g_astro_distance_line_points;  /**< DOS 0x15a108 */
-/** Grid colour record passed to astgrid_drawgrids_screen_points. [inf] (DOS 0x159ec0) */
-extern byte g_astro_grid_colors;  /**< DOS 0x159ec0 */
+extern ClipRect g_astro_map_clip;  /**< DOS 0x159ec0: the whole screen [data] */
 /** AstroPoint template for the course line. [inf] (DOS 0x15a114) */
 extern AstroPoint g_astro_course_line_points;  /**< DOS 0x15a114 */
 /** AstroPoint template for the space map. [inf] (DOS 0x15a120) */
@@ -3488,7 +3487,7 @@ void astro_draw_sector_view(void)
     grid_flag |= 4;
   }
   if (grid_flag && grid_behind) {
-    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_grid_colors);
+    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_map_clip);
   }
   /* Collect and project all sector click boxes (systems, stations, bodies). */
   sector_idx = universe_sector_index(g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
@@ -3618,7 +3617,7 @@ void astro_draw_sector_view(void)
     origin.x -= 10;
     origin.y -= 10;
     origin.z -= 10;
-    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_grid_colors);
+    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_map_clip);
   }
   util_free(items);
 }
@@ -3826,7 +3825,7 @@ void astro_draw_system_view(void)
         screen_draw_text(box->x,0x66,text);
         n = planet->moon_count;
         if (n) {
-          screen_set_clip(&g_astro_grid_colors);
+          screen_set_clip(&g_astro_map_clip);
           screen_draw_line(box->x,box->y - g_planet_sizes[cls].radius,box->x - n * 3,
                                       0x4c - g_planet_sizes[cls].radius - n * 9,COLOR_GREY_6);
         }
@@ -3926,7 +3925,7 @@ void astro_draw_course_line(void)
   p.x = 0;
   p.y = 0;
   p.z = 0;
-  astgrid_draw_selected_slices(8,8,8,0x14,p,&g_astro_grid_colors,g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,
+  astgrid_draw_selected_slices(8,8,8,0x14,p,&g_astro_map_clip,g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,
                                      g_astro_screen.space_cell.z);
   astro_draw_cursor_cube();
   ScreenPoint a;
@@ -3976,7 +3975,7 @@ void astro_draw_space_map(void)
     astro_draw_course_line();
   else {
   if (grid)
-    astgrid_drawgrids_screen_points(grid,8,8,8,0x14,p,&g_astro_grid_colors);
+    astgrid_drawgrids_screen_points(grid,8,8,8,0x14,p,&g_astro_map_clip);
   if (g_box_count != 0) {
     points = new (ASTRO_FILE,0x13f8) AstroPoint[g_box_count];
     screen = new (ASTRO_FILE,0x13f9) ScreenPoint[g_box_count];
@@ -4909,19 +4908,14 @@ void astro_set_ship_place(long cell)
   }
 }
 
-/** An entry of the open-space ship list (g_galaxy_moves): the ship's object id and where it is heading. */
-struct SpaceShipEntry {
-    long object;                   /**< +0x00 object id */
-    byte reserved_04[0x14];
-    AstroPoint destination;        /**< +0x18 galaxy position it is heading for */
-};
+
 /** @brief The sensor text of a ship in open space: its name, its position (cell and sector), and its destination (a star
  *  system, body or station at that exact point, else the position), formatted into the text window by univrtns_wrap_text.
  *  @note [asm] DOS 0x4f88f. */
 char **astro_ship_text(Object *ship,short x,short y,short width)
 {
   signed char found;
-  SpaceShipEntry *entry;
+  GalaxyMove *entry;
 
   entry = 0;
   {
@@ -4933,8 +4927,8 @@ char **astro_ship_text(Object *ship,short x,short y,short width)
   int i;
   ListNode *node;
   for (i = 0; (node = lists_nth(g_galaxy_moves,i)) != 0; ++i) {
-    entry = (SpaceShipEntry *)node->data;
-    if (object_find(entry->object) == ship)
+    entry = (GalaxyMove *)node->data;
+    if (object_find(entry->id) == ship)
       break;
   }
   if (entry == 0)
@@ -4947,9 +4941,9 @@ char **astro_ship_text(Object *ship,short x,short y,short width)
   crt_sprintf(text,"Its current position is %d-%d-%d in Sector %s.  ",pos.x % CELL_LIGHT_YEARS,pos.y % CELL_LIGHT_YEARS,pos.z % CELL_LIGHT_YEARS,
                 astro_sector_name(sector));
   strcat(g_universe_text_buf,text);
-  pos.x = entry->destination.x;
-  pos.y = entry->destination.y;
-  pos.z = entry->destination.z;
+  pos.x = entry->to.x;
+  pos.y = entry->to.y;
+  pos.z = entry->to.z;
   sector = universe_sector_of(pos);
   AstroSector *s = &g_sectors[sector];
   found = 0;

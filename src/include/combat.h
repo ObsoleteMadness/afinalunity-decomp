@@ -150,14 +150,6 @@ public:
     int strongest_shield();   /**< DOS 0x7821d: Finds the strongest shield index on a ship (8 shields for player, 2 for enemy). */
 };
 
-/** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */
-struct ShipMotion {   /* 0x30 bytes */
-    float position[3];
-    float velocity[3];             /**< +0x0c */
-    int angle_deltas[3];           /**< +0x18 the turn of this frame */
-    int angles[3];                 /**< +0x24 yaw, pitch, roll */
-};
-
 /** A place and heading a ship has passed through. */
 struct ShipPose {   /* 0x18 bytes */
     float position[3];
@@ -170,6 +162,24 @@ struct ShipSteering {   /* 0x18 bytes */
     float axis[3];                 /**< +0x04 yaw, pitch, roll */
     float throttle;                /**< +0x10 */
     unsigned int decay_mode;       /**< +0x14 */
+};
+
+/** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */
+struct ShipMotion {   /* 0x8c bytes */
+    float position[3];
+    float velocity[3];             /**< +0x0c */
+    int angle_deltas[3];           /**< +0x18 the turn of this frame */
+    int angles[3];                 /**< +0x24 yaw, pitch, roll */
+    ShipSteering steering;         /**< +0x30 */
+    int reserved_48[6];
+    int unused_60;
+    float desired_speed;           /**< +0x64 */
+    float speed;                   /**< +0x68 */
+    int unused_6c[4];
+    float max_speed;               /**< +0x7c */
+    float default_speed;           /**< +0x80 */
+    int reserved_84;
+    int last_update_tick;          /**< +0x88 */
 };
 
 /** A phaser beam of a ship. */
@@ -200,8 +210,8 @@ struct ShipBillboard {
     int appear_tick;               /**< +0x28 */
     T3DANIM *source;               /**< +0x2c the frames */
     AnimTexture *animation;        /**< +0x30 */
-    int reserved_34[31];
-    Object3D *object;              /**< +0xb0 */
+    Object3D placed;               /**< +0x34 */
+    Object3D *object;              /**< +0xb0 its `placed` */
 };
 
 /** Bits of CombatShip::flags.  geoload_classify_combat_model gives a ship the SHIP_HAS_* and SHIP_FRIENDLY bits by its class; the rest
@@ -246,7 +256,7 @@ struct ShipFlagBits {
 
 /** A ship in a battle ("ENTITY"). */
 struct CombatShip {   /* 0x7ec bytes */
-    int reserved_000[5];
+    char name[0x14];               /**< +0x000 */
     char *talk;                    /**< +0x014 */
     signed char ship_class;        /**< +0x018 ShipClass */
     unsigned char _pad019[3];
@@ -262,8 +272,8 @@ struct CombatShip {   /* 0x7ec bytes */
     int alert_level;               /**< +0x03c */
     int max_strength;              /**< +0x040 */
     int strength;                  /**< +0x044 */
-    int reserved_048[31];
-    Object3D *model;               /**< +0x0c4 */
+    Object3D placed_model;         /**< +0x048 */
+    Object3D *model;               /**< +0x0c4 its placed_model */
     unsigned int view_flags;       /**< +0x0c8 */
     Object *object;                /**< +0x0cc the story object, 0 if none */
     MajorOrd *scripts[16];         /**< +0x0d0 the story entries of the ship object by event (0 = hailed [inf], 11 = destroyed) */
@@ -322,7 +332,7 @@ struct CombatShip {   /* 0x7ec bytes */
     int marker_y;                  /**< +0x720 */
     int marker_ground_x;
     int marker_ground_y;           /**< +0x728 */
-    float marker_trail[5][3];      /**< +0x72c */
+    Vec3f marker_trail[5];         /**< +0x72c */
     int marker_points[15];         /**< +0x768 */
     unsigned char marker_visible;  /**< +0x7a4 */
     unsigned char _pad7a5[3];

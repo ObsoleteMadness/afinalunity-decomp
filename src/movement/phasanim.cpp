@@ -142,11 +142,11 @@ void PhaserBeam::load_impact_images()
  *  @note [asm] DOS VA 0x4201e, 907 bytes (PhaserAnimCl). */
 void PhaserBeam::start(ScreenPoint *from,ScreenPoint *to)
 {
-  this->clipping_bounds[0] = 0;
-  this->clipping_bounds[1] = 0;
-  this->clipping_bounds[2] = g_screen_width - 1;
-  this->clipping_bounds[3] = g_screen_height - 1;
-  screen_set_clip(this->clipping_bounds);
+  this->clipping_bounds.left = 0;
+  this->clipping_bounds.top = 0;
+  this->clipping_bounds.right = g_screen_width - 1;
+  this->clipping_bounds.bottom = g_screen_height - 1;
+  screen_set_clip(&this->clipping_bounds);
   {
     this->source = *from;
     this->target = *to;
@@ -226,7 +226,7 @@ void PhaserBeam::draw(char defer_next_draw)
       this->skip_next_draw = 0;
     }
     else {
-      screen_set_clip(this->clipping_bounds);
+      screen_set_clip(&this->clipping_bounds);
       /* Alternate solid beam strokes and offset highlights every pulse. */
       switch (this->pulse) {   /* plain numbers: the four steps of the flicker */
         case 0:

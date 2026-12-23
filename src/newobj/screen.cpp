@@ -532,7 +532,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 if (member->spriteId != -1) {
                     int region;
 
-                    member->sprite = new ("..\\newobj\\screen.cpp", 0x2e7) Sprite(sprite_file_name(g_game_sprites, member->spriteId, 0), 1);
+                    member->sprite = new ("..\\newobj\\screen.cpp", 0x2e7) Sprite(g_sprite_table.file_name(member->spriteId, 0), 1);
                     if (member->x != -1 && member->y != -1) {
                         member->sprite->place_at(member->x, member->y, member->region);
                     }

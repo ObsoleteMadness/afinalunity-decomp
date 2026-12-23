@@ -61,7 +61,7 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
@@ -106,7 +106,7 @@ extern NewwinsButton *g_computer_list_up_button;  /**< DOS 0x2107e0 */
 extern NewwinsButton *g_computer_list_down_button;  /**< DOS 0x2107e4 */
 
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
-extern byte g_computer_rect_table;  /**< DOS 0x15a1e8 */
+extern ClipRect g_computer_view_clip;  /**< DOS 0x15a1e8: 10,10 to 620,470 [data] */
 int computer_on_exit(void);
 int computer_on_tactical(void);
 int computer_on_list_up(void);
@@ -505,7 +505,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   result = newwins_run_window_events(g_computer_hilite_entry,RUN_LOOP);
   int elapsed = g_game_clock - start_clock;
   g_game_clock = start_clock;
-  sprite_shift_clock(&g_sprite_list,elapsed);
+  g_sprite_table.shift_clock(elapsed);
   g_computer_hilite_entry->remove_item(idle_item);
   this->entry = 0;
   this->free_database();
@@ -678,7 +678,7 @@ void Computer::draw_list()
 
   cpputils_fill_rect(SEARCH_LINE,COLOR_BLACK);
   screen_mark_dirty(SEARCH_LINE);
-  screen_set_clip(&g_computer_rect_table);
+  screen_set_clip(&g_computer_view_clip);
   for (i = 0; i < (short)0xf; i++) {
     cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,COLOR_BLACK);
     screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);

@@ -29,7 +29,7 @@ extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
 
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 struct ListNode;
 
@@ -39,7 +39,6 @@ void util_free(void *ptr);
 class Sprite;
 Sprite *sprite_init(int *storage, int data, int flags);
 Sprite *sprite_destroy(int sprite, int flags);
-void sprite_update_all(void *table, int mode);
 void screen_update_frame(void);
 class NewwinsWindow;
 int newwins_run_window_events(NewwinsWindow *window, int mode);
@@ -186,7 +185,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
             final_target->flags |= WIN_MOVED;
         }
     }
-    sprite_update_all(&g_sprite_list, SPRITES_RUN_UNHURRIED);
+    g_sprite_table.update_all(SPRITES_RUN_UNHURRIED);
 
     for (index = 0; index < count; index++) {
             BeamSprite *beam = &beams[index];
@@ -353,7 +352,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         Sprite *last = beams[count - 1].target;
         prepareDraw(last);
     }
-    sprite_update_all(&g_sprite_list, SPRITES_RUN_UNHURRIED);
+    g_sprite_table.update_all(SPRITES_RUN_UNHURRIED);
 
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];

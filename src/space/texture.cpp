@@ -288,14 +288,6 @@ int texture_hit_chance(CombatShip *ship)
 }
 
 
-/** What the image readers of lib3d fill in (image_read_img .IMG, image_read_lbm .LBM, image_read_pcx .PCX). */
-struct LoadedImage {
-  short width, height;
-  int reserved_04[2];
-  void *palette;           /**< +0x0c allocated by the reader, freed here */
-  void *pixels;            /**< +0x10 */
-};
-
 /** Loads an .IMG, .LBM or .PCX file as a texture. @return 0 when it cannot be read.
  *  @note DOS VA 0x88da0, 432 bytes. */
 Bitmap *texture_load_file(char *file)
@@ -563,10 +555,10 @@ void texture_grid_init_ship(CombatShip *ship,int color,int second_color)
  *  @note DOS VA 0x895f9, 425 bytes. */
 void texture_grid_draw(void)
 {
-  char **ships;
+  CombatShip **ships;
   uint count;
 
-  ships = (char * *)g_combat_state->ships;
+  ships = g_combat_state->ships;
   count = g_combat_state->ship_count;
   if (CLOCK_DISTANCE(g_grid_static_deadline) > SECONDS(10)) {
     g_grid_static_deadline = g_game_clock;
@@ -606,8 +598,8 @@ void texture_grid_draw(void)
   }
   texture_draw_tactical_grid(ships,count);
   if (g_grid_static_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
-    texture_grid_place_ships((CombatShip **)ships,count);
-    texture_grid_plot_ships((TacticalMark **)ships,count);
+    texture_grid_place_ships(ships,count);
+    texture_grid_plot_ships(ships,count);
     texture_grid_plot_torpedoes();
   }
 }
@@ -656,14 +648,14 @@ struct TacticalGridFrame {
 
 /** Update the tactical grid as the ship moves and redraw its projected depth rows.
  *  @note DOS VA 0x897a2, 1193 bytes. */
-void texture_draw_tactical_grid(void *view, int scene)
+void texture_draw_tactical_grid(CombatShip **ships, int count)
 {
   TacticalGridFrame frame;
 
   frame.line_count = 0;
   frame.depth_inset = 0;
   frame.depth_row = 0;
-  texture_grid_erase_ships((CombatShip **)view,scene);
+  texture_grid_erase_ships(ships,count);
   cpputils_fill_rect(0x51,0x1c,0x111,0xdc,COLOR_GREY_2);
   while (g_tactical_grid[frame.line_count].y != 0) {
     screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_2);
@@ -742,26 +734,6 @@ void texture_draw_tactical_grid(void *view, int scene)
 
 extern float g_camera_zoom;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
 
-/** The part of a combat ship that draws it on the tactical grid. */
-struct TacticalMark {
-  byte reserved_000[0x12c];
-  Vec3f position;                 /**< +0x12c */
-  byte reserved_138[0x5d9];
-  byte drawn;                          /**< +0x711 */
-  byte reserved_712[2];
-  union { int color; byte color_byte; }; /**< +0x714 */
-  int own_color;                       /**< +0x718 */
-  int x;                               /**< +0x71c: marker position on the screen */
-  int y;                               /**< +0x720 */
-  int reserved_724;
-  int ground_y;                        /**< +0x728: foot of the marker's stem */
-  Vec3f trail[5];                 /**< +0x72c: earlier positions, newest last */
-  byte reserved_768[0x3c];
-  signed char visible;                 /**< +0x7a4 */
-  byte reserved_7a5[0xb];
-  int next_trail_tick;                 /**< +0x7b0 */
-};
-
 /** Place each ship on the tactical grid: relative to the grid centre (the camera ship), a ship outside half the grid
  *  size or rejected by texture_ship_is_cloaked is hidden (+0x7a4 = 0); otherwise its marker rectangle (+0x71c..+0x728) is set and
  *  it is shown only when that lies inside the grid area.
@@ -825,7 +797,7 @@ void texture_grid_place_ships(CombatShip **ships, unsigned int count)
 
 /** @brief Draws the ships' marks and tracks on the tactical grid; the target's mark blinks.
  *  @note DOS VA 0x89ef5, 1455 bytes. */
-void texture_grid_plot_ships(TacticalMark **ships, uint count)
+void texture_grid_plot_ships(CombatShip **ships, uint count)
 
 {
   uint i;
@@ -841,32 +813,32 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
     g_grid_ships_flash_deadline = g_game_clock;
   }
   for (i = 0; i < count; i++) {
-    if (ships[i]->visible != (signed char)'\0') {
-      if ((CombatShip *)ships[i] == g_combat_state->target) {
+    if ((signed char)ships[i]->marker_visible != (signed char)'\0') {
+      if (ships[i] == g_combat_state->target) {
         if (g_grid_ships_flash_on != (byte)0) {
-          screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y, ships[i]->color);
-          cpputils_fill_rect(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
+          screen_draw_vline(ships[i]->marker_x, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_ground_y, ships[i]->marker_color);
+          cpputils_fill_rect(ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_color);
         }
         else {
-          screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y,COLOR_GREY_5);
-          cpputils_fill_rect(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size,COLOR_GREY_5) ;
+          screen_draw_vline(ships[i]->marker_x, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_ground_y,COLOR_GREY_5);
+          cpputils_fill_rect(ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_y + g_grid_view.icon_size,COLOR_GREY_5) ;
         }
       }
       else {
-        screen_draw_vline(ships[i]->x, ships[i]->y + g_grid_view.icon_size, ships[i]->ground_y, ships[i]->own_color);
-        screen_draw_vline(ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
-        screen_draw_vline(ships[i]->x + g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->y + g_grid_view.icon_size, ships[i]->color);
-        screen_draw_hline(ships[i]->y - g_grid_view.icon_size, ships[i]->x - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->color);
-        screen_draw_hline(ships[i]->y + g_grid_view.icon_size, ships[i]->x - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->color);
+        screen_draw_vline(ships[i]->marker_x, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_ground_y, ships[i]->marker_color_2);
+        screen_draw_vline(ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_color);
+        screen_draw_vline(ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_color);
+        screen_draw_hline(ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_color);
+        screen_draw_hline(ships[i]->marker_y + g_grid_view.icon_size, ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_color);
       }
-      screen_mark_dirty (ships[i]->x - g_grid_view.icon_size, ships[i]->y - g_grid_view.icon_size, ships[i]->x + g_grid_view.icon_size, ships[i]->ground_y);
-      ships[i]->drawn = 1;
-      texture_draw_tactical_track((CombatShip *)ships[i],ships[i]->trail, ships[i]->color_byte);
+      screen_mark_dirty (ships[i]->marker_x - g_grid_view.icon_size, ships[i]->marker_y - g_grid_view.icon_size, ships[i]->marker_x + g_grid_view.icon_size, ships[i]->marker_ground_y);
+      ships[i]->marker_drawn = 1;
+      texture_draw_tactical_track(ships[i],ships[i]->marker_trail, ships[i]->marker_color);
       if (ships[i]->next_trail_tick < g_game_clock) {
-        memmove(&ships[i]->trail[0], &ships[i]->trail[1],4 * sizeof(ships[i]->trail[0]));
-        ships[i]->trail[4].x = ships[i]->position.x;
-        ships[i]->trail[4].y = ships[i]->position.y;
-        ships[i]->trail[4].z = ships[i]->position.z;
+        memmove(&ships[i]->marker_trail[0], &ships[i]->marker_trail[1],4 * sizeof(ships[i]->marker_trail[0]));
+        ships[i]->marker_trail[4].x = ships[i]->position[0];
+        ships[i]->marker_trail[4].y = ships[i]->position[1];
+        ships[i]->marker_trail[4].z = ships[i]->position[2];
         ships[i]->next_trail_tick = g_game_clock + SECONDS(1);
       }
     }
@@ -1060,15 +1032,6 @@ bool texture_ship_is_cloaked(CombatShip *ship)
 }
 
 
-/** Where a ship is and where it is heading (record +300). */
-struct FlightBody {
-  float x, y, z;
-  byte reserved_0c[0x18];
-  int yaw, pitch, roll;    /**< +0x24 */
-  byte reserved_30[0x38];
-  float speed;             /**< +0x68 */
-};
-
 /** Absolute value as the original writes it: 0 goes through the negation. */
 #define TACTICAL_ABS(v) (0.0F < (v) ? (v) : -(v))
 
@@ -1114,7 +1077,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   int projected_x;
   int screen_x;
   int screen_y;
-  FlightBody *body;
+  ShipMotion *body;
   float heading_length;
   Vec3f offset;
   int heading_x;
@@ -1146,12 +1109,12 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   }
   // The heading line occupies the four words after the five track points.
   i = 10;
-  body = (FlightBody *)ship->position;
+  body = (ShipMotion *)ship->position;
   heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
-  vec_from_angles(&offset, heading_length, body->yaw, body->pitch);
-  x = body->x + offset.x - g_grid_previous_position.x;
-  y = body->y + offset.y - g_grid_previous_position.y;
-  z = body->z + offset.z - g_grid_previous_position.z;
+  vec_from_angles(&offset, heading_length, body->angles[0], body->angles[1]);
+  x = body->position[0] + offset.x - g_grid_previous_position.x;
+  y = body->position[1] + offset.y - g_grid_previous_position.y;
+  z = body->position[2] + offset.z - g_grid_previous_position.z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
@@ -1164,9 +1127,9 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   projected_x = x / x_divisor;
   heading_x = projected_x + horizontal_skew + 0x8d;
   heading_y = 0xf2 - (projected_y + vertical_depth);
-  x = body->x - g_grid_previous_position.x;
-  y = body->y - g_grid_previous_position.y;
-  z = body->z - g_grid_previous_position.z;
+  x = body->position[0] - g_grid_previous_position.x;
+  y = body->position[1] - g_grid_previous_position.y;
+  z = body->position[2] - g_grid_previous_position.z;
   if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
@@ -1470,83 +1433,6 @@ extern const double ship_throttle_curve_scale;     /**< DOS 0xfc28f */
 extern const double ship_turn_throttle_limit;      /**< DOS 0xfc29b */
 extern const double ship_turn_throttle_scale;      /**< DOS 0xfc2a3 */
 
-/** A ship's steering input and throttle decay state. */
-struct TextureShipSteering {
-  unsigned reserved;
-  float yaw;
-  float pitch;
-  float roll;
-  float throttle;
-  unsigned decay_mode;
-};
-
-/** Position, orientation, and operating speeds consumed by the ship update. */
-struct TextureShipMotion {
-  Vec3f position;
-  Vec3f velocity;
-  int yaw_delta;
-  int pitch_delta;
-  int roll_delta;
-  int yaw;
-  int pitch;
-  int roll;
-  TextureShipSteering steering;
-  byte reserved_48[0x1c];
-  float requested_speed;
-  float speed;
-  byte reserved_6c[0x10];
-  float max_speed;
-  byte reserved_80[8];
-  int last_update_tick;
-  byte reserved_8c[0x10];
-};
-
-/** Intermediate turn-curve lookups and positions used by the ship-motion update. */
-struct TextureMotionUpdate {
-  float travel_distance;
-  Vec3f displacement;
-  float throttle_turn_scale;
-  int throttle_turn_index;
-  float target_speed_magnitude;
-  float current_speed_magnitude;
-  int throttle_index;
-  float throttle_direction;
-  int throttle_negative_or_zero;
-  int throttle_sign;
-  int throttle_quantized;
-  int roll_index;
-  int roll_negative_or_zero;
-  int roll_sign;
-  int yaw_index;
-  int yaw_negative_or_zero;
-  int yaw_sign;
-  int pitch_index;
-  int pitch_negative_or_zero;
-  int pitch_sign;
-  float fast_decay_magnitude;
-  float slow_decay_magnitude;
-  unsigned decay_mode;
-  double adjusted_turn_scale;
-  union {
-    double turn_scale_product;
-    int curve_step;
-  };
-  float turn_scale;
-  int turn_index;
-  int quantized;
-  float bounded_speed;
-  float turn_speed;
-  float elapsed;
-  int elapsed_ticks;
-  float *axis;
-  TextureShipSteering *controls;
-  TextureShipMotion *motion;
-  float target_speed;
-  float pitch_change;
-  float roll_change;
-  float yaw_change;
-};
-
 /** Global ship turn speed limit. [inf] (DOS 0x167d28) */
 extern const float ship_turn_speed_limit;  /**< DOS 0x167d28 */
 /** Global ship turn at speed. [inf] (DOS 0x167d2c) */
@@ -1574,8 +1460,8 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   float elapsed;
   Vec3f displacement;
   float *axis;
-  TextureShipSteering *controls;
-  TextureShipMotion *motion;
+  ShipSteering *controls;
+  ShipMotion *motion;
   float target_speed;
   float pitch_change;
   float roll_change;
@@ -1585,9 +1471,9 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   roll_change = 0.0f;
   pitch_change = 0.0f;
   target_speed = 0.0f;
-  motion = (TextureShipMotion *)ship_address->position;
+  motion = (ShipMotion *)ship_address->position;
   controls = &motion->steering;
-  axis = &controls->yaw;
+  axis = controls->axis;
   elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / g_motion_tick_divisor;
   if (scaled_steering) {
     turn_speed = motion->speed;
@@ -1636,13 +1522,13 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
       throttle_quantized = (int)(controls->throttle / ship_throttle_input_limit * ship_throttle_curve_scale);
       throttle_direction = MOTION_SIGN(throttle_quantized);
       target_speed = throttle_direction * ship_throttle_curve[MOTION_ABS(throttle_quantized)];
-      if (MOTION_FABS(target_speed) > MOTION_FABS(motion->requested_speed))
+      if (MOTION_FABS(target_speed) > MOTION_FABS(motion->desired_speed))
         target_speed -= target_speed * elapsed;
       else
         target_speed += target_speed * elapsed;
       if (target_speed < g_motion_min_speed)
         target_speed = -500.0f;
-      motion->requested_speed = target_speed;
+      motion->desired_speed = target_speed;
       quantized = (int)(controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
       throttle_turn_scale = ship_turn_at_speed[MOTION_ABS(quantized)];
       yaw_change *= throttle_turn_scale;
@@ -1651,29 +1537,29 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
     }
   }
 
-  motion->yaw_delta = yaw_change;
-  motion->pitch_delta = pitch_change;
-  motion->roll_delta = roll_change;
-  flight_apply_rotation((ShipMotion *)motion);
-  motion->yaw &= ANGLE_MASK;
-  motion->pitch &= ANGLE_MASK;
-  motion->roll &= ANGLE_MASK;
-  displacement.x = motion->position.x;
-  displacement.y = motion->position.y;
-  displacement.z = motion->position.z;
-  if (flight_smooth_value(&motion->speed, motion->max_speed, motion->requested_speed))
+  motion->angle_deltas[0] = yaw_change;
+  motion->angle_deltas[1] = pitch_change;
+  motion->angle_deltas[2] = roll_change;
+  flight_apply_rotation(motion);
+  motion->angles[0] &= ANGLE_MASK;
+  motion->angles[1] &= ANGLE_MASK;
+  motion->angles[2] &= ANGLE_MASK;
+  displacement.x = motion->position[0];
+  displacement.y = motion->position[1];
+  displacement.z = motion->position[2];
+  if (flight_smooth_value(&motion->speed, motion->max_speed, motion->desired_speed))
     flight_update_engine_draw(ship_address);
   travel_distance = motion->speed * elapsed;
-  vec_from_angles(&displacement, travel_distance, motion->yaw, motion->pitch);
-  motion->position.x += displacement.x;
-  motion->position.y += displacement.y;
-  motion->position.z += displacement.z;
-  vec_from_angles(&displacement, motion->speed, motion->yaw, motion->pitch);
-  motion->velocity.x = displacement.x;
-  motion->velocity.y = displacement.y;
-  motion->velocity.z = displacement.z;
-  vec_to_renderer((float *)(ship_address->model), &motion->position.x);
-  object_set_angles(ship_address->model, motion->yaw, motion->pitch, motion->roll);
+  vec_from_angles(&displacement, travel_distance, motion->angles[0], motion->angles[1]);
+  motion->position[0] += displacement.x;
+  motion->position[1] += displacement.y;
+  motion->position[2] += displacement.z;
+  vec_from_angles(&displacement, motion->speed, motion->angles[0], motion->angles[1]);
+  motion->velocity[0] = displacement.x;
+  motion->velocity[1] = displacement.y;
+  motion->velocity[2] = displacement.z;
+  vec_to_renderer((float *)(ship_address->model), motion->position);
+  object_set_angles(ship_address->model, motion->angles[0], motion->angles[1], motion->angles[2]);
   motion->last_update_tick = g_game_clock;
   memmove(&ship_address->trail[1], &ship_address->trail[0], 30 * sizeof(ship_address->trail[0]));
   ship_address->trail[0].position[0] = ship_address->position[0];
@@ -1731,7 +1617,7 @@ void texture_angles_to_point(uint *out_angles, Vec3f from, Vec3f to)
  *  @note DOS VA 0x8c55b, 785 bytes. */
 void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
 {
-  FlightBody *body = (FlightBody *)ship->position;
+  ShipMotion *body = (ShipMotion *)ship->position;
   Vec3f ahead;
   Vec3f side;
   Vec3f ahead_local;
@@ -1740,13 +1626,13 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   int yaw;
   int pitch;
 
-  ahead.x = target->x - body->x;
-  ahead.y = body->z - target->z;
-  ahead.z = target->y - body->y;
+  ahead.x = target->x - body->position[0];
+  ahead.y = body->position[2] - target->z;
+  ahead.z = target->y - body->position[1];
   side.x = ahead.z;
   side.y = 0;
   side.z = -ahead.x;
-  euler_to_matrix_zxy(body->yaw, body->pitch, body->roll, matrix);
+  euler_to_matrix_zxy(body->angles[0], body->angles[1], body->angles[2], matrix);
   vec_mul_matrix((float *)&ahead_local, (float *)&ahead, matrix);
   vec_mul_matrix((float *)&side_local, (float *)&side, matrix);
   ahead.x = ahead_local.x;

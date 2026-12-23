@@ -5,6 +5,7 @@
 
 #include "types.h"
 #include "screen_point.h"
+#include "clip_rect.h"
 
 struct ListNode;
 
@@ -41,7 +42,7 @@ struct PhaserBeam {
   int dirty_height;
   int impact_blend;
   char reserved_50[8];
-  int clipping_bounds[4];
+  ClipRect clipping_bounds;
   bool skip_next_draw;
   void load_impact_images();   /**< DOS 0x41f14: Loads the impact images from phaser.anm, once. */
   void start(ScreenPoint *from,ScreenPoint *to);   /**< DOS 0x4201e: Aims the phaser beam: stores both ends, the dirty rectangle, the side-line offset and... */

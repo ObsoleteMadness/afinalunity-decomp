@@ -61,7 +61,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
 extern int g_music_volume;  /**< DOS 0x102ac0 */
@@ -84,7 +84,6 @@ extern byte g_ambience_room_loaded;  /**< DOS 0x20fd86 */
 /** Title screen flag set to 1. [inf] (DOS 0x20fd87) */
 extern byte g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
-struct AdminClick { char reserved_00[12]; int x; int y; };
 /** Width and height at the start of a bitmap. */
 struct ImageSize { short width; short height; };
 /** One section of a saved game: its tag and the function that reads (size > 0) or writes (0) it. */
@@ -464,12 +463,12 @@ void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
  *  @note [asm] DOS VA 0x1093f, 1351 bytes. */
 int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInput *event_data)
 {
-  AdminClick *mouse;
+  WinInput *mouse;
   int slot;
   int top;
   int bottom;
 
-  mouse = (AdminClick *)event_data;
+  mouse = event_data;
   switch (g_admin_mode) {
   case ADMIN_SAVE:
     g_admin_title = "Press Enter to save";
@@ -893,7 +892,7 @@ int adminmnu_run(int in_game)
 
     elapsed = g_game_clock - clock;
     g_game_clock = clock;
-    sprite_shift_clock(&g_sprite_list,elapsed);
+    g_sprite_table.shift_clock(elapsed);
     g_ambient_enabled = ambient;
     if ((result & 0xff) != SCREEN_ENDING) {
       sounds_enable_ambient(1);

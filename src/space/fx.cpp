@@ -532,17 +532,12 @@ void fx_free_explosions(void)
   }
 }
 
-/** A material in a .3DR model file. */
-struct MaterialRecord {
-  char reserved_00[0x10];
-  char texture_name[0x14];       /**< +0x10 empty for a plain colour */
-};
 
 /** @brief Loads a ship's damaged-hull materials. */
 Damage * fx_load_damage_textures(char *file_name)
 
 {
-  MaterialRecord *materials;
+  Material *materials;
   Damage *damage;
   void *buffer;
   int i;
@@ -567,14 +562,14 @@ Damage * fx_load_damage_textures(char *file_name)
     sttng3d_seek(0x1e,0);
     sttng3d_read(buffer,size);
     sttng3d_close();
-    materials = (MaterialRecord *)buffer;
+    materials = (Material *)buffer;
     damage->count = count;
     damage->good_textures = (Bitmap **)mem_alloc(count * sizeof(Bitmap *),"GoodTxt","..\\space\\fx.cpp",0x157);
     damage->bad_textures = (Bitmap **)mem_alloc(count * sizeof(Bitmap *),"BadTxt","..\\space\\fx.cpp",0x158);
     damage->texture_pointers = (Bitmap ***)mem_alloc(count * sizeof(Bitmap **),"TxtPtr","..\\space\\fx.cpp",0x159);
     for (i = 0; i < count; i++) {
-      if ((signed char)materials[i].texture_name[0] != (signed char)'\0') {
-        damage->good_textures[i] = (Bitmap *)texture_load_file(materials[i].texture_name);
+      if ((signed char)materials[i].texture[0] != (signed char)'\0') {
+        damage->good_textures[i] = (Bitmap *)texture_load_file(materials[i].texture);
         damage->bad_textures[i] = 0;
         damage->texture_pointers[i] = 0;
         mono_print("Texture info:   %d\n", *(int *)damage->good_textures[i]);

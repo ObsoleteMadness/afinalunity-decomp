@@ -665,7 +665,6 @@ bool space_environment_destroy(void)
  *  @note DOS VA 0x8136a, 770 bytes. */
 bool space_combat_close(void)
 {
-  struct HelmPages { char reserved_00[0x14]; struct { int count; PanelButton *buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
   mem_free(g_space_env->labels[0].text,"..\\space\\space.cpp",0x1ae);
@@ -719,7 +718,7 @@ bool space_combat_close(void)
   dbgmenu_tools_memory_sanity_check();
   mem_free(g_space_env->sounds,"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
-    mem_free(((HelmPages *)g_space_env)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
+    mem_free(g_space_env->panels[i].items,"..\\space\\space.cpp",0x20f);
   }
   spcutil_free_bitmaps();
   geoload_update_ship_map_cells();

@@ -3,6 +3,7 @@
  *  Placeholder for the exact stage: each function gets a real prototype when it is typed by hand. */
 #ifndef TREK_PROTOS_LOOSE_H
 #define TREK_PROTOS_LOOSE_H
+#include "clip_rect.h"
 #include "types.h"
 /** @file protos.h
  *  @brief Prototypes of the game's functions (DOS-side signatures), generated from the definitions in src/. */
@@ -33,7 +34,8 @@ struct ShipBeam;
 struct ShipBillboard;
 struct ShipPower;
 struct SpriteWaypoint;
-struct TacticalMark;
+struct Model;
+struct Image;
 struct ZipDir;
 struct ZipEntry;
 struct PanelItem;
@@ -149,7 +151,6 @@ class TalkWindow;
 struct Trigger;
 struct TriggerR;
 struct TriggerRecord;
-struct WalkPathPoint;
 struct RegionShape;
 struct ScreenRegion;
 struct ShipMotion;
@@ -392,7 +393,7 @@ T3DANIM *anim_load(char *file_name);
 void anim_hail_target(void);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
-void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
+void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, ClipRect *clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
 void astgrid_set_view(short azimuth_degrees,short elevation_degrees,AstroPoint *world_origin,ScreenPoint screen_center, int view_distance);
@@ -593,12 +594,12 @@ int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region);
 ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
 #endif
 #ifndef NOPROTO_awaycurs_avoid_walkers
-int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
+int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
 #endif
 #ifndef NOPROTO_awaycurs_path_append
-int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region, int person);
+int awaycurs_path_append(SpriteWaypoint *path,int *length,int x,int y,int region, int person);
 #endif
-int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person);
+int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, SpriteWaypoint *path, int to_x, int to_y, int person);
 #ifndef NOPROTO_awaycurs_point_in_region
 bool awaycurs_point_in_region(int *x_ptr,int *y_ptr,int region);
 #endif
@@ -684,7 +685,7 @@ void image_unpack(int width, int height, void *packed, void *image);
 void screen_draw_packed(int x, int y, int width, int height, void *packed);
 #endif
 #ifndef NOPROTO_palette_write_queue
-void palette_write_queue(void *queue);
+void palette_write_queue(char *queue);
 #endif
 #ifndef NOPROTO_palette_write
 void palette_write(void *colors, int count, int first);
@@ -732,7 +733,7 @@ void vesa_copy_row(byte first_byte);
 void vesa_copy_row_dwords(byte first_byte);
 #endif
 #ifndef NOPROTO_screen_set_clip
-void screen_set_clip(void *rect);
+void screen_set_clip(ClipRect *rect);
 #endif
 #ifndef NOPROTO_screen_put_pixel
 void screen_put_pixel(int x, int y, int color);
@@ -2424,7 +2425,7 @@ void resmgr_background_finish(void);
 int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
 #endif
 #ifndef NOPROTO_resmgr_init
-void resmgr_init(void *cache_entries);
+void resmgr_init(void (*pump)(int));
 #endif
 #ifndef NOPROTO_resmgr_free
 void resmgr_free(void *res_buf);
@@ -2845,20 +2846,11 @@ void speeches_say_line(char *speaker,char unused1,short unused2,int text);
 #ifndef NOPROTO_sprite_free_names
 void sprite_free_names(void);
 #endif
-#ifndef NOPROTO_sprite_file_name
-char *sprite_file_name(void *,int id,unsigned kind);
-#endif
 #ifndef NOPROTO_sprite_draw
 int sprite_draw(NewwinsWindow *,WinHandler *handler);
 #endif
 #ifndef NOPROTO_sprite_update_all
-void sprite_update_all(void *table, int mode);
-#endif
-#ifndef NOPROTO_sprite_shift_clock
-void sprite_shift_clock(void *,int amount);
-#endif
-#ifndef NOPROTO_sprite_wait_animation
-void sprite_wait_animation(void *unused,Sprite *sprite);
+struct SpriteTable;
 #endif
 #ifndef NOPROTO_screen_update_frame
 void screen_update_frame(void);
@@ -3011,13 +3003,13 @@ void texture_grid_init_ship(CombatShip *ship,int color,int second_color);
 void texture_grid_draw(void);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_grid
-void texture_draw_tactical_grid(void *view, int scene);
+void texture_draw_tactical_grid(CombatShip **ships, int count);
 #endif
 #ifndef NOPROTO_texture_grid_place_ships
 void texture_grid_place_ships(CombatShip **ships, unsigned int count);
 #endif
 #ifndef NOPROTO_texture_grid_plot_ships
-void texture_grid_plot_ships(TacticalMark **ships, uint count);
+void texture_grid_plot_ships(CombatShip **ships, uint count);
 #endif
 #ifndef NOPROTO_texture_grid_erase_ships
 void texture_grid_erase_ships(CombatShip **ships, uint count);

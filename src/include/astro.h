@@ -8,6 +8,7 @@
 #include "types.h"
 #include "newwins.h"
 #include "course_place.h"
+#include "clip_rect.h"
 
 /** A position in galaxy units (x, y, z). */
 struct AstroPoint {
@@ -17,9 +18,9 @@ struct AstroPoint {
 };
 
 void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_cells, short z_cells,
-                                     short cell_size, AstroPoint origin, void *clip_rect);
+                                     short cell_size, AstroPoint origin, ClipRect *clip_rect);
 void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int cell_width, AstroPoint origin,
-                                  void *clip_rect, int cell_x, int cell_y, int cell_z);
+                                  ClipRect *clip_rect, int cell_x, int cell_y, int cell_z);
 
 /** A place in the galaxy: indices into the universe tables, -1 where the place is not that specific. */
 struct AstroLocation {

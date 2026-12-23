@@ -140,14 +140,6 @@ void talk_dispatch_line(int world, Object *object, int speaker, char *text, int 
 char *lib3d_stock_fail_line(int kind, int who, int flags);                                           /**< DOS 0xb0874 */
 extern int g_replay_recording;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
-/** The animation state newwins_sprite_get_object returns for a sprite [inf]. */
-struct SpriteAnim {
-    byte reserved_00[0xc];
-    short frame;          /**< +0x0c */
-    short _pad0e;
-    int x;                /**< +0x10 */
-    int y;                /**< +0x14 */
-};
 
 struct Object;
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
@@ -167,7 +159,6 @@ extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 struct PhaserBeam;
-void sprite_update_all(void *table, int unused);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
@@ -430,7 +421,7 @@ void Object::rebuild_presence()
         && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
         if (this->sprite == 0 && this->id > 0xf) {
             if (this->spriteId != -1 && this->spriteId != -2 && this->x != -1) {
-                this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_file_name(g_game_sprites, this->spriteId, 0), 1);
+                this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(g_sprite_table.file_name(this->spriteId, 0), 1);
                 if (this->sprite == 0) {
                     trace("Couldn't construct sprite!\n");
                 } else {
@@ -1550,7 +1541,7 @@ bool object_is_required(int id)
 void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
 {
     char name[20];
-    SpriteAnim *anim;
+    Object *anim;
     short *origin;
 
     origin = sprite->get_last_position();
@@ -1558,11 +1549,11 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     if (abs(origin[0] - sprite->get_sprite_x()) < 10 && abs(origin[1] - sprite->get_sprite_y()) < 10) {
         sprite->place_at(origin[0], origin[1], 0);
     }
-    anim = (SpriteAnim *)sprite->get_object();
+    anim = sprite->get_object();
     anim->x = origin[0];
     anim->y = origin[1];
-    anim->frame = effect + 0x3c;
-    sprite->set_animation(anim->frame);
+    anim->anim = effect + 0x3c;
+    sprite->set_animation(anim->anim);
     if (g_crew_hurt_voice[crew] >= 0) {
         sprintf(name, "fe%02x%04x.vac", crew, g_crew_hurt_voice[crew]);
         voice_play(name, 0);
@@ -1749,7 +1740,7 @@ void Object::fire_phaser(Object *target)
     if (this->id < CREW_ID_LIMIT) {
         this->sprite->stop_walk();
     }
-    sprite_update_all(g_game_sprites, 2);
+    g_sprite_table.update_all(2);
 }
 
 /** @brief Tells whether the beam is still being drawn.

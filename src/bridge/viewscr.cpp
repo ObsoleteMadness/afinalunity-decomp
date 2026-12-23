@@ -27,7 +27,7 @@
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -104,18 +104,18 @@ char *viewscr_pick_sprite(int obj_id)
   if (obj != 0 && obj->spriteId != -1 && obj->spriteId != -2) {
     obj->x = 0x140;
     obj->y = 0xf0;
-    return sprite_file_name(&g_sprite_list, obj->spriteId, 0);
+    return g_sprite_table.file_name(obj->spriteId, 0);
   }
   obj = object_find(OBJECT_ENTERPRISE);
   if (obj->anim != -1) {
-    return sprite_file_name(&g_sprite_list, obj->anim, 0);
+    return g_sprite_table.file_name(obj->anim, 0);
   }
   if (g_ast_stat->moving) {
     if (g_ast_stat->impulse == 0) {
-      return sprite_file_name(&g_sprite_list, VIEW_AT_WARP, 0);
+      return g_sprite_table.file_name(VIEW_AT_WARP, 0);
     }
   }
-  return sprite_file_name(&g_sprite_list, VIEW_OPEN_SPACE, 0);
+  return g_sprite_table.file_name(VIEW_OPEN_SPACE, 0);
 }
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.

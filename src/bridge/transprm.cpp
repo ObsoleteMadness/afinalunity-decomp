@@ -75,7 +75,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
-extern byte g_sprite_list;  /**< DOS 0x20fa10 */
+#include "sprite_table.h"
 
 
 /** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */
@@ -1019,7 +1019,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
           break;
       }
       Sprite *sprite = new ("..\\bridge\\transprm.cpp",0x589) Sprite(newwins_icon_file(object_id),0);
-      sprite_update_all(&g_sprite_list,1);
+      g_sprite_table.update_all(1);
       awaycurs_install_cursor(sprite,object_id);
       delete sprite;
       g_transporter_click_handled = 1;

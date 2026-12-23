@@ -176,14 +176,6 @@ struct ShipModelRanges {
   unsigned int far_range;
 };
 
-/** One model at a particular level of detail and the range where it is selected. */
-struct ShipModelLod {
-  unsigned int range;
-  unsigned int render_flags;
-  int *geometry;
-  char reserved_0c[0x28];
-};
-
 /** File names, loaded geometry, and resource decisions for one ship load. */
 
 extern const ShipModelRanges ship_model_ranges[]; /* DOS 0x167f98 */
@@ -199,12 +191,12 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   char near_material_name[16];
   char effect_name[20];
   int model_count;
-  ShipModelLod *models;
+  ObjectRec *models;
   CombatShip *entity;
   char far_mesh_name[16];
   char near_mesh_name[16];
   char damage_name[16];
-  int *mesh;
+  Model *mesh;
   int material_table;
 
   model_count = 1;
@@ -237,45 +229,45 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (entity == (CombatShip *)(char *)0x0) {
     FATAL_ERROR("Could not create entity.", "..\\space\\geoload.cpp", 0x18c);
   }
-  strcpy(entity,g_ship_names[ship_type]);
-  entity->model = (Object3D *)((char *)entity + 0x48);
+  strcpy(entity->name,g_ship_names[ship_type]);
+  entity->model = &entity->placed_model;
   /* Load the near mesh and an optional far mesh into the model table. */
-  models = (ShipModelLod *)(mem_alloc(4 * sizeof(ShipModelLod),"OBJLIST","..\\space\\geoload.cpp",0x194));
-  mesh = (int *)(model_load(near_mesh_name));
+  models = (ObjectRec *)(mem_alloc(4 * sizeof(ObjectRec),"OBJLIST","..\\space\\geoload.cpp",0x194));
+  mesh = model_load(near_mesh_name);
   if (mesh == 0x0) {
     FATAL_ERROR("Can not load object file!", "..\\space\\geoload.cpp", 0x19f);
   }
-  models[0].range = ship_model_ranges[ship_type].near_range;
-  models[0].render_flags = g_combat_model_render_flags;
-  models[0].geometry = mesh;
+  models[0].distance = ship_model_ranges[ship_type].near_range;
+  models[0].draw_flags = g_combat_model_render_flags;
+  models[0].model = mesh;
   if (load_flags & SHIP_HAS_FAR_MODEL ? 1 : 0) {
-    mesh = (int *)(model_load(far_mesh_name));
+    mesh = model_load(far_mesh_name);
   }
   else {
     mesh = 0x0;
   }
   if (mesh == 0) {
-    models[1].range = DRAWN_TO_THE_END;
-    models[1].render_flags = g_combat_model_render_flags | RENDER_FAR;
-    models[1].geometry = models[0].geometry;
-    models[2].range = 0;
-    models[2].render_flags = 0;
-    models[2].geometry = 0;
+    models[1].distance = DRAWN_TO_THE_END;
+    models[1].draw_flags = g_combat_model_render_flags | RENDER_FAR;
+    models[1].model = models[0].model;
+    models[2].distance = 0;
+    models[2].draw_flags = 0;
+    models[2].model = 0;
     model_count = 2;
   }
   else {
-    models[1].range = ship_model_ranges[ship_type].far_range;
-    models[1].render_flags = g_combat_model_render_flags;
-    models[1].geometry = mesh;
-    models[2].range = DRAWN_TO_THE_END;
-    models[2].render_flags = g_combat_model_render_flags | RENDER_FAR;
-    models[2].geometry = mesh;
-    models[3].range = 0;
-    models[3].render_flags = 0;
-    models[3].geometry = 0;
+    models[1].distance = ship_model_ranges[ship_type].far_range;
+    models[1].draw_flags = g_combat_model_render_flags;
+    models[1].model = mesh;
+    models[2].distance = DRAWN_TO_THE_END;
+    models[2].draw_flags = g_combat_model_render_flags | RENDER_FAR;
+    models[2].model = mesh;
+    models[3].distance = 0;
+    models[3].draw_flags = 0;
+    models[3].model = 0;
     model_count = 3;
   }
-  entity->model->lods = (ObjectRec *)models;
+  entity->model->lods = models;
   material_load(entity->model->lods->model,near_material_name);
   if (model_count >= 2) {
     if (load_flags & SHIP_HAS_FAR_MODEL ? 1 : 0) {

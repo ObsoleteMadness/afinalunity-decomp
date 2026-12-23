@@ -1,55 +1,5 @@
 /** @file win.cpp */
 
-#define NOPROTO_mono_debug_shutdown
-#define NOPROTO_mono_draw_background
-#define NOPROTO_mono_menu_free
-#define NOPROTO_dbgmenu_file_quit_startrek
-#define NOPROTO_dbgmenu_file_view_file
-#define NOPROTO_dbgmenu_windows_update_changes
-#define NOPROTO_debug_save_alert_level
-#define NOPROTO_debug_load_object
-#define NOPROTO_debug_load_screen
-#define NOPROTO_dbgmenu_combat_target_table
-#define NOPROTO_dbgmenu_combat_target_stun
-#define NOPROTO_dbgmenu_combat_target_kill
-#define NOPROTO_dbgmenu_combat_enterprise_table
-#define NOPROTO_dbgmenu_combat_enterprise_stun
-#define NOPROTO_mono_debug_init
-#define NOPROTO_mono_redraw_all
-#define NOPROTO_mono_menu_modal_loop
-#define NOPROTO_mono_window_at_pointer
-#define NOPROTO_mono_menubar_draw
-#define NOPROTO_mono_poll_ui
-#define NOPROTO_mono_dialog_wait
-#define NOPROTO_mono_text_entry
-#define NOPROTO_dbgmenu_file_save_to_file
-#define NOPROTO_dbgmenu_windows_refresh_data
-#define NOPROTO_dbgmenu_tools_memory_find_name
-#define NOPROTO_dbgmenu_tools_memory_find_min
-#define NOPROTO_dbgmenu_tools_memory_find_max
-#define NOPROTO_debug_load_world
-#define NOPROTO_mono_debug_enabled
-#define NOPROTO_dbgmenu_objects_display_object_name
-
-#define NOPROTO_mono_pool_free
-#define NOPROTO_load_world
-#define NOPROTO_mono_window_alloc
-#define NOPROTO_mono_window_from_template
-#define NOPROTO_mono_confirm
-#define NOPROTO_mono_message
-#define NOPROTO_mono_prompt
-#define NOPROTO_mono_field_alloc
-#define NOPROTO_mono_menu_add
-#define NOPROTO_mono_dropdown
-#define NOPROTO_mono_menu_draw
-#define NOPROTO_mono_draw_text
-#define NOPROTO_mono_draw_char
-#define NOPROTO_mono_draw_line
-#define NOPROTO_mono_show_frame_rate
-#define NOPROTO_mono_field_free
-#define NOPROTO_mono_menu_remove
-#define NOPROTO_mono_menubar_click
-#define NOPROTO_mono_create_window
 #include "minmax.h"
 #include "codes.h"
 #include "platform.h"
@@ -61,10 +11,8 @@
 #include <dos.h>
 #include <math.h>
 #include "classes.h"
-#include "globals.h"
-#include "protos_loose.h"
-#include "script_context.h"
 #include "draft_compat.h"
+#include "mono_needs.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 
 /** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */

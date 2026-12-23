@@ -50,7 +50,6 @@ short newwins_run_window_events(NewwinsWindow *window, int mode);               
 class Sprite;
 struct Object;
 void  screen_update_frame();
-void  sprite_update_all(void *table, int mode);
 void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 struct DosSample;
 DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
@@ -1010,7 +1009,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
                 g_idle_animation = -1;
                 g_turned_idle = -1;
             }
-            sprite_update_all(g_game_sprites, 2);
+            g_sprite_table.update_all(2);
         }
     }
     for (i = 0; i < g_conversation_capacity; ++i) {

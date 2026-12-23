@@ -9,6 +9,7 @@
 #include "diff.h"
 #include "loader.h"
 #include "object.h"
+#include "results.h"
 #include "sprite.h"
 #include "trace.h"
 #include <stdio.h>
@@ -66,15 +67,6 @@ struct CounterDiff {
     int flag;             /**< +0x10 */
 };
 
-/** Fixed offsets of the fields used by the result-counter save code. */
-struct ResultCounterFields {
-    byte reserved_00[8];
-    sbyte order;
-    byte reserved_09[0xcc - 9];
-    short count;
-    sbyte flag;
-    byte has_counter;
-};
 
 enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are never saved (crew/special) */
 
@@ -186,12 +178,11 @@ void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
 Object *object_load(int id);                           /**< DOS 0xa7a3b */
 class Sprite;
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);
-void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
                  int object, int entry, int response);
 extern int g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
-extern byte g_sprite_list[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
+#include "sprite_table.h"
 
 #if defined(PLATFORM_MAC)
 extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
@@ -410,7 +401,7 @@ void object_read_diff_chunks(FILE *file)
 void Object::save_counters()
 {
     CounterDiff *counter;
-    ResultCounterFields **entry;
+    Cond **entry;
     ListNode *node;
     ListNode *head;
     int slot;
@@ -429,18 +420,18 @@ void Object::save_counters()
         head = this->entries[slot];
         if (head != 0) {
             for (node = head; node != 0; node = node->next) {
-                entry = (ResultCounterFields **)node->data;
-                if (*entry != 0 && (*entry)->has_counter) {
-                    counter = object_find_counter(diff, (*entry)->order, slot);
-                    trace("Result counter for object %lx, order %d -- saved.\n", this->id, (*entry)->order);
+                entry = (Cond **)node->data;
+                if (*entry != 0 && (*entry)->counter_used) {
+                    counter = object_find_counter(diff, (*entry)->counter2, slot);
+                    trace("Result counter for object %lx, order %d -- saved.\n", this->id, (*entry)->counter2);
                     if (counter == 0) {
                         counter = (CounterDiff *)object_diff_alloc(sizeof(CounterDiff), "Counter");
                         counter->next = (CounterDiff *)diff->counters;
                         diff->counters = counter;
                     }
-                    counter->count = (*entry)->count;
-                    counter->flag = (*entry)->flag;
-                    counter->order = (*entry)->order;
+                    counter->count = (*entry)->counter;
+                    counter->flag = (*entry)->counter_mode;
+                    counter->order = (*entry)->counter2;
                     counter->slot = slot;
                 }
             }
@@ -456,7 +447,7 @@ void Object::restore_counters()
 {
     Diff *diff;
     CounterDiff *counter;
-    ResultCounterFields **entry;
+    Cond **entry;
     ListNode *node;
     int slot;
 
@@ -465,14 +456,14 @@ void Object::restore_counters()
         for (slot = 0; slot < 4; slot++) {
             if (this->entries[slot] != 0) {
                 for (node = this->entries[slot]; node != 0; node = node->next) {
-                    entry = (ResultCounterFields **)node->data;
+                    entry = (Cond **)node->data;
                     if (*entry != 0) {
-                        counter = object_find_counter(diff, (*entry)->order, slot);
+                        counter = object_find_counter(diff, (*entry)->counter2, slot);
                         if (counter != 0) {
                             trace("Result counter for object %lx, order %d -- applied.\n",
-                                  this->id, (*entry)->order);
-                            (*entry)->count = counter->count;
-                            (*entry)->flag = (sbyte)counter->flag;
+                                  this->id, (*entry)->counter2);
+                            (*entry)->counter = counter->count;
+                            (*entry)->counter_mode = (sbyte)counter->flag;
                         }
                     }
                 }
@@ -1479,7 +1470,7 @@ void diff_load(FILE *file)
             }
             if (object->sprite == 0) {
                 if (object->spriteId != -1) {
-                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_sprite_list, object->spriteId, 0), 1);
+                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(g_sprite_table.file_name(object->spriteId, 0), 1);
                     object->spriteKind = GAME_SPRITE;
 #if defined(PLATFORM_MAC)
                     *(object->sprite + 0xa4) = object;
@@ -1525,7 +1516,7 @@ void diff_load(FILE *file)
                     while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < 20) {
                         object->sprite->step_script();
                     }
-                    sprite_update_all(g_sprite_list, 1);
+                    g_sprite_table.update_all(1);
                 } else {
                     object->sprite->hide_sprite();
                 }

@@ -31,15 +31,6 @@
 
 /** A global read as a signed number. */
 
-/** One button of a helm panel (0x54 bytes). Field use [asm] 0x82e27. */
-#pragma pack(1)
-struct HelmPageTable {
-  char reserved_00[0x14];
-  struct { Panel buttons; int reserved_08[2]; } pages[6];
-};
-#pragma pack()
-
-
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
 
@@ -772,16 +763,13 @@ void spcutil_free_bitmaps(void)
 void spcutil_setup_screen(void)
 
 {
-  int clip_left;
-  int clip_top;
-  int clip_right;
-  int clip_bottom;
+  ClipRect clip;
   
-  clip_left = 0;
-  clip_top = 0;
-  clip_right = 0x27f;
-  clip_bottom = 0x1df;
-  screen_set_clip(&clip_left);
+  clip.left = 0;
+  clip.top = 0;
+  clip.right = 0x27f;
+  clip.bottom = 0x1df;
+  screen_set_clip(&clip);
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",PICTURE_PALETTE);
   g_space_env->full_view = 1;

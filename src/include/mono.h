@@ -3,6 +3,11 @@
 #ifndef TREK_MONO_H
 #define TREK_MONO_H
 #include "lists.h"
+struct MonoRect;
+struct MonoField;
+struct MonoMenu;
+struct MonoTemplate;
+struct ListNode;
 /** The monochrome adapter's text page: 25 rows of 80 characters, each with its attribute. */
 #define MONO_PAGE 0xb0000
 /** The part of its title a minimized window shows. */

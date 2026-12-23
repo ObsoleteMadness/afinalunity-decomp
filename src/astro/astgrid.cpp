@@ -107,7 +107,7 @@ struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
 /** @brief Projects grid lines on the selected XY, XZ, and YZ faces.
  *  @note DOS VA 0x52454, 2473 bytes. */
 void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_cells, short z_cells,
-                                     short cell_size, AstroPoint origin, void *clip_rect)
+                                     short cell_size, AstroPoint origin, ClipRect *clip_rect)
 {
   void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
   void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world, ScreenPoint *screen);
@@ -248,7 +248,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
 
 /** @brief Projects the grid points and draws the clipped outline.
  *  @note [asm] DOS VA 0x52dfd, 463 bytes. */
-void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, void *clip_rect,
+void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, ScreenPoint *screen_points, ClipRect *clip_rect,
                                     int outline_color, int unused_color)
 {
   int edge_index;
@@ -269,7 +269,7 @@ void astgrid_draw_projected_outline(int point_count, AstroPoint *grid_points, Sc
 
 /** @brief Draws the grid slices and their outlines through the selected cell. */
 void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* cell_width */, AstroPoint origin,
-                                  void *clip_rect, int cell_x, int cell_y, int cell_z)
+                                  ClipRect *clip_rect, int cell_x, int cell_y, int cell_z)
 {
   AstroPoint *world_points;
   AstroPoint *outline_point;

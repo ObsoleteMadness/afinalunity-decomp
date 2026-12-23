@@ -9,10 +9,7 @@
 #include "window.h"
 
 struct DosSample;
-/** The sprite table of the away-mission screen (DOS 0x20fa10). */
-extern byte g_game_sprites[];
-/** Finds a sprite's animation data by id in a sprite table.  DOS 0x24e12 [inf] */
-char *sprite_file_name(void *table, int id, unsigned kind);
+#include "sprite_table.h"
 
 struct Object;
 

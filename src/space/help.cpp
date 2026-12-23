@@ -342,12 +342,6 @@ void help_draw_bindings(void)
 
 // The combat record holds the current ship count and an array of ship pointers.
 
-// Mesh parts carry the fixed-point cloak level used by the renderer.
-struct HelpMeshPart {
-  char reserved_00[4];
-  unsigned cloak_level;
-  char reserved_08[0x1c];
-};
 
 /** @brief Runs the flight-help preview and accepts key-binding changes. */
 void help_run_flight_preview(void)
@@ -635,15 +629,15 @@ void help_run_flight_preview(void)
           model = preview_ship->model;
           model->lods->draw_flags = g_help_saved_render_flags;
           if (0x2000 <= g_combat_state->ships[g_help_ship_index]->cloak_level) {
-            HelpMeshPart *mesh_part;
+            Material *mesh_part;
 
             mesh_part = 0;
-            mesh_part = (HelpMeshPart *)model->lods->model->materials;
+            mesh_part = model->lods->model->materials;
             for (index = 0;
                 (int)index < g_combat_state->ships[g_help_ship_index]->material_count;
                 index++) {
               if (mesh_part != 0) {
-                mesh_part->cloak_level = 0x2000;
+                mesh_part->colour = 0x2000;
               }
               mesh_part++;
             }

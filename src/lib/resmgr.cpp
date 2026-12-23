@@ -48,12 +48,12 @@ extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
  *  @note [asm] DOS VA 0x20fb9, 1500 bytes. */
-void resmgr_init(void *cache_entries)
+void resmgr_init(void (*pump)(int))
 {
   char path_buf[144];
 
   crt_sprintf(path_buf, "%s%s", g_cd_path, "sttng.zip");
-  if (zip_open(&g_resource_zip, path_buf, (void (*)(int))cache_entries) != 0) {
+  if (zip_open(&g_resource_zip, path_buf, pump) != 0) {
     FATAL_ERROR("Cannot open resource file", "..\\lib\\resmgr.cpp", 0xb1);
   }
   REGISTER_DIRECTORY(g_cd_path, "MISC", 0x21);

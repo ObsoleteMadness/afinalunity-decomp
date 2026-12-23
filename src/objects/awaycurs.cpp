@@ -198,20 +198,20 @@ void awaycurs_set_hint_timer(int section,int seconds)
 
   if (section == -1 && seconds == -1) return;
   switch (section) {
-  case -2:
+  case HINT_CLEAR:
     g_away_cursor_mode = 0xffffffff;
     break;
-  case -1:
+  case HINT_KEEP:
     break;
   default:
     g_away_cursor_mode = section;
     break;
   }
   switch (seconds) {
-  case -2:
+  case HINT_CLEAR:
     g_chatter_interval_sec = 0;
     return;
-  case -1:
+  case HINT_KEEP:
     awaycurs_find_hint(-1,*&g_vmstate->hintLevel,&length,&listed);
     if (listed == -1) {
       mono_print("Bad timer val in advice timer for %d\n",section);
@@ -507,26 +507,26 @@ void awaycurs_select_cursor(int kind,int highlighted)
   int slot;
   char *entry;
   switch (kind) {
-  case 0:
+  case VERB_LOOK:
     slot = 0;
     break;
-  case 3:
+  case VERB_USE:
     slot = 2;
     if (g_away_locked_cursor != -1) return;
     break;
-  case 2:
+  case VERB_TALK:
     slot = 4;
     break;
-  case 1:
+  case VERB_WALK:
     slot = 6;
     break;
-  case 8:
-  case 9:
-  case 10:
-  case 0xb:
+  case CURSOR_EXIT_0:
+  case CURSOR_EXIT_1:
+  case CURSOR_EXIT_2:
+  case CURSOR_EXIT_3:
     slot = kind;
     break;
-  case -1:
+  case CURSOR_ARROW:
     awaycurs_set_cursor((int *)&g_cursor_cur_width);
     return;
   }
@@ -669,19 +669,19 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 
 {
   switch (mode) {
-  case 0:
+  case IDLE_CURSOR_SHOW:
     if (*(char *)&g_cursor_hidden != (char)0) {
       awaycurs_set_cursor((int *)&g_cursor_idle_anim);
       g_cursor_hidden = 0;
     }
     g_window_item_busy = 0;
     break;
-  case 1:
+  case IDLE_CURSOR_START:
     if (g_window_item_busy == 0) {
       g_window_item_busy = g_game_clock + 100;
     }
     break;
-  case 2:
+  case IDLE_CURSOR_CHECK:
     if (g_window_item_busy != 0 && g_window_item_busy < (int)g_game_clock && mouse_is_visible()) {
           if (*(char *)&g_cursor_hidden == (char)0) {
             awaycurs_save_cursor((ushort *)&g_cursor_idle_anim);

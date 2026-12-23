@@ -8,6 +8,7 @@
 #define NOPROTO_spcutil_free_bitmaps
 #define NOPROTO_spcutil_setup_screen
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -76,10 +77,10 @@ extern byte g_space_flags;  /**< DOS 0x210df4 */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern int g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
 extern int g_ship_explosions;  /**< DOS 0x210d88 */
@@ -203,8 +204,8 @@ int spcutil_combat_loop(void)
   leave = 0;
   player_alive = 1;
   int i = 0;
-  if (*&g_space_init_mode <= -1 || *&g_space_init_mode >= 6) {
-    g_space_init_mode = 3;
+  if (*&g_space_page <= -1 || *&g_space_page >= 6) {
+    g_space_page = 3;
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
@@ -212,13 +213,13 @@ int spcutil_combat_loop(void)
   mono_mouse_reset((MouseState *)&g_engineering_env->mouse);
   mouse_wait_release(&g_engineering_env->mouse);
   do {
-    buttons = &g_space_env->panels[*&g_space_init_mode];
+    buttons = &g_space_env->panels[*&g_space_page];
     util_tabs_clear(g_space_env->tabs,6);
-    g_space_env->tabs[g_space_init_mode].lit = 1;
+    g_space_env->tabs[g_space_page].lit = 1;
     spcutil_clear_panel();
-    if (g_space_init_mode == 1) {
+    if (g_space_page == SPACE_PAGE_TORPEDOES) {
       PanelLabel *row = (PanelLabel *)g_space_env->panels[1].items[30].widget;
-      crt_sprintf(row->text,"%-2d",*&g_space_saved_block / 0x2e);
+      crt_sprintf(row->text,"%-2d",*&g_torpedo_spread / 0x2e);
     }
     panel_draw(buttons);
     leave = 0;
@@ -265,17 +266,17 @@ int spcutil_combat_loop(void)
       if ((char)g_space_env->full_view != (char)0 && player_alive != 0) {
         texture_grid_draw();
       }
-      weapons_torpedo_gauges_update(g_space_init_mode);
-      weapons_shield_gauges_update(g_space_init_mode);
+      weapons_torpedo_gauges_update(g_space_page);
+      weapons_shield_gauges_update(g_space_page);
       if (player_alive != 0 && !g_space_redraw) {
-        switch (g_space_init_mode) {
-          case 2:
+        switch (g_space_page) {
+          case SPACE_PAGE_TARGET_SENSORS:
             scanner_draw_readout(0);
             break;
-          case 5:
+          case SPACE_PAGE_SHIP_SENSORS:
             scanner_draw_readout(1);
             break;
-          case 3:
+          case SPACE_PAGE_OVERVIEW:
             if (g_countdown_deadline != 0) {
               fx_update_self_destruct();
             }
@@ -408,13 +409,13 @@ unsigned char spcutil_handle_input(Panel *list)
           hit->on_release(hit->widget);
         }
         if (hit->type == 5) {
-          g_space_init_mode = util_control_get_value((int)hit->widget);
+          g_space_page = util_control_get_value((int)hit->widget);
           leave = 1;
         }
         if (hit->type == 1) {
           hit->next_click = g_game_clock + 0x48;
         }
-        if (g_space_init_mode == 4) {
+        if (g_space_page == SPACE_PAGE_TACTICS) {
           if (hit->type == 1) {
             hit->next_click = g_game_clock + 0x24;
           }

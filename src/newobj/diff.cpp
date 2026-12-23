@@ -1,6 +1,7 @@
 /** @file diff.cpp
  *  @brief Object change lookup and save records. */
 
+#include "codes.h"
 #include "platform.h"
 #include "lists.h"
 #include "diff.h"
@@ -1398,13 +1399,13 @@ void diff_load(FILE *file)
             }
             if (object != 0) {
                 switch (member.list_kind) {
-                case 0:
+                case SAVED_CREW_ABOARD:
                     if (!lists_find_node(g_vmstate->crewAboard, object)) {
                         g_vmstate->crewAboard = lists_append(g_vmstate->crewAboard, object);
                     }
                     object->screen = -1;
                     break;
-                case 3:
+                case SAVED_INVENTORY:
                     if (!lists_find_node(g_vmstate->lists[L_INVENTORY], object)) {
                         g_vmstate->lists[L_INVENTORY] = lists_append(g_vmstate->lists[L_INVENTORY], object);
                         object->flags.packed |= 0x40;
@@ -1415,67 +1416,67 @@ void diff_load(FILE *file)
                         object->y = -1;
                     }
                     break;
-                case 4:
+                case SAVED_SHIP_INVENTORY:
                     if (!lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], object)) {
                         g_vmstate->lists[L_SHIP_INVENTORY] = lists_append(g_vmstate->lists[L_SHIP_INVENTORY], object);
                     }
                     break;
-                case 5:
+                case SAVED_ACTION_SQUARES:
                     if (!lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], object)) {
                         g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], object);
                     }
                     break;
-                case 6:
+                case SAVED_STUNNED:
                     if (!lists_find_node(g_vmstate->lists[L_STUNNED], object)) {
                         g_vmstate->lists[L_STUNNED] = lists_append(g_vmstate->lists[L_STUNNED], object);
                     }
                     break;
-                case 7:
+                case SAVED_ON_SCREEN:
                     if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
                         g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], object);
                     }
                     break;
-                case 8:
+                case SAVED_SHIP_VOICED:
                     if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], object)) {
                         g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], object);
                     }
                     break;
-                case 9:
+                case SAVED_UNUSED_98:
                     if (!lists_find_node(g_vmstate->lists[L_UNUSED_98], object)) {
                         g_vmstate->lists[L_UNUSED_98] = lists_append(g_vmstate->lists[L_UNUSED_98], object);
                     }
                     break;
-                case 10:
+                case SAVED_SPRITES:
                     if (!lists_find_node(g_vmstate->lists[L_SPRITES], object)) {
                         g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], object);
                     }
                     break;
-                case 11:
+                case SAVED_SCALED:
                     if (!lists_find_node(g_vmstate->lists[L_SCALED], object)) {
                         g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], object);
                     }
                     break;
-                case 13:
+                case SAVED_TIMED:
                     if (!lists_find_node(g_vmstate->lists[L_TIMED], object)) {
                         g_vmstate->lists[L_TIMED] = lists_append(g_vmstate->lists[L_TIMED], object);
                     }
                     break;
-                case 14:
+                case SAVED_UNUSED_AC:
                     if (!lists_find_node(g_vmstate->lists[L_UNUSED_AC], object)) {
                         g_vmstate->lists[L_UNUSED_AC] = lists_append(g_vmstate->lists[L_UNUSED_AC], object);
                     }
                     break;
-                case 15:
+                case SAVED_BEAM_QUEUE:
                     if (!lists_find_node(g_vmstate->beamQueue, object)) {
                         g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, object);
                     }
                     break;
-                case 16:
+                case SAVED_UNUSED_B4:
                     if (!lists_find_node(g_vmstate->unused_b4, object)) {
                         g_vmstate->unused_b4 = lists_append(g_vmstate->unused_b4, object);
                     }
                     break;
-                case 17:
+                case SAVED_LISTS_END:
                     break;
                 default:
                     trace("Unknown object type %d\n", member.list_kind);

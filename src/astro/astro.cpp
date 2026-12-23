@@ -1128,7 +1128,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
 
   sound_play((DosSample *)g_astro_button_sound,sound_get_volume());
   switch (ev->x) {
-  case 0:
+  case ASTRO_TURN_UP:
     if (!fast) {
       g_astro_screen.rotating = 0;
       g_astro_screen.elevation += 3;
@@ -1143,7 +1143,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
     }
     image = g_astro_images[11];
     break;
-  case 1:
+  case ASTRO_TURN_DOWN:
     if (!fast) {
       g_astro_screen.rotating = 0;
       g_astro_screen.elevation -= 3;
@@ -1158,7 +1158,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
     }
     image = g_astro_images[13];
     break;
-  case 2:
+  case ASTRO_TURN_RIGHT:
     if (!fast) {
       g_astro_screen.rotating = 0;
       g_astro_screen.azimuth += 3;
@@ -1173,7 +1173,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
     }
     image = g_astro_images[17];
     break;
-  case 3:
+  case ASTRO_TURN_LEFT:
     if (!fast) {
       g_astro_screen.rotating = 0;
       g_astro_screen.azimuth -= 3;
@@ -1187,7 +1187,7 @@ long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev)
     }
     image = g_astro_images[15];
     break;
-  case 4:
+  case ASTRO_TURN_STOP:
     if (g_astro_screen.rotating) {
       g_astro_screen.rotating = 0;
       g_astro_screen.spin_azimuth_dir = 0;
@@ -1836,7 +1836,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
   unsigned n;
 
   switch (ev->x) {
-  case 0:
+  case ASTRO_SHOW_SYSTEMS:
     g_astro_screen.show_features ^= 2;
     if ((int)g_astro_screen.show_features & 2) {
       cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
@@ -1848,7 +1848,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
     }
     screen_mark_dirty(0x18e,0x66,0x208,0x78);
     break;
-  case 1:
+  case ASTRO_SHOW_GRID:
     g_astro_screen.show_features ^= 1;
     if ((int)g_astro_screen.show_features & 1) {
       cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
@@ -1860,11 +1860,11 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
     }
     screen_mark_dirty(0x18e,0x7e,0x208,0x90);
     break;
-  case 2:
-  case 3:
-  case 4:
-  case 5:
-  case 6:
+  case ASTRO_SHOW_SIDE_0:
+  case ASTRO_SHOW_SIDE_1:
+  case ASTRO_SHOW_SIDE_2:
+  case ASTRO_SHOW_SIDE_3:
+  case ASTRO_SHOW_SIDE_4:
     n = ev->x - 2;
     g_astro_screen.show_systems ^= 1 << n;
     ASTRO_REBUILD_BOXES();
@@ -1879,7 +1879,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
     }
     screen_mark_dirty(0x1a7,y,0x208,y + 0x12);
     break;
-  case 7:
+  case ASTRO_SHOW_INHABITED:
     g_astro_screen.show_features ^= 4;
     ASTRO_REBUILD_BOXES();
     if ((int)g_astro_screen.show_features & 4) {
@@ -1892,7 +1892,7 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
     }
     screen_mark_dirty(0x1a7,0x134,0x208,0x146);
     break;
-  case 8:
+  case ASTRO_SHOW_STARBASES:
     g_astro_screen.show_features ^= 8;
     ASTRO_REBUILD_BOXES();
     if ((int)g_astro_screen.show_features & 8) {
@@ -4984,31 +4984,31 @@ void astro_build_sector_boxes(void)
       box->loc.sector = sector->index;
       star = (short)(system->star_class / 10 + 0x20);
       switch (star) {
-      case 0x20:
+      case STAR_PICTURE_O:
         box->w = 0x16;
         box->h = 0x16;
         break;
-      case 0x21:
+      case STAR_PICTURE_B:
         box->w = 0x12;
         box->h = 0x12;
         break;
-      case 0x22:
+      case STAR_PICTURE_A:
         box->w = 8;
         box->h = 8;
         break;
-      case 0x23:
+      case STAR_PICTURE_F:
         box->w = 0x10;
         box->h = 0x10;
         break;
-      case 0x24:
+      case STAR_PICTURE_G:
         box->w = 0xe;
         box->h = 0xe;
         break;
-      case 0x25:
+      case STAR_PICTURE_K:
         box->w = 0x18;
         box->h = 0x18;
         break;
-      case 0x26:
+      case STAR_PICTURE_M:
         box->w = 0x1c;
         box->h = 0x1c;
         break;
@@ -5593,14 +5593,14 @@ void astro_pick_remark(int event,int place)
   chance = 0;
   trig = NULL;
   switch (event) {
-  case 1:
+  case REMARK_ENGAGE:
     if (flag1) {
       r = crt_rand();
       r %= 5;
       trig = trigger_find_by_id(g_remark_engage[r]);
     }
     break;
-  case 2:
+  case REMARK_ARRIVE:
     if (place != 1)
       chance = 1;
     else {
@@ -5616,14 +5616,14 @@ void astro_pick_remark(int event,int place)
         trig = trigger_find_by_id(g_remark_arrive2[r]);
     }
     break;
-  case 3:
+  case REMARK_OTHER:
     if (flag2) {
       r = crt_rand();
       r %= 6;
       trig = trigger_find_by_id(g_remark_event3[r]);
     }
     break;
-  case 0:
+  case REMARK_NONE:
     if (flag1) {
       r = crt_rand();
       r %= 2;

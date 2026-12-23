@@ -2,13 +2,12 @@
  *  @brief The away-mission screen (objects/awayteam.cpp): its HUD windows, verb buttons, inventory row and status line. */
 #ifndef TREK_AWAY_H
 #define TREK_AWAY_H
+#include "codes.h"
 #include "newwins.h"
 #include "object.h"
 #include "resmgr.h"
 #include "panel.h"
 
-/** The verb the next click performs (g_away_verb; keys L, W, T, U). */
-enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
 
 /** Object ids the HUD treats specially. */
 #define LAST_CREW_ID 0x10

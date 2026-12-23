@@ -33,6 +33,10 @@ struct MonoWindow {
 /** One flag of a flag field; entry 0 holds the number of entries in `mask`. */
 struct MonoFlag { int mask; char name[0x14]; };
 /** A label with a value in a window, or a button (0x54 bytes). */
+enum MonoFieldType {
+  MONO_CHAR = 0, MONO_BOOL = 1, MONO_SHORT = 2, MONO_INT = 3, MONO_INT_B = 4, MONO_FLOAT = 5, MONO_DOUBLE = 6, MONO_POINTER = 7,
+  MONO_STRING = 8, MONO_INT_C = 9, MONO_FLAGS = 0xa, MONO_INT_D = 0xb
+};
 struct MonoField {
   int x;                          /**< +0x00 */
   int y;
@@ -41,7 +45,7 @@ struct MonoField {
   int value_size;
   char label[0x1c];               /**< +0x14 */
   int label_width;                /**< +0x30 */
-  int type;                       /**< +0x34 0 char, 1 bool, 2 short, 3-5 int, 6 double, 7 pointer, 8 string, 0xa flags */
+  int type;                       /**< +0x34 MonoFieldType */
   signed char *data;              /**< +0x38 the variable that it shows */
   MonoFlag *flags;                /**< +0x3c names of the flags */
   char read_only;                 /**< +0x40 */

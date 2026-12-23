@@ -80,6 +80,7 @@
 #define NOPROTO_mono_menu_remove
 #define NOPROTO_mono_menubar_click
 #define NOPROTO_mono_create_window
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include "mouse_poll.h"
@@ -1021,20 +1022,20 @@ void mono_window_store_values(MonoWindow *window)
     if (field->data == 0)
       continue;
     switch (field->type) {
-    case 7:
+    case MONO_POINTER:
       crt_sscanf(field->value, "%x", field->data);
       break;
-    case 3:
-    case 4:
+    case MONO_INT:
+    case MONO_INT_B:
       *(int *)field->data = crt_atoi(field->value);
       break;
-    case 0:
+    case MONO_CHAR:
       *field->data = crt_atoi(field->value);
       break;
-    case 5:
+    case MONO_FLOAT:
       *(float *)field->data = crt_atof(field->value);
       break;
-    case 8:
+    case MONO_STRING:
       strcpy(field->data, field->value);
       break;
     }
@@ -1062,7 +1063,7 @@ void mono_window_read_values(MonoWindow *window)
       return;
     }
     switch ((unsigned)field->type) {
-      case 1:
+      case MONO_BOOL:
         if (*field->data != (signed char)0) {
           strcpy(field->value,"TRUE");
         }
@@ -1070,7 +1071,7 @@ void mono_window_read_values(MonoWindow *window)
           strcpy(field->value,"FALSE");
         }
         break;
-      case 7:
+      case MONO_POINTER:
         if (field->data != 0) {
           crt_sprintf(field->value,field->format,*(int *)field->data);
         }
@@ -1078,12 +1079,12 @@ void mono_window_read_values(MonoWindow *window)
           strcpy(field->value,"NULL");
         }
         break;
-      case 8:
+      case MONO_STRING:
         if (field->data != 0) {
           crt_sprintf(field->value,"%s",field->data);
         }
         break;
-      case 0xa:
+      case MONO_FLAGS:
         if (field->data != 0 && field->flags != 0) {
           flags = field->flags;
           *field->value = 0;
@@ -1094,20 +1095,20 @@ void mono_window_read_values(MonoWindow *window)
           }
         }
         break;
-      case 2:
+      case MONO_SHORT:
         crt_sprintf(field->value,field->format,*(short *)field->data);
         break;
-      case 3:
-      case 4:
-      case 5:
-      case 9:
-      case 0xb:
+      case MONO_INT:
+      case MONO_INT_B:
+      case MONO_FLOAT:
+      case MONO_INT_C:
+      case MONO_INT_D:
         crt_sprintf(field->value,field->format,*(int *)field->data);
         break;
-      case 6:
+      case MONO_DOUBLE:
         crt_sprintf(field->value,field->format,*(double *)field->data);
         break;
-      case 0:
+      case MONO_CHAR:
         crt_sprintf(field->value,field->format,*field->data);
         break;
       default:

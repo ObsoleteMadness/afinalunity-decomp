@@ -70,13 +70,13 @@ extern int g_sound_button;  /**< DOS 0x21092c */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
 extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern int g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 int crt_fwrite(const void *data, int size, int count, void *file);
 
 int crt_fread(void *data, int size, int count, void *file);
@@ -542,7 +542,7 @@ int space_run_combat(void)
         panel->value = 100;
         panel = (Gauge *)g_space_env->panels[1].items[44].widget;
         panel->value = 100;
-        if (g_alert_level != 4) {
+        if (g_alert_level != ALERT_SHIELDS_UP) {
           fx_set_alert_level_quiet(4);
         }
       }
@@ -767,7 +767,7 @@ bool space_combat_open(void)
   g_space_env->sounds[6] = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | 4;
   g_space_view_scale = 0;
-  g_space_init_mode = 3;
+  g_space_page = 3;
   if (!spcutil_init_panels()) {
     mono_print("%s\n","LoadScreens failed");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x28d);
@@ -880,7 +880,7 @@ void space_save_block(int file)
   marker = 0xb0b0b0b;
   crt_fwrite(&marker,4,1,(void *)file);
   crt_fwrite(&g_weapons_armed,1,1,(void *)file);
-  crt_fwrite(&g_space_saved_block,4,1,(void *)file);
+  crt_fwrite(&g_torpedo_spread,4,1,(void *)file);
   crt_fwrite(&g_shields_raised,1,1,(void *)file);
   crt_fwrite(&g_engineering_env->delegate_on,1,1,(void *)file);
   crt_fwrite(&g_space_env->delegate_on,1,1,(void *)file);
@@ -1005,7 +1005,7 @@ void space_load_block(int file)
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
   crt_fread(&g_weapons_armed,1,1,(void *)file);
-  crt_fread(&g_space_saved_block,4,1,(void *)file);
+  crt_fread(&g_torpedo_spread,4,1,(void *)file);
   crt_fread(&g_shields_raised,1,1,(void *)file);
   crt_fread(skipped_byte,1,1,(void *)file);
   crt_fread(skipped_byte,1,1,(void *)file);

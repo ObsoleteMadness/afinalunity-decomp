@@ -871,3 +871,5 @@ fc22c g_escape_set_speed_loss ?   # [dec]
 20feb6 g_cursor_cur_hotspot_y ?   # [dec]
 20feb0 g_cursor_cur_width ?   # [dec]
 20feb2 g_cursor_cur_height ?   # [dec]
+210e18 g_space_page ?   # [dec] The page of the tactical screen that is shown (SpacePage).
+210e94 g_torpedo_spread ?   # [dec] Spread of the torpedoes, 0x2e units a degree; the page shows it / 0x2e.

@@ -37,7 +37,7 @@ extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern int g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
 extern int g_frame_seconds;  /**< DOS 0x210e00 */
@@ -560,9 +560,9 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
           else {
             if (shots > 1) {
-              if (ship->ship_class == SHIP_ENTERPRISE && g_space_saved_block > 0) {
-                yaw_offset = -(g_space_saved_block >> 1);
-                yaw_step = g_space_saved_block / (shots - 1);
+              if (ship->ship_class == SHIP_ENTERPRISE && g_torpedo_spread > 0) {
+                yaw_offset = -(g_torpedo_spread >> 1);
+                yaw_step = g_torpedo_spread / (shots - 1);
               }
               else if (spread > 0) {
                 yaw_offset = -(spread >> 1);
@@ -742,11 +742,11 @@ void weapons_torpedoes_update(void)
               }
               int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->position);
               if (torpedo->target_ship->slot != 2) {
-                if (side == 6) {
-                  side = 5;
+                if (side == SIDE_DORSAL_AFT) {
+                  side = SIDE_ENGINEERING;
                 }
-                else if (side == 7) {
-                  side = 1;
+                else if (side == SIDE_VENTRAL_AFT) {
+                  side = SIDE_VENTRAL_FORE;
                 }
               }
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
@@ -981,10 +981,10 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
 int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target)
 {
   switch (texture_ship_side_of_point(ship, target->position)) {
-  case 0:
-  case 1:
-  case 4:
-  case 5:
+  case SIDE_DORSAL_FORE:
+  case SIDE_VENTRAL_FORE:
+  case SIDE_NACELLE_STARBOARD:
+  case SIDE_ENGINEERING:
     return 6;
   default:
     return 7;
@@ -1027,14 +1027,14 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
   if (ship->target == 0)
     return false;
   switch (texture_ship_side_of_point(ship, ship->target->position)) {
-  case 0:
-  case 1:
-  case 4:
-  case 5:
-    side = 0;
+  case SIDE_DORSAL_FORE:
+  case SIDE_VENTRAL_FORE:
+  case SIDE_NACELLE_STARBOARD:
+  case SIDE_ENGINEERING:
+    side = SIDE_DORSAL_FORE;
     break;
   default:
-    side = 1;
+    side = SIDE_VENTRAL_FORE;
     break;
   }
   return launcher == side;
@@ -1085,7 +1085,7 @@ void weapons_fire_phasers(CombatShip *ship)
     if (ship->ship_class == SHIP_STARBASE) {
       scanner_add_message(ship->slot,"Engaging auto-defenses.");
     }
-    if ((char)g_space_env->delegate_on != '\0' && (g_alert_level != 4 || g_weapons_armed == 0)) {
+    if ((char)g_space_env->delegate_on != '\0' && (g_alert_level != ALERT_SHIELDS_UP || g_weapons_armed == 0)) {
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
@@ -1093,7 +1093,7 @@ void weapons_fire_phasers(CombatShip *ship)
       panel->value = 100;
       panel = (Gauge *)g_space_env->panels[1].items[44].widget;
       panel->value = 100;
-      if (g_alert_level != 4) {
+      if (g_alert_level != ALERT_SHIELDS_UP) {
         fx_set_alert_level_quiet(4);
       }
     }
@@ -1357,11 +1357,11 @@ void weapons_fire_beams(CombatShip *ship)
         damage = weapons_beam_damage(dist, power);
         side = texture_ship_side_of_point(ship, ship->target->position);
         if (2 != ship->target->slot) {
-          if (side == 6) {
-            side = 5;
+          if (side == SIDE_DORSAL_AFT) {
+            side = SIDE_ENGINEERING;
           }
-          else if (side == 7) {
-            side = 1;
+          else if (side == SIDE_VENTRAL_AFT) {
+            side = SIDE_VENTRAL_FORE;
           }
         }
         if (4 == level) {

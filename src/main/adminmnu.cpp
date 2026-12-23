@@ -446,10 +446,10 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
 
   mouse = (AdminClick *)event_data;
   switch (g_admin_mode) {
-  case 3:
+  case ADMIN_SAVE:
     g_admin_title = "Press Enter to save";
     g_admin_panel->flags |= 4;
-  case 1: {
+  case ADMIN_CHOOSE_LOAD: {
     int picked;
 
     sound_play((DosSample *)g_sound_click,sound_get_volume());
@@ -476,7 +476,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     }
     break;
   }
-  case 5:
+  case ADMIN_NEW_GAME:
     sound_play((DosSample *)g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
@@ -490,7 +490,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
       }
     }
     break;
-  case 6:
+  case ADMIN_QUIT:
     sound_play((DosSample *)g_sound_click,sound_get_volume());
     if (event->event == WIN_PRESS) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
@@ -509,7 +509,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
       }
     }
     break;
-  case 4:
+  case ADMIN_SETTINGS:
     if (mouse->x > 0x14e && mouse->x < 0x1cd && mouse->y > 0x51 && mouse->y < 0xf3) {
       int saved_volume;
 
@@ -569,9 +569,9 @@ int adminmnu_draw_panel(NewwinsWindow *window)
 
   load = 0;
   switch (g_admin_mode) {
-    case 1:
-    case 2:
-    case 3:
+    case ADMIN_CHOOSE_LOAD:
+    case ADMIN_LOAD:
+    case ADMIN_SAVE:
       for (slot = 0; slot < 9; ++slot) {
         strcpy(name,g_save_names[slot]);
         if (slot == g_admin_slot && g_admin_mode != (char)1) {
@@ -613,7 +613,7 @@ int adminmnu_draw_panel(NewwinsWindow *window)
         return load_savegame(g_admin_slot);
       }
       break;
-    case 4:
+    case ADMIN_SETTINGS:
       {
         int y;
         int music_y;
@@ -837,16 +837,16 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
     else if (strlen(g_save_names[g_admin_slot]) < 0x1e && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
       if (*(int *)&g_ctype_table[(unsigned char)(typed[0] + 1)] & 8) {
         switch (typed[0]) {
-          case 0x5b:
-          case 0x60:
-          case 0x7b:
-          case 0x40:
-          case 0x7e:
-          case 0x5e:
-          case 0x7c:
-          case 0x5c:
-          case 0x7d:
-          case 0x5d:
+          case '[':
+          case '`':
+          case '{':
+          case '@':
+          case '~':
+          case '^':
+          case '|':
+          case '\\':
+          case '}':
+          case ']':
             break;
           default:
             strcat(g_save_names[g_admin_slot],typed);

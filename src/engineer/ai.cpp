@@ -60,10 +60,10 @@ extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 extern int g_space_target_id;  /**< DOS 0x166430 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern int g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
 extern int g_view_left;  /**< DOS 0x16838c */
@@ -1132,7 +1132,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               spread_control = (PanelTextButton *)g_space_env->panels[1].items[spread_control_index].widget;
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;
-                if (g_space_init_mode == 1) {
+                if (g_space_page == SPACE_PAGE_TORPEDOES) {
                   panel_button_draw((PanelButton *)spread_control);
                 }
                 break;
@@ -1140,10 +1140,10 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             }
             yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
             yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
-            g_space_saved_block = yaw_or_spread * 0xe6;
+            g_torpedo_spread = yaw_or_spread * 0xe6;
             spread_control = (PanelTextButton *)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
             spread_control->pressed = 1;
-            if (g_space_init_mode == 1) {
+            if (g_space_page == SPACE_PAGE_TORPEDOES) {
               panel_button_draw((PanelButton *)spread_control);
               spread_label = (int *)g_space_env->panels[1].items[30].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);

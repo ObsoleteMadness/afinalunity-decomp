@@ -17,6 +17,7 @@
  *  (zip_entry_path()).  Files are read whole into memory (zip_load()) or opened into one of 30 ZipOpen slots (zip_fopen()).
  *  Built optimised (no `mov ebp,esp` frame in the original): verify_trek.py compiles this file with OPT_FLAGS. */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>
@@ -293,35 +294,35 @@ int zip_close(ZipDir *z)
 void zip_entry_path(char *base, char *out, char *name, long offset)
 {
     switch (-offset) {
-    case 0x20: sprintf(out, "%s%s", g_cd_path, name); return;
-    case 0x21: sprintf(out, "%sMISC\\%s", g_cd_path, name); return;
-    case 0x22: sprintf(out, "%sVOICE\\%s", g_cd_path, name); return;
-    case 0x25: sprintf(out, "%sSCR\\%s", g_cd_path, name); return;
-    case 0x26: sprintf(out, "%sBST\\%s", g_cd_path, name); return;
-    case 0x28: sprintf(out, "%sVOICE.0\\%s", g_cd_path, name); return;
-    case 0x29: sprintf(out, "%sVOICE.1\\%s", g_cd_path, name); return;
-    case 0x2a: sprintf(out, "%sVOICE.2\\%s", g_cd_path, name); return;
-    case 0x2b: sprintf(out, "%sVOICE.3\\%s", g_cd_path, name); return;
-    case 0x2c: sprintf(out, "%sVOICE.4\\%s", g_cd_path, name); return;
-    case 0x2d: sprintf(out, "%sVOICE.5\\%s", g_cd_path, name); return;
-    case 0x2e: sprintf(out, "%sVOICE.6\\%s", g_cd_path, name); return;
-    case 0x2f: sprintf(out, "%sVOICE.7\\%s", g_cd_path, name); return;
-    case 0x30: sprintf(out, "%sVOICE.8\\%s", g_cd_path, name); return;
-    case 0x31: sprintf(out, "%sVOICE.f\\%s", g_cd_path, name); return;
-    case 0x32: sprintf(out, "%sVOICE.9\\%s", g_cd_path, name); return;
-    case 0x40: sprintf(out, "%s%s", base, name); return;
-    case 0x41: sprintf(out, "%sMISC\\%s", base, name); return;
-    case 0x42: sprintf(out, "%sVOICE\\%s", base, name); return;
-    case 0x45: sprintf(out, "%sSCR\\%s", base, name); return;
-    case 0x46: sprintf(out, "%sBST\\%s", base, name); return;
-    case 0x50: sprintf(out, "%sVOICE.0\\%s", base, name); return;
-    case 0x51: sprintf(out, "%sVOICE.1\\%s", base, name); return;
-    case 0x52: sprintf(out, "%sVOICE.2\\%s", base, name); return;
-    case 0x53: sprintf(out, "%sVOICE.3\\%s", base, name); return;
-    case 0x54: sprintf(out, "%sVOICE.4\\%s", base, name); return;
-    case 0x55: sprintf(out, "%sVOICE.5\\%s", base, name); return;
-    case 0x56: sprintf(out, "%sVOICE.6\\%s", base, name); return;
-    case 0x57: sprintf(out, "%sVOICE.7\\%s", base, name); return;
+    case CD_ROOT: sprintf(out, "%s%s", g_cd_path, name); return;
+    case CD_MISC: sprintf(out, "%sMISC\\%s", g_cd_path, name); return;
+    case CD_VOICE: sprintf(out, "%sVOICE\\%s", g_cd_path, name); return;
+    case CD_SCR: sprintf(out, "%sSCR\\%s", g_cd_path, name); return;
+    case CD_BST: sprintf(out, "%sBST\\%s", g_cd_path, name); return;
+    case CD_VOICE_0: sprintf(out, "%sVOICE.0\\%s", g_cd_path, name); return;
+    case CD_VOICE_1: sprintf(out, "%sVOICE.1\\%s", g_cd_path, name); return;
+    case CD_VOICE_2: sprintf(out, "%sVOICE.2\\%s", g_cd_path, name); return;
+    case CD_VOICE_3: sprintf(out, "%sVOICE.3\\%s", g_cd_path, name); return;
+    case CD_VOICE_4: sprintf(out, "%sVOICE.4\\%s", g_cd_path, name); return;
+    case CD_VOICE_5: sprintf(out, "%sVOICE.5\\%s", g_cd_path, name); return;
+    case CD_VOICE_6: sprintf(out, "%sVOICE.6\\%s", g_cd_path, name); return;
+    case CD_VOICE_7: sprintf(out, "%sVOICE.7\\%s", g_cd_path, name); return;
+    case CD_VOICE_8: sprintf(out, "%sVOICE.8\\%s", g_cd_path, name); return;
+    case CD_VOICE_F: sprintf(out, "%sVOICE.f\\%s", g_cd_path, name); return;
+    case CD_VOICE_9: sprintf(out, "%sVOICE.9\\%s", g_cd_path, name); return;
+    case BASE_ROOT: sprintf(out, "%s%s", base, name); return;
+    case BASE_MISC: sprintf(out, "%sMISC\\%s", base, name); return;
+    case BASE_VOICE: sprintf(out, "%sVOICE\\%s", base, name); return;
+    case BASE_SCR: sprintf(out, "%sSCR\\%s", base, name); return;
+    case BASE_BST: sprintf(out, "%sBST\\%s", base, name); return;
+    case BASE_VOICE_0: sprintf(out, "%sVOICE.0\\%s", base, name); return;
+    case BASE_VOICE_1: sprintf(out, "%sVOICE.1\\%s", base, name); return;
+    case BASE_VOICE_2: sprintf(out, "%sVOICE.2\\%s", base, name); return;
+    case BASE_VOICE_3: sprintf(out, "%sVOICE.3\\%s", base, name); return;
+    case BASE_VOICE_4: sprintf(out, "%sVOICE.4\\%s", base, name); return;
+    case BASE_VOICE_5: sprintf(out, "%sVOICE.5\\%s", base, name); return;
+    case BASE_VOICE_6: sprintf(out, "%sVOICE.6\\%s", base, name); return;
+    case BASE_VOICE_7: sprintf(out, "%sVOICE.7\\%s", base, name); return;
     case 0x58: sprintf(out, "%sVOICE.8\\%s", base, name); return;
     case 0x59: sprintf(out, "%sVOICE.f\\%s", base, name); return;
     case 0x5a: sprintf(out, "%sVOICE.9\\%s", base, name); return;

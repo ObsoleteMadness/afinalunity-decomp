@@ -421,7 +421,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     }
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
       unit = &ship_ptr->units[unit_idx];
-      if (unit->type == 7) {
+      if (unit->type == UNIT_SHIELD) {
         unit->power = 0;
         unit->power_setting = 0;
         if (util_random_below(8) == 3) {
@@ -438,7 +438,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     scanner_add_message(g_scanner_channel, "Phasers offline");
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
       unit = &ship_ptr->units[unit_idx];
-      if (unit->type == 1) {
+      if (unit->type == UNIT_PHASER) {
         unit->power = 0;
         unit->power_setting = 0;
         unit->damage = unit->damage_capacity;
@@ -470,9 +470,9 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
         fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
         fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
       }
-      if (unit->type != 0xd && unit->type != 6 &&
-          unit->type != 5 && unit->type != 3 &&
-          unit->type != 10 && unit->type != 4) {
+      if (unit->type != UNIT_POWER_GRID && unit->type != UNIT_WARP_CORE &&
+          unit->type != UNIT_FUSION_REACTOR && unit->type != UNIT_IMPULSE &&
+          unit->type != UNIT_LIFE_SUPPORT && unit->type != UNIT_WARP) {
         unit->power = 0;
         unit->power_setting = 0;
         unit->damage = unit->damage_capacity;
@@ -836,12 +836,12 @@ int damage_ship_condition(SHIPUNIT *engineering)
     return 0;
   units = engineering->units;
   for (i = 0; i < engineering->unit_count; i++) {
-    if (units[i].type == 0xd || units[i].type == 5 ||
-        units[i].type == 6) {
+    if (units[i].type == UNIT_POWER_GRID || units[i].type == UNIT_FUSION_REACTOR ||
+        units[i].type == UNIT_WARP_CORE) {
       engine_max += units[i].damage_capacity;
       engine_damage += units[i].damage;
     }
-    if (units[i].type == 7) {
+    if (units[i].type == UNIT_SHIELD) {
       weapon_max += units[i].damage_capacity;
       weapon_damage += units[i].damage;
     }

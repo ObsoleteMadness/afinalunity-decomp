@@ -69,7 +69,7 @@ extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 extern byte g_space_flags;  /**< DOS 0x210df4 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
 extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
@@ -1403,7 +1403,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
         sound_cue_queue(0x46, 0);
         break;
       }
-      if (g_space_init_mode == 5 && g_ui_mode == 7) {
+      if (g_space_page == SPACE_PAGE_SHIP_SENSORS && g_ui_mode == 7) {
         awayteam_draw_image_pair(g_target_sensor_view);
       }
     }

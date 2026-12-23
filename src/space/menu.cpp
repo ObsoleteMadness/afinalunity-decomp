@@ -38,7 +38,7 @@ extern byte g_movies_enabled;  /**< DOS 0x18955b */
 extern int g_alert_level;  /**< DOS 0x210d5c */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Double threshold compared in menu_update_pickup. [inf] (DOS 0xfd1a7) */
 extern byte g_menu_threshold;  /**< DOS 0xfd1a7 */
@@ -535,7 +535,7 @@ void menu_draw_list(void)
       slot->text = 0;
       slot->menu = 0;
     }
-    if (g_space_init_mode == 4 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
       panel_button_draw_text(slot);
     }
     if (slot->pressed != (signed char)'\0') {
@@ -547,7 +547,7 @@ void menu_draw_list(void)
     menu_find_heading_by_id(0);
     menu_find_button(btn_data);
   }
-  if (g_space_init_mode == 4 && g_ui_mode == 7) {
+  if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
     if (active_slot != 0) {
       panel_button_draw_text(active_slot);
     }
@@ -562,11 +562,11 @@ void exit_engage_command(int cmd)
   PanelTextButton *engage_button;
 
   switch (cmd) {
-  case 0:
+  case ENGAGE_OFF:
     if (g_menu_engage_pending != 0)
       break;
     engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
-    if (g_space_init_mode == 4 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }
@@ -581,11 +581,11 @@ void exit_engage_command(int cmd)
     g_combat_state->player->steering.axis[1] = 0.0f;
     g_combat_state->player->steering.axis[2] = 0.0f;
     break;
-  case 1:
+  case ENGAGE_ON:
     if (g_menu_engage_pending != 0)
       break;
     engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
-    if (g_space_init_mode == 4 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->pressed_image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }
@@ -597,12 +597,12 @@ void exit_engage_command(int cmd)
       }
     }
     break;
-  case 2:
+  case ENGAGE_LOCK:
     g_menu_engage_pending = 1;
     break;
-  case 3:
+  case ENGAGE_UNLOCK:
     if (*(char *)&g_tactic_unlocked != '\0') {
-      if (g_alert_level == 4) {
+      if (g_alert_level == ALERT_SHIELDS_UP) {
         tactics_delegate(g_combat_state->player->tactics);
       }
     }

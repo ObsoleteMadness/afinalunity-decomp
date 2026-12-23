@@ -65,7 +65,7 @@ extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 extern byte g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern byte g_space_menu_enabled;  /**< DOS 0x167f91 */
@@ -415,7 +415,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
 {
   AnimTexture *anim;
 
-  if (sprt->tag != 0x53505254) {
+  if (sprt->tag != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
     return 0;
   }
@@ -1632,14 +1632,14 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   } else {
     if (controls->decay_mode) {
       switch (controls->decay_mode) {
-      case 1:
+      case THROTTLE_DECAY_SLOW:
         controls->throttle -= controls->throttle * elapsed;
         if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_slow_decay_min) {
           controls->throttle = 0.0f;
           controls->decay_mode = 0;
         }
         break;
-      case 2:
+      case THROTTLE_DECAY_FAST:
         controls->throttle -= controls->throttle * elapsed;
         if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_fast_decay_min) {
           controls->throttle = 0.0f;
@@ -1886,41 +1886,41 @@ void space_flight_keys(FlightControlState *controls)
     binding_slot = key_to_binding_slot(command);
     if (binding_slot != -1) {
       switch (binding_slot) {
-      case 2:
+      case FLIGHT_ROLL_LEFT:
         axes[2] -= roll_fraction * 100.0;
         roll_active = true;
         break;
-      case 3:
+      case FLIGHT_ROLL_RIGHT:
         axes[2] += roll_fraction * 100.0;
         roll_active = true;
         break;
-      case 0:
+      case FLIGHT_PITCH_DOWN:
         axes[1] -= pitch_fraction * 100.0;
         pitch_active = true;
         break;
-      case 1:
+      case FLIGHT_PITCH_UP:
         axes[1] += pitch_fraction * 100.0;
         pitch_active = true;
         break;
-      case 5:
+      case FLIGHT_YAW_RIGHT:
         *axes += yaw_fraction * 100.0;
         yaw_active = true;
         break;
-      case 4:
+      case FLIGHT_YAW_LEFT:
         *axes -= yaw_fraction * 100.0;
         yaw_active = true;
         break;
-      case 6:
+      case FLIGHT_FASTER:
         controls->throttle += throttle_fraction * 100.0;
         controls->brake_requested = 0;
         manual_input = true;
         break;
-      case 7:
+      case FLIGHT_SLOWER:
         controls->throttle -= throttle_fraction * 100.0;
         controls->brake_requested = 0;
         manual_input = true;
         break;
-      case 8:
+      case FLIGHT_STOP:
         sound_cue_play(10,0);
         manual_input = true;
         controls->brake_requested = 1;
@@ -1931,7 +1931,7 @@ void space_flight_keys(FlightControlState *controls)
         *axes = 0.0;
         axes[2] = 0.0f;
         break;
-      case 9:
+      case FLIGHT_PHASERS:
         if ((int)g_flight_phaser_key_deadline < (int)g_game_clock) {
           weapons_fire_phasers(g_combat_state->player);
           g_flight_phaser_key_deadline = g_game_clock + 0x123;
@@ -1942,7 +1942,7 @@ void space_flight_keys(FlightControlState *controls)
           }
         }
         break;
-      case 10:
+      case FLIGHT_TORPEDO:
         if ((int)g_flight_torpedo_key_deadline < (int)g_game_clock) {
           weapons_fire_torpedo((int)g_combat_state->player,0,0);
           g_flight_torpedo_key_deadline = g_game_clock + 0x123;
@@ -2211,7 +2211,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_space_env->delegate_on != (signed char)'\0') {
       mech_toggle_tactical_delegate(0);
     }
-    if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
+    if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
       mech_space_toggle_button(engage_panel);
     }
     else {

@@ -979,29 +979,29 @@ int result_general(CTX *ctx, GeneralR *result)
         index = result->misc % 1000;
         trace(">      Misc result: type is %d, index is %d.\n", type, index);
         switch (type) {
-        case 10:
+        case GENERAL_SHOW_ENTRY:
             computer_show_indexed_entry(g_computer_screen, index);
             break;
-        case 1:
+        case GENERAL_END_GAME:
             g_ending_requested = 1;
             break;
-        case 2:
+        case GENERAL_MARK_BODY:
             astro_mark_body(index);
             break;
-        case 3:
+        case GENERAL_WAIT:
             bridge_wait_ticks(index);
             break;
-        case 4:
+        case GENERAL_RESTART_TIMERS:
             trigger_restart_timers();
             break;
-        case 7:
+        case GENERAL_REPAIR_SHIP:
             damage_modify_system(0, 0x100e, 1);
             gl_reset_all_damage();
             break;
-        case 8:
+        case GENERAL_RECORD_READING:
             computer_record_indexed_reading(g_computer_screen, index);
             break;
-        case 9:
+        case GENERAL_HIDE_ENTRY:
             computer_hide_indexed_entry(g_computer_screen, index);
             break;
         default:

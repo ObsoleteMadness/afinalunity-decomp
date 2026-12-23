@@ -3,6 +3,7 @@
  *  @note [asm] DOS STTNG.OVL 0x142e8..0x147d6.
  */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>
@@ -185,15 +186,15 @@ uint cpputils_run_ending(uint ending_code)
   while (key_read() != 0) {
   }
   switch (ending_code) {
-  case 3:
+  case ENDING_CREDITS:
     cpputils_show_credits("credit1.txt", "theme.rac");
     result = 0xff;
     break;
-  case 0x20:
+  case ENDING_CREDITS_B:
     cpputils_show_credits("credit1.txt", "theme.rac");
     result = 0xff;
     break;
-  case 4:
+  case ENDING_SHIP_LOST:
     ending_code = 1;
   default:
     cpputils_show_picture("endgame.rm", 0x23);

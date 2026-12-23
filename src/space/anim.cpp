@@ -67,10 +67,10 @@ extern byte g_space_flags;  /**< DOS 0x210df4 */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
-extern int g_space_saved_block;  /**< DOS 0x210e94 */
+extern int g_torpedo_spread;  /**< DOS 0x210e94 */
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
 extern int g_view_width;  /**< DOS 0x16839c */
@@ -388,7 +388,7 @@ T3DANIM * anim_load(char *file_name)
     sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
   }
   self->packed = 1;
-  self->tag = 0x53505254;
+  self->tag = 'SPRT';
   return self;
 }
 
@@ -403,7 +403,7 @@ bool anim_parse_frames(T3DANIM *self)
   int frame_count;
 
   frame_count = 0;
-  if (*self->data != 0x53505254) {
+  if (*self->data != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
@@ -413,10 +413,10 @@ bool anim_parse_frames(T3DANIM *self)
     chunk_tag = *reader++;
     chunk_size = *reader++;
     switch (chunk_tag) {
-    case 0x4c495354:
+    case 'LIST':
       cursor += 4;
       break;
-    case 0x434f4d50:
+    case 'COMP':
       self->width = *reader++;
       self->height = *reader++;
       self->frames[frame_count] = reader;
@@ -450,7 +450,7 @@ int anim_load_resource(int file_name,SCRIPT *out_size)
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
 bool anim_free(T3DANIM *anim)
 {
-  if (anim == (T3DANIM *)(int *)0 || anim->tag != 0x53505254) {
+  if (anim == (T3DANIM *)(int *)0 || anim->tag != 'SPRT') {
     mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0xbf);
     sttng_fatal_error(0, "Tried to delete a nonexistent Anim!\n", config_error_exit_code());
@@ -473,7 +473,7 @@ bool anim_free(T3DANIM *anim)
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
 bool anim_draw_frame(T3DANIM *anim, int x, int y)
 {
-  if (anim->tag != 0x53505254 || anim->frame_count < 1) {
+  if (anim->tag != 'SPRT' || anim->frame_count < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);
     return 0;
   }
@@ -524,7 +524,7 @@ void anim_decompress_frames(T3DANIM *anim, size_t tag)
   int frame_idx;
 
   if (anim->data != 0) {
-    if (anim->tag != 0x53505254) {
+    if (anim->tag != 'SPRT') {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x121);
     } else if (!anim->packed) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation is already decompressed.\n", "..\\space\\anim.cpp", 0x127);
@@ -553,7 +553,7 @@ void anim_decompress_frames(T3DANIM *anim, size_t tag)
  *  @note [asm] DOS VA 0x78ddd, 163 bytes. */
 void anim_copy_frame(T3DANIM *anim, void *pixels, int frame_idx)
 {
-  if (anim->tag != 0x53505254) {
+  if (anim->tag != 'SPRT') {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x149);
   } else if (!anim->packed) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation must be decompressed.\n", "..\\space\\anim.cpp", 0x14f);
@@ -682,7 +682,7 @@ void anim_set_shields(char raise)
   widget_or_sec = (PanelTextButton *)g_space_env->panels[3].items[31].widget;
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
-    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget_or_sec);
     }
     scanner_add_message(2, "Shields raised to 100%");
@@ -712,7 +712,7 @@ void anim_set_shields(char raise)
     sound_cue_queue(0x60, 0);
   } else {
     widget_or_sec->pressed = 0;
-    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget_or_sec);
     }
     sound_cue_play(0x61, 0);
@@ -743,7 +743,7 @@ void anim_set_weapons(char arm)
   widget = (PanelTextButton *)g_space_env->panels[3].items[32].widget;
   if (arm != '\0') {
     widget->pressed = 1;
-    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget);
     }
     ship_eng = g_combat_state->player->systems;
@@ -754,7 +754,7 @@ void anim_set_weapons(char arm)
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
       widget->pressed = 0;
-      if (g_space_init_mode == 3 && g_ui_mode == 7) {
+      if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
         panel_button_draw((PanelButton *)widget);
       }
     } else {
@@ -777,7 +777,7 @@ void anim_set_weapons(char arm)
     }
   } else {
     widget->pressed = 0;
-    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget);
     }
   }
@@ -809,8 +809,8 @@ void anim_fire_all(void)
   PanelItem *phaser_btn;
   PanelItem *torp_btn;
 
-  phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[16];
-  torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[17];
+  phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[16];
+  torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[17];
   if (phaser_btn->on_press != 0) {
     (*phaser_btn->on_press)(phaser_btn->widget);
   }
@@ -847,7 +847,7 @@ void anim_speed_button(PanelTextButton *button)
   readout = (int *)g_space_env->panels[1].items[30].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   crt_sprintf((char *)readout[4], "%-2d", speed_pct);
-  g_space_saved_block = speed_pct * 0x2e;
+  g_torpedo_spread = speed_pct * 0x2e;
   label_draw((PanelLabel *)readout);
   if (speed_pct == 0) {
     sound_cue_play(0x24, 0);
@@ -1021,7 +1021,7 @@ void anim_toggle_full_view(int unused_arg)
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
-    panel_draw(&g_space_env->panels[(*&g_space_init_mode)]);
+    panel_draw(&g_space_env->panels[(*&g_space_page)]);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
   }
   g_space_redraw = 1;

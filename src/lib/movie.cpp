@@ -3,6 +3,7 @@
  */
 
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -371,9 +372,9 @@ void movie_play(char *filename)
   mouse_poll((MousePollState *)mouse_state);
   mouse_hide();
   switch (g_video_mode) {
-    case 0:
-    case 6:
-    case 7:
+    case VIDEO_320_8:
+    case VIDEO_320_8_B:
+    case VIDEO_320_8_C:
       g_fvf_params.mode = 2;
       g_fvf_params.x = 0;
       g_fvf_params.y = 0;
@@ -381,7 +382,7 @@ void movie_play(char *filename)
       g_fvf_params.height = 200;
       g_fvf_params.bpp = 8;
       break;
-    case 1:
+    case VIDEO_640_8:
       g_fvf_params.mode = 4;
       if (g_vbe_enabled) {
         g_fvf_use_vbe = 1;
@@ -398,7 +399,7 @@ void movie_play(char *filename)
       g_fvf_params.height = 480;
       g_fvf_params.bpp = 8;
       break;
-    case 2:
+    case VIDEO_320_15:
       g_fvf_params.mode = 10;
       g_fvf_params.x = 0;
       g_fvf_params.y = 0;
@@ -406,7 +407,7 @@ void movie_play(char *filename)
       g_fvf_params.height = 200;
       g_fvf_params.bpp = 15;
       break;
-    case 3:
+    case VIDEO_640_15:
       g_fvf_params.mode = 12;
       if (g_vbe_enabled) {
         g_fvf_use_vbe = 1;
@@ -423,7 +424,7 @@ void movie_play(char *filename)
       g_fvf_params.height = 480;
       g_fvf_params.bpp = 15;
       break;
-    case 4:
+    case VIDEO_320_16:
       g_fvf_params.mode = 16;
       g_fvf_params.x = 0;
       g_fvf_params.y = 0;
@@ -431,7 +432,7 @@ void movie_play(char *filename)
       g_fvf_params.height = 200;
       g_fvf_params.bpp = 16;
       break;
-    case 5:
+    case VIDEO_640_16:
       g_fvf_params.mode = 18;
       if (g_vbe_enabled) {
         g_fvf_use_vbe = 1;

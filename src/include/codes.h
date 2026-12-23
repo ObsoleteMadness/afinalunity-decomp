@@ -152,4 +152,96 @@ enum { CHAR_BACKSPACE = 8, CHAR_ENTER = 0xd, CHAR_ESC = 0x1b };
 /** The crew's hand-held items. */
 enum { OBJECT_MEDICAL_TRICORDER = 0x7000, OBJECT_TRICORDER = 0x7001, OBJECT_PHASER = 0x7003, OBJECT_MEDICAL_KIT = 0x7004 };
 
+/** Pages of the tactical screen (g_space_page), by their tabs. */
+enum SpacePage {
+    SPACE_PAGE_SHIELDS = 0, SPACE_PAGE_TORPEDOES = 1, SPACE_PAGE_TARGET_SENSORS = 2, SPACE_PAGE_OVERVIEW = 3,
+    SPACE_PAGE_TACTICS = 4, SPACE_PAGE_SHIP_SENSORS = 5
+};
+/** Alert levels (g_alert_level): each has a table of unit powers, level<n>.dat. */
+enum AlertLevel { ALERT_LEVEL_0 = 0, ALERT_LEVEL_1 = 1, ALERT_LEVEL_2 = 2, ALERT_LEVEL_3 = 3, ALERT_SHIELDS_UP = 4 };
+/** exit_engage_command. */
+enum EngageCommand { ENGAGE_OFF = 0, ENGAGE_ON = 1, ENGAGE_LOCK = 2, ENGAGE_UNLOCK = 3 };
+/** The keys that fly the ship, as key_to_binding_slot numbers them. */
+enum FlightKey {
+    FLIGHT_PITCH_DOWN = 0, FLIGHT_PITCH_UP = 1, FLIGHT_ROLL_LEFT = 2, FLIGHT_ROLL_RIGHT = 3, FLIGHT_YAW_LEFT = 4, FLIGHT_YAW_RIGHT = 5,
+    FLIGHT_FASTER = 6, FLIGHT_SLOWER = 7, FLIGHT_STOP = 8, FLIGHT_PHASERS = 9, FLIGHT_TORPEDO = 10
+};
+/** What the administration menu's panel shows (g_admin_mode). */
+enum AdminMode {
+    ADMIN_CHOOSE_LOAD = 1,         /**< the saved games, none picked */
+    ADMIN_LOAD = 2,                /**< one is picked: load it */
+    ADMIN_SAVE = 3,                /**< name the slot, Enter saves */
+    ADMIN_SETTINGS = 4, ADMIN_NEW_GAME = 5, ADMIN_QUIT = 6
+};
+/** How a GENERAL result acts: its number / 1000. */
+enum GeneralAction {
+    GENERAL_END_GAME = 1, GENERAL_MARK_BODY = 2, GENERAL_WAIT = 3, GENERAL_RESTART_TIMERS = 4, GENERAL_REPAIR_SHIP = 7,
+    GENERAL_RECORD_READING = 8, GENERAL_HIDE_ENTRY = 9, GENERAL_SHOW_ENTRY = 10
+};
+/** VideoMode of STTNG.INI (g_video_mode): the mode movies play in. */
+enum VideoMode {
+    VIDEO_320_8 = 0, VIDEO_640_8 = 1, VIDEO_320_15 = 2, VIDEO_640_15 = 3, VIDEO_320_16 = 4, VIDEO_640_16 = 5,
+    VIDEO_320_8_B = 6, VIDEO_320_8_C = 7   /**< treated like VIDEO_320_8 */
+};
+/** ConfigOption::type. */
+enum ConfigType { CONFIG_FLAG = 0, CONFIG_NUMBER = 1, CONFIG_CHOICE = 2, CONFIG_PATH = 3 };
+/** Which list of the transporter room the dragged thing came from (g_transporter_click_pending). */
+enum TransporterPick { PICK_CREW = 0, PICK_SOURCE_ITEM = 1, PICK_PAD = 2, PICK_DESTINATION_ITEM = 3 };
+/** Buttons that close the computer. */
+enum ComputerResult { COMPUTER_EXIT = 1, COMPUTER_TO_ASTRO = 2, COMPUTER_TO_TACTICAL = 3, COMPUTER_TO_SCREEN_102 = 4 };
+/** Buttons of the astrogation screen's display panel. */
+enum AstroDisplayButton {
+    ASTRO_SHOW_SYSTEMS = 0, ASTRO_SHOW_GRID = 1, ASTRO_SHOW_SIDE_0 = 2, ASTRO_SHOW_SIDE_1 = 3, ASTRO_SHOW_SIDE_2 = 4, ASTRO_SHOW_SIDE_3 = 5,
+    ASTRO_SHOW_SIDE_4 = 6, ASTRO_SHOW_INHABITED = 7, ASTRO_SHOW_STARBASES = 8
+};
+/** Buttons that turn the space view. */
+enum AstroRotateButton { ASTRO_TURN_UP = 0, ASTRO_TURN_DOWN = 1, ASTRO_TURN_RIGHT = 2, ASTRO_TURN_LEFT = 3, ASTRO_TURN_STOP = 4 };
+/** astro_pick_remark. */
+enum RemarkEvent { REMARK_NONE = 0, REMARK_ENGAGE = 1, REMARK_ARRIVE = 2, REMARK_OTHER = 3 };
+/** The picture of a star: 0x20 + its class / 10. */
+enum StarImage {
+    STAR_PICTURE_O = 0x20, STAR_PICTURE_B = 0x21, STAR_PICTURE_A = 0x22, STAR_PICTURE_F = 0x23, STAR_PICTURE_G = 0x24,
+    STAR_PICTURE_K = 0x25, STAR_PICTURE_M = 0x26
+};
+/** Cursors of awaycurs_select_cursor beyond the verbs: the four exits, and the plain arrow. */
+enum CursorKind { CURSOR_ARROW = -1, CURSOR_EXIT_0 = 8, CURSOR_EXIT_1 = 9, CURSOR_EXIT_2 = 10, CURSOR_EXIT_3 = 11 };
+/** awaycurs_idle_cursor_timer. */
+enum IdleCursorAction { IDLE_CURSOR_SHOW = 0, IDLE_CURSOR_START = 1, IDLE_CURSOR_CHECK = 2 };
+/** Special values of awaycurs_set_hint_timer. */
+enum { HINT_CLEAR = -2, HINT_KEEP = -1 };
+/** sounds_enable_ambient. */
+enum { AMBIENT_OFF = 0, AMBIENT_ON = 1 };
+/** Ending codes that are not a cause of death. */
+enum { ENDING_CREDITS = 3, ENDING_SHIP_LOST = 4, ENDING_CREDITS_B = 0x20 };
+/** Which side of a ship a point is on (texture_ship_side_of_point), by the names the scanner shows (table at DOS 0x167f3c) [data]. */
+enum ShipSide {
+    SIDE_DORSAL_FORE = 0, SIDE_VENTRAL_FORE = 1, SIDE_NACELLE_PORT = 2, SIDE_LATERAL = 3,
+    SIDE_NACELLE_STARBOARD = 4, SIDE_ENGINEERING = 5, SIDE_DORSAL_AFT = 6, SIDE_VENTRAL_AFT = 7
+};
+/** ShipSteering::decay_mode. */
+enum { THROTTLE_DECAY_SLOW = 1, THROTTLE_DECAY_FAST = 2 };
+/** Letters with accents of code page 437 that computer titles use. */
+enum Cp437 {
+    CP437_U_DIAERESIS = 0x81, CP437_E_ACUTE = 0x82, CP437_A_CIRCUMFLEX = 0x83, CP437_A_DIAERESIS = 0x84, CP437_A_GRAVE = 0x85,
+    CP437_C_CEDILLA = 0x87, CP437_E_CIRCUMFLEX = 0x88, CP437_E_GRAVE = 0x8a, CP437_I_DIAERESIS = 0x8b, CP437_I_CIRCUMFLEX = 0x8c,
+    CP437_O_CIRCUMFLEX = 0x93, CP437_O_DIAERESIS = 0x94, CP437_U_CIRCUMFLEX = 0x96, CP437_U_GRAVE = 0x97
+};
+/** Directories of a file that is not in a ZIP: -(ZipEntry offset).  0x20: on the CD; 0x40: under the base directory. */
+enum LooseFileDir {
+    CD_ROOT = 0x20, CD_MISC = 0x21, CD_VOICE = 0x22, CD_SCR = 0x25, CD_BST = 0x26, CD_VOICE_0 = 0x28, CD_VOICE_1 = 0x29, CD_VOICE_2 = 0x2a,
+    CD_VOICE_3 = 0x2b, CD_VOICE_4 = 0x2c, CD_VOICE_5 = 0x2d, CD_VOICE_6 = 0x2e, CD_VOICE_7 = 0x2f, CD_VOICE_8 = 0x30, CD_VOICE_F = 0x31,
+    CD_VOICE_9 = 0x32,
+    BASE_ROOT = 0x40, BASE_MISC = 0x41, BASE_VOICE = 0x42, BASE_SCR = 0x45, BASE_BST = 0x46, BASE_VOICE_0 = 0x50, BASE_VOICE_1 = 0x51,
+    BASE_VOICE_2 = 0x52, BASE_VOICE_3 = 0x53, BASE_VOICE_4 = 0x54, BASE_VOICE_5 = 0x55, BASE_VOICE_6 = 0x56, BASE_VOICE_7 = 0x57
+};
+/** Which list a saved object belongs to (SavedListNode records of the world state block). */
+enum SavedList {
+    SAVED_CREW_ABOARD = 0, SAVED_INVENTORY = 3, SAVED_SHIP_INVENTORY = 4, SAVED_ACTION_SQUARES = 5, SAVED_STUNNED = 6, SAVED_ON_SCREEN = 7,
+    SAVED_SHIP_VOICED = 8, SAVED_UNUSED_98 = 9, SAVED_SPRITES = 10, SAVED_SCALED = 11, SAVED_TIMED = 13, SAVED_UNUSED_AC = 14,
+    SAVED_BEAM_QUEUE = 15, SAVED_UNUSED_B4 = 16, SAVED_LISTS_END = 17
+};
+
+/** The verb the next click performs (g_away_verb; keys L, W, T, U). */
+enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
+
 #endif

@@ -950,7 +950,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
     context = &ctx;
     TRACE_CTX(context);
     switch (action) {
-    case 0:
+    case ENT_USE:
         trace("%s USE %d\n", object->name, other);
         switch (other) {
         case OBJECT_PHASER: {
@@ -1098,13 +1098,13 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             break;
         }
         break;
-    case 1:
+    case ENT_GET:
         trace("%s GET %d\n", object->name, other);
         if (object) {
             status = result_run_entries(&ctx, object->entries[action]);
         }
         break;
-    case 2:
+    case ENT_LOOK:
         trace("%s LOOK %d\n", object->name, other);
         if (object->id == OBJECT_TRICORDER) {
             status = 1;
@@ -1230,7 +1230,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             talk_dispatch_line(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->voiceGroup, object->voiceSubgroup, object->voiceId);
         }
         break;
-    case 3:
+    case ENT_TIMER:
         trace("%s TIMER %d\n", object->name, other);
         if (object) {
             status = result_run_entries(&ctx, object->entries[action]);

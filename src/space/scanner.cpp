@@ -38,7 +38,7 @@ struct ScannerMessages {
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
 extern byte g_ship_explosion_active;  /**< DOS 0x167f90 */
@@ -331,9 +331,9 @@ void scanner_draw_shields(void)
     awayteam_draw_animated_image(&g_space_env->animations[5]);
     awayteam_draw_animated_image(&g_space_env->animations[6]);
     awayteam_draw_animated_image(&g_space_env->animations[7]);
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_init_mode].items[16].widget));
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_init_mode].items[17].widget));
-    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_init_mode].items[18].widget));
+    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[16].widget));
+    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[17].widget));
+    panel_button_draw((PanelButton *)(g_space_env->panels[*&g_space_page].items[18].widget));
   }
   if (own != 0) {
     rows = (PanelLabel *)&g_scanner_row_table;
@@ -531,34 +531,34 @@ uint scanner_show_target_side(void)
   g_space_env->animations[6].frame = 2;
   g_space_env->animations[7].frame = 2;
   switch(side) {
-  case 0:
+  case SIDE_DORSAL_FORE:
     g_space_env->animations->frame = 0;
     g_space_env->animations[2].frame = 0;
     g_space_env->animations[6].frame = 0;
     break;
-  case 1:
+  case SIDE_VENTRAL_FORE:
     g_space_env->animations[1].frame = 0;
     g_space_env->animations[2].frame = 0;
     g_space_env->animations[6].frame = 0;
     break;
-  case 2:
+  case SIDE_NACELLE_PORT:
     g_space_env->animations[4].frame = 0;
     break;
-  case 3:
-  case 5:
+  case SIDE_LATERAL:
+  case SIDE_ENGINEERING:
     g_space_env->animations[1].frame = 0;
     g_space_env->animations[3].frame = 0;
     g_space_env->animations[7].frame = 0;
     break;
-  case 4:
+  case SIDE_NACELLE_STARBOARD:
     g_space_env->animations[5].frame = 0;
     break;
-  case 6:
+  case SIDE_DORSAL_AFT:
     g_space_env->animations->frame = 0;
     g_space_env->animations[3].frame = 0;
     g_space_env->animations[7].frame = 0;
     break;
-  case 7:
+  case SIDE_VENTRAL_AFT:
     g_space_env->animations[1].frame = 0;
     g_space_env->animations[3].frame = 0;
     g_space_env->animations[7].frame = 0;
@@ -657,18 +657,18 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
     return 0;
   }
   switch (idx) {
-  case 0:
-  case 1:
-  case 2:
+  case SIDE_DORSAL_FORE:
+  case SIDE_VENTRAL_FORE:
+  case SIDE_NACELLE_PORT:
     return idx;
-  case 3:
+  case SIDE_LATERAL:
     return 2;
-  case 4:
-  case 5:
+  case SIDE_NACELLE_STARBOARD:
+  case SIDE_ENGINEERING:
     return 3;
-  case 6:
+  case SIDE_DORSAL_AFT:
     return 4;
-  case 7:
+  case SIDE_VENTRAL_AFT:
     return 5;
   }
   return 0;

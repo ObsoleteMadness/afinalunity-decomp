@@ -9,6 +9,7 @@
  *  decoded while it plays. The ambient track is a normal stream, or one looping driver sample ("Direct") when it fits in memory.
  */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include "dos_audio.h"
@@ -754,7 +755,7 @@ void sounds_enable_ambient(char enable)
     if (!g_ambient_enabled)
         return;
     switch (enable) {
-    case 0:
+    case AMBIENT_OFF:
         if (g_ambient_sample != 0) {
             if (g_ambient_sample->state == (char)Direct) {
                 sound_stop(g_ambient_sample);
@@ -766,7 +767,7 @@ void sounds_enable_ambient(char enable)
             }
         }
         break;
-    case 1:
+    case AMBIENT_ON:
         if (g_ambient_name[0] != (char)0) {
             if (g_ambient_sample != 0) {
                 if (g_ambient_sample->state == (char)Direct) {
@@ -1074,8 +1075,8 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
     if (i == SlotCount)
         return;
     switch (reason) {
-    case 0:
-    case 1:
+    case _SAMPLE_PROCESSED:
+    case _SAMPLE_LOOPING:
         if (g_slot_requests[slot][0].lpSamplePtr == 0) {
             next = &g_slot_requests[slot][0];
             done = &g_slot_requests[slot][1];
@@ -1110,7 +1111,7 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
             done->wSampleID = -1;
         }
         break;
-    case 2:
+    case _SAMPLE_DONE:
         break;
     default:
         mono_print("fatal\n");

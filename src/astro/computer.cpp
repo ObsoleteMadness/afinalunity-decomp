@@ -17,6 +17,7 @@
 #define NOPROTO_computer_draw_database_heading
 #define NOPROTO_computer_wrap_tricorder_text
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -611,16 +612,16 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   sounds_enable_ambient(0);
   delete g_computer_hilite_entry;
   switch (result) {
-  case 1:
+  case COMPUTER_EXIT:
     return 0;
-  case 2:
+  case COMPUTER_TO_ASTRO:
     if (g_course_pending != 0) {
       return 0x104;
     }
     return 4;
-  case 3:
+  case COMPUTER_TO_TACTICAL:
     return 7;
-  case 4:
+  case COMPUTER_TO_SCREEN_102:
     return 0x102;
   default:
     return 0;
@@ -702,20 +703,20 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   while (*p) {
     if (*(int *)p & 0x80) {
       switch (*p) {
-      case 0x82: *p++ = 0x45; break;
-      case 0x8a: *p++ = 0x45; break;
-      case 0x88: *p++ = 0x45; break;
-      case 0x85: *p++ = 0x41; break;
-      case 0x83: *p++ = 0x41; break;
-      case 0x8c: *p++ = 0x49; break;
-      case 0x81: *p++ = 0x9a; break;
-      case 0x8b: *p++ = 0x49; break;
-      case 0x87: *p++ = 0x80; break;
-      case 0x93: *p++ = 0x4f; break;
-      case 0x96: *p++ = 0x55; break;
-      case 0x97: *p++ = 0x55; break;
-      case 0x84: *p++ = 0x8e; break;
-      case 0x94: *p++ = 0x99; break;
+      case CP437_E_ACUTE: *p++ = 0x45; break;
+      case CP437_E_GRAVE: *p++ = 0x45; break;
+      case CP437_E_CIRCUMFLEX: *p++ = 0x45; break;
+      case CP437_A_GRAVE: *p++ = 0x41; break;
+      case CP437_A_CIRCUMFLEX: *p++ = 0x41; break;
+      case CP437_I_CIRCUMFLEX: *p++ = 0x49; break;
+      case CP437_U_DIAERESIS: *p++ = 0x9a; break;
+      case CP437_I_DIAERESIS: *p++ = 0x49; break;
+      case CP437_C_CEDILLA: *p++ = 0x80; break;
+      case CP437_O_CIRCUMFLEX: *p++ = 0x4f; break;
+      case CP437_U_CIRCUMFLEX: *p++ = 0x55; break;
+      case CP437_U_GRAVE: *p++ = 0x55; break;
+      case CP437_A_DIAERESIS: *p++ = 0x8e; break;
+      case CP437_O_DIAERESIS: *p++ = 0x99; break;
       default: p++; break;
       }
     }

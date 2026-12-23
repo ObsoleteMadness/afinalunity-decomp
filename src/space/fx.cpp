@@ -49,7 +49,7 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern byte g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
-extern int g_space_init_mode;  /**< DOS 0x210e18 */
+extern int g_space_page;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
 extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
@@ -316,19 +316,19 @@ void fx_set_alert_level(int level)
         unit->power_limit = *(int *)(i * 4 + powers);
       }
       switch(level) {
-      case 0:
+      case ALERT_LEVEL_0:
         sound_cue_play(0,0);
         break;
-      case 1:
+      case ALERT_LEVEL_1:
         sound_cue_play(1,0);
         break;
-      case 2:
+      case ALERT_LEVEL_2:
         sound_cue_play(2,0);
         break;
-      case 3:
+      case ALERT_LEVEL_3:
         sound_cue_play(3,0);
         break;
-      case 4:
+      case ALERT_SHIELDS_UP:
         fx_raise_shields_full();
         sound_cue_play(4,0);
         break;
@@ -338,7 +338,7 @@ void fx_set_alert_level(int level)
         if (g_space_env->open == 0) {
           shield_button = (PanelButton *)g_space_env->panels[3].items[31].widget;
           shield_button->pressed = 0;
-          if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
+          if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
             panel_button_draw(shield_button);
           }
               }
@@ -351,7 +351,7 @@ void fx_set_alert_level(int level)
       }
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
-      if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
+      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
         color_box_draw((PanelCheckbox *)light);
       }
     }
@@ -403,7 +403,7 @@ void fx_set_alert_level_quiet(int level)
       }
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
-      if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
+      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
         color_box_draw((PanelCheckbox *)light);
       }
     }
@@ -438,7 +438,7 @@ void fx_raise_shields_full(void)
   if (g_space_env != 0 && g_space_env->open == 0) {
     btn = (PanelButton *)g_space_env->panels[3].items[31].widget;
     btn->pressed = 1;
-    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
       panel_button_draw(btn);
     }
     if (g_ui_mode == 7) {
@@ -447,7 +447,7 @@ void fx_raise_shields_full(void)
   }
   for (idx = 0; idx < (int)ship->unit_count; idx++) {
     unit = &ship->units[idx];
-    if (unit->type == 7) {
+    if (unit->type == UNIT_SHIELD) {
       if (unit->damage == 0) {
         if (g_shields_raised_full == 0) {
           unit->power = unit->max_power;
@@ -1193,12 +1193,12 @@ void fx_cloak_expire(CombatShip *ship)
     eng = ship->systems;
     for (idx = 0; idx < eng->unit_count; idx++) {
       unit = &eng->units[idx];
-      if (unit->type == 7) {
+      if (unit->type == UNIT_SHIELD) {
         do {
           unit->power = util_random_below(0x14);
           ++idx;
           unit = &eng->units[idx];
-        } while (unit->type == 7);
+        } while (unit->type == UNIT_SHIELD);
         return;
       }
     }
@@ -1235,7 +1235,7 @@ void fx_update_self_destruct(void)
   if (secs < (*(float *)&g_destruct_band3_max_seconds) && secs > (*(float *)&g_destruct_band3_min_seconds)) {
     sound_cue_play(0x59, 0);
   }
-  if (g_space_init_mode == 3 && g_ui_mode == 7) {
+  if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {

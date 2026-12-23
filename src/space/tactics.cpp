@@ -1437,25 +1437,25 @@ void tactics_do_engage(TacticEngageAction *action)
   if (g_tactic_trace) {
     mono_print("TACTIC> Engage ");
     switch (action->mode) {
-    case 0:
+    case ENGAGE_OFF:
       mono_print("OFF\n");
       break;
-    case 1:
+    case ENGAGE_ON:
       mono_print("ON\n");
       break;
-    case 2:
+    case ENGAGE_LOCK:
       mono_print("LOCK\n");
       break;
-    case 3:
+    case ENGAGE_UNLOCK:
       mono_print("UNLOCK\n");
       break;
     default:
       break;
     }
   }
-  if (action->mode == 2)
+  if (action->mode == ENGAGE_LOCK)
     g_tactic_locked = 1;
-  if (action->mode == 3) {
+  if (action->mode == ENGAGE_UNLOCK) {
     if (g_tactic_locked)
       g_tactic_unlocked = 1;
     g_tactic_locked = 0;

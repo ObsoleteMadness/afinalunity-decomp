@@ -1,6 +1,7 @@
 /** @file screenio.cpp */
 
 #define NOPROTO_sound_is_playing
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -400,21 +401,21 @@ void screenio_undefined_item_type(PanelItem *self)
         sound_play((DosSample *)cur->sound, sound_get_volume());
     }
     switch (cur->type) {
-    case 1:
+    case PANEL_BUTTON:
       button_record = (char *)cur->widget;
       if (button_record[1] != (char)0) {
         *(int *)(button_record + 4) = 0;
         button_press((PanelButton *)button_record);
       }
       break;
-    case 10:
+    case PANEL_CHECKBOX:
       checkbox = (char *)cur->widget;
       if (*checkbox != (char)0) {
         *(int *)(checkbox + 0x18) = 0;
         checkbox_switch_off((PanelCheckbox *)checkbox);
       }
       break;
-    case 11:
+    case PANEL_TEXT_BUTTON:
       text_button = (char *)cur->widget;
       if (text_button[1] != (char)0) {
         *(int *)(text_button + 4) = 0;

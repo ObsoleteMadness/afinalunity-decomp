@@ -5,6 +5,7 @@
  *  Types: 0 = on/off flag (or a number), 1 = number (hex accepted), 2 = choice from a name/value list, 3 = path string.  A missing INI file
  *  is created with the current values.  Logic identical on DOS and Mac; no platform code here (file I/O is stdio). */
 
+#include "codes.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
@@ -108,7 +109,7 @@ void config_read(void)
           ++p;
         }
         switch (g_options[opt].type) {
-        case 0:
+        case CONFIG_FLAG:
           if (crt_strnicmp(p, "OFF", 3) == 0) {
             *(char *)g_options[opt].target = 0;
           } else if (crt_strncmp(p, "ON", 2) == 0) {
@@ -122,10 +123,10 @@ void config_read(void)
             sttng_fatal_error(0, "Can't option value", config_error_exit_code());
           }
           break;
-        case 1:
+        case CONFIG_NUMBER:
           *(int *)g_options[opt].target = crt_strtol(p, 0, 0);
           break;
-        case 2:
+        case CONFIG_CHOICE:
           {
             size_t clen;
             int j;
@@ -152,7 +153,7 @@ void config_read(void)
             }
           }
           break;
-        case 3:
+        case CONFIG_PATH:
           {
             int copied;
             char *dstp;
@@ -205,7 +206,7 @@ void config_write_defaults(void)
       sttng_fatal_error(0, "Can't write config file", config_error_exit_code());
     }
     switch (g_options[opt].type) {
-    case 0:
+    case CONFIG_FLAG:
       if (*(signed char *)g_options[opt].target == 1) {
         value = "ON";
       } else if (*(signed char *)g_options[opt].target == 0) {
@@ -215,11 +216,11 @@ void config_write_defaults(void)
         value = text;
       }
       break;
-    case 1:
+    case CONFIG_NUMBER:
       crt_sprintf(text, "0x%x", *(int *)g_options[opt].target);
       value = text;
       break;
-    case 2:
+    case CONFIG_CHOICE:
       {
         int j;
         int *var;
@@ -242,7 +243,7 @@ void config_write_defaults(void)
         }
       }
       break;
-    case 3:
+    case CONFIG_PATH:
       value = (char *)g_options[opt].target;
       if (*(signed char *)value == 0) {
         value = "";

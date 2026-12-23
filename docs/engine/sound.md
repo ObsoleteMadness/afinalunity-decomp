@@ -168,19 +168,31 @@ Both builds keep `-od`-style return temporaries. Decompiled SOS C should therefo
 
 Names for 47 functions are in `tools/re/labels.txt`. Use the Red Alert library's disassembly and its `SOS*.H` headers as the template for decompiling the rest.
 
-## SOS in trek/ (2026-12-21) [asm]
+## SOS in trek/ (2026-12-23) [asm]
 
-AFU's own SOS build is in trek/ as four byte-identical assembly modules (MS-DOS target only), extracted with `tools/src/asm_module.py --index`:
+HMI wrote SOS in C, except two files. trek/ has the same split, with the file names of HMI's own library (`vendor/hmi/LIB/SOSDW1CS.LIB`). The C is
+reconstructed from the binary and byte-identical with **Watcom C 10.0a `-5s -od -s`** (9.5 gives the wrong code). MS-DOS target only.
 
-| Module | DOS VA | Contents |
+| File in `trek/platform/dos/` | DOS VA | Contents |
 |---|---|---|
-| `trek/platform/dos/hmisos_sample.asm` | 0xb379b–0xb41ef | `sosDIGIStartSample`, `sosDIGIStopSample`, `sosDIGIContinueSample` |
-| `trek/platform/dos/hmisos_query.asm` | 0xb4f5b–0xb55b7 | `sosDIGIGetDMAPosition`, the per-sample get/set functions, `sosDIGISetMasterVolume` |
-| `trek/platform/dos/hmisos_system.asm` | 0xb5a1c–0xb6d4f | `sosDIGIInitSystem`, `sosDIGIInitDriver`, `sosDIGIUnInitDriver`, buffers, VDS |
-| `trek/platform/dos/hmisos_driver.asm` | 0xc4457–0xc6b16 | `_sosDRV*`, `sosDIGILoadDriver`/`UnLoadDriver`, `sosDIGILoadTimer`, the timer |
+| `sosstart.c` | 0xb379b–0xb41e5 | start, stop and continue a sample |
+| `soscntl.c` | 0xb4f5b–0xb55b7 | DMA position, the per-sample get/set functions, master volume |
+| `sosinit.c` | 0xb5a1c–0xb6b8d | `sosDIGIInitSystem`, `sosDIGIInitDriver`, `sosDIGIUnInitDriver`, buffers, VDS |
+| `soscaps.c`, `sosdone.c` | 0xb6b8e–0xb6d4f | device capabilities; whether a sample has ended |
+| `soserr.c` | 0xc4457–0xc449d | error messages |
+| `sosdrv.asm` | 0xc44a0–0xc4d71 | assembly: calls into the loaded device drivers, memory, selectors, VDS |
+| `sosload.c` | 0xc4d72–0xc5313 | loads and frees the drivers of `HMIDRV.386` |
+| `sosplyng.c`, `sosrate.c` | 0xc5314–0xc5410 | number of playing samples; output rate |
+| `sostmr.c` | 0xc5411–0xc5b99 | the 16 timer events |
+| `sosdetec.c` | 0xc5b9a–0xc686f | sound card detection with `HMIDET.386` |
+| `sostimer.asm` | 0xc6870–0xc6b16 | assembly: the timer interrupt |
 
-That is 79 functions, all exact. The FVF C layer (`trek/lib/fvf.c`, 0xb41f0–0xb4f5a) sits between the first two spans. The C++ callers still use the address names (`runtime_b37ac` and so on); the link aliases resolve them.
+`trek/include/sos_lib.h` holds what this SOS has beyond HMI's headers. The FVF C layer (`trek/lib/fvf.c`, 0xb41f0–0xb4f5a) sits between the first two spans.
 
-SciTech's UVBELib/Lite (0xb1bf0–0xb2553) and its PM/Lite layer (0xc1fd0–0xc2dcf, including the 256-entry `int N` stub table at 0xc2918) are extracted the same way: `trek/platform/dos/uvbelib.asm` (13 functions) and `pmlite.asm` (19). The old C rewrite `uvbelib.cpp` was not linked (the original's bytes replaced it); it is kept in `build/trek_snap/retired/`.
+SciTech's UVBELib/Lite (`uvbelib.c`, 0xb1bf0–0xb2553) and the C half of PM/Lite (`pmlite.c`, 0xc1fd0–0xc2831, SciTech's own source) are C as well,
+byte-identical with 10.0a `-onatx -5s -s`. PM/Lite's assembly half is `_pmlite.asm` (0xc2832–0xc2dcf, with the 256-entry `int N` stub table at 0xc2918).
 
-**Boot-tested [obs]:** with every assembly module from trek/ (lowlevel, fvfcodec, uvbelib, pmlite, the four hmisos) and the C/C++ from the original, the game boots and plays `teaser.fvf` correctly (screenshot, 2026-12-21).
+**Played [obs] (2026-12-23, full recompile with all of the above):** the boot movies have sound, a dialog voice plays for its full length and stops, and the
+bridge hum loops after it (DOSBox mixer recording: 14 s at a level near 2600, then a steady 1650).
+
+**Boot-tested earlier, with the assembly versions.** with every assembly module from trek/ (lowlevel, fvfcodec, uvbelib, pmlite, the four hmisos) and the C/C++ from the original, the game boots and plays `teaser.fvf` correctly (screenshot, 2026-12-21).

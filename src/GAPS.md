@@ -15,7 +15,11 @@
 - **Functions that seem out of place** (53) carry a comment and were not moved: their addresses lie inside the block of the file they are in, so the
   original compiled them there.
 - **Played in DOSBox** (2026-12-23, full recompile): away room from a save, new game to the bridge, computer, astrogation, engineering, tactical (phasers,
-  torpedoes, all six pages, a hail). Not played: tricorder, transporter, walking with a crew.
+  torpedoes, all six pages, a hail). Not played: tricorder, a beam-down (the transporter
+  room opens), walking with a crew.
+- **Library code is C again** (2026-12-23): 116 functions that trek/ carried as disassembly (HMI SOS 78, UVBELib 14, PM/Lite 24) are C, all byte-exact with
+  Watcom 10.0a, not 9.5. Only what the vendors wrote in assembly is left as assembly: `sosdrv.asm`, `sostimer.asm`, `_pmlite.asm`, `fvfcodec.asm`,
+  and the game's own `lowlevel.asm`. 9.5 is the compiler of the FVF library only.
 - **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
   compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
   original's code in every function that has the pattern and spoils none.

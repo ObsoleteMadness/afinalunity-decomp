@@ -38,7 +38,7 @@ unsigned cdecl PM_getBIOSSelector(void)
 /** @brief Returns a selector of the video memory of the current mode (colour text, mono text or graphics). */
 unsigned cdecl PM_getVGASelector(void)
 {
-    switch (PM_getByte(PM_getBIOSSelector(),0x49)) {
+    switch (PM_getByte(PM_getBIOSSelector(),0x49)) {        /* plain numbers: BIOS video modes */
         case 0x3:
             return PM_getVGAColorTextSelector();
         case 0x7:

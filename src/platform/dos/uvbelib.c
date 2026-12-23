@@ -239,7 +239,7 @@ void disableLowResModes(UniVbeDriver *driver)
 
     mode = driver->modes;
     while (*mode != UV_LAST_MODE) {
-        switch (*mode) {
+        switch (*mode) {       /* plain numbers: VBE modes 10dh-10fh (320x200 in high colour) and the same kind among UniVBE's own */
             default:
                 mode++;
                 break;

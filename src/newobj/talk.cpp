@@ -345,7 +345,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
         }
       }
     }
-    resmgr_free((ListNode *)buf);
+    resmgr_free(buf);
   }
 }
 

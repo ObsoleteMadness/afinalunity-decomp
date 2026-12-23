@@ -4,6 +4,7 @@
 #ifndef TREK_PANEL_H
 #define TREK_PANEL_H
 #include "types.h"
+struct DosSample;
 struct EngineeringUnit;
 struct ListNode;
 /** Operands of the tactics actions MENU and BUTTON, which add or remove a heading or a button of the open one. */
@@ -48,7 +49,7 @@ struct PanelItem {   /* 0x54 bytes */
     int reserved_14[2];
     int type;                      /**< +0x1c PanelItemType */
     void *widget;                  /**< +0x20 the control */
-    void *sound;                   /**< +0x24 played by a click, or 0 */
+    DosSample *sound;                   /**< +0x24 played by a click, or 0 */
     int next_click;                /**< +0x28 game clock before which clicks are ignored */
     signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */
     byte reserved_2d[3];

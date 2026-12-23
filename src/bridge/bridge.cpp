@@ -90,13 +90,13 @@ extern int g_course_pending;  /**< DOS 0x210350 */
 extern int g_replay_list;  /**< DOS 0x2114f0 */
 
 /** Sample "beep11.mac". [dec] (DOS 0x210928) */
-extern int g_bridge_beep_sample;  /**< DOS 0x210928 */
+extern DosSample *g_bridge_beep_sample;  /**< DOS 0x210928 */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern int g_bridge_level_sample;  /**< DOS 0x210938 */
+extern DosSample *g_bridge_level_sample;  /**< DOS 0x210938 */
 
 /** Sample "beep1.mac". [dec] (DOS 0x21093c) */
-extern int g_bridge_beep1;  /**< DOS 0x21093c */
+extern DosSample *g_bridge_beep1;  /**< DOS 0x21093c */
 
 /** Hotspot table (stride 0x24): button record pointer at +0x14. [inf] (DOS 0x160ab0) */
 extern byte g_bridge_hotspot_button;  /**< DOS 0x160ab0 */
@@ -165,7 +165,7 @@ extern short g_bridge_speed_word;  /**< DOS 0x210900 */
 extern int g_bridge_journey_started;  /**< DOS 0x2108dc */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
-extern int g_bridge_pending_log_text;  /**< DOS 0x210334 */
+extern char *g_bridge_pending_log_text;  /**< DOS 0x210334 */
 int crt_rand(void);
 int crt_sprintf(char *text, const char *format, ...);
 void bridge_load_sounds(void);
@@ -191,13 +191,13 @@ int bridge_viewscreen_session(signed char mode, int target);
 
 // Module-local names for the generated DOS globals used by the bridge.
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern int g_sound_select;  /**< DOS 0x210930 */
+extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 /** Global bridge tactical sample. [inf] (DOS 0x210934) */
-extern int g_bridge_tactical_sample;  /**< DOS 0x210934 */
+extern DosSample *g_bridge_tactical_sample;  /**< DOS 0x210934 */
 /** Global bridge right door. [inf] (DOS 0x210940) */
 extern Sprite *g_bridge_right_door;  /**< DOS 0x210940 */
 /** Global bridge left door. [inf] (DOS 0x210944) */
@@ -233,7 +233,7 @@ extern int g_bridge_view_animation;  /**< DOS 0x160cb0 */
 /** Global bridge current sector. [inf] (DOS 0x2108fc) */
 extern int g_bridge_current_sector;  /**< DOS 0x2108fc */
 /** Global bridge sector cue. [inf] (DOS 0x21096c) */
-extern int g_bridge_sector_cue;  /**< DOS 0x21096c */
+extern DosSample *g_bridge_sector_cue;  /**< DOS 0x21096c */
 
 /** @brief Load the bridge button and tactical sound samples.
  *  @note [dec] DOS STTNG.OVL 0x5f33c.
@@ -241,13 +241,13 @@ extern int g_bridge_sector_cue;  /**< DOS 0x21096c */
  */
 void bridge_load_sounds(void)
 {
-  g_sound_click = (int)(sound_load_sample("beep14.mac",0,0));
-  g_sound_button = (int)(sound_load_sample("softbop.mac",0,0));
-  g_bridge_beep_sample = (int)sound_load_sample("beep11.mac",0,0);
-  g_sound_select = (int)(sound_load_sample("beep7.mac",0,0));
-  g_bridge_tactical_sample = (int)(sound_load_sample("tactical.mac",0,0));
-  g_bridge_level_sample = (int)(sound_load_sample("level21.mac",0,0));
-  g_bridge_beep1 = (int)(sound_load_sample("beep1.mac",0,0));
+  g_sound_click = sound_load_sample("beep14.mac",0,0);
+  g_sound_button = sound_load_sample("softbop.mac",0,0);
+  g_bridge_beep_sample = sound_load_sample("beep11.mac",0,0);
+  g_sound_select = sound_load_sample("beep7.mac",0,0);
+  g_bridge_tactical_sample = sound_load_sample("tactical.mac",0,0);
+  g_bridge_level_sample = sound_load_sample("level21.mac",0,0);
+  g_bridge_beep1 = sound_load_sample("beep1.mac",0,0);
   return;
 }
 
@@ -350,8 +350,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
 
   viewButton = button;
   if (event->event == WIN_PRESS) {
-    sound_play((DosSample *)g_sound_select,sound_get_volume());
-    while (sound_is_playing((DosSample *)g_sound_select)) {
+    sound_play(g_sound_select,sound_get_volume());
+    while (sound_is_playing(g_sound_select)) {
       sounds_service();
     }
     sounds_fade(2,3);
@@ -648,25 +648,25 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
   result = hotspot->action;
   switch (hotspot->action) {
     case SCREEN_TACTICAL:
-      sound_play((DosSample *)g_bridge_tactical_sample, sound_get_volume());
+      sound_play(g_bridge_tactical_sample, sound_get_volume());
       break;
     case SCREEN_ASTRO:
-      sound_play((DosSample *)g_sound_select, sound_get_volume());
+      sound_play(g_sound_select, sound_get_volume());
       break;
     case SCREEN_COMPUTER:
-      sound_play((DosSample *)g_sound_select, sound_get_volume());
+      sound_play(g_sound_select, sound_get_volume());
       break;
     case SCREEN_VIEWSCREEN:
-      sound_play((DosSample *)g_sound_select, sound_get_volume());
+      sound_play(g_sound_select, sound_get_volume());
       result = bridge_choose_occupant((void *)0x5f, (void *)1, (void *)2, "There is no response to our hail", (void *)300, (void *)0x96, (void *)1, (void *)0xfe, (void *)2, (void *)0xa8);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
-      ListNode *openSound = (ListNode *)sound_load_sample("dooropen.rac", 0, 0);
+      DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sound_play((DosSample *)openSound, sound_get_volume());
+        sound_play(openSound, sound_get_volume());
       }
-      ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
+      DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
       g_bridge_left_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
       result = bridge_choose_occupant((void *)0x5f, (void *)4, (void *)HOTSPOT_READY_ROOM_DOOR, "The room is empty.", (void *)10, (void *)100, 0, (void *)0xfe, 0, (void *)0xa4);
@@ -681,11 +681,11 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       }
       g_bridge_left_door->set_animation(3);
       if (closeSound != 0) {
-        sound_play((DosSample *)closeSound, sound_get_volume());
+        sound_play(closeSound, sound_get_volume());
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(g_bridge_right_door->get_flags() & 4));
+        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & 4));
       }
       else {
         do {
@@ -694,10 +694,10 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         } while (!(g_bridge_right_door->get_flags() & 4));
       }
       if (openSound != 0) {
-        sound_free_sample((DosSample *)openSound);
+        sound_free_sample(openSound);
       }
       if (closeSound != 0) {
-        sound_free_sample((DosSample *)closeSound);
+        sound_free_sample(closeSound);
       }
       result = EVENT_DONE;
       object_save_all_diffs();
@@ -719,23 +719,23 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       break;
     }
     case HOTSPOT_ADVICE: {
-      ListNode *sample = (ListNode *)sound_load_sample("advice.mac", 0, 0);
+      DosSample *sample = sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
-        sound_play((DosSample *)sample, sound_get_volume());
+        sound_play(sample, sound_get_volume());
       }
       bridge_previous_conversation();
       if (sample != 0) {
-        sound_free_sample((DosSample *)sample);
+        sound_free_sample(sample);
       }
       result = EVENT_DONE;
       break;
     }
     case HOTSPOT_TURBOLIFT_DOOR: {
-      ListNode *openSound = (ListNode *)sound_load_sample("dooropen.rac", 0, 0);
+      DosSample *openSound = sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sound_play((DosSample *)openSound, sound_get_volume());
+        sound_play(openSound, sound_get_volume());
       }
-      ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
+      DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
       g_bridge_right_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
@@ -746,11 +746,11 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       }
       g_bridge_right_door->set_animation(3);
       if (closeSound != 0) {
-        sound_play((DosSample *)closeSound, sound_get_volume());
+        sound_play(closeSound, sound_get_volume());
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing((DosSample *)closeSound) || !(g_bridge_right_door->get_flags() & 4));
+        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & 4));
       }
       else {
         do {
@@ -759,10 +759,10 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         } while (!(g_bridge_right_door->get_flags() & 4));
       }
       if (openSound != 0) {
-        sound_free_sample((DosSample *)openSound);
+        sound_free_sample(openSound);
       }
       if (closeSound != 0) {
-        sound_free_sample((DosSample *)closeSound);
+        sound_free_sample(closeSound);
       }
       break;
     }
@@ -801,7 +801,7 @@ int bridge_course_scroll_up(void)
 {
   int row;
 
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + -1;
   for (row = 0; row < 3; row = row + 1) {
     (&g_bridge_row_buttons)[row]->flags |= 4;
@@ -817,7 +817,7 @@ int bridge_course_scroll_down(void)
 {
   int row;
 
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   g_travel_cursor = g_travel_cursor + 1;
   for (row = 0; row < 3; row = row + 1) {
     (&g_bridge_row_buttons)[row]->flags |= 4;
@@ -833,7 +833,7 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
 {
   ListNode *entry;
 
-  sound_play((DosSample *)g_sound_select,sound_get_volume());
+  sound_play(g_sound_select,sound_get_volume());
   if ((event->arg + g_travel_cursor) < lists_count((void *)g_travel_history)) {
     entry = lists_nth((void *)g_travel_history,event->arg + g_travel_cursor);
     TravelEntry *destination = (TravelEntry *)entry->data;
@@ -855,7 +855,7 @@ int bridge_course_select(NewwinsWindow *unusedWindow,WinHandler *event)
  */
 int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
 {
-  signed char displayText [256];
+  char displayText [256];
   int *entry;
 
   if (g_travel_history != 0) {
@@ -888,8 +888,8 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
     if (entry != 0x0) {
       int *destinationRecord = (int *)*entry;
       strcpy(displayText,*destinationRecord);
-      string_fit_width((ListNode *)displayText,0x122);
-      screen_draw_text(rowWindow->rect.left,rowWindow->rect.top, (const char *)displayText);
+      string_fit_width(displayText,0x122);
+      screen_draw_text(rowWindow->rect.left,rowWindow->rect.top, displayText);
     }
     screen_mark_dirty (rowWindow->rect.left,rowWindow->rect.top, rowWindow->rect.right,rowWindow->rect.bottom);
     screen_restore_text_state();
@@ -907,7 +907,7 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
  */
 int bridge_draw_navigation(NewwinsWindow *statusWindow)
 {
-  signed char statusText [64];
+  char statusText [64];
 
   if ((!g_bridge_status_shown) && (g_ast_stat->moving != (signed char)'\0')) {
     g_bridge_status_shown = '\x01';
@@ -919,19 +919,19 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,0x80);
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
-  screen_draw_text(9,0x18b,(const char *)statusText);
+  screen_draw_text(9,0x18b,statusText);
   if (g_bridge_speed_setting != (unsigned short)0) {
-    crt_sprintf((char *)statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
+    crt_sprintf(statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
   }
   else {
     if (g_ast_stat->impulse == 0) {
-      crt_sprintf((char *)statusText,"WARP: %.1f",g_ast_stat->speed / g_bridge_warp_divisor);
+      crt_sprintf(statusText,"WARP: %.1f",g_ast_stat->speed / g_bridge_warp_divisor);
     }
     else {
-      crt_sprintf((char *)statusText,"IMPL: %.1f",g_ast_stat->speed / g_bridge_impulse_divisor);
+      crt_sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / g_bridge_impulse_divisor);
     }
   }
-  screen_draw_text(0xa8,0x18b,(const char *)statusText);
+  screen_draw_text(0xa8,0x18b,statusText);
   if (!!g_bridge_status_shown) {
     if (g_ast_stat->moving != (signed char)'\0') {
       strcpy(statusText,"DEST: ");
@@ -940,9 +940,9 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
       strcpy(statusText,"ARR: ");
     }
     strcat(statusText,g_ast_stat->destination_name);
-    string_fit_width((ListNode *)statusText,0xd0);
+    string_fit_width(statusText,0xd0);
     if (g_ast_stat->destination_name[0] != '\0') {
-      screen_draw_text(0xff,0x18b,(const char *)statusText);
+      screen_draw_text(0xff,0x18b,statusText);
     }
   }
   screen_mark_dirty (statusWindow->rect.left,statusWindow->rect.top, statusWindow->rect.right,statusWindow->rect.bottom);
@@ -985,7 +985,7 @@ void bridge_previous_conversation(void)
         ChoiceWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ChoiceWindow(320, 200, lines, 1);
         newwins_run_window_events((NewwinsWindow *)window, 1);
         delete window;
-        mem_free((int)transcript, "..\\bridge\\bridge.cpp", 0x459);
+        mem_free(transcript, "..\\bridge\\bridge.cpp", 0x459);
       }
     }
   }
@@ -1440,7 +1440,7 @@ void bridge_cleanup_sprites(short cleanupMode)
     }
   }
   if (g_bridge_sector_cue != 0) {
-    sound_free_sample((DosSample *)g_bridge_sector_cue);
+    sound_free_sample(g_bridge_sector_cue);
     g_bridge_sector_cue = 0x0;
   }
   return;
@@ -1468,17 +1468,17 @@ void bridge_on_arrival(int *nextEvent)
     if ((short)music != g_bridge_music) {
       g_bridge_music = music;
       if (g_bridge_sector_cue != 0) {
-        sound_free_sample((DosSample *)g_bridge_sector_cue);
+        sound_free_sample(g_bridge_sector_cue);
         g_bridge_sector_cue = 0;
       }
       if ((signed char)g_ast_stat->flags[0] == (signed char)'\0') {
-        g_bridge_sector_cue = (int)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
+        g_bridge_sector_cue = sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
-          while (sound_is_playing((DosSample *)g_bridge_sector_cue)) {
+          while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE);
             screen_update_frame();
           }
-          sound_free_sample((DosSample *)g_bridge_sector_cue);
+          sound_free_sample(g_bridge_sector_cue);
           g_bridge_sector_cue = 0;
         }
       }

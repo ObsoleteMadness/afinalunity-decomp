@@ -33,9 +33,9 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-void mem_free(void *data, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 void *util_alloc_zeroed(unsigned size, const char *file, int line);
-void util_free(void *data);
+void util_free(void *ptr);
 
 void regions_enable(int region);
 void regions_disable(int region);
@@ -95,11 +95,11 @@ Object *object_find_loaded(int id);                       /**< DOS 0xa9023 */
 void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
 void *object_who_can(int mask);                            /**< DOS 0xa78a5 list of the crew members */
 int util_random_below(int limit);                          /**< DOS 0x281dd */
-void *sound_load_sample(const char *name, char decode, char loop);   /**< DOS 0x21f54 */
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
 void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
 int sound_get_volume();                             /**< DOS 0x124dc the effects volume [inf] */
-extern void *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
+extern DosSample *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
 
 /** A result handler: `result` is the record its Result::type names. */
 typedef int (*ResultHandler)(CTX *ctx, void *result);

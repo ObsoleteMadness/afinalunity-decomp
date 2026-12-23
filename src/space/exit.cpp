@@ -29,7 +29,7 @@ struct MrgArchive;
 short mrg_entry_count(MrgArchive *archive);
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
 void screen_update_frame(void);
-void mem_free(void *data, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 
 void *operator new(size_t size, const char *file, int line);
 void  operator delete(void *p);
@@ -40,7 +40,7 @@ struct ExitMrg {
   ~ExitMrg();                /**< DOS 0x21b24 resmgr_mrg_close */
 };
 
-int   util_free(void *p);
+void util_free(void *ptr);
 void *util_alloc_zeroed(int size, const char *file, int line);
 MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
 int resmgr_entry_ptr(void *archive, int entry_index);

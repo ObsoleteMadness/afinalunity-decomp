@@ -28,7 +28,7 @@ struct MovieEntry;
 extern MovieEntry *g_movie_table;        /**< DOS 0x18a630: the movie name table */
 extern int g_fvf_state;              /**< DOS 0x1897a4: the FVF player's state */
 extern int g_playing_samples;        /**< DOS 0x18ee78: every sample that plays or waits */
-extern int g_current_voice;          /**< DOS 0x210750: the voice sample that is being spoken */
+extern DosSample *g_current_voice;          /**< DOS 0x210750: the voice sample that is being spoken */
 extern int g_hail_target;            /**< DOS 0x210974: the object the ship is hailing */
 extern int g_space_mode;             /**< DOS 0x210ae8: which part of the space screen is active */
 extern int g_countdown_deadline;     /**< DOS 0x210d8c: game time at which the ship is lost */
@@ -42,6 +42,6 @@ struct MenuHeading;
 extern MenuHeading *g_combat_menu;                 /**< DOS 0x2113c8: the open pop-up menu of the space screen */
 extern MonoScreen *g_mono_screen;        /**< DOS 0x20fc58: the monochrome debug screen (lib/win.cpp) */
 extern MonoWindow *g_mono_print_window;      /**< DOS 0x20fc5c: the debug window mono_print writes to */
-extern int g_mono_stdio_buf;         /**< DOS 0x20fc60: text buffer of mono_print */
+extern char *g_mono_stdio_buf;         /**< DOS 0x20fc60: text buffer of mono_print */
 extern byte g_mono_modal_flag;        /**< DOS 0x20fc54: nonzero while a debug dialog takes the input */
 #endif

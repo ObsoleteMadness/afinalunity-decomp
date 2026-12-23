@@ -111,13 +111,13 @@ extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Sample "level21.mac". [dec] (DOS 0x210938) */
-extern int g_bridge_level_sample;  /**< DOS 0x210938 */
+extern DosSample *g_bridge_level_sample;  /**< DOS 0x210938 */
 
 /** Counter of active transporter operations (decremented as they finish). [inf] (DOS 0x210a8c) */
 extern int g_transporter_crew_count;  /**< DOS 0x210a8c */
@@ -281,7 +281,7 @@ extern int g_transporter_dst_target;  /**< DOS 0x210a70 */
 extern Sprite *g_transporter_dst_sprite;  /**< DOS 0x210a28 */
 
 /** Looping transporter sound handle. [inf] (DOS 0x1612ec) */
-extern int g_transporter_loop_sound;  /**< DOS 0x1612ec */
+extern DosSample *g_transporter_loop_sound;  /**< DOS 0x1612ec */
 
 /** Label window A (position at +0x1e/+0x20). [inf] (DOS 0x210a44) */
 extern NewwinsWindow *g_transporter_map_left_button;  /**< DOS 0x210a44 */
@@ -293,11 +293,11 @@ extern NewwinsWindow *g_transporter_map_right_button;  /**< DOS 0x210a48 */
 extern Sprite *g_transporter_room_door;  /**< DOS 0x210a2c */
 
 /** Transporter state flag tested by transprm_animate_sliders. [inf] (DOS 0x161310) */
-extern int g_transporter_slider_sound;  /**< DOS 0x161310 */
+extern DosSample *g_transporter_slider_sound;  /**< DOS 0x161310 */
 
 /** Name buffer of the selected crew member. [inf] (DOS 0x2109e0) */
 extern byte g_transporter_name_buf;  /**< DOS 0x2109e0 */
-int *sound_load_sample(char *name, char decode, signed char loop);   /**< DOS 0x21f54 */
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);   /**< DOS 0x21f54 */
 int resmgr_entry_ptr(int archive, short index);
 void energize_run_sprite_effect(int *sprites, int count, char beam_out, code *callback, char effect);
 void awaycurs_idle_cursor_timer(char enable);
@@ -603,7 +603,7 @@ int transprm_draw_panels(void)
  *  @note [asm] DOS VA 0x67015, 227 bytes. */
 int transprm_selection_up(void)
 {
-  int click_sound;
+  DosSample *click_sound;
 
   click_sound = 0;
   if (g_transp_list_mode == 0x10b) {
@@ -634,7 +634,7 @@ int transprm_selection_up(void)
     }
   }
   if (click_sound != 0) {
-    sound_play((DosSample *)click_sound, sound_get_volume());
+    sound_play(click_sound, sound_get_volume());
   }
   g_transporter_panel->flags |= 2;
   return EVENT_DONE;
@@ -644,7 +644,7 @@ int transprm_selection_up(void)
  *  @note [asm] DOS VA 0x670f8, 277 bytes. */
 int transprm_selection_down(void)
 {
-  int click_sound;
+  DosSample *click_sound;
 
   click_sound = 0;
   if (g_transp_list_mode == 0x10b) {
@@ -675,7 +675,7 @@ int transprm_selection_down(void)
     }
   }
   if (click_sound != 0) {
-    sound_play((DosSample *)click_sound, sound_get_volume());
+    sound_play(click_sound, sound_get_volume());
   }
   g_transporter_panel->flags |= 2;
   return EVENT_DONE;
@@ -745,7 +745,7 @@ int transprm_scroll_destinations_up(void)
 {
   
   if (0 < g_transporter_dst_scroll) {
-    sound_play((DosSample *)g_sound_button,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_transporter_dst_scroll = g_transporter_dst_scroll + -1;
     transprm_redraw_destination_slots();
   }
@@ -759,7 +759,7 @@ int transprm_scroll_destinations_down(void)
 {
   
   if (g_transporter_dst_scroll < g_transporter_dst_count + -8) {
-    sound_play((DosSample *)g_sound_button,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_transporter_dst_scroll = g_transporter_dst_scroll + 1;
     transprm_redraw_destination_slots();
   }
@@ -776,7 +776,7 @@ int transprm_equipment_clicked(NewwinsWindow *window, WinHandler *control, WinIn
   if (control->arg >= g_transporter_src_count) {
     return EVENT_PASS_ON;
   }
-  sound_play((DosSample *)g_sound_click, sound_get_volume());
+  sound_play(g_sound_click, sound_get_volume());
   if (g_transp_list_mode != 0x32) {
     g_transp_list_mode = 0x32;
   }
@@ -810,7 +810,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
   if (control->arg >= g_transporter_crew_count) {
     return EVENT_PASS_ON;
   }
-  sound_play((DosSample *)g_sound_click, sound_get_volume());
+  sound_play(g_sound_click, sound_get_volume());
   if (g_transp_list_mode != 0x10b) {
     g_transp_list_mode = 0x10b;
   }
@@ -949,7 +949,7 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
   if (selected_slot == -1 || selected_slot >= g_transporter_dst_count) {
     return EVENT_PASS_ON;
   }
-  sound_play((DosSample *)g_sound_click, sound_get_volume());
+  sound_play(g_sound_click, sound_get_volume());
   if ((int)(g_game_clock - g_transporter_destination_click_time) < 0x7d) {
     speeches_item_return(g_transporter_dst_scroll + selected_slot, 0);
     g_transporter_destination_click_time = -1;
@@ -1183,7 +1183,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
       g_transporter_blip_sprite->place_at(g_transporter_dst_target, g_transporter_src_target + 0x12, 0);
       g_transporter_blip_sprite->show_sprite();
       g_transporter_blip_sprite->set_animation(1);
-      sound_stop((DosSample *)g_transporter_loop_sound);
+      sound_stop(g_transporter_loop_sound);
       voice_play("fe0900b3.vac", 1);
     }
   }
@@ -1216,9 +1216,9 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
   int btn_right_art;
 
   if (play_click != 0) {
-    sound_play((DosSample *)g_bridge_level_sample, sound_get_volume());
+    sound_play(g_bridge_level_sample, sound_get_volume());
   }
-  sound_stop((DosSample *)g_transporter_loop_sound);
+  sound_stop(g_transporter_loop_sound);
   g_transporter_enabled = control->arg;
   if (g_transporter_enabled == 0) {
     btn_left_art = resmgr_entry_ptr(g_transp_mrg, 0xf);
@@ -1285,7 +1285,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     g_transporter_src_target = g_transporter_slot_pos_table[world_idx].source;
     g_transporter_dst_target = g_transporter_slot_pos_table[world_idx].destination;
     if (g_transporter_loop_sound != 0) {
-      sound_play((DosSample *)g_transporter_loop_sound, g_sound_volume / 3);
+      sound_play(g_transporter_loop_sound, g_sound_volume / 3);
     }
     if (g_transporter_slot_pos_table[0].source == g_transporter_src_target) {
       voice_play("fe0900b0.vac", 0);
@@ -1444,7 +1444,7 @@ void transprm_animate_sliders(void)
   int next_tick;
 
   if (g_transporter_slider_sound != 0) {
-    sound_play((DosSample *)g_transporter_slider_sound, g_sound_volume);
+    sound_play(g_transporter_slider_sound, g_sound_volume);
   }
   next_tick = g_game_clock + 3;
   slider_y = 0x18c;
@@ -1463,7 +1463,7 @@ void transprm_animate_sliders(void)
       next_tick = g_game_clock + 3;
     }
   }
-  while (sound_is_playing((DosSample *)g_transporter_slider_sound)) {
+  while (sound_is_playing(g_transporter_slider_sound)) {
     sounds_service();
   }
 }
@@ -1487,7 +1487,7 @@ struct TranspSoundEntry {
   char *filename;        /**< +0x00 .rac/.voc filename */
   signed char flag;      /**< +0x04 load flag passed to sound_load_sample */
   byte pad[3];
-  int handle;     /**< +0x08 loaded sample handle (DOS 0x1612ec + i*0xc) */
+  DosSample *handle;     /**< +0x08 loaded sample handle (DOS 0x1612ec + i*0xc) */
 };
 
 /** Global transp sounds. [inf] (DOS 0x1612e4) */
@@ -1584,7 +1584,7 @@ int transporter_room_loop(void)
     screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
     sounds_load_ambient_track("bridgamb.rac",1,0,0x3fff);
     for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
-      g_transp_sounds[slot].handle = (int)sound_load_sample(g_transp_sounds[slot].filename,0,g_transp_sounds[slot].flag);
+      g_transp_sounds[slot].handle = sound_load_sample(g_transp_sounds[slot].filename,0,g_transp_sounds[slot].flag);
     }
     transprm_build_room_controls(screen_win);
     transprm_sprite_obj();
@@ -1712,7 +1712,7 @@ int transporter_room_loop(void)
   }
   for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
     if (g_transp_sounds[slot].handle != 0) {
-      sound_free_sample((DosSample *)(g_transp_sounds[slot].handle));
+      sound_free_sample(g_transp_sounds[slot].handle);
     }
     g_transp_sounds[slot].handle = 0;
   }
@@ -1770,7 +1770,7 @@ void transprm_sprite_obj(void)
         break;
       }
     }
-    mem_free((int)phaser_map, "..\\bridge\\transprm.cpp", 0x889);
+    mem_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
   if (hide_tricorder) {
     ListNode *tricorder = (ListNode *)object_find(0x7003);

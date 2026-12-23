@@ -37,7 +37,7 @@ void sttng_fatal_error(int code, char *message, int unused);
 
 /* ---- what this file needs from the rest of the engine ---- */
 void  result_free_entry_list(void *entries);           /**< 0xa50f3 */
-void  mem_free(void *p, const char *file, int line);/**< 0x27714 */
+void mem_free(void *ptr, char *file, int line);/**< 0x27714 */
 
 extern void   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 

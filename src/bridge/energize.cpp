@@ -32,7 +32,7 @@ struct ListNode;
 
 void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
 void *util_alloc_zeroed(size_t bytes, int file, int line);
-void util_free(ListNode *data);
+void util_free(void *ptr);
 class Sprite;
 Sprite *sprite_init(int *storage, int data, int flags);
 Sprite *sprite_destroy(int sprite, int flags);
@@ -41,10 +41,10 @@ void screen_update_frame(void);
 class NewwinsWindow;
 int newwins_run_window_events(NewwinsWindow *window, int mode);
 int awaycurs_depth_scale_at(int mode, int x, int y, int *region, int *scale);
-int *sound_load_sample(char *name, int mode, int flags);
-void sound_play(uint *sample, uint volume);
-bool sound_is_playing(int *sample);
-void sound_free_sample(ListNode *sample);
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);
+void sound_play(DosSample *handle, int volume);
+char sound_is_playing(DosSample *handle);
+void sound_free_sample(DosSample *handle);
 
 
 static const char sourceFile[] = "..\\bridge\\energize.cpp";
@@ -167,7 +167,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     Sprite *overlay_template = template_sprite;
     template_sprite->image = 0;
     // The two direction tables start one pointer apart and use the same stride.
-    int *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
+    DosSample *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
 
     BeamSprite *last = beams;
     int index = 0;
@@ -226,7 +226,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             beam->target->hide_sprite();
     }
     if (sample)
-        sound_play((uint *)sample, g_sound_volume);
+        sound_play(sample, g_sound_volume);
 
     for (;;) {
         for (index = 0; index < count; index++) {
@@ -315,7 +315,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (overlay_template)
         util_free(sprite_destroy((int)overlay_template, 0));
     if (sample)
-        sound_free_sample((ListNode *)sample);
+        sound_free_sample(sample);
 }
 
 #undef DOS_BEAM_REFRESH
@@ -343,7 +343,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     spriteStatus(overlay_template) |= 4;
     overlay_template->hide_sprite();
     spriteInt(overlay_template, Frame) = 0;
-    int *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
+    DosSample *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
 
     int i;
     for (i = 0; i < count; ++i) {

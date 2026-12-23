@@ -458,8 +458,8 @@ void weapons_free_torpedo_model(CombatShip *ship,int keep_model)
   if (keep_model == 0) {
     model_release(ship->torpedo_object->lods->model);
   }
-  mem_free((int)ship->torpedo_object->lods,"..\\space\\weapons.cpp",0x1be);
-  mem_free((int)ship->torpedo_object,"..\\space\\weapons.cpp",0x1bf);
+  mem_free(ship->torpedo_object->lods,"..\\space\\weapons.cpp",0x1be);
+  mem_free(ship->torpedo_object,"..\\space\\weapons.cpp",0x1bf);
   ship->torpedo_object = 0;
   ship->torpedo_frames = 0;
   ship->torpedo_animation = 0;
@@ -1561,8 +1561,8 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
     if (keep_model == 0) {
       model_release(ship->beams[beam].object->lods->model );
     }
-    mem_free((int)(ship->beams[beam].object->lods), "..\\space\\weapons.cpp",0x7fb);
-    mem_free((int)(ship->beams[beam].object),"..\\space\\weapons.cpp",0x7fc);
+    mem_free(ship->beams[beam].object->lods, "..\\space\\weapons.cpp",0x7fb);
+    mem_free(ship->beams[beam].object,"..\\space\\weapons.cpp",0x7fc);
   }
   return;
 }

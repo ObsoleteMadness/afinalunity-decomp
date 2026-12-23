@@ -53,10 +53,10 @@ extern int g_alert_level;  /**< DOS 0x210d5c */
 extern int g_space_flags;  /**< DOS 0x210df4 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
 extern byte g_power_screen_active;  /**< DOS 0x210ae4 */
@@ -226,7 +226,7 @@ bool mech_engineering_destroy(void)
 {
   if (g_engineering_env == 0)
     return false;
-  mem_free((int)g_engineering_env, "..\\engineer\\mech.cpp", 0x1a3);
+  mem_free(g_engineering_env, "..\\engineer\\mech.cpp", 0x1a3);
   g_engineering_env = 0;
   mono_print("Engineering destroyed.\n");
   return true;
@@ -947,10 +947,10 @@ void mech_engineering_free(void)
 
   for (i = 0; i < 5; i++) {
     if (g_engineering_env->panels[i].items != 0)
-      mem_free((int)g_engineering_env->panels[i].items, "..\\engineer\\mech.cpp", 0x57f);
+      mem_free(g_engineering_env->panels[i].items, "..\\engineer\\mech.cpp", 0x57f);
     g_engineering_env->panels[i].items = 0;
   }
-  mem_free((int)g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
+  mem_free(g_engineering_env->images, "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
     delete g_mech_create_failed;
     g_mech_create_failed = 0;
@@ -978,8 +978,8 @@ void * mech_load_bitmaps(char *file_name)
   for (i = 0; i < count; i++) {
     images[i] = resmgr_entry_ptr(g_mech_create_failed,(short)i);
   }
-  g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = (void *)g_sound_button;
-  g_engineering_env->sounds[ENG_SOUND_BUTTON] = (void *)g_sound_click;
+  g_engineering_env->sounds[ENG_SOUND_PANEL_CHANGE] = g_sound_button;
+  g_engineering_env->sounds[ENG_SOUND_BUTTON] = g_sound_click;
   return images;
 }
 

@@ -37,9 +37,9 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 /** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */
 extern int g_transporter_anim_state;  /**< DOS 0x161314 */
 /** Sound played when the transporter panel opens. [inf] (DOS 0x1612f8) */
-extern int g_transporter_open_sfx;  /**< DOS 0x1612f8 */
+extern DosSample *g_transporter_open_sfx;  /**< DOS 0x1612f8 */
 /** Sound played when the transporter panel closes. [inf] (DOS 0x161304) */
-extern int g_transporter_close_sfx;  /**< DOS 0x161304 */
+extern DosSample *g_transporter_close_sfx;  /**< DOS 0x161304 */
 /** Sprite of the transporter room backdrop. [inf] (DOS 0x210a30) */
 extern Sprite *g_transporter_sprite;  /**< DOS 0x210a30 */
 /** Window/panel record of the transporter control screen. [inf] (DOS 0x210a4c) */
@@ -224,7 +224,7 @@ void speeches_transporter_open(void)
   if (g_transporter_anim_state != 1) {
     g_transporter_sprite->set_animation(1);
     if (g_transporter_open_sfx != 0) {
-      sound_play((DosSample *)g_transporter_open_sfx, g_sound_volume / 2);
+      sound_play(g_transporter_open_sfx, g_sound_volume / 2);
     }
     while ((g_transporter_sprite->get_flags() & 4) == 0) {
       newwins_run_window_events(&g_main_window, RUN_ONCE);
@@ -245,9 +245,9 @@ void speeches_transporter_close(void)
   }
   g_transporter_sprite->set_animation(3);
   if (g_transporter_close_sfx != 0) {
-    sound_play((DosSample *)g_transporter_close_sfx, g_sound_volume / 2);
+    sound_play(g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((g_transporter_sprite->get_flags() & 4) == 0 || sound_is_playing((DosSample *)g_transporter_close_sfx)) {
+  while ((g_transporter_sprite->get_flags() & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);

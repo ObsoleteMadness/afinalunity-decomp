@@ -30,7 +30,7 @@ struct Star { unsigned cls; float x, y; };
 void  weapons_camera_rotate(int *rot);
 void  weapons_draw_starfield(Star *stars);
 void *util_alloc_zeroed_array(int size, const char *file, int line);
-void  util_free(void *p);
+void util_free(void *ptr);
 unsigned util_random_below(unsigned n);
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);

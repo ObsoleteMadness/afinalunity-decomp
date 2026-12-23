@@ -247,8 +247,8 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
     DRAW_CUBE_FACE_LINES(xz_begin, xz_z_lines);
     DRAW_CUBE_FACE_LINES(xz_z_lines, xz_end);
   }
-  util_free((ListNode *)screen_points);
-  util_free((ListNode *)world_points);
+  util_free(screen_points);
+  util_free(world_points);
 }
 
 /** @brief Projects the grid points and draws the clipped outline.

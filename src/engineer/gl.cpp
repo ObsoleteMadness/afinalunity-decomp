@@ -497,10 +497,10 @@ void SHIPUNIT::free_systems()
 {
   if (this != 0x0) {
     if (this->units != 0) {
-      mem_free((int)this->units,"..\\engineer\\gl.cpp",0x188);
+      mem_free(this->units,"..\\engineer\\gl.cpp",0x188);
     }
     this->units = 0;
-    mem_free((int)this,"..\\engineer\\gl.cpp",0x18c);
+    mem_free(this,"..\\engineer\\gl.cpp",0x18c);
   }
   return;
 }

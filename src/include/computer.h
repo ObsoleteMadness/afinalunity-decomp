@@ -2,6 +2,7 @@
 #ifndef TREK_COMPUTER_H
 #define TREK_COMPUTER_H
 
+struct DosSample;
 struct ComputerDbEntry;
 struct MrgFile;
 
@@ -59,9 +60,9 @@ public:
   short text_scroll;       /**< First body line shown. */
   short body_lines;
   int text_rows;           /**< Body lines that fit on the page. */
-  int sound_18;
-  void *select_sound;
-  int exit_sound;
+  DosSample *sound_18;
+  DosSample *select_sound;
+  DosSample *exit_sound;
   int pad_24;
   int *database;           /**< computer.db as loaded. */
   char *entries;           /**< Start of the entry records; entry offsets are relative to it. */

@@ -58,13 +58,13 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 extern int g_space_target_id;  /**< DOS 0x166430 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern int g_sound_select;  /**< DOS 0x210930 */
+extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
@@ -648,7 +648,7 @@ bool space_environment_destroy(void)
     space_combat_close();
   }
   g_space_env->signature = 0;
-  mem_free((int)g_space_env,"..\\space\\space.cpp",0x19f);
+  mem_free(g_space_env,"..\\space\\space.cpp",0x19f);
   g_space_env = 0;
   return 1;
 }
@@ -658,10 +658,10 @@ bool space_environment_destroy(void)
  *  @note DOS VA 0x8136a, 770 bytes. */
 bool space_combat_close(void)
 {
-  struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
+  struct HelmPages { char reserved_00[0x14]; struct { int count; PanelButton *buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free((int)g_space_env->labels[0].text,"..\\space\\space.cpp",0x1ae);
+  mem_free(g_space_env->labels[0].text,"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -693,16 +693,16 @@ bool space_combat_close(void)
   scanner_messages_free();
   fx_free_alert_levels();
   if (g_space_env->sounds[6] != 0) {
-    sound_free_sample((DosSample *)g_space_env->sounds[6]);
+    sound_free_sample(g_space_env->sounds[6]);
   }
   if (g_space_env->sounds[5] != 0) {
-    sound_free_sample((DosSample *)g_space_env->sounds[5]);
+    sound_free_sample(g_space_env->sounds[5]);
   }
   if (g_space_env->sounds[4] != 0) {
-    sound_free_sample((DosSample *)g_space_env->sounds[4]);
+    sound_free_sample(g_space_env->sounds[4]);
   }
   if (g_space_env->sounds[0] != 0) {
-    sound_free_sample((DosSample *)g_space_env->sounds[0]);
+    sound_free_sample(g_space_env->sounds[0]);
   }
   g_space_env->sounds[6] = 0;
   g_space_env->sounds[5] = 0;
@@ -710,7 +710,7 @@ bool space_combat_close(void)
   g_space_env->sounds[0] = 0;
   g_space_env->sounds[3] = 0;
   dbgmenu_tools_memory_sanity_check();
-  mem_free((int)g_space_env->sounds,"..\\space\\space.cpp",0x206);
+  mem_free(g_space_env->sounds,"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
     mem_free(((HelmPages *)g_space_env)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
@@ -760,15 +760,15 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  g_space_env->sounds = (void **)mem_alloc(7 * sizeof(void *),"DosSample","..\\space\\space.cpp",0x274);
+  g_space_env->sounds = (DosSample **)mem_alloc(7 * sizeof(DosSample *),"DosSample","..\\space\\space.cpp",0x274);
   if (g_space_env->sounds == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
     sttng_fatal_error(0,"Couldn\'t create a table of sound pointers",config_error_exit_code());
   }
-  g_space_env->sounds[1] = (void *)g_sound_click;
-  g_space_env->sounds[2] = (void *)g_sound_select;
-  g_space_env->sounds[3] = (void *)g_sound_button;
+  g_space_env->sounds[1] = g_sound_click;
+  g_space_env->sounds[2] = g_sound_select;
+  g_space_env->sounds[3] = g_sound_button;
   g_space_env->sounds[0] = sound_load_sample("beep1.mac",0,0);
   g_space_env->sounds[4] = sound_load_sample("photonto.mac",0,0);
   g_space_env->sounds[5] = sound_load_sample("klingon1.mac",0,0);

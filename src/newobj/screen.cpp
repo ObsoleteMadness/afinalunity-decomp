@@ -20,10 +20,10 @@
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
-void mem_free(void *data);
+bool mem_free(void *ptr, char *file, int line);
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
-void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
+void resmgr_free(void *res_buf);                                                       /**< DOS 0x21655 */
 void *loader_load_phaser_map(int world);                                            /**< DOS 0xa0a45 */
 
 extern int g_loaded_world;       /**< DOS 0x1683cc the world whose tables are loaded; -1 = none */

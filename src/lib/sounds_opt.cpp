@@ -134,7 +134,7 @@ int   resmgr_stream_open(char *name, int *size);
 int   resmgr_stream_read(int file, void *buffer, int bytes);
 void  resmgr_stream_seek(int file, int offset, int origin);
 void  resmgr_stream_close(int file);
-void  mem_free(void *p, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 void  screen_update_frame(void);
 void  adpcm_decode_mono(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode mono ADPCM */
 void  adpcm_decode_stereo(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode stereo ADPCM */
@@ -287,7 +287,7 @@ void sounds_shutdown(void)
  *  @param decode nonzero: expand ADPCM now (4 times the size) instead of while playing. @param loop nonzero: it repeats when played.
  *  @return the sample, or 0.
  *  @note [asm] DOS VA 0x21f54, 610 bytes. */
-DosSample *sound_load_sample(char *filename, char decode, char loop)
+DosSample *sound_load_sample(char *filename, char decode, signed char loop)
 {
   int size;
   int format;

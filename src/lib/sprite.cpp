@@ -63,7 +63,7 @@ NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, i
 NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
 unsigned char sound_is_playing(void *sample);
 
-void *sounds_play_sprite_sound(char *data,int length,char *name);
+DosSample *sounds_play_sprite_sound(char *data,int length,char *name);
 char *sound_name(void *sample);
 int awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
 void cpputils_set_palette(void *colors,int count,int first,char fade);
@@ -111,10 +111,10 @@ void sprite_load_names(void)
 void sprite_free_names(void)
 {
   if (g_sprite_name_table != 0) {
-    mem_free((int)g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
+    mem_free(g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
   }
   if (g_sprite_lst != 0) {
-    resmgr_free((ListNode *)g_sprite_lst);
+    resmgr_free(g_sprite_lst);
   }
 }
 
@@ -241,7 +241,7 @@ void Sprite::hide_sprite()
   this->mark_overlapped(4,&this->rect,1);
   this->flags |= 0x228;
   if (this->sound != 0) {
-    sound_stop((DosSample *)this->sound);
+    sound_stop(this->sound);
   }
   this->animation = -1;
 }
@@ -269,13 +269,13 @@ Sprite *sprite_destroy(Sprite *sprite,int)
     sttng_fatal_error(0,"Couldn\'t find sprite to destroy",config_error_exit_code());
   }
   if (sprite->sound != 0) {
-    sound_free_sample((DosSample *)sprite->sound);
+    sound_free_sample(sprite->sound);
   }
   if ((sprite->state & SPRITE_NO_FILE) == 0) {
-    resmgr_free((ListNode *)sprite->file);
+    resmgr_free(sprite->file);
   }
   if (sprite->cache != 0) {
-    mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0xf6);
+    mem_free(sprite->cache,"..\\lib\\sprite.cpp",0xf6);
   }
   sprite = (Sprite *)newwins_window_destroy(sprite,1);
   return sprite;
@@ -390,7 +390,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
       pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
       image_unpack(this->image_width,this->image_height,this->state & SPRITE_SPEAKING ? this->mark_image : this->image,pixels);
       screen_draw_scaled(this->saved->left,this->saved->top,pixels,size,this->scale,0,0);
-      mem_free((int)pixels,"..\\lib\\sprite.cpp",0x177);
+      mem_free(pixels,"..\\lib\\sprite.cpp",0x177);
     }
     else {
       screen_draw_packed(this->saved->left,this->saved->top,this->saved->width,this->saved->height,
@@ -520,7 +520,7 @@ void sprite_free_sounds(void)
 
   for (sprite = g_sprite_head; sprite != 0; sprite = sprite->next_sprite) {
     if (sprite->sound != 0) {
-      sound_free_sample((DosSample *)sprite->sound);
+      sound_free_sample(sprite->sound);
       sprite->sound = 0;
     }
   }
@@ -788,7 +788,7 @@ void Sprite::run_script()
       break;
     case 'DIGI':
       if (this->sound != 0) {
-        sound_free_sample((DosSample *)this->sound);
+        sound_free_sample(this->sound);
       }
       if (g_admin_sprite == 0) {
         this->sound = sounds_play_sprite_sound(cursor + 8,length - 8,this->file_end != 0 ? this->file_end : "hack");
@@ -801,7 +801,7 @@ void Sprite::run_script()
     case 'SNDF':
       if (this->sound != 0) {
         if (crt_strcmp((const char *)(&block->data[2]),sound_name(this->sound)) != 0) {
-          sound_free_sample((DosSample *)this->sound);
+          sound_free_sample(this->sound);
           this->sound = 0;
         }
       }
@@ -810,13 +810,13 @@ void Sprite::run_script()
           this->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * 0x7fff) / 100);
         }
         else {
-          sound_stop((DosSample *)this->sound);
-          sound_play((DosSample *)this->sound,sound_get_volume());
+          sound_stop(this->sound);
+          sound_play(this->sound,sound_get_volume());
         }
       }
       else {
         if (this->sound != 0) {
-          sound_free_sample((DosSample *)this->sound);
+          sound_free_sample(this->sound);
         }
         this->sound = 0;
       }
@@ -824,13 +824,13 @@ void Sprite::run_script()
       break;
     case 'PLAY':
       if (this->sound != 0) {
-        sound_play((DosSample *)this->sound,sound_get_volume());
+        sound_play(this->sound,sound_get_volume());
       }
       cursor += length;
       break;
     case 'SILE':
       if (this->sound != 0) {
-        sound_free_sample((DosSample *)this->sound);
+        sound_free_sample(this->sound);
         this->sound = 0;
       }
       cursor += length;
@@ -929,7 +929,7 @@ void Sprite::cache_image(byte *image,int always)
   if (image != this->cached_image) {
     if (*type != 0xd) if (always == 0) {
       if (this->cache != 0) {
-        mem_free((int)this->cache,"..\\lib\\sprite.cpp",0x3da);
+        mem_free(this->cache,"..\\lib\\sprite.cpp",0x3da);
       }
       this->cache = 0;
       this->cached_image = 0;
@@ -941,14 +941,14 @@ void Sprite::cache_image(byte *image,int always)
       if (cache == 0 || cache->capacity < size) {
         if (size > 0x10000) if (always == 0) {
           if (cache != 0) {
-            mem_free((int)cache,"..\\lib\\sprite.cpp",0x3e9);
+            mem_free(cache,"..\\lib\\sprite.cpp",0x3e9);
             this->cache = 0;
             this->cached_image = 0;
           }
           return;
         }
         if (cache != 0) {
-          mem_free((int)cache,"..\\lib\\sprite.cpp",0x3f1);
+          mem_free(cache,"..\\lib\\sprite.cpp",0x3f1);
         }
         this->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
         cache = this->cache;
@@ -1027,7 +1027,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
           if (speech_width > 2 && speech_height > 2) {
             screen_draw_scaled(sprite->speech_x - speech_width / 2,sprite->speech_y - speech_height,pixels,size,sprite->scale,0,0);
           }
-          mem_free((int)pixels,"..\\lib\\sprite.cpp",0x456);
+          mem_free(pixels,"..\\lib\\sprite.cpp",0x456);
         }
         else {
           screen_draw_packed(sprite->speech_x - sprite->speech_width / 2,sprite->speech_y - sprite->speech_height,sprite->speech_width,

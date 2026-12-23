@@ -8,6 +8,7 @@
 #include "types.h"
 #include "window.h"
 
+struct DosSample;
 /** The sprite table of the away-mission screen (DOS 0x20fa10). */
 extern byte g_game_sprites[];
 /** Finds a sprite's animation data by id in a sprite table.  DOS 0x24e12 [inf] */
@@ -89,7 +90,7 @@ public:
     int animation_count;                                 /**< +0x94 */
     int scale;                                           /**< +0x98 256ths, used with SPRITE_IS_SCALED */
     int wake_time;                                       /**< +0x9c game clock at which the script goes on */
-    void *sound;                                         /**< +0xa0 */
+    DosSample *sound;                                         /**< +0xa0 */
     Object *object;                                      /**< +0xa4 what the sprite stands for */
     short last_x, last_y;                                /**< +0xa8 of the object before its last step */
     int region;                                          /**< +0xac the walk region it is in */

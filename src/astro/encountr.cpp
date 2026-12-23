@@ -46,7 +46,7 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** The 0x30 bytes of an AstroMapDesc, for whole copies. */
 struct BodyDescriptionData { int word[12]; };
 
-int *aststruc_free_buffer(int *s, int);
+void **aststruc_free_buffer(void **s, int);
 
 /** Floating point position used when finding a body's closest point on a route. */
 struct EncounterVector {

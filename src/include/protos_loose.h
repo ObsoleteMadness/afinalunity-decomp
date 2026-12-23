@@ -1660,10 +1660,10 @@ void fonts_load(void);
 void fonts_free(void);
 #endif
 #ifndef NOPROTO_string_to_upper
-void string_to_upper(ListNode *self);
+void string_to_upper(char *text);
 #endif
 #ifndef NOPROTO_string_fit_width
-void string_fit_width(ListNode *self, int max_width);
+void string_fit_width(char *text, int max_width);
 #endif
 #ifndef NOPROTO_resource_size_unused
 int resource_size_unused(void);
@@ -2626,7 +2626,7 @@ void resmgr_init(void *cache_entries);
 int resmgr_entry_ptr(void *archive, int entry_index);
 #endif
 #ifndef NOPROTO_resmgr_free
-void resmgr_free(ListNode *res_buf);
+void resmgr_free(void *res_buf);
 #endif
 #ifndef NOPROTO_resmgr_mrg_close
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
@@ -2863,7 +2863,7 @@ void sound_free_sample(DosSample *handle);
 char sound_is_playing(DosSample *handle);
 #endif
 #ifndef NOPROTO_sound_load_sample
-int * sound_load_sample(char *filename,char decode,char loop);
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);
 #endif
 DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);
 #ifndef NOPROTO_sounds_savegame_exists
@@ -3078,7 +3078,7 @@ void screen_update_frame(void);
 Sprite *sprite_destroy(Sprite *sprite,int);
 #endif
 #ifndef NOPROTO_mem_free
-bool mem_free(int ptr, char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 #endif
 #ifndef NOPROTO_sprite_load_names
 void sprite_load_names(void);
@@ -3668,7 +3668,7 @@ void *util_alloc_zeroed(size_t bytes, int file, int line);
 void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
 #endif
 #ifndef NOPROTO_util_free
-void util_free(ListNode *ptr);
+void util_free(void *ptr);
 #endif
 #ifndef NOPROTO_util_random_below
 unsigned util_random_below(unsigned limit);
@@ -4128,7 +4128,7 @@ void stars_update(void);
 #endif
 /* trek/MERGED.tsv name of sttng3d_free */
 #ifndef NOPROTO_sttng3d_free
-void sttng3d_free(int p);
+void sttng3d_free(void *p);
 #endif
 /* trek/MERGED.tsv name of sttng3d_close */
 #ifndef NOPROTO_sttng3d_close

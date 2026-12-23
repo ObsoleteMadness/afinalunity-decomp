@@ -19,6 +19,7 @@
 #define NOPROTO_key_read_struct
 #define NOPROTO_f1_help_screen
 #define NOPROTO_sttng3d_close
+#define NOPROTO_sttng3d_free
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "math3d.h"
@@ -318,10 +319,10 @@ Bitmap *texture_load_file(char *file)
   if (error == 0) {
     texture = (Bitmap *)mem_alloc(sizeof(Bitmap),file,"..\\space\\texture.cpp",0x94);
     if (texture == 0) {
-      mem_free((int)image.palette,"..\\space\\texture.cpp",0x98);
+      mem_free(image.palette,"..\\space\\texture.cpp",0x98);
       return 0;
     }
-    mem_free((int)image.palette,"..\\space\\texture.cpp",0x9c);
+    mem_free(image.palette,"..\\space\\texture.cpp",0x9c);
     texture->unused_00 = 0;
     texture->width = image.width;
     texture->height = image.height;
@@ -338,10 +339,10 @@ void texture_free(Bitmap *texture)
 
 {
   if (texture->pixels != 0) {
-    mem_free((int)texture->pixels,"..\\space\\texture.cpp",0xae);
+    mem_free(texture->pixels,"..\\space\\texture.cpp",0xae);
   }
   texture->pixels = 0;
-  mem_free((int)texture,"..\\space\\texture.cpp",0xb2);
+  mem_free(texture,"..\\space\\texture.cpp",0xb2);
   return;
 }
 
@@ -429,7 +430,7 @@ AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
   anim->bitmap = (Bitmap *)mem_alloc(sizeof(Bitmap), (const char *)tag, "..\\space\\texture.cpp", 0x17d);
   if (anim->bitmap == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
-    mem_free((int)anim, "..\\space\\texture.cpp", 0x182);
+    mem_free(anim, "..\\space\\texture.cpp", 0x182);
     return 0;
   }
   anim->source = sprt;
@@ -505,13 +506,13 @@ void texture_anim_free(AnimTexture *texture)
   }
   else {
     if (texture->pixels != 0) {
-      mem_free((int)texture->pixels,"..\\space\\texture.cpp",0x1eb);
+      mem_free(texture->pixels,"..\\space\\texture.cpp",0x1eb);
     }
     if (texture->bitmap != 0) {
-      mem_free((int)texture->bitmap,"..\\space\\texture.cpp",0x1ee);
+      mem_free(texture->bitmap,"..\\space\\texture.cpp",0x1ee);
     }
     texture->bitmap = 0;
-    mem_free((int)texture,"..\\space\\texture.cpp",0x1f2);
+    mem_free(texture,"..\\space\\texture.cpp",0x1f2);
   }
   return;
 }

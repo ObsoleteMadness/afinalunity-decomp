@@ -31,7 +31,7 @@ void sttng_fatal_error(int code, char *message, int unused);
 #endif
 
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  mem_free(void *p, const char *file, int line);   /**< DOS 0x27714 */
+bool mem_free(void *ptr, char *file, int line);   /**< DOS 0x27714 */
 extern void *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
 
 #if defined(PLATFORM_MAC)
@@ -186,7 +186,7 @@ extern ActionQueueNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 
 extern ActionQueueNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
 enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 
-void mem_free(void *item, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 void trigger_tick(signed char on_mission);   /* DOS 0xa64e4 */
 
 void object_save_all_diffs();

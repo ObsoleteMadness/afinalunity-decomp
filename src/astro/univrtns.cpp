@@ -16,7 +16,7 @@ void  crt_itoa(int value, char *buf, int radix);                  /* itoa */
 }
 void  cpputils_grow_array(int *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
 int   text_pixel_width(char *text, unsigned len);                         /* pixel width of the first len characters */
-void  mem_free(void *p, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 extern char g_universe_number_text[];               /**< 0x210870: shared result buffer */
 
 /** @brief Appends the decimal digits of @p v (1 to 6) to @p out.

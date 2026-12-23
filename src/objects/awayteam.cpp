@@ -121,7 +121,7 @@ extern byte g_sound_enabled;  /**< DOS 0x189558 */
 extern byte g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
 extern byte g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
@@ -176,7 +176,7 @@ extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun le
 char *newwins_icon_file(int id);
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int scale);
 void *resmgr_entry_ptr(MrgFile *archive, short index);
-void *sound_load_sample(char *name, char decode, char loop);
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);
 int newwins_run_window_events(NewwinsWindow *window, int count);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void awayteam_draw_health_bar(int x, int y, int health, int stunned);
@@ -651,7 +651,7 @@ void awayteam_redraw_inventory(void)
 int awayteam_inventory_scroll_down(void)
 {
   if (g_away_first_item + 6U < g_away_items_used) {
-    sound_play((DosSample *)g_sound_button, sound_get_volume());
+    sound_play(g_sound_button, sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
@@ -1689,8 +1689,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
                   if (g_away_tricorder_sound == 0) {
                     g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
                   }
-                  if (!sound_is_playing((DosSample *)g_away_tricorder_sound)) {
-                    sound_play((DosSample *)g_away_tricorder_sound, sound_get_volume());
+                  if (!sound_is_playing(g_away_tricorder_sound)) {
+                    sound_play(g_away_tricorder_sound, sound_get_volume());
                   }
                 }
                 else {
@@ -1789,8 +1789,8 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
             if (g_away_tricorder_sound == 0) {
               g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
             }
-            if (!sound_is_playing((DosSample *)g_away_tricorder_sound)) {
-              sound_play((DosSample *)g_away_tricorder_sound, sound_get_volume());
+            if (!sound_is_playing(g_away_tricorder_sound)) {
+              sound_play(g_away_tricorder_sound, sound_get_volume());
             }
           }
           else {
@@ -1939,7 +1939,7 @@ int awayteam_contact_ship(void)
   if (g_away_combadge_sound == 0) {
     g_away_combadge_sound = sound_load_sample("combadge.rac", 0, 0);
   }
-  sound_play((DosSample *)g_away_combadge_sound, sound_get_volume());
+  sound_play(g_away_combadge_sound, sound_get_volume());
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
       QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, TOOL_COMMBADGE, 0);
@@ -2156,7 +2156,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
 int awayteam_inventory_scroll_up(void)
 {
   if (g_away_first_item > 0) {
-    sound_play((DosSample *)g_sound_button, sound_get_volume());
+    sound_play(g_sound_button, sound_get_volume());
     g_away_first_item--;
     awayteam_redraw_inventory();
   }
@@ -2947,15 +2947,15 @@ int away_mission_loop(int beam_in)
     }
   } while ((result & 0xff00) && g_vmstate->world < 10);
   if (g_away_combadge_sound != 0) {
-    sound_free_sample((DosSample *)g_away_combadge_sound);
+    sound_free_sample(g_away_combadge_sound);
     g_away_combadge_sound = 0;
   }
   if (g_away_unused_sound != 0) {
-    sound_free_sample((DosSample *)g_away_unused_sound);
+    sound_free_sample(g_away_unused_sound);
     g_away_unused_sound = 0;
   }
   if (g_away_tricorder_sound != 0) {
-    sound_free_sample((DosSample *)g_away_tricorder_sound);
+    sound_free_sample(g_away_tricorder_sound);
     g_away_tricorder_sound = 0;
   }
   if (g_away_screen_window != 0) {

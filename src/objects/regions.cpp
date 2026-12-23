@@ -17,10 +17,10 @@
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
-void  resmgr_free(void *p);
+void resmgr_free(void *res_buf);
 void  cpputils_show_picture(int a, int b);
 int   resmgr_load(char *index, void *info);
-void  mem_free(void *data, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 
 unsigned crt_fread(void *ptr, unsigned size, unsigned count, int f);   /* fread */
 unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */

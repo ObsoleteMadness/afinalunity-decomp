@@ -7,7 +7,7 @@
 #include "win_handler.h"
 
 void *util_alloc_zeroed(size_t size,const char *file,int line);
-void util_free(void *);
+void util_free(void *ptr);
 
 /** A rectangle of a window or sprite: inclusive screen coordinates. */
 struct WindowRect {

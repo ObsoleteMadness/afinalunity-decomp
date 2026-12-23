@@ -32,7 +32,7 @@ enum {
 };
 
 void *util_alloc_zeroed(size_t size, const char *file, int line);
-void  util_free(void *p);
+void util_free(void *ptr);
 
 #pragma pack(1)
 /** Header of one chunk in the file; its frames follow. */
@@ -179,7 +179,7 @@ extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 
 /* ---- the rest of the game ---- */
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
-void  mem_free(void *p, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 int   resmgr_stream_open(char *name, int *size);
 uint  resmgr_stream_read(int file, void *buffer, uint bytes);
 void  resmgr_stream_seek(int file, dword offset, int origin);

@@ -136,7 +136,7 @@ void fractal_generate_planet(PlanetGlobe *planet, char show)
   }
   awayteam_pump(1);
   if (planet->work_map != 0) {
-    mem_free((int)(planet->work_map), "..\\astro\\fractal.cpp", 0x48f);
+    mem_free(planet->work_map, "..\\astro\\fractal.cpp", 0x48f);
     planet->work_map = 0;
   }
   palette = &planet->palette[0][0];
@@ -1030,7 +1030,7 @@ void fractal_free_buffer(PlanetGlobe *globe)
 
 {
   if (globe->pixels != 0) {
-    mem_free((int)globe->pixels,"..\\astro\\fractal.cpp",0x8cf);
+    mem_free(globe->pixels,"..\\astro\\fractal.cpp",0x8cf);
     globe->pixels = 0;
   }
   return;

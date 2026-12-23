@@ -108,7 +108,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 
 /** @brief Free a tracked heap allocation after pumping sound state.
  *  @note [asm] DOS VA 0x27714, 24 bytes. */
-bool mem_free(int ptr, char *file, int line)
+bool mem_free(void *ptr, char *file, int line)
 {
   sounds_service();
   crt_plib_free((void *)ptr);
@@ -241,7 +241,7 @@ void *util_alloc_zeroed(size_t bytes, int file, int line)
 
 /** @brief Free memory for C++ `operator delete`.
  *  @note [asm] DOS VA 0x279d0, 14 bytes. */
-void util_free(ListNode *ptr)
+void util_free(void *ptr)
 {
   crt_plib_free(ptr);
 }

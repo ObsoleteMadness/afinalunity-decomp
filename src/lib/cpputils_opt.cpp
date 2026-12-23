@@ -130,7 +130,7 @@ void cpputils_load_standard_palette(void)
     void *colours = (void *)resmgr_load("STANDARD.PAL",0);
 
     memcpy(&g_palette[PALETTE_UPPER_HALF],colours,PALETTE_BYTES / 2);
-    resmgr_free((ListNode *)colours);
+    resmgr_free(colours);
     g_palette_busy = 1;
   }
 }
@@ -183,7 +183,7 @@ void cpputils_show_picture(char *name,int flags)
     skip = 0;
   }
   memcpy(g_frame_buffer,file + skip,size - skip);
-  resmgr_free((ListNode *)file);
+  resmgr_free(file);
 }
 
 /** @brief Waits for a number of clock ticks.
@@ -238,7 +238,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     }
     *capacity = count;
     if (*array != 0) {
-      mem_free((int)(*array),"..\\lib\\cpputils.cpp",0xf9);
+      mem_free(*array,"..\\lib\\cpputils.cpp",0xf9);
     }
     *array = grown;
   }

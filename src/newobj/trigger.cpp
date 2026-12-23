@@ -18,9 +18,9 @@
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void mem_free(void *data, const char *file, int line);                          /**< DOS 0x27714 */
+bool mem_free(void *ptr, char *file, int line);                          /**< DOS 0x27714 */
 void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
-void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
+void resmgr_free(void *res_buf);                                                       /**< DOS 0x21655 */
 bool astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
 void univrtns_call_handler(TriggerHandler *handler);                                          /**< DOS 0x5f2c1 */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */

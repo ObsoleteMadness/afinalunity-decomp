@@ -33,10 +33,10 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 extern byte g_phaser_beam;  /**< DOS 0x2101c0 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
 extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
@@ -149,7 +149,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
                    (void *)(g_tricord_active != 0 ? resmgr_entry_ptr((int)g_tricord_resource, 1) : resmgr_entry_ptr((int)g_tricord_resource, 0)));
   }
   else {
-    sound_play((DosSample *)g_sound_click,sound_get_volume());
+    sound_play(g_sound_click,sound_get_volume());
     if (g_tricord_topics != 0x0) {
       univrtns_free_lines((void **)g_tricord_topics);
     }
@@ -171,7 +171,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
       }
       else {
         g_tricord_topics = (Doab *)univrtns_wrap_text(text,8,(g_tricord_log_window->inner.right - g_tricord_log_window->inner.left) + -8);
-        mem_free((int)text,"..\\objects\\tricord.cpp",0x8f);
+        mem_free(text,"..\\objects\\tricord.cpp",0x8f);
       }
       regions_count_replay_pages();
     }
@@ -198,7 +198,7 @@ int tricord_page_up(void)
     int n;
     int pages;
 
-    sound_play((DosSample *)g_sound_button,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_tricord_page_top--;
     item = (int *)g_tricord_topics;
     n = 0;
@@ -235,7 +235,7 @@ int tricord_page_down(void)
     rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
-    sound_play((DosSample *)g_sound_button,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     while (rows-- != 0) {
       g_tricord_page_item = g_tricord_page_item + 4;
     }
@@ -262,7 +262,7 @@ int tricord_log_prev(void)
     return EVENT_PASS_ON;
   }
   g_tricord_scroll--;
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   if (g_tricord_active != 0) {
     if (g_tricord_topics != 0x0) {
       univrtns_free_lines((void **)g_tricord_topics);
@@ -287,7 +287,7 @@ int tricord_log_next(void)
 {
   
   if (g_tricord_scroll < g_tricord_last_index) {
-    sound_play((DosSample *)g_sound_button,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_tricord_scroll++;
     if (g_tricord_active != 0) {
       if (g_tricord_topics != 0x0) {
@@ -457,7 +457,7 @@ void tricord_show_reading(int world_id, int entry_id)
   TricordEntryList *list;
 
   if (g_tricord_reading != 0) {
-    mem_free((int)g_tricord_reading, "..\\objects\\tricord.cpp", 0x1c3);
+    mem_free(g_tricord_reading, "..\\objects\\tricord.cpp", 0x1c3);
     g_tricord_reading = 0;
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
@@ -554,7 +554,7 @@ void tricord_run(int world_id, int entry)
   }
   g_tricord_topics = 0;
   if (g_tricord_reading != 0) {
-    mem_free((int)g_tricord_reading,"..\\objects\\tricord.cpp",0x241);
+    mem_free(g_tricord_reading,"..\\objects\\tricord.cpp",0x241);
     g_tricord_reading = 0;
   }
   screen_restore_text_state();

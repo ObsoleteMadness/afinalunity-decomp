@@ -9,7 +9,7 @@
 #include "types.h"
 #include "classes.h"
 
-void  mem_free(void *p, const char *file, int line);   /**< 0x27714 */
+bool mem_free(void *ptr, char *file, int line);   /**< 0x27714 */
 short *screen_point_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
@@ -20,10 +20,10 @@ extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 /** @brief Frees the buffer a starmap structure owns, and returns the structure.
  *  @param s  first word is the pointer to free; may be 0.
  *  @note DOS VA 0x522e0, 60 bytes. The second argument is the destructor's "delete this" flag; it is unused. */
-int *aststruc_free_buffer(int *s, int /*delete_flag*/)
+void **aststruc_free_buffer(void **s, int /*delete_flag*/)
 {
     if (*s != 0)
-        mem_free((void *)*s, "..\\astro\\aststruc.cpp", 0x177);
+        mem_free(*s, "..\\astro\\aststruc.cpp", 0x177);
     return s;
 }
 

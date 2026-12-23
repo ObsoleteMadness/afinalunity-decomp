@@ -11,7 +11,7 @@ public:
               short system,short planet,signed char flag,signed char reserved_0c);
   ~AstroCourse();                                     /**< DOS 0x522e0 */
   void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed((size_t)size,(int)file,(int)line); }
-  void operator delete(void *p) { util_free((ListNode *)p); }
+  void operator delete(void *p) { util_free(p); }
   char *name;                                         /**< +0x00 */
   char reserved_04[0x2c];
 };

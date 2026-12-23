@@ -215,9 +215,9 @@ void fx_free_ship_explosions(void)
       explosion->billboards[part] = 0;
       explosion->parts[part].lods->model->materials = 0;
       model_release(explosion->parts[part].lods->model);
-      mem_free((int)explosion->parts[part].lods,"..\\space\\fx.cpp",0x411);
+      mem_free(explosion->parts[part].lods,"..\\space\\fx.cpp",0x411);
     }
-    mem_free((int)explosion,"..\\space\\fx.cpp",0x414);
+    mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
   lists_free(g_ship_explosions, 0);
   g_ship_explosions = 0x0;
@@ -587,7 +587,7 @@ Damage * fx_load_damage_textures(char *file_name)
         *(int *)((int)damage->texture_pointers + i * 4) = 0;
       }
     }
-    mem_free((int)buffer,"..\\space\\fx.cpp",0x16d);
+    mem_free(buffer,"..\\space\\fx.cpp",0x16d);
     dbgmenu_tools_memory_sanity_check();
   }
   return damage;
@@ -669,10 +669,10 @@ void Damage::free_textures(char verbose)
         texture_free((Bitmap *)this->good_textures[idx]);
       }
     }
-    mem_free((int)this->good_textures, "..\\space\\fx.cpp", 0x1c9);
-    mem_free((int)this->bad_textures, "..\\space\\fx.cpp", 0x1ca);
-    mem_free((int)this->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
-    mem_free((int)this, "..\\space\\fx.cpp", 0x1cc);
+    mem_free(this->good_textures, "..\\space\\fx.cpp", 0x1c9);
+    mem_free(this->bad_textures, "..\\space\\fx.cpp", 0x1ca);
+    mem_free(this->texture_pointers, "..\\space\\fx.cpp", 0x1cb);
+    mem_free(this, "..\\space\\fx.cpp", 0x1cc);
   }
 }
 
@@ -1024,7 +1024,7 @@ update_effect:
           effect->parts[piece].lods->model->materials = 0;
           model_release(effect->parts[piece].lods->model);
         }
-        mem_free((int)effect->parts[piece].lods,"..\\space\\fx.cpp",0x3a1);
+        mem_free(effect->parts[piece].lods,"..\\space\\fx.cpp",0x3a1);
       }
       if (g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);
@@ -1083,7 +1083,7 @@ update_effect:
       }
       node = node->next;
       g_ship_explosions = lists_remove(g_ship_explosions, effect);
-      mem_free((int)effect,"..\\space\\fx.cpp",0x3f1);
+      mem_free(effect,"..\\space\\fx.cpp",0x3f1);
       if (node != 0) goto update_effect;
       return;
       }

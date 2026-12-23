@@ -365,7 +365,7 @@ void scanner_messages_create(void)
 void scanner_messages_free(void)
 
 {
-  mem_free((int)g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
+  mem_free(g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
   g_scanner_msg_queue = 0;
   return;
 }

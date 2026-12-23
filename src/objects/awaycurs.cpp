@@ -86,7 +86,7 @@ extern int g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
 extern int g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
 
 /** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] (DOS 0x20fe9c) */
-extern int g_cursor_bitmaps;  /**< DOS 0x20fe9c */
+extern void *g_cursor_bitmaps;  /**< DOS 0x20fe9c */
 
 /** The pictures of the turning wait cursor. [inf] (DOS 0x20fde8) */
 extern CursorImage g_cursor_idle_images[15];  /**< DOS 0x20fde8 */
@@ -95,7 +95,7 @@ extern CursorImage g_cursor_idle_images[15];  /**< DOS 0x20fde8 */
 extern CursorImage g_cursor_arrow;  /**< DOS 0x20feb0 */
 
 /** Non-zero when a cursor is installed. [inf] (DOS 0x20fec4) */
-extern int g_cursor_installed;  /**< DOS 0x20fec4 */
+extern void *g_cursor_installed;  /**< DOS 0x20fec4 */
 
 /** Cursor lock; -1 = unlocked. [inf] (DOS 0x1597cc) */
 extern int g_away_locked_cursor;  /**< DOS 0x1597cc */
@@ -422,9 +422,9 @@ void awaycurs_load_cursors(void)
   ListNode *file;
   ListNode *picture;
   
-  g_cursor_bitmaps = (int)(mem_alloc((CURSOR_COUNT * CURSOR_PIXELS + WAIT_CURSOR_COUNT * WAIT_CURSOR_PIXELS) * sizeof(short),"cursor","..\\objects\\awaycurs.cpp",0x80));
+  g_cursor_bitmaps = mem_alloc((CURSOR_COUNT * CURSOR_PIXELS + WAIT_CURSOR_COUNT * WAIT_CURSOR_PIXELS) * sizeof(short),"cursor","..\\objects\\awaycurs.cpp",0x80);
   if (g_cursor_bitmaps != 0) {
-    words = (void *)(g_cursor_bitmaps);
+    words = g_cursor_bitmaps;
     file = (ListNode *)resmgr_load("cursor.dat",(SCRIPT *)size);
     picture = file;
     for (slot = 0; slot < CURSOR_COUNT; slot++) {
@@ -569,7 +569,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
 
   if (g_cursor_installed != 0) {
     for (i = 0; i < g_cursor_depth; i = i + 1) {
-      if (g_cursor_stack[i].pixels == (void *)g_cursor_installed) {
+      if (g_cursor_stack[i].pixels == g_cursor_installed) {
         g_cursor_stack[i].pixels = 0;
       }
     }
@@ -601,7 +601,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
       hot_y = sprite->get_height() / 2;
     }
     g_cursor_cur.hot_y = hot_y;
-    g_cursor_installed = (int)mem_alloc(g_cursor_cur.w * g_cursor_cur.h * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    g_cursor_installed = mem_alloc(g_cursor_cur.w * g_cursor_cur.h * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -611,7 +611,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     }
     self = (ListNode *)util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,self);
-    image_to_masked_words(self,(void *)g_cursor_installed);
+    image_to_masked_words(self,g_cursor_installed);
     awaycurs_set_cursor(&g_cursor_cur);
     g_cursor_saved = g_cursor_cur;
     util_free(self);

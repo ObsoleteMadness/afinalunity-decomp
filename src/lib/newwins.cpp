@@ -73,7 +73,7 @@ extern byte g_cd_path;  /**< DOS 0x1895f0 */
 extern byte g_resource_zip;  /**< DOS 0x18aafc */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
 extern byte g_speech_text_enabled;  /**< DOS 0x102abc */
@@ -169,7 +169,7 @@ typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input)
 int newwins_dispatch(NewwinsWindow *window,WinEventType event,void *input,unsigned which);
 char *newwins_icon_file(int id);
 char **univrtns_wrap_text(char *text,short margin,short width);
-void *sound_load_sample(char *file,char decode,char loop);
+DosSample *sound_load_sample(char *filename, char decode, signed char loop);
 int crt_sprintf(char *text, const char *format, ...);
 char *crt_strchr(const char *text, int c);
 int crt_sscanf(const char *text, const char *format, ...);
@@ -251,7 +251,7 @@ void newwins_icon_map(void)
     }
     line = crt_strchr(line, 10) + 1;
   }
-  resmgr_free((ListNode *)file);
+  resmgr_free(file);
 }
 
 /** @brief Frees the dialog images and the icon map.
@@ -263,7 +263,7 @@ void newwins_free_images(void)
     g_dialog_images = 0;
   }
   if (g_icon_map != 0) {
-    mem_free((int)g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
+    mem_free(g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
     g_icon_map = 0;
   }
 }
@@ -1765,7 +1765,7 @@ void TalkWindow::stop_talking()
   sprite = 0;
   object = 0;
   if (this->voice != 0) {
-    sound_free_sample((DosSample *)this->voice);
+    sound_free_sample(this->voice);
     this->voice = 0;
   }
   if (this->speaker != -1 && this->speaker == g_stand_in_speaker) {
@@ -2029,7 +2029,7 @@ TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int sp
   }
   if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
-    sound_play((DosSample *)self->voice, g_sound_volume);
+    sound_play(self->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
       sounds_service();
       if (sound_is_playing((int)self->voice)) {
@@ -2130,7 +2130,7 @@ int newwins_scroll_up(NewwinsButton *button)
       scroll->first_line = 0;
     }
   }
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   scroll->flags |= 4;
   scroll->mark_overlapped(4,&scroll->rect,0);
   return EVENT_REPEAT_PRESS;
@@ -2156,7 +2156,7 @@ int newwins_scroll_down(NewwinsButton *button)
   else {
     scroll->first_line = scroll->first_line + 1;
   }
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   scroll->flags |= 4;
   scroll->mark_overlapped(4,&scroll->rect,0);
   return EVENT_REPEAT_PRESS;
@@ -2617,7 +2617,7 @@ TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char 
   box->flags |= 0x1c;
   if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
-    sound_play((DosSample *)self->voice, g_sound_volume);
+    sound_play(self->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
       sounds_service();
       if (sound_is_playing((int)self->voice)) {
@@ -2635,7 +2635,7 @@ TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char 
 TalkWindow *newwins_portrait_question_close(TalkWindow *self, int)
 {
   if (self->voice != 0) {
-    sound_free_sample((DosSample *)self->voice);
+    sound_free_sample(self->voice);
   }
   g_talk_tick = 0;
   univrtns_free_lines((void **)self->lines);

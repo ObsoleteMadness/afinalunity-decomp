@@ -145,7 +145,7 @@ void movie_table_load(void)
     }
     line = strchr(line, '\n') + 1;
   }
-  resmgr_free((ListNode *)buf);
+  resmgr_free(buf);
 }
 
 /** @brief Free the loaded movie table.
@@ -153,7 +153,7 @@ void movie_table_load(void)
 void movie_table_free(void)
 {
   if (g_movie_table != 0) {
-    mem_free((int)g_movie_table,"..\\lib\\movie.cpp",0x9e);
+    mem_free(g_movie_table,"..\\lib\\movie.cpp",0x9e);
     g_movie_table = 0;
   }
 }
@@ -251,7 +251,7 @@ public:
   MoviePromptWindow(int x, int y, char *msg, char **buttons);  /**< DOS 0x206df */
   ~MoviePromptWindow();                                     /**< DOS 0x20c2d */
   void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
-  void operator delete(void *p) { util_free((ListNode *)p); }
+  void operator delete(void *p) { util_free(p); }
   byte data[0x88];
 };
 
@@ -509,7 +509,7 @@ void movie_play(char *filename)
     g_fvf_params.stride = pitch;
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free((int)blit_buf, "..\\lib\\movie.cpp", (int)0x221);
+      mem_free(blit_buf, "..\\lib\\movie.cpp", (int)0x221);
     }
   }
 done_blit_setup:
@@ -546,7 +546,7 @@ done_blit_setup:
     movie_double_close();
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);
-      mem_free((int)blit_buf, "..\\lib\\movie.cpp", (int)0x2fe);
+      mem_free(blit_buf, "..\\lib\\movie.cpp", (int)0x2fe);
     }
   }
   mouse_set_range_x(0, g_screen_width - 1);

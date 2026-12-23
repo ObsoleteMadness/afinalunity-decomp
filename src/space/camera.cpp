@@ -292,7 +292,7 @@ void camera_try_warp_out(CombatShip *ship)
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",(SCRIPT *)(resource_size_unused()));
     memcpy(&g_palette[PALETTE_UPPER_HALF],palette,PALETTE_BYTES / 2);
-    resmgr_free((ListNode *)palette);
+    resmgr_free(palette);
     cpputils_show_palette();
     g_course_pending = 1;
     g_course_warp = 0x2da;
@@ -349,10 +349,10 @@ void camera_free(void)
 
 {
   if (g_camera_shots != 0) {
-    mem_free((int)g_camera_shots,"..\\space\\camera.cpp",0x14e);
+    mem_free(g_camera_shots,"..\\space\\camera.cpp",0x14e);
     g_camera_shots = 0;
     if (g_camera != 0x0) {
-      mem_free((int)g_camera,"..\\space\\camera.cpp",0x154);
+      mem_free(g_camera,"..\\space\\camera.cpp",0x154);
       g_camera = 0x0;
     }
   }

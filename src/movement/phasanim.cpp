@@ -341,7 +341,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       }
       if (beam->cycle >= 4) {
         beam->active = 0;
-        util_free((ListNode *)beam->samples);
+        util_free(beam->samples);
       }
     }
   }

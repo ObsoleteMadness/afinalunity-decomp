@@ -305,7 +305,7 @@ void units_free(SHIPUNIT *self)
     self = g_player_systems;
   }
   if (self->units != 0) {
-    mem_free((int)self->units,"..\\engineer\\units.cpp",0x42);
+    mem_free(self->units,"..\\engineer\\units.cpp",0x42);
     self->units = 0;
     self->unit_count = 0;
   }

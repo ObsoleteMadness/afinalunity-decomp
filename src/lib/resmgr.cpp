@@ -128,12 +128,12 @@ int resmgr_load(char *res_name, SCRIPT *out_size)
 
 /** @brief Free a resource buffer previously allocated by the resource manager.
  *  @note [asm] DOS VA 0x21655, 68 bytes. */
-void resmgr_free(ListNode *res_buf)
+void resmgr_free(void *res_buf)
 {
   if (res_buf == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  mem_free((int)res_buf, "..\\lib\\resmgr.cpp", 0x14a);
+  mem_free(res_buf, "..\\lib\\resmgr.cpp", 0x14a);
 }
 
 /** @brief Open a streaming resource handle inside STTNG.ZIP.

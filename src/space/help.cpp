@@ -44,10 +44,10 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
 extern int g_space_view_scale;  /**< DOS 0x210e08 */
@@ -95,13 +95,13 @@ extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
 extern int g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
-extern int g_warning_sample;  /**< DOS 0x211498 */
+extern DosSample *g_warning_sample;  /**< DOS 0x211498 */
 
 /** Copy of g_sound_button made by f1_help_screen. [inf] (DOS 0x21149c) */
-extern int g_help_saved_button_sound;  /**< DOS 0x21149c */
+extern DosSample *g_help_saved_button_sound;  /**< DOS 0x21149c */
 
 /** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
-extern int g_help_saved_click_sound;  /**< DOS 0x2114a0 */
+extern DosSample *g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 
 /** The 16 key bindings. */
 #define KEY_BINDING_BYTES (16 * sizeof(int))
@@ -222,7 +222,7 @@ void f1_help_screen(void)
     screen_select_font(0);
     g_cheat_enabled = 0;
     memcpy(saved_palette,g_palette,sizeof(saved_palette));
-    g_warning_sample = (int)(sound_load_sample("WARNINGC.MAC",0,0));
+    g_warning_sample = sound_load_sample("WARNINGC.MAC",0,0);
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
@@ -234,7 +234,7 @@ void f1_help_screen(void)
     units_control_audio(0,3,8,0,shiploop_get_sound_volume());
     help_restore_combat_view();
     screen_restore_text_state();
-    sound_free_sample((DosSample *)g_warning_sample);
+    sound_free_sample(g_warning_sample);
     memcpy(g_palette,saved_palette,sizeof(saved_palette));
     g_game_clock = saved_clock;
   }

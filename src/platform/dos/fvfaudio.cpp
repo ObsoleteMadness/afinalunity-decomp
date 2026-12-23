@@ -58,9 +58,9 @@ void fonts_free(void)
 
 /** @brief Convert a NUL-terminated string to uppercase in place.
  *  @note [asm] DOS VA 0x167ea, 58 bytes. */
-void string_to_upper(ListNode *self)
+void string_to_upper(char *text)
 {
-  signed char *p = (signed char *)self;
+  signed char *p = (signed char *)text;
   while (*p) {
     *p++ = toupper(*p);
   }
@@ -68,15 +68,15 @@ void string_to_upper(ListNode *self)
 
 /** @brief Truncate a string one character at a time until its rendered pixel width fits max_width.
  *  @note [asm] DOS VA 0x16824, 94 bytes. */
-void string_fit_width(ListNode *self, int max_width)
+void string_fit_width(char *text, int max_width)
 {
-  int cur_width = text_pixel_width((const char *)self, 500);
+  int cur_width = text_pixel_width(text, 500);
   size_t len;
 
   while (cur_width > max_width) {
-    len = strlen((const char *)self);
-    ((char *)self)[len - 1] = '\0';
-    cur_width = text_pixel_width((const char *)self, 500);
+    len = strlen(text);
+    text[len - 1] = '\0';
+    cur_width = text_pixel_width(text, 500);
   }
 }
 

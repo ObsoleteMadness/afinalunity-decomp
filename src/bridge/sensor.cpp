@@ -24,7 +24,7 @@ unsigned crt_fgetc(FILE *f);                                             /* fget
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
 int *encountr_copy_description(int *destination,int *source);            /* copies a 0x30-byte state record */
-void mem_free(void *data, const char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 
 /** @brief Frees a single travel-history entry block. */
 static void free_travel_entry(void *data)

@@ -113,7 +113,7 @@ struct UniverseTextArgument { short phrase; char unused_02, unused_03; };
 extern UniverseTextArgument g_universe_text_arg;  /**< DOS 0x21084c */
 
 /** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
-extern int g_universe_text_buf;  /**< DOS 0x210698 */
+extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 
 /** Scratch byte copied from the body record (+0x2c) by universe_set_text_defaults. [inf] (DOS 0x210850) */
 extern byte g_universe_text_planet_count;  /**< DOS 0x210850 */
@@ -376,12 +376,12 @@ void universe_free_planets(AstroSystem *system)
       if (planet->moon_count != 0) {
         moon = planet->moons;
         for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
-          mem_free((int)moon->name, "..\\astro\\universe.cpp", 0x1ba);
+          mem_free(moon->name, "..\\astro\\universe.cpp", 0x1ba);
           moon++;
         }
         util_free(planet->moons);
       }
-      mem_free((int)planet->name, "..\\astro\\universe.cpp", 0x1bf);
+      mem_free(planet->name, "..\\astro\\universe.cpp", 0x1bf);
       planet++;
     }
     util_free(system->planets);
@@ -457,7 +457,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
       strcat(g_universe_text_buf,g_text_nebula_danger_avoid);
     }
     strcat(g_universe_text_buf,g_text_known_zone_of_influence);
-    univrtns_append_number(body->influence,(char *)g_universe_text_buf);
+    univrtns_append_number(body->influence,g_universe_text_buf);
     if (body->influence == 1) {
       strcat(g_universe_text_buf,g_text_light_year);
     }
@@ -513,7 +513,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
       }
       else {
         strcat(g_universe_text_buf,g_text_it_possesses);
-        univrtns_append_number((short)system->planet_count,(char *)g_universe_text_buf);
+        univrtns_append_number((short)system->planet_count,g_universe_text_buf);
         strcat(g_universe_text_buf,g_text_planets);
       }
       if (system->planet_count != 0) {
@@ -544,7 +544,7 @@ void universe_system_text (AstroSystem *system,int unused_arg,int width,int font
             }
           }
           else {
-            univrtns_append_number((short)inhabited,(char *)g_universe_text_buf);
+            univrtns_append_number((short)inhabited,g_universe_text_buf);
             strcat(g_universe_text_buf,&g_count_suffix);
           }
           if ((inhabited == 1) || (inhabited == 0)) {
@@ -584,7 +584,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
       if (number == body->index) {
         memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
         strcpy(g_universe_text_buf,system->string_38 + 2);
-        body->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
+        body->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
         return;
       }
     }
@@ -592,7 +592,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
     crt_srand(body->picture);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,(&g_text_gas_supergiant_planet_within_its)[body->size]);
-    body->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
+    body->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
   }
 }
 
@@ -622,7 +622,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     if (system != 0 && system->string_38 != 0 && *system->string_38 == 'm' &&
         (((bool)(g_body_visited_flags[system->id] & 0x10)) ? 1 : 0)) {
       strcpy(g_universe_text_buf,system->string_38 + 2);
-      station->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
+      station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
       return;
     }
     strcpy(g_universe_text_buf,g_text_this_is_a_federation);
@@ -668,7 +668,7 @@ void universe_describe_station(AstroStation *station,short width,short font,int 
     else if (station->kind == 0x81) {
       strcat(g_universe_text_buf,g_text_relay_destroyed_by_romulan_fleet);
     }
-    station->text = (char **)univrtns_wrap_text((char *)g_universe_text_buf,width,font);
+    station->text = (char **)univrtns_wrap_text(g_universe_text_buf,width,font);
   }
 }
 

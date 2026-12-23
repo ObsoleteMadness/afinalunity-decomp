@@ -20,7 +20,7 @@
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
-bool mem_free(int ptr, char *file, int line);
+bool mem_free(void *ptr, char *file, int line);
 int resmgr_stream_open(int res_name, int out_size);          /* open a resource by name, returns handle or <0 */
 uint resmgr_stream_read(int handle, int dst_buf, int byte_count);          /* read bytes from a resource handle */
 void resmgr_stream_seek(int handle, int offset, int origin);          /* seek a resource handle */
@@ -60,7 +60,7 @@ void *sttng3d_alloc(unsigned size)
 }
 
 /** @brief Frees memory allocated by the 3D library (no-op for null).  [dec] 0x9a7bf */
-void sttng3d_free(int p)
+void sttng3d_free(void *p)
 {
   if (p != 0) {
     mem_free(p, "..\\3d\\sttng3d.cpp", 0x141);
@@ -105,7 +105,7 @@ void sttng3d_close(void)
 {
   resmgr_stream_close(g_3d_handle);
   if (g_3d_buffer != 0) {
-    mem_free((int)g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
+    mem_free(g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
     g_3d_buffer = 0;
   }
   g_3d_handle = 0xffffffff;

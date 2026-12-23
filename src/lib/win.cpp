@@ -243,7 +243,7 @@ void mono_debug_init(void)
     g_mono_print_window->kind = 2;
     g_mono_print_window->percent_y = 0x5a;
     g_mono_print_window->percent_x = 0;
-    g_mono_stdio_buf = (int)mem_alloc(25 * MONO_ROW_BYTES,"Stdio","..\\lib\\win.cpp",0x22b);
+    g_mono_stdio_buf = (char *)mem_alloc(25 * MONO_ROW_BYTES,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,menu);
     mono_menu_add("View file",dbgmenu_file_view_file,menu);
@@ -314,7 +314,7 @@ void mono_debug_shutdown(void)
     g_mono_screen->windows = 0;
     g_mono_print_window = 0;
     g_mono_stdio_buf = 0;
-    mem_free((int)g_mono_screen,"..\\lib\\win.cpp",0x290);
+    mem_free(g_mono_screen,"..\\lib\\win.cpp",0x290);
     memset(MONO_PAGE,0,25 * MONO_ROW_BYTES);
   }
 }
@@ -323,11 +323,11 @@ void mono_debug_shutdown(void)
  *  @note [asm] DOS VA 0x2c033, 94 bytes. */
 void mono_pool_free(MonoPool *pool)
 {
-  mem_free((int)pool->start,"..\\lib\\win.cpp",0x298);
+  mem_free(pool->start,"..\\lib\\win.cpp",0x298);
   pool->start = 0;
   pool->left = 0;
   pool->next = 0;
-  mem_free((int)pool,"..\\lib\\win.cpp",0x29e);
+  mem_free(pool,"..\\lib\\win.cpp",0x29e);
 }
 
 /** @brief Takes memory for a field value from the newest pool, or from a new pool when it is too small.
@@ -719,7 +719,7 @@ void MonoWindow::release()
   lists_free(this->fields,0);
   this->fields = 0;
   g_mono_screen->windows = lists_remove(g_mono_screen->windows,this);
-  mem_free((int)this,"..\\lib\\win.cpp",0x476);
+  mem_free(this,"..\\lib\\win.cpp",0x476);
 }
 
 /** @brief Draws a debug window: brings an inactive one to the front, otherwise redraws it as a dialog or a framed text window.
@@ -1364,7 +1364,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
  *  @note [asm] DOS VA 0x2e55b, 40 bytes. */
 void mono_field_free(void *field)
 {
-  mem_free((int)field,"..\\lib\\win.cpp",0x7f5);
+  mem_free(field,"..\\lib\\win.cpp",0x7f5);
 }
 
 /** @brief Draws one field of a window, cut off at the window's edges.
@@ -1701,7 +1701,7 @@ void mono_menu_free(MonoMenu *menu)
     lists_free(menu->entries, (ListRelease)mono_menu_free);
   }
   menu->entries = 0;
-  mem_free((int)menu,"..\\lib\\win.cpp",0x98e);
+  mem_free(menu,"..\\lib\\win.cpp",0x98e);
   return;
 }
 

@@ -30,11 +30,11 @@
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
 int resmgr_load(char *name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
-void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
+void resmgr_free(void *res_buf);                                       /**< DOS 0x21655 */
 char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_array(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  mem_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
+void mem_free(void *ptr, char *file, int line);              /**< DOS 0x27714 */
 void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
 void *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */

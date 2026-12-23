@@ -163,9 +163,9 @@ extern char g_cd_path[];    /**< DOS 0x1895f0: the CD's data directory */
 ush   cpputils_read_u16(uch *b);                                     /**< DOS 0x14bb0 (cpputils) */
 ulg   cpputils_read_u32(uch *sig);                                   /**< DOS 0x14bc4 (cpputils) */
 void *mem_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  mem_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
+bool mem_free(void *ptr, char *file, int line);                          /**< DOS 0x27714 */
 void *util_alloc_zeroed_array(unsigned size, const char *file, int line);            /**< DOS 0x279e0 */
-void  util_free(void *p);                                                       /**< DOS 0x279d0 */
+void util_free(void *ptr);                                                       /**< DOS 0x279d0 */
 char *util_strdup(const char *s);                                                /**< DOS 0x27a08: copy of a string */
 void  sounds_service(void);                                                       /**< DOS 0x234a4: keeps the sound going */
 int   inflate(void);                                                            /**< DOS 0x198f4 (inflate.cpp) */

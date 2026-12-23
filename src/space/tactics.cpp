@@ -54,10 +54,10 @@ void SCRIPT::release()
     this->queues[i] = 0;
   }
   if (this->cached == '\0') {
-    mem_free((int)this->image,"..\\space\\tactics.cpp",0x1e6);
+    mem_free(this->image,"..\\space\\tactics.cpp",0x1e6);
   }
   this->idle_page = 0;
-  mem_free((int)this,"..\\space\\tactics.cpp",0x1ea);
+  mem_free(this,"..\\space\\tactics.cpp",0x1ea);
   return;
 }
 
@@ -135,7 +135,7 @@ SCRIPT *tactics_load(char *name)
   } else {
     script->image = (char *)resmgr_load(name, script);
     if (script->image == 0) {
-      mem_free((int)script, "..\\space\\tactics.cpp", 0x25e);
+      mem_free(script, "..\\space\\tactics.cpp", 0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }

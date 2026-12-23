@@ -385,7 +385,7 @@ void menu_remove_button(TacticMenu *operands)
     }
     if (found != 0) {
       heading->buttons = lists_remove(heading->buttons, found);
-      mem_free((int)found, "..\\space\\menu.cpp", 0x165);
+      mem_free(found, "..\\space\\menu.cpp", 0x165);
     }
     menu_rebuild_list();
   }
@@ -426,7 +426,7 @@ void menu_remove_heading(int target_id)
     if (found != 0) {
       g_menu_items = lists_remove(g_menu_items, found);
       lists_free(found->buttons, (ListRelease)mem_free);
-      mem_free((int)found, "..\\space\\menu.cpp", 0x1ab);
+      mem_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
     if (g_combat_menu == found) {
       for (node = g_menu_items; node != 0; node = node->next) {

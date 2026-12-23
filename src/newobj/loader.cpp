@@ -25,7 +25,7 @@
 
 class SCRIPT;
 int resmgr_load(char *name, SCRIPT *info);
-void resmgr_free(void *data);
+void resmgr_free(void *res_buf);
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 #if defined(PLATFORM_MAC)

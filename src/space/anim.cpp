@@ -461,9 +461,9 @@ bool anim_free(T3DANIM *anim)
     sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
     return 0;
   }
-  resmgr_free((ListNode *)anim->data);
+  resmgr_free(anim->data);
   anim->data = 0;
-  mem_free((int)anim, "..\\space\\anim.cpp", 0xcf);
+  mem_free(anim, "..\\space\\anim.cpp", 0xcf);
   return 1;
 }
 
@@ -539,7 +539,7 @@ void anim_decompress_frames(T3DANIM *anim, size_t tag)
         anim->frames[frame_idx] = (unsigned int *)((char *)cursor + 4);
         cursor = (ListNode *)((char *)cursor + anim->width * anim->height + 0x10);
       }
-      mem_free((int)anim->data, "..\\space\\anim.cpp", 0x13b);
+      mem_free(anim->data, "..\\space\\anim.cpp", 0x13b);
       anim->data = (int *)buffer;
       anim->data_end = (unsigned int *)((char *)buffer + total_bytes);
       anim->packed = 0;

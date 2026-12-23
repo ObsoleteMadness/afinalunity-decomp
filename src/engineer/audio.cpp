@@ -45,7 +45,7 @@ struct QueuedAudioCue {
 struct AudioCueDef {
   int speaker_id;
   char *filename;
-  void *preloaded_sample;
+  DosSample *preloaded_sample;
   int cooldown_until;
   int reserved;
 };
@@ -149,7 +149,7 @@ void audio_delayed_cues_poll(void)
       sound_cue_play(cue->cue_id, cue->flags);
       node = node->next;
       g_delayed_cues = (AudioListNode *)lists_remove(g_delayed_cues, cue);
-      mem_free((int)cue, "..\\engineer\\audio.cpp", 0x31a);
+      mem_free(cue, "..\\engineer\\audio.cpp", 0x31a);
       if (node != 0) goto retry;
       break;
     }
@@ -205,12 +205,12 @@ void audio_channels_advance(void)
         g_queued_cue_count--;
         def = &g_unit_cues[cue->cue_id];
         speaker_id = g_unit_cues[cue->cue_id].speaker_id;
-        mem_free((int)cue, "..\\engineer\\audio.cpp", 0x381);
+        mem_free(cue, "..\\engineer\\audio.cpp", 0x381);
         if (def->cooldown_until <= (int)g_game_clock) {
           if (!audio_speaker_is_busy(def->speaker_id)) {
             if (def->preloaded_sample != 0) {
-              sound_set_pan((DosSample *)def->preloaded_sample, g_unit_speaker_volumes[speaker_id]);
-              sound_play((DosSample *)def->preloaded_sample, sound_get_volume());
+              sound_set_pan(def->preloaded_sample, g_unit_speaker_volumes[speaker_id]);
+              sound_play(def->preloaded_sample, sound_get_volume());
               g_unit_audio_slots[ch].sample = def->preloaded_sample;
               g_unit_audio_slots[ch].state = 1;
             } else {

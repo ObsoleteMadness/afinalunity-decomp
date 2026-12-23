@@ -48,13 +48,13 @@ extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
-extern int g_sound_click;  /**< DOS 0x210924 */
+extern DosSample *g_sound_click;  /**< DOS 0x210924 */
 
 /** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
-extern int g_sound_select;  /**< DOS 0x210930 */
+extern DosSample *g_sound_select;  /**< DOS 0x210930 */
 
 /** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
-extern int g_sound_button;  /**< DOS 0x21092c */
+extern DosSample *g_sound_button;  /**< DOS 0x21092c */
 
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
 extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
@@ -141,7 +141,7 @@ Computer *computer_init_state(Computer *self)
 
   state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
   memcpy(self->hidden,state,COMPUTER_SAVED_BYTES);
-  resmgr_free((ListNode *)state);
+  resmgr_free(state);
   return self;
 }
 
@@ -149,7 +149,7 @@ Computer *computer_init_state(Computer *self)
  *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
 int computer_on_exit(void)
 {
-  sound_play((DosSample *)g_computer_screen->exit_sound,sound_get_volume());
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return COMPUTER_EXIT;
 }
 
@@ -157,7 +157,7 @@ int computer_on_exit(void)
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
 int computer_on_tactical(void)
 {
-  sound_play((DosSample *)g_computer_screen->exit_sound,sound_get_volume());
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return COMPUTER_TO_TACTICAL;
 }
 
@@ -169,7 +169,7 @@ int computer_on_list_up(void)
     g_computer_screen->list_scroll -= 1;
   }
   g_computer_screen->list_children();
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
   return EVENT_REPEAT_PRESS;
 }
@@ -182,7 +182,7 @@ int computer_on_list_down(void)
     g_computer_screen->list_scroll += 1;
   }
   g_computer_screen->list_children();
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   g_computer_hilite_entry->flags |= 4;
   return EVENT_REPEAT_PRESS;
 }
@@ -211,7 +211,7 @@ void Computer::free_database()
     util_free(this->lines);
   }
   if (this->database != 0) {
-    resmgr_free((ListNode *)this->database);
+    resmgr_free(this->database);
     this->database = 0;
   }
 }
@@ -239,7 +239,7 @@ void Computer::record_indexed_reading(int script_index)
   
   reading_id = computer_reading_of_entry(g_computer_entry_ids[script_index]);
   reading_sprite = this->record_reading(reading_id);
-  mem_free((int)reading_sprite,"..\\astro\\computer.cpp",0x67f);
+  mem_free(reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
 
 /** @brief Frees the selection sound loaded by computer_load_sounds.
@@ -247,7 +247,7 @@ void Computer::record_indexed_reading(int script_index)
  *  @note [asm] DOS VA 0x575b9, 31 bytes. */
 void Computer::free_sounds()
 {
-  sound_free_sample((DosSample *)this->select_sound);
+  sound_free_sample(this->select_sound);
 }
 
 /** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
@@ -356,7 +356,7 @@ bool Computer::has_reading(int reading)
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
 int computer_on_set_course(void)
 {
-  sound_play((DosSample *)g_computer_screen->exit_sound,sound_get_volume());
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
   if (g_computer_screen->entry->has_position) {
     int sector_x;
     int sector_y;
@@ -393,7 +393,7 @@ int computer_on_set_course(void)
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
 int computer_on_text_up(void)
 {
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll > 0) {
     g_computer_screen->text_scroll -= 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
@@ -417,7 +417,7 @@ int computer_on_text_up(void)
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
 int computer_on_text_down(void)
 {
-  sound_play((DosSample *)g_sound_button,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
     g_computer_screen->text_scroll += 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
@@ -443,7 +443,7 @@ int computer_select_database_entry(NewwinsButton *button,WinHandler *selection)
 
 {
   
-  sound_play((DosSample *)g_computer_screen->select_sound,sound_get_volume());
+  sound_play(g_computer_screen->select_sound,sound_get_volume());
   screen_draw_image_clipped(button->rect.left + (button->rect.right - button->rect.left) / 2, button->rect.top + (button->rect.bottom - button->rect.top) / 2,g_computer_screen->bitmaps[0]);
   screen_mark_dirty (button->rect.left,button->rect.top, button->rect.right,button->rect.bottom);
   g_computer_screen->select_row(selection->arg);
@@ -603,9 +603,9 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
 {
   int width;
   int bottom;
-  unsigned char *p;
+  char *p;
   int left;
-  unsigned char title[128];
+  char title[128];
 
   screen_save_text_state();
   strcpy(title,text);
@@ -649,8 +649,8 @@ void Computer::draw_database_heading(int row,char *text,ComputerRow *item)
     screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
   }
   width = 0xa1 - left - 2;
-  string_fit_width((ListNode *)title,width);
-  screen_draw_text(left,(short)row * 0x17 + 0x3d,(const char *)title);
+  string_fit_width(title,width);
+  screen_draw_text(left,(short)row * 0x17 + 0x3d,title);
   screen_restore_text_state();
 }
 

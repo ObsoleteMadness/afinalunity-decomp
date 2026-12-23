@@ -397,8 +397,8 @@ void screenio_undefined_item_type(PanelItem *self)
   cur = (PanelItem *)self->next_in_ring;
   for (; cur != self; cur = (PanelItem *)cur->next_in_ring) {
     if (cur->sound != 0) {
-      if (!sound_is_playing((DosSample *)cur->sound))
-        sound_play((DosSample *)cur->sound, sound_get_volume());
+      if (!sound_is_playing(cur->sound))
+        sound_play(cur->sound, sound_get_volume());
     }
     switch (cur->type) {
     case PANEL_BUTTON:

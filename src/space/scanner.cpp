@@ -92,8 +92,8 @@ extern PanelSensor *g_player_sensor_view;  /**< DOS 0x211378 */
 /** The palette entries (red, green, blue) of the 11 systems in the ship pictures. */
 extern char g_scanner_line_cur[11 * 3];  /**< DOS 0x21134c */
 
-/** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
+/** The palette entries of the 11 systems in the ship pictures: the last 11 colours of the palette (DOS 0x20f9c7). */
+#define g_scanner_line_prev (*(char (*)[11 * 3])&g_palette[PALETTE_COLORS - 11])
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
 extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */

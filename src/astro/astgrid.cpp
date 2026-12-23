@@ -129,7 +129,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
 {
   void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
   void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world, ScreenPoint *screen);
-  void util_free(ListNode *memory);
+  void util_free(void *memory);
   int line_index;
   int xz_end;
   int xz_z_lines;

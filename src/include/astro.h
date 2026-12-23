@@ -34,6 +34,9 @@ struct AstroLocation {
 
 /** One travel-history entry (header only; the strings follow in the same block).  [dec] 0x28 bytes. */
 class AstroCourse;
+/** What a dynamic trigger runs when it fires (trigger.h). */
+struct TriggerHandler;
+typedef void (*TriggerHandlerFunction)(TriggerHandler *handler);
 
 /** TravelRow::kind of an entry with a course. */
 #define TRAVEL_HAS_COURSE 0x10
@@ -119,7 +122,7 @@ struct AstroStation : AstroThing {
 struct AstroBody : AstroThing {
     short influence;               /**< +0x20 its zone of influence in light years */
     byte _pad22[2];
-    long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
+    TriggerHandlerFunction encounter;   /**< +0x24 what happens when the ship meets it, or 0; astro_plot_course and encountr.cpp copy it to the course */
 };
 
 

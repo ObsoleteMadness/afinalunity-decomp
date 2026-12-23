@@ -147,7 +147,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
           AstroCourse *payload;
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
-              body->type_value,-1,sector_index,body->kind,body_index,-1,
+              body->encounter,-1,sector_index,body->kind,body_index,-1,
               (ushort)(g_body_states[body->id] & BODY_KNOWN) == (ushort)BODY_KNOWN ? (signed char)1 : (signed char)0,1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + ENCOUNTER_BYTES);
           payload = (AstroCourse *)((char *)trigger + sizeof(Trigger));

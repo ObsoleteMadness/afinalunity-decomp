@@ -140,8 +140,8 @@ extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
 extern char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's ship, 0 for none */
 
-/** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
-extern char g_scanner_line_prev[11 * 3];  /**< DOS 0x20f9c7 */
+/** The palette entries of the 11 systems in the ship pictures: the last 11 colours of the palette (DOS 0x20f9c7). */
+#define g_scanner_line_prev (*(char (*)[11 * 3])&g_palette[PALETTE_COLORS - 11])
 
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */

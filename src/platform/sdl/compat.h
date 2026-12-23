@@ -1,0 +1,65 @@
+/** @file compat.h
+ *  @brief Included ahead of every source file of a build that is not made with Watcom (the compiler option `-include`): it makes a
+ *  modern compiler lay out memory and name types as Watcom 10.0a does.  The MS-DOS build never sees this file.
+ *
+ *  - Structures are packed to one byte, Watcom 10.0a's default.  The build passes `-fpack-struct=1`, so that the `#pragma pack()` at the
+ *    end of the game's own headers goes back to one byte; the system's headers are read here first, with their own layout.
+ *  - `long` is 32 bits in the game's files and structures, but 64 on Linux and macOS: after the system's headers it means `int`.
+ *  - `char` is unsigned (`-funsigned-char`) and an enum takes the smallest type that holds it (`-fshort-enums`), as in Watcom. */
+#ifndef TREK_SDL_COMPAT_H
+#define TREK_SDL_COMPAT_H
+
+#if defined(__WATCOMC__)
+#error "compat.h is for the builds that are not made with Watcom"
+#endif
+
+#pragma pack(push, 16)
+#include <ctype.h>
+#include <fcntl.h>
+#include <math.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <time.h>
+#include <unistd.h>
+#if defined(TREK_NEEDS_SDL)
+#include <SDL3/SDL.h>
+#endif
+#pragma pack(pop)
+
+#define long int
+
+/* The segmented memory of the PC. */
+#define __far
+#define __near
+#define __cdecl
+#define __pascal
+
+/* types.h has its own names for the fixed sizes, and C++ has a `bool` where Watcom 10.0a has none. */
+#define uint8_t  trek_uint8_t
+#define uint16_t trek_uint16_t
+#define uint32_t trek_uint32_t
+#define int8_t   trek_int8_t
+#define ushort   trek_ushort
+#define uint     trek_uint
+#define ulong    trek_ulong
+#ifdef __cplusplus
+#define bool     unsigned char
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+/** Watcom's delay: waits, and keeps the window alive meanwhile. */
+void delay(unsigned milliseconds);
+#ifdef __cplusplus
+}
+#endif
+
+#endif

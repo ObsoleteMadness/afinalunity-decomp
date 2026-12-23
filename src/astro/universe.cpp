@@ -107,16 +107,18 @@ extern char *g_text_neither;  /**< DOS 0x10329c */
 extern char *g_text_relay_destroyed_by_romulan_fleet;  /**< DOS 0x1032a0 */
 extern char *g_text_outpost_destroyed_by_romulan_fle;  /**< DOS 0x1032a4 */
 extern char *g_text_outpost_destroyed_by_aliens;  /**< DOS 0x1032a8 */
-extern char *g_voice_uncalled_line_2;  /**< DOS 0x159e50 */
-extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
-extern char *g_voice_uncalled_line_1;  /**< DOS 0x159e58 */
-extern char *g_voice_hazard_first_warning;  /**< DOS 0x159e5c */
+extern char *g_voice_quasaroid;  /**< DOS 0x159e50 */
+extern char *g_voice_subspace_vortex;  /**< DOS 0x159e54 */
+extern char *g_voice_ion_storm;  /**< DOS 0x159e58 */
+extern char *g_voice_black_hole;  /**< DOS 0x159e5c */
 extern char *g_text_gas_supergiant_planet_within_its[];  /**< DOS 0x159e68 */
 extern int g_damage_voice_files[DAMAGE_VOICES];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
-extern short *g_body_flags;  /**< DOS 0x210758: g_body_states, signed in this module */
+extern ushort *g_body_states;  /**< DOS 0x210758 */
+/** The body states, signed in this module. */
+#define g_body_flags ((short *)g_body_states)
 
 
 extern short g_universe_phrase;         /**< DOS 0x21084c: the phrase the last description used */
@@ -136,7 +138,7 @@ int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
 
-extern long g_body_type_values[];   /**< DOS 0x160458: per body type byte, the value kept in AstroBody +0x24 */
+extern TriggerHandlerFunction g_body_encounters[ASTRO_KIND_SUBSPACE_VORTEX - ASTRO_KIND_ION_STORM + 1];   /**< DOS 0x16055c: what happens when the ship meets a body, by kind from ASTRO_KIND_ION_STORM on */
 
 /** Load astro.db and turn it into the universe tables: 512 sectors (0x24 bytes), then every sector's systems
  *  (0x44) and open-space bodies (0x28), then two counted runs of stations (open-space ones, one per sector,
@@ -222,7 +224,7 @@ void universe_load(AstroSector **out)
     body = sec->bodies;
     for (j = 0; j < sec->body_count; j++) {
       body->name += (long)strings;
-      body->type_value = g_body_type_values[body->kind];
+      body->encounter = (g_body_encounters - ASTRO_KIND_ION_STORM)[body->kind];
       body++;
     }
     if (sec->description != (char *)-1)
@@ -1256,44 +1258,44 @@ void universe_mark_system(int id)
     g_body_states[id] |= BODY_VISITED;
 }
 
-/** @brief Plays the voice line fe0900bf.  Nothing calls it directly in the original.
+/** @brief The ship meets an ion storm: plays the warning (voice line fe0900bf).  Called through g_body_encounters.
  *  @note Mac TrekGame.ppc: 0x11cbf8.
  *  @note DOS VA 0x5e178, 33 bytes. */
-void universe_play_uncalled_line_1(void)
+void universe_encounter_ion_storm(TriggerHandler *storm)
 
 {
-  voice_play(g_voice_uncalled_line_1,1);
+  voice_play(g_voice_ion_storm,1);
   return;
 }
 
-/** @brief Plays the voice line fe0900bd.  Nothing calls it directly in the original.
+/** @brief The ship meets a quasaroid: plays the warning (voice line fe0900bd).  Called through g_body_encounters.
  *  @note Mac TrekGame.ppc: 0x11cc28.
  *  @note DOS VA 0x5e199, 33 bytes. */
-void universe_play_uncalled_line_2(void)
+void universe_encounter_quasaroid(TriggerHandler *quasaroid)
 
 {
-  voice_play(g_voice_uncalled_line_2,1);
+  voice_play(g_voice_quasaroid,1);
   return;
 }
 
-/** @brief Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_first(TriggerHandler *hazard)
+/** @brief The ship meets a black hole: plays the warning and damages the ship when the hazard is active and not yet done. */
+void universe_encounter_black_hole(TriggerHandler *hazard)
 
 {
   
-  voice_play(g_voice_hazard_first_warning,1);
+  voice_play(g_voice_black_hole,1);
   if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
     universe_hazard_damage(ASTRO_KIND_BLACK_HOLE);
   }
   return;
 }
 
-/** @brief Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_second(TriggerHandler *hazard)
+/** @brief The ship meets a subspace vortex: plays the warning and damages the ship when the hazard is active and not yet done. */
+void universe_encounter_subspace_vortex(TriggerHandler *hazard)
 
 {
   
-  voice_play(g_voice_hazard_second_warning,1);
+  voice_play(g_voice_subspace_vortex,1);
   if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
     universe_hazard_damage(ASTRO_KIND_SUBSPACE_VORTEX);
   }

@@ -9,7 +9,11 @@
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
+#if defined(PLATFORM_DOS)
 #include <dos.h>
+#else
+#include "platform/sdl/directory.h"
+#endif
 #include <math.h>
 #include <sys/stat.h>
 #include "classes.h"
@@ -155,7 +159,7 @@ extern Sprite *g_turned_sprite;                /**< DOS 0x2114dc */
 /** The callback that runs every turn of the event loop while a talk box is open. */
 extern code *g_talk_tick;                  /**< DOS 0x18aa8c */
 extern WindowBorderTheme g_scrolling_text_theme;   /**< DOS 0x102f4c */
-typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input);
+typedef int (*WinCallback)(NewwinsWindow *window, WinHandler *handler, void *input);
 
 int newwins_dispatch(NewwinsWindow *window,WinEventType event,void *input,unsigned which);
 

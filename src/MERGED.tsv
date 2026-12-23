@@ -1559,10 +1559,10 @@ c065c	inverse_build	3d/palette.c
 5dee1	universe_moon_class	astro/universe.cpp	
 5e078	universe_mark_sector	astro/universe.cpp	
 5e10b	universe_mark_system	astro/universe.cpp	
-5e178	universe_play_uncalled_line_1	astro/universe.cpp	
-5e199	universe_play_uncalled_line_2	astro/universe.cpp	
-5e1ba	universe_hazard_first	astro/universe.cpp	
-5e207	universe_hazard_second	astro/universe.cpp	
+5e178	universe_encounter_ion_storm	astro/universe.cpp	
+5e199	universe_encounter_quasaroid	astro/universe.cpp	
+5e1ba	universe_encounter_black_hole	astro/universe.cpp	
+5e207	universe_encounter_subspace_vortex	astro/universe.cpp	
 5e254	universe_hazard_damage	astro/universe.cpp	
 5e55c	universe_hazard_is_active	astro/universe.cpp	
 5e57c	universe_hazard_is_done	astro/universe.cpp	

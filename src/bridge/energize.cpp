@@ -29,7 +29,12 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
+#if defined(PLATFORM_DOS)
 extern byte g_main_window_flags;  /**< DOS 0x18aa59: the second byte of g_main_window.flags */
+#define SORT_MAIN_WINDOW() g_main_window_flags |= WIN_SORT >> 8
+#else
+#define SORT_MAIN_WINDOW() g_main_window.flags |= WIN_SORT
+#endif
 
 /** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] (DOS 0x160cb4) */
 extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
@@ -60,12 +65,11 @@ typedef char CheckBeamSpriteSize[sizeof(BeamSprite) == 0x24 ? 1 : -1];
 /** The overlay sprite of each effect: "teffect.spr" and "chodbeam.spr". */
 extern char *beam_overlay_names[];    /**< DOS 0x160d24 */
 /** One lookup entry per effect ("beamin.rac", "beamout.rac"; "acid.rac" twice), with the two beam directions side by side. */
-struct BeamSoundPair {
-    char *sample;
-    char *otherDirection;
+struct BeamSounds {
+    char *out;
+    char *in;
 };
-extern BeamSoundPair beam_out_samples[];   /**< DOS 0x160d2c */
-extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
+extern BeamSounds beam_samples[];          /**< DOS 0x160d2c */
 
 /** One turn of the game while the effect runs. */
 #define REFRESH_BEAM() \
@@ -92,8 +96,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
     overlay_template->state |= SPRITE_STOPPED;
     overlay_template->hide_sprite();
     overlay_template->image = 0;
-    // The two direction tables start one pointer apart and use the same stride.
-    DosSample *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
+    DosSample *sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
 
     BeamSprite *last = beams;
     int index = 0;
@@ -128,7 +131,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
-        g_main_window_flags |= WIN_SORT >> 8;
+        SORT_MAIN_WINDOW();
         beam->overlay->layer = beam->target->layer - 1;
         Sprite *target = beam->target;
         int scale;

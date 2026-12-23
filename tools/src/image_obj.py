@@ -149,12 +149,12 @@ def main():
     for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
         p = l.split("\t"); setname(p[2], int(p[0], 16))
     # header comments: `extern T name; /**< [DOS ]0xADDR`
-    for p in list((R / "trek").rglob("*.h")) + list((R / "trek").rglob("*.cpp")) + list((R / "trek").rglob("*.c")):
+    for p in [q for x in ("*.h", "*.cpp", "*.c") for q in (R / "trek").rglob(x) if q.parent.name != "sdl"]:
         for m in re.finditer(r"extern\s[^;\n]*?\b(\w+)\s*(?:\[[^\]\n]*\])*\s*;\s*/\*\*?<?\s*(?:DOS\s+)?0x([0-9a-fA-F]{5,6})\b",
                              p.read_text("utf-8", "replace")):
             setname(m.group(1), int(m.group(2), 16))
     # prototypes: `T name(args);  /**< [DOS ]0xADDR`
-    for p in list((R / "trek").rglob("*.h")) + list((R / "trek").rglob("*.cpp")) + list((R / "trek").rglob("*.c")):
+    for p in [q for x in ("*.h", "*.cpp", "*.c") for q in (R / "trek").rglob(x) if q.parent.name != "sdl"]:
         t = p.read_text("utf-8", "replace")
         for m in re.finditer(r"(?<![\w~])(~?\w+)\s*\(([^;{}]*)\)\s*;[ \t]*/\*\*?<?\s*(?:DOS\s+)?0x([0-9a-fA-F]{5,6})\b", t):
             setname(m.group(1) + ("()" if not m.group(2).strip() or m.group(2).strip() == "void" else ""), int(m.group(3), 16))

@@ -74,7 +74,9 @@ typedef bool (*TacticWhenHandler)(void *condition);
 /** A DO (action) handler: runs with the operands after the action header. */
 typedef void (*TacticDoHandler)(void *operands);
 extern TacticWhenHandler tactic_when_handlers[51];  /**< DOS 0x1662bc: by WHEN code, 0-50 */
-extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO code */
+extern TacticDoHandler g_tactic_actions[];          /**< DOS 0x166388: by DO code, from TACTIC_FIRST_ACTION on */
+#define TACTIC_FIRST_ACTION 5
+#define tactic_do_handlers (g_tactic_actions - TACTIC_FIRST_ACTION)
 
 /** The current event queue of a tactic script: queue index at +0x54, queue heads from +0x2c. */
 #define TACTIC_QUEUE(script) ((script)->queues[(script)->queue])

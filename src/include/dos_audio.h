@@ -18,6 +18,9 @@ extern "C" {
 #define sampleIsLast dwSampleTemp2
 
 typedef char CheckSosSampleSize[sizeof(_SOS_START_SAMPLE) == 0x74 ? 1 : -1];
+#else
+#include "platform/sdl/sos_driver.h"
+#define sampleIsLast dwSampleTemp2
 #endif
 
 #endif

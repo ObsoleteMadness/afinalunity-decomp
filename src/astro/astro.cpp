@@ -1450,7 +1450,7 @@ void astro_plot_course(signed char under_way)
         else {
           strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
         }
-        course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->type_value,-1,g_selected.loc.sector,kind,
+        course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->encounter,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.body,-1,
                                                   ((unsigned short)(g_body_states[body->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? (signed char)1 : (signed char)0,astro_course_default_flag());
         universe_describe_phenomenon(body,INFO_MARGIN,INFO_WIDTH,INFO_LINES);

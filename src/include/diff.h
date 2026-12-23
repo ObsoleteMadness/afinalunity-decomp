@@ -76,7 +76,7 @@ extern ListNode *g_world_screens;  /* DOS 0x21154c, Mac TOC reference 0x1000149c
 void diff_record_startup(ScreenStartup *startup);
 void diff_apply_startup(ScreenStartup *startup);
 
-#if defined(PLATFORM_DOS)
+#if !defined(PLATFORM_MAC)
 extern int g_game_clock;
 #define diff_game_clock() g_game_clock
 #else

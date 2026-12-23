@@ -248,7 +248,7 @@ void object_write_diff(FILE *file)
     dword kind = SAVE_MARK_CHANGES;
 
     fwrite(&kind, sizeof(kind), 1, file);
-#if defined(PLATFORM_DOS)
+#if !defined(PLATFORM_MAC)
     fwrite(&g_game_clock, sizeof(g_game_clock), 1, file);
 #else
     dword clock = diff_game_clock();

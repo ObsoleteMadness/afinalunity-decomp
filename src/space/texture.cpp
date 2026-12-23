@@ -657,7 +657,8 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
     g_grid_pixel_x = g_grid_offset_x;
     g_grid_pixel_y = g_grid_offset_y;
     g_grid_pixel_depth = g_grid_offset_depth;
-    for (unsigned int index = 0; index < frame.cell_count; index++) {
+    unsigned int index;
+    for (index = 0; index < frame.cell_count; index++) {
       screen_draw_vline(index * frame.spacing + WALL_LEFT + g_grid_pixel_x,WALL_TOP,WALL_BOTTOM,COLOR_GREY_3);
       screen_draw_hline(index * frame.spacing + WALL_TOP + g_grid_pixel_y,WALL_LEFT,WALL_RIGHT,COLOR_GREY_3);
     }

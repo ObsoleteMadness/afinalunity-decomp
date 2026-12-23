@@ -254,7 +254,7 @@ int tricord_page_down(void)
     regions_count_replay_pages(); \
   } \
   else { \
-    tricord_show_reading(g_tricord_log[g_tricord_scroll].code / READINGS_PER_WORLD, g_tricord_log[g_tricord_scroll].code % 10000); \
+    tricord_show_reading(g_tricord_entries[g_tricord_scroll].record / READINGS_PER_WORLD, g_tricord_entries[g_tricord_scroll].record % 10000); \
   }
 
 /** Drops the text in the log window and shows as many rows as fit. */
@@ -266,12 +266,9 @@ int tricord_page_down(void)
     g_tricord_visible_rows = TRICORDER_ROWS; \
   }
 
-/** One entry of the tricorder reading log (8 bytes); `code` packs two numbers as a*10000+b. */
-struct TricordLogEntry {
-  int code;
-  int extra;
-};
-extern TricordLogEntry g_tricord_log[]; /**< DOS 0x21009c: the reading log */
+/** A line of the tricorder log: what it is about and the computer record it opens (world * 10000 + number). */
+struct TricordEntry { int subject; int record; };
+extern TricordEntry g_tricord_entries[];  /**< DOS 0x210098: the entries of the log */
 
 /** @brief Tricorder button: shows the previous log entry, a reading or a replayed conversation.
  *  @note DOS VA 0x405cc, 323 bytes. */
@@ -428,10 +425,7 @@ void tricord_create_controls(NewwinsWindow *parent)
   ADD_HANDLER(g_tricord_log_window, handler, WIN_DRAW, 0, tricord_draw_page);
 }
 
-/** A line of the tricorder log: what it is about and the computer record it opens. */
-struct TricordEntry { int subject; int record; };
 struct TricordEntryList { int count; TricordEntry entries[1]; };
-extern TricordEntry g_tricord_entries[];  /**< DOS 0x210098: the entries of the log */
 /** @brief Loads a reading's computer entry (computer_record_reading), refreshes the world's list and wraps the text.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x4132a, 611 bytes. */

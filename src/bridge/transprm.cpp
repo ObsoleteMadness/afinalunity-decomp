@@ -275,8 +275,17 @@ extern int g_transporter_dst_target;  /**< DOS 0x210a70 */
 /** Destination slot sprite. [inf] (DOS 0x210a28) */
 extern Sprite *g_transporter_dst_sprite;  /**< DOS 0x210a28 */
 
-/** Looping transporter sound handle. [inf] (DOS 0x1612ec) */
-extern DosSample *g_transporter_loop_sound;  /**< DOS 0x1612ec */
+/** A sound of the transporter room. */
+struct TranspSoundEntry {
+  char *filename;        /**< +0x00 .rac/.voc filename */
+  signed char flag;      /**< +0x04 load flag passed to sound_load_sample */
+  byte pad[3];
+  DosSample *handle;     /**< +0x08 the loaded sample */
+};
+extern TranspSoundEntry g_transp_sounds[];  /**< DOS 0x1612e4 */
+/** The looping hum of the transporter. */
+#define g_transporter_loop_sound g_transp_sounds[0].handle
+
 
 /** Label window A (position at +0x1e/+0x20). [inf] (DOS 0x210a44) */
 extern NewwinsWindow *g_transporter_map_left_button;  /**< DOS 0x210a44 */
@@ -1361,15 +1370,7 @@ void transprm_free_previews(ListNode *node)
 
 
 /** Transporter room sound-effect table entry (0x0c bytes each, DOS 0x1612e4). */
-struct TranspSoundEntry {
-  char *filename;        /**< +0x00 .rac/.voc filename */
-  signed char flag;      /**< +0x04 load flag passed to sound_load_sample */
-  byte pad[3];
-  DosSample *handle;     /**< +0x08 loaded sample handle (DOS 0x1612ec + i*0xc) */
-};
 
-/** Global transp sounds. [inf] (DOS 0x1612e4) */
-extern TranspSoundEntry g_transp_sounds[];  /**< DOS 0x1612e4 */
 /** opened transp.mrg resource archive. (DOS 0x210a20) */
 extern MrgFile *g_transp_mrg;  /**< DOS 0x210a20: opened transp.mrg resource archive */
 /** crew remaining on ship. (DOS 0x210a80) */

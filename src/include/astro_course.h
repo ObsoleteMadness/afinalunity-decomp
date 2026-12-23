@@ -7,7 +7,7 @@
 class AstroCourse {
 public:
   /** DOS 0x5223d */
-  AstroCourse(char *name,AstroPoint from,AstroPoint to,long type_value,long unused_id,short sector,signed char kind,
+  AstroCourse(char *name,AstroPoint from,AstroPoint to,TriggerHandlerFunction encounter,long unused_id,short sector,signed char kind,
               short system,short planet,signed char flag,signed char unused_default_flag);
   AstroCourse &operator=(const AstroCourse &source);  /**< DOS 0x5846c */
   ~AstroCourse();                                     /**< DOS 0x522e0 */
@@ -23,7 +23,7 @@ public:
   char _pad25;
   short system, planet;                               /**< +0x26 -1 where the destination is not that specific */
   short _pad2a;
-  long type_value;                                    /**< +0x2c of a special body */
+  TriggerHandlerFunction encounter;                   /**< +0x2c what happens when the ship meets a special body: TriggerHandler::run */
 };
 
 #endif

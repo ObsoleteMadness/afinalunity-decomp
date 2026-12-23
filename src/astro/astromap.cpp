@@ -169,13 +169,13 @@ void AstroCoordPair::set(short a0, short a1, short a2, short b0, short b1, short
 
 /** @brief A destination with its own copy of the name (0 for none).
  *  @note DOS VA 0x5223d. */
-AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, long type_value, long unused_id, short sector, signed char kind,
+AstroCourse::AstroCourse(char *name, AstroPoint from, AstroPoint to, TriggerHandlerFunction encounter, long unused_id, short sector, signed char kind,
                          short system, short planet, signed char flag, signed char unused_default_flag)
 {
   if (name != 0) this->name = util_strdup(name); else this->name = 0;
   this->from = from;
   this->to = to;
-  this->type_value = type_value;
+  this->encounter = encounter;
   this->unused_id = unused_id;
   this->sector = sector;
   this->kind = kind;
@@ -609,6 +609,6 @@ AstroCourse *astro_course_init_default(AstroCourse *self)
   self->unused_default_flag = 0;
   self->system = -1;
   self->planet = -1;
-  self->type_value = 0;
+  self->encounter = 0;
   return self;
 }

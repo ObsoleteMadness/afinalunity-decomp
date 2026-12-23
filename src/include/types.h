@@ -12,7 +12,9 @@ typedef struct { unsigned long lo; long hi; } longlong;      /* Watcom 10.0a has
 typedef struct { unsigned long lo, hi; } ulonglong;
 typedef signed char sbyte, int8_t;
 #include <stddef.h>                       /* size_t */
+#if defined(__WATCOMC__)
 typedef unsigned char bool;               /* Watcom 10.0a has no bool */
+#endif
 typedef struct { unsigned char b[5]; } undefined5;
 typedef struct { unsigned char b[6]; } undefined6;
 typedef struct { unsigned char b[7]; } undefined7;

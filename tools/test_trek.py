@@ -12,12 +12,14 @@ dos is the MS-DOS build (Watcom, in a DOSBox without a window).  It exchanges sa
   - it makes the same changes to a new game and saves; every other target loads that, and must save what it saves from its own game;
   - it loads what the SDL version saved and saves it again; the SDL version must read that as if it had loaded and saved the game itself.
 The files themselves differ, for DOS writes the addresses of its pointers and the SDL version only whether there is one.
+original is the ORIGINAL program: a copy of STTNG.OVL that runs the same steps as the DOS test with its own functions (tools/src/original_test.py).
+Beside what dos does it must write the same files as our DOS build, byte for byte but for addresses, and each loads the other's game.
 
 Each test prints "NAME CHECKSUM" lines of what the game's loaders have in memory (trek/tests/).  They must be those of expected.txt, and so
 the same everywhere.  The files unpacked from sttng.zip are also compared with Python's zipfile.  The saved games of all targets must be
 the same byte for byte, and each target loads and saves again what another one wrote.  Without the game's data only the test of the record
 layouts runs.  A test's output stays in build/tests/<target>/<test>.txt."""
-import argparse, concurrent.futures as cf, os, pathlib, re, shutil, subprocess, sys, zipfile, zlib
+import argparse, concurrent.futures as cf, os, pathlib, re, shutil, struct, subprocess, sys, zipfile, zlib
 
 R = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / "tools"))
@@ -29,7 +31,11 @@ EXPECTED = R / "trek/tests/expected.txt"
 WINDOWS = {"win64": 64, "win32": 32}
 LINUX = {"x86_64": "", "i686": "", "powerpc": "qemu-ppc-static", "s390x": "qemu-s390x-static"}
 DOS_TEST = ["trek/tests/dos_save_test.cpp", "trek/tests/save_changes.cpp"]
-DOS_SECONDS = 90
+DOS_SECONDS = 60
+PROGRAMS = "dos", "original"                              # what runs in DOSBox
+SECTION_OBJECTS = 6                                       # the section of a saved game with the crew
+MARK_CREW, MARK_LISTS = b"\x02" * 4, b"\x20" * 4          # what stands before and behind the crew in it (include/object_codes.h)
+LOWEST_ADDRESS = 0x10000
 DOS_OPTIONS = """Audio=SB16
 Port=0x220
 IRQ=0x7
@@ -160,18 +166,29 @@ def dos_build():
     return int(not exe.is_file() or "COMPILE FAIL" in text or "undefined symbols 0" not in text), text.replace("COMPILE FAIL", "error")
 
 
-def dos_run(dosbox, game, saved):
-    """Runs both parts of the DOS test in one DOSBox: OWN saves a game of its own, SDL loads the SDL version's game `saved`."""
-    work = OUT / "dos/run"
+def original_file(game): return pathlib.Path(game) / "STTNGINS/STTNG.OVL"
+
+
+def original_build(game):
+    exe = OUT / "original/SAVETEST.EXE"
+    exe.unlink(missing_ok=True)
+    code, text = finish([sys.executable, str(R / "tools/src/original_test.py"), str(original_file(game)), *(str(R / f) for f in DOS_TEST)], 120)
+    return int(code != 0 or not exe.is_file()), text
+
+
+def dos_run(program, dosbox, game, parts):
+    """Runs the DOS test in one DOSBox for each part (directory, test, the saved game to load or None) -> what went wrong."""
+    work = OUT / program / f"run_{parts[0][0].lower()}"
     shutil.rmtree(work, ignore_errors=True)
     commands = []
-    for directory, test in (("OWN", "save"), ("SDL", "resave")):
+    for directory, test, saved in parts:
         (work / directory / "SAVEGAME").mkdir(parents=True)
         (work / directory / "STTNG.INI").write_bytes(DOS_OPTIONS.format(directory=directory).replace("\n", "\r\n").encode())
         for driver in ("HMIDRV.386", "HMIDET.DRV"): shutil.copy(pathlib.Path(game) / "STTNGINS" / driver, work / directory)
+        if program == "original": shutil.copy(OUT / "original/SAVETEST.BIN", work / directory)
+        if saved: shutil.copy(saved, work / directory / "SAVEGAME/SAVEGAME.2")
         commands += [f"cd \\{directory}", f"..\\SAVETEST {test}"]
-    shutil.copy(saved, work / "SDL/SAVEGAME/SAVEGAME.2")
-    shutil.copy(OUT / "dos/trek.exe", work / "SAVETEST.EXE")
+    shutil.copy(OUT / "original/SAVETEST.EXE" if program == "original" else OUT / "dos/trek.exe", work / "SAVETEST.EXE")
     shutil.copy(next(p for p in (dos.W / "binw/dos4gw.exe", dos.W / "bin/dos4gw.exe") if p.is_file()), work / "DOS4GW.EXE")
     conf = work / "dosbox.conf"
     conf.write_text(DOSBOX.format(work=work, game=pathlib.Path(game).resolve(), commands="\n".join(commands)), "utf-8")
@@ -181,26 +198,63 @@ def dos_run(dosbox, game, saved):
     code, text = finish([str(dosbox), *options], DOS_SECONDS, cwd=work, env=env)
     (work / "dosbox.log").write_text(text, "utf-8")
     errors = []
-    for directory in ("OWN", "SDL"):
+    for directory, _, _ in parts:
         log = work / directory / "LOG.TXT"
-        errors += [f"{directory}/LOG.TXT: {e}" for e in failure(code, log.read_text("latin1") if log.is_file() else "it did not start")]
+        errors += [f"{program}: {directory}/LOG.TXT: {e}" for e in failure(code, log.read_text("latin1") if log.is_file() else "it did not start")]
     return errors
 
 
-def exchange(targets, saves, game, dosbox):
-    """The saved games between DOS and the others -> what went wrong."""
-    first, dos_saves = targets[0], OUT / "dos/run"
-    errors = [f"dos: {e}" for e in dos_run(dosbox, game, saves[first] / "savegame.2")]
+def dos_save(program, directory, number):
+    """The saved game that a part of dos_run left."""
+    return OUT / program / ("run_other" if directory == "OTHER" else "run_own") / directory / f"SAVEGAME/SAVEGAME.{number}"
+
+
+def sections(saved):
+    """-> [(offset, data)] of a saved game: after its header come nine times a tag, a size (with itself) and that many bytes"""
+    at, out = len(b"STTNG_GAME\0"), []
+    while at < len(saved):
+        size = struct.unpack_from("<I", saved, at + 4)[0]
+        out.append((at + 8, saved[at + 8:at + 4 + size]))
+        at += 4 + size
+    return out
+
+
+def real_differences(original, ours, sdl_version):
+    """The places where two DOS programs saved something different.  Not counted: an address (the SDL version writes 1 for one), and in the
+    crew's records what neither program set, which is what was in memory (the end marks but for their id, and what follows a text's end; the
+    SDL version has 0 there)."""
+    if not len(original) == len(ours) == len(sdl_version): return [min(len(original), len(ours), len(sdl_version))]
+    at, objects = sections(sdl_version)[SECTION_OBJECTS]
+    crew = at + objects.index(MARK_CREW, objects.index(b"\x10" * 4)) + len(MARK_CREW)
+    crew_end = at + objects.index(MARK_LISTS, crew - at)
+    word = lambda data, i: struct.unpack_from("<I", data, i)[0]
+    def is_address(i):
+        return any(word(sdl_version, k) == 1 and word(original, k) >= LOWEST_ADDRESS and word(ours, k) >= LOWEST_ADDRESS
+                   for k in range(max(i - 3, 0), min(i + 1, len(ours) - 3)))
+    return [i for i in range(len(ours)) if original[i] != ours[i] and not is_address(i) and not (crew <= i < crew_end and sdl_version[i] == 0)]
+
+
+def exchange(programs, targets, saves, game, dosbox):
+    """The saved games between the programs in DOSBox and the others -> what went wrong."""
+    first, errors = targets[0], []
+    def together(calls):
+        with cf.ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 4)) as pool:
+            return [f.result() for f in [pool.submit(*c) for c in calls]]
+    def in_dosbox(parts):
+        for e in together([(dos_run, p, dosbox, game, parts(p)) for p in programs]): errors.extend(e)
+
+    in_dosbox(lambda p: [("OWN", "save", None), ("SDL", "resave", saves[first] / "savegame.2")])
     if errors: return errors
-    jobs = {}
-    for slot in (1, 2):
-        jobs[first, f"own{slot}"] = saves[first] / f"savegame.{slot}"
-        for t in targets: jobs[t, f"dos{slot}"] = dos_saves / f"OWN/SAVEGAME/SAVEGAME.{slot}"
-    jobs[first, "back"] = dos_saves / "SDL/SAVEGAME/SAVEGAME.3"
+    if len(programs) == 2: in_dosbox(lambda p: [("OTHER", "resave", dos_save(programs[1 - programs.index(p)], "OWN", 2))])
+    if errors: return errors
+
+    jobs = {(first, f"own{slot}"): saves[first] / f"savegame.{slot}" for slot in (1, 2)}
+    for p in programs:
+        for t in targets: jobs.update({(t, f"{p}{slot}"): dos_save(p, "OWN", slot) for slot in (1, 2)})
+        jobs[first, f"{p}_back"] = dos_save(p, "SDL", 3)
     place = lambda t, name: OUT / t / name
-    with cf.ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 4)) as pool:
-        for (t, name), (_, _, failed) in zip(jobs, pool.map(lambda j: run(j[0], "resave", game, jobs[j], place(*j)), jobs)):
-            errors += [f"{t} resave of {name}: {e}" for e in failed]
+    for (t, name), (_, _, failed) in zip(jobs, together([(run, t, "resave", game, saved, place(t, name)) for (t, name), saved in jobs.items()])):
+        errors += [f"{t} resave of {name}: {e}" for e in failed]
     if errors: return errors
 
     def compare(what, t, name, number, own_name, own_number):
@@ -209,10 +263,18 @@ def exchange(targets, saves, game, dosbox):
             at = next((i for i, (x, y) in enumerate(zip(got, wanted)) if x != y), min(len(got), len(wanted)))
             errors.append(f"{t}: {what} is not the same ({len(got)} and {len(wanted)} bytes, first difference at {at:#x})")
 
-    for slot, game_name in ((1, "new game"), (2, "changed game")):
-        for t in targets: compare(f"the DOS version's {game_name}", t, f"dos{slot}", 3, f"own{slot}", 3)
-    # loaded and saved by DOS, then by the SDL version: as if the SDL version had done both
-    compare("the game that DOS loaded and saved again", first, "back", 3, "own2", 4)
+    for p in programs:
+        for slot, game_name in ((1, "new game"), (2, "changed game")):
+            for t in targets: compare(f"the {game_name} of `{p}`", t, f"{p}{slot}", 3, f"own{slot}", 3)
+        # loaded and saved by DOS, then by the SDL version: as if the SDL version had done both
+        compare(f"the game that `{p}` loaded and saved again", first, f"{p}_back", 3, "own2", 4)
+    if len(programs) == 2:
+        for directory, numbers in (("OWN", range(1, 6)), ("SDL", range(3, 6)), ("OTHER", range(3, 6))):
+            for n in numbers:
+                original, ours = (dos_save(p, directory, n).read_bytes() for p in ("original", "dos"))
+                places = real_differences(original, ours, (saves[first] / f"savegame.{n}").read_bytes())
+                if places: errors.append(f"dos: {directory}/SAVEGAME.{n} is not what the original saves: {len(places)} bytes, the first at "
+                                         f"{places[0]:#x} ({len(original)} and {len(ours)} bytes)")
     return errors
 
 
@@ -227,7 +289,7 @@ def archive_checksums(game):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--targets", default=",".join([*(WINDOWS if os.name == "nt" else ()), *LINUX, "dos"]))
+    p.add_argument("--targets", default=",".join([*(WINDOWS if os.name == "nt" else ()), *LINUX, *PROGRAMS]))
     p.add_argument("--tests", default=",".join(TESTS))
     p.add_argument("--game", default=str(R / "original/stunity/cd"))
     p.add_argument("--no-build", action="store_true")
@@ -235,26 +297,34 @@ def main():
     p.add_argument("--dosbox")
     a = p.parse_args()
     targets, tests = [t for t in a.targets.split(",") if t], [t for t in a.tests.split(",") if t]
-    with_dos = "dos" in targets
-    if with_dos: targets.remove("dos")
-    if with_dos and not dos.W.is_dir():
-        print("dos: left out, no Watcom compiler (vendor/WATCOM10a)")
-        with_dos = False
-    try: dosbox = dos.find_dosbox(a.dosbox) if with_dos else None
-    except SystemExit as e:
-        print(f"dos: left out, {e}")
-        with_dos = False
+    programs = [p for p in PROGRAMS if p in targets]
+    targets = [t for t in targets if t not in PROGRAMS]
+    dosbox = None
+    if programs and not dos.W.is_dir():
+        print(f"{', '.join(programs)}: left out, no Watcom compiler (vendor/WATCOM10a)")
+        programs = []
+    if programs:
+        try: dosbox = dos.find_dosbox(a.dosbox)
+        except SystemExit as e:
+            print(f"{', '.join(programs)}: left out, {e}")
+            programs = []
+    if "original" in programs:
+        for needed in (original_file(a.game), R / "build/dos/funcs.tsv", R / "build/dos/func_modules.tsv", R / "build/dos/globals_ghidra.tsv"):
+            if not needed.is_file():
+                print(f"original: left out, no {needed}")
+                programs.remove("original")
+                break
     for t in targets:
         if t not in LINUX and t not in WINDOWS: sys.exit(f"no target {t}")
     for t in [t for t in targets if t in LINUX]:
         if shell(t, "have")[0]:
             print(f"{t}: left out, no compiler (tools/setup_cross.sh)")
             targets.remove(t)
-    if not targets: sys.exit("nothing to test (dos needs another target beside it)")
+    if not targets: sys.exit("nothing to test (dos and original need another target beside them)")
     problems = 0
     if not a.no_build:
-        build = lambda t: dos_build() if t == "dos" else windows_build(t) if t in WINDOWS else shell(t, "build", seconds=1800)
-        all_targets = targets + ["dos"] * with_dos
+        build = lambda t: dos_build() if t == "dos" else original_build(a.game) if t == "original" else windows_build(t) if t in WINDOWS else shell(t, "build", seconds=1800)
+        all_targets = targets + programs
         with cf.ThreadPoolExecutor(3) as pool:
             for t, (code, text) in zip(all_targets, pool.map(build, all_targets)):
                 if code:
@@ -293,14 +363,15 @@ def main():
                 if not other.is_file() or other.read_bytes() != f.read_bytes():
                     print(f"{f.name} of {t} is not that of {targets[0]}")
                     problems += 1
-        if with_dos and not all((d / "savegame.5").is_file() for d in saves.values()):
-            print("dos: saved games not exchanged, a target has not saved its own")
+        if programs and not all((d / "savegame.5").is_file() for d in saves.values()):
+            print(f"{', '.join(programs)}: saved games not exchanged, a target has not saved its own")
             problems += 1
-        elif with_dos:
-            errors = exchange(targets, saves, a.game, dosbox)
+        elif programs:
+            errors = exchange(programs, targets, saves, a.game, dosbox)
             for e in errors: print(e)
             problems += len(errors)
-            print(f"dos: saved games exchanged with {', '.join(targets)}" if not errors else "dos: saved games not exchanged")
+            print(f"{' and '.join(programs)}: saved games " + ("not exchanged" if errors else f"exchanged with {', '.join(targets)}"))
+            if len(programs) == 2 and not errors: print("dos: saves the same games as the original")
     wanted = dict(l.split() for l in EXPECTED.read_text("utf-8").split("\n") if l and l[0] != "#") if EXPECTED.is_file() else {}
     if "archive" in tests:
         for name, value in archive_checksums(a.game).items():

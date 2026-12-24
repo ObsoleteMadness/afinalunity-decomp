@@ -60,7 +60,7 @@ they write: run it after a change to the C.
 
 `trek.cmd [win32|win64] [release] [build|run] [mono]` builds it and starts it with the original data; `tools/build_trek_sdl.py` only builds. The platform code is in `platform/sdl/`.
 
-- **Tests:** `python tools/test_trek.py` runs the readers of all game files and the saved games on 32-bit and 64-bit, little-endian and big-endian builds, and compares them with `tests/expected.txt` and with each other. Its target `dos` runs the MS-DOS build in a DOSBox without a window and exchanges saved games with all of them, both ways.
+- **Tests:** `python tools/test_trek.py` runs the readers of all game files and the saved games on 32-bit and 64-bit, little-endian and big-endian builds, and compares them with `tests/expected.txt` and with each other. Its target `dos` runs the MS-DOS build in a DOSBox without a window and exchanges saved games with all of them, both ways. Its target `original` does the same with the original program: a patched copy (made in `build/`, never committed) runs the same steps with its own functions, and our DOS build must save the same files byte for byte, apart from memory addresses.
 - **Crashes:** the game shows a report with the calls and its state, and keeps it as `crash-DATE-TIME.txt` beside the saved games.
 - **Debug monitor:** `mono` opens the developers' second screen. See [the manual](../docs/debug-monitor.md).
 

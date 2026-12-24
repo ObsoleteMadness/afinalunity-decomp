@@ -1,7 +1,8 @@
 /** @file dos_save_test.cpp
  *  @brief The DOS side of the saved games' tests: `SAVETEST save` or `SAVETEST resave`, the same steps as save_test.cpp.  It takes the place
  *  of the game's main; tools/test_trek.py links it with the game's own DOS code, runs it in DOSBox and compares its saved games with the
- *  SDL version's. */
+ *  SDL version's.  tools/src/original_test.py puts the same code into a copy of the original program, where it calls the original's
+ *  functions: so it uses only runtime functions that the original has too. */
 #include <dos.h>
 #include <stdio.h>
 #include <string.h>
@@ -47,12 +48,23 @@ enum { START_CLOCK = 0x123 * 60, FADE_CLOCK_UNITS = 1000, TIMER_INTERRUPT = 8 };
 static int checks, failures;
 static void (__interrupt __far *old_timer)();
 
+/** Adds a line to LOG.TXT. */
+static void log_line(const char *format, const char *text, int number)
+{
+    FILE *file = crt_fopen("LOG.TXT", "a");
+
+    if (file == 0) return;
+    if (text != 0) crt_fprintf(file, format, text);
+    else crt_fprintf(file, format, checks, number);
+    crt_fclose(file);
+}
+
 static void check(int passed, char *what)
 {
     checks++;
     if (!passed) {
         failures++;
-        printf("FAILED %s\n", what);
+        log_line("FAILED %s\n", what, 0);
     }
 }
 
@@ -125,8 +137,7 @@ int main(int argc, char **argv)
 {
     int slot;
 
-    if (argc != 2 || freopen("LOG.TXT", "w", stdout) == 0) return 2;     /* DOSBox-X without a window loses a redirection */
-    setbuf(stdout, 0);
+    if (argc != 2) return 2;
     old_timer = _dos_getvect(TIMER_INTERRUPT);
     _dos_setvect(TIMER_INTERRUPT, end_fades);
     start_game();
@@ -136,8 +147,11 @@ int main(int argc, char **argv)
         write_savegame(1);
     }
     for (slot = 1; slot < 4; slot++) load_and_save(slot);
+    sounds_shutdown();          /* as sttng_shutdown: no driver may call back into a program that has ended */
+    mouse_hide();
+    mouse_reset();
     display_shutdown();
     _dos_setvect(TIMER_INTERRUPT, old_timer);
-    printf("checks %d failures %d\n", checks, failures);
+    log_line("checks %d failures %d\n", 0, failures);
     return failures != 0;
 }

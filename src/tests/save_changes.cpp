@@ -19,7 +19,7 @@
 
 extern char *g_save_names[];
 
-enum { SLOTS = 9, NAME_BYTES = 31, CONVERSATIONS = 256, CHANGED_CONVERSATIONS = 4, VISIT_COUNT = 6 };
+enum { SLOTS = 9, NAME_BYTES = 31, CONVERSATIONS = 256, CHANGED_CONVERSATIONS = 4, VISIT_COUNT = 6, TEAM_SIZE = 3, CARRIED_ITEMS = 2 };
 
 void save_name_slots(void)
 {
@@ -55,6 +55,36 @@ static int change_conversation(int world, int id)
         }
     }
     return 0;
+}
+
+/** Puts the first of the crew on the screen that is open, with things from the ship's store, as the transporter does. */
+static void beam_down(void)
+{
+    int i;
+    Object *object;
+
+    for (i = 0; i < TEAM_SIZE && g_vmstate->crewAboard != 0; i++) {
+        object = (Object *)g_vmstate->crewAboard->data;
+        g_vmstate->crewAboard = lists_remove(g_vmstate->crewAboard, object);
+        g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
+        object->screen = (signed char)g_vmstate->screen;
+        object->x = 200 + 60 * i;
+        object->y = 380;
+        object->universe.x = 1001 + i;
+        object->universe.y = 2002 + i;
+        object->universe.z = 3003 + i;
+        sprintf(object->talk, "crew line %d", i);
+        if (i == 0) {
+            g_vmstate->teamLeadId = g_vmstate->selectedId = object->id;
+            g_vmstate->selected = object;
+        }
+    }
+    for (i = 0; i < CARRIED_ITEMS && g_vmstate->lists[L_SHIP_INVENTORY] != 0; i++) {
+        object = (Object *)g_vmstate->lists[L_SHIP_INVENTORY]->data;
+        g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], object);
+        g_vmstate->lists[L_INVENTORY] = lists_append(g_vmstate->lists[L_INVENTORY], object);
+        object->flags.packed |= OBJ_CARRIED;
+    }
 }
 
 int save_change_the_world(void)
@@ -96,6 +126,7 @@ int save_change_the_world(void)
         changed = 0;
         for (id = 0; id < CONVERSATIONS && changed < CHANGED_CONVERSATIONS; id++) changed += change_conversation(world, id);
     }
+    beam_down();
     trigger = trigger_find_by_id(TRIGGER_STARBASE);
     if (trigger != 0) {
         trigger->enabled ^= 1;

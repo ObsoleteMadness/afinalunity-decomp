@@ -65,7 +65,7 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
 - **Named doubles in the 3D maths** (`math3d.c`: `euler_to_matrix`, `rotate_axis`, `matrix_to_euler`, `matrix_from_dir_up` now exact): the
   frame size tells how many variables the original had. Each product used twice is a `double` of its own (`sbsa`, `xx`, `n2`), a rotation matrix
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
-- **Now**: 2,443 of 2,465 functions; 1,818 of the game's 1,825 and 97.2% of its bytes.
+- **Now**: 2,444 of 2,465 functions; 1,818 of the game's 1,825 and 97.2% of its bytes.
 - **A register can depend on a type elsewhere**: in the unoptimised game code the choice of `eax` or `edx` in one statement can change with a `float`
   or `double` cast in a later one (`SHIPUNIT::link_gauges`: one ratio is `(double)power_setting / max_power`). That cast also showed that the SDL
   build saved the gauge's marker as 51 where the original saves 52.

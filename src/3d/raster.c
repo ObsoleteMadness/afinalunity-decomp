@@ -97,21 +97,21 @@ void screen_double(void)
     unsigned char *up;
     unsigned char c;
     unsigned char prev;
+    unsigned char *start;
     unsigned char m;
     int skip;
     int skip2;
     int n;
-    int rows;
-    int y;
-    int k;
+    int count;
 
     if (g_render_scale >= 2) {
         n = (g_rb_height - 1) * g_screen_pitch + (g_rb_width2 - 1);
-        s = g_screen_pixels + n + g_rb_offset;
-        skip2 = (g_screen_pitch - g_rb_width2) * 2;
-        skip = g_screen_pitch - g_rb_width2;
+        start = g_screen_pixels + n + g_rb_offset;
+        s = start;
         d = s + n;
         d2 = d + g_screen_pitch;
+        skip = g_screen_pitch - g_rb_width2;
+        skip2 = (g_screen_pitch - g_rb_width2) * 2;
         up = d;
         ix.i = 0;
         ix.b.lo = *s;
@@ -137,8 +137,8 @@ void screen_double(void)
             d2 -= 2;
         }
         if (g_render_scale == 2) {
-            rows = g_rb_height;
-            while (--rows != 0) {
+            count = g_rb_height;
+            while (--count != 0) {
                 s -= skip;
                 d -= skip2;
                 d2 -= skip2;
@@ -178,8 +178,8 @@ void screen_double(void)
                 up -= skip2;
             }
         } else {
-            y = g_rb_height;
-            while (--y != 0) {
+            n = g_rb_height;
+            while (--n != 0) {
                 s -= skip;
                 d -= skip2;
                 d2 -= skip2;
@@ -191,8 +191,8 @@ void screen_double(void)
                 s--;
                 d -= 2;
                 d2 -= 2;
-                k = g_rb_width2;
-                while (--k != 0) {
+                count = g_rb_width2;
+                while (--count != 0) {
                     c = *s;
                     d[0] = c;
                     d2[0] = c;

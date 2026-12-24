@@ -775,7 +775,7 @@ void Sprite::run_script()
         sound_free_sample(this->sound);
       }
       if (g_admin_sprite == 0) {
-        this->sound = sounds_play_sprite_sound((int *)(cursor + BLOCK_HEADER),length - BLOCK_HEADER,this->file_end != 0 ? this->file_end : "hack");
+        this->sound = sounds_play_sprite_sound((int *)(cursor + BLOCK_HEADER),length - BLOCK_HEADER,this->file_end != 0 ? this->file_end : (char *)"hack");
       }
       else {
         this->sound = 0;

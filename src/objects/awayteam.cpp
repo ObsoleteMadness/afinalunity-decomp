@@ -2329,7 +2329,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, CONTROL_PANEL, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, g_away_images->entry(PIC_PERSON_PANEL));
   window = new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, ADMIN_BUTTON,
-      g_away_images->entry(PIC_ADMIN), g_away_images->entry(PIC_ADMIN_PRESSED), g_away_images->entry(PIC_ADMIN), awayteam_open_admin_menu);
+      g_away_images->entry(PIC_ADMIN), g_away_images->entry(PIC_ADMIN_PRESSED), g_away_images->entry(PIC_ADMIN), (void *)awayteam_open_admin_menu);
   g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, PORTRAIT, 0);
   g_away_small_window->rect = g_away_small_window->inner;
   ADD_HANDLER(g_away_small_window, handler, WIN_PRESS, 0, awayteam_next_person);
@@ -2374,9 +2374,9 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   ADD_HANDLER(window, handler, WIN_ENTER, 0, awayteam_phaser_hover);
   ADD_HANDLER(window, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
   g_away_scroll_up = new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, ITEMS_BACK_BUTTON,
-      g_away_images->entry(PIC_ITEMS_UP), g_away_images->entry(PIC_ITEMS_UP_PRESSED), g_away_images->entry(PIC_ITEMS_UP_DISABLED), awayteam_inventory_scroll_up);
+      g_away_images->entry(PIC_ITEMS_UP), g_away_images->entry(PIC_ITEMS_UP_PRESSED), g_away_images->entry(PIC_ITEMS_UP_DISABLED), (void *)awayteam_inventory_scroll_up);
   g_away_scroll_down = new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, ITEMS_ON_BUTTON,
-      g_away_images->entry(PIC_ITEMS_DOWN), g_away_images->entry(PIC_ITEMS_DOWN_PRESSED), g_away_images->entry(PIC_ITEMS_DOWN_DISABLED), awayteam_inventory_scroll_down);
+      g_away_images->entry(PIC_ITEMS_DOWN), g_away_images->entry(PIC_ITEMS_DOWN_PRESSED), g_away_images->entry(PIC_ITEMS_DOWN_DISABLED), (void *)awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, PHASER_PANEL, 0);
   for (i = 0; i < g_away_items_used; ++i) {
@@ -2465,9 +2465,9 @@ void away_ui_build(void)
   }
   if (g_away_debug_menu == 0 && g_mono_screen != 0) {
     g_away_debug_menu = mono_menu_add("Debug", 0, 0x0);
-    g_away_polys_label = mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu);
-    g_away_objs_label = mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu);
-    g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu);
+    g_away_polys_label = mono_menu_add("Toggle Polys   OFF", (void *)awayteam_toggle_polys_on, g_away_debug_menu);
+    g_away_objs_label = mono_menu_add("Toggle Objs    OFF", (void *)awayteam_toggle_objs_on, g_away_debug_menu);
+    g_away_bitmaps_label = mono_menu_add("Toggle Bitmaps OFF", (void *)awayteam_toggle_bitmaps_on, g_away_debug_menu);
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
@@ -2749,7 +2749,7 @@ int away_mission_loop(int beam_in)
         destination.x = action->x;
         destination.y = action->y;
         Object *walker = object_find(action->object);
-        if (walker->walk_to(&destination, object_walk_done) == 0) {
+        if (walker->walk_to(&destination, (void *)object_walk_done) == 0) {
           walker->queue_op(QUEUE_RUN_DELAYED);
         }
       }

@@ -149,7 +149,7 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
  *  @note [asm] DOS VA 0x21c24, 49 bytes. */
 void sounds_lock_streamer(void)
 {
-    lock_code_region(streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    lock_code_region((void *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
     lock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
@@ -157,7 +157,7 @@ void sounds_lock_streamer(void)
  *  @note [asm] DOS VA 0x21c58, 49 bytes. */
 void sounds_unlock_streamer(void)
 {
-    unlock_code_region(streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    unlock_code_region((void *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
     unlock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
@@ -1106,7 +1106,7 @@ void streamer_code_end(void)
  *  @note [asm] DOS VA 0x23724, 49 bytes. */
 void sounds_lock_timer(void)
 {
-    lock_code_region(timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    lock_code_region((void *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
     lock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
@@ -1114,7 +1114,7 @@ void sounds_lock_timer(void)
  *  @note [asm] DOS VA 0x23758, 49 bytes. */
 void sounds_unlock_timer(void)
 {
-    unlock_code_region(timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    unlock_code_region((void *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
     unlock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 

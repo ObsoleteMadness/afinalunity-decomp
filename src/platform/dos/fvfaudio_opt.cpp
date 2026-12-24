@@ -412,7 +412,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
     g_fvf_settings.bank = (void (*)(void))params->blit_callback;
     if (g_fvf_settings.bank == 0)
         g_fvf_settings.bank = bank;
-    params->blit_callback = g_fvf_settings.bank;
+    params->blit_callback = (void *)g_fvf_settings.bank;
     g_fvf_settings.stride = params->stride;
     if (g_fvf_settings.format == FVF_RGB888_ASKED)
         g_fvf_settings.format = FVF_RGB888;
@@ -527,7 +527,7 @@ void fvf_close(void)
             sosDIGIStopSample(g_fvf_driver, g_fvf_sample_handle);
         unlock_data_region(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         unlock_data_region(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
-        unlock_code_region(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
+        unlock_code_region((void *)fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
         FvdClose();
         if (g_sound_driver_id)
             fvf_audio_free_ring();
@@ -878,7 +878,7 @@ release_movie:
         }
         g_fvf_frame_count = -1;
         if (result == 0) {
-            lock_code_region(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
+            lock_code_region((void *)fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
             lock_data_region(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
             lock_data_region(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         }

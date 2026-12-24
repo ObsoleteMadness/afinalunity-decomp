@@ -1084,7 +1084,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 to.y = y;
             }
             walker->dirty |= 1;
-            if (!walker->walk_to(&to, object_walk_done)) {
+            if (!walker->walk_to(&to, (void *)object_walk_done)) {
                 if (to.x != walker->x || to.y != walker->y) {
                     status |= FAIL_TOO_FAR;
                 } else {
@@ -1112,7 +1112,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 talker->dirty |= 1;
                 to.x = object->x + (ctx.my->x > talker->x ? -object->width : object->width);
                 to.y = object->y + 2;
-                if (!talker->walk_to(&to, object_walk_done)) {
+                if (!talker->walk_to(&to, (void *)object_walk_done)) {
                     if (to.x != talker->x || to.y != talker->y) {
                         status |= FAIL_TOO_FAR;
                     } else {

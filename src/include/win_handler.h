@@ -39,6 +39,6 @@ struct WinHandler {
 /** Fills in the WinHandler @p item and adds it to @p window: @p function(argument) runs at every @p what.  The value is the number
  *  newwins_remove_item takes. */
 #define ADD_HANDLER(window, item, what, argument, function) \
-    ((item).event = (what), (item).arg = (intptr)(argument), (item).callback = (function), (window)->add_item(&(item)))
+    ((item).event = (what), (item).arg = (intptr)(argument), (item).callback = (void *)(function), (window)->add_item(&(item)))
 
 #endif

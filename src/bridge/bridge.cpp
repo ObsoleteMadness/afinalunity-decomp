@@ -999,13 +999,13 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
     ADD_HANDLER(window, handler, WIN_LEAVE, 0x0, bridge_update_hover_label);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton(bridgeWindow, ADMIN_BUTTON,
-      g_bridge_transporter_resources->entry(PIC_ADMIN), g_bridge_transporter_resources->entry(PIC_ADMIN_PRESSED), 0, bridge_admin_pressed);
+      g_bridge_transporter_resources->entry(PIC_ADMIN), g_bridge_transporter_resources->entry(PIC_ADMIN_PRESSED), 0, (void *)bridge_admin_pressed);
   g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton(bridgeWindow, VIEWSCREEN_BUTTON,
-      g_bridge_panel_resources->entry(PIC_VIEWSCREEN), g_bridge_panel_resources->entry(PIC_VIEWSCREEN_PRESSED), 0, bridge_toggle_viewscreen);
+      g_bridge_panel_resources->entry(PIC_VIEWSCREEN), g_bridge_panel_resources->entry(PIC_VIEWSCREEN_PRESSED), 0, (void *)bridge_toggle_viewscreen);
   g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton(bridgeWindow, COURSE_UP_BUTTON,
-      g_bridge_transporter_resources->entry(PIC_COURSE_UP), g_bridge_transporter_resources->entry(PIC_COURSE_UP_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_UP_DISABLED), bridge_course_scroll_up);
+      g_bridge_transporter_resources->entry(PIC_COURSE_UP), g_bridge_transporter_resources->entry(PIC_COURSE_UP_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_UP_DISABLED), (void *)bridge_course_scroll_up);
   g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton(bridgeWindow, COURSE_DOWN_BUTTON,
-      g_bridge_transporter_resources->entry(PIC_COURSE_DOWN), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_DISABLED), bridge_course_scroll_down);
+      g_bridge_transporter_resources->entry(PIC_COURSE_DOWN), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_PRESSED), g_bridge_transporter_resources->entry(PIC_COURSE_DOWN_DISABLED), (void *)bridge_course_scroll_down);
   if (g_bridge_advice_sprite == 0) {
     g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
   }

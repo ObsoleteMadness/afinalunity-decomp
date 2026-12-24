@@ -117,7 +117,7 @@ void movie_table_load(void)
       total_size++;
       g_movie_count++;
     }
-    line = strchr(line, '\n');
+    line = (char *)strchr(line, '\n');
     if (line == 0) break;
     line++;
     if (*(signed char *)line == END_OF_TEXT_FILE) break;
@@ -151,7 +151,7 @@ void movie_table_load(void)
       *str_ptr++ = '\0';
       i++;
     }
-    line = strchr(line, '\n') + 1;
+    line = (char *)strchr(line, '\n') + 1;
   }
   resmgr_free(buf);
 }

@@ -29,6 +29,8 @@
 #endif
 #endif
 #pragma pack(pop)
+#undef bool                     /* macOS's headers take the definition of compat.h away */
+#define bool unsigned char
 #if defined(__SANITIZE_ADDRESS__)
 #define HAS_SANITIZER 1         /* it reports crashes itself, and better */
 #elif defined(__has_feature)

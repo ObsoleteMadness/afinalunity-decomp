@@ -1269,8 +1269,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   child = new ("..\\bridge\\transprm.cpp",0x6e2) NewwinsWindow(control_pane,SCROLL_BUTTONS,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_scroll_callback);
   child = new ("..\\bridge\\transprm.cpp",0x6e5) NewwinsWindow(control_pane,SCROLL_AREA,0);
-  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,SELECTION_UP_BUTTON,g_transp_mrg->entry(PIC_SELECTION_UP),g_transp_mrg->entry(PIC_SELECTION_UP_PRESSED),g_transp_mrg->entry(PIC_SELECTION_UP_DISABLED), transprm_selection_up);
-  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,SELECTION_DOWN_BUTTON,g_transp_mrg->entry(PIC_SELECTION_DOWN),g_transp_mrg->entry(PIC_SELECTION_DOWN_PRESSED),g_transp_mrg->entry(PIC_SELECTION_DOWN_DISABLED), transprm_selection_down);
+  g_transporter_selection_up_button = new ("..\\bridge\\transprm.cpp",0x6e6) NewwinsButton(control_pane,SELECTION_UP_BUTTON,g_transp_mrg->entry(PIC_SELECTION_UP),g_transp_mrg->entry(PIC_SELECTION_UP_PRESSED),g_transp_mrg->entry(PIC_SELECTION_UP_DISABLED), (void *)transprm_selection_up);
+  g_transporter_selection_down_button = new ("..\\bridge\\transprm.cpp",0x6ed) NewwinsButton(control_pane,SELECTION_DOWN_BUTTON,g_transp_mrg->entry(PIC_SELECTION_DOWN),g_transp_mrg->entry(PIC_SELECTION_DOWN_PRESSED),g_transp_mrg->entry(PIC_SELECTION_DOWN_DISABLED), (void *)transprm_selection_down);
   /* Install the coordinate controls and destination selector. */
   child = new ("..\\bridge\\transprm.cpp",0x6f5) NewwinsWindow(control_pane,ENERGIZE_BAR,0);
   ADD_HANDLER(child, handler, WIN_PRESS, 0, transprm_energize_bar_mouse);
@@ -1279,8 +1279,8 @@ void transprm_build_room_controls(NewwinsWindow *screen_window)
   ADD_HANDLER(child, handler, WIN_DRAG, 0, transprm_energize_bar_mouse);
   g_transporter_pad_window = new ("..\\bridge\\transprm.cpp",0x6fd) NewwinsWindow(control_pane,PAD_ITEM_ROW,0);
   ADD_HANDLER(g_transporter_pad_window, handler, WIN_PRESS, i, transprm_destination_clicked);
-  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,ITEMS_LEFT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_UP),g_transp_mrg->entry(PIC_DESTINATIONS_UP_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_UP_DISABLED), transprm_scroll_destinations_up);
-  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,ITEMS_RIGHT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_DOWN),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_DISABLED), transprm_scroll_destinations_down);
+  g_transporter_destinations_up_button = new ("..\\bridge\\transprm.cpp",0x700) NewwinsButton(control_pane,ITEMS_LEFT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_UP),g_transp_mrg->entry(PIC_DESTINATIONS_UP_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_UP_DISABLED), (void *)transprm_scroll_destinations_up);
+  g_transporter_destinations_down_button = new ("..\\bridge\\transprm.cpp",0x707) NewwinsButton(control_pane,ITEMS_RIGHT_BUTTON,g_transp_mrg->entry(PIC_DESTINATIONS_DOWN),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_PRESSED),g_transp_mrg->entry(PIC_DESTINATIONS_DOWN_DISABLED), (void *)transprm_scroll_destinations_down);
   /* The door sprites participate in the window animation and event loop. */
   g_transporter_room_door = new ("..\\bridge\\transprm.cpp",0x70e) Sprite("tdoor.spr",0);
   g_transporter_room_door->set_layer(LAYER_DOOR);

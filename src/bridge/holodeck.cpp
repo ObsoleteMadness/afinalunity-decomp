@@ -59,7 +59,7 @@ void holodeck_create_exit_button(NewwinsWindow *parent)
         parent, CANCEL_BUTTON,
         g_sensor_mrg->entry(1),
         g_sensor_mrg->entry(0),
-        0, holodeck_menu_cancel);
+        0, (void *)holodeck_menu_cancel);
 }
 
 /** @brief Runs the holodeck screen: displays available programs and plays chosen movies until cancelled.

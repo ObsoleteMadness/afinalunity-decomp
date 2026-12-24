@@ -1959,15 +1959,15 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP] : g_astro_images[MAP_ART_IMPULSE_UP],
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP_PRESSED] : g_astro_images[MAP_ART_IMPULSE_UP_PRESSED],
         g_astro_screen.speed_mode == 0 ? g_astro_images[MAP_ART_WARP_UP] : g_astro_images[MAP_ART_IMPULSE_UP],
-        astro_speed_up);
+        (void *)astro_speed_up);
     g_astro_warp_impulse_button->flags |= WIN_REDRAW;
     ADD_HANDLER(g_astro_warp_impulse_button, handler, WIN_DRAW, 0, astro_speed_window_draw);
     g_astro_speed_button = new (ASTRO_FILE,0x9df) NewwinsButton(g_astro_course_panel,SPEED_DOWN_BUTTON,
-        g_astro_images[MAP_ART_SPEED_DOWN],g_astro_images[MAP_ART_SPEED_DOWN_PRESSED],g_astro_images[MAP_ART_SPEED_DOWN],astro_speed_down);
+        g_astro_images[MAP_ART_SPEED_DOWN],g_astro_images[MAP_ART_SPEED_DOWN_PRESSED],g_astro_images[MAP_ART_SPEED_DOWN],(void *)astro_speed_down);
     g_astro_course_window = new (ASTRO_FILE,0x9e5) NewwinsButton(g_astro_course_panel,ENGAGE_BUTTON,
-        g_astro_images[MAP_ART_ENGAGE],g_astro_images[MAP_ART_ENGAGE_PRESSED],g_astro_images[MAP_ART_ENGAGE],astro_engage_pressed);
+        g_astro_images[MAP_ART_ENGAGE],g_astro_images[MAP_ART_ENGAGE_PRESSED],g_astro_images[MAP_ART_ENGAGE],(void *)astro_engage_pressed);
     g_astro_engage_button = new (ASTRO_FILE,0x9eb) NewwinsButton(g_astro_course_panel,DISENGAGE_BUTTON,
-        g_astro_images[MAP_ART_DISENGAGE],g_astro_images[MAP_ART_DISENGAGE_PRESSED],g_astro_images[MAP_ART_DISENGAGE],astro_stop_pressed);
+        g_astro_images[MAP_ART_DISENGAGE],g_astro_images[MAP_ART_DISENGAGE_PRESSED],g_astro_images[MAP_ART_DISENGAGE],(void *)astro_stop_pressed);
     if (!g_ast->moving)
       DISABLE_BUTTON(g_astro_engage_button);
   }
@@ -1990,7 +1990,7 @@ int display_delete_window(int *window); /* DOS 0x279d0 */
     filter = new (ASTRO_FILE,line) NewwinsWindow(g_astro_display_panel,place,0); \
     handler.event = WIN_PRESS; \
     handler.arg = button; \
-    handler.callback = astro_display_clicked; \
+    handler.callback = (void *)astro_display_clicked; \
     filter->add_item(&handler)
 
 /** @brief The DISPLAY tab's window callback: closes the course panel, builds the display panel's nine filter windows on
@@ -2094,15 +2094,15 @@ void astro_create_windows(NewwinsWindow *parent)
     ADD_HANDLER(window, handler, WIN_DRAW, i, astro_draw_tab_image);
     ADD_HANDLER(window, handler, WIN_PRESS, i, astro_rotate_clicked);
   }
-  window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,X_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_x);
-  window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,X_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_x);
-  window = new("..\\astro\\astro.cpp",0xa9b) NewwinsButton(parent,Y_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_y);
-  window = new("..\\astro\\astro.cpp",0xa9d) NewwinsButton(parent,Y_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_y);
-  window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,Z_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,astro_cursor_next_z);
-  window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,Z_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,astro_cursor_prev_z);
-  g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,BRIDGE_BUTTON, g_astro_images[MAP_ART_BRIDGE], g_astro_images[MAP_ART_BRIDGE_PRESSED],0,astro_result_space);
-  g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,COMPUTER_BUTTON, g_astro_images[MAP_ART_COMPUTER], g_astro_images[MAP_ART_COMPUTER_PRESSED],0,astro_open_computer);
-  g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,ENGINEERING_BUTTON, g_astro_images[MAP_ART_ENGINEERING],g_astro_images[MAP_ART_ENGINEERING_PRESSED] ,0,astro_open_engineering);
+  window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,X_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,(void *)astro_cursor_next_x);
+  window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,X_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,(void *)astro_cursor_prev_x);
+  window = new("..\\astro\\astro.cpp",0xa9b) NewwinsButton(parent,Y_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,(void *)astro_cursor_next_y);
+  window = new("..\\astro\\astro.cpp",0xa9d) NewwinsButton(parent,Y_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,(void *)astro_cursor_prev_y);
+  window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,Z_UP_BUTTON, g_astro_images[MAP_ART_STEP_UP], g_astro_images[MAP_ART_STEP_UP_PRESSED],0,(void *)astro_cursor_next_z);
+  window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,Z_DOWN_BUTTON, g_astro_images[MAP_ART_STEP_DOWN], g_astro_images[MAP_ART_STEP_DOWN_PRESSED],0,(void *)astro_cursor_prev_z);
+  g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,BRIDGE_BUTTON, g_astro_images[MAP_ART_BRIDGE], g_astro_images[MAP_ART_BRIDGE_PRESSED],0,(void *)astro_result_space);
+  g_astro_computer_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,COMPUTER_BUTTON, g_astro_images[MAP_ART_COMPUTER], g_astro_images[MAP_ART_COMPUTER_PRESSED],0,(void *)astro_open_computer);
+  g_astro_engineering_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,ENGINEERING_BUTTON, g_astro_images[MAP_ART_ENGINEERING],g_astro_images[MAP_ART_ENGINEERING_PRESSED] ,0,(void *)astro_open_engineering);
   window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,INFO_TAB,0);
   ADD_HANDLER(window, handler, WIN_PRESS, 0, astro_close_course_panel);
   window = new("..\\astro\\astro.cpp",0xaae) NewwinsWindow(parent,COURSE_TAB,0);

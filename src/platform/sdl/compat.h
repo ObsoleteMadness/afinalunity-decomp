@@ -14,8 +14,9 @@
 #endif
 
 #pragma pack(push, 16)
-#include <ctype.h>
 #include <fcntl.h>
+#pragma pack(16)                /* macOS's fcntl.h ends with `#pragma pack()`: back to one byte */
+#include <ctype.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -29,6 +30,7 @@
 #include <time.h>
 #include <unistd.h>
 #if defined(TREK_NEEDS_SDL) && defined(__cplusplus)     /* the files of platform/sdl: before the names below change */
+#pragma pack(16)
 #include <algorithm>
 #include <atomic>
 #include <cxxabi.h>
@@ -41,6 +43,7 @@
 #include <type_traits>
 #include <typeinfo>
 #include <vector>
+#pragma pack(16)
 #include <SDL3/SDL.h>
 #endif
 #pragma pack(pop)

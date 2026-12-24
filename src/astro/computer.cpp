@@ -469,13 +469,13 @@ void computer_create_buttons(NewwinsWindow *window)
     button = (NewwinsButton *)new("..\\astro\\computer.cpp",0x212) NewwinsWindow(window,0x12,i * LIST_ROW_HEIGHT + 0x38,0x9e,i * LIST_ROW_HEIGHT + 0x4d,0);
     ADD_HANDLER(button, event, WIN_PRESS, i, computer_select_database_entry);
   }
-  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,LIST_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],computer_on_list_up);
-  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,LIST_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],computer_on_list_down);
-  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,TEXT_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],computer_on_text_up);
-  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,TEXT_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,BRIDGE_BUTTON,g_computer_screen->bitmaps[PIC_BRIDGE],g_computer_screen->bitmaps[PIC_BRIDGE_PRESSED],0,computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,ASTROGATION_BUTTON,g_computer_screen->bitmaps[PIC_ASTROGATION],g_computer_screen->bitmaps[PIC_ASTROGATION_PRESSED],0,computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,TACTICAL_BUTTON,g_computer_screen->bitmaps[PIC_TACTICAL],g_computer_screen->bitmaps[PIC_TACTICAL_PRESSED],0,computer_on_tactical);
+  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,LIST_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],(void *)computer_on_list_up);
+  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,LIST_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],(void *)computer_on_list_down);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,TEXT_UP_BUTTON,g_computer_screen->bitmaps[PIC_UP],g_computer_screen->bitmaps[PIC_UP_PRESSED],g_computer_screen->bitmaps[PIC_UP_DISABLED],(void *)computer_on_text_up);
+  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,TEXT_DOWN_BUTTON,g_computer_screen->bitmaps[PIC_DOWN],g_computer_screen->bitmaps[PIC_DOWN_PRESSED],g_computer_screen->bitmaps[PIC_DOWN_DISABLED],(void *)computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,BRIDGE_BUTTON,g_computer_screen->bitmaps[PIC_BRIDGE],g_computer_screen->bitmaps[PIC_BRIDGE_PRESSED],0,(void *)computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,ASTROGATION_BUTTON,g_computer_screen->bitmaps[PIC_ASTROGATION],g_computer_screen->bitmaps[PIC_ASTROGATION_PRESSED],0,(void *)computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,TACTICAL_BUTTON,g_computer_screen->bitmaps[PIC_TACTICAL],g_computer_screen->bitmaps[PIC_TACTICAL_PRESSED],0,(void *)computer_on_tactical);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.

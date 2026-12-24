@@ -25,9 +25,9 @@ extern "C" char *g_font_table[FONT_COUNT];  /**< DOS 0x1052fc */
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
 extern "C" char *g_current_font;  /**< DOS 0x1052f8 */
 
-extern "C" {
-int toupper(int c);
-}
+#if defined(PLATFORM_DOS)
+extern "C" int toupper(int c);
+#endif
 
 
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.

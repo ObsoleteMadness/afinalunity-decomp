@@ -733,13 +733,13 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
     up = g_admin_images->entry(PIC_TEXT_OFF);
     down = g_admin_images->entry(PIC_TEXT_OFF_PRESSED);
   }
-  g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,TEXT_BUTTON,up,down,0,adminmnu_toggle_text);
+  g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,TEXT_BUTTON,up,down,0,(void *)adminmnu_toggle_text);
   DIFFICULTY_IMAGES(up, down);
-  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,DIFFICULTY_BUTTON,up,down,g_admin_images->entry(PIC_DIFFICULTY_DISABLED),adminmnu_cycle_difficulty);
+  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,DIFFICULTY_BUTTON,up,down,g_admin_images->entry(PIC_DIFFICULTY_DISABLED),(void *)adminmnu_cycle_difficulty);
   if (g_vmstate->awayTeam != 0 || g_vmstate->stunnedCrew != 0)
     g_admin_buttons[1]->flags |= WIN_DISABLED;
   if (in_game != 0)
-    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,RESUME_BUTTON,g_admin_images->entry(PIC_RESUME),g_admin_images->entry(PIC_RESUME_PRESSED),0,adminmnu_resume);
+    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,RESUME_BUTTON,g_admin_images->entry(PIC_RESUME),g_admin_images->entry(PIC_RESUME_PRESSED),0,(void *)adminmnu_resume);
   else
     g_admin_buttons[2] = 0;
   g_admin_panel = new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,SCREEN_PANEL,0);

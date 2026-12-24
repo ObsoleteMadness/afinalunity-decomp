@@ -1394,11 +1394,11 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame = (FramedWindow *)handler->arg;
   drag.event = WIN_DRAG;
   drag.arg = (intptr)frame;
-  drag.callback = newwins_frame_drag;
+  drag.callback = (void *)newwins_frame_drag;
   frame->drag_handler = g_main_window.add_item(&drag);
   drag.event = WIN_RELEASE;
   drag.arg = (intptr)frame;
-  drag.callback = newwins_frame_drop;
+  drag.callback = (void *)newwins_frame_drop;
   frame->drop_handler = g_main_window.add_item(&drag);
   frame->drag_x = mouse->x;
   frame->drag_y = mouse->y;
@@ -1441,7 +1441,7 @@ void FramedWindow::build_frame(int *width, int *height, WindowBorderTheme *theme
   *height = ((*height + this->top_margin + this->bottom_margin + (theme->left.height - 1)) / theme->left.height) * theme->left.height;
   ADD_HANDLER(box, handler, WIN_DRAW, 0, newwins_draw_themed_frame);
   handler.event = WIN_PRESS;
-  handler.callback = newwins_frame_grab;
+  handler.callback = (void *)newwins_frame_grab;
   handler.arg = (intptr)this;
   edge = new ("..\\lib\\newwins.cpp", 0x632) NewwinsWindow(box, 0, 0, theme->left.width - 1, theme->top.height + *height + theme->bottom.height - 1, 0);
   edge->add_item(&handler);
@@ -2219,18 +2219,18 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   if (g_scroll_area.left != -1) {
     this->up_button = new ("..\\lib\\newwins.cpp", 0x98b) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y - SCROLL_BUTTON, scroll_x + SCROLL_BUTTON, scroll_y,
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_UP), g_dialog_images->entry(PIC_AREA_SCROLL_UP_PRESSED),
-                                                           g_dialog_images->entry(PIC_AREA_SCROLL_UP_DISABLED), newwins_scroll_up);
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_UP_DISABLED), (void *)newwins_scroll_up);
     this->down_button = new ("..\\lib\\newwins.cpp", 0x995) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y + 1, scroll_x + SCROLL_BUTTON, scroll_y + 0x1e,
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_DOWN), g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_PRESSED),
-                                                           g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_DISABLED), newwins_scroll_down);
+                                                           g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_DISABLED), (void *)newwins_scroll_down);
   }
   else {
     this->up_button = new ("..\\lib\\newwins.cpp", 0x9a0) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y - SCROLL_BUTTON, scroll_x + SCROLL_BUTTON, scroll_y,
                                                            g_dialog_images->entry(PIC_SCROLL_UP), g_dialog_images->entry(PIC_SCROLL_UP_PRESSED),
-                                                           g_dialog_images->entry(PIC_SCROLL_UP_DISABLED), newwins_scroll_up);
+                                                           g_dialog_images->entry(PIC_SCROLL_UP_DISABLED), (void *)newwins_scroll_up);
     this->down_button = new ("..\\lib\\newwins.cpp", 0x9aa) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y + 1, scroll_x + SCROLL_BUTTON, scroll_y + 0x1e,
                                                            g_dialog_images->entry(PIC_SCROLL_DOWN), g_dialog_images->entry(PIC_SCROLL_DOWN_PRESSED),
-                                                           g_dialog_images->entry(PIC_SCROLL_DOWN_DISABLED), newwins_scroll_down);
+                                                           g_dialog_images->entry(PIC_SCROLL_DOWN_DISABLED), (void *)newwins_scroll_down);
   }
   this->up_button->flags |= WIN_CAPTURE | WIN_SAVES_BACKGROUND | WIN_OPAQUE;
   this->down_button->flags |= WIN_CAPTURE | WIN_SAVES_BACKGROUND | WIN_OPAQUE;

@@ -324,7 +324,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
         break;
       }
       if (*p == '#') {
-        p = strchr(p, '\n');
+        p = (char *)strchr(p, '\n');
         if (p == 0) {
           break;
         }
@@ -332,13 +332,13 @@ void talk_show_text_overlay(int world, int screen, int text_id)
       }
       else {
         sscanf(p, "%d %d %d %d %d %d", &id, &x, &y, &w, &h, &font);
-        p = strchr(p, '@');
+        p = (char *)strchr(p, '@');
         if (p == 0) {
           break;
         }
         p++;
         if (text_id != id) {
-          p = strchr(p, '@');
+          p = (char *)strchr(p, '@');
           if (p == 0) {
             break;
           }

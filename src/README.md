@@ -33,7 +33,7 @@ Byte-identical to the original `STTNG.OVL`, counted by whole functions:
 <!-- /match-figures -->
 
 The target is 100% normalized byte matches for game code. Library code may use a different Watcom release
-and has no exact-match requirement. Files can use `@compiler watcom95` to select `vendor/WATCOM95/WATCOM` and `@compiler watcom10a` for `vendor/WATCOM10a`.
+and has no exact-match requirement. Files can use `@compiler watcom95` to select `vendor/WATCOM95/WATCOM`.
 
 Run `python tools/src/match_report.py` for normalized byte matches, address coverage, and instruction similarity
 in [MATCH.md](MATCH.md). The per-function TSV is `build/w10/match_rows.tsv`. Run `python tools/src/semantic_check.py`

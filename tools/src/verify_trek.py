@@ -41,9 +41,9 @@ def flags_for(src):
         return m.group(1).split()
     return OPT_FLAGS if "@compile optimised" in head or str(src).endswith("_opt.cpp") else DEBUG_FLAGS
 
-COMPILERS = {"watcom95": R / "vendor/WATCOM95/WATCOM", "watcom10a": R / "vendor/WATCOM10a"}   # `@compiler NAME` in a file comment: that translation unit was built with it
+COMPILERS = {"watcom95": R / "vendor/WATCOM95/WATCOM"}   # `@compiler NAME` in a file comment: that translation unit was built with it
 
-WDISASM = R / "vendor/WATCOM10a/binnt/wdisasm.exe"   # lists the functions of an object file, whichever compiler made it: 10.0's own leaves out some symbols
+WDISASM = R / "vendor/WATCOM10/BINNT/wdisasm.exe"   # lists the functions of an object file, whichever compiler made it
 
 def compiler_for(src):
     """The Watcom tree for src: W, unless its file comment names another with `@compiler <name>` (the FVF library, 0xb2e51-0xb4ce3,

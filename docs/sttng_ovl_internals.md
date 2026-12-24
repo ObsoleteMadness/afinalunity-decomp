@@ -54,8 +54,8 @@ The library region is in `src/` too; [`src/README.md`](../src/README.md#match-ta
 |---|---|---|
 | 3D library (lib3d) | `src/3d/*.c` | [asm] The game's own compiler with its optimised flags (Watcom 10.0 `-5s -oneatx -s`) |
 | FVF movies | `src/lib/fvf.c`, `src/platform/dos/fvflock.c`, `src/platform/dos/fvfcodec.asm`; see [fvf-codec.md](engine/fvf-codec.md) | Watcom C 9.5 |
-| HMI SOS sound | `src/platform/dos/sos*.c`, `sosdrv.asm`, `sostimer.asm`; see [sound.md](engine/sound.md) | Watcom 10.0 `-5s -od -s` (10.0a gives the same code) |
-| SciTech UVBELib/Lite and PM/Lite | `src/platform/dos/uvbelib.c`, `pmlite.c`, `_pmlite.asm` | Watcom 10.0a `-onatx -5s -s` |
+| HMI SOS sound | `src/platform/dos/sos*.c`, `sosdrv.asm`, `sostimer.asm`; see [sound.md](engine/sound.md) | Watcom 10.0 `-5s -od -s` |
+| SciTech UVBELib/Lite and PM/Lite | `src/platform/dos/uvbelib.c`, `pmlite.c`, `_pmlite.asm` | Watcom 10.0 `-onatx -5s -s` |
 | Watcom C runtime | not in `src/`: linked from the compiler's own libraries | |
 
 ### SciTech video and window code

@@ -1,10 +1,10 @@
 /** @file uvbelib.c
  *  @brief SciTech UVBELib/Lite 5.1a: installs the UniVBE driver (UNIVBE.DRV) as the VESA BIOS while the game runs.
  *  @cflags -onatx -5s -s
- *  @compiler watcom10a
  *
- *  DOS VA 0xb1bf0-0xb2553, reconstructed from the binary; the function names are those of SciTech's later uvbelib.c.  Watcom C 10.0a.
- *  MS-DOS target only. */
+ *  DOS VA 0xb1bf0-0xb2553, reconstructed from the binary; the function names are those of SciTech's later uvbelib.c.  Watcom C 10.0.
+ *  MS-DOS target only.  The `(int)` before a 16-bit value that is compared with a constant makes the compiler widen it first, as the original does;
+ *  without it 10.0 compares the 16 bits in memory (10.0a does not need the cast). */
 #define DOS4GW
 #include <stdio.h>
 #include <stdlib.h>
@@ -146,7 +146,7 @@ UniVbeHeader *UVisInstalled(void)
     regs.x.ax = VBE_GET_INFO;
     strncpy(info.signature, "VBE2", 4);
     CallVBE(&regs, &info, sizeof(info));
-    if (regs.x.ax != VBE_SUCCESS)
+    if ((int)regs.x.ax != VBE_SUCCESS)
         return NULL;
     if (strncmp(info.signature, "VESA", 4) != 0)
         return NULL;
@@ -157,7 +157,7 @@ UniVbeHeader *UVisInstalled(void)
     regs.x.ax = VBE_UNIVBE_INFO;
     regs.x.bx = VBE_UNIVBE_MAGIC;
     PM_int86(VBE_VIDEO_INT, &regs, &regs);
-    if (regs.x.ax != VBE_SUCCESS)
+    if ((int)regs.x.ax != VBE_SUCCESS)
         return NULL;
     PM_mapRealPointer(&sel, &off, regs.x.dx, regs.x.bx);
     PM_memcpynf(&g_uv_installed_header, sel, off, sizeof(g_uv_installed_header));
@@ -174,11 +174,11 @@ int VBEdetectInt(void)
     regs.x.ax = VBE_GET_INFO;
     strncpy(info.signature, "VBE2", 4);
     CallVBE(&regs, &info, sizeof(info));
-    if (regs.x.ax != VBE_SUCCESS)
+    if ((int)regs.x.ax != VBE_SUCCESS)
         return 0;
     if (strncmp(info.signature, "VESA", 4) != 0)
         return 0;
-    if (info.version > VBE_VERSION_2_0) {
+    if ((int)info.version > VBE_VERSION_2_0) {
         PM_mapRealPointer(&sel, &off, info.oemString >> 16, info.oemString & 0xffff);
         if (PM_getLong(sel, off) == VBE_VORTEX)
             info.version = VBE_VERSION_1_2;
@@ -210,7 +210,7 @@ int UVsetDACWidth(int width)
     regs.h.bl = 0;
     regs.h.bh = width;
     PM_int86(VBE_VIDEO_INT, &regs, &regs);
-    return regs.x.ax == VBE_SUCCESS;
+    return (int)regs.x.ax == VBE_SUCCESS;
 }
 
 /** @brief Copies the folder of a path, with its last backslash. */
@@ -236,7 +236,7 @@ void disableLowResModes(UniVbeDriver *driver)
     unsigned short *mode, *next;
 
     mode = driver->modes;
-    while (*mode != UV_LAST_MODE) {
+    while ((int)*mode != UV_LAST_MODE) {
         switch (*mode) {
             default:
                 mode++;
@@ -246,7 +246,7 @@ void disableLowResModes(UniVbeDriver *driver)
             case UV_LOW_134: case UV_LOW_135: case UV_LOW_136: case UV_LOW_137: case UV_LOW_138: case UV_LOW_139: case UV_LOW_13A:
             case UV_LOW_13B: case UV_LOW_13C: case UV_LOW_13D: case UV_LOW_13E: case UV_LOW_13F: case UV_LOW_140: case UV_LOW_141:
             case UV_320x200: case UV_320x240: case UV_320x400: case UV_360x200: case UV_360x240: case UV_360x400:
-                for (next = mode; next[1] != UV_LAST_MODE; next++)
+                for (next = mode; (int)next[1] != UV_LAST_MODE; next++)
                     next[0] = next[1];
                 *next = UV_LAST_MODE;
                 break;
@@ -294,11 +294,11 @@ int cdecl UV_install(const char *driverDir, int ignoreVBE)
         printf("UVBLib: Attempt to use older driver file version!\n");
         exit(1);
     }
-    if (driver->chipset == UV_NOT_CONFIGURED) {
+    if ((int)driver->chipset == UV_NOT_CONFIGURED) {
         printf("Please run UVCONFIG.EXE to configure the UNIVBE.DRV driver.\n");
         exit(1);
     }
-    if (driver->chipset == UV_NO_DRIVER_NEEDED)
+    if ((int)driver->chipset == UV_NO_DRIVER_NEEDED)
         goto notNeeded;
     if ((installed = UVisInstalled()) != NULL) {
         if (installed->major > driver->major ||

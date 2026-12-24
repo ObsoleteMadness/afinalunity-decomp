@@ -13,9 +13,9 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
   `qsort`, `prtf`, `scnf`, `grownear`, `timeutil` (and `stabthrw`). No module speaks for 10.0a. This corrects the entry of 2026-12-23 that saw 10.0a's.
 - **Workarounds that are gone**: the 16-bit form of `PERCENT_CHANCE` (`universe.cpp`), `const int galaxy_edge` (`astgrid.cpp`), two blocks in
   `PhaserBeam::start`, `const` on two floats. The plain source is exact.
-- **SciTech's UVBELib and PM/Lite** are built with 10.0a here (`@compiler watcom10a`), but the bytes do not prove which one SciTech used. PM/Lite
-  matches with either. UVBELib's plain source matches with 10.0a only (14 of 14 functions, 9 with 10.0); with an `(int)` cast on every 16-bit value
-  that is compared with a constant, all 14 are exact with 10.0 too. 10.0 otherwise compares the 16 bits in memory. Nothing else uses 10.0a.
+- **SciTech's UVBELib and PM/Lite** are exact with 10.0 too, so 10.0a is no longer in `vendor/`. UVBELib needs an `(int)` on each 16-bit value that
+  is compared with a constant (9 of 14 functions are exact without it): 10.0 otherwise compares the 16 bits in memory. 10.0a gives the original's
+  code from the plain source, so SciTech may well have used that; the bytes do not prove it.
 - **DOS or Windows compiler**: no difference. The programs in `BINNT` are 7 KB loaders of the same file in `BINB` that DOS runs.
 
 - **The C runtime by its own names.** The sources call `sprintf`, `fopen` and `rand`, and `crt.h` includes Watcom's headers; the `crt_` names and their

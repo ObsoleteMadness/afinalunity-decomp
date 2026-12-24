@@ -1,10 +1,9 @@
 /** @file pmlite.c
  *  @brief SciTech PM/Lite 2.1: protected mode helpers (selectors, DOS memory and real mode interrupts) for the VBE and the mouse code.
  *  @cflags -onatx -5s -s
- *  @compiler watcom10a
  *
  *  DOS VA 0xc1fd0-0xc2831: SciTech's PMLITE.C of March 1995 (freely redistributable source) for DOS/4GW, compiled with Watcom C
- *  10.0a.  Its assembly half is _pmlite.asm.  SciTech declared the four small DPMI_ helpers static; here they are visible so that they
+ *  10.0.  Its assembly half is _pmlite.asm.  SciTech declared the four small DPMI_ helpers static; here they are visible so that they
  *  can be checked against the binary.  MS-DOS target only. */
 #define DOS4GW
 #include <stdlib.h>

@@ -3,5 +3,4 @@
 *.cmd text eol=crlf
 # The compilers are kept byte for byte
 /vendor/WATCOM10/** -text
-/vendor/WATCOM10a/** -text
 /vendor/WATCOM95/** -text

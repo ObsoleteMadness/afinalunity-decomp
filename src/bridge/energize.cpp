@@ -98,17 +98,28 @@ inline void show_sprite(Sprite *sprite)
  *  @note [asm] DOS VA 0x62be4; Mac TrekGame.ppc 0x17b63c runs the same sequence. */
 void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void (*callback)(void), signed char effect)
 {
-    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
+    int row;
+    byte *pixel;
+    Sprite *overlay;
+    int scale;
+    int index;
+    int y;
+    AudioSample *sample;
+    Sprite *overlay_template;
+    BeamSprite *beam;
+    BeamSprite *beams;
+    byte *pixels;
+    int phase_count;
+    short *dimensions;
+    beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
-    Sprite *overlay_template = new ("..\\bridge\\energize.cpp", 0x40) Sprite(beam_overlay_names[effect], 0);
+    overlay_template = new ("..\\bridge\\energize.cpp", 0x40) Sprite(beam_overlay_names[effect], 0);
     overlay_template->set_animation(0);
     overlay_template->state |= SPRITE_STOPPED;
     overlay_template->hide_sprite();
     overlay_template->image = 0;
-    AudioSample *sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
+    sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
 
-    BeamSprite *beam;
-    int index;
     for (index = 0; index < count; index++) {
         beam = &beams[index];
         beam->target = *sprites++;
@@ -133,12 +144,11 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
         beam->target->state |= SPRITE_STOPPED;
         beam->target->free_path();
         // The original does not check the allocations here.
-        Sprite *overlay = new ("..\\bridge\\energize.cpp", 100) Sprite(0, 1);
+        overlay = new ("..\\bridge\\energize.cpp", 100) Sprite(0, 1);
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
         set_layer(beam->overlay, get_layer(beam->target) - 1);
-        int scale;
         if (get_width(beam->target) > get_height(beam->target)) {
             awaycurs_depth_scale_at(REGION_NEAREST, get_x(beam->target), get_y(beam->target), 0, &scale);
             beam->overlay->set_scale(scale);
@@ -175,32 +185,37 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
                 }
             }
 
+            byte *end;
+            int col;
+            dword deadline;
             int phase;
             int phase_step;
-            if (!beamOut) {
+            dword mask;
+            int x;
+            if (beamOut == (char)0) {
                 phase = 0;
                 phase_step = 1;
             } else {
                 phase = PHASES - 1;
                 phase_step = -1;
             }
-            for (int phase_count = 0; phase_count < PHASES; phase_count++, phase += phase_step) {
-                dword deadline = diff_game_clock() + PHASE_UNITS;
+            for (phase_count = 0; phase_count < PHASES; phase_count++, phase += phase_step) {
+                deadline = diff_game_clock() + PHASE_UNITS;
                 do {
                     for (index = 0; index < count; index++) {
                         if (beams[index].target) {
                             memcpy(beams[index].work_bitmap, beams[index].original_bitmap, beams[index].bitmap_bytes);
                             // The bitmap starts with two 16-bit dimensions followed by its pixels.
-                            short *dimensions = (short *)beams[index].work_bitmap;
-                            byte *pixels = (byte *)(dimensions + 2);
-                            byte *end = (byte *)dimensions + beams[index].bitmap_bytes;
-                            for (int y = 0; y < dimensions[1]; y += MASK_SIDE) {
-                                for (int x = 0; x < dimensions[0]; x += MASK_SIDE) {
-                                    dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
-                                    for (int row = 0; row < MASK_SIDE; row++) {
-                                        for (int col = 0; col < MASK_SIDE; col++) {
+                            dimensions = (short *)beams[index].work_bitmap;
+                            pixels = (byte *)(dimensions + 2);
+                            end = (byte *)dimensions + beams[index].bitmap_bytes;
+                            for (y = 0; y < dimensions[1]; y += MASK_SIDE) {
+                                for (x = 0; x < dimensions[0]; x += MASK_SIDE) {
+                                    mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
+                                    for (row = 0; row < MASK_SIDE; row++) {
+                                        for (col = 0; col < MASK_SIDE; col++) {
                                             if (mask & (1 << (row * MASK_SIDE + col))) {
-                                                byte *pixel = pixels + (y + row) * dimensions[0] + (x + col);
+                                                pixel = pixels + (y + row) * dimensions[0] + (x + col);
                                                 if (pixel < end)
                                                     *pixel = TRANSPARENT_COLOR;
                                             }

@@ -1203,8 +1203,8 @@ void part_cull(ModelPoly *p)
 void part_draw(ModelPoly *p)
 {
     int kind;
-    float neg[3];
     int n;
+    float neg[3];
     signed char *vis;
     int i;
     int colour;
@@ -1213,17 +1213,17 @@ void part_draw(ModelPoly *p)
     int fl;
     void *src;
     int mode;
-    int nv;
     int skip;
     int light;
+    int nv;
     int umax;
     Material *mat;
     float *nrm;
     int k;
     PolyVertex *sv;
     ClipVertex *cv;
-    PolyVertex *pv;
     short *f;
+    PolyVertex *pv;
     ScreenVertex *xv;
     int c;
     int fade;
@@ -1302,8 +1302,8 @@ void part_draw(ModelPoly *p)
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
                                 sv->light = light;
-                                cv++;
                                 sv++;
+                                cv++;
                             }
                         } else {
                             while (k-- != 0) {

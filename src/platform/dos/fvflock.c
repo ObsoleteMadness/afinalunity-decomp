@@ -292,12 +292,12 @@ void *svga_select_bank_switch(unsigned short chipset)
 short vesa_get_mode_info(unsigned short mode)
 {
     union REGS r;
+    short status;
     struct SREGS s;
     unsigned long spare[2];
     int intno;
-    unsigned short seg;
-    short status;
     unsigned short sel;
+    unsigned short seg;
 
     intno = 0x31;
     memset(&s, 0, sizeof(s));

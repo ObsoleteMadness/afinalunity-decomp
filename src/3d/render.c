@@ -425,9 +425,9 @@ void grad_store(Fix64 *dx, Fix64 *e1, Fix64 *e2)
  *  and adds mode 0x20.  Counts the triangles drawn in g_triangles_drawn.  @note DOS VA 0xbcd70 [asm]. */
 void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int colour)
 {
+    int y;
     int j;
     PolyVertex *first;
-    int y;
 
     if (colour >= 0x100) {
         if (colour == 0x4000)
@@ -455,9 +455,9 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
             tri_gradients();
             tri_grad_z();
             y = g_tri_top->s.y;
-            if (g_tri_bottom->s.y > y) {
-                g_fill_zbuf = (unsigned *)g_zbuf_cur + g_rb_width2 * y;
+            if (y < g_tri_bottom->s.y) {
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
+                g_fill_zbuf = (unsigned *)g_zbuf_cur + g_rb_width2 * y;
                 g_fill_lines = &g_line_flags[y];
                 fill_rows_z(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;

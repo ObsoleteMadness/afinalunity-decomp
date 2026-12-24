@@ -590,13 +590,14 @@ AudioSample *sound_open_stream(int cue, char *name, signed char loop, int loop_o
  *  @note [asm] DOS VA 0x22828, 1212 bytes. */
 void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int volume)
 {
-  long size;
   void *handle;  /* the sample, as the other functions take it */
-  long format;
+  long size;
+  int sample_bytes;
   void *packed;
   int resource;
+  long format;
   _SOS_START_SAMPLE *request;
-  int sample_bytes;
+  int bytes;
   AudioSample *sample;
   int file_size;
 
@@ -621,8 +622,8 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   format = sounds_format_of_name(filename);
   size = file_size * ((format & FormatAdpcm) ? AdpcmRatio : 1);
   if (size > MaxResidentAmbient) {
-    int bytes = file_size;
-    if (AmbientBufferBytes <= bytes) {
+    bytes = file_size;
+    if (bytes >= AmbientBufferBytes) {
       bytes = AmbientBufferBytes;
     }
     bytes += sizeof(AudioSample);
@@ -639,10 +640,10 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->format = sounds_format_of_name(filename);
     sample->position = 0;
     sample->remaining = 0;
-    sample->buffer_size = bytes - sizeof(AudioSample);
     sample->volume = volume * g_music_volume / MaxVolume;
     sample->buffer = (char *)(sample + 1);
     sample->read = (char *)(sample + 1);
+    sample->buffer_size = bytes - sizeof(AudioSample);
     strcpy(sample->filename, filename);
     sample->loop_offset = loop_offset;
     g_playing_samples = lists_push_front(g_playing_samples, sample);
@@ -660,15 +661,15 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   sample->resource = -1;
   sample->length = size;
   sample->buffered = size;
+  sample->buffer_size = sample_bytes - sizeof(AudioSample);
   sample->format = format;
   sample->state = Direct;
   sample->position = 0;
   sample->remaining = 0;
-  sample->buffer_size = sample_bytes - sizeof(AudioSample);
   sample->volume = volume * g_music_volume / MaxVolume;
-  sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   strcpy(sample->filename, filename);
+  sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->loop_offset = loop_offset;
   if (format & FormatAdpcm) {
     packed = mem_alloc(file_size, filename, "..\\lib\\sounds.cpp", 0x42c);
@@ -682,7 +683,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->decode.predictor = 0;
     sample->decode.on_low_nibble = 0;
     sample->decode.sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
-    if (FormatMono & format) {
+    if (format & FormatMono) {
       adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
     }
     else {

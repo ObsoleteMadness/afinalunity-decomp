@@ -567,7 +567,7 @@ int fog_mix(int level, int c)
 void fog_set(int r, int g, int b)
 {
     int blue;
-    unsigned ag_next;
+    int ag_next;
     union {
         long l;
         unsigned char c[4];
@@ -586,7 +586,7 @@ void fog_set(int r, int g, int b)
     int i;
     int db;
 
-    g_fog15 = g_red_to_rgb15[r] + g_blue_to_rgb15[b] + g_green_to_rgb15[g];
+    g_fog15 = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
     g_fog_r = r;
     g_fog_g = g;
     g_fog_b = b;
@@ -602,22 +602,19 @@ void fog_set(int r, int g, int b)
             ag = g_pal_g[i];
             ag <<= 16;
             blue = g_pal_b[i];
-            ab = blue;
-            ab <<= 16;
+            ab = blue << 16;
             dr = (fr - ar) >> 4;
             dg = (fg - ag) >> 4;
             db = (fb - ab) >> 4;
             p = col;
             col++;
-            k = 0;
-            while (k < 17) {
+            for (k = 0; k < 17; k++) {
                 *p = g_inverse[g_red_to_rgb15[ar >> 16] + g_green_to_rgb15[ag >> 16] + g_blue_to_rgb15[ab >> 16]];
                 ar += dr;
                 ag_next = ag + dg;
                 ag = ag_next;
                 ab += db;
                 p += 256;
-                k++;
             }
         }
     }

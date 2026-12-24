@@ -91,8 +91,8 @@
 #define SOURCE TEXTURE
 #define LIGHT CONSTANT
 #define FADE CONSTANT
-#define LOCALS unsigned *zbuf; int count; unsigned char *texel; int x; unsigned char *light_row; unsigned char *fade_row; unsigned z; \
-    int dz; unsigned char *dst;
+#define LOCALS unsigned *zbuf; unsigned char *light_row; unsigned char *fade_row; unsigned char *texel; unsigned char *dst; unsigned z; \
+    int dz; int count; int x;
 #include "span_function.h"
 
 /** @brief Texture, a steady light and a fade that changes along the row. */
@@ -100,8 +100,8 @@
 #define SOURCE TEXTURE
 #define LIGHT CONSTANT
 #define FADE STEPPED
-#define LOCALS unsigned char *light_row; int x; int dz; unsigned char *dst; unsigned char *fade_row; int count; unsigned *zbuf; \
-    unsigned z; unsigned char *texel;
+#define LOCALS unsigned *zbuf; unsigned char *light_row; unsigned char *fade_row; unsigned char *texel; unsigned char *dst; unsigned z; \
+    int dz; int count; int x;
 #include "span_function.h"
 
 /** @brief Texture, a light that changes along the row and a steady fade. */
@@ -109,8 +109,8 @@
 #define SOURCE TEXTURE
 #define LIGHT STEPPED
 #define FADE CONSTANT
-#define LOCALS unsigned *zbuf; unsigned char *texel; int dz; unsigned z; int x; unsigned char *fade_row; unsigned char *dst; \
-    unsigned char *light_row; int count;
+#define LOCALS unsigned *zbuf; unsigned char *light_row; unsigned char *fade_row; unsigned char *texel; unsigned char *dst; unsigned z; \
+    int dz; int count; int x;
 #include "span_function.h"
 
 /** @brief Texture, a light that changes along the row and a fade that changes along the row. */

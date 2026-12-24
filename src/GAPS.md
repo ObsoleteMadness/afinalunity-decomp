@@ -39,7 +39,7 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
 - **Named doubles in the 3D maths** (`math3d.c`: `euler_to_matrix`, `rotate_axis`, `matrix_to_euler`, `matrix_from_dir_up` now exact): the
   frame size tells how many variables the original had. Each product used twice is a `double` of its own (`sbsa`, `xx`, `n2`), a rotation matrix
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
-- **Now**: 2,426 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
+- **Now**: 2,429 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 - **`model_commands_run` missed two stores**: the original ends with `g_model_setting_count = 0` and keeps the stack depth in `g_model_stack_top` (0x1888a4, which nothing reads). Ours left the count at -1.
   `emu_compare.py` now compares both. Popping with `n--; b = stack[n];` and one variable for the value of `OP_SET` took it from 0.73 to 0.96.
@@ -150,16 +150,15 @@ Same figures as below: 1763 of 1832 (90.1% of the bytes), with 10.0a. No functio
   paused menu and its RESUME. Not played: plotting a course by hand on the star map, beaming back up, engineering and the computer since this round's changes.
 
 ## 2026-12-24: clipping and the row fillers
-`3d/clip.c` is exact (17 of 17), and so are 197 of the 200 row fillers, with either compiler. What the bytes say about the original:
+`3d/clip.c` is exact (17 of 17), and so are all 200 row fillers, with either compiler. What the bytes say about the original:
 - **The fillers were eight object files, one per table**, from shared macros or include files: `spans_*.c` here, with the body in `span_function.h`, `span_rows.h`
   and `span_row.h`. Watcom gives up on one file with all 200.
 - **Each function has its own order of local variables.** That order decides registers and stack slots, so it is written out in each file (`LOCALS`).
 - **The textured, lit and faded ones without blending, at single pixels, have a loop for each kind of texel step.** With the depth buffer, a steady light and a
   steady fade there is a fifth loop for a row on one texel: it looks the colour up once.
 - The order of an addition matters (`screen + fill` or `fill + screen`), and so does where the depth is read (`Z_LATE`).
-- **Still different:** `span_z_x2_texture_light_fade` (which register holds the pixel pointer in the first loop), `_light_fade_step` (stack slots only) and
-  `_light_step_fade` (stack slots, and two instructions in the first loop; `x = *texel; *dst = light_row[x];` there gives the instructions but not the slots).
-  Scoping the variables to each loop and a declaration order per loop did not solve them. `emu_compare.py` finds no difference in what any filler draws.
+- The last three (`span_z_x2_texture_light_fade`, `_light_fade_step` and `_light_step_fade`) are exact since all of them declare
+  `zbuf, light_row, fade_row, texel, dst, z, dz, count, x`, most likely the original's own order. Climbing from the old orders got stuck: start such a search from random orders.
 
 ## 2026-12-23, third round: classes, macros and tables
 1763 of 1832 game functions (90.1% of the code bytes) are exact with 10.0a. What the bytes confirm about the original source:

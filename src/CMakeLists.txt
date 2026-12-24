@@ -32,7 +32,7 @@ endif()
 
 # The game, its 3D library and libraries.  platform/dos is the MS-DOS platform layer, but four of its files are the game's own code.
 file(GLOB_RECURSE TREK_SOURCES CONFIGURE_DEPENDS *.c *.cpp)
-list(FILTER TREK_SOURCES EXCLUDE REGEX "/platform/")
+list(FILTER TREK_SOURCES EXCLUDE REGEX "/platform/|/tests/")
 list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c)      # the MS-DOS movie library; platform/sdl/movie.cpp
 foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
   list(APPEND TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/dos/${file})
@@ -42,6 +42,12 @@ file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/
 # Watcom 10.0a's memory layout (platform/sdl/compat.h).  Its language is older than C++98's: -fpermissive.
 set(TREK_LAYOUT -funsigned-char -fpack-struct=1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
     -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/sdl/compat.h)
+
+# The same results of float arithmetic everywhere: no multiply-and-add in one step, and SSE instead of the x87's 80 bits.
+list(APPEND TREK_LAYOUT -ffp-contract=off)
+if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_SYSTEM_PROCESSOR MATCHES "86|AMD64")
+  list(APPEND TREK_LAYOUT -msse2 -mfpmath=sse)
+endif()
 
 # The original reads a few locals before it sets them: start them all at 0, so that every system does the same.
 include(CheckCXXCompilerFlag)
@@ -64,6 +70,19 @@ target_compile_options(trek PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=
 target_link_libraries(trek PRIVATE SDL3::SDL3)
 if(NOT WIN32)
   set_target_properties(trek PROPERTIES ENABLE_EXPORTS ON)      # function names in crash reports (platform/sdl/crash.cpp)
+endif()
+
+# The tests of the readers and the saved games: tools/test_trek.py builds and runs them for every kind of computer.
+file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+set(TREK_TEST_PLATFORM ${TREK_PLATFORM_SOURCES})
+list(FILTER TREK_TEST_PLATFORM EXCLUDE REGEX "/(main|video|audio|timer)\\.cpp$")       # tests/test_platform.cpp has its own
+add_executable(trek_tests EXCLUDE_FROM_ALL ${TREK_TEST_SOURCES} ${TREK_TEST_PLATFORM} $<TARGET_OBJECTS:trek_game>)
+target_compile_definitions(trek_tests PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
+target_include_directories(trek_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
+target_compile_options(trek_tests PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
+target_link_libraries(trek_tests PRIVATE SDL3::SDL3)
+if(WIN32)
+  target_link_options(trek_tests PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
 if(WIN32)
   target_link_options(trek PRIVATE -static-libgcc -static-libstdc++ -static)

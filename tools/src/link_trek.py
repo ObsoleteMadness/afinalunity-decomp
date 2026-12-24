@@ -13,7 +13,7 @@ def main():
     ap.add_argument("--no-compile", action="store_true", help="reuse the objects already in build/dos_link")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    srcs = sorted(p for p in (R / "trek").rglob("*") if p.suffix in (".cpp", ".c", ".asm") and p.parent.name != "sdl")
+    srcs = sorted(p for p in (R / "trek").rglob("*") if p.suffix in (".cpp", ".c", ".asm") and p.parent.name not in ("sdl", "tests"))
     if a.no_compile:
         srcs = []
     srcs += [pathlib.Path(x).resolve() for x in a.extra]

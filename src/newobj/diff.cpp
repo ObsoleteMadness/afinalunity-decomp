@@ -113,7 +113,7 @@ struct CoreDiff : CreatedDiff {
     dword remaining_time;
 };
 
-#define CREATED_DIFF_FIELDS DIFF_HEADER_FIELDS "b6 h3 i6 "
+#define CREATED_DIFF_FIELDS DIFF_HEADER_FIELDS "i b2 h3 i6 "
 RECORD_FIELDS(CreatedDiff, CREATED_DIFF_FIELDS)
 RECORD_FIELDS(CoreDiff, CREATED_DIFF_FIELDS "i2 b4 i2 h3 b120 b2 i b4 i h2 b4 h b2 i")
 typedef char check_sizeof_CreatedDiff[DOS_SIZE(CreatedDiff, 0x34) ? 1 : -1];

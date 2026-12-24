@@ -94,8 +94,10 @@ static void store_field(unsigned char *file, const void *memory, char kind)
         intptr value;
         int low;
 
+        /* The address itself means nothing to the reader, which only looks whether there is one, and it differs from run to run: 1 stands
+         * for all of them, so that every computer writes the same file. */
         memcpy(&value, memory, sizeof(value));
-        low = (int)value;
+        low = value != 0;
         copy_number(file, &low, 4);
     } else
         copy_number(file, memory, bytes_of(kind, 1));
@@ -157,7 +159,7 @@ void layout_swap(void *data, int bytes, const char *fields)
                 copy_number(at, at, size);
                 at += size;
             }
-            if (at + size > end)
+            if (run.count != -1)            /* the data ended before the run did */
                 return;
         }
     }

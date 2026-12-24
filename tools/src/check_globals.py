@@ -9,7 +9,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 
 def conflicts():
     at = collections.defaultdict(lambda: collections.defaultdict(set))
-    for p in (q for q in (R / "trek").rglob("*") if q.parent.name != "sdl"):
+    for p in (q for q in (R / "trek").rglob("*") if q.parent.name not in ("sdl", "tests")):
         if p.suffix not in (".cpp", ".c", ".h") or p.parent.name in ("hmi", "scitech"): continue
         for n, l in enumerate(p.read_text("utf-8", "replace").splitlines(), 1):
             where = f"{p.relative_to(R).as_posix()}:{n}"

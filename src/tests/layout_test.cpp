@@ -124,6 +124,11 @@ void layout_test(void) {
         remove(path);
     }
 
+    /* a record with an open end keeps every byte */
+    CHECK(layout_is_open("i3 b*"));
+    CHECK(!layout_is_open("i3 b4"));
+    for (int bytes = 12; bytes < 40; bytes++) CHECK_EQUAL(record_file_bytes("i3 b*", bytes), bytes);
+
     ROUND_TRIP(Point16, 4);
     ROUND_TRIP(TravelEntry, 0x28);
     ROUND_TRIP(AstroCourse, 0x30);

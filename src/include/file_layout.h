@@ -59,6 +59,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+/** Whether the fields end with a *; such a record has no size of its own. */
+int layout_is_open(const char *fields);
 /** Bytes that one record takes in a file and in memory (fields without a *). */
 int layout_file_bytes(const char *fields);
 int layout_memory_bytes(const char *fields);
@@ -91,9 +93,10 @@ template <class T, size_t N> inline const char *record_fields(const T (*array)[N
 #define FILE_BYTES(type) layout_file_bytes(record_fields((const type *)0))
 #define RECORDS_COPY(to, from, type, count) layout_load(to, from, record_fields((const type *)0), count)
 
-/** The bytes in a file of @p bytes bytes of records in memory. */
+/** The bytes in a file of @p bytes bytes of records in memory.  A record with an open end has no pointers, and so the same size in both. */
 inline int record_file_bytes(const char *fields, size_t bytes)
 {
+    if (layout_is_open(fields)) return (int)bytes;
     return (int)bytes / layout_memory_bytes(fields) * layout_file_bytes(fields);
 }
 /** fwrite and fread for records; the _as forms are told the fields, and their sizes are those of the file. */

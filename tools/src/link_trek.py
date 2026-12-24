@@ -1,7 +1,8 @@
 """Compile every trek/ source for the MS-DOS target and link it with wlink (system dos4g, Watcom 10.0a clib3s/plib3s/math).
 
 Everything in the executable comes from trek/ and Watcom's own libraries; no original executable is read.  trek/platform/dos/watcom.lnk
-gives the runtime functions the names that the game calls them by.  Prints compile failures and unresolved externals.   python tools/src/link_trek.py [--jobs N]"""
+gives the runtime functions the names that the game calls them by.  Prints compile failures and unresolved externals.   python tools/src/link_trek.py [--jobs N]
+--test SOURCES... builds a test program instead (its main takes the place of the game's) as build/tests/dos/trek.exe; tools/test_trek.py uses it."""
 import argparse, concurrent.futures as cf, os, pathlib, re, subprocess, sys
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools/src"))
@@ -11,16 +12,21 @@ OUT = R / "build/dos_link"
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=8); ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--no-compile", action="store_true", help="reuse the objects already in build/dos_link")
+    ap.add_argument("--test", nargs="+", help="sources of a test program (trek/tests/dos_*.cpp) that takes the place of the game's main; made in build/tests/dos")
     a = ap.parse_args()
+    global OUT
+    if a.test: OUT = R / "build/tests/dos"
     OUT.mkdir(parents=True, exist_ok=True)
     srcs = sorted(p for p in (R / "trek").rglob("*") if p.suffix in (".cpp", ".c", ".asm") and p.parent.name not in ("sdl", "tests"))
     if a.no_compile:
         srcs = []
     srcs += [pathlib.Path(x).resolve() for x in a.extra]
+    if a.test and not a.no_compile:
+        srcs += [pathlib.Path(x).resolve() for x in a.test]
     def job(s):
         """compile one source -> (source, object, ok, log)"""
         obj = OUT / (s.relative_to(R).as_posix().replace("/", "_").rsplit(".", 1)[0] + ".obj")
-        ok, log = vt.compile_obj(s, obj)
+        ok, log = vt.compile_obj(s, obj, ["main=game_main"] if a.test and s.name == "shiploop.cpp" else [])
         return s, obj, ok, log
     objs = [] if not a.no_compile else sorted(o for o in OUT.glob("trek_*.obj"))
     bad = []
@@ -32,7 +38,7 @@ def main():
         errs = [l for l in log.splitlines() if "Error" in l]
         print("COMPILE FAIL %s (%d errors) %s" % (s.relative_to(R), len(errs), errs[:2]))
     if srcs and not a.extra:         # wlink hangs (no CPU, no output) in the process that ran the compilers, so link from a new one
-        cmd = [sys.executable, __file__, "--no-compile"]
+        cmd = [sys.executable, __file__, "--no-compile"] + (["--test", *a.test] if a.test else [])
         sys.stdout.flush(); sys.exit(subprocess.run(cmd, stdin=subprocess.DEVNULL).returncode or bool(bad))
     lnk = OUT / "trek.lnk"
     W = vt.W

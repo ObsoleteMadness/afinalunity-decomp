@@ -74,6 +74,7 @@ endif()
 
 # The tests of the readers and the saved games: tools/test_trek.py builds and runs them for every kind of computer.
 file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+list(FILTER TREK_TEST_SOURCES EXCLUDE REGEX "/dos_")                                      # Watcom builds these
 set(TREK_TEST_PLATFORM ${TREK_PLATFORM_SOURCES})
 list(FILTER TREK_TEST_PLATFORM EXCLUDE REGEX "/(main|video|audio|timer)\\.cpp$")       # tests/test_platform.cpp has its own
 add_executable(trek_tests EXCLUDE_FROM_ALL ${TREK_TEST_SOURCES} ${TREK_TEST_PLATFORM} $<TARGET_OBJECTS:trek_game>)

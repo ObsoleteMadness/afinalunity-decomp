@@ -45,11 +45,17 @@ static int bytes_of(char kind, int in_file)
     abort();
 }
 
+int layout_is_open(const char *fields) { return strchr(fields, '*') != 0; }
+
 static int record_bytes(const char *fields, int in_file)
 {
     Run run;
     int bytes = 0;
 
+    if (layout_is_open(fields)) {
+        fprintf(stderr, "file_layout: a record of \"%s\" has no size\n", fields);
+        abort();
+    }
     for (fields = next_run(fields, &run); run.kind != 0; fields = next_run(fields, &run))
         bytes += run.count * bytes_of(run.kind, in_file);
     return bytes;

@@ -3315,38 +3315,40 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  stations, bodies, and the Enterprise, draws drop lines and sprites, and frames the selection
  *  (or draws the 3D cursor wireframe via astro_draw_sector_cursor).
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
+/** @brief Sector view: configures the 3D projection for the active sector, determines whether the
+ *  5x5x5 sector floor grid lies behind or in front of objects, collects and depth-sorts all systems,
+ *  stations, bodies, and the Enterprise, draws drop lines and sprites, and frames the selection
+ *  (or draws the 3D cursor wireframe via astro_draw_sector_cursor).
+ *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
   bool grid_behind;
-  AstroSystem *sys;
   AstroStation *station;
-  short i;
-  float triangle_a_x;
-  ScreenPoint floor_tri[3];
+  short selection_y;
+  ScreenPoint screen_pt(MAP_CENTRE);
+  AstroBody *body;
+  short kind;
   void *image;
   AstroBox temporary_box;
-  float triangle_c_x;
+  AstroSystem *sys;
   signed char grid_flag;
+  float interpolated_floor_y;
+  AstroSector *sector;
+  ScreenPoint floor_tri[3];
   SectorDrawItem *cur;
-  ScreenPoint screen_pt(MAP_CENTRE);
-  int item_count;
   AstroPoint origin;
-  float triangle_a_y;
+  float triangle_a_x;
   SectorDrawItem *items;
+  float triangle_c_x;
+  float triangle_a_y;
+  AstroPoint corner;
+  short selection_x;
+  short i;
   float triangle_b_y;
   AstroBox *box;
-  float interpolated_floor_y;
-  short selection_x;
-  AstroPoint corner;
-  short kind;
-  short selection_y;
-  AstroBody *body;
-  long sector_idx;
-  float depth;
-  AstroSector *sector;
-  float triangle_b_x;
   float triangle_c_y;
-  int scale;
+  float depth;
+  int item_count;
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
@@ -3357,6 +3359,7 @@ void astro_draw_sector_view(void)
   origin.y -= 10;
   origin.z -= SECTOR_UNITS_PER_CELL / 2;
   /* Test the winding/orientation of the sector floor to decide grid draw order. */
+  long sector_idx;
   corner.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL;
   corner.y = SECTOR_UNITS_PER_CELL * g_astro_screen.space_cell.y;
   corner.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL;
@@ -3367,6 +3370,8 @@ void astro_draw_sector_view(void)
   astgrid_project(corner, floor_tri[2]);
   triangle_a_x = floor_tri[0].get_x();
   triangle_a_y = floor_tri[0].get_y();
+  int scale;
+  float triangle_b_x;
   triangle_b_x = floor_tri[1].get_x();
   triangle_b_y = floor_tri[1].get_y();
   triangle_c_x = floor_tri[2].get_x();
@@ -3452,8 +3457,8 @@ void astro_draw_sector_view(void)
       cur->y = box->y;
       cur->base_x = box->base_x;
       cur->base_y = box->base_y;
-      item_count++;
       cur++;
+      item_count++;
     }
     box++;
   }

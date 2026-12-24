@@ -1,4 +1,4 @@
-"""Try candidate edits on trek/ functions and keep the ones that raise the match with the original.
+"""Try candidate edits on src/ functions and keep the ones that raise the match with the original.
 
   python tools/src/try_edits.py SPEC [--dry]
 SPEC is a Python file that calls  E("function", old, new1, new2, ...)  : `old` must occur in the function (or, failing that, in its file);
@@ -14,7 +14,7 @@ from put_funcs import span
 
 def main():
     dry = "--dry" in sys.argv; spec = [a for a in sys.argv[1:] if a[:2] != "--"][0]
-    idx = {p[1]: p[2] for p in (l.split("\t") for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]) if len(p) > 2}
+    idx = {p[1]: p[2] for p in (l.split("\t") for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]) if len(p) > 2}
     byfile = collections.OrderedDict()
     def add(force):
         def f(func, old, *new): byfile.setdefault(idx[func], []).append((func, old, new, force))
@@ -24,7 +24,7 @@ def main():
           "FG": lambda func, *groups: byfile.setdefault(idx[func], []).append((func, None, groups, True))})
     def one(item):
         f, edits = item; log = []; targets = {}; best = {}
-        path = R / "trek" / f; raw = path.read_bytes().decode("utf-8"); text = raw.replace("\r\n", "\n")
+        path = R / "src" / f; raw = path.read_bytes().decode("utf-8"); text = raw.replace("\r\n", "\n")
         with tempfile.TemporaryDirectory(dir=R / "build/w10", ignore_cleanup_errors=True) as tmp, ThreadPoolExecutor(3) as ex:
             for func, old, new, force in edits:
                 t = targets.get(func) or targets.setdefault(func, slots.Target(f, func))

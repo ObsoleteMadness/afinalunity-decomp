@@ -1,4 +1,4 @@
-"""Aligned diff of one trek/ function against the original STTNG.OVL bytes, with call targets and globals named.
+"""Aligned diff of one src/ function against the original STTNG.OVL bytes, with call targets and globals named.
 
   python tools/src/fdiff.py FILE FUNC [--full | --ctx N]     diff (default: 3 instructions of context)
   python tools/src/fdiff.py FILE                             one line per differing function of FILE, lowest similarity first
@@ -11,9 +11,9 @@ import le_loader, capstone
 
 def names_by_va():
     out = {}
-    for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
+    for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
         p = l.split("\t"); out[int(p[0], 16)] = p[2]
-    for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
         if l.strip():
             p = l.split("\t"); out[int(p[0], 16)] = p[1]
     return out
@@ -29,7 +29,7 @@ def key(x):
 
 def sizes_map():
     s = {}
-    for f in ("build/dos/funcs.tsv", "tools/src/extra_funcs.tsv"):
+    for f in ("tools/re/tables/funcs.tsv", "tools/src/extra_funcs.tsv"):
         for l in (R / f).read_text().splitlines():
             if l.strip() and not l.startswith("#"):
                 va, sz, *_ = l.split("\t")
@@ -52,7 +52,7 @@ def main():
     a = ap.parse_args()
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); fixes = set(le.fix); sizes = sizes_map(); nm = names_by_va()
     idx = {}
-    for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
         if l.strip():
             p = l.split("\t")
             if p[2] == a.file: idx[p[1]] = int(p[0], 16)

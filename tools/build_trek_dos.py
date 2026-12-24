@@ -1,7 +1,7 @@
-"""Build the ./trek tree with Watcom (10.0a) into a DOS executable and launch it under DOSBox.
+"""Build the source tree with Watcom (10.0a) into a DOS executable and launch it under DOSBox.
 
 Pipeline (all steps reuse tools/src, so flags/compilers match verify_trek.py):
-  1. tools/src/link_trek.py            compile every trek/ source, link build/dos_link/trek.exe with Watcom's libraries
+  1. tools/src/link_trek.py            compile every src/ source, link build/dos_link/trek.exe with Watcom's libraries
   2. stage build/dos_run/              copy the original install (STTNGINS) + trek.exe + DOS/4GW
   3. launch DOSBox(-X)                 mount build/dos_run as C:, original/stunity/cd as D:, run TREK.EXE
 
@@ -11,11 +11,10 @@ Usage:
     python tools/build_trek_dos.py --run-only     # skip compile, stage + launch the last build
     python tools/build_trek_dos.py --dosbox C:/DOSBox-X/dosbox-x.exe --cycles max
 
-DOSBox is located via --dosbox, $DOSBOX, tools/local_paths.json ("dosbox"), PATH, then common install folders.
+DOSBox is located via --dosbox, $DOSBOX, PATH, then common install folders.
 Watcom tools are run unsandboxed Windows binaries; nothing here touches original/ (it is only copied from).
 """
 import argparse
-import json
 import os
 import pathlib
 import re
@@ -27,8 +26,8 @@ R = pathlib.Path(__file__).resolve().parents[1]
 W = R / "vendor/WATCOM10a"
 OUT = R / "build/dos_link"
 RUN = R / "build/dos_run"
-ORIG_INSTALL = R / "original/stunity/cd/STTNGINS"
-ORIG_CD = R / "original/stunity/cd"
+ORIG_CD = pathlib.Path(os.environ.get("TREK_GAME") or R / "original/stunity/cd")    # TREK_GAME: the directory of the game's CD
+ORIG_INSTALL = ORIG_CD / "STTNGINS"
 PY = sys.executable
 CD_DRIVE = "D"   # DOS drive letter the original CD-ROM image folder is mounted as
 CD_LABEL = "STTNG"
@@ -50,7 +49,7 @@ def run(cmd, **kw):
 def build():
     """Compile + link; returns True when build/dos_link/trek.exe exists afterwards."""
     OUT.mkdir(parents=True, exist_ok=True)
-    for stale in OUT.glob("trek_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
+    for stale in OUT.glob("src_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
         stale.unlink()
     if run([PY, "tools/src/link_trek.py"]).returncode not in (0, 1):
         return False
@@ -132,9 +131,6 @@ def stage():
 
 def find_dosbox(explicit):
     cands = [explicit, os.environ.get("DOSBOX")]
-    lp = R / "tools/local_paths.json"
-    if lp.is_file():
-        cands.append(json.loads(lp.read_text("utf-8")).get("dosbox"))
     for c in cands:
         if c and (pathlib.Path(c).is_file() or shutil.which(c)):
             return c
@@ -144,7 +140,7 @@ def find_dosbox(explicit):
     for c in DOSBOX_CANDIDATES:
         if pathlib.Path(c).is_file():
             return c
-    sys.exit("DOSBox not found: pass --dosbox, set $DOSBOX, or add \"dosbox\" to tools/local_paths.json")
+    sys.exit("DOSBox not found: pass --dosbox or set $DOSBOX")
 
 
 def launch(dosbox, cycles, exe_name, extra):

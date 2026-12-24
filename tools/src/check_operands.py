@@ -25,7 +25,7 @@ def global_addresses():
     va = {}
     for l in (R / "tools/src/globals.txt").read_text("utf-8").splitlines():
         if l.strip() and l[0] != "#": a = l.split(); va.setdefault(a[1], int(a[0], 16))
-    for p in (R / "trek").rglob("*"):
+    for p in (R / "src").rglob("*"):
         if p.suffix in (".h", ".cpp", ".c") and p.parent.name not in ("sdl", "tests"):
             for m in re.finditer(r"extern\s[^;\n(]*?\b(\w+)\s*(?:\[[^\]\n]*\])*\s*;\s*/\*\*?<?\s*(?:DOS\s+)?0x([0-9a-f]{5,6})\b", p.read_text("latin1")):
                 va.setdefault(m[1], int(m[2], 16))

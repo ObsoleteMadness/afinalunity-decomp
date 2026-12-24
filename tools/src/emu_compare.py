@@ -30,7 +30,7 @@ def functions(path):
 
 def machines():
     orig = {}
-    for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
         c = l.split("\t"); orig[c[1]] = int(c[0], 16)
     data = global_addresses(); a = Machine(R / "original/stunity/cd/STTNGINS/STTNG.OVL", lambda n: orig.get(n) or data[n])
     b = Machine(R / "build/dos_link/trek.exe", None); mine = functions(b); d = {n: x for x, n in reversed(data_symbols(b.bases))}
@@ -46,7 +46,7 @@ def view(rnd):
 PITCH = 256; ROWS = 24; SCREEN = HEAP + 0x40000; ZBUF = HEAP + 0x60000; TEXELS = HEAP + 0x80000; TABLES = HEAP + 0x120000; STATE = HEAP + 0x38000; LINES = HEAP + 0x39000
 
 def spans(M, rnd, rounds, check):
-    """one triangle's rows for every way to fill (trek/3d/spans_*.c), through fill_rows_z and fill_rows"""
+    """one triangle's rows for every way to fill (src/3d/spans_*.c), through fill_rows_z and fill_rows"""
     noise = lambda n: bytes(rnd.getrandbits(8) for _ in range(n)); screen = noise(PITCH * 64); texels = bytes(x if x > 60 else 0 for x in noise(0x10000)) * 8; tables = bytes(range(256)) + noise(0x10000 - 256)
     inverse = noise(0x8000); shades = b"".join(struct.pack("<H", sum(rnd.randrange(16) << k for k in (0, 5, 10))) for _ in range(0x4000))
     for m in M:

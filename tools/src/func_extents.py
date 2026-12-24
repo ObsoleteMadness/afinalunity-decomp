@@ -3,18 +3,19 @@
 build/dos/funcs.tsv (Ghidra) gives some functions only their first block: `load_savegame` 0x10081 is 6 bytes followed by 478 unlisted
 bytes, `main_loop` 0x1319a stops 513 bytes early, `tactics_tactic_engage` ends inside an instruction.  92 game functions (96 KB) end
 without a ret/jmp, and 33 KB of code below the runtime library belong to no function.  Every metric (verify_trek, match_report,
-semantic_check) compares against that list, so a short extent hides code and a missing function is not counted at all.
+semantic_check) compares against the corrected list, so a short extent hides code and a missing function is not counted at all.
 
 Method [asm]: recursive descent with capstone from every entry point (funcs.tsv starts, E8 call targets, relocated code addresses):
 follow jcc/jmp/loop inside the function, read `jmp [reg*4 + table]` tables through their LE fixups, stop at ret/iret and at other
 functions' entries (a jmp there is a tail call).  A function's extent runs from its entry to the end of the furthest instruction or
 table reached (Watcom emits each function contiguously).  Calls to targets that are not yet entries become new functions.
 
-  python tools/src/func_extents.py [--write]      report; --write rewrites build/dos/funcs.tsv (the Ghidra list is kept as
-                                                   funcs_ghidra.tsv) and appends new functions to build/dos/func_modules.tsv
-                                                   (module of the preceding function).  Run after every Ghidra export."""
-import argparse, bisect, hashlib, pathlib, shutil, sys
+  python tools/src/func_extents.py [--write]      report; --write writes tools/re/tables/funcs.tsv and func_modules.tsv
+                                                   from the exports in build/dos; a new function gets the module of the
+                                                   preceding one.  Run after every Ghidra export."""
+import argparse, bisect, pathlib, sys
 R = pathlib.Path(__file__).resolve().parents[2]
+GHIDRA, TABLES = R / "build/dos", R / "tools/re/tables"      # what Ghidra exported, and the corrected lists that every tool reads
 sys.path[:0] = [str(R / "tools"), str(R / "tools/re")]
 import capstone, le_loader
 
@@ -101,18 +102,8 @@ def main():
     args = ap.parse_args()
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL"))
     fixes = dict(le.fix)
-    stamp = R / "build/dos/funcs_extents.sha"
-    def sha(p):
-        return hashlib.sha1(p.read_bytes()).hexdigest() if p.exists() else ""
-    cur = R / "build/dos/funcs.tsv"
-    if stamp.exists() and stamp.read_text().split()[0] != sha(cur):
-        # funcs.tsv is not the file this tool wrote: a fresh Ghidra export, which becomes the new baseline
-        shutil.copy(cur, R / "build/dos/funcs_ghidra.tsv")
-        shutil.copy(R / "build/dos/func_modules.tsv", R / "build/dos/func_modules_ghidra.tsv")
-        print("new Ghidra export: baseline lists refreshed")
-    src = R / "build/dos/funcs_ghidra.tsv"
-    if not src.exists():
-        src = cur
+    src = GHIDRA / "funcs.tsv"
+    if not src.exists(): sys.exit("no Ghidra export in build/dos: run tools/dos/decompile.py first")
     rows = [l.split("\t") for l in src.read_text().splitlines() if l.strip()]
     ghidra = {int(r[0], 16): (int(r[1]), r[2]) for r in rows}
     tables = {e for e in ghidra if (e in fixes and e + 4 in fixes and CODE_LO <= fixes[e] < CODE_HI) or pointer_table(le, e)}
@@ -205,7 +196,7 @@ def main():
         out[e] = (size, ghidra[e][1] if e in ghidra else "FUN_%08x" % e)
     grown = [(e, ghidra[e][0], out[e][0]) for e in ghidra if e in out and out[e][0] > ghidra[e][0]]
     gb = sum(n - o for _, o, n in grown)
-    game = {int(l.split("\t")[0], 16) for l in (R / "build/dos/func_modules.tsv").read_text().splitlines() if l.strip()}
+    game = {int(l.split("\t")[0], 16) for l in (GHIDRA / "func_modules.tsv").read_text().splitlines() if l.strip()}
     newgame = sorted(e for e in new if e < 0xb0a00)
     print("functions: %d listed, %d new (%d below the runtime library, %d bytes)" % (len(ghidra), len(new), len(newgame), sum(out[e][0] for e in newgame)))
     print("extents grown: %d functions, +%d bytes (%d game functions, +%d bytes)" % (
@@ -216,13 +207,8 @@ def main():
         head = " ; ".join(i.mnemonic + " " + i.op_str for i in list(MD.disasm(le.read(e, min(out[e][0], 24)), e))[:3])
         print("  new %x %5d  %s" % (e, out[e][0], head))
     if args.write:
-        if not (R / "build/dos/funcs_ghidra.tsv").exists():
-            shutil.copy(R / "build/dos/funcs.tsv", R / "build/dos/funcs_ghidra.tsv")
-        (R / "build/dos/funcs.tsv").write_text("".join("%x\t%d\t%s\n" % (e, out[e][0], out[e][1]) for e in starts), "utf-8", newline="\n")
-        fm = R / "build/dos/func_modules.tsv"
-        if not (R / "build/dos/func_modules_ghidra.tsv").exists():
-            shutil.copy(fm, R / "build/dos/func_modules_ghidra.tsv")
-        mrows = [l.split("\t") for l in (R / "build/dos/func_modules_ghidra.tsv").read_text().splitlines() if l.strip()]
+        (TABLES / "funcs.tsv").write_text("".join("%x\t%d\t%s\n" % (e, out[e][0], out[e][1]) for e in starts), "utf-8", newline="\n")
+        mrows = [l.split("\t") for l in (GHIDRA / "func_modules.tsv").read_text().splitlines() if l.strip()]
         mod = {int(r[0], 16): r for r in mrows}
         keys = sorted(mod)
         for e in newgame:
@@ -232,9 +218,8 @@ def main():
                 mod[e] = ["%x" % e, m, "%s_%x" % (m, e), "extent"]
         for e in tables:
             mod.pop(e, None)                             # address tables Ghidra listed as functions are not code
-        fm.write_text("".join("\t".join(mod[e]) + "\n" for e in sorted(mod)), "utf-8", newline="\n")
-        stamp.write_text(sha(cur) + "  funcs.tsv as written by tools/src/func_extents.py\n")
-        print("wrote build/dos/funcs.tsv and func_modules.tsv")
+        (TABLES / "func_modules.tsv").write_text("".join("\t".join(mod[e]) + "\n" for e in sorted(mod)), "utf-8", newline="\n")
+        print("wrote tools/re/tables/funcs.tsv and func_modules.tsv")
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-"""emu_portable.py: runs the portable C of the drawing, unpacking and ADPCM routines (trek/lib/draw_*.c, unpack.c, adpcm.c, as the SDL build compiles
+"""emu_portable.py: runs the portable C of the drawing, unpacking and ADPCM routines (src/lib/draw_*.c, unpack.c, adpcm.c, as the SDL build compiles
 them) and the original's code (STTNG.OVL, under the Unicorn emulator) on the same random input, and compares every byte they write.
   python tools/src/emu_portable.py [rounds]      A comparison tool: no build reads the original.  Needs `pip install unicorn` and MSYS2's 64-bit GCC."""
 import ctypes as C, os, pathlib, random, struct, subprocess, sys
@@ -8,21 +8,21 @@ from unicorn.x86_const import UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_EAX, UC_X
 from check_operands import global_addresses
 
 W, H = 640, 480; STACK = 0x7000000; HEAP = 0x6000000; STOP = 0x5000000; FRAME = 0x4000000; PAD = 0x10000
-GCC = pathlib.Path("C:/msys64/ucrt64/bin/gcc.exe") if os.name == "nt" else pathlib.Path("gcc")
+GCC = pathlib.Path(os.environ.get("MSYS2") or "C:/msys64") / "ucrt64/bin/gcc.exe" if os.name == "nt" else pathlib.Path("gcc")
 SRC = ["draw_image", "unpack", "draw_text", "draw_line", "adpcm"]
 
 def library():
     out = R / "build/sdl/portable"; out.mkdir(parents=True, exist_ok=True); dll = out / "portable.dll"; glue = out / "glue.c"
     glue.write_text("unsigned char *g_frame_buffer; int g_screen_width = %d, g_screen_height = %d; char *g_current_font, *g_font_table[10];\n" % (W, H))
     env = dict(os.environ); env["PATH"] = str(GCC.parent) + os.pathsep + env["PATH"]
-    subprocess.run([str(GCC), "-shared", "-O1", "-g", "-std=gnu89", "-DPLATFORM_SDL", "-funsigned-char", "-fpack-struct=1", "-fno-strict-aliasing", "-fwrapv", "-I" + str(R / "trek/include"),
-                    "-o", str(dll), str(glue), *[str(R / f"trek/lib/{s}.c") for s in SRC]], check=True, env=env)
+    subprocess.run([str(GCC), "-shared", "-O1", "-g", "-std=gnu89", "-DPLATFORM_SDL", "-funsigned-char", "-fpack-struct=1", "-fno-strict-aliasing", "-fwrapv", "-I" + str(R / "src/include"),
+                    "-o", str(dll), str(glue), *[str(R / f"src/lib/{s}.c") for s in SRC]], check=True, env=env)
     return C.CDLL(str(dll))
 
 class Original:
     def __init__(self):
         le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); self.at = {}
-        for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]: c = l.split("\t"); self.at[c[1]] = int(c[0], 16)
+        for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]: c = l.split("\t"); self.at[c[1]] = int(c[0], 16)
         self.data = global_addresses(); self.u = u = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
         for a, n in ((0, 0x800000), (STOP, 0x1000), (HEAP, 0x200000), (STACK, 0x100000), (FRAME, 0x100000)): u.mem_map(a, n)
         for o in le.objs: u.mem_write(o["base"], bytes(o["buf"]))

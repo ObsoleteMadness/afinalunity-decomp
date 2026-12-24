@@ -15,12 +15,15 @@ Run with -I (it parses binary files).
 """
 import argparse
 import json
+import os
 import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "vendor" / "afinalunity"))
+AFU_FORMATS = os.environ.get("AFU_FORMATS")          # a clone of https://github.com/discully/afinalunity: its readers of the file formats
+if not AFU_FORMATS: sys.exit("set AFU_FORMATS to a clone of https://github.com/discully/afinalunity")
+sys.path.insert(0, AFU_FORMATS)
 from AFU import SaveGame  # noqa: E402
 
 # Offsets inside the 0x10101010 "world" chunk, relative to the first byte after the tag

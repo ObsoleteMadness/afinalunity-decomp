@@ -10,6 +10,7 @@ directory. The fixtures start at beam-in with a fresh game's story state.
 """
 
 import argparse
+import os
 import shutil
 import struct
 import sys
@@ -17,7 +18,9 @@ from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "vendor" / "afinalunity"))
+AFU_FORMATS = os.environ.get("AFU_FORMATS")          # a clone of https://github.com/discully/afinalunity: its readers of the file formats
+if not AFU_FORMATS: sys.exit("set AFU_FORMATS to a clone of https://github.com/discully/afinalunity")
+sys.path.insert(0, AFU_FORMATS)
 from AFU import SaveGame, World  # noqa: E402
 
 DATA = ROOT / "original/stunity/cd/STTNG"
@@ -26,7 +29,7 @@ OUTPUT = ROOT / "build/world_saves"
 NONE = 0xFFFFFFFF
 CORE = 2
 CORE_SIZE = 0xE4
-SLOT_COUNT, NAME_SIZE = 9, 31  # trek/main/adminmnu.cpp
+SLOT_COUNT, NAME_SIZE = 9, 31  # src/main/adminmnu.cpp
 
 MED_TRICORDER, TRICORDER, COMMUNICATOR, PHASER, MED_KIT = range(0x7000, 0x7005)
 CREW_RANK = (0, 1, 2, 6, 5, 4, 3, 7, 8)

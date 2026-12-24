@@ -1,5 +1,5 @@
 @echo off
-rem Builds the SDL version of trek/ and starts it with the original game's data (original\stunity\cd).  "trek.cmd help" lists the options.
+rem Builds the SDL version of src/ and starts it with the original game's data (original\stunity\cd).  "trek.cmd help" lists the options.
 setlocal DisableDelayedExpansion
 set "ROOT=%~dp0"
 set "PY=%ROOT%.venv\Scripts\python.exe"

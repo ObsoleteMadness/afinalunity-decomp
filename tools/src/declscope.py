@@ -9,7 +9,7 @@ from climb import DR
 DI=re.compile(r'^(\s+)((?:const |unsigned |signed |struct )*[A-Za-z_]\w*(?:\s*\*+\s*|\s+))(\w+)( = .*)$')
 def main():
     f,fn,va=sys.argv[1],sys.argv[2],int(sys.argv[3],16); T=float(sys.argv[4]) if len(sys.argv)>4 else 60; W=int(sys.argv[5]) if len(sys.argv)>5 else 10
-    rg=random.Random(7); s=open('trek/'+f,'rb').read().decode(); crlf='\r\n' in s; u=s.replace('\r\n','\n'); a,b=span(u,fn); L=u[a:b].split('\n')
+    rg=random.Random(7); s=open('src/'+f,'rb').read().decode(); crlf='\r\n' in s; u=s.replace('\r\n','\n'); a,b=span(u,fn); L=u[a:b].split('\n')
     st=next(k for k,l in enumerate(L) if l.startswith('{'))+1
     kw=('return','delete','goto','else','case')
     idx=[k for k in range(st,len(L)) if DR.match(L[k]) and re.match(r'  \S',L[k])]
@@ -58,7 +58,7 @@ def main():
                 if r[j][0]<best: print(fn,n,r[j][0],B[j],flush=True); open(f'build/w10/c/best_{fn}.txt','w',encoding='utf-8').write(J[j][3])
                 best=r[j][0]; cur=B[j]
             if best==0:
-                p=pathlib.Path('trek')/f; now=p.read_bytes().decode().replace('\r\n','\n'); x,y=span(now,fn)
+                p=pathlib.Path('src')/f; now=p.read_bytes().decode().replace('\r\n','\n'); x,y=span(now,fn)
                 p.write_bytes((now[:x]+make(*B[j],0)+now[y:]).replace('\n','\r\n' if crlf else '\n').encode()); print('HIT',fn,flush=True); return
     print('end',fn,best,n)
 if __name__=='__main__': main()

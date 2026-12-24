@@ -5,7 +5,7 @@ memory operand) the original always has `mov eax,[y]; neg eax; mov [x],eax`; sto
 The code generator picks this from a table of 6-byte rows {operand classes, condition, verify, action, registers, unit}.  The row
 at file offset 0xbd8b0 of BINB/WPP386.EXE is `74 30 00 8b 12 00`; with action 0x8f instead of 0x8b the output is the original's.
 
-Evidence (2026-12-22): over all of trek/, 25 functions become byte-identical and no function stops matching.  Which of the
+Evidence (2026-12-22): over all of src/, 25 functions become byte-identical and no function stops matching.  Which of the
 equivalent actions (0x8c 0x8f 0x90 0x98 0x99 0x9b) the real patch used is not known.
 
 This is a reconstruction, not a Watcom release: the default compiler of every tool stays the stock one, and results from this one
@@ -18,7 +18,7 @@ SRC, DST = R / "vendor/WATCOM10a", R / "build/watcom10a_neg"
 ROW, OLD, ACTION = 0xbd8b0, bytes.fromhex("7430008b1200"), 0x8f
 
 def main():
-    for d in ("binb", "binnt", "binw", "h", "lib386"):
+    for d in ("bin", "binb", "binnt", "h", "lib386"):
         shutil.copytree(SRC / d, DST / d, dirs_exist_ok=True)
     exe = DST / "binb/wpp386.exe"
     b = bytearray(exe.read_bytes())

@@ -1,9 +1,9 @@
-"""Rename functions and global variables across trek/ and the name tables, keeping each name tied to its original address.
+"""Rename functions and global variables across src/ and the name tables, keeping each name tied to its original address.
 
   python tools/src/rename_syms.py MAP [--dry]
 MAP lines: `old new [brief text]` (`#` comments).  `old` may carry its address as a suffix (module_4132a, FUN_000b0b03, DAT_00210e90) or be listed in
-trek/MERGED.tsv.  For each pair: every whole word in trek/ (.c .cpp .h .asm .tsv .txt .md, not the vendors' hmi/ and scitech/ headers) is replaced, with
-its NOPROTO_/HAVE_ macros; the address goes to trek/MERGED.tsv (by the replacement), tools/re/labels.txt (functions) or tools/src/globals.txt (data);
+src/MERGED.tsv.  For each pair: every whole word in src/ (.c .cpp .h .asm .tsv .txt .md, not the vendors' hmi/ and scitech/ headers) is replaced, with
+its NOPROTO_/HAVE_ macros; the address goes to src/MERGED.tsv (by the replacement), tools/re/labels.txt (functions) or tools/src/globals.txt (data);
 a brief replaces a missing or "not yet identified" @brief of the definition.  A new name that already exists for another
 address is refused; two old names of one address may share a new name."""
 import collections, pathlib, re, sys
@@ -12,7 +12,7 @@ from put_funcs import put_bytes
 DATA = 0xF0000
 
 def sources():
-    for p in (R / "trek").rglob("*"):
+    for p in (R / "src").rglob("*"):
         if p.is_file() and p.parent.name not in ("hmi", "scitech") and p.suffix in (".cpp", ".c", ".h", ".asm", ".tsv", ".txt", ".md", ".inc"): yield p
 
 def main():
@@ -24,7 +24,7 @@ def main():
         pairs[q[0]] = q[1]
         if len(q) > 2: briefs[q[0]] = q[2].strip()
     merged = {}
-    for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
         q = l.split("\t"); merged[q[1]] = int(q[0], 16)
     lab = R / "tools/re/labels.txt"; labt = lab.read_text("utf-8")
     glo = R / "tools/src/globals.txt"; glot = glo.read_text("utf-8")
@@ -32,10 +32,10 @@ def main():
     for t in (labt, glot):
         for m in re.finditer(r"^([0-9a-fA-F]+)\s+(\S+)", t, re.M): known[m[2]].add(int(m[1], 16))
     for n, v in merged.items(): known[n].add(v)
-    for l in (R / "src/labels.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "tools/re/tables/labels.tsv").read_text("utf-8").splitlines()[1:]:
         q = l.split("\t")
         if len(q) > 2 and q[0]: known[q[2]].add(int(q[0], 16))
-    for f in ("build/dos/globals_ghidra.tsv", "build/dos/funcs.tsv"):
+    for f in ("tools/re/tables/globals_ghidra.tsv", "tools/re/tables/funcs.tsv"):
         for l in (R / f).read_text("utf-8", "replace").splitlines():
             q = l.split("\t")
             try: known[q[1] if "globals" in f else q[2]].add(int(q[0], 16))
@@ -53,10 +53,10 @@ def main():
         a = va(o)
         if not re.fullmatch(r"(?:\w+::)?~?[A-Za-z_]\w*", n): bad.append(f"{o}: bad name {n}")
         if targets[n] > 1 and len({va(x) for x, y in pairs.items() if y == n}) > 1: bad.append(f"{n}: target of more than one name")
-        if words[n.split("::")[-1]] and "::" not in n and (a is None or a not in known.get(n, ())): bad.append(f"{o} -> {n}: {n} is already used in trek/")
+        if words[n.split("::")[-1]] and "::" not in n and (a is None or a not in known.get(n, ())): bad.append(f"{o} -> {n}: {n} is already used in src/")
         if a and a not in known.get(n, {a}): bad.append(f"{o} -> {n}: {n} is a name of {[hex(x) for x in known[n]]}")
         if a is None: print(f"  no address for {o}")
-        if not words[o.split('::')[-1]]: print(f"  {o} is not in trek/")
+        if not words[o.split('::')[-1]]: print(f"  {o} is not in src/")
     if bad: sys.exit("\n".join(bad))
     if dry: return
     pat = re.compile(r"(?<!\w)(NOPROTO_|HAVE_)?(%s)(?!\w)" % "|".join(map(re.escape, sorted(pairs, key=len, reverse=True))))

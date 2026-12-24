@@ -2,17 +2,17 @@
 
 Some of the game's code never came from the C++ compiler: VESA bank switching, the mouse and keyboard handlers, palette writes, the DPMI
 calls and the span blitters (0x329b0-0x36e53) use register arguments, `pushad`, segment registers, `int`, `loop` and carry-flag returns, and
-their frames are set up `push ebp` first, which Watcom's C++ never does.  No C source compiles to them, so trek/ keeps them as assembly for
+their frames are set up `push ebp` first, which Watcom's C++ never does.  No C source compiles to them, so src/ keeps them as assembly for
 the MS-DOS target (`#ifdef PLATFORM_DOS` territory: the SDL target implements the same entry points in the platform layer).
 
 The generator disassembles the range (capstone), writes one MASM-syntax line per instruction with symbols for every relocated operand
-(functions by their trek/ names, data by build/dos/globals_ghidra.tsv names, addresses inside the module as local labels), assembles it with
+(functions by their src/ names, data by tools/re/tables/globals_ghidra.tsv names, addresses inside the module as local labels), assembles it with
 the vendored wasm.exe and compares every instruction with the original.  An instruction whose encoding the assembler chooses differently
 (operand order of `xchg`, prefix order, short/near branch forms) is written as `db` bytes with the instruction kept as a comment, and the
 loop repeats until the object matches byte for byte (relocations masked).
 
-  python tools/src/asm_module.py [--start 329b0 --end 36e54] [--out trek/lib/lowlevel.asm] [--index]
-`--index` also lists the module's functions in trek/MERGED.tsv (the drafter then skips them).   Evidence tag: [asm]."""
+  python tools/src/asm_module.py [--start 329b0 --end 36e54] [--out src/lib/lowlevel.asm] [--index]
+`--index` also lists the module's functions in src/MERGED.tsv (the drafter then skips them).   Evidence tag: [asm]."""
 import argparse, os, pathlib, re, subprocess, sys
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(R / "tools"), str(R / "tools/re"), str(R / "tools/src")]
@@ -33,9 +33,9 @@ def hexnum(v):
     return "0" + s if s[0] in "abcdef" else s
 
 def names():
-    """VA -> name: tools/re/labels.txt, then src/labels.tsv (when it is a usable, unique name), then FUN_<va>."""
+    """VA -> name: tools/re/labels.txt, then tools/re/tables/labels.tsv (when it is a usable, unique name), then FUN_<va>."""
     out, seen = {}, {}
-    for l in (R / "src/labels.tsv").read_text("utf-8").splitlines()[1:]:
+    for l in (R / "tools/re/tables/labels.tsv").read_text("utf-8").splitlines()[1:]:
         p = l.split("\t")
         if len(p) > 2 and re.fullmatch(r"[A-Za-z_]\w*", p[2]):
             seen.setdefault(p[2], []).append(int(p[0], 16))
@@ -59,7 +59,7 @@ def notes():
 
 def data_names():
     out = {}
-    for l in (R / "build/dos/globals_ghidra.tsv").read_text("utf-8").splitlines():
+    for l in (R / "tools/re/tables/globals_ghidra.tsv").read_text("utf-8").splitlines():
         p = l.split("\t")
         if len(p) > 1 and re.fullmatch(r"[A-Za-z_]\w*", p[1]):
             out[int(p[0], 16)] = p[1]
@@ -105,7 +105,7 @@ class Module:
         self.fix = {a: t for a, t in le.fix.items() if start <= a < end}
         self.fnames, self.dnames, self.notes = names(), data_names(), notes()
         self.file, self.brief = "lowlevel.asm", "Hand-written assembly of STTNG.OVL"
-        rows = [l.split("\t") for l in (R / "build/dos/funcs.tsv").read_text().splitlines()]
+        rows = [l.split("\t") for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines()]
         self.funcs = sorted((int(r[0], 16), int(r[1])) for r in rows if start <= int(r[0], 16) < end)
         self.ins = {}                                  # va -> capstone instruction (None: data byte run)
         self.order = []                                # [(va, size, kind)] kind: 'i' instruction, 'd' data
@@ -375,7 +375,7 @@ def line_va(mod, raw, ln):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="329b0"); ap.add_argument("--end", default="36e54")
-    ap.add_argument("--out", default="trek/lib/lowlevel.asm")
+    ap.add_argument("--out", default="src/lib/lowlevel.asm")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--brief", help="one line for the file header (default: Hand-written assembly of STTNG.OVL)")
     a = ap.parse_args()
@@ -383,9 +383,9 @@ def main():
     out = R / a.out
     mod, raw = build(le, int(a.start, 16), int(a.end, 16), out, brief=a.brief)
     if a.index:
-        p = R / "trek/MERGED.tsv"
+        p = R / "src/MERGED.tsv"
         rows = p.read_text("utf-8").splitlines()
-        rel = out.relative_to(R / "trek").as_posix()
+        rel = out.relative_to(R / "src").as_posix()
         have = {r.split("\t")[0] for r in rows[1:]}
         for va, _ in mod.funcs:
             if "%x" % va not in have:

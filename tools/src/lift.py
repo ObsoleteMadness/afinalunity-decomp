@@ -24,17 +24,17 @@ class Ctx:
     def __init__(s):
         s.le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); s.fix = set(s.le.fix)
         s.nm = {}; s.size = {}; s.src = {}
-        for f in ("build/dos/funcs.tsv", "tools/src/extra_funcs.tsv"):
+        for f in ("tools/re/tables/funcs.tsv", "tools/src/extra_funcs.tsv"):
             for l in (R / f).read_text().splitlines():
                 if l.strip() and not l.startswith("#"):
                     p = l.split("\t")
                     if int(p[1]): s.size[int(p[0], 16)] = int(p[1])
                     if f.startswith("build"): s.nm[int(p[0], 16)] = p[2]
-        for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+        for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
             if l.strip():
                 p = l.split("\t"); s.nm[int(p[0], 16)] = p[1]; s.src[int(p[0], 16)] = p[2]
         s.gl = {}
-        for l in (R / "build/dos/globals_ghidra.tsv").read_text("utf-8", "replace").splitlines():
+        for l in (R / "tools/re/tables/globals_ghidra.tsv").read_text("utf-8", "replace").splitlines():
             p = l.split("\t"); s.gl[int(p[0], 16)] = p[1]
         s.byname = {v: k for k, v in s.nm.items()}
     def sym(s, v):

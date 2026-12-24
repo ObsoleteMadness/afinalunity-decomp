@@ -1,4 +1,4 @@
-"""Which instruction differences are most common between trek/ and STTNG.OVL?  Guides the next draft_trek.py lowering rule.
+"""Which instruction differences are most common between src/ and STTNG.OVL?  Shows which source forms to look at next.
 
 For every indexed function that compiles but differs: align the normalized instruction streams (difflib) and count each replaced, deleted and
 inserted run, with registers kept, stack offsets and immediates masked (`[ebp-N]` -> `[ebp-*]`, numbers -> `#`).  Weighted by run length.
@@ -33,12 +33,12 @@ def main():
     import argparse as _a
     modules = V.select_modules(_a.ArgumentParser(), a)
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); fixes = set(le.fix)
-    sizes = {int(l.split("\t")[0], 16): int(l.split("\t")[1]) for l in (R / "build/dos/funcs.tsv").read_text().splitlines()}
+    sizes = {int(l.split("\t")[0], 16): int(l.split("\t")[1]) for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines()}
     rep = collections.Counter(); ex = {}
     with tempfile.TemporaryDirectory(dir=R / "build/w10") as tmp:
         obj = pathlib.Path(tmp) / "m.obj"
         for f, names in modules.items():
-            ok, log = V.compile_obj(R / "trek" / f, obj)
+            ok, log = V.compile_obj(R / "src" / f, obj)
             if not ok:
                 continue
             text, mask = V.omf_text(obj); fl = V.disasm_funcs(obj)

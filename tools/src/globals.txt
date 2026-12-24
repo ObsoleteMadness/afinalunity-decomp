@@ -1,5 +1,5 @@
 # Names for global variables of STTNG.OVL: <hex VA> <name> <type> # evidence
-# Applied by tools/src/build_tree.py to every DAT_xxxxxxxx in src/.  Add a line when you work out what a variable is.
+# The comparison tools (semantic_check.py, check_operands.py, rename_syms.py) read it.  Add a line when you work out what a variable is.
 189560 g_install_path        char[]  # [dec] "%ssavegame\savegame.idx": data directory prefix (adminmnu write_savegame_index 0x10010)
 18955c g_difficulty          int     # [dec] difficulty / advice level, not the sound level (docs/engine/debug-and-launch.md)
 189508 g_save_names          char*[9]  # [dec] the names of the saved games, written to savegame.idx (0x117 bytes)
@@ -19,8 +19,8 @@
 16119c g_mission_parties MissionParty[]   # [dec]
 160a94 g_bridge_hotspots     void*   # [data] 11 records of 0x24 bytes read by bridge_178e88
 15a288 g_computer_reading_table int[]   # [dec]
-2115d8 g_diff_chain          Diff*   # [asm] head of the object diff chain: object_diff_chain_add/remove (0xac665/0xac6e5) reference it 4x, matching trek/include/diff.h (semantic_check.py)
-2117f8 g_fvf                 FvfCodec*  # [dec] FVF codec state (0x88 bytes), allocated by FvdInit 0xb41f0; trek/lib/fvf.cpp
+2115d8 g_diff_chain          Diff*   # [asm] head of the object diff chain: object_diff_chain_add/remove (0xac665/0xac6e5) reference it 4x, matching src/include/diff.h (semantic_check.py)
+2117f8 g_fvf                 FvfCodec*  # [dec] FVF codec state (0x88 bytes), allocated by FvdInit 0xb41f0; src/lib/fvf.cpp
 2117b0 g_fvf_regions         FvfRegion[6]  # [dec] DPMI lock regions of the codec buffers (12 bytes each)
 2117fc g_fvf_offs_row        short   # [dec] block row while fvf_build_block_offsets 0xb4890 fills the tables
 2117fe g_fvf_offs_count      short   # [dec] entries written so far
@@ -37,7 +37,7 @@
 16d274 g_fvf_blitter_index   long    # [asm] (mode<<3|format)<<2, set by fvd_asm_init 0xe8560
 16d27c g_fvf_bank_switch     void*   # [asm] FvfSettings::bank, called by fvf_blit_blocks/fvd_display_frame per bank
 16d284 g_fvf_pitch           long    # [asm] screen bytes per line
-21170c g_svga_chipset_name   char*   # [asm] name of the chipset svga_select_bank_switch 0xb3248 chose ("Vesa", "TRIDENT", ...); trek/platform/dos/svgabank.c
+21170c g_svga_chipset_name   char*   # [asm] name of the chipset svga_select_bank_switch 0xb3248 chose ("Vesa", "TRIDENT", ...); src/platform/dos/svgabank.c
 211708 g_svga_bank_fn        void*   # [asm] bank-switch routine svga_select_bank_switch chose (fvfcodec.asm 0xe8190-0xe83ec)
 168a4e g_svga_bank_step      short   # [asm] chipset bank step (Trident/Oak 8, Cirrus/Weitek 1) [inf meaning]
 168a4c g_svga_second_window_step    short   # [asm] second bank step (Trident 8, Cirrus 1, Weitek 0) [inf meaning]
@@ -838,7 +838,7 @@ f0873 g_transporter_empty_title ?   # [dec]
 15a166 g_remarks_nebula ?   # [dec]
 15a172 g_remarks_federation ?   # [dec]
 15a12c g_remark_allegiances ?   # [dec]
-# The rest of the globals that trek/ defines, from the map of the build that still used the original's data segment.
+# The rest of the globals that src/ defines, from the map of the build that still used the original's data segment.
 f9a82 debris_inherited_speed ?
 102a5c g_lights_running ?
 102aa8 g_ini_name ?

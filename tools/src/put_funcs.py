@@ -1,8 +1,8 @@
-"""Replace whole functions of a trek/ source by name, report their match, and optionally rename them everywhere.
+"""Replace whole functions of a src/ source by name, report their match, and optionally rename them everywhere.
 
   python tools/src/put_funcs.py FILE CHUNKS [--force]
 CHUNKS is a text file of sections. `//@ name` replaces function `name` (its doc comment to its closing brace in column 0) with the text that
-follows; `//@ old -> new` also renames it (trek/, MERGED.tsv, tools/re/labels.txt). `//@top` text goes before the first function's comment once.
+follows; `//@ old -> new` also renames it (src/, MERGED.tsv, tools/re/labels.txt). `//@top` text goes before the first function's comment once.
 A function whose similarity would drop is left as it was unless --force. The file is written only if it compiles."""
 import csv, pathlib, re, subprocess, sys, time
 R = pathlib.Path(__file__).resolve().parents[2]; PY = sys.executable
@@ -37,12 +37,12 @@ def put_bytes(p, b):
             time.sleep(0.1)
 
 def rename(*pairs):
-    """Rename functions over trek/, the reports and labels.txt in one pass; pairs of (old, new). Safe to repeat after an interruption."""
-    pairs = dict(pairs); rows = [l.split("\t") for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()]; have = {r[1] for r in rows if len(r) > 1}
+    """Rename functions over src/, the reports and labels.txt in one pass; pairs of (old, new). Safe to repeat after an interruption."""
+    pairs = dict(pairs); rows = [l.split("\t") for l in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()]; have = {r[1] for r in rows if len(r) > 1}
     for o, n in pairs.items():
         if n in have and o in have: sys.exit(f"{n} already exists")
     pat = re.compile(r"(?<!\w)(NOPROTO_|HAVE_)?(%s)(?!\w)" % "|".join(map(re.escape, pairs)))
-    for p in [*(R / "trek").rglob("*")]:
+    for p in [*(R / "src").rglob("*")]:
         if p.parent.name in ("hmi", "scitech"): continue           # vendors' headers stay as they were
         if p.suffix in (".cpp", ".c", ".h", ".asm", ".tsv", ".txt") or p.name == "GAPS.md":
             t = p.read_bytes().decode("utf-8", "surrogateescape"); u = pat.sub(lambda m: (m.group(1) or "") + pairs[m.group(2)], t)
@@ -58,7 +58,7 @@ def main():
         rename(*[x.split("=") for x in sys.argv[2:]])
         return
     f, chunks = sys.argv[1:3]; force = "--force" in sys.argv
-    p = R / "trek" / f; raw = p.read_bytes(); crlf = b"\r\n" in raw; base = raw.decode("utf-8").replace("\r\n", "\n")
+    p = R / "src" / f; raw = p.read_bytes(); crlf = b"\r\n" in raw; base = raw.decode("utf-8").replace("\r\n", "\n")
     text = pathlib.Path(chunks).read_text("utf-8").replace("\r\n", "\n")
     parts = re.split(r"^//@\s*(.*)\n", text, flags=re.M)[1:]
     before, o = report(f)

@@ -2,7 +2,7 @@
 
   python tools/src/dos_load_save.py [OVL] [--save build/saves/w04_s01.sav]
   python tools/src/dos_load_save.py [OVL] --world "World Mertens Orbital Station"
-Restarts DOSBox via build/dos_run/rerun.ps1, stages the save in the guest,
+Restarts DOSBox via tools/dosbox_run.ps1, stages the save in the guest,
 loads it through Esc > LOAD and writes build/dos_run/scene.png.
 OVL defaults to build/dos_link/trek.exe. Pass the original STTNG.OVL for a control run.
 Use STTNG > C:\\OUT.TXT in trek.conf to capture DOS/4GW register dumps.
@@ -33,8 +33,10 @@ if o.world:
     except (OSError, ValueError) as exc:
         ap.error(f'{exc}. Generate fixtures first with tools/world_saves.py.')
 else:
+    if not save.is_file(): ap.error(f'no {save}: name a saved game with --save, or make some with tools/afu_save.py all SAVEGAME.0 build/saves')
+    (ROOT / 'build/dos_run/STTNG/SAVEGAME').mkdir(parents=True, exist_ok=True)
     shutil.copyfile(save, ROOT / 'build/dos_run/STTNG/SAVEGAME/SAVEGAME.1')
-a=['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File','build/dos_run/rerun.ps1']+(['-Ovl',os.path.abspath(o.ovl)] if o.ovl else [])
+a=['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File','tools/dosbox_run.ps1']+(['-Ovl',os.path.abspath(o.ovl)] if o.ovl else [])
 subprocess.run(a,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); print('pid',open('build/dos_run/rerun.pid').read().strip(),flush=True); time.sleep(3)
 token_file = ROOT / 'build/dos_run/dosbox-automation/webserver/api_token'
 if not token_file.is_file():

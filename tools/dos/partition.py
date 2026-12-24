@@ -8,7 +8,7 @@ contiguous and in link order (dynamic programming over the function list).
 
   python -I tools/dos/partition.py      (needs build/dos/{funcs.tsv,all.cpp,classes.h} from tools/re/ReconstructClasses.java;
                                   tools/dos/decompile.py runs the whole pipeline)
-      -> src_dos/<dir>/<module>.cpp     (original file names; content is Ghidra's C pseudocode; gitignored)
+      -> build/dos/modules/<dir>/<module>.cpp     (original file names; content is Ghidra's C pseudocode; gitignored)
       -> build/dos/func_modules.tsv     addr, module, name, evidence (file|data|order)
 """
 import bisect, collections, pathlib, re, shutil, sys
@@ -120,7 +120,7 @@ def main():
     pat = re.compile(r'\b(?:thunk_)?FUN_[0-9a-f]{8}\b')
     sub = lambda t: pat.sub(lambda m: rename.get(m.group(0), m.group(0)), t)
 
-    out = R / 'src_dos'
+    out = B / 'modules'
     if out.exists():
         shutil.rmtree(out, ignore_errors=True)
     by = collections.defaultdict(list)

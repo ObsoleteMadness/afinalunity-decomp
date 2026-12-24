@@ -1,4 +1,4 @@
-"""Report names that trek/ declares for two different original addresses.
+"""Report names that src/ declares for two different original addresses.
 
   python tools/src/check_globals.py
 `extern T name; /**< DOS 0xADDR ... */` ties a name to an address; the linker only sees the name, so a second address under the same name
@@ -9,7 +9,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 
 def conflicts():
     at = collections.defaultdict(lambda: collections.defaultdict(set))
-    for p in (q for q in (R / "trek").rglob("*") if q.parent.name not in ("sdl", "tests")):
+    for p in (q for q in (R / "src").rglob("*") if q.parent.name not in ("sdl", "tests")):
         if p.suffix not in (".cpp", ".c", ".h") or p.parent.name in ("hmi", "scitech"): continue
         for n, l in enumerate(p.read_text("utf-8", "replace").splitlines(), 1):
             where = f"{p.relative_to(R).as_posix()}:{n}"

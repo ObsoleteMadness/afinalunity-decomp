@@ -1,20 +1,20 @@
-"""Build the ./trek tree for this computer with SDL 3 (Windows with MSYS2's MinGW, Linux, macOS) and start it.
+"""Build the source tree for this computer with SDL 3 (Windows with MSYS2's MinGW, Linux, macOS) and start it.
 
     python tools/build_trek_sdl.py                     build (build/sdl/<name>) and run
     python tools/build_trek_sdl.py --build-only
     python tools/build_trek_sdl.py --run-only          start the last build as it is
     python tools/build_trek_sdl.py --bits 32           Windows: the 32-bit compiler of MSYS2 (C:/msys64/mingw32)
     python tools/build_trek_sdl.py --sanitize          AddressSanitizer (Linux and macOS)
-    python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (trek/platform/sdl/main.cpp)
+    python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (src/platform/sdl/main.cpp)
 
-The game's files are read from "game_data"'s CD in tools/local_paths.json, else original/stunity/cd; --game overrides it.
+The game's files are read from $TREK_GAME, else original/stunity/cd; --game overrides both.  $MSYS2 is the directory of MSYS2 (C:/msys64).
 Options and saved games go to build/sdl/save.  A copy of SDL 3 in build/sdl/deps/SDL3-<version> (its MinGW package) or an installed one is
 used when there is one; otherwise CMake downloads SDL's source."""
 import argparse, os, pathlib, platform, shutil, subprocess, sys
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/sdl"
-MSYS = pathlib.Path("C:/msys64")
+MSYS = pathlib.Path(os.environ.get("MSYS2") or "C:/msys64")
 MINGW = {32: (MSYS / "mingw32/bin", "i686-w64-mingw32"), 64: (MSYS / "ucrt64/bin", "x86_64-w64-mingw32")}
 
 
@@ -37,7 +37,7 @@ def main():
     p.add_argument("--bits", type=int, choices=(32, 64), default=64)
     p.add_argument("--release", action="store_true")
     p.add_argument("--sanitize", action="store_true")
-    p.add_argument("--game", default=str(R / "original/stunity/cd"))
+    p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
     p.add_argument("options", nargs="*")
     a = p.parse_args()
     windows = os.name == "nt"
@@ -50,7 +50,7 @@ def main():
         if not exe.is_file(): sys.exit(f"{exe.relative_to(R).as_posix()} is not built yet")
         return run(exe, a, env)
     cmake = tool("cmake") or sys.exit("CMake is missing: pip install cmake ninja")
-    setup = [cmake, "-S", str(R / "trek"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
+    setup = [cmake, "-S", str(R / "src"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
              f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}"]
     if tool("ninja"): setup += ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}"]
     if windows:

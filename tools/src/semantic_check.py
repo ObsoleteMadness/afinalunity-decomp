@@ -1,11 +1,11 @@
-"""Does each trek/ function do what the original does, whatever the codegen?  A behaviour check that byte similarity cannot give.
+"""Does each src/ function do what the original does, whatever the codegen?  A behaviour check that byte similarity cannot give.
 
-For every indexed function (trek/MERGED.tsv, EXACT.tsv, NEAR.tsv) both sides are disassembled with capstone and reduced to
+For every indexed function (src/MERGED.tsv, EXACT.tsv, NEAR.tsv) both sides are disassembled with capstone and reduced to
   * calls    - the ordered list of call targets (original: E8 targets and relocated `call [mem]` / pushed function addresses;
                trek: the OMF fixup symbol of each call, or the local function a direct E8 lands on)
   * globals  - the multiset of global variables referenced (original: LE fixup targets, rounded down to the enclosing global of
-               build/dos/globals_ghidra.tsv; trek: the OMF fixup's external symbol)
-Symbols are compared by address: a trek name resolves through src/labels.tsv, tools/re/labels.txt, the trek indexes, the globals table
+               tools/re/tables/globals_ghidra.tsv; trek: the OMF fixup's external symbol)
+Symbols are compared by address: a trek name resolves through tools/re/tables/labels.tsv, tools/re/labels.txt, the trek indexes, the globals table
 and `FUN_/DAT_/<module>_<hex>` suffixes.  String literals and other anonymous data are only counted.
 
 A function with the same calls and globals but low byte similarity is a codegen difference; one whose calls or globals differ is a
@@ -39,46 +39,46 @@ class Names:
         self.by_name = {}
         def add(n, va):
             self.by_name.setdefault(n, va)
-        game0 = {int(l.split("\t")[0], 16) for l in (R / "build/dos/func_modules.tsv").read_text().splitlines() if l.strip()}
-        for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
+        game0 = {int(l.split("\t")[0], 16) for l in (R / "tools/re/tables/func_modules.tsv").read_text().splitlines() if l.strip()}
+        for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
             q = l.split("\t")
             if len(q) > 2 and int(q[0], 16) not in game0 and not q[2].startswith("FUN_"):
-                add(q[2], int(q[0], 16))                 # strcpy, memcpy, ...: runtime names first (src/labels.tsv reuses some for game code)
+                add(q[2], int(q[0], 16))                 # strcpy, memcpy, ...: runtime names first (tools/re/tables/labels.tsv reuses some for game code)
         for l in (R / "tools/re/labels.txt").read_text("utf-8").splitlines():
             m = re.match(r"^([0-9a-f]+)\s+(\w+)", l)
             if m: add(m.group(2), int(m.group(1), 16))
         for idx in ("MERGED.tsv", "EXACT.tsv", "NEAR.tsv"):
-            p = R / "trek" / idx
+            p = R / "src" / idx
             if p.exists():
                 for l in p.read_text("utf-8").splitlines()[1:]:
                     q = l.split("\t")
                     if len(q) > 1 and q[0]: add(q[1].split("::")[-1], int(q[0], 16)); add(q[1], int(q[0], 16))
-        for l in (R / "src/labels.tsv").read_text("utf-8").splitlines()[1:]:
+        for l in (R / "tools/re/tables/labels.tsv").read_text("utf-8").splitlines()[1:]:
             q = l.split("\t")
             if len(q) > 2: add(q[2], int(q[0], 16))
         for l in (R / "tools/src/globals.txt").read_text("utf-8").splitlines():
             m = re.match(r"^([0-9a-f]+)\s+(\w+)", l)
             if m: add(m.group(2), int(m.group(1), 16))
-        for f in list((R / "trek").rglob("*.cpp")) + list((R / "trek/include").glob("*.h")):
+        for f in list((R / "src").rglob("*.cpp")) + list((R / "src/include").glob("*.h")):
             for m in re.finditer(r"^(?:extern|static)?[^;\n(]*?\b(\w+)(?:\[[^\]]*\])?(?:\s*=[^;\n]*)?;\s*/\*\*?<?\s*DOS 0x([0-9a-f]+)", f.read_text("utf-8", "replace"), re.M):
                 add(m.group(1), int(m.group(2), 16))
-        game = {int(l.split("\t")[0], 16) for l in (R / "build/dos/func_modules.tsv").read_text().splitlines() if l.strip()}
+        game = {int(l.split("\t")[0], 16) for l in (R / "tools/re/tables/func_modules.tsv").read_text().splitlines() if l.strip()}
         self.runtime = set()
-        for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
+        for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
             q = l.split("\t")
             if int(q[0], 16) not in game:                # the Watcom runtime library: not in func_modules.tsv
                 self.runtime.add(int(q[0], 16))
         self.helpers = set()                        # compiler helpers (__CHP float truncation, __U8D, ...): codegen, not behaviour
-        for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
+        for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
             q = l.split("\t")
             if len(q) > 2 and q[2].startswith("__") and int(q[0], 16) >= RT_LO:
                 self.helpers.add(int(q[0], 16))
-        self.alias = {}                             # linker aliases (ctors, dtors, operators, renamed types): trek/platform/dos/watcom.lnk
-        p = R / "trek/platform/dos/watcom.lnk"
+        self.alias = {}                             # linker aliases (ctors, dtors, operators, renamed types): src/platform/dos/watcom.lnk
+        p = R / "src/platform/dos/watcom.lnk"
         if p.exists():
             self.alias = dict(re.findall(r"^alias '(.+?)'='(.+?)'\s*$", p.read_text("latin1"), re.M))
         self.gstart = []
-        for l in (R / "build/dos/globals_ghidra.tsv").read_text("utf-8").splitlines():
+        for l in (R / "tools/re/tables/globals_ghidra.tsv").read_text("utf-8").splitlines():
             q = l.split("\t")
             va = int(q[0], 16)
             add(q[1], va)
@@ -92,7 +92,7 @@ class Names:
             if re.match(r"W\?\$(?:nw|nwn)", sym): sym = "util_alloc_zeroed"
         n = base_name(sym)
         m = re.fullmatch(r"(?:runtime|FUN|DAT)_0*([0-9a-f]{5,8})", n)
-        if m:                                      # the address is in the name (src/labels.tsv reuses some of these for other functions)
+        if m:                                      # the address is in the name (tools/re/tables/labels.tsv reuses some of these for other functions)
             return int(m.group(1), 16)
         if n in self.by_name:
             return self.by_name[n]
@@ -283,7 +283,7 @@ def main():
     args.report = None
     modules = V.select_modules(ap, argparse.Namespace(modules=args.modules, show=None))
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL"))
-    sizes = {int(l.split("\t")[0], 16): int(l.split("\t")[1]) for l in (R / "build/dos/funcs.tsv").read_text().splitlines()}
+    sizes = {int(l.split("\t")[0], 16): int(l.split("\t")[1]) for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines()}
     sims = {}
     mr = R / "build/w10/match_rows.tsv"
     if mr.exists():
@@ -295,7 +295,7 @@ def main():
         obj = pathlib.Path(tmp) / "m.obj"
         for f, fnames in modules.items():
             obj.unlink(missing_ok=True)
-            ok, _ = V.compile_obj(R / "trek" / f, obj)
+            ok, _ = V.compile_obj(R / "src" / f, obj)
             if not ok or not obj.exists():
                 stat["compile-error"] += len(fnames); continue
             text, fixups = omf(obj)

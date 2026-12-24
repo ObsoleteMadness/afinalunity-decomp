@@ -1,10 +1,10 @@
-"""Test the readers and the saved games of trek/ on every kind of computer.
+"""Test the readers and the saved games of src/ on every kind of computer.
 
     python tools/test_trek.py                          build and test everything that this computer can run
     python tools/test_trek.py --targets win64,s390x    only these
     python tools/test_trek.py --tests objects,save     only these tests (trek_tests without arguments lists them)
     python tools/test_trek.py --no-build               test the last build
-    python tools/test_trek.py --update                 the results of the first target become trek/tests/expected.txt
+    python tools/test_trek.py --update                 the results of the first target become src/tests/expected.txt
 
 Targets: win64, win32 (MSYS2's compilers; the builds of build_trek_sdl.py) and, on Linux or in WSL, x86_64 (64 bits, little-endian),
 i686 (32, little), powerpc (32, big), s390x (64, big); tools/setup_cross.sh fetches the compilers and emulators of the last three.
@@ -15,7 +15,7 @@ The files themselves differ, for DOS writes the addresses of its pointers and th
 original is the ORIGINAL program: a copy of STTNG.OVL that runs the same steps as the DOS test with its own functions (tools/src/original_test.py).
 Beside what dos does it must write the same files as our DOS build, byte for byte but for addresses, and each loads the other's game.
 
-Each test prints "NAME CHECKSUM" lines of what the game's loaders have in memory (trek/tests/).  They must be those of expected.txt, and so
+Each test prints "NAME CHECKSUM" lines of what the game's loaders have in memory (src/tests/).  They must be those of expected.txt, and so
 the same everywhere.  The files unpacked from sttng.zip are also compared with Python's zipfile.  The saved games of all targets must be
 the same byte for byte, and each target loads and saves again what another one wrote.  Without the game's data only the test of the record
 layouts runs.  A test's output stays in build/tests/<target>/<test>.txt."""
@@ -27,10 +27,10 @@ import build_trek_dos as dos
 import build_trek_sdl as sdl
 
 OUT = R / "build/tests"
-EXPECTED = R / "trek/tests/expected.txt"
+EXPECTED = R / "src/tests/expected.txt"
 WINDOWS = {"win64": 64, "win32": 32}
 LINUX = {"x86_64": "", "i686": "", "powerpc": "qemu-ppc-static", "s390x": "qemu-s390x-static"}
-DOS_TEST = ["trek/tests/dos_save_test.cpp", "trek/tests/save_changes.cpp"]
+DOS_TEST = ["src/tests/dos_save_test.cpp", "src/tests/save_changes.cpp"]
 DOS_SECONDS = 60
 PROGRAMS = "dos", "original"                              # what runs in DOSBox
 SECTION_OBJECTS = 6                                       # the section of a saved game with the crew
@@ -83,17 +83,18 @@ LINE = re.compile(r"^([a-z0-9_.-]+) ([0-9a-f]{8})$")
 SHELL = r"""
 export LD_LIBRARY_PATH=~/trek_build/cross/usr/lib/x86_64-linux-gnu PATH=~/trek_build/cross/usr/bin:$PATH
 T=$1 REPO=$2 EMULATOR=$3 DO=$4; shift 4
-B=~/trek_build/$T
+B=~/trek_build/decomp-$T
 case $DO in
 have) [ $T = x86_64 ] && which g++ cmake > /dev/null || which $T-linux-gnu-g++ cmake > /dev/null;;
 build)
-    CROSS=; [ $T = x86_64 ] || CROSS="-DTREK_TARGET=$T -DCMAKE_TOOLCHAIN_FILE=$REPO/trek/tests/toolchain.cmake"
+    CROSS=; [ $T = x86_64 ] || CROSS="-DTREK_TARGET=$T -DCMAKE_TOOLCHAIN_FILE=$REPO/src/tests/toolchain.cmake"
+    grep -qs "HOME_DIRECTORY:INTERNAL=$REPO/src$" $B/CMakeCache.txt || rm -rf $B      # made from another copy of the repository
     SDL=; for d in ~/trek_build/*/_deps/sdl3-src; do [ -d $d ] && SDL=-DFETCHCONTENT_SOURCE_DIR_SDL3=$d; done
-    grep -qs trek_tests $B/Makefile || cmake -S $REPO/trek -B $B $CROSS $SDL -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=-O1 -DCMAKE_CXX_FLAGS=-O1 \
+    grep -qs trek_tests $B/Makefile || cmake -S $REPO/src -B $B $CROSS $SDL -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=-O1 -DCMAKE_CXX_FLAGS=-O1 \
         -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_SHARED=OFF -DSDL_STATIC=ON || exit 1
     cmake --build $B -j$(( $(nproc) / 3 + 1 )) --target trek_tests;;
 data) [ -f ~/trek_build/cd/STTNG.ZIP ] || [ -f ~/trek_build/cd/sttng.zip ] || { mkdir -p ~/trek_build/cd; cp -r "$1"/. ~/trek_build/cd; };;
-run) W=~/trek_build/tests/$T/$1$(basename "$3"); rm -rf $W; mkdir -p $W; cd $W
+run) W=~/trek_build/tests/decomp-$T/$1$(basename "$3"); rm -rf $W; mkdir -p $W; cd $W
     [ $1 = resave ] && cp "$2" savegame.2
     if [ $1 = layout ]; then $EMULATOR $B/trek_tests layout; else $EMULATOR $B/trek_tests ~/trek_build/cd $W $1; fi
     CODE=$?; [ $1 = save ] && cp savegame.* "$2"; [ $1 = resave ] && [ -n "$3" ] && mkdir -p "$3" && cp savegame.[345] "$3"; exit $CODE;;
@@ -159,7 +160,7 @@ def failure(code, text):
 
 
 def dos_build():
-    """links trek/ with the test's main -> (0 when it worked, what the tools said)"""
+    """links src/ with the test's main -> (0 when it worked, what the tools said)"""
     exe = OUT / "dos/trek.exe"
     exe.unlink(missing_ok=True)
     code, text = finish([sys.executable, str(R / "tools/src/link_trek.py"), "--test", *(str(R / f) for f in DOS_TEST)], 300)
@@ -291,7 +292,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--targets", default=",".join([*(WINDOWS if os.name == "nt" else ()), *LINUX, *PROGRAMS]))
     p.add_argument("--tests", default=",".join(TESTS))
-    p.add_argument("--game", default=str(R / "original/stunity/cd"))
+    p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
     p.add_argument("--no-build", action="store_true")
     p.add_argument("--update", action="store_true")
     p.add_argument("--dosbox")
@@ -309,7 +310,7 @@ def main():
             print(f"{', '.join(programs)}: left out, {e}")
             programs = []
     if "original" in programs:
-        for needed in (original_file(a.game), R / "build/dos/funcs.tsv", R / "build/dos/func_modules.tsv", R / "build/dos/globals_ghidra.tsv"):
+        for needed in (original_file(a.game), R / "tools/re/tables/funcs.tsv", R / "tools/re/tables/func_modules.tsv", R / "tools/re/tables/globals_ghidra.tsv"):
             if not needed.is_file():
                 print(f"original: left out, no {needed}")
                 programs.remove("original")

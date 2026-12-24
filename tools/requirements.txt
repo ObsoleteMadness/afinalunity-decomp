@@ -1,0 +1,5 @@
+capstone==5.0.9    # disassembly: tools/src, tools/re
+unicorn            # tools/src/emu_compare.py, emu_portable.py
+pillow             # tools/src/dos_load_save.py
+cmake              # tools/build_trek_sdl.py
+ninja

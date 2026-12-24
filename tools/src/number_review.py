@@ -1,17 +1,17 @@
 """number_review.py [--write | --list CLASS]: the review of the plain numbers left in the game code.
 
-Finds every numeric literal of 3 or more in the executable lines of trek/ (not platform/, the 3D library's C files, comments,
+Finds every numeric literal of 3 or more in the executable lines of src/ (not platform/, the 3D library's C files, comments,
 strings, #defines or enums), and puts each in a class that says why it is written as a number.  A rule of RULES explains
 most of them from the code around the number; HAND holds the ones that were looked at one by one.  A number that nothing
 explains is listed as unexplained and makes the exit code 1: name it, or add its reason.
 
---write writes trek/NUMBERS.md, the table of the classes and every line that HAND explains.  --list prints a class."""
+--write writes src/NUMBERS.md, the table of the classes and every line that HAND explains.  --list prints a class."""
 import re,glob,sys,collections,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
 def lits(lo=3):
     out=[]
-    for f in sorted(glob.glob('trek/**/*.cpp',recursive=True)):
-        g=f.replace('\\','/')[5:]
+    for f in sorted(glob.glob('src/**/*.cpp',recursive=True)):
+        g=f.replace('\\','/')[len('src/'):]
         if g.startswith('platform/'): continue
         s=open(f,encoding='latin1').read().replace('\r\n','\n')
         s=re.sub(r'/\*.*?\*/',lambda m:'\n'*m[0].count('\n'),s,flags=re.S); s=re.sub(r'//[^\n]*','',s)
@@ -156,7 +156,7 @@ def main():
         o+=['','## Lines','','Every number by file and class.','','| File | '+' | '.join(sorted(G))+' |','|---|'+'---:|'*len(G)]
         C=collections.Counter((x[0],k) for k,v in G.items() for x in v)
         for f in sorted({a for a,_ in C}): o.append('| '+f+' | '+' | '.join(str(C[f,k] or '') for k in sorted(G))+' |')
-        open('trek/NUMBERS.md','w',encoding='utf-8',newline='\n').write('\n'.join(o)+'\n')
+        open('src/NUMBERS.md','w',encoding='utf-8',newline='\n').write('\n'.join(o)+'\n')
     for x in G['?']: print('? %s:%d: %s   %s'%(x[0],x[1],x[2],x[4][:120]))
     bad=[p+': '+c for p,c,w in HAND if not any(x[0]==p and c in x[4] for x in G['by hand'])]
     for b in bad: print('HAND entry matches nothing:',b)

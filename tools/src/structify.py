@@ -1,4 +1,4 @@
-"""structify.py: give variables, parameters and globals of trek/ their real types and turn `*(int *)(p + 0x24)` into `p->member`.
+"""structify.py: give variables, parameters and globals of src/ their real types and turn `*(int *)(p + 0x24)` into `p->member`.
 
 Library used by plan scripts (see `Project`).  A plan edits the headers, lists new types, and calls apply(); every function is rewritten
 from its syntax tree (cxx_ast.py), compiled and compared with the original.  A function whose code changes falls back to a rewrite
@@ -522,8 +522,8 @@ class Rewriter:
 
 # ---------------------------------------------------------------------------------------------------------------- the project
 GENERIC = {"int", "unsigned int", "unsigned long", "long", "char *", "unsigned char *", "signed char *", "void *", "int *", "unsigned long *", "unsigned int *", "Menu *"}
-SRC = [p for p in sorted((R / "trek").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech")]
-HDR = [R / "src/include/types.h", R / "src/include/runtime.h"] + [p for p in sorted((R / "trek/include").glob("*.h"))]
+SRC = [p for p in sorted((R / "src").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech")]
+HDR = sorted((R / "src/include").glob("*.h"))
 
 def split_args(a):
     out = []; d = 0; cur = ""
@@ -548,7 +548,7 @@ def param(T, a):
 class Func: pass
 
 class Project:
-    """All of trek/, its old types (headers as committed) and new types (headers as edited)."""
+    """All of src/, its old types (headers as committed) and new types (headers as edited)."""
     def __init__(self, old_headers, alias=None, targets=(), dirs=(), black=(), log=print, skip=()):
         self.skip = set(skip)
         self.dirs = set(dirs)
@@ -908,7 +908,7 @@ class Project:
                 u = u.replace("/*" + a + "*/", s)
             if u.encode() != p.read_bytes(): put_bytes(p, u.encode())
         for h in HDR:
-            if h.parent.name != "include" or "trek" not in h.as_posix() or h.name in self.keep_headers: continue
+            if h.parent.name != "include" or R / "src" not in h.parents or h.name in self.keep_headers: continue
             t = h.read_bytes().decode() if h not in self.hdr else self.hdr[h]
             u = self.strip_alias(self.fix_outside(t, h, True), True)
             if u.encode() != h.read_bytes(): put_bytes(h, u.encode())

@@ -1,34 +1,58 @@
-# Clean source tree (`src/`)
+# Tools for the source
 
-`python tools/src/build_tree.py [--force]` builds `src/` from `src_dos/` (shared modules, DOS platform code) and `src_mac/`
-(Mac-only code), pairing functions by `build/mac/crossmatch.tsv`. Layout: `src/<dir>/<module>.cpp` shared, `src/platform/{dos,mac}/`,
-`src/include/{platform.h,classes.h}`, `src/labels.tsv` (DOS VA, Mac VA, name, file), `src/Doxyfile`.
+Run them from the root of the repository with the Python of `.venv`. Each file's first lines say how it is used. Results go to `build/`.
+Tools that compare read `original/stunity/cd/STTNGINS/STTNG.OVL`; nothing that builds the game does.
 
-Label sources, all by evidence tag [dec]/[asm]/[data]/[obs]/[inf]:
-- `tools/re/labels.txt` (DOS functions), `tools/mac/labels.txt` (Mac functions), `tools/src/globals.txt` (variables),
-- `tools/src/briefs.tsv`, made by `tools/src/doc_briefs.py` from the engine docs' function tables (Doxygen `@brief`),
-- RetroKit: `build/retrokit/sttng/notes/names_*.csv` + `retrokit names`, and the MCP server `retrokit` for xrefs and `propose_names`.
+## Build and test
 
-State (2026-12-13): see the numbers printed by build_tree.py; all of the below is [inf] except hand labels.
-doc-derived brief; 17 globals named. Not done: `#ifdef` splitting of functions that differ between DOS and Mac, compiling anything,
-and most labels. Once `src/` is hand-edited, do not regenerate it with `--force`.
+| Tool | What |
+|---|---|
+| `../build_trek_dos.py`, `link_trek.py` | the MS-DOS program |
+| `../build_trek_sdl.py`, `../../trek.cmd` | the SDL program |
+| `../test_trek.py`, `original_test.py` | file readers and saved games, on every target and in the original program |
+| `../dosbox_run.ps1`, `dos_load_save.py` | start a build in dosbox-automation; load a saved game there and photograph it |
+| `../afu_save.py`, `../world_saves.py` | make saved games that start in any world |
+| `../debug_lists.py` | the lists in the debug monitor's manual |
 
-Pipeline order: `tools/dos/decompile.py`, `tools/mac/decompile.py` -> `tools/src/pair_functions.py` (call-graph pairing, `build/pairs.tsv`)
--> `tools/src/doc_briefs.py`, `tools/src/auto_labels.py` (names from unique strings) -> `tools/src/build_tree.py --force` (first time only).
-Each paired function that differs between the builds gets `#if defined(PLATFORM_MAC)` ... `#else` ... `#endif`; Mac functions with no DOS partner sit under
-`#if defined(PLATFORM_MAC)` in their module; `platform/dos/*` is wrapped in `#if defined(PLATFORM_DOS)`. The pairing is inferred (701 pairs; its
-module agreement is only about 55 % for new pairs vs 75 % for the string-match seeds), so treat a pair's Mac branch as a lead, not as proof.
+## Compare with the original
 
-## Checks
-- Docs: `mkdir -p build/doxygen/src && cd src && "C:/Program Files/doxygen/bin/doxygen.exe" Doxyfile` (Doxygen 1.18 via `winget install DimitriVanHeesch.Doxygen`) -> `build/doxygen/src/html`. Last run: 501 pages, 2 warnings.
-- Watcom 10.0a: `bash tools/src/compile_w10.sh` (see its header). Not yet compiling: ~8.8k type errors.
-- Extra labels: `python tools/src/auto_labels_trivial.py` names getters/setters/wrappers from their bodies.
+| Tool | What |
+|---|---|
+| `verify_trek.py` | compiles `src/` and compares each function's bytes; `--report` also writes the scores |
+| `match_report.py`, `readme_match.py` | write the figures into `src/MATCH.md` and `src/README.md` |
+| `watcom_neg.py` | makes `build/watcom10a_neg`, the compiler with one byte changed; use it through `TREK_WATCOM` |
+| `semantic_check.py`, `check_operands.py`, `check_globals.py` | same calls, same globals, same addresses |
+| `emu_compare.py`, `emu_portable.py` | run our code and the original's in an emulator on the same input |
+| `fdiff.py`, `diff_stats.py`, `loss_breakdown.py` | show where a function differs, and why |
+| `asm_same.py`, `asm_module.py`, `asm_origin.py`, `libmatch.py` | assembly and library code |
 
-## Merge rule
-Game logic is identical on DOS and Mac; only platform elements differ (see CLAUDE.md, "DOS/Mac code merge rule").  A function must be ONE body with `#if` only around DOS interrupts or Mac Toolbox code.  The whole-body `#if PLATFORM_MAC ... #else ... #endif` that build_tree.py emits for pairs marked `differs` is a placeholder: each carries `@todo MERGE` and is to be replaced by a single merged function.
+## Make a function match
 
-## The two trees
-`src/` is generated and disposable (`build_tree.py --force`): decompiled DOS and Mac bodies, with `#if` splits for what is not merged yet.
-`trek/` is the hand-written merged code (see trek/README.md); `trek/MERGED.tsv` lists the DOS addresses already moved, and build_tree.py
-leaves those out of `src/`.  Merging a function = read both bodies, write one in trek/, add its line to MERGED.tsv, compile it with
-`bash tools/src/compile_w10.sh` (trek/ must compile clean).
+| Tool | What |
+|---|---|
+| `climb_match.py`, `permute.py`, `permute_all.py`, `variant_try.py`, `try_edits.py` | try variants of the source |
+| `slotplace.py`, `declscope.py`, `slotsolve.py`, `slots.py`, `declperm.py`, `declpos.py`, `scopes.py`, `omf_locals.py` | find the declarations that give the original's stack slots |
+| `typeflip.py`, `flagsweep.py`, `lift.py` | types, compiler flags, first drafts from assembly |
+
+Review what they save: they look at bytes, not at sense.
+
+## Edit the source
+
+| Tool | What |
+|---|---|
+| `rename_syms.py`, `rename_locals.py`, `rename_fields.py`, `retype.py`, `methodize.py`, `name_codes.py`, `structify.py`, `put_funcs.py` | rename and retype across all files |
+| `tidy_try.py`, `tidy_stats.py`, `number_review.py` | remove casts and parentheses; count and explain what is left |
+
+## Tables
+
+`../re/tables/` holds what was read out of the original with Ghidra and corrected since: the functions (`funcs.tsv`), the module of each
+(`func_modules.tsv`), global variables (`globals_ghidra.tsv`) and names for DOS and Mac (`labels.tsv`). `globals.txt` and `../re/labels.txt` are kept
+by hand. `func_extents.py --write` corrects the first two after a new Ghidra export.
+
+## Reading the original again
+
+```
+python -I tools/re/le_loader.py original/stunity/cd/STTNGINS/STTNG.OVL build/re     build/re/flat.bin: the program at address 0x10000
+python tools/re/ghidra.py PROJECT [analyzeHeadless options]                     Ghidra without a window (GHIDRA_INSTALL_DIR)
+python tools/dos/decompile.py                                                   the whole program (also RETROKIT)
+```

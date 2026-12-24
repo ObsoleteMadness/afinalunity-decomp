@@ -2,7 +2,7 @@
 
   python tools/src/methodize.py MAP
 MAP lines: `function Class::method header.h`.  The definition, the prototypes and the calls are rewritten, the method is declared at the end of
-the class in the header, and trek/MERGED.tsv, EXACT.tsv and NEAR.tsv get the new name at the same address.  Functions whose address is
+the class in the header, and src/MERGED.tsv, EXACT.tsv and NEAR.tsv get the new name at the same address.  Functions whose address is
 taken, or whose object parameter is assigned to, are skipped; `const` is dropped (the comparison tools do not read const methods).  Watcom's -5s passes `this` as the first stack argument, so the code is the same;
 check with verify_trek.py all the same."""
 import pathlib, re, sys
@@ -29,8 +29,8 @@ def split_first(b, i, j):
     return None
 
 def main():
-    files = {p: p.read_bytes().decode("latin1") for p in (R / "trek").rglob("*") if p.suffix in (".c", ".cpp", ".h") and p.parent.name not in ("hmi", "scitech")}
-    tsv = {R / "trek" / n: (R / "trek" / n).read_bytes().decode("latin1") for n in ("MERGED.tsv", "EXACT.tsv", "NEAR.tsv") if (R / "trek" / n).exists()}
+    files = {p: p.read_bytes().decode("latin1") for p in (R / "src").rglob("*") if p.suffix in (".c", ".cpp", ".h") and p.parent.name not in ("hmi", "scitech")}
+    tsv = {R / "src" / n: (R / "src" / n).read_bytes().decode("latin1") for n in ("MERGED.tsv", "EXACT.tsv", "NEAR.tsv") if (R / "src" / n).exists()}
     done = 0
     for l in pathlib.Path(sys.argv[1]).read_text().splitlines():
         if not l.strip() or l[0] == "#": continue

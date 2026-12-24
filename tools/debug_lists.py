@@ -2,7 +2,7 @@
 
     python tools/debug_lists.py            rewrite docs/debug-monitor-objects.md and the world and screen tables in docs/debug-monitor.md
     python tools/debug_lists.py --check    exit code 1 when they are not up to date"""
-import argparse, pathlib, re, struct, sys, zipfile
+import argparse, os, pathlib, re, struct, sys, zipfile
 
 R = pathlib.Path(__file__).resolve().parents[1]
 MANUAL, OBJECTS = R / "docs/debug-monitor.md", R / "docs/debug-monitor-objects.md"
@@ -67,7 +67,7 @@ def object_list(worlds, screens, objects):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--game", default=str(R / "original/stunity/cd"))
+    p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
     data = read(a.game)

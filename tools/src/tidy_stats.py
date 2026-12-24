@@ -1,4 +1,4 @@
-"""tidy_stats.py [--files]: how much decompiler residue is left in trek/ (loose prototypes, undefined types, raw offsets, bare case numbers).
+"""tidy_stats.py [--files]: how much decompiler residue is left in src/ (loose prototypes, undefined types, raw offsets, bare case numbers).
 
 Counts are textual (comments and strings removed).  A switch marked `/* plain numbers: what they are */` was reviewed: its cases are real
 quantities (rooms, seconds, pixels) and are not counted as bare case numbers.  --files lists the worst files for each measure."""
@@ -28,11 +28,11 @@ def plain_switches(t):
 
 def main():
     T = collections.Counter(); F = collections.defaultdict(collections.Counter)
-    for p in sorted((R / "trek").rglob("*")):
+    for p in sorted((R / "src").rglob("*")):
         if p.suffix not in (".c", ".cpp", ".h") or p.parent.name in ("hmi", "scitech"): continue
         t = clean(plain_switches(p.read_text("utf-8", "replace")))
         for k, r in M.items():
-            n = len(re.findall(r, t, re.M)); T[k] += n; F[k][p.relative_to(R / "trek").as_posix()] += n
+            n = len(re.findall(r, t, re.M)); T[k] += n; F[k][p.relative_to(R / "src").as_posix()] += n
     for k in M:
         print(f"{T[k]:6d}  {k}")
         if "--files" in sys.argv:

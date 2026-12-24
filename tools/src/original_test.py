@@ -1,11 +1,11 @@
-"""Makes a copy of the ORIGINAL program that runs a test of trek/tests/dos_*.cpp in place of its main, with the original's own functions.
+"""Makes a copy of the ORIGINAL program that runs a test of src/tests/dos_*.cpp in place of its main, with the original's own functions.
 
   python tools/src/original_test.py ORIGINAL.OVL TEST_SOURCES...        -> build/tests/original/SAVETEST.EXE and SAVETEST.BIN
 
-The same sources, linked with trek/ (link_trek.py --test), test our DOS build: so both programs do exactly the same steps and what they
+The same sources, linked with src/ (link_trek.py --test), test our DOS build: so both programs do exactly the same steps and what they
 save can be compared byte for byte (tools/test_trek.py, target `original`).  How it works:
   - the sources are compiled as always; every function and global of the game that they name gets its address in the original
-    (semantic_check.Names: trek/MERGED.tsv, globals.txt, ...); nothing of trek/'s code is linked;
+    (semantic_check.Names: src/MERGED.tsv, globals.txt, ...); nothing of src/'s code is linked;
   - SAVETEST.BIN holds the linked code and data, and the places in it that depend on where DOS/4GW loads the original;
   - SAVETEST.EXE is the original with two changes: a jump at the start of main, and a loader for SAVETEST.BIN (original_loader.asm) in the
     unused end of its code's last page.
@@ -22,17 +22,23 @@ CODE, DATA, SELF = range(3)                                # kinds of relocation
 NEW_COMPUTER = 'W?$nw:Computer$n(uipnxai)pnv'               # inline: in the test's own object
 
 
+def rel(p):
+    """p relative to OUT, where the tools run: wlink crashes or hangs when its paths are long (see link_trek.py)."""
+    try: return os.path.relpath(p, OUT)
+    except ValueError: return str(p)                        # on another drive
+
+
 def tool(name, *args):
-    env = dict(os.environ, WATCOM=str(vt.W)); env["PATH"] = str(vt.W / "binnt") + os.pathsep + env["PATH"]
+    env = dict(os.environ, WATCOM=rel(vt.W)); env["PATH"] = rel(vt.W / "binnt") + os.pathsep + env["PATH"]
     for _ in range(3):                                     # wlink very occasionally hangs
-        try: p = subprocess.run([str(vt.W / "binnt" / name), *map(str, args)], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
+        try: p = subprocess.run([str(vt.W / "binnt" / name), *map(str, args)], env=env, cwd=OUT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
         except subprocess.TimeoutExpired: continue
         return p.returncode, p.stdout + p.stderr
     sys.exit(f"{name} hung")
 
 
 def assemble(obj, *defines):
-    code, log = tool("wasm.exe", "-zq", "-5pr", *["-d" + d for d in defines], f"-fo={obj}", ASM)
+    code, log = tool("wasm.exe", "-zq", "-5pr", *["-d" + d for d in defines], f"-fo={rel(obj)}", rel(ASM))
     if code: sys.exit(log)
 
 
@@ -83,18 +89,19 @@ def write_jumps(obj, functions):
     lines += [f"at_{va:x} dd 0{va:x}h" for va in functions.values()]
     source = obj.with_suffix(".asm")
     source.write_text("\n".join(lines + ["_TEXT ends", "end", ""]))
-    code, log = tool("wasm.exe", "-zq", "-5pr", f"-fo={obj}", source)
+    code, log = tool("wasm.exe", "-zq", "-5pr", f"-fo={rel(obj)}", rel(source))
     if code: sys.exit(log)
 
 
 def link(objects, data, aliases, shift, name):
     """Links the test for an original whose data is `shift` bytes further on -> LE, undefined symbols"""
     obj, exe, script = OUT / f"{name}_at.obj", OUT / f"{name}.le", OUT / f"{name}.lnk"
+    exe.unlink(missing_ok=True)                             # a failed link must not leave the last program behind
     write_absolute(obj, {f"datum_{va:x}": va + shift for va in data.values()})
-    script.write_text("\n".join(["system dos4g", f"option stub={vt.W / 'binb/wstub.exe'}", "option caseexact", "option quiet", "option nodefaultlibs",
-        "option undefsok", f"option map={OUT / (name + '.map')}", f"name {exe}", *[f"file {o}" for o in (*objects, obj)],
-        *[f"alias '{s}'='{t}'" for s, t in aliases.items()], f"libpath {vt.W / 'lib386/dos'}", "library clib3s", ""]))
-    _, log = tool("wlink.exe", f"@{script}")
+    script.write_text("\n".join(["system dos4g", f"option stub={rel(vt.W / 'binb/wstub.exe')}", "option caseexact", "option quiet", "option nodefaultlibs",
+        "option undefsok", f"option map={name}.map", f"name {exe.name}", *[f"file {rel(o)}" for o in (*objects, obj)],
+        *[f"alias '{s}'='{t}'" for s, t in aliases.items()], f"libpath {rel(vt.W / 'lib386/dos')}", "library clib3s", ""]))
+    _, log = tool("wlink.exe", f"@{script.name}")
     return le_loader.LE(str(exe)), set(re.findall(r"undefined symbol (.+)", log))
 
 

@@ -13,7 +13,7 @@ from permute import N, split, body
 from put_funcs import span
 R = slots.R
 def index():
-    return {p[1]: p[2] for p in (l.split("\t") for l in open(R / "trek/MERGED.tsv", encoding="utf-8").read().splitlines()[1:]) if len(p) > 2}
+    return {p[1]: p[2] for p in (l.split("\t") for l in open(R / "src/MERGED.tsv", encoding="utf-8").read().splitlines()[1:]) if len(p) > 2}
 def solve(f, func, seconds, dry):
     t = slots.Target(f, func); s = t.p.read_bytes().decode("utf-8"); crlf = "\r\n" in s; s = s.replace("\r\n", "\n"); a, b = span(s, func)
     hd, root, tail = split(s[a:b]); stm = []; D = []            # D: (name, "T v", init or None, statement index)

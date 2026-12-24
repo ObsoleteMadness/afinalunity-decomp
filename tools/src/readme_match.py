@@ -1,12 +1,12 @@
-"""readme_match.py: write the match figures into trek/README.md (between the `match-figures` marks).
+"""readme_match.py: write the match figures into src/README.md (between the `match-figures` marks).
 
     python tools/src/verify_trek.py --report build/w10/rows_stock.tsv
     TREK_WATCOM=build/watcom10a_neg python tools/src/verify_trek.py --report build/w10/rows_neg.tsv
     python tools/src/readme_match.py
 
 Counts bytes of the original's code, by function: a function counts only when all its bytes are identical (relocations masked).
-  game    - functions of the game's own modules (build/dos/func_modules.tsv)
-  library - the third-party code that trek/ has source for: the 3D library, FVF video, HMI SOS sound, SciTech display, PM/Lite
+  game    - functions of the game's own modules (tools/re/tables/func_modules.tsv)
+  library - the third-party code that src/ has source for: the 3D library, FVF video, HMI SOS sound, SciTech display, PM/Lite
   not counted - the Watcom C runtime, which is linked from the compiler's own libraries
 Entries of the catalog that are data or padding (size 0 in extra_funcs.tsv) are left out."""
 import collections, csv, pathlib, re
@@ -21,14 +21,14 @@ def rows(name):
 
 
 # C files whose MS-DOS build is inline assembly of the original (their other builds use the C next to it)
-INLINE = {p.relative_to(R / "trek").as_posix() for p in (R / "trek/lib").glob("*.c") if "_asm.h\"" in p.read_text("latin1")}
+INLINE = {p.relative_to(R / "src").as_posix() for p in (R / "src/lib").glob("*.c") if "_asm.h\"" in p.read_text("latin1")}
 
 
 def main():
-    game = {l.split("\t")[0] for l in (R / "build/dos/func_modules.tsv").read_text().splitlines()
+    game = {l.split("\t")[0] for l in (R / "tools/re/tables/func_modules.tsv").read_text().splitlines()
             if l.split("\t")[1] not in ("runtime", "?")}
     size = {}
-    for l in (R / "build/dos/funcs.tsv").read_text().splitlines():
+    for l in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
         va, sz = l.split("\t")[:2]; size[va] = int(sz)
     for l in (R / "tools/src/extra_funcs.tsv").read_text().splitlines():
         p = l.split("\t")
@@ -58,7 +58,7 @@ def main():
             f"- Assembly is included: {g['asm']} game functions ({g['asmb']:,} bytes) and {l['asm']} library functions ({l['asmb']:,} bytes) in .asm files, and"
             f" {g['inl']} game functions ({g['inlb']:,} bytes) as inline assembly in {len(INLINE)} C files. It is written out from the original's code, so it matches by construction.",
             f"- Not counted: the Watcom C runtime, about {runtime['n']:,} functions ({runtime['b']:,} bytes), which is linked from the compiler's own libraries.", END]
-    p = R / "trek/README.md"; t = p.read_bytes().decode("utf-8"); nl = "\r\n" if "\r\n" in t else "\n"; block = nl.join(out)
+    p = R / "src/README.md"; t = p.read_bytes().decode("utf-8"); nl = "\r\n" if "\r\n" in t else "\n"; block = nl.join(out)
     if BEGIN in t: t = t[:t.index(BEGIN)] + block + t[t.index(END) + len(END):]
     else: t = t.replace("## Match target and measurement" + nl, "## Match target and measurement" + nl + block + nl + nl, 1)
     p.write_bytes(t.encode("utf-8"))

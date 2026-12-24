@@ -1,6 +1,6 @@
-"""Compare every function of trek/ (compiled with Watcom 10.0a) against the original bytes in STTNG.OVL.
+"""Compare every function of src/ (compiled with Watcom 10.0a) against the original bytes in STTNG.OVL.
 
-For each module listed in trek/MERGED.tsv or trek/EXACT.tsv:
+For each module listed in src/MERGED.tsv or src/EXACT.tsv:
   wpp386 -3s -od -d2 -s -> OMF object -> per-function bytes (offsets from wdisasm)
 -> compare with the flat image at the function's DOS VA.   Both sides are normalised:
   * relocations: the 4 bytes of every OMF fixup (compiled side) and every LE fixup + every E8/E9 rel32 (original side) are masked;
@@ -21,8 +21,8 @@ from concurrent.futures import ThreadPoolExecutor
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools")); sys.path.insert(0, str(R / "tools/re"))
 import le_loader
-T = R / os.environ.get("TREK_ROOT", "trek")   # TREK_ROOT: score another source tree (e.g. trekNinja) against the original
-W = pathlib.Path(os.environ["TREK_WATCOM"]) if os.environ.get("TREK_WATCOM") else R / "vendor/WATCOM10a"   # TREK_WATCOM: try another compiler (e.g. vendor/WATCOM95/WATCOM)
+T = R / os.environ.get("TREK_ROOT", "src")   # TREK_ROOT: score another source tree against the original
+W = pathlib.Path(os.environ["TREK_WATCOM"]).resolve() if os.environ.get("TREK_WATCOM") else R / "vendor/WATCOM10a"   # TREK_WATCOM: another compiler (e.g. build/watcom10a_neg)
 
 # The game's own code was built `-3s -od -d2 -s`; some of its source files were optimised (no ebp frame: zlib's inflate/dounzip, sounds,
 # cpputils, parts of sprite and awayteam).  Their functions live in `<module>_opt.cpp` and compile with OPT_FLAGS.
@@ -53,17 +53,25 @@ def compiler_for(src):
     m = re.search(r"@compiler\s+(\w+)", head)
     return COMPILERS.get(m.group(1), W) if m else W
 
+def short(p):
+    """p relative to the repository.  Watcom's choice of registers can change with the length of the paths it is given (mono_debug_init in
+    lib/win.cpp), so the compilers get none that depend on where the repository is."""
+    try:
+        return os.path.relpath(p, R)
+    except ValueError:                             # on another drive
+        return str(p)
+
 def compile_obj(src, obj, defines=()):
     if str(src).endswith(".asm"):                  # hand-written assembly of the original (MS-DOS target only): Watcom's assembler
-        env = dict(os.environ, WATCOM=str(W)); env["PATH"] = str(W / "binnt") + os.pathsep + env["PATH"]
-        p = subprocess.run([str(W / "binnt/wasm.exe"), "-zq", "-5pr", "-fo=" + str(obj), str(src)], env=env, capture_output=True, text=True)
+        env = dict(os.environ, WATCOM=short(W)); env["PATH"] = short(W / "binnt") + os.pathsep + env["PATH"]
+        p = subprocess.run([str(W / "binnt/wasm.exe"), "-zq", "-5pr", "-fo=" + short(obj), short(src)], env=env, cwd=R, capture_output=True, text=True)
         return p.returncode == 0, p.stdout + p.stderr
     w = compiler_for(src)
-    env = dict(os.environ, WATCOM=str(w), INCLUDE=";".join([str(w / "h"), str(T / "include"), str(R / "trek/include")]))
-    env["PATH"] = str(w / "binnt") + os.pathsep + env["PATH"]
-    cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit (e.g. trekNinja's Binary Ninja drafts)
-    p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + str(obj), str(src)],
-                       env=env, capture_output=True, text=True)
+    env = dict(os.environ, WATCOM=short(w), INCLUDE=";".join([short(w / "h"), short(T / "include"), short(R / "src/include")]))
+    env["PATH"] = short(w / "binnt") + os.pathsep + env["PATH"]
+    cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit
+    p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + short(obj), short(src)],
+                       env=env, cwd=R, capture_output=True, text=True)
     return p.returncode == 0, p.stdout + p.stderr
 
 def omf_text(obj):
@@ -188,7 +196,7 @@ def select_modules(parser, args):
 
     selected = set()
     for module in args.modules:
-        module = module.replace("\\", "/").removeprefix("trek/")
+        module = module.replace("\\", "/").removeprefix("src/")
         matches = {f for f in byfile if f == module or f.endswith("/" + module)}
         if not matches:
             parser.error(f"no indexed module matches {module!r}")
@@ -410,7 +418,7 @@ def show_disassembly(va, orig, mine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("modules", nargs="*", help="indexed filename or path relative to trek/")
+    parser.add_argument("modules", nargs="*", help="indexed filename or path relative to src/")
     parser.add_argument("--show", metavar="NAME", help="show disassembly and verify the modules containing NAME")
     parser.add_argument("--verbose", action="store_true", help="print exact matches too")
     parser.add_argument("--summary", action="store_true", help="print counts for each module")
@@ -429,7 +437,7 @@ def main():
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL"))
     fixes = set(le.fix)
     sizes = {}
-    for line in (R / "build/dos/funcs.tsv").read_text().splitlines():
+    for line in (R / "tools/re/tables/funcs.tsv").read_text().splitlines():
         va, size, *_ = line.split("\t")
         sizes[int(va, 16)] = int(size)
     for line in (R / "tools/src/extra_funcs.tsv").read_text().splitlines():   # functions Ghidra missed or mis-sized

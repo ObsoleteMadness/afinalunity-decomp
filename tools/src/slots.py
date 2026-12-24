@@ -19,7 +19,7 @@ class Target:
         le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); s.fixes = set(le.fix); s.le = le
         s.va = next(int(l.split("\t")[0], 16) for l in (V.T / "MERGED.tsv").read_text("utf-8").splitlines()[1:] if l.split("\t")[1:3] == [func, f])
         size = {}
-        for t in ("build/dos/funcs.tsv", "tools/src/extra_funcs.tsv"):
+        for t in ("tools/re/tables/funcs.tsv", "tools/src/extra_funcs.tsv"):
             for l in (R / t).read_text().splitlines():
                 if l.strip() and not l.startswith("#") and int(l.split("\t")[1]): size[int(l.split("\t")[0], 16)] = int(l.split("\t")[1])
         s.raw = le.read(s.va, size[s.va]); s.asm = f.endswith('.asm'); s.orig = V.normalize(s.va, s.raw, s.fixes, 0, b'', set())[0]; s.ot = V._tokens(s.orig)

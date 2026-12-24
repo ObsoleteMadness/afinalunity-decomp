@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full decompile of the DOS binary STTNG.OVL, from the original file to src_dos/.
+"""Full decompile of the DOS binary STTNG.OVL, from the original file to build/dos/modules/.  For reference only: src/ is not made from it.
 
 Steps (each one can be run alone with --from):
 
@@ -8,11 +8,12 @@ Steps (each one can be run alone with --from):
 2. names     tools/re/labels.txt -> the workspace's notes/names_labels.csv, applied by `retrokit names`
 3. classes   tools/re/ReconstructClasses.java on the workspace's Ghidra project
              -> build/dos/{classes.h, all.cpp, funcs.tsv}
-4. split     tools/dos/partition.py -> src_dos/<dir>/<module>.cpp
+4. split     tools/dos/partition.py -> build/dos/modules/<dir>/<module>.cpp
 
   python tools/dos/decompile.py [--from analyze|names|classes|split]
 
-Needs `retrokit` (pipx install, then `retrokit install-loader`) and the vendored Ghidra.
+Needs Ghidra ($GHIDRA_INSTALL_DIR) and `retrokit` ($RETROKIT, else from the path; https://github.com/nautilusbits/retrokit, then
+`retrokit install-loader`).  Afterwards `python tools/src/func_extents.py --write` corrects the lists of functions in tools/re/tables/.
 """
 import argparse
 import os
@@ -22,8 +23,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from setup_ghidra import HOME  # noqa: E402
+GHIDRA = os.environ.get("GHIDRA_INSTALL_DIR")          # the directory of Ghidra 12.x, with support/analyzeHeadless in it
+if not GHIDRA: sys.exit("set GHIDRA_INSTALL_DIR to the directory of Ghidra")
+HOME = pathlib.Path(GHIDRA)
 
 OVL = ROOT / "original/stunity/cd/STTNGINS/STTNG.OVL"
 WS = ROOT / "build/retrokit/sttng"
@@ -32,7 +34,7 @@ STEPS = ("analyze", "names", "classes", "split")
 
 
 def run(*cmd):
-    """Run one pipeline command with the vendored Ghidra in the environment; stop on failure."""
+    """Run one pipeline command with Ghidra in the environment; stop on failure."""
     env = dict(os.environ, GHIDRA_INSTALL_DIR=str(HOME), PYTHONIOENCODING="utf-8")
     print("+", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run([str(c) for c in cmd], check=True, env=env, cwd=ROOT, stdin=subprocess.DEVNULL)
@@ -57,9 +59,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="start", choices=STEPS, default=STEPS[0])
     start = STEPS.index(ap.parse_args().start)
-    retrokit = shutil.which("retrokit")
+    retrokit = os.environ.get("RETROKIT") or shutil.which("retrokit")
     if not retrokit:
-        sys.exit("retrokit not on PATH (pipx install vendor/retrokit)")
+        sys.exit("retrokit is not on the path: install it or set RETROKIT")
     if start <= 0:
         shutil.rmtree(WS, ignore_errors=True)
         (WS / "notes").mkdir(parents=True)

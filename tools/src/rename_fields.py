@@ -1,4 +1,4 @@
-"""Rename struct members across trek/ (the code bytes must not change: verify afterwards).
+"""Rename struct members across src/ (the code bytes must not change: verify afterwards).
 
   python tools/src/rename_fields.py MAP [--dry]     lines `Struct [@FILE] [base,base...]: old=new old=new ...`
   python tools/src/rename_fields.py --reserve [--dry]   members named unknown_NN/field_NN that nothing reads or writes become reserved_NN
@@ -11,7 +11,7 @@ from put_funcs import put_bytes
 from rename_locals import functions
 WEAK = r"(?:unknown_?[0-9a-f]+|field\d*_(?:0x)?[0-9a-f]+)"
 
-def load(): return {p: p.read_bytes().decode("utf-8", "surrogateescape") for p in sorted((R / "trek").rglob("*"))
+def load(): return {p: p.read_bytes().decode("utf-8", "surrogateescape") for p in sorted((R / "src").rglob("*"))
                     if p.suffix in (".c", ".cpp", ".h") and p.parent.name not in ("hmi", "scitech")}
 
 def bodies(t, name):

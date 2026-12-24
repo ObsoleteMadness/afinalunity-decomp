@@ -1,4 +1,4 @@
-"""name_codes.py: put the names of trek/include/codes.h (and module-local enums) in place of bare case numbers and comparisons.
+"""name_codes.py: put the names of src/include/codes.h (and module-local enums) in place of bare case numbers and comparisons.
 
 RULES: (file, function or *, text of the switch expression (regex), {number: name}).  A comparison `expr == number` is renamed by
 CMP: (file regex, expression regex, enum).  Only constants change, so the compiled code stays the same."""
@@ -17,8 +17,8 @@ def enums(text):
             a, _, v = q.partition("="); n = int(v, 0) if v.strip() else n + 1; d.setdefault(n, a.strip())
         E.setdefault(m[1], {}).update(d)
     return E
-E = enums((R / "trek/include/codes.h").read_text())
-for h in ("win_handler.h", "mono.h", "panel.h"): E.update(enums((R / "trek/include" / h).read_bytes().decode("latin1")))
+E = enums((R / "src/include/codes.h").read_text())
+for h in ("win_handler.h", "mono.h", "panel.h"): E.update(enums((R / "src/include" / h).read_bytes().decode("latin1")))
 SUBJ = {0: "TACTIC_VALUE", 24: "TACTIC_FOE", 25: "TACTIC_FRIEND", 26: "TACTIC_TARGET"}
 ANG = {11: "TACTIC_HEADING", 12: "TACTIC_CLIMB", 13: "TACTIC_BANK"}
 SP = r"space/(space|tactics)\.cpp"
@@ -86,8 +86,8 @@ NUM = r"(-?0x[0-9a-fA-F]+|-?\d+)"
 
 def main():
     total = 0; left = 0; used = set()
-    for p in sorted((R / "trek").rglob("*.cpp")):
-        f = p.relative_to(R / "trek").as_posix(); t = p.read_bytes().decode("latin1"); b, sp = T.spans(t); ed = {}
+    for p in sorted((R / "src").rglob("*.cpp")):
+        f = p.relative_to(R / "src").as_posix(); t = p.read_bytes().decode("latin1"); b, sp = T.spans(t); ed = {}
         for n, s, e in sp:
             for m in re.finditer(r"\bswitch\s*\(", b[s:e]):
                 i = s + m.end() - 1; j = A.match(b, i); ex = " ".join(b[i + 1:j].split()); k = b.index("{", j); z = A.match(b, k)

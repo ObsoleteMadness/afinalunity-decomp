@@ -11,14 +11,14 @@ import verify_trek as V, fdiff as F, le_loader
 from concurrent.futures import ThreadPoolExecutor
 LE=le_loader.LE('original/stunity/cd/STTNGINS/STTNG.OVL'); FX=set(LE.fix); SZ=F.sizes_map()
 IDX={}
-for l in open('trek/MERGED.tsv',encoding='utf-8').read().splitlines()[1:]:
+for l in open('src/MERGED.tsv',encoding='utf-8').read().splitlines()[1:]:
     q=l.split('\t')
     if len(q)>2: IDX.setdefault(q[2],{})[q[1]]=int(q[0],16)
 TMP=pathlib.Path(tempfile.mkdtemp(prefix='ot_',dir=R/'build/w10'))
 CNT=itertools.count()
 class Tgt:
     def __init__(s,f,fn,flags=None,watcom=None):
-        s.f=f; s.fn=fn; s.p=R/'trek'/f; s.raw=s.p.read_bytes(); s.t=s.raw.decode('latin1').replace('\r\n','\n'); s.n=CNT; s.flags=flags; s.w=watcom
+        s.f=f; s.fn=fn; s.p=R/'src'/f; s.raw=s.p.read_bytes(); s.t=s.raw.decode('latin1').replace('\r\n','\n'); s.n=CNT; s.flags=flags; s.w=watcom
         m=re.search(r'^(?:[A-Za-z_][^\n;]*\b)?'+re.escape(fn)+r'\((?:[^;{}]|\n)*?\)\s*\n?\{',s.t,re.M); s.a=m.start(); s.b=s.t.index('\n}\n',s.a)+3; s.src=s.t[s.a:s.b]; s.va=IDX[f][fn]
     def edit(s,e,src=None):
         x=src or s.src

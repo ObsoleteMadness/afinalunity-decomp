@@ -1,4 +1,4 @@
-"""cxx_ast.py: a small parser for the C++ subset used in trek/, with types, for source rewriting (used by structify.py).
+"""cxx_ast.py: a small parser for the C++ subset used in src/, with types, for source rewriting (used by structify.py).
 
 Parses function bodies into expression trees that remember their source span, knows the layout of every struct in the headers and
 the file, and evaluates expression types.  Anything it does not understand has type None and is left alone."""

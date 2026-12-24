@@ -1,4 +1,4 @@
-"""tidy_try.py PASS... [--files a.cpp,b.cpp] [--dry]: apply small source rewrites to trek/ and keep only those that change no compiled byte.
+"""tidy_try.py PASS... [--files a.cpp,b.cpp] [--dry]: apply small source rewrites to src/ and keep only those that change no compiled byte.
 
 Every function is tested on its own: all its edits at once first, then in halves, so one bad edit does not cost the others.
 A rewrite is kept only when the function compiles to exactly the same bytes as before (exact and non-exact functions alike).
@@ -31,7 +31,7 @@ def spans(t):
 def compile_all(files):
     """{file: (errors [(line, text)], [bytes of each code piece by symbol])}"""
     def one(f):
-        w = V.compiler_for(f); env = dict(os.environ, WATCOM=str(w), INCLUDE=";".join([str(w / "h"), str(R / "trek/include"), str(R / "src/include")]))
+        w = V.compiler_for(f); env = dict(os.environ, WATCOM=str(w), INCLUDE=";".join([str(w / "h"), str(R / "src/include")]))
         env["PATH"] = str(w / "binnt") + os.pathsep + env["PATH"]; obj = TMP / (f.parent.name + "_" + f.stem + ".obj")
         d = TMP / (f.parent.name + "_" + f.stem); d.mkdir(exist_ok=True)
         q = subprocess.run([str(w / "binnt" / ("wcc386.exe" if f.suffix == ".c" else "wpp386.exe")), *V.flags_for(f), "-bt=dos", "-zq", "-e2000", "-dPLATFORM_DOS", "-fo=" + str(obj), str(f.resolve())],
@@ -51,7 +51,7 @@ def pieces(obj):
 BASE = {"int", "char", "short", "long", "unsigned", "float", "double", "void", "bool", "undefined", "undefined1", "undefined2", "undefined4", "undefined8", "byte", "word", "dword", "uint", "ushort", "ulong", "uchar", "code"}
 def types_of():
     T = set(BASE)
-    for p in [*(R / "trek").rglob("*"), *(R / "src/include").rglob("*")]:
+    for p in (R / "src").rglob("*"):
         if p.suffix in (".h", ".cpp", ".c"):
             b = A.blank(p.read_bytes().decode("latin1"))
             T |= set(re.findall(r"\b(?:struct|class|union|enum)\s+(\w+)", b)) | set(re.findall(r"\}\s*(\w+)\s*;", b)) | set(re.findall(r"\btypedef\b[^;{}]*?\b(\w+)\s*;", b))
@@ -111,7 +111,7 @@ PASSES = {k[5:]: v for k, v in list(globals().items()) if k.startswith("pass_")}
 UNDO = R / "build/w10/tidy_undo"
 
 def save_undo(S):
-    """keep the sources as they were: a run writes trial edits into trek/, and one that dies would leave them there"""
+    """keep the sources as they were: a run writes trial edits into src/, and one that dies would leave them there"""
     clear_undo()
     for f, t in S.items():
         u = UNDO / f.relative_to(R); u.parent.mkdir(parents=True, exist_ok=True); u.write_bytes(t.encode("latin1"))
@@ -195,7 +195,7 @@ def run(gen, files, log=print, pair=None, rounds=1000):
     n = sum(len(v["ok"]) for k, v in F.items() if k[0] not in bad); log("kept", n, "of", total)
     with open(R / "build/w10/tidy_why.tsv", "a", encoding="utf-8") as o:      # why each remaining one stays
         for (f, _), v in F.items():
-            for q, why, msg in v["why"]: o.write(f"{f.relative_to(R / 'trek')}\t{S[f].count(chr(10), 0, q[0]) + 1}\t{v['name']}\t{why}\t{' '.join(S[f][q[0]:q[1]].split())}\t{' '.join(S[f][q[1]:q[1] + 50].split())}\t{msg}\n")
+            for q, why, msg in v["why"]: o.write(f"{f.relative_to(R / 'src')}\t{S[f].count(chr(10), 0, q[0]) + 1}\t{v['name']}\t{why}\t{' '.join(S[f][q[0]:q[1]].split())}\t{' '.join(S[f][q[1]:q[1] + 50].split())}\t{msg}\n")
     return n
 
 def split(v, why):
@@ -206,7 +206,7 @@ def split(v, why):
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("-")]; sel = None
     if "--files" in sys.argv: sel = sys.argv[sys.argv.index("--files") + 1].split(","); a.remove(",".join(sel))
-    fs = [p for p in sorted((R / "trek").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech", "sdl") and (not sel or p.name in sel)]
+    fs = [p for p in sorted((R / "src").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech", "sdl") and (not sel or p.name in sel)]
     t0 = time.time()
     if "--undo" in sys.argv: print("restored", restore_undo(), "files"); sys.exit()
     if UNDO.exists(): sys.exit("an earlier run was interrupted: tidy_try.py --undo restores the sources it was editing")

@@ -2,7 +2,7 @@
 """Capstone behavioural check of a function: Watcom register arguments, written registers, memory access widths and side effects.
 
 Evidence tag [asm].  Reads either a raw file slice (--bin/--offset/--size) or, by default, a function of STTNG.OVL by virtual address
-(--va 0x5efac, size from build/dos/funcs.tsv unless --size is given), through tools/re/le_loader.py (fixups applied).  The build in trek/
+(--va 0x5efac, size from tools/re/tables/funcs.tsv unless --size is given), through tools/re/le_loader.py (fixups applied).  The build in src/
 uses the stack convention (-3s), so "register args" should normally be empty there; a non-empty list means the function was compiled with
 the register convention (-3r / #pragma aux).  Compare the report of the original with that of the compiled object slice:
   python tools/src/verify_capstone_abi.py --va 0x5efac
@@ -104,7 +104,7 @@ def main() -> int:
         import le_loader
         size = args.size
         if size is None:
-            for line in (ROOT / "build/dos/funcs.tsv").read_text().splitlines():
+            for line in (ROOT / "tools/re/tables/funcs.tsv").read_text().splitlines():
                 a, s, *_ = line.split("\t")
                 if int(a, 16) == args.va:
                     size = int(s)

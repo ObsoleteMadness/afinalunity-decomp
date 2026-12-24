@@ -1,4 +1,4 @@
-"""Run the vendored Ghidra headless analyzer (install it with tools/setup_ghidra.py).
+"""Run the Ghidra headless analyzer of $GHIDRA_INSTALL_DIR (Ghidra 12.2 was used; it needs a JDK 21 or later).
 
 Projects live in build/ghidra/ (gitignored). Scripts in tools/re/ are on the script path.
 
@@ -11,8 +11,9 @@ Example: import the flat LE image from le_loader.py and decompile with SeedExpor
 """
 import os, pathlib, subprocess, sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from setup_ghidra import HOME  # noqa: E402
+GHIDRA = os.environ.get("GHIDRA_INSTALL_DIR")          # the directory of Ghidra 12.x, with support/analyzeHeadless in it
+if not GHIDRA: sys.exit("set GHIDRA_INSTALL_DIR to the directory of Ghidra")
+HOME = pathlib.Path(GHIDRA)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
@@ -22,7 +23,7 @@ def main():
         sys.exit(__doc__)
     exe = HOME / "support" / ("analyzeHeadless.bat" if os.name == "nt" else "analyzeHeadless")
     if not exe.exists():
-        sys.exit("Ghidra not installed: run python tools/setup_ghidra.py")
+        sys.exit("no " + str(exe))
     proj = ROOT / "build" / "ghidra"
     proj.mkdir(parents=True, exist_ok=True)
     cmd = [str(exe), str(proj), sys.argv[1],

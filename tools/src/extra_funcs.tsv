@@ -1,4 +1,4 @@
-# Functions of STTNG.OVL that build/dos/funcs.tsv (Ghidra) lacks or mis-sizes: <hex VA>\t<size>\t<name>.  Read by verify_trek.py after funcs.tsv.
+# Functions of STTNG.OVL that tools/re/tables/funcs.tsv (Ghidra) lacks or mis-sizes: <hex VA>\t<size>\t<name>.  Read by verify_trek.py after funcs.tsv.
 33237	320	image_unpack_fixed
 33377	54	image_unpack_plain
 33601	478	screen_draw_packed_fixed

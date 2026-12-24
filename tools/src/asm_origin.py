@@ -1,13 +1,13 @@
 """asm_origin.py: does any code of lowlevel.asm come from a library, and is any of it compiler output?
 1. every N-byte window of the original code (relocated operands excluded) is looked up in the raw bytes of the vendor .lib/.obj files.
 2. per function: register-to-register encodings (assembler 8B/33/2B form or Watcom 89/31/29 form), frame style, hand-only instructions."""
-import sys,pathlib,re,collections,capstone
+import sys,os,pathlib,re,collections,capstone
 sys.path[:0]=['tools','tools/re','tools/src']
 import le_loader, verify_trek as V
 b=open('build/re/flat.bin','rb').read(); BASE=0x10000; N=int(sys.argv[1]) if len(sys.argv)>1 else 11
 rows=[]
 allv=[]
-for l in open('trek/MERGED.tsv',encoding='utf-8'):
+for l in open('src/MERGED.tsv',encoding='utf-8'):
     c=l.rstrip('\n').split('\t')
     try: v=int(c[0],16)
     except ValueError: continue
@@ -26,7 +26,7 @@ def omf(d):
         if t==0xF1: break
     return b''.join(out)
 G=collections.defaultdict(list)
-for root,tag in(('vendor/WATCOM10a','watcom'),('vendor/WATCOM10b','watcom'),('vendor/WATCOM95','watcom'),('vendor/SCITECH','scitech'),('vendor/hmi','hmi')):
+for root,tag in[('vendor/WATCOM10a','watcom'),('vendor/WATCOM95','watcom')]+[(d,t) for v,t in (('SCITECH_LIBS','scitech'),('HMI_LIBS','hmi')) if (d:=os.environ.get(v))]:
     for p in pathlib.Path(root).rglob('*'):
         if p.suffix.lower() in('.lib','.obj') and p.is_file(): G[tag].append((p,omf(p.read_bytes())))
 W={}

@@ -3,7 +3,7 @@
 -od code gives every scope its own run of stack slots, after those of the function's temporaries, so a function that differs only in [ebp-n]
 has its locals declared in other places than the original.  Tried at random, keeping the best few: a declaration moved within its block, into
 or out of the block that uses it, joined with its first assignment (at any depth: `sink`) or split from it; a loop counter declared in the `for`; a run of statements
-wrapped in a block of its own or unwrapped.  Meaning is unchanged.  See docs of the slot rule in trek/MATCH.md."""
+wrapped in a block of its own or unwrapped.  Meaning is unchanged.  See docs of the slot rule in src/MATCH.md."""
 import argparse, contextlib, csv, multiprocessing, os, pathlib, random, re, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]

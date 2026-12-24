@@ -1,4 +1,4 @@
-"""Rename parameters and locals inside single functions of trek/ (the code bytes must not change: verify afterwards).
+"""Rename parameters and locals inside single functions of src/ (the code bytes must not change: verify afterwards).
 
   python tools/src/rename_locals.py --show FILE        print the functions of FILE that still have decompiler names
   python tools/src/rename_locals.py MAP [--dry]        apply `function old=new old=new ...` lines (`@FILE` lines limit the ones after it)
@@ -19,7 +19,7 @@ def functions(t):
 
 def main():
     if sys.argv[1] == "--show":
-        t = (R / "trek" / sys.argv[2]).read_text("utf-8", "replace")
+        t = (R / "src" / sys.argv[2]).read_text("utf-8", "replace")
         for n, d, s, e in functions(t):
             if OLD.search(re.sub(r"/\*.*?\*/", "", t[s:e], flags=re.S)): print(re.sub(r"\n\s*\n", "\n", t[d:e]))
         return
@@ -31,7 +31,7 @@ def main():
         maps.setdefault((f, q[0]), {}).update(x.split("=") for x in q[1:])
     bad = []; done = 0; new = {}
     for f in dict.fromkeys(k[0] for k in maps):
-        p = R / "trek" / f; t = p.read_bytes().decode("utf-8", "surrogateescape"); todo = {k[1]: v for k, v in maps.items() if k[0] == f}
+        p = R / "src" / f; t = p.read_bytes().decode("utf-8", "surrogateescape"); todo = {k[1]: v for k, v in maps.items() if k[0] == f}
         for n, d, s, e in sorted(functions(t), key=lambda x: -x[2]):
             v = todo.get(n)
             if not v: continue

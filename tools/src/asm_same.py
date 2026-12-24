@@ -1,5 +1,5 @@
 """asm_same.py OLD.asm [NEW.asm]: assembles both with WASM and compares every byte of code and data and every fixup by address; exit code 1 = different.
-NEW defaults to trek/platform/dos/lowlevel.asm."""
+NEW defaults to src/platform/dos/lowlevel.asm."""
 import sys,pathlib; R=pathlib.Path(__file__).resolve().parents[2]; sys.path[:0]=[str(R/x) for x in('tools/src','tools','tools/re')]
 import asm_module as A
 def recs(p):
@@ -10,7 +10,7 @@ def recs(p):
         i+=3+n
     return o
 r=[]
-NEW=sys.argv[2] if len(sys.argv)>2 else str(R/'trek/platform/dos/lowlevel.asm')
+NEW=sys.argv[2] if len(sys.argv)>2 else str(R/'src/platform/dos/lowlevel.asm')
 for f,n in((sys.argv[1],'old'),(NEW,'new')):
     ob=R/f'build/w10/asm_same_{n}.obj'; ob.unlink(missing_ok=True)
     ok,log=A.assemble(pathlib.Path(f).resolve(),ob); print(n,ok,log[-1500:]); r.append(recs(ob) if ok else [])

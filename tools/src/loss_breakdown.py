@@ -1,6 +1,6 @@
 """loss_breakdown.py: where the similarity of the differing functions is lost.
 
-Runs verify_trek.py over trek/ and scores every differing function four ways, each masking more than the last:
+Runs verify_trek.py over src/ and scores every differing function four ways, each masking more than the last:
   measured            the match metric (verify_trek.similarity)
   offsets+immediates  `[ebp-n]` offsets and constants masked: what frame layout and constant forms cost
   +registers          register names masked too: what register allocation costs

@@ -1,6 +1,6 @@
 """flat_elf.py: wraps build/re/flat.bin (STTNG.OVL flattened by tools/re/le_loader.py: code at 0x10000, data at 0xf0000) in
-a minimal ELF32 i386 executable, with a function symbol for every function in build/dos/funcs.tsv (named from
-trek/MERGED.tsv where the function has a name there).  Tools that cannot set a load base or create functions by
+a minimal ELF32 i386 executable, with a function symbol for every function in tools/re/tables/funcs.tsv (named from
+src/MERGED.tsv where the function has a name there).  Tools that cannot set a load base or create functions by
 address (Binary Ninja's MCP server, for one) then see our addresses and function extents.  Writes build/re/flat.elf.
 """
 import struct, pathlib
@@ -10,12 +10,12 @@ img = (R / "build/re/flat.bin").read_bytes()
 end = BASE + len(img)
 
 names = {}
-for row in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
+for row in (R / "src/MERGED.tsv").read_text("utf-8").splitlines()[1:]:
     p = row.split("\t")
     if len(p) >= 2:
         names[int(p[0], 16)] = p[1]
 funcs = []
-for row in (R / "build/dos/funcs.tsv").read_text("utf-8").splitlines():
+for row in (R / "tools/re/tables/funcs.tsv").read_text("utf-8").splitlines():
     p = row.split("\t")
     if len(p) >= 3 and p[0].strip():
         va, size = int(p[0], 16), int(p[1])

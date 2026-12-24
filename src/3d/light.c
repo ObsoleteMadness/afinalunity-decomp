@@ -138,6 +138,7 @@ int light_colour(float *n, int colour)
 
     if (g_light_count == 0) {
         c = colour;
+        return c;
     } else {
         s = g_light_ambient;
         l = g_lights;
@@ -149,10 +150,10 @@ int light_colour(float *n, int colour)
             l++;
         }
         r = colour >> 10;
-        r = s * r;
         g = (colour >> 5) & 0x1f;
         b = colour & 0x1f;
-        g = s * g;
+        r = r * s;
+        g = g * s;
         b = b * s;
         if (r > g_light_rmax)
             r = g_light_rmax;
@@ -160,7 +161,7 @@ int light_colour(float *n, int colour)
             g = g_light_gmax;
         if (b > g_light_bmax)
             b = g_light_bmax;
-        c = b + (g << 5) + (r << 10);
+        c = b + ((r << 10) + (g << 5));
     }
     return c;
 }

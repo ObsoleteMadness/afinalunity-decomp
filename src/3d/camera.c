@@ -241,17 +241,17 @@ void viewport_set_rect(int x0, int y0, int x1, int y1, int cx, int cy)
  *  frustum edges at unit depth.  @note DOS VA 0xb99b4 [asm]. */
 void camera_set_fov(int fov)
 {
-    double scale;
+    int left;
+    int half;
+    int right;
     int top;
     double t;
-    int left;
-    int bottom;
-    int right;
+    double scale;
 
     g_fov = fov;
-    left = (g_rb_x1 - g_rb_x0 + 1) >> 1;  /* half the width */
+    half = (g_rb_x1 - g_rb_x0 + 1) >> 1;  /* half the width */
     t = tan(angle_to_radians(fov >> 1));
-    scale = left / t;
+    scale = half / t;
     if (g_screen_aspect > 1.0) {
         g_proj_x = scale;
         g_proj_y = g_screen_aspect * scale;
@@ -269,12 +269,11 @@ void camera_set_fov(int fov)
     scale = 1.0 / scale;
     left = g_rb_x0 - g_rb_cx;
     right = g_rb_x1 - g_rb_cx + 1;
+    top = g_rb_y0 - g_rb_cy;
     g_frustum_left = left;
     g_frustum_right = right;
-    top = g_rb_y0 - g_rb_cy;
     g_frustum_top = top;
-    bottom = g_rb_y1 - g_rb_cy + 1;
-    g_frustum_bottom = bottom;
+    g_frustum_bottom = g_rb_y1 - g_rb_cy + 1;
     g_frustum_left *= scale;
     g_frustum_top *= scale;
     g_frustum_bottom *= scale;

@@ -546,17 +546,17 @@ int fog_mix(int level, int c)
     int g;
     int b;
 
-    if (level != 0) {
-        if (level == 0x10000)
-            return g_fog15;
-        r = (c >> 10) << 3;
-        g = ((c >> 5) & 0x1f) << 3;
-        b = (c & 0x1f) << 3;
-        r += (g_fog_r - r) * level >> 16;
-        g += (g_fog_g - g) * level >> 16;
-        b += (g_fog_b - b) * level >> 16;
-        c = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
-    }
+    if (level == 0)
+        return c;
+    if (level == 0x10000)
+        return g_fog15;
+    r = (c >> 10) << 3;
+    g = ((c >> 5) & 0x1f) << 3;
+    b = (c & 0x1f) << 3;
+    r += (g_fog_r - r) * level >> 16;
+    g += (g_fog_g - g) * level >> 16;
+    b += (g_fog_b - b) * level >> 16;
+    c = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
     return c;
 }
 
@@ -589,10 +589,10 @@ void fog_set(int r, int g, int b)
     idx.c[3] = idx.c[2] = idx.c[1] = idx.c[0] = g_inverse[g_fog15];
     g_fog_index4 = idx.l;
     if (g_colour_mode == 0) {
-        fr = r << 16;
         fb = b << 16;
-        col = g_fade_tables[0];
+        fr = r << 16;
         fg = g << 16;
+        col = g_fade_tables[0];
         for (i = 0; i < 256; i++) {
             ar = g_pal_r[i] << 16;
             ag = g_pal_g[i] << 16;

@@ -341,7 +341,7 @@ void SHIPUNIT::link_gauges()
       units[unit].damage_gauge = &gauges[damage_gauge];
       value = (float)units[unit].power / units[unit].max_power * 100.0;
       gauges[power_gauge].value = value;
-      value = (float)units[unit].power_setting / units[unit].max_power * 100.0;
+      value = (double)units[unit].power_setting / units[unit].max_power * 100.0;
       gauges[power_gauge].marker = value;
       value = units[unit].damage_shown / FULL_DAMAGE * 100.0;
       gauges[damage_gauge].marker = value;

@@ -75,11 +75,11 @@ objects b32f1cf4
 phaser_map 59f28d3c
 phaser_reactions 66fda526
 picture_archives bb014043
-resaved_game 5676d670
-save_changed_game a983756f
+resaved_game ccabc3a6
+save_changed_game 335e60b9
 save_index 03aed992
-save_loaded_game 5676d670
-save_new_game 95c883cd
+save_loaded_game ccabc3a6
+save_new_game 0f15961b
 sounds.mac b43e1a76
 sounds.rac d449dca3
 sounds.vac a7691c1b

@@ -81,16 +81,16 @@ ModelCommand *g_model_program;                  /**< DOS 0x260fac */
  *  @note DOS VA 0xc7d84 [asm]. */
 void model_commands_run(void **blocks, int draw)
 {
-    ModelValue value;
-    int index;
     ModelCommand a;
+    ModelValue value;
     ModelSetting *setting;
     ModelCommand b;
+    int n;
     ModelValue x;
     ModelCommand *p;
+    void *program;
     ModelValue y;
     int count;
-    int n;
 
     g_model_hidden = *blocks++;
     g_model_variables = *blocks++;
@@ -107,7 +107,8 @@ void model_commands_run(void **blocks, int draw)
                 setting++;
             }
         }
-        g_model_program = *blocks;
+        program = *blocks;
+        g_model_program = program;
     }
     p = g_model_program;
     n = 0;
@@ -132,8 +133,7 @@ void model_commands_run(void **blocks, int draw)
             if (a.op == OP_INT) {
                 x = a.v;
                 if (b.op == OP_INT_VARIABLE) {
-                    index = b.v.i;
-                    y = g_model_variables[index].v;
+                    y = g_model_variables[b.v.i].v;
                 } else
                     y = b.v;
                 COMPARE(x.i, y.i)

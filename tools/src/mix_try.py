@@ -16,7 +16,21 @@ import time
 
 os.environ.setdefault('TREK_CC_TIMEOUT', '8')       # some variants make Watcom loop
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from variant_try import Tgt, F                      # noqa: E402
+from variant_try import Tgt, F, V                   # noqa: E402
+
+SCORES = {}
+_similarity = V.similarity
+
+
+def similarity(a, b):
+    """most variants compile to code that was seen before: score each code once"""
+    k = (bytes(a), bytes(b))
+    if k not in SCORES:
+        SCORES[k] = _similarity(a, b)
+    return SCORES[k]
+
+
+V.similarity = similarity
 
 REG = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?[sd]i|ebp)\b')
 SLOT = re.compile(r'\[esp \+ \w+\]|\[esp\]')
@@ -35,10 +49,14 @@ def structure(r):
     """similarity of the instructions with registers, stack slots and jump targets masked"""
     if r[0] == 2:
         return 1.0
+    k = bytes(r[2][1])
+    if k in SCORES:
+        return SCORES[k]
     a, b = masked(F.insns(r[2][0])), masked(F.insns(r[2][1]))
     while len(b) > len(a) and (b[-1].startswith('nop') or 'lea R, [R]' in b[-1] or b[-1] == 'mov R, R'):
         b.pop()
-    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    SCORES[k] = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    return SCORES[k]
 
 
 class Text:

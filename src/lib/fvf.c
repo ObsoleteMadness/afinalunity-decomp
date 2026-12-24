@@ -57,12 +57,15 @@ signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2,
  *  @note DOS VA 0xb41f0, 1569 bytes [dec]. */
 short FvdInit(FvfSettings *settings)
 {
-    int size = 64000;
-    short flags = 0x4002;
-    short result = 0;
     void *p;
+    short flags;
+    int size;
     int r;
+    short result;
 
+    size = 64000;
+    result = 0;
+    flags = 0x4002;
     if (settings->colour == 0 && (settings->mode & 2) == 0)
         return -6;
     g_fvf = fvf_locked_alloc(sizeof(FvfCodec), 7);
@@ -102,9 +105,9 @@ short FvdInit(FvfSettings *settings)
             g_fvf->inverse = &g_fvf_regions[r];
             if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
             g_fvf->nlocked++;
-            size = g_fvf->settings->pal_movie * 3;
-            p = g_fvf->pal_copy = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(size, 5);
             r = 5;
+            size = g_fvf->settings->pal_movie * 3;
+            p = g_fvf->pal_copy = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(size, r);
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
             fvd_color_init(settings->palette, settings->pal_fixed, settings->pal_movie, settings->pal_first);

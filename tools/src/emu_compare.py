@@ -16,7 +16,7 @@ class Machine:
         for o in le.objs: u.mem_write(o["base"], bytes(o["buf"]))
     def call(self, f, *args):
         sp = STACK + 0x80000; self.u.mem_write(sp, struct.pack("<%dI" % (len(args) + 1), STOP, *[a & 0xFFFFFFFF for a in args])); self.u.reg_write(UC_X86_REG_ESP, sp)
-        self.u.emu_start(self.addr(f), STOP, count=2000000); return self.u.reg_read(UC_X86_REG_EAX)
+        self.u.emu_start(self.addr(f), STOP, count=20000000); return self.u.reg_read(UC_X86_REG_EAX)
     def put(self, a, fmt, *v): self.u.mem_write(a if isinstance(a, int) else self.addr(a), struct.pack("<" + fmt, *v))
     def get(self, a, n): return bytes(self.u.mem_read(a if isinstance(a, int) else self.addr(a), n))
 
@@ -78,6 +78,58 @@ def spans(M, rnd, rounds, check):
                         m.call("fill_rows_z" if depth else "fill_rows", rows); out.append((m.get(SCREEN, PITCH * 64), m.get(ZBUF, 400 * 32), m.get(LINES, 64)))
                     check("span %s%s%s kind %d light %d fade %d" % ("z " if depth else "", "blend " if blend else "", "%dx" % scale, kind, l, f), (out[0] == out[1],), (True,))
 
+def gif_stream(rnd, pixels, bits):
+    """the LZW codes of a GIF's image data, in sub-blocks"""
+    clear = 1 << bits; acc = n = 0; out = bytearray(); size = bits + 1; table = {}; free = clear + 2; old = None
+    def put(code):
+        nonlocal acc, n
+        acc |= code << n; n += size
+        while n >= 8: out.append(acc & 255); acc >>= 8; n -= 8
+    put(clear)
+    for c in pixels:
+        if old is None: old = c; continue
+        if (old, c) in table: old = table[old, c]; continue
+        put(old)
+        if free < 4096:
+            table[old, c] = free; free += 1
+            if free > 1 << size and size < 12: size += 1
+        elif rnd.random() < .01: put(clear); table = {}; free = clear + 2; size = bits + 1
+        old = c
+    put(old); free += 1
+    if free > 1 << size and size < 12: size += 1
+    put(clear + 1); out.append(acc & 255); blocks = bytearray()
+    while out: k = min(rnd.choice((255, 255, rnd.randrange(1, 256))), len(out)); blocks += bytes([k]) + out[:k]; del out[:k]
+    return blocks + b"\0"
+
+def gifs(M, rnd, rounds, check):
+    """gif_decode on whole, damaged and cut data; the emulator serves its reads of the file"""
+    whole = 0; file = {}
+    def serve(m, name):
+        def hook(u, address, size, _):
+            sp = u.reg_read(UC_X86_REG_ESP); back, buf, n = struct.unpack("<3I", bytes(u.mem_read(sp, 12))); d, at = file["data"], file["at"]
+            if name == "sttng3d_getc": r = d[at] if at < len(d) else 0xFFFFFFFF; file["at"] += 1
+            else: x = bytes(d[at:at + n]); u.mem_write(buf, x); r = len(x); file["at"] += r
+            u.reg_write(UC_X86_REG_EAX, r); u.reg_write(UC_X86_REG_ESP, sp + 4); u.reg_write(unicorn.x86_const.UC_X86_REG_EIP, back)
+        a = m.addr(name); return m.u.hook_add(unicorn.UC_HOOK_CODE, hook, begin=a, end=a)
+    hooks = [(m, serve(m, name)) for m in M for name in ("sttng3d_getc", "sttng3d_read")]
+    for i in range(rounds):
+        w = rnd.randrange(1, 200); h = rnd.randrange(1, 160); bits = rnd.randrange(2, 9); run = rnd.choice((1, 4, 30)); damage = i % 4 == 3; flags = 0 if damage else rnd.choice((0, 0x40)); pixels = []
+        while len(pixels) < w * h: pixels += [rnd.randrange(1 << bits)] * rnd.randrange(1, run + 1)
+        data = gif_stream(rnd, pixels[:w * h], bits); minimum = bits
+        if damage:
+            k = rnd.randrange(4)
+            if k == 0: data = data[:rnd.randrange(len(data))]
+            elif k == 1: data[rnd.randrange(len(data))] ^= 1 << rnd.randrange(8)
+            elif k == 2: data[1] = rnd.randrange(256)
+            else: minimum = rnd.choice((0, 1, 9, -1))
+        out = []
+        for m in M:
+            file["data"] = data; file["at"] = 0; m.u.mem_write(HEAP + 0x10000, b"\xEE" * (w * h + 64)); m.u.mem_write(HEAP + 0x4000, struct.pack("<2h2xB9xI", w, h, flags, HEAP + 0x10000))
+            r = m.call("gif_decode", minimum, HEAP + 0x4000) & 0xFFFF; out.append((r, file["at"], m.get(HEAP + 0x10000, w * h + 64)))
+        check("gif_decode", *out); whole += out[0][0] == 0 and not damage and bool(flags or out[0][2][:w * h] == bytes(pixels[:w * h]))
+    for m, k in hooks: m.u.hook_del(k)
+    print(f"GIF pictures decoded whole: {whole} of {rounds - rounds // 4}")
+
 def main():
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3000; rnd = random.Random(1); M = machines(); bad = {}; n = {}; drawn = 0
     def check(name, *results):
@@ -133,6 +185,7 @@ def main():
                 m.call("model_commands_run", HEAP + 0x3000, draw); out.append((m.get(HEAP + 0x1000, 64), m.get(HEAP + 0x1100, 32)))
             check("model_commands_run", *out)
     spans(M, rnd, max(rounds // 2, 1), check)
+    gifs(M, rnd, max(rounds // 15, 4), check)
     for k in n:
         if not k.startswith("span"): print(f"{k}: {n[k]} runs, {bad.get(k, 0)} differ")
     k = [x for x in n if x.startswith("span")]; print(f"span fillers: {len(k)} ways to fill, {sum(n[x] for x in k)} triangles, {sum(bad.get(x, 0) for x in k)} differ, in {[x for x in k if x in bad]}")

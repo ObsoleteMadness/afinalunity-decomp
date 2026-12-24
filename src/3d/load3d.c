@@ -1209,31 +1209,32 @@ void part_cull(ModelPoly *p)
  *  @note DOS VA 0xbbbe8 [asm]. */
 void part_draw(ModelPoly *p)
 {
-    int kind;
-    int n;
-    float neg[3];
-    signed char *vis;
-    int i;
-    int colour;
-    int vmax;
-    int hi;
-    int fl;
     void *src;
+    int kind;
+    signed char *vis;
+    float neg[3];
+    PolyVertex *pv;
+    int colour;
+    int k;
+    int fl;
+    int hi;
     int mode;
+    int add;
+    int fade;
+    int vmax;
+    int i;
     int skip;
     int light;
-    int nv;
-    int umax;
-    Material *mat;
-    float *nrm;
-    int k;
     PolyVertex *sv;
-    ClipVertex *cv;
+    int nv;
+    int n;
     short *f;
-    PolyVertex *pv;
+    float *nrm;
+    Material *mat;
+    ClipVertex *cv;
     ScreenVertex *xv;
+    int umax;
     int c;
-    int fade;
 
     vis = g_face_vis;
     nrm = g_part_normals;
@@ -1245,8 +1246,8 @@ void part_draw(ModelPoly *p)
         c = *vis++;
         if (c != 0) {
             mat = &g_part_materials[(short)(*f & 0x7fff)];
-            mode = mat->shading;
             f++;
+            mode = mat->shading;
             kind = mode & 0x1f;
             hi = mode & ~0x1f;
             fl = g_part_flags | mode;
@@ -1257,8 +1258,8 @@ void part_draw(ModelPoly *p)
             else
                 colour = mat->colour;
             g_clip_and = -1;
-            cv = g_clip_verts;
             g_clip_or = 0;
+            cv = g_clip_verts;
             k = nv;
             sv = g_poly_verts;
             switch (kind) {
@@ -1268,32 +1269,35 @@ void part_draw(ModelPoly *p)
                     kind = 1;
                 }
             case SHADE_TEXTURE:
-                src = g_part_bitmap = mat->bitmap;
-                if (src != 0 && !(fl & RENDER_NO_TEXTURE)) {
+                g_part_bitmap = mat->bitmap;
+                if (g_part_bitmap != 0 && !(fl & RENDER_NO_TEXTURE)) {
+                    src = g_part_bitmap;
                     umax = ((Bitmap *)src)->width - 1;
                     vmax = ((Bitmap *)src)->height - 1;
                     if (fl & RENDER_NO_LIGHT) {
-                        if (fl & RENDER_NO_FOG) {
+                        if (RENDER_NO_FOG & fl) {
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = vmax * g_part_texture_coords[i].v;
-                                sv++;
                                 cv++;
+                                sv++;
                             }
+                            add = 9;
                         } else {
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
                                 DEPTH_FADE(sv->fade, cv->p.v);
-                                cv++;
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
+                                cv++;
                                 sv++;
                             }
+                            add = 7;
                         }
-                        mode = hi | (kind + ((fl & RENDER_NO_FOG) ? 9 : 7));
+                        mode = hi | (kind + add);
                     } else if (fl & RENDER_NO_FOG) {
                         if (fl & RENDER_FACE_LIGHT) {
                             if (c == 2) {
@@ -1337,10 +1341,10 @@ void part_draw(ModelPoly *p)
                             COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
                             sv->u = g_part_texture_coords[i].u * umax;
-                            cv++;
                             sv->v = g_part_texture_coords[i].v * vmax;
                             sv->light = light;
                             sv++;
+                            cv++;
                         }
                     } else {
                         while (k-- != 0) {
@@ -1360,13 +1364,13 @@ void part_draw(ModelPoly *p)
             case SHADE_SMOOTH:
                 if (!(fl & (RENDER_NO_SMOOTH | RENDER_FACE_LIGHT | RENDER_NO_LIGHT))) {
                     src = mat->base_colour;
-                    if (fl & RENDER_NO_FOG) {
+                    if (RENDER_NO_FOG & fl) {
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
                             sv->light = light_level(&g_part_vertex_normals[i * 3]);
-                            cv++;
                             sv++;
+                            cv++;
                         }
                         mode = hi | 7;
                     } else {
@@ -1390,9 +1394,9 @@ void part_draw(ModelPoly *p)
                         xv = &g_xverts[i];
                         sv->s = xv->s;
                         cv->p = xv->cam;
-                        cv->code = xv->code;
-                        g_clip_and &= xv->code;
                         g_clip_or |= xv->code;
+                        g_clip_and &= xv->code;
+                        cv->code = xv->code;
                         cv++;
                         sv->light = g_part_vertex_light[i] << 16;
                         sv++;
@@ -1402,11 +1406,10 @@ void part_draw(ModelPoly *p)
             flat:
                 mode = hi;
             case SHADE_FLAT:
-                if (fl & RENDER_NO_LIGHT) {
-                    if (fl & RENDER_NO_FOG)
+                if (RENDER_NO_LIGHT & fl) {
+                    if (RENDER_NO_FOG & fl)
                         src = mat->base_colour;
-                    else
-                        {
+                    else {
                         DEPTH_FADE(fade, g_xverts[*f].cam.v);
                         src = fog_mix(fade, mat->base_colour);
                     }
@@ -1420,8 +1423,7 @@ void part_draw(ModelPoly *p)
                         light = light_colour(nrm, mat->base_colour);
                     if (fl & RENDER_NO_FOG)
                         src = light;
-                    else
-                        {
+                    else {
                         DEPTH_FADE(fade, g_xverts[*f].cam.v);
                         src = fog_mix(fade, light);
                     }
@@ -1431,11 +1433,11 @@ void part_draw(ModelPoly *p)
                     xv = &g_xverts[i];
                     sv->s = xv->s;
                     cv->p = xv->cam;
-                    sv++;
-                    cv++;
                     g_clip_or |= xv->code;
                     g_clip_and &= xv->code;
-                    cv[-1].code = xv->code;
+                    sv++;
+                    cv->code = xv->code;
+                    cv++;
                 }
                 break;
             }
@@ -1457,7 +1459,7 @@ void part_draw(ModelPoly *p)
                         lib3d_fill_polygon_depth(pv, src, mode, i, colour);
                 } else {
                     dirty_add_vertices(g_poly_verts, nv);
-                    if (fl & RENDER_NO_DEPTH)
+                    if (RENDER_NO_DEPTH & fl)
                         lib3d_fill_polygon(g_poly_verts, src, mode, nv, colour);
                     else
                         lib3d_fill_polygon_depth(g_poly_verts, src, mode, nv, colour);

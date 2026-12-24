@@ -184,8 +184,8 @@ What the original's source looked like, seen from these:
 - **`x / len` twice becomes `x * (1 / len)`** (`-on`): the source divides. Doubles go straight into `float` parameters, without a `float` local.
 - **`*pal++`** three times becomes `[eax]`, `[eax+1]`, `[eax+2]`, `add eax,3`. Fill loops walk one pointer per table.
 - **`T *p = &table[i]` declared inside the loop** gives a walking pointer and a copy of it.
-- `sounds_load_ambient_track` has the original's instructions; most of what differs is `ebx` and `ebp` swapped. `gif_decode` (0.53) is the largest one left: the original returns through a
-  register copy, and no form tried gives that.
+- `sounds_load_ambient_track` has the original's instructions; most of what differs is `ebx` and `ebp` swapped. `gif_decode` was 0.53 and is 0.72: the original
+  returns through a result variable (`err = 3; goto done;`), and the two short-data tests of each refill share one failure exit. `emu_compare.py` runs it on whole and damaged GIF data.
 - Tools: `tools/src/climb_match.py` (climbs over declaration order, independent statements, operands and comparisons) and `tools/src/variant_try.py` (scores rewrites).
 - Tested in DOSBox after a full rebuild: boot movies, away room, new game, bridge, view screen, tactical with phasers and a ship exploding. The transporter effect was not run.
 

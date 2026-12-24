@@ -1,4 +1,13 @@
-# Where trek/ does not yet match STTNG.OVL, and why
+# Where src/ does not yet match STTNG.OVL, and why
+
+This is a log, newest first: where two entries disagree, the upper one holds. Older entries name tools and directories that are not in this
+repository, because their work is done: the drafting tools (`draft_trek.py`, `draft_lib3d.py`, `assemble_module.py`, `ninja_draft.py` and others),
+`trekNinja/`, and other Watcom versions under `vendor/`.
+
+## 2026-12-24: a match that depends on a path
+
+`mono_debug_init` (lib/win.cpp, 1,333 bytes) compiles to the original's bytes or not depending on the length of the paths given to Watcom, with the
+same source. `verify_trek.py` therefore gives the compilers paths relative to the repository, so the figures are the same wherever it lies.
 
 ## 2026-12-23, tenth round: tables, travel times, movie headers
 
@@ -8,8 +17,8 @@
 - **Not a struct:** `g_computer_reading_table` is a plain int table. Indexing a struct of three ints compiles differently.
 - **Unknown fields:** the last `reserved_NN` are now `untouched_after_x` (or `untouched_at_start`): the name says where the gap is, because no code reads or writes it and the binary cannot say what it was for. Four that the code does set to 0 are `unused_zero`.
 - **Plain numbers:** every drawing call was read too: about 170 button, window and text places have names, and the key list, grid, gauges and list rows are built from named sizes. What is left are small offsets inside a widget (`left + 1`), one-off places, buffer sizes, loop counts, bit packing, random ranges and tuning values.
-- **Reviewed:** the line above and the older counts below are superseded. No `case` label is a plain number any more, and about 1,300 more numbers got names. `trek/NUMBERS.md` lists every number of 3 or more that is left in the game code by class, with the reason it stays; the ones no rule explains were looked at one by one. `tools/src/number_review.py` makes that file and fails when a number has no reason. The rules read the code around a number: they explain what kind of number it is, not that each value was checked against the original's intent.
-- **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `trek/`.
+- **Reviewed:** the line above and the older counts below are superseded. No `case` label is a plain number any more, and about 1,300 more numbers got names. `src/NUMBERS.md` lists every number of 3 or more that is left in the game code by class, with the reason it stays; the ones no rule explains were looked at one by one. `tools/src/number_review.py` makes that file and fails when a number has no reason. The rules read the code around a number: they explain what kind of number it is, not that each value was checked against the original's intent.
+- **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `src/`.
 
 ## 2026-12-23, ninth round: unused fields, pictures, animations
 Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
@@ -20,7 +29,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
 - **Codes:** the animations of a conversation, the directions of a step, the battle scripts 0 and 11, and `SCREEN_CODE`/`SCREEN_ARG_BITS` for the packed next screen.
 - **Played in DOSBox** (full build, the world saves): menu, away screen with a crew that walks, bridge, star map panels, tactical with an enemy, engineering, a hail.
   Not played: a phaser shot on foot, the tricorder, the transporter, the system view, the credits.
-- **Unknown fields:** 92 `reserved_NN` are left. No code in `trek/` touches them, so their number is their offset and nothing more is claimed.
+- **Unknown fields:** 92 `reserved_NN` are left. No code in `src/` touches them, so their number is their offset and nothing more is claimed.
 
 ## 2026-12-23, eighth round: one prototype per function, codes.h split
 Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
@@ -64,7 +73,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
 - **Padding:** 65 `reserved_NN` members that only fill up to the next aligned member are now `_padNN`.
 - **Numbers left** (counted by a script that skips 0, 1 and 2): about 1500 screen positions, 1290 call arguments, 1030 indexes,
   690 source line numbers (the original's `__LINE__`, which must stay), 770 comparisons and 840 assignments.
-- **Fields left:** 139 `reserved_NN` (nothing in `trek/` touches them) and 66 `unused_NN` (set, copied or saved, but nothing in `trek/` acts on them).
+- **Fields left:** 139 `reserved_NN` (nothing in `src/` touches them) and 66 `unused_NN` (set, copied or saved, but nothing in `src/` acts on them).
   The code gives no evidence of what they are for.
 - **Limits that do not mirror each other:** a torpedo's lock is tested against 0x564 and 0x3b4c, not 0x3a9c. The bytes say so [asm].
 
@@ -152,14 +161,14 @@ What the original's source looked like, seen from these:
   the same matches as 10.0a (2130 of 2245 checked functions, none gained, none lost), and its rule for `x = -y` is the same bytes.
   The runtime rules it out too: the game contains 10.0a's `atan387`, `trig387` and `strtod` modules byte for byte (0xb7004, 0xb7702,
   0xc78b8); 10.0b rebuilt all three for the Pentium FDIV fix, and its versions do not occur in the game.
-- **Classes** (checked 2026-12-23): each of the 46 class names in the game's allocator tags (`build/dos/classes.h`) has a real type in `trek/`, some under a
+- **Classes** (checked 2026-12-23): each of the 46 class names in the game's allocator tags (`build/dos/classes.h`) has a real type in `src/`, some under a
   clearer name (board = `ShipBillboard`, SndPtr = `AudioSample`, OBJLIST = `ObjectRec`, OBJECT = `Object3D`, win* = `Mono*`).
 - **Functions that seem out of place** (53) carry a comment and were not moved: their addresses lie inside the block of the file they are in, so the
   original compiled them there.
 - **Played in DOSBox** (2026-12-23, full recompile): away room from a save, new game to the bridge, computer, astrogation, engineering, tactical (phasers,
   torpedoes, all six pages, a hail). Not played: tricorder, a beam-down (the transporter
   room opens), walking with a crew.
-- **Library code is C again** (2026-12-23): 116 functions that trek/ carried as disassembly (HMI SOS 78, UVBELib 14, PM/Lite 24) are C, all byte-exact with
+- **Library code is C again** (2026-12-23): 116 functions that src/ carried as disassembly (HMI SOS 78, UVBELib 14, PM/Lite 24) are C, all byte-exact with
   Watcom 10.0a, not 9.5. Only what the vendors wrote in assembly is left as assembly: `sosdrv.asm`, `sostimer.asm`, `_pmlite.asm`, `fvfcodec.asm`,
   and the game's own `lowlevel.asm`. 9.5 is the compiler of the FVF library only.
 - **What the assembly block 0x329b0-0x36e53 is** (2026-12-24). 16 KB in one block, 0x329b0-0x36e53: images and their unpacking, palette, text, VESA and the cursor, lines,
@@ -211,13 +220,13 @@ What the original's source looked like, seen from these:
 ## Sprites, 2026-12-22: 1606 of 1832 exact (66.9% of the bytes, weighted similarity 98.0%)
 `lib/sprite.cpp` went from 18 to 34 of 34 exact, on a real `Sprite` class (`include/sprite.h`) with `SpritePath`, `SpriteWaypoint` and
 `SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.
-- Since 2026-12-23 nothing of the original image is linked: all code and data come from `trek/` and Watcom's libraries.
+- Since 2026-12-23 nothing of the original image is linked: all code and data come from `src/` and Watcom's libraries.
 - Bugs of our draft, found by matching: `sprite_run_script` went on after EXIT, PAUS, TIME, RAND, OBJS and SETI, where the original returns;
   `sprite_destroy` called `result_reaction_beam` instead of `sprite_free_path`.
 - **`if (s->width)`** compiles to `cmp word ptr [..],0`; `s->width != 0` loads and sign-extends first.
 - **`if (a) if (b && c) { ..; break; }`** followed by the other branch differs from `if (a && b && c) {..} else {..}` in one jump target only.
 - `(char *)list - 0xc + list[n]` fixes the order of the operands; `list[n] - 0xc + (char *)list` does not match.
-- Tested in DOSBox, all sprite code from trek/: the away screen of world 4 (looping animations), the bridge after NEW (speech image over Picard,
+- Tested in DOSBox, all sprite code from src/: the away screen of world 4 (looping animations), the bridge after NEW (speech image over Picard,
   idle animations). Not tested: scaled sprites walking a path (needs a save with a crew; see `todo.md`).
 
 ## Windows and dialogs, 2026-12-22: 1590 of 1832 exact (64.8% of the bytes, weighted similarity 97.7%)
@@ -609,7 +618,7 @@ excluding the Watcom runtime. [MATCH.md](MATCH.md) has the per-module results an
 | | share of game-code bytes |
 |---|---|
 | Weighted similarity (the match figure) | **78.4%** |
-| Covered by trek/ (compiles, measured) | 98.6% |
+| Covered by src/ (compiles, measured) | 98.6% |
 | Similarity ≥ 0.9999 | 24.3% |
 | Close (similarity ≥ 0.90) | 35.4% |
 
@@ -721,10 +730,10 @@ file per function in `trekNinja/astro/ninja_astro/`, `wcc386`, same flags) and s
 |---|---|---|---|
 | trekNinja (Binary Ninja) | 5 | 0.507 | 0.366 |
 | Ghidra draft (`build/w10/draft_report.tsv`) | 10 | 0.758 | 0.716 |
-| trek/ (current) | 36 | 0.856 | 0.784 |
+| src/ (current) | 36 | 0.856 | 0.784 |
 
-Over the 77 that compile, Binary Ninja beats the Ghidra draft on 3 functions and trek/ on 1 (`astro_4fd19` 0.658 against 0.657).
-Its five exact functions are 29–44-byte leaf functions that trek/ already matches. It does not help with any open gap, for these reasons:
+Over the 77 that compile, Binary Ninja beats the Ghidra draft on 3 functions and src/ on 1 (`astro_4fd19` 0.658 against 0.657).
+Its five exact functions are 29–44-byte leaf functions that src/ already matches. It does not help with any open gap, for these reasons:
 - Pseudo C does not print access widths. `*(p + n)` is a byte offset of unknown width, and a byte or word read of a global
   prints as `*(data_X + n)`.
 - Globals and stack objects have no structure types.
@@ -830,7 +839,7 @@ Progress later on 2026-12-14: 72.9% → 73.8% (73.4% after the inflate module al
   original keeps an extra pointer in edi/ebp), zip_add_entry 0.85 (growth loops rotate differently), zip_fread 0.97, zip_open 0.98.
   Source-shape details that mattered: UnZip's LSEEK as a block with its own locals; `char sig[5]`; the empty cases of the method switch
   as separate labels (they make the jump table); `ush` counts.
-- **Calls use the real names.** A function hand-written in trek/ (MERGED.tsv) is called by that name from the drafts (`fun_names` maps
+- **Calls use the real names.** A function hand-written in src/ (MERGED.tsv) is called by that name from the drafts (`fun_names` maps
   the tree's `module_<hex>` placeholder; the module's header gets its prototype).
 - **Function list.** Gaps that start with Watcom's alignment filler (`8d 40 00`, `8b c0`) now start after it (0x15951 is 0x15954; four more).
 - **verify_trek.py** ignores up to 3 bytes of alignment filler after a function when the original has the same bytes there.
@@ -841,7 +850,7 @@ Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decomp
 - **Function list, again.** Two Ghidra "functions" are address tables (0x42d20: the code starts at 0x42d34; 0x508d0); `func_extents.py` drops
   any start with three relocations 4 bytes apart, and finds functions after such a table by Watcom's `push ebx/esi/edi/ebp; mov ebp,esp`
   (9 more).  ExportNew.java decompiles a seed that lies inside a dropped table.
-- **BIOS keyboard.** bios_key_poll/bios_key_wait are `bios_key_poll`/`bios_key_wait` (trek/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
+- **BIOS keyboard.** bios_key_poll/bios_key_wait are `bios_key_poll`/`bios_key_wait` (src/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
   sequence is inline code (`66 89 c2` is Watcom's encoding of `mov dx,ax`), rebuilt as a `#pragma aux` byte sequence.
 - **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (draft_compat.h); `undefined8` locals and returns that
   hold doubles are `double` (astro_get_selection_distance is now byte-identical).
@@ -859,7 +868,7 @@ Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decomp
 - **Scratch externs.** Undeclared `_DAT_` globals get `double` in float statements, `void *` when dereferenced.
 
 Progress on 2026-12-13: 51.6% → 68.3% on the old function list (67.9% on the corrected one) from the following changes.
-- **Hand-written assembly.** 0x329b0-0x36e53 is MASM/TASM assembly (VESA, mouse, keyboard, DPMI). It is now `trek/platform/dos/lowlevel.asm`,
+- **Hand-written assembly.** 0x329b0-0x36e53 is MASM/TASM assembly (VESA, mouse, keyboard, DPMI). It is now `src/platform/dos/lowlevel.asm`,
   generated and verified byte-identical (162 functions). MS-DOS target only (user decision: DOS platform code matches the original).
 - **`platform/dos/` drafted.** fvfaudio and screenio are compiled C and are drafted like the rest (DOS target only).
 - **Constants Ghidra took for addresses.** `&DAT_001e8480` with no relocation in the original is the constant 2000000 (`unaddress`).

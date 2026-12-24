@@ -2,7 +2,7 @@
  *  @brief 3D renderer (lib3d): starting and stopping the renderer, and the polygon fillers.
  *  @compile optimised
  *
- *  DOS VA 0xbcbd0-0xbd8b0, one object module: the original zero-fills after the loader module (trek/3d/load3d.c) to
+ *  DOS VA 0xbcbd0-0xbd8b0, one object module: the original zero-fills after the loader module (src/3d/load3d.c) to
  *  0xbcbd0 and after this one to 0xbd8b0.  Watcom 10.0a `-5s -oneatx -s`, C.  Calls into the loader module
  *  (lib3d_reset, render_flags_load, lib3d_free_all) are real calls here, where load3d.c's own are inlined. */
 

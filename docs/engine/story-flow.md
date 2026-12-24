@@ -1,10 +1,10 @@
 # Story flow: how the game plays out
 
-This page explains how *A Final Unity*'s story is stored in the game files, how the engine reads and runs it, and how a playthrough unfolds: the missions, the branches and every outcome. It is written so that each beat can become a test.
+This page explains how *A Final Unity*'s story is stored in the game files, how the engine reads and runs it, and how a playthrough unfolds: the missions, the branches and every outcome.
 
 Read [script-vm.md](script-vm.md) first. This page assumes you know entries, conditions, results, triggers and timers.
 
-Provenance tags, as elsewhere: **[data]** read from the exported game logic (`assets/logic/*.json`), **[dec]** read in the decompiled binary, **[asm]** confirmed in assembly, **[inf]** inferred. Most of this page is [data]: the story is data, and the binary only runs it.
+Provenance tags, as elsewhere: **[data]** read from the game's scripts (`.bst`, `trigger.dat`), **[dec]** read in the decompiled binary, **[asm]** confirmed in assembly, **[inf]** inferred. Most of this page is [data]: the story is data, and the binary only runs it.
 
 Object ids are written as six hex digits `WWSSNN` (world, screen, index). Conversations are written `@world,conversation` in hex world (`@5f,22`). Talk strings in the data use **decimal** worlds (`@95,7,9` is world 0x5f). A conversation response is addressed as *situation.response* (`sit 4.12`).
 
@@ -18,7 +18,7 @@ No file holds "the plot". The story is a **state machine** spread across five ki
 
 | Piece | Files | What it holds |
 |---|---|---|
-| **Triggers** | `trigger.dat` → `assets/logic/triggers.json` | 226 watchers. Each one fires the USE list of one object when its condition holds: always (NORMAL), every N seconds (TIMER), or when the Enterprise is inside or outside a radius of a place (PROXIMITY). Each has an *enabled* bit. ([script-vm.md §6](script-vm.md#6-triggers)) |
+| **Triggers** | `trigger.dat` | 226 watchers. Each one fires the USE list of one object when its condition holds: always (NORMAL), every N seconds (TIMER), or when the Enterprise is inside or outside a radius of a place (PROXIMITY). Each has an *enabled* bit. ([script-vm.md §6](script-vm.md#6-triggers)) |
 | **Story controllers** | `o_5f03NN.bst` | One object per trigger, in the bridge world, that the designers named after it (`t40 - Lab prox`, `t83 Bad Mertens end`). Its USE list is the beat: it plays hails and movies, sets the transporter target, and turns other triggers on and off. |
 | **Story flags** | `o_5f06NN.bst` | Invisible objects whose **state byte is a story variable** (`5f0613 '-Mertens completed-'` = 0 not done, 1 good, 2 medium, 3 bad). Conditions test them; ALTER sets them. |
 | **Conversation response states** | `w05fcNNN.bst` and the away worlds' `wWWcNNN.bst` | Whether each dialogue line can be offered (SET, ENABLED, DISABLED or LOCKED). Scripts and responses switch lines on and off. That is how menus such as Riker's **orders** list grow and shrink. |
@@ -30,7 +30,7 @@ All of it is saved: object state and flags in the "diffs" block, triggers as `(i
 
 ### 1.2 From the files to the running game
 
-1. **Load.** At start the engine reads `trigger.dat` and builds the trigger list ([world-database.md § Triggers](world-database.md#triggers)). Object `.bst` files are loaded per world as linked lists of records ([script-vm.md](script-vm.md)); the bridge world 0x5f, which holds every controller and flag, is always loaded. Our exporter, `tools/logic_export.py`, converts every `.bst` to JSON in `assets/logic/`, keeping the condition checks that discully's reader drops.
+1. **Load.** At start the engine reads `trigger.dat` and builds the trigger list ([world-database.md § Triggers](world-database.md#triggers)). Object `.bst` files are loaded per world as linked lists of records ([script-vm.md](script-vm.md)); the bridge world 0x5f, which holds every controller and flag, is always loaded.
 2. **Tick.** The bridge loop calls the trigger tick with `on_mission = 0`; the away-team loop calls it with 1 [dec `result_0a64e4`]. Only one trigger fires per tick.
 3. **Fire.** A firing trigger queues **USE on its target object**, which is always the matching `5f03NN` controller.
 4. **Run.** The controller's USE list runs like any entry list: every entry whose condition passes runs its results, until one is flagged *stop here*.
@@ -55,25 +55,6 @@ Trigger 3 must stay enabled in a new game. The results of the log's sit `@8,4` g
 | 179, 181, 194–199, 225–234 | PROXIMITY | Pulsar, Ruinore and `tc2`–`tea` | Optional flavour: crew logs and news (`@5f,13`) as the ship passes marker points. |
 
 So the opening plays like this: the game boots into the Garidian encounter (`@5f,8`); each choice there runs results; and one way or another, trigger **24** (`t18 - orders`) is enabled. It fires one second later and has Riker ask "What are your orders, Captain?" (`@5f,22` sit 5). That hands control to the **orders menu**, which drives the rest of the game (§2.3).
-
-### 1.4 Reading the scripts yourself
-
-`tools/story_script.py` prints any script as `IF <condition> THEN <results>` and cross-references the data:
-
-```bash
-python tools/story_script.py obj 5f0383          # one object's lists (+ its phaser lists)
-python tools/story_script.py conv 5f 22          # a conversation: every situation, choice, reply and result
-python tools/story_script.py triggers            # trigger.dat with types, targets and start state
-python tools/story_script.py xref trigger 133    # every script that turns trigger 133 on or off
-python tools/story_script.py xref obj 5f0613     # every script that sets, tests or commands an object
-python tools/story_script.py xref conv 5f 22     # every script that changes that conversation
-python tools/story_script.py xref movie 51       # every script that plays a movie
-python tools/story_script.py story > build/story.txt   # all 0x5f03xx controllers and the trigger table
-```
-
-Every id on this page can be checked with one of these commands.
-
----
 
 ## 2. Story state
 
@@ -186,7 +167,7 @@ A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the
 | 11–14 | Enterprise destroyed by a renegade Bird of Prey / a Romulan warbird / a Ferengi marauder / Pentara | **Nothing** (as for 5). The Enterprise's own combat object `102000` sends screen 254 with entrance 0xFF, which is not an ending (see below). |
 
 **Codes 5, 8 and 11–14 can't happen in the shipped game.** The admiral's log has text for them, but nothing sets them:
-- No script sends them. All 19 screen-254 results in `assets/logic` were checked [data].
+- No script sends them. All 19 screen-254 results in the scripts were checked [data].
 - The binary never builds them. Every write to the combat exit code `0x210ae8` stores 0, 7, 9, 0x104, the constant `0x1fe`, or a script's `+0x28` entrance. There is no `0x5fe`, `0x8fe` or `0xbfe`–`0xefe`, and no other `<< 8 | 0xfe` [dec, all of `rest.c` / `vm_space.c`].
 
 **How space combat ends the game** [dec]: when the Enterprise loses in battle, the combat code sets `0x210ae8 = 0x1fe` (screen 254, code **1**) and `0x210df8 = 1` (leave combat). That happens when:
@@ -203,11 +184,10 @@ A script can also end the game **inside** a battle. A battle object's KILL or US
 An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `sttng_0146b8` [dec `shiploop_01319a`]. Nothing reaches `102000`'s USE list [dec, asm]. The engine USEs a battle object in only a few places:
 - `audio_07696e` USEs the Enter / Exit markers (`0x211380 +0x30 / +0x34`).
 - After Tactical or Engineering the main loop USEs `state+0xc` on return to the bridge (`bridge_061d75` param 2, rest.c `shiploop`). `geoload_095753` only ever stores the **exit** marker there (and `flight_08e8c1` / `flight_08ef28` the **warp** marker). Names come from `geoload_0964d2`: `exit` 0x10000, `warp` 0x20000, `enter` 0x40000. "Enterprise" is ship class 2, not a marker.
-- Timers (`object_0a7be9`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it (`story_script.py xref obj 102000`, triggers table).
+- Timers (`object_0a7be9`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it.
 
 So its screen-254 / 0xFF list is dead data [inf].
 
-**Our engine:** `ScriptVM._screen` raises `game_over(code)` for screen 254, ignores entrance 0xFF, and `ScriptVM.ending_kind(code)` gives what to show. Nothing presents the ending yet. With no listener, the VM falls back to the old behaviour: the away team beams out.
 
 Killing a crew member does **not** end the game by itself. `result_0a5415` removes the member from the away team and plays their death line [dec]. The scripts then decide: Mertens has a `-death checker-`, and Allanor turns injuries into code 2.
 
@@ -429,19 +409,11 @@ This chain only exists if the Garidian guests are aboard [inf from `@5f,8` sit 5
 
 Each row of §3 is a test. A test needs three things:
 
-1. **Set up.** Load a save, or write the state directly: flag states, the `enabled` bit of each trigger, conversation states, the Enterprise's universe position. The VM keeps all of these in `GameState`, and `game/dev/walkthrough.gd` can drive both the bridge and away scenes.
+1. **Set up.** Load a save, or write the state directly: flag states, the `enabled` bit of each trigger, conversation states, the Enterprise's universe position.
 2. **Act.** Fire a trigger, move the ship into a proximity radius, USE an object, or pick conversation answers.
-3. **Expect.** Check the flags, triggers, conversation states, beam target and spoken lines listed in this page. The walkthrough runner's `expect` already supports `obj {state, active}`, `triggers_on`, `beam_world`, `said` and `scene`.
+3. **Expect.** Check the flags, triggers, conversation states, beam target and spoken lines listed in this page.
 
-**Implemented:** [`game/dev/story_test.gd`](../../game/dev/story_test.gd) runs T1, T2, T4, T5–T10, T12–T14 and the puzzle checks from [puzzles.md](puzzles.md):
-
-```bash
-"<godot>" --headless --path game res://dev/story_test.tscn   # exits 1 on failure; STORY_STRICT=1 also fails on engine gaps
-```
-
-It turns VM processing off and fires each trigger itself (it USEs the trigger's target, as `processTriggers` does), so nothing ticks between steps. T3 and T11 need astrogation and the transporter, so they belong in walkthrough plans.
-
-The test plan, cheapest first. All are headless, need no art, and only use the VM:
+A plan of tests, cheapest first (not implemented in this repository). They need no pictures, only the VM:
 
 | # | Test | Set up | Act | Expect |
 |---|---|---|---|---|
@@ -454,11 +426,11 @@ The test plan, cheapest first. All are headless, need no art, and only use the V
 | T9 | Rom. invasion gate (both done) | `5f0613 = 1`, `5f0619 = 1`; run t85 | tick | triggers 24 and 160 on |
 | T10 | Frigis I outcomes | USE `050511` / `050512`, fire 90 / 91 | run | `5f0619` = 1 / 2; reviewer 2; `@5f,17` sit 3.3 enabled |
 | T11 | Frigis II beam target | `5f060a = 1`; trigger 88 on; at Shonoisho | tick | `beam_world = 8`; the transporter loads world 5 |
-| T12 | Ending codes | run the screen-254 block of each object in the §2.5 table | run | `game_over(code)` with that entrance; `ending_kind` gives `@5f,34` sit 43 response code−1 (credits for 3 and 0x20, log 1 for 4); `102000` (0xFF) ends nothing |
+| T12 | Ending codes | run the screen-254 block of each object in the §2.5 table | run | the game ends with that entrance as its code; `@5f,34` sit 43 response code−1 (credits for 3 and 0x20, log 1 for 4); `102000` (0xFF) ends nothing |
 | T13 | Morassia unarmed | trigger 53 on; at Zoo World | tick | phaser `007003` inactive; `beam_world = 3`, `beam_screen = 3` |
 | T14 | Reviewer | set `5f062b = N`; USE it | run | exactly the `@5f,17` sit 3 response from the §2.2 table enabled |
 
-Full playthroughs (`tests/walkthrough/*.json`) should then follow §3 in order, with one plan per ending.
+Full playthroughs should then follow §3 in order, with one plan per ending.
 
 ---
 

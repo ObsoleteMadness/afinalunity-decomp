@@ -1,6 +1,6 @@
-# 3D assets (space combat) and converting them to glTF
+# 3D assets (space combat)
 
-The space battles are the only 3D part of the game. Ships, debris, weapon effects and the shield bubble are small textured triangle meshes in an in-house format, version "1.10". This page documents the formats and how the engine uses them. It also shows how to convert everything to `.glb` for Blender and Godot with [`tools/ship_models.py`](../../tools/ship_models.py).
+The space battles are the only 3D part of the game. Ships, debris, weapon effects and the shield bubble are small textured triangle meshes in an in-house format, version "1.10". This page documents the formats and how the engine uses them.
 
 ## Which files a ship uses
 
@@ -89,7 +89,7 @@ n × 36-byte entry:
     char obj_name[7]
 ```
 
-The engine chooses the texture loader from the **file extension**, not from `type`. For example, `station.mtl` names `STATW.IMG` but gives it type 2. Some models have faces whose material index is past the end of the list. `ship_models.py` adds grey placeholder materials for those.
+The engine chooses the texture loader from the **file extension**, not from `type`. For example, `station.mtl` names `STATW.IMG` but gives it type 2. Some models have faces whose material index is past the end of the list.
 
 ### Textures
 
@@ -97,44 +97,3 @@ The engine chooses the texture loader from the **file extension**, not from `typ
 - `.lbm` files are **IFF PBM**, with chunks BMHD, CMAP and BODY, and sometimes TINY and CRNG (colour cycling).
 
 UVs run from 0 to 1 inclusive, so sample with clamp-to-edge to avoid bleeding at the edges.
-
-## Converting to glTF
-
-[`tools/ship_models.py`](../../tools/ship_models.py) converts every model the game can build:
-
-```bash
-python tools/ship_models.py                         # all models -> assets/extracted/ships/
-python tools/ship_models.py --only enterprs,romulan
-python tools/ship_models.py --data <unzipped STTNG.ZIP> --out <dir>
-```
-
-For each base name it writes:
-
-| Output | Built from |
-|---|---|
-| `<name>.glb` | `.3dv` + `.mtl` |
-| `<name>_lod.glb` | `.3dr` + `.mtr` |
-| `<name>_damaged.glb` | `.3dv` + `.dmg` |
-| `<name>_debris.glb` | `.pc1`–`.pc6` + `.mtl`, one node per piece (`pieceN_k`). `generic` uses `enterprs.mtl`, because it has no material list of its own. |
-| `manifest.json` | Header name, size, centre, mesh and face counts, materials, missing textures |
-
-How the output is built:
-
-- Textures are embedded as PNG in the `.glb` binary chunk.
-- Cut-out textures use alpha mode MASK.
-- Each mesh becomes one node, with one primitive per material.
-- Parsing reuses discully's `AFU.Graphics` and `afu_to_gltf._convert`.
-
-The output folder is gitignored, because it is derived from the original art.
-
-**Godot:** copy the `.glb` files into the project, and they import as scenes. Tested with a headless `--import` in Godot 4.7.2: no errors.
-
-**Blender:** use File › Import › glTF 2.0, or import everything at once:
-
-```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/ship_models.py -- --blend
-```
-
-That imports every `.glb` into `assets/extracted/ships/ships.blend`, one collection per file. Tested with Blender 5.3: all 74 files imported.
-
-A full run produces 74 `.glb` files (5.8 MB) with no missing textures. For example, `enterprs.glb` has 16 meshes and 600 faces, its LOD has 1 mesh and 209 faces, and its debris has 6 meshes and 650 faces.

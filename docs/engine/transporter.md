@@ -1,7 +1,7 @@
 # Transporter room (`..\bridge\transprm.cpp`)
 
 Reached from the bridge turbolift (screen code 1). Main loop `transprm_0696db` [asm]; window controls are
-built by `transprm_0688b0` [dec]. Implemented in `game/classic/modes/transporter.gd`.
+built by `transprm_0688b0` [dec]. Source: `src/bridge/transprm.cpp`.
 
 ## Screen codes
 The deck menu (trnsdoor.spr click, `FUN_00068036`, menu table `0x161348` at window (0, 0x6f)) and the

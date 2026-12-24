@@ -1,9 +1,9 @@
 # STTNG.EXE / .OVL internals: the script VM and space combat
 
-This is a reverse-engineering reference for the remaster. It covers three things:
+This is the address-level evidence behind `src/`. It covers three things:
 
 1. How the shipped program files fit together.
-2. How the game's script interpreter (the "VM") runs .bst game logic, checked against `game/core/script_vm.gd`.
+2. How the game's script interpreter (the "VM") runs .bst game logic.
 3. How the 3D space battles are built and run.
 
 Every address below is a virtual address in the image produced by `tools/re/le_loader.py`. The image is loaded at its preferred bases: code at 0x10000, data at 0xf0000. Function names such as `result_0a5939` mean the function at 0xa5939, which the linker placed inside `newobj\result.cpp`. Source file names come from the `__FILE__` strings in the binary's assert messages.
@@ -46,38 +46,33 @@ Address ranges below are derived from the assert strings. Watcom links whole obj
 | 0x9c05f–0xafd5f | `newobj\` converse, loader, screen, result, trigger, object, diff, talk | **The script VM** |
 | 0xb0acc–0xe889a (exclusive) | Linked library region | Watcom runtime, 3D renderer and image loaders, UVBELib and DOS video support, HMI SOS, and the FVF video decoder. |
 
-### Linked library source gaps
+### Linked library source
 
-The function catalog puts 1,069 entries in the linked library region. The address inventory in `build/re/runtime/inventory.tsv` compares `trek/MERGED.tsv`, `trek/EXACT.tsv`, `trek/NEAR.tsv`, `src/labels.tsv`, and `trekNinja/MERGED.tsv`. Only `UV_install` and `UV_exit` are indexed in reconstructed source for this region. The 86 addresses in `trekNinja` all belong to astrogation.
+The library region is in `src/` too; [`src/README.md`](../src/README.md#match-target-and-measurement) has the figures of how much of it matches.
 
-| Unstarted code | Evidence and C export under `build/re/runtime/` |
-|---|---|
-| 3D renderer (lib3d): compiler | [asm] Built by the game's own compiler with its optimised flags (Watcom 10.0a `-5s -oneatx -s`). Hand-written probes give the original bytes for `0xb7ee8` (int × double constant → float, returned in EAX) and the instruction sequence of `0xb8228` (vector length with an inline `fsqrt`). `tools/src/draft_lib3d.py` drafts the Ghidra text through the game drafter into `trek/3d/lib3d_exact_opt.cpp` and `lib3d_near_opt.cpp`. Functions with heavy `CARRY4` fixed-point code in the rasteriser look hand-written. The Mac build's `lib3d` (750 functions, `src/platform/mac/toolbox_lib3d.cpp`) is the same library, but the DOS–Mac crossmatch pairs only one function of it. |
-| 3D geometry, transforms, and image loading | [dec] Game modules call the matrix code at `0xb77d0` and the model and material loaders at `0xba4a4` and `0xbaacc`. The C export has 131 bodies in `renderer-geometry-images.c`. |
-| 3D rasterizer and support | [dec] The model loader at `0xba4a4` calls `0xc7d84`. The rendering routines at `0xdccdc` and `0xdd928` share renderer state at `0x211f14` and `0x236f50`. The C export has 222 bodies in `renderer-rasterizer.c`. |
-| FVF video decoder | **Started.** See [fvf-codec.md](engine/fvf-codec.md). The assembly (0xe3870–0xe8899) is `trek/platform/dos/fvfcodec.asm`: byte-identical, and boot-tested on the teaser movie. The library was built with **Watcom C 9.5**, as C (see fvf-codec.md *Compiler*). The C layer (0xb41f0–0xb4ce3) is `trek/lib/fvf.c` (`-4s -otlr -s`; 3 of 8 functions byte-identical). The DPMI and chipset unit (0xb2e51–0xb379a) is `trek/platform/dos/fvflock.c` (`-5s -od -d1 -s`; 4 of 6 byte-identical). |
-| FVF video decoder and DOS playback glue (original note) | [dec] Frame dispatch at `0xb4cf0` calls `0xe3870`, `0xe38a0`, `0xe4130`, `0xe43ae`, and `0xe5740`. The C export has 59 bodies in `fvf-video-codec.c`. The two adjacent chipset-detection bodies are in `dos-video-chipset.c`. |
-| HMI SOS | [dec] Start, stop, and continuation at `0xb37ac`, `0xb3dc0`, and `0xb3e6d` are called by game audio. The C export has 76 bodies in `hmi-sos.c`. The original-library link path is documented in [sound.md](engine/sound.md). |
-| UVBELib/Lite helpers | [dec] Ten cataloged helpers around the two reconstructed entry points have C bodies in `scitech-uvbelib.c`. The reconstruction already implements parts of their behavior inside the install and exit path. |
-| Watcom and remaining runtime | [inf] The signature matches and known Watcom entry points have 70 C bodies in `watcom-identified.c`. Another 376 are available in `unattributed-runtime.c`. The exact boundaries and origin of some helpers remain open. |
-
-The exports contain 946 unstarted entries with a C body, including eight from a fresh Ghidra pass. Ghidra treats 118 other catalog addresses as interior entries of functions, and three as defined data [dec]. Two of those data entries are ASCII digit lookup tables at `0xb7038` and `0xdda69` [data]. Four unstarted functions in the game's own library are in `game-library-remnants.c`. They are the list routines at `0x2b0a4`, `0x2b561`, and `0x2b856` and the window routine at `0x2ec53`. The extracted C is for reference and still needs ABI and type verification before it can be compiled.
+| Code | Where it is | Built with |
+|---|---|---|
+| 3D library (lib3d) | `src/3d/*.c` | [asm] The game's own compiler with its optimised flags (Watcom 10.0a `-5s -oneatx -s`) |
+| FVF movies | `src/lib/fvf.c`, `src/platform/dos/fvflock.c`, `src/platform/dos/fvfcodec.asm`; see [fvf-codec.md](engine/fvf-codec.md) | Watcom C 9.5 |
+| HMI SOS sound | `src/platform/dos/sos*.c`, `sosdrv.asm`, `sostimer.asm`; see [sound.md](engine/sound.md) | Watcom 10.0a `-5s -od -s` |
+| SciTech UVBELib/Lite and PM/Lite | `src/platform/dos/uvbelib.c`, `pmlite.c`, `_pmlite.asm` | Watcom 10.0a `-onatx -5s -s` |
+| Watcom C runtime | not in `src/`: linked from the compiler's own libraries | |
 
 ### SciTech video and window code
 
-The DOS overlay contains **UVBELib/Lite 5.1a**, dated May 06 1995. The SciTech copyright at `0x101714`, the driver signature at `0x101778`, and the invalid-driver diagnostic at `0x101a5c` match `UVCONFIG.EXE` in `vendor/SCITECH/uvbe51a/BIN.001` byte for byte. The vendor utility identifies its own library as UVBELib/Ultra and is dated May 02 1995. The two fatal messages in `main/sttng.cpp` belong to the game's startup code.
+The DOS overlay contains **UVBELib/Lite 5.1a**, dated May 06 1995. The SciTech copyright at `0x101714`, the driver signature at `0x101778`, and the invalid-driver diagnostic at `0x101a5c` match `UVCONFIG.EXE` in SciTech's `uvbe51a/BIN.001` byte for byte. The vendor utility identifies its own library as UVBELib/Ultra and is dated May 02 1995. The two fatal messages in `main/sttng.cpp` belong to the game's startup code.
 
-SciTech's [`SVTEST.C`](../vendor/SCITECH/svgakt51/SRC/SVGAKIT/SVTEST.C) identifies the install and cleanup entry points as `UV_install` (`0xb20b4`) and `UV_exit` (`0xb2038`). The [SNAP source](../vendor/scitech-snap-graphics/private/src/univbe/uvbelib.c) contains the same Lite banner and shows how the loader validates `UNIVBE.DRV`, moves it into real-mode memory and filters the Lite mode list. The archived source uses the 6.70 version header, a three-argument install API with `UV_ok == 0`, and hooks both INT 10h and INT 2Fh. The 5.1a overlay uses two arguments, returns 1 on installation success and restores only INT 10h. Use the SNAP implementation to identify operations, with the 5.1a binary as the reference for the driver layout, ABI and behavior.
+SciTech's `SVTEST.C` identifies the install and cleanup entry points as `UV_install` (`0xb20b4`) and `UV_exit` (`0xb2038`). The SNAP source contains the same Lite banner and shows how the loader validates `UNIVBE.DRV`, moves it into real-mode memory and filters the Lite mode list. The archived source uses the 6.70 version header, a three-argument install API with `UV_ok == 0`, and hooks both INT 10h and INT 2Fh. The 5.1a overlay uses two arguments, returns 1 on installation success and restores only INT 10h. Use the SNAP implementation to identify operations, with the 5.1a binary as the reference for the driver layout, ABI and behavior.
 
-The DOS startup and shutdown call the reconstructed [`uvbelib.cpp`](../trek/platform/dos/uvbelib.cpp). [asm] The 5.1a installer uploads the driver at `0xb23c1`, then sets the Lite flags and filters modes in the temporary buffer at `0xb2486`–`0xb24a2`. The overlay makes no second upload. After installing the INT 10h handler, a successful six-bit DAC request sets bit 0 of the resident word at driver offset `0x15a`.
+The DOS startup and shutdown call the reconstructed [`uvbelib.c`](../src/platform/dos/uvbelib.c). [asm] The 5.1a installer uploads the driver at `0xb23c1`, then sets the Lite flags and filters modes in the temporary buffer at `0xb2486`–`0xb24a2`. The overlay makes no second upload. After installing the INT 10h handler, a successful six-bit DAC request sets bit 0 of the resident word at driver offset `0x15a`.
 
-The SNAP [DOS Lite installer](../vendor/scitech-snap-graphics/private/scripts/uvbelib/dos_lite.wse) packages prebuilt Watcom 10 DOS32 `UVBE_LT.LIB` and `SUVBE_LT.LIB` as `UVBELIB.LIB` and `SUVBELIB.LIB`, alongside their DOS/4GW PMODE libraries. `mklib.bat` runs Wise to produce the installer. The archive's [UVBELib 7 build](../vendor/scitech-snap-graphics/private/src/makefile.uvl) instead builds the SNAP/Nucleus compatibility library from `src/vbecore` with Watcom 11. The archived legacy `src/univbe/makefile` builds UniVBE tools and has no standalone Lite library target.
+The SNAP DOS Lite installer packages prebuilt Watcom 10 DOS32 `UVBE_LT.LIB` and `SUVBE_LT.LIB` as `UVBELIB.LIB` and `SUVBELIB.LIB`, alongside their DOS/4GW PMODE libraries. `mklib.bat` runs Wise to produce the installer. The archive's UVBELib 7 build instead builds the SNAP/Nucleus compatibility library from `src/vbecore` with Watcom 11. The archived legacy `src/univbe/makefile` builds UniVBE tools and has no standalone Lite library target.
 
-The DOS mode and bank routines in [`lowlevel.asm`](../trek/platform/dos/lowlevel.asm) use the mode IDs from [`CHIPSETS.H`](../vendor/SCITECH/svgakt41/UNIVBE/CHIPSETS.H) and the BIOS calls and packed field offsets from [`VESAVBE.C`](../vendor/SCITECH/svgakt51/SRC/SVGAKIT/VESAVBE.C) and [`VESAVBE.H`](../vendor/SCITECH/svgakt51/INCLUDE/VESAVBE.H). Those interfaces explain the shared mode values and register conventions. The game's scanline bank tables and DPMI setup are specific to its assembly path.
+The DOS mode and bank routines in [`lowlevel.asm`](../src/platform/dos/lowlevel.asm) use the mode IDs from `CHIPSETS.H` and the BIOS calls and packed field offsets from `VESAVBE.C` and `VESAVBE.H`. Those interfaces explain the shared mode values and register conventions. The game's scanline bank tables and DPMI setup are specific to its assembly path.
 
-The linked helpers used by UVBELib match interfaces and implementations in SciTech's original PM/Lite 2.1 [C source](../vendor/SCITECH/pmlite21/SRC/PMODE/PMLITE.C) and [assembly](../vendor/SCITECH/pmlite21/SRC/PMODE/_PMLITE.ASM). [asm] Examples include `PM_allocRealSeg` at `0xc2568`, `PM_int86x` at `0xc26ec`, `PM_memcpynf` at `0xc28ac`, and `PM_memcpyfn` at `0xc28d2`. The archived DOS/4GW `PMODE.LIB` linked with Watcom 10.0a using the register C runtime, and its DOSBox probe obtained a VBE 2.0 controller block and read the real-mode INT 10h vector. This covers the protected-mode support library. The exact UVBELib/Lite 5.1a installer source remains missing. The annotated C and symbol mapping are in `build/re/runtime/middleware/`.
+The linked helpers used by UVBELib match interfaces and implementations in SciTech's original PM/Lite 2.1 C source and assembly. [asm] Examples include `PM_allocRealSeg` at `0xc2568`, `PM_int86x` at `0xc26ec`, `PM_memcpynf` at `0xc28ac`, and `PM_memcpyfn` at `0xc28d2`. The archived DOS/4GW `PMODE.LIB` linked with Watcom 10.0a using the register C runtime, and its DOSBox probe obtained a VBE 2.0 controller block and read the real-mode INT 10h vector. This covers the protected-mode support library. The exact UVBELib/Lite 5.1a installer source remains missing.
 
-The window comparison found no MegaVision source match. MegaVision's [`TWindow`](../vendor/SCITECH/mvis01/SOURCE/TWINDOW.CPP) derives from `TGroup`, which dispatches virtual `TView` events through pre-process, focus and post-process phases. The game's `newwins_1aab0` walks child and sibling pointers, calls per-window handler tables and uses frames from `dialog.mrg`. The separate `lib/win` module manages the monochrome debug display. MegaVision class names and distinctive dialog strings were absent from the overlay string scan.
+The window comparison found no MegaVision source match. MegaVision's `TWindow` derives from `TGroup`, which dispatches virtual `TView` events through pre-process, focus and post-process phases. The game's `newwins_1aab0` walks child and sibling pointers, calls per-window handler tables and uses frames from `dialog.mrg`. The separate `lib/win` module manages the monochrome debug display. MegaVision class names and distinctive dialog strings were absent from the overlay string scan.
 
 ---
 
@@ -162,35 +157,6 @@ These are the in-memory offsets. The 0xda-byte file record is widened by `loader
 | 6 | **counter** `+0xcc` (s16), when `+0xce` | DO WHEN (1): if the counter is not 0, decrement and fail (0x10000); when it reaches 0, pass once. DO UNTIL (0): if the counter is greater than 0, decrement and pass; otherwise fail (0x20000). See [asm 0xa5ddd `test eax,eax / jg`]. | 0x10000 / 0x20000 |
 | 7 | 4 × check, stride 0x24 at `+0x20` | **object = -1 with x,y set**: fail if *any* object on the current screen stands at x,y. **object = 0x10**: the currently selected away member (global, not `ctx.who`). state ≠ → 0x1000. Inactive: screen byte 0xFE means pass immediately; with no state check it fails 0x200. **Stunned crew → 0x40000.** status: away-team membership (0x80) or inventory flag (0x100). Position / universe position → 0x40. Screen → 0x400. | various |
 | 8 | | If `ctx.other == 0x7001`, play `tricordr.rac`. Return `bits \| 0x8000`. | |
-
-### 2.4 Validation of `game/core/script_vm.gd`
-
-**Matches the binary:**
-- The `run_list` carry mask (`R_WALKING|R_MATCHOTHER|R_DIDSOMETHING` = 0xa004).
-- The stop-on-0x800 behaviour.
-- The failure-bit values.
-- The DO WHEN semantics.
-- The state, inactive and 0xFE rules.
-- The status/inventory rules.
-- The position, universe and screen checks.
-- BEAMDOWN only records the destination.
-
-**Differed from the binary; all fixed in `script_vm.gd` (regression test `game/dev/vm_rules_test.tscn`):**
-
-1. **DO UNTIL fires once too often.** The engine passes only while `counter > 0` (signed). A count of N therefore fires N times. `_check` fails only once the value has wrapped to 0xFFFF, so it fires N+1 times. [asm 0xa5ddf]
-2. **How-close is not implemented.** `logic_export.py` exports `how_close_x/y/dist`, but `_check` never reads them. In the original, using an object from too far away makes the actor *walk to it first, then retry the action*. R_WALKING is defined but never produced.
-3. **The skill check (`skill_check`, R_FAILSKILL) is not implemented.**
-4. **There is no stunned check (0x40000).** A stunned crew member can still satisfy conditions.
-5. **The occupancy check is skipped.** A check with object -1 and x,y set ("nobody may stand here") is ignored; `continue` runs on world 0xFF.
-6. **`object == 0x10` resolves to `ctx.who` in the VM.** The engine uses the globally selected away-team member (`*(state+0x10)`). These differ only when `who` is someone else.
-7. **COMMUNICATE hail types 10, 0x10 and 0x11 log "unhandled".** These are how the story starts space battles (§3.1). There are 55 such records in the exported logic [data].
-
-How the fixes behave in the remake:
-- How-close needs the actor's live position. The hub provides it through `VM.actor_pos`. With no walk presenter (headless), the check is skipped. After one walk-and-retry the check is waived, because the remake's floor may not reach within `dist`.
-- Stunned uses `F_STUNNED`. The original compares two bytes of the crew member's PhaserData (+7 ≤ +9) [inf].
-- Hails 0xa/0x10 set `GameState.combat_screen` and emit `space_combat(battle)`; 0x11 only sets the screen. As in the original, the list keeps running. `VM.combat_event(id, kind)` runs a ship's STUN/GTP/KILL list for a future combat presenter.
-
----
 
 ## 3. Space combat (`space\`, `engineer\`, the 3D library)
 

@@ -1,5 +1,5 @@
 ; dpmi.asm - DPMI memory helpers of the FVF movie player's library (DOS VA 0xc33e0..0xc3521), hand-written assembly.
-; FvdInit (trek/lib/fvf.c) locks its buffers with these so that the decoder can run while DOS is busy.  All are C-callable with the
+; FvdInit (src/lib/fvf.c) locks its buffers with these so that the decoder can run while DOS is busy.  All are C-callable with the
 ; arguments on the stack.  The last three have no caller in the game.
 
 .386p

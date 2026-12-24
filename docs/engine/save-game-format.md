@@ -22,11 +22,11 @@ All integer fields are little-endian. `u8`, `u16`, `u32` and `i8`, `i16`, `i32` 
 | 7 | `ONT\0` | [Enterprise](#7-enterprise) |
 | 8 | `ONT\0` | [Globals](#8-globals) |
 
-`SAVEGAME.IDX` is a separate 279-byte file with nine consecutive 31-byte names. `SAVEGAME.n` uses the name at byte offset `31 * (n - 1)` for `n` from 1 to 9. Encode up to 30 bytes followed by NUL and pad the rest of that name with zeros. Empty slots can have zero-filled names. `SAVEGAME.0` is the restart snapshot and has no index entry. [Engine slot I/O](../../trek/main/adminmnu.cpp) · [Python slot writer](../../tools/world_saves.py)
+`SAVEGAME.IDX` is a separate 279-byte file with nine consecutive 31-byte names. `SAVEGAME.n` uses the name at byte offset `31 * (n - 1)` for `n` from 1 to 9. Encode up to 30 bytes followed by NUL and pad the rest of that name with zeros. Empty slots can have zero-filled names. `SAVEGAME.0` is the restart snapshot and has no index entry. [Engine slot I/O](../../src/main/adminmnu.cpp) · [Python slot writer](../../tools/world_saves.py)
 
 ## 0. Computer
 
-The payload is `0x21c` bytes. At `0x000` are 256 bytes of hidden-entry bits, with entry `i` at bit `i & 7` of byte `i >> 3`. A set bit hides the entry. At `0x100` is a `u32` reading count. At `0x104` begin 35 eight-byte slots, each `i32 arg, i32 reading_id` in the current `ComputerReading` layout. Use the count to interpret active entries. The legacy data reader exposes the first 16 slots and treats the final 152 bytes as surplus. Preserve those bytes from the target build's template when editing an existing save. The reading ID is a game database key. [Computer definitions](../../trek/include/computer.h) · [Computer I/O](../../trek/astro/computer.cpp) · [Computer and tricorder behavior](astro-and-computer.md#compstat-and-the-save-games-compstat-block)
+The payload is `0x21c` bytes. At `0x000` are 256 bytes of hidden-entry bits, with entry `i` at bit `i & 7` of byte `i >> 3`. A set bit hides the entry. At `0x100` is a `u32` reading count. At `0x104` begin 35 eight-byte slots, each `i32 arg, i32 reading_id` in the current `ComputerReading` layout. Use the count to interpret active entries. The legacy data reader exposes the first 16 slots and treats the final 152 bytes as surplus. Preserve those bytes from the target build's template when editing an existing save. The reading ID is a game database key. [Computer definitions](../../src/include/computer.h) · [Computer I/O](../../src/astro/computer.cpp) · [Computer and tricorder behavior](astro-and-computer.md#compstat-and-the-save-games-compstat-block)
 
 ## 1. Astrogation
 
@@ -61,15 +61,15 @@ Offsets below are relative to `0x25c`. Preserve reserved bytes and retain the fu
 | `0x74` | `i16` filter, `i16` system bits, `i16` feature bits |
 | `0x7a` | `i8` rotating, 1 padding byte, `i8` fresh, 3 padding bytes, `i32` selected sector |
 
-The engine copies the selected location and screen settings out of the image on load. [Astrogation structure definitions](../../trek/include/astro.h) · [Astrogation save I/O](../../trek/astro/astro.cpp) · [Universe data](astro-and-computer.md)
+The engine copies the selected location and screen settings out of the image on load. [Astrogation structure definitions](../../src/include/astro.h) · [Astrogation save I/O](../../src/astro/astro.cpp) · [Universe data](astro-and-computer.md)
 
 ## 2. Movies
 
-One `u8 seen` per movie in the installed movie table's order. The handler requires the payload length to equal the target build's movie count (27 in the local DOS saves). [Movie I/O](../../trek/lib/movie.cpp)
+One `u8 seen` per movie in the installed movie table's order. The handler requires the payload length to equal the target build's movie count (27 in the local DOS saves). [Movie I/O](../../src/lib/movie.cpp)
 
 ## 3. Screen regions
 
-Repeat `u32 length` and `length` record bytes until `length == 0xffffffff`. Each record body is `u32 world, u32 screen, u32 count`, followed by `count` flag bytes and three trailing bytes. The writer sets `length = count + 0x0f`. An empty block consists of the four-byte terminator. Region flags index the corresponding screen's region data. [Region I/O](../../trek/objects/regions.cpp) · [Screen resources](world-database.md#screens)
+Repeat `u32 length` and `length` record bytes until `length == 0xffffffff`. Each record body is `u32 world, u32 screen, u32 count`, followed by `count` flag bytes and three trailing bytes. The writer sets `length = count + 0x0f`. An empty block consists of the four-byte terminator. Region flags index the corresponding screen's region data. [Region I/O](../../src/objects/regions.cpp) · [Screen resources](world-database.md#screens)
 
 ## 4. Conversations
 
@@ -83,7 +83,7 @@ The block starts with `u8 version = 0`, then six `u32` values in this order. Con
 
 `first_situation` and `state_offset` index the saved arrays. Preserve the indices and table order when editing. `first_situation == -1` denotes an unshelved conversation in the runtime representation. Use resource-backed IDs and existing table records for edits. The saved link words are runtime data and should be treated as opaque by a parser.
 
-After the arrays is `u32 replay_count`. Each entry is `u32 length` followed by exactly `length` bytes. The entry starts with a second `u32` equal to `length`, then a stream of lines. `ff ff` terminates that stream. `00 ff` prefixes NUL-terminated literal dialogue. A resource reference is six `u8` values in the order world, conversation ID, situation, response, speaker (`0xff` for non-crew), reserved. Three fixed 14-byte recent voice names close the block. A fresh block can have zero counts and capacities, zero replays, and three empty voice names (71 bytes total). [Conversation I/O](../../trek/newobj/converse.cpp) · [Conversation resources](conversations.md)
+After the arrays is `u32 replay_count`. Each entry is `u32 length` followed by exactly `length` bytes. The entry starts with a second `u32` equal to `length`, then a stream of lines. `ff ff` terminates that stream. `00 ff` prefixes NUL-terminated literal dialogue. A resource reference is six `u8` values in the order world, conversation ID, situation, response, speaker (`0xff` for non-crew), reserved. Three fixed 14-byte recent voice names close the block. A fresh block can have zero counts and capacities, zero replays, and three empty voice names (71 bytes total). [Conversation I/O](../../src/newobj/converse.cpp) · [Conversation resources](conversations.md)
 
 ## 5. Travel history
 
@@ -96,7 +96,7 @@ Start with `u8 0`. Read entries until the payload is exhausted. Each starts with
 | `0x0c` | `u32` shown text link, `u32` shown name link, `u32` reserved, `u32` state link |
 | `0x1c` | Six `i16` fields in the order sector, system, planet, destination flags, body/station index, reserved |
 
-If `kind == 0x10`, read `0x30` bytes of state before the strings. Preserve the state copy verbatim unless editing that destination's engine data. A NUL-terminated name follows, then a NUL-terminated description when the saved text link is nonzero. To generate an empty history, emit just the initial zero byte. [Travel history I/O](../../trek/bridge/sensor.cpp) · [Travel entry structure](../../trek/include/astro.h)
+If `kind == 0x10`, read `0x30` bytes of state before the strings. Preserve the state copy verbatim unless editing that destination's engine data. A NUL-terminated name follows, then a NUL-terminated description when the saved text link is nonzero. To generate an empty history, emit just the initial zero byte. [Travel history I/O](../../src/bridge/sensor.cpp) · [Travel entry structure](../../src/include/astro.h)
 
 ## 7. Enterprise
 
@@ -105,12 +105,12 @@ Start with `u32 0x08080808, i32 ai_active, i32 viewscreen_trigger_arg`. The engi
 1. `u32 0x0a0a0a0a`, 30 bytes of ship name, `u32 unit_count` (35 for the Enterprise), `i32 ship_class`.
 2. `0x68` bytes of `ShipPower`. Two `0x1c`-byte reactors each have seven 32-bit words in order, reserved, delta, reserved, tick, step tick, override level, unit link. At `0x38` within `ShipPower` follow 12 words, reserve, reserved, grid tick, battery link, torpedo count, five reserved words, used, surplus. The loader keeps the new ship's reactor and battery links.
 3. `0x38` bytes of `ShipReport`. Fourteen 32-bit words in order, state, reserved, reported events bitset, four unused words, total damage, damage capacity, power, maximum power, damage percent, power percent, health.
-4. `unit_count` records of 18 `i32` values (72 bytes each). In order they are power, power setting, max power, nominal draw, drain rate, damage, damage shown, unused, minimum damage, damage capacity, weight, power limit, requested power, repair target, power gauge marker, power gauge value, damage gauge marker, damage gauge value. `-1` marks an absent gauge field. Use the [engine's unit order](../../trek/include/codes.h) and retain the target build's actual unit count.
+4. `unit_count` records of 18 `i32` values (72 bytes each). In order they are power, power setting, max power, nominal draw, drain rate, damage, damage shown, unused, minimum damage, damage capacity, weight, power limit, requested power, repair target, power gauge marker, power gauge value, damage gauge marker, damage gauge value. `-1` marks an absent gauge field. Use the [engine's unit order](../../src/include/codes.h) and retain the target build's actual unit count.
 5. `u32 0xa0a0a0a0` ends the systems section.
 
 The tactical section is packed and follows immediately. Its 25 bytes are `u32 0x0b0b0b0b, u8 weapons_armed, i32 torpedo_spread, u8 shields_raised, u8 engineering_delegate, u8 space_delegate, u8 full_view, i32 alert_level, u32 0xb0b0b0b0, u32 0x80808080`. The UI displays torpedo spread divided by 46. The loader reads the two delegation bytes and derives the active settings from the current difficulty.
 
-With 35 units the payload is 2763 bytes. The writer conditionally omits the systems section if `g_player_systems` is null. A parser can handle a tactical marker immediately after the initial 12 bytes. The current loader consumes that marker as its systems probe and then reads another marker, so a generator targeting the loader should keep the systems section from a compatible template. [Enterprise writer and loader](../../trek/space/space.cpp) · [Ship structure definitions](../../trek/include/combat.h)
+With 35 units the payload is 2763 bytes. The writer conditionally omits the systems section if `g_player_systems` is null. A parser can handle a tactical marker immediately after the initial 12 bytes. The current loader consumes that marker as its systems probe and then reads another marker, so a generator targeting the loader should keep the systems section from a compatible template. [Enterprise writer and loader](../../src/space/space.cpp) · [Ship structure definitions](../../src/include/combat.h)
 
 ## 8. Globals
 
@@ -126,4 +126,4 @@ Read a `u32 tag` followed by the corresponding value. There is no per-tag length
 | `5` | `i32` away-team phaser row |
 | `0xffffffff` | End, no value |
 
-A complete block with all six values is 77 bytes. [Globals I/O](../../trek/newobj/converse.cpp) · [Window placement](../../trek/lib/newwins.cpp)
+A complete block with all six values is 77 bytes. [Globals I/O](../../src/newobj/converse.cpp) · [Window placement](../../src/lib/newwins.cpp)

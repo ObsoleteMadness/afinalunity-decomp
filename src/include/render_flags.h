@@ -1,5 +1,5 @@
 /** @file render_flags.h
- *  @brief The 3D renderer's drawing options, for lib3d (trek/3d) and the space combat. */
+ *  @brief The 3D renderer's drawing options, for lib3d (src/3d) and the space combat. */
 #ifndef RENDER_FLAGS_H
 #define RENDER_FLAGS_H
 

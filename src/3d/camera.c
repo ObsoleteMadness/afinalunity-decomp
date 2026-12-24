@@ -2,7 +2,7 @@
  *  @brief 3D renderer (lib3d): the camera's angles, position and rotation matrix.
  *  @compile optimised
  *
- *  DOS VA 0xb94d0-0xb9b7a, its own object module (the original zero-fills from 0xb9b7a to the next object at 0xb9b80): rotate_z (trek/3d/math3d.c) ends at 0xb94c7 and the original fills to
+ *  DOS VA 0xb94d0-0xb9b7a, its own object module (the original zero-fills from 0xb9b7a to the next object at 0xb9b80): rotate_z (src/3d/math3d.c) ends at 0xb94c7 and the original fills to
  *  0xb94d0 with zeros, the padding between objects, where functions inside one object are padded with `lea eax,[eax]`.
  *  Watcom 10.0a `-5s -oneatx -s`, C.
  *

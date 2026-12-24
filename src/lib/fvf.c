@@ -10,7 +10,7 @@
  *  chunks from the file and plays the audio is platform/dos/fvfaudio*.cpp: it fills the settings block g_fvf_settings (0x189768)
  *  and calls FvdInit(), then FvdProcessVideoFrame() once per video chunk, then FvdClose().
  *
- *  Picture format [asm e5740 / e43c5, matches vendor/afinalunity/AFU/Video.py]: 320x200, 4x4 luma blocks (ids 0-3999) at full
+ *  Picture format [asm e5740 / e43c5, matches github.com/discully/afinalunity AFU/Video.py]: 320x200, 4x4 luma blocks (ids 0-3999) at full
  *  resolution plus two colour planes at half resolution (block ids 4000-5999).  Each block has a status byte (0x185140); 0x0f means
  *  unchanged, so the blitters copy only changed blocks.  The front and back buffers swap on key frames.  The colour planes and the
  *  RGB555 inverse table are allocated only when the settings ask for them: greyscale output (mode bit 1) decodes luma only, and

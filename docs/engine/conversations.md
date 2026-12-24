@@ -67,7 +67,7 @@ Speaker ids are matched with the bit layout from the internals doc: 0x10 means "
 
 When a response runs, the steps are as follows.
 
-1. **Choose the reply text.** The binary counts the TEXT blocks and **picks one at random**: `(rand() >> 3) % count` [dec `sttng3d_09ac1c`, vm_space.c around the `'>'` test]. The exception is a first TEXT block that is 253 characters or longer with `>` at index 0xfd. That marks a continuation: the second block is appended in place of the `>` and the two are spoken as one line. **Bug in the original:** after picking a block, the binary copies the *first* block's text into the reply buffer, not the picked one's. Only the voice (`.vac`) comes from the picked block. So a response with several TEXT blocks always shows its first text, while a random one of the voices plays [asm 0x9ac1c `converse_run_situation`, `trek/newobj/converse.cpp`, byte-identical].
+1. **Choose the reply text.** The binary counts the TEXT blocks and **picks one at random**: `(rand() >> 3) % count` [dec `sttng3d_09ac1c`, vm_space.c around the `'>'` test]. The exception is a first TEXT block that is 253 characters or longer with `>` at index 0xfd. That marks a continuation: the second block is appended in place of the `>` and the two are spoken as one line. **Bug in the original:** after picking a block, the binary copies the *first* block's text into the reply buffer, not the picked one's. Only the voice (`.vac`) comes from the picked block. So a response with several TEXT blocks always shows its first text, while a random one of the voices plays [asm 0x9ac1c `converse_run_situation`, `src/newobj/converse.cpp`, byte-identical].
 2. **Find the responder** from the response's `target`:
    - 0x20–0x30: crew member `n − 0x20`, wherever they are.
    - 0x30–0x40: crew member `n − 0x30`, **only if they are on the away team**. If they are not and the speaker is a crew member, the reply is skipped.
@@ -81,8 +81,7 @@ When a response runs, the steps are as follows.
 The `@…@` escape at the start of a choice text holds per-speaker voice codes. It is stripped before display.
 
 **Differences.**
-- ScummVM asserts that there is exactly one TEXT block.
-- Ours (`script_vm.gd`, `_reply_texts`) used to play *every* TEXT block. Since 2026-12-11 it picks one at random, like the binary, and since 2026-12-14 it also keeps the binary's bug: the first block's text with the picked block's voice. Each block has its own voice id, so picking a block also picks the matching `.vac`. Only one response in the shipped data has more than one reply: `w006c035` situation 8, four Garidian battle taunts (`feff007e`–`feff0081.vac`).
+- ScummVM asserts that there is exactly one TEXT block. The binary picks one at random, but plays the picked block's voice with the first block's text. Only one response in the shipped data has more than one reply: `w006c035` situation 8, four Garidian battle taunts (`feff007e`–`feff0081.vac`).
 
 ## 5. Talk strings
 

@@ -2,9 +2,9 @@
  *  @brief 3D renderer (lib3d): the screen's dirty rectangle, and the loaders of textures, materials and models.
  *  @compile optimised
  *
- *  DOS VA 0xb9b80-0xbcbd0, one object module: the original zero-fills after the camera module (trek/3d/camera.c) to
- *  0xb9b80 and after this one to 0xbcbd0 (the renderer setup and polygon fillers, trek/3d/render.c, follow).  Watcom 10.0a `-5s -oneatx -s`, C.  Files come through the game's glue
- *  (trek/3d/sttng3d.cpp): one file open at a time, read from STTNG.ZIP.
+ *  DOS VA 0xb9b80-0xbcbd0, one object module: the original zero-fills after the camera module (src/3d/camera.c) to
+ *  0xb9b80 and after this one to 0xbcbd0 (the renderer setup and polygon fillers, src/3d/render.c, follow).  Watcom 10.0a `-5s -oneatx -s`, C.  Files come through the game's glue
+ *  (src/3d/sttng3d.cpp): one file open at a time, read from STTNG.ZIP.
  *
  *  Textures [asm]: a texture is looked up as `TEXTURE\<name>`, then as `<name>`; its extension picks the reader (IMG, LBM or
  *  PCX).  The palette the reader returns is dropped (the game draws with its own); the pixels go into a Bitmap, kept on

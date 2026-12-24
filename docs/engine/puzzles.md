@@ -2,7 +2,7 @@
 
 This page gives the puzzle chain of each away mission: what the player must do on the planet or station, which objects and flags carry each step, how each step can fail, and which flags record the result. It picks up where [story-flow.md](story-flow.md) §3 stops. That page covers how each mission starts and how its ending changes the story; this one covers what happens in between.
 
-Evidence tags as elsewhere: **[data]** read from `assets/logic` with `tools/story_script.py`; **[advice]** from the designers' own comment on a hint in the world's advice table (`w0WWa000.json`, field `comment`); **[inf]** inferred. Object ids are `WWSSII` (world, screen, index).
+Evidence tags as elsewhere: **[data]** read from the game's scripts; **[advice]** from the designers' own comment on a hint in the world's advice table (`w0WWa000.json`, field `comment`); **[inf]** inferred. Object ids are `WWSSII` (world, screen, index).
 
 Each world's advice comments list the steps in the order the designers intended. Each puzzle section below starts from that list, then gives the objects that implement it.
 
@@ -312,24 +312,6 @@ Advice is thin (five entries: exterior bay, interior bay, use the transporter, "
 Only `@6,25` and `@6,27` contain the move to **screen 16**. There, `061003 'Startup & End'` plays `finale1.fvf` and `finale2.fvf` and ends with **code 3 (the win, credits)**. `@6,26` and `@6,28` end in the Guardian's bad ending (code 10) or in `060a0c 'Picard assimilation'`. Where that leads was not traced.
 
 ---
-
-## Tests
-
-[`game/dev/story_test.gd`](../../game/dev/story_test.gd) checks the puzzle steps above against the VM, with no presenter and no art:
-
-| Check | Covers |
-|---|---|
-| Mertens: power redirect | `040b04` turns `status` 0 → 1 and stops triggers 65–68 |
-| Mertens: jettison | `040901` GET enables 131 (status 0) or 132 (status 1), never both |
-| Mertens: core repair | La Forge + wave converter on the casing at state 2 enables 133 and stops 70. At state 1 nothing happens. |
-| Mertens: cable | Phaser stun cuts the cable; phaser kill kills Benyt |
-| Horst III | rod → aperture → programmer → tricorder sets the Star Chart; phaser KILL on the rubble opens the passage |
-| Morassia | `@3,9` sit 0.80 ends the mission (59 on, 51/53 off, off-mission, Starfleet lines) |
-| Frigis I | The yellow door arms the 5 s fire; taking the manuscript defuses it |
-| Allanor | The star chart gives `t22`; the Endgame timer and "They took the rod." give code 2 |
-| Unity Device | The God of the Disks deals the disks in order; `061003` gives code 3 (credits) and `060a0b` code 10; the fleet choice sets `choice made` |
-
-Whole puzzle runs, with walking, panels and conversations, belong in walkthrough plans (`tests/walkthrough/*.json`, run by `game/dev/walkthrough.gd`). `mertens.json` is the first.
 
 ## Open questions
 

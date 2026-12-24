@@ -89,7 +89,7 @@ A shot is a USE of the target with `other` = the phaser (0x7003). `object_0a92ee
 ### What `object_0ab55e` does
 
 1. **Aim.** The muzzle point is read from the shooter's sprite header (the "gun" hot-spot pair stored with the cursor hot-spot, `awaycurs_03dcb0`), scaled by the sprite's current scale (`(v × scale + 0x80) >> 8`). The target point is the target's x and its **y minus half its height**. If the target has no sprite, the beam goes to its own coordinates.
-2. **Facing.** The shooter turns to one of eight facings chosen from the target's side and height relative to its own x-extent (`local_48`: 5, 6, 7, 9, 10, 0, 2). It plays anim `facing + 0xc` (the "fire" set; the sprite's anim table is in `assets/sprite_anims.json`).
+2. **Facing.** The shooter turns to one of eight facings chosen from the target's side and height relative to its own x-extent (`local_48`: 5, 6, 7, 9, 10, 0, 2). It plays anim `facing + 0xc` (the "fire" set).
 3. **Wait** until the sprite's animation has reached the firing frame (`transprm_06a910` against the sprite's frame, checking its busy bit).
 4. **Sound.** A crew shooter plays `hphaser.rac` (sound effect id 534); anything else (creatures, enemies with a phaser) plays `c_phaser.mac` (id 550). Volume is the global SFX volume (`0x102ac4`).
 5. **Draw the beam** (below), advancing every 6 clock units (≈ 1/50 s) until the animation ends.
@@ -124,8 +124,3 @@ See [ui.md §2–3](ui.md#2-cursors) for the cursor sheet and the four modes. Th
 - Find the object under the pointer (`awayteam_037778`; region/exit objects with walk type 2 and 3 are ignored).
 - No object: clear the status line. In **WALK** mode, test `awaycurs_03fa61(0, x, y)`. The cursor gets its "hot" frame if the point is on a walkable region. Other modes show the plain frame.
 - An object: if it changed, rebuild the status line: "Look at / Walk to / Talk to / Use" plus the object's name (`obj+0x48`), or "Use *item* on *name*" when an item is held (`awayteam_0378c4` writes `"%s %s %s %s"`).
-
-## 6. What differs in our engine
-
-- Our floor walking is described in [../debug-tools.md](../debug-tools.md) and `game/classic/modes/away.gd`. I did not compare the planner with it. A faithful reimplementation needs the portal search above rather than a navmesh, because the shortest complete route over the portal graph and the nearest-boundary snap define where people actually end up.
-- The right-click mode cycle differs ([ui.md §3](ui.md#3-the-four-modes)).

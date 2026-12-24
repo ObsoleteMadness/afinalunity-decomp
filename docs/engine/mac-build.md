@@ -1,5 +1,8 @@
 # The Mac build of A Final Unity (`original/macos/`)
 
+> The Mac build is a reference for the shared code (the `mac_va` column of `src/MERGED.tsv`); this repository does not build for it. The tools
+> `tools/mac/*.py`, the Java scripts for the Mac files and the tree `src_mac/` that this page names belong to the earlier project and are not here.
+
 A second, independent compile of the same C++ source. It has no symbols, but its strings and segment names give names to things that the DOS binary only shows as addresses. Evidence tags: [data] read from the files; [inf] inferred.
 
 ## 1. What the files are
@@ -121,7 +124,3 @@ python tools/mac/partition.py                # build/mac/all.c -> src_mac/<dir>/
 - `python tools/mac/crossmatch.py` matches Mac functions to DOS functions by shared string literals (strings used by few functions on each side, score = Σ 1/√(n_mac·n_dos), kept when the best match is mutual). Result: 182 pairs, 15 of which hit a DOS function already named in `tools/re/labels.txt` [inf]. Those names are now in `tools/mac/labels.txt` and appear in `src_mac/`. Each matched function also gets a `DOS STTNG.OVL: 0x…` comment line.
 - Checks that agree with the DOS docs: the Mac result handlers sit in the same order as the DOS ones (Mac `result_16aea0` ↔ DOS `0xa28e6`, ALTER; `result_16c4d0` ↔ `0xa3ff5`, COMMAND), and `startup_init`, `boot_sequence`, `main_loop` and `bridge_loop` match their DOS counterparts.
 - Doubtful pairs: `transporter_room_loop` landed in `cpputils` and `load_savegame`/`adminmnu_title` in `config`. Both are fixed by the DOS alignment (§8): `transporter_room_loop` is now in `bridge/transprm.cpp` and `adminmnu_title` in `main/adminmnu.cpp`. `cheat_word_matcher` and `f1_help_screen` rest on a single string each.
-
-## 10. Toolbox usage and TrekSDL
-
-`python tools/mac/toolbox_usage.py` counts calls to the 194 imports per module (`TrekSDL/docs/toolbox-usage.md`). 797 of about 860 call sites are in the block that `partition.py` calls `sttng3d.c` (1,072 functions at the tail of the image); the game modules call the Toolbox rarely. That block is therefore the Mac shim layer (the 68k segments `MacLibraries` and `compatability`, 44 KB and 119 KB), and it is the seam TrekSDL reimplements in `TrekSDL/src/platform/` [inf, from call counts].

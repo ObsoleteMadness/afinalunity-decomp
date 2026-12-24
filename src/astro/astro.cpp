@@ -8,7 +8,7 @@
 
 /** @file astro.cpp
  *  @brief The astro module (DOS 0x42f76-0x506a0), in the original's link order.
- *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
+ *  Matched by hand (tools/src/verify_trek.py). */
 
 
 #include <stdio.h>
@@ -567,7 +567,7 @@ void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort 
 
 /** @brief Loads ast_stat.dat, the astrogation state: ship position and course, then at +0x25c the astrogation screen's settings
  *  (copied to 0x210258), the table of where each sector's bodies end (+0x2e0) and the body states (+0x6e2).
- *  Layout: vendor/afinalunity/AFU/AstroState.py.
+ *  Layout: github.com/discully/afinalunity AFU/AstroState.py.
  *  @note [asm] DOS 0x42f76. */
 void astro_load_state(void)
 {

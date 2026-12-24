@@ -1,6 +1,6 @@
 /** @file tactics.h
  *  @brief The space-combat tactics interpreter: shared state and tables of its trigger and action handlers
- *         (trek/space/tactics.cpp, trek/space/space.cpp). */
+ *         (src/space/tactics.cpp, src/space/space.cpp). */
 #ifndef TACTICS_H
 #define TACTICS_H
 

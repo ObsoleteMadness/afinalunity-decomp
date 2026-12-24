@@ -1,5 +1,5 @@
 /** @file fill_steps.h
- *  @brief 3D renderer (lib3d): the carries of the fixed-point steps along the edges (trek/3d/raster.c) of a triangle; those along the rows are in spans.h. */
+ *  @brief 3D renderer (lib3d): the carries of the fixed-point steps along the edges (src/3d/raster.c) of a triangle; those along the rows are in spans.h. */
 #ifndef FILL_STEPS_H
 #define FILL_STEPS_H
 

@@ -2,15 +2,15 @@
  *  @brief 3D renderer (lib3d): what the eight files of row fillers share.
  *
  *  The innermost loops fill a triangle row by row: 25 kinds of shading, with or without the per-pixel depth buffer, opaque or blended with the
- *  picture, at the two pixel sizes.  fill_rows_z and fill_rows (trek/3d/raster.c) pick one of the eight tables, and in it a function by the fill kind
+ *  picture, at the two pixel sizes.  fill_rows_z and fill_rows (src/3d/raster.c) pick one of the eight tables, and in it a function by the fill kind
  *  and by whether the light and the fade change along a row.  span_function.h holds the one body they all come from.
  *  tools/src/emu_compare.py draws with them and with the original's and compares the pictures. */
 #ifndef SPANS_H
 #define SPANS_H
 #include "lib3d.h"
 
-extern unsigned char g_inverse[32768];      /**< DOS 0x23db84 (trek/3d/palette.c) */
-extern unsigned char g_fade_tables[17][256];    /**< DOS 0x23c784 (trek/3d/palette.c): by fade level; the first changes nothing */
+extern unsigned char g_inverse[32768];      /**< DOS 0x23db84 (src/3d/palette.c) */
+extern unsigned char g_fade_tables[17][256];    /**< DOS 0x23c784 (src/3d/palette.c): by fade level; the first changes nothing */
 extern char *g_fill_dst;                    /**< DOS 0x236f54: the current screen row */
 extern unsigned *g_fill_zbuf;               /**< DOS 0x236f58: its row of the depth buffer */
 extern char *g_fill_lines;                  /**< DOS 0x236f5c: its byte of g_line_flags, 0 until the row is used in this frame */
@@ -27,7 +27,7 @@ extern int g_span_dlight_hi;                /**< DOS 0x2370c4: the light's step,
 extern int g_span_dlight_lo;                /**< DOS 0x2370cc: and fraction */
 extern int g_span_dfade_hi;                 /**< DOS 0x2370c8: the fade's step, whole */
 extern int g_span_dfade_lo;                 /**< DOS 0x2370d0: and fraction */
-extern int g_span_u_frac;                   /**< DOS 0x2370c0: the texel's fraction across the texture (trek/3d/raster.c) */
+extern int g_span_u_frac;                   /**< DOS 0x2370c0: the texel's fraction across the texture (src/3d/raster.c) */
 extern int g_span_v_frac;                   /**< DOS 0x2370bc: and down it */
 extern int g_span_light_frac;               /**< DOS 0x2370e0: the fraction of the light's table row */
 extern int g_span_fade_frac;                /**< DOS 0x2370d4: the fraction of the fade's */
@@ -70,7 +70,7 @@ extern EdgeFn g_edge_step;                  /**< DOS 0x2370b0: next row; 0 when 
     SPAN_FADE(texture), SPAN_FADE(cutout), SPAN_BARE(texture), SPAN_BARE(cutout) }
 
 /* The steps from pixel to pixel need the carry of an addition, and the fills the string instructions, so the original has them as inline assembly;
- * trek/platform/sdl/fixed.c has them in C. */
+ * src/platform/sdl/fixed.c has them in C. */
 
 /** @brief Step a texel whose u and v both have a fraction.  @return how far the texel pointer moves */
 int uv_step(void);

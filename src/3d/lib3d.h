@@ -1,6 +1,6 @@
 /** @file lib3d.h
- *  @brief 3D renderer (lib3d): the types, globals and helpers its object modules share (trek/3d/load3d.c,
- *  trek/3d/render.c).  C, compiled with the modules' Watcom 10.0a `-5s -oneatx -s`. */
+ *  @brief 3D renderer (lib3d): the types, globals and helpers its object modules share (src/3d/load3d.c,
+ *  src/3d/render.c).  C, compiled with the modules' Watcom 10.0a `-5s -oneatx -s`. */
 #ifndef LIB3D_H
 #define LIB3D_H
 
@@ -110,8 +110,8 @@ extern int g_zbuf_external;             /**< DOS 0x16cb84: nonzero: the caller s
 extern void *g_zbuf_cur;                /**< DOS 0x236f0c: the buffer the fillers use */
 extern int g_triangles_drawn;              /**< DOS 0x2369b8: cleared each frame */
 extern char g_line_flags[];             /**< DOS 0x236a14: one byte a render-buffer row, cleared each frame */
-extern int g_rb_height;                 /**< DOS 0x211ee8: render-buffer rows (trek/3d/camera.c) */
-extern int g_canvas_width;              /**< DOS 0x2114c4 (trek/3d/camera.c) */
+extern int g_rb_height;                 /**< DOS 0x211ee8: render-buffer rows (src/3d/camera.c) */
+extern int g_canvas_width;              /**< DOS 0x2114c4 (src/3d/camera.c) */
 extern int g_canvas_height;             /**< DOS 0x2114c8 */
 extern int g_poly_kind;                 /**< DOS 0x2369f0: shading kind of a polygon drawn by poly_flush */
 extern int g_poly_colour;               /**< DOS 0x2369e4: its colour (lit in place by poly_flush) */
@@ -126,7 +126,7 @@ extern unsigned g_camera_angle_z;       /**< DOS 0x211f24 */
 extern int g_render_flags;              /**< DOS 0x236980: renderer option bits [inf] */
 extern SharedTexture *g_shared_textures;    /**< DOS 0x236998: textures shared by materials, newest first */
 
-/* the game's glue, trek/3d/sttng3d.cpp and the debug monitor */
+/* the game's glue, src/3d/sttng3d.cpp and the debug monitor */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -168,7 +168,7 @@ void lights_to_object(Object3D *obj);                /**< DOS 0xbd9d4 */
 void lights_to_world(void);                          /**< DOS 0xbda58 */
 int light_colour(float *n, int colour);              /**< DOS 0xbdac4: lit 5:5:5 colour of a normal */
 int light_level(float *n);                           /**< DOS 0xbdbd0: light of a normal, 16.16, at most 2.0 */
-void light_tables_build(void);                       /**< DOS 0xc0384: 8-bit light shade tables (trek/3d/palette.c) */
+void light_tables_build(void);                       /**< DOS 0xc0384: 8-bit light shade tables (src/3d/palette.c) */
 
 void sttng3d_free(void *p);                          /**< DOS 0x9a7bf */
 int sttng3d_open(char *path, char *mode);            /**< DOS 0x9a7ed */
@@ -358,7 +358,7 @@ typedef struct FillState {
 extern FillState g_fill;                /**< DOS 0x236e14 */
 extern FillState *g_fill_cur;           /**< DOS 0x236f50: &g_fill while filling */
 extern char *g_screen_pixels;           /**< DOS 0x2114ac: the screen buffer [inf] */
-extern int g_rb_offset;                 /**< DOS 0x211ed8 (trek/3d/camera.c) */
+extern int g_rb_offset;                 /**< DOS 0x211ed8 (src/3d/camera.c) */
 extern int g_rb_width2;                 /**< DOS 0x211ed4 */
 void fill_rows_z(int rows);                          /**< DOS 0xbde24: fill a triangle's rows, with the per-pixel buffer */
 void fill_rows(int rows);                            /**< DOS 0xbe0ac: fill a triangle's rows */
@@ -368,7 +368,7 @@ short image_read_img(Image *img);                    /**< DOS 0xbeb94: a GIF (te
 short image_read_lbm(Image *img);                    /**< DOS 0xbf428: an IFF ILBM/PBM */
 short image_read_pcx(Image *img);                    /**< DOS 0xbfa1c: a 256-colour PCX */
 
-void blend_build(void);                              /**< DOS 0xbfca0 (trek/3d/palette.c) */
+void blend_build(void);                              /**< DOS 0xbfca0 (src/3d/palette.c) */
 void pal_write(unsigned char *pal);                  /**< DOS 0xbfd5c: planar palette to the DAC */
 void pal_fade_out(unsigned char *pal);               /**< DOS 0xbfdb4 */
 void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b);   /**< DOS 0xbfe30 */

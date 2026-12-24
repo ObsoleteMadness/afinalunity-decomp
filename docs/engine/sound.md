@@ -2,11 +2,11 @@
 
 Every sound file the original loads, the id table the script VM uses, and where each one is played. Code: `..\lib\sounds.cpp` (0x21f54–0x23b58), HMI SOS drivers in the C-library region (`sosDIGIInitDriver`…). Filenames are from the string table of `STTNG.OVL`; usage is from following the string references through the decompilation, so a file listed as "used by" a function has a direct reference there [dec].
 
-The reconstructed [sample controls](../../trek/lib/sounds_opt.cpp) and [movie audio](../../trek/platform/dos/fvfaudio_opt.cpp) use the overlay's SOS ABI. [asm] Both the direct sample start (`0x2243f`) and movie sample start (`0x1713d`) pass a driver handle, a descriptor address and the DOS data selector. The movie refill callback at `0x177bc` returns far and resubmits the descriptor with its selector.
+The reconstructed [sample controls](../../src/lib/sounds_opt.cpp) and [movie audio](../../src/platform/dos/fvfaudio_opt.cpp) use the overlay's SOS ABI. [asm] Both the direct sample start (`0x2243f`) and movie sample start (`0x1713d`) pass a driver handle, a descriptor address and the DOS data selector. The movie refill callback at `0x177bc` returns far and resubmits the descriptor with its selector.
 
-Watcom 10.0a linked a standalone DOS/4GW probe against [SOS 4.0's stack-call library](../../lib/Sos40/LIB/SOSW1CS.LIB). The [SDK header](../../lib/Sos40/INCLUDE/SOSFNCT.H) declares a two-argument `sosDIGIStartSample`. The SDK's 240-byte sample record stores length at `+0x0c` and volume at `+0x2c`. The overlay's movie descriptor stores buffer length at `+0x08`, volume at `+0x14` and a far callback at `+0x1c`. Using the SDK in the game requires translating descriptors and adapting the movie refill path.
+Watcom 10.0a linked a standalone DOS/4GW probe against SOS 4.0's stack-call library (`SOSW1CS.LIB`). The SDK header (`SOSFNCT.H`) declares a two-argument `sosDIGIStartSample`. The SDK's 240-byte sample record stores length at `+0x0c` and volume at `+0x2c`. The overlay's movie descriptor stores buffer length at `+0x08`, volume at `+0x14` and a far callback at `+0x1c`. Using the SDK in the game requires translating descriptors and adapting the movie refill path.
 
-The [Witchaven HMI library](../../lib/HMI-SOS/LIB/SOSDW1CR.LIB) links with Watcom 10.0a's register convention (`-5r`) and register C runtime. Its [header](../../lib/HMI-SOS/INCLUDE/SOS.H) puts length, volume, the far callback, and flags at `+0x08`, `+0x14`, `+0x1c`, and `+0x28`. The SDK passes the descriptor offset and selector as a far pointer.
+The Witchaven HMI library (`SOSDW1CR.LIB`) links with Watcom 10.0a's register convention (`-5r`) and register C runtime. Its header puts length, volume, the far callback, and flags at `+0x08`, `+0x14`, `+0x1c`, and `+0x28`. The SDK passes the descriptor offset and selector as a far pointer.
 
 A DOSBox SB16 probe used AFU's shipped `HMIDRV.386`. With the driver's fill handler registered on the HMI timer, two 4,096-byte buffers played to completion. The far callback submitted the second buffer through `sosDIGIContinueSample`. A mixed build with a `-5s` caller and a C-ABI adapter into the `-5r` HMI code also passed with the register C runtime. Direct `-5s` linking left the HMI symbols unresolved, and adding both default C runtimes produced startup symbol conflicts. The probe covers the driver and refill path. The full game sound lifecycle and movie paths still need integration.
 
@@ -24,7 +24,7 @@ Evidence tags: [asm] [dec] [data] [inf] as in the [README](README.md#how-each-cl
 
 The sound device is chosen in `STTNG.INI` (`Audio=`) and the switches `Sound`, `Music`, `Voices` are separate: `Sound` gates effects, `Music` the streamed track, `Voices` speech ([debug-and-launch.md §3](debug-and-launch.md#3-sttngini)). `VolSound` and `VolMusic` (`0x7FFF` is the maximum) are the channel volumes.
 
-The API [asm], as written out in [sounds_opt.cpp](../../trek/lib/sounds_opt.cpp):
+The API [asm], as written out in [sounds_opt.cpp](../../src/lib/sounds_opt.cpp):
 
 | Function | Role |
 |---|---|
@@ -42,7 +42,7 @@ The API [asm], as written out in [sounds_opt.cpp](../../trek/lib/sounds_opt.cpp)
 
 **How a voice plays.** There are four driver slots with two 64 KB buffers each. `sounds_fill_playback_buffer` decodes up to 16 KB of ADPCM into the free buffer (4 bytes per input byte) and then reads on in the file. A plain sample waits while another sample of the same name plays. The file name gives the format: a last letter `C` is ADPCM, `M..` mono, `V..` mono and a voice. A looping stream saves both ADPCM decoder states when it passes the loop offset and restores them there.
 
-The library is HMI SOS 3.x; its own headers are in [trek/include/hmi](../../trek/include/README.md). They fixed three names that a similarity search had given wrongly: `0xb5231` is `sosDIGISetPanLocation` (it writes `_SOS_SAMPLE` +0x54), `0xb5ded` `sosDIGIUnInitSystem`, `0xb5a2d`/`0xb5bd7` `sosDIGILockMemory`/`sosDIGIUnLockMemory`.
+The library is HMI SOS 3.x; its own headers are in [src/include/hmi](../../src/include/README.md). They fixed three names that a similarity search had given wrongly: `0xb5231` is `sosDIGISetPanLocation` (it writes `_SOS_SAMPLE` +0x54), `0xb5ded` `sosDIGIUnInitSystem`, `0xb5a2d`/`0xb5bd7` `sosDIGILockMemory`/`sosDIGIUnLockMemory`.
 
 ## 2. The VM sound id table
 
@@ -71,7 +71,7 @@ The GENERAL result's sound field is an id looked up in a table of 60 `{id, file}
 | 548 | `klaxon.mac` | | 558 | `tactical.mac` |
 | | | | 559 | `level21.mac` |
 
-The names hint at their scene (`dethspin`/`dethcrwl`: death; `lifefail`/`liferest`: life support; `corejett`: core ejection; `hypospra`: hypospray; `klaxon`/`redalert`: alarms; `feff0501`…`feff101f` are voice lines), but I did not trace which script plays which id. `tools/story_script.py` prints GENERAL results with their sound ids.
+The names hint at their scene (`dethspin`/`dethcrwl`: death; `lifefail`/`liferest`: life support; `corejett`: core ejection; `hypospra`: hypospray; `klaxon`/`redalert`: alarms; `feff0501`…`feff101f` are voice lines), but I did not trace which script plays which id.
 
 Special handling: `hphaser.rac` (534) and `c_phaser.mac` (550) are also played directly by the phaser code ([away-mission.md §3](away-mission.md#3-phaser-fire-in-an-away-mission)).
 
@@ -139,23 +139,16 @@ On entry to an away screen `awayteam_03b486` starts a **looping streamed track**
 
 The branches are from nested range tests in `awayteam_03b486`; I read each threshold from the decompilation but have not checked every screen number against a DOSBox run. The extra argument `a` (`0xab40`, `0xae80`, `0xcbc0`, `0x5b9c`, `0x1b1ee` …) is likely the loop point of the sample. `h3amb01` in worlds 6 and 7 shows `dounzip_0162b0` in the decompilation, which is a decompiler artifact for a constant address.
 
-## 6. Differences from our engine
-
-I have not compared our audio with these tables. Points to check:
-- Our `Sound` module's handling of the single streamed track (ambience replaced only when the file changes, interludes between loops).
-- The GENERAL sound ids 500–559 (§2) and whether each plays at the SFX volume and blocks the script until it ends.
-- The `pad*-in` sounds.
-
 ## Which SOS build is linked [asm]/[inf]
 
-Matched with `build/re/libmatch/align.py` and `funcmatch.py` (2026-12-21). These split OMF libraries at their publics, mask fixup bytes, and compare instructions with `leave` expanded:
+Matched on 2026-12-21 with scripts like `tools/src/libmatch.py`, which split OMF libraries at their publics, mask fixup bytes and compare instructions with `leave` expanded:
 - **Closest library:** HMI SOS 3.x `SOSDW1CS.LIB` (Watcom 10, C, stack calls) from EA's C&C Red Alert source (`WINVQ/LIB`).
 - **Assembly helpers:** the overlay's helpers at 0xc4610–0xc4cc5 (`_sosRealAlloc`, `_sosDRV*`, `_sosDIGIInitForWindows`, `_sosDRVMakeDMASelector`, …) are byte-identical to it.
 - **C functions:** `sosDIGIStartSample` 0xb37ac, `sosDIGIInitDriver` 0xb5e19, `sosDIGILoadDriver` 0xc4d83 and the rest align at 0.64–0.99. Every HMI-built library seen uses `leave`, while AFU's copies use `mov esp,ebp; pop ebp`, the game's own `-5` codegen. The C differs in places too, so this build was compiled from SOS source; HMI never shipped it as a `.lib` in that form.
-- **Not it:** SOS 4.0 (`lib/Sos40`), Witchaven's and Actua Soccer's register-call builds, and SOSPLAY's copies all match less well.
+- **Not it:** SOS 4.0, Witchaven's and Actua Soccer's register-call builds, and SOSPLAY's copies all match less well.
 - **Driver:** the shipped `HMIDRV.386` (Feb 17 1995, 243,540 bytes) predates SOS 4.0's (317,317 bytes).
 
-**Closer still: the October 1994 HMI release** in `vendor/hmi/LIB` (`SOSDW1CS.LIB`, 1994-10-07; MIDI builds `SOSMW1*`, unused by AFU, which ships no MIDI driver).
+**Closer still: the October 1994 HMI release** (`LIB/SOSDW1CS.LIB`, 1994-10-07; MIDI builds `SOSMW1*`, unused by AFU, which ships no MIDI driver).
 - Over the same ranges it scores 0.784 weighted, with 24 functions exact; Red Alert's build scores 0.746 with 19.
 - The lock, unlock and selector helpers (0xc44a1, 0xc44ce, 0xc457f, 0xc45b7) are exact against it.
 - `sosDIGILoadDriver` 0.84, `sosDIGILoadTimer` 0.81, `_sosTIMERDRVHandler` 0.91.
@@ -168,12 +161,12 @@ Both builds keep `-od`-style return temporaries. Decompiled SOS C should therefo
 
 Names for 47 functions are in `tools/re/labels.txt`. Use the Red Alert library's disassembly and its `SOS*.H` headers as the template for decompiling the rest.
 
-## SOS in trek/ (2026-12-23) [asm]
+## SOS in src/ (2026-12-23) [asm]
 
-HMI wrote SOS in C, except two files. trek/ has the same split, with the file names of HMI's own library (`vendor/hmi/LIB/SOSDW1CS.LIB`). The C is
+HMI wrote SOS in C, except two files. src/ has the same split, with the file names of HMI's own library (`LIB/SOSDW1CS.LIB`). The C is
 reconstructed from the binary and byte-identical with **Watcom C 10.0a `-5s -od -s`** (9.5 gives the wrong code). MS-DOS target only.
 
-| File in `trek/platform/dos/` | DOS VA | Contents |
+| File in `src/platform/dos/` | DOS VA | Contents |
 |---|---|---|
 | `sosstart.c` | 0xb379b–0xb41e5 | start, stop and continue a sample |
 | `soscntl.c` | 0xb4f5b–0xb55b7 | DMA position, the per-sample get/set functions, master volume |
@@ -187,7 +180,7 @@ reconstructed from the binary and byte-identical with **Watcom C 10.0a `-5s -od 
 | `sosdetec.c` | 0xc5b9a–0xc686f | sound card detection with `HMIDET.386` |
 | `sostimer.asm` | 0xc6870–0xc6b16 | assembly: the timer interrupt |
 
-`trek/include/sos_lib.h` holds what this SOS has beyond HMI's headers. The FVF C layer (`trek/lib/fvf.c`, 0xb41f0–0xb4f5a) sits between the first two spans.
+`src/include/sos_lib.h` holds what this SOS has beyond HMI's headers. The FVF C layer (`src/lib/fvf.c`, 0xb41f0–0xb4f5a) sits between the first two spans.
 
 SciTech's UVBELib/Lite (`uvbelib.c`, 0xb1bf0–0xb2553) and the C half of PM/Lite (`pmlite.c`, 0xc1fd0–0xc2831, SciTech's own source) are C as well,
 byte-identical with 10.0a `-onatx -5s -s`. PM/Lite's assembly half is `_pmlite.asm` (0xc2832–0xc2dcf, with the 256-entry `int N` stub table at 0xc2918).
@@ -195,4 +188,4 @@ byte-identical with 10.0a `-onatx -5s -s`. PM/Lite's assembly half is `_pmlite.a
 **Played [obs] (2026-12-23, full recompile with all of the above):** the boot movies have sound, a dialog voice plays for its full length and stops, and the
 bridge hum loops after it (DOSBox mixer recording: 14 s at a level near 2600, then a steady 1650).
 
-**Boot-tested earlier, with the assembly versions.** with every assembly module from trek/ (lowlevel, fvfcodec, uvbelib, pmlite, the four hmisos) and the C/C++ from the original, the game boots and plays `teaser.fvf` correctly (screenshot, 2026-12-21).
+**Boot-tested earlier, with the assembly versions.** with every assembly module from src/ (lowlevel, fvfcodec, uvbelib, pmlite, the four hmisos) and the C/C++ from the original, the game boots and plays `teaser.fvf` correctly (screenshot, 2026-12-21).

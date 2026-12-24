@@ -7,7 +7,7 @@
  *
  *  An object file is a run of tagged records `{short tag; short size; byte data[size]}`. The packed file records
  *  are declared below with `#pragma pack(1)`; the loaded records (the allocator tags `cond`, `alterR`, `reactR`,
- *  ...) keep the game's natural alignment. Field names follow ScummVM's readers (vendor/unity/object.cpp).
+ *  ...) keep the game's natural alignment. Field names follow ScummVM's readers (engines/unity/object.cpp).
  *
  *  The resources are little-endian on both platforms. The DOS build reads the fields in place; the Mac build
  *  swaps them (LE16/LE32 below), which is the only platform difference in this file. */

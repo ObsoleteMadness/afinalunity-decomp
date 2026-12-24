@@ -1,5 +1,5 @@
 /** @file lib3d_api.h
- *  @brief Prototypes of what the game calls of the 3D library (trek/3d) */
+ *  @brief Prototypes of what the game calls of the 3D library (src/3d) */
 #ifndef TREK_LIB3D_API_H
 #define TREK_LIB3D_API_H
 #include "types.h"

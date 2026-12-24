@@ -4,8 +4,8 @@ The DOS preview, the retail game, and TMM's 16-bit `wllfract.exe` share the FVF 
 
 ## Binaries and addresses
 
-- [TMM player](../../vendor/FVF/wllfract.exe) is a 16-bit DOS MZ executable. Its addresses below are file offsets. The Binary Ninja view used in this review, `build/tngdemo-review/wllfract-file.elf`, maps the original file bytes at those offsets.
-- The preview player, `STPREVU.EXE`, is the first member of [stprevu.res](../../vendor/tngdemo/stprevu.res). Its PKWARE DCL stream starts at archive offset `0x30` and expands to 439,465 bytes. Preview file offsets below are relative to the extracted executable. The Binary Ninja view was `build/tngdemo-review/stprevu.elf`.
+- [TMM player] is a 16-bit DOS MZ executable. Its addresses below are file offsets. The Binary Ninja view used in this review, `build/tngdemo-review/wllfract-file.elf`, maps the original file bytes at those offsets.
+- The preview player, `STPREVU.EXE`, is the first member of `stprevu.res` (the DOS preview). Its PKWARE DCL stream starts at archive offset `0x30` and expands to 439,465 bytes. Preview file offsets below are relative to the extracted executable. The Binary Ninja view was `build/tngdemo-review/stprevu.elf`.
 - Retail addresses refer to the English CD copy of [STTNG.OVL](../../original/stunity/cd/STTNGINS/STTNG.OVL). The preview and retail virtual addresses use the relocated DOS/4GW images produced with [le_loader.py](../../tools/re/le_loader.py).
 
 ## FVF block decoder
@@ -27,7 +27,7 @@ All three routines mask a block opcode with `7` and dispatch through a jump tabl
 
 The other executables and GXL files in `vendor/FVF` contain none of the observed encodings of this source-index mask. The executable scan also found no FVF header signature or decoder debug symbol outside `wllfract.exe`. Those checks leave the block decoder unconfirmed in the additional utilities.
 
-`trek/` uses the Borland names for the matching 32-bit routines. The DOS player calls `FvdInit`, `FvdProcessVideoFrame`, and `FvdClose` directly. Inside the codec, `fvd_decode_frame` decodes one pass through the blocks. The other matched routines are `fvd_update_palette`, `fvd_make_color_lookup_table`, `fvd_color_init`, `fvd_display_frame`, `fvd_clear_display_flag`, `fvd_asm_init`, and `make_pq_table`. The 16-bit `make_divtab` builds a different table layout, so the retail helper retains the descriptive name `fvf_build_block_table`.
+`src/` uses the Borland names for the matching 32-bit routines. The DOS player calls `FvdInit`, `FvdProcessVideoFrame`, and `FvdClose` directly. Inside the codec, `fvd_decode_frame` decodes one pass through the blocks. The other matched routines are `fvd_update_palette`, `fvd_make_color_lookup_table`, `fvd_color_init`, `fvd_display_frame`, `fvd_clear_display_flag`, `fvd_asm_init`, and `make_pq_table`. The 16-bit `make_divtab` builds a different table layout, so the retail helper retains the descriptive name `fvf_build_block_table`.
 
 ## Exact byte matches
 
@@ -87,7 +87,7 @@ A byte scan found no `.LIB` filename in the TMM player, the extracted preview ex
 
 ## TMM PLAY 1.11E
 
-[tmmplay.exe](../../vendor/FVF/tmmplay.exe) identifies itself as `TMM PLAY Ver. 1.11E Copyright 1991 TMM INC.` at file offset `0x2b53d`. It contains two copies of a 62-byte sequence from the Video 7 bank-switch routine. Those copies start at file offsets `0x6f50` and `0x19275` and match `wllfract.exe` at `0x597b`.
+tmmplay.exe identifies itself as `TMM PLAY Ver. 1.11E Copyright 1991 TMM INC.` at file offset `0x2b53d`. It contains two copies of a 62-byte sequence from the Video 7 bank-switch routine. Those copies start at file offsets `0x6f50` and `0x19275` and match `wllfract.exe` at `0x597b`.
 
 | Exact match | `tmmplay.exe` file offsets | `wllfract.exe` file offset | Preview VA | Retail VA |
 |---|---|---:|---:|---:|

@@ -3,7 +3,7 @@
  *  @compile optimised
  *
  *  DOS VA 0xb77d0-0xb94c7 (the math, the current transform g_matrix and its stack, rotations).
- *  The camera (0xb94d0 on) is the next object module, trek/3d/camera.c: the original pads rotate_z with zeros to 16 bytes.  Hand-written from the original instructions
+ *  The camera (0xb94d0 on) is the next object module, src/3d/camera.c: the original pads rotate_z with zeros to 16 bytes.  Hand-written from the original instructions
  *  (Watcom 10.0a `-5s -oneatx -s`); tools/src/verify_trek.py compares every function with STTNG.OVL.
  *
  *  Conventions of the renderer [asm]:

@@ -3,7 +3,7 @@
  *  and p_<id>.bst and newobj/result.cpp runs them (docs/engine/script-vm.md).
  *
  *  The class names are the original allocator tags (`cond`, `alterR`, `reactR`, ... `MajorOrd`); the sizes are the
- *  allocation sizes [asm]. Field names follow ScummVM's readers (vendor/unity/object.cpp) where it names them.
+ *  allocation sizes [asm]. Field names follow ScummVM's readers (engines/unity/object.cpp) where it names them.
  *  Object ids are the packed `id | screen << 8 | world << 16` of Object::id; -1 means none. */
 #ifndef TREK_RESULTS_H
 #define TREK_RESULTS_H

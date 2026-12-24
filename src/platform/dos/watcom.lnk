@@ -1,4 +1,4 @@
-# The game calls the C runtime by names with crt_ in front (trek/include/crt.h: calls that the compiler must not replace by its own
+# The game calls the C runtime by names with crt_ in front (src/include/crt.h: calls that the compiler must not replace by its own
 # code).  They are these functions of Watcom's libraries.
 alias 'crt_abs'='abs'
 alias 'crt_atoi'='atoi'

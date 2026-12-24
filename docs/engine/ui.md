@@ -32,7 +32,7 @@ Game resources are looked up in the archive `sttng.zip` first, then on disk (`re
 
 ## 2. Cursors
 
-Two files hold every game cursor; the engine's plain **arrow** is drawn by the engine itself and is not in either file (our `gfx.gd` copies it from a screen capture).
+Two files hold every game cursor; the engine's plain **arrow** is drawn by the engine itself and is not in either file.
 
 | File | Frames | Size | Use |
 |---|---|---|---|
@@ -47,14 +47,14 @@ Loaded by `awaycurs_03d483`. The cursor frame is chosen by `awaycurs_03d691(kind
 | 3 = USE | 2 / 3 | Use (hand). If an item is held, this is skipped and the item stays as the cursor ([§7](#7-the-item-cursor)) |
 | 2 = TALK | 4 / 5 | Talk |
 | 1 = WALK | 6 / 7 | Walk; the hot frame shows when the pointer is over a walkable region ([away-mission.md §5](away-mission.md#5-the-cursor-and-the-modes)) |
-| 8–11 | 8–11 | **Exit arrows**, used when the hovered object is a transition square: the frame is `8 + direction`, where the direction is a byte of the exit object (the top byte of the word at memory `+0x2e`; our `away.gd` reads the same value as `unknown_21` of the object header, see [world-database.md](world-database.md#objects)) |
+| 8–11 | 8–11 | **Exit arrows**, used when the hovered object is a transition square: the frame is `8 + direction`, where the direction is a byte of the exit object (the top byte of the word at memory `+0x2e`; `unknown_21` of the object header, see [world-database.md](world-database.md#objects)) |
 | −1 | | Restore the engine arrow |
 
 `kind` outside those values returns without changing the cursor. When the cursor is over the bottom panel (y ≥ 400), the engine arrow is used.
 
 **Cursor stack.** `awaycurs_03d791(1)` pushes the current cursor (up to 20; deeper aborts with "Internal Error"), `awaycurs_03d791(0)` pops it. The window code pushes a cursor when a menu or window grabs the pointer and pops it afterwards, so a window can show the arrow and the previous cursor returns on close.
 
-**Busy cursor.** `awaycurs_03db6a(op)` [dec]: op 0 stops it and restores the previous cursor; op 1 arms it with a deadline `now + 100`; op 2 (called each frame) shows the first wait frame once the deadline passes, then advances to the next of the 15 frames **at most once every 100 clock units**. That is about 0.34 s a frame (the clock is 0x123 units per second). **Our engine cycles the frames at 12 per second** (`engine.gd`), which is about four times too fast; confirm against a DOSBox capture before changing it.
+**Busy cursor.** `awaycurs_03db6a(op)` [dec]: op 0 stops it and restores the previous cursor; op 1 arms it with a deadline `now + 100`; op 2 (called each frame) shows the first wait frame once the deadline passes, then advances to the next of the 15 frames **at most once every 100 clock units**. That is about 0.34 s a frame (the clock is 0x123 units per second).
 
 ## 3. The four modes
 
@@ -76,7 +76,7 @@ Look → Use → Walk → Talk → Look            (Walk is skipped, going strai
 ```
 
 State `+0x5c` is also what greys the Walk button (frame 0x15 of `awayteam.mrg`, `FUN_00038913(0)`): a screen can forbid walking.
-**Our engine cycles Look → Use → Talk → Walk** (`away.gd`, `mode = (mode + 1) % 4` over `enum Mode { LOOK, USE, TALK, WALK }`). The original order is Look → Use → Walk → Talk. Changing the mode with a key or a button drops any held item (`FUN_00038fbd`, `awayteam_038e38`).
+Changing the mode with a key or a button drops any held item (`FUN_00038fbd`, `awayteam_038e38`).
 
 ## 4. The away-mission panel
 
@@ -243,11 +243,6 @@ Every named file in the binary and the function that opens it (found by followin
 | `__BOOM.SPR`…, `__SHIELD.SPR`, `__PHASER.SPR`, `__PHOTON.SPR` | `fx_07a941`, `shields_093ac8` |
 | `STANDARD.PAL` | palette for the 3D and astro screens (`lib3d`, `astro`) |
 
-## 14. What differs in our engine
-
-- Busy-cursor speed ([§2](#2-cursors)): ours 12 fps, the original about 3 fps.
-- Right-click mode order ([§3](#3-the-four-modes)): ours Look → Use → Talk → Walk, the original Look → Use → Walk → Talk, with Walk skipped when a screen forbids it.
-
 ## Ship-loop mode dispatch (bridge hotspot codes) [dec `rest.c` ~1540–1700, caller of `bridge_061d75`]
 
 The hotspot's action code (bridge table at 0x160a94, ui.md §11) is stored in the state block (+0x20) and selects the next mode:
@@ -269,14 +264,14 @@ Codes 48-54 (Lounge, Talk-to, Replay) are handled earlier in the bridge loop (`r
 
 
 ### Comms viewscreen session (`bridge_063278`, `viewscr_0635fb`) [dec]
-`bridge_063278(mode, target)` runs the viewscreen scene: it loads `viewscr.rm`, the `viewscan.spr` overlay and sets the speech-window rectangle `0x01b80140` (`ram 0x102f18`). Mode 0 (`viewscr_06372c`) is the incoming-hail view; mode 1 (`viewscr_0635fb`, from the Comms hotspot) is a hail the player starts: it shows the target's sprite (`viewscr_0634ee`), then builds the conversation object name `"%d %d %d"` from `0x5f` and the two u16 halves of `DAT_00211580` (the selected contact), looks it up with `object_0a908e`, and calls `talk_0afd5f(0x5f, obj)` to start the conversation with the bridge speaker. When it returns, the screen palette is restored; if the selected contact word is not `-1` the return value is 1 (kind 9) or 7 with `DAT_00167f8c` set (kinds 10, 11, 0x10), which sends the ship loop to the bridge or to tactical. TrekSDL has no contact selection yet (that comes from the Astrogation/Tactical screens), so this session cannot be reached.
+`bridge_063278(mode, target)` runs the viewscreen scene: it loads `viewscr.rm`, the `viewscan.spr` overlay and sets the speech-window rectangle `0x01b80140` (`ram 0x102f18`). Mode 0 (`viewscr_06372c`) is the incoming-hail view; mode 1 (`viewscr_0635fb`, from the Comms hotspot) is a hail the player starts: it shows the target's sprite (`viewscr_0634ee`), then builds the conversation object name `"%d %d %d"` from `0x5f` and the two u16 halves of `DAT_00211580` (the selected contact), looks it up with `object_0a908e`, and calls `talk_0afd5f(0x5f, obj)` to start the conversation with the bridge speaker. When it returns, the screen palette is restored; if the selected contact word is not `-1` the return value is 1 (kind 9) or 7 with `DAT_00167f8c` set (kinds 10, 11, 0x10), which sends the ship loop to the bridge or to tactical.
 
 
 ### Bridge hotspot codes 0x30-0x36 (`rest.c` ~47585) [dec]
 - `0x30` Conference Lounge: `dooropen.rac`, door sprite anim 1, a text window "The room is empty." (`bridge_05fe31`) unless an occupant object (`DAT_00210974`) exists, in which case a USE (kind 6) runs on it; door sprite anim 3, `doorclos.mac`.
 - `0x31` Turbolift: `dooropen.rac`, door anim, menu {Transporter, Engineering, Holodeck} at (0x1bf, 0x55).
-- `0x32` Replay Conv: `advice.mac` plays and `bridge_060d19` opens a menu "Previous conversation", "Conversation 1".. built from the list at `DAT_002114f0` (the conversation history); the chosen entry is turned into a transcript window by `converse_09d5f6`. With an empty history the text "No records" is shown. TrekSDL keeps no conversation history yet.
+- `0x32` Replay Conv: `advice.mac` plays and `bridge_060d19` opens a menu "Previous conversation", "Conversation 1".. built from the list at `DAT_002114f0` (the conversation history); the chosen entry is turned into a transcript window by `converse_09d5f6`. With an empty history the text "No records" is shown.
 - `0x33`-`0x36` Talk to Riker/Troi/Worf/Data: a USE (kind 6) on the crew object from the hotspot record, with the ship-loop owner set to `0x5f`.
 
-## Conf. Lounge occupant case [dec, read this session; not ported]
-Bridge code 0x30 (`rest.c` ~47590): `dooropen.rac`, open door anim, then `bridge_05fe31(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4)` (a message/choice window). If it returns 0x30 *and* `object_0a908e(DAT_00210974)` finds an object, the original talks to it: `DAT_002115b8+0x24 = 0x5f`, `+8 = 0`, `+0x10 = object_0a908e(0)` (the player/first officer), then `object_0a92ee(obj, 6, 0, -1, -1, -1)` (action 6 on the occupant - the same action id the VM's TALK uses). Then close-door anim and `doorclos.mac`, returns -2. `DAT_00210974` is the object picked by the bridge choice code at ~47531 (`DAT_00210974 = iVar3` from the crew/occupant menu) and by Comms contacts (~48324); in TrekSDL no occupant object exists yet because nothing puts one in the lounge (story triggers move NPCs there via the VM; the occupant picker is not ported).
+## Conf. Lounge occupant case [dec]
+Bridge code 0x30 (`rest.c` ~47590): `dooropen.rac`, open door anim, then `bridge_05fe31(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4)` (a message/choice window). If it returns 0x30 *and* `object_0a908e(DAT_00210974)` finds an object, the original talks to it: `DAT_002115b8+0x24 = 0x5f`, `+8 = 0`, `+0x10 = object_0a908e(0)` (the player/first officer), then `object_0a92ee(obj, 6, 0, -1, -1, -1)` (action 6 on the occupant - the same action id the VM's TALK uses). Then close-door anim and `doorclos.mac`, returns -2. `DAT_00210974` is the object picked by the bridge choice code at ~47531 (`DAT_00210974 = iVar3` from the crew/occupant menu) and by Comms contacts (~48324).

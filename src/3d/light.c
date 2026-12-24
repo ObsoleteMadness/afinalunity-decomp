@@ -3,7 +3,7 @@
  *         drawn gets the lights turned into its own space, and the polygon code asks for the light of a normal.
  *  @compile optimised
  *
- *  DOS VA 0xbd8b0-0xbdc60, one object module: the original zero-fills after the renderer module (trek/3d/render.c)
+ *  DOS VA 0xbd8b0-0xbdc60, one object module: the original zero-fills after the renderer module (src/3d/render.c)
  *  to 0xbd8b0 and after this one to 0xbdc60.  Watcom 10.0a `-5s -oneatx -s`, C. */
 
 #include "lib3d.h"

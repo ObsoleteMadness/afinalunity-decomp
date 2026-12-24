@@ -11,7 +11,7 @@
 
 #include "lib3d.h"
 
-extern double g_frustum_left;           /**< DOS 0x211e6c (trek/3d/camera.c) */
+extern double g_frustum_left;           /**< DOS 0x211e6c (src/3d/camera.c) */
 extern double g_frustum_right;          /**< DOS 0x211e64 */
 extern double g_frustum_top;            /**< DOS 0x211e84 */
 extern double g_frustum_bottom;         /**< DOS 0x211e8c */

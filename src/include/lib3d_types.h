@@ -1,5 +1,5 @@
 /** @file lib3d_types.h
- *  @brief The 3D renderer's data: images, textures, materials, models and placed objects.  Shared by lib3d (trek/3d) and the
+ *  @brief The 3D renderer's data: images, textures, materials, models and placed objects.  Shared by lib3d (src/3d) and the
  *  space combat that places the objects. */
 #ifndef LIB3D_TYPES_H
 #define LIB3D_TYPES_H

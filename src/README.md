@@ -1,13 +1,20 @@
-# trek/ — the merged DOS/Mac game code
+# src/: the source of A Final Unity
 
-One body per function. Game logic is identical on DOS and Mac (see CLAUDE.md, "DOS/Mac code merge rule"); `#if` appears only around
-DOS interrupts / BIOS / VESA or Mac Toolbox code, and as calls into the platform layer.
+One body per function. Game logic is the same on DOS and Mac; `#if` appears only around DOS interrupts, BIOS and VESA or Mac Toolbox code,
+and as calls into the platform layer.
 
-- `src/` is the **generated import** (tools/src/build_tree.py): decompiled DOS and Mac bodies, regenerated freely.
-- `trek/` holds the canonical module sources. The migrated drafts share those modules while their types, names,
-  and behavior are reviewed. `MERGED.tsv` records source ownership at each DOS address.
-- `build_tree.py` skips every function listed in `trek/MERGED.tsv`. The optional `mac_va` column records a confirmed Mac counterpart and overrides automatic pairing.
-- Build with `-I trek/include`; each module's prototypes, types and codes are in `include/<module>.h`. Nothing outside `trek/` is needed.
+- Each module has the name and directory it had in the original, as far as the original's debug strings give them.
+- `MERGED.tsv` lists every function: its DOS address, its file, its name and, where one is known, its address in the Mac version (`mac_va`).
+- Build with `-I src/include`; each module's prototypes, types and codes are in `include/<module>.h`. Nothing outside `src/` is needed.
+
+| Directory | What |
+|---|---|
+| `main/`, `bridge/`, `engineer/`, `space/`, `astro/`, `movement/`, `objects/` | the game |
+| `newobj/` | the script engine: objects, triggers, conversations, results |
+| `lib/`, `3d/` | the game's own library, the movie player and the 3D library |
+| `platform/dos/` | MS-DOS only: assembly, sound drivers (HMI SOS), display (SciTech) |
+| `platform/sdl/` | Windows, Linux and macOS, on SDL 3 |
+| `tests/` | tests of the file readers and saved games |
 
 ## Match target and measurement
 <!-- match-figures: written by tools/src/readme_match.py -->
@@ -39,19 +46,19 @@ tables normalised.  Verdicts in build/w10/semantic.tsv: `same` (only codegen dif
 `globals` (a global missing or extra), `counts` (same globals, read a different number of times: a source-structure difference), and a `?`
 suffix when a trek symbol has no known address (add it to tools/src/globals.txt).  Every byte-identical function is `same` (calibration).
 Read the non-`same` drafts first: a high byte similarity does not mean the draft is right (relocated operands are masked), e.g. Ghidra's
-`&DAT_001e8480` for the constant 2000000 compiled identically but as a pointer (fixed by `draft_trek.unaddress`).
+`&DAT_001e8480` for the constant 2000000 compiled identically but as a pointer.
 
-**The function list** (`tools/src/func_extents.py --write`, run after every Ghidra export): Ghidra's build/dos/funcs.tsv gave some functions
+**The function list** (`tools/src/func_extents.py --write`, run after every Ghidra export): Ghidra's tools/re/tables/funcs.tsv gave some functions
 only their first block (`load_savegame` 6 of 484 bytes) and missed code nothing calls directly (vtable targets, dead functions Watcom linked
 in).  The tool recovers the extents by recursive descent and adds the missing entries (200 game functions, 23 KB); the Ghidra lists are kept
 as `funcs_ghidra.tsv` / `func_modules_ghidra.tsv`.  New functions have no decompile until Ghidra is re-run with them as entry points.
 
-**Hand-written assembly** (`trek/platform/dos/lowlevel.asm`, MS-DOS target only): parts of 0x329b0-0x36e53 (VESA banking, palette, mouse/keyboard
+**Hand-written assembly** (`src/platform/dos/lowlevel.asm`, MS-DOS target only): parts of 0x329b0-0x36e53 (VESA banking, palette, mouse/keyboard
 handlers, DPMI). Edit it by hand and check it with `tools/src/asm_same.py`; `verify_trek.py` assembles `.asm` modules and reads their PUBDEFs.
 The original assembler was MASM/TASM (reg,reg ops in the `8B /r` form), written with `<op>_r` macros; the few other encodings WASM picks
 differently are `db` with the instruction as a comment.  The SDL target implements the same entry points in its platform layer.
 
-**Drawing, unpacking and ADPCM** (`trek/lib/draw_image.c`, `draw_line.c`, `draw_text.c`, `unpack.c`, `adpcm.c`) are shared C files with the original's
+**Drawing, unpacking and ADPCM** (`src/lib/draw_image.c`, `draw_line.c`, `draw_text.c`, `unpack.c`, `adpcm.c`) are shared C files with the original's
 code beside a portable version. In the MS-DOS build a function's body is inline assembly (`#pragma aux`, in `platform/dos/*_asm.h`), byte-identical to
 the original; every other build compiles the C under `#else`. `tools/src/emu_portable.py` runs both on the same random input and compares every byte
 they write: run it after a change to the C.
@@ -72,8 +79,7 @@ they write: run it after a change to the C.
 2. Keep definitions in the canonical module and update `MERGED.tsv` when a definition or symbol moves.
    Use `verify_trek.py` to check for regressions after each change. Keep unresolved behavior in the module's
    comments or [GAPS.md](GAPS.md).
-3. For experiments, `draft_trek.py` writes generated drafts and an independent index in
-   `build/w10/draft_sources`. Set `TREK_ROOT=build/w10/draft_sources` in the environment when verifying that tree.
+3. For experiments, copy `src/` and set `TREK_ROOT` to the copy: `verify_trek.py` then checks that tree.
 
 **Optimised functions** use the module's `_opt.cpp` translation unit when it also has debug-built functions.
 `verify_trek.py` compiles `*_opt.cpp` with `-5s -oneatx -s`. A whole module can use
@@ -103,7 +109,6 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
 - **Control flow**: `&&` as nested `if`s, `for` vs `while` (`p++;` as a statement keeps the pre-increment `mov eax,[p]`), a sparse `switch` as a compare chain, ternary vs `if/else` (the `new` pattern).
 - **CPU target**: the original's debug code was compiled for `-5` (or `-4`), not `-3`. A byte local loads as `xor eax,eax; mov al,[ebp-x]`
   (93 times in the original, never `movzx`), and that also gives the original's `char`-argument pushes. `DEBUG_FLAGS` is `-5s -od -d2 -s`.
-  `tools/src/narrow_params.py` still types a parameter narrow only when every original call site passes a constant (`mov eax,imm; push eax`).
 - **`new`**: Ghidra prints `r = new(__FILE__,__LINE__) C(args)` as `mem = util_alloc_zeroed(size,file,line); copy = mem; if (mem == 0) r = 0; else r = ctor(mem,args);`.
   Writing it as a new-expression (`operator new(unsigned, const char *, int)`, a class of the allocated size) reproduces the original sequence exactly.
   The frame then matches only if the slots of the temporaries come out where the original had them (see the frame rule below).
@@ -114,7 +119,7 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
   slot (the `mov [ebp-x],eax; jmp epilogue` of every `return`) was declared in an inner block (result_check_condition, 0xa5939).
   Ghidra names a stack local `local_N` = `[ebp-(N-4*pushes)]`. It drops dead stores, and it turns stack values into register temporaries
   (`iVarN`). So declare a local for every slot the original uses, restore the dead entry stores, and solve the declaration order through the sort
-  (`draft_trek.frame_fit`, `watcom_sort`).
+  (`tools/src/slotsolve.py`).
   An address-taken `double` follows the rule; a `double` that is never address-taken can land elsewhere (open).
 - **Compares and block order**: Ghidra moves a compare constant by one and swaps the branches (`a > 0x50` becomes `a < 0x51` with the
   blocks swapped). The original's `cmp` immediate and conditional jump give back the operator the source wrote (`fix_consts`, `flip_ifs`).
@@ -122,7 +127,7 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
 - **Switch**: a dense switch compiles as `jmp dispatch; <bodies in source order>; <jump table>; dispatch: cmp; ja default; jmp cs:[table]`.
   The table gives each case value's body address, and so the source order of the cases (`order_cases`).
 - **Overlay / link boundary**: STTNG.OVL is one flat LE image; calls and data references are masked as relocations, so a mismatch is never a link-order effect.
-- After editing a shared header (`trek/include/*.h`, `src/include/*.h`), re-run the whole `verify_trek.py` and fix or revert any regression before continuing.
+- After editing a shared header (`src/include/*.h`), re-run the whole `verify_trek.py` and fix or revert any regression before continuing.
 - Every hand-merged function carries its provenance in the Doxygen comment: `[dec] 0x<VA>` (DOS STTNG.OVL virtual address) and, for near matches, an `@note NEAR (n against m bytes)` with the reason.
 
 ## Status

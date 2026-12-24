@@ -2,7 +2,7 @@
 
 Two databases sit beside the adventure logic. **Astrogation** is the starmap: sectors, star systems, planets, stations and special bodies, plus the Enterprise's position and journey. The **computer library** is the encyclopedia the player browses on the bridge; tricorder readings and story events unlock entries in it.
 
-The byte layouts are in discully's [`vendor/afinalunity/ASTRO.md`](../../vendor/afinalunity/ASTRO.md) and `AFU/Astro*.py`, `AFU/Computer.py`. This page adds how the engine ties them to the script VM.
+The byte layouts are in [discully's `ASTRO.md`](https://github.com/discully/afinalunity) and `AFU/Astro*.py`, `AFU/Computer.py`. This page adds how the engine ties them to the script VM.
 
 ## Astrogation
 
@@ -32,30 +32,17 @@ Sector alignment: 0 Federation, 1 Romulan, 2 Neutral Zone, 3 Z'Tarnis Nebula, 4 
 
 The save game's "aststat" block holds the current astro state, and the "travel history" block holds the log of visited destinations ([save-games.md](save-games.md)).
 
-### In the Godot engine
-
-Open Astrogation from the Conn hotspot or press **A** on the bridge. The classic panel uses `ASTROPNL.AST` and
-`ASTRO.MRG` for the navigation block, sector and system views. Use **Course → Set Dest → Engage** to fly a
-selected course. An ALTER or a linked computer entry lays in the destination automatically. GENERAL action 2
-reveals the chart entry selected by the table at `0x15a178` [data].
-
-`tools/classic_data.py --only astro` runs AFU's seed algorithm during asset export and packages the resulting
-orbits and location indices with the initial state. Both presentations use that chart. The VM advances the
-Enterprise on the game clock, with the remaster's shortened warp times. Saves carry the active course,
-progress, indexed locations, discoveries, pending zone callbacks and travel history. Hazard callbacks use the
-original warning cues and apply system effects for black holes and subspace vortices. Starbase arrival selects
-screen `0x50` and enables the docking trigger `t08` [dec `astro_04fe29`].
+### The galaxy generator
 
 **Generator verification status.** The generator lives in `astro\universe.cpp` (`universe_05c20f`...`05e8xx`). Checked against the binary so far:
 - `rand()` is `0xb1b57` (`seed = seed * 0x41c64e6d + 0x3039; return (seed >> 16) & 0x7fff`, seed at `*(0x1687f4)`), `srand` is `0xb1b79` [asm].
 - `_random(n)` is `diff_0afc1c`: `((rand() & 0xff) * (u16)n + 0x80) >> 8` [asm].
 - The binary-star routine `universe_05cc31` matches `AstroGen._systemGetBinaryStar` line for line; the magnitude table is at `0x160574` [dec, data].
 - The orbit table `{4,7,10,16,28,52,100,196,388,772,1540}` (u16) is at `0x16053a`, used at `0x5db33` [data].
-- The planet count `fractal_05ba01` @0x5ba01 matches `_systemSetNPlanets` [dec]; the C port agrees with the reference for all 2860 systems. The reference sets flag STATION (4) / STARBASE (8) on systems that own a station when loading `astro.db`; TrekSDL does the same, but the original loader has not been read [inf].
+- The planet count `fractal_05ba01` @0x5ba01 matches `_systemSetNPlanets` [dec]; a C port agreed with the reference for all 2860 systems. The reference sets flag STATION (4) / STARBASE (8) on systems that own a station when loading `astro.db`; the original loader has not been read [inf].
 - `universe_05bada` (the system's planet setup: asteroid roll `0x45`, inhabited pass, story-planet bit `1 << (i+5)`) has the same structure as `_systemSetPlanets` [dec].
-- Planet init `universe_05cf55`, class tree `universe_05d355`, class budget `05d78f`, moon orbit `05dbac`, moon class `05dee1`, inhabited roll `05dcce`, star value `05e73d` all read from the decompile and ported (`astro_generate` in `TrekSDL/src/astro/astro.c`) [dec].
-- **Three places where the binary disagrees with `AFU/AstroGen.py`:** (1) the planet 0x3b "unknown" roll tests system flag 4 (STATION), not STARBASE (8); (2) the class tree at `05d355` re-rolls (`u2 = rand(99)`) before its `< 0x5a` test, where the reference compares a stale value; (3) planet class 15 has its own inhabited roll (`rand(99) > 0x31`) in `05dcce`. With these three fixed the C port gives the same planets and moons as the reference for all 2860 systems (class, flags, moon count, orbit, moon classes); the notable (story) planet branch of `05bada` is ported too.
-- Not verified against a real run of the original: the state table (`DAT_00210758`, scanned/story bits) is not modelled (`astro_generate` takes it as an argument), and the planet/moon *names* beyond the roman suffix are not ported.
+- Planet init `universe_05cf55`, class tree `universe_05d355`, class budget `05d78f`, moon orbit `05dbac`, moon class `05dee1`, inhabited roll `05dcce`, star value `05e73d` were all read in the decompile [dec]; the code is in `src/astro/universe.cpp`.
+- **Three places where the binary disagrees with `AFU/AstroGen.py`:** (1) the planet 0x3b "unknown" roll tests system flag 4 (STATION), not STARBASE (8); (2) the class tree at `05d355` re-rolls (`u2 = rand(99)`) before its `< 0x5a` test, where the reference compares a stale value; (3) planet class 15 has its own inhabited roll (`rand(99) > 0x31`) in `05dcce`. With these three fixed that port gave the same planets and moons as the reference for all 2860 systems (class, flags, moon count, orbit, moon classes).
 
 ## Computer library
 
@@ -99,12 +86,11 @@ The talk string `~N` calls `tricord_04158d(world, N)` [asm 0xb0242].
   - Counters, font 3, centred as `x0 + w/2 − len × 4`, `y0 + 3`: page (50,165), pages (50,260), reading (226,329), readings (334,329).
   - Sounds: the switch plays `beep14.mac`; the other buttons play `softbop.mac` (`univrtns_05f33c`).
 - **Lists.** Switch A lists this world's readings (`reading / 10000 == world`) in list order, newest first. Switch B lists the conversation replay log (`converse_09d5f6` record i). With no records it shows "No available conversations." [dec `FUN_0004021c`].
-- **Ours.** `ClassicTricorder` (`game/classic/modes/tricorder.gd`), `GameState.take_tricorder`. Esc/Enter also close it; that is not in the original. The sprite's animated `<ACCESSING>` strip (anim 0) is not drawn [inf: drawn under the pane in the original].
 
 ### How it connects to the VM
 
 - The talk string `~N` records tricorder readings N×10+k and opens the tricorder screen (above; [conversations.md](conversations.md#5-talk-strings)).
-- GENERAL results with action 8, 9 or 10 change the library's visibility. Our engine encodes these as `action_type × 1000 + arg` (`GameState.computer_action`).
+- GENERAL results with action 8, 9 or 10 change the library's visibility.
 - The holodeck and the computer need a working computer core ([engineering.md](engineering.md#reading-the-simulation)).
 
 ## Astrogation panel code size [obs]

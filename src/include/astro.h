@@ -1,6 +1,6 @@
 /** @file astro.h
  *  @brief The astrogation state (ast_stat.dat, saved with the game) and the location record the astro module passes around.
- *  Layout from vendor/afinalunity/AFU/AstroState.py, checked against the offsets astro.cpp uses. */
+ *  Layout from github.com/discully/afinalunity AFU/AstroState.py, checked against the offsets astro.cpp uses. */
 #ifndef TREK_ASTRO_H
 #define TREK_ASTRO_H
 

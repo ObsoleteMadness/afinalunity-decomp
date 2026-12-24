@@ -1,6 +1,6 @@
 # File formats
 
-The game reads its data from `STTNG.ZIP` on the CD (deflate, unpacked by `lib\dounzip`/`inflate`), plus the files installed next to `STTNG.OVL`. All integers are little-endian. This page lists every file type, what uses it, and where its byte layout is written down. Layouts that are already documented in discully (`vendor/afinalunity/FILES.md`, `ASTRO.md`, the `AFU/*.py` readers) are not repeated here; this page adds the engine-side facts.
+The game reads its data from `STTNG.ZIP` on the CD (deflate, unpacked by `lib\dounzip`/`inflate`), plus the files installed next to `STTNG.OVL`. All integers are little-endian. This page lists every file type, what uses it, and where its byte layout is written down. Layouts that are already documented in [discully's tools](https://github.com/discully/afinalunity) (`FILES.md`, `ASTRO.md`, the `AFU/*.py` readers) are not repeated here; this page adds the engine-side facts.
 
 ## Game logic and world data
 
@@ -28,7 +28,7 @@ The `.bst` record encoding (16-bit tags `0x11TT`, then a length) is in [`sttng_o
 
 | File | Layout | Doc |
 |---|---|---|
-| `astro.db`, `astromap.db` | Sectors, systems, bodies, stations | [astro-and-computer.md](astro-and-computer.md), `vendor/afinalunity/ASTRO.md` |
+| `astro.db`, `astromap.db` | Sectors, systems, bodies, stations | [astro-and-computer.md](astro-and-computer.md), discully's `ASTRO.md` |
 | `ast_stat.dat` | Initial astrogation state | `AstroState.py` |
 | `computer.db` | Library entries (text, images, astro links) | [astro-and-computer.md](astro-and-computer.md#computer-library) |
 | `compstat` | Initial computer state (which entries are unlocked) | `Computer.readCompstat` |

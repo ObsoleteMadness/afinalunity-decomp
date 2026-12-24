@@ -1,5 +1,5 @@
 /** @file math3d.h
- *  @brief The 3D renderer's math layer and camera (trek/3d/math3d.c, DOS VA 0xb77d0-0xb94c7; trek/3d/camera.c, 0xb94d0-0xb9b7a): 14-bit angles, the quarter-wave
+ *  @brief The 3D renderer's math layer and camera (src/3d/math3d.c, DOS VA 0xb77d0-0xb94c7; src/3d/camera.c, 0xb94d0-0xb9b7a): 14-bit angles, the quarter-wave
  *  sine table, vectors, 3x3 matrices, the current transform g_matrix with its 32-deep stack, and the camera.
  *  Angles are 14-bit (0x4000 = 360 degrees). The current transform is 12 floats: three rows then the translation. */
 #ifndef MATH3D_H

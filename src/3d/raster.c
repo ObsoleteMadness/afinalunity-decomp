@@ -3,7 +3,7 @@
  *         for a triangle, stepping its edges a row at a time, and stepping the shading along the left edge.
  *  @compile optimised
  *
- *  DOS VA 0xbdc60-0xbe9f0, one object module: the original zero-fills after the lights module (trek/3d/light.c) to
+ *  DOS VA 0xbdc60-0xbe9f0, one object module: the original zero-fills after the lights module (src/3d/light.c) to
  *  0xbdc60 and after this one to 0xbe9f0.  Watcom 10.0a `-5s -oneatx -s`, C.  The span routines themselves (the
  *  tables at 0x1888ac-0x188dec, code at 0xcb580-0xdd928) call back through g_edge_step for every row.
  *
@@ -607,7 +607,7 @@ int g_span_du;
 EdgeFn g_edge_step;
 int g_span_tex_w;
 int g_span_dv;
-int g_span_v_frac;         /**< DOS 0x2370bc: used by the row fillers (trek/3d/spans.h) */
+int g_span_v_frac;         /**< DOS 0x2370bc: used by the row fillers (src/3d/spans.h) */
 int g_span_u_frac;         /**< DOS 0x2370c0 */
 int g_span_dlight_hi;
 int g_span_dfade_hi;

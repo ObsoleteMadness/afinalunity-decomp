@@ -1,0 +1,6 @@
+* text=auto
+*.sh text eol=lf
+*.cmd text eol=crlf
+# The compilers are kept byte for byte
+/vendor/WATCOM10a/** -text
+/vendor/WATCOM95/** -text

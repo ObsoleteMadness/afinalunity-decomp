@@ -1,0 +1,19 @@
+# The original game (copyrighted): bring your own copy, see README.md.  Never commit it.
+/original/
+
+# Everything that is built or derived from the original
+/build/
+
+# Local environment
+/.venv/
+__pycache__/
+/.vscode/
+/.vs/
+/.claude/settings.local.json
+.env
+
+# Left behind by Watcom and by crashes
+_watcom_.dmp
+*.err
+NUL.obj
+crash-*.txt

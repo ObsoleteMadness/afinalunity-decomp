@@ -422,25 +422,20 @@ void pal_fade_out(unsigned char *pal)
  *  @note DOS VA 0xbfe30 [asm]. */
 void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
 {
+    unsigned i;
     unsigned mr;
-    unsigned char *pb;
+    unsigned v;
     unsigned mg;
     unsigned mb;
-    unsigned i;
-    unsigned v;
     unsigned ar;
-    unsigned char *pg;
-    unsigned ab;
-    unsigned char *pr;
+    unsigned k;
     unsigned ag;
+    unsigned ab;
     unsigned char *fr;
     unsigned char *fg;
     unsigned char *fb;
-    unsigned k;
 
-    mb = 0;
-    mg = 0;
-    mr = 0;
+    mr = mg = mb = 0;
     for (i = 0; i < 256; i++) {
         if (r[i] > mr)
             mr = r[i];
@@ -451,36 +446,25 @@ void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
     }
     mr = (mr << 8) / 100;
     mg = (mg << 8) / 100;
-    ar = 0;
-    ab = 0;
     mb = (mb << 8) / 100;
-    ag = 0;
+    ar = ag = ab = 0;
+    fr = g_fade_r;
+    fg = g_fade_g;
+    fb = g_fade_b;
     for (k = 0; k < 100; k++) {
-        pr = r;
-        pg = g;
-        fr = g_fade_r;
-        pb = b;
-        fg = g_fade_g;
-        fb = g_fade_b;
         for (i = 0; i < 256; i++) {
-            v = ((*pr << 8) - ar) >> 8;
+            v = ((r[i] << 8) - ar) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            *fr = v;
-            v = ((*pg << 8) - ag) >> 8;
+            fr[i] = v;
+            v = ((g[i] << 8) - ag) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            *fg = v;
-            v = ((*pb << 8) - ab) >> 8;
+            fg[i] = v;
+            v = ((b[i] << 8) - ab) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            pr++;
-            *fb = v;
-            fg++;
-            fr++;
-            pg++;
-            fb++;
-            pb++;
+            fb[i] = v;
         }
         ar += mr;
         ag += mg;

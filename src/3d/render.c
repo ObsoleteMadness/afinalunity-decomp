@@ -144,14 +144,13 @@ int tri_setup(void)
         } else
             g_tri_middle = t;
     } else if (g_tri_middle->s.y > g_tri_bottom->s.y) {
-        t = g_tri_middle;
-        g_tri_middle = g_tri_bottom;
-        g_tri_bottom = t;
-        if (g_tri_top->s.y > g_tri_middle->s.y) {
-            t = g_tri_top;
-            g_tri_top = g_tri_middle;
+        t = g_tri_bottom;
+        g_tri_bottom = g_tri_middle;
+        if (g_tri_top->s.y > t->s.y) {
+            g_tri_middle = g_tri_top;
+            g_tri_top = t;
+        } else
             g_tri_middle = t;
-        }
     }
     if (g_tri_top->s.y == g_tri_middle->s.y) {
         if (g_tri_top->s.x > g_tri_middle->s.x) {
@@ -172,9 +171,9 @@ int tri_setup(void)
             }
         }
     } else if (g_tri_middle->s.y == g_tri_bottom->s.y && g_tri_middle->s.x > g_tri_bottom->s.x) {
-        t = g_tri_bottom;
-        g_tri_bottom = g_tri_middle;
-        g_tri_middle = t;
+        t = g_tri_middle;
+        g_tri_middle = g_tri_bottom;
+        g_tri_bottom = t;
     }
     g_dx_tm = g_tri_middle->s.x - g_tri_top->s.x;
     g_dx_tb = g_tri_bottom->s.x - g_tri_top->s.x;
@@ -346,39 +345,41 @@ void tri_grad_fade(void)
  *  steps of the bitmap g_fill.src, and the texels at its top and middle vertices.  @note DOS VA 0xbd58c [asm]. */
 void tri_grad_uv(void)
 {
-    int ub;
-    int dy;
-    int uc;
-    int ca;
-    int dx;
-    int ba;
-    int va;
     Bitmap *bm;
-    int vc;
     int w;
     int ua;
+    int ub;
+    int uc;
+    int va;
     int vb;
+    int vc;
+    int ba;
+    int ca;
+    int dx;
+    int dy;
+    int cb;
 
-    ua = g_tri_top->u;
     bm = g_fill_cur->src;
     w = bm->width;
+    ua = (g_tri_top->u + 0x8000) >> 16;
     ub = (g_tri_middle->u + 0x8000) >> 16;
     uc = (g_tri_bottom->u + 0x8000) >> 16;
-    ua = (ua + 0x8000) >> 16;
-    ca = uc - ua;
     ba = ub - ua;
-    dy = g_dx_tb * ba - ca * g_dx_tm;
-    dx = g_dy_tb * (uc - ub) - g_dy_mb * ca;
+    ca = uc - ua;
+    cb = uc - ub;
+    dx = g_dy_tb * cb - g_dy_mb * ca;
+    dy = g_dx_tb * ba - g_dx_tm * ca;
     g_grad_dx = fix_mul14(dx, g_inv_cross);
     g_grad_dy = fix_mul14(dy, g_inv_cross);
     grad_store(&g_fill_cur->u_dx.f, &g_fill_cur->u_e1.f, &g_fill_cur->u_e2.f);
     va = (g_tri_top->v + 0x8000) >> 16;
     vb = (g_tri_middle->v + 0x8000) >> 16;
     vc = (g_tri_bottom->v + 0x8000) >> 16;
-    ca = vc - va;
-    dx = g_dy_tb * (vc - vb) - g_dy_mb * ca;
     ba = vb - va;
-    dy = g_dx_tb * ba - ca * g_dx_tm;
+    ca = vc - va;
+    cb = vc - vb;
+    dx = g_dy_tb * cb - g_dy_mb * ca;
+    dy = g_dx_tb * ba - g_dx_tm * ca;
     g_grad_dx = fix_mul14(dx, g_inv_cross);
     g_grad_dy = fix_mul14(dy, g_inv_cross);
     grad_store(&g_fill_cur->v_dx.f, &g_fill_cur->v_e1.f, &g_fill_cur->v_e2.f);

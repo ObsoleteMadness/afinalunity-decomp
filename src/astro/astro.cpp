@@ -3317,19 +3317,19 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
-  bool grid_behind;
+  signed char grid_flag;
   AstroStation *station;
   short selection_y;
   ScreenPoint screen_pt(MAP_CENTRE);
   AstroBody *body;
   short kind;
   void *image;
-  AstroBox temporary_box;
-  AstroSystem *sys;
-  signed char grid_flag;
-  float interpolated_floor_y;
-  AstroSector *sector;
   ScreenPoint floor_tri[3];
+  bool grid_behind;
+  AstroSystem *sys;
+  float depth;
+  AstroSector *sector;
+  AstroBox temporary_box;
   SectorDrawItem *cur;
   AstroPoint origin;
   float triangle_a_x;
@@ -3337,12 +3337,11 @@ void astro_draw_sector_view(void)
   float triangle_c_x;
   float triangle_a_y;
   AstroPoint corner;
-  short selection_x;
-  short i;
+  float triangle_b_x;
   float triangle_b_y;
   AstroBox *box;
+  float interpolated_floor_y;
   float triangle_c_y;
-  float depth;
   int item_count;
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
@@ -3354,9 +3353,11 @@ void astro_draw_sector_view(void)
   origin.y -= 10;
   origin.z -= SECTOR_UNITS_PER_CELL / 2;
   /* Test the winding/orientation of the sector floor to decide grid draw order. */
-  long sector_idx;
   corner.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL;
   corner.y = SECTOR_UNITS_PER_CELL * g_astro_screen.space_cell.y;
+  long sector_idx;
+  short i;
+  int scale;
   corner.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL;
   astgrid_project(corner, floor_tri[0]);
   corner.x += SECTOR_UNITS_PER_CELL;
@@ -3365,8 +3366,6 @@ void astro_draw_sector_view(void)
   astgrid_project(corner, floor_tri[2]);
   triangle_a_x = floor_tri[0].get_x();
   triangle_a_y = floor_tri[0].get_y();
-  int scale;
-  float triangle_b_x;
   triangle_b_x = floor_tri[1].get_x();
   triangle_b_y = floor_tri[1].get_y();
   triangle_c_x = floor_tri[2].get_x();
@@ -3486,6 +3485,7 @@ void astro_draw_sector_view(void)
     cur->base_y = ship_base_y;
   }
   /* Painter's algorithm: sort back-to-front by camera depth and draw drop lines + sprites. */
+  short selection_x;
   qsort(items, item_count, sizeof(SectorDrawItem), astro_compare_sector_depth);
   cur = items;
   for (i = 0; i < item_count; i++) {

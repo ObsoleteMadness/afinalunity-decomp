@@ -381,7 +381,7 @@ void help_run_flight_preview(void)
   int mouse_pause_tick;
   int selected_binding;
   uint row_y;
-  uint index;
+  int index;
   uint flash_active;
   Object3D *model;
   int last_mouse_x;
@@ -439,7 +439,7 @@ void help_run_flight_preview(void)
   g_help_ship_value = g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
   memcpy(g_help_bindings_backup,g_help_bindings,KEY_BINDING_BYTES);
   PLACE_PREVIEW_SHIP();
-  for (index = 0; (int)index < PREVIEW_STARS; index++) {
+  for (index = 0; index < PREVIEW_STARS; index++) {
     stars[index] = (util_random_below(g_space_view.width) + PREVIEW_LEFT) * 0x10000 | util_random_below(g_space_view.height) + PREVIEW_TOP;
   }
   g_help_view_scale = g_space_view_scale;
@@ -480,7 +480,7 @@ void help_run_flight_preview(void)
     cpputils_fill_rect(PREVIEW,0);
     screen_mark_dirty(PREVIEW);
     if (g_help_gouraud_on != 0) {
-      for (index = 0; (int)index < PREVIEW_STARS; index++) {
+      for (index = 0; index < PREVIEW_STARS; index++) {
         column_x = (int)stars[index] >> 0x10;
         row_y = stars[index] & 0xffff;
         screen_put_pixel(column_x,row_y,COLOR_GREY_7);
@@ -587,7 +587,7 @@ void help_run_flight_preview(void)
       int binding_conflict;
 
       binding_conflict = 1;
-      for (index = 0; index < KEY_COUNT; index++) {
+      for (index = 0; index < (uint)KEY_COUNT; index++) {
         if (command == (byte *)KEY_F1) {
           help_play_sound(0);
           screen_set_text_colors(COLOR_RED_7,0);
@@ -645,7 +645,7 @@ void help_run_flight_preview(void)
             mesh_part = 0;
             mesh_part = model->lods->model->materials;
             for (index = 0;
-                (int)index < g_combat_state->ships[g_help_ship_index]->material_count;
+                index < g_combat_state->ships[g_help_ship_index]->material_count;
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->colour = CLOAK_FULL / 2;
@@ -700,8 +700,8 @@ void help_run_flight_preview(void)
     }
     screen_update_frame();
     audio_update();
-    if ((g_cheat_enabled != 0 && g_cheat_match_index != -1) &&
-        (g_cheat_ship_letter == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
+    if (g_cheat_enabled != 0 && g_cheat_match_index != -1)
+    if (g_cheat_ship_letter == 0 && g_difficulty == DIFFICULTY_NORMAL) {
       float spawn_position[3];
 
       spawn_position[0] = (int)util_random_below(5000);

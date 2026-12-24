@@ -24,7 +24,11 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, eve
   byte is one more name in the compiler's list of locals, and the two `delete`s' temporaries change places. `astro_draw_sector_view` has the original's
   instructions since its locals `screen_pt`, `floor_tri` and `temporary_box` are declared in that order; only stack slots differ.
 - **Byte tests:** `g_cheat_ship_letter` is a `signed char`; `*filename == (char)0` in `sounds_load_ambient_track`.
-- **Now**: 2,397 of 2,465 functions; 1,804 of the game's 1,825 and 95.7% of its bytes.
+- **`int` or `unsigned` index:** `g_combat_state->ships[i]` loads the pointer first with an `int` index, the index first with an `unsigned` one. An `int`
+  compared with an `unsigned` count still gives `jae`. With that, `help_run_flight_preview` is exact (its cheat test is two nested `if`s).
+- **More 10.0a workarounds that hid the answer:** `short xz_end` in `astgrid_draw_selected_slices` is an `int`.
+- **`(float)(double)detail`** in `texture_grid_zoom_in` and `_out`: an extra conversion makes an operand "harder", so the compiler evaluates it first.
+- **Now**: 2,381 of 2,465 functions; 1,788 of the game's 1,825 and 96.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 
 ## 2026-12-24: a match that depends on a path

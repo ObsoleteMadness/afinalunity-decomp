@@ -852,7 +852,7 @@ void texture_grid_zoom_out(void)
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
-    g_grid_view.detail = g_grid_view.detail * (1.0f / g_grid_view.zoom);
+    g_grid_view.detail = (float)(double)g_grid_view.detail * (1.0f / g_grid_view.zoom);   /* the casts make the compiler load detail first */
     g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
     g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
@@ -890,7 +890,7 @@ void texture_grid_zoom_in(void)
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
-    g_grid_view.detail = g_grid_view.detail * (1.0f / g_grid_view.zoom);
+    g_grid_view.detail = (float)(double)g_grid_view.detail * (1.0f / g_grid_view.zoom);   /* the casts make the compiler load detail first */
     g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
     g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;

@@ -589,7 +589,7 @@ short lbm_unpack(char *dst, short n)
 {
     short i;
     unsigned short c;
-    short k;
+    unsigned short k;
 
     i = 0;
     if (g_lbm_bmhd->compression == 0) {
@@ -600,15 +600,14 @@ short lbm_unpack(char *dst, short n)
         c = (unsigned char)sttng3d_getc();
         if ((unsigned short)(c & 0x80)) {
             if (c != (unsigned short)0x80) {
-                k = c ^ 0xff;
+                k = (~c & 0xff) + 2;
                 c = sttng3d_getc();
-                k += 2;
-                while (--k != (short)-1)
+                while (--k != (unsigned short)-1)
                     dst[i++] = c;
             }
         } else {
             k = (c & 0xff) + 1;
-            while (--k != (short)-1)
+            while (--k != (unsigned short)-1)
                 dst[i++] = sttng3d_getc();
         }
     } while (i < n);
@@ -620,7 +619,6 @@ short lbm_unpack(char *dst, short n)
 void lbm_planar(signed char *src, unsigned char *dst)
 {
     signed char *s;
-    short bit;
     short x;
     short bytes;
     short p;
@@ -630,10 +628,9 @@ void lbm_planar(signed char *src, unsigned char *dst)
         bytes++;
     for (x = 0; x < g_lbm_bmhd->width; x++) {
         s = src;
-        bit = x & 7;
         dst[x] = 0;
         for (p = 0; p < g_lbm_bmhd->planes; p++) {
-            if (s[x >> 3] & g_lbm_bitmask[bit])
+            if (s[x >> 3] & g_lbm_bitmask[x & 7])
                 dst[x] |= g_lbm_planebit[p];
             s += bytes;
         }

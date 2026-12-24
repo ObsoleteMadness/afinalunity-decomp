@@ -582,45 +582,45 @@ void fog_set(int r, int g, int b)
         long l;
         unsigned char c[4];
     } idx;
-    int i;
-    int k;
     unsigned char *col;
-    unsigned char *p;
     int fr;
-    int fg;
-    int fb;
     int ar;
+    int fb;
     int ag;
     int ab;
-    int dr;
+    unsigned char *p;
+    int fg;
     int dg;
+    int dr;
+    int k;
+    int i;
     int db;
 
-    g_fog15 = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
+    g_fog15 = g_blue_to_rgb15[b] + g_red_to_rgb15[r] + g_green_to_rgb15[g];
     g_fog_b = b;
     g_fog_r = r;
     g_fog_g = g;
     idx.c[3] = idx.c[2] = idx.c[1] = idx.c[0] = g_inverse[g_fog15];
     g_fog_index4 = idx.l;
     if (g_colour_mode == 0) {
-        fb = b << 16;
         fr = r << 16;
-        fg = g << 16;
+        fb = b << 16;
         col = g_fade_tables[0];
+        fg = g << 16;
         for (i = 0; i < 256; i++) {
-            p = col;
-            ab = g_pal_b[i] << 16;
             ar = g_pal_r[i] << 16;
             ag = g_pal_g[i] << 16;
-            db = (fb - ab) >> 4;
+            ab = g_pal_b[i] << 16;
             dr = (fr - ar) >> 4;
             dg = (fg - ag) >> 4;
+            db = (fb - ab) >> 4;
+            p = col;
             col++;
             for (k = 0; k < 17; k++) {
                 *p = g_inverse[g_red_to_rgb15[ar >> 16] + g_green_to_rgb15[ag >> 16] + g_blue_to_rgb15[ab >> 16]];
-                ab += db;
                 ar += dr;
                 ag += dg;
+                ab += db;
                 p += 256;
             }
         }

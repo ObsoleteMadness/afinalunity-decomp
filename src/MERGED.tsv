@@ -632,7 +632,7 @@ b4aa0	fvf_fill_luma_offsets	lib/fvf.c
 b4b70	fvf_fill_colour_offsets	lib/fvf.c	
 b4c60	FvdClose	lib/fvf.c	
 b4c70	fvf_free	lib/fvf.c	
-b4cf0	FvdProcessVideoFrame	lib/fvf.c	
+b4cf0	FvdProcessVideoFrame	lib/fvfframe.c	
 b2e51	dpmi_lock_region	platform/dos/fvflock.c	
 b2ed1	dpmi_unlock_region	platform/dos/fvflock.c	
 b2f51	fvf_lock_memory	platform/dos/fvflock.c	

@@ -1,10 +1,10 @@
 /** @file fvf.c
- *  @brief The FVF movie codec's C layer: opening the codec, building its tables, and decoding one video chunk.
+ *  @brief The FVF movie codec's C layer: opening and closing the codec and building its tables.
  *  @compile optimised
  *  @compiler watcom95
  *  @cflags -4s -otlr -s
  *
- *  The codec has two layers.  This file is the C part (DOS VA 0xb41f0-0xb4ce3, optimised Watcom C, stack calling: no
+ *  The codec has two layers.  This file is the C part (DOS VA 0xb41f0-0xb4ce3, and fvfframe.c; optimised Watcom C, stack calling: no
  *  `mov ebp,esp` frame in the original).  The hand-written assembly is in platform/dos/fvfcodec.asm (0xe3870-0xe8899): the palette
  *  and RGB555 inverse table, the block decoder, the per-format blitters and the SVGA bank switchers.  The FVF player that streams
  *  chunks from the file and plays the audio is platform/dos/fvfaudio*.cpp: it fills the settings block g_fvf_settings (0x189768)
@@ -19,52 +19,12 @@
  *  Every buffer comes from the game's locked allocator (fvf_locked_alloc, with a tag 0-9 that only names it), is filled with 0xab, and
  *  is DPMI-locked again as a region: the decoder runs at interrupt time on some paths, so nothing it touches may be paged out. */
 
-
-
 #include <string.h>
-#include "fvd_codec.h"
+#include "fvf_state.h"
 
 /* the original calls fvf_free() and the offset helpers: no inline expansion of this file's functions */
 #pragma inline_depth(0)
 
-#pragma pack(1)
-typedef struct FvfRegion FvfRegion;
-typedef struct FvfCodec FvfCodec;
-/** One DPMI lock region (12 bytes; the array is g_fvf_regions at 0x2117b0). */
-struct FvfRegion {
-    void          *addr;            /**< +0x00 */
-    unsigned long  size;            /**< +0x04 */
-    unsigned short flags;           /**< +0x08 always 0x4002 here */
-    unsigned short _pad0a;      /**< +0x0a */
-};
-
-/** The codec state (0x88 bytes, from the locked allocator; g_fvf at 0x2117f8). */
-struct FvfCodec {
-    FvfSettings   *settings;        /**< +0x00 the codec's copy of the settings */
-    FvfChunk      *chunk;           /**< +0x04 the chunk being decoded */
-    FvfRegion     *luma_front;      /**< +0x08 64000 bytes */
-    FvfRegion     *luma_back;       /**< +0x0c 64000 bytes */
-    FvfRegion     *colour_front;    /**< +0x10 32000 bytes (colour only) */
-    FvfRegion     *colour_back;     /**< +0x14 32000 bytes (colour only) */
-    FvfRegion     *work;            /**< +0x18 0x8000 bytes */
-    FvfRegion     *inverse;         /**< +0x1c RGB555 -> DAC index, 0x8010 bytes (8-bit CLUT only), else 0 */
-    long          *luma_offsets;    /**< +0x20 block id -> luma buffer offset (0x177180), set by fvd_asm_init */
-    long          *colour_offsets;  /**< +0x24 block id -> colour plane offset (0x1713c0), set by fvd_asm_init */
-    short          redraw;          /**< +0x28 nonzero: the next fvd_display_frame redraws every block */
-    short          last_width;      /**< +0x2a -1: the bank plan is recomputed on the first present */
-    short          last_height;     /**< +0x2c -1 */
-    char           state;           /**< +0x2e 2 frame shown, 3 frame shown and buffers swapped */
-    signed char    page;            /**< +0x2f bit 1: which DAC half holds the current movie palette */
-    unsigned char  untouched_after_page[10];  /**< +0x30 */
-    void          *allocs[16];      /**< +0x3a every allocation, for fvf_free */
-    short          nallocs;         /**< +0x7a */
-    short          nlocked;         /**< +0x7c regions locked in g_fvf_regions */
-    short          pal_base;        /**< +0x7e DAC index of the palette in use */
-    short          pal_next;        /**< +0x80 DAC index the next palette goes to */
-    short          pal_pending;     /**< +0x82 nonzero: pal_copy holds a palette not yet shown */
-    unsigned char *pal_copy;        /**< +0x84 pal_movie * 3 bytes (8-bit CLUT only) */
-};
-#pragma pack()
 
 /* ---- what this file needs from the rest of the game ---- */
 FvfCodec  *g_fvf;                    /**< DOS 0x2117f8 */
@@ -76,26 +36,6 @@ signed char g_fvf_luma_row[16] = {0, 0, 4, 4, 0, 0, 4, 4, 8, 8, 12, 12, 8, 8, 12
 signed char g_fvf_luma_col[16] = {0, 4, 0, 4, 8, 12, 8, 12, 0, 4, 0, 4, 8, 12, 8, 12};      /**< DOS 0x168a64: column offset of each block */
 signed char g_fvf_colour_row[16] = {0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 3, 3};    /**< DOS 0x168a74 */
 signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2, 3};    /**< DOS 0x168a84 */
-
-void *fvf_locked_alloc(long size, int tag);         /**< DOS 0x178b8: the game's DPMI-locked allocator (fvf_locked_alloc) */
-void  fvf_locked_free(void *p);                     /**< DOS 0x178ec (fvf_locked_free) */
-int   dpmi_lock_regions(int count, FvfRegion *r);   /**< DOS 0xc33e0: nonzero on success */
-void  dpmi_unlock_regions(int count, FvfRegion *r); /**< DOS 0xc34aa */
-
-/* platform/dos/fvfcodec.asm */
-void  fvd_update_palette(unsigned char *rgb, int first, int count);
-short fvd_make_color_lookup_table(unsigned char *rgb, int first);
-void  fvd_color_init(unsigned char *rgb, int count, int movie, int first);
-void  fvd_display_frame(void);
-void  fvd_clear_display_flag(void);
-short fvd_decode_frame(void);
-void  fvd_asm_init(void);
-void  make_pq_table(void);
-void  fvf_build_block_table(void);
-
-void fvf_free(void);
-long fvf_set_grey_palette(unsigned char first);
-void fvf_build_block_offsets(long *luma, long *colour);
 
 /** Allocates one codec buffer as region r: records it for fvf_free, fills it with 0xab and DPMI-locks it; gives up when either fails. */
 #define LOCK_PLANE(plane) \
@@ -335,75 +275,4 @@ void fvf_free(void)
         dpmi_unlock_regions(n, g_fvf_regions);
     fvf_locked_free(g_fvf->settings);
     fvf_locked_free(g_fvf);
-}
-
-/** Shows a new movie palette (8-bit CLUT): rebuilds the inverse table for it, loads it into the spare DAC range, swaps the ranges,
- *  and redraws every block (their DAC indices changed).  Expands in place twice in FvdProcessVideoFrame. */
-#define FVF_SWAP_PALETTE(rgb)                                                       \
-    result = fvd_make_color_lookup_table((rgb), g_fvf->pal_base);                     \
-    if (result != 0)                                                                \
-        return result;                                                              \
-    fvd_update_palette((rgb), g_fvf->pal_base, g_fvf->settings->pal_movie);                \
-    t = g_fvf->pal_base;                                                            \
-    g_fvf->pal_base = g_fvf->pal_next;                                              \
-    g_fvf->pal_next = t;                                                            \
-    g_fvf->page ^= 2;                                                               \
-    fvd_clear_display_flag();                                                       \
-    g_fvf->redraw = 1;                                                              \
-    g_fvf->pal_pending = 0
-
-/** @brief Decodes one video chunk and shows it.
- *  @param chunk the chunk; a skip chunk (flag bit 3), or a late one that is not a swap chunk, is dropped
- *  @param page  out: the DAC page of the palette now in use
- *  @return 0, or the error of fvd_make_color_lookup_table / fvd_decode_frame
- *  @note DOS VA 0xb4cf0, 619 bytes [dec].  A key frame (flag bit 0) is decoded 16 times over: each pass refines blocks the
- *  previous one left [Video.py: "the first frame is iteratively rendered"]. */
-short FvdProcessVideoFrame(FvfChunk *chunk, long *page)
-{
-    short result, t, i;
-    unsigned short flags;
-
-    g_fvf->chunk = chunk;
-    flags = ((FvfChunkHeader *)chunk->data)->flags;
-    if (flags & 8) {
-        g_fvf->state = 2;
-        chunk->pending = 0;
-        return 0;
-    }
-    if (chunk->palette != 0 && g_fvf->settings->format == 0) {
-        if (chunk->no_present == 0) {
-            FVF_SWAP_PALETTE(chunk->palette);
-        } else {
-            /* not shown yet: keep the palette until a chunk is */
-            memcpy(g_fvf->pal_copy, chunk->palette, g_fvf->settings->pal_movie * 3);
-            g_fvf->pal_pending = 1;
-        }
-    } else if ((flags & 4) == 0 && chunk->pending != 0) {
-        /* late, and not a swap chunk: drop it */
-        chunk->pending = 0;
-        g_fvf->state = 2;
-        return 0;
-    }
-    if (g_fvf->pal_pending != 0 && chunk->no_present == 0) {
-        FVF_SWAP_PALETTE(g_fvf->pal_copy);
-    }
-    result = fvd_decode_frame();
-    if (result != 0)
-        return result;
-    if (flags & 1) {
-        i = 0;
-        do {
-            i++;
-            fvd_decode_frame();
-        } while (i != 15);
-    }
-    *page = g_fvf->page;
-    if (chunk->no_present == 0)
-        fvd_display_frame();
-    else
-        g_fvf->redraw = 1;
-    g_fvf->state = 2;
-    if (flags & 4)
-        g_fvf->state = 3;
-    return result;
 }

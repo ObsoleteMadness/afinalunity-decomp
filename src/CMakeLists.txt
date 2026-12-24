@@ -39,7 +39,7 @@ endif()
 # The game, its 3D library and libraries.  platform/dos is the MS-DOS platform layer, but four of its files are the game's own code.
 file(GLOB_RECURSE TREK_SOURCES CONFIGURE_DEPENDS *.c *.cpp)
 list(FILTER TREK_SOURCES EXCLUDE REGEX "/platform/|/tests/")
-list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c)      # the MS-DOS movie library; platform/sdl/movie.cpp
+list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvfframe.c)      # the MS-DOS movie library; platform/sdl/movie.cpp
 foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
   list(APPEND TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/dos/${file})
 endforeach()

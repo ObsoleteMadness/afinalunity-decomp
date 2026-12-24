@@ -182,7 +182,7 @@ def main():
             for m in M:
                 m.u.mem_write(HEAP + 0x1000, b"\0" * 64); m.put(HEAP + 0x1100, "8i", *[z for k, s in enumerate(start) for z in (2000 + k % 2, s)]); m.put(HEAP + 0x2000, "%di" % (2 * len(ops)), *[z for o in ops for z in o])
                 m.put(HEAP + 0x3000, "4I", HEAP + 0x1000, HEAP + 0x1100, HEAP + 0x2000, HEAP + 0x2000); m.put("g_model_setting_count", "i", draw * 2); m.put("g_model_settings", "4i", 0, 7, 2, 9)
-                m.call("model_commands_run", HEAP + 0x3000, draw); out.append((m.get(HEAP + 0x1000, 64), m.get(HEAP + 0x1100, 32)))
+                m.call("model_commands_run", HEAP + 0x3000, draw); out.append((m.get(HEAP + 0x1000, 64), m.get(HEAP + 0x1100, 32), m.get("g_model_setting_count", 4), m.get("g_model_stack_top", 4)))
             check("model_commands_run", *out)
     spans(M, rnd, max(rounds // 2, 1), check)
     gifs(M, rnd, max(rounds // 15, 4), check)

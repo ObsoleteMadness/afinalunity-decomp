@@ -41,6 +41,8 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
 - **Now**: 2,426 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
+- **`model_commands_run` missed two stores**: the original ends with `g_model_setting_count = 0` and keeps the stack depth in `g_model_stack_top` (0x1888a4, which nothing reads). Ours left the count at -1.
+  `emu_compare.py` now compares both. Popping with `n--; b = stack[n];` and one variable for the value of `OP_SET` took it from 0.73 to 0.96.
 - **One temporary for every relocation**: `q = p->x; if (q != 0) { q = q + base; p->x = q; }` with the same `q` throughout keeps it in one register. `p->x += base` takes a new register each time.
   `model_load` went from 0.85 to exact this way. A `push 0` where we had `push eax` showed that the inline `memset` clobbers `eax`.
 - **A frame 4 bytes too large** means that one named variable is an unnamed expression in the original (`camera_set_fov`).

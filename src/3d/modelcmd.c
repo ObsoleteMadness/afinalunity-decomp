@@ -41,6 +41,7 @@ typedef struct ModelSetting {
 
 enum { SETTINGS_MAX = 100, STACK_MAX = 200 };
 
+int g_model_stack_top = 0;                      /**< DOS 0x1888a4: entries left on the stack by the last program; nothing reads it [asm] */
 int g_model_setting_count = 0;                  /**< DOS 0x1888a8: entries of g_model_settings; the game never adds one [asm] */
 ModelSetting g_model_settings[SETTINGS_MAX];    /**< DOS 0x260644 */
 ModelCommand g_model_stack[STACK_MAX];          /**< DOS 0x260964 */
@@ -80,13 +81,13 @@ ModelCommand *g_model_program;                  /**< DOS 0x260fac */
  *  @note DOS VA 0xc7d84 [asm]. */
 void model_commands_run(void **blocks, int draw)
 {
+    ModelValue x;
     ModelCommand a;
     ModelCommand b;
     ModelSetting *setting;
     ModelValue y;
     ModelCommand *p;
     int count;
-    ModelValue x;
     int n;
 
     g_model_hidden = *blocks++;
@@ -122,9 +123,10 @@ void model_commands_run(void **blocks, int draw)
         case OP_SKIP_GREATER_EQUAL:
         case OP_SKIP_EQUAL:
         case OP_SKIP_NOT_EQUAL:
-            b = g_model_stack[n - 1];
-            a = g_model_stack[n - 2];
-            n -= 2;
+            n--;
+            b = g_model_stack[n];
+            n--;
+            a = g_model_stack[n];
             if (a.op == OP_INT) {
                 x = a.v;
                 RIGHT_VALUE(OP_INT_VARIABLE)
@@ -162,9 +164,10 @@ void model_commands_run(void **blocks, int draw)
         case OP_SUBTRACT:
         case OP_MULTIPLY:
         case OP_DIVIDE:
-            b = g_model_stack[n - 1];
-            a = g_model_stack[n - 2];
-            n -= 2;
+            n--;
+            b = g_model_stack[n];
+            n--;
+            a = g_model_stack[n];
             if (a.op == OP_INT) {
                 x = a.v;
                 RIGHT_VALUE(OP_INT_VARIABLE)
@@ -189,15 +192,22 @@ void model_commands_run(void **blocks, int draw)
             g_model_stack[n++] = a;
             break;
         case OP_SET:
-            b = g_model_stack[n - 1];
-            a = g_model_stack[n - 2];
-            n -= 2;
+            n--;
+            b = g_model_stack[n];
+            n--;
+            a = g_model_stack[n];
             if (a.op == OP_INT_VARIABLE) {
-                RIGHT_VALUE(OP_INT_VARIABLE)
-                g_model_variables[a.v.i].v = y;
+                if (b.op == OP_INT_VARIABLE)
+                    x = g_model_variables[b.v.i].v;
+                else
+                    x = b.v;
+                g_model_variables[a.v.i].v = x;
             } else if (a.op == OP_FLOAT_VARIABLE) {
-                RIGHT_VALUE(OP_FLOAT_VARIABLE)
-                g_model_variables[a.v.i].v = y;
+                if (b.op == OP_FLOAT_VARIABLE)
+                    x = g_model_variables[b.v.i].v;
+                else
+                    x = b.v;
+                g_model_variables[a.v.i].v = x;
             }
             break;
         case OP_HIDE:
@@ -214,6 +224,8 @@ void model_commands_run(void **blocks, int draw)
         }
         p++;
     }
+    g_model_setting_count = 0;
+    g_model_stack_top = n;
 }
 
 /** @brief Forgets the settings that wait for the next model.  @note DOS VA 0xc8670 [asm], 9 bytes. */

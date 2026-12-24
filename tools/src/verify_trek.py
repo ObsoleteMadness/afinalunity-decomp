@@ -73,8 +73,11 @@ def compile_obj(src, obj, defines=()):
     env["PATH"] = short(w / "binnt") + os.pathsep + env["PATH"]
     cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit
     for _ in range(4):                             # on a busy computer Watcom sometimes ends with an access violation: the next try works
-        p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + short(obj), short(src)],
-                           env=env, cwd=R, capture_output=True, text=True)
+        try:
+            p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + short(obj), short(src)],
+                               env=env, cwd=R, capture_output=True, text=True, timeout=float(os.environ.get("TREK_CC_TIMEOUT", 120)))
+        except subprocess.TimeoutExpired:          # the optimiser can loop for ever on some sources (tried variants, never src/ itself)
+            return False, "Watcom did not finish"
         if "Access violation" not in p.stdout + p.stderr: break
     return p.returncode == 0, p.stdout + p.stderr
 

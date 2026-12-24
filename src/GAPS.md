@@ -14,7 +14,10 @@ Eight more functions are exact. The lessons, for optimised code:
 - **How many values are held in variables decides the registers** of the others, even far away: `shades = g_shade_near; g_fill.screen_shades = shades;`
   and `zrow` made `lib3d_fill_polygon_depth` exact. Which value is held often does not matter, and the pattern comes back after seven more
   (`fog_set`), so a form that matches does not prove which one the original had. `forms_try.py --hold SECS` searches for it. The order of the
-  declarations does nothing in this code; it does in the unoptimised game code.
+  declarations did nothing in `fog_set`, but it does in `gif_decode`.
+- **`gif_decode`** (0.83 to 0.89) now has the original's instructions but for the order of two and one register: its set-up comes in another order, the row step goes
+  through a variable (`k = g_gif_step[pass]; y = y + k; if (y >= img->height)`), and the size is used in the expression that increments it. Reading
+  both listings side by side found this; the searches had not. Mostly stack slots are left.
 - **Masked comparisons hide wrong tables.** The best text of `fog_set` adds the colours' tables in another order than the original (red, green, blue):
   the addresses are relocated, so the comparison does not see them. The natural form has the original's code but for the registers.
 - **`fvf_queue_pcm`** needs `mov cl,al` in its other encoding (`8a c8`), written as `db`. `dpmi_unlock_region` has two `short` locals it never uses, and

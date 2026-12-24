@@ -286,31 +286,34 @@ short image_read_img(Image *img)
  *  @note DOS VA 0xbedf4 [asm]. */
 short gif_decode(short min, Image *img)
 {
-    unsigned short init_size;   /* code size after a clear */
+    unsigned char *stack1;      /* g_gif_stack + 1 */
     int n;                      /* sub-block length */
-    unsigned short k;           /* the length byte as read */
-    int i;
-    unsigned char *dest;        /* img->pixels */
+    int left;                   /* nb, top and column: held for a moment, see GAPS.md 2026-12-25 */
+    unsigned short init_size;   /* code size after a clear */
+    short err;                  /* the result */
     unsigned short fin;         /* first byte of the last string */
-    unsigned char buf[256];
+    unsigned short nb;
     unsigned short clear;       /* the clear code; clear + 1 ends the data */
-    unsigned short size;        /* current code size in bits */
-    unsigned char *sp;          /* top of the LZW output stack */
+    int top;
+    unsigned short x;
+    unsigned short cur;         /* the code just read, kept for old */
+    unsigned char *dest;        /* img->pixels */
     unsigned short first;       /* first free table slot after a clear */
     unsigned char *end;
-    unsigned char *stack1;      /* g_gif_stack + 1 */
-    unsigned short pass;        /* interlace pass */
-    unsigned short x;
-    unsigned short max;         /* 1 << size */
-    unsigned short bits;        /* bits already used from *p */
-    unsigned short old;         /* previous code, 0xffff after a clear */
     unsigned char *p;
     unsigned short y;           /* output row */
     unsigned short code;
+    unsigned char *sp;          /* top of the LZW output stack */
+    unsigned short max;         /* 1 << size */
+    unsigned short bits;        /* bits already used from *p */
+    unsigned char buf[256];
+    int i;
+    unsigned short k;           /* the length byte as read */
+    unsigned short size;        /* current code size in bits */
+    unsigned short old;         /* previous code, 0xffff after a clear */
+    unsigned short pass;        /* interlace pass */
     unsigned short next;        /* next free table slot */
-    unsigned short cur;         /* the code just read, kept for old */
-    unsigned short nb;
-    short err;                  /* the result */
+    int column;
 
     x = y = pass = 0;
     p = end = buf;
@@ -320,13 +323,13 @@ short gif_decode(short min, Image *img)
         goto done;
     }
     clear = 1 << min;
-    max = 1 << (size = min + 1);
-    fin = old = 0xffff;
-    dest = img->pixels;
-    init_size = size;
     next = first = clear + 2;
+    max = 1 << (size = min + 1);
     stack1 = g_gif_stack;
     stack1++;
+    old = fin = 0xffff;
+    dest = img->pixels;
+    init_size = size;
     for (;;) {
         if (bits == 8) {
             GIF_NEXT_BYTE(short_data1);
@@ -336,7 +339,8 @@ short gif_decode(short min, Image *img)
         nb = size + bits;
         if (nb <= 8) {
             *p >>= size;
-            bits = nb;
+            left = nb;
+            bits = left;
         } else {
             GIF_NEXT_BYTE(short_data2);
             code |= *p << (8 - bits);
@@ -361,7 +365,8 @@ short gif_decode(short min, Image *img)
         if (code == clear) {
             next = first;
             max = 1 << (size = init_size);
-            fin = old = 0xffff;
+            old = 0xffff;
+            fin = 0xffff;
             continue;
         }
         sp = g_gif_stack;
@@ -381,13 +386,15 @@ short gif_decode(short min, Image *img)
         fin = code;
         for (;;) {
             g_img_line[x++] = code;
-            if (x >= img->width) {
+            column = x;
+            if (column >= img->width) {
                 if (y < img->height)
                     memcpy(dest + y * img->width, g_img_line, img->width);
                 x = 0;
                 if (img->flags & 0x40) {
-                    y = y + g_gif_step[pass];
-                    if (img->height <= y) {
+                    k = g_gif_step[pass];               /* the original reuses a variable here, or has one more */
+                    y = y + k;
+                    if (y >= img->height) {
                         pass++;
                         y = g_gif_start[pass];
                     }
@@ -403,8 +410,8 @@ short gif_decode(short min, Image *img)
             g_gif_suffix[next] = fin;
             next++;
             if (next >= max && size < 12) {
-                size++;
-                max = 1 << size;
+                top = 1 << (size = size + 1);
+                max = top;
             }
         }
         old = cur;

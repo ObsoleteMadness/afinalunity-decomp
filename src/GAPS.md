@@ -4,6 +4,24 @@ This is a log, newest first: where two entries disagree, the upper one holds. Ol
 repository, because their work is done: the drafting tools (`draft_trek.py`, `draft_lib3d.py`, `assemble_module.py`, `ninja_draft.py` and others),
 `trekNinja/`, and other Watcom versions under `vendor/`.
 
+## 2026-12-25: what the optimiser hides
+
+Eight more functions are exact. The lessons, for optimised code:
+- **A variable that is read before it is set.** `zip_open` computes `n + 30` where `n` has no value yet. Watcom clears the register and has nothing
+  to move into it: `xor eax,eax; add eax,0x1e`. Our `n = 0` gave the constant 30. It is a bug of the original without effect; other systems set `n`.
+- **The same statement in both branches of an `if`.** The optimiser merges the two copies, but they were a block of their own, so an instruction
+  stays on its side of the call: `cpputils_show_picture`, `sounds_stream_callback`. `tools/src/forms_try.py --branches` tries this.
+- **How many values are held in variables decides the registers** of the others, even far away: `shades = g_shade_near; g_fill.screen_shades = shades;`
+  and `zrow` made `lib3d_fill_polygon_depth` exact. Which value is held often does not matter, and the pattern comes back after seven more
+  (`fog_set`), so a form that matches does not prove which one the original had. `forms_try.py --hold SECS` searches for it. The order of the
+  declarations does nothing in this code; it does in the unoptimised game code.
+- **Masked comparisons hide wrong tables.** The best text of `fog_set` adds the colours' tables in another order than the original (red, green, blue):
+  the addresses are relocated, so the comparison does not see them. The natural form has the original's code but for the registers.
+- **`fvf_queue_pcm`** needs `mov cl,al` in its other encoding (`8a c8`), written as `db`. `dpmi_unlock_region` has two `short` locals it never uses, and
+  `vesa_get_mode_info` masks with a `long`: `(r.w.ax & 0xffffL) << 4`.
+- **`astro_draw_sector_view`** (0.994): one pair of stack slots is left. Its three hidden temporaries hold results of constructors, and each comes right
+  after its object in the compiler's list of locals (newest first), so the constructors run in the order `screen_pt`, `floor_tri`, `temporary_box`.
+
 ## 2026-12-24: the game's compiler is Watcom 10.0, not 10.0a
 
 With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that 10.0a could not reproduce is explained:
@@ -44,7 +62,7 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
   or `double` cast in a later one (`SHIPUNIT::link_gauges`: one ratio is `(double)power_setting / max_power`). That cast also showed that the SDL
   build saved the gauge's marker as 51 where the original saves 52.
 - **Stored through a variable**: `offset = -f->where; entry->offset = offset;` and `n = &z->entries[z->count]; *pp = n;` give other registers than the
-  one-statement forms (`zip_add_file`, `zip_add_entry`). A result nobody looks at is not assigned or tested (`inflate_dynamic`).
+  one-statement forms (`zip_add_file`). A result nobody looks at is not assigned or tested (`inflate_dynamic`).
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 - **`model_commands_run` missed two stores**: the original ends with `g_model_setting_count = 0` and keeps the stack depth in `g_model_stack_top` (0x1888a4, which nothing reads). Ours left the count at -1.
   `emu_compare.py` now compares both. Popping with `n--; b = stack[n];` and one variable for the value of `OP_SET` took it from 0.73 to 0.96.

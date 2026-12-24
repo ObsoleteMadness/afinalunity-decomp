@@ -213,7 +213,7 @@ void help_format_float(char *buf, char *fmt, float arg);    /**< DOS 0x9a5dd: sp
 void help_format_int(char *buf, char *fmt, int arg);      /**< DOS 0x9a607: sprintf with one int argument */
 void model_commands_run(void **blocks, int draw);           /**< DOS 0xc7d84 */
 
-/** @brief memset as an inline `rep stosd` / `rep stosb` sequence, the form in model_load [asm 0xba93f]; Watcom 10.0a's
+/** @brief memset as an inline `rep stosd` / `rep stosb` sequence, the form in model_load [asm 0xba93f]; Watcom 10.0's
  *  own memset intrinsic (`#pragma intrinsic(memset)`) is a `rep stosw` sequence instead. */
 void *lib3d_memset(void *p, int c, unsigned n);
 #pragma aux lib3d_memset = \

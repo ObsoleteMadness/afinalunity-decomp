@@ -1,5 +1,5 @@
 /** @file char_class.h
- *  @brief Tests of a character's class.  The original's code for them is not what Watcom 10.0a's <ctype.h> macros give, so on DOS they read
+ *  @brief Tests of a character's class.  The original's code for them is not what Watcom 10.0's <ctype.h> macros give, so on DOS they read
  *  the C library's table themselves. */
 #ifndef TREK_CHAR_CLASS_H
 #define TREK_CHAR_CLASS_H

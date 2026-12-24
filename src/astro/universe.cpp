@@ -1184,7 +1184,6 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
   int inhabited;
   int save;
 
-  if (0) return 0;
   inhabited = 0;
   save = diff_random(0xffff);
   if (roll == 0) {

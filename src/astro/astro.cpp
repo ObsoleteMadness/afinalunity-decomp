@@ -3858,7 +3858,7 @@ void astro_draw_course_line(void)
  *  stores the screen position in the box, and draws each one: a dot (5 dots when show_features & 4 and the box has
  *  filter bit 1, a ring of 8 when show_features & 8 and filter bit 4), or an object's dot and name.  Then the bodies
  *  (astro_draw_cursor_cube, with the grid) and the scale (astro_draw_distance_line).
- *  @note [asm] DOS 0x4d05f.  i and colour are shorts (Watcom 10.0a stores a short with `mov dword`/`inc dword`); the
+ *  @note [asm] DOS 0x4d05f.  i and colour are shorts (Watcom 10.0 stores a short with `mov dword`/`inc dword`); the
  *  declaration order is the one whose Shell-sorted frame gives the original's slots. */
 void astro_draw_space_map(void)
 {

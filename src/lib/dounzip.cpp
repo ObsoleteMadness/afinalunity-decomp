@@ -618,9 +618,7 @@ int zip_hash(char *name)
 }
 
 /** @brief Finds a file in the table (names compared without case).
- *  @note [asm] DOS 0x15f90.
- *  @note NEAR (0.65): same loop and calls; the original keeps the loop's entry pointer in edi and *pp in ebp (it saves
- *        ebx/esi/edi/ebp), 10.0a needs only ebx/esi.  Variants of the loop tried: for, while, entry-pointer and pointer-pointer forms. */
+ *  @note [asm] DOS 0x15f90. */
 ZipEntry *zip_find(ZipDir *z, char *name)
 {
     int hash;
@@ -652,8 +650,7 @@ void zip_set_path(ZipDir *z, char *path)
 
 /** @brief Adds a file to the table, growing it by 20% when full.
  *  @note [asm] DOS 0x1602c.
- *  @note NEAR (0.85): the growth loops rotate differently (the original enters the next-pointer loop at its test, and rebases
- *        with `add edx,ebp` where 10.0a uses `lea esi,[edx+ebp]`); everything after the growth block matches. */
+ *  @note NEAR (0.99): one `add` of the last table entry's address goes to the other register. */
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen)
 {
   ZipEntry *n;
@@ -822,8 +819,7 @@ void zip_fseek(ZipDir *z, int slot, long offset, unsigned whence)
 /** @brief Reads n bytes from a slot; a file in the archive is read without moving the archive's position while zip_extract() runs.
  *  @return the bytes read.
  *  @note [asm] DOS 0x165e0.  A decompressed file is copied past its end when n is larger than what is left, and n is returned: the 3D
- *        loader reads 4 KB at a time.  Other platforms fill the rest with zeros, because the memory there need not exist.
- *  @note NEAR (0.97): the original reads zipfd from memory again for the lseek() after comparing it; 10.0a reuses the register. */
+ *        loader reads 4 KB at a time.  Other platforms fill the rest with zeros, because the memory there need not exist. */
 ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 {
   long here;

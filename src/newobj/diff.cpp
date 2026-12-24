@@ -438,8 +438,7 @@ void Object::save_counters()
 
 /** @brief Applies saved DO WHEN and DO UNTIL counts to the object's results.
  *  @note [dec] DOS 0xac492, Mac 0x16050c. Both match by result order and
- *  entry-list slot and restore the same two fields. Watcom 10.0a loads
- *  the order byte directly while the original extracts it from a word. */
+ *  entry-list slot and restore the same two fields. */
 void Object::restore_counters()
 {
     Diff *diff;
@@ -585,9 +584,7 @@ void Object::diff_record_core()
 /** @brief Replaces a creation record with the object's full saved state.
  *  @note [dec/asm] DOS 0xac8ab, Mac 0x160904. Both remove any creation
  *  diff, copy the full state into a core diff and subtract engine time
- *  from the signed timer. Mac uses its Toolbox clock and fatal-error entry point.
- *  @note [asm] Watcom 10.0a uses a sign-extending timer load; the DOS
- *  original loads the timer and skills together, then shifts. */
+ *  from the signed timer. Mac uses its Toolbox clock and fatal-error entry point. */
 void Object::diff_update_core()
 {
     CoreDiff *diff = 0;
@@ -672,8 +669,7 @@ void Object::diff_update_core()
 /** @brief Applies a full core diff to a loaded object.
  *  @note [dec/asm] DOS 0xacb8c, Mac 0x160b30. Both restore the same
  *  fields, copy 20 name bytes and 100 talk bytes, and rebase the timer
- *  twice before applying the phaser diff.
- *  @note [asm] Watcom 10.0a uses a direct byte load for the field at +0xcc. */
+ *  twice before applying the phaser diff. */
 void Object::diff_apply_core()
 {
     CoreDiff *diff = (CoreDiff *)diff_find(this->id, DIFF_CORE);
@@ -806,9 +802,7 @@ void diff_remove_screen(int object_id)
 /** @brief Returns the next object moved to the given screen and world.
  *  @note [dec] DOS 0xad1e7, Mac 0x16111c. Both keep a traversal cursor,
  *  reset it on a screen change, and return -1 when traversal ends.
- *  Mac implements the static initializers explicitly.
- *  @note [asm] Watcom 10.0a loads the end flag with movzx before testing
- *  it. The DOS original compares the flag in memory. */
+ *  Mac implements the static initializers explicitly. */
 dword diff_add_object_to_screen(int screen, int world)
 {
     static Diff *cursor = 0;
@@ -1516,8 +1510,7 @@ dword saveio_objects(FILE *file, int mode)
 /** @brief Builds the core record to save for a member of a crew list.
  *  @note [dec] DOS 0xaf2cd, Mac 0x16313c. Both remove the earlier core
  *  or creation record, then copy the live object's fields. Both copy
- *  the name and talk text as NUL-terminated strings in this path.
- *  @note [asm] Watcom 10.0a uses a sign-extending load for the timer. */
+ *  the name and talk text as NUL-terminated strings in this path. */
 void Object::diff_write_chain(CoreDiff *record)
 {
     Diff *old = 0;
@@ -1569,8 +1562,7 @@ void Object::diff_write_chain(CoreDiff *record)
 /** @brief Restores a crew-list object from the core record in a save.
  *  @note [dec] DOS 0xaf53a, Mac 0x16330c. Both restore the same fields
  *  as the regular core-diff path, but the record comes from the caller
- *  and phaser state is restored separately.
- *  @note [asm] Watcom 10.0a uses a direct byte load at record offset +0xcc. */
+ *  and phaser state is restored separately. */
 void Object::diff_read_lists(const CoreDiff *diff)
 {
     RESTORE_CORE();
@@ -1618,9 +1610,7 @@ void diff_write_lists(FILE *file)
 /** @brief Rebuilds the walk and action queues, resolving saved IDs to live objects.
  *  @note [dec/asm] DOS 0xaf938, Mac 0x1636d0. Both clear the old queues
  *  first and prepend each restored item. In the walk queue, -1
- *  bypasses lookup. The action queue always calls object_find.
- *  @note [asm] Watcom 10.0a changes the branch layout around lookup
- *  and chooses different registers for the restored fields. */
+ *  bypasses lookup. The action queue always calls object_find. */
 void diff_fix_list_pointers(FILE *file)
 {
     SavedDelayedAction record;
@@ -1683,9 +1673,7 @@ int diff_run_triggers()
 
 /** @brief Scales a random byte by the low 16 bits of the range, rounding to nearest.
  *  @note [dec] DOS 0xafc1c, Mac 0x16ac40. Both multiply and add 0x80
- *  before dividing by 0x100. Mac passes the 16-bit range directly.
- *  @note [asm] Watcom 10.0a uses movzx for the range load. The DOS
- *  original clears EAX and loads AX. */
+ *  before dividing by 0x100. Mac passes the 16-bit range directly. */
 unsigned short diff_random(unsigned short range)
 {
     unsigned scaled;

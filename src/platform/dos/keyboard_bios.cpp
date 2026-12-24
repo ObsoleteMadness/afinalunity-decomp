@@ -17,7 +17,7 @@
  *      mov ax,dx
  *  done:
  *  @endcode
- *  `mov ah,1; int 16h` peeks (ZF set: buffer empty), `mov ah,0; int 16h` reads one key.  Given as bytes: Watcom 10.0a's C++ compiler
+ *  `mov ah,1; int 16h` peeks (ZF set: buffer empty), `mov ah,0; int 16h` reads one key.  Given as bytes: Watcom 10.0's C++ compiler
  *  has no `_asm` blocks, and a `#pragma aux` text sequence cannot hold the two local labels. */
 int bios_drain_keys(void);
 #pragma aux bios_drain_keys = \

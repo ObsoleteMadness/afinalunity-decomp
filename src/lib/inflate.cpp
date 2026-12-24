@@ -532,10 +532,7 @@ int inflate_fixed(void)
 static unsigned ll[288+32];     /* literal/length and distance code lengths (static since c14c) */
 
 /** @brief Decompresses a block coded with dynamic Huffman codes (type 2).
- *  @note [asm] DOS 0x19024 (inflate_dynamic).
- *  @note NEAR (similarity 0.90): same statements, calls and globals as the original; 10.0a allocates the registers differently in the
- *        NEEDBITS expansions (the original keeps NEXTBYTE's result in eax, the input pointer in edx) and spills one more dword
- *        (frame 0x30 against 0x2c).  The ll[] / local-static and declaration-order variants tried did not change it. */
+ *  @note [asm] DOS 0x19024 (inflate_dynamic). */
 int inflate_dynamic(void)
 {
   unsigned m;  /* mask for bit lengths table */

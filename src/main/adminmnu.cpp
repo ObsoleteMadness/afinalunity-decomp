@@ -824,7 +824,6 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
  *  @note [asm] DOS VA 0x1200d, 1148 bytes. */
 int adminmnu_run(int in_game)
 {
-  if (0) return 0;
 
 
   g_options_changed = 0;

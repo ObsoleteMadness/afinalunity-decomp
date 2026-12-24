@@ -4,8 +4,8 @@
  *  @cflags -5s -od -d1 -s
  *
  *  DOS VA 0xb2e51-0xb379a: one C translation unit of the FVF library, built with Watcom C 9.5 (`wcc386 -5s -od -d1 -s`), not the
- *  game's Watcom 10.0a.  Evidence [asm]: the jump table of svga_select_bank_switch sits 4-aligned relative to 0xb2e51, so this
- *  object starts at dpmi_lock_region; 10.0a codegen differs (see docs/engine/fvf-codec.md *Compiler*).  MS-DOS target only:
+ *  game's Watcom 10.0.  Evidence [asm]: the jump table of svga_select_bank_switch sits 4-aligned relative to 0xb2e51, so this
+ *  object starts at dpmi_lock_region; 10.0's code differs (see docs/engine/fvf-codec.md *Compiler*).  MS-DOS target only:
  *  DPMI int 31h 0600h/0601h (lock/unlock), 0100h/0101h (DOS memory) and 0300h (real-mode int 10h 4F01h).  The SDL target has
  *  nothing to lock and no banks.  The codec's buffers are locked separately, by FvdInit (src/lib/fvf.c) through dpmi_lock_regions.
  *  The bank-switch routines are hand-written (platform/dos/fvfcodec.asm, 0xe8190-0xe83ec), with the classic chipset list

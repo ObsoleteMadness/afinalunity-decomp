@@ -538,20 +538,20 @@ static unsigned ll[288+32];     /* literal/length and distance code lengths (sta
  *        (frame 0x30 against 0x2c).  The ll[] / local-static and declaration-order variants tried did not change it. */
 int inflate_dynamic(void)
 {
-  unsigned j;
-  unsigned l;  /* last length */
   unsigned m;  /* mask for bit lengths table */
-  unsigned n;  /* number of lengths to get */
-  int i;  /* temporary variables */
+  unsigned nb;  /* number of bit length codes */
+  register unsigned k;  /* number of bits in bit buffer */
   struct huft *tl;  /* literal/length code table */
+  unsigned l;  /* last length */
+  register ulg b;  /* bit buffer */
   struct huft *td;  /* distance code table */
+  int i;  /* temporary variables */
   int bl;  /* lookup bits for tl */
   int bd;  /* lookup bits for td */
-  unsigned nb;  /* number of bit length codes */
   unsigned nl;  /* number of literal/length codes */
+  unsigned j;
   unsigned nd;  /* number of distance codes */
-  register ulg b;  /* bit buffer */
-  register unsigned k;  /* number of bits in bit buffer */
+  unsigned n;  /* number of lengths to get */
 
   /* make local bit buffer */
   b = bb;
@@ -640,17 +640,13 @@ int inflate_dynamic(void)
   bk = k;
   /* build the decoding tables for literal/length and distance codes */
   /* c10-c13 form with the game's fprintf() messages taken out [asm 0x196e9: a non-zero result returns at once, tl is not freed;
-  0x19720: the distance tree's result is not looked at, since PKZIP_BUG_WORKAROUND only sets i = 0 and the optimiser drops that] */
+  0x19720: the distance tree's result is not looked at, so an incomplete tree is used anyway, as with PKZIP_BUG_WORKAROUND] */
   bl = lbits;
   if ((i = huft_build(ll, nl, 257, cplens, cplext, &tl, &bl)) != 0) {
     return i;  /* incomplete code set */
   }
   bd = dbits;
-  if ((i = huft_build(ll + nl, nd, 0, cpdist, cpdext, &td, &bd)) != 0) {
-    if (i == 1) {
-      i = 0;  /* PKZIP_BUG_WORKAROUND: an incomplete distance tree is used anyway */
-    }
-  }
+  huft_build(ll + nl, nd, 0, cpdist, cpdext, &td, &bd);
   /* decompress until an end-of-block code */
   if (inflate_codes(tl, td, bl, bd)) {
     return 1;

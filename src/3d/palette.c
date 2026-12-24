@@ -7,7 +7,7 @@
  *  @compile optimised
  *
  *  DOS VA 0xbfca0-0xc0a56, one object module: it follows the C library's strstr (0xbfbd0) and the C library follows it
- *  (0xc0a56 on, unaligned).  Watcom 10.0a `-5s -oneatx -s`, C. */
+ *  (0xc0a56 on, unaligned).  Watcom 10.0 `-5s -oneatx -s`, C. */
 
 #include "lib3d.h"
 

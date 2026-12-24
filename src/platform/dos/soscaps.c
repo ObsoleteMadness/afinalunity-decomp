@@ -2,7 +2,7 @@
  *  @brief HMI SOS digital driver: what a loaded driver can do.
  *  @cflags -5s -od -s
  *
- *  DOS VA 0xb6b8e-0xb6c5d: HMI's SOSCAPS.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0a.
+ *  DOS VA 0xb6b8e-0xb6c5d: HMI's SOSCAPS.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0.
  *  MS-DOS target only: the SDL target implements these entry points in its platform layer. */
 #include "sos_lib.h"
 

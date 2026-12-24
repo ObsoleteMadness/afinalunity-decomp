@@ -4,7 +4,7 @@
  *  DOS STTNG.OVL 0x9a744-0x9ab7f.  The 3D code reads its model files through the game's resource manager: a file is opened by name from
  *  STTNG.ZIP (`sttng3d_open`), then read through a 4 KB buffer (`sttng3d_getc`, `sttng3d_read`).  Memory comes from `mem_alloc` tagged "3DALLOC" (the
  *  read buffer "iobuf").  The empty stubs are debugging hooks compiled out of the retail build.  The logic is identical on DOS and
- *  Mac (Mac TrekGame.ppc 0x19b140..); no platform code here.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by
+ *  Mac (Mac TrekGame.ppc 0x19b140..); no platform code here.  Compiled with Watcom 10.0 `-3s -od -d2 -s`, compared by
  *  tools/src/verify_trek.py. */
 
 #include "fatal.h"

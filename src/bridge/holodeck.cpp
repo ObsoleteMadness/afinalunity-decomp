@@ -3,7 +3,7 @@
  *
  *  DOS STTNG.OVL 0x64c60-0x65400.  holodeck_run builds a menu of the programs found by the movie module (limit 0x28 entries, ids of the
  *  .fvf programs), plays the door, on and off sounds around each program, and plays the chosen movie.  It needs 0x50 power from the
- *  holodeck damage system, else Data says the holodeck is offline (fe090098.vac).  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
+ *  holodeck damage system, else Data says the holodeck is offline (fe090098.vac).  Compiled with Watcom 10.0 `-3s -od -d2 -s`,
  *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac. */
 
 #include "platform.h"

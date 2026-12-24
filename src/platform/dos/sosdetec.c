@@ -2,7 +2,7 @@
  *  @brief HMI SOS digital driver: finding the sound card with the detection drivers of HMIDET.386.
  *  @cflags -5s -od -s
  *
- *  DOS VA 0xc5b9a-0xc686f: HMI's SOSDETEC.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0a.
+ *  DOS VA 0xc5b9a-0xc686f: HMI's SOSDETEC.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0.
  *  MS-DOS target only: the SDL target implements these entry points in its platform layer. */
 #include "sos_lib.h"
 

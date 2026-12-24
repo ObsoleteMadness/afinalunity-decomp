@@ -3,7 +3,7 @@
  *  description record built from the star-chart data.
  *
  *  DOS STTNG.OVL 0x50b28-0x522b0.  Layouts recovered from the field accesses; the 0xffff fill means "no position".  Game logic is
- *  the same on DOS and Mac; nothing here is platform code.  Compiled with Watcom 10.0a `-3s -od -d2 -s` and compared by
+ *  the same on DOS and Mac; nothing here is platform code.  Compiled with Watcom 10.0 `-3s -od -d2 -s` and compared by
  *  tools/src/verify_trek.py. */
 
 #include <stddef.h>

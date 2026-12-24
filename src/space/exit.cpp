@@ -3,7 +3,7 @@
  *
  *  DOS STTNG.OVL 0x97545-0x97e00.  `exit_engage_command` switches the player's ship between its two engage states (0 = hold fire,
  *  1 = engage) and pauses/resumes (2, 3).  `exit_esc_menu` draws EXIT.MRG's confirmation box with Yes/No buttons and, on Yes, ends the
- *  program through sttng_fatal_error.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
+ *  program through sttng_fatal_error.  Compiled with Watcom 10.0 `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
  *  Logic identical on DOS and Mac; no platform code. */
 
 #include "fatal.h"

@@ -6,15 +6,16 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
 
 ## 2026-12-24: the game's compiler is Watcom 10.0, not 10.0a
 
-With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, everything that pointed to "another patch level" is explained:
-- **`x = -y`** compiles to the original's `neg eax; mov [x],eax`. 10.0a changed that rule. The copy of 10.0a with one byte changed that this log
-  mentions below (`watcom_neg.py`, `build/watcom10a_neg`) was a stand-in for 10.0; it is gone.
+With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that 10.0a could not reproduce is explained:
+- **`x = -y`** compiles to the original's `neg eax; mov [x],eax`. 10.0a stores first and negates in memory.
 - **Constants and the tables of destructors** lie in the code segment, as in the original (0x508d0, 0x20cde); 10.0a puts them in `CONST2`.
 - **The C runtime**: seven modules of 10.0's `clib3s`/`plib3s` are in the game byte for byte that 10.0a's libraries do not have: `cstrt386`, `nmalloc`,
   `qsort`, `prtf`, `scnf`, `grownear`, `timeutil` (and `stabthrw`). No module speaks for 10.0a. This corrects the entry of 2026-12-23 that saw 10.0a's.
 - **Workarounds that are gone**: the 16-bit form of `PERCENT_CHANCE` (`universe.cpp`), `const int galaxy_edge` (`astgrid.cpp`), two blocks in
   `PhaserBeam::start`, `const` on two floats. The plain source is exact.
-- **SciTech's UVBELib and PM/Lite** match only with 10.0a (`@compiler watcom10a`): that library came compiled.
+- **SciTech's UVBELib and PM/Lite** are built with 10.0a here (`@compiler watcom10a`), but the bytes do not prove which one SciTech used. PM/Lite
+  matches with either. UVBELib's plain source matches with 10.0a only (14 of 14 functions, 9 with 10.0); with an `(int)` cast on every 16-bit value
+  that is compared with a constant, all 14 are exact with 10.0 too. 10.0 otherwise compares the 16 bits in memory. Nothing else uses 10.0a.
 - **DOS or Windows compiler**: no difference. The programs in `BINNT` are 7 KB loaders of the same file in `BINB` that DOS runs.
 
 - **The C runtime by its own names.** The sources call `sprintf`, `fopen` and `rand`, and `crt.h` includes Watcom's headers; the `crt_` names and their
@@ -28,7 +29,11 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, eve
   compared with an `unsigned` count still gives `jae`. With that, `help_run_flight_preview` is exact (its cheat test is two nested `if`s).
 - **More 10.0a workarounds that hid the answer:** `short xz_end` in `astgrid_draw_selected_slices` is an `int`.
 - **`(float)(double)detail`** in `texture_grid_zoom_in` and `_out`: an extra conversion makes an operand "harder", so the compiler evaluates it first.
-- **Now**: 2,401 of 2,465 functions; 1,808 of the game's 1,825 and 97.1% of its bytes.
+- **lib3d and its globals:** `viewport_update` and `viewport_set_rect` are exact as plain statements on the globals, without locals; a clamp is
+  `if (x0 < 0) g_view_x0 = 0; else g_view_x0 = x0;`. `viewport_get` divides by `(float)width`. The scale in `sin_cos` is a literal: the compiler loads
+  a named variable once, a literal each time.
+- **`energize_run_sprite_effect`** (0.65 to 0.93): accessors inlined, the dissolve inside the wait loop, `beamOut == (char)0`. Stack slots are left.
+- **Now**: 2,408 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 
 ## 2026-12-24: a match that depends on a path
@@ -48,7 +53,7 @@ same source. `verify_trek.py` therefore gives the compilers paths relative to th
 - **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `src/`.
 
 ## 2026-12-23, ninth round: unused fields, pictures, animations
-Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
+Same figures: 1764 of 1832 (90.3% of the bytes), with 10.0a.
 - **Pictures:** the numbers of the pictures in the screens' archives are named after what each picture shows: `combat_art.h` (SPACE.MRG),
   `engineering_art.h` (eng01b.mrg), `astro_art.h` (astro.mrg), and an enum in the .cpp file for the smaller archives.
 - **`unused_NN` fields** are named after what they hold (`unused_flag`, `unused_timer`, `always_one`): they are set or saved, and nothing acts on them.
@@ -59,7 +64,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
 - **Unknown fields:** 92 `reserved_NN` are left. No code in `src/` touches them, so their number is their offset and nothing more is claimed.
 
 ## 2026-12-23, eighth round: one prototype per function, codes.h split
-Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
+Same figures: 1764 of 1832 (90.3% of the bytes), with 10.0a.
 - **Prototypes:** every function has one prototype, in `include/<module>.h`. `protos_loose.h`, the 1228 `NOPROTO_` guards and 1186 prototypes inside
   .cpp files are gone. Only prototypes with a different argument count stay in a .cpp file (a struct passed whole where the function takes three ints).
 - **What the callers' code says about a parameter:** a constant for an `int` parameter is `push 0x14`; for a `short`, `char` or enum parameter it is
@@ -105,7 +110,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
 - **Limits that do not mirror each other:** a torpedo's lock is tested against 0x564 and 0x3b4c, not 0x3a9c. The bytes say so [asm].
 
 ## 2026-12-23, fifth round: magic numbers
-Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a.
+Same figures: 1763 of 1832 (90.1% of the bytes), with 10.0a.
 - **Colours and fonts** (`include/colors.h`) are named after the ramps of STANDARD.PAL and the FONTn.FON files; `ENG_*` are colours of eng00a.pic's own palette.
 - **Ship flags** (`ShipFlag`, `combat.h`) are named from the code that sets and tests each bit. Bits 8 and 0x10 are set and never tested. 0x10000000 is the
   mother ship opening or closing (it was called "torpedo refused"), 0x8000000 a ship that is not hostile until it fires.
@@ -117,7 +122,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
   engineering with a unit's data and the power graph, the computer and one of its topics. Not played: plotting a course by hand, beaming back up.
 
 ## 2026-12-23, fourth round: declarations, one type per record
-Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. No function lost its match.
+Same figures as below: 1763 of 1832 (90.1% of the bytes), with 10.0a. No function lost its match.
 - **Every pointer cast was tested on its own** (`tidy_try.py casts`; `build/w10/tidy_why.tsv` says why each remaining one stays: `bytes` = the code changes
   without it, `error` = the types need it). Most of those that go away do so after a declaration is corrected, so run it again after each such change.
 - **One record, one type.** Seven private copies of `ListNode`, `MousePollState` (= `MouseState`) and six loose globals inside `g_space_mouse` are gone.
@@ -144,7 +149,7 @@ Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed 
   Scoping the variables to each loop and a declaration order per loop did not solve them. `emu_compare.py` finds no difference in what any filler draws.
 
 ## 2026-12-23, third round: classes, macros and tables
-1805 of 1832 game functions (95.4% of the code bytes) are exact with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. What the bytes confirm about the original source:
+1763 of 1832 game functions (90.1% of the code bytes) are exact with 10.0a. What the bytes confirm about the original source:
 - **`MIN` and `MAX` were macros** (`minmax.h`): written with them the functions are exact. `camera_unit_group_gauge` is four of them in a row.
 - **The fatal error block was a macro** (`FATAL_ERROR` in `fatal.h`), with each use's own file and line.
 - **Constructors are real constructors.** `self = base_init(self, ...); self_ref = &self; return self;` in a decompile is what Watcom makes of `X::X(...) : Base(...)`.
@@ -159,7 +164,7 @@ Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed 
 
 ## 2026-12-23, second round: the functions with the most differing bytes
 Six more library functions are exact (`palette_set`, `palette_load`, `blend_build`, `shade15_build`, `texture_load`, `euler_to_matrix_zxy`): 2177 of 2245
-checked functions with the reconstructed compiler, 2136 with stock 10.0a. The game code figures below do not change (these are all lib3d).
+checked functions, 2136 with 10.0a. The game code figures below do not change (these are all lib3d).
 | function | before | now | | function | before | now |
 |---|---|---|---|---|---|---|
 | `FvdInit` | 0.58 | 0.84 | | `tri_setup` | 0.19 | 0.91 |
@@ -178,11 +183,8 @@ What the original's source looked like, seen from these:
 - Tools: `tools/src/climb_match.py` (climbs over declaration order, independent statements, operands and comparisons) and `tools/src/variant_try.py` (scores rewrites).
 - Tested in DOSBox after a full rebuild: boot movies, away room, new game, bridge, view screen, tactical with phasers and a ship exploding. The transporter effect was not run.
 
-## 2026-12-23: 95.2% of the code bytes with the reconstructed compiler, 90.1% with stock 10.0a
-| compiler | exact functions | exact bytes |
-|---|---|---|
-| Watcom 10.0a as released (what `MATCH.md` and the DOS build use) | 1763/1832 | 90.1% |
-| 10.0a with one code generator table byte changed (`tools/src/watcom_neg.py`) | 1804/1832 | 95.2% |
+## 2026-12-23: 90.1% of the code bytes with Watcom 10.0a
+1763 of 1832 functions were exact. (The game's compiler is 10.0: see the entry of 2026-12-24.)
 
 - **Watcom 10.0b is not the game's compiler** (checked 2026-12-23, `vendor/WATCOM10b`, C/C++ compilers of 1995-01-11). It gives exactly
   the same matches as 10.0a (2130 of 2245 checked functions, none gained, none lost), and its rule for `x = -y` is the same bytes.
@@ -228,9 +230,6 @@ What the original's source looked like, seen from these:
     edge and restarts its error term behind the hidden pixels; `screen_draw_line` leaves out the last pixel of a level line of 5 pixels or more;
     `image_unpack` does nothing for a reference to a plain picture. Our SDL code had none of these, and wrote a header in `image_to_masked_words` that
     shifted the pointer's picture.
-- **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
-  compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
-  original's code in every function that has the pattern and spoils none.
 - **Bug fixed: the build skipped the boot movies** since the value type search (3bf6391b). `retype.py` had turned `x = x * 120 / 100` into
   `x *= 120 / 100` (times 1), so the archive directory in `zip_add_entry` never grew; `sounds_load_ambient_track` had the same error in the
   music volume. The tool now refuses such rewrites. Every other compound assignment of this shape is in a byte-exact function.
@@ -240,7 +239,7 @@ What the original's source looked like, seen from these:
 - **`volatile`:** `fvf_open` matches only with the game clock, which the timer interrupt advances, read as volatile.
 - Left, 30 functions; the largest: `help_run_flight_preview` (one load order), `astro_plot_course` (registers of a struct copy), `astgrid_draw_selected_slices`,
   `astro_draw_sector_view` (stack slots), `inflate_dynamic`, `astro_build_space_boxes` (one loop exit), `energize_run_sprite_effect` (0.61).
-- Tested in DOSBox (stock compiler): teaser with sound, title, bridge with voices, admin menu, new game, loading a save into an away room, star map,
+- Tested in DOSBox: teaser with sound, title, bridge with voices, admin menu, new game, loading a save into an away room, star map,
   sector view, computer, tactical with an enemy ship, engineering, a hail. Not tested: the tricorder, the transporter, firing weapons, ship destruction,
   walking with a crew.
 
@@ -812,11 +811,8 @@ Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
   TIMER/WALK/TALK entry point), the action queue (`object_queue_op`, `object_queue_delayed`), the phaser (`object_fire_phaser`,
   `object_phaser_hit`, `object_crew_hit_effect`), `vmstate_create`/`vmstate_free` and the small accessors.  The three that differ:
   - `object_perform_action` (0.997): one instruction.  The original negates in a register before it stores the TALK walk offset
-    (`neg eax; mov [t],eax`); this compiler stores and then negates the slot (`neg dword [t]`) for every spelling tried (`-w`, `0 - w`,
-    casts on the arm or the whole conditional, an `if`/`else` into a variable).  `w * -1` gives the right order but `imul`.
-    The same single instruction is all that separates `tactics_when_speed` (0x809d1) and `tactics_when_orientation`
-    (0x80700, both 0.991) from the original: `switch (s > 0 ? s : -s)`.  Retested 2026-12-20 with 10.0a and 9.5, `-d1`/`-d2`/`-d3`,
-    `-3s`/`-5s`, `abs`/`labs`, `0 - s`, an unsigned arm: all store, then `neg dword [t]`.
+    (`neg eax; mov [t],eax`); 10.0a stores and then negates the slot. The same instruction separated `tactics_when_speed` (0x809d1) and
+    `tactics_when_orientation` (0x80700) from the original. All three are exact with 10.0.
   - `object_queue_op` (0.998): byte-identical code; its switch jump table sits one byte later because `object_perform_action`, just
     before it, is one byte longer.
   - `Object::unload` (0.97): the two `delete`s' temporaries (pointer, result) take their stack slots in the opposite order.  The same
@@ -852,7 +848,7 @@ Progress, third pass on 2026-12-14: 73.8% → 74.8%; 671 functions byte-identica
   - `loader_read_entry_list` (0.99): the original has `dec [count]` where this compiler emits `add [count],-1` for `--count != -1`.
   - `loader_load_phaser_map` (0.98): the original has `test byte [__IsTable+c],2` for `isspace(c)`, but this compiler loads, masks and tests.
   - `loader_load_object_file` (0.97): its switch jump table sits one byte later, because the alignment filler follows the function's start.
-  Both compiler differences point to a slightly different Watcom build (10.0 vs 10.0a library macros or a patch level).
+  Both were differences between 10.0a and 10.0.
 - **Sprite fragments.** The `lib/sprite_near_opt.cpp` "functions" 0x25105…0x2619f (about 4 KB, scoring about 0.2) are the case bodies of
   one debug-built function at 0x25029 (frame 0xa8, jump table of 4-character tags at 0x260ac).  Ghidra split it at the case labels.
   damage 0x6f06b…0x6f0a7 is the same kind of split.  They need one hand-written function each.

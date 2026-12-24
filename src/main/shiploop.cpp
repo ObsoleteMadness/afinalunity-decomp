@@ -6,7 +6,7 @@
  *  low byte = next screen, byte 1 = entrance or argument.
  *
  *  Game logic is identical on DOS and Mac (DOS 0x1319a..0x13c98 / Mac `shiploop`), so there is a single body.
- *  Compiled with Watcom 10.0a `-5s -od -d2 -s`; tools/src/verify_trek.py compares the bytes with STTNG.OVL. */
+ *  Compiled with Watcom 10.0 `-5s -od -d2 -s`; tools/src/verify_trek.py compares the bytes with STTNG.OVL. */
 
 #include "course_place.h"
 #include "codes.h"

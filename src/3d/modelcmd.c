@@ -5,7 +5,7 @@
  *  DOS VA 0xc7d84-0xc8678.  A model with a negative polygon count has four blocks: a flag per polygon (nonzero: hidden), its variables,
  *  the program that runs when it is loaded and the one that runs each time it is drawn.  A program is a list of 8-byte commands for a stack
  *  machine; the tests skip the command that follows them, which is a jump.
- *  Hand-written from the original instructions (Watcom 10.0a `-5s -oneatx -s`); tools/src/verify_trek.py compares it with STTNG.OVL.
+ *  Hand-written from the original instructions (Watcom 10.0 `-5s -oneatx -s`); tools/src/verify_trek.py compares it with STTNG.OVL.
  */
 
 #include "lib3d.h"

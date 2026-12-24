@@ -2,7 +2,7 @@
  *  @brief space\stars.cpp: the star field of the space-combat view, and two small helpers of the space code.
  *
  *  DOS STTNG.OVL 0x85057-0x853ab.  The star field is 0x5dc (1500) stars of three dwords each (a brightness class below 12 and two
- *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
+ *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0 `-3s -od -d2 -s`,
  *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac, no platform code. */
 
 #include "fatal.h"

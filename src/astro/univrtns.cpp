@@ -1,7 +1,7 @@
 /** @file univrtns.cpp
  *  @brief astro\univrtns.cpp: text helpers of the astrogation screens: stardate and coordinate formatting, class letters, line wrapping.
  *
- *  DOS STTNG.OVL 0x5ebfe-0x5f320.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
+ *  DOS STTNG.OVL 0x5ebfe-0x5f320.  Compiled with Watcom 10.0 `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
  *  Logic identical on DOS and Mac; no platform code. */
 
 #include "platform.h"

@@ -1,6 +1,6 @@
 /** @file lib3d.h
  *  @brief 3D renderer (lib3d): the types, globals and helpers its object modules share (src/3d/load3d.c,
- *  src/3d/render.c).  C, compiled with the modules' Watcom 10.0a `-5s -oneatx -s`. */
+ *  src/3d/render.c).  C, compiled with the modules' Watcom 10.0 `-5s -oneatx -s`. */
 #ifndef LIB3D_H
 #define LIB3D_H
 
@@ -272,7 +272,7 @@ int fix_mul14(int a, int b);
     "shrd eax,edx,14"   \
     parm [eax] [edx] value [eax] modify exact [eax edx];
 
-/** @brief A 32.32 fixed-point value (Watcom 10.0a C has no 64-bit integer type). */
+/** @brief A 32.32 fixed-point value (Watcom 10.0 C has no 64-bit integer type). */
 typedef struct Fix64 {
     unsigned lo;
     int hi;

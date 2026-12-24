@@ -5,7 +5,7 @@
  *  DOS VA 0xc86c0-0xcb577.  A polygon is clipped edge by edge (Sutherland-Hodgman) against the planes named by its outcode: first the near plane and
  *  the four sides of the view in camera space, then the four edges of the render buffer for what rounding left outside.  The arrays hold the first
  *  vertex again after the last.  Constants of a vertex (fade, light, texel) are interpolated as the fill mode needs.
- *  Hand-written from the original instructions (Watcom 10.0a `-5s -oneatx -s`); every function is byte-identical.  The order of the
+ *  Hand-written from the original instructions (Watcom 10.0 `-5s -oneatx -s`); every function is byte-identical.  The order of the
  *  declarations decides the registers and stack slots, and so do variables that serve twice: keep both.
  */
 

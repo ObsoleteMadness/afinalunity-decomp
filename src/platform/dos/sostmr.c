@@ -2,7 +2,7 @@
  *  @brief HMI SOS digital driver: the timer events (up to 16 callbacks at their own rates from one timer interrupt).
  *  @cflags -5s -od -s
  *
- *  DOS VA 0xc5411-0xc5b99: HMI's SOSTMR.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0a.
+ *  DOS VA 0xc5411-0xc5b99: HMI's SOSTMR.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0.
  *  MS-DOS target only: the SDL target implements these entry points in its platform layer. */
 #include "sos_lib.h"
 

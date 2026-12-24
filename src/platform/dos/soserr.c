@@ -2,7 +2,7 @@
  *  @brief HMI SOS digital driver: error messages.
  *  @cflags -5s -od -s
  *
- *  DOS VA 0xc4457-0xc449d: HMI's SOSERR.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0a.
+ *  DOS VA 0xc4457-0xc449d: HMI's SOSERR.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0.
  *  MS-DOS target only: the SDL target implements these entry points in its platform layer. */
 #include "sos_lib.h"
 

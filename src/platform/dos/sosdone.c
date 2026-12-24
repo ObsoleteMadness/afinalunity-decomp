@@ -2,7 +2,7 @@
  *  @brief HMI SOS digital driver: whether a sample has ended.
  *  @cflags -5s -od -s
  *
- *  DOS VA 0xb6c5e-0xb6d4f: HMI's SOSDONE.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0a.
+ *  DOS VA 0xb6c5e-0xb6d4f: HMI's SOSDONE.C, reconstructed from the binary with HMI's own structures (include/hmi) and Watcom C 10.0.
  *  MS-DOS target only: the SDL target implements these entry points in its platform layer. */
 #include "sos_lib.h"
 

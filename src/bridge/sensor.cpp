@@ -4,7 +4,7 @@
  *
  *  DOS STTNG.OVL 0x652ec-0x657ff.  An entry is one block: a fixed header (0x28 bytes, or 0x58 when it carries a copy of a 0x30-byte state
  *  record), followed by the place name and an optional second string.  Entries are kept in the list `g_travel_history`.  Game logic is
- *  identical on DOS and Mac; the save block is written with the C stdio routines on both.  Compiled with Watcom 10.0a
+ *  identical on DOS and Mac; the save block is written with the C stdio routines on both.  Compiled with Watcom 10.0
  *  `-3s -od -d2 -s`, compared by tools/src/verify_trek.py. */
 
 #include "fatal.h"

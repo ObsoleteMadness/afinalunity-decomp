@@ -4,7 +4,7 @@
  *
  *  DOS VA 0xb94d0-0xb9b7a, its own object module (the original zero-fills from 0xb9b7a to the next object at 0xb9b80): rotate_z (src/3d/math3d.c) ends at 0xb94c7 and the original fills to
  *  0xb94d0 with zeros, the padding between objects, where functions inside one object are padded with `lea eax,[eax]`.
- *  Watcom 10.0a `-5s -oneatx -s`, C.
+ *  Watcom 10.0 `-5s -oneatx -s`, C.
  *
  *  The camera keeps its position as (x, -z, y) of the game's world coordinates (camera_set_position) [asm].
  *
@@ -78,25 +78,20 @@ void camera_set_angles_only(unsigned x, unsigned y, unsigned z)
  *  @note DOS VA 0xb9504 [asm]. */
 void viewport_update(void)
 {
-    int height;
-    int x1;
     int w;
     int h;
-    int width;
 
     w = (g_view_x1 - g_view_x0 + 1) & ~15;
     g_view_x1 = g_view_x0 + w - 1;
     h = (g_view_y1 - g_view_y0 + 1) & ~3;
     g_view_y1 = g_view_y0 + h - 1;
-    if (g_render_scale != 0) {
-        g_rb_x0 = 0;
-        h >>= 1;
+    if (g_render_scale) {
         g_rb_y0 = 0;
-        g_rb_y1 = h - 1;
-        w >>= 1;
-        x1 = w - 1;
-        width = w;
-        height = h;
+        g_rb_x0 = 0;
+        g_rb_x1 = (w >> 1) - 1;
+        g_rb_y1 = (h >> 1) - 1;
+        g_rb_height = h >> 1;
+        g_rb_width = w >> 1;
         g_rb_cx = (g_view_cx - g_view_x0) >> 1;
         g_rb_cy = (g_view_cy - g_view_y0) >> 1;
         if (g_render_scale == 1)
@@ -105,25 +100,22 @@ void viewport_update(void)
             g_rb_pitch = g_screen_pitch;
         g_rb_offset = g_view_y0 * g_screen_pitch + g_view_x0 * g_screen_bpp;
     } else {
-        x1 = g_view_x1;
-        width = g_canvas_width;
-        g_rb_y0 = g_view_y0;
-        g_rb_cy = g_view_cy;
-        height = g_canvas_height;
-        g_rb_pitch = g_screen_pitch;
+        g_rb_x1 = g_view_x1;
+        g_rb_cx = g_view_cx;
         g_rb_y1 = g_view_y1;
         g_rb_x0 = g_view_x0;
+        g_rb_cy = g_view_cy;
+        g_rb_height = g_canvas_height;
+        g_rb_width = g_canvas_width;
+        g_rb_y0 = g_view_y0;
+        g_rb_pitch = g_screen_pitch;
         g_rb_offset = 0;
-        g_rb_cx = g_view_cx;
     }
-    x1++;
-    g_rb_height = height;
-    g_rb_x1 = x1;
-    g_rb_size = height * width;
-    g_rb_width2 = width;
-    g_rb_width = width;
-    g_rb_size2 = width * height;
+    g_rb_x1++;
+    g_rb_width2 = g_rb_width;
+    g_rb_size = g_rb_width * g_rb_height;
     g_rb_y1++;
+    g_rb_size2 = g_rb_width2 * g_rb_height;
 }
 
 /** @brief Set the render scale (0 full, 1 half on every other line, 2 half) and rebuild the viewport and projection.
@@ -215,19 +207,23 @@ void viewport_set_rect(int x0, int y0, int x1, int y1, int cx, int cy)
     int t;
 
     g_view_cx = cx;
-    g_view_y1 = y1;
-    g_view_x1 = x1;
-    g_view_y0 = y0;
     g_view_cy = cy;
-    g_view_x0 = x0;
-    if (g_view_x0 < 0)
+    if (x0 < 0)
         g_view_x0 = 0;
-    if (g_view_x1 >= g_canvas_width)
+    else
+        g_view_x0 = x0;
+    if (x1 >= g_canvas_width)
         g_view_x1 = g_canvas_width - 1;
-    if (0 > g_view_y0)
+    else
+        g_view_x1 = x1;
+    if (y0 < 0)
         g_view_y0 = 0;
-    if (g_view_y1 >= g_canvas_height)
+    else
+        g_view_y0 = y0;
+    if (y1 >= g_canvas_height)
         g_view_y1 = g_canvas_height - 1;
+    else
+        g_view_y1 = y1;
     if (g_view_x0 > g_view_x1) {
         t = g_view_x0;
         g_view_x0 = g_view_x1;

@@ -1,6 +1,6 @@
 /** @file bridge.cpp
  *  @brief Bridge screen, its callbacks, and crew and viewscreen sprites.
- *  The DOS reconstruction is verified with Watcom 10.0a. Mac addresses identify reference routines.
+ *  The DOS reconstruction is verified with Watcom 10.0. Mac addresses identify reference routines.
  *  Check changes with tools/src/verify_trek.py bridge.cpp --strict. */
 
 #include "colors.h"

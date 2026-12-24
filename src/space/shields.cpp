@@ -3,7 +3,7 @@
  *
  *  DOS STTNG.OVL 0x93642-0x93a0c.  A CombatShip owns a shield effect record at +0x70c holding a 3D position, the
  *  texture of the bubble ("SHIELD.LBM") and the 3D object (+0xb0).  shields_start builds the effect when a hit lands on a shielded side;
- *  shields_update moves it with the ship and drops it when the texture animation has finished.  Compiled with Watcom 10.0a
+ *  shields_update moves it with the ship and drops it when the texture animation has finished.  Compiled with Watcom 10.0
  *  `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac (3D calls go through the renderer layer). */
 
 #include "math3d.h"

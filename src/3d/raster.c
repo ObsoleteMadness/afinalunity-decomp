@@ -4,7 +4,7 @@
  *  @compile optimised
  *
  *  DOS VA 0xbdc60-0xbe9f0, one object module: the original zero-fills after the lights module (src/3d/light.c) to
- *  0xbdc60 and after this one to 0xbe9f0.  Watcom 10.0a `-5s -oneatx -s`, C.  The span routines themselves (the
+ *  0xbdc60 and after this one to 0xbe9f0.  Watcom 10.0 `-5s -oneatx -s`, C.  The span routines themselves (the
  *  tables at 0x1888ac-0x188dec, code at 0xcb580-0xdd928) call back through g_edge_step for every row.
  *
  *  How a triangle is filled [asm]: fill_rows_z / fill_rows copy the per-pixel steps the span code needs into

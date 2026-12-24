@@ -4,7 +4,7 @@
  *  @compile optimised
  *
  *  DOS VA 0xbe9f0-0xbfbd0, one object module: the original zero-fills after the raster module (src/3d/raster.c)
- *  to 0xbe9f0; the Watcom runtime's strstr follows at 0xbfbd0.  Watcom 10.0a `-5s -oneatx -s`, C.  swap32 and swap16
+ *  to 0xbe9f0; the Watcom runtime's strstr follows at 0xbfbd0.  Watcom 10.0 `-5s -oneatx -s`, C.  swap32 and swap16
  *  are defined last, so the compiler inlines them into every caller. */
 
 #include "lib3d.h"

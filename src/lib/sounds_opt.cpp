@@ -186,10 +186,10 @@ char sounds_format_of_name(char *name)
  *  @note [asm] DOS VA 0x21cf0, 501 bytes. */
 int sounds_init(void)
 {
-  _SOS_INIT_DRIVER init;
-  _SOS_HARDWARE hardware;
-  int error;
   int i;
+  _SOS_HARDWARE hardware;
+  _SOS_INIT_DRIVER init;
+  int error;
 
   sounds_lock_timer();
   g_sound_driver_up = 0;
@@ -201,11 +201,11 @@ int sounds_init(void)
     return -1;
   }
   sounds_lock_streamer();
+  hardware.wPort = g_sound_port;
   init.wBufferSize = MixerBufferBytes;
   init.lpBuffer = 0;
   init.wAllocateBuffer = 1;
   init.wSampleRate = MixerRate;
-  hardware.wPort = g_sound_port;
   hardware.wIRQ = g_sound_irq;
   hardware.wDMA = g_sound_dma;
   init.lpFillHandler = 0;

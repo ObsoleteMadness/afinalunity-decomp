@@ -4,7 +4,7 @@
  *  DOS STTNG.OVL 0x13c99-0x142e7.  `startup_init` brings up the debug monitor, config, the resource archive STTNG.ZIP, the timer, the VESA
  *  driver and the mouse, shows the legal screen, creates the engineering, space-combat and ship-unit environments and the VM state, and
  *  loads the trigger table.  `sttng_shutdown` undoes it in reverse.  The DOS/VESA/mouse/timer work happens inside the callees (the
- *  awayteam_* platform layer), so no `#if` is needed here: the call sequence is identical on Mac.  Compiled with Watcom 10.0a
+ *  awayteam_* platform layer), so no `#if` is needed here: the call sequence is identical on Mac.  Compiled with Watcom 10.0
  *  `-3s -od -d2 -s` and compared by tools/src/verify_trek.py. */
 
 #include "fatal.h"

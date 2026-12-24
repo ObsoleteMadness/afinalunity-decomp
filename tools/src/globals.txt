@@ -50,7 +50,6 @@
 186974 g_vesa_win_b_usable   uchar   # [asm] same for window B
 186975 g_vesa_gran_shift     uchar   # [asm] window granularity as a shift: 64 KB 0 ... 1 KB 6
 168ac8 g_cos_table           int[0x1001] # [asm] quarter-wave cosine, 8.24 fixed point (cos(i*90deg/0x1000)*2^24); sin_cos 0xb8004
-101cac g_fixed24_scale       float   # [data] 2^-24, scale of g_cos_table
 211e94 g_view_matrix         float[9] # [asm] camera rotation matrix (camera_matrix 0xb94d0)
 211f2c g_camera_pos          float[3] # [asm] camera position in renderer axes (x, -z, y)
 211f1c g_camera_angle_x      unsigned # [asm] camera angle, first argument of camera_set_angles

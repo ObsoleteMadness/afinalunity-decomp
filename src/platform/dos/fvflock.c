@@ -68,19 +68,20 @@ short dpmi_lock_region(void *addr, unsigned long size)
 }
 
 /** @brief DPMI 0601h: unlock a region locked by dpmi_lock_region.
- *  @note DOS VA 0xb2ed1, 128 bytes [asm].  Same code as dpmi_lock_region except that the original keeps the -d2 return slot at
- *  [ebp-0xc] (8 more bytes of locals above it): not reproduced yet, the only byte difference. */
+ *  @return 1 on success, 0 when DPMI refused (carry set)
+ *  @note DOS VA 0xb2ed1, 128 bytes [asm].  Two locals are never used: the frame has room for them above the result. */
 int dpmi_unlock_region(void *addr, unsigned long size)
 {
-    struct { unsigned long linear, unused[2]; } v;   /* as in dpmi_lock_region */
     union REGS r;
+    short unused_1, unused_2;
+    unsigned long linear;
 
-    v.linear = 0;
-    v.linear = addr;
+    linear = 0;
+    linear = addr;
     r.x.edi = LOWORD32(size);
     r.x.esi = HIWORD32(size);
-    r.x.ecx = LOWORD32(v.linear);
-    r.x.ebx = HIWORD32(v.linear);
+    r.x.ecx = LOWORD32(linear);
+    r.x.ebx = HIWORD32(linear);
     r.x.eax = 0x601;
     int386(0x31, &r, &r);
     if (r.x.cflag != 0)
@@ -306,7 +307,7 @@ short vesa_get_mode_info(unsigned short mode)
     ((int (*)())int386x)(intno, &r, &r, &s);
     seg = r.w.ax;
     sel = r.w.dx;
-    g_vesa_dos_buffer = r.w.ax << 4;
+    g_vesa_dos_buffer = (r.w.ax & 0xffffL) << 4;
     memset(&g_vesa_rm_regs, 0, sizeof(g_vesa_rm_regs));
     g_vesa_rm_regs.eax = 0x4f01;
     g_vesa_rm_regs.es = seg;

@@ -5633,7 +5633,7 @@ FVF_COPY_PCM MACRO
     mov eax, ecx
     shr ecx, 2
     repne movsd
-    mov cl, al
+    db 08ah, 0c8h                             ;; mov cl, al in the encoding of the original
     and cl, 3
     repne movsb
     pop edi

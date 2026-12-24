@@ -98,19 +98,19 @@ inline void show_sprite(Sprite *sprite)
  *  @note [asm] DOS VA 0x62be4; Mac TrekGame.ppc 0x17b63c runs the same sequence. */
 void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void (*callback)(void), signed char effect)
 {
-    int row;
     byte *pixel;
-    Sprite *overlay;
-    int scale;
-    int index;
     int y;
+    int index;
     AudioSample *sample;
     Sprite *overlay_template;
-    BeamSprite *beam;
+    int row;
     BeamSprite *beams;
-    byte *pixels;
+    int scale;
     int phase_count;
     short *dimensions;
+    byte *pixels;
+    BeamSprite *beam;
+    Sprite *overlay;
     beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
     overlay_template = new ("..\\bridge\\energize.cpp", 0x40) Sprite(beam_overlay_names[effect], 0);
@@ -186,12 +186,12 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
             }
 
             byte *end;
-            int col;
             dword deadline;
             int phase;
             int phase_step;
-            dword mask;
+            int col;
             int x;
+            dword mask;
             if (beamOut == (char)0) {
                 phase = 0;
                 phase_step = 1;

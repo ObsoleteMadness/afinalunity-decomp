@@ -147,8 +147,11 @@ void cpputils_show_picture(char *name,int flags)
 
   if (flags & PICTURE_RESET_PALETTE) {
     g_palette_busy = 0;
+    cpputils_load_standard_palette();
   }
-  cpputils_load_standard_palette();
+  else {
+    cpputils_load_standard_palette();
+  }
   file = (char *)resmgr_load(name,&size);
   if (!(flags & PICTURE_KEEP_SCREEN)) {
     cpputils_clear_screen(COLOR_BLACK);

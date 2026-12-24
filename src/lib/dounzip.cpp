@@ -652,8 +652,7 @@ void zip_set_path(ZipDir *z, char *path)
 }
 
 /** @brief Adds a file to the table, growing it by 20% when full.
- *  @note [asm] DOS 0x1602c.
- *  @note NEAR (0.99): one `add` of the last table entry's address goes to the other register. */
+ *  @note [asm] DOS 0x1602c. */
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen)
 {
   ZipEntry *n;

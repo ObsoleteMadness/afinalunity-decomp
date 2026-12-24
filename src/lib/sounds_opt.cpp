@@ -1078,11 +1078,13 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
             sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)next);
         }
         else if (done->sampleIsLast == 0) {
-            if (g_sound_caps.wBitsPerSample == BITS_8)
+            if (g_sound_caps.wBitsPerSample == BITS_8) {
                 done->dwSampleSize = SilenceBytes;
-            else
+                done->lpSamplePtr = (LPSTR)g_silence;
+            } else {
                 done->dwSampleSize = 2 * SilenceBytes;
-            done->lpSamplePtr = (LPSTR)g_silence;
+                done->lpSamplePtr = (LPSTR)g_silence;
+            }
             sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)done);
         }
         else {

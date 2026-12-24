@@ -1258,6 +1258,7 @@ void part_draw(ModelPoly *p)
     int colour;
     int mode;
     int hi;
+    int texel;
 
     vis = g_face_vis;
     nrm = g_part_normals;
@@ -1335,7 +1336,8 @@ void part_draw(ModelPoly *p)
                                 i = *f++;
                                 COPY_CORNER();
                                 sv->u = g_part_texture_coords[i].u * umax;
-                                sv->v = g_part_texture_coords[i].v * vmax;
+                                texel = g_part_texture_coords[i].v * vmax;
+                                sv->v = texel;
                                 sv->light = light;
                                 sv++;
                                 cv++;
@@ -1366,7 +1368,8 @@ void part_draw(ModelPoly *p)
                             FADE_AT(fade2, distance2, cv->p.v);
                             sv->fade = fade2;
                             sv->u = g_part_texture_coords[i].u * umax;
-                            sv->v = g_part_texture_coords[i].v * vmax;
+                            texel = g_part_texture_coords[i].v * vmax;
+                            sv->v = texel;
                             sv->light = light;
                             sv++;
                             cv++;

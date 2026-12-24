@@ -33,7 +33,7 @@ extern "C" int toupper(int c);
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.
  *  @note Mac TrekGame.ppc: 0x1871fc.
  *  @note [asm] DOS VA 0x1673c, 101 bytes. */
-void fonts_load(void)
+void CDECL fonts_load(void)
 {
   char font_name[20];
   int i;
@@ -47,7 +47,7 @@ void fonts_load(void)
 
 /** @brief Release all loaded bitmap font resources in reverse order.
  *  @note [asm] DOS VA 0x167a1, 73 bytes. */
-void fonts_free(void)
+void CDECL fonts_free(void)
 {
   int i;
 
@@ -60,7 +60,7 @@ void fonts_free(void)
 
 /** @brief Convert a NUL-terminated string to uppercase in place.
  *  @note [asm] DOS VA 0x167ea, 58 bytes. */
-void string_to_upper(char *text)
+void CDECL string_to_upper(char *text)
 {
   signed char *p = (signed char *)text;
   while (*p) {

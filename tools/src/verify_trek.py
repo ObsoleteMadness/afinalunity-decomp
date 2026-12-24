@@ -244,6 +244,9 @@ def verify_module(f, names, obj, le, fixes, sizes, args, compiled=None):
         if nm in names:
             nxt = [o for o, _ in fl[k + 1:] if o > off]   # the optimiser can give two identical bodies one address (labels at the same offset)
             end = nxt[0] if nxt else len(text)
+            # an empty function that the compiler folded into a `ret` in the middle of this one is no end of it, if the original has it there too
+            while nxt and any(names.get(n) == names[nm] + o - off and names[nm] + o - off < names[nm] + sizes.get(names[nm], 0) for o, n in fl if o == nxt[0]):
+                nxt = [o for o in nxt if o > nxt[0]]; end = nxt[0] if nxt else len(text)
             ranges.setdefault(nm, []).append((off, end))
 
     for nm, va in names.items():

@@ -1,0 +1,127 @@
+# Builds every version of the game's program.  A tag v* on the master branch also makes a release with the archives:
+#   git tag v1.0 && git push origin v1.0          (v1.0-beta1, with a hyphen, becomes a pre-release)
+# The game's data is not here, so only the test that needs none (record layouts) runs; the others: python tools/test_trek.py
+name: build
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
+
+jobs:
+  dos:
+    name: MS-DOS (DOS/4GW)
+    runs-on: windows-2025          # the Watcom compiler of vendor/ is a Windows program
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python tools/build_trek_dos.py --build-only
+      - run: python tools/package.py dos --version "$env:VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trek-dos
+          path: build/release/*
+          if-no-files-found: error
+
+  sdl:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows 64-bit, platform: windows-x64, os: windows-2025, bits: 64, msystem: UCRT64, gcc: mingw-w64-ucrt-x86_64-gcc }
+          - { name: Windows 32-bit, platform: windows-x86, os: windows-2025, bits: 32, msystem: MINGW32, gcc: mingw-w64-i686-gcc }
+          - { name: Ubuntu 64-bit, platform: linux-x64, os: ubuntu-24.04, bits: 64 }
+          - { name: macOS ARM 64-bit, platform: macos-arm64, os: macos-15, bits: 64 }
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install cmake ninja
+
+      - name: Compiler (Windows)
+        if: runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          install: ${{ matrix.gcc }}
+
+      # SDL loads these libraries when the game starts and uses what the player's system has
+      - name: Headers for SDL (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
+            libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev \
+            libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev
+
+      - name: Build and test
+        env:
+          MSYS2: ${{ steps.msys2.outputs.msys2-location }}
+        run: python tools/build_trek_sdl.py --bits ${{ matrix.bits }} --release --static --test --build-only
+      - name: Package
+        shell: bash
+        run: python tools/package.py ${{ matrix.platform }} --version "$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trek-${{ matrix.platform }}
+          path: build/release/*
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [dos, sdl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The tag must be on master
+        run: |
+          git fetch --quiet origin master
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "::error::$TAG is not a commit of the master branch"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: trek-*
+          path: release
+          merge-multiple: true
+      - name: Publish
+        run: |
+          (cd release && sha256sum trek-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          case "$TAG" in *-*) PRE=--prerelease;; *) PRE=;; esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --verify-tag --generate-notes --title "A Final Unity $TAG" $PRE
+          fi

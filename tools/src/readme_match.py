@@ -1,4 +1,4 @@
-"""readme_match.py: write the match figures into src/README.md (between the `match-figures` marks).
+"""readme_match.py: write the match figures into src/README.md and a summary into README.md (between their marks).
 
     python tools/src/verify_trek.py --report build/w10/rows_stock.tsv
     TREK_WATCOM=build/watcom10a_neg python tools/src/verify_trek.py --report build/w10/rows_neg.tsv
@@ -12,6 +12,7 @@ Entries of the catalog that are data or padding (size 0 in extra_funcs.tsv) are 
 import collections, csv, pathlib, re
 R = pathlib.Path(__file__).resolve().parents[2]
 BEGIN, END = "<!-- match-figures: written by tools/src/readme_match.py -->", "<!-- /match-figures -->"
+SUMMARY, SUMMARY_END = "<!-- match-summary: written by tools/src/readme_match.py -->", "<!-- /match-summary -->"
 LIB3D = range(0xb77d0, 0xbff00)          # the 3D library's code: a function there without source counts as not matching
 
 
@@ -62,6 +63,13 @@ def main():
     if BEGIN in t: t = t[:t.index(BEGIN)] + block + t[t.index(END) + len(END):]
     else: t = t.replace("## Match target and measurement" + nl, "## Match target and measurement" + nl + block + nl + nl, 1)
     p.write_bytes(t.encode("utf-8"))
+    s, n = C[0], C[1]
+    percent = lambda c, k: f"{c[k]['xb'] / c[k]['b']:.1%}"
+    summary = [SUMMARY, f"**{percent(s, 'game')} of the MS-DOS version's game code is byte-identical to the original**, counted in bytes: {s['game']['xn']:,} of its {s['game']['n']:,} functions match completely."
+               f" With the third-party libraries it is {percent(s, 'total')}. With a small correction to the compiler, which the releases do not use, the game code reaches"
+               f" {percent(n, 'game')}.", SUMMARY_END]
+    p = R / "README.md"; t = p.read_bytes().decode("utf-8"); nl = "\r\n" if "\r\n" in t else "\n"
+    p.write_bytes((t[:t.index(SUMMARY)] + nl.join(summary) + t[t.index(SUMMARY_END) + len(SUMMARY_END):]).encode("utf-8"))
     for x in out[4:9]: print(x)
 
 

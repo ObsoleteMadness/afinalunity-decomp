@@ -1,6 +1,6 @@
 # The SDL build of the game: Windows, Linux, macOS and whatever else SDL 3 runs on.
 #
-#   cmake -S trek -B build/sdl/linux && cmake --build build/sdl/linux        (or: python tools/build_trek_sdl.py)
+#   cmake -S src -B  build/sdl/linux && cmake --build build/sdl/linux        (or: python tools/build_trek_sdl.py)
 #   trek [GAME DIRECTORY] [--save DIRECTORY]                                 the directory of the game's CD
 #
 # The MS-DOS build does not use this file: it is made with Watcom (tools/build_trek_dos.py).
@@ -8,6 +8,7 @@ cmake_minimum_required(VERSION 3.21)
 project(trek C CXX)
 
 option(TREK_SANITIZE "Check every memory access (AddressSanitizer and UndefinedBehaviorSanitizer)" OFF)
+option(TREK_STATIC_SDL "Build SDL 3 from its source into the program, which then needs no other file (the releases)" OFF)
 set(TREK_SDL3_VERSION 3.4.22)
 set(TREK_SDL3_SHA256 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427)
 
@@ -19,7 +20,12 @@ if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # The installed SDL 3, or else its source.
-find_package(SDL3 CONFIG QUIET)
+if(TREK_STATIC_SDL)
+  set(SDL_SHARED OFF)
+  set(SDL_STATIC ON)
+else()
+  find_package(SDL3 CONFIG QUIET)
+endif()
 if(NOT SDL3_FOUND)
   include(FetchContent)
   set(SDL_TESTS OFF)
@@ -61,7 +67,8 @@ target_compile_definitions(trek_game PRIVATE PLATFORM_SDL)
 target_include_directories(trek_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<COMPILE_LANGUAGE:C>:-std=gnu89> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
-  $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-fpermissive>)
+  $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-fpermissive>
+  $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
 
 add_executable(trek ${TREK_PLATFORM_SOURCES} $<TARGET_OBJECTS:trek_game>)
 target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)

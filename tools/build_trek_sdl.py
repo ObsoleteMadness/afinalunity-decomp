@@ -5,6 +5,7 @@
     python tools/build_trek_sdl.py --run-only          start the last build as it is
     python tools/build_trek_sdl.py --bits 32           Windows: the 32-bit compiler of MSYS2 (C:/msys64/mingw32)
     python tools/build_trek_sdl.py --sanitize          AddressSanitizer (Linux and macOS)
+    python tools/build_trek_sdl.py --release --static --test --build-only      what the releases do (tools/package.py)
     python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (src/platform/sdl/main.cpp)
 
 The game's files are read from $TREK_GAME, else original/stunity/cd; --game overrides both.  $MSYS2 is the directory of MSYS2 (C:/msys64).
@@ -37,11 +38,13 @@ def main():
     p.add_argument("--bits", type=int, choices=(32, 64), default=64)
     p.add_argument("--release", action="store_true")
     p.add_argument("--sanitize", action="store_true")
+    p.add_argument("--static", action="store_true", help="SDL becomes part of the program")
+    p.add_argument("--test", action="store_true", help="also build trek_tests and run the test that needs no game data")
     p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
     p.add_argument("options", nargs="*")
     a = p.parse_args()
     windows = os.name == "nt"
-    name = f"{platform.system().lower()}{a.bits}" + ("-release" if a.release else "") + ("-sanitize" if a.sanitize else "")
+    name = f"{platform.system().lower()}{a.bits}" + ("-release" if a.release else "") + ("-static" if a.static else "") + ("-sanitize" if a.sanitize else "")
     build = OUT / name
     exe = build / ("trek.exe" if windows else "trek")
     env = dict(os.environ)
@@ -51,7 +54,7 @@ def main():
         return run(exe, a, env)
     cmake = tool("cmake") or sys.exit("CMake is missing: pip install cmake ninja")
     setup = [cmake, "-S", str(R / "src"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
-             f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}"]
+             f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}", f"-DTREK_STATIC_SDL={'ON' if a.static else 'OFF'}"]
     if tool("ninja"): setup += ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}"]
     if windows:
         path, triple = MINGW[a.bits]
@@ -62,7 +65,12 @@ def main():
     elif a.bits == 32:
         setup += ["-DCMAKE_C_FLAGS=-m32", "-DCMAKE_CXX_FLAGS=-m32"]
     subprocess.run(setup, check=True, env=env, stdout=subprocess.DEVNULL)
-    subprocess.run([cmake, "--build", str(build), "--parallel", str(max(1, (os.cpu_count() or 4) - 4))], check=True, env=env)
+    # leaves some of a desktop computer's processors free; CMAKE_BUILD_PARALLEL_LEVEL is CMake's own variable
+    jobs = os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL") or str(max(2, (os.cpu_count() or 4) - 4))
+    subprocess.run([cmake, "--build", str(build), "--parallel", jobs], check=True, env=env)
+    if a.test:
+        subprocess.run([cmake, "--build", str(build), "--parallel", jobs, "--target", "trek_tests"], check=True, env=env)
+        subprocess.run([str(build / exe.name.replace("trek", "trek_tests")), "layout"], check=True, env=env)
     print("built", exe.relative_to(R).as_posix())
     if a.build_only: return 0
     return run(exe, a, env)

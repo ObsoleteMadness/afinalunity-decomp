@@ -1,70 +1,60 @@
-# Star Trek: The Next Generation "A Final Unity": decompiled source
+# Star Trek: The Next Generation "A Final Unity", rebuilt
 
-The source code of the 1995 MS-DOS game by Spectrum HoloByte, rebuilt from its program file, `STTNG.OVL`. It builds
+The program of the 1995 adventure game by Spectrum HoloByte, rebuilt as source code from the MS-DOS original. It runs on today's Windows,
+Linux and macOS, and still on MS-DOS.
 
-- an **MS-DOS** program with the original's compiler, Watcom C/C++ 10.0a, to compare byte for byte with the original;
-- an **SDL 3** program for Windows and Linux, 32 and 64 bits, from the same source.
+**You need your own copy of the game.** This project has only the program, none of the game's pictures, sound, movies or text files.
+The original is on the Internet Archive: [Star Trek: The Next Generation - A Final Unity (1995)](https://archive.org/details/msdos_Star_Trek_The_Next_Generation_-_A_Final_Unity_1995).
 
-How much of it is byte-identical is in [src/README.md](src/README.md#match-target-and-measurement). What does not match yet, and why, is in
-[src/GAPS.md](src/GAPS.md).
+## Download
 
-**The game's data is not included.** You need your own copy of the game to play or to run the tests.
+Get the latest version from the [releases page](https://github.com/ObsoleteMadness/afinalunity-decomp/releases):
 
-## Layout
-
-| Path | What |
+| Your computer | File |
 |---|---|
-| [src/](src/README.md) | the source |
-| [tools/](tools/src/README.md) | build scripts, tests, and the tools that compare our code with the original |
-| [docs/engine/](docs/engine/README.md) | how the game works: scripts, saves, combat, sound, file formats |
-| [docs/debug-monitor.md](docs/debug-monitor.md) | the developers' debug screen |
-| [vendor/](vendor/README.md) | the Watcom compilers |
-| `original/` | your copy of the game; never checked in |
-| `build/` | everything the scripts make; never checked in |
+| Windows, 64-bit (most PCs) | `trek-...-windows-x64.zip` |
+| Windows, 32-bit | `trek-...-windows-x86.zip` |
+| Linux, 64-bit (made on Ubuntu 24.04) | `trek-...-linux-x64.tar.gz` |
+| Mac with Apple silicon | `trek-...-macos-arm64.tar.gz` |
+| MS-DOS or DOSBox | `trek-...-dos.zip` |
 
-## Setting up
+## Play
 
-1. Python 3.12: `python -m venv .venv`, then `.venv\Scripts\pip install -r tools\requirements.txt`.
-2. Put the game in `original/`:
-   - `original/stunity/cd/`: the contents of the CD, with `STTNG/` and `STTNGINS/STTNG.OVL` in it;
-   - `original/stunity/STTNG/`: the installed game. Only the MS-DOS build and the DOSBox tests need it.
+You need the game's CD, or a copy of all its files: the directory with `STTNG.ZIP` and the `.FVF` movies in it.
 
-   If the CD is somewhere else, set `TREK_GAME` to its directory for building and playing. The comparison tools always read `original/`.
-3. For the SDL build on Windows: [MSYS2](https://www.msys2.org) with its GCC packages (`mingw-w64-ucrt-x86_64-gcc` for 64 bits,
-   `mingw-w64-i686-gcc` for 32). CMake downloads SDL 3 by itself.
+- **Windows:** copy `trek.exe` into your copy of the CD and double-click it. Or start it with the CD's directory: `trek.exe D:\`
+- **Linux:** `./trek /path/to/the/cd`
+- **Mac:** the program is not signed, so allow it once with `xattr -d com.apple.quarantine trek`. Then `./trek /path/to/the/cd`
+- **MS-DOS:** install the game from its CD, copy `TREK.EXE` and `DOS4GW.EXE` into its directory and start `TREK`.
 
-## Building and playing
+## How close is it to the original?
 
-```
-trek.cmd                                            build for 64-bit Windows and play
-trek.cmd help                                       the other options (win32, release, mono, ...)
-python tools/build_trek_dos.py --build-only         the MS-DOS program: build/dos_link/trek.exe
-python tools/build_trek_dos.py                      the same, and start it in DOSBox
-```
+The aim is a game that plays exactly like the MS-DOS original, bugs included, and in the end an MS-DOS program that is **100% identical** to
+the original, byte for byte.
 
-The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
+<!-- match-summary: written by tools/src/readme_match.py -->
+**90.3% of the MS-DOS version's game code is byte-identical to the original**, counted in bytes: 1,758 of its 1,825 functions match completely. With the third-party libraries it is 88.9%. With a small correction to the compiler, which the releases do not use, the game code reaches 95.4%.
+<!-- /match-summary -->
 
-## Checking
+- **MS-DOS version:** made with the compiler of the time, Watcom C/C++ 10.0a. Most of what still differs is how the compiler arranged the same
+  steps, not what the game does. [The details](src/README.md#match-target-and-measurement) and [what is left](src/GAPS.md).
+- **Windows, Linux and macOS versions:** the same game code. Only the parts that talk to the computer (screen, sound, mouse, files) are new,
+  and use [SDL 3](https://www.libsdl.org).
+- **Compatibility:** every version should be 100% compatible with the original. In our tests the versions for Windows, Linux and MS-DOS read all
+  the game's files alike, and load each other's saved games and the original's.
+- **The Mac version is new** and has not been played through yet.
 
-```
-python tools/src/verify_trek.py                     compare every function with the original
-python tools/test_trek.py                           read all game files and exchange saved games between all builds
-python tools/test_trek.py --targets win64,dos       only these builds
-```
+If something is different from the original, that is a bug: please [report it](https://github.com/ObsoleteMadness/afinalunity-decomp/issues).
 
-The Linux and big-endian targets run in WSL; `tools/setup_cross.sh` fetches their compilers.
+## For developers
 
-## Other tools
+- [Building and developing](docs/building.md)
+- [How the game works](docs/engine/README.md): scripts, saved games, combat, file formats
+- [The source](src/README.md)
 
-These are not in the repository. The scripts that need one read its place from an environment variable:
+## Disclaimer
 
-| Variable | What | Needed for |
-|---|---|---|
-| `TREK_GAME` | the directory of the game's CD | playing and tests, if not `original/stunity/cd` |
-| `MSYS2` | the MSYS2 directory (default `C:/msys64`) | the SDL build on Windows |
-| `DOSBOX` | `dosbox.exe`: DOSBox-X for the tests, [dosbox-automation](tools/dosbox_run.ps1) for driving the game | running the MS-DOS build |
-| `GHIDRA_INSTALL_DIR` | Ghidra 12 (needs a JDK 21 or later) | decompiling the original again |
-| `RETROKIT` | the [RetroKit](https://github.com/nautilusbits/retrokit) program | the same |
-| `AFU_FORMATS` | a clone of [discully/afinalunity](https://github.com/discully/afinalunity) | `tools/afu_save.py`, `tools/world_saves.py` |
-| `TREK_WATCOM` | another Watcom directory, for example `build/watcom10a_neg` | comparing compilers |
-| `SCITECH_LIBS`, `HMI_LIBS` | directories of those vendors' libraries | `tools/src/asm_origin.py` |
+The rights to *A Final Unity* are unclear: Spectrum HoloByte is long gone. Use this build for educational purposes only. No rights are granted,
+and all rights remain with the current owners of the game's code, whoever they might be.
+
+This is a fan project. It is not connected to the owners of Star Trek or of the game.

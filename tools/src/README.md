@@ -9,6 +9,7 @@ Tools that compare read `original/stunity/cd/STTNGINS/STTNG.OVL`; nothing that b
 |---|---|
 | `../build_trek_dos.py`, `link_trek.py` | the MS-DOS program |
 | `../build_trek_sdl.py`, `../../trek.cmd` | the SDL program |
+| `../package.py` | the archives of a release |
 | `../test_trek.py`, `original_test.py` | file readers and saved games, on every target and in the original program |
 | `../dosbox_run.ps1`, `dos_load_save.py` | start a build in dosbox-automation; load a saved game there and photograph it |
 | `../afu_save.py`, `../world_saves.py` | make saved games that start in any world |

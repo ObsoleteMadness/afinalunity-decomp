@@ -1,12 +1,12 @@
 # A Final Unity: decompiled source
 
 `src/` is the source of the MS-DOS game Star Trek: The Next Generation "A Final Unity" (1995), rebuilt from `STTNG.OVL`. The aim is the original's
-behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Watcom 10.0a) and with SDL 3. Start with [README.md](README.md),
+behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Watcom 10.0a) and with SDL 3. Start with [docs/building.md](docs/building.md),
 [src/README.md](src/README.md) and [tools/src/README.md](tools/src/README.md).
 
 ## Rules
 - **Never check in** `original/` (the copyrighted game), `build/`, game assets, or tools such as Ghidra and DOSBox. Only the Watcom files in `vendor/` are in git.
-- Scripts find outside tools through environment variables (the table in [README.md](README.md#other-tools)): no absolute paths of one machine in a script.
+- Scripts find outside tools through environment variables (the table in [building.md](docs/building.md#other-tools)): no absolute paths of one machine in a script.
 - The original program is the authority, not ScummVM's incomplete `unity` engine or anyone's notes. Give the address, and tag each claim
   [asm], [dec] (decompiled), [data], [obs] (seen running) or [inf] (inferred).
 - Add a line to `tools/re/labels.txt` whenever you work out what a function does. Findings go into `docs/engine/` or `docs/sttng_ovl_internals.md`.
@@ -45,6 +45,7 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - `src/include/cues.h` names the audio cues of combat and engineering after what each recording says. In `MERGED.tsv`, `Class::Class#2` is the second overload of that name in a file.
 - **Prototypes and codes** live in the header of their module, `src/include/<module>.h` (`space/camera.cpp` -> `camera.h`; `lowlevel.h` for the assembly, `crt.h` for the C runtime, `lib3d_api.h` for the 3D library). One prototype per function: never add a local one to a .cpp file. `codes.h` holds only what the whole game shares (screens, hotspots, difficulty).
 - `tools/src/name_codes.py`: puts enum names in place of bare case numbers. `tools/src/structify.py` (library, with the parser `tools/src/cxx_ast.py`) turns `*(int *)(p + 0x24)` into `p->member`.
+- `package.py` and `.github/workflows/build.yml`: the release archives. A tag `v*` on `master` makes a GitHub release (`docs/building.md`, Releases).
 - **Library C files** (`src/platform/dos/sos*.c`, `uvbelib.c`, `pmlite.c`, `fvflock.c`, `src/lib/fvf.c`) choose their compiler and flags with `@compiler` / `@cflags` in the file comment. SOS is Watcom 10.0a `-5s -od -s`, SciTech is 10.0a `-onatx -5s -s`, FVF is 9.5. `cdecl` functions have a leading underscore in `MERGED.tsv`.
 - `tools/src/number_review.py [--write | --list CLASS]`: the review of the numbers that are still written as numbers in the game code. Each gets a reason, from a rule or by hand (`HAND` in the tool); an unexplained one makes the exit code 1. Run it with `--write` after edits to game code: it writes `src/NUMBERS.md`. No `case` label is a plain number: keep it so.
 - `tools/src/readme_match.py`: writes the match figures (game code, library code, total; bytes and functions; both compilers) into `src/README.md`. **Run it before every commit that touches `src/`**, after `verify_trek.py --report` with each compiler.
@@ -73,4 +74,5 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - **Saved games hold no addresses**: outside DOS a pointer in a record is written as 1 or 0 (`file_layout.c`); loading rebuilds all of them.
 - **Crash reports**: a crash or fatal error shows the kind, the address, the calls and the game's state in a message box, and writes `crash-DATE-TIME.txt` beside the saved games. The script command `crash KIND` tests it.
 - **Debug monitor**: the manual is `docs/debug-monitor.md`; `tools/debug_lists.py` writes its lists of worlds, screens and objects (`--check` compares).
+- **Clang** (macOS) has no `-fpermissive`: a function given as a `void *` needs a cast, `(void *)function`. ARM Macs pass the arguments of `(...)` functions on the stack, so a prototype must say `...` only when the function does.
 - What DOS forgives and other systems do not: writing into a string constant, reading past a file's or a text's end, storing an `int` through a pointer to a `char` or `short` local, a table declared smaller than it is used, a local that is read before it is set, `%ld` (32 bits here: use the `crt_` functions), three locals `x, y, z` used as one vector (use `Vec3f`), an address behind the block that declares it. Fix these in the shared source when the bytes stay the same, else with a small `#if defined(PLATFORM_DOS)`.

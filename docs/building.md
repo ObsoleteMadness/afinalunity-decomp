@@ -1,0 +1,74 @@
+# Building and developing
+
+## Layout
+
+| Path | What |
+|---|---|
+| [src/](../src/README.md) | the source |
+| [tools/](../tools/src/README.md) | build scripts, tests, and the tools that compare our code with the original |
+| [docs/engine/](engine/README.md) | how the game works: scripts, saves, combat, sound, file formats |
+| [docs/debug-monitor.md](debug-monitor.md) | the developers' debug screen |
+| [vendor/](../vendor/README.md) | the Watcom compilers |
+| `original/` | your copy of the game; never checked in |
+| `build/` | everything the scripts make; never checked in |
+
+## Setting up
+
+1. Python 3.12: `python -m venv .venv`, then `.venv\Scripts\pip install -r tools\requirements.txt`.
+2. Put the game in `original/`:
+   - `original/stunity/cd/`: the contents of the CD, with `STTNG/` and `STTNGINS/STTNG.OVL` in it;
+   - `original/stunity/STTNG/`: the installed game. Only the MS-DOS build and the DOSBox tests need it.
+
+   If the CD is somewhere else, set `TREK_GAME` to its directory for building and playing. The comparison tools always read `original/`.
+3. For the SDL build on Windows: [MSYS2](https://www.msys2.org) with its GCC packages (`mingw-w64-ucrt-x86_64-gcc` for 64 bits,
+   `mingw-w64-i686-gcc` for 32). CMake downloads SDL 3 by itself.
+   On Linux and macOS: GCC or Clang.
+
+## Building and playing
+
+```
+trek.cmd                                            build for 64-bit Windows and play
+trek.cmd help                                       the other options (win32, release, mono, ...)
+python tools/build_trek_dos.py --build-only         the MS-DOS program: build/dos_link/trek.exe
+python tools/build_trek_dos.py                      the same, and start it in DOSBox
+```
+
+The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
+
+## Releases
+
+GitHub builds every version for each push to `master` and each pull request ([build.yml](../.github/workflows/build.yml)). A tag that starts
+with `v`, on a commit of `master`, also makes a release with the archives:
+
+```
+git tag v1.0
+git push origin v1.0
+```
+
+A tag with a hyphen (`v1.0-beta1`) makes a pre-release. GitHub has no game data, so there only the record layouts are tested: run
+`python tools/test_trek.py` before you tag. `tools/package.py` makes the archives.
+
+## Checking
+
+```
+python tools/src/verify_trek.py                     compare every function with the original
+python tools/test_trek.py                           read all game files and exchange saved games between all builds
+python tools/test_trek.py --targets win64,dos       only these builds
+```
+
+The Linux and big-endian targets run in WSL; `tools/setup_cross.sh` fetches their compilers.
+
+## Other tools
+
+These are not in the repository. The scripts that need one read its place from an environment variable:
+
+| Variable | What | Needed for |
+|---|---|---|
+| `TREK_GAME` | the directory of the game's CD | playing and tests, if not `original/stunity/cd` |
+| `MSYS2` | the MSYS2 directory (default `C:/msys64`) | the SDL build on Windows |
+| `DOSBOX` | `dosbox.exe`: DOSBox-X for the tests, [dosbox-automation](../tools/dosbox_run.ps1) for driving the game | running the MS-DOS build |
+| `GHIDRA_INSTALL_DIR` | Ghidra 12 (needs a JDK 21 or later) | decompiling the original again |
+| `RETROKIT` | the [RetroKit](https://github.com/nautilusbits/retrokit) program | the same |
+| `AFU_FORMATS` | a clone of [discully/afinalunity](https://github.com/discully/afinalunity) | `tools/afu_save.py`, `tools/world_saves.py` |
+| `TREK_WATCOM` | another Watcom directory, for example `build/watcom10a_neg` | comparing compilers |
+| `SCITECH_LIBS`, `HMI_LIBS` | directories of those vendors' libraries | `tools/src/asm_origin.py` |

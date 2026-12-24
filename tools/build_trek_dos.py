@@ -51,7 +51,11 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     for stale in OUT.glob("src_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
         stale.unlink()
-    if run([PY, "tools/src/link_trek.py"]).returncode not in (0, 1):
+    if run([PY, "tools/src/link_trek.py"]).returncode:
+        return False
+    undefined = (OUT / "undefined.tsv").read_text()
+    if undefined:
+        print("undefined symbols:\n" + undefined, file=sys.stderr)
         return False
     exe = OUT / "trek.exe"
     if not exe.is_file():
@@ -184,6 +188,9 @@ def main():
             return 1
     if not (OUT / "trek.exe").is_file() and a.exe.upper() == "TREK.EXE":
         sys.exit("no build/dos_link/trek.exe: run without --run-only first")
+    if a.build_only and not ORIG_INSTALL.is_dir():
+        print(f"not staged: no game in {ORIG_CD}")
+        return 0
     stage()
     if a.build_only:
         return 0

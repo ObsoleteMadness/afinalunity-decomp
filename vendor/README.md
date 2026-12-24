@@ -11,4 +11,4 @@ their line endings (`.gitattributes`).
 - `binnt/` has the Windows programs, which the scripts run. `binb/` has the DOS ones: `tools/src/watcom_neg.py` changes one byte of a copy.
 - That copy, `build/watcom10a_neg`, reproduces a later patch level of 10.0a. It is made by the script and not kept here.
 - Everything else that the scripts can use (Ghidra, DOSBox, MSYS2, RetroKit) is installed separately and found through environment variables:
-  see the [main README](../README.md#other-tools).
+  see the [building guide](../docs/building.md#other-tools).

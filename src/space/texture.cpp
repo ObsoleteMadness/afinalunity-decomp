@@ -1381,7 +1381,7 @@ struct Object3D;
 #define SHIP_TURN_THROTTLE_SCALE 23.0
 
 /** Global ship turn speed limit. [inf] (DOS 0x167d28) */
-extern const float ship_turn_speed_limit;  /**< DOS 0x167d28 */
+extern float ship_turn_speed_limit;  /**< DOS 0x167d28 */
 /** Global ship turn at speed. [inf] (DOS 0x167d2c) */
 extern const float ship_turn_at_speed[];  /**< DOS 0x167d2c */
 /** Global ship rotation curve. [inf] (DOS 0x167b3c) */
@@ -2070,7 +2070,7 @@ const float ship_throttle_curve[39] = {31.56f, 66.9251f, 133.2809f, 198.5173f, 2
     541.9121f, 588.4831f, 631.6823f, 671.5333f, 708.1085f, 741.5207f, 771.9132f, 799.4516f, 824.3161f, 846.6951f, 866.7794f, 884.7579f,
     900.8145f, 915.1252f, 927.8564f, 939.164f, 949.1927f, 958.0757f, 965.9349f, 972.8813f, 979.0155f, 984.4282f, 989.2009f, 993.4068f,
     997.1111f, 1000.3722f, 1003.2418f, 1005.766f, 1007.9857f, 1009.9371f};
-const float ship_turn_speed_limit = 1024.6521f;
+float ship_turn_speed_limit = 1024.6521f;
 const float ship_turn_at_speed[30] = {1.0f, 0.9688f, 0.9388f, 0.9172f, 0.9037f, 0.8883f, 0.8705f, 0.8501f, 0.8269f, 0.8003f, 0.7703f,
     0.7364f, 0.6983f, 0.6558f, 0.6087f, 0.5569f, 0.5004f, 0.4392f, 0.3737f, 0.3042f, 0.2814f, 0.2658f, 0.2284f, 0.209f, 256.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 256.0f};

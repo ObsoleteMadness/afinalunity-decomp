@@ -18,7 +18,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(R / "tools"), str(R / "tools/re"), str(R / "tools/src")]
 import capstone, le_loader, verify_trek as V
 
-W = R / "vendor/WATCOM10a"
+W = R / "vendor/WATCOM10"
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); MD.detail = True
 STRING_OPS = re.compile(r"^(rep |repne |repe )?(lods|stos|movs|scas|cmps|ins|outs)[bwd]$")
 BRANCH = re.compile(r"^(j\w+|loop\w*|jecxz|call)$")

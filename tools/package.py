@@ -48,7 +48,7 @@ Options, saved games and crash reports are kept in ~/Library/Application Support
 APP = "A Final Unity.app"
 # platform: files (name in the archive: built file), the text for README.txt
 PACKAGES = {
-    "dos": ({"TREK.EXE": "build/dos_link/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10a/bin/dos4gw.exe"}, DOS),
+    "dos": ({"TREK.EXE": "build/dos_link/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10/bin/dos4gw.exe"}, DOS),
     "windows-x64": ({"trek.exe": "build/sdl/windows64-release-static/trek.exe"}, SDL.format(name="Windows (64-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "windows-x86": ({"trek.exe": "build/sdl/windows32-release-static/trek.exe"}, SDL.format(name="Windows (32-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "linux-x64": ({"trek": "build/sdl/linux64-release-static/trek"}, SDL.format(name="Linux (64-bit)", start="./trek /path/to/the/cd", more="")),

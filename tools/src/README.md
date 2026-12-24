@@ -22,7 +22,6 @@ Tools that compare read `original/stunity/cd/STTNGINS/STTNG.OVL`; nothing that b
 |---|---|
 | `verify_trek.py` | compiles `src/` and compares each function's bytes; `--report` also writes the scores |
 | `match_report.py`, `readme_match.py` | write the figures into `src/MATCH.md` and `src/README.md` |
-| `watcom_neg.py` | makes `build/watcom10a_neg`, the compiler with one byte changed; use it through `TREK_WATCOM` |
 | `semantic_check.py`, `check_operands.py`, `check_globals.py` | same calls, same globals, same addresses |
 | `emu_compare.py`, `emu_portable.py` | run our code and the original's in an emulator on the same input |
 | `fdiff.py`, `diff_stats.py`, `loss_breakdown.py` | show where a function differs, and why |

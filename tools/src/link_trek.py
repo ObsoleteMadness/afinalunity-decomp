@@ -1,4 +1,4 @@
-"""Compile every src/ source for the MS-DOS target and link it with wlink (system dos4g, Watcom 10.0a clib3s/plib3s/math).
+"""Compile every src/ source for the MS-DOS target and link it with wlink (system dos4g, Watcom 10.0 clib3s/plib3s/math).
 
 Everything in the executable comes from src/ and Watcom's own libraries; no original executable is read.  src/platform/dos/watcom.lnk
 gives the runtime functions the names that the game calls them by.  Prints compile failures and unresolved externals.   python tools/src/link_trek.py [--jobs N]

@@ -164,7 +164,7 @@ Names for 47 functions are in `tools/re/labels.txt`. Use the Red Alert library's
 ## SOS in src/ (2026-12-23) [asm]
 
 HMI wrote SOS in C, except two files. src/ has the same split, with the file names of HMI's own library (`LIB/SOSDW1CS.LIB`). The C is
-reconstructed from the binary and byte-identical with **Watcom C 10.0a `-5s -od -s`** (9.5 gives the wrong code). MS-DOS target only.
+reconstructed from the binary and byte-identical with **Watcom C 10.0 `-5s -od -s`** (9.5 gives the wrong code). MS-DOS target only.
 
 | File in `src/platform/dos/` | DOS VA | Contents |
 |---|---|---|

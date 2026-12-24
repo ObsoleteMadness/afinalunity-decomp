@@ -12,6 +12,9 @@ __pycache__/
 /.claude/settings.local.json
 .env
 
+# The whole Watcom 10.0 may lie here; only the files that the scripts use are in git (added with git add -f)
+/vendor/WATCOM10/
+
 # Left behind by Watcom and by crashes
 _watcom_.dmp
 *.err

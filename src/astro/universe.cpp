@@ -44,9 +44,8 @@
 #define SECONDS_A_MINUTE 0x3c
 #define WIDEST_MOON_SPACING 0x3f        /**< seconds between two moons */
 #define LAST_PLANET 0xe                 /**< number of the outermost planet a system can have [inf] */
-/** True in `percent` of 100 cases (a roll from 0 to 99).  The second form is for the places where the original cuts the roll to 16 bits. */
+/** True in `percent` of 100 cases (a roll from 0 to 99). */
 #define PERCENT_CHANCE(percent) (diff_random(99) >= 100 - (percent))
-#define PERCENT_CHANCE_16(percent) ((diff_random(99) & 0xffff) >= 100 - (percent))
 /* AstroSystem::star_class: ten times the letter's place in O B A F G K M, plus the digit. */
 #define STAR_CLASS_F 30
 #define STAR_CLASS_G 40
@@ -477,7 +476,7 @@ void universe_describe_phenomenon(AstroBody *body,short margin,short width,short
     strcpy(g_universe_text_buf,body->name);
     if (kind == 'C') {
       strcat(g_universe_text_buf,g_text_moon_name_prefix);
-      if (PERCENT_CHANCE_16(85)) {
+      if (PERCENT_CHANCE(85)) {
         strcat(g_universe_text_buf,"L ");
       }
       else {
@@ -725,16 +724,16 @@ void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister
 {
   if (system->bits.binary) {
     crt_srand(system->seed);
-    if (PERCENT_CHANCE_16(65)) {
+    if (PERCENT_CHANCE(65)) {
       *sister_class = diff_random(9) + STAR_CLASS_M;
     }
-    else if (PERCENT_CHANCE_16(15)) {
+    else if (PERCENT_CHANCE(15)) {
       *sister_class = diff_random(9) + STAR_CLASS_K;
     }
-    else if (PERCENT_CHANCE_16(8)) {
+    else if (PERCENT_CHANCE(8)) {
       *sister_class = diff_random(9) + STAR_CLASS_G;
     }
-    else if (PERCENT_CHANCE_16(2)) {
+    else if (PERCENT_CHANCE(2)) {
       *sister_class = diff_random(9) + STAR_CLASS_F;
     }
     else {
@@ -1103,21 +1102,21 @@ char universe_random_chance(int kind, short rare)
 {
   if (kind == 0) {
     char c;
-    if (PERCENT_CHANCE_16(40)) c = 1; else c = 0;
+    if (PERCENT_CHANCE(40)) c = 1; else c = 0;
     return c;
   }
   if (kind == 1) {
     char c;
-    if (PERCENT_CHANCE_16(60)) c = 1; else c = 0;
+    if (PERCENT_CHANCE(60)) c = 1; else c = 0;
     return c;
   }
   if (rare != (short)0) {
     char c;
-    if (PERCENT_CHANCE_16(5)) c = 1; else c = 0;
+    if (PERCENT_CHANCE(5)) c = 1; else c = 0;
     return c;
   } else {
     char c;
-    if (PERCENT_CHANCE_16(20)) c = 1; else c = 0;
+    if (PERCENT_CHANCE(20)) c = 1; else c = 0;
     return c;
   }
 }

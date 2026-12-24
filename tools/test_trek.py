@@ -302,7 +302,7 @@ def main():
     targets = [t for t in targets if t not in PROGRAMS]
     dosbox = None
     if programs and not dos.W.is_dir():
-        print(f"{', '.join(programs)}: left out, no Watcom compiler (vendor/WATCOM10a)")
+        print(f"{', '.join(programs)}: left out, no Watcom compiler (vendor/WATCOM10)")
         programs = []
     if programs:
         try: dosbox = dos.find_dosbox(a.dosbox)

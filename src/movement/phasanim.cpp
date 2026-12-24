@@ -148,71 +148,65 @@ void PhaserBeam::start(ScreenPoint *from,ScreenPoint *to)
   this->clipping_bounds.right = g_screen_width - 1;
   this->clipping_bounds.bottom = g_screen_height - 1;
   screen_set_clip(&this->clipping_bounds);
-  {
-    this->source = *from;
-    this->target = *to;
-    this->start_x = this->source.get_x();
-    short i;
-
-    {
-      short length;
-
-      this->start_y = this->source.get_y();
-      this->end_x = this->target.get_x();
-      this->end_y = this->target.get_y();
-      if (this->start_x < this->end_x) {
-        length = this->end_x - this->start_x;
-        this->dirty_left = this->start_x;
-        this->dirty_right = this->end_x;
-      }
-      else {
-        length = this->start_x - this->end_x;
-        this->dirty_left = this->end_x;
-        this->dirty_right = this->start_x;
-      }
-      if (this->start_y < this->end_y) {
-        length += this->end_y - this->start_y;
-        this->dirty_top = this->start_y;
-        this->dirty_bottom = this->end_y;
-      }
-      else {
-        length += this->start_y - this->end_y;
-        this->dirty_top = this->end_y;
-        this->dirty_bottom = this->start_y;
-      }
-      this->dirty_width = this->dirty_right - this->dirty_left;
-      this->dirty_height = this->dirty_bottom - this->dirty_top;
-      if (this->dirty_width > this->dirty_height) {
-        this->offset_x = 0;
-        this->offset_y = 1;
-      }
-      else {
-        this->offset_x = 1;
-        this->offset_y = 0;
-      }
-      if (length > 480) {
-        this->sample_count = 64;
-      }
-      else if (length > 240) {
-        this->sample_count = 32;
-      }
-      else if (length > 120) {
-        this->sample_count = 16;
-      }
-      else {
-        this->sample_count = 8;
-      }
-      this->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[this->sample_count + 1];
-      for (i = 0; i <= this->sample_count; i++) {
-        this->samples[i].set_x(this->start_x + i * (this->end_x - this->start_x) / this->sample_count);
-        this->samples[i].set_y(this->start_y + i * (this->end_y - this->start_y) / this->sample_count);
-      }
-      this->pulse = 0;
-      this->cycle = 0;
-      this->start_tick = g_game_clock;
-      this->active = 1;
-    }
+  this->source = *from;
+  this->target = *to;
+  this->start_x = this->source.get_x();
+  short i;
+  short length;
+  this->start_y = this->source.get_y();
+  this->end_x = this->target.get_x();
+  this->end_y = this->target.get_y();
+  if (this->start_x < this->end_x) {
+    length = this->end_x - this->start_x;
+    this->dirty_left = this->start_x;
+    this->dirty_right = this->end_x;
   }
+  else {
+    length = this->start_x - this->end_x;
+    this->dirty_left = this->end_x;
+    this->dirty_right = this->start_x;
+  }
+  if (this->start_y < this->end_y) {
+    length += this->end_y - this->start_y;
+    this->dirty_top = this->start_y;
+    this->dirty_bottom = this->end_y;
+  }
+  else {
+    length += this->start_y - this->end_y;
+    this->dirty_top = this->end_y;
+    this->dirty_bottom = this->start_y;
+  }
+  this->dirty_width = this->dirty_right - this->dirty_left;
+  this->dirty_height = this->dirty_bottom - this->dirty_top;
+  if (this->dirty_width > this->dirty_height) {
+    this->offset_x = 0;
+    this->offset_y = 1;
+  }
+  else {
+    this->offset_x = 1;
+    this->offset_y = 0;
+  }
+  if (length > 480) {
+    this->sample_count = 64;
+  }
+  else if (length > 240) {
+    this->sample_count = 32;
+  }
+  else if (length > 120) {
+    this->sample_count = 16;
+  }
+  else {
+    this->sample_count = 8;
+  }
+  this->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[this->sample_count + 1];
+  for (i = 0; i <= this->sample_count; i++) {
+    this->samples[i].set_x(this->start_x + i * (this->end_x - this->start_x) / this->sample_count);
+    this->samples[i].set_y(this->start_y + i * (this->end_y - this->start_y) / this->sample_count);
+  }
+  this->pulse = 0;
+  this->cycle = 0;
+  this->start_tick = g_game_clock;
+  this->active = 1;
 }
 
 /** Draw one phaser pulse and advance its four-step beam and impact animation.

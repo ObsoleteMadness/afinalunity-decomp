@@ -71,5 +71,5 @@ These are not in the repository. The scripts that need one read its place from a
 | `GHIDRA_INSTALL_DIR` | Ghidra 12 (needs a JDK 21 or later) | decompiling the original again |
 | `RETROKIT` | the [RetroKit](https://github.com/nautilusbits/retrokit) program | the same |
 | `AFU_FORMATS` | a clone of [discully/afinalunity](https://github.com/discully/afinalunity) | `tools/afu_save.py`, `tools/world_saves.py` |
-| `TREK_WATCOM` | another Watcom directory, for example `build/watcom10a_neg` | comparing compilers |
+| `TREK_WATCOM` | another Watcom directory, for example `vendor/WATCOM10a` | comparing compilers |
 | `SCITECH_LIBS`, `HMI_LIBS` | directories of those vendors' libraries | `tools/src/asm_origin.py` |

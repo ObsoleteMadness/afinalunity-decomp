@@ -1,6 +1,7 @@
 /** @file uvbelib.c
  *  @brief SciTech UVBELib/Lite 5.1a: installs the UniVBE driver (UNIVBE.DRV) as the VESA BIOS while the game runs.
  *  @cflags -onatx -5s -s
+ *  @compiler watcom10a
  *
  *  DOS VA 0xb1bf0-0xb2553, reconstructed from the binary; the function names are those of SciTech's later uvbelib.c.  Watcom C 10.0a.
  *  MS-DOS target only. */

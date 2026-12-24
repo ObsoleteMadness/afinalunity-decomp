@@ -721,7 +721,7 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
 }
 
 
-extern const float debris_inherited_speed;   /**< DOS 0xf9a82: 2.0; written as a number it makes fx_ship_destroyed differ in the order of one sum */
+extern float debris_inherited_speed;   /**< DOS 0xf9a82: 2.0; written as a number it makes fx_ship_destroyed differ in the order of one sum */
 
 
 /** Runs destruction scripts and starts timed debris and shockwave effects.
@@ -1300,7 +1300,7 @@ void fx_morph_reset(CombatShip *ship)
 char debris_board_name[] = "bboard";
 /** One of the four explosion sounds; fx_explosion_start changes its number. */
 char g_explosion_sound_name[] = "1_EXPLO.MAC";
-const float debris_inherited_speed = 2.0f;
+float debris_inherited_speed = 2.0f;
 const char *ship_debris_prefixes[11] = {"chodak", "romulan", "enterprs", "klingon", "probe", "ferengi", "starbase", "garidian",
     "shuttle", "klingon2", "bx"};
 char *g_text_boom_spr[4] = {"__BOOM.SPR", "1_BOOM.SPR", "2_BOOM.SPR", "3_BOOM.SPR"};

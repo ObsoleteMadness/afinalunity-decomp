@@ -8,30 +8,31 @@ No `case` label is a plain number.
 
 | Class | Numbers | Why it stays |
 |---|---:|---|
-| geometry | 776 | one screen position, size or gap inside a picture that is drawn in one place |
-| source line | 762 | the original's own `__LINE__`, passed to its allocator and error messages; the compiled code needs the exact value |
-| array size | 378 | the size in a declaration; the comment of the array says what it holds |
+| ? | 9977 | **not explained** |
+| colour/bits | 957 | shifts and masks: a byte, a word or a colour of 0 to 255 |
+| geometry | 805 | one screen position, size or gap inside a picture that is drawn in one place |
+| source line | 773 | the original's own `__LINE__`, passed to its allocator and error messages; the compiled code needs the exact value |
+| array size | 432 | the size in a declaration; the comment of the array says what it holds |
+| index | 338 | a fixed place in an array: corners of a box, parts of a matrix, letters of a word |
+| float factor | 335 | a factor of a formula, used once |
+| percent | 322 | a percentage, or 100 to make one |
 | file format | 225 | the ZIP and deflate formats, written as in Info-ZIP's sources |
-| percent | 194 | a percentage, or 100 to make one |
-| index | 177 | a fixed place in an array: corners of a box, parts of a matrix, letters of a word |
-| colour/bits | 160 | shifts and masks: a byte, a word or a colour of 0 to 255 |
-| random range | 141 | the range of a random number, used once |
-| by hand | 137 | looked at one by one, see below |
+| random range | 143 | the range of a random number, used once |
+| by hand | 133 | looked at one by one, see below |
 | time | 109 | `SECONDS(n)` and `SECOND_PART(n)`: the macro says what the number is |
-| float factor | 66 | a factor of a formula, used once |
 | named macro | 62 | the argument of a macro whose name says what the number is |
-| fraction | 34 | a small multiple or fraction in a sum |
-| size check | 32 | compile-time checks that a struct has its original size |
+| fraction | 40 | a small multiple or fraction in a sum |
+| size check | 34 | compile-time checks that a struct has its original size |
+| loop | 24 | a short loop over the items named in its body |
 | array count | 23 | how many items an array written out in the code has |
 | digits | 19 | splits a number into decimal digits |
 | degrees | 15 | degrees |
-| loop | 9 | a short loop over the items named in its body |
 | offset from a name | 9 | the next items after a named one |
 | star digit | 8 | the digit of a star class, as in F5 |
 | screen place | 8 | where one window opens |
 | string length | 7 | how many letters are compared; the text stands beside it |
 | number base | 3 | decimal |
-| **total** | **3354** | |
+| **total** | **14801** | |
 
 ## Looked at one by one
 
@@ -92,76 +93,84 @@ No `case` label is a plain number.
 
 Every number by file and class.
 
-| File | array count | array size | by hand | colour/bits | degrees | digits | file format | float factor | fraction | geometry | index | loop | named macro | number base | offset from a name | percent | random range | screen place | size check | source line | star digit | string length | time |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3d/sttng3d.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
-| astro/astgrid.cpp | 1 | 9 | 7 |  |  |  |  | 1 | 1 | 8 | 39 | 1 |  |  |  |  | 2 |  |  | 5 |  |  |  |
-| astro/astro.cpp | 2 | 19 | 40 | 3 |  | 4 |  | 4 | 2 | 112 | 36 | 4 | 1 |  |  | 3 | 6 |  |  | 45 |  |  |  |
-| astro/astromap.cpp |  | 1 | 2 |  | 12 |  |  |  |  | 36 |  | 1 |  |  |  | 2 | 2 |  |  | 10 |  |  |  |
-| astro/aststruc.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |
-| astro/computer.cpp |  | 4 |  | 6 |  |  |  |  |  | 38 | 4 |  |  |  |  | 2 | 2 |  |  | 15 |  |  |  |
-| astro/encountr.cpp |  | 3 | 1 | 2 |  |  |  |  |  |  | 3 |  | 2 |  |  | 2 | 1 |  |  | 1 |  |  |  |
-| astro/fractal.cpp |  | 4 | 8 | 53 |  |  |  | 4 | 22 | 19 | 12 |  |  |  |  | 6 | 39 |  |  | 6 |  |  |  |
-| astro/universe.cpp |  | 4 | 5 | 11 |  | 2 |  |  |  | 4 |  |  |  |  |  | 36 | 13 |  |  | 4 | 8 |  |  |
-| astro/univrtns.cpp |  | 1 |  |  |  | 10 |  |  |  |  |  |  | 12 | 1 |  | 1 |  |  |  | 5 |  |  |  |
-| astro/warp.cpp |  |  | 7 | 2 |  |  |  | 12 |  |  |  |  | 3 |  |  | 4 |  |  |  |  |  |  |  |
-| bridge/bridge.cpp | 1 | 9 |  |  |  |  |  |  |  | 8 |  |  |  |  |  | 1 | 10 | 7 |  | 28 |  |  |  |
-| bridge/energize.cpp |  | 2 |  | 1 |  |  |  |  |  | 1 |  |  |  |  |  |  | 2 |  | 1 | 5 |  |  |  |
-| bridge/holodeck.cpp |  | 1 | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
-| bridge/sensor.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |
-| bridge/speeches.cpp |  | 7 |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  | 1 |  | 3 |  |  |  |
-| bridge/transprm.cpp |  | 7 | 1 | 1 |  |  |  |  | 1 | 48 | 23 |  |  |  |  | 2 |  |  |  | 30 |  |  | 1 |
-| bridge/viewscr.cpp |  | 1 |  |  |  |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  | 4 |  |  |  |
-| engineer/ai.cpp |  | 8 | 3 | 3 |  |  |  | 3 | 2 |  | 2 |  |  |  |  | 7 | 2 |  |  | 3 |  |  | 14 |
-| engineer/audio.cpp |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  | 2 |
-| engineer/damage.cpp |  | 3 | 6 | 3 |  |  |  | 6 |  |  |  |  | 6 |  |  | 8 | 10 |  |  | 3 |  |  | 2 |
-| engineer/gl.cpp |  | 6 | 5 |  |  |  |  | 4 | 1 | 34 |  |  |  |  |  | 25 |  |  |  | 13 |  |  | 12 |
-| engineer/mech.cpp |  | 2 | 6 |  |  |  |  | 4 |  | 4 |  |  |  |  |  | 4 |  |  |  | 12 |  |  | 4 |
-| engineer/units.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 8 |  |  |  | 3 |  |  | 1 |
-| lib/cpputils.cpp |  | 1 |  |  |  |  |  |  |  | 17 |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| lib/cpputils_opt.cpp |  | 1 |  | 4 |  | 1 |  |  |  |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |  |
-| lib/dounzip.cpp |  | 5 | 7 | 1 |  |  | 23 |  |  |  | 1 |  |  |  |  | 2 | 1 |  |  | 10 |  |  |  |
-| lib/inflate.cpp |  |  |  |  |  |  | 202 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| lib/lists.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | 5 |  |  |  |
-| lib/movie.cpp |  | 2 |  |  |  |  |  |  |  | 4 |  |  | 14 |  |  |  |  |  |  | 6 |  |  |  |
-| lib/newwins.cpp |  | 5 |  |  |  |  |  |  |  | 43 | 1 |  |  |  |  | 3 |  |  |  | 29 |  |  |  |
-| lib/resmgr.cpp |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |
-| lib/sounds.cpp |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| lib/sounds_opt.cpp |  | 10 | 1 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 | 17 |  |  |  |
-| lib/sprite.cpp |  | 2 |  | 2 |  |  |  |  |  | 5 |  |  |  |  | 1 | 1 | 2 |  |  | 19 |  |  | 1 |
-| lib/util.cpp |  |  | 2 | 20 |  |  |  | 2 |  | 3 |  |  |  |  |  | 1 |  |  |  | 1 |  |  | 7 |
-| lib/util_opt.cpp |  | 3 |  |  |  |  |  |  |  | 1 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |
-| lib/win.cpp |  | 24 | 1 | 13 |  |  |  |  | 3 | 39 | 3 |  |  |  |  | 12 |  |  |  | 18 |  |  |  |
-| main/adminmnu.cpp |  | 7 | 1 | 1 |  |  |  |  |  | 47 |  | 1 |  |  |  |  | 1 |  |  | 14 |  |  |  |
-| main/config.cpp |  | 4 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 8 |  | 1 |  |
-| main/shiploop.cpp |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |
-| main/sttng.cpp |  | 1 | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 5 |  |  |  |
-| movement/phasanim.cpp |  |  | 8 |  |  |  |  |  |  | 3 |  | 1 |  |  |  |  |  |  |  | 4 |  |  |  |
-| newobj/converse.cpp |  | 11 | 1 |  |  |  |  |  |  | 1 | 4 |  |  |  |  |  | 1 |  |  | 29 |  |  |  |
-| newobj/diff.cpp |  | 6 | 9 | 2 |  |  |  |  |  |  | 4 |  |  |  |  | 1 |  |  | 6 | 13 |  |  |  |
-| newobj/loader.cpp |  | 16 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  | 3 |  |  | 19 | 68 |  |  |  |
-| newobj/object.cpp |  | 7 |  |  |  |  |  |  |  | 2 | 1 |  |  |  |  |  |  |  |  | 19 |  |  |  |
-| newobj/result.cpp |  | 4 |  | 4 |  |  |  |  |  | 3 |  |  |  |  |  |  | 1 |  |  | 7 |  |  | 2 |
-| newobj/screen.cpp |  | 3 |  | 1 |  | 1 |  |  |  |  |  |  |  |  |  |  | 5 |  |  | 12 |  |  |  |
-| newobj/talk.cpp |  | 10 |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  | 3 |  |  |  |
-| newobj/trigger.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 25 |  |  | 1 |
-| objects/awaycurs.cpp |  | 8 |  | 1 |  |  |  |  |  | 10 |  |  |  |  |  | 2 | 1 |  |  | 6 |  | 3 |  |
-| objects/awayteam.cpp |  | 17 |  |  | 3 |  |  | 2 | 1 | 121 | 3 | 1 | 16 | 1 |  | 9 | 1 |  |  | 32 |  |  | 1 |
-| objects/regions.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |
-| objects/tricord.cpp |  | 2 |  | 2 |  |  |  |  |  | 10 |  |  |  |  |  |  |  |  |  | 17 |  |  |  |
-| space/anim.cpp |  |  |  | 1 |  |  |  | 1 |  | 3 | 2 |  |  |  | 7 | 2 |  |  |  | 17 |  |  | 1 |
-| space/camera.cpp |  | 30 |  |  |  |  |  |  |  | 6 | 10 |  | 2 |  |  |  |  |  |  | 7 |  |  | 9 |
-| space/exit.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
-| space/flight.cpp | 19 | 8 | 4 |  |  |  |  | 10 | 1 |  |  |  |  |  |  | 4 |  |  |  | 3 |  |  | 1 |
-| space/fx.cpp |  | 18 |  | 2 |  | 1 |  |  |  | 10 | 1 |  | 2 |  |  | 1 | 4 |  | 1 | 27 |  |  | 8 |
-| space/geoload.cpp |  | 15 |  | 6 |  |  |  |  |  | 6 | 6 |  |  |  |  | 3 |  |  |  | 24 |  |  | 2 |
-| space/help.cpp |  | 9 |  | 4 |  |  |  |  |  | 59 |  |  |  |  |  |  | 8 |  |  | 2 |  |  | 10 |
-| space/menu.cpp |  | 4 | 1 |  |  |  |  |  |  | 2 | 1 |  |  |  |  |  |  |  |  | 6 |  |  | 1 |
-| space/scanner.cpp |  | 15 |  |  |  |  |  | 4 |  | 21 |  |  |  |  |  |  |  |  |  | 3 |  |  | 2 |
-| space/shields.cpp |  | 2 | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |  |  |
-| space/space.cpp |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 18 |  |  |  |
-| space/spcutil.cpp |  |  |  |  |  |  |  |  |  | 5 | 10 |  | 3 |  | 1 |  | 1 |  |  | 7 |  |  | 2 |
-| space/stars.cpp |  | 2 |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 2 |  |  | 2 |  |  |  |
-| space/tactics.cpp |  | 2 |  | 1 |  |  |  |  |  |  | 4 |  |  |  |  | 2 |  |  |  | 14 |  |  |  |
-| space/texture.cpp |  | 14 | 5 | 6 |  |  |  | 7 |  | 19 | 2 |  |  |  |  | 23 | 15 |  |  | 15 |  | 3 | 20 |
-| space/weapons.cpp |  | 14 |  |  |  |  |  | 2 |  | 5 | 1 |  | 1 |  |  | 7 | 8 |  |  | 16 |  |  | 5 |
+| File | ? | array count | array size | by hand | colour/bits | degrees | digits | file format | float factor | fraction | geometry | index | loop | named macro | number base | offset from a name | percent | random range | screen place | size check | source line | star digit | string length | time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3d/sttng3d.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
+| astro/astgrid.cpp | 1 | 1 | 10 | 7 |  |  |  |  | 1 | 1 | 8 | 39 | 1 |  |  |  |  | 2 |  |  | 5 |  |  |  |
+| astro/astro.cpp | 197 | 2 | 22 | 40 | 3 |  | 4 |  | 4 | 2 | 112 | 49 | 4 | 1 |  |  | 4 | 6 |  |  | 45 |  |  |  |
+| astro/astromap.cpp | 23 |  | 1 | 2 |  | 12 |  |  |  |  | 36 | 2 | 1 |  |  |  | 2 | 2 |  |  | 10 |  |  |  |
+| astro/aststruc.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |
+| astro/computer.cpp | 282 |  | 4 |  | 9 |  |  |  |  |  | 38 | 2 |  |  |  |  | 2 | 2 |  |  | 15 |  |  |  |
+| astro/encountr.cpp | 56 |  | 3 | 1 | 2 |  |  |  |  |  |  | 2 |  | 2 |  |  | 2 | 1 |  |  | 1 |  |  |  |
+| astro/fractal.cpp | 3676 |  | 4 | 8 | 212 |  |  |  | 136 | 22 | 20 | 22 |  |  |  |  | 33 | 39 |  |  | 6 |  |  |  |
+| astro/universe.cpp | 285 |  | 5 | 5 | 11 |  | 2 |  |  |  | 4 | 8 |  |  |  |  | 37 | 13 |  |  | 4 | 8 |  |  |
+| astro/univrtns.cpp |  |  | 1 |  |  |  | 10 |  |  |  |  |  |  | 12 | 1 |  | 1 |  |  |  | 5 |  |  |  |
+| astro/warp.cpp | 159 |  |  | 5 | 2 |  |  |  | 12 |  |  | 9 |  | 3 |  |  | 6 |  |  |  |  |  |  |  |
+| bridge/bridge.cpp | 79 | 1 | 9 |  |  |  |  |  |  |  | 8 | 3 |  |  |  |  | 2 | 10 | 7 |  | 34 |  |  |  |
+| bridge/energize.cpp | 24 |  | 2 |  |  |  |  |  |  |  | 1 | 2 |  |  |  |  |  | 2 |  | 2 | 5 |  |  |  |
+| bridge/holodeck.cpp |  |  | 1 | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
+| bridge/sensor.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |
+| bridge/speeches.cpp |  |  | 7 |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  | 1 |  | 3 |  |  |  |
+| bridge/transprm.cpp | 157 |  | 7 | 1 | 1 |  |  |  |  | 1 | 64 | 33 |  |  |  |  | 2 |  |  |  | 30 |  |  | 1 |
+| bridge/viewscr.cpp |  |  | 1 |  |  |  |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  | 4 |  |  |  |
+| engineer/ai.cpp | 85 |  | 8 | 3 | 3 |  |  |  | 3 | 2 |  | 11 |  |  |  |  | 7 | 2 |  |  | 3 |  |  | 14 |
+| engineer/audio.cpp | 159 |  | 1 |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  | 4 |  |  | 2 |
+| engineer/damage.cpp |  |  | 5 | 6 | 3 |  |  |  | 6 |  |  |  |  | 6 |  |  | 8 | 10 |  |  | 3 |  |  | 2 |
+| engineer/gl.cpp | 1620 |  | 7 | 5 | 466 |  |  |  | 4 | 1 | 34 | 1 |  |  |  |  | 82 |  |  |  | 13 |  |  | 12 |
+| engineer/mech.cpp | 849 |  | 2 | 6 | 1 |  |  |  | 4 |  | 4 | 5 |  |  |  |  | 10 |  |  |  | 12 |  |  | 4 |
+| engineer/units.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 8 |  |  |  | 3 |  |  | 1 |
+| lib/cpputils.cpp | 22 |  | 1 |  |  |  |  |  |  |  | 17 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |
+| lib/cpputils_opt.cpp |  |  | 2 |  | 4 |  | 1 |  |  |  |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |  |
+| lib/dounzip.cpp |  |  | 2 | 7 | 1 |  |  | 23 |  |  |  |  | 1 |  |  |  | 2 | 1 |  |  | 10 |  |  |  |
+| lib/inflate.cpp |  |  |  |  |  |  |  | 202 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| lib/lists.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 | 5 |  |  |  |
+| lib/movie.cpp | 2 |  | 2 |  |  |  |  |  |  |  | 4 |  |  | 14 |  |  |  |  |  |  | 6 |  |  |  |
+| lib/newwins.cpp | 48 |  | 7 |  |  |  |  |  |  |  | 43 | 1 |  |  |  |  | 4 |  |  |  | 29 |  |  |  |
+| lib/resmgr.cpp |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |
+| lib/sounds.cpp |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| lib/sounds_opt.cpp | 61 |  | 20 | 1 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 | 17 |  |  |  |
+| lib/sprite.cpp |  |  | 3 |  | 2 |  |  |  |  |  | 5 |  |  |  |  | 1 | 1 | 2 |  |  | 19 |  |  | 1 |
+| lib/util.cpp | 27 |  | 1 | 2 | 20 |  |  |  | 2 |  | 3 | 2 |  |  |  |  | 1 |  |  |  | 1 |  |  | 7 |
+| lib/util_opt.cpp |  |  | 3 |  |  |  |  |  |  |  | 1 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |
+| lib/win.cpp | 103 |  | 29 | 1 | 13 |  |  |  |  | 3 | 39 | 10 |  |  |  |  | 13 |  |  |  | 21 |  |  |  |
+| main/adminmnu.cpp | 11 |  | 9 |  | 1 |  |  |  |  |  | 47 | 1 | 1 |  |  |  |  | 1 |  |  | 14 |  |  |  |
+| main/config.cpp | 19 |  | 5 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 8 |  | 1 |  |
+| main/shiploop.cpp |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |
+| main/sttng.cpp |  |  | 1 | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 5 |  |  |  |
+| movement/phasanim.cpp |  |  |  | 7 |  |  |  |  |  |  | 3 |  | 1 |  |  |  |  |  |  |  | 4 |  |  |  |
+| newobj/converse.cpp |  |  | 11 | 1 |  |  |  |  |  |  | 1 | 5 |  |  |  |  |  | 1 |  |  | 29 |  |  |  |
+| newobj/diff.cpp |  |  | 6 | 9 | 2 |  |  |  |  |  |  | 4 |  |  |  |  | 1 |  |  | 6 | 13 |  |  |  |
+| newobj/loader.cpp |  |  | 16 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  | 3 |  |  | 19 | 68 |  |  |  |
+| newobj/object.cpp | 14 |  | 7 |  |  |  |  |  |  |  | 2 | 2 |  |  |  |  |  |  |  |  | 19 |  |  |  |
+| newobj/result.cpp |  |  | 4 |  | 4 |  |  |  |  |  | 3 |  |  |  |  |  |  | 1 |  |  | 7 |  |  | 2 |
+| newobj/screen.cpp | 2 |  | 3 |  | 1 |  | 1 |  |  |  |  | 2 |  |  |  |  |  | 5 |  |  | 12 |  |  |  |
+| newobj/talk.cpp | 91 |  | 11 |  |  |  |  |  |  |  | 1 | 1 |  |  |  |  |  |  |  |  | 3 |  |  |  |
+| newobj/trigger.cpp |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  | 2 |  |  |  | 25 |  |  | 1 |
+| objects/awaycurs.cpp | 151 |  | 12 |  | 161 |  |  |  |  |  | 12 | 2 |  |  |  |  | 2 | 1 |  |  | 6 |  | 3 |  |
+| objects/awayteam.cpp | 48 |  | 20 |  |  | 3 |  |  | 2 | 1 | 121 | 9 | 1 | 16 | 1 |  | 9 | 1 |  |  | 32 |  |  | 1 |
+| objects/regions.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |
+| objects/tricord.cpp | 531 |  | 4 |  | 2 |  |  |  |  |  | 10 |  |  |  |  |  | 4 |  |  |  | 17 |  |  |  |
+| space/anim.cpp |  |  |  |  | 1 |  |  |  | 1 |  | 3 |  |  |  |  | 7 | 2 |  |  |  | 17 |  |  | 1 |
+| space/camera.cpp | 25 |  | 32 |  |  |  |  |  | 1 |  | 6 | 13 |  | 2 |  |  |  |  |  |  | 7 |  |  | 9 |
+| space/exit.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
+| space/flight.cpp |  | 19 | 8 | 4 |  |  |  |  | 10 | 1 |  |  |  |  |  |  | 4 |  |  |  | 3 |  |  | 1 |
+| space/fx.cpp | 1 |  | 20 |  | 2 |  | 1 |  |  |  | 10 | 3 |  | 2 |  |  | 1 | 4 |  | 1 | 29 |  |  | 8 |
+| space/geoload.cpp | 59 |  | 17 |  | 6 |  |  |  |  |  | 6 | 11 |  |  |  |  | 3 |  |  |  | 24 |  |  | 2 |
+| space/help.cpp | 81 |  | 10 |  | 4 |  |  |  |  |  | 59 | 3 |  |  |  |  |  | 8 |  |  | 2 |  |  | 10 |
+| space/menu.cpp |  |  | 4 | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  | 6 |  |  | 1 |
+| space/scanner.cpp | 5 |  | 15 |  |  |  |  |  | 4 |  | 21 | 3 |  |  |  |  |  |  |  |  | 3 |  |  | 2 |
+| space/shields.cpp |  |  | 2 | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |  |  |
+| space/space.cpp |  |  | 2 |  |  |  |  |  |  |  |  | 2 |  |  |  |  | 2 |  |  |  | 18 |  |  |  |
+| space/spcutil.cpp | 816 |  |  |  |  |  |  |  |  |  | 5 | 18 |  | 3 |  | 1 | 8 | 1 |  |  | 7 |  |  | 2 |
+| space/stars.cpp |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 2 |  |  | 2 |  |  |  |
+| space/tactics.cpp |  |  | 2 |  | 1 |  |  |  |  |  |  | 12 |  |  |  |  | 2 |  |  |  | 14 |  |  |  |
+| space/texture.cpp | 97 |  | 15 | 5 | 6 |  |  |  | 53 |  | 19 | 6 |  |  |  |  | 25 | 15 |  |  | 15 |  | 3 | 20 |
+| space/weapons.cpp |  |  | 15 |  |  |  |  |  | 92 |  | 9 | 17 |  | 1 |  |  | 23 | 8 |  |  | 16 |  |  | 5 |
+| tests/digest.cpp | 1 |  | 2 |  | 3 |  |  |  |  | 1 |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/dos_save_test.cpp |  |  | 1 |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/layout_test.cpp | 60 |  |  |  | 4 |  |  |  |  |  |  | 3 | 4 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/readers_test.cpp | 39 |  | 2 |  | 2 |  |  |  |  | 4 |  | 8 | 1 |  |  |  | 1 |  |  |  |  |  |  |  |
+| tests/save_changes.cpp | 5 |  | 1 |  |  |  |  |  |  | 1 | 6 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |
+| tests/save_test.cpp |  |  |  |  |  |  |  |  |  |  |  | 1 | 3 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/test_platform.cpp | 5 |  | 1 |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/tests_main.cpp | 1 |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |

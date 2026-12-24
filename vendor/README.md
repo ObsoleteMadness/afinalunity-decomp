@@ -5,10 +5,12 @@ their line endings (`.gitattributes`).
 
 | Directory | What | Used for |
 |---|---|---|
-| `WATCOM10a/` | Watcom C/C++ 10.0a: compilers, assembler, linker, librarian, headers, the 32-bit DOS libraries and the DOS/4GW extender | the game, the 3D library, HMI SOS and SciTech code |
+| `WATCOM10/` | Watcom C/C++ 10.0: compilers, assembler, linker, librarian, headers, the 32-bit DOS libraries and the DOS/4GW extender | the game, the 3D library and HMI SOS |
+| `WATCOM10a/` | the same of Watcom C/C++ 10.0a | SciTech code (`uvbelib.c`, `pmlite.c`); its `wdisasm`, which lists the functions of an object file |
 | `WATCOM95/WATCOM/` | Watcom C 9.5: the C compiler and headers | the FVF movie library (`src/lib/fvf.c`, `src/platform/dos/fvflock.c`) |
 
-- `binnt/` has the Windows programs, which the scripts run. `binb/` has the DOS ones: `tools/src/watcom_neg.py` changes one byte of a copy.
-- That copy, `build/watcom10a_neg`, reproduces a later patch level of 10.0a. It is made by the script and not kept here.
+- `binb/` has the compilers themselves, which DOS starts directly; the `wpp386.exe` and `wcc386.exe` of `binnt/` are 7 KB programs that load the same
+  file on Windows. So the DOS and Windows versions generate the same code.
+- A full installation of Watcom 10.0 may lie in `WATCOM10/`; git has only the files that the scripts use.
 - Everything else that the scripts can use (Ghidra, DOSBox, MSYS2, RetroKit) is installed separately and found through environment variables:
   see the [building guide](../docs/building.md#other-tools).

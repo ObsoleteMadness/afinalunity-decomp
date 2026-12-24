@@ -21,7 +21,7 @@ if (Test-Path $pidFile) {
     if ($old -and $old.Path -eq (Resolve-Path $dosbox).Path) { Stop-Process -Id $old.Id; Start-Sleep -Milliseconds 800 }
 }
 Copy-Item $Ovl (Join-Path $game 'STTNG.OVL') -Force
-Copy-Item (Join-Path $root 'vendor\WATCOM10a\bin\dos4gw.exe') $game -Force       # the extender that our build starts
+Copy-Item (Join-Path $root 'vendor\WATCOM10\bin\dos4gw.exe') $game -Force       # the extender that our build starts
 $conf = Join-Path $dir 'trek.conf'
 @"
 [dosbox]

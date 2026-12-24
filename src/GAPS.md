@@ -4,6 +4,21 @@ This is a log, newest first: where two entries disagree, the upper one holds. Ol
 repository, because their work is done: the drafting tools (`draft_trek.py`, `draft_lib3d.py`, `assemble_module.py`, `ninja_draft.py` and others),
 `trekNinja/`, and other Watcom versions under `vendor/`.
 
+## 2026-12-24: the game's compiler is Watcom 10.0, not 10.0a
+
+With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, everything that pointed to "another patch level" is explained:
+- **`x = -y`** compiles to the original's `neg eax; mov [x],eax`. 10.0a changed that rule. The copy of 10.0a with one byte changed that this log
+  mentions below (`watcom_neg.py`, `build/watcom10a_neg`) was a stand-in for 10.0; it is gone.
+- **Constants and the tables of destructors** lie in the code segment, as in the original (0x508d0, 0x20cde); 10.0a puts them in `CONST2`.
+- **The C runtime**: seven modules of 10.0's `clib3s`/`plib3s` are in the game byte for byte that 10.0a's libraries do not have: `cstrt386`, `nmalloc`,
+  `qsort`, `prtf`, `scnf`, `grownear`, `timeutil` (and `stabthrw`). No module speaks for 10.0a. This corrects the entry of 2026-12-23 that saw 10.0a's.
+- **Workarounds that are gone**: the 16-bit form of `PERCENT_CHANCE` (`universe.cpp`), `const int galaxy_edge` (`astgrid.cpp`), two blocks in
+  `PhaserBeam::start`, `const` on two floats. The plain source is exact.
+- **SciTech's UVBELib and PM/Lite** match only with 10.0a (`@compiler watcom10a`): that library came compiled.
+- **DOS or Windows compiler**: no difference. The programs in `BINNT` are 7 KB loaders of the same file in `BINB` that DOS runs.
+
+`zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
+
 ## 2026-12-24: a match that depends on a path
 
 `mono_debug_init` (lib/win.cpp, 1,333 bytes) compiles to the original's bytes or not depending on the length of the paths given to Watcom, with the

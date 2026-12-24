@@ -7,7 +7,7 @@ Passes: addrof   *(T *)&x           -> x
         parens   (x) after a removed cast, ((x)) -> x
         ternary  (c) ? 1 : 0        -> c     where only the truth of it counts (the compiler decides: same bytes)
 build/w10/tidy_why.tsv gets a line for every rewrite that was refused: the compiler's error, or "bytes" when the code changes.
-Uses the compiler of verify_trek.py (TREK_WATCOM); run match checks afterwards with both compilers."""
+Uses the compiler of verify_trek.py (TREK_WATCOM); run the match checks afterwards."""
 import os, pathlib, re, subprocess, sys, tempfile, time
 R = pathlib.Path(__file__).resolve().parents[2]; os.chdir(R)
 sys.path[:0] = ["tools/src", "tools/re", "tools"]

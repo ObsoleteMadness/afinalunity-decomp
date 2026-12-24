@@ -623,16 +623,15 @@ int zip_hash(char *name)
  *        ebx/esi/edi/ebp), 10.0a needs only ebx/esi.  Variants of the loop tried: for, while, entry-pointer and pointer-pointer forms. */
 ZipEntry *zip_find(ZipDir *z, char *name)
 {
+    int hash;
     ZipEntry **pp;
-    ZipEntry *e;
 
-    pp = &z->hash[zip_hash(name)];
-    if (*pp != NULL) {
-        e = *pp;
-        while (e != NULL) {
+    hash = zip_hash(name);
+    if (z->hash[hash] != NULL) {
+        pp = &z->hash[hash];
+        while (*pp != NULL) {
             if (stricmp((*pp)->name, name) == 0)
                 return *pp;
-            e = (*pp)->next;
             pp = &(*pp)->next;
         }
     }
@@ -658,8 +657,10 @@ void zip_set_path(ZipDir *z, char *path)
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen)
 {
   ZipEntry *n;
-  ZipEntry **pp;
   int i;
+  int j;
+  int hash;
+  ZipEntry **pp;
 
   if (z->count >= z->capacity) {
     if (!z->capacity) {
@@ -676,9 +677,9 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
           n[i].next = (ZipEntry *)((char *)z->entries[i].next - (char *)z->entries + (char *)n);
         }
       }
-      for (pp = z->hash; pp != &z->hash[0x1000]; pp++) {
-        if (*pp != NULL) {
-          *pp = (ZipEntry *)((char *)*pp - (char *)z->entries + (char *)n);
+      for (j = 0; j < 0x1000; j++) {
+        if (z->hash[j] != NULL) {
+          z->hash[j] = (ZipEntry *)((char *)z->hash[j] - (char *)z->entries + (char *)n);
         }
       }
       z->capacity = z->capacity * GROW_PERCENT / 100;
@@ -698,15 +699,15 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
     strncpy(z->entries[z->count].name, name, ENTRY_NAME_BYTES - 1);
     z->entries[z->count].name[ENTRY_NAME_BYTES - 1] = '\0';
   }
-  pp = &z->hash[zip_hash(name)];
-  if (*pp != NULL) {
-    do {
+  hash = zip_hash(name);
+  if (z->hash[hash] != NULL) {
+    pp = &z->hash[hash];
+    while (*pp != NULL)
       pp = &(*pp)->next;
-    } while (*pp != NULL);
     *pp = &z->entries[z->count];
   }
   else {
-    *pp = &z->entries[z->count];
+    z->hash[hash] = &z->entries[z->count];
   }
   z->count++;
 }
@@ -716,13 +717,13 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
  *  @note NEAR (0.71): the same register-allocation difference as zip_find() (z kept in edx, the entry pointer in edi). */
 void zip_add_file(ZipDir *z, ZipName *f, ulg size)
 {
+    int hash;
     ZipEntry **pp;
-    ZipEntry *e;
 
-    pp = &z->hash[zip_hash(f->name)];
-    if (*pp != NULL) {
-        e = *pp;
-        while (e != NULL) {
+    hash = zip_hash(f->name);
+    if (z->hash[hash] != NULL) {
+        pp = &z->hash[hash];
+        while (*pp != NULL) {
             if (stricmp(f->name, (*pp)->name) == 0) {
                 (*pp)->method = 0;
                 (*pp)->offset = -f->where;
@@ -730,13 +731,13 @@ void zip_add_file(ZipDir *z, ZipName *f, ulg size)
                 (*pp)->csize = size;
                 break;
             }
-            e = (*pp)->next;
             pp = &(*pp)->next;
         }
-        if (*pp != NULL)
-            return;
+        if (*pp == NULL)
+            zip_add_entry(z, f->name, 0, size, size, -f->where, strlen(f->name));
+    } else {
+        zip_add_entry(z, f->name, 0, size, size, -f->where, strlen(f->name));
     }
-    zip_add_entry(z, f->name, 0, size, size, -f->where, strlen(f->name));
 }
 
 /** @brief Opens a file into a free slot: loose files and stored entries are read in place, deflated entries decompressed whole.

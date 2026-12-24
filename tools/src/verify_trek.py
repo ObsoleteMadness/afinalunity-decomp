@@ -1,4 +1,4 @@
-"""Compare every function of src/ (compiled with Watcom 10.0a) against the original bytes in STTNG.OVL.
+"""Compare every function of src/ (compiled with Watcom 10.0) against the original bytes in STTNG.OVL.
 
 For each module listed in src/MERGED.tsv or src/EXACT.tsv:
   wpp386 -3s -od -d2 -s -> OMF object -> per-function bytes (offsets from wdisasm)
@@ -22,7 +22,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools")); sys.path.insert(0, str(R / "tools/re"))
 import le_loader
 T = R / os.environ.get("TREK_ROOT", "src")   # TREK_ROOT: score another source tree against the original
-W = pathlib.Path(os.environ["TREK_WATCOM"]).resolve() if os.environ.get("TREK_WATCOM") else R / "vendor/WATCOM10a"   # TREK_WATCOM: another compiler (e.g. build/watcom10a_neg)
+W = pathlib.Path(os.environ["TREK_WATCOM"]).resolve() if os.environ.get("TREK_WATCOM") else R / "vendor/WATCOM10"   # TREK_WATCOM: another compiler
 
 # The game's own code was built `-3s -od -d2 -s`; some of its source files were optimised (no ebp frame: zlib's inflate/dounzip, sounds,
 # cpputils, parts of sprite and awayteam).  Their functions live in `<module>_opt.cpp` and compile with OPT_FLAGS.
@@ -41,7 +41,9 @@ def flags_for(src):
         return m.group(1).split()
     return OPT_FLAGS if "@compile optimised" in head or str(src).endswith("_opt.cpp") else DEBUG_FLAGS
 
-COMPILERS = {"watcom95": R / "vendor/WATCOM95/WATCOM"}   # `@compiler watcom95` in a file comment: that translation unit was built with Watcom 9.5
+COMPILERS = {"watcom95": R / "vendor/WATCOM95/WATCOM", "watcom10a": R / "vendor/WATCOM10a"}   # `@compiler NAME` in a file comment: that translation unit was built with it
+
+WDISASM = R / "vendor/WATCOM10a/binnt/wdisasm.exe"   # lists the functions of an object file, whichever compiler made it: 10.0's own leaves out some symbols
 
 def compiler_for(src):
     """The Watcom tree for src: W, unless its file comment names another with `@compiler <name>` (the FVF library, 0xb2e51-0xb4ce3,
@@ -158,11 +160,18 @@ def comdat_destructors(obj):
 FN_INIT = "fn_init"      # constructs the global objects of a module before the program starts; MERGED.tsv calls it <module>_static_init
 
 def disasm_funcs(obj):
-    result = subprocess.run([str(W / "binnt/wdisasm.exe"), str(obj)], capture_output=True, text=True)
-    funcs = []
-    for l in result.stdout.splitlines():
+    result = subprocess.run([str(WDISASM), str(obj)], capture_output=True, text=True)
+    funcs = []; publics = {o for o, _ in omf_publics(obj)}
+    for l in re.split(r"(?m)^Segment: CONST ", result.stdout)[0].splitlines():
         m = re.match(r"^ ([0-9a-f]{4})\s+(?:\S.*?)([\w:~]+(?:(?<=operator) ?[=+*/<>!-]+)?)\(.*\):\s*$", l)
-        if m: funcs.append((int(m.group(1), 16), m.group(2).replace(" ", "")))
+        if m:
+            nm = m.group(2).replace(" ", "")
+            funcs.append((int(m.group(1), 16), nm))
+            continue
+        m = re.match(r"^ ([0-9a-f]{4})\s.*\bvoid near \.\w+\(\)\s+push\b", l)
+        if m and int(m.group(1), 16) not in publics: funcs.append((int(m.group(1), 16), FN_INIT))      # 10.0a calls the initialiser .fn_init, 10.0 gives it a number and wdisasm no line of its own
+        m = re.match(r"^ ([0-9a-f]{4})\s+.* near [\w.]+(?:\[\d*\])? LABEL BYTE$", l)
+        if m and int(m.group(1), 16): funcs.append((int(m.group(1), 16), "(data)"))   # 10.0 puts constants and the table of destructors behind the code
     seen = {o for o, _ in funcs}
     for o, nm in omf_publics(obj):
         if o not in seen and not nm.startswith("W?"):
@@ -407,7 +416,7 @@ def show_disassembly(va, orig, mine):
     import capstone
 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    print(f"--- original ({va:x})            --- compiled (10.0a)")
+    print(f"--- original ({va:x})            --- compiled")
     a, b = (
         (f"{x.address:<6x} {x.mnemonic} {x.op_str}" for x in md.disasm(code, 0))
         for code in (orig, mine)

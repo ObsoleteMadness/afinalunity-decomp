@@ -20,21 +20,20 @@ and as calls into the platform layer.
 <!-- match-figures: written by tools/src/readme_match.py -->
 Byte-identical to the original `STTNG.OVL`, counted by whole functions:
 
-| Code | Watcom 10.0a as released: bytes | functions | 10.0a with one byte changed: bytes | functions |
-|---|---:|---:|---:|---:|
-| **Game code** | 587,314 / 650,663 (90.3%) | 1,758 / 1,825 (96.3%) | 620,797 / 650,663 (95.4%) | 1,799 / 1,825 (98.6%) |
-| Library code | 146,668 / 174,524 (84.0%) | 592 / 640 (92.5%) | 146,668 / 174,524 (84.0%) | 592 / 640 (92.5%) |
-| Total | 733,982 / 825,187 (88.9%) | 2,350 / 2,465 (95.3%) | 767,465 / 825,187 (93.0%) | 2,391 / 2,465 (97.0%) |
+| Code | Watcom 10.0: bytes | functions |
+|---|---:|---:|
+| **Game code** | 621,286 / 650,663 (95.5%) | 1,800 / 1,825 (98.6%) |
+| Library code | 146,668 / 174,524 (84.0%) | 592 / 640 (92.5%) |
+| Total | 767,954 / 825,187 (93.1%) | 2,392 / 2,465 (97.0%) |
 
 - **Game code** is the figure that matters for behaving like the original, bugs included.
 - **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.
-- The changed byte is our reconstruction of a later 10.0 patch level, not a Watcom release (`tools/src/watcom_neg.py`).
 - Assembly is included: 114 game functions (10,662 bytes) and 116 library functions (24,724 bytes) in .asm files, and 42 game functions (7,417 bytes) as inline assembly in 5 C files. It is written out from the original's code, so it matches by construction.
 - Not counted: the Watcom C runtime, about 540 functions (45,072 bytes), which is linked from the compiler's own libraries.
 <!-- /match-figures -->
 
 The target is 100% normalized byte matches for game code. Library code may use a different Watcom release
-and has no exact-match requirement. Files can use `@compiler watcom95` to select `vendor/WATCOM95/WATCOM`.
+and has no exact-match requirement. Files can use `@compiler watcom95` to select `vendor/WATCOM95/WATCOM` and `@compiler watcom10a` for `vendor/WATCOM10a`.
 
 Run `python tools/src/match_report.py` for normalized byte matches, address coverage, and instruction similarity
 in [MATCH.md](MATCH.md). The per-function TSV is `build/w10/match_rows.tsv`. Run `python tools/src/semantic_check.py`
@@ -85,7 +84,7 @@ they write: run it after a change to the C.
 `verify_trek.py` compiles `*_opt.cpp` with `-5s -oneatx -s`. A whole module can use
 `@compile optimised` or specify its flags with `@cflags` in the file comment.
 
-Findings that make this possible (evidence in tools/re/labels.txt): the original was built with Watcom 10.0 or older using `-3s -od -d2 -s`;
+Findings that make this possible (evidence in tools/re/labels.txt): the original was built with Watcom 10.0 (the first release, not 10.0a) using `-5s -od -d2 -s`;
 `-d2` is required to get `mov eax,[ebp+x]; push eax`; locals take stack slots in reverse declaration order; `leave` (10.0a) equals
 `mov esp,ebp / pop ebp` (original).
 
@@ -112,7 +111,7 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
 - **`new`**: Ghidra prints `r = new(__FILE__,__LINE__) C(args)` as `mem = util_alloc_zeroed(size,file,line); copy = mem; if (mem == 0) r = 0; else r = ctor(mem,args);`.
   Writing it as a new-expression (`operator new(unsigned, const char *, int)`, a class of the allocated size) reproduces the original sequence exactly.
   The frame then matches only if the slots of the temporaries come out where the original had them (see the frame rule below).
-- **Stack frame (most of the remaining difference)**: 10.0a keeps a function's locals in reverse declaration order, with compiler
+- **Stack frame**: Watcom keeps a function's locals in reverse declaration order, with compiler
   temporaries after them. It Shell-sorts that list by `sizeof`, ascending (first gap len/2+1, then halving), and allocates from `[ebp-4]`
   downwards. Every declared local gets a slot, even an unused one. Each `{ }` block is a list of its own, allocated below its parent's,
   and the function's return-value temporary comes right after the function-scope locals. So a local the original keeps below the return

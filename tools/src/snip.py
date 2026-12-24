@@ -1,4 +1,4 @@
-"""Compile a C++ snippet with the game's Watcom 10.0a flags and print each function's code (prologue/epilogue dropped): snip.py FILE [flags...]"""
+"""Compile a C++ snippet with the game's Watcom 10.0 flags and print each function's code (prologue/epilogue dropped): snip.py FILE [flags...]"""
 import pathlib, sys, tempfile
 R = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / "tools/src")); sys.path.insert(0, str(R / "tools/re"))
 import verify_trek as V, capstone

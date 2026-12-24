@@ -1,4 +1,4 @@
-"""Build the source tree with Watcom (10.0a) into a DOS executable and launch it under DOSBox.
+"""Build the source tree with Watcom (10.0) into a DOS executable and launch it under DOSBox.
 
 Pipeline (all steps reuse tools/src, so flags/compilers match verify_trek.py):
   1. tools/src/link_trek.py            compile every src/ source, link build/dos_link/trek.exe with Watcom's libraries
@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 R = pathlib.Path(__file__).resolve().parents[1]
-W = R / "vendor/WATCOM10a"
+W = R / "vendor/WATCOM10"
 OUT = R / "build/dos_link"
 RUN = R / "build/dos_run"
 ORIG_CD = pathlib.Path(os.environ.get("TREK_GAME") or R / "original/stunity/cd")    # TREK_GAME: the directory of the game's CD

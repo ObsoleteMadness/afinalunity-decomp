@@ -665,7 +665,6 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
     edge_color = COLOR_BLUE_5;
   }
 
-  const int galaxy_edge = GALAXY_CELLS;
   AstroPoint galaxy_bounds[8];
   AstroPoint *corner = galaxy_bounds;
   corner->x = 0;
@@ -673,32 +672,32 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   corner->z = 0;
   corner++;
   corner->x = 0;
-  corner->y = galaxy_edge;
+  corner->y = GALAXY_CELLS;
   corner->z = 0;
   corner++;
-  corner->x = galaxy_edge;
-  corner->y = galaxy_edge;
+  corner->x = GALAXY_CELLS;
+  corner->y = GALAXY_CELLS;
   corner->z = 0;
   corner++;
-  corner->x = galaxy_edge;
+  corner->x = GALAXY_CELLS;
   corner->y = 0;
   corner->z = 0;
   corner++;
   corner->x = 0;
   corner->y = 0;
-  corner->z = galaxy_edge;
+  corner->z = GALAXY_CELLS;
   corner++;
   corner->x = 0;
-  corner->y = galaxy_edge;
-  corner->z = galaxy_edge;
+  corner->y = GALAXY_CELLS;
+  corner->z = GALAXY_CELLS;
   corner++;
-  corner->x = galaxy_edge;
-  corner->y = galaxy_edge;
-  corner->z = galaxy_edge;
+  corner->x = GALAXY_CELLS;
+  corner->y = GALAXY_CELLS;
+  corner->z = GALAXY_CELLS;
   corner++;
-  corner->x = galaxy_edge;
+  corner->x = GALAXY_CELLS;
   corner->y = 0;
-  corner->z = galaxy_edge;
+  corner->z = GALAXY_CELLS;
   corner++;
   astgrid_renderpoints_transformed_buffer(BOX_CORNERS, galaxy_bounds, projected);
 

@@ -120,7 +120,7 @@ The colour blitters combine one luma byte per pixel with two colour bytes shared
 
 ## Compiler
 
-The FVF library was built with **Watcom C 9.5** (`vendor/WATCOM95/WATCOM`), as C, not with the game's Watcom 10.0a C++. It is two translation units with different flags:
+The FVF library was built with **Watcom C 9.5** (`vendor/WATCOM95/WATCOM`), as C, not with the game's Watcom 10.0 C++. It is two translation units with different flags:
 
 | Unit | VAs | trek file | Flags | Result |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ trek source files select these with `@compiler watcom95` and `@cflags ...` in th
 Evidence:
 - **One object from 0xb2e51.** The jump table of `svga_select_bank_switch` at 0xb3269 is 4-aligned relative to 0xb2e51 (`dpmi_lock_region`), not to the absolute address. The table only lands there when the six functions, plus the dead 0xb322b (returns 1, no references), are compiled as one file [asm].
 - **C, not C++.** `wpp386` places the switch dispatch after the cases; `wcc386` places the jump table inline after the `jmp`, as in the original [asm b32c9].
-- **9.5 code generation**, which no 10.0a flag set reproduces:
+- **9.5 code generation**, which no 10.0 flag set reproduces:
   - switching on a 16-bit parameter without a temporary (b32b9);
   - `push dword ptr [mem]` (b3604);
   - 16-bit loop compares, out-of-line `memcpy`/`memset`, and `g_fvf` reloaded after every store.

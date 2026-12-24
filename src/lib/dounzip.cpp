@@ -706,12 +706,12 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
     pp = &z->hash[hash];
     while (*pp != NULL)
       pp = &(*pp)->next;
-    n = &z->entries[z->count];
-    *pp = n;
+    j = z->count;
+    n = z->entries;
+    *pp = n + j;
   }
   else {
-    n = &z->entries[z->count];
-    z->hash[hash] = n;
+    z->hash[hash] = &z->entries[z->count];
   }
   z->count++;
 }

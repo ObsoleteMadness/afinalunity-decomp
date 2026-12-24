@@ -22,9 +22,9 @@ Byte-identical to the original `STTNG.OVL`, counted by whole functions:
 
 | Code | Watcom 10.0: bytes | functions |
 |---|---:|---:|
-| **Game code** | 635,603 / 650,663 (97.7%) | 1,813 / 1,825 (99.3%) |
+| **Game code** | 636,771 / 650,663 (97.9%) | 1,814 / 1,825 (99.4%) |
 | Library code | 161,087 / 174,524 (92.3%) | 622 / 640 (97.2%) |
-| Total | 796,690 / 825,187 (96.5%) | 2,435 / 2,465 (98.8%) |
+| Total | 797,858 / 825,187 (96.7%) | 2,436 / 2,465 (98.8%) |
 
 - **Game code** is the figure that matters for behaving like the original, bugs included.
 - **Library code** is third-party: the 3D library, FVF video, HMI SOS sound, SciTech display and PM/Lite.

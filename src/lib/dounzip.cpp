@@ -151,12 +151,12 @@ int  zip_extract(unsigned method, long ucsize);
  *  @param progress called with the number of entries still to read.
  *  @return 0, or UnZip's error: PK_MEM, PK_NOZIP, IZ_DIR.
  *  @note [asm] DOS 0x14c48.  UnZip's do_seekable()/process_cdir() shape; the central directory comes from the .dir file.
- *  @note NEAR (0.98): the empty-table branch stores the constant 30 where the original computes `xor eax,eax; add eax,0x1e`
- *        (n + 30 with n known to be 0, not folded); no source form tried reproduces it. */
+ *  @note Bug of the original: with no archive the count of entries is read before it is set.  Watcom's code clears the register first,
+ *        so the table gets 0 + 30 entries [asm 14c84-14c92]. */
 int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
 {
-    char filename[FILNAMSIZ];
     char dirname[FILNAMSIZ];
+    char filename[FILNAMSIZ];
     struct stat statbuf;
     cdir_file_hdr crec;
     ecdir_rec ecrec;
@@ -164,7 +164,10 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     char *p;
     int error = 0, error_in_archive = 0;
     int savefd;
-    ush n = 0;
+    ush n;                               /* the original reads it before it is set, in the branch without an archive: 0 there */
+#if !defined(PLATFORM_DOS)
+    n = 0;
+#endif
 
     memset(z, 0, sizeof(z->hash));
     if (zipname == NULL) {

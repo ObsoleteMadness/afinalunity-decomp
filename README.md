@@ -36,7 +36,7 @@ The aim is a game that plays exactly like the MS-DOS original, bugs included, an
 the original, byte for byte.
 
 <!-- match-summary: written by tools/src/readme_match.py -->
-**97.7% of the MS-DOS version's game code is byte-identical to the original**, counted in bytes: 1,813 of its 1,825 functions match completely. With the third-party libraries it is 96.5%.
+**97.9% of the MS-DOS version's game code is byte-identical to the original**, counted in bytes: 1,814 of its 1,825 functions match completely. With the third-party libraries it is 96.7%.
 <!-- /match-summary -->
 
 - **MS-DOS version:** made with the compiler of the time, Watcom C/C++ 10.0. Most of what still differs is how the compiler arranged the same

@@ -324,7 +324,7 @@ void weapons_draw_star(int x,int y,int kind)
     break;
   case DRAW_STAR_FLICKERING:
   default:
-    if (crt_rand() > 0xfff) {
+    if (rand() > 0xfff) {
       screen_put_pixel(x,y,COLOR_GREY_4);
     }
     else {
@@ -925,7 +925,7 @@ void weapons_torpedo_gauges_update(int init)
     if (unit->power != g_torpedo_gauge_level[0])
       gauge->draw();
     g_torpedo_gauge_level[0] = unit->power;
-    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
+    sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(FORE_TORPEDO_COUNT, 0);
     screen_mark_dirty(FORE_TORPEDO_COUNT);
     awayteam_draw_panel_text(FORE_TUBE_COUNT, g_torpedo_gauge_text);
@@ -935,7 +935,7 @@ void weapons_torpedo_gauges_update(int init)
     if (unit->power != g_torpedo_gauge_level[1])
       gauge->draw();
     g_torpedo_gauge_level[1] = unit->power;
-    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
+    sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(AFT_TORPEDO_COUNT, 0);
     screen_mark_dirty(AFT_TORPEDO_COUNT);
     awayteam_draw_panel_text(AFT_TUBE_COUNT, g_torpedo_gauge_text);
@@ -1546,7 +1546,7 @@ void weapons_shield_gauges_update(int init)
       gauge->marker = (float)unit->power / unit->max_power * 100.0;
       g_shield_gauge_value[i] = gauge->marker;
       text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
-      crt_sprintf(text, "%3d %%", gauge->marker);
+      sprintf(text, "%3d %%", gauge->marker);
     }
   }
   else {
@@ -1558,7 +1558,7 @@ void weapons_shield_gauges_update(int init)
         g_shield_gauge_unit_level[i] = unit->power;
         g_shield_gauge_value[i] = gauge->marker;
         text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
-        crt_sprintf(text, "%3d %%", gauge->marker);
+        sprintf(text, "%3d %%", gauge->marker);
         label_draw(&g_space_env->labels[i + FIRST_SHIELD_LABEL]);
         gauge->draw();
       }

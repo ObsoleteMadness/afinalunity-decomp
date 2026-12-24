@@ -600,7 +600,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   AudioSample *sample;
   int file_size;
 
-  if (crt_strcmp(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
+  if (strcmp(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
     return;
   }
   strcpy(g_ambient_name, filename);
@@ -1002,7 +1002,7 @@ void sounds_service(void)
             name = sound_name(sample);
             for (other = g_playing_samples; other != 0; other = other->next) {
                 AudioSample *playing = (AudioSample *)other->data;
-                if (playing != sample && crt_strcmp(sound_name(playing), name) == 0) {
+                if (playing != sample && strcmp(sound_name(playing), name) == 0) {
                     if (playing->state == (char)Playing) {
                         g_playing_samples = lists_remove(g_playing_samples, sample);
                         break;

@@ -61,7 +61,7 @@ void stars_save_level_file(int level)
   strcpy(name, "level");
   strcat(name, digits);
   strcat(name, ".dat");
-  f = crt_fopen(name, "wb");
+  f = fopen(name, "wb");
   if (f == 0) {
     mono_message("Couldn't create file.");
   } else {
@@ -69,7 +69,7 @@ void stars_save_level_file(int level)
     for (i = 0; i < (int)units->unit_count; i++) {
       record_write(&units->units[i].power_setting, sizeof(units->units[i].power_setting), 1, f);
     }
-    crt_fclose(f);
+    fclose(f);
   }
   return;
 }

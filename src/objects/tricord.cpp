@@ -354,11 +354,11 @@ int tricord_draw_page(void)
   }
   {
   char text[12];
-  crt_sprintf(text,"%d",g_tricord_page_top + 1);
+  sprintf(text,"%d",g_tricord_page_top + 1);
   screen_select_font(FONT_GREY);
   half_width = (g_tricord_numbers[TRICORD_PAGE]->rect.right - g_tricord_numbers[TRICORD_PAGE]->rect.left) / 2;
   screen_draw_text(g_tricord_numbers[TRICORD_PAGE]->rect.left + half_width - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_PAGE]->rect.top + 3,text);
-  crt_sprintf(text,"%d",g_tricord_page_prev + 1);
+  sprintf(text,"%d",g_tricord_page_prev + 1);
   screen_draw_text(half_width + g_tricord_numbers[TRICORD_PAGES]->rect.left - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_PAGES]->rect.top + 3,text);
   screen_mark_dirty(PAGE_NUMBER);
   screen_mark_dirty(PAGE_COUNT);
@@ -374,9 +374,9 @@ int tricord_draw_page(void)
   else {
     ENABLE_BUTTON(g_tricord_buttons[TRICORD_PAGE_DOWN]);
   }
-  crt_sprintf(text,"%d",g_tricord_scroll + 1);
+  sprintf(text,"%d",g_tricord_scroll + 1);
   screen_draw_text(g_tricord_numbers[TRICORD_ENTRY]->rect.left + half_width - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_ENTRY]->rect.top + 3,text);
-  crt_sprintf(text,"%d",g_tricord_last_index + 1);
+  sprintf(text,"%d",g_tricord_last_index + 1);
   screen_draw_text(half_width + g_tricord_numbers[TRICORD_ENTRIES]->rect.left - (strlen(text) * DIGIT_WIDTH) / 2,g_tricord_numbers[TRICORD_ENTRIES]->rect.top + 3,text);
   screen_mark_dirty(g_tricord_numbers[TRICORD_ENTRY]->rect.left,g_tricord_numbers[TRICORD_ENTRY]->rect.top,g_tricord_numbers[TRICORD_ENTRY]->rect.right,g_tricord_numbers[TRICORD_ENTRY]->rect.bottom);
   screen_mark_dirty(g_tricord_numbers[TRICORD_ENTRIES]->rect.left,g_tricord_numbers[TRICORD_ENTRIES]->rect.top,g_tricord_numbers[TRICORD_ENTRIES]->rect.right,g_tricord_numbers[TRICORD_ENTRIES]->rect.bottom);

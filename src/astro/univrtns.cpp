@@ -26,7 +26,7 @@ void univrtns_append_number(short v, char *out)
   if (v < 0) {
     strcat(out, "-");
   }
-  crt_itoa(v, digits, 10);
+  itoa(v, digits, 10);
   strncat(out, digits, v < 10 ? 1 : v < 100 ? 2 : v < 1000 ? 3 : v < 10000 ? 4 : v < 100000 ? 5 : 6);
 }
 

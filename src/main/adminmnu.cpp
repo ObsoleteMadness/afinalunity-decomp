@@ -158,11 +158,11 @@ void adminmnu_load_slot_names(void)
   char file_name [256];
   FILE *file;
   
-  crt_sprintf(file_name,"%ssavegame\\savegame.idx",&g_install_path);
-  file = crt_fopen(file_name,"rb");
+  sprintf(file_name,"%ssavegame\\savegame.idx",&g_install_path);
+  file = fopen(file_name,"rb");
   if (file != 0) {
     record_read(g_save_names[0],SAVE_NAMES_BYTES,1,file);
-    crt_fclose(file);
+    fclose(file);
   }
   return;
 }
@@ -183,13 +183,13 @@ int load_savegame(int slot)
 
   loaded = 0;
   awaycurs_idle_cursor_timer(1);
-  crt_sprintf(path,"%ssavegame\\savegame.%d",&g_install_path,slot + 1);
-  file = crt_fopen(path,"rb");
+  sprintf(path,"%ssavegame\\savegame.%d",&g_install_path,slot + 1);
+  file = fopen(path,"rb");
   if (file != 0) {
     bridge_cleanup_sprites(1);
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
     if (record_read(header,sizeof("STTNG_GAME"),1,file) == 1) {
-      if (crt_memcmp(header,"STTNG_GAME",sizeof("STTNG_GAME")) == 0) {
+      if (memcmp(header,"STTNG_GAME",sizeof("STTNG_GAME")) == 0) {
         for (section = 0; section < SAVE_SLOTS; ++section) {
           if (record_read(&tag,sizeof(tag),1,file) != 1) {
             mono_print("Failed to read iotype!\n");
@@ -214,7 +214,7 @@ int load_savegame(int slot)
         }
       }
     }
-    crt_fclose(file);
+    fclose(file);
   }
   awaycurs_idle_cursor_timer(0);
   if (loaded == 0) {
@@ -237,11 +237,11 @@ void write_savegame(int slot)
   int size;
 
   saved = 0;
-  crt_sprintf(path,"%ssavegame\\savegame.%d",&g_install_path,slot + 1);
+  sprintf(path,"%ssavegame\\savegame.%d",&g_install_path,slot + 1);
   {
   unsigned section;
 
-  file = crt_fopen(path,"wb");
+  file = fopen(path,"wb");
   if (file != 0) {
     if (record_write("STTNG_GAME",sizeof("STTNG_GAME"),1,file) == 1) {
       for (section = 0; section < SAVE_SLOTS; ++section) {
@@ -260,18 +260,18 @@ void write_savegame(int slot)
         }
         end = ftell(file);
         size = end - start;
-        crt_fseek(file,start,0);
+        fseek(file,start,0);
         if (record_write(&size,sizeof(size),1,file) != 1) {
           mono_print("Block size incorrect\n");
           break;
         }
-        crt_fseek(file,end,0);
+        fseek(file,end,0);
       }
       if (section >= SAVE_SLOTS) {
         saved = 1;
       }
     }
-    crt_fclose(file);
+    fclose(file);
   }
   }
   if (saved == 0) {
@@ -281,11 +281,11 @@ void write_savegame(int slot)
     char index_path[256];
     FILE *index_file;
 
-    crt_sprintf(index_path,"%ssavegame\\savegame.idx",&g_install_path);
-    index_file = crt_fopen(index_path,"wb");
+    sprintf(index_path,"%ssavegame\\savegame.idx",&g_install_path);
+    index_file = fopen(index_path,"wb");
     if (index_file != 0) {
       record_write(g_save_names[0],SAVE_NAMES_BYTES,1,index_file);
-      crt_fclose(index_file);
+      fclose(index_file);
     }
   }
 }
@@ -840,7 +840,7 @@ int adminmnu_run(int in_game)
     sound_play(hum,sound_get_volume());
   }
   for (i = 0; i < SAVE_SLOTS; ++i) {
-    crt_sprintf(names + i * SAVE_NAME_BYTES,"Save Game %d",i + 1);
+    sprintf(names + i * SAVE_NAME_BYTES,"Save Game %d",i + 1);
   }
   for (i = 0; i < SAVE_SLOTS; ++i) {
     g_save_names[i] = names + i * SAVE_NAME_BYTES;

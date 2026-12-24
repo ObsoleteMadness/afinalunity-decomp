@@ -791,7 +791,7 @@ int transprm_crew_clicked(NewwinsWindow *window, WinHandler *control, WinInput *
           list_node = lists_nth(g_transporter_crew_list, crew_index);
           member = (Object *)list_node->data;
           crew_id = member->id;
-          crt_sprintf(voice_file, "fe09%04x.vac", g_transporter_crew_voice_ids[crew_id]);
+          sprintf(voice_file, "fe09%04x.vac", g_transporter_crew_voice_ids[crew_id]);
           voice_play(voice_file, 1);
           transprm_pad_assign_crew(crew_index, pad_slot);
           transprm_walk_crew(pad_slot, 1);
@@ -987,7 +987,7 @@ int transprm_window_mouse(NewwinsWindow *window,WinHandler *handler,WinInput *mo
   }
   else if (g_transporter_click_x != -1 && g_transporter_click_handled == 0 && g_transporter_enabled == 0) {
     ListNode *node;
-    if (crt_abs(g_transporter_click_x - event->x) > 0xf || crt_abs(g_transporter_click_y - event->y) > 0xf) {
+    if (abs(g_transporter_click_x - event->x) > 0xf || abs(g_transporter_click_y - event->y) > 0xf) {
       int object_id;
 
       switch (g_transporter_click_pending) {
@@ -1039,7 +1039,7 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
   case WIN_DRAG:
     if (g_transporter_selected_id.y != -1 && g_transporter_selection_valid != 0) {
       if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (g_transporter_blip_sprite->get_flags() & SPRITE_SHOWN) != 0)) {
-        if (crt_abs(g_transporter_selected_id.y - mouse_event->y) > 0x14) {
+        if (abs(g_transporter_selected_id.y - mouse_event->y) > 0x14) {
           for (pad_slot = 0; pad_slot < TRANSP_PAD_COUNT; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
               if (g_transp_pads[pad_slot].sprite->has_path() != 0) {

@@ -272,13 +272,13 @@ Bitmap *texture_load_file(char *file)
   }
   image.palette = 0;
   image.pixels = 0;
-  if (crt_strnicmp(extension,"IMG",3) == 0) {
+  if (strnicmp(extension,"IMG",3) == 0) {
     error = image_read_img(&image);
   }
-  else if (crt_strnicmp(extension,"LBM",3) == 0) {
+  else if (strnicmp(extension,"LBM",3) == 0) {
     error = image_read_lbm(&image);
   }
-  else if (crt_strnicmp(extension,"PCX",3) == 0) {
+  else if (strnicmp(extension,"PCX",3) == 0) {
     error = image_read_pcx(&image);
   }
   if (error == 0) {
@@ -320,7 +320,7 @@ Material *texture_find_slot(Model *mesh, const char *name)
   entry = 0;
   entry = mesh->materials;
   while (entry->bitmap != 0) {
-    if (crt_strcmp(entry->texture, name) == 0) {
+    if (strcmp(entry->texture, name) == 0) {
       found = entry;
       break;
     }

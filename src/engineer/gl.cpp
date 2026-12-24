@@ -1025,7 +1025,7 @@ void gl_draw_power_columns(ShipPower *self)
       strcpy(text,"---");
     }
     else {
-      crt_sprintf(text,"%d",(int)(value / 1.334));
+      sprintf(text,"%d",(int)(value / 1.334));
     }
     height = 0;
     if (value > 0) {
@@ -1045,7 +1045,7 @@ void gl_draw_power_columns(ShipPower *self)
     }
     value = self->reserve - self->used;
     if (value > STARTING_RESERVE) {
-      crt_sprintf(text,"%d+",0x707);
+      sprintf(text,"%d+",0x707);
       value = POWER_COLUMN_FULL;
     }
     else {
@@ -1053,7 +1053,7 @@ void gl_draw_power_columns(ShipPower *self)
         strcpy(text,"---");
       }
       else {
-        crt_sprintf(text,"%d",(int)(value / 1.334));
+        sprintf(text,"%d",(int)(value / 1.334));
       }
     }
     screen_set_text_colors(ENG_RED,0);
@@ -1078,7 +1078,7 @@ void gl_draw_power_columns(ShipPower *self)
       strcpy(text,"---");
     }
     else {
-      crt_sprintf(text,"%d",(int)(self->surplus / 1.334));
+      sprintf(text,"%d",(int)(self->surplus / 1.334));
     }
     height = 0;
     if (self->surplus > 0) {

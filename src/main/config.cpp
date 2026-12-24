@@ -62,22 +62,22 @@ void config_read(void)
 {
   char buf[LINE_BYTES];
   char alt[512];
-  char info[72];
+  struct stat info;
   FILE *f;
   char *path;
 
   path = g_ini_name;
-  if (crt_stat(g_ini_name, info) < 0) {
-    char *stexe = crt_getenv("STEXE");
+  if (stat(g_ini_name, &info) < 0) {
+    char *stexe = getenv("STEXE");
     if (stexe != 0) {
       path = alt;
-      crt_sprintf(alt, "%s\\%s", stexe, g_ini_name);
+      sprintf(alt, "%s\\%s", stexe, g_ini_name);
     }
   }
-  f = crt_fopen(path, "r");
+  f = fopen(path, "r");
   if (f == 0) {
     config_write_defaults();
-    f = crt_fopen(g_ini_name, "r");
+    f = fopen(g_ini_name, "r");
     if (f == 0) {
       FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0xaf);
     }
@@ -94,7 +94,7 @@ void config_read(void)
     if (*p == ';') continue;
     for (opt = 0; opt < OPTION_COUNT; ++opt) {
       len = strlen(g_options[opt].name);
-      if (crt_strnicmp(buf, g_options[opt].name, len) == 0) {
+      if (strnicmp(buf, g_options[opt].name, len) == 0) {
         if (buf[len] != '=') {
           trace("Bad option \"%s\"", g_options[opt].name);
           FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0xc5);
@@ -105,19 +105,19 @@ void config_read(void)
         }
         switch (g_options[opt].type) {
         case CONFIG_FLAG:
-          if (crt_strnicmp(p, "OFF", 3) == 0) {
+          if (strnicmp(p, "OFF", 3) == 0) {
             *g_options[opt].flag = 0;
-          } else if (crt_strncmp(p, "ON", 2) == 0) {
+          } else if (strncmp(p, "ON", 2) == 0) {
             *g_options[opt].flag = 1;
           } else if ((bool)isdigit(*p)) {
-            *g_options[opt].flag = crt_strtol(p, 0, 0);
+            *g_options[opt].flag = strtol(p, 0, 0);
           } else {
             trace("Bad value \"%s\"", p);
             FATAL_ERROR("Can't option value", "..\\main\\config.cpp", 0xdc);
           }
           break;
         case CONFIG_NUMBER:
-          *g_options[opt].number = crt_strtol(p, 0, 0);
+          *g_options[opt].number = strtol(p, 0, 0);
           break;
         case CONFIG_CHOICE:
           {
@@ -133,7 +133,7 @@ void config_read(void)
             e++;
             for (j = 0; j < count; ++j) {
               clen = strlen(e[j].name);
-              if (crt_strnicmp(p, e[j].name, clen) == 0) {
+              if (strnicmp(p, e[j].name, clen) == 0) {
                 *var = e[j].value;
                 break;
               }
@@ -182,7 +182,7 @@ void config_write_defaults(void)
   char *value;
   FILE *f;
 
-  f = crt_fopen(g_ini_name, "w");
+  f = fopen(g_ini_name, "w");
   if (f == 0) {
     FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0x129);
   }
@@ -190,7 +190,7 @@ void config_write_defaults(void)
     FATAL_ERROR("STDIO failure", "..\\main\\config.cpp", 0x12d);
   }
   for (opt = 0; opt < OPTION_COUNT; ++opt) {
-    if (crt_fprintf(f, "%s=", g_options[opt].name) < 0) {
+    if (fprintf(f, "%s=", g_options[opt].name) < 0) {
       FATAL_ERROR("Can't write config file", "..\\main\\config.cpp", 0x135);
     }
     switch (g_options[opt].type) {
@@ -200,12 +200,12 @@ void config_write_defaults(void)
       } else if (*g_options[opt].flag == 0) {
         value = "OFF";
       } else {
-        crt_sprintf(text, "0x%x", (int)*g_options[opt].flag);
+        sprintf(text, "0x%x", (int)*g_options[opt].flag);
         value = text;
       }
       break;
     case CONFIG_NUMBER:
-      crt_sprintf(text, "0x%x", *g_options[opt].number);
+      sprintf(text, "0x%x", *g_options[opt].number);
       value = text;
       break;
     case CONFIG_CHOICE:
@@ -226,7 +226,7 @@ void config_write_defaults(void)
           }
         }
         if (j == count) {
-          crt_sprintf(text, "0x%x", *var);
+          sprintf(text, "0x%x", *var);
           value = text;
         }
       }
@@ -238,11 +238,11 @@ void config_write_defaults(void)
       }
       break;
     }
-    if (crt_fprintf(f, "%s\n", value) < 0) {
+    if (fprintf(f, "%s\n", value) < 0) {
       FATAL_ERROR("Can't write config file", "..\\main\\config.cpp", 0x163);
     }
   }
-  crt_fclose(f);
+  fclose(f);
 }
 
 /** @brief Exit code passed to sttng_fatal_error for internal errors (-1).

@@ -227,7 +227,7 @@ int spcutil_combat_loop(void)
     spcutil_clear_panel();
     if (g_space_page == SPACE_PAGE_TORPEDOES) {
       PanelLabel *row = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].label;
-      crt_sprintf(row->text,"%-2d",*&g_torpedo_spread / ONE_DEGREE);
+      sprintf(row->text,"%-2d",*&g_torpedo_spread / ONE_DEGREE);
     }
     panel_draw(buttons);
     leave = 0;
@@ -816,7 +816,7 @@ void spcutil_setup_screen(void)
   screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();
   mono_clear();
-  crt_srand(g_game_clock & 0xff);
+  srand(g_game_clock & 0xff);
   return;
 }
 

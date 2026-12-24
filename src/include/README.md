@@ -1,7 +1,7 @@
 # Headers
 
 `<module>.h` holds the prototypes, types and codes of `<module>.cpp`, wherever that file is. Exceptions: `lowlevel.h` (the hand-written assembly),
-`crt.h` (the C runtime under the names of the original's calls), `lib3d_api.h` (what the game calls of `src/3d`), `codes.h` (codes the whole game shares).
+`crt.h` (the headers of the C runtime; the game calls it by its own names, and `platform/sdl/compat.h` replaces what must behave as on DOS), `lib3d_api.h` (what the game calls of `src/3d`), `codes.h` (codes the whole game shares).
 
 `combat_art.h`, `engineering_art.h` and `astro_art.h` name the pictures of those screens' archives by index.
 

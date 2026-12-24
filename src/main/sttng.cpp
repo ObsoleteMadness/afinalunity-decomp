@@ -69,7 +69,7 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
-/** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
+/** C runtime stderr stream passed to fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
 
 /** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
 char g_univbe_install;  /**< DOS 0x189681: UniVESA= */
@@ -86,19 +86,19 @@ extern "C" int g_screen_height;  /**< DOS 0x105344 */
 void startup_init(void)
 {
   char path_buf[100];
-  char stat_buf[72];
+  struct stat info;
   Sprite *legal_sprite;
   void *legal_res;
   int stream_bytes;
 
   mono_debug_init();
   config_read();
-  crt_sprintf(path_buf, "%ssttng.zip", g_cd_path);
-  if (crt_stat(path_buf, stat_buf) < 0) {
-    crt_fprintf(stderr,
+  sprintf(path_buf, "%ssttng.zip", g_cd_path);
+  if (stat(path_buf, &info) < 0) {
+    fprintf(stderr,
                  "Fatal error.  Could not find resource file - Check CDPath in sttng.ini.\n");
     mono_debug_shutdown();
-    crt_exit(0);
+    exit(0);
   }
 #if defined(PLATFORM_DOS)
   if (g_univbe_install != '\0') {
@@ -129,8 +129,8 @@ void startup_init(void)
   }
   newwins_register_resource("legaleze.spr");
   legal_sprite = 0;
-  crt_sprintf(path_buf, "%slegaleze.spr", g_cd_path);
-  if (crt_stat(path_buf, stat_buf) < 0) {
+  sprintf(path_buf, "%slegaleze.spr", g_cd_path);
+  if (stat(path_buf, &info) < 0) {
     legal_res = 0;
   }
   else {
@@ -239,7 +239,7 @@ void sttng_fatal_error(int code, char *message, int unused)
 #endif
   sttng_shutdown();
   puts(message);
-  crt_exit(code);
+  exit(code);
 }
 
 /** @brief Returns where a sprite is in its script (+0x44, the next block).

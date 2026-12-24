@@ -98,13 +98,13 @@ void cpputils_show_credits(char *text_res, char *audio_res)
       break;
     }
     if (*cur_line) {
-      if (crt_strcmp(cur_line, "NL1.5") == 0) {
+      if (strcmp(cur_line, "NL1.5") == 0) {
         draw_y += 0x1f;
       }
-      else if (crt_strcmp(cur_line, "NL") == 0) {
+      else if (strcmp(cur_line, "NL") == 0) {
         draw_y += 0x15;
       }
-      else if (crt_strcmp(cur_line, "NEWPAGE") == 0) {
+      else if (strcmp(cur_line, "NEWPAGE") == 0) {
         screen_mark_dirty(10, 0x19, 0x26c, 0x1c7);
         screen_update_frame();
         sounds_fade(FADE_IN, FADE_SCREEN);
@@ -136,7 +136,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         else {
           indent_x = 0;
         }
-        tab_pos = crt_strchr(cur_line, '\t');
+        tab_pos = strchr(cur_line, '\t');
         if (tab_pos != 0) {
           *tab_pos = '\0';
           screen_draw_text(indent_x + 10, draw_y, cur_line);

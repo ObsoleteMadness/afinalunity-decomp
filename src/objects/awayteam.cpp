@@ -285,7 +285,7 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else if (g_combat_state->player->object->phaser == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
+      sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
       mono_message(text);
     }
     else {
@@ -718,8 +718,8 @@ void awayteam_start_arrival_track(void)
     sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   count = g_arrival_music[world_index].last - g_arrival_music[world_index].first + 1;
-  offset = crt_rand() % count;
-  crt_sprintf(track_name,g_arrival_music[world_index].file_format, g_arrival_music[world_index].first + offset);
+  offset = rand() % count;
+  sprintf(track_name,g_arrival_music[world_index].file_format, g_arrival_music[world_index].first + offset);
   sounds_load_ambient_track(track_name,0,0,AMBIENT_VOLUME);
   g_ambience_arrival_started = 1;
   return;
@@ -797,7 +797,7 @@ void dbgmenu_combat_toggle_debug(void)
     int *flag;
 
     if (mono_prompt("Which ship id?", 0, text, WORLD_TEXT_LENGTH) != 0) {
-      ship = crt_atoi(text);
+      ship = atoi(text);
       if (ship < 0 || ship > (g_combat_state)->ship_count) {
         mono_message("ERROR: Illegal ship type");
       }
@@ -1403,10 +1403,10 @@ void Object::describe_use(Object *target)
     preposition = preposition_text;
   }
   if (target && *preposition) {
-    crt_sprintf(g_away_status_buffer, "%s %s %s %s", verb, this->name, preposition, target->name);
+    sprintf(g_away_status_buffer, "%s %s %s %s", verb, this->name, preposition, target->name);
   }
   else {
-    crt_sprintf(g_away_status_buffer, "%s %s", verb, this->name);
+    sprintf(g_away_status_buffer, "%s %s", verb, this->name);
   }
 }
 
@@ -1435,7 +1435,7 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
       }
     case VERB_LOOK:
       awaycurs_select_cursor(g_away_verb, 1);
-      crt_sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
+      sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
       g_away_status_text = g_away_status_buffer;
       g_away_status_window->flags |= WIN_REDRAW;
       break;
@@ -1486,7 +1486,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
       }
       else if (strlen(object->name)) {
         if (g_away_verb != VERB_USE) {
-          crt_sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
+          sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
         }
         else if (object->id > LAST_CREW_ID) {
           object->describe_use(0);
@@ -2886,7 +2886,7 @@ void dbgmenu_objects_display_object(void)
   else {
     return;
   }
-  crt_sscanf(text, "%x", &id);
+  sscanf(text, "%x", &id);
   object = object_find(id);
   g_away_bitmaps_on ^= 1;
   if (object != 0) {
@@ -2927,7 +2927,7 @@ void awayteam_label_region(ScreenRegion *region)
       bottom = region->shape->points[i].y;
     }
   }
-  crt_itoa(region->id, text, 10);
+  itoa(region->id, text, 10);
   awayteam_draw_debug_label(text, (short)((right - left) / 2 + left), (short)((bottom - top) / 2 + top));
 }
 

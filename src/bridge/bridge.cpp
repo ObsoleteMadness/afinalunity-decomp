@@ -56,7 +56,7 @@ enum DoorAnimation { DOOR_OPENS = 1, DOOR_CLOSES = 3 };
 
 /** Starts the conversation of the waiting hail and clears it. */
 #define SPEAK_PENDING_HAIL() \
-  crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation); \
+  sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation); \
   g_pending_hail.conversation = -1; \
   g_pending_hail.type = -1; \
   speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0; \
@@ -413,15 +413,15 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       }
       if (viewAnimation == 0) {
         // Build the view palette from two randomly chosen triplets in the current system palette.
-        int animation = (crt_rand() >> 3 & 1) + VIEW_PLANET;
+        int animation = (rand() >> 3 & 1) + VIEW_PLANET;
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1bb) Sprite(g_sprite_table.file_name(animation, 0), 0);
         byte *colors = (byte *)g_bridge_viewscreen_image->get_data();
         colors += VIEW_COLORS_OFFSET;
         int divisor = 2;
         int index = 0;
         int entries[2];
-        entries[0] = (crt_rand() >> 3 & 0x7f) * 3;
-        entries[1] = (crt_rand() >> 3 & 0x7f) * 3;
+        entries[0] = (rand() >> 3 & 0x7f) * 3;
+        entries[1] = (rand() >> 3 & 0x7f) * 3;
         if (palette[entries[0]] + palette[entries[0] + 1] + palette[entries[0] + 2] <
             palette[entries[1]] + palette[entries[1] + 1] + palette[entries[1] + 2]) {
           int first = entries[0];
@@ -877,14 +877,14 @@ int bridge_draw_navigation(NewwinsWindow *statusWindow)
   strcat(statusText,astro_sector_name(g_bridge_current_sector));
   screen_draw_text(SECTOR_TEXT,statusText);
   if (g_bridge_course_blink != (unsigned short)0) {
-    crt_sprintf(statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
+    sprintf(statusText,"LY:%5.1f", g_ast_stat->journey_distance * (1.0 - g_ast_stat->journey_progress));
   }
   else {
     if (g_ast_stat->impulse == 0) {
-      crt_sprintf(statusText,"WARP: %.1f",g_ast_stat->speed / BRIDGE_WARP_DIVISOR);
+      sprintf(statusText,"WARP: %.1f",g_ast_stat->speed / BRIDGE_WARP_DIVISOR);
     }
     else {
-      crt_sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / BRIDGE_IMPULSE_DIVISOR);
+      sprintf(statusText,"IMPL: %.1f",g_ast_stat->speed / BRIDGE_IMPULSE_DIVISOR);
     }
   }
   screen_draw_text(WARP_TEXT,statusText);
@@ -924,7 +924,7 @@ void bridge_previous_conversation(void)
     items[0].command = 0;
     strcpy(text[0], "Previous conversation");
     for (index = 1; index < count; ++index) {
-      crt_sprintf(text[index], "Conversation %d", index);
+      sprintf(text[index], "Conversation %d", index);
       items[index].label = text[index];
       items[index].command = index;
     }
@@ -1188,7 +1188,7 @@ void bridge_create_crew_sprites(void)
     }
     sprite = crew->sprite;
     sprite->set_animation(0);
-    if ((crt_rand() & 3) == 3 && i == 1) {
+    if ((rand() & 3) == 3 && i == 1) {
       sprite->set_animation(ANIM_FIDGET);
     }
     sprite->set_layer(crew->layer);

@@ -58,7 +58,7 @@ WORD sosDIGIInitSystem(LPSTR lpDriverPath, WORD wParam)
     _wSOSSystemInitialized = _TRUE;
     _wSOSTimerEntered = 0;
     if (lpDriverPath != _NULL)
-        crt_fstrcpy((char far *)_pSOSDriverPath, (char far *)lpDriverPath);
+        _fstrcpy((char far *)_pSOSDriverPath, (char far *)lpDriverPath);
     else
         _pSOSDriverPath[0] = 0;
     return _ERR_NO_ERROR;
@@ -325,7 +325,7 @@ WORD sosAllocVDSPage(LPSTR *lplpBuffer, WORD *lpRealSeg, WORD *lpPhysical)
     lpVDS = MK_FP(wSelector, 0);
     lpVDS->region_size = 0x1000;
     wError = sosDRVVDSGetBuffer(wRealSeg);
-    crt_fmemcpy(&_sSOSVDSInfo, lpVDS, sizeof(VDS_STRUCT));
+    _fmemcpy(&_sSOSVDSInfo, lpVDS, sizeof(VDS_STRUCT));
     sosDRVFreeVDSStruct(wSelector, wRealSeg);
     if (wError == 0) {
         _sSOSVDSInfo.physical &= 0xfffff000;
@@ -347,7 +347,7 @@ VOID sosFreeVDSPage(WORD wSelector, WORD wRealSeg, LONG dwPhysical)
     sosDRVFreeDMASelector(wSelector);
     sosDRVAllocVDSStruct(2 * sizeof(VDS_STRUCT), &wVDSSelector, &wVDSRealSeg);
     lpVDS = MK_FP(wVDSSelector, 0);
-    crt_fmemcpy(lpVDS, &_sSOSVDSInfo, sizeof(VDS_STRUCT));
+    _fmemcpy(lpVDS, &_sSOSVDSInfo, sizeof(VDS_STRUCT));
     sosDRVVDSFreeBuffer(wVDSRealSeg);
     sosDRVFreeVDSStruct(wVDSSelector, wVDSRealSeg);
 }

@@ -51,12 +51,12 @@ static void (__interrupt __far *old_timer)();
 /** Adds a line to LOG.TXT. */
 static void log_line(const char *format, const char *text, int number)
 {
-    FILE *file = crt_fopen("LOG.TXT", "a");
+    FILE *file = fopen("LOG.TXT", "a");
 
     if (file == 0) return;
-    if (text != 0) crt_fprintf(file, format, text);
-    else crt_fprintf(file, format, checks, number);
-    crt_fclose(file);
+    if (text != 0) fprintf(file, format, text);
+    else fprintf(file, format, checks, number);
+    fclose(file);
 }
 
 static void check(int passed, char *what)
@@ -99,7 +99,7 @@ static void start_game(void)
     check(display_init() >= 0, "display_init");
     check(mouse_init() >= 0, "mouse_init");
     resmgr_init(no_progress);
-    crt_srand(1);
+    srand(1);
     g_game_clock = START_CLOCK;
     sounds_init();
     awaycurs_load_cursors();

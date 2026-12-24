@@ -17,6 +17,10 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, eve
 - **SciTech's UVBELib and PM/Lite** match only with 10.0a (`@compiler watcom10a`): that library came compiled.
 - **DOS or Windows compiler**: no difference. The programs in `BINNT` are 7 KB loaders of the same file in `BINB` that DOS runs.
 
+- **The C runtime by its own names.** The sources call `sprintf`, `fopen` and `rand`, and `crt.h` includes Watcom's headers; the `crt_` names and their
+  aliases in `watcom.lnk` are gone. `sosDIGIDetectInit` copies the driver's name with a cast to HMI's `PSTR`, without which 10.0 inlines `strcpy`.
+- **`_cdecl`**: `fonts_load`, `fonts_free` and `string_to_upper` leave EBX alone, as the original does; with the keyword they are exact.
+- **Now**: 2,396 of 2,465 functions; 1,803 of the game's 1,825 and 95.5% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 
 ## 2026-12-24: a match that depends on a path

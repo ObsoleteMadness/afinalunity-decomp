@@ -305,7 +305,7 @@ void universe_unpack_sector(int packed,uint *low,uint *middle,uint *high)
  *  @note DOS VA 0x5ba01 [asm]; universe_gen_planets calls it. */
 void universe_nplanets(AstroSystem *sys)
 {
-  crt_srand(sys->seed);
+  srand(sys->seed);
   if (sys->bits.white_dwarf) {
     if (PERCENT_CHANCE(10))
       sys->planet_count = 1;
@@ -342,7 +342,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   unsigned short roll3;
   unsigned short roll1;
 
-  crt_srand(sys->seed);
+  srand(sys->seed);
   g_planet_budget = PLANET_BUDGET;
   roll3 = sector + diff_random(999);
   roll1 = diff_random(1);
@@ -401,7 +401,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
     }
     p = sys->planets;
     for (i = 0; i < sys->planet_count; i++)
-      p->seed = crt_rand();
+      p->seed = rand();
   }
 }
 
@@ -471,7 +471,7 @@ void universe_describe_phenomenon(AstroBody *body,short margin,short width,short
   if (body->text == 0) {
     kind = body->kind;
     g_universe_phrase = lines;
-    crt_srand(body->seed);
+    srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,body->name);
     if (kind == 'C') {
@@ -522,7 +522,7 @@ void universe_system_text(AstroSystem *system,int sector,short margin,short widt
   if (system->text == 0) {
     g_universe_phrase = lines;
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
-    crt_srand(system->seed);
+    srand(system->seed);
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
     strcat(g_universe_text_buf,universe_star_class_str(system->star_class));
     if (system->bits.white_dwarf) {
@@ -550,7 +550,7 @@ void universe_system_text(AstroSystem *system,int sector,short margin,short widt
     }
     else if (((bool)(g_body_flags[system->id] & BODY_EXPLORED) ? 1 : 0) != 0) {
       universe_gen_planets(system,sector);
-      crt_srand(system->seed);
+      srand(system->seed);
       if (system->planet_count == 0) {
         strcat(g_universe_text_buf,g_text_it_possesses_no_planets);
       }
@@ -635,7 +635,7 @@ void universe_describe_planet(AstroSector *sector,AstroSystem *system,AstroPlane
       }
     }
     g_universe_phrase = lines;
-    crt_srand(body->seed);
+    srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->planet_class]);
     body->text = univrtns_wrap_text(g_universe_text_buf,margin,width);
@@ -648,7 +648,7 @@ void universe_describe_moon(AstroMoon *moon,short margin,short width,short lines
 {
   if (moon->text == 0) {
     g_universe_phrase = lines;
-    crt_srand(moon->seed);
+    srand(moon->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(moon->planet_class));
@@ -663,7 +663,7 @@ void universe_describe_station(AstroStation *station,short margin,short width,sh
 {
   if (station->text == 0) {
     g_universe_phrase = lines;
-    crt_srand(station->seed);
+    srand(station->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     if (system != 0 && system->story_text != 0 && *system->story_text == 'm' &&
         (((bool)(g_body_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
@@ -723,7 +723,7 @@ void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister
 
 {
   if (system->bits.binary) {
-    crt_srand(system->seed);
+    srand(system->seed);
     if (PERCENT_CHANCE(65)) {
       *sister_class = diff_random(9) + STAR_CLASS_M;
     }
@@ -888,7 +888,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
       universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, i, &planet->moons[i].pos);
-      planet->moons[i].seed = crt_rand();
+      planet->moons[i].seed = rand();
       strcpy(name, planet->name);
       char last = planet->name[strlen(planet->name) - 1];
       if (!(last == 'X' || last == 'V' || last == 'I'))
@@ -1217,7 +1217,7 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
       }
     }
   }
-  crt_srand(save);
+  srand(save);
   return inhabited;
 }
 

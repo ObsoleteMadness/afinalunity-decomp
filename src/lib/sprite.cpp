@@ -482,7 +482,7 @@ char *SpriteTable::file_name(int id,unsigned kind)
   char *space;
 
   strcpy(g_sprite_path_buf,g_sprite_name_table[id]);
-  space = crt_strchr(g_sprite_path_buf,' ');
+  space = strchr(g_sprite_path_buf,' ');
   if (space != 0) {
     *space = 0;
   }
@@ -628,7 +628,7 @@ void Sprite::run_script()
       break;
     case 'RAND':
       this->wake_time = FILE_32(block->data[1]) >> 4;
-      this->wake_time += (crt_rand() >> 4) % (FILE_32(block->data[0]) >> 4) + g_game_clock;
+      this->wake_time += (rand() >> 4) % (FILE_32(block->data[0]) >> 4) + g_game_clock;
       this->state |= SPRITE_WAITING;
       cursor += length;
       this->cursor = cursor;
@@ -784,7 +784,7 @@ void Sprite::run_script()
       break;
     case 'SNDF':
       if (this->sound != 0) {
-        if (crt_strcmp((const char *)(&block->data[2]),sound_name(this->sound)) != 0) {
+        if (strcmp((const char *)(&block->data[2]),sound_name(this->sound)) != 0) {
           sound_free_sample(this->sound);
           this->sound = 0;
         }

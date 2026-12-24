@@ -188,11 +188,11 @@ void newwins_icon_map(void)
   g_icon_count = 0;
   do {
     if (*line != '#') {
-      crt_sscanf(line, "%lx %s", &id, name);
+      sscanf(line, "%lx %s", &id, name);
       size += strlen(name) + 1 + sizeof(IconName);
       ++g_icon_count;
     }
-    line = crt_strchr(line, '\n');
+    line = strchr(line, '\n');
     if (line == 0) {
       break;
     }
@@ -207,13 +207,13 @@ void newwins_icon_map(void)
   i = 0;
   while (i < g_icon_count) {
     if (*line != '#') {
-      crt_sscanf(line, "%lx %s", &g_icon_map[i].id, names);
+      sscanf(line, "%lx %s", &g_icon_map[i].id, names);
       g_icon_map[i].file = names;
       while (*names++) {
       }
       i++;
     }
-    line = crt_strchr(line, '\n') + 1;
+    line = strchr(line, '\n') + 1;
   }
   resmgr_free(file);
 }
@@ -1011,7 +1011,7 @@ after_right_button:
     if (key_event->scan == KEY_F1) {
     }
     if (key_event->shift > 0 || key_event->scan != 0) {
-      if ((g_window_last_key != key_event->shift) || (KEY_REPEAT_UNITS < crt_abs(g_window_last_key - g_game_clock))) {
+      if ((g_window_last_key != key_event->shift) || (KEY_REPEAT_UNITS < abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
         result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,DISPATCH_ALL);
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
@@ -2613,7 +2613,7 @@ void newwins_register_directory(char *directory_path, int directory_code)
   if (directory_path == 0) {
     sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
-  crt_sprintf(pattern, "%s*.*", directory_path);
+  sprintf(pattern, "%s*.*", directory_path);
   result = _dos_findfirst(pattern, 0, &found);
   while (result == 0) {
     result = _dos_findnext(&found);
@@ -2639,7 +2639,7 @@ void newwins_register_resource(char *name)
   char path[256];
 
   if (name != 0) {
-    crt_sprintf(path, "%s%s", g_cd_path, name);
+    sprintf(path, "%s%s", g_cd_path, name);
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = CD_ROOT;

@@ -7,6 +7,7 @@
  *  MS-DOS target only. */
 #define DOS4GW
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "scitech/pmode.h"
 #include "uvbelib.h"
@@ -107,29 +108,15 @@ char    *g_uv_major_version = "5";
 char    *g_uv_minor_version = "1a";
 char    *g_uv_release_date = "May 06 1995";
 
-long  crt_ftell(FILE *file);
-int   crt_fseek(FILE *file, long offset, int from);
-FILE *crt_fopen(const char *name, const char *mode);
-int   crt_fread(void *to, int size, int count, FILE *file);
-int   crt_fclose(FILE *file);
-int   crt_printf(const char *format, ...);
-int   crt_sprintf(char *to, const char *format, ...);
-void  crt_exit(int code);
-void *crt_malloc(unsigned bytes);
-void  crt_plib_free(void *block);
-char *crt_strncpy(char *to, const char *from, unsigned count);
-int   crt_strncmp(const char *a, const char *b, unsigned count);
-char *crt_strrchr(const char *text, int c);
-
 /** @brief Returns the length of an open file. */
 long fileSize(FILE *file)
 {
     long size, position;
 
-    position = crt_ftell(file);
-    crt_fseek(file, 0, SEEK_END);
-    size = crt_ftell(file);
-    crt_fseek(file, position, SEEK_SET);
+    position = ftell(file);
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, position, SEEK_SET);
     return size;
 }
 
@@ -157,15 +144,15 @@ UniVbeHeader *UVisInstalled(void)
     VbeInfo  info;
 
     regs.x.ax = VBE_GET_INFO;
-    crt_strncpy(info.signature, "VBE2", 4);
+    strncpy(info.signature, "VBE2", 4);
     CallVBE(&regs, &info, sizeof(info));
     if (regs.x.ax != VBE_SUCCESS)
         return NULL;
-    if (crt_strncmp(info.signature, "VESA", 4) != 0)
+    if (strncmp(info.signature, "VESA", 4) != 0)
         return NULL;
     PM_mapRealPointer(&sel, &off, info.oemString >> 16, info.oemString & 0xffff);
     PM_memcpynf(oem, sel, off, sizeof(oem));
-    if (crt_strncmp(oem, UV_SIGNATURE, UV_SIGNATURE_BYTES) != 0)
+    if (strncmp(oem, UV_SIGNATURE, UV_SIGNATURE_BYTES) != 0)
         return NULL;
     regs.x.ax = VBE_UNIVBE_INFO;
     regs.x.bx = VBE_UNIVBE_MAGIC;
@@ -185,11 +172,11 @@ int VBEdetectInt(void)
     VbeInfo  info;
 
     regs.x.ax = VBE_GET_INFO;
-    crt_strncpy(info.signature, "VBE2", 4);
+    strncpy(info.signature, "VBE2", 4);
     CallVBE(&regs, &info, sizeof(info));
     if (regs.x.ax != VBE_SUCCESS)
         return 0;
-    if (crt_strncmp(info.signature, "VESA", 4) != 0)
+    if (strncmp(info.signature, "VESA", 4) != 0)
         return 0;
     if (info.version > VBE_VERSION_2_0) {
         PM_mapRealPointer(&sel, &off, info.oemString >> 16, info.oemString & 0xffff);
@@ -202,16 +189,16 @@ int VBEdetectInt(void)
 /** @brief Tells the player to install the card's own VBE driver, and ends the program. */
 void FATAL_noVBE(void)
 {
-    crt_printf("In order for this program to be able to function correctly with your video\n");
-    crt_printf("card, it requires a VESA VBE SuperVGA BIOS implemenation to be installed.\n");
-    crt_printf("Please install the VESA VBE driver that came with your video card *BEFORE*\n");
-    crt_printf("attempting to run this program again.\n\n");
-    crt_printf("Your VESA driver will be a program called VESA.EXE, VVESA.EXE or something\n");
-    crt_printf("similar and will be located in your video cards driver utilities directories.\n");
-    crt_printf("If you dont have a proper VESA VBE driver, please contact SciTech Software\n");
-    crt_printf("as we may have a suitable TSR for your video card (this TSR is required in\n");
-    crt_printf("*ADDITION* to UniVBE, so that UniVBE can correctly set the video modes).\n");
-    crt_exit(1);
+    printf("In order for this program to be able to function correctly with your video\n");
+    printf("card, it requires a VESA VBE SuperVGA BIOS implemenation to be installed.\n");
+    printf("Please install the VESA VBE driver that came with your video card *BEFORE*\n");
+    printf("attempting to run this program again.\n\n");
+    printf("Your VESA driver will be a program called VESA.EXE, VVESA.EXE or something\n");
+    printf("similar and will be located in your video cards driver utilities directories.\n");
+    printf("If you dont have a proper VESA VBE driver, please contact SciTech Software\n");
+    printf("as we may have a suitable TSR for your video card (this TSR is required in\n");
+    printf("*ADDITION* to UniVBE, so that UniVBE can correctly set the video modes).\n");
+    exit(1);
 }
 
 /** @brief Sets the bits per colour of the palette.  @return non-zero when the card could */
@@ -231,8 +218,8 @@ void cdecl UV_getDirectory(const char *path, char *directory)
 {
     int length;
 
-    length = crt_strrchr(path, '\\') + 1 - path;
-    crt_strncpy(directory, path, length);
+    length = strrchr(path, '\\') + 1 - path;
+    strncpy(directory, path, length);
     directory[length] = 0;
 }
 
@@ -286,30 +273,30 @@ int cdecl UV_install(const char *driverDir, int ignoreVBE)
         goto notInstalled;
     strcpy(name, driverDir);
     strcat(name, UV_DRIVER_FILE);
-    if ((file = crt_fopen(name, "rb")) == NULL)
+    if ((file = fopen(name, "rb")) == NULL)
         return 0;
     size = fileSize(file);
-    if ((image = crt_malloc(size + 0x10)) == NULL) {
-        crt_printf("UVBLib: Not enough memory to update configuration!\n");
-        crt_exit(1);
+    if ((image = malloc(size + 0x10)) == NULL) {
+        printf("UVBLib: Not enough memory to update configuration!\n");
+        exit(1);
     }
-    crt_fread(image, 1, size, file);
+    fread(image, 1, size, file);
     driver = image;
-    crt_fclose(file);
-    if (crt_strncmp(image, UV_SIGNATURE, UV_SIGNATURE_BYTES) != 0) {
-        crt_printf("UVBLib: %s is not a valid UniVBE driver file!\n", name);
-        crt_exit(1);
+    fclose(file);
+    if (strncmp(image, UV_SIGNATURE, UV_SIGNATURE_BYTES) != 0) {
+        printf("UVBLib: %s is not a valid UniVBE driver file!\n", name);
+        exit(1);
     }
-    crt_sprintf(name, "%s.%s", UV_getMajorVersion(), UV_getMinorVersion());
+    sprintf(name, "%s.%s", UV_getMajorVersion(), UV_getMinorVersion());
     UV_getMajorVersion();
     if (driver->major < *UV_getMajorVersion() ||
             (driver->major == *UV_getMajorVersion() && driver->minor < *UV_getMinorVersion())) {
-        crt_printf("UVBLib: Attempt to use older driver file version!\n");
-        crt_exit(1);
+        printf("UVBLib: Attempt to use older driver file version!\n");
+        exit(1);
     }
     if (driver->chipset == UV_NOT_CONFIGURED) {
-        crt_printf("Please run UVCONFIG.EXE to configure the UNIVBE.DRV driver.\n");
-        crt_exit(1);
+        printf("Please run UVCONFIG.EXE to configure the UNIVBE.DRV driver.\n");
+        exit(1);
     }
     if (driver->chipset == UV_NO_DRIVER_NEEDED)
         goto notNeeded;
@@ -324,8 +311,8 @@ int cdecl UV_install(const char *driverDir, int ignoreVBE)
     }
     if (!PM_allocRealSeg(size, &g_uv_driver_selector, &g_uv_driver_offset,
             &g_uv_driver_real_segment, &g_uv_driver_real_offset)) {
-        crt_printf("UVBLib: Unable to allocate real mode memory!\n");
-        crt_exit(1);
+        printf("UVBLib: Unable to allocate real mode memory!\n");
+        exit(1);
     }
     _PM_getRMvect(VBE_VIDEO_INT, &g_uv_old_int10);
     driver->oldInt10 = g_uv_old_int10;
@@ -356,13 +343,13 @@ int cdecl UV_install(const char *driverDir, int ignoreVBE)
     if (g_uv_bios_check_key != UV_NO_BANNER) {
         biosSel = PM_getBIOSSelector();
         start = PM_getLong(biosSel, BIOS_TICKS);
-        crt_printf("UVBELib(tm)/Lite  - Universal VESA BIOS Extension Linkable Library\n");
-        crt_printf("                    Release %s.%s (%s)\n\n",
+        printf("UVBELib(tm)/Lite  - Universal VESA BIOS Extension Linkable Library\n");
+        printf("                    Release %s.%s (%s)\n\n",
             UV_getMajorVersion(), UV_getMinorVersion(), UV_getReleaseDate());
-        crt_printf("%s\n", UV_getCopyrightStr());
-        crt_printf("\n");
-        crt_printf("Video Card: %s\n", driver->videoCard);
-        crt_printf("RAM DAC:    %s\n\n", driver->ramDac);
+        printf("%s\n", UV_getCopyrightStr());
+        printf("\n");
+        printf("Video Card: %s\n", driver->videoCard);
+        printf("RAM DAC:    %s\n\n", driver->ramDac);
         while (PM_getLong(biosSel, BIOS_TICKS) - start < UV_BANNER_TICKS)
             ;
     }
@@ -374,11 +361,11 @@ int cdecl UV_install(const char *driverDir, int ignoreVBE)
     if (UVsetDACWidth(6))
         PM_setWord(g_uv_driver_selector, g_uv_driver_offset + ((char *)&driver->dacFlags - (char *)driver),
             driver->dacFlags | 1);
-    crt_plib_free(image);
+    free(image);
     return 1;
 
 notNeeded:
-    crt_plib_free(image);
+    free(image);
 notInstalled:
     return 0;
 }

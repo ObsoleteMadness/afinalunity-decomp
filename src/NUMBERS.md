@@ -12,7 +12,7 @@ No `case` label is a plain number.
 | colour/bits | 957 | shifts and masks: a byte, a word or a colour of 0 to 255 |
 | geometry | 805 | one screen position, size or gap inside a picture that is drawn in one place |
 | source line | 773 | the original's own `__LINE__`, passed to its allocator and error messages; the compiled code needs the exact value |
-| array size | 432 | the size in a declaration; the comment of the array says what it holds |
+| array size | 430 | the size in a declaration; the comment of the array says what it holds |
 | index | 338 | a fixed place in an array: corners of a box, parts of a matrix, letters of a word |
 | float factor | 335 | a factor of a formula, used once |
 | percent | 322 | a percentage, or 100 to make one |
@@ -32,7 +32,7 @@ No `case` label is a plain number.
 | screen place | 8 | where one window opens |
 | string length | 7 | how many letters are compared; the text stands beside it |
 | number base | 3 | decimal |
-| **total** | **14801** | |
+| **total** | **14799** | |
 
 ## Looked at one by one
 
@@ -58,8 +58,6 @@ No `case` label is a plain number.
 | astro/warp.cpp | `12 - whole_warp` | part of the formula for speeds between two whole warps |
 | astro/warp.cpp | `(rate * minutes + 30) / 60` | minutes to hours, rounded |
 | astro/warp.cpp | `(rate * seconds + 1800) / 3600` | seconds to hours, rounded |
-| astro/warp.cpp | `_integer_power((int)state,10` | a power of ten |
-| astro/warp.cpp | `_integer_power((int)state, 10` | a power of ten |
 | bridge/holodeck.cpp | `cpputils_delay(3` | tenths of a second |
 | bridge/transprm.cpp | `!= 0xff00)` | a slip of the original: a value that the mask never leaves (see the comment there) |
 | engineer/ai.cpp | `condition = 50 -` | a ship's condition: 0 to 100, half from its damage and half from its power |
@@ -76,16 +74,14 @@ No `case` label is a plain number.
 | lib/sounds_opt.cpp | `(char *)sample + 0x8c` | the file name in the Mac build's sample, whose struct is not reconstructed |
 | lib/util.cpp | `gauge->value = 10` | tenths: the gauge is full |
 | lib/win.cpp | `resize_handle + 0x10000` | one column further: a place is column << 16, row |
-| main/adminmnu.cpp | `other_classes : 3` | bits |
 | main/sttng.cpp | `resmgr_background_read(200` | timer ticks for each piece of the legal screen that is read |
 | movement/phasanim.cpp | `if (length >` | pixels: a longer beam is drawn with more points |
 | movement/phasanim.cpp | `sample_count =` | points of a beam of that length |
-| movement/phasanim.cpp | `g_static_init_stage = 3` | steps of the file's start-up code, for the compiler's own clean-up |
 | newobj/converse.cpp | `idle = 3;` | the idle animation that the flag SCRIPT_IDLE_IS_3 names |
 | newobj/diff.cpp | `object->sprite + 0x` | the Mac build's Sprite, whose struct is not reconstructed |
 | newobj/diff.cpp | `g_sprite_window + 0x14` | the Mac build's window, whose struct is not reconstructed |
 | space/flight.cpp | `nacelle1 * 30 +` | how far a ship can warp: the weights of its nacelles, engines and reactors |
-| space/menu.cpp | `crt_sleep(3` | seconds |
+| space/menu.cpp | `sleep(3` | seconds |
 | space/shields.cpp | `g_palette[0].` | the dark red that the screen's background flashes when a shield is hit |
 | space/texture.cpp | `track[i + 3]` | the end of the heading line: its second point's row |
 
@@ -134,9 +130,9 @@ Every number by file and class.
 | lib/util_opt.cpp |  |  | 3 |  |  |  |  |  |  |  | 1 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |
 | lib/win.cpp | 103 |  | 29 | 1 | 13 |  |  |  |  | 3 | 39 | 10 |  |  |  |  | 13 |  |  |  | 21 |  |  |  |
 | main/adminmnu.cpp | 11 |  | 9 |  | 1 |  |  |  |  |  | 47 | 1 | 1 |  |  |  |  | 1 |  |  | 14 |  |  |  |
-| main/config.cpp | 19 |  | 5 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 8 |  | 1 |  |
+| main/config.cpp | 19 |  | 4 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 8 |  | 1 |  |
 | main/shiploop.cpp |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |
-| main/sttng.cpp |  |  | 1 | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 5 |  |  |  |
+| main/sttng.cpp |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  | 5 |  |  |  |
 | movement/phasanim.cpp |  |  |  | 7 |  |  |  |  |  |  | 3 |  | 1 |  |  |  |  |  |  |  | 4 |  |  |  |
 | newobj/converse.cpp |  |  | 11 | 1 |  |  |  |  |  |  | 1 | 5 |  |  |  |  |  | 1 |  |  | 29 |  |  |  |
 | newobj/diff.cpp |  |  | 6 | 9 | 2 |  |  |  |  |  |  | 4 |  |  |  |  | 1 |  |  | 6 | 13 |  |  |  |

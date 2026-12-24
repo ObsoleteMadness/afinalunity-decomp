@@ -223,7 +223,7 @@ extern "C" void mono_print(const char *format,...)
     va_end(args);
     return;
   }
-  length = crt_vsprintf(g_mono_text,format,args);
+  length = vsprintf(g_mono_text,format,args);
   if (length > PRINT_BYTES) {
     sttng_fatal_error(EXIT_PRINT_OVERFLOW,"MonoPrint buffer compromised.",EXIT_PRINT_OVERFLOW);
   }
@@ -340,7 +340,7 @@ unsigned util_random_below(unsigned limit)
 {
   unsigned value;
 
-  value = crt_rand();
+  value = rand();
   value &= 0xff;
   value *= limit;
   value += HALF_OF_256;

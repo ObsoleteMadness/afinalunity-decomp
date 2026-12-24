@@ -27,19 +27,19 @@ WORD sosDIGIDetectInit(LPSTR lpDriverPath)
         return _ERR_DETECT_INITIALIZED;
     wFileHeaderSize = sizeof(_FILEHEADER);
     if (lpDriverPath != _NULL) {
-        crt_strcpy(_pSOSTempDriverPath, lpDriverPath);
-        crt_strcat(_pSOSTempDriverPath, _SOS_DETECT_FILE);
+        strcpy(_pSOSTempDriverPath, lpDriverPath);
+        strcat(_pSOSTempDriverPath, _SOS_DETECT_FILE);
     }
     else
-        crt_strcpy(_pSOSTempDriverPath, _SOS_DETECT_FILE);
-    _hDETFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+        strcpy(_pSOSTempDriverPath, (PSTR)_SOS_DETECT_FILE);
+    _hDETFile = open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (_hDETFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
-    crt_read(_hDETFile, &_sDETFileHeader, wFileHeaderSize);
+    read(_hDETFile, &_sDETFileHeader, wFileHeaderSize);
     wFileSize = _sDETFileHeader.lFileSize;
     _lpDETDriverBufferCS = sosAllocateFarMem(_DETECT_BUFFER_BYTES, &_wDETMemHandle);
     _lpDETDriverBuffer = sosCreateAliasCS(_lpDETDriverBufferCS);
-    crt_lseek(_hDETFile, 0, _SEEK_START);
+    lseek(_hDETFile, 0, _SEEK_START);
     _wDETLinear = 0;
     _wDETInitialized = _TRUE;
     return _ERR_NO_ERROR;
@@ -49,7 +49,7 @@ WORD sosDIGIDetectInit(LPSTR lpDriverPath)
 WORD sosDIGIDetectUnInit(VOID)
 {
     _wDETInitialized = _FALSE;
-    crt_close(_hDETFile);
+    close(_hDETFile);
     sosFreeSelector(_lpDETDriverBufferCS, _wDETMemHandle);
     sosFreeSelector(_lpDETDriverBuffer, _wDETMemHandle);
     return _ERR_NO_ERROR;
@@ -75,18 +75,18 @@ WORD sosDIGIDetectFindHardware(WORD wDriverID, _SOS_CAPABILITIES far *lpCaps, WO
         return _ERR_INVALID_DRIVER_ID;
     wLoaded = _FALSE;
     wPort = 0;
-    crt_lseek(_hDETFile, 0, _SEEK_START);
-    crt_read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
+    lseek(_hDETFile, 0, _SEEK_START);
+    read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
     while (wIndex <= _sDETFileHeader.wDrivers && !wLoaded) {
-        dwOffset = crt_lseek(_hDETFile, 0, _SEEK_CURRENT);
-        crt_read(_hDETFile, &_sDETDriverHeader, wDriverHeaderSize);
+        dwOffset = lseek(_hDETFile, 0, _SEEK_CURRENT);
+        read(_hDETFile, &_sDETDriverHeader, wDriverHeaderSize);
         wSize = _sDETDriverHeader.wSize;
         if (_sDETDriverHeader.wDeviceID == wDriverID && (_sDETDriverHeader.wExtenderType & _SOS_RATIONAL)) {
             wLoaded = _TRUE;
-            crt_dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
+            _dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
         }
         else
-            crt_lseek(_hDETFile, wSize, _SEEK_CURRENT);
+            lseek(_hDETFile, wSize, _SEEK_CURRENT);
         wIndex++;
     }
     if (wLoaded == _TRUE) {
@@ -95,7 +95,7 @@ WORD sosDIGIDetectFindHardware(WORD wDriverID, _SOS_CAPABILITIES far *lpCaps, WO
             sosDetDRVEnvStringInit(_lpDETDriverBuffer, _lpDETDriverBufferCS);
             wString = 0;
             while (sosDetDRVGetEnvString(wString) != _NULL) {
-                pString = crt_getenv(sosDetDRVGetEnvString(wString));
+                pString = getenv(sosDetDRVGetEnvString(wString));
                 sosDetDRVSetEnvString(wString, pString);
                 wString++;
             }
@@ -131,18 +131,18 @@ WORD sosDIGIDetectGetCaps(WORD wDriverID, _SOS_CAPABILITIES far *lpCaps)
         return _ERR_INVALID_DRIVER_ID;
     wLoaded = _FALSE;
     wPort = 0;
-    crt_lseek(_hDETFile, 0, _SEEK_START);
-    crt_read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
+    lseek(_hDETFile, 0, _SEEK_START);
+    read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
     while (wIndex <= _sDETFileHeader.wDrivers && !wLoaded) {
-        dwOffset = crt_lseek(_hDETFile, 0, _SEEK_CURRENT);
-        crt_read(_hDETFile, &_sDETDriverHeader, wDriverHeaderSize);
+        dwOffset = lseek(_hDETFile, 0, _SEEK_CURRENT);
+        read(_hDETFile, &_sDETDriverHeader, wDriverHeaderSize);
         wSize = _sDETDriverHeader.wSize;
         if (_sDETDriverHeader.wDeviceID == wDriverID && (_sDETDriverHeader.wExtenderType & _SOS_RATIONAL)) {
             wLoaded = _TRUE;
-            crt_dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
+            _dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
         }
         else
-            crt_lseek(_hDETFile, wSize, _SEEK_CURRENT);
+            lseek(_hDETFile, wSize, _SEEK_CURRENT);
         wIndex++;
     }
     if (wLoaded == _TRUE) {
@@ -177,21 +177,21 @@ WORD sosDIGIDetectFindFirst(_SOS_CAPABILITIES far *lpCaps, WORD far *lpPort)
     wFound = _FALSE;
     wPort = 0;
     _wDETDriverIndexCur = 0;
-    crt_lseek(_hDETFile, 0, _SEEK_START);
-    crt_read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
+    lseek(_hDETFile, 0, _SEEK_START);
+    read(_hDETFile, &_sDETFileHeader, sizeof(_FILEHEADER));
     while (_wDETDriverIndexCur <= _sDETFileHeader.wDrivers && !wFound) {
-        dwOffset = crt_lseek(_hDETFile, 0, _SEEK_CURRENT);
-        crt_read(_hDETFile, &sDriverHeader, wDriverHeaderSize);
+        dwOffset = lseek(_hDETFile, 0, _SEEK_CURRENT);
+        read(_hDETFile, &sDriverHeader, wDriverHeaderSize);
         wSize = sDriverHeader.wSize;
         wDriverID = sDriverHeader.wDeviceID;
         if (sDriverHeader.wExtenderType & _SOS_RATIONAL) {
-            crt_dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
+            _dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
             sosDetDRVGetCapsInfo(_lpDETDriverBuffer, _lpDETDriverBufferCS, &_sDETCaps);
             if (_sDETCaps.wFlags & _SOS_DCAPS_ENV_NEEDED) {
                 sosDetDRVEnvStringInit(_lpDETDriverBuffer, _lpDETDriverBufferCS);
                 wString = 0;
                 while (sosDetDRVGetEnvString(wString) != _NULL) {
-                    pString = crt_getenv(sosDetDRVGetEnvString(wString));
+                    pString = getenv(sosDetDRVGetEnvString(wString));
                     sosDetDRVSetEnvString(wString, pString);
                     wString++;
                 }
@@ -206,7 +206,7 @@ WORD sosDIGIDetectFindFirst(_SOS_CAPABILITIES far *lpCaps, WORD far *lpPort)
             }
         }
         else
-            crt_lseek(_hDETFile, wSize, _SEEK_CURRENT);
+            lseek(_hDETFile, wSize, _SEEK_CURRENT);
         _wDETDriverIndexCur++;
     }
     return _ERR_NO_DRIVER_FOUND;
@@ -235,18 +235,18 @@ WORD sosDIGIDetectFindNext(_SOS_CAPABILITIES far *lpCaps, WORD far *lpPort)
     wFound = _FALSE;
     wPort = 0;
     while (_wDETDriverIndexCur <= _sDETFileHeader.wDrivers && !wFound) {
-        dwOffset = crt_lseek(_hDETFile, 0, _SEEK_CURRENT);
-        crt_read(_hDETFile, &sDriverHeader, wDriverHeaderSize);
+        dwOffset = lseek(_hDETFile, 0, _SEEK_CURRENT);
+        read(_hDETFile, &sDriverHeader, wDriverHeaderSize);
         wSize = sDriverHeader.wSize;
         wDriverID = sDriverHeader.wDeviceID;
         if (sDriverHeader.wExtenderType & _SOS_RATIONAL) {
-            crt_dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
+            _dos_read(_hDETFile, _lpDETDriverBufferCS, wSize, &wBytes);
             sosDetDRVGetCapsInfo(_lpDETDriverBuffer, _lpDETDriverBufferCS, &_sDETCaps);
             if (_sDETCaps.wFlags & _SOS_DCAPS_ENV_NEEDED) {
                 sosDetDRVEnvStringInit(_lpDETDriverBuffer, _lpDETDriverBufferCS);
                 wString = 0;
                 while (sosDetDRVGetEnvString(wString) != _NULL) {
-                    pString = crt_getenv(sosDetDRVGetEnvString(wString));
+                    pString = getenv(sosDetDRVGetEnvString(wString));
                     sosDetDRVSetEnvString(wString, pString);
                     wString++;
                 }
@@ -261,7 +261,7 @@ WORD sosDIGIDetectFindNext(_SOS_CAPABILITIES far *lpCaps, WORD far *lpPort)
             }
         }
         else
-            crt_lseek(_hDETFile, wSize, _SEEK_CURRENT);
+            lseek(_hDETFile, wSize, _SEEK_CURRENT);
         _wDETDriverIndexCur++;
     }
     return _ERR_NO_DRIVER_FOUND;
@@ -282,7 +282,7 @@ WORD sosDIGIDetectGetSettings(_SOS_HARDWARE far *lpHardware)
 
     if (lpHardware == _NULL)
         return _ERR_INVALID_POINTER;
-    crt_lseek(_hDETFile, _dwDETDriverIndex, _SEEK_START);
+    lseek(_hDETFile, _dwDETDriverIndex, _SEEK_START);
     wIndex = 0;
     while (_lpDETDeviceCaps->lpDMAList[wIndex] != _DETECT_LIST_END) {
         sosDIGIInitForWindows(_lpDETDeviceCaps->lpDMAList[wIndex]);

@@ -215,7 +215,7 @@ SCRIPT *tactics_load(char *name)
     if (*insn == TACTIC_PAGE) {
       int *page = insn + sizeof(TacticInstruction) / sizeof(int);
       mono_print("page: %s\n", (char *)page + PAGE_NAME_AT);
-      if (crt_stricmp((char *)page + PAGE_NAME_AT, "kernel") == 0)
+      if (stricmp((char *)page + PAGE_NAME_AT, "kernel") == 0)
         script->kernel = (char *)((intptr)script->image + *page);
     }
     script->current = (char *)insn + insn[2] + sizeof(TacticInstruction);

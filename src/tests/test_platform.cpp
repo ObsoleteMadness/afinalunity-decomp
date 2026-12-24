@@ -202,7 +202,7 @@ void game_start(const std::string &game, const std::string &work) {
     enum { START_CLOCK = 0x123 * 60 };
     archive_open(game, work);
     SDL_CreateThread(end_fades, "fades", 0);
-    crt_srand(1);
+    srand(1);
     g_game_clock = START_CLOCK;
     sounds_init();
     awaycurs_load_cursors();

@@ -5,7 +5,11 @@
 #ifndef TREK_SOS_LIB_H
 #define TREK_SOS_LIB_H
 
+#include <dos.h>
 #include <i86.h>
+#include <io.h>
+#include <stdlib.h>
+#include <string.h>
 #define sosDIGILoadDriver sosDIGILoadDriver_hmi     /* HMI's header declares the older versions */
 #define sosDIGILoadTimer  sosDIGILoadTimer_hmi
 #define sosAllocateFarMem sosAllocateFarMem_hmi
@@ -22,17 +26,6 @@ VOID cdecl sosTIMERDRVRestoreStack(VOID);
 
 WORD cdecl sosLockLinearRegion(LPSTR lpRegion, WORD wLength);
 WORD cdecl sosUnLockLinearRegion(LPSTR lpRegion, WORD wLength);
-
-VOID far *crt_fmemcpy(VOID far *to, const VOID far *from, WORD bytes);
-char far *crt_fstrcpy(char far *to, const char far *from);
-char *crt_strcpy(char *to, const char *from);
-char *crt_strcat(char *to, const char *from);
-char *crt_getenv(const char *name);
-int crt_open(const char *path, int mode, ...);
-int crt_close(int file);
-int crt_read(int file, VOID *buffer, WORD bytes);
-long crt_lseek(int file, long offset, int from);
-WORD crt_dos_read(int file, VOID far *buffer, WORD bytes, WORD *bytesRead);
 
 /** The driver files on the CD, and how the library opens and seeks in them. */
 #define _SOS_DRIVER_FILE "hmidrv.386"

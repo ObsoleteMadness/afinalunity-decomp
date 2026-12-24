@@ -137,7 +137,7 @@ void viewscr_run_transmission(int unused_target)
   contact_sprite->set_layer(LAYER_CONTACT);
   newwins_talk_set_stand_in(contact_sprite, g_pending_hail.object_id);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
-  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
+  sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
   g_pending_hail.conversation = -1;
   g_pending_hail.type = -1;
   talk_dispatch_line(WORLD_ENTERPRISE, object_find(g_pending_hail.object_id), 0, cmd_buf, -1, -1, -1);

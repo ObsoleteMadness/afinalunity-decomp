@@ -257,7 +257,7 @@ void cpputils_open_data_file(void)
   long deadline;
 
   for (;;) {
-    zipfd = crt_open(zipfn, O_BINARY);
+    zipfd = open(zipfn, O_BINARY);
     if (zipfd >= 0) {
       break;
     }
@@ -272,7 +272,7 @@ void cpputils_open_data_file(void)
 void cpputils_close_data_file(void)
 
 {
-  crt_close(zipfd);
+  close(zipfd);
   zipfd = -1;
   return;
 }

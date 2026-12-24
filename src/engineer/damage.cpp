@@ -160,7 +160,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
       if (state.play_audio)
         sound_cue_play(CUE_SHIELDS_HOLDING, 1);
       if (shield_scanner_deadlines[g_scanner_channel] < g_game_clock) {
-        crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
+        sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
                      state.shield->power / SHIELD_POWER_DIVISOR);
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(3);
@@ -190,7 +190,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
       state.shield->power = 0;
       state.shield->power_setting = 0;
       if (shield_scanner_deadlines[g_scanner_channel] < g_game_clock) {
-        crt_sprintf(state.message, "Shield %s penetrated.", state.shield->name);
+        sprintf(state.message, "Shield %s penetrated.", state.shield->name);
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
       }
@@ -228,7 +228,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
               state.damage_amount = state.damaged_unit->minimum_damage;
             if (state.damage_amount > state.damaged_unit->damage_capacity)
               state.damage_amount = state.damaged_unit->damage_capacity;
-            crt_sprintf(state.message, "Unit %s damaged", state.damaged_unit->name);
+            sprintf(state.message, "Unit %s damaged", state.damaged_unit->name);
             scanner_add_message(g_scanner_channel, state.message);
             camera_request(this->ship, CAMERA_ON_SHIP_HIT, state.ship->view_flags | CAMERA_RANK_HIT);
             state.damaged_unit->damage += state.damage_amount;
@@ -301,7 +301,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
   if (shield_unit->power < TORPEDO_PASSES) {
     int roll;
     if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
-      crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
+      sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
       scanner_add_message(g_scanner_channel, msg_buf);
       g_unit_damage_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
     }
@@ -330,13 +330,13 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       }
     } else if (roll < 25) {
       deck_group = 0;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP));
+      sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP));
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
     } else if (roll < 50 /* percent */) {
       deck_group = 1;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + DECKS_A_GROUP);
+      sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + DECKS_A_GROUP);
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], 0);
       CONCUSSION(slot_list);
@@ -344,7 +344,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       CONCUSSION(slot_list);
     } else if (roll < 75) {
       deck_group = 2;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + 2 * DECKS_A_GROUP);
+      sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + 2 * DECKS_A_GROUP);
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
@@ -377,13 +377,13 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
                                          util_random_below(hit_unit->damage_capacity)) / 3;
       hit_unit->power = 0;
     }
-    crt_sprintf(msg_buf, "Unit %s damaged by photon blast.", hit_unit);
+    sprintf(msg_buf, "Unit %s damaged by photon blast.", hit_unit);
     scanner_add_message(g_scanner_channel, msg_buf);
     camera_request(ship_obj, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
   } else {
     shield_unit->power -= TORPEDO_DRAIN;
     if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
-      crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
+      sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
       g_unit_damage_deadlines[g_scanner_channel] = g_game_clock + SECONDS(2);
     }
@@ -415,7 +415,7 @@ EngineeringUnit *damage_unit_concussion(ListNode *slot)
   unit->damage += amount;
   unit->power = 0;
   CLEAR_POWER_GAUGE(unit);
-  crt_sprintf(msg_buf, "Unit %s damaged by concussion.", unit);
+  sprintf(msg_buf, "Unit %s damaged by concussion.", unit);
   scanner_add_message(g_scanner_channel, msg_buf);
   if (unit->damage > unit->damage_capacity) {
     unit->damage = unit->damage_capacity;

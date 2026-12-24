@@ -1018,8 +1018,8 @@ void help_save_options(void)
   int marker;
   
   marker = OPTIONS_MARK;
-  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen(file_name,"wb");
+  sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = fopen(file_name,"wb");
   if (file != 0) {
     record_write(&marker,sizeof(marker),1,file);
     record_write(&g_help_view_scale,sizeof(g_help_view_scale),1,file);
@@ -1028,7 +1028,7 @@ void help_save_options(void)
     record_write(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
     record_write(g_help_bindings,sizeof(g_help_bindings[0]),COMMAND_COUNT,file);
     record_write(&marker,sizeof(marker),1,file);
-    crt_fclose(file);
+    fclose(file);
   }
   else {
     mono_print("Could not save to %s\n",file_name);
@@ -1048,8 +1048,8 @@ void help_load_options(void)
   FILE *file;
 
   failed = 0;
-  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
-  file = crt_fopen(file_name,"rb");
+  sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = fopen(file_name,"rb");
   if (file != 0) {
     record_read(&marker,sizeof(marker),1,file);
     if (marker != OPTIONS_MARK) {
@@ -1066,10 +1066,10 @@ void help_load_options(void)
         failed = 1;
       }
     }
-    crt_fclose(file);
+    fclose(file);
   }
   if (failed != 0) {
-    crt_sprintf(message,"%s is unreadable.  Please delete it before retrying.",file_name);
+    sprintf(message,"%s is unreadable.  Please delete it before retrying.",file_name);
     FATAL_ERROR(message, "..\\space\\help.cpp", 0x6d7);
   }
   g_space_view_scale = g_help_view_scale;
@@ -1085,7 +1085,7 @@ void help_load_options(void)
 void help_format_string(char *out,char *format,char *text)
 
 {
-  crt_sprintf(out,format,text);
+  sprintf(out,format,text);
   return;
 }
 
@@ -1093,7 +1093,7 @@ void help_format_string(char *out,char *format,char *text)
 void help_format_float(char *out,char *format,float value)
 
 {
-  crt_sprintf(out,format,value);
+  sprintf(out,format,value);
   return;
 }
 
@@ -1101,7 +1101,7 @@ void help_format_float(char *out,char *format,float value)
 void help_format_int(char *out,char *format,int value)
 
 {
-  crt_sprintf(out,format,value);
+  sprintf(out,format,value);
   return;
 }
 
@@ -1113,7 +1113,7 @@ void help_fatal_exit(void)
   mouse_reset();
   display_shutdown();
   timer_remove();
-  crt_exit(1);
+  exit(1);
   return;
 }
 

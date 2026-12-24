@@ -818,7 +818,7 @@ void anim_speed_button(PanelTextButton *button)
   }
   readout = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].label;
   cpputils_fill_rect(readout->left, readout->top, readout->right, readout->bottom, 0);
-  crt_sprintf(readout->text, "%-2d", speed_pct);
+  sprintf(readout->text, "%-2d", speed_pct);
   g_torpedo_spread = speed_pct * SPREAD_UNITS_PER_DEGREE;
   label_draw(readout);
   if (speed_pct == 0) {

@@ -66,7 +66,7 @@ def addresses(names, wanted):
     for s in wanted:
         constructor = re.fullmatch(r"W\?\$ct:(\w+)\$n\(\)_", s)
         if constructor: va = names.va(f"{constructor[1]}::{constructor[1]}")
-        else: va = names.by_name.get("crt_" + s.removeprefix("crt_")) or names.va(s)       # not by way of watcom.lnk's aliases
+        else: va = names.by_name.get("crt_" + s.removeprefix("crt_")) or names.va(s)       # the name tables have crt_ before the C runtime's names
         if va: found[s] = va
         else: missing.append(s)
     return found, missing

@@ -39,7 +39,7 @@ void CDECL fonts_load(void)
   int i;
 
   for (i = 0; i < FONT_COUNT; ++i) {
-    crt_sprintf(font_name, "FONT%d.FON", i);
+    sprintf(font_name, "FONT%d.FON", i);
     g_font_table[i] = (char *)resmgr_load(font_name, resource_size_unused());
   }
   g_current_font = g_font_table[0];

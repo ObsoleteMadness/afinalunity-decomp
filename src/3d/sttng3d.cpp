@@ -185,7 +185,7 @@ void sttng3d_strcat_wrapper(char *dst, char *src)
 /** @brief Wrapper for a runtime routine (0xb2860, two arguments, 32-bit result; Ghidra typed it 64-bit).  [dec] 0x9ab62 */
 int sttng3d_compare_names(char *a, char *b)
 {
-  return crt_strcmp(a, b);
+  return strcmp(a, b);
 }
 
 /** @brief Read-only 3D file I/O write stub; prints a warning to the mono monitor and returns 0.

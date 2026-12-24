@@ -29,7 +29,6 @@ unsigned g_pm_int_stub_offset;
 unsigned g_pm_int_stub_real_segment;
 unsigned g_pm_int_stub_real_offset;
 
-void *crt_memset(void *to, int value, unsigned bytes);
 
 /** @brief Returns a selector of the BIOS data area (segment 0x40). */
 unsigned cdecl PM_getBIOSSelector(void)
@@ -332,7 +331,7 @@ int cdecl PM_int86(int intno, RMREGS *in, RMREGS *out)
     PMREGS r;
     PMSREGS sr;
 
-    crt_memset(&rmregs, 0, sizeof(rmregs));
+    memset(&rmregs, 0, sizeof(rmregs));
     IN(ax); IN(bx); IN(cx); IN(dx); IN(si); IN(di);
 
     PM_segread(&sr);
@@ -357,7 +356,7 @@ int cdecl PM_int86x(int intno, RMREGS *in, RMREGS *out,
     PMREGS r;
     PMSREGS sr;
 
-    crt_memset(&rmregs, 0, sizeof(rmregs));
+    memset(&rmregs, 0, sizeof(rmregs));
     IN(ax); IN(bx); IN(cx); IN(dx); IN(si); IN(di);
     rmregs.es = sregs->es;
     rmregs.ds = sregs->ds;

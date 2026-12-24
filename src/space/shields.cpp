@@ -53,7 +53,7 @@ void shields_start(CombatShip *ship, float *pos, int side)
         units_control_audio("SHELDHT2.MAC", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
         camera_request(ship, CAMERA_ON_SHIP_HIT, ship->view_flags | CAMERA_RANK_HIT);
         texture_bind_animation(ship->shield_bubble->object, ship->shield_bubble->animation, "SHIELD.LBM");
-        if (ship->ship_class == SHIP_ENTERPRISE) if (crt_rand() < 0x4000) {
+        if (ship->ship_class == SHIP_ENTERPRISE) if (rand() < 0x4000) {
           g_palette[0].r = 0x20;
           g_palette[0].g = 0x10;
           g_palette[0].b = 0x10;

@@ -292,7 +292,7 @@ void fx_free_tactics(void)
     powers = g_alert_level_powers[level]; \
   } \
   else { \
-    crt_itoa(level,digits,10); \
+    itoa(level,digits,10); \
     strcpy(file_name,"level"); \
     strcat(file_name,digits); \
     strcat(file_name,".dat"); \
@@ -1203,15 +1203,15 @@ void fx_update_self_destruct(void)
   secs = g_countdown_deadline - g_game_clock;
   secs = secs / FX_SCALE_DIVISOR;
   if (secs >= FX_THRESHOLD) {
-    crt_sprintf((char *)digits, "%03.05f", secs);
+    sprintf((char *)digits, "%03.05f", secs);
   } else {
-    crt_sprintf((char *)digits, "0%02.05f", secs);
+    sprintf((char *)digits, "0%02.05f", secs);
   }
   if (g_game_clock > g_countdown_deadline) {
     g_combat_state->player->flags |= SHIP_BLAST_HURTS;
     fx_ship_destroyed(g_combat_state->player);
     g_countdown_deadline = 0;
-    crt_sprintf((char *)digits, "%08d", 0);
+    sprintf((char *)digits, "%08d", 0);
   }
   if (secs < DESTRUCT_BAND1_MAX_SECONDS && secs > DESTRUCT_BAND1_MIN_SECONDS) {
     audio_cue_schedule(CUE_SELF_DESTRUCT_15, SECONDS(1), 0);

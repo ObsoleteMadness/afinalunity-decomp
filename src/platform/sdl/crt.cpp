@@ -1,5 +1,5 @@
 /** @file crt.cpp
- *  @brief The C runtime under the names that the game calls it by (include/crt.h), with DOS paths for the files. */
+ *  @brief What the C runtime does differently on DOS: compat.h gives the names of these functions to the game's files. */
 #if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
 
@@ -82,13 +82,6 @@ int crt_stat(const char *path, void *) {
 }
 int trek_stat(const char *path, struct stat *info) { return stat(files_find(path).c_str(), info); }
 
-int crt_close(int handle) { return close(handle); }
-int crt_fclose(FILE *file) { return fclose(file); }
-unsigned crt_fgetc(FILE *file) { return (unsigned)fgetc(file); }
-char *crt_fgets(char *line, int size, FILE *file) { return fgets(line, size, file); }
-int crt_fread(void *data, int size, int count, FILE *file) { return (int)fread(data, size, count, file); }
-int crt_fseek(FILE *file, int offset, int origin) { return fseek(file, offset, origin); }
-int crt_fwrite(const void *data, int size, int count, FILE *file) { return (int)fwrite(data, size, count, file); }
 
 int crt_fprintf(FILE *file, const char *format, ...) {
     va_list args;
@@ -113,9 +106,6 @@ int crt_sscanf(const char *text, const char *format, ...) {
     return count;
 }
 
-int crt_abs(int value) { return abs(value); }
-double crt_atof(const char *text) { return atof(text); }
-int crt_atoi(const char *text) { return atoi(text); }
 int crt_strtol(const char *text, char **end, int radix) { return (int)strtoul(text, end, radix); }
 char *crt_itoa(int value, char *text, int radix) {
     unsigned rest = radix == 10 && value < 0 ? 0u - (unsigned)value : (unsigned)value;
@@ -135,18 +125,6 @@ int crt_rand(void) {
 }
 void crt_srand(unsigned seed) { random_state = seed; }
 
-void *crt_malloc(size_t bytes) { return malloc(bytes); }
-void crt_plib_free(void *ptr) { free(ptr); }
-char *crt_getenv(const char *name) { return getenv(name); }
-int crt_memcmp(const void *a, const void *b, int bytes) { return memcmp(a, b, bytes); }
-char *crt_strchr(const char *text, int c) { return (char *)strchr(text, c); }
-int crt_strcmp(const char *a, const char *b) { return strcmp(a, b); }
-int crt_strcmpi(const char *a, const char *b) { return strcasecmp(a, b); }
-int crt_stricmp(const char *a, const char *b) { return strcasecmp(a, b); }
-int crt_strncmp(const char *a, const char *b, unsigned n) { return strncmp(a, b, n); }
-char *crt_strncpy(char *to, const char *from, int count) { return strncpy(to, from, count); }
-int crt_strnicmp(const char *a, const char *b, int count) { return strncasecmp(a, b, count); }
-char *crt_strstr(const char *text, const char *part) { return (char *)strstr(text, part); }
 void crt_sleep(int seconds) { SDL_Delay(seconds * 1000); }
 
 /** The PC's ports: only the monochrome card may answer. */

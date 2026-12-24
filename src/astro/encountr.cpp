@@ -343,7 +343,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
 {
   int height;
 
-  height = g_fractal_roughness * (crt_rand() - 0x3fff);
+  height = g_fractal_roughness * (rand() - 0x3fff);
   height *= abs(x0 - x1) + abs(y0 - y1);
   height >>= g_fractal_level;
   height += (FRACTAL_MAP[MAP_ROW(y0) + x0] + FRACTAL_MAP[MAP_ROW(y1) + x1] + 1) >> 1;

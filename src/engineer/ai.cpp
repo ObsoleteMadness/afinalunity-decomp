@@ -1146,7 +1146,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               panel_button_draw((PanelButton *)spread_control);
               spread_label = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].label;
               cpputils_fill_rect(spread_label->left,spread_label->top,spread_label->right,spread_label->bottom,0);
-              crt_sprintf(spread_label->text,"%-2d",yaw_or_spread * SPREAD_DEGREES);
+              sprintf(spread_label->text,"%-2d",yaw_or_spread * SPREAD_DEGREES);
               mono_print("spread: %d\n",yaw_or_spread * SPREAD_DEGREES);
               label_draw(spread_label);
             }

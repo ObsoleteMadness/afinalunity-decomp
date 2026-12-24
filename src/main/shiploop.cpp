@@ -78,7 +78,7 @@ void main_loop(void)
   done = 0;
   lead = 0;
   g_computer_screen = new("..\\main\\shiploop.cpp", 0xc4) Computer();
-  crt_srand(time(0));
+  srand(time(0));
   astro_reset_status();
   lastMode = 0;
   g_vmstate->world = WORLD_ENTERPRISE;
@@ -264,7 +264,7 @@ void main(int argc, int argv)
   startup_init();
   boot_sequence();
   sttng_shutdown();
-  crt_exit(0);
+  exit(0);
 }
 
 /** @brief Plays the intro movies and enters the main loop.

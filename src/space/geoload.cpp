@@ -384,7 +384,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if ((tactics_filename != 0x0) && (*tactics_filename != '\0')) {
     tactics_attach(entity,tactics_filename);
   }
-  crt_strncpy((char *)entity->systems,g_ship_names[ship_type],SHIP_NAME_LENGTH);
+  strncpy((char *)entity->systems,g_ship_names[ship_type],SHIP_NAME_LENGTH);
   entity->flags = load_flags;
   if (entity->flags & SHIP_FRIENDLY ? 1 : 0) {
     mono_print("Looks friendly. (%s)\n",entity);
@@ -782,7 +782,7 @@ ShipBillboard *geoload_base_name(char *name)
   ObjectRec *levels;
   Model *model;
   
-  if (crt_strcmp(name,"bboard") == 0) {
+  if (strcmp(name,"bboard") == 0) {
     mono_print("base_name\n");
     *name = g_billboard_count + 'a';
     g_billboard_count = g_billboard_count + 1;
@@ -944,8 +944,8 @@ void geoload_load_combat_screen(int room_id)
 
       mono_print("Screen %d not found!\n");
       mono_print("Steve... USE HEX!!!\n");
-      crt_sprintf(decimal_room_id,"%d",room_id);
-      crt_sscanf(decimal_room_id,"%x",&room_id);
+      sprintf(decimal_room_id,"%d",room_id);
+      sscanf(decimal_room_id,"%x",&room_id);
       for (screen_node = g_geoload_sprites; screen_node != 0;
           screen_node = screen_node->next) {
         screen = (WorldScreen *)screen_node->data;
@@ -1274,55 +1274,55 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
   if (LONGEST_NAME < strlen(resource_name)) {
     resource_name[10] = '\0';
   }
-  if (crt_strcmpi(resource_name,"chodak") == 0) {
+  if (strcmpi(resource_name,"chodak") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_CHODAK;
   }
-  if (crt_strcmpi(resource_name,"romulan") == 0) {
+  if (strcmpi(resource_name,"romulan") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_ROMULAN;
   }
-  if (crt_strcmpi(resource_name,"enterprise") == 0) {
+  if (strcmpi(resource_name,"enterprise") == 0) {
     *((char *)object_flags + 1) |= FULL_ENTERPRISE >> 8;
     return SHIP_ENTERPRISE;
   }
-  if (crt_strcmpi(resource_name,"klingon") == 0) {
+  if (strcmpi(resource_name,"klingon") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_WARSHIP);
     return SHIP_KLINGON;
   }
-  if (crt_strcmpi(resource_name,"mother") == 0) {
+  if (strcmpi(resource_name,"mother") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_MOTHER);
     return SHIP_MOTHER;
   }
-  if (crt_strcmpi(resource_name,"probe") == 0) {
+  if (strcmpi(resource_name,"probe") == 0) {
     *((char *)object_flags + 1) |= FULL_PROBE >> 8;
     return SHIP_PROBE;
   }
-  if (crt_strcmpi(resource_name,"ferengi") == 0) {
+  if (strcmpi(resource_name,"ferengi") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | FULL_ENTERPRISE);
     return SHIP_FERENGI;
   }
-  if (crt_strcmpi(resource_name,"starbase") == 0) {
+  if (strcmpi(resource_name,"starbase") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_STARBASE;
   }
-  if (crt_strcmpi(resource_name,"garidian") == 0) {
+  if (strcmpi(resource_name,"garidian") == 0) {
     *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
     return SHIP_GARIDIAN;
   }
-  if (crt_strcmpi(resource_name,"shuttle") == 0) {
+  if (strcmpi(resource_name,"shuttle") == 0) {
     *object_flags = *object_flags | (SHIP_FRIENDLY | SHIP_HAS_FAR_MODEL);
     return SHIP_SHUTTLE;
   }
-  if (crt_strcmpi(resource_name,"exit") == 0) {
+  if (strcmpi(resource_name,"exit") == 0) {
     *object_flags = MARKER_EXIT;
     return MODEL_MARKER;
   }
-  if (crt_strcmpi(resource_name,"warp") == 0) {
+  if (strcmpi(resource_name,"warp") == 0) {
     *object_flags = MARKER_WARP;
     return MODEL_MARKER;
   }
-  if (crt_strcmpi(resource_name,"enter") == 0) {
+  if (strcmpi(resource_name,"enter") == 0) {
     *object_flags = MARKER_ENTER;
     return MODEL_MARKER;
   }

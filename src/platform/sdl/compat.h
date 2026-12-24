@@ -76,6 +76,14 @@ int crt_open(const char *path, int flags, ...);
 FILE *crt_fopen(const char *path, const char *mode);
 int trek_stat(const char *path, struct stat *info);
 int trek_getch(void);
+int crt_fprintf(FILE *file, const char *format, ...);
+int crt_sprintf(char *text, const char *format, ...);
+int crt_vsprintf(char *text, const char *format, void *args);
+int crt_strtol(const char *text, char **end, int radix);
+void crt_exit(int code);
+void crt_sleep(int seconds);
+int crt_inp(int port);
+int crt_outp(int port, int value);
 int crt_rand(void);
 void crt_srand(unsigned seed);
 int crt_sscanf(const char *text, const char *format, ...);
@@ -86,14 +94,25 @@ void delay(unsigned milliseconds);
 }
 #endif
 
-/* In the game's own files these take DOS paths (files.cpp, crt.cpp), and its `main` is started by platform/sdl/main.cpp. */
+/* The functions of the C runtime that must do in the game's own files what Watcom's do on DOS (crt.cpp): the files take DOS paths, "%ld" is
+ * the game's long of 32 bits, random numbers are Watcom's, and `exit` ends the game's thread.  The rest is the system's own.
+ * The game's `main` is started by platform/sdl/main.cpp. */
 #if !defined(TREK_NEEDS_SDL)
 #define fopen crt_fopen
 #define open  crt_open
 #define stat(path, info) trek_stat(path, info)
 #define getch trek_getch
 #define itoa  crt_itoa
-#define sscanf crt_sscanf     /* its "%ld" is the game's long, 32 bits */
+#define sscanf crt_sscanf
+#define sprintf crt_sprintf
+#define fprintf crt_fprintf
+#define vsprintf crt_vsprintf
+#define strtol crt_strtol
+#define exit  crt_exit
+#define sleep crt_sleep
+#define inp   crt_inp
+#define outp  crt_outp
+#define strcmpi strcasecmp
 #define rand  crt_rand
 #define srand crt_srand
 #define main  trek_main

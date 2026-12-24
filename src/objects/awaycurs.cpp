@@ -227,12 +227,12 @@ char *awaycurs_find_section(char *text,int section,char *end)
   char *cursor;
 
   cursor = text;
-  while (crt_atoi(cursor) != section) {
+  while (atoi(cursor) != section) {
     if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
     while (awaycurs_find_char_in_line(cursor,'#') == 0x0) {
-      if (crt_strncmp(cursor,"EOF",3) == 0) {
+      if (strncmp(cursor,"EOF",3) == 0) {
         return 0;
       }
       if (awaycurs_skip_line(&cursor,end) == 0) {
@@ -242,7 +242,7 @@ char *awaycurs_find_section(char *text,int section,char *end)
     if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
-    if (crt_strncmp(cursor,"EOF",3) == 0) {
+    if (strncmp(cursor,"EOF",3) == 0) {
       return 0;
     }
   }
@@ -267,13 +267,13 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   end = (char *)g_vmstate->advice + g_vmstate->adviceLength;
   line = awaycurs_find_section((char *)g_vmstate->advice,g_away_cursor_mode,end);
   if (line != 0) {
-    *seconds = crt_atoi(line);
+    *seconds = atoi(line);
     skip = level == 2;
     if (awaycurs_skip_line(&line,end) != 0) {
       i = 0;
       while (i != skip) {
         while (awaycurs_find_char_in_line(line,'~') == 0) {
-          if (crt_strncmp(line,"EOF",3) == 0 || awaycurs_skip_line(&line,end) == 0) {
+          if (strncmp(line,"EOF",3) == 0 || awaycurs_skip_line(&line,end) == 0) {
             return 0;
           }
         }
@@ -288,7 +288,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
       }
       while (*line != '#' && *line != '~') {
         for (i = 0; (uint)i < ADVICE_SPEAKERS; ++i) {
-          if (crt_strnicmp(line,g_advice_speakers[i].name,strlen(g_advice_speakers[i].name)) == 0) {
+          if (strnicmp(line,g_advice_speakers[i].name,strlen(g_advice_speakers[i].name)) == 0) {
             if (g_advice_speakers[i].id == speaker) {
               comma++;
               while (*comma == ' ') {
@@ -883,9 +883,9 @@ int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int
       if (hit_x != -1) {
         distance = (hit_x - from_x) * (hit_x - from_x) + (hit_y - from_y) * (hit_y - from_y);
         if (distance < best_distance) {
-          if (crt_abs(to_x - left) < crt_abs(to_x - right)) {
+          if (abs(to_x - left) < abs(to_x - right)) {
             x = left - 1;
-            if (crt_abs(walker->y - 1 - to_y) < crt_abs(walker->y + 1 - to_y)) {
+            if (abs(walker->y - 1 - to_y) < abs(walker->y + 1 - to_y)) {
               y = walker->y - 1;
             }
             else {
@@ -894,7 +894,7 @@ int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int
           }
           else {
             x = right + 1;
-            if (crt_abs(walker->y - 1 - to_y) < crt_abs(walker->y + 1 - to_y)) {
+            if (abs(walker->y - 1 - to_y) < abs(walker->y + 1 - to_y)) {
               y = walker->y - 1;
             }
             else {

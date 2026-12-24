@@ -1652,11 +1652,11 @@ void astro_draw_speed(void)
   screen_select_font(FONT_LARGE_BLUE);
   if (g_astro_screen.speed_mode == 0) {
     x = 0x1a9;
-    crt_sprintf(text,"%.1f",g_astro_screen.warp / 100.0);
+    sprintf(text,"%.1f",g_astro_screen.warp / 100.0);
   }
   else {
     x = 0x242;
-    crt_sprintf(text,"%d%%",g_astro_screen.impulse * 10);
+    sprintf(text,"%d%%",g_astro_screen.impulse * 10);
   }
   cpputils_fill_rect(x,0x61,x + 0x23,0x73,COLOR_BLACK);
   screen_mark_dirty(x,0x61,x + 0x23,0x73);
@@ -1919,7 +1919,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
       movie_play(g_warp_movies[g_departure_movie - 1]);
     }
     else {
-      movie_play(g_warp_movies[(crt_rand() >> 3) % (g_departure_movie)]);
+      movie_play(g_warp_movies[(rand() >> 3) % (g_departure_movie)]);
     }
     g_game_clock = clock;
   }
@@ -3058,7 +3058,7 @@ void astro_draw_distance_line(void)
   astgrid_project(q,cursor);
   screen_draw_line(ship.get_x(),ship.get_y(),cursor.get_x(),cursor.get_y(),COLOR_CYAN);
   ly = g_astro_screen.distance * 1000.0;
-  crt_sprintf(text,"%.3lf LY",ly / 1000.0);
+  sprintf(text,"%.3lf LY",ly / 1000.0);
   dx = ship.get_x() - cursor.get_x();
   dy = ship.get_y() - cursor.get_y();
   left = dx * dy > 0 ? (bool)1 : (bool)0;
@@ -3610,7 +3610,7 @@ void astro_draw_system_view(void)
         strcpy(text,"M");
         break;
     }
-    crt_itoa(rem,text + 5,10);
+    itoa(rem,text + 5,10);
     strcat(text,text + 5);
     screen_draw_text(x + 3,0x83,text);
     text[0] = '\0';
@@ -3620,10 +3620,10 @@ void astro_draw_system_view(void)
     }
     rem = magnitude % 10;
     magnitude = magnitude / 10;
-    crt_itoa(magnitude,text + 5,10);
+    itoa(magnitude,text + 5,10);
     strcat(text,text + 5);
     strcat(text,".");
-    crt_itoa(rem,text + 8,10);
+    itoa(rem,text + 8,10);
     strcat(text,text + 8);
     screen_draw_text(x + 3,0x93,text);
     if (i == 0) {
@@ -4003,7 +4003,7 @@ void astro_redraw_sector_grid(void)
   cpputils_fill_rect(SECTOR_TITLE,COLOR_BLACK);
   screen_mark_dirty(SECTOR_TITLE);
   strcpy(text,astro_sector_name(g_selected.loc.sector));
-  crt_sprintf(text,"%s %d-%d-%d",astro_sector_name(g_selected.loc.sector),g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
+  sprintf(text,"%s %d-%d-%d",astro_sector_name(g_selected.loc.sector),g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
   string_to_upper(text);
   screen_draw_text(SECTOR_NAME,text);
   screen_select_font(FONT_BLUE);
@@ -4016,11 +4016,11 @@ void astro_redraw_sector_grid(void)
   screen_select_font(FONT_LARGE_BLUE);
   cpputils_fill_rect(ELEVATION_NUMBER,COLOR_BLACK);
   screen_mark_dirty(ELEVATION_NUMBER);
-  crt_sprintf(text,"@E: %03d",g_astro_screen.elevation);
+  sprintf(text,"@E: %03d",g_astro_screen.elevation);
   screen_draw_text(ELEVATION_TEXT,text);
   cpputils_fill_rect(AZIMUTH_NUMBER,COLOR_BLACK);
   screen_mark_dirty(AZIMUTH_NUMBER);
-  crt_sprintf(text,"@A: %03d",g_astro_screen.azimuth);
+  sprintf(text,"@A: %03d",g_astro_screen.azimuth);
   screen_draw_text(AZIMUTH_TEXT,text);
   screen_restore_text_state();
   switch (g_astro_screen.which_screen) {
@@ -4223,19 +4223,19 @@ void astro_draw_cursor_cell(void)
   screen_save_text_state();
   screen_select_font(FONT_BLUE);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    crt_sprintf(text,"%02d",g_astro_screen.space_cell.x);
+    sprintf(text,"%02d",g_astro_screen.space_cell.x);
     screen_draw_text(CURSOR_X,text);
-    crt_sprintf(text,"%02d",g_astro_screen.space_cell.y);
+    sprintf(text,"%02d",g_astro_screen.space_cell.y);
     screen_draw_text(CURSOR_Y,text);
-    crt_sprintf(text,"%02d",g_astro_screen.space_cell.z);
+    sprintf(text,"%02d",g_astro_screen.space_cell.z);
     screen_draw_text(CURSOR_Z,text);
   }
   else {
-    crt_sprintf(text,"%02d",g_astro_screen.sector_cell.x);
+    sprintf(text,"%02d",g_astro_screen.sector_cell.x);
     screen_draw_text(CURSOR_X,text);
-    crt_sprintf(text,"%02d",g_astro_screen.sector_cell.y);
+    sprintf(text,"%02d",g_astro_screen.sector_cell.y);
     screen_draw_text(CURSOR_Y,text);
-    crt_sprintf(text,"%02d",g_astro_screen.sector_cell.z);
+    sprintf(text,"%02d",g_astro_screen.sector_cell.z);
     screen_draw_text(CURSOR_Z,text);
   }
   screen_restore_text_state();
@@ -4258,11 +4258,11 @@ void astro_draw_ship_cell(void)
     x = g_ast->current_space.x / CELL_LIGHT_YEARS;
     y = g_ast->current_space.y / CELL_LIGHT_YEARS;
     z = g_ast->current_space.z / CELL_LIGHT_YEARS;
-    crt_sprintf(text,"%02d",x);
+    sprintf(text,"%02d",x);
     screen_draw_text(SHIP_X,text);
-    crt_sprintf(text,"%02d",y);
+    sprintf(text,"%02d",y);
     screen_draw_text(SHIP_Y,text);
-    crt_sprintf(text,"%02d",z);
+    sprintf(text,"%02d",z);
     screen_draw_text(SHIP_Z,text);
   }
   else {
@@ -4272,11 +4272,11 @@ void astro_draw_ship_cell(void)
     x = g_ast->current_space.x % CELL_LIGHT_YEARS;
     y = g_ast->current_space.y % CELL_LIGHT_YEARS;
     z = g_ast->current_space.z % CELL_LIGHT_YEARS;
-    crt_sprintf(text,"%02d",x);
+    sprintf(text,"%02d",x);
     screen_draw_text(SHIP_X,text);
-    crt_sprintf(text,"%02d",y);
+    sprintf(text,"%02d",y);
     screen_draw_text(SHIP_Y,text);
-    crt_sprintf(text,"%02d",z);
+    sprintf(text,"%02d",z);
     screen_draw_text(SHIP_Z,text);
   }
   screen_restore_text_state();
@@ -4846,7 +4846,7 @@ char **astro_ship_text(Object *ship,short x,short y,short width)
   strcat(g_universe_text_buf,ship->name);
   strcat(g_universe_text_buf,".  ");
   char text[128];
-  crt_sprintf(text,"Its current position is %d-%d-%d in Sector %s.  ",pos.x % CELL_LIGHT_YEARS,pos.y % CELL_LIGHT_YEARS,pos.z % CELL_LIGHT_YEARS,
+  sprintf(text,"Its current position is %d-%d-%d in Sector %s.  ",pos.x % CELL_LIGHT_YEARS,pos.y % CELL_LIGHT_YEARS,pos.z % CELL_LIGHT_YEARS,
                 astro_sector_name(sector));
   strcat(g_universe_text_buf,text);
   pos.x = entry->to.x;
@@ -4885,14 +4885,14 @@ char **astro_ship_text(Object *ship,short x,short y,short width)
   }
   if (found) {
     if (system)
-      crt_sprintf(text,"Its current destination is the %s star system.",system->name);
+      sprintf(text,"Its current destination is the %s star system.",system->name);
     else if (body)
-      crt_sprintf(text,"Its current destination is %s.",body->name);
+      sprintf(text,"Its current destination is %s.",body->name);
     else
-      crt_sprintf(text,"Its current destination is %s.",station->name);
+      sprintf(text,"Its current destination is %s.",station->name);
   }
   else
-    crt_sprintf(text,"Its current destination is position is %d-%d-%d in Sector %s.  ",pos.x % CELL_LIGHT_YEARS,pos.y % CELL_LIGHT_YEARS,
+    sprintf(text,"Its current destination is position is %d-%d-%d in Sector %s.  ",pos.x % CELL_LIGHT_YEARS,pos.y % CELL_LIGHT_YEARS,
                   pos.z % CELL_LIGHT_YEARS,astro_sector_name(sector));
   strcat(g_universe_text_buf,text);
   return univrtns_wrap_text(g_universe_text_buf,x,y);
@@ -5133,7 +5133,7 @@ void astro_pick_remark(int allegiance,int previous)
   switch (allegiance) {
   case ALLEGIANCE_NEUTRAL_ZONE:
     if (romulan_invasion) {
-      r = crt_rand();
+      r = rand();
       r %= NEUTRAL_ZONE_REMARKS;
       trig = trigger_find_by_id(g_remarks_neutral_zone[r]);
     }
@@ -5142,12 +5142,12 @@ void astro_pick_remark(int allegiance,int previous)
     if (previous != ALLEGIANCE_ROMULAN)
       chance = 1;
     else {
-      int roll = crt_rand() & 3;
+      int roll = rand() & 3;
       if (roll == 3)
         chance = 1;
     }
     if (chance) {
-      r = crt_rand() % 4;
+      r = rand() % 4;
       if (!romulan_invasion)
         trig = trigger_find_by_id(g_remarks_romulan_space[r]);
       else
@@ -5156,14 +5156,14 @@ void astro_pick_remark(int allegiance,int previous)
     break;
   case ALLEGIANCE_ZTARNIS_NEBULA:
     if (chodak_invasion) {
-      r = crt_rand();
+      r = rand();
       r %= NEBULA_REMARKS;
       trig = trigger_find_by_id(g_remarks_nebula[r]);
     }
     break;
   case ALLEGIANCE_FEDERATION:
     if (romulan_invasion) {
-      r = crt_rand();
+      r = rand();
       r %= 2;
       trig = trigger_find_by_id(g_remarks_federation[r]);
     }

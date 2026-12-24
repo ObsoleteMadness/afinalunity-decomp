@@ -376,19 +376,19 @@ int computer_on_set_course(void)
     char *text;
 
     text = g_computer_screen->entry->picture;
-    sector = crt_atoi(text);
+    sector = atoi(text);
     while (*text != ' ') text++;
     text++;
-    system = crt_atoi(text);
+    system = atoi(text);
     while (*text != ' ') text++;
     text++;
-    planet = crt_atoi(text);
+    planet = atoi(text);
     while (*text != ' ') text++;
     text++;
-    kind = crt_atoi(text);
+    kind = atoi(text);
     while (*text != ' ') text++;
     text++;
-    index = crt_atoi(text);
+    index = atoi(text);
     g_course_place.sector = sector;
     g_course_place.system = system;
     g_course_place.planet = planet;
@@ -905,7 +905,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
   while (i < this->heading_lines && y < PAGE_BOTTOM) {
     text = this->lines[i].text;
     length = this->lines[i].length;
-    crt_strncpy(line,text,length);
+    strncpy(line,text,length);
     line[length] = 0;
     astgrid_draw_centered_text(0x19f,y,line);
     y += TEXT_ROW_HEIGHT;
@@ -937,7 +937,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
   while (i < this->body_lines && y < PAGE_BOTTOM) {
     text = this->lines[i + this->heading_lines].text;
     length = this->lines[i + this->heading_lines].length;
-    crt_strncpy(line,text,length);
+    strncpy(line,text,length);
     line[length] = 0;
     screen_draw_text(200,y,line);
     y += TEXT_ROW_HEIGHT;
@@ -1037,7 +1037,7 @@ void Computer::index_page_lines(ComputerDbEntry *entry)
 
 /** Copies a line of the text to the list. */
 #define TAKE_LINE() \
-  crt_strncpy(buffer,line,length); \
+  strncpy(buffer,line,length); \
   buffer[length] = 0; \
   lines[count++] = util_strdup(buffer)
 
@@ -1205,7 +1205,7 @@ void Computer::link_database()
   char hidden;
   unsigned char bits;
 
-  crt_srand(0x139);
+  srand(0x139);
   for (i = 0; i < this->entry_count; i++) {
     offset = this->entry_offsets[i];
     bits = this->hidden[i >> 3];
@@ -1218,7 +1218,7 @@ void Computer::link_database()
       entry->hidden = 0;
     }
     else {
-      roll = crt_rand() % 100;
+      roll = rand() % 100;
       if (roll >= this->damage_percent) {
         entry->hidden = 1;
       }

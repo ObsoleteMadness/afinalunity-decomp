@@ -138,7 +138,7 @@ void PlanetGlobe::generate(char show)
                                           "..\\astro\\fractal.cpp", 0x461);
     memset(this->work_map, 0, SURFACE_BYTES);
   }
-  crt_srand(this->seed);
+  srand(this->seed);
   switch (cls->kind) {
   case 's':
     g_fractal_map = this->work_map;
@@ -219,7 +219,7 @@ void PlanetGlobe::build_palette(short detail)
   unsigned sat;
   int val;
 
-  crt_srand(this->seed);
+  srand(this->seed);
   if (detail < (short)DETAIL_HUE_RAMP) {
     src = g_planet_palettes[detail];
     for (i = 0; i < PLANET_COLOURS; i++) {
@@ -238,12 +238,12 @@ void PlanetGlobe::build_palette(short detail)
       sat_to = cls->sat_to;
       val_to = cls->val_to;
     } else {
-      hue_from = crt_rand() & 0xff;
-      sat_from = crt_rand() & 0xff;
-      val_from = crt_rand() & 0xff;
-      hue_to = crt_rand() & 0xff;
-      sat_to = crt_rand() & 0xff;
-      val_to = crt_rand() & 0xff;
+      hue_from = rand() & 0xff;
+      sat_from = rand() & 0xff;
+      val_from = rand() & 0xff;
+      hue_to = rand() & 0xff;
+      sat_to = rand() & 0xff;
+      val_to = rand() & 0xff;
     }
     if (hue_from > HUE_CIRCLE)
       hue_from = HUE_CIRCLE;
@@ -694,10 +694,10 @@ void PlanetGlobe::streak(unsigned char *dst)
 
 /** Fills the picture with 24 horizontal bands of random height that run into each other. */
 #define DRAW_ROUGH_BANDS() \
-  prev = crt_rand() & 0x7f; \
+  prev = rand() & 0x7f; \
   band = this->height / 0x18; \
   for (y = 0; y < this->height; y += band) { \
-    next = crt_rand() & 0x7f; \
+    next = rand() & 0x7f; \
     next = (prev * 3 + next) >> 2; \
     for (i = 0; i < band; i++) \
       fractal_fill_row(y + i, this->width, (next * i + (band - i) * prev) / band); \
@@ -721,10 +721,10 @@ void PlanetGlobe::soft_bands()
 
   DRAW_ROUGH_BANDS();
   for (i = 0; i < SHORT_BANDS; i++) {
-    x = crt_rand() & 0x7fff;
-    y = crt_rand() & 0x7fff;
-    height = crt_rand() & 0x7f;
-    radius = crt_rand() & 7;
+    x = rand() & 0x7fff;
+    y = rand() & 0x7fff;
+    height = rand() & 0x7f;
+    radius = rand() & 7;
     x %= this->width;
     y %= this->height;
     this->mound(x, y, radius, height);
@@ -752,10 +752,10 @@ void PlanetGlobe::banded()
   short height;
   short i;
 
-  prev = crt_rand() & 0x3f;
+  prev = rand() & 0x3f;
   band = this->height / 0x18;
   for (y = 0; y < this->height; y += band) {
-    next = crt_rand() & 0x3f;
+    next = rand() & 0x3f;
     next = (prev * 3 + next) >> 2;
     for (i = 0; i < band; i++)
       fractal_fill_row(y + i, this->width, (prev * (band - i) + next * i) / band);
@@ -763,12 +763,12 @@ void PlanetGlobe::banded()
   }
   p0 = g_fractal_map;
   p1 = g_fractal_map + MAP_WIDTH;
-  r = crt_rand();
+  r = rand();
   r &= 3;
   mask = (1 << r) - 1;
   for (y = 0; y < this->height - 1; y++) {
     for (x = 0; x < this->width; x++) {
-      r = crt_rand();
+      r = rand();
       if ((r & mask) == 0) {
         *p0++ += r & 0x1f;
         *p1++ += r & 0x1f;
@@ -779,13 +779,13 @@ void PlanetGlobe::banded()
     }
   }
   this->smooth(this->work_map);
-  r = crt_rand();
+  r = rand();
   r &= 0x7f;
   for (i = 0; i < r; i++) {
-    x = crt_rand() & 0x7fff;
-    y = crt_rand() & 0x7fff;
-    height = crt_rand() & 0x7f;
-    radius = crt_rand() & 7;
+    x = rand() & 0x7fff;
+    y = rand() & 0x7fff;
+    height = rand() & 0x7f;
+    radius = rand() & 7;
     x = x % this->width;
     y = y % this->height;
     this->mound(x, y, radius, height);
@@ -809,10 +809,10 @@ void PlanetGlobe::eroded_bands()
 
   DRAW_ROUGH_BANDS();
   for (i = 0; i < LONG_BANDS; i++) {
-    x = crt_rand() & 0x7fff;
-    y = crt_rand() & 0x7fff;
-    steps = crt_rand() & 0xf;
-    depth = crt_rand() & 0x7f;
+    x = rand() & 0x7fff;
+    y = rand() & 0x7fff;
+    steps = rand() & 0xf;
+    depth = rand() & 0x7f;
     x %= this->width;
     y %= this->height;
     this->erode_walk(x, y, depth, steps);
@@ -844,7 +844,7 @@ void PlanetGlobe::draw_clouds()
 
   g_fractal_scale *= 1.5;
   this->seed++;
-  crt_srand(this->seed);
+  srand(this->seed);
   g_fractal_map = this->work_map;
   this->plasma();
   g_fractal_map = this->height_map;

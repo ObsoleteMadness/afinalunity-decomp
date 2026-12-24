@@ -168,7 +168,7 @@ int saveio_travel_history(FILE *f, int size)
   } else {
     lists_free(g_travel_history, free_travel_entry);
     g_travel_history = 0;
-    if (crt_fgetc(f) == 0) {
+    if (fgetc(f) == 0) {
       size--;
       while (size > 0) {
         if (record_read(&len, sizeof(len), 1, f) != 1) break;

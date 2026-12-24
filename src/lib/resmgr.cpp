@@ -50,7 +50,7 @@ extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 
 /** Registers a directory of the CD or the installation under a number of LooseFileDir. */
 #define REGISTER_DIRECTORY(root, name, id) \
-  crt_sprintf(path_buf, "%s" name "\\", &root); \
+  sprintf(path_buf, "%s" name "\\", &root); \
   newwins_register_directory(path_buf, id)
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
@@ -59,7 +59,7 @@ void resmgr_init(void (*pump)(int))
 {
   char path_buf[144];
 
-  crt_sprintf(path_buf, "%s%s", g_cd_path, "sttng.zip");
+  sprintf(path_buf, "%s%s", g_cd_path, "sttng.zip");
   if (zip_open(&g_resource_zip, path_buf, pump) != 0) {
     FATAL_ERROR("Cannot open resource file", "..\\lib\\resmgr.cpp", 0xb1);
   }

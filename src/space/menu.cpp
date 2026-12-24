@@ -106,7 +106,7 @@ void menu_update_pickup(CombatShip *obj)
         movie_filename_by_id(MOVIE_STARBASE_DOCKING, movie_name);
         movie_play(movie_name);
         if (!g_movies_enabled) {
-          crt_sleep(3 /* seconds */);
+          sleep(3 /* seconds */);
         }
         ai_restore_combat_screen();
         cpputils_show_palette();

@@ -36,29 +36,29 @@ WORD sosDIGILoadDriver(WORD wDriverID, WORD hDriver, LPSTR far *lplpDriverCS, LP
         return _ERR_DRIVER_LOADED;
     if (wDriverID < _SOUND_BLASTER_8_MONO || wDriverID > _LAST_DRIVER_ID)
         return _ERR_INVALID_DRIVER_ID;
-    crt_strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
-    crt_strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
-    hFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+    strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
+    strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
+    hFile = open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (hFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
-    crt_read(hFile, &sLOADFileHeader, wFileHeaderSize);
+    read(hFile, &sLOADFileHeader, wFileHeaderSize);
     while (wIndex <= sLOADFileHeader.wDrivers && !wLoaded) {
-        crt_read(hFile, &sLOADDriverHeader, wDriverHeaderSize);
+        read(hFile, &sLOADDriverHeader, wDriverHeaderSize);
         wSize = sLOADDriverHeader.wSize;
         if (sLOADDriverHeader.wDeviceID == wDriverID && (sLOADDriverHeader.wExtenderType & _SOS_RATIONAL)) {
             wLoaded = _TRUE;
             lpBuffer = sosAllocateFarMem(wSize, lpLinear);
             lpBufferCS = sosCreateAliasCS(lpBuffer);
             sosLockLinearRegion(lpBuffer, wSize);
-            crt_dos_read(hFile, lpBuffer, wSize, &wBytes);
+            _dos_read(hFile, lpBuffer, wSize, &wBytes);
             *lplpDriverCS = lpBufferCS;
             *lplpDriver = lpBuffer;
         }
         else
-            crt_lseek(hFile, wSize, _SEEK_CURRENT);
+            lseek(hFile, wSize, _SEEK_CURRENT);
         wIndex++;
     }
-    crt_close(hFile);
+    close(hFile);
     _wSOSDriverMemHandle[hDriver] = wSize;
     _wSOSDriverType[hDriver] = sLOADDriverHeader.wDeviceID;
     _wSOSDriverLoaded[hDriver] = _TRUE;
@@ -99,14 +99,14 @@ WORD sosDIGILoadTimer(WORD wTimerID, WORD hDriver, LPSTR far *lplpTimerCS, LPSTR
 
     if (wTimerID < _TIMER_8_MONO || wTimerID > _TIMER_8_GENERAL_PORT_REC)
         return _ERR_INVALID_DRIVER_ID;
-    crt_strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
-    crt_strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
-    hFile = crt_open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
+    strcpy(_pSOSTempDriverPath, _pSOSDriverPath);
+    strcat(_pSOSTempDriverPath, _SOS_DRIVER_FILE);
+    hFile = open(_pSOSTempDriverPath, _SOS_OPEN_FLAGS);
     if (hFile == _SOS_OPEN_FAILED)
         return _ERR_DRV_FILE_FAIL;
-    crt_read(hFile, &sLOADFileHeader, wFileHeaderSize);
+    read(hFile, &sLOADFileHeader, wFileHeaderSize);
     while (wIndex <= sLOADFileHeader.wDrivers && !wLoaded) {
-        crt_read(hFile, &sLOADDriverHeader, wDriverHeaderSize);
+        read(hFile, &sLOADDriverHeader, wDriverHeaderSize);
         wSize = sLOADDriverHeader.wSize;
         if (sLOADDriverHeader.wDeviceID == wTimerID && (sLOADDriverHeader.wExtenderType & _SOS_TIMER_FAR)) {
             wLoaded = _TRUE;
@@ -114,15 +114,15 @@ WORD sosDIGILoadTimer(WORD wTimerID, WORD hDriver, LPSTR far *lplpTimerCS, LPSTR
             lpBuffer = sosAllocateFarMem(wSize, lpLinear);
             lpBufferCS = sosCreateAliasCS(lpBuffer);
             sosLockLinearRegion(lpBuffer, wSize);
-            crt_dos_read(hFile, lpBuffer, wSize, &wBytes);
+            _dos_read(hFile, lpBuffer, wSize, &wBytes);
             *lplpTimerCS = lpBufferCS;
             *lplpTimer = lpBuffer;
         }
         else
-            crt_lseek(hFile, wSize, _SEEK_CURRENT);
+            lseek(hFile, wSize, _SEEK_CURRENT);
         wIndex++;
     }
-    crt_close(hFile);
+    close(hFile);
     _wSOSTimerMemHandle[hDriver] = wSize;
     return _ERR_NO_ERROR;
 }

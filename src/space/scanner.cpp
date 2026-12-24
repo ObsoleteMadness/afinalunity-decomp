@@ -189,9 +189,9 @@ void scanner_draw_readout(int view)
       scanner_draw_text_cell(&rows[ROW_CLASS],g_text_chodak_warship[target->ship_class],0);
     }
     if (cell >= 0 && cell <= LAST_CELL) {
-      crt_sprintf(text,"%s",units[cell].name);
+      sprintf(text,"%s",units[cell].name);
       screen_draw_string(0xea,0x1a6,text);
-      crt_sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
+      sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
       screen_draw_string(0x140,0x1a6,text);
       screen_mark_dirty(SYSTEM_READOUT);
     }
@@ -206,14 +206,14 @@ void scanner_draw_readout(int view)
     Vec3f delta;
     float speed;
 
-    crt_sprintf(text,"%d",(int)(range * KM_PER_UNIT));
+    sprintf(text,"%d",(int)(range * KM_PER_UNIT));
     scanner_draw_text_cell(&rows[ROW_RANGE],text,COLOR_BLUE_1);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[0]));
+    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[0]));
     scanner_draw_text_cell(&rows[ROW_BEARING],text,COLOR_BLUE_1);
     screen_draw_string(0x1a5,0x18b,"MK");
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[1]));
+    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
     delta.x = other->motion.velocity[0] - target->motion.velocity[0];
     delta.y = other->motion.velocity[1] - target->motion.velocity[1];
@@ -222,9 +222,9 @@ void scanner_draw_readout(int view)
     if (vec_dot_sign(other->motion.velocity,target->motion.velocity) == 1) {
       speed = -speed;
     }
-    crt_sprintf(text,"%1.2f",speed / 1000.0);
+    sprintf(text,"%1.2f",speed / 1000.0);
     scanner_draw_text_cell(&rows[ROW_SPEED],text,COLOR_BLUE_1);
-    crt_sprintf(text,"%.2f",target->motion.speed / 1000.0);
+    sprintf(text,"%.2f",target->motion.speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,"c");
     screen_draw_string(0x1af,0x1c3,":");
     screen_draw_string(0x1b8,0x1c3,text);
@@ -327,13 +327,13 @@ void scanner_draw_shields(void)
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,g_text_dorsal_fore[facing],COLOR_BLUE_1);
       units = g_player_systems->units;
-      crt_sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / SCANNER_DORSAL_DIVISOR);
+      sprintf(text,"%4.2f",units[g_scanner_grid_cells[facing]].power / SCANNER_DORSAL_DIVISOR);
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(SHIELD_POWER_UNIT,"MW");
     }
     scanner_draw_number_cell(&rows[ROW_MARK],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
     scanner_draw_number_cell(&rows[ROW_HEADING],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
-    crt_sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
+    sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
     scanner_draw_text_cell(&rows[ROW_OWN_SPEED],text,COLOR_BLUE_1);
     screen_draw_string(SPEED_UNIT,"c");
     screen_restore_text_state();
@@ -370,7 +370,7 @@ void scanner_add_message(int ship,char *text)
   }
   if ((g_scanner_flags & 1 << ship) == 0) {
     log = &g_scanner_msg_queue[ship];
-    crt_strncpy(log->text[log->next],text,LOG_LINE_LENGTH);
+    strncpy(log->text[log->next],text,LOG_LINE_LENGTH);
     ++log->next;
     if (log->next >= MESSAGE_LINES) {
       log->next -= MESSAGE_LINES;
@@ -457,7 +457,7 @@ void scanner_draw_messages(int ship_index)
 void scanner_draw_number_cell(PanelLabel *cell,int value,int color)
 
 {
-  crt_sprintf(cell->text,"%d",value);
+  sprintf(cell->text,"%d",value);
   cpputils_fill_rect(cell->left + 1,cell->top + 1,cell->right,cell->bottom,color);
   if (cell->text != 0) {
     screen_draw_string(cell->left + 1,cell->top + 2,cell->text);
@@ -565,7 +565,7 @@ void scanner_queue_ship_texts(void)
     if (ship->talk != 0) {
       strcpy(text,ship->talk);
       line = text;
-      while ((end = crt_strstr(line,"\\n")) != 0) {
+      while ((end = strstr(line,"\\n")) != 0) {
         *end++ = 0;
         *end++ = 0;
         if (*line) {

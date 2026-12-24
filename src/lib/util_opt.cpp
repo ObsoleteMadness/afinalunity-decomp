@@ -91,7 +91,7 @@ int mem_check(void)
  *  @note [asm] DOS VA 0x276ec, 40 bytes. */
 void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 {
-  void *block = crt_malloc(size);
+  void *block = malloc(size);
   if (block != 0) {
     memset(block, 0, size);
   }
@@ -103,7 +103,7 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line)
 bool mem_free(void *ptr, char *file, int line)
 {
   sounds_service();
-  crt_plib_free(ptr);
+  free(ptr);
   return 1;
 }
 
@@ -216,7 +216,7 @@ void dbgmenu_tools_memory_sanity_check(void)
  *  @note [asm] DOS VA 0x279a8, 40 bytes. */
 void *util_alloc_zeroed(size_t bytes, const char *file, int line)
 {
-  void *ptr = crt_malloc(bytes);
+  void *ptr = malloc(bytes);
   if (ptr != 0) {
     memset(ptr, 0, bytes);
   }
@@ -227,14 +227,14 @@ void *util_alloc_zeroed(size_t bytes, const char *file, int line)
  *  @note [asm] DOS VA 0x279d0, 14 bytes. */
 void util_free(void *ptr)
 {
-  crt_plib_free(ptr);
+  free(ptr);
 }
 
 /** @brief Allocate zero-initialized memory for array C++ `new[](__FILE__, __LINE__)`.
  *  @note [asm] DOS VA 0x279e0, 40 bytes. */
 void *util_alloc_zeroed_array(size_t bytes, char *file, int line)
 {
-  void *ptr = crt_malloc(bytes);
+  void *ptr = malloc(bytes);
   if (ptr != 0) {
     memset(ptr, 0, bytes);
   }

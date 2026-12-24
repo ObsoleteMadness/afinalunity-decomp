@@ -607,7 +607,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   g_ambient_loops = repeat;
   g_ambient_loop_offset = loop_offset;
   g_ambient_volume = volume;
-  if (*filename == 0 || g_ambient_enabled == (char)0 || g_sound_enabled == (char)0) {
+  if (*filename == (char)0 || g_ambient_enabled == (char)0 || g_sound_enabled == (char)0) {
     return;
   }
   if (g_ambient_sample) {

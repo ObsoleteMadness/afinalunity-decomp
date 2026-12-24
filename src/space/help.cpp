@@ -138,7 +138,7 @@ extern int g_cheat_match_index;  /**< DOS 0x10332c */
 extern int g_combat_model_render_flags;  /**< DOS 0x211388 */
 
 /** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
-extern char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's ship, 0 for none */
+extern signed char g_cheat_ship_letter;  /**< DOS 0x211400: first letter of the cheat's ship, 0 for none */
 
 /** The palette entries of the 11 systems in the ship pictures: the last 11 colours of the palette (DOS 0x20f9c7). */
 #define g_scanner_line_prev (*(char (*)[11 * 3])&g_palette[PALETTE_COLORS - 11])
@@ -1151,7 +1151,7 @@ SpaceView g_space_view = {319, 23, 639, 243, 320, 220, 0x3abf};
 int g_binding_slot_pending;
 int g_help_deadline;
 int g_help_deadlines[6];
-char g_cheat_ship_letter;
+signed char g_cheat_ship_letter;
 int g_help_bindings[16];
 int g_help_bindings_backup[16];
 int g_help_saved_menu_enabled;

@@ -1848,10 +1848,10 @@ bool astro_engage(signed char under_way)
     g_astro_screen.distance = distance;
     astro_update_travel_time();
     float days = g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
-    days = days + g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
+    days += g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
     days += g_astro_screen.distance_parts[PART_DAYS];
-    days = days + g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
-    days = days + g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
+    days += g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
+    days += g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
     days += g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
     LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
@@ -3320,9 +3320,10 @@ void astro_draw_sector_view(void)
   AstroStation *station;
   AstroSystem *sys;
   short i;
-  AstroBox temporary_box;
   bool grid_behind;
+  ScreenPoint screen_pt(MAP_CENTRE);
   ScreenPoint floor_tri[3];
+  AstroBox temporary_box;
   void *image;
   float triangle_c_x;
   signed char grid_flag;
@@ -3337,7 +3338,6 @@ void astro_draw_sector_view(void)
   short selection_x;
   AstroPoint corner;
   short kind;
-  if (0) return;
   short selection_y;
   AstroBody *body;
   long sector_idx;
@@ -3347,8 +3347,6 @@ void astro_draw_sector_view(void)
   SectorDrawItem *items;
   float triangle_c_y;
   int scale;
-
-  ScreenPoint screen_pt(MAP_CENTRE);
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
@@ -3472,8 +3470,8 @@ void astro_draw_sector_view(void)
 
     ship_x = screen_pt.get_x();
     short ship_y = screen_pt.get_y();
-    short ship_base_x = 0;
-    short ship_base_y = 0;
+    short ship_base_x;                       /* set, and drawn from, only with the grid */
+    short ship_base_y;
     if ((int)g_astro_screen.show_features & FEATURE_GRID) {
       origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
       astgrid_project(origin, screen_pt);
@@ -3525,7 +3523,7 @@ void astro_draw_sector_view(void)
   else {
     astro_draw_sector_cursor();
   }
-  if (grid_flag != 0 && !grid_behind) {
+  if (grid_flag && !grid_behind) {
     origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
     origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
     origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;

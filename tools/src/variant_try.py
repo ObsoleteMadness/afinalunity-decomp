@@ -103,7 +103,7 @@ class Tgt:
                 for z in A[a:b]: print('O    ',f'{z.address:x}',fa(z))
                 for z in B[c:d]: print('  M  ',f'{z.address:x}',fa(z))
     def save(s,x=None):
-        x=x or s.last; t=s.p.read_bytes().decode('latin1'); crlf='\r\n' in t; t=t.replace('\r\n','\n'); assert s.src in t; t=t.replace(s.src,x,1); s.p.write_bytes((t.replace('\n','\r\n') if crlf else t).encode('latin1')); print('saved',s.fn,s.lasts)
+        x=x or s.last; t=s.p.read_bytes().decode('latin1'); crlf='\r\n' in t; t=t.replace('\r\n','\n'); assert s.src in t; t=t.replace(s.src,x,1); s.p.write_bytes((t.replace('\n','\r\n') if crlf else t).encode('latin1')); print('saved',s.fn)
         s.t=t; s.b=s.a+len(x); s.src=x
 import atexit; atexit.register(lambda:shutil.rmtree(TMP,ignore_errors=True))
 _slot=re.compile(r'\[(esp|ebp)( [-+] \w+)?\]')

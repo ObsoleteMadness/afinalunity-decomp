@@ -139,7 +139,7 @@ extern ShipTypeEffects g_ship_type_effects[];  /**< DOS 0x16801c */
 extern int g_combat_ship_counts[13];  /**< DOS 0x21138c */
 
 /** First letter of the names of a cheat's ship: 'B' to 'I' for the eight cheats, 0 for the usual ships. */
-extern char g_cheat_ship_letter;  /**< DOS 0x211400 */
+extern signed char g_cheat_ship_letter;  /**< DOS 0x211400 */
 
 /** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
 extern int g_space_selection_active;  /**< DOS 0x167f94 */
@@ -543,7 +543,7 @@ void geoload_remove_ship(CombatShip *ship)
         }
       }
       if (ship->ship_class == SHIP_BX) {
-        if (g_cheat_ship_letter != '\0') {
+        if (g_cheat_ship_letter != (signed char)0) {
           g_cheat_ship_letter = 0;
         }
       }

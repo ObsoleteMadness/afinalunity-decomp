@@ -3315,11 +3315,6 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  stations, bodies, and the Enterprise, draws drop lines and sprites, and frames the selection
  *  (or draws the 3D cursor wireframe via astro_draw_sector_cursor).
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
-/** @brief Sector view: configures the 3D projection for the active sector, determines whether the
- *  5x5x5 sector floor grid lies behind or in front of objects, collects and depth-sorts all systems,
- *  stations, bodies, and the Enterprise, draws drop lines and sprites, and frames the selection
- *  (or draws the 3D cursor wireframe via astro_draw_sector_cursor).
- *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
   bool grid_behind;

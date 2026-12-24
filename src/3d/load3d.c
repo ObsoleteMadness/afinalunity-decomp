@@ -41,6 +41,8 @@
 
 /* the image readers (another object module) */
 
+/** Make an offset of a model file a pointer. */
+#define RELOCATE(p, base) (*(char **)&(p) += (base))
 #if defined(PLATFORM_DOS)
 #define READ_RECORDS(list, size, fields, count) sttng3d_read(list, size)
 /** What the offsets of a model file are relative to. */
@@ -375,6 +377,7 @@ ObjectRec *object_list_load(char *name)
     unsigned size;
     char path[0x50];
     char msg[0x50];
+    ObjectRec *res;
 
     sttng3d_strcpy_wrapper(path, g_object_dir);
     sttng3d_strcat_wrapper(path, name);
@@ -395,6 +398,7 @@ ObjectRec *object_list_load(char *name)
     }
     READ_RECORDS(list, size, OBJECT_REC_FIELDS, n + 1);
     sttng3d_close();
+    res = list;
     block_add(list);
     r = list;
     while (n-- != 0) {
@@ -402,7 +406,7 @@ ObjectRec *object_list_load(char *name)
         material_load(r->model, r->material_name);
         r++;
     }
-    return list;
+    return res;
 }
 
 /** @brief Release an object list's models and drop it from g_lib3d_blocks (the list itself is not freed).
@@ -452,12 +456,14 @@ Model *model_load(char *name)
 {
     char msg[0x50];
     Model *m;
+    char *buf;
+    intptr base;
     float ver;
     int size;
     int count;
     int n;
     ModelPoly *p;
-    void **b;
+    char **b;
     char path[0x50];
     ModelEntry *found;
 #if !defined(PLATFORM_DOS)
@@ -480,8 +486,8 @@ Model *model_load(char *name)
         LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&size, 4);
     FILE_ORDER(size);
-    m = sttng3d_alloc(size);
-    if (m == 0) {
+    buf = sttng3d_alloc(size);
+    if (buf == 0) {
         sttng3d_close();
         LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
@@ -511,46 +517,48 @@ Model *model_load(char *name)
                     help_format_int(msg, "Max surfaces allowed per object is %d\n", 5000); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_seek(30, 0);
-    sttng3d_read(m, size);
+    sttng3d_read(buf, size);
     sttng3d_close();
 #if !defined(PLATFORM_DOS)
-    m = model_unpack((char *)m, size, &model_file);
+    buf = (char *)model_unpack(buf, size, &model_file);
 #endif
+    m = (Model *)buf;
     model_add(m, name);
-    m->polys = (char *)m->polys + MODEL_FILE(m);
+    base = MODEL_FILE(buf);
+    RELOCATE(m->polys, base);
+    RELOCATE(m->blocks, base);
     m->palette = 0;
-    m->blocks = (char *)m->blocks + MODEL_FILE(m);
     count = m->count;
     if (count < 0) {
         b = m->blocks;
         count = -count;
-        b[0] = (char *)b[0] + MODEL_FILE(m);
-        b[1] = (char *)b[1] + MODEL_FILE(m);
-        b[2] = (char *)b[2] + MODEL_FILE(m);
-        b[3] = (char *)b[3] + MODEL_FILE(m);
+        *b++ += base;
+        *b++ += base;
+        *b++ += base;
+        *b++ += base;
     }
     p = m->polys;
     for (n = 0; n < count; n++) {
-        p->data = (char *)p->data + MODEL_FILE(m);
+        RELOCATE(p->data, base);
         if (p->opt[0] != 0)
-            p->opt[0] = (char *)p->opt[0] + MODEL_FILE(m);
+            RELOCATE(p->opt[0], base);
         if (p->opt[1] != 0)
-            p->opt[1] = (char *)p->opt[1] + MODEL_FILE(m);
+            RELOCATE(p->opt[1], base);
         if (p->opt[2] != 0)
-            p->opt[2] = (char *)p->opt[2] + MODEL_FILE(m);
+            RELOCATE(p->opt[2], base);
         if (p->opt[3] != 0)
-            p->opt[3] = (char *)p->opt[3] + MODEL_FILE(m);
+            RELOCATE(p->opt[3], base);
         if (p->opt[4] != 0)
-            p->opt[4] = (char *)p->opt[4] + MODEL_FILE(m);
+            RELOCATE(p->opt[4], base);
         if (p->opt[5] != 0)
-            p->opt[5] = (char *)p->opt[5] + MODEL_FILE(m);
+            RELOCATE(p->opt[5], base);
         if (p->opt[6] != 0)
-            p->opt[6] = (char *)p->opt[6] + MODEL_FILE(m);
+            RELOCATE(p->opt[6], base);
         p++;
     }
-    if (m->count < 0) {
+    if ((count = m->count) < 0) {
         b = m->blocks;
-        lib3d_memset(b[0], 0, -m->count);
+        lib3d_memset(b[0], 0, -count);
         model_commands_run(b, 0);
     }
     return m;
@@ -920,7 +928,6 @@ void object_draw(Object3D *obj)
 {
     float c[3];
     ObjectRec *lod;
-    Model *m;
 
     g_cur_object = obj;
     dirty_reset();
@@ -932,8 +939,8 @@ void object_draw(Object3D *obj)
     mat_mul(g_obj_matrix, obj->matrix, g_view_matrix);
     g_obj_dist = vec_distance(g_camera_pos, obj->pos);
     for (lod = obj->lods; lod->distance != 0; lod++) {
-        if (lod->distance > g_obj_dist && (m = lod->model) != 0) {
-            vec_mul_matrix(c, m->centre, g_obj_matrix);
+        if (lod->distance > g_obj_dist && lod->model != 0) {
+            vec_mul_matrix(c, lod->model->centre, g_obj_matrix);
             if (sphere_is_visible(g_obj_cam, c))
                 model_draw(lod->model, lod->draw_flags);
             break;

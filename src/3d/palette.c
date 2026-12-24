@@ -739,22 +739,22 @@ void palette_load(signed char *pal)
  *  @note DOS VA 0xc065c [asm]; palette_set calls it in the 8-bit mode. */
 void inverse_build(void)
 {
-    int dr;
     short *dist;
-    int d0;
-    int rn;
-    int b;
-    int db;
-    int gn;
-    short *p;
-    int r;
-    int dgl;
-    int rowd;
     int i;
-    short idx;
-    int d;
-    int dg;
+    int r;
     int g;
+    int d0;
+    int b;
+    int dg;
+    int db;
+    int idx;
+    short *p;
+    int rn;
+    int rowd;
+    int dgl;
+    int dr;
+    int gn;
+    int d;
 
     if (g_lib3d_work != 0)
         dist = g_lib3d_work;
@@ -763,34 +763,34 @@ void inverse_build(void)
     fill_dwords(dist, 0x7fff7fff, 0x4000);
     for (i = 0; i < 256; i++) {
         r = g_pal_r[i] >> 3;
-        dr = 1 - r * 2;
         g = g_pal_g[i] >> 3;
-        rn = 32;
         b = g_pal_b[i] >> 3;
         g_pal_hicolour[i] = g_inverse[((r << 5) | g) << 5 | b];
+        dr = 1 - r * 2;
         dg = 1 - g * 2;
         db = 1 - b * 2;
-        p = dist;
-        d0 = r * r + g * g + b * b;
         idx = 0;
+        d0 = r * r + g * g + b * b;
+        p = dist;
+        rn = 32;
         while (--rn != -1) {
             rowd = d0;
-            d0 += dr;
             dgl = dg;
-            dr += 2;
             gn = 32;
+            d0 += dr;
+            dr += 2;
             while (--gn != -1) {
-                d = inv_run0(p, rowd, db, i, &g_inverse[idx]);
-                d = inv_run1(p, d, db, i, &g_inverse[idx]);
-                d = inv_run2(p, d, db, i, &g_inverse[idx]);
-                d = inv_run3(p, d, db, i, &g_inverse[idx]);
-                d = inv_run4(p, d, db, i, &g_inverse[idx]);
-                d = inv_run5(p, d, db, i, &g_inverse[idx]);
-                d = inv_run6(p, d, db, i, &g_inverse[idx]);
-                inv_run7(p, d, db, i, &g_inverse[idx]);
+                d = inv_run0(p, rowd, db, i, &g_inverse[(short)idx]);
+                d = inv_run1(p, d, db, i, &g_inverse[(short)idx]);
+                d = inv_run2(p, d, db, i, &g_inverse[(short)idx]);
+                d = inv_run3(p, d, db, i, &g_inverse[(short)idx]);
+                d = inv_run4(p, d, db, i, &g_inverse[(short)idx]);
+                d = inv_run5(p, d, db, i, &g_inverse[(short)idx]);
+                d = inv_run6(p, d, db, i, &g_inverse[(short)idx]);
+                inv_run7(p, d, db, i, &g_inverse[(short)idx]);
+                p += 32;
                 idx += 32;
                 rowd += dgl;
-                p += 32;
                 dgl += 2;
             }
         }

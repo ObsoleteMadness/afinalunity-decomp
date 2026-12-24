@@ -662,6 +662,7 @@ void fvf_take_frame(void)
  *  @note [asm] DOS VA 0x177bc, 249 bytes; called from the driver's interrupt. */
 void __far __pascal fvf_audio_callback(void)
 {
+    int bytes;
     int played = g_fvf_sample->dwSampleSize;
     int queued, count, offset;
 
@@ -686,7 +687,8 @@ void __far __pascal fvf_audio_callback(void)
         offset = g_fvf_ring_read;
         if (g_fvf_16bit) {
             offset *= 2;
-            count *= 2;
+            bytes = 2 * count;
+            count = bytes;
         }
         g_fvf_sample->lpSamplePtr = g_fvf_ring + offset;
         g_fvf_sample->dwSampleSize = count;

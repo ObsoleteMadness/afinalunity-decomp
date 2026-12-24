@@ -34,6 +34,7 @@ Tools that compare read `original/stunity/cd/STTNGINS/STTNG.OVL`; nothing that b
 | `climb_match.py`, `permute.py`, `permute_all.py`, `variant_try.py`, `try_edits.py` | try variants of the source |
 | `slotplace.py`, `declscope.py`, `slotsolve.py`, `slots.py`, `declperm.py`, `declpos.py`, `scopes.py`, `omf_locals.py` | find the declarations that give the original's stack slots |
 | `forms_try.py` | optimised code: statements repeated in both branches of an `if`, values held in variables |
+| `mix_try.py` | Search the source form of an optimised function by combining many changes at once; writes the best text to `build/w10/c/`. |
 | `typeflip.py`, `flagsweep.py`, `lift.py` | types, compiler flags, first drafts from assembly |
 
 Review what they save: they look at bytes, not at sense.

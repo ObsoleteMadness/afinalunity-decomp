@@ -425,14 +425,15 @@ void pal_fade_out(unsigned char *pal)
 void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
 {
     unsigned i;
+    unsigned peak;
     unsigned mr;
     unsigned v;
     unsigned mg;
     unsigned mb;
     unsigned ar;
+    unsigned ab;
     unsigned k;
     unsigned ag;
-    unsigned ab;
     unsigned char *fr;
     unsigned char *fg;
     unsigned char *fb;
@@ -448,7 +449,8 @@ void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
     }
     mr = (mr << 8) / 100;
     mg = (mg << 8) / 100;
-    mb = (mb << 8) / 100;
+    peak = (mb << 8) / 100;
+    mb = peak;
     ar = ag = ab = 0;
     fr = g_fade_r;
     fg = g_fade_g;
@@ -564,6 +566,8 @@ int fog_mix(int level, int c)
  *  @note DOS VA 0xc01f4 [asm]. */
 void fog_set(int r, int g, int b)
 {
+    int blue;
+    unsigned ag_next;
     union {
         long l;
         unsigned char c[4];
@@ -582,32 +586,38 @@ void fog_set(int r, int g, int b)
     int i;
     int db;
 
-    g_fog15 = g_blue_to_rgb15[b] + g_red_to_rgb15[r] + g_green_to_rgb15[g];
-    g_fog_b = b;
+    g_fog15 = g_red_to_rgb15[r] + g_blue_to_rgb15[b] + g_green_to_rgb15[g];
     g_fog_r = r;
     g_fog_g = g;
+    g_fog_b = b;
     idx.c[3] = idx.c[2] = idx.c[1] = idx.c[0] = g_inverse[g_fog15];
     g_fog_index4 = idx.l;
     if (g_colour_mode == 0) {
-        fb = b << 16;
         fr = r << 16;
         fg = g << 16;
+        fb = b << 16;
         col = g_fade_tables[0];
         for (i = 0; i < 256; i++) {
             ar = g_pal_r[i] << 16;
-            ag = g_pal_g[i] << 16;
-            ab = g_pal_b[i] << 16;
+            ag = g_pal_g[i];
+            ag <<= 16;
+            blue = g_pal_b[i];
+            ab = blue;
+            ab <<= 16;
             dr = (fr - ar) >> 4;
             dg = (fg - ag) >> 4;
             db = (fb - ab) >> 4;
             p = col;
             col++;
-            for (k = 0; k < 17; k++) {
+            k = 0;
+            while (k < 17) {
                 *p = g_inverse[g_red_to_rgb15[ar >> 16] + g_green_to_rgb15[ag >> 16] + g_blue_to_rgb15[ab >> 16]];
                 ar += dr;
-                ag += dg;
+                ag_next = ag + dg;
+                ag = ag_next;
                 ab += db;
                 p += 256;
+                k++;
             }
         }
     }
@@ -633,7 +643,8 @@ void light_tables_build(void)
 
     if (g_colour_mode == 0) {
         col = g_light_tables[32];
-        for (i = 0; i < 256; i++) {
+        i = 0;
+        while (i < 256) {
             ar = g_pal_r[i] << 17;
             p = col;
             col++;
@@ -658,6 +669,7 @@ void light_tables_build(void)
                 p -= 256;
                 ab -= db;
             }
+            i++;
         }
     }
 }

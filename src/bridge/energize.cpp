@@ -29,12 +29,6 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
-#if defined(PLATFORM_DOS)
-/* the second byte of the flags: closer to the original's code here */
-#define SORT_MAIN_WINDOW() BYTE_OF(g_main_window.flags, 1) |= WIN_SORT >> 8
-#else
-#define SORT_MAIN_WINDOW() g_main_window.flags |= WIN_SORT
-#endif
 
 /** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] (DOS 0x160cb4) */
 extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
@@ -75,11 +69,27 @@ extern BeamSounds beam_samples[];          /**< DOS 0x160d2c */
     newwins_run_window_events(&g_main_window, RUN_ONCE); \
     if (callback) callback(); \
     screen_update_frame()
-/** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
-inline void beam_prepare_draw(Sprite *sprite)
+/* The accessors of Sprite and NewwinsWindow, inline as this optimised module had them (elsewhere they are compiled as functions: sprite.cpp, newwins.cpp). */
+inline int get_flags(Sprite *sprite) { return sprite->state; }
+inline int get_layer(Sprite *sprite) { return sprite->layer; }
+inline int get_width(Sprite *sprite) { return sprite->width; }
+inline int get_height(Sprite *sprite) { return sprite->height; }
+inline int get_x(Sprite *sprite) { return sprite->x; }
+inline int get_y(Sprite *sprite) { return sprite->y; }
+inline int get_scale(Sprite *sprite) { return sprite->scale; }
+inline void set_layer(Sprite *sprite, int layer)
 {
-    sprite->flags &= ~(WIN_MOVED | WIN_FREE_SAVED | WIN_HIDDEN);
+    sprite->layer = layer;
+    g_main_window.flags |= WIN_SORT;
+}
+inline void show_sprite(Sprite *sprite)
+{
     sprite->state |= SPRITE_SHOWN;
+#if defined(PLATFORM_DOS)
+    *(long *)&sprite->flags &= ~(WIN_FREE_SAVED | WIN_HIDDEN);     /* a signed word here */
+#else
+    sprite->flags &= ~(WIN_FREE_SAVED | WIN_HIDDEN);
+#endif
     sprite->flags |= WIN_MOVED;
 }
 /** @brief Runs the transporter effect on some sprites: the overlay and its sound, then the dissolve in seven steps.
@@ -97,28 +107,25 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
     overlay_template->image = 0;
     AudioSample *sample = sound_load_sample(beamOut == (char)1 ? beam_samples[effect].out : beam_samples[effect].in, 0, 0);
 
-    BeamSprite *last = beams;
-    int index = 0;
-    for (index = 0; index < count; index++, last++) {
-        last->target = *sprites++;
-        last->target->flags |= WIN_CAPTURE;
+    BeamSprite *beam;
+    int index;
+    for (index = 0; index < count; index++) {
+        beam = &beams[index];
+        beam->target = *sprites++;
+        beam->target->flags |= WIN_CAPTURE;
     }
-    last--;
     newwins_run_window_events(&g_main_window, RUN_ONCE_NO_UPDATE);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
-            Sprite *final_target = last->target;
-            final_target->state |= SPRITE_SHOWN;
-            final_target->flags &= ~(WIN_HIDDEN | WIN_MOVED | WIN_FREE_SAVED);
-            final_target->flags |= WIN_MOVED;
+            show_sprite(beam->target);
         }
     }
     g_sprite_table.update_all(SPRITES_RUN_UNHURRIED);
 
     for (index = 0; index < count; index++) {
-            BeamSprite *beam = &beams[index];
-        if (!(beam->target->state & SPRITE_SHOWN)) {
+        beam = &beams[index];
+        if (!(get_flags(beam->target) & SPRITE_SHOWN)) {
             beam->target = 0;
             continue;
         }
@@ -130,17 +137,13 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
-        SORT_MAIN_WINDOW();
-        beam->overlay->layer = beam->target->layer - 1;
-        Sprite *target = beam->target;
+        set_layer(beam->overlay, get_layer(beam->target) - 1);
         int scale;
-        int width = target->width;
-        int height = target->height;
-        if (height < width) {
-            awaycurs_depth_scale_at(REGION_NEAREST, target->x, target->y, 0, &scale);
+        if (get_width(beam->target) > get_height(beam->target)) {
+            awaycurs_depth_scale_at(REGION_NEAREST, get_x(beam->target), get_y(beam->target), 0, &scale);
             beam->overlay->set_scale(scale);
         } else {
-            beam->overlay->set_scale(target->scale);
+            beam->overlay->set_scale(get_scale(beam->target));
         }
         beam->width = beam->target->width;
         beam->height = beam->target->height;
@@ -156,85 +159,78 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
 
     for (;;) {
         for (index = 0; index < count; index++) {
-            BeamSprite *beam = &beams[index];
-            if (beam->target && !(beam->overlay->state & SPRITE_STOPPED))
+            beam = &beams[index];
+            if (beam->target && !(get_flags(beam->overlay) & SPRITE_STOPPED))
                 break;
         }
-        if (index != count) {
-            REFRESH_BEAM();
-            continue;
-        }
-        break;
-    }
-
-    for (index = 0; index < count; index++) {
-            BeamSprite *beam = &beams[index];
-        if (beam->target) {
-            beam->overlay->set_animation(1);
-            beam->overlay->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
-            beam_prepare_draw(beam->overlay);
-            beam_prepare_draw(beam->target);
-        }
-    }
-
-    int phase;
-    int phase_step;
-    if (!beamOut) {
-        phase = 0;
-        phase_step = 1;
-    } else {
-        phase_step = -1;
-        phase = PHASES - 1;
-    }
-    for (int phase_count = 0; phase_count < PHASES; phase_count++, phase += phase_step) {
-        dword deadline = diff_game_clock() + PHASE_UNITS;
-        int mask_phase = phase;
-        do {
+        if (index == count) {
+            // Every overlay has stopped: dissolve the sprites.
             for (index = 0; index < count; index++) {
-            BeamSprite *beam = &beams[index];
+                beam = &beams[index];
                 if (beam->target) {
-                    memcpy(beam->work_bitmap, beam->original_bitmap, beam->bitmap_bytes);
-                    // The bitmap starts with two 16-bit dimensions followed by its pixels.
-                    short *dimensions = (short *)beam->work_bitmap;
-                    byte *pixels = (byte *)(dimensions + 2);
-                    byte *end = (byte *)dimensions + beam->bitmap_bytes;
-                    for (int y = 0; y < dimensions[1]; y += MASK_SIDE) {
-                        for (int x = 0; x < dimensions[0]; x += MASK_SIDE) {
-                            dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
-                            for (int b = 0, row = y; b != MASK_SIDE * MASK_SIDE; b += MASK_SIDE, row++) {
-                                for (int bit = b, col = x; col != x + MASK_SIDE; col++, bit++) {
-                                    if (mask & (1UL << bit)) {
-                                        byte *pixel = pixels + row * dimensions[0] + col;
-                                        if (end > pixel)
-                                            *pixel = TRANSPARENT_COLOR;
+                    beam->overlay->set_animation(1);
+                    beam->overlay->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
+                    show_sprite(beam->overlay);
+                    show_sprite(beam->target);
+                }
+            }
+
+            int phase;
+            int phase_step;
+            if (!beamOut) {
+                phase = 0;
+                phase_step = 1;
+            } else {
+                phase = PHASES - 1;
+                phase_step = -1;
+            }
+            for (int phase_count = 0; phase_count < PHASES; phase_count++, phase += phase_step) {
+                dword deadline = diff_game_clock() + PHASE_UNITS;
+                do {
+                    for (index = 0; index < count; index++) {
+                        if (beams[index].target) {
+                            memcpy(beams[index].work_bitmap, beams[index].original_bitmap, beams[index].bitmap_bytes);
+                            // The bitmap starts with two 16-bit dimensions followed by its pixels.
+                            short *dimensions = (short *)beams[index].work_bitmap;
+                            byte *pixels = (byte *)(dimensions + 2);
+                            byte *end = (byte *)dimensions + beams[index].bitmap_bytes;
+                            for (int y = 0; y < dimensions[1]; y += MASK_SIDE) {
+                                for (int x = 0; x < dimensions[0]; x += MASK_SIDE) {
+                                    dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
+                                    for (int row = 0; row < MASK_SIDE; row++) {
+                                        for (int col = 0; col < MASK_SIDE; col++) {
+                                            if (mask & (1 << (row * MASK_SIDE + col))) {
+                                                byte *pixel = pixels + (y + row) * dimensions[0] + (x + col);
+                                                if (pixel < end)
+                                                    *pixel = TRANSPARENT_COLOR;
+                                            }
+                                        }
                                     }
                                 }
                             }
+                            beams[index].target->set_image((short *)beams[index].work_bitmap);
                         }
                     }
-                    beam->target->set_image((short *)beam->work_bitmap);
-                }
+                    REFRESH_BEAM();
+                } while ((long)(diff_game_clock() - deadline) < 0);
             }
-            REFRESH_BEAM();
-        } while ((long)(diff_game_clock() - deadline) < 0);
+            break;
+        }
+        REFRESH_BEAM();
     }
     while (sample && sound_is_playing(sample)) {
         REFRESH_BEAM();
     }
 
     for (index = 0; index < count; index++) {
-            BeamSprite *beam = &beams[index];
-        if (beam->target) {
-            beam->target->set_image(0);
-            beam->target->state |= SPRITE_SHOWN;
-            beam->target->flags &= ~(WIN_HIDDEN | WIN_MOVED | WIN_FREE_SAVED);
-            beam->target->flags |= WIN_MOVED;
-            beam->target->set_animation(beam->animation);
-            beam->target->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
-            if (beam->overlay)
-                delete beam->overlay;
-            util_free(beam->original_bitmap);
-            util_free(beam->work_bitmap);
+        if (beams[index].target) {
+            beams[index].target->set_image(0);
+            show_sprite(beams[index].target);
+            beams[index].target->set_animation(beams[index].animation);
+            beams[index].target->state &= ~(SPRITE_STOPPED | SPRITE_WAITING);
+            delete beams[index].overlay;
+            util_free(beams[index].original_bitmap);
+            util_free(beams[index].work_bitmap);
         }
     }
     util_free(beams);

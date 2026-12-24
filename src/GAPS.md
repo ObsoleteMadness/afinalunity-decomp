@@ -35,6 +35,7 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
 - **`energize_run_sprite_effect`** (0.65 to 0.93): accessors inlined, the dissolve inside the wait loop, `beamOut == (char)0`. Stack slots are left.
 - **FVF codec** (`lib/fvf.c`): `FvdProcessVideoFrame` returns a `short` and leaves early on an error; the counters of the offset tables are unsigned.
   That function was a file of its own (`lib/fvfframe.c`): zeros lie before it, not the compiler's filler.
+  `FvdInit` (0.84 to 0.98) returns a `short` too, and stores each allocation before it copies it: `p = g_fvf->allocs[n] = fvf_locked_alloc(size, r)`.
 - **Now**: 2,412 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 

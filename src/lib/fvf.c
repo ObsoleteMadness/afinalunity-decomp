@@ -39,8 +39,7 @@ signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2,
 
 /** Allocates one codec buffer as region r: records it for fvf_free, fills it with 0xab and DPMI-locks it; gives up when either fails. */
 #define LOCK_PLANE(plane) \
-  p = fvf_locked_alloc(size, r); \
-  g_fvf->allocs[g_fvf->nallocs] = p; \
+  p = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(size, r); \
   if (p == 0) { fvf_free(); return -1; } \
   g_fvf->nallocs++; \
   memset(p, 0xab, size); \
@@ -56,11 +55,11 @@ signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2,
  *  @param settings the player's settings (g_fvf_settings)
  *  @return 0, -1 when memory runs out, -6 when the movie has no colour planes and greyscale output was not asked for
  *  @note DOS VA 0xb41f0, 1569 bytes [dec]. */
-long FvdInit(FvfSettings *settings)
+short FvdInit(FvfSettings *settings)
 {
     int size = 64000;
     short flags = 0x4002;
-    long result = 0;
+    short result = 0;
     void *p;
     int r;
 
@@ -69,7 +68,8 @@ long FvdInit(FvfSettings *settings)
     g_fvf = fvf_locked_alloc(sizeof(FvfCodec), 7);
     if (g_fvf == 0)
         return -1;
-    if ((g_fvf->settings = fvf_locked_alloc(sizeof(FvfSettings), 8)) == 0)
+    p = g_fvf->settings = fvf_locked_alloc(sizeof(FvfSettings), 8);
+    if (p == 0)
         return -1;
     memcpy(g_fvf->settings, settings, sizeof(FvfSettings));
     g_fvf->nallocs = 0;
@@ -93,8 +93,7 @@ long FvdInit(FvfSettings *settings)
         r = 4;
         if (settings->format == 0) {
             /* the inverse table is not filled with 0xab: fvd_make_color_lookup_table writes all of it */
-            p = fvf_locked_alloc(0x8010, r);
-            g_fvf->allocs[g_fvf->nallocs] = p;
+            p = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(0x8010, r);
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
             g_fvf_regions[r].addr = p;
@@ -103,9 +102,9 @@ long FvdInit(FvfSettings *settings)
             g_fvf->inverse = &g_fvf_regions[r];
             if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
             g_fvf->nlocked++;
+            size = g_fvf->settings->pal_movie * 3;
+            p = g_fvf->pal_copy = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(size, 5);
             r = 5;
-            p = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(g_fvf->settings->pal_movie * 3, 5);
-            g_fvf->pal_copy = p;
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
             fvd_color_init(settings->palette, settings->pal_fixed, settings->pal_movie, settings->pal_first);
@@ -116,7 +115,7 @@ long FvdInit(FvfSettings *settings)
                 g_fvf->pal_next = settings->pal_movie + g_fvf->pal_base;
                 g_fvf->page = 0;
             } else {
-                g_fvf->pal_next = settings->pal_fixed + settings->pal_first;
+                g_fvf->pal_next = settings->pal_first + settings->pal_fixed;
                 g_fvf->pal_base = g_fvf->pal_next + settings->pal_movie;
                 g_fvf->page = 2;
             }
@@ -124,8 +123,7 @@ long FvdInit(FvfSettings *settings)
     } else if (settings->format == 0) {
         fvf_set_grey_palette(settings->pal_first);
     }
-    p = fvf_locked_alloc(0x8000, 6);
-    g_fvf->allocs[g_fvf->nallocs] = p;
+    p = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(0x8000, 6);
     if (p == 0) { fvf_free(); return -1; }
     g_fvf->nallocs++;
     g_fvf_regions[r].addr = p;

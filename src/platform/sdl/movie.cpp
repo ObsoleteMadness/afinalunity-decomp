@@ -241,7 +241,7 @@ void Decoder::frame(const Byte *chunk) {
 
 extern "C" {
 
-long FvdInit(FvfSettings *settings) {
+short FvdInit(FvfSettings *settings) {
     if (settings->src_width != COLUMNS || settings->src_height != ROWS) return INVALID_SIZE;
     delete decoder;
     decoder = new Decoder;

@@ -45,7 +45,7 @@ struct FvfChunk {
 extern "C" {
 #endif
 
-long FvdInit(FvfSettings *settings);
+short FvdInit(FvfSettings *settings);
 long FvdClose(void);
 short FvdProcessVideoFrame(FvfChunk *chunk, long *page);
 

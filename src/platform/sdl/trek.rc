@@ -1,0 +1,2 @@
+/* The icon of trek.exe and of its window (SDL takes the first one of the program). */
+1 ICON "trek.ico"

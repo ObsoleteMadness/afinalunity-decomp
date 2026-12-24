@@ -21,7 +21,8 @@ namespace {
 const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
     "  trek [GAME DIRECTORY] [--save DIRECTORY] [--script FILE] [--show-mono]\n"
-    "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies); without one, the current directory.\n"
+    "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies); without one, the current directory\n"
+    "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
@@ -38,6 +39,16 @@ int SDLCALL game_thread(void *) {
     return 0;
 }
 
+/** The directory that the program lies in; on macOS the one that its .app lies in. */
+std::string program_directory(void) {
+    const char *base = SDL_GetBasePath();
+    std::string path = base ? base : ".";
+    size_t app = path.rfind(".app/Contents/");
+    if (app == std::string::npos) return path;
+    size_t slash = path.rfind('/', app);
+    return path.substr(0, slash == std::string::npos ? 0 : slash + 1);
+}
+
 int fail(const char *what, const char *why) {
     fprintf(stderr, "%s: %s\n", what, why);
     if (!script_running()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, what, why, 0);
@@ -48,7 +59,7 @@ int fail(const char *what, const char *why) {
 
 int main(int argc, char **argv) {
     enum { GAME_STACK_BYTES = 8 << 20 };
-    std::string game = ".", save;
+    std::string game, save;
     if (argc == 3 && strcmp(argv[1], "--crash-report") == 0) return crash_show_report(argv[2]);
     for (int i = 1; i < argc; i++) {
         std::string option = argv[i];
@@ -66,9 +77,10 @@ int main(int argc, char **argv) {
     }
     SDL_CreateDirectory(save.c_str());
     crash_install(argv[0], save, script_running());
-    files_set_directories(save, game);
+    files_set_directories(save, game.empty() ? "." : game);
     crt_set_main_thread();
-    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Start the program with the directory of the game's CD.");
+    if (game.empty() && crt_stat("D:\\sttng.zip", 0) < 0) files_set_directories(save, program_directory());
+    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Put the program into your copy of the game's CD, or start it with the directory of the CD.");
     if (crt_stat("sttng.ini", 0) < 0)
         if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("SDL", SDL_GetError());

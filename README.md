@@ -1,5 +1,7 @@
 # Star Trek: The Next Generation "A Final Unity", rebuilt
 
+<p align="center"><img src="assets/icon/icon-512.png" alt="A Final Unity" width="512" height="512"></p>
+
 The program of the 1995 adventure game by Spectrum HoloByte, rebuilt as source code from the MS-DOS original. It runs on today's Windows,
 Linux and macOS, and still on MS-DOS.
 
@@ -24,7 +26,8 @@ You need the game's CD, or a copy of all its files: the directory with `STTNG.ZI
 
 - **Windows:** copy `trek.exe` into your copy of the CD and double-click it. Or start it with the CD's directory: `trek.exe D:\`
 - **Linux:** `./trek /path/to/the/cd`
-- **Mac:** the program is not signed, so allow it once with `xattr -d com.apple.quarantine trek`. Then `./trek /path/to/the/cd`
+- **Mac:** the program is not signed, so allow it once in a terminal: `xattr -dr com.apple.quarantine "A Final Unity.app"`. Then move it into
+  your copy of the CD and open it there.
 - **MS-DOS:** install the game from its CD, copy `TREK.EXE` and `DOS4GW.EXE` into its directory and start `TREK`.
 
 ## How close is it to the original?

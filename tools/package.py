@@ -4,7 +4,7 @@
 PLATFORM is one of the names in PACKAGES.  Build first: the DOS version with tools/build_trek_dos.py --build-only, the others with
 tools/build_trek_sdl.py --release --static --build-only (and --bits 32).  .github/workflows/build.yml does all of it.
 An archive holds the program and a README.txt, and nothing of the game."""
-import argparse, io, pathlib, re, subprocess, sys, tarfile, time, zipfile
+import argparse, io, pathlib, plistlib, re, shutil, subprocess, sys, tarfile, time, zipfile
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/release"
@@ -31,19 +31,53 @@ Start it with the directory of the CD, or of your copy of it (the one with STTNG
 --save DIRECTORY keeps them somewhere else.
 """
 WINDOWS = "Or copy trek.exe into your copy of the CD and double-click it there.\n\n"
-MACOS = """The program is not signed by a registered developer, so macOS blocks it after a download. To allow it, once:
+MACOS = """macOS version (Apple silicon)
 
-    xattr -d com.apple.quarantine trek
+1. The program is not signed by a registered developer, so macOS blocks it after a download. To allow it, once, in a terminal:
 
+    xattr -dr com.apple.quarantine "A Final Unity.app"
+
+2. Move "A Final Unity.app" into your copy of the CD (the directory with STTNG.ZIP) and open it there.
+
+Or start it in a terminal with the directory of the CD:
+
+    "A Final Unity.app/Contents/MacOS/trek" /path/to/the/cd
+
+Options, saved games and crash reports are kept in ~/Library/Application Support/A Final Unity.
 """
+APP = "A Final Unity.app"
 # platform: files (name in the archive: built file), the text for README.txt
 PACKAGES = {
     "dos": ({"TREK.EXE": "build/dos_link/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10a/bin/dos4gw.exe"}, DOS),
     "windows-x64": ({"trek.exe": "build/sdl/windows64-release-static/trek.exe"}, SDL.format(name="Windows (64-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "windows-x86": ({"trek.exe": "build/sdl/windows32-release-static/trek.exe"}, SDL.format(name="Windows (32-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "linux-x64": ({"trek": "build/sdl/linux64-release-static/trek"}, SDL.format(name="Linux (64-bit)", start="./trek /path/to/the/cd", more="")),
-    "macos-arm64": ({"trek": "build/sdl/darwin64-release-static/trek"}, SDL.format(name="macOS (Apple silicon)", start="./trek /path/to/the/cd", more=MACOS)),
+    "macos-arm64": ({APP + "/Contents/MacOS/trek": "build/sdl/darwin64-release-static/trek", APP + "/Contents/Resources/trek.icns": "assets/icon/trek.icns"}, MACOS),
 }
+
+
+def mac_app(contents, version):
+    """Adds the description of the app (its name, its icon) and, on a Mac, a signature without a name, which Apple silicon asks for."""
+    number = re.search(r"\d+(\.\d+)*", version) if version.startswith("v") else None
+    number = number[0] if number else "0"
+    contents[APP + "/Contents/Info.plist"] = plistlib.dumps({
+        "CFBundleName": "A Final Unity", "CFBundleDisplayName": "A Final Unity", "CFBundleIdentifier": "org.obsoletemadness.afinalunity",
+        "CFBundleExecutable": "trek", "CFBundleIconFile": "trek", "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0",
+        "CFBundleShortVersionString": number, "CFBundleVersion": number, "LSMinimumSystemVersion": "11.0", "NSHighResolutionCapable": True,
+        "LSApplicationCategoryType": "public.app-category.adventure-games"})
+    if sys.platform != "darwin": return
+    work = OUT.parent / "macos-app"
+    shutil.rmtree(work, ignore_errors=True)
+    for f, data in contents.items():
+        if not f.startswith(APP): continue
+        (work / f).parent.mkdir(parents=True, exist_ok=True)
+        (work / f).write_bytes(data)
+    (work / APP / "Contents/MacOS/trek").chmod(0o755)
+    subprocess.run(["iconutil", "--convert", "iconset", "--output", str(work / "check.iconset"), str(work / APP / "Contents/Resources/trek.icns")], check=True)
+    subprocess.run(["codesign", "--force", "--sign", "-", str(work / APP)], check=True)
+    subprocess.run(["codesign", "--verify", "--strict", "--verbose", str(work / APP)], check=True)
+    for f in (work / APP).rglob("*"):
+        if f.is_file(): contents[f.relative_to(work).as_posix()] = f.read_bytes()
 
 
 def main():
@@ -60,6 +94,7 @@ def main():
     text = ABOUT.format(version=version) + text
     contents = {name: (R / f).read_bytes() for name, f in files.items()}
     contents["README.txt"] = text.replace("\n", "\n" if unix else "\r\n").encode("ascii")
+    if a.platform.startswith("macos"): mac_app(contents, version)
     OUT.mkdir(parents=True, exist_ok=True)
     name = f"trek-{version}-{a.platform}"
     archive = OUT / (name + (".tar.gz" if unix else ".zip"))
@@ -67,7 +102,7 @@ def main():
         with tarfile.open(archive, "w:gz") as t:           # a zip would lose the mark that says that trek is a program
             for f, data in contents.items():
                 info = tarfile.TarInfo(f"{name}/{f}")
-                info.size, info.mode, info.mtime = len(data), 0o644 if f == "README.txt" else 0o755, int(time.time())
+                info.size, info.mode, info.mtime = len(data), 0o755 if f.endswith("trek") else 0o644, int(time.time())
                 t.addfile(info, io.BytesIO(data))
     else:
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:

@@ -9,6 +9,7 @@
 | [docs/engine/](engine/README.md) | how the game works: scripts, saves, combat, sound, file formats |
 | [docs/debug-monitor.md](debug-monitor.md) | the developers' debug screen |
 | [vendor/](../vendor/README.md) | the Watcom compilers |
+| `assets/icon/` | the program's icon: `tools/make_icons.py` makes every size, `trek.ico` and `trek.icns` from `icon-sheet.png` |
 | `original/` | your copy of the game; never checked in |
 | `build/` | everything the scripts make; never checked in |
 

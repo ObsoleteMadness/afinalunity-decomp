@@ -3318,20 +3318,21 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
 void astro_draw_sector_view(void)
 {
   AstroStation *station;
+  bool grid_behind;
   AstroSystem *sys;
   short i;
-  bool grid_behind;
-  ScreenPoint screen_pt(MAP_CENTRE);
+  float triangle_a_x;
   ScreenPoint floor_tri[3];
   AstroBox temporary_box;
   void *image;
   float triangle_c_x;
   signed char grid_flag;
   SectorDrawItem *cur;
-  float triangle_a_x;
-  AstroSector *sector;
+  ScreenPoint screen_pt(MAP_CENTRE);
+  int item_count;
   AstroPoint origin;
   float triangle_a_y;
+  SectorDrawItem *items;
   float triangle_b_y;
   AstroBox *box;
   float interpolated_floor_y;
@@ -3342,9 +3343,8 @@ void astro_draw_sector_view(void)
   AstroBody *body;
   long sector_idx;
   float depth;
-  int item_count;
+  AstroSector *sector;
   float triangle_b_x;
-  SectorDrawItem *items;
   float triangle_c_y;
   int scale;
 

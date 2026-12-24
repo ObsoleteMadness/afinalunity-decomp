@@ -239,7 +239,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
                 break;
         }
         zip_add_entry(z, filename, crec.compression_method, crec.ucsize, crec.csize,
-                      crec.relative_offset_local_header + LOCAL_HEADER_BYTES + crec.filename_length, crec.filename_length);
+                      crec.relative_offset_local_header + LOCAL_HEADER_BYTES + (int)crec.filename_length, crec.filename_length);
     }
     close(zipfd);
     zipfd = savefd;
@@ -696,18 +696,22 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
     strcpy(z->entries[z->count].name, name);
   }
   else {
-    strncpy(z->entries[z->count].name, name, ENTRY_NAME_BYTES - 1);
-    z->entries[z->count].name[ENTRY_NAME_BYTES - 1] = '\0';
+    n = &z->entries[z->count];
+    strncpy(n->name, name, ENTRY_NAME_BYTES - 1);
+    n = &z->entries[z->count];
+    n->name[ENTRY_NAME_BYTES - 1] = '\0';
   }
   hash = zip_hash(name);
   if (z->hash[hash] != NULL) {
     pp = &z->hash[hash];
     while (*pp != NULL)
       pp = &(*pp)->next;
-    *pp = &z->entries[z->count];
+    n = &z->entries[z->count];
+    *pp = n;
   }
   else {
-    z->hash[hash] = &z->entries[z->count];
+    n = &z->entries[z->count];
+    z->hash[hash] = n;
   }
   z->count++;
 }
@@ -719,6 +723,7 @@ void zip_add_file(ZipDir *z, ZipName *f, ulg size)
 {
     int hash;
     ZipEntry **pp;
+    long offset;
 
     hash = zip_hash(f->name);
     if (z->hash[hash] != NULL) {
@@ -726,7 +731,8 @@ void zip_add_file(ZipDir *z, ZipName *f, ulg size)
         while (*pp != NULL) {
             if (stricmp(f->name, (*pp)->name) == 0) {
                 (*pp)->method = 0;
-                (*pp)->offset = -f->where;
+                offset = -f->where;
+                (*pp)->offset = offset;
                 (*pp)->ucsize = size;
                 (*pp)->csize = size;
                 break;

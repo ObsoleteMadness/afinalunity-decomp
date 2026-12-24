@@ -41,6 +41,8 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
 - **Now**: 2,422 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
+- **One inline-assembly block, several pragma bodies**: a body holds at most 127 bytes. Only the first part takes arguments, the others go on in its registers (`INV_RUN` in `3d/palette.c`).
+  Passing the arguments to each part counts as eight uses and changes the register priorities: `inverse_build` went from 0.76 to 0.79 (0.96 with registers masked).
 
 ## 2026-12-24: a match that depends on a path
 
@@ -184,7 +186,7 @@ What the original's source looked like, seen from these:
 - **`x / len` twice becomes `x * (1 / len)`** (`-on`): the source divides. Doubles go straight into `float` parameters, without a `float` local.
 - **`*pal++`** three times becomes `[eax]`, `[eax+1]`, `[eax+2]`, `add eax,3`. Fill loops walk one pointer per table.
 - **`T *p = &table[i]` declared inside the loop** gives a walking pointer and a copy of it.
-- `sounds_load_ambient_track` has the original's instructions; most of what differs is `ebx` and `ebp` swapped. `gif_decode` was 0.53 and is 0.72: the original
+- `sounds_load_ambient_track` has the original's instructions; most of what differs is `ebx` and `ebp` swapped. `gif_decode` was 0.53 and is 0.83: the original
   returns through a result variable (`err = 3; goto done;`), and the two short-data tests of each refill share one failure exit. `emu_compare.py` runs it on whole and damaged GIF data.
 - Tools: `tools/src/climb_match.py` (climbs over declaration order, independent statements, operands and comparisons) and `tools/src/variant_try.py` (scores rewrites).
 - Tested in DOSBox after a full rebuild: boot movies, away room, new game, bridge, view screen, tactical with phasers and a ship exploding. The transporter effect was not run.

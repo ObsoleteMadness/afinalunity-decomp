@@ -121,9 +121,9 @@ void fill_dwords(void *p, long v, int n);
     parm [edi] [eax] [ecx] modify exact [ecx edi];
 /** @brief inverse_build's run of 32 blues, in eight hand-written unrolled parts of 4 (a #pragma aux body is at most
  *         127 bytes): for each slot k, when distance d
- *         is less than s[k] claim it (q[k] = i, s[k] = d); the distance to the next blue grows by db + 2k.  Each part
- *         returns d for the next. */
-int inv_run0(short *s, int d, int db, int i, unsigned char *q);   /**< blues 0-3 */
+ *         is less than s[k] claim it (q[k] = i, s[k] = d); the distance to the next blue grows by db + 2k.  Only the
+ *         first part takes arguments: the others go on in the same registers, so use them only through INV_RUN. */
+void inv_run0(short *s, int d, int db, int i, unsigned char *q);   /**< blues 0-3 */
 #pragma aux inv_run0 = \
     "cmp ax, [esi]" \
     0x7d 0x05 \
@@ -148,8 +148,8 @@ int inv_run0(short *s, int d, int db, int i, unsigned char *q);   /**< blues 0-3
     "mov [esi + 6], ax" \
     "add ax, 6" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run1(short *s, int d, int db, int i, unsigned char *q);   /**< blues 4-7 */
+    parm [esi] [eax] [edx] [ecx] [ebx] modify exact [eax];
+void inv_run1(void);   /**< blues 4-7 */
 #pragma aux inv_run1 = \
     "cmp ax, [esi + 8]" \
     0x7d 0x07 \
@@ -175,8 +175,8 @@ int inv_run1(short *s, int d, int db, int i, unsigned char *q);   /**< blues 4-7
     "mov [esi + 0eh], ax" \
     "add ax, 0eh" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run2(short *s, int d, int db, int i, unsigned char *q);   /**< blues 8-11 */
+    modify exact [eax];
+void inv_run2(void);   /**< blues 8-11 */
 #pragma aux inv_run2 = \
     "cmp ax, [esi + 10h]" \
     0x7d 0x07 \
@@ -202,8 +202,8 @@ int inv_run2(short *s, int d, int db, int i, unsigned char *q);   /**< blues 8-1
     "mov [esi + 16h], ax" \
     "add ax, 16h" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run3(short *s, int d, int db, int i, unsigned char *q);   /**< blues 12-15 */
+    modify exact [eax];
+void inv_run3(void);   /**< blues 12-15 */
 #pragma aux inv_run3 = \
     "cmp ax, [esi + 18h]" \
     0x7d 0x07 \
@@ -229,8 +229,8 @@ int inv_run3(short *s, int d, int db, int i, unsigned char *q);   /**< blues 12-
     "mov [esi + 1eh], ax" \
     "add ax, 1eh" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run4(short *s, int d, int db, int i, unsigned char *q);   /**< blues 16-19 */
+    modify exact [eax];
+void inv_run4(void);   /**< blues 16-19 */
 #pragma aux inv_run4 = \
     "cmp ax, [esi + 20h]" \
     0x7d 0x07 \
@@ -256,8 +256,8 @@ int inv_run4(short *s, int d, int db, int i, unsigned char *q);   /**< blues 16-
     "mov [esi + 26h], ax" \
     "add ax, 26h" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run5(short *s, int d, int db, int i, unsigned char *q);   /**< blues 20-23 */
+    modify exact [eax];
+void inv_run5(void);   /**< blues 20-23 */
 #pragma aux inv_run5 = \
     "cmp ax, [esi + 28h]" \
     0x7d 0x07 \
@@ -283,8 +283,8 @@ int inv_run5(short *s, int d, int db, int i, unsigned char *q);   /**< blues 20-
     "mov [esi + 2eh], ax" \
     "add ax, 2eh" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run6(short *s, int d, int db, int i, unsigned char *q);   /**< blues 24-27 */
+    modify exact [eax];
+void inv_run6(void);   /**< blues 24-27 */
 #pragma aux inv_run6 = \
     "cmp ax, [esi + 30h]" \
     0x7d 0x07 \
@@ -310,8 +310,8 @@ int inv_run6(short *s, int d, int db, int i, unsigned char *q);   /**< blues 24-
     "mov [esi + 36h], ax" \
     "add ax, 36h" \
     "add ax, dx" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
-int inv_run7(short *s, int d, int db, int i, unsigned char *q);   /**< blues 28-31 */
+    modify exact [eax];
+void inv_run7(void);   /**< blues 28-31 */
 #pragma aux inv_run7 = \
     "cmp ax, [esi + 38h]" \
     0x7d 0x07 \
@@ -335,32 +335,34 @@ int inv_run7(short *s, int d, int db, int i, unsigned char *q);   /**< blues 28-
     0x7d 0x07 \
     "mov [ebx + 1fh], cl" \
     "mov [esi + 3eh], ax" \
-    parm [esi] [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax];
+    modify exact [eax];
+/** All 32 blues: the parts after the first go on in the registers that it was given. */
+#define INV_RUN(s, d, db, i, q) \
+    inv_run0(s, d, db, i, q); \
+    inv_run1(); \
+    inv_run2(); \
+    inv_run3(); \
+    inv_run4(); \
+    inv_run5(); \
+    inv_run6(); \
+    inv_run7()
 #else
 void dac_put(unsigned char *r, unsigned char *g, unsigned char *b);  /**< platform layer */
 void dac_get(unsigned char *r, unsigned char *g, unsigned char *b);  /**< platform layer */
 void dac_load(void);                                                 /**< platform layer */
-static short inv_part(short *s, short d, short db, int i, unsigned char *q, int k0)
+static void inv_run(short *s, short d, short db, int i, unsigned char *q)
 {
     int k;
 
-    for (k = k0; k < k0 + 4; k++) {
+    for (k = 0; k < 32; k++) {
         if (d < s[k]) {
             q[k] = i;
             s[k] = d;
         }
         d += db + k * 2;
     }
-    return d;
 }
-#define inv_run0(s, d, db, i, q) inv_part(s, d, db, i, q, 0)
-#define inv_run1(s, d, db, i, q) inv_part(s, d, db, i, q, 4)
-#define inv_run2(s, d, db, i, q) inv_part(s, d, db, i, q, 8)
-#define inv_run3(s, d, db, i, q) inv_part(s, d, db, i, q, 12)
-#define inv_run4(s, d, db, i, q) inv_part(s, d, db, i, q, 16)
-#define inv_run5(s, d, db, i, q) inv_part(s, d, db, i, q, 20)
-#define inv_run6(s, d, db, i, q) inv_part(s, d, db, i, q, 24)
-#define inv_run7(s, d, db, i, q) inv_part(s, d, db, i, q, 28)
+#define INV_RUN(s, d, db, i, q) inv_run(s, d, db, i, q)
 static void fill_dwords(void *p, long v, int n)
 {
     long *d = p;
@@ -740,21 +742,20 @@ void palette_load(signed char *pal)
 void inverse_build(void)
 {
     short *dist;
-    int i;
     int r;
     int g;
     int d0;
     int b;
-    int dg;
     int db;
     int idx;
     short *p;
     int rn;
     int rowd;
+    int i;
     int dgl;
     int dr;
     int gn;
-    int d;
+    int dg;
 
     if (g_lib3d_work != 0)
         dist = g_lib3d_work;
@@ -775,19 +776,12 @@ void inverse_build(void)
         rn = 32;
         while (--rn != -1) {
             rowd = d0;
-            dgl = dg;
-            gn = 32;
             d0 += dr;
             dr += 2;
+            dgl = dg;
+            gn = 32;
             while (--gn != -1) {
-                d = inv_run0(p, rowd, db, i, &g_inverse[(short)idx]);
-                d = inv_run1(p, d, db, i, &g_inverse[(short)idx]);
-                d = inv_run2(p, d, db, i, &g_inverse[(short)idx]);
-                d = inv_run3(p, d, db, i, &g_inverse[(short)idx]);
-                d = inv_run4(p, d, db, i, &g_inverse[(short)idx]);
-                d = inv_run5(p, d, db, i, &g_inverse[(short)idx]);
-                d = inv_run6(p, d, db, i, &g_inverse[(short)idx]);
-                inv_run7(p, d, db, i, &g_inverse[(short)idx]);
+                INV_RUN(p, rowd, db, i, &g_inverse[(short)idx]);
                 p += 32;
                 idx += 32;
                 rowd += dgl;

@@ -282,70 +282,70 @@ short image_read_img(Image *img)
  *  @note DOS VA 0xbedf4 [asm]. */
 short gif_decode(short min, Image *img)
 {
-    unsigned short fin;         /* first byte of the last string */
-    unsigned char *stack1;      /* g_gif_stack + 1 */
+    unsigned short old;         /* previous code, 0xffff after a clear */
+    unsigned short init_size;   /* code size after a clear */
+    unsigned short n;           /* sub-block length */
     unsigned char *dest;        /* img->pixels */
+    unsigned short fin;         /* first byte of the last string */
     unsigned char buf[256];
     unsigned short clear;       /* the clear code; clear + 1 ends the data */
     unsigned short size;        /* current code size in bits */
     unsigned char *sp;          /* top of the LZW output stack */
-    unsigned short nb;
+    unsigned char *end;
+    unsigned char *stack1;      /* g_gif_stack + 1 */
+    unsigned short first;       /* first free table slot after a clear */
     unsigned short pass;        /* interlace pass */
     unsigned short x;
-    unsigned short old;         /* previous code, 0xffff after a clear */
-    unsigned short init_size;   /* code size after a clear */
-    unsigned short cur;         /* the code just read, kept for old */
-    unsigned short first;       /* first free table slot after a clear */
     unsigned short max;         /* 1 << size */
-    unsigned char *end;
     unsigned short bits;        /* bits already used from *p */
     unsigned char *p;
-    unsigned short code;
     unsigned short y;           /* output row */
-    unsigned short n;           /* sub-block length */
+    unsigned short code;
     unsigned short next;        /* next free table slot */
+    unsigned short cur;         /* the code just read, kept for old */
+    unsigned short nb;
 
-    x = 0;
     p = buf;
-    end = buf;
     y = 0;
+    end = buf;
     bits = 8;
+    x = 0;
     pass = 0;
     if (min < (short)2 || min > (short)8)
         return 7;
-    clear = 1 << min;
-    next = clear + 2;
     stack1 = g_gif_stack + 1;
-    first = next;
+    clear = 1 << min;
     size = min + 1;
-    old = 0xffff;
+    next = clear + 2;
     max = 1 << size;
+    first = next;
     dest = img->pixels;
-    init_size = size;
+    old = 0xffff;
     fin = 0xffff;
+    init_size = size;
     for (;;) {
         if (bits == 8) {
             GIF_NEXT_BYTE();
             bits = 0;
         }
-        nb = size + bits;
         code = *p;
+        nb = size + bits;
         if (nb <= (unsigned short)8) {
-            *p = (unsigned char)code >> size;
             bits = nb;
+            *p = (unsigned char)code >> size;
         } else {
             GIF_NEXT_BYTE();
             code |= *p << (8 - bits);
             if (nb <= 16) {
                 nb -= 8;
-                bits = nb;
                 *p >>= nb;
+                bits = nb;
             } else {
                 GIF_NEXT_BYTE();
-                code |= *p << (16 - bits);
                 nb -= 16;
-                *p >>= nb;
+                code |= *p << (16 - bits);
                 bits = nb;
+                *p >>= nb;
             }
         }
         code &= g_gif_masks[size];
@@ -357,17 +357,17 @@ short gif_decode(short min, Image *img)
         if (code == clear) {
             next = first;
             size = init_size;
+            max = 1 << size;
             fin = 0xffff;
             old = 0xffff;
-            max = 1 << size;
             continue;
         }
         sp = g_gif_stack;
         if (next == code) {
             if (old == 0xffff)
                 return 5;
-            sp = stack1;
             g_gif_stack[0] = fin;
+            sp = stack1;
             code = old;
         }
         while (code >= clear) {

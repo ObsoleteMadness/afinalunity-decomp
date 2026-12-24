@@ -82,12 +82,12 @@ void model_commands_run(void **blocks, int draw)
 {
     ModelCommand a;
     ModelCommand b;
-    ModelValue y;
-    ModelValue x;
-    ModelCommand *p;
     ModelSetting *setting;
-    int n;
+    ModelValue y;
+    ModelCommand *p;
     int count;
+    ModelValue x;
+    int n;
 
     g_model_hidden = *blocks++;
     g_model_variables = *blocks++;

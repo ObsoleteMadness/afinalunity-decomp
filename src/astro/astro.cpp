@@ -3317,14 +3317,14 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
-  AstroStation *station;
   bool grid_behind;
   AstroSystem *sys;
+  AstroStation *station;
   short i;
   float triangle_a_x;
   ScreenPoint floor_tri[3];
-  AstroBox temporary_box;
   void *image;
+  AstroBox temporary_box;
   float triangle_c_x;
   signed char grid_flag;
   SectorDrawItem *cur;
@@ -3358,7 +3358,7 @@ void astro_draw_sector_view(void)
   origin.z -= SECTOR_UNITS_PER_CELL / 2;
   /* Test the winding/orientation of the sector floor to decide grid draw order. */
   corner.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL;
-  corner.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
+  corner.y = SECTOR_UNITS_PER_CELL * g_astro_screen.space_cell.y;
   corner.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL;
   astgrid_project(corner, floor_tri[0]);
   corner.x += SECTOR_UNITS_PER_CELL;
@@ -3440,7 +3440,7 @@ void astro_draw_sector_view(void)
     box->x = screen_pt.get_x();
     box->y = screen_pt.get_y();
     if ((int)g_astro_screen.show_features & FEATURE_GRID) {
-      origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
+      origin.y = SECTOR_UNITS_PER_CELL * g_astro_screen.space_cell.y;
       astgrid_project(origin, screen_pt);
       box->base_x = screen_pt.get_x();
       box->base_y = screen_pt.get_y();
@@ -3452,8 +3452,8 @@ void astro_draw_sector_view(void)
       cur->y = box->y;
       cur->base_x = box->base_x;
       cur->base_y = box->base_y;
-      cur++;
       item_count++;
+      cur++;
     }
     box++;
   }

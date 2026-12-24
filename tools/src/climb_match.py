@@ -8,6 +8,7 @@ def rw(l):
     """(reads, writes, mem_store, mem_load, call)"""
     l=re.sub(r'/\*.*?\*/','',l).strip(); m=re.match(r'(\*?)([A-Za-z_]\w*)((?:->\w+|\.\w+|\[[^\]=]*\])*)\s*(\S+)',l)
     ids=set(ID.findall(l)); call=bool(CALL.search(l)) or l.count('=')-l.count('==')*2-l.count('<=')-l.count('>=')-l.count('!=')>1 or '++ ' in l or '--' in l[3:-3] or '++' in l[3:-3]
+    if '=' in l and re.search(r'\+\+|--',l.split('=',1)[1]): call=True   # x = *p++; also moves p
     deref=m[1] or '->' in m[3]
     w={m[2]}; ptr=bool(deref); 
     rest=l[m.end(2):]; load=bool(re.search(r'(^|[^\w\s)\]]\s*)\*\s*[A-Za-z(]|->',rest)) or '[' in rest

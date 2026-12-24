@@ -214,8 +214,8 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         return PK_MEM;
     }
     FILE_NUMBERS(&ecrec, sizeof(ecrec), "h4 i2 h");
-    z->count = 0;
     n = ecrec.total_entries_central_dir;
+    z->count = 0;
     z->capacity = n + SPARE_ENTRIES;
     z->entries = (ZipEntry *)util_alloc_zeroed_array(z->capacity * sizeof(ZipEntry), DOUNZIP_FILE, 304);
     while (n--) {

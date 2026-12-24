@@ -39,17 +39,13 @@ void help_fatal_exit(void);                           /**< DOS 0x9a6a0 */
  *  @note DOS VA 0xb77d0 [asm]. */
 void matrix_from_dir(float *dir, float *out)
 {
-    double k;
-    int pitch;
-    float m[9];
-    float spare[3];
-    float up[3];
-    int a;
-    float d[3];
+    int a, pitch;
     double r;
+    int h;
+    double k, c;
+    float v[3], up[3], d[3];
     int b;
-    float v[3];
-    double c;
+    float m[12];
 
     c = 1.0 / sqrt(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]);
     d[0] = c * dir[0];
@@ -60,22 +56,27 @@ void matrix_from_dir(float *dir, float *out)
     c = cos(c);
     k = 2607.594588;
     if (c != 0.0) {
-        r = d[2] / c;
+        r = d[2];
+        r /= c;
         CLAMP1(r);
         a = acos(r) * k;
-        r = d[0] / c;
+        r = d[0];
+        r /= c;
         CLAMP1(r);
         r = asin(r);
         b = r * k;
     } else {
-        a = 0;
         b = 0;
+        a = 0;
     }
-    if (a < 0)
-        a = 0x2000 - b;
-    else if (b < 0)
-        a = -a;
-    euler_to_matrix(a, pitch, 0, m);
+    h = a;
+    if (h >= 0) {
+        if (b < 0)
+            h = -h;
+    } else {
+        h = 0x2000 - b;
+    }
+    euler_to_matrix(h, pitch, 0, m);
     v[0] = 0.0f;
     v[1] = 1.0f;
     v[2] = 0.0f;
@@ -110,10 +111,12 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
         CLAMP1(r1);
         r1 = asin(r1);
         s1 = r1 * k;
-        if (a1 < 0)
+        if (a1 >= 0) {
+            if (s1 < 0)
+                a1 = -a1;
+        } else {
             a1 = 0x2000 - s1;
-        else if (s1 < 0)
-            a1 = -a1;
+        }
         *a = -a1;
         r2 = t * m[4];
         CLAMP1(r2);
@@ -122,10 +125,12 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
         CLAMP1(r2);
         r2 = asin(r2);
         s2 = r2 * k;
-        if (c1 < 0)
+        if (c1 >= 0) {
+            if (s2 < 0)
+                c1 = -c1;
+        } else {
             c1 = 0x2000 - s2;
-        else if (s2 < 0)
-            c1 = -c1;
+        }
         *c = -c1;
     } else {
         *c = 0;
@@ -138,13 +143,8 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
  *  @note DOS VA 0xb7bf0 [asm]. */
 void matrix_from_dir_up(float *dir, float *up, float *out)
 {
-    float r[9];
-    double n;
-    float s, c;
-    double len;
-    double spare;
-    double x;
-    double y;
+    float r[12];
+    double n, x, len, s, c, y;
 
     len = sqrt(dir[1] * dir[1] + dir[2] * dir[2]);
     if (len != 0.0) {
@@ -153,10 +153,10 @@ void matrix_from_dir_up(float *dir, float *up, float *out)
         r[0] = len;
         r[1] = 0.0f;
         r[2] = dir[0];
-        r[3] = -dir[0] * s;
+        r[3] = -r[2] * s;
         r[4] = c;
         r[5] = dir[1];
-        r[6] = -dir[0] * c;
+        r[6] = -r[2] * c;
         r[7] = -s;
         r[8] = dir[2];
     } else {
@@ -352,7 +352,9 @@ void vec_normalize(float *v, float *out)
 void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m)
 {
     float s, co;
-    double sa, ca, sb, cb, sc, cc;
+    double sa, sb, sc;
+    double ca, cb, cc;
+    double sbsa, sbca;
 
     sin_cos(&s, &co, a);
     sa = s;
@@ -363,13 +365,15 @@ void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m)
     sin_cos(&s, &co, c);
     sc = s;
     cc = co;
-    m[0] = ca * cc + sb * sa * sc;
+    sbsa = sb * sa;
+    sbca = sb * ca;
+    m[0] = ca * cc + sbsa * sc;
     m[1] = cb * sc;
-    m[2] = sb * ca * sc - sa * cc;
-    m[3] = sb * sa * cc - ca * sc;
+    m[2] = sbca * sc - sa * cc;
+    m[3] = sbsa * cc - ca * sc;
     m[4] = cb * cc;
-    m[5] = sa * sc + sb * ca * cc;
-    m[6] = sa * cb;
+    m[5] = sa * sc + sbca * cc;
+    m[6] = cb * sa;
     m[7] = -sb;
     m[8] = cb * ca;
 }
@@ -558,16 +562,9 @@ enum { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 4 };
  *  @note DOS VA 0xb8f30 [asm]; its 7-entry jump table sits just before it (0xb8f14).  Zero tests compare the float bits. */
 void rotate_axis(int angle, float x, float y, float z)
 {
-    float c;
-    double yz;
-    float s;
+    float s, c;
     int axes;
-    float n2;
-    double b;
-    double r;
-    double len;
-    double p;
-    double q;
+    double xx, yy, zz, n2, yz, len, r, b, p, q;
 
     axes = 0;
     if (x != 0.0f)
@@ -588,7 +585,9 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_z(c, s);
         break;
     case AXIS_X | AXIS_Y:
-        len = sqrt(y * y + x * x);
+        xx = x * x;
+        yy = y * y;
+        len = sqrt(xx + yy);
         p = x / len;
         q = y / len;
         rotate_x(0.0f, 1.0f);
@@ -598,7 +597,9 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_x(0.0f, -1.0f);
         break;
     case AXIS_X | AXIS_Z:
-        len = sqrt(x * x + z * z);
+        xx = x * x;
+        zz = z * z;
+        len = sqrt(xx + zz);
         p = x / len;
         q = z / len;
         rotate_y(q, -p);
@@ -606,7 +607,9 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_y(q, p);
         break;
     case AXIS_Y | AXIS_Z:
-        len = sqrt(z * z + y * y);
+        yy = y * y;
+        zz = z * z;
+        len = sqrt(yy + zz);
         r = y / len;
         q = z / len;
         rotate_x(q, r);
@@ -614,9 +617,12 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_x(q, -r);
         break;
     case AXIS_X | AXIS_Y | AXIS_Z:
-        n2 = (double)(z * z) + y * y;
+        xx = x * x;
+        yy = y * y;
+        zz = z * z;
+        n2 = yy + zz;
         yz = sqrt(n2);
-        len = sqrt(n2 + x * x);
+        len = sqrt(xx + n2);
         r = y / yz;
         b = z / yz;
         p = x / len;

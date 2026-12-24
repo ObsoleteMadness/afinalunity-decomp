@@ -72,8 +72,10 @@ def compile_obj(src, obj, defines=()):
     env = dict(os.environ, WATCOM=short(w), INCLUDE=";".join([short(w / "h"), short(T / "include"), short(R / "src/include")]))
     env["PATH"] = short(w / "binnt") + os.pathsep + env["PATH"]
     cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit
-    p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + short(obj), short(src)],
-                       env=env, cwd=R, capture_output=True, text=True)
+    for _ in range(4):                             # on a busy computer Watcom sometimes ends with an access violation: the next try works
+        p = subprocess.run([str(w / "binnt" / cc), *flags_for(src), "-bt=dos", "-zq", "-dPLATFORM_DOS", *["-d" + d for d in defines], "-fo=" + short(obj), short(src)],
+                           env=env, cwd=R, capture_output=True, text=True)
+        if "Access violation" not in p.stdout + p.stderr: break
     return p.returncode == 0, p.stdout + p.stderr
 
 def omf_text(obj):
@@ -160,7 +162,9 @@ def comdat_destructors(obj):
 FN_INIT = "fn_init"      # constructs the global objects of a module before the program starts; MERGED.tsv calls it <module>_static_init
 
 def disasm_funcs(obj):
-    result = subprocess.run([str(WDISASM), str(obj)], capture_output=True, text=True)
+    for _ in range(4):
+        result = subprocess.run([str(WDISASM), str(obj)], capture_output=True, text=True)
+        if "Access violation" not in result.stdout[-2000:] + result.stderr: break
     funcs = []; publics = {o for o, _ in omf_publics(obj)}
     for l in re.split(r"(?m)^Segment: CONST ", result.stdout)[0].splitlines():
         m = re.match(r"^ ([0-9a-f]{4})\s+(?:\S.*?)([\w:~]+(?:(?<=operator) ?[=+*/<>!-]+)?)\(.*\):\s*$", l)

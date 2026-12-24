@@ -54,7 +54,7 @@ struct FvfCodec {
     short          last_width;      /**< +0x2a -1: the bank plan is recomputed on the first present */
     short          last_height;     /**< +0x2c -1 */
     char           state;           /**< +0x2e 2 frame shown, 3 frame shown and buffers swapped */
-    char           page;            /**< +0x2f bit 1: which DAC half holds the current movie palette */
+    signed char    page;            /**< +0x2f bit 1: which DAC half holds the current movie palette */
     unsigned char  untouched_after_page[10];  /**< +0x30 */
     void          *allocs[16];      /**< +0x3a every allocation, for fvf_free */
     short          nallocs;         /**< +0x7a */
@@ -69,8 +69,8 @@ struct FvfCodec {
 /* ---- what this file needs from the rest of the game ---- */
 FvfCodec  *g_fvf;                    /**< DOS 0x2117f8 */
 FvfRegion  g_fvf_regions[6];         /**< DOS 0x2117b0 */
-short      g_fvf_offs_row;           /**< DOS 0x2117fc: block row being filled by fvf_fill_*_offsets */
-short      g_fvf_offs_count;         /**< DOS 0x2117fe: entries written so far */
+unsigned short g_fvf_offs_row;           /**< DOS 0x2117fc: block row being filled by fvf_fill_*_offsets */
+unsigned short g_fvf_offs_count;         /**< DOS 0x2117fe: entries written so far */
 short      g_fvf_offs_half;          /**< DOS 0x211800: nonzero: half-width rows */
 signed char g_fvf_luma_row[16] = {0, 0, 4, 4, 0, 0, 4, 4, 8, 8, 12, 12, 8, 8, 12, 12};      /**< DOS 0x168a54: row of each block within a 16-block group */
 signed char g_fvf_luma_col[16] = {0, 4, 0, 4, 8, 12, 8, 12, 0, 4, 0, 4, 8, 12, 8, 12};      /**< DOS 0x168a64: column offset of each block */
@@ -239,7 +239,7 @@ void fvf_fill_luma_offsets(short stride, short group_w, short per_group, long *o
 
     groups = stride / group_w;
     if (g_fvf_offs_half)
-        groups = groups / 2;
+        groups /= 2;
     for (g = 0; g != groups; g++)
         for (k = 0; k < per_group; k++) {
             out[g_fvf_offs_count] = g * group_w + (g_fvf_offs_row + g_fvf_luma_row[k]) * stride + g_fvf_luma_col[k] + base;
@@ -255,10 +255,10 @@ void fvf_fill_colour_offsets(short stride, short group_w, short per_group, long 
 
     groups = stride / (group_w * 4);
     if (g_fvf_offs_half)
-        groups = groups / 2;
+        groups /= 2;
     for (g = 0; g != groups; g++)
         for (k = 0; k < per_group; k++) {
-            out[g_fvf_offs_count] = group_w * g + (stride * (g_fvf_offs_row / 4 + g_fvf_colour_row[k])) / 4 + g_fvf_colour_col[k] + base;
+            out[g_fvf_offs_count] = g * group_w + (stride * (g_fvf_offs_row / 4 + g_fvf_colour_row[k])) / 4 + g_fvf_colour_col[k] + base;
             g_fvf_offs_count++;
         }
 }
@@ -325,13 +325,14 @@ long FvdClose(void)
  *  @note DOS VA 0xb4c70, 116 bytes [asm]. */
 void fvf_free(void)
 {
-    short i;
+    short i, n;
 
     i = g_fvf->nallocs - 1;
     while (i >= 0)
         fvf_locked_free(g_fvf->allocs[i--]);
-    if (g_fvf->nlocked > 0)
-        dpmi_unlock_regions(g_fvf->nlocked, g_fvf_regions);
+    n = g_fvf->nlocked;
+    if (n > 0)
+        dpmi_unlock_regions(n, g_fvf_regions);
     fvf_locked_free(g_fvf->settings);
     fvf_locked_free(g_fvf);
 }
@@ -357,7 +358,7 @@ void fvf_free(void)
  *  @return 0, or the error of fvd_make_color_lookup_table / fvd_decode_frame
  *  @note DOS VA 0xb4cf0, 619 bytes [dec].  A key frame (flag bit 0) is decoded 16 times over: each pass refines blocks the
  *  previous one left [Video.py: "the first frame is iteratively rendered"]. */
-long FvdProcessVideoFrame(FvfChunk *chunk, long *page)
+short FvdProcessVideoFrame(FvfChunk *chunk, long *page)
 {
     short result, t, i;
     unsigned short flags;
@@ -387,22 +388,22 @@ long FvdProcessVideoFrame(FvfChunk *chunk, long *page)
         FVF_SWAP_PALETTE(g_fvf->pal_copy);
     }
     result = fvd_decode_frame();
-    if (result == 0) {
-        if (flags & 1) {
-            i = 0;
-            do {
-                i++;
-                fvd_decode_frame();
-            } while (i != 15);
-        }
-        *page = g_fvf->page;
-        if (chunk->no_present == 0)
-            fvd_display_frame();
-        else
-            g_fvf->redraw = 1;
-        g_fvf->state = 2;
-        if (flags & 4)
-            g_fvf->state = 3;
+    if (result != 0)
+        return result;
+    if (flags & 1) {
+        i = 0;
+        do {
+            i++;
+            fvd_decode_frame();
+        } while (i != 15);
     }
+    *page = g_fvf->page;
+    if (chunk->no_present == 0)
+        fvd_display_frame();
+    else
+        g_fvf->redraw = 1;
+    g_fvf->state = 2;
+    if (flags & 4)
+        g_fvf->state = 3;
     return result;
 }

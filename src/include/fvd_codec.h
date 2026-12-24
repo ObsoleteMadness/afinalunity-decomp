@@ -47,7 +47,7 @@ extern "C" {
 
 long FvdInit(FvfSettings *settings);
 long FvdClose(void);
-long FvdProcessVideoFrame(FvfChunk *chunk, long *page);
+short FvdProcessVideoFrame(FvfChunk *chunk, long *page);
 
 #ifdef __cplusplus
 }

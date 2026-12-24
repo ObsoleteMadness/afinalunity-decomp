@@ -252,7 +252,7 @@ long FvdClose(void) {
     decoder = 0;
     return 0;
 }
-long FvdProcessVideoFrame(FvfChunk *chunk, long *) {
+short FvdProcessVideoFrame(FvfChunk *chunk, long *) {
     if (!decoder) return 0;
     decoder->frame(chunk->data);
     if (!chunk->pending) video_show_movie_frame(decoder->picture);

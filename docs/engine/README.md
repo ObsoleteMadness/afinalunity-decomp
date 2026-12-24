@@ -29,6 +29,7 @@ Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py
 | [file-formats.md](file-formats.md) | Every shipped file type, what loads it, and where its layout is documented |
 | [world-database.md](world-database.md) | Worlds, screens, objects, startup records, walk polygons, advice, `trigger.dat` |
 | [script-vm.md](script-vm.md) | The .bst record VM: entries, conditions, results, timers, triggers, the action queue |
+| [../debug-monitor.md](../debug-monitor.md) | Manual of the original's debug monitor in the SDL build, with the worlds, screens and [all objects](../debug-monitor-objects.md) |
 | [../debug-tools.md](../debug-tools.md) | F10 debug menu, the map editor and the screen-data overrides for fixing polygons against HD plates |
 | [vm-functions.md](vm-functions.md) | Every function in the VM modules (converse, loader, screen, result, trigger, object, diff, talk): address, purpose, Godot counterpart |
 | [conversations.md](conversations.md) | The conversation runner, response states, talk strings, voice selection |

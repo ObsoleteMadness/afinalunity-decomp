@@ -56,6 +56,14 @@ code beside a portable version. In the MS-DOS build a function's body is inline 
 the original; every other build compiles the C under `#else`. `tools/src/emu_portable.py` runs both on the same random input and compares every byte
 they write: run it after a change to the C.
 
+## The SDL version
+
+`trek.cmd [win32|win64] [release] [build|run] [mono]` builds it and starts it with the original data; `tools/build_trek_sdl.py` only builds. The platform code is in `platform/sdl/`.
+
+- **Tests:** `python tools/test_trek.py` runs the readers of all game files and the saved games on 32-bit and 64-bit, little-endian and big-endian builds, and compares them with `tests/expected.txt` and with each other.
+- **Crashes:** the game shows a report with the calls and its state, and keeps it as `crash-DATE-TIME.txt` beside the saved games.
+- **Debug monitor:** `mono` opens the developers' second screen. See [the manual](../docs/debug-monitor.md).
+
 ## Reviewing a module
 
 1. Review the DOS and available Mac versions, give functions, fields and local variables descriptive names,

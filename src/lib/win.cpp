@@ -1014,7 +1014,11 @@ void MonoWindow::store_values()
       break;
     case MONO_INT:
     case MONO_INT_B:
+#if defined(PLATFORM_DOS)               /* the original reads hexadecimal fields as decimal: an object loses its id */
       *(int *)field->data = crt_atoi(field->value);
+#else
+      crt_sscanf(field->value, strchr(field->format, 'd') != 0 ? "%d" : "%x", field->data);
+#endif
       break;
     case MONO_CHAR:
       *field->data = crt_atoi(field->value);

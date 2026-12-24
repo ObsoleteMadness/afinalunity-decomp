@@ -745,17 +745,19 @@ void inverse_build(void)
     int r;
     int g;
     int d0;
+    int rowd;
     int b;
     int db;
     int idx;
     short *p;
     int rn;
-    int rowd;
     int i;
     int dgl;
     int dr;
     int gn;
     int dg;
+    int dist0;
+    unsigned char *entry;
 
     if (g_lib3d_work != 0)
         dist = g_lib3d_work;
@@ -763,16 +765,17 @@ void inverse_build(void)
         dist = g_screen_pixels;
     fill_dwords(dist, 0x7fff7fff, 0x4000);
     for (i = 0; i < 256; i++) {
-        r = g_pal_r[i] >> 3;
+        r = g_pal_r[i] / 8;
         g = g_pal_g[i] >> 3;
         b = g_pal_b[i] >> 3;
         g_pal_hicolour[i] = g_inverse[((r << 5) | g) << 5 | b];
         dr = 1 - r * 2;
+        idx = 0;
         dg = 1 - g * 2;
         db = 1 - b * 2;
-        idx = 0;
-        d0 = r * r + g * g + b * b;
         p = dist;
+        dist0 = r * r + g * g + b * b;
+        d0 = dist0;
         rn = 32;
         while (--rn != -1) {
             rowd = d0;
@@ -781,10 +784,11 @@ void inverse_build(void)
             dgl = dg;
             gn = 32;
             while (--gn != -1) {
-                INV_RUN(p, rowd, db, i, &g_inverse[(short)idx]);
+                entry = &g_inverse[(short)idx];
+                INV_RUN(p, rowd, db, i, entry);
                 p += 32;
+                rowd = rowd + dgl;
                 idx += 32;
-                rowd += dgl;
                 dgl += 2;
             }
         }

@@ -39,22 +39,26 @@ void help_fatal_exit(void);                           /**< DOS 0x9a6a0 */
  *  @note DOS VA 0xb77d0 [asm]. */
 void matrix_from_dir(float *dir, float *out)
 {
-    int a, pitch;
+    int a;
+    int pitch;
     double r;
     int h;
-    double k, c;
-    float v[3], up[3], d[3];
+    double c;
+    double k;
+    float v[3];
+    float up[3];
+    float d[3];
     int b;
     float m[12];
 
-    c = 1.0 / sqrt(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]);
-    d[0] = c * dir[0];
-    d[1] = dir[1] * c;
-    d[2] = dir[2] * c;
-    c = asin(-d[1]);
-    pitch = (int)(c * 2607.594588);
-    c = cos(c);
+    k = 1.0 / sqrt(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]);
+    d[0] = k * dir[0];
+    d[1] = dir[1] * k;
+    d[2] = dir[2] * k;
     k = 2607.594588;
+    c = asin(-d[1]);
+    pitch = (int)(c * k);
+    c = cos(c);
     if (c != 0.0) {
         r = d[2];
         r /= c;
@@ -77,9 +81,8 @@ void matrix_from_dir(float *dir, float *out)
         h = 0x2000 - b;
     }
     euler_to_matrix(h, pitch, 0, m);
-    v[0] = 0.0f;
+    v[2] = v[0] = 0.0f;
     v[1] = 1.0f;
-    v[2] = 0.0f;
     vec_mul_matrix(up, v, m);
     matrix_from_dir_up(d, up, out);
 }

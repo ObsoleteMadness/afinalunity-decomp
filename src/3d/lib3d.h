@@ -223,7 +223,7 @@ void *lib3d_memset(void *p, int c, unsigned n);
     "mov ecx,edx"   \
     "and ecx,3"     \
     "rep stosb"     \
-    parm [edi] [eax] [ecx] modify exact [ecx edx edi];
+    parm [edi] [eax] [ecx] modify exact [eax ecx edx edi];
 
 /** @brief depth_fade's body, written out where part_draw and poly_flush use it: a block, not a call, because each use has
  *  its own two variables in the original's frame.  r gets the fade of the camera-space point v, d its distance. */

@@ -41,8 +41,13 @@
 
 /* the image readers (another object module) */
 
-/** Make an offset of a model file a pointer. */
-#define RELOCATE(p, base) (*(char **)&(p) += (base))
+/** Make an offset of a model file a pointer (0 stays 0).  All relocations share the variable q, as the original does. */
+#define RELOCATE(p, q, base) \
+    q = (char *)(p); \
+    if (q != 0) { \
+        q = q + base; \
+        (p) = (void *)q; \
+    }
 #if defined(PLATFORM_DOS)
 #define READ_RECORDS(list, size, fields, count) sttng3d_read(list, size)
 /** What the offsets of a model file are relative to. */
@@ -464,6 +469,7 @@ Model *model_load(char *name)
     int n;
     ModelPoly *p;
     char **b;
+    char *q;
     char path[0x50];
     ModelEntry *found;
 #if !defined(PLATFORM_DOS)
@@ -472,8 +478,9 @@ Model *model_load(char *name)
 
     found = model_find(name);
     if (found != 0) {
+        m = found->model;
         found->refs++;
-        return found->model;
+        return m;
     }
     sttng3d_strcpy_wrapper(path, g_object_dir);
     sttng3d_strcat_wrapper(path, name);
@@ -525,35 +532,40 @@ Model *model_load(char *name)
     m = (Model *)buf;
     model_add(m, name);
     base = MODEL_FILE(buf);
-    RELOCATE(m->polys, base);
-    RELOCATE(m->blocks, base);
+    q = (char *)m->polys;
+    q += base;
+    m->polys = (void *)q;
+    q = (char *)m->blocks;
+    q += base;
+    m->blocks = (void *)q;
     m->palette = 0;
     count = m->count;
     if (count < 0) {
-        b = m->blocks;
+        b = (char **)q;
         count = -count;
-        *b++ += base;
-        *b++ += base;
-        *b++ += base;
-        *b++ += base;
+        q = *b;
+        *b = q + base;
+        b++;
+        q = *b;
+        *b = q + base;
+        b++;
+        q = *b;
+        *b = q + base;
+        b++;
+        q = *b;
+        *b = q + base;
     }
     p = m->polys;
     for (n = 0; n < count; n++) {
-        RELOCATE(p->data, base);
-        if (p->opt[0] != 0)
-            RELOCATE(p->opt[0], base);
-        if (p->opt[1] != 0)
-            RELOCATE(p->opt[1], base);
-        if (p->opt[2] != 0)
-            RELOCATE(p->opt[2], base);
-        if (p->opt[3] != 0)
-            RELOCATE(p->opt[3], base);
-        if (p->opt[4] != 0)
-            RELOCATE(p->opt[4], base);
-        if (p->opt[5] != 0)
-            RELOCATE(p->opt[5], base);
-        if (p->opt[6] != 0)
-            RELOCATE(p->opt[6], base);
+        q = (char *)p->data;
+        p->data = (void *)(q + base);
+        RELOCATE(p->opt[0], q, base);
+        RELOCATE(p->opt[1], q, base);
+        RELOCATE(p->opt[2], q, base);
+        RELOCATE(p->opt[3], q, base);
+        RELOCATE(p->opt[4], q, base);
+        RELOCATE(p->opt[5], q, base);
+        RELOCATE(p->opt[6], q, base);
         p++;
     }
     if ((count = m->count) < 0) {

@@ -39,8 +39,11 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
 - **Named doubles in the 3D maths** (`math3d.c`: `euler_to_matrix`, `rotate_axis`, `matrix_to_euler`, `matrix_from_dir_up` now exact): the
   frame size tells how many variables the original had. Each product used twice is a `double` of its own (`sbsa`, `xx`, `n2`), a rotation matrix
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
-- **Now**: 2,425 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
+- **Now**: 2,426 of 2,465 functions; 1,809 of the game's 1,825 and 97.2% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
+- **One temporary for every relocation**: `q = p->x; if (q != 0) { q = q + base; p->x = q; }` with the same `q` throughout keeps it in one register. `p->x += base` takes a new register each time.
+  `model_load` went from 0.85 to exact this way. A `push 0` where we had `push eax` showed that the inline `memset` clobbers `eax`.
+- **A frame 4 bytes too large** means that one named variable is an unnamed expression in the original (`camera_set_fov`).
 - **One inline-assembly block, several pragma bodies**: a body holds at most 127 bytes. Only the first part takes arguments, the others go on in its registers (`INV_RUN` in `3d/palette.c`).
   Passing the arguments to each part counts as eight uses and changes the register priorities: `inverse_build` went from 0.76 to 0.79 (0.96 with registers masked).
 

@@ -660,16 +660,16 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   sample->slot = -1;
   sample->resource = -1;
   sample->length = size;
-  sample->buffered = size;
-  sample->buffer_size = sample_bytes - sizeof(AudioSample);
-  sample->format = format;
   sample->state = Direct;
+  sample->buffered = size;
+  sample->format = format;
+  sample->volume = volume * g_music_volume / MaxVolume;
+  sample->buffer_size = sample_bytes - sizeof(AudioSample);
+  sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->position = 0;
   sample->remaining = 0;
-  sample->volume = volume * g_music_volume / MaxVolume;
   sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   strcpy(sample->filename, filename);
-  sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->loop_offset = loop_offset;
   if (format & FormatAdpcm) {
     packed = mem_alloc(file_size, filename, "..\\lib\\sounds.cpp", 0x42c);

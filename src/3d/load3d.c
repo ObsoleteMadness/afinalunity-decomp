@@ -1209,32 +1209,43 @@ void part_cull(ModelPoly *p)
  *  @note DOS VA 0xbbbe8 [asm]. */
 void part_draw(ModelPoly *p)
 {
-    void *src;
-    int kind;
-    signed char *vis;
-    float neg[3];
-    PolyVertex *pv;
-    int colour;
-    int k;
-    int fl;
-    int hi;
-    int mode;
-    int add;
-    int fade;
-    int vmax;
-    int i;
-    int skip;
-    int light;
-    PolyVertex *sv;
-    int nv;
-    int n;
-    short *f;
-    float *nrm;
-    Material *mat;
     ClipVertex *cv;
+    int vmax;
+    float distance6;
+    int n;
+    float distance4;
     ScreenVertex *xv;
-    int umax;
+    float neg[3];
+    float distance1;
+    Material *mat;
+    int fl;
+    float distance2;
+    PolyVertex *sv;
+    int fade1;
+    int i;
+    int nv;
+    float *nrm;
+    float distance5;
+    int light;
+    int fade5;
+    float distance3;
+    signed char *vis;
+    short *f;
     int c;
+    void *src;
+    PolyVertex *pv;
+    int skip;
+    int fade6;
+    int kind;
+    int k;
+    int fade4;
+    int umax;
+    int fade3;
+    int fade2;
+    int add;
+    int colour;
+    int mode;
+    int hi;
 
     vis = g_face_vis;
     nrm = g_part_normals;
@@ -1289,7 +1300,8 @@ void part_draw(ModelPoly *p)
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
-                                DEPTH_FADE(sv->fade, cv->p.v);
+                                FADE_AT(fade1, distance1, cv->p.v);
+                                sv->fade = fade1;
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
                                 cv++;
@@ -1339,7 +1351,8 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            DEPTH_FADE(sv->fade, cv->p.v);
+                            FADE_AT(fade2, distance2, cv->p.v);
+                            sv->fade = fade2;
                             sv->u = g_part_texture_coords[i].u * umax;
                             sv->v = g_part_texture_coords[i].v * vmax;
                             sv->light = light;
@@ -1350,7 +1363,8 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            DEPTH_FADE(sv->fade, cv->p.v);
+                            FADE_AT(fade3, distance3, cv->p.v);
+                            sv->fade = fade3;
                             sv->u = g_part_texture_coords[i].u * umax;
                             sv->v = g_part_texture_coords[i].v * vmax;
                             sv->light = light_level(&g_part_vertex_normals[i * 3]);
@@ -1377,7 +1391,8 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            DEPTH_FADE(sv->fade, cv->p.v);
+                            FADE_AT(fade4, distance4, cv->p.v);
+                            sv->fade = fade4;
                             sv->light = light_level(&g_part_vertex_normals[i * 3]);
                             sv++;
                             cv++;
@@ -1410,8 +1425,8 @@ void part_draw(ModelPoly *p)
                     if (RENDER_NO_FOG & fl)
                         src = mat->base_colour;
                     else {
-                        DEPTH_FADE(fade, g_xverts[*f].cam.v);
-                        src = fog_mix(fade, mat->base_colour);
+                        FADE_AT(fade5, distance5, g_xverts[*f].cam.v);
+                        src = fog_mix(fade5, mat->base_colour);
                     }
                 } else {
                     if (c == 2) {
@@ -1424,8 +1439,8 @@ void part_draw(ModelPoly *p)
                     if (fl & RENDER_NO_FOG)
                         src = light;
                     else {
-                        DEPTH_FADE(fade, g_xverts[*f].cam.v);
-                        src = fog_mix(fade, light);
+                        FADE_AT(fade6, distance6, g_xverts[*f].cam.v);
+                        src = fog_mix(fade6, light);
                     }
                 }
                 while (k-- != 0) {
@@ -1480,7 +1495,10 @@ void part_draw(ModelPoly *p)
 void poly_flush(int n)
 {
     int cnt;
-    int fade;
+    int fade1;
+    int fade2;
+    float distance1;
+    float distance2;
     int kind;
     int mode;
     void *src;
@@ -1527,16 +1545,16 @@ void poly_flush(int n)
             if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
-                DEPTH_FADE(fade, g_clip_verts[0].p.v);
-                src = fog_mix(fade, g_poly_colour);
+                FADE_AT(fade1, distance1, g_clip_verts[0].p.v);
+                src = fog_mix(fade1, g_poly_colour);
             }
         } else {
             g_poly_colour = light_colour(g_part_normals, g_poly_colour);
             if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
-                DEPTH_FADE(fade, g_clip_verts[0].p.v);
-                src = fog_mix(fade, g_poly_colour);
+                FADE_AT(fade2, distance2, g_clip_verts[0].p.v);
+                src = fog_mix(fade2, g_poly_colour);
             }
         }
         break;
@@ -1557,10 +1575,12 @@ void poly_flush(int n)
             lib3d_fill_polygon(pv, src, mode, cnt, g_poly_fill);
         else
             lib3d_fill_polygon_depth(pv, src, mode, cnt, g_poly_fill);
-    } else if (g_part_flags & RENDER_NO_DEPTH)
-        lib3d_fill_polygon(g_poly_verts, src, mode, n, g_poly_fill);
-    else
-        lib3d_fill_polygon_depth(g_poly_verts, src, mode, n, g_poly_fill);
+    } else {
+        if (g_part_flags & RENDER_NO_DEPTH)
+            lib3d_fill_polygon(g_poly_verts, src, mode, n, g_poly_fill);
+        else
+            lib3d_fill_polygon_depth(g_poly_verts, src, mode, n, g_poly_fill);
+    }
 }
 
 /* ---- the globals that this module owns ---- */

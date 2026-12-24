@@ -225,22 +225,18 @@ void *lib3d_memset(void *p, int c, unsigned n);
     "rep stosb"     \
     parm [edi] [eax] [ecx] modify exact [ecx edx edi];
 
-/** @brief depth_fade's body, written out where part_draw uses it (each use has its own temporaries in the original's
- *  frame, so it is a block, not a call).  @p out gets the fade of the camera-space point @p v. */
-#define DEPTH_FADE(out, v) { \
-    int r_; \
-    float d_; \
-    d_ = vec_length(v); \
-    if (d_ <= g_fade_near) \
-        r_ = 0; \
-    else if (d_ >= g_fade_far) \
-        r_ = 0x10000; \
+/** @brief depth_fade's body, written out where part_draw and poly_flush use it: a block, not a call, because each use has
+ *  its own two variables in the original's frame.  r gets the fade of the camera-space point v, d its distance. */
+#define FADE_AT(r, d, v) \
+    d = vec_length(v); \
+    if (d <= g_fade_near) \
+        r = 0; \
+    else if (d >= g_fade_far) \
+        r = 0x10000; \
     else { \
-        d_ = (d_ - g_fade_near) * g_fade_scale; \
-        r_ = (int)(d_ * 65536.0f); \
-    } \
-    out = r_; \
-}
+        d = (d - g_fade_near) * g_fade_scale; \
+        r = (int)(d * 65536.0f); \
+    }
 
 /** @brief 16.16 fixed-point a / b, inline [asm: tri_edges 0xbd1d8]. */
 int fix_div(int a, int b);

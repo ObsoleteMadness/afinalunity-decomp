@@ -18,7 +18,6 @@
 #include "math3d.h"
 
 extern int g_cos_table[0x1001];         /**< DOS 0x168ac8: quarter-wave cosine, 8.24 fixed point */
-extern float g_fixed24_scale;           /**< DOS 0x101cac: 2^-24, the scale of g_cos_table */
 extern float g_matrix[12];              /**< DOS 0x211e34: the current transform: 3x3 rotation rows, then the translation (m[9..11]) */
 extern float g_matrix_stack[32][12];    /**< DOS 0x211834: matrix_push/matrix_pop stack */
 extern int g_matrix_depth;              /**< DOS 0x16cacc: entries on g_matrix_stack */
@@ -247,8 +246,8 @@ void sin_cos(float *s, float *c, int a)
             v[1] = g_cos_table[i];
         }
     }
-    *s = v[0] * g_fixed24_scale;
-    *c = v[1] * g_fixed24_scale;
+    *s = v[0] * (1.0f / 16777216.0f);
+    *c = v[1] * (1.0f / 16777216.0f);
 }
 
 /** @brief atan2 as a 14-bit angle: 0 along +x, 0x1000 along +y.
@@ -306,7 +305,7 @@ int angle_atan2(float y, float x)
 void vec_from_angles(float *out, float length, int yaw, int pitch)
 {
     double reach;
-    float yaw_sin, yaw_cos, pitch_cos, pitch_sin;
+    float pitch_sin, yaw_cos, yaw_sin, pitch_cos;
 
     sin_cos(&yaw_sin, &yaw_cos, yaw);
     sin_cos(&pitch_sin, &pitch_cos, pitch);
@@ -680,7 +679,6 @@ void rotate_z(float c, float s)
 }
 
 /* ---- the globals that this module owns ---- */
-float g_fixed24_scale = 5.9604645e-08f;
 int g_cos_table[0x1001] = {0x1000000, 0xfffffe, 0xfffffb, 0xfffff4, 0xffffec, 0xffffe1, 0xffffd3, 0xffffc3, 0xffffb1, 0xffff9c,
     0xffff84, 0xffff6a, 0xffff4e, 0xffff2f, 0xffff0e, 0xfffeea, 16776900, 0xfffe9b, 0xfffe70, 0xfffe42, 0xfffe12, 0xfffddf, 0xfffdaa,
     0xfffd73, 0xfffd39, 0xfffcfc, 0xfffcbe, 0xfffc7c, 0xfffc38, 0xfffbf2, 0xfffba9, 0xfffb5e, 0xfffb10, 0xfffac0, 0xfffa6d, 0xfffa18,

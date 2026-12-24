@@ -765,12 +765,13 @@ int model_material_set_texture(Model *m, Texture *t, int i)
     Material *mt;
 
     mt = &m->materials[i];
-    if (mt->bitmap == 0)
-        return 1;
-    if (!texture_share(t->path, mt))
-        shared_texture_add(t->bitmap, t->path);
-    mt->bitmap = t->bitmap;
-    return 0;
+    if (mt->bitmap != 0) {
+        if (!texture_share(t->path, mt))
+            shared_texture_add(t->bitmap, t->path);
+        mt->bitmap = t->bitmap;
+        return 0;
+    }
+    return 1;
 }
 
 /** @brief Give m the texture already loaded from path, if any.  @return 1 if shared.  @note DOS VA 0xbb2b8 [asm]. */

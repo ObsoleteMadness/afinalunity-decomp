@@ -177,12 +177,12 @@ void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, in
 /** @brief The viewport as fractions of the screen, the inverse of viewport_set.  @note DOS VA 0xb97dc [asm]. */
 void viewport_get(float *x0, float *y0, float *x1, float *y1, float *cx, float *cy)
 {
-    *x0 = g_view_x0 * (1.0f / g_canvas_width);
-    *x1 = (g_view_x1 + 1) * (1.0f / g_canvas_width);
-    *y0 = g_view_y0 * (1.0f / g_canvas_height);
-    *y1 = (g_view_y1 + 1) * (1.0f / g_canvas_height);
-    *cx = g_view_cx * (1.0f / g_canvas_width);
-    *cy = g_view_cy * (1.0f / g_canvas_height);
+    *x0 = g_view_x0 / (float)g_canvas_width;
+    *x1 = (g_view_x1 + 1) / (float)g_canvas_width;
+    *y0 = g_view_y0 / (float)g_canvas_height;
+    *y1 = (g_view_y1 + 1) / (float)g_canvas_height;
+    *cx = g_view_cx / (float)g_canvas_width;
+    *cy = g_view_cy / (float)g_canvas_height;
 }
 
 /** @brief viewport_set without changing the field of view.  @note DOS VA 0xb9860 [asm]. */

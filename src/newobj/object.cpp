@@ -671,7 +671,7 @@ void Object::unload()
         if (this->phaser->entries[2] != 0) {
             result_free_entry_list(this->phaser->entries[2]);
         }
-        MEM_FREE_NO_RESULT(this->phaser, "..\\newobj\\object.cpp", 0x364);
+        mem_free(this->phaser, "..\\newobj\\object.cpp", 0x364);
     }
     if (this->sprite != 0) {
         if (this->spriteKind == WINDOW_SPRITE) {
@@ -689,7 +689,7 @@ void Object::unload()
     result_free_entry_list(this->entries[ENT_GET]);
     result_free_entry_list(this->entries[ENT_LOOK]);
     result_free_entry_list(this->entries[ENT_TIMER]);
-    MEM_FREE_NO_RESULT(this, "..\\newobj\\object.cpp", 0x37c);
+    mem_free(this, "..\\newobj\\object.cpp", 0x37c);
 }
 
 /** @brief Unloads all currently loaded objects, then frees the list.

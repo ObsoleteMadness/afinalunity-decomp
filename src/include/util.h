@@ -33,7 +33,7 @@ int key_read_scancode(void);
 KeyState *key_read_struct(void);
 int key_to_command_code(KeyState *key);
 bool mem_free(void *ptr, char *file, int line);
-/** mem_free for a caller that sees it as returning nothing: only the compiler's stack slots differ (see Object::unload). */
+/** mem_free as saveio_conversations saw it, returning nothing: a discarded one-byte result would move that function's stack slots. */
 #define MEM_FREE_NO_RESULT ((void (*)(void *, char *, int))mem_free)
 void menu_button_press(PanelTextButton *button);
 void mono_clear(void);

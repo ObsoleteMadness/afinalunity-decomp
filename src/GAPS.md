@@ -20,7 +20,11 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), unmodified, eve
 - **The C runtime by its own names.** The sources call `sprintf`, `fopen` and `rand`, and `crt.h` includes Watcom's headers; the `crt_` names and their
   aliases in `watcom.lnk` are gone. `sosDIGIDetectInit` copies the driver's name with a cast to HMI's `PSTR`, without which 10.0 inlines `strcpy`.
 - **`_cdecl`**: `fonts_load`, `fonts_free` and `string_to_upper` leave EBX alone, as the original does; with the keyword they are exact.
-- **Now**: 2,396 of 2,465 functions; 1,803 of the game's 1,825 and 95.5% of its bytes.
+- **A discarded one-byte result moves stack slots.** `Object::unload` is exact when it calls `mem_free` with its real prototype (`bool`): the unused
+  byte is one more name in the compiler's list of locals, and the two `delete`s' temporaries change places. `astro_draw_sector_view` has the original's
+  instructions since its locals `screen_pt`, `floor_tri` and `temporary_box` are declared in that order; only stack slots differ.
+- **Byte tests:** `g_cheat_ship_letter` is a `signed char`; `*filename == (char)0` in `sounds_load_ambient_track`.
+- **Now**: 2,397 of 2,465 functions; 1,804 of the game's 1,825 and 95.7% of its bytes.
 `zip_find` and `zip_add_file` test `z->hash[hash]` before they take its address, and `zip_add_entry` counts through the hash table with an index.
 
 ## 2026-12-24: a match that depends on a path
@@ -56,7 +60,7 @@ Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler,
   .cpp files are gone. Only prototypes with a different argument count stay in a .cpp file (a struct passed whole where the function takes three ints).
 - **What the callers' code says about a parameter:** a constant for an `int` parameter is `push 0x14`; for a `short`, `char` or enum parameter it is
   `mov eax,0x14; push eax`, and a cast at the call does not change that. So the font, width and phrase arguments of `universe_describe_*` are `short`.
-- **Two calls keep a cast** because the original's callers saw another prototype than the definition: `MEM_FREE_NO_RESULT` (`include/util.h`) and
+- **Two calls keep a cast** (the first now only in `saveio_conversations`) because the original's callers saw another prototype than the definition: `MEM_FREE_NO_RESULT` (`include/util.h`) and
   `weapons_beam_hit_roll` in `weapons_fire_beams`.
 - **Names:** `codes.h` keeps the screens, the hotspots and the difficulty; the other groups moved to the header of the module they describe.
   `lib/win.cpp` includes `colors.h` and `cues.h` only for the register choice in `mono_debug_init`.

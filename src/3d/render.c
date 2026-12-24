@@ -429,6 +429,8 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
     int y;
     int j;
     PolyVertex *first;
+    unsigned short *shades;
+    unsigned *zrow;
 
     if (colour >= 0x100) {
         if (colour == 0x4000)
@@ -446,7 +448,8 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
     g_fill.src = src;
     g_fill.fill_shades = (unsigned short *)g_shade_far;
     v++;
-    g_fill.screen_shades = (unsigned short *)g_shade_near;
+    shades = (unsigned short *)g_shade_near;
+    g_fill.screen_shades = shades;
     do {
         g_tri_middle = v;
         v++;
@@ -458,7 +461,8 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
             y = g_tri_top->s.y;
             if (y < g_tri_bottom->s.y) {
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
-                g_fill_zbuf = (unsigned *)g_zbuf_cur + g_rb_width2 * y;
+                zrow = (unsigned *)g_zbuf_cur + g_rb_width2 * y;
+                g_fill_zbuf = zrow;
                 g_fill_lines = &g_line_flags[y];
                 fill_rows_z(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;

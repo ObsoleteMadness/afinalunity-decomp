@@ -1477,12 +1477,12 @@ void astro_plot_course(signed char under_way)
     g_ast->destination_system.y = route.sector.y;
     g_ast->destination_system.x = route.sector.x;
     g_ast->journey_start = g_game_clock;
-    days = g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
-    days += g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
+    days = (float)g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
+    days += (float)g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
     days += g_astro_screen.distance_parts[PART_DAYS];
-    days += g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
-    days += g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
-    days += g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
     LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     if (g_astro_screen.speed_mode == 0) {
@@ -1847,12 +1847,12 @@ bool astro_engage(signed char under_way)
     g_astro_screen.distance_km = km;
     g_astro_screen.distance = distance;
     astro_update_travel_time();
-    float days = g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
-    days += g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
+    float days = (float)g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
+    days += (float)g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
     days += g_astro_screen.distance_parts[PART_DAYS];
-    days += g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
-    days += g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
-    days += g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
+    days += (float)g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
     LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     long sx = g_ast->destination_space.x - g_ast->origin_space.x;

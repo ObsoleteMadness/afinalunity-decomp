@@ -25,6 +25,8 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
   block, not on the statement: take one earlier assignment out of `awayteam_phaser_slide` and its structure copy changes from EAX/ESI to ESI/EDI. A cast or a
   folded constant (`24.0 * 60.0`) makes a temporary without an instruction. `astro_engage` (.936) became exact with `(float)` on the five numbers that it converts
   to days, 60 instructions after the registers that were wrong. So vary the casts of the whole block, not the statement that differs.
+- `mix_try.py` now varies casts as well, and compiles a file without its other functions (the same code, faster). Nine minutes each on `poly_flush`, `pal_fade`,
+  `model_commands_run`, `FvdInit`, `inverse_build` and `sounds_load_ambient_track` gave nothing to keep.
 - **`astro_plot_course`** differs in the two registers of one structure copy, the first statement of such a block. About 11,000 wordings of that block failed.
 Eight more functions are exact. The lessons, for optimised code:
 - **A variable that is read before it is set.** `zip_open` computes `n + 30` where `n` has no value yet. Watcom clears the register and has nothing

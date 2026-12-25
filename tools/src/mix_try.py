@@ -2,7 +2,7 @@
 
 In optimised code the number of values, their order and the variables that share a name decide the registers and stack slots of everything else. One change
 alone mostly looks like a loss, so this tool combines them and keeps a population: declarations moved, two variables merged into one or one split into two,
-values held in a variable, `x += y` / `x = x + y`, conditional expressions, loops as for / while / do, comparisons and branches turned round, neighbouring
+values held in a variable, casts, `x += y` / `x = x + y`, conditional expressions, loops as for / while / do, comparisons and branches turned round, neighbouring
 assignments swapped or chained. Every rewrite is meant to keep the meaning, but the checks work on the text: REVIEW the result, then run verify_trek.py, the
 tests and emu_compare.py. The score is the similarity plus WEIGHT times the similarity with registers and stack slots masked (default 3).
 The best text goes to build/w10/c/mix_FUNC_SEED.txt; nothing is saved into src/."""
@@ -398,7 +398,58 @@ def empty_block(t, rnd):
     return True
 
 
-RULES = [(move_decl, 6), (shuffle_decls, .4), (merge, 2), (split, 1), (hold, 3), (unhold, 1.5), (compound, 2), (turn_compare, 1), (ternary, 2.5), (loop_form, .7),
+CAST = r'\((?:int|long|unsigned|float|double|short)\)'
+
+
+def cast(t, rnd):
+    """a cast of a number to its own kind, put in or taken out: often a temporary without an instruction, which moves registers elsewhere (astro_engage)"""
+    if rnd.random() < .3:
+        c = [(i, m) for i, l in enumerate(t.body) for m in re.finditer(CAST + r'(?=[\w(])', l)]
+        if c:
+            i, m = rnd.choice(c)
+            t.body[i] = t.body[i][:m.start()] + t.body[i][m.end():]
+            return True
+    c = []
+    for i, l in enumerate(t.body):
+        if '"' in l or re.match(r'^\s*(case|goto|return;|//|/?\*)', l):
+            continue
+        for m in re.finditer(r'(?<![\w.>)&*])(?<!\) )[A-Za-z_][\w.]*(?:->\w+|\[[^\[\]]+\])*(?![\w(\[.]|->| *(?:[-+*/|&^]|<<|>>)?= |\+\+|--|:)', l):
+            if m.start() and re.match(r'^\s*(for|while|if)?$', l[:m.start()].rstrip(' (')) and m[0] in ('if', 'for', 'while', 'return', 'else', 'do', 'switch'):
+                continue
+            ty = t.type_of(m[0])
+            if ty is None:                      # its type is unknown: only a factor is surely a number
+                if not re.match(r' [*/] ', l[m.end():]) and not re.search(r'[\w)] [*/] $', l[:m.start()]):
+                    continue
+                ty = 'float' if re.search(r'\d\.\d|float|double', l) else 'int'
+            if '*' in ty or not re.search(r'\b(int|long|unsigned|float|double)$', ty):
+                continue
+            c.append((i, m, ('(float)', '(double)') if re.search('float|double', ty) else ('(unsigned)', '(int)') if 'unsigned' in ty else ('(int)', '(long)')))
+    if not c:
+        return False
+    i, m, kinds = rnd.choice(c)
+    t.body[i] = t.body[i][:m.start()] + rnd.choice(kinds) + t.body[i][m.start():]
+    return True
+
+
+def slim(T):
+    """leave the bodies of the file's other functions out of the trial text (about five times as fast), if the code stays the same"""
+    want, old = T.one(T.src), (T.t, T.a, T.b)
+    out, i = [], 0
+    pre = T.t[:T.a]
+    for m in re.finditer(r'(?m)^(?!inline|static inline|#|typedef|struct|class|enum|union|extern|/|\s)([A-Za-z_][^\n;={}]*\([^;{}=]*?\))\s*\n?\{\n(.*?)^\}\n', pre, re.S):
+        if 'inline' not in m[1]:
+            out.append(pre[i:m.start()] + ('' if '::' in m[1] else m[1] + ';\n'))
+            i = m.end()
+    p = ''.join(out) + pre[i:]
+    T.t, T.a, T.b = p + T.src, len(p), len(p) + len(T.src)
+    got = T.safe(T.src)
+    if got[0] < 0 or got[2][1] != want[2][1]:
+        T.t, T.a, T.b = old
+        return False
+    return True
+
+
+RULES = [(cast, 3), (move_decl, 6), (shuffle_decls, .4), (merge, 2), (split, 1), (hold, 3), (unhold, 1.5), (compound, 2), (turn_compare, 1), (ternary, 2.5), (loop_form, .7),
          (swap_lines, 2.5), (chain, 1.5), (swap_operands, 1.5), (empty_block, .8)]
 
 
@@ -415,6 +466,7 @@ def mutate(text, rnd):
 def search(file, func, secs, seed=1, weight=3.0, start=None, log=print):
     rnd = random.Random(seed)
     tgt = Tgt(file, func)
+    slim(tgt)
     start = start or tgt.src
     r = tgt.one(start)
     key = lambda r: 0 if r[0] <= 0 else 99 if r[0] == 2 else r[0] + weight * structure(r)       # noqa: E731

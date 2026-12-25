@@ -71,6 +71,7 @@ extern BeamSounds beam_samples[];          /**< DOS 0x160d2c */
     screen_update_frame()
 /* The accessors of Sprite and NewwinsWindow, inline as this optimised module had them (elsewhere they are compiled as functions: sprite.cpp, newwins.cpp). */
 inline int get_flags(Sprite *sprite) { return sprite->state; }
+inline int get_animation(Sprite *sprite) { return sprite->animation; }
 inline int get_layer(Sprite *sprite) { return sprite->layer; }
 inline int get_width(Sprite *sprite) { return sprite->width; }
 inline int get_height(Sprite *sprite) { return sprite->height; }
@@ -140,7 +141,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
             beam->target = 0;
             continue;
         }
-        beam->animation = beam->target->animation;
+        beam->animation = get_animation(beam->target);
         beam->target->state |= SPRITE_STOPPED;
         beam->target->free_path();
         // The original does not check the allocations here.
@@ -175,7 +176,8 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
         }
         if (index == count) {
             // Every overlay has stopped: dissolve the sprites.
-            for (index = 0; index < count; index++) {
+            index = 0;
+            while (index < count) {
                 beam = &beams[index];
                 if (beam->target) {
                     beam->overlay->set_animation(1);
@@ -183,6 +185,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void 
                     show_sprite(beam->overlay);
                     show_sprite(beam->target);
                 }
+                index++;
             }
 
             byte *end;

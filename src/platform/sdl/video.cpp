@@ -11,6 +11,9 @@
 #include "palette.h"
 #include "script.h"
 #include "screen_size.h"
+#if defined(__EMSCRIPTEN__)
+#include "web.h"
+#endif
 
 extern unsigned char *g_frame_buffer;       /**< DOS 0x10534c */
 extern int g_screen_width, g_screen_height; /**< DOS 0x105340 */
@@ -33,6 +36,11 @@ std::atomic<int> movie_shown(0);
 std::atomic<int> stopping(0);
 unsigned window_picture[SCREEN_PIXELS];
 SDL_Window *window;
+#if defined(__EMSCRIPTEN__)
+const SDL_WindowFlags WINDOW_FLAGS = SDL_WINDOW_FILL_DOCUMENT;
+#else
+const SDL_WindowFlags WINDOW_FLAGS = 0;
+#endif
 SDL_Renderer *renderer;
 SDL_Texture *texture;
 
@@ -77,7 +85,7 @@ void load_colors(const unsigned char *from, int first, int count) {
 
 const char *video_open(void) {
     if (!SDL_CreateWindowAndRenderer("Star Trek: The Next Generation - A Final Unity", SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
-                                     SDL_WINDOW_RESIZABLE | (script_running() ? SDL_WINDOW_HIDDEN : 0), &window, &renderer))
+                                     SDL_WINDOW_RESIZABLE | WINDOW_FLAGS | (script_running() ? SDL_WINDOW_HIDDEN : 0), &window, &renderer))
         return SDL_GetError();
     SDL_SetRenderLogicalPresentation(renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
     texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -90,38 +98,53 @@ const char *video_open(void) {
 
 void video_stop(void) { stopping = 1; }
 
+/** Reads the input and shows the picture; false when the player closed the window. */
+static bool show_frame(void) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_QUIT) return false;
+        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && SDL_GetWindowFromEvent(&event) == window) return false;
+        if (mono_event(event)) continue;
+        if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_RETURN && (event.key.mod & SDL_KMOD_ALT)) {
+            if (!event.key.repeat) SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
+            continue;
+        }
+        SDL_ConvertEventToRenderCoordinates(renderer, &event);
+        input_event(event);
+    }
+    int x, y;
+    if (input_take_warp(&x, &y) && !script_running() && SDL_GetMouseFocus() == window) {
+        float window_x, window_y;
+        if (SDL_RenderCoordinatesToWindow(renderer, (float)x, (float)y, &window_x, &window_y)) SDL_WarpMouseInWindow(window, window_x, window_y);
+    }
+    compose(window_picture);
+    SDL_UpdateTexture(texture, 0, window_picture, SCREEN_WIDTH * (int)sizeof(unsigned));
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+    SDL_RenderTexture(renderer, texture, 0, 0);
+    SDL_RenderPresent(renderer);
+    mono_show();
+    return true;
+}
+
+#if defined(__EMSCRIPTEN__)
+/** The browser calls for each picture, and main() goes no further. */
+static void browser_frame(void) {
+    if (!stopping && show_frame()) return;
+    emscripten_cancel_main_loop();
+    web_game_ended();
+}
+void video_run(void) { emscripten_set_main_loop(browser_frame, 0, 1); }
+#else
 void video_run(void) {
     uint64_t next = SDL_GetTicksNS();
-    while (!stopping) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) return;
-            if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && SDL_GetWindowFromEvent(&event) == window) return;
-            if (mono_event(event)) continue;
-            if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_RETURN && (event.key.mod & SDL_KMOD_ALT)) {
-                if (!event.key.repeat) SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
-                continue;
-            }
-            SDL_ConvertEventToRenderCoordinates(renderer, &event);
-            input_event(event);
-        }
-        int x, y;
-        if (input_take_warp(&x, &y) && !script_running() && SDL_GetMouseFocus() == window) {
-            float window_x, window_y;
-            if (SDL_RenderCoordinatesToWindow(renderer, (float)x, (float)y, &window_x, &window_y)) SDL_WarpMouseInWindow(window, window_x, window_y);
-        }
-        compose(window_picture);
-        SDL_UpdateTexture(texture, 0, window_picture, SCREEN_WIDTH * (int)sizeof(unsigned));
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-        SDL_RenderClear(renderer);
-        SDL_RenderTexture(renderer, texture, 0, 0);
-        SDL_RenderPresent(renderer);
-        mono_show();
+    while (!stopping && show_frame()) {
         next += NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
         uint64_t now = SDL_GetTicksNS();
         if (next > now) SDL_DelayPrecise(next - now); else next = now;
     }
 }
+#endif
 
 void video_wait_retrace(void) {
     const uint64_t frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;

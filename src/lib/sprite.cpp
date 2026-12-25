@@ -482,7 +482,7 @@ char *SpriteTable::file_name(int id,unsigned kind)
   char *space;
 
   strcpy(g_sprite_path_buf,g_sprite_name_table[id]);
-  space = strchr(g_sprite_path_buf,' ');
+  space = (char *)strchr(g_sprite_path_buf,' ');
   if (space != 0) {
     *space = 0;
   }

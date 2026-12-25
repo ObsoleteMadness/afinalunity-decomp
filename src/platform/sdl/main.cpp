@@ -5,6 +5,9 @@
 #include "sdl_platform.h"
 #include "script.h"
 #include "crash.h"
+#if defined(__EMSCRIPTEN__)
+#include "web.h"
+#endif
 #include <SDL3/SDL_main.h>
 
 /** The game's `main` (main/shiploop.cpp; compat.h names it so). */
@@ -33,8 +36,58 @@ const char OPTIONS[] =
     "Audio=SB16\nPort=0x220\nIRQ=0x7\nDMA=0x5\nVideo=HI16\nSound=ON\nMusic=ON\nVoices=ON\nMovies=ON\nAdvice=0x0\nVolMusic=0x7fff\n"
     "VolSound=0x7fff\nDialogs=OFF\nScale=ON\nDPixel=ON\nPath=C:\\STTNG\\\nCD=D:\\\nUniVESA=OFF\n";
 
+std::string game, save;                     /**< the directories of the command line */
+
+int fail(const char *what, const char *why) {
+    fprintf(stderr, "%s: %s\n", what, why);
+#if defined(__EMSCRIPTEN__)
+    web_show_error(what, why);
+#else
+    if (!script_running()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, what, why, 0);
+#endif
+    return 1;
+}
+
+/** Reads the command line; the program's exit code, or -1 to go on. */
+int read_options(int argc, char **argv) {
+    for (int i = 1; i < argc; i++) {
+        std::string option = argv[i];
+        if (option == "--save" && i + 1 < argc) save = argv[++i];
+        else if (option == "--script" && i + 1 < argc) { if (!script_load(argv[++i])) return fail(argv[i], "cannot be read"); }
+        else if (option == "--speed" && i + 1 < argc) clock_set_speed(atoi(argv[++i]));
+        else if (option == "--show-mono") mono_enable();
+        else if (option[0] == '-') { fputs(USAGE, stderr); return 2; }
+        else game = option;
+    }
+    return -1;
+}
+
+std::string program_directory(void);
+
+/** Finds the player's copy of the game and writes the options of a first start; the program's exit code, or -1 to go on. */
+int find_game(void) {
+    files_set_directories(save, game.empty() ? "." : game);
+    if (game.empty() && crt_stat("D:\\sttng.zip", 0) < 0) files_set_directories(save, program_directory());
+    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Put the program into your copy of the game's CD, or start it with the directory of the CD.");
+    if (crt_stat("sttng.ini", 0) < 0)
+        if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
+    return -1;
+}
+
+#if defined(__EMSCRIPTEN__)
+int argument_count;
+char **argument_list;
+#endif
+
 int SDLCALL game_thread(void *) {
     crash_enter_thread();
+#if defined(__EMSCRIPTEN__)
+    /* the browser's main thread must not wait for files */
+    web_open_files();
+    int code = read_options(argument_count, argument_list);
+    if (code < 0) code = find_game();
+    if (code >= 0) crt_exit(code);
+#endif
     trek_main(0, 0);
     crt_exit(0);
     return 0;
@@ -50,28 +103,19 @@ std::string program_directory(void) {
     return path.substr(0, slash == std::string::npos ? 0 : slash + 1);
 }
 
-int fail(const char *what, const char *why) {
-    fprintf(stderr, "%s: %s\n", what, why);
-    if (!script_running()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, what, why, 0);
-    return 1;
-}
-
 }  // namespace
 
 int main(int argc, char **argv) {
     enum { GAME_STACK_BYTES = 8 << 20 };
-    std::string game, save;
     if (argc == 3 && strcmp(argv[1], "--crash-report") == 0) return crash_show_report(argv[2]);
-    for (int i = 1; i < argc; i++) {
-        std::string option = argv[i];
-        if (option == "--save" && i + 1 < argc) save = argv[++i];
-        else if (option == "--script" && i + 1 < argc) { if (!script_load(argv[++i])) return fail(argv[i], "cannot be read"); }
-        else if (option == "--speed" && i + 1 < argc) clock_set_speed(atoi(argv[++i]));
-        else if (option == "--show-mono") mono_enable();
-        else if (option[0] == '-') { fputs(USAGE, stderr); return 2; }
-        else game = option;
-    }
     SDL_SetMainReady();
+#if defined(__EMSCRIPTEN__)
+    argument_count = argc;
+    argument_list = argv;
+    crt_set_main_thread();
+#else
+    int code = read_options(argc, argv);
+    if (code >= 0) return code;
     if (save.empty()) {
         char *path = SDL_GetPrefPath("", "A Final Unity");
         save = path ? path : ".";
@@ -79,12 +123,10 @@ int main(int argc, char **argv) {
     }
     SDL_CreateDirectory(save.c_str());
     crash_install(argv[0], save, script_running());
-    files_set_directories(save, game.empty() ? "." : game);
     crt_set_main_thread();
-    if (game.empty() && crt_stat("D:\\sttng.zip", 0) < 0) files_set_directories(save, program_directory());
-    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Put the program into your copy of the game's CD, or start it with the directory of the CD.");
-    if (crt_stat("sttng.ini", 0) < 0)
-        if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
+    code = find_game();
+    if (code >= 0) return code;
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("SDL", SDL_GetError());
     SDL_InitSubSystem(SDL_INIT_AUDIO);      /* without it the game plays in silence (audio.cpp) */
     if (const char *error = video_open()) return fail("The window cannot be opened", error);

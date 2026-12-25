@@ -34,7 +34,12 @@ extern int adminmnu_select_slot_save(void), adminmnu_select_game_load(void);
 
 namespace {
 
-enum { ROOM_LAST_LINE = 399, SETTLED_MS = 400, TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400 };
+enum { ROOM_LAST_LINE = 399, SETTLED_MS = 400, TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400, MODE_MS = 15000, STALE_MS = 6000, AIM_MS = 9000, AIM_TRIES = 8, OTHER_AFTER = 2, AIM_LAST_MS = 90000 };
+const int GET_TRIES = 3;
+const int CREW = 9;             /* ids below it are the away team's */
+/** Whom `talk` addresses, and whether anyone but the team's own idle chatter spoke since. */
+int asked = -1;
+bool answered;
 enum { DEFAULT_PATIENCE_MS = 180000, SLIDER_X = 0x1a0, SLIDER_STEP = 13, SLIDER_ROW_CENTRE = 0x19a, LAST_CREW = 0x10 };
 
 typedef std::vector<NewwinsWindow *> Windows;
@@ -142,9 +147,13 @@ bool crew_walks(void) {
 }
 /** The game waits for the player. */
 bool waits(void) {
-    static uint64_t since;
+    static uint64_t since, stands;
     bool quiet = false;
-    if (is_mode("away")) quiet = !crew_walks() && !object_queue_nonempty() && !g_delayed_actions;
+    if (is_mode("away")) {
+        /* an action that waits for a walk stays behind when talk ends the walk; a player clicks again */
+        if (crew_walks() || !g_delayed_actions || !stands) stands = milliseconds();
+        quiet = !crew_walks() && !object_queue_nonempty() && (!g_delayed_actions || milliseconds() - stands > STALE_MS);
+    }
     else if (is_mode("bridge")) quiet = g_pending_hail.type == -1 && g_pending_hail.conversation == -1 && !g_course_pending;
     else if (is_mode("transporter") || is_mode("astro") || is_mode("tactical")) quiet = true;
     uint64_t now = milliseconds();
@@ -248,6 +257,7 @@ bool converse(void) {
         if (talk) {
             Object *speaker = talk->speaker >= 0 ? object_find_loaded(talk->speaker) : 0;
             printf("  %s: %s\n", speaker ? speaker->name : "-", said.c_str());
+            if (speaker && (speaker->id >= CREW || speaker->id == asked)) answered = true;
         }
     }
     if (!dialog) return false;
@@ -260,6 +270,7 @@ bool converse(void) {
     if (now - dialog_since < CHOICE_MS) return true;
     if (waiting_choice < 0) {
         waiting_choice = choose(list);
+        answered = true;
         for (size_t i = 0; i < list.size(); i++) printf("  %c %s\n", (int)i == waiting_choice ? '>' : ' ', list[i].text.c_str());
         chosen.push_back(list[waiting_choice].text);
     }
@@ -335,7 +346,7 @@ bool in_list(ListNode *list, int id) {
     for (; list; list = list->next) if (((Object *)list->data)->id == id) return true;
     return false;
 }
-/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, each after `not` for its opposite. */
+/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, `beam WW` (a place to beam down to), each after `not` for its opposite. */
 bool holds(std::vector<std::string> test) {
     if (word(test, 0) == "not") { test.erase(test.begin()); return !holds(test); }
     std::string what = word(test, 0);
@@ -344,6 +355,7 @@ bool holds(std::vector<std::string> test) {
     if (what == "mode") return is_mode(word(test, 1).c_str());
     if (what == "world") return g_vmstate->world == id && (test.size() < 3 || g_vmstate->screen == hex(word(test, 2)));
     if (what == "quiet") return waits();
+    if (what == "beam") return g_vmstate->beamWorld == id;
     if (what == "have") return item_place(id) >= 0;
     if (what == "crew") return in_list(g_vmstate->awayTeam, id);
     if (what == "here") return in_list(g_vmstate->lists[L_ON_SCREEN], id);
@@ -359,12 +371,15 @@ void print_object(Object *object, const char *list) {
     int x = -1, y = -1;
     bool seen = object->sprite && point_of(object, &x, &y);
     printf("  %-5s %06x %-20s state %d flags %04x walk %d exit %d at %d,%d%s\n", list, object->id, object->name, object->state,
-           (unsigned)object->flags.packed & 0xffff, object->walkType, object->exitFlags, seen ? x : object->x, seen ? y : object->y, seen ? "" : " (hidden)");
+           (unsigned)object->flags.packed & 0xffff, object->walkType, object->exitFlags, seen ? x : object->x, seen ? y : object->y, seen ? "" : object->sprite ? " (hidden)" : " (no picture)");
 }
 void print_state(void) {
-    printf("[%.1f s] mode %s world %x screen %x person %d phaser %d page %d\n", milliseconds() / 1000.0, mode(), g_vmstate->world, g_vmstate->screen,
-           g_away_person, g_vmstate->phaserSetting, g_space_page);
+    printf("[%.1f s] mode %s world %x screen %x person %d phaser %d page %d items from %d verb %d holding %x\n", milliseconds() / 1000.0, mode(), g_vmstate->world, g_vmstate->screen,
+           g_away_person, g_vmstate->phaserSetting, g_space_page,
+           g_away_first_item, g_away_verb, g_away_selected_item ? g_away_selected_item->id : 0);
     if (g_vmstate->world == WORLD_ENTERPRISE || !g_away_screen_window) return;
+    if (crew_walks() || object_queue_nonempty() || g_delayed_actions)
+        printf("  waits for:%s%s%s\n", crew_walks() ? " a walk" : "", object_queue_nonempty() ? " the queue" : "", g_delayed_actions ? " delayed actions" : "");
     for (ListNode *node = g_vmstate->awayTeam; node; node = node->next) {
         Object *member = (Object *)node->data;
         printf("  crew  %d %s health %d at %d,%d screen %x\n", member->id, member->name, member->phaser ? member->phaser->health : -1, member->x, member->y, member->screen);
@@ -380,6 +395,7 @@ void print_state(void) {
 /** One command may take several turns; `stage` counts them. */
 int stage;
 uint64_t started;
+int tries;
 std::string problem;
 
 PlayerResult fail(const std::string &why) { problem = why; return PLAYER_FAILED; }
@@ -388,13 +404,16 @@ void choose_verb(const char *key) { if (window_for((const void *)awayteam_key, W
 
 /** Brings an item of the inventory into view; true when it is. */
 bool show_item(int place) {
-    if (place < g_away_first_item) { click(g_away_scroll_up); return false; }
-    if (place >= g_away_first_item + SLOTS) { click(g_away_scroll_down); return false; }
+    if (place < g_away_first_item) { click(g_away_scroll_up); pause(KEY_MS); return false; }
+    if (place >= g_away_first_item + SLOTS) { click(g_away_scroll_down); pause(KEY_MS); return false; }
     return true;
 }
 
-/** look, walk, talk, use, get: VERB OBJECT; use ITEM on OBJECT. */
-PlayerResult act(const std::string &verb, const std::vector<std::string> &list) {
+/** look, walk, talk, use, get: VERB OBJECT; use ITEM on OBJECT. With `=> CONDITION` at the end it is repeated until that holds. */
+PlayerResult act(const std::string &verb, std::vector<std::string> list) {
+    std::vector<std::string> aim;
+    for (size_t i = 0; i < list.size(); i++) if (list[i] == "=>") { aim.assign(list.begin() + i + 1, list.end()); list.resize(i); }
+    if (!aim.empty() && holds(aim)) return PLAYER_DONE;
     if (stage == 4 && is_mode("bridge")) return PLAYER_DONE;        /* the team was beamed up */
     if (!is_mode("away")) return PLAYER_BUSY;
     std::string item_name, name = word(list, 0);
@@ -416,6 +435,7 @@ PlayerResult act(const std::string &verb, const std::vector<std::string> &list) 
     if (stage == 1) {
         Object *item = object_called(item_name);
         int place = item ? item_place(item->id) : -1;
+        if (place < 0 && tries && milliseconds() - started < AIM_LAST_MS) return PLAYER_BUSY;      /* used up: the result takes its time */
         if (place < 0) return fail("the team does not have " + item_name);
         if (!show_item(place)) return PLAYER_BUSY;
         if (g_away_selected_item && g_away_selected_item->id == item->id) { stage = 2; return PLAYER_BUSY; }
@@ -431,7 +451,7 @@ PlayerResult act(const std::string &verb, const std::vector<std::string> &list) 
             return PLAYER_BUSY;
         }
         if (Object *object = object_called(name)) {
-            if (verb != "get" && item_name.empty() && item_place(object->id) >= 0) {       /* something in the inventory */
+            if (verb != "get" && item_place(object->id) >= 0) {       /* something in the inventory */
                 if (!show_item(item_place(object->id))) return PLAYER_BUSY;
                 click(g_away_item_windows[item_place(object->id) - g_away_first_item]);
                 stage = 3;
@@ -440,6 +460,8 @@ PlayerResult act(const std::string &verb, const std::vector<std::string> &list) 
             if (point_of(object, &x, &y)) {
                 if (verb == "get") drag(x, y, centre_x(g_away_item_windows[2]->rect), centre_y(g_away_item_windows[2]->rect));
                 else click(x, y);
+                asked = object->id;
+                answered = false;
                 stage = 3;
                 return PLAYER_BUSY;
             }
@@ -451,7 +473,21 @@ PlayerResult act(const std::string &verb, const std::vector<std::string> &list) 
     static uint64_t acted;
     if (stage == 3) { acted = milliseconds(); stage = 4; }
     if (milliseconds() - acted < ACTION_MS) return PLAYER_BUSY;      /* whom it is about turns round first */
-    return waits() ? PLAYER_DONE : PLAYER_BUSY;
+    if (!waits()) { if (!aim.empty()) acted = milliseconds() - ACTION_MS; return PLAYER_BUSY; }
+    if (!aim.empty()) {
+        if (milliseconds() - acted < AIM_MS) return PLAYER_BUSY;
+        if (tries++ >= AIM_TRIES) return fail("it does not have the wanted result");
+        if (tries > OTHER_AFTER) press_key("Space");       /* the way may be blocked for this member: the next one tries it */
+        stage = 0;
+        started = milliseconds();
+        return PLAYER_BUSY;
+    }
+    if (verb == "talk" && !answered && tries++ < GET_TRIES) { stage = 0; return PLAYER_BUSY; }
+    if (verb == "get" && tries++ < GET_TRIES) {                      /* the game forgets it when someone starts to talk */
+        Object *object = object_called(name);
+        if (object && item_place(object->id) < 0 && in_list(g_vmstate->lists[L_ON_SCREEN], object->id)) { stage = 0; return PLAYER_BUSY; }
+    }
+    return PLAYER_DONE;
 }
 
 PlayerResult set_phaser(int row) {
@@ -470,13 +506,19 @@ PlayerResult bridge_place(const std::string &label) {
         for (size_t i = 0; i < windows.size(); i++)
             if (WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)bridge_room_empty))
                 if (contains(((Hotspot *)press->arg)->label, label)) { click(windows[i]); stage = 1; return PLAYER_BUSY; }
-        return fail("no place on the bridge is called " + label);
+        /* the viewscreen covers the bridge */
+        NewwinsWindow *view = window_for((const void *)bridge_toggle_viewscreen);
+        if (!view || milliseconds() - started > MODE_MS) return fail("no place on the bridge is called " + label);
+        click(view);
+        pause(DOOR_MS);
+        return PLAYER_BUSY;
     }
     return milliseconds() - started > DOOR_MS && waits() ? PLAYER_DONE : PLAYER_BUSY;
 }
 
 /** `save N`, `load N`: the admin menu, slot 1 to 9. */
 PlayerResult admin(bool saving, int slot) {
+    static double pressed_at;
     if (stage == 0) {
         if (g_admin_sprite) { stage = 1; return PLAYER_BUSY; }      /* the game starts with the menu when there are saved games */
         if (!waits() || !(is_mode("away") || is_mode("bridge"))) return PLAYER_BUSY;
@@ -484,7 +526,10 @@ PlayerResult admin(bool saving, int slot) {
         stage = 1;
         return PLAYER_BUSY;
     }
-    if (!g_admin_sprite) return stage >= 3 ? PLAYER_DONE : PLAYER_BUSY;
+    if (!g_admin_sprite) {
+        if (stage < 3 && waits() && milliseconds() - started > DOOR_MS) { stage = 0; started = milliseconds(); }     /* the key was lost */
+        return stage >= 3 ? PLAYER_DONE : PLAYER_BUSY;
+    }
     if (stage == 1) {
         NewwinsWindow *button = window_for(saving ? (const void *)adminmnu_select_slot_save : (const void *)adminmnu_select_game_load);
         if (!button) return fail("the menu does not offer it");
@@ -496,6 +541,9 @@ PlayerResult admin(bool saving, int slot) {
         click(centre_x(g_admin_panel->rect), g_admin_panel->rect.top + SLOT_TOP + (slot - 1) * SLOT_LINE + SLOT_LINE / 2);
         if (saving) press_key("Return");
         stage = 3;
+        pressed_at = milliseconds();
+    } else if (milliseconds() - pressed_at > DOOR_MS) {        /* a click came before the menu was ready */
+        stage = 1;
     }
     return PLAYER_BUSY;
 }
@@ -564,7 +612,7 @@ bool player_busy(void) {
     if (moving()) return true;
     return automatic && g_vmstate && !g_admin_sprite && converse();
 }
-void player_begin(void) { stage = 0; started = milliseconds(); problem.clear(); }
+void player_begin(void) { tries = 0; stage = 0; started = milliseconds(); problem.clear(); }
 PlayerResult player_command(const std::string &name, const std::string &text) {
     PlayerResult result = run(name, text);
     if (result == PLAYER_BUSY && milliseconds() - started > DEFAULT_PATIENCE_MS && name != "until") result = fail("it takes too long");

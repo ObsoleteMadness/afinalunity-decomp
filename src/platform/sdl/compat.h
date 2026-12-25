@@ -46,6 +46,10 @@
 #pragma pack(16)
 #if defined(TREK_NEEDS_SDL)
 #include <SDL3/SDL.h>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#include <emscripten/wasmfs.h>
+#endif
 #endif
 #endif
 #pragma pack(pop)

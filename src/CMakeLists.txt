@@ -19,6 +19,10 @@ if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   message(FATAL_ERROR "The game's memory layout needs the options of GCC or Clang (-fpack-struct, -fshort-enums)")
 endif()
 
+if(EMSCRIPTEN)
+  set(SDL_PTHREADS ON CACHE BOOL "" FORCE)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
+endif()
 # The installed SDL 3, or else its source.
 if(TREK_STATIC_SDL)
   set(SDL_SHARED OFF)
@@ -45,13 +49,19 @@ foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
 endforeach()
 file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/*.cpp)
 
+# A browser: threads, the browser's private file system (platform/sdl/web.cpp) and calls through pointers of another type, which WebAssembly
+# refuses unless they are translated.  tools/build_trek_wasm.py
+if(EMSCRIPTEN)
+  add_compile_options(-pthread)
+endif()
+
 # Watcom 10.0a's memory layout (platform/sdl/compat.h).  Its language is older than C++98's: -fpermissive.
 set(TREK_LAYOUT -funsigned-char -fpack-struct=1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
     -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/sdl/compat.h)
 
 # The same results of float arithmetic everywhere: no multiply-and-add in one step, and SSE instead of the x87's 80 bits.
 list(APPEND TREK_LAYOUT -ffp-contract=off)
-if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_SYSTEM_PROCESSOR MATCHES "86|AMD64")
+if(NOT EMSCRIPTEN AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_SYSTEM_PROCESSOR MATCHES "86|AMD64")
   list(APPEND TREK_LAYOUT -msse2 -mfpmath=sse)
 endif()
 
@@ -71,11 +81,15 @@ target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
 
 add_executable(trek ${TREK_PLATFORM_SOURCES} $<TARGET_OBJECTS:trek_game>)
+if(EMSCRIPTEN)
+  target_link_options(trek PRIVATE -pthread -sWASMFS -sFORCE_FILESYSTEM=1 -sPTHREAD_POOL_SIZE=8 -sEMULATE_FUNCTION_POINTER_CASTS=1 -sALLOW_MEMORY_GROWTH=1
+    -sINITIAL_MEMORY=256MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB -sENVIRONMENT=web,worker -sEXIT_RUNTIME=0)
+endif()
 target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
 target_include_directories(trek PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
 target_link_libraries(trek PRIVATE SDL3::SDL3)
-set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;-fpermissive;-UTREK_NEEDS_SDL;-DTREK_NEEDS_STL")      # reads the game's structures
+set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>;-UTREK_NEEDS_SDL;-DTREK_NEEDS_STL")      # reads the game's structures
 set(TREK_ICONS ${CMAKE_CURRENT_SOURCE_DIR}/../assets/icon)        # tools/make_icons.py; macOS: tools/package.py
 if(WIN32 AND EXISTS ${TREK_ICONS}/trek.ico)
   enable_language(RC)

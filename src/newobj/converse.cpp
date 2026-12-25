@@ -530,6 +530,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
  *  @note [asm] DOS 0x9c05f, Mac 0x15d818. */
 void converse_load_situation(Conversation *conv, int first)
 {
+#ifndef PLATFORM_DOS
+    int situation = 0;      /* later records of the file use it; the original has it inside the loop, where its value is lost */
+#endif
     int more;
     char name[256];
     char *data;
@@ -549,7 +552,9 @@ void converse_load_situation(Conversation *conv, int first)
         more = 1;
         while (more) {
             switch (NEXT_SHORT(p)) {
+#ifdef PLATFORM_DOS
                 int situation;
+#endif
             case CONV_RESPONSE: {
                 situation = NEXT_SHORT(p);
                 size = sizeof(ResponseRecord);

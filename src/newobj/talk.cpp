@@ -102,6 +102,9 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
   int token;
   char *p;
   char talked;
+#ifndef PLATFORM_DOS
+  char advice_buf[512];     /* the text is read after the block that fills it; the original has it in that block */
+#endif
 
   if (str == 0) {
     return;
@@ -126,7 +129,9 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       char *advice;
       char advice_flag[4];
       int advice_len;
+#ifdef PLATFORM_DOS
       char advice_buf[512];
+#endif
       if (actor != 0) {
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;

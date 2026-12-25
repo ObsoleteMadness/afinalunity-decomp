@@ -875,6 +875,9 @@ int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
       walker = (Object *)node->data;
+#ifndef PLATFORM_DOS
+      if (!walker->sprite) continue;      /* carried when the game was saved; DOS reads address 0xf0 */
+#endif
       if (walker->id == walker_id || walker->sprite->has_path() != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;

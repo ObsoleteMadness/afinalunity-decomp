@@ -136,7 +136,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         else {
           indent_x = 0;
         }
-        tab_pos = strchr(cur_line, '\t');
+        tab_pos = (char *)strchr(cur_line, '\t');
         if (tab_pos != 0) {
           *tab_pos = '\0';
           screen_draw_text(indent_x + 10, draw_y, cur_line);

@@ -192,7 +192,7 @@ void newwins_icon_map(void)
       size += strlen(name) + 1 + sizeof(IconName);
       ++g_icon_count;
     }
-    line = strchr(line, '\n');
+    line = (char *)strchr(line, '\n');
     if (line == 0) {
       break;
     }
@@ -213,7 +213,7 @@ void newwins_icon_map(void)
       }
       i++;
     }
-    line = strchr(line, '\n') + 1;
+    line = (char *)strchr(line, '\n') + 1;
   }
   resmgr_free(file);
 }

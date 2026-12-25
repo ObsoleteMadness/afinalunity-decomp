@@ -1283,6 +1283,9 @@ Object *awayteam_object_at(WinInput *click, ListNode *list)
     object = (Object *)node->data;
     if (object->screen == g_vmstate->screen) {
       sprite = object->sprite;
+#ifndef PLATFORM_DOS
+      if (!sprite) continue;      /* carried when the game was saved; DOS reads address 0x25 */
+#endif
       if (!(sprite->flags & WIN_HIDDEN)) {
         if (object->universe.x != -1 && object->universe.y != -1) {
           left = object->universe.x;

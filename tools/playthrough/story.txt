@@ -1,0 +1,288 @@
+# Plays "A Final Unity" from the start. See docs/playthrough.md.
+# Every step goes through the mouse and the keyboard, as a player's would.
+#   prefer / say / refuse   which answers to choose (say: once)
+#   VERB THING => CONDITION repeats the step until the condition holds
+play on
+seed 1
+
+# ---- the Neutral Zone: the Garidian scout ship
+prefer On screen
+say WE'LL HAVE TO TAKE THAT RISK
+prefer YOUR PRESENCE HERE
+prefer OUR GARIDIAN GUESTS
+prefer I SYMPATHIZE
+prefer consider the situation
+until mode bridge within 600
+settle
+bridge Talk to Data
+settle
+wait 60000
+settle
+
+# ---- T'Bak in the lounge, and the course to Horst III
+say T'Bak
+prefer I have decided to visit Shanok
+prefer Understood. We will be underway
+bridge Conf. Lounge
+until mode astro within 100
+engage
+until mode bridge
+until mode astro within 300
+engage
+until mode bridge
+wait 60000
+settle
+save 1
+
+# ---- Mertens Station
+forget
+prefer On screen
+say Transporter
+bridge Turbolift
+until mode away within 200
+settle
+save 2
+prefer I'd like to chase it down
+refuse jettison
+refuse Relay the transmission
+prefer Manually
+prefer I'm chief engineer on a Galaxy
+walk 040108
+walk 040200
+walk 04030a
+say Engineering
+walk 040400
+settle
+who 6
+walk 040605
+use 040702
+use 040c01
+use 040c04
+until world 4 7 within 60
+until state 04090b 1 within 60
+use 040704 => have 040704
+use 040708 => have 040708
+walk 04070c
+walk 040611
+talk 040802 => state 04060b 1
+expect state 04060b 1
+walk 040804
+use 040704 on 04060b
+say Set course for Horst III
+use 040708 on 04060b
+until mode astro within 300
+engage
+until mode bridge
+
+# ---- Horst III: Shanok, and the admiral's lost exobiologist
+forget
+prefer On screen
+until active 5f0121 within 600
+say Shanok
+bridge Comms
+settle
+until mode astro within 300
+engage
+until mode bridge
+settle
+save 5
+
+# ---- Morassia: the constable
+refuse Thank you
+refuse That's all
+refuse I appreciate your candor
+refuse Has there been any contact
+say WE WILL RESPECT
+until beam 3 within 600
+settle
+say Transporter
+bridge Turbolift
+until mode away within 400
+settle
+save 6
+walk 030301
+until world 3 1 within 60
+
+# the doctor's laboratory: her robots and three carcasses
+walk 030109
+until world 3 4 within 60
+get 030414 => have 030414
+get 030426 => have 030426
+get 030427 => have 030427
+get 030428 => have 030428
+save 7
+get 030417 => have 030417
+use 030417 on 030403 => not have 030417
+settle
+get 030417 => have 030417
+use 030417 on 03040c => not have 030417
+settle
+get 030417 => have 030417
+use 030417 on 03040d => not have 030417
+get 030418 => have 030418
+use 030418 on 030403 => not have 030418
+settle
+get 030418 => have 030418
+use 030418 on 03040c => not have 030418
+settle
+get 030418 => have 030418
+use 030418 on 030413 => not have 030418
+get 030419 => have 030419
+use 030419 on 030403 => not have 030419
+settle
+get 030419 => have 030419
+use 030419 on 03040c => not have 030419
+settle
+get 030419 => have 030419
+use 030419 on 03040d => not have 030419
+settle
+
+# Tracker Melas, the constable again, Consultant Iydia
+prefer Tracker Melas
+use 007001 on 030415 => state 030f02 1
+settle
+walk 030402
+until world 3 1 within 60
+walk 030102
+until world 3 3 within 60
+prefer accused you of smuggling
+talk 03030e => state 030f05 1
+settle
+walk 030301
+until world 3 1 within 60
+walk 030109
+until world 3 4 within 60
+settle
+save 8
+forget
+prefer On screen
+refuse Thank you
+refuse That's all
+refuse I appreciate your candor
+refuse Has there been any contact
+prefer Consultant Iydia
+use 007001 on 030415 => state 030f1d 1
+settle
+
+# a sample from each biotope
+walk 030402
+until world 3 1 within 60
+walk 03011f
+until world 3 2 within 60
+walk 03020c
+until world 3 5 within 60
+get 030511 => have 03050c
+walk 030501
+until world 3 2 within 60
+walk 030206
+until world 3 7 within 60
+settle
+save 9
+use 03050c on 03071b => state 030724 1
+settle
+use 030427 on 030715 => state 030715 1
+settle
+get 030427 => have 030427
+use 030414 on 030427 => state 030719 1
+get 03050c => have 03050c
+walk 030701
+until world 3 2 within 60
+walk 030208
+until world 3 8 within 60
+use 03050c on 030811 => state 03080e 1
+settle
+use 030428 on 030802 => state 030802 1
+settle
+get 030428 => have 030428
+use 030414 on 030428 => state 030806 1
+get 03050c => have 03050c
+walk 030801
+until world 3 2 within 60
+walk 030200
+until world 3 1 within 60
+walk 030103
+until world 3 6 within 60
+use 03050c on 03060d => state 03061d 1
+settle
+use 030426 on 03061a => state 03061a 1
+settle
+get 030426 => have 030426
+use 030414 on 030426 => state 030618 1
+walk 030601
+until world 3 1 within 60
+walk 030109
+until world 3 4 within 60
+settle
+use 030618 on 03040c => state 030622 1
+settle
+use 030719 on 03040c => state 03072d 1
+settle
+use 030806 on 03040c => state 030836 1
+settle
+wait 5000
+
+# Healer ZZolis and Watcher Tzudan
+forget
+prefer On screen
+refuse Thank you
+refuse That's all
+refuse I appreciate your candor
+refuse Has there been any contact
+prefer Healer ZZolis
+use 007001 on 030415 => active 030903
+settle
+save 8
+walk 030402
+until world 3 1 within 60
+walk 03011f
+until world 3 2 within 60
+walk 03020a
+until world 3 9 within 60
+settle
+talk 030903 => state 030f0f 1
+settle
+save 9
+
+# the accusation
+walk 030907
+until world 3 2 within 60
+walk 030204
+until world 3 3 within 60
+talk 03030e => state 030502 1
+settle
+save 8
+
+# the power grid, and the creature
+walk 030302
+until world 3 2 within 60
+walk 03020c
+until world 3 5 within 60
+settle
+use 030502 => world 3 10
+settle
+use 031004 => state 031000 1
+settle
+walk 031000
+until world 3 9 within 60
+settle
+talk 030900
+settle
+save 8
+use 030924 => state 030924 0
+until state 03090a 2 within 120
+use 030923 => state 030923 0
+use 030925 => state 03090a 4
+until world 5f within 300
+until mode bridge within 300
+
+# ---- Joward and Nigold: Aramut
+forget
+prefer On screen
+say shields up
+say REQUESTING ASSISTANCE
+until mode bridge
+wait 90000
+settle
+save 8
+
+quit

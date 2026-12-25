@@ -53,6 +53,7 @@ If something is different from the original, that is a bug: please [report it](h
 
 - [Building and developing](docs/building.md), also for a web browser and for Windows 3.1 and 95
 - [Letting the game play itself](docs/playthrough.md)
+- [The game in ScummVM](docs/scummvm.md)
 - [How the game works](docs/engine/README.md): scripts, saved games, combat, file formats
 - [The source](src/README.md)
 

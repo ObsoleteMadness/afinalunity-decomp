@@ -29,7 +29,7 @@ def sources():
     for path in sorted((R / "src").rglob("*")):
         if path.suffix not in (".c", ".cpp") or path.name in LEFT_OUT or "tests" in path.parts: continue
         if path.parent.parent.name == "platform" and path.parent.name != "win" and not (path.parent.name == "dos" and path.name in DOS_FILES): continue
-        if "web" in path.parts: continue
+        if "web" in path.parts or "scummvm" in path.parts: continue
         yield path
 
 

@@ -1,6 +1,6 @@
 /** @file fixed.c
  *  @brief The 3D library's fixed-point steps, which the MS-DOS build has as inline assembly (3d/lib3d.h, 3d/fill_steps.h, 3d/spans.h). */
-#if defined(PLATFORM_SDL)
+#if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "../../3d/lib3d.h"
 #include "../../3d/fill_steps.h"
 #include "../../3d/spans.h"

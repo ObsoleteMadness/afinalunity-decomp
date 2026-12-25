@@ -5,7 +5,7 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 [src/README.md](src/README.md) and [tools/src/README.md](tools/src/README.md).
 
 ## Rules
-- **Never check in** `original/` (the copyrighted game), `build/`, game assets, or tools such as Ghidra and DOSBox. Only the Watcom files in `vendor/` are in git.
+- **Never check in** `original/` (the copyrighted game), `build/`, game assets, or tools such as Ghidra and DOSBox. Of `vendor/`, only the Watcom files and the submodule `scummvm` are in git.
 - Scripts find outside tools through environment variables (the table in [building.md](docs/building.md#other-tools)): no absolute paths of one machine in a script.
 - The original program is the authority, not ScummVM's incomplete `unity` engine or anyone's notes. Give the address, and tag each claim
   [asm], [dec] (decompiled), [data], [obs] (seen running) or [inf] (inferred).
@@ -77,6 +77,8 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - **Playthrough** (`docs/playthrough.md`): `--speed N` runs the game N times as fast (1 to 1000), and `--script tools/playthrough/story.txt` plays the whole
   story in about 4 minutes at 100 (exit code 0 after the credits). Run it after a change of shared game code, best also in the AddressSanitizer build.
   The driver (`src/platform/sdl/player.cpp`) acts with mouse and keyboard only; `follow` lets you try commands out in a running game.
+- **ScummVM** (`docs/scummvm.md`): `python tools/build_scummvm.py` builds the submodule `vendor/scummvm` with the engine of `src/platform/scummvm`. Never change the
+  submodule, never propose the engine upstream, never publish the built program (GPL against the origin of this code).
 - **WebAssembly**: `python tools/build_trek_wasm.py`. **Windows without SDL** (GDI, Watcom 10.0; Windows 95 and up, and Windows 3.1 with Watcom's 32-bit
   extender): `python tools/build_trek_win.py`. Both: `docs/building.md`.
 - **Tests** (`src/tests/`, `python tools/test_trek.py`, about a minute without building): every reader of the game's files (archive, objects, conversations, worlds, galaxy, computer, pictures, sprites, models, tactics, sounds, movies) and the saved games, on win64, win32 and, in WSL, x86_64, i686, powerpc and s390x (big-endian, emulated; `tools/setup_cross.sh` fetches the compilers). The checksums must be those of `src/tests/expected.txt` and the saved games the same byte for byte. **Run it after every change of a reader, a record layout or a saved record.** The target `dos` runs the MS-DOS build (`src/tests/dos_save_test.cpp`, linked by `link_trek.py --test`) in a DOSBox without a window and exchanges saved games with the others, both ways. The target `original` runs the same test inside a copy of the original program (`tools/src/original_test.py` links the test's sources against the original's addresses and hooks its `main`): what our DOS build saves must be what the original saves, but for addresses. The same tool can run any `src/tests/dos_*.cpp` in the original, to compare other behaviour; extend `src/tests/save_changes.cpp` to cover more of the saved state. `--update` rewrites the expected checksums: only for an intended change.

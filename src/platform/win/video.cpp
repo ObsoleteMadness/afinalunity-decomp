@@ -1,7 +1,7 @@
 /** @file video.cpp
  *  @brief The screen of the Windows builds: the copy of the game's frame buffer that a VGA card would hold, the palette and the mouse
  *  pointer.  It works like platform/sdl/video.cpp; host.cpp puts the finished picture into the window. */
-#if defined(PLATFORM_WIN)
+#if defined(PLATFORM_WIN) || defined(PLATFORM_SCUMMVM)
 #include <string.h>
 #include "host.h"
 #include "config.h"

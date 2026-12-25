@@ -1,0 +1,3 @@
+# This file is included from ScummVM's "configure" (tools/build_scummvm.py puts this directory at engines/trek)
+# add_engine [name] [desc] [build-by-default] [subengines] [base games] [deps] [components]
+add_engine trek "Star Trek: The Next Generation - A Final Unity" no "" "" "highres" ""

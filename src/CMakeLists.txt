@@ -9,6 +9,7 @@ project(trek C CXX)
 
 option(TREK_SANITIZE "Check every memory access (AddressSanitizer and UndefinedBehaviorSanitizer)" OFF)
 option(TREK_STATIC_SDL "Build SDL 3 from its source into the program, which then needs no other file (the releases)" OFF)
+option(TREK_SCUMMVM "Only the game as a library for the ScummVM engine of platform/scummvm (tools/build_scummvm.py)" OFF)
 set(TREK_SDL3_VERSION 3.4.22)
 set(TREK_SDL3_SHA256 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427)
 
@@ -24,7 +25,9 @@ if(EMSCRIPTEN)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
 endif()
 # The installed SDL 3, or else its source.
-if(TREK_STATIC_SDL)
+if(TREK_SCUMMVM)
+  set(SDL3_FOUND ON)            # not needed
+elseif(TREK_STATIC_SDL)
   set(SDL_SHARED OFF)
   set(SDL_STATIC ON)
 else()
@@ -72,13 +75,36 @@ if(TREK_HAS_AUTO_INIT)
   list(APPEND TREK_LAYOUT -ftrivial-auto-var-init=zero)
 endif()
 
+set(TREK_SCUMMVM_SHARED audio clock input movie video)      # the one-threaded platform of the Windows builds
+if(TREK_SCUMMVM)
+  list(TRANSFORM TREK_SCUMMVM_SHARED REPLACE "(.+)" "${CMAKE_CURRENT_SOURCE_DIR}/platform/win/\\1.cpp")
+  list(APPEND TREK_SOURCES ${TREK_SCUMMVM_SHARED})
+  set(TREK_PLATFORM PLATFORM_SCUMMVM)
+else()
+  set(TREK_PLATFORM PLATFORM_SDL)
+endif()
 add_library(trek_game OBJECT ${TREK_SOURCES})
-target_compile_definitions(trek_game PRIVATE PLATFORM_SDL)
+target_compile_definitions(trek_game PRIVATE ${TREK_PLATFORM})
 target_include_directories(trek_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<COMPILE_LANGUAGE:C>:-std=gnu89> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
   $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-fpermissive>
   $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
+
+# The game for ScummVM: files that use the C++ library (TREK_PLATFORM_FILE), and the script's player, which reads the game's structures.
+if(TREK_SCUMMVM)
+  set(TREK_SCUMMVM_SOURCES platform/scummvm/run.cpp)
+  foreach(file crt.cpp files.cpp script.cpp file_layout.c fixed.c)
+    list(APPEND TREK_SCUMMVM_SOURCES platform/sdl/${file})
+  endforeach()
+  add_library(trek_scummvm STATIC ${TREK_SCUMMVM_SOURCES} platform/sdl/player.cpp $<TARGET_OBJECTS:trek_game>)
+  target_compile_definitions(trek_scummvm PRIVATE PLATFORM_SCUMMVM TREK_NEEDS_STL)
+  target_include_directories(trek_scummvm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
+  target_compile_options(trek_scummvm PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
+  set_source_files_properties(${TREK_SCUMMVM_SOURCES} PROPERTIES COMPILE_DEFINITIONS TREK_PLATFORM_FILE)
+  set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>")
+  return()
+endif()
 
 add_executable(trek ${TREK_PLATFORM_SOURCES} $<TARGET_OBJECTS:trek_game>)
 if(EMSCRIPTEN)

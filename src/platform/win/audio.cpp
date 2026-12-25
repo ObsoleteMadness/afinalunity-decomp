@@ -1,7 +1,7 @@
 /** @file audio.cpp
  *  @brief The digital sound driver (platform/sdl/sos_driver.h) of the Windows builds.  The mixer is that of platform/sdl/audio.cpp; the
  *  clock calls it, and host.cpp hands its blocks to the sound card. */
-#if defined(PLATFORM_WIN)
+#if defined(PLATFORM_WIN) || defined(PLATFORM_SCUMMVM)
 #include <string.h>
 #include "host.h"
 #include "platform/sdl/sos_driver.h"

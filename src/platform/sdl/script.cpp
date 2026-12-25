@@ -1,11 +1,14 @@
 /** @file script.cpp
  *  @brief Playing the game from a script (script.h). */
-#if defined(PLATFORM_SDL)
+#if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "sdl_platform.h"
 #include "script.h"
 #include "player.h"
 #include "crash.h"
 #include "screen_size.h"
+#if defined(PLATFORM_SCUMMVM)
+#include "platform/scummvm/trek_game.h"
+#endif
 
 namespace {
 
@@ -25,6 +28,7 @@ std::string saved_slot;
 bool reloading, settling, stuck;
 FILE *source;
 
+#if defined(PLATFORM_SDL)
 void send_button(int button, bool down, int x, int y) {
     SDL_Event event = {};
     event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
@@ -46,6 +50,11 @@ void save_picture(const std::string &file, const unsigned *picture, int width, i
     if (!surface || !SDL_SaveBMP(surface, file.c_str())) fprintf(stderr, "script: %s: %s\n", file.c_str(), SDL_GetError());
     SDL_DestroySurface(surface);
 }
+#else
+enum { SDL_BUTTON_LEFT = 0, SDL_BUTTON_RIGHT = 1 };
+void send_button(int button, bool down, int x, int y) { input_mouse_button(button, down, x, y); }
+void send_key(const std::string &name, bool down) { if (!trek_key(name.c_str(), down)) fprintf(stderr, "script: no key %s\n", name.c_str()); }
+#endif
 
 /** Presses on the first call and lets go some frames later; returns true when done. */
 template <class Send> bool press(Send send) {
@@ -77,12 +86,16 @@ void read_commands(void) {
 void wait_for_more(void) {
     enum { LOOK_MS = 50 };
     fflush(stdout);
+#if defined(PLATFORM_SCUMMVM)
+    while (position == commands.size()) { delay(LOOK_MS); read_commands(); }
+#else
     clock_hold();
     while (position == commands.size()) {
         SDL_Delay(LOOK_MS);
         read_commands();
     }
     clock_release();
+#endif
 }
 
 /** Loads the last saved game after a lost one.  Returns true while it is at it. */
@@ -116,11 +129,15 @@ bool replay_lost_game(void) {
 }  // namespace
 
 void script_mouse(int x, int y) {
+#if defined(PLATFORM_SDL)
     SDL_Event event = {};
     event.type = SDL_EVENT_MOUSE_MOTION;
     event.motion.x = (float)x;
     event.motion.y = (float)y;
     input_event(event);
+#else
+    input_mouse_move(x, y);
+#endif
 }
 void script_button(bool down, int x, int y) { send_button(SDL_BUTTON_LEFT, down, x, y); }
 void script_key(const char *name, bool down) { send_key(name, down); }
@@ -155,6 +172,10 @@ void script_step(void) {
             clock_set_speed(command.x);
         } else if (command.name == "move") {
             script_mouse(command.x, command.y);
+#if defined(PLATFORM_SCUMMVM)
+        } else if (command.name == "shot") {
+            host_save_picture(command.text.c_str());
+#else
         } else if (command.name == "shot") {
             static unsigned picture[SCREEN_WIDTH * SCREEN_HEIGHT];
             video_picture(picture);
@@ -167,9 +188,14 @@ void script_step(void) {
             save_picture(command.text, mono, mono_width, mono_height);
         } else if (command.name == "crash") {
             if (!crash_request(command.text.c_str())) fprintf(stderr, "script: no crash %s\n", command.text.c_str());
+#endif
         } else if (command.name == "quit") {
             fflush(stdout);
+#if defined(PLATFORM_SCUMMVM)
+            crt_exit(0);
+#else
             video_stop();
+#endif
         } else if (command.name == "replay") {
             replays = replays_left = command.x;
         } else if (command.name == "follow") {

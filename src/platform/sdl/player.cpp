@@ -4,7 +4,7 @@
  *  The player looks at the game's windows, objects and crew to know what is on the screen, and acts as a player does: with the mouse and the
  *  keyboard.  It changes nothing in the game itself.  This file is compiled as the game's own files are (enums of one byte), so it must not
  *  use SDL's structures. */
-#if defined(PLATFORM_SDL)
+#if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "script.h"
 #include "player.h"
 #include "away.h"

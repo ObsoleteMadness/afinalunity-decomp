@@ -35,6 +35,7 @@ python tools/build_trek_dos.py                      the same, and start it in DO
 python tools/build_trek_wasm.py                     for a web browser: build/wasm, served at http://localhost:8360/
 python tools/build_trek_win.py win32 --run          Windows with GDI, made with Watcom: build/win/trekwin.exe
 python tools/build_trek_win.py win16                Windows 3.1: build/win/trek16.exe
+python tools/build_scummvm.py --run                 inside ScummVM: build/scummvm/out (only for yourself)
 ```
 
 The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
@@ -46,6 +47,8 @@ of the game and keeps it in the browser. The game uses threads, so another web s
 on Windows 95 and later. `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),
 because the game needs 32 bits; Windows must run in 386 enhanced mode. Both need more files of Watcom 10.0 than the MS-DOS build
 ([vendor/README.md](../vendor/README.md)).
+
+**ScummVM.** An engine outside ScummVM's source, which must not be distributed: [scummvm.md](scummvm.md).
 
 **Letting the game play itself**, ten or a hundred times as fast: [playthrough.md](playthrough.md).
 

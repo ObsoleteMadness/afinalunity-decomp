@@ -18,6 +18,7 @@
 #pragma pack(16)                /* macOS's fcntl.h ends with `#pragma pack()`: back to one byte */
 #include <ctype.h>
 #include <math.h>
+#include <setjmp.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -107,7 +108,7 @@ int *clock_now(void);
 /* The functions of the C runtime that must do in the game's own files what Watcom's do on DOS (crt.cpp): the files take DOS paths, "%ld" is
  * the game's long of 32 bits, random numbers are Watcom's, and `exit` ends the game's thread.  The rest is the system's own.
  * The game's `main` is started by platform/sdl/main.cpp. */
-#if !defined(TREK_NEEDS_SDL)
+#if !defined(TREK_NEEDS_SDL) && !defined(TREK_PLATFORM_FILE)
 #define fopen crt_fopen
 #define open  crt_open
 #define stat(path, info) trek_stat(path, info)

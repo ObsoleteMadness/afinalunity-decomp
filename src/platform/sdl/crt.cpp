@@ -1,6 +1,6 @@
 /** @file crt.cpp
  *  @brief What the C runtime does differently on DOS: compat.h gives the names of these functions to the game's files. */
-#if defined(PLATFORM_SDL)
+#if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "sdl_platform.h"
 
 #if !defined(O_BINARY)
@@ -38,13 +38,20 @@ std::mutex error_lock;
 std::string error_text;             /**< what the game printed about its errors, the last ERROR_TEXT_BYTES */
 std::atomic<bool> error_is_fatal(false);
 enum { ERROR_TEXT_BYTES = 600 };
+#if defined(PLATFORM_SDL)
 SDL_ThreadID main_thread;
+#endif
 
 }  // namespace
 
 std::string files_find_for_writing(const char *dos_path);
+#if defined(PLATFORM_SCUMMVM)
+void trek_leave(void);
+#endif
 
+#if defined(PLATFORM_SDL)
 void crt_set_main_thread(void) { main_thread = SDL_GetCurrentThreadID(); }
+#endif
 int crt_exit_code(void) { return exit_code; }
 /** What to tell the player when the game has ended; empty when it ended without an error. */
 std::string crt_error_text(void) {
@@ -125,13 +132,14 @@ int crt_rand(void) {
 }
 void crt_srand(unsigned seed) { random_state = seed; }
 
+#if defined(PLATFORM_SDL)
+int trek_getch(void) { return bios_key_wait() & 0xff; }
+
 void crt_sleep(int seconds) { clock_delay((uint64_t)seconds * NANOSECONDS); }
 
 /** The PC's ports: only the monochrome card may answer. */
 int crt_inp(int port) { return mono_port_read(port); }
 int crt_outp(int port, int value) { mono_port_write(port, value); return value; }
-
-int trek_getch(void) { return bios_key_wait() & 0xff; }
 
 /** Ends the program: the game's thread stops here for good, and the main thread closes the window. */
 void crt_exit(int code) {
@@ -140,6 +148,13 @@ void crt_exit(int code) {
     video_stop();
     for (;;) SDL_Delay(1000);
 }
+#else
+/** Ends the game: platform/scummvm/run.cpp goes back to the engine. */
+void crt_exit(int code) {
+    exit_code = code;
+    trek_leave();
+}
+#endif
 
 /* ---- what only a PC needs ---- */
 int lock_code_region(void *, int) { return 0; }

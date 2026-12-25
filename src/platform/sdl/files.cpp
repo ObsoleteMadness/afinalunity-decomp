@@ -4,7 +4,7 @@
  *  The game asks for "C:\STTNG\BRIDGE.RM" or "D:\TEASER.FVF".  The drive is dropped, a backslash is a slash and the letter case does not
  *  matter.  A file is looked for in the writable directory (options and saved games) and then in the player's copy of the game, first
  *  under its whole path and then without its leading directories, so that an installed game and a CD both work. */
-#if defined(PLATFORM_SDL)
+#if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "sdl_platform.h"
 #include "directory.h"
 

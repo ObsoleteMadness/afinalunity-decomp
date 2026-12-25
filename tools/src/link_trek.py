@@ -17,7 +17,7 @@ def main():
     global OUT
     if a.test: OUT = R / "build/tests/dos"
     OUT.mkdir(parents=True, exist_ok=True)
-    srcs = sorted(p for p in (R / "src").rglob("*") if p.suffix in (".cpp", ".c", ".asm") and p.parent.name not in ("sdl", "tests"))
+    srcs = sorted(p for p in (R / "src").rglob("*") if p.suffix in (".cpp", ".c", ".asm") and p.parent.name not in ("sdl", "tests") and "scummvm" not in p.parts)
     if a.no_compile:
         srcs = []
     srcs += [pathlib.Path(x).resolve() for x in a.extra]

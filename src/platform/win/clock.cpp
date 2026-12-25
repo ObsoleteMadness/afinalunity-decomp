@@ -3,9 +3,12 @@
  *
  *  At `--speed N` the time runs N times as fast, but no further than FRAME_LEAD ahead of the game's last look at the screen, the mouse or
  *  the keyboard; a wait of the game moves the time itself. */
-#if defined(PLATFORM_WIN)
+#if defined(PLATFORM_WIN) || defined(PLATFORM_SCUMMVM)
 #include "host.h"
 #include "lowlevel.h"
+#if defined(PLATFORM_SCUMMVM)
+#include "platform/sdl/script.h"
+#endif
 
 static int game_clock;                      /**< DOS 0x159554: 0x123 units are a second */
 
@@ -67,6 +70,12 @@ void clock_beat(void)
     clock_poll();
     beat_time = now;
     beat_real = real_last;
+#if defined(PLATFORM_SCUMMVM)
+    static double next_script;
+    if (now < next_script || inside) return;
+    next_script = now + FRAME;
+    script_step();
+#endif
 }
 double clock_time(void) { clock_poll(); return now; }
 
@@ -100,8 +109,13 @@ void timer_set_rate(int rate_divisor)
     game_clock = (game_clock + 15) & ~15;
     divisor = rate_divisor ? rate_divisor : PIT_DEFAULT_DIVISOR;
 }
+#if defined(PLATFORM_SCUMMVM)
+void delay(unsigned milliseconds) { clock_wait_until(clock_time() + milliseconds); }
+void crt_sleep(int seconds) { delay(seconds * 1000); }
+#else
 void trek_delay(unsigned milliseconds) { clock_wait_until(clock_time() + milliseconds); }
 void trek_sleep(unsigned seconds) { trek_delay(seconds * 1000); }
+#endif
 
 }
 #endif

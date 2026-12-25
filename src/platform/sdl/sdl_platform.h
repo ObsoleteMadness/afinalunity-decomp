@@ -16,6 +16,7 @@ void files_set_directories(const std::string &writable, const std::string &game)
  *  in the writable directory. */
 std::string files_find(const char *dos_path, bool *exists = 0);
 
+#if !defined(PLATFORM_SCUMMVM)          /* platform/scummvm has only the files and the clock of this header */
 /* ---- window and input (video.cpp, input.cpp) ---- */
 /** Opens the window; an error text or 0. */
 const char *video_open(void);
@@ -62,6 +63,8 @@ void audio_lock(void);
 void audio_unlock(void);
 /** Plays the sound of this much time without the sound card: the clock runs faster than the computer's. */
 void audio_play_unheard(uint64_t nanoseconds);
+
+#endif
 
 /* ---- clock (timer.cpp) ---- */
 enum { CLOCK_MOST_SPEED = 1000 };

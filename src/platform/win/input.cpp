@@ -1,7 +1,7 @@
 /** @file input.cpp
  *  @brief Mouse and keyboard of the Windows builds with the interface of the DOS drivers (platform/sdl/input.cpp does the same for SDL):
  *  button counts of the mouse driver (INT 33h) and the key buffer of the BIOS (INT 16h). */
-#if defined(PLATFORM_WIN)
+#if defined(PLATFORM_WIN) || defined(PLATFORM_SCUMMVM)
 #include <string.h>
 #include "host.h"
 #include "lowlevel.h"

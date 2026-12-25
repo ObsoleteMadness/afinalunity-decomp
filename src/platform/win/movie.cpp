@@ -1,7 +1,7 @@
 /** @file movie.cpp
  *  @brief The video codec of the FVF movies for the Windows builds: platform/sdl/movie.cpp in the C++ of 1994.  See
  *  docs/engine/fvf-codec.md. */
-#if defined(PLATFORM_WIN)
+#if defined(PLATFORM_WIN) || defined(PLATFORM_SCUMMVM)
 #include <stdlib.h>
 #include <string.h>
 #include "host.h"

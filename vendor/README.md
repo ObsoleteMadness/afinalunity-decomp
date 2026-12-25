@@ -1,6 +1,7 @@
 # vendor/
 
-The compilers that the game was built with, cut down to what this repository uses. The files are unmodified, and git is told not to touch
+The compilers that the game was built with, cut down to what this repository uses, and `scummvm/`, a git submodule for
+[the ScummVM engine](../docs/scummvm.md). The compilers' files are unmodified, and git is told not to touch
 their line endings (`.gitattributes`).
 
 | Directory | What | Used for |

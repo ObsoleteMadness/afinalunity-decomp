@@ -206,7 +206,7 @@ def split(v, why):
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("-")]; sel = None
     if "--files" in sys.argv: sel = sys.argv[sys.argv.index("--files") + 1].split(","); a.remove(",".join(sel))
-    fs = [p for p in sorted((R / "src").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech", "sdl") and (not sel or p.name in sel)]
+    fs = [p for p in sorted((R / "src").rglob("*")) if p.suffix in (".c", ".cpp") and p.parent.name not in ("hmi", "scitech", "sdl", "scummvm", "engine") and (not sel or p.name in sel)]
     t0 = time.time()
     if "--undo" in sys.argv: print("restored", restore_undo(), "files"); sys.exit()
     if UNDO.exists(): sys.exit("an earlier run was interrupted: tidy_try.py --undo restores the sources it was editing")

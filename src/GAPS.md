@@ -27,6 +27,10 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
   to days, 60 instructions after the registers that were wrong. So vary the casts of the whole block, not the statement that differs.
 - `mix_try.py` now varies casts as well, and compiles a file without its other functions (the same code, faster). Nine minutes each on `poly_flush`, `pal_fade`,
   `model_commands_run`, `FvdInit`, `inverse_build` and `sounds_load_ambient_track` gave nothing to keep.
+- **Cases with the same code can still be two groups.** `camera_map_scanner_units` is exact: ships 4 to 9 have a label apart from ships 0, 1 and 3, though both run the
+  same code. The compiler joins neighbouring values of one label into a range, so the compares and dead jumps after a `switch` show the groups: a third jump after
+  the last compare is the "below" exit of a range whose lower end was already known. `goto`, `{ }` or `0;` between the groups all give these bytes; which one the
+  original had is not known. A bare `;` makes no label.
 - **`astro_plot_course`** differs in the two registers of one structure copy, the first statement of such a block. About 11,000 wordings of that block failed.
 Eight more functions are exact. The lessons, for optimised code:
 - **A variable that is read before it is set.** `zip_open` computes `n + 30` where `n` has no value yet. Watcom clears the register and has nothing
@@ -80,7 +84,7 @@ With the first release of Watcom C/C++ 10.0 (`vendor/WATCOM10`), everything that
 - **Named doubles in the 3D maths** (`math3d.c`: `euler_to_matrix`, `rotate_axis`, `matrix_to_euler`, `matrix_from_dir_up` now exact): the
   frame size tells how many variables the original had. Each product used twice is a `double` of its own (`sbsa`, `xx`, `n2`), a rotation matrix
   is `float m[12]` (3 x 4, the last row unused), and a sign test is `if (a >= 0) { if (b < 0) ... } else ...`, not `if (a < 0) ... else if`.
-- **Now**: 2,447 of 2,465 functions; 1,820 of the game's 1,825 and 97.2% of its bytes.
+- **Now**: 2,448 of 2,465 functions; 1,821 of the game's 1,825 and 97.2% of its bytes.
 - **A register can depend on a type elsewhere**: in the unoptimised game code the choice of `eax` or `edx` in one statement can change with a `float`
   or `double` cast in a later one (`SHIPUNIT::link_gauges`: one ratio is `(double)power_setting / max_power`). That cast also showed that the SDL
   build saved the gauge's marker as 51 where the original saves 52.

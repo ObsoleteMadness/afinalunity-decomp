@@ -1313,8 +1313,15 @@ void camera_map_scanner_units(EngineeringUnit **out, EngineeringUnit *units, uin
   case SHIP_CHODAK:
   case SHIP_ROMULAN:
   case SHIP_KLINGON:
+    goto ship;                    /* a label of its own: the original compares 4 to 9 apart from 3 */
+  case SHIP_PROBE:
+  case SHIP_FERENGI:
+  case SHIP_STARBASE:
+  case SHIP_GARIDIAN:
+  case SHIP_SHUTTLE:
   case SHIP_MOTHER:
   default:
+  ship:
     out[SENSOR_WARP] = &units[SHIP_WARP];
     out[SENSOR_IMPULSE] = &units[SHIP_IMPULSE];
     out[SENSOR_FORE_PHASERS] = &units[SHIP_FORE_PHASERS];

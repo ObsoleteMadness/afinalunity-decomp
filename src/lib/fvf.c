@@ -47,8 +47,8 @@ signed char g_fvf_colour_col[16] = {0, 1, 0, 1, 2, 3, 2, 3, 0, 1, 0, 1, 2, 3, 2,
   g_fvf_regions[r].size = size; \
   g_fvf_regions[r].flags = flags; \
   g_fvf->plane = &g_fvf_regions[r]; \
-  if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; } \
-  g_fvf->nlocked++
+  if (!dpmi_map_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; } \
+  g_fvf->nmapped++
 
 
 /** @brief Opens the codec for one movie.
@@ -76,7 +76,7 @@ short FvdInit(FvfSettings *settings)
         return -1;
     memcpy(g_fvf->settings, settings, sizeof(FvfSettings));
     g_fvf->nallocs = 0;
-    g_fvf->nlocked = 0;
+    g_fvf->nmapped = 0;
 
     r = 0;
     LOCK_PLANE(luma_front);
@@ -103,8 +103,8 @@ short FvdInit(FvfSettings *settings)
             g_fvf_regions[r].size = 0x8010;
             g_fvf_regions[r].flags = flags;
             g_fvf->inverse = &g_fvf_regions[r];
-            if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-            g_fvf->nlocked++;
+            if (!dpmi_map_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+            g_fvf->nmapped++;
             r = 5;
             size = g_fvf->settings->pal_movie * 3;
             p = g_fvf->pal_copy = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(size, r);
@@ -133,8 +133,8 @@ short FvdInit(FvfSettings *settings)
     g_fvf_regions[r].size = 0x8000;
     g_fvf_regions[r].flags = flags;
     g_fvf->work = &g_fvf_regions[r];
-    if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
-    g_fvf->nlocked++;
+    if (!dpmi_map_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+    g_fvf->nmapped++;
 
     g_fvf->redraw = 0;
     g_fvf->last_width = -1;
@@ -271,9 +271,9 @@ void fvf_free(void)
     i = g_fvf->nallocs - 1;
     while (i >= 0)
         fvf_locked_free(g_fvf->allocs[i--]);
-    n = g_fvf->nlocked;
+    n = g_fvf->nmapped;
     if (n > 0)
-        dpmi_unlock_regions(n, g_fvf_regions);
+        dpmi_unmap_regions(n, g_fvf_regions);
     fvf_locked_free(g_fvf->settings);
     fvf_locked_free(g_fvf);
 }

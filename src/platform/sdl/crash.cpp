@@ -6,7 +6,6 @@
  *  the report with the few calls that are allowed there and starts this program again to show it.
  *
  *  Addresses are given as "trek+OFFSET" too: `addr2line -Cfie trek.exe ADDRESS` names the source line. */
-#if defined(PLATFORM_SDL) && !defined(__EMSCRIPTEN__)      /* a browser: web.cpp */
 #include "sdl_platform.h"
 #include "crash.h"
 #include "object.h"
@@ -497,4 +496,3 @@ void crash_if_requested(void) {
     else if (name == "throw") throw std::runtime_error("a test");
     else if (name == "fatal") sttng_fatal_error(0, (char *)"a test of the game's own errors", 0);
 }
-#endif

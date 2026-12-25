@@ -209,7 +209,7 @@ void main_loop(void)
     case SCREEN_ENDING:
       next = cpputils_run_ending(arg);
       lead = 0;
-      g_vmstate->flag0 = 0;
+      g_vmstate->leaving_screen = 0;
       break;
     case SCREEN_QUIT:
       done = 1;
@@ -224,7 +224,7 @@ void main_loop(void)
         done = 1;
       }
       lead = 0;
-      g_vmstate->flag0 = 0;
+      g_vmstate->leaving_screen = 0;
       break;
     }
   }

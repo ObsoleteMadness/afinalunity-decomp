@@ -70,7 +70,7 @@ extern EdgeFn g_edge_step;                  /**< DOS 0x2370b0: next row; 0 when 
     SPAN_FADE(texture), SPAN_FADE(cutout), SPAN_BARE(texture), SPAN_BARE(cutout) }
 
 /* The steps from pixel to pixel need the carry of an addition, and the fills the string instructions, so the original has them as inline assembly;
- * src/platform/sdl/fixed.c has them in C. */
+ * src/platform/shared/modern/fixed.c has them in C. */
 
 /** @brief Step a texel whose u and v both have a fraction.  @return how far the texel pointer moves */
 int uv_step(void);

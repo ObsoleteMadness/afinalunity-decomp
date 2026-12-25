@@ -5,6 +5,7 @@
 #define LIB3D_TYPES_H
 
 #include "intptr.h"
+#include "vec3f.h"
 
 /** @brief An image as a reader returns it [asm: texture_load's locals]. */
 typedef struct Image {
@@ -82,7 +83,7 @@ typedef struct Model {
     int count;              /**< +0x04: polygons; negative for a model with a 4-pointer block at +0x28 */
     ModelPoly *polys;       /**< +0x08 */
     struct Material *materials;    /**< +0x0c: its materials (material_load); released by material_lib_release */
-    float centre[3];        /**< +0x10: tested for visibility by object_draw */
+    struct Vec3f centre;           /**< +0x10: tested for visibility by object_draw */
     int untouched_after_centre[3];   /**< +0x1c */
     void **blocks;          /**< +0x28 */
 } Model;
@@ -109,13 +110,13 @@ typedef struct ObjectRec {
 
 /** @brief A placed object [asm: object_draw, model_draw]. */
 typedef struct Object3D {
-    float pos[3];           /**< +0x00: world position */
-    int angle[3];           /**< +0x0c: 14-bit angles */
+    struct Vec3f pos;              /**< +0x00: world position */
+    struct Angles angle;          /**< +0x0c: 14-bit angles */
     ObjectRec *lods;        /**< +0x18: levels of detail, nearest first, ended by a zero distance */
     float matrix[9];        /**< +0x1c: rotation, rebuilt by object_draw */
-    float matrix_shift[3];  /**< +0x40: makes the matrix 3 x 4; nothing fills it, pos is used instead [inf] */
+    struct Vec3f matrix_shift;     /**< +0x40: makes the matrix 3 x 4; nothing fills it, pos is used instead [inf] */
     float inverse[9];       /**< +0x4c: the inverse rotation, rebuilt by model_draw */
-    float inverse_shift[3]; /**< +0x70: the same of the inverse [inf]; ends at 0x7c bytes: the size the game allocates and the stride of the explosion fragments */
+    struct Vec3f inverse_shift;    /**< +0x70: the same of the inverse [inf]; ends at 0x7c bytes: the size the game allocates and the stride of the explosion fragments */
 } Object3D;
 
 #endif

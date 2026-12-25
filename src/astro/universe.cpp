@@ -24,7 +24,7 @@
 #include "universe.h"
 #include "univrtns.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "trigger.h"
 #define SEED_BITS 10
 #define MOONS_TO_GIVE 10                 /**< most moons in one system */
@@ -408,7 +408,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
 /** @brief Frees a system's generated planets, their moons and all their names.
  *  @note Mac TrekGame.ppc: 0x119d90.
  *  @note DOS VA 0x5be53, 224 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 95% identical). Mac call -> DOS call: movie_189e58 -> util_free. Constants that differ (DOS vs Mac, usually __LINE__ of the allocator/error call): 0x1fc vs 0x1ba, 0x201 vs 0x1bf.
+ *  @note Merged from the DOS and Mac builds (control flow 95% identical). Constants that differ (DOS vs Mac, usually __LINE__ of the allocator/error call): 0x1fc vs 0x1ba, 0x201 vs 0x1bf.
  */
 void universe_free_planets(AstroSystem *system)
 {
@@ -1394,25 +1394,25 @@ byte universe_hazard_is_done(TriggerHandler *hazard)
   return hazard->done;
 }
 
-extern short g_music_index;                 /**< DOS 0x21086c: next sector music entry used for sector -1 */
-extern unsigned short g_sector_music[];     /**< DOS 0x16068c: music per sector (512) */
+extern short g_next_sector_allegiance;                 /**< DOS 0x21086c: next entry of g_sector_allegiance, used for sector -1 */
+extern unsigned short g_sector_allegiance[];     /**< DOS 0x16068c: the Allegiance of each sector */
 
-/** The music of a sector; for sector -1 the next entry of the table in turn.
+/** The Allegiance of a sector; for sector -1 the next entry of the table in turn.
  *  @note DOS VA 0x5e59c [asm]; the bridge calls it. */
-short universe_sector_music(short sector)
+short universe_sector_allegiance(short sector)
 {
-  short music;
+  short allegiance;
 
   if (sector == -1) {
-    music = g_sector_music[g_music_index];
-    if (g_music_index + 1 >= SECTOR_COUNT)
-      g_music_index = 0;
+    allegiance = g_sector_allegiance[g_next_sector_allegiance];
+    if (g_next_sector_allegiance + 1 >= SECTOR_COUNT)
+      g_next_sector_allegiance = 0;
     else
-      g_music_index++;
+      g_next_sector_allegiance++;
   } else {
-    music = g_sector_music[sector];
+    allegiance = g_sector_allegiance[sector];
   }
-  return music;
+  return allegiance;
 }
 
 /** The sector index of a galaxy position (cells of 20 units).
@@ -1696,21 +1696,86 @@ TriggerHandlerFunction g_body_encounters[ASTRO_KIND_SUBSPACE_VORTEX - ASTRO_KIND
 char *g_damage_voice_files[DAMAGE_VOICES] = {0, 0, "fe040227.vac", "fe060200.vac", "fe040222.vac", "fe060205.vac", 0, "fe040229.vac",
     "fe04022a.vac", "fe04022b.vac", "fe04022c.vac", "fe04022d.vac", 0, "fe060203.vac"};
 short g_damage_chances[2][14] = {{-1, 20, 20, 5, 10, 10, 0, 10, 20, 5, 10, 0, 60, -1}, {40, 40, 50, 95, 20, 0, 0, 0, 0, 10}};
-unsigned short g_sector_music[512] = {3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0,
-    0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 2, 2, 1, 1, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3,
-    4, 4, 4, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 4, 4, 3, 3, 0, 0, 2, 2, 2, 4, 4, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0,
-    0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 0, 3, 3, 3, 3, 4, 4, 4, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0,
-    0, 3, 3, 0, 0, 0, 2, 2, 2, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 4, 3, 3, 3, 3,
-    3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 2, 2, 2, 2, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1,
-    1, 1, 1, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-    0, 0, 2, 2, 2, 2, 1, 0, 0, 2, 2, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 4, 4, 3, 0,
-    0, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 2, 2, 2, 2, 2, 3, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 2, 1, 1, 1, 1, 1, 0,
-    0, 4, 4, 4, 4, 4, 4, 0, 0, 3, 3, 4, 4, 4, 4, 0, 4, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 2, 2, 2, 2, 1, 1, 0, 2, 1, 1, 1,
-    1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 4,
-    4, 3, 3, 3, 3, 3, 3, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, 1, 1};
+/** Whose space each sector is (Allegiance: 0 Federation, 1 Romulan, 2 Neutral Zone, 3 Z'Tarnis Nebula, 4 nobody's), as on the bridge, where a
+ *  change of it gives the announcement and the crew's remark.  The same numbers as AstroSector::allegiance in astro.db [data].
+ *  The index is x + y * 8 + z * 64 (universe_sector_index): a block for each z, a line for each y, x across. */
+unsigned short g_sector_allegiance[SECTOR_COUNT] = {
+    /* z = 0 */
+    3, 3, 3, 3, 4, 4, 4, 4,   /* y = 0 */
+    3, 3, 3, 3, 3, 4, 4, 4,   /* y = 1 */
+    0, 0, 0, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 3, 3, 3,   /* y = 3 */
+    0, 0, 0, 0, 2, 2, 1, 1,   /* y = 4 */
+    0, 0, 0, 2, 2, 1, 1, 1,   /* y = 5 */
+    0, 0, 2, 2, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 1 */
+    3, 3, 3, 3, 4, 4, 4, 4,   /* y = 0 */
+    3, 3, 3, 3, 3, 4, 4, 4,   /* y = 1 */
+    0, 3, 3, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 3, 3, 3,   /* y = 3 */
+    0, 0, 0, 0, 4, 4, 3, 3,   /* y = 4 */
+    0, 0, 2, 2, 2, 4, 4, 1,   /* y = 5 */
+    0, 0, 2, 2, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 2 */
+    3, 3, 3, 3, 4, 4, 4, 4,   /* y = 0 */
+    0, 3, 3, 3, 3, 4, 4, 4,   /* y = 1 */
+    0, 0, 3, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 3, 3, 3,   /* y = 3 */
+    0, 0, 0, 0, 0, 0, 3, 3,   /* y = 4 */
+    0, 0, 0, 2, 2, 2, 1, 1,   /* y = 5 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 3 */
+    3, 3, 3, 3, 4, 4, 4, 4,   /* y = 0 */
+    3, 3, 3, 3, 4, 3, 3, 3,   /* y = 1 */
+    3, 3, 3, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 0, 0, 3,   /* y = 3 */
+    0, 0, 0, 0, 0, 0, 2, 3,   /* y = 4 */
+    0, 0, 0, 2, 2, 2, 2, 1,   /* y = 5 */
+    0, 0, 2, 2, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 4 */
+    3, 3, 3, 3, 3, 4, 3, 3,   /* y = 0 */
+    3, 3, 3, 3, 3, 3, 3, 3,   /* y = 1 */
+    3, 3, 3, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 0, 0, 3,   /* y = 3 */
+    0, 0, 0, 0, 0, 0, 0, 3,   /* y = 4 */
+    0, 0, 0, 2, 2, 2, 2, 1,   /* y = 5 */
+    0, 0, 2, 2, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 5 */
+    3, 3, 3, 3, 4, 4, 4, 4,   /* y = 0 */
+    3, 3, 3, 3, 3, 3, 3, 3,   /* y = 1 */
+    0, 4, 4, 3, 0, 0, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 0, 0, 3, 3,   /* y = 3 */
+    0, 0, 2, 2, 2, 2, 2, 3,   /* y = 4 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 5 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 6 */
+    0, 0, 2, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 6 */
+    0, 0, 4, 4, 4, 4, 4, 4,   /* y = 0 */
+    0, 0, 3, 3, 4, 4, 4, 4,   /* y = 1 */
+    0, 4, 4, 3, 3, 3, 3, 3,   /* y = 2 */
+    0, 0, 0, 0, 3, 3, 3, 3,   /* y = 3 */
+    0, 0, 2, 2, 2, 2, 1, 1,   /* y = 4 */
+    0, 2, 1, 1, 1, 1, 1, 1,   /* y = 5 */
+    0, 2, 1, 1, 1, 1, 1, 1,   /* y = 6 */
+    0, 2, 1, 1, 1, 1, 1, 1,   /* y = 7 */
+    /* z = 7 */
+    4, 4, 4, 4, 4, 4, 4, 4,   /* y = 0 */
+    4, 4, 4, 4, 4, 4, 4, 4,   /* y = 1 */
+    4, 4, 4, 3, 3, 3, 3, 3,   /* y = 2 */
+    4, 4, 3, 3, 3, 3, 3, 3,   /* y = 3 */
+    4, 4, 1, 1, 1, 1, 1, 1,   /* y = 4 */
+    4, 4, 1, 1, 1, 1, 1, 1,   /* y = 5 */
+    4, 4, 1, 1, 1, 1, 1, 1,   /* y = 6 */
+    4, 4, 1, 1, 1, 1, 1, 1    /* y = 7 */
+};
 short g_universe_phrase;
 signed char g_gen_orbit;
 signed char g_moon_budget;
 byte g_system_planet_count;
-short g_music_index;
+short g_next_sector_allegiance;
 char g_universe_number_text[104];

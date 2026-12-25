@@ -36,7 +36,7 @@
 #include "sttng.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "screen_size.h"
 #define FAR_SPEED 8                      /**< divisors of a walker's step */
 #define NEAR_SPEED 10
@@ -540,7 +540,7 @@ void Sprite::update_object()
  *  COMP and SCOM show an image, the latter over the frame kept by MARK while the sprite speaks; POSN, RPOS and MOVE place it; JUMP
  *  goes to another animation and LIST has their offsets; DIGI, SNDF, PLAY, SNDW and SILE handle its sound; RGBP sets the palette;
  *  SETF and UNSE change script_flags, STAT, MASK and BSON how the background is kept, OBJS and SETI the object.
- *  @note DOS VA 0x25029 [asm], 4470 bytes (Ghidra split its switch cases into sprite_25105..sprite_26198). */
+ *  @note DOS VA 0x25029 [asm], 4470 bytes. */
 void Sprite::run_script()
 {
   SpritePath *path;

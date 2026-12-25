@@ -9,7 +9,7 @@ void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
 void fractal_fill_row(short row, short count, short value);
 bool fractal_no_fade(void);
 void fractal_sin_cos(float *sine, float *cosine, short angle);
-void fractal_sphere_point(float *v, short radius, short a, short b);
-void fractal_vec_mul_matrix(float *out, float *v, float *m);
+void fractal_sphere_point(Vec3f *v, short radius, short a, short b);
+void fractal_vec_mul_matrix(Vec3f *out, Vec3f *v, float *m);
 
 #endif

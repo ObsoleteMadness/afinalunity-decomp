@@ -426,7 +426,7 @@ void read_models(void) {
             Model *model = model_load(file.data());
             if (!CHECK(model != 0)) continue;
             models.number(model->count);
-            models.fields(model->centre, "i6");
+            models.fields(&model->centre, "i6");
             for (int i = 0; i < abs(model->count); i++) {
                 const ModelPoly &part = model->polys[i];
                 int vertices = abs(part.count);

@@ -38,7 +38,7 @@
 #include "trace.h"
 #include "units.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "math3d.h"
 #include "sprite.h"
 #include "mouse_state.h"
@@ -353,15 +353,15 @@ void help_draw_bindings(void)
 
 /** Puts the preview ship at the origin and the camera in front of it, a little further than its radius. */
 #define PLACE_PREVIEW_SHIP() \
-  camera_position[2] = 0; \
-  camera_position[1] = camera_position[2]; \
-  camera_position[0] = camera_position[1]; \
-  vec_to_renderer(model->pos, camera_position); \
+  camera_position.z = 0; \
+  camera_position.y = camera_position.z; \
+  camera_position.x = camera_position.y; \
+  vec_to_renderer(&model->pos, &camera_position); \
   object_set_angles(model, pitch, yaw, roll); \
-  camera_position[0] = model->pos[0]; \
-  camera_position[1] = model->pos[1] - g_combat_state->ships[g_help_ship_index]->radius * 1.2; \
-  camera_position[2] = model->pos[2]; \
-  camera_set_position(camera_position); \
+  camera_position.x = model->pos.x; \
+  camera_position.y = model->pos.y - g_combat_state->ships[g_help_ship_index]->radius * 1.2; \
+  camera_position.z = model->pos.z; \
+  camera_set_position(&camera_position); \
   camera_set_angles(0, 0, 0)
 
 // The combat record holds the current ship count and an array of ship pointers.
@@ -372,7 +372,7 @@ void help_run_flight_preview(void)
 {
   uint stars[80];
   MouseState mouse;
-  float camera_position[3];
+  Vec3f camera_position;
   int spawn_index;
   int next_flash_tick;
   CombatShip *preview_ship;
@@ -702,11 +702,11 @@ void help_run_flight_preview(void)
     audio_update();
     if (g_cheat_enabled != 0 && g_cheat_match_index != -1)
     if (g_cheat_ship_letter == 0 && g_difficulty == DIFFICULTY_NORMAL) {
-      float spawn_position[3];
+      Vec3f spawn_position;
 
-      spawn_position[0] = (int)util_random_below(5000);
-      spawn_position[1] = (int)util_random_below(5000);
-      spawn_position[2] = (int)util_random_below(5000);
+      spawn_position.x = (int)util_random_below(5000);
+      spawn_position.y = (int)util_random_below(5000);
+      spawn_position.z = (int)util_random_below(5000);
       if (g_cheat_match_index >= 0 && g_cheat_match_index <= LAST_CHEAT_NAME) {
         g_cheat_ship_letter = g_cheat_match_index + 'B';
       }
@@ -722,7 +722,7 @@ void help_run_flight_preview(void)
         scanner_add_message(spawn_index,"Every picture tells a lie.");
         scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
-      geoload_place_ship(g_combat_state->ships[spawn_index],spawn_position);
+      geoload_place_ship(g_combat_state->ships[spawn_index],&spawn_position);
     }
   } while (!exit_requested);
 }
@@ -1134,11 +1134,86 @@ void help_setup_viewport(void)
 }
 
 /* ---- the globals that this module owns ---- */
-int g_help_bindings_default[74] = {0x4800, 0x5000, 19200, 0x4d00, 0x4700, 0x4900, 0x4e00, 0x4a00, 7168, 0x3500, 0x3700, 0x5200, 0x5300,
-    3840, 0x4f00, 0x5100, 0x5300, 0x3900, 512, 768, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 0x3b00, 0x3c00, 0x3d00, 0x3e00,
-    0x3f00, 0x4000, 0x4100, 0x4200, 0x4300, 0x4400, 7680, 0x3000, 0x2e00, 8192, 4608, 8448, 8704, 8960, 5888, 9216, 9472, 9728, 12800,
-    0x3100, 6144, 6400, 4096, 4864, 7936, 5120, 5632, 0x2f00, 4352, 0x2d00, 5376, 0x2c00, 0x3300, 0x3400, 9984, 0x2800, 6656, 6912,
-    0x2b00, 3072, 3328, 256};
+/** The keys that can be given to a command, with their names in g_help_key_names.  The first COMMAND_COUNT are also the starting keys of the
+ *  commands, in the order of g_text_pitch_down [data]. */
+int g_help_bindings_default[74] = {
+    /* The first 16 are the keys that the commands start with */
+    KEY_UP,            /* "Up": Pitch Down */
+    KEY_DOWN,          /* "Down": Pitch Up */
+    KEY_LEFT,          /* "Left": Roll Left */
+    KEY_RIGHT,         /* "Right": Roll Right */
+    KEY_HOME,          /* "Home": Yaw Left */
+    KEY_PAGE_UP,       /* "PgUp": Yaw Right */
+    KEY_PAD_PLUS,      /* "Plus": Accel */
+    KEY_PAD_MINUS,     /* "Minus": Decel */
+    KEY_ENTER,         /* "Enter": Stop */
+    KEY_SLASH,         /* "Slash": Phaser */
+    KEY_PAD_STAR,      /* "Star": Torpedo */
+    KEY_INSERT,        /* "Ins": View */
+    KEY_DELETE,        /* "Del": Camera */
+    KEY_TAB,           /* "Tab": Target */
+    KEY_END,           /* "End": Zoom in */
+    KEY_PAGE_DOWN,     /* "PgDn": Zoom out */
+    /* The other keys that can be chosen */
+    KEY_DELETE,        /* "Period" -- the same code as "Del", so this name is never shown */
+    KEY_SPACE,         /* "Space" */
+    KEY_1,             /* "1" */
+    KEY_2,             /* "2" */
+    KEY_3,             /* "3" */
+    KEY_4,             /* "4" */
+    KEY_5,             /* "5" */
+    KEY_6,             /* "6" */
+    KEY_7,             /* "7" */
+    KEY_8,             /* "8" */
+    KEY_9,             /* "9" */
+    KEY_0,             /* "0" */
+    KEY_F1,            /* "F1" */
+    KEY_F2,            /* "F2" */
+    KEY_F3,            /* "F3" */
+    KEY_F4,            /* "F4" */
+    KEY_F5,            /* "F5" */
+    KEY_F6,            /* "F6" */
+    KEY_F7,            /* "F7" */
+    KEY_F8,            /* "F8" */
+    KEY_F9,            /* "F9" */
+    KEY_F10,           /* "F10" */
+    KEY_A,             /* "A" */
+    KEY_B,             /* "B" */
+    KEY_C,             /* "C" */
+    KEY_D,             /* "D" */
+    KEY_E,             /* "E" */
+    KEY_F,             /* "F" */
+    KEY_G,             /* "G" */
+    KEY_H,             /* "H" */
+    KEY_I,             /* "I" */
+    KEY_J,             /* "J" */
+    KEY_K,             /* "K" */
+    KEY_L,             /* "L" */
+    KEY_M,             /* "M" */
+    KEY_N,             /* "N" */
+    KEY_O,             /* "O" */
+    KEY_P,             /* "P" */
+    KEY_Q,             /* "Q" */
+    KEY_R,             /* "R" */
+    KEY_S,             /* "S" */
+    KEY_T,             /* "T" */
+    KEY_U,             /* "U" */
+    KEY_V,             /* "V" */
+    KEY_W,             /* "W" */
+    KEY_X,             /* "X" */
+    KEY_Y,             /* "Y" */
+    KEY_Z,             /* "Z" */
+    KEY_COMMA,         /* "<" */
+    KEY_PERIOD,        /* ">" */
+    KEY_SEMICOLON,     /* ";" */
+    KEY_QUOTE,         /* "'" */
+    KEY_LEFT_BRACKET,  /* "[" */
+    KEY_RIGHT_BRACKET, /* "]" */
+    KEY_BACKSLASH,     /* "\" */
+    KEY_MINUS,         /* "_" */
+    KEY_EQUALS,        /* "=" */
+    KEY_ESC            /* "ESC" */
+};
 char *g_help_key_names[74] = {"Up", "Down", "Left", "Right", "Home", "PgUp", "Plus", "Minus", "Enter", "Slash", "Star", "Ins", "Del",
     "Tab", "End", "PgDn", "Period", "Space", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "F1", "F2", "F3", "F4", "F5", "F6", "F7",
     "F8", "F9", "F10", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V",

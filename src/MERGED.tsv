@@ -607,7 +607,7 @@ e566a	fvf_blit_grey16_half	platform/dos/fvfcodec.asm
 e56e9	fvf_blit_grey24_half	platform/dos/fvfcodec.asm	
 e5740	fvd_decode_frame	platform/dos/fvfcodec.asm	
 e7f52	fvf_decode_runs	platform/dos/fvfcodec.asm	
-e80a0	fvf_decode_plane_end	platform/dos/fvfcodec.asm	
+e80a0	fvf_decode_patch	platform/dos/fvfcodec.asm	
 e80cc	fvf_decode_next_op	platform/dos/fvfcodec.asm	
 e8190	svga_bank_weitek	platform/dos/fvfcodec.asm	
 e81a9	svga_bank_paradise	platform/dos/fvfcodec.asm	
@@ -1561,7 +1561,7 @@ c065c	inverse_build	3d/palette.c
 5e254	universe_hazard_damage	astro/universe.cpp	
 5e55c	universe_hazard_is_active	astro/universe.cpp	
 5e57c	universe_hazard_is_done	astro/universe.cpp	
-5e59c	universe_sector_music	astro/universe.cpp	
+5e59c	universe_sector_allegiance	astro/universe.cpp	
 5e609	universe_sector_of	astro/universe.cpp	
 5e675	universe_sector_index	astro/universe.cpp	
 5e6ce	universe_low_five_bits	astro/universe.cpp	
@@ -2458,8 +2458,8 @@ dd724	span_x2_smooth_light_step_fade_step	3d/spans_x2.c
 dd7ec	span_x2_smooth_light	3d/spans_x2.c	
 dd884	span_x2_smooth_light_step	3d/spans_x2.c	
 dd928	span_x2_flat	3d/spans_x2.c	
-c33e0	dpmi_lock_regions	platform/dos/dpmi.asm	
-c34aa	dpmi_unlock_regions	platform/dos/dpmi.asm	
+c33e0	dpmi_map_regions	platform/dos/dpmi.asm	
+c34aa	dpmi_unmap_regions	platform/dos/dpmi.asm	
 c34c7	dpmi_dos_alloc	platform/dos/dpmi.asm	
 c34ec	dpmi_dos_free	platform/dos/dpmi.asm	
 c3502	string_copy_from_selector	platform/dos/dpmi.asm	

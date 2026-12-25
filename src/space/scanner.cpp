@@ -28,17 +28,16 @@
 #include "texture.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "space_env.h"
 #include "tactical_controls.h"
 #include <stddef.h>
 #include "palette.h"
 #include "sensor_systems.h"
-#define GAUGE_VALUES 32                  /**< room for the gauges' values; ten are not used */
+#define SYSTEM_GAUGES 16                 /**< room for the gauges; the last five are not used */
 #define KM_PER_UNIT 27.0f
 /** Rows of the text table: the ship's own first, then the target's. */
 enum { ROW_MARK = 2, ROW_HEADING = 3, ROW_OWN_SPEED = 4, ROW_RANGE = 5, ROW_BEARING = 6, ROW_SPEED = 7, ROW_CLASS = 8 };
-#define SHIP_POSITION_AT (offsetof(CombatShip, motion) + offsetof(ShipMotion, position))
 #define LAST_CELL 5
 #define LIT_SHADE 31                     /**< colours go up to 63: a lamp that is on is in the upper half */
 #define LOG_LINE_LENGTH 50
@@ -130,7 +129,7 @@ void scanner_draw_readout(int view)
   CombatShip *target;
   CombatShip *other;
   EngineeringUnit *units;
-  float system_gauges[GAUGE_VALUES];
+  SystemGauge system_gauges[SYSTEM_GAUGES];
   char text[52];
   int changed;
   int cell;
@@ -196,11 +195,11 @@ void scanner_draw_readout(int view)
       screen_mark_dirty(SYSTEM_READOUT);
     }
     if ((g_combat_state->player->flags & SHIP_SENSORS_WEAK) ? 1 : 0) {
-      memset(&system_gauges[2 * SENSOR_WARP],0,(GAUGE_VALUES - 2 * SENSOR_WARP) * sizeof(float));
+      memset(&system_gauges[SENSOR_WARP],0,(SYSTEM_GAUGES - SENSOR_WARP) * sizeof(SystemGauge));
     }
   }
   if (other != 0) {
-    float range = vec_distance(target->motion.position,other->motion.position);
+    float range = vec_distance(&target->motion.position,&other->motion.position);
     float mark;
     float bearing;
     Vec3f delta;
@@ -210,16 +209,16 @@ void scanner_draw_readout(int view)
     scanner_draw_text_cell(&rows[ROW_RANGE],text,COLOR_BLUE_1);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
-    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[0]));
+    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles.yaw));
     scanner_draw_text_cell(&rows[ROW_BEARING],text,COLOR_BLUE_1);
     screen_draw_string(0x1a5,0x18b,"MK");
-    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[1]));
+    sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles.pitch));
     screen_draw_string(0x1b8,0x18b,text);
-    delta.x = other->motion.velocity[0] - target->motion.velocity[0];
-    delta.y = other->motion.velocity[1] - target->motion.velocity[1];
-    delta.z = other->motion.velocity[2] - target->motion.velocity[2];
-    speed = vec_length(&delta.x);
-    if (vec_dot_sign(other->motion.velocity,target->motion.velocity) == 1) {
+    delta.x = other->motion.velocity.x - target->motion.velocity.x;
+    delta.y = other->motion.velocity.y - target->motion.velocity.y;
+    delta.z = other->motion.velocity.z - target->motion.velocity.z;
+    speed = vec_length(&delta);
+    if (vec_dot_sign(&other->motion.velocity,&target->motion.velocity) == 1) {
       speed = -speed;
     }
     sprintf(text,"%1.2f",speed / 1000.0);
@@ -241,8 +240,8 @@ void scanner_draw_readout(int view)
     changed = 0;
   }
   for (i = 0; i < SENSOR_GAUGES; i++) {
-    green = (unsigned char)(system_gauges[i * 2] * 31.0f);
-    red = (unsigned char)(system_gauges[i * 2 + 1] * 31.0f);
+    green = (unsigned char)(((float *)system_gauges)[i * 2] * 31.0f);
+    red = (unsigned char)(((float *)system_gauges)[i * 2 + 1] * 31.0f);
     if (red != '\0') {
       red += LIT_SHADE;
     }
@@ -331,8 +330,8 @@ void scanner_draw_shields(void)
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(SHIELD_POWER_UNIT,"MW");
     }
-    scanner_draw_number_cell(&rows[ROW_MARK],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
-    scanner_draw_number_cell(&rows[ROW_HEADING],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[ROW_MARK],angle_to_degrees(own->motion.angles.pitch),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[ROW_HEADING],angle_to_degrees(own->motion.angles.yaw),COLOR_BLUE_1);
     sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
     scanner_draw_text_cell(&rows[ROW_OWN_SPEED],text,COLOR_BLUE_1);
     screen_draw_string(SPEED_UNIT,"c");
@@ -469,7 +468,7 @@ void scanner_draw_number_cell(PanelLabel *cell,int value,int color)
 /** @brief Draws a text in a table cell.
  *  @note Mac TrekGame.ppc: 0x14de9c.
  *  @note DOS VA 0x92f63, 134 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
+ *  @note Merged from the DOS and Mac builds (control flow 94% identical).
  */
 void scanner_draw_text_cell(PanelLabel *cell,char *text,int color)
 
@@ -487,7 +486,7 @@ void scanner_draw_text_cell(PanelLabel *cell,char *text,int color)
 uint scanner_show_target_side(void)
 
 {
-  float *target_position;
+  Vec3f *target_position;
   CombatShip *player;
   uint side;
   
@@ -495,7 +494,7 @@ uint scanner_show_target_side(void)
   player = 0;
   side = 0;
   if (g_combat_state->target != 0) {
-    target_position = g_combat_state->target->motion.position;
+    target_position = &g_combat_state->target->motion.position;
   }
   if (g_combat_state->player != 0) {
     player = g_combat_state->player;
@@ -588,36 +587,36 @@ void scanner_queue_ship_texts(void)
 void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_heading,int *out_pitch)
 
 {
-  float r2[3];
-  float r1[3];
+  Vec3f r2;
+  Vec3f r1;
   float m[12];
-  float b[3];
-  float a[3];
-  float *pos2;
+  Vec3f b;
+  Vec3f a;
+  Vec3f *pos2;
   ShipMotion *viewer;
 
   viewer = &from_ship->motion;
-  pos2 = to_ship->motion.position;
-  a[0] = pos2[0] - viewer->position[0];
-  a[1] = viewer->position[2] - pos2[2];
-  a[2] = pos2[1] - viewer->position[1];
-  b[0] = a[2];
-  b[1] = 0.0;
-  b[2] = -a[0];
-  euler_to_matrix_zxy(viewer->angles[0],viewer->angles[1],viewer->angles[2],m);
-  vec_mul_matrix(r1,a,m);
-  vec_mul_matrix(r2,b,m);
-  a[0] = r1[0];
-  a[2] = r1[2];
-  a[1] = 0.0;
-  *out_heading = angle_atan2(r1[0],r1[2]);
+  pos2 = &to_ship->motion.position;
+  a.x = pos2->x - viewer->position.x;
+  a.y = viewer->position.z - pos2->z;
+  a.z = pos2->y - viewer->position.y;
+  b.x = a.z;
+  b.y = 0.0;
+  b.z = -a.x;
+  euler_to_matrix_zxy(viewer->angles.yaw,viewer->angles.pitch,viewer->angles.roll,m);
+  vec_mul_matrix(&r1,&a,m);
+  vec_mul_matrix(&r2,&b,m);
+  a.x = r1.x;
+  a.z = r1.z;
+  a.y = 0.0;
+  *out_heading = angle_atan2(r1.x,r1.z);
   if (HALF_TURN < *out_heading) {
     *out_heading = *out_heading + -FULL_TURN;
   }
   if (*out_heading < 0) {
     *out_heading = *out_heading + FULL_TURN;
   }
-  *out_pitch = angle_atan2(-r1[1],vec_length(a));
+  *out_pitch = angle_atan2(-r1.y,vec_length(&a));
   if (HALF_TURN < *out_pitch) {
     *out_pitch = *out_pitch + -FULL_TURN;
   }
@@ -635,7 +634,7 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,other_ship->motion.position);
+  idx = texture_ship_side_of_point(ship,&other_ship->motion.position);
   if ((idx < 0) || (SIDE_VENTRAL_AFT < idx)) {
     return 0;
   }
@@ -664,7 +663,7 @@ int scanner_grid_cell_value(CombatShip *ship,CombatShip *other_ship)
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,(float *)((intptr)other_ship + SHIP_POSITION_AT));
+  idx = texture_ship_side_of_point(ship,&other_ship->motion.position);
   if ((idx < 0) || (SIDE_VENTRAL_AFT < idx)) {
     return 0;
   }

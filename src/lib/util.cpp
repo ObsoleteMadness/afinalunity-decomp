@@ -24,7 +24,7 @@
 #include "sttng.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "panel.h"
 #include "mouse_state.h"
 #include "mono.h"
@@ -354,7 +354,7 @@ unsigned util_random_below(unsigned limit)
 /** @brief Starts key capture so that held keys can be polled.
  *  @note Mac TrekGame.ppc: 0x1996f8.
  *  @note DOS VA 0x28274, 32 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 90% identical). Mac call -> DOS call: compat_mac_199390 -> keypad_capture_start.
+ *  @note Merged from the DOS and Mac builds (control flow 90% identical).
  */
 void key_enable_held(void)
 

@@ -3,7 +3,7 @@
  *
  *  Shared code includes only this header for anything the host provides.  Where DOS and Mac differ the code is
  *  wrapped in `#if defined(PLATFORM_DOS)` / `#elif defined(PLATFORM_MAC)` / `#elif defined(PLATFORM_SDL)`; the
- *  functions of the host layer live in platform/<host>/.  The SDL target implements the same layer once. */
+ *  functions of the host layer live in platform/<host>/, and in platform/shared/ what all hosts but MS-DOS have in common. */
 #ifndef STTNG_PLATFORM_H
 #define STTNG_PLATFORM_H
 #if defined(PLATFORM_DOS) + defined(PLATFORM_MAC) + defined(PLATFORM_SDL) + defined(PLATFORM_WIN) + defined(PLATFORM_SCUMMVM) != 1

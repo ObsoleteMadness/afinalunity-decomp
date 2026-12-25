@@ -39,7 +39,7 @@
 #include "trace.h"
 #include "units.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "engineering_env.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -692,12 +692,12 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
     else {
       g_combat_state->player->autopilot = 0;
       g_combat_state->player->has_waypoint = 0;
-      g_combat_state->player->waypoint[0] = 0.0f;
-      g_combat_state->player->waypoint[1] = 0.0f;
-      g_combat_state->player->waypoint[2] = 0.0f;
-      g_combat_state->player->motion.steering.axis[0] = 0.0f;
-      g_combat_state->player->motion.steering.axis[1] = 0.0f;
-      g_combat_state->player->motion.steering.axis[2] = 0.0f;
+      g_combat_state->player->waypoint.x = 0.0f;
+      g_combat_state->player->waypoint.y = 0.0f;
+      g_combat_state->player->waypoint.z = 0.0f;
+      g_combat_state->player->motion.steering.axis.yaw = 0.0f;
+      g_combat_state->player->motion.steering.axis.pitch = 0.0f;
+      g_combat_state->player->motion.steering.axis.roll = 0.0f;
     }
     if (button != 0) {
       mech_space_toggle_button(button);
@@ -1126,63 +1126,245 @@ int mech_check_game_over(int code)
 
 /* ---- the globals that this module owns ---- */
 int g_last_difficulty_mech = -1;
-Gauge g_unit_gauges[GAUGE_COUNT] = {{0, 0, -1, -1, 372, 60, 17, {1, 18}}, {0, 0, -1, -1, 511, 60, 33, {1}}, {0, 0, -1, -1, 372, 114, 17,
-    {1, 18}}, {0, 0, -1, -1, 511, 114, 33, {1}}, {0, 0, -1, -1, 372, 87, 17, {1, 18}}, {0, 0, -1, -1, 511, 87, 33, {1}}, {0, 0, -1, -1,
-    372, 141, 17, {1, 18}}, {0, 0, -1, -1, 511, 141, 33, {1}}, {0, 0, -1, -1, 372, 198, 17, {1, 18}}, {0, 0, -1, -1, 511, 198, 33, {1}},
-    {0, 0, -1, -1, 372, 225, 17, {1, 18}}, {0, 0, -1, -1, 511, 225, 33, {1}}, {0, 0, -1, -1, 372, 276, 17, {1, 18}}, {0, 0, -1, -1, 511,
-    276, 33, {1}}, {0, 0, -1, -1, 372, 303, 17, {1, 18}}, {0, 0, -1, -1, 511, 303, 33, {1}}, {0, 0, -1, -1, 372, 60, 17, {1, 18}}, {0,
-    0, -1, -1, 511, 60, 33, {1, 18}}, {0, 0, -1, -1, 372, 87, 17, {1, 18}}, {0, 0, -1, -1, 511, 87, 33, {1, 18}}, {0, 0, -1, -1, 372,
-    114, 17, {1, 18}}, {0, 0, -1, -1, 511, 114, 33, {1, 18}}, {0, 0, -1, -1, 372, 141, 17, {1, 18}}, {0, 0, -1, -1, 511, 141, 33, {1,
-    18}}, {0, 0, -1, -1, 372, 168, 17, {1, 18}}, {0, 0, -1, -1, 511, 168, 33, {1, 18}}, {0, 0, -1, -1, 372, 60, 17, {1, 18}}, {0, 0, -1,
-    -1, 511, 60, 33, {1, 18}}, {0, 0, -1, -1, 372, 87, 17, {1, 18}}, {0, 0, -1, -1, 511, 87, 33, {1, 18}}, {0, 0, -1, -1, 372, 114, 17,
-    {1, 18}}, {0, 0, -1, -1, 511, 114, 33, {1, 18}}, {0, 0, -1, -1, 372, 141, 17, {1, 18}}, {0, 0, -1, -1, 511, 141, 33, {1, 18}}, {0,
-    0, -1, -1, 372, 168, 17, {1, 18}}, {0, 0, -1, -1, 511, 168, 33, {1, 18}}, {0, 0, -1, -1, 372, 195, 17, {1, 18}}, {0, 0, -1, -1, 511,
-    195, 33, {1, 18}}, {0, 0, -1, -1, 372, 281, 17, {1, 18}}, {0, 0, -1, -1, 511, 280, 4096, {1, 18}}, {0, 0, -1, -1, 372, 308, 17, {1,
-    18}}, {0, 0, -1, -1, 511, 307, 4096, {1, 18}}, {0, 0, -1, -1, 372, 60, 17, {1, 18}}, {0, 0, -1, -1, 511, 60, 33, {1, 18}}, {0, 0,
-    -1, -1, 372, 87, 17, {1, 18}}, {0, 0, -1, -1, 511, 87, 33, {1, 18}}, {0, 0, -1, -1, 372, 141, 17, {1, 18}}, {0, 0, -1, -1, 511, 141,
-    33, {1, 18}}, {0, 0, -1, -1, 372, 205, 17, {1, 18}}, {0, 0, -1, -1, 511, 205, 33, {1, 18}}, {0, 0, -1, -1, 372, 232, 17, {1, 18}},
-    {0, 0, -1, -1, 511, 232, 33, {1, 18}}, {0, 0, -1, -1, 372, 259, 17, {1, 18}}, {0, 0, -1, -1, 511, 259, 33, {1, 18}}, {0, 0, -1, -1,
-    372, 60, 17, {1, 18}}, {0, 0, -1, -1, 511, 60, 36, {1, 18}}, {0, 0, -1, -1, 372, 87, 17, {1, 18}}, {0, 0, -1, -1, 511, 87, 36, {1,
-    18}}, {0, 0, -1, -1, 372, 114, 17, {1, 18}}, {0, 0, -1, -1, 511, 114, 33, {1, 18}}, {0, 0, -1, -1, 372, 141, 17, {1, 18}}, {0, 0,
-    -1, -1, 511, 141, 33, {1, 18}}, {0, 0, -1, -1, 372, 168, 17, {1, 18}}, {0, 0, -1, -1, 511, 168, 33, {1, 18}}, {0, 0, -1, -1, 372,
-    195, 17, {1, 18}}, {0, 0, -1, -1, 511, 195, 2081, {1, 18}}, {0, 0, -1, -1, 511, 267, 17, {1, 18}}, {0, 0, -1, -1, 511, 325, 546, {1,
-    18}}, {0, 0, -1, -1, 321, 267, 17, {1, 18}}, {0, 0, -1, -1, 321, 325, 552, {1, 18}}};
-PanelButton g_engineering_image_buttons[3] = {{0, 0, {0}, 0, {490, 390, 610, 423, 120, 33}, {490, 390, 610, 423, 120, 33}}, {0, 0, {0},
-    0, {490, 424, 610, 459, 120, 35}, {490, 424, 610, 459, 120, 35}}, {0, 0, {0}, 0, {490, 390, 610, 423, 120, 33}, {490, 390, 610, 423,
-    120, 33}}};
-PanelToggle g_engineering_mode_switches[1] = {{0, {0}, 0, 358, 389, 448, 459, 368, 423, 454, 494, 86, 71, {360, 391, 442, 454, 82, 63},
-    0, 0, 41, 46, 39, 48}};
-PanelLabel g_engineering_rect_controls[59] = {{260, 37, 309, 51, "Shields"}, {370, 37, 417, 54, "Repair"}, {506, 37, 550, 52, "Power"},
-    {260, 176, 317, 189, "Nacelles"}, {260, 59, 343, 72, "Dorsal Fore"}, {260, 86, 347, 99, "Ventral Fore"}, {260, 113, 334, 126,
-    "Dorsal Aft"}, {260, 140, 338, 154, "Ventral Aft"}, {260, 198, 291, 212, "Port"}, {260, 225, 333, 238, "Starboard"}, {260, 275, 345,
-    292, "Engineering"}, {260, 302, 352, 319, "Lateral"}, {260, 37, 317, 54, "Sensors"}, {370, 37, 417, 54, "Repair"}, {506, 37, 550,
-    54, "Power"}, {260, 60, 363, 76, "Saucer Lateral"}, {260, 86, 343, 103, "Long Range"}, {260, 114, 362, 130, "E.Hull Lateral"}, {260,
-    141, 365, 157, "Lwr Platform"}, {260, 168, 337, 184, "Aft Lateral"}, {260, 37, 317, 51, "Phasers"}, {260, 258, 332, 276,
-    "Torpedoes"}, {370, 37, 417, 54, "Repair"}, {370, 258, 417, 275, "Repair"}, {506, 37, 550, 52, "Power"}, {506, 258, 557, 272,
-    "Loaded"}, {260, 59, 304, 72, "Dorsal"}, {260, 86, 308, 99, "Ventral"}, {260, 113, 315, 126, "Forward"}, {260, 140, 282, 154,
-    "Aft"}, {260, 167, 290, 181, "Port"}, {260, 194, 333, 208, "Starboard"}, {260, 281, 362, 294, "Forward"}, {260, 308, 330, 321,
-    "Aft"}, {260, 336, 349, 349, "Total"}, {254, 38, 355, 51, "Tractor Beams"}, {258, 182, 370, 198, "Computer Cores"}, {370, 37, 417,
-    54, "Repair"}, {506, 37, 550, 52, "Power"}, {261, 60, 293, 73, "Main"}, {261, 87, 316, 100, "Forward"}, {261, 140, 350, 156,
-    "Life Support"}, {261, 206, 365, 223, "Engineering"}, {261, 232, 290, 247, "Port"}, {261, 259, 333, 272, "Starboard"}, {370, 37,
-    417, 54, "Repair"}, {506, 37, 550, 52, "Power"}, {260, 59, 331, 76, "Port Warp"}, {260, 86, 331, 103, "Stb. Warp"}, {260, 114, 352,
-    130, "Main Impulse"}, {260, 141, 352, 157, "Port Impulse"}, {260, 168, 349, 184, "Stb. Impulse"}, {260, 194, 363, 211,
-    "EPS Pwr Grid"}, {257, 223, 446, 236, "Matter/Antimatter Reactor"}, {317, 246, 363, 262, "Repair"}, {317, 304, 428, 321,
-    "Reactor Output"}, {479, 223, 594, 237, "Fusion Reactors"}, {507, 246, 553, 262, "Repair"}, {507, 304, 619, 321, "Reactor Output"}};
-PanelImage g_engineering_labels[13] = {{15, 34, 111, 168, 112, 134}, {15, 195, 111, 329, 112, 134}, {15, 34, 111, 168, 112, 134}, {15,
-    195, 111, 329, 112, 134}, {15, 34, 111, 168, 112, 134}, {15, 195, 111, 329, 112, 134}, {15, 34, 111, 168, 112, 134}, {15, 195, 111,
-    329, 112, 134}, {15, 34, 111, 168, 112, 134}, {15, 195, 111, 329, 112, 134}, {448, 241, 502, 353, 54, 112}, {259, 241, 314, 353, 55,
-    112}, {5, 393, 243, 479, 238, 86}};
-PanelLamp g_engineering_panel_buttons[5] = {{0, {0}, 0, 0, 0, {139, 20, 245, 49, 106, 29}, {139, 20, 239, 48, 100, 28}}, {0, {0}, 0, 0,
-    1, {139, 54, 245, 83, 106, 31}, {139, 54, 239, 82, 100, 28}}, {0, {0}, 0, 0, 2, {139, 89, 245, 118, 106, 31}, {139, 89, 239, 117,
-    100, 28}}, {0, {0}, 0, 0, 3, {139, 124, 245, 153, 106, 31}, {139, 124, 239, 152, 100, 28}}, {0, {0}, 0, 0, 4, {139, 159, 245, 188,
-    106, 40}, {139, 159, 239, 187, 100, 40}}};
-ShortRect g_engineering_hotspots[38] = {{257, 56, 632, 78}, {257, 110, 632, 132}, {257, 83, 632, 105}, {257, 137, 632, 159}, {257, 194,
-    632, 216}, {257, 221, 632, 243}, {257, 272, 632, 294}, {257, 299, 632, 321}, {257, 56, 632, 78}, {257, 83, 632, 105}, {257, 110,
-    632, 132}, {257, 137, 632, 159}, {257, 164, 632, 186}, {257, 56, 632, 78}, {257, 83, 632, 105}, {257, 110, 632, 132}, {257, 137,
-    632, 159}, {257, 164, 632, 186}, {257, 191, 632, 213}, {257, 277, 626, 299}, {257, 304, 626, 326}, {257, 332, 626, 354}, {257, 56,
-    632, 78}, {257, 83, 632, 105}, {257, 137, 632, 159}, {257, 201, 632, 223}, {257, 228, 632, 250}, {257, 255, 632, 277}, {257, 56,
-    632, 78}, {257, 83, 632, 105}, {257, 110, 632, 132}, {257, 164, 632, 186}, {257, 137, 632, 159}, {257, 191, 632, 213}, {257, 240,
-    442, 354}, {257, 240, 314, 354}, {447, 240, 632, 354}, {447, 240, 503, 354}};
+/** The gauges of the engineering panels, two for every unit of the Enterprise: 2n its repair, 2n + 1 its power (SHIPUNIT::link_gauges).
+ *  The panels take them by the ranges in POWER_CONTROLS, WEAPON_CONTROLS...  The low digit of the flags is GAUGE_SETS_UNIT. */
+Gauge g_unit_gauges[GAUGE_COUNT] = {
+    /* marker, value, drawn marker, drawn value, left, top, flags, unused */
+    /* The shields panel.  The shields are in the order of g_shield_unit_order, every other unit in that of EnterpriseUnit. */
+    {0, 0, -1, -1, 372,  60, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /*  0 ENT_DORSAL_FORE_SHIELD: repair */
+    {0, 0, -1, -1, 511,  60, GAUGE_LARGE_KNOB | 1,                {1}},     /*  1 ENT_DORSAL_FORE_SHIELD: power */
+    {0, 0, -1, -1, 372, 114, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /*  2 ENT_DORSAL_AFT_SHIELD: repair */
+    {0, 0, -1, -1, 511, 114, GAUGE_LARGE_KNOB | 1,                {1}},     /*  3 ENT_DORSAL_AFT_SHIELD: power */
+    {0, 0, -1, -1, 372,  87, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /*  4 ENT_VENTRAL_FORE_SHIELD: repair */
+    {0, 0, -1, -1, 511,  87, GAUGE_LARGE_KNOB | 1,                {1}},     /*  5 ENT_VENTRAL_FORE_SHIELD: power */
+    {0, 0, -1, -1, 372, 141, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /*  6 ENT_VENTRAL_AFT_SHIELD: repair */
+    {0, 0, -1, -1, 511, 141, GAUGE_LARGE_KNOB | 1,                {1}},     /*  7 ENT_VENTRAL_AFT_SHIELD: power */
+    {0, 0, -1, -1, 372, 198, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /*  8 ENT_NACELLE_PORT_SHIELD: repair */
+    {0, 0, -1, -1, 511, 198, GAUGE_LARGE_KNOB | 1,                {1}},     /*  9 ENT_NACELLE_PORT_SHIELD: power */
+    {0, 0, -1, -1, 372, 225, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 10 ENT_NACELLE_STARBOARD_SHIELD: repair */
+    {0, 0, -1, -1, 511, 225, GAUGE_LARGE_KNOB | 1,                {1}},     /* 11 ENT_NACELLE_STARBOARD_SHIELD: power */
+    {0, 0, -1, -1, 372, 276, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 12 ENT_HULL_SHIELD: repair */
+    {0, 0, -1, -1, 511, 276, GAUGE_LARGE_KNOB | 1,                {1}},     /* 13 ENT_HULL_SHIELD: power */
+    {0, 0, -1, -1, 372, 303, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 14 ENT_LATERAL_SHIELD: repair */
+    {0, 0, -1, -1, 511, 303, GAUGE_LARGE_KNOB | 1,                {1}},     /* 15 ENT_LATERAL_SHIELD: power */
+    /* The sensors panel */
+    {0, 0, -1, -1, 372,  60, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 16 ENT_LATERAL_SENSOR: repair */
+    {0, 0, -1, -1, 511,  60, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 17 ENT_LATERAL_SENSOR: power */
+    {0, 0, -1, -1, 372,  87, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 18 ENT_LONG_RANGE_SENSOR: repair */
+    {0, 0, -1, -1, 511,  87, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 19 ENT_LONG_RANGE_SENSOR: power */
+    {0, 0, -1, -1, 372, 114, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 20 ENT_HULL_LATERAL_SENSOR: repair */
+    {0, 0, -1, -1, 511, 114, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 21 ENT_HULL_LATERAL_SENSOR: power */
+    {0, 0, -1, -1, 372, 141, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 22 ENT_LOWER_PLATFORM_SENSOR: repair */
+    {0, 0, -1, -1, 511, 141, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 23 ENT_LOWER_PLATFORM_SENSOR: power */
+    {0, 0, -1, -1, 372, 168, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 24 ENT_AFT_LATERAL_SENSOR: repair */
+    {0, 0, -1, -1, 511, 168, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 25 ENT_AFT_LATERAL_SENSOR: power */
+    /* The weapons panel */
+    {0, 0, -1, -1, 372,  60, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 26 ENT_DORSAL_PHASERS: repair */
+    {0, 0, -1, -1, 511,  60, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 27 ENT_DORSAL_PHASERS: power */
+    {0, 0, -1, -1, 372,  87, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 28 ENT_VENTRAL_PHASERS: repair */
+    {0, 0, -1, -1, 511,  87, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 29 ENT_VENTRAL_PHASERS: power */
+    {0, 0, -1, -1, 372, 114, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 30 ENT_FORE_PHASERS: repair */
+    {0, 0, -1, -1, 511, 114, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 31 ENT_FORE_PHASERS: power */
+    {0, 0, -1, -1, 372, 141, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 32 ENT_AFT_PHASERS: repair */
+    {0, 0, -1, -1, 511, 141, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 33 ENT_AFT_PHASERS: power */
+    {0, 0, -1, -1, 372, 168, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 34 ENT_PORT_PHASERS: repair */
+    {0, 0, -1, -1, 511, 168, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 35 ENT_PORT_PHASERS: power */
+    {0, 0, -1, -1, 372, 195, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 36 ENT_STARBOARD_PHASERS: repair */
+    {0, 0, -1, -1, 511, 195, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 37 ENT_STARBOARD_PHASERS: power */
+    {0, 0, -1, -1, 372, 281, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 38 ENT_FORE_TORPEDO: repair */
+    {0, 0, -1, -1, 511, 280, GAUGE_TEN,                           {1, 18}}, /* 39 ENT_FORE_TORPEDO: power */
+    {0, 0, -1, -1, 372, 308, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 40 ENT_AFT_TORPEDO: repair */
+    {0, 0, -1, -1, 511, 307, GAUGE_TEN,                           {1, 18}}, /* 41 ENT_AFT_TORPEDO: power */
+    /* The panel of the other units */
+    {0, 0, -1, -1, 372,  60, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 42 ENT_MAIN_TRACTOR: repair */
+    {0, 0, -1, -1, 511,  60, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 43 ENT_MAIN_TRACTOR: power */
+    {0, 0, -1, -1, 372,  87, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 44 ENT_FORE_TRACTOR: repair */
+    {0, 0, -1, -1, 511,  87, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 45 ENT_FORE_TRACTOR: power */
+    {0, 0, -1, -1, 372, 141, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 46 ENT_LIFE_SUPPORT: repair */
+    {0, 0, -1, -1, 511, 141, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 47 ENT_LIFE_SUPPORT: power */
+    {0, 0, -1, -1, 372, 205, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 48 ENT_ENGINEERING_COMPUTER: repair */
+    {0, 0, -1, -1, 511, 205, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 49 ENT_ENGINEERING_COMPUTER: power */
+    {0, 0, -1, -1, 372, 232, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 50 ENT_PORT_COMPUTER: repair */
+    {0, 0, -1, -1, 511, 232, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 51 ENT_PORT_COMPUTER: power */
+    {0, 0, -1, -1, 372, 259, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 52 ENT_STARBOARD_COMPUTER: repair */
+    {0, 0, -1, -1, 511, 259, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 53 ENT_STARBOARD_COMPUTER: power */
+    /* The power panel */
+    {0, 0, -1, -1, 372,  60, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 54 ENT_PORT_WARP: repair */
+    {0, 0, -1, -1, 511,  60, GAUGE_LARGE_KNOB | 4,                {1, 18}}, /* 55 ENT_PORT_WARP: power */
+    {0, 0, -1, -1, 372,  87, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 56 ENT_STARBOARD_WARP: repair */
+    {0, 0, -1, -1, 511,  87, GAUGE_LARGE_KNOB | 4,                {1, 18}}, /* 57 ENT_STARBOARD_WARP: power */
+    {0, 0, -1, -1, 372, 114, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 58 ENT_MAIN_IMPULSE: repair */
+    {0, 0, -1, -1, 511, 114, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 59 ENT_MAIN_IMPULSE: power */
+    {0, 0, -1, -1, 372, 141, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 60 ENT_PORT_IMPULSE: repair */
+    {0, 0, -1, -1, 511, 141, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 61 ENT_PORT_IMPULSE: power */
+    {0, 0, -1, -1, 372, 168, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 62 ENT_STARBOARD_IMPULSE: repair */
+    {0, 0, -1, -1, 511, 168, GAUGE_LARGE_KNOB | 1,                {1, 18}}, /* 63 ENT_STARBOARD_IMPULSE: power */
+    {0, 0, -1, -1, 372, 195, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 64 ENT_POWER_GRID: repair */
+    {0, 0, -1, -1, 511, 195, GAUGE_FIXED | GAUGE_LARGE_KNOB | 1,  {1, 18}}, /* 65 ENT_POWER_GRID: power */
+    {0, 0, -1, -1, 511, 267, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 66 ENT_FUSION_REACTOR: repair */
+    {0, 0, -1, -1, 511, 325, GAUGE_TARGET | GAUGE_LARGE_KNOB | 2, {1, 18}}, /* 67 ENT_FUSION_REACTOR: power */
+    {0, 0, -1, -1, 321, 267, GAUGE_SMALL_KNOB | 1,                {1, 18}}, /* 68 ENT_WARP_CORE: repair */
+    {0, 0, -1, -1, 321, 325, GAUGE_TARGET | GAUGE_LARGE_KNOB | 8, {1, 18}}  /* 69 ENT_WARP_CORE: power */
+};
+/** The buttons that every engineering panel starts with. */
+PanelButton g_engineering_image_buttons[3] = {
+    /* locked, pressed, pad, time, {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
+    {0, 0, {0}, 0, {490, 390, 610, 423, 120,  33}, {490, 390, 610, 423, 120,  33}}, /* TO_BRIDGE */
+    {0, 0, {0}, 0, {490, 424, 610, 459, 120,  35}, {490, 424, 610, 459, 120,  35}}, /* TO_TACTICAL */
+    {0, 0, {0}, 0, {490, 390, 610, 423, 120,  33}, {490, 390, 610, 423, 120,  33}}  /* ANSWER_HAIL: takes the place of the first while a hail waits */
+};
+/** The Delegate switch. */
+PanelToggle g_engineering_mode_switches[1] = {
+    {0, {0}, 0,
+        358, 389, 448, 459,              /* the picture: left, top, right, bottom */
+        368, 423, 454, 494,              /* the light: left, top, right, bottom */
+        86, 71,                          /* width, height of the picture */
+        {360, 391, 442, 454,  82,  63},  /* the click area: left, top, right, bottom, width, height */
+        0, 0,                            /* image, pressed image: set when the pictures are loaded */
+        41, 46,                          /* width, height of the light */
+        39, 48}                          /* and of the pressed light */
+};
+/** The texts of the engineering panels: headings, and the names of the units.  The panels take them by the ranges in POWER_CONTROLS... */
+PanelLabel g_engineering_rect_controls[59] = {
+    /* left, top, right, bottom, text */
+    /* The shields panel */
+    {260,  37, 309,  51, "Shields"},                   /* 0 */
+    {370,  37, 417,  54, "Repair"},                    /* 1 */
+    {506,  37, 550,  52, "Power"},                     /* 2 */
+    {260, 176, 317, 189, "Nacelles"},                  /* 3 */
+    {260,  59, 343,  72, "Dorsal Fore"},               /* 4 */
+    {260,  86, 347,  99, "Ventral Fore"},              /* 5 */
+    {260, 113, 334, 126, "Dorsal Aft"},                /* 6 */
+    {260, 140, 338, 154, "Ventral Aft"},               /* 7 */
+    {260, 198, 291, 212, "Port"},                      /* 8 */
+    {260, 225, 333, 238, "Starboard"},                 /* 9 */
+    {260, 275, 345, 292, "Engineering"},               /* 10 */
+    {260, 302, 352, 319, "Lateral"},                   /* 11 */
+    /* The sensors panel */
+    {260,  37, 317,  54, "Sensors"},                   /* 12 */
+    {370,  37, 417,  54, "Repair"},                    /* 13 */
+    {506,  37, 550,  54, "Power"},                     /* 14 */
+    {260,  60, 363,  76, "Saucer Lateral"},            /* 15 */
+    {260,  86, 343, 103, "Long Range"},                /* 16 */
+    {260, 114, 362, 130, "E.Hull Lateral"},            /* 17 */
+    {260, 141, 365, 157, "Lwr Platform"},              /* 18 */
+    {260, 168, 337, 184, "Aft Lateral"},               /* 19 */
+    /* The weapons panel */
+    {260,  37, 317,  51, "Phasers"},                   /* 20 */
+    {260, 258, 332, 276, "Torpedoes"},                 /* 21 */
+    {370,  37, 417,  54, "Repair"},                    /* 22 */
+    {370, 258, 417, 275, "Repair"},                    /* 23 */
+    {506,  37, 550,  52, "Power"},                     /* 24 */
+    {506, 258, 557, 272, "Loaded"},                    /* 25 */
+    {260,  59, 304,  72, "Dorsal"},                    /* 26 */
+    {260,  86, 308,  99, "Ventral"},                   /* 27 */
+    {260, 113, 315, 126, "Forward"},                   /* 28 */
+    {260, 140, 282, 154, "Aft"},                       /* 29 */
+    {260, 167, 290, 181, "Port"},                      /* 30 */
+    {260, 194, 333, 208, "Starboard"},                 /* 31 */
+    {260, 281, 362, 294, "Forward"},                   /* 32 */
+    {260, 308, 330, 321, "Aft"},                       /* 33 */
+    {260, 336, 349, 349, "Total"},                     /* 34 */
+    /* The panel of the other units */
+    {254,  38, 355,  51, "Tractor Beams"},             /* 35 */
+    {258, 182, 370, 198, "Computer Cores"},            /* 36 */
+    {370,  37, 417,  54, "Repair"},                    /* 37 */
+    {506,  37, 550,  52, "Power"},                     /* 38 */
+    {261,  60, 293,  73, "Main"},                      /* 39 */
+    {261,  87, 316, 100, "Forward"},                   /* 40 */
+    {261, 140, 350, 156, "Life Support"},              /* 41 */
+    {261, 206, 365, 223, "Engineering"},               /* 42 */
+    {261, 232, 290, 247, "Port"},                      /* 43 */
+    {261, 259, 333, 272, "Starboard"},                 /* 44 */
+    /* The power panel */
+    {370,  37, 417,  54, "Repair"},                    /* 45 */
+    {506,  37, 550,  52, "Power"},                     /* 46 */
+    {260,  59, 331,  76, "Port Warp"},                 /* 47 */
+    {260,  86, 331, 103, "Stb. Warp"},                 /* 48 */
+    {260, 114, 352, 130, "Main Impulse"},              /* 49 */
+    {260, 141, 352, 157, "Port Impulse"},              /* 50 */
+    {260, 168, 349, 184, "Stb. Impulse"},              /* 51 */
+    {260, 194, 363, 211, "EPS Pwr Grid"},              /* 52 */
+    {257, 223, 446, 236, "Matter/Antimatter Reactor"}, /* 53 */
+    {317, 246, 363, 262, "Repair"},                    /* 54 */
+    {317, 304, 428, 321, "Reactor Output"},            /* 55 */
+    {479, 223, 594, 237, "Fusion Reactors"},           /* 56 */
+    {507, 246, 553, 262, "Repair"},                    /* 57 */
+    {507, 304, 619, 321, "Reactor Output"}             /* 58 */
+};
+/** The pictures of the engineering panels (EngineeringPicture). */
+PanelImage g_engineering_labels[13] = {
+    /* left, top, right, bottom, width, height */
+    { 15,  34, 111, 168, 112, 134}, /* PICTURE_POWER_TOP */
+    { 15, 195, 111, 329, 112, 134}, /* PICTURE_POWER_BELOW */
+    { 15,  34, 111, 168, 112, 134}, /* PICTURE_WEAPONS_TOP */
+    { 15, 195, 111, 329, 112, 134}, /* PICTURE_WEAPONS_BELOW */
+    { 15,  34, 111, 168, 112, 134}, /* PICTURE_SHIELDS_TOP */
+    { 15, 195, 111, 329, 112, 134}, /* PICTURE_SHIELDS_BELOW */
+    { 15,  34, 111, 168, 112, 134}, /* PICTURE_SENSORS_TOP */
+    { 15, 195, 111, 329, 112, 134}, /* PICTURE_SENSORS_BELOW */
+    { 15,  34, 111, 168, 112, 134}, /* PICTURE_OTHER_TOP */
+    { 15, 195, 111, 329, 112, 134}, /* PICTURE_OTHER_BELOW */
+    {448, 241, 502, 353,  54, 112}, /* PICTURE_FUSION_REACTORS */
+    {259, 241, 314, 353,  55, 112}, /* PICTURE_WARP_CORE */
+    {  5, 393, 243, 479, 238,  86}  /* PICTURE_UNIT_TABLE */
+};
+/** The tabs of the engineering panels. */
+PanelLamp g_engineering_panel_buttons[5] = {
+    /* lit, pad, lit image, unlit image, panel, {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
+    {0, {0}, 0, 0, PANEL_POWER,   {139,  20, 245,  49, 106,  29}, {139,  20, 239,  48, 100,  28}},
+    {0, {0}, 0, 0, PANEL_WEAPONS, {139,  54, 245,  83, 106,  31}, {139,  54, 239,  82, 100,  28}},
+    {0, {0}, 0, 0, PANEL_SHIELDS, {139,  89, 245, 118, 106,  31}, {139,  89, 239, 117, 100,  28}},
+    {0, {0}, 0, 0, PANEL_SENSORS, {139, 124, 245, 153, 106,  31}, {139, 124, 239, 152, 100,  28}},
+    {0, {0}, 0, 0, PANEL_OTHER,   {139, 159, 245, 188, 106,  40}, {139, 159, 239, 187, 100,  40}}
+};
+/** The frames drawn round the row of each unit on the engineering panels.  The names are those of the gauges in the same rows [data]. */
+ShortRect g_engineering_hotspots[38] = {
+    /* left, top, right, bottom */
+    /* The shields panel */
+    {257,  56, 632,  78}, /*  0 ENT_DORSAL_FORE_SHIELD */
+    {257, 110, 632, 132}, /*  1 ENT_DORSAL_AFT_SHIELD */
+    {257,  83, 632, 105}, /*  2 ENT_VENTRAL_FORE_SHIELD */
+    {257, 137, 632, 159}, /*  3 ENT_VENTRAL_AFT_SHIELD */
+    {257, 194, 632, 216}, /*  4 ENT_NACELLE_PORT_SHIELD */
+    {257, 221, 632, 243}, /*  5 ENT_NACELLE_STARBOARD_SHIELD */
+    {257, 272, 632, 294}, /*  6 ENT_HULL_SHIELD */
+    {257, 299, 632, 321}, /*  7 ENT_LATERAL_SHIELD */
+    /* The sensors panel */
+    {257,  56, 632,  78}, /*  8 ENT_LATERAL_SENSOR */
+    {257,  83, 632, 105}, /*  9 ENT_LONG_RANGE_SENSOR */
+    {257, 110, 632, 132}, /* 10 ENT_HULL_LATERAL_SENSOR */
+    {257, 137, 632, 159}, /* 11 ENT_LOWER_PLATFORM_SENSOR */
+    {257, 164, 632, 186}, /* 12 ENT_AFT_LATERAL_SENSOR */
+    /* The weapons panel */
+    {257,  56, 632,  78}, /* 13 ENT_DORSAL_PHASERS */
+    {257,  83, 632, 105}, /* 14 ENT_VENTRAL_PHASERS */
+    {257, 110, 632, 132}, /* 15 ENT_FORE_PHASERS */
+    {257, 137, 632, 159}, /* 16 ENT_AFT_PHASERS */
+    {257, 164, 632, 186}, /* 17 ENT_PORT_PHASERS */
+    {257, 191, 632, 213}, /* 18 ENT_STARBOARD_PHASERS */
+    {257, 277, 626, 299}, /* 19 ENT_FORE_TORPEDO */
+    {257, 304, 626, 326}, /* 20 ENT_AFT_TORPEDO */
+    {257, 332, 626, 354}, /* 21 the total of the torpedoes */
+    /* The panel of the other units */
+    {257,  56, 632,  78}, /* 22 ENT_MAIN_TRACTOR */
+    {257,  83, 632, 105}, /* 23 ENT_FORE_TRACTOR */
+    {257, 137, 632, 159}, /* 24 ENT_LIFE_SUPPORT */
+    {257, 201, 632, 223}, /* 25 ENT_ENGINEERING_COMPUTER */
+    {257, 228, 632, 250}, /* 26 ENT_PORT_COMPUTER */
+    {257, 255, 632, 277}, /* 27 ENT_STARBOARD_COMPUTER */
+    /* The power panel */
+    {257,  56, 632,  78}, /* 28 ENT_PORT_WARP */
+    {257,  83, 632, 105}, /* 29 ENT_STARBOARD_WARP */
+    {257, 110, 632, 132}, /* 30 ENT_MAIN_IMPULSE */
+    {257, 164, 632, 186}, /* 31 ENT_STARBOARD_IMPULSE */
+    {257, 137, 632, 159}, /* 32 ENT_PORT_IMPULSE */
+    {257, 191, 632, 213}, /* 33 ENT_POWER_GRID */
+    {257, 240, 442, 354}, /* 34 ENT_WARP_CORE */
+    {257, 240, 314, 354}, /* 35 the picture of ENT_WARP_CORE */
+    {447, 240, 632, 354}, /* 36 ENT_FUSION_REACTOR */
+    {447, 240, 503, 354}  /* 37 the picture of ENT_FUSION_REACTOR */
+};
 int g_mech_drawn_unit_power;
 int g_mech_drawn_unit_damage;
 EngineeringUnit *g_mech_drawn_unit;

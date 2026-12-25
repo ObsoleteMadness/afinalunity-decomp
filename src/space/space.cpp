@@ -43,7 +43,7 @@
 #include "units.h"
 #include "util.h"
 #include "weapons.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "math3d.h"
 #include "tactics.h"
 #include "space_env.h"
@@ -122,8 +122,8 @@ struct TacticPositionCondition {
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_position(TacticPositionCondition *condition)
 {
-  float *ship_position;
-  float *subject_position;
+  Vec3f *ship_position;
+  Vec3f *subject_position;
   float *coordinate;
   float value;
   int negate;
@@ -140,7 +140,7 @@ bool tactics_when_position(TacticPositionCondition *condition)
     mono_print("TACTIC> axis = %d\n", condition->axis);
     mono_print("TACTIC> val  = %f\n", condition->coordinate);
   }
-  ship_position = g_tactic_ship->motion.position;
+  ship_position = &g_tactic_ship->motion.position;
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
@@ -148,11 +148,11 @@ bool tactics_when_position(TacticPositionCondition *condition)
     value = condition->coordinate;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->motion.position;
+    subject_position = &g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->motion.position;
+    subject_position = &g_tactic_target->motion.position;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", condition->subject);
@@ -161,18 +161,18 @@ bool tactics_when_position(TacticPositionCondition *condition)
   switch (condition->axis) {
   case AXIS_X:
     if (value == 0.0)
-      value = subject_position[0];
-    coordinate = ship_position;
+      value = subject_position->x;
+    coordinate = &ship_position->x;
     break;
   case AXIS_Y:
     if (value == 0.0)
-      value = subject_position[1];
-    coordinate = ship_position + 1;
+      value = subject_position->y;
+    coordinate = &ship_position->y;
     break;
   case AXIS_Z:
     if (value == 0.0)
-      value = subject_position[2];
-    coordinate = ship_position + 2;
+      value = subject_position->z;
+    coordinate = &ship_position->z;
     break;
   default:
     break;
@@ -209,7 +209,7 @@ struct TacticWayCondition {
 
 
 /** The ship's distance from its waypoint along one axis (position at +0x12c, waypoint at +0x1b8). */
-#define WAY_DELTA(axis) (g_tactic_ship->motion.position[axis] - g_tactic_ship->waypoint[axis])
+#define WAY_DELTA(axis) (g_tactic_ship->motion.position.axis - g_tactic_ship->waypoint.axis)
 
 /** Evaluate a tactics waypoint trigger: false when the ship has no waypoint (byte +0x1c4), else the chosen measure of
  *  its distance from the waypoint against the value (relation 1 ">", 2 ">=", 3 "=" within 0.0005, 4 "<", 5 "<=",
@@ -235,9 +235,9 @@ bool tactics_when_waypoint(TacticWayCondition *condition)
   }
   if ((char)g_tactic_ship->has_waypoint == (char)0)
     return false;
-  dx = WAY_DELTA(0) > 0.0 ? WAY_DELTA(0) : -WAY_DELTA(0);
-  dy = WAY_DELTA(1) > 0.0 ? WAY_DELTA(1) : -WAY_DELTA(1);
-  dz = WAY_DELTA(2) > 0.0 ? WAY_DELTA(2) : -WAY_DELTA(2);
+  dx = WAY_DELTA(x) > 0.0 ? WAY_DELTA(x) : -WAY_DELTA(x);
+  dy = WAY_DELTA(y) > 0.0 ? WAY_DELTA(y) : -WAY_DELTA(y);
+  dz = WAY_DELTA(z) > 0.0 ? WAY_DELTA(z) : -WAY_DELTA(z);
   distance = sqrt(dx * dx + dy * dy + dz * dz);
   value = condition->value;
   switch (condition->axis) {
@@ -294,8 +294,8 @@ struct TacticOrientationCondition {
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_orientation(TacticOrientationCondition *condition)
 {
-  int *ship_angles;
-  int *subject_angles;
+  Angles *ship_angles;
+  Angles *subject_angles;
   int *selected;
   int value;
   int negate;
@@ -311,7 +311,7 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
     mono_print("TACTIC> axis = %d\n", condition->axis);
     mono_print("TACTIC> val  = %d\n", condition->value);
   }
-  ship_angles = (int *)g_tactic_ship->motion.angles;
+  ship_angles = &g_tactic_ship->motion.angles;
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
@@ -319,11 +319,11 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
     value = condition->value;
     break;
   case TACTIC_FRIEND:
-    subject_angles = (int *)g_tactic_ship->motion.angles;
+    subject_angles = &g_tactic_ship->motion.angles;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_angles = (int *)g_tactic_target->motion.angles;
+    subject_angles = &g_tactic_target->motion.angles;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
@@ -332,18 +332,18 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
   switch (condition->axis) {
   case TACTIC_HEADING:
     if (value == 0)
-      value = subject_angles[0];
-    selected = ship_angles;
+      value = subject_angles->yaw;
+    selected = &ship_angles->yaw;
     break;
   case TACTIC_CLIMB:
     if (value == 0)
-      value = subject_angles[1];
-    selected = ship_angles + 1;
+      value = subject_angles->pitch;
+    selected = &ship_angles->pitch;
     break;
   case TACTIC_BANK:
     if (value == 0)
-      value = subject_angles[2];
-    selected = ship_angles + 2;
+      value = subject_angles->roll;
+    selected = &ship_angles->roll;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");
@@ -451,11 +451,11 @@ struct TacticProximityCondition {
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
 bool tactics_when_proximity(TacticProximityCondition *condition)
 {
-  float *ship_position;
-  float *target_position;
+  Vec3f *ship_position;
+  Vec3f *target_position;
 
-  ship_position = g_tactic_ship->motion.position;
-  target_position = g_tactic_target->motion.position;
+  ship_position = &g_tactic_ship->motion.position;
+  target_position = &g_tactic_target->motion.position;
   if (g_tactic_trace) {
     mono_print("TACTIC> Proximity\n");
     mono_print("TACTIC> relation  =  %s\n", tactic_relation_names[condition->relation]);

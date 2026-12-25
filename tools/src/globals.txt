@@ -21,7 +21,7 @@
 15a288 g_computer_reading_table int[]   # [dec]
 2115d8 g_diff_chain          Diff*   # [asm] head of the object diff chain: object_diff_chain_add/remove (0xac665/0xac6e5) reference it 4x, matching src/include/diff.h (semantic_check.py)
 2117f8 g_fvf                 FvfCodec*  # [dec] FVF codec state (0x88 bytes), allocated by FvdInit 0xb41f0; src/lib/fvf.cpp
-2117b0 g_fvf_regions         FvfRegion[6]  # [dec] DPMI lock regions of the codec buffers (12 bytes each)
+2117b0 g_fvf_regions         FvfRegion[6]  # [dec] the codec's buffers and their selectors (12 bytes each)
 2117fc g_fvf_offs_row        short   # [dec] block row while fvf_build_block_offsets 0xb4890 fills the tables
 2117fe g_fvf_offs_count      short   # [dec] entries written so far
 211800 g_fvf_offs_half       short   # [dec] nonzero: half-width rows
@@ -207,8 +207,8 @@
 160530 g_moon_letters        char[][2] # [data] "a".."e"
 16053a g_orbit_distances     unsigned short[] # [data] {4,7,10,16,28,52,100,196,388,772,1540} orbit distances
 21075c g_sector_body_base     short* # [asm] first body-state index per sector (513 shorts)
-21086c g_music_index         short # [asm] next sector music for sector -1
-16068c g_sector_music        unsigned short[512] # [asm] music per sector
+21086c g_next_sector_allegiance         short # [asm] next entry of g_sector_allegiance for sector -1
+16068c g_sector_allegiance        unsigned short[512] # [asm] the Allegiance of each sector
 210ab8 g_transporter_medkit_taken ?   # [dec]
 210abc g_transporter_medtricorder_taken ?   # [dec]
 210a74 g_transporter_src_marker_arrived ?   # [dec]
@@ -559,24 +559,24 @@
 17130c g_fvd_blit_bank ?   # [dec]
 17130d g_fvd_blit_rows_left ?   # [dec]
 17130e g_fvd_blit_columns_left ?   # [dec]
-17139c g_fvd_plane_count ?   # [dec] planes still to decode
+17139c g_fvd_copied_status ?   # [asm] status that a copied block gets: 2, or 3 when it was already unchanged
 17139e g_fvd_colour_blocks_high ?   # [dec]
 17139f g_fvd_colour_blocks_wide ?   # [dec]
-1713a0 g_fvd_op_byte_a ?   # [dec] scratch byte of the opcode handlers [inf]
+1713a0 g_fvd_quarter_follows ?   # [asm] nonzero: one quarter of the 8 x 8 block gets an operation of its own
 1713a4 g_fvd_component_count ?   # [dec] 2 with colour, else 1
 1713a6 g_fvd_component ?   # [dec]
 1713a8 g_fvd_colour_status_base ?   # [dec] first colour entry of the block status
 1713aa g_fvd_colour_dest_selector ?   # [dec]
 1713ac g_fvd_colour_source_selector ?   # [dec]
 1713b0 g_fvd_block_table_end ?   # [dec] where the block tables end for this plane
-1713b4 g_fvd_op_byte_b ?   # [dec] scratch byte of the opcode handlers [inf]
+1713b4 g_fvd_quarter_offset ?   # [asm] which quarter, as an offset in the block tables
 1713b8 g_fvd_luma_page ?   # [dec]
 1713bc g_fvd_colour_page ?   # [dec]
 1713c0 g_fvd_block_number ?   # [dec] block number by decode order
 177180 g_fvf_luma_offsets ?   # [dec] pixel offset by decode order
 17cf40 g_fvf_block_table ?   # [dec] source pixel offset by block address
-184f40 g_fvd_brightness ?   # [dec] brightness values of the frame header
-185190 g_fvd_colour_block_status ?   # [dec]
+184f40 g_fvd_displacements ?   # [asm] distances of moved blocks, from the frame header
+185190 g_fvd_block_status_below ?   # [asm] g_fvf_block_status, one row of blocks further down
 186930 g_svga16_mode_info ?   # [dec] mode info buffer of the 16-bit bank code
 18696c g_svga16_window_function ?   # [dec]
 18696e g_svga16_window_function_segment ?   # [dec]
@@ -761,7 +761,7 @@ f0873 g_transporter_empty_title ?   # [dec]
 211330 g_camera_yaw_orbit_radius ?   # [dec]
 210850 g_system_planet_count ?   # [dec]
 159d5c g_phasanim_static_obj ?   # [dec]
-1665d8 g_space_unused_panel ?   # [dec]
+1665d8 g_space_alert_panel ?   # [dec]
 210298 g_astro_space_cursor_x ?   # [dec]
 21029c g_astro_space_cursor_y ?   # [dec]
 2102a0 g_astro_space_cursor_z ?   # [dec]
@@ -982,8 +982,8 @@ f9a82 debris_inherited_speed ?
 160574 tbl_binary_star_mag ?
 160600 g_damage_voice_files ?
 160638 g_damage_chances ?
-160a8c g_bridge_music_state ?
-160a90 g_bridge_music_cur ?
+160a8c g_bridge_tick_count ?
+160a90 g_bridge_panels_shown ?
 160c20 g_bridge_crew_sprites ?
 160c98 g_bridge_door_menu ?
 160cb0 g_bridge_view_animation ?
@@ -1352,14 +1352,14 @@ f9a82 debris_inherited_speed ?
 210958 g_bridge_viewscan_sprite ?
 21095c g_bridge_viewscreen_image ?
 210960 g_bridge_title_sprite ?
-210968 g_bridge_music ?
+210968 g_bridge_allegiance ?
 21096a g_bridge_status_shown ?
 21096c g_bridge_sector_cue ?
 210970 g_bridge_window ?
 21099c g_sensor_mrg ?
 2109b8 g_travel_history ?
 2109bc g_travel_cursor ?
-2109c0 g_bridge_music_requested ?
+2109c0 g_bridge_panels_wanted ?
 2109dc g_transporter_selected_id ?
 2109e0 g_transporter_name_buf ?
 210a20 g_transp_mrg ?

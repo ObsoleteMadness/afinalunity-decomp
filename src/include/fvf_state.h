@@ -7,12 +7,12 @@
 #pragma pack(1)
 typedef struct FvfRegion FvfRegion;
 typedef struct FvfCodec FvfCodec;
-/** One DPMI lock region (12 bytes; the array is g_fvf_regions at 0x2117b0). */
+/** A buffer with a selector of its own (12 bytes; the array is g_fvf_regions at 0x2117b0). */
 struct FvfRegion {
     void          *addr;            /**< +0x00 */
     unsigned long  size;            /**< +0x04 */
     unsigned short flags;           /**< +0x08 always 0x4002 here */
-    unsigned short _pad0a;      /**< +0x0a */
+    unsigned short selector;        /**< +0x0a set by dpmi_map_regions; the decoder loads it into es, fs or gs */
 };
 
 /** The codec state (0x88 bytes, from the locked allocator; g_fvf at 0x2117f8). */
@@ -35,7 +35,7 @@ struct FvfCodec {
     unsigned char  untouched_after_page[10];  /**< +0x30 */
     void          *allocs[16];      /**< +0x3a every allocation, for fvf_free */
     short          nallocs;         /**< +0x7a */
-    short          nlocked;         /**< +0x7c regions locked in g_fvf_regions */
+    short          nmapped;         /**< +0x7c regions of g_fvf_regions that have a selector */
     short          pal_base;        /**< +0x7e DAC index of the palette in use */
     short          pal_next;        /**< +0x80 DAC index the next palette goes to */
     short          pal_pending;     /**< +0x82 nonzero: pal_copy holds a palette not yet shown */
@@ -47,19 +47,8 @@ extern FvfCodec *g_fvf;               /**< DOS 0x2117f8 */
 
 void *fvf_locked_alloc(long size, int tag);         /**< DOS 0x178b8: the game's DPMI-locked allocator (fvf_locked_alloc) */
 void  fvf_locked_free(void *p);                     /**< DOS 0x178ec (fvf_locked_free) */
-int   dpmi_lock_regions(int count, FvfRegion *r);   /**< DOS 0xc33e0: nonzero on success */
-void  dpmi_unlock_regions(int count, FvfRegion *r); /**< DOS 0xc34aa */
-
-/* platform/dos/fvfcodec.asm */
-void  fvd_update_palette(unsigned char *rgb, int first, int count);
-short fvd_make_color_lookup_table(unsigned char *rgb, int first);
-void  fvd_color_init(unsigned char *rgb, int count, int movie, int first);
-void  fvd_display_frame(void);
-void  fvd_clear_display_flag(void);
-short fvd_decode_frame(void);
-void  fvd_asm_init(void);
-void  make_pq_table(void);
-void  fvf_build_block_table(void);
+int   dpmi_map_regions(int count, FvfRegion *r);   /**< DOS 0xc33e0: nonzero on success */
+void  dpmi_unmap_regions(int count, FvfRegion *r); /**< DOS 0xc34aa */
 
 void fvf_free(void);
 long fvf_set_grey_palette(unsigned char first);

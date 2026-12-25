@@ -268,7 +268,7 @@ void texture_set_dir(char *dir)
 
 /** @brief Depth fade of a camera-space point: 0 up to g_fade_near, 0x10000 from g_fade_far, linear between (16.16).
  *  @note DOS VA 0xb9fc0 [asm]. */
-int depth_fade(float *v)
+int depth_fade(Vec3f *v)
 {
     int r;
     float d;
@@ -938,22 +938,22 @@ void model_flag_clear(Model *m, int i)
  *  and draw that model if its centre is visible.  @note DOS VA 0xbb504 [asm]. */
 void object_draw(Object3D *obj)
 {
-    float c[3];
+    Vec3f c;
     ObjectRec *lod;
 
     g_cur_object = obj;
     dirty_reset();
-    g_obj_rel[0] = obj->pos[0] - g_camera_pos[0];
-    g_obj_rel[1] = obj->pos[1] - g_camera_pos[1];
-    g_obj_rel[2] = obj->pos[2] - g_camera_pos[2];
-    vec_mul_matrix(g_obj_cam, g_obj_rel, g_view_matrix);
-    euler_to_matrix(obj->angle[0], obj->angle[1], obj->angle[2], obj->matrix);
+    g_obj_rel.x = obj->pos.x - g_camera_pos.x;
+    g_obj_rel.y = obj->pos.y - g_camera_pos.y;
+    g_obj_rel.z = obj->pos.z - g_camera_pos.z;
+    vec_mul_matrix(&g_obj_cam, &g_obj_rel, g_view_matrix);
+    euler_to_matrix(obj->angle.yaw, obj->angle.pitch, obj->angle.roll, obj->matrix);
     mat_mul(g_obj_matrix, obj->matrix, g_view_matrix);
-    g_obj_dist = vec_distance(g_camera_pos, obj->pos);
+    g_obj_dist = vec_distance(&g_camera_pos, &obj->pos);
     for (lod = obj->lods; lod->distance != 0; lod++) {
         if (lod->distance > g_obj_dist && lod->model != 0) {
-            vec_mul_matrix(c, lod->model->centre, g_obj_matrix);
-            if (sphere_is_visible(g_obj_cam, c))
+            vec_mul_matrix(&c, &lod->model->centre, g_obj_matrix);
+            if (sphere_is_visible(&g_obj_cam, &c))
                 model_draw(lod->model, lod->draw_flags);
             break;
         }
@@ -962,42 +962,42 @@ void object_draw(Object3D *obj)
 }
 
 /** @brief Renderer axes (x, -z, y) to world axes.  @note DOS VA 0xbb638 [asm]. */
-void vec_from_renderer(float *in, float *out)
+void vec_from_renderer(Vec3f *in, Vec3f *out)
 {
-    out[0] = in[0];
-    out[1] = in[2];
-    out[2] = -in[1];
+    out->x = in->x;
+    out->y = in->z;
+    out->z = -in->y;
 }
 
 /** @brief World axes to renderer axes (x, -z, y).  @note DOS VA 0xbb658 [asm]. */
-void vec_to_renderer(float *out, float *in)
+void vec_to_renderer(Vec3f *out, Vec3f *in)
 {
-    out[0] = in[0];
-    out[1] = -in[2];
-    out[2] = in[1];
+    out->x = in->x;
+    out->y = -in->z;
+    out->z = in->y;
 }
 
 /** @brief An object's angles.  @note DOS VA 0xbb678 [asm]. */
 void object_get_angles(Object3D *obj, int *a, int *b, int *c)
 {
-    *a = obj->angle[0];
-    *b = obj->angle[1];
-    *c = obj->angle[2];
+    *a = obj->angle.yaw;
+    *b = obj->angle.pitch;
+    *c = obj->angle.roll;
 }
 
 /** @brief Set an object's angles (masked to 14 bits).  @note DOS VA 0xbb69c [asm]. */
 void object_set_angles(Object3D *obj, int a, int b, int c)
 {
-    obj->angle[0] = a & ANGLE_MASK;
-    obj->angle[1] = b & ANGLE_MASK;
-    obj->angle[2] = c & ANGLE_MASK;
+    obj->angle.yaw = a & ANGLE_MASK;
+    obj->angle.pitch = b & ANGLE_MASK;
+    obj->angle.roll = c & ANGLE_MASK;
 }
 
 /** @brief Transform a mesh's points by the current object into g_xverts (camera space) and project them.  A billboard
  *  (negative count) is first turned to face the camera.  @note DOS VA 0xbb6c8 [asm]. */
 void mesh_transform(Mesh *mesh)
 {
-    float *in;
+    Vec3f *in;
     int n;
     ScreenVertex *v;
 
@@ -1009,12 +1009,12 @@ void mesh_transform(Mesh *mesh)
     }
     v = g_xverts;
     while (n-- != 0) {
-        vec_mul_matrix(v->cam.v, in, g_obj_matrix);
-        v->cam.v[0] += g_obj_cam[0];
-        v->cam.v[1] += g_obj_cam[1];
-        v->cam.v[2] += g_obj_cam[2];
+        vec_mul_matrix(&v->cam, in, g_obj_matrix);
+        v->cam.x += g_obj_cam.x;
+        v->cam.y += g_obj_cam.y;
+        v->cam.z += g_obj_cam.z;
         vertex_project(v);
-        in += 3;
+        in++;
         v++;
     }
 }
@@ -1022,7 +1022,7 @@ void mesh_transform(Mesh *mesh)
 /** @brief mesh_transform for the vertices marked in g_vert_used only.  @note DOS VA 0xbb74c [asm]. */
 void mesh_transform_used(Mesh *mesh)
 {
-    float *in;
+    Vec3f *in;
     int n;
     ScreenVertex *v;
     char *used;
@@ -1037,14 +1037,14 @@ void mesh_transform_used(Mesh *mesh)
     used = g_vert_used;
     while (n-- != 0) {
         if (*used++ != 0) {
-            vec_mul_matrix(v->cam.v, in, g_obj_matrix);
-            v->cam.v[0] += g_obj_cam[0];
-            v->cam.v[1] += g_obj_cam[1];
-            v->cam.v[2] += g_obj_cam[2];
+            vec_mul_matrix(&v->cam, in, g_obj_matrix);
+            v->cam.x += g_obj_cam.x;
+            v->cam.y += g_obj_cam.y;
+            v->cam.z += g_obj_cam.z;
             vertex_project(v);
         }
         v++;
-        in += 3;
+        in++;
     }
 }
 
@@ -1058,8 +1058,8 @@ void model_draw(Model *m, int flags)
     void **b;
     int k;
 
-    euler_to_matrix_zxy(g_cur_object->angle[0], g_cur_object->angle[1], g_cur_object->angle[2], g_cur_object->inverse);
-    vec_mul_matrix(g_cam_in_obj, g_obj_rel, g_cur_object->inverse);
+    euler_to_matrix_zxy(g_cur_object->angle.yaw, g_cur_object->angle.pitch, g_cur_object->angle.roll, g_cur_object->inverse);
+    vec_mul_matrix(&g_cam_in_obj, &g_obj_rel, g_cur_object->inverse);
     lights_to_object(g_cur_object);
     n = m->count;
     if (n < 0) {
@@ -1102,7 +1102,7 @@ void model_draw(Model *m, int flags)
 }
 
 /** @brief The camera-side test of a face: its normal dotted with the camera position in object axes, against its plane. */
-#define FACE_DOT(nrm) ((nrm)[1] * g_cam_in_obj[1] + (nrm)[0] * g_cam_in_obj[0] + (nrm)[2] * g_cam_in_obj[2])
+#define FACE_DOT(nrm) ((nrm)->y * g_cam_in_obj.y + (nrm)->x * g_cam_in_obj.x + (nrm)->z * g_cam_in_obj.z)
 
 /** @brief Classify a part's faces (triangles for type 2, quads for type 3) into g_face_vis and count in g_vert_used the
  *  vertices the shown faces use.  A face record is a flag short (bit 15: two-sided) and its vertex indices; a billboard's
@@ -1112,7 +1112,7 @@ void part_cull(ModelPoly *p)
 {
     int fl;
     signed char *vis;
-    float *nrm;
+    Vec3f *nrm;
     short *f;
     int n;
 
@@ -1131,7 +1131,7 @@ void part_cull(ModelPoly *p)
                 f++;
                 g_vert_used[*f++]++;
                 g_vert_used[*f++]++;
-                nrm += 3;
+                nrm++;
                 g_vert_used[*f++]++;
             }
             break;
@@ -1145,7 +1145,7 @@ void part_cull(ModelPoly *p)
                 g_vert_used[*f++]++;
                 g_vert_used[*f++]++;
                 g_vert_used[*f++]++;
-                nrm += 3;
+                nrm++;
                 g_vert_used[*f++]++;
             }
             break;
@@ -1161,7 +1161,7 @@ void part_cull(ModelPoly *p)
                     fl = 2;
                 else
                     fl = 0;
-                nrm += 3;
+                nrm++;
                 *vis++ = fl;
                 if (fl != 0) {
                     g_vert_used[*f++]++;
@@ -1181,7 +1181,7 @@ void part_cull(ModelPoly *p)
                     fl = 2;
                 else
                     fl = 0;
-                nrm += 3;
+                nrm++;
                 *vis++ = fl;
                 if (fl != 0) {
                     g_vert_used[*f++]++;
@@ -1227,7 +1227,7 @@ void part_draw(ModelPoly *p)
     int n;
     float distance4;
     ScreenVertex *xv;
-    float neg[3];
+    Vec3f neg;
     float distance1;
     Material *mat;
     int fl;
@@ -1236,7 +1236,7 @@ void part_draw(ModelPoly *p)
     int fade1;
     int i;
     int nv;
-    float *nrm;
+    Vec3f *nrm;
     float distance5;
     int light;
     int fade5;
@@ -1313,7 +1313,7 @@ void part_draw(ModelPoly *p)
                             while (k-- != 0) {
                                 i = *f++;
                                 COPY_CORNER();
-                                FADE_AT(fade1, distance1, cv->p.v);
+                                FADE_AT(fade1, distance1, &cv->p);
                                 sv->fade = fade1;
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
@@ -1326,10 +1326,10 @@ void part_draw(ModelPoly *p)
                     } else if (fl & RENDER_NO_FOG) {
                         if (fl & RENDER_FACE_LIGHT) {
                             if (c == 2) {
-                                neg[0] = -nrm[0];
-                                neg[1] = -nrm[1];
-                                neg[2] = -nrm[2];
-                                light = light_level(neg);
+                                neg.x = -nrm->x;
+                                neg.y = -nrm->y;
+                                neg.z = -nrm->z;
+                                light = light_level(&neg);
                             } else
                                 light = light_level(nrm);
                             while (k-- != 0) {
@@ -1348,7 +1348,7 @@ void part_draw(ModelPoly *p)
                                 COPY_CORNER();
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
-                                sv->light = light_level(&g_part_vertex_normals[i * 3]);
+                                sv->light = light_level(&g_part_vertex_normals[i]);
                                 sv++;
                                 cv++;
                             }
@@ -1356,16 +1356,16 @@ void part_draw(ModelPoly *p)
                         mode = hi | (kind + 4);
                     } else if (fl & RENDER_FACE_LIGHT) {
                         if (c == 2) {
-                            neg[0] = -nrm[0];
-                            neg[1] = -nrm[1];
-                            neg[2] = -nrm[2];
-                            light = light_level(neg);
+                            neg.x = -nrm->x;
+                            neg.y = -nrm->y;
+                            neg.z = -nrm->z;
+                            light = light_level(&neg);
                         } else
                             light = light_level(nrm);
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            FADE_AT(fade2, distance2, cv->p.v);
+                            FADE_AT(fade2, distance2, &cv->p);
                             sv->fade = fade2;
                             sv->u = g_part_texture_coords[i].u * umax;
                             texel = g_part_texture_coords[i].v * vmax;
@@ -1378,11 +1378,11 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            FADE_AT(fade3, distance3, cv->p.v);
+                            FADE_AT(fade3, distance3, &cv->p);
                             sv->fade = fade3;
                             sv->u = g_part_texture_coords[i].u * umax;
                             sv->v = g_part_texture_coords[i].v * vmax;
-                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
+                            sv->light = light_level(&g_part_vertex_normals[i]);
                             sv++;
                             cv++;
                         }
@@ -1397,7 +1397,7 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
+                            sv->light = light_level(&g_part_vertex_normals[i]);
                             sv++;
                             cv++;
                         }
@@ -1406,9 +1406,9 @@ void part_draw(ModelPoly *p)
                         while (k-- != 0) {
                             i = *f++;
                             COPY_CORNER();
-                            FADE_AT(fade4, distance4, cv->p.v);
+                            FADE_AT(fade4, distance4, &cv->p);
                             sv->fade = fade4;
-                            sv->light = light_level(&g_part_vertex_normals[i * 3]);
+                            sv->light = light_level(&g_part_vertex_normals[i]);
                             sv++;
                             cv++;
                         }
@@ -1440,21 +1440,21 @@ void part_draw(ModelPoly *p)
                     if (RENDER_NO_FOG & fl)
                         src = mat->base_colour;
                     else {
-                        FADE_AT(fade5, distance5, g_xverts[*f].cam.v);
+                        FADE_AT(fade5, distance5, &g_xverts[*f].cam);
                         src = fog_mix(fade5, mat->base_colour);
                     }
                 } else {
                     if (c == 2) {
-                        neg[0] = -nrm[0];
-                        neg[1] = -nrm[1];
-                        neg[2] = -nrm[2];
-                        light = light_colour(neg, mat->base_colour);
+                        neg.x = -nrm->x;
+                        neg.y = -nrm->y;
+                        neg.z = -nrm->z;
+                        light = light_colour(&neg, mat->base_colour);
                     } else
                         light = light_colour(nrm, mat->base_colour);
                     if (fl & RENDER_NO_FOG)
                         src = light;
                     else {
-                        FADE_AT(fade6, distance6, g_xverts[*f].cam.v);
+                        FADE_AT(fade6, distance6, &g_xverts[*f].cam);
                         src = fog_mix(fade6, light);
                     }
                 }
@@ -1499,7 +1499,7 @@ void part_draw(ModelPoly *p)
             g_faces_culled++;
             f += skip;
         }
-        nrm += 3;
+        nrm++;
     }
 }
 
@@ -1560,7 +1560,7 @@ void poly_flush(int n)
             if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
-                FADE_AT(fade1, distance1, g_clip_verts[0].p.v);
+                FADE_AT(fade1, distance1, &g_clip_verts[0].p);
                 src = fog_mix(fade1, g_poly_colour);
             }
         } else {
@@ -1568,7 +1568,7 @@ void poly_flush(int n)
             if (g_part_flags & RENDER_NO_FOG)
                 src = g_poly_colour;
             else {
-                FADE_AT(fade2, distance2, g_clip_verts[0].p.v);
+                FADE_AT(fade2, distance2, &g_clip_verts[0].p);
                 src = fog_mix(fade2, g_poly_colour);
             }
         }
@@ -1605,13 +1605,13 @@ char g_vert_used[5000];
 float g_obj_matrix[9];
 ScreenVertex g_xverts[5000];
 signed char g_face_vis[5000];
-float g_cam_in_obj[3];
+Vec3f g_cam_in_obj;
 float g_obj_dist;
-float g_obj_cam[3];
+Vec3f g_obj_cam;
 int g_render_flags;
 Object3D *g_cur_object;
 Material *g_part_materials;
-float g_obj_rel[3];
+Vec3f g_obj_rel;
 SharedTexture *g_shared_textures;
 struct MaterialLib *g_material_libs;
 struct Block *g_lib3d_blocks;
@@ -1624,9 +1624,9 @@ int g_clip_or;
 int g_clip_and;
 int g_faces_clipped;
 int g_faces_culled;
-float *g_part_vertex_normals;
+Vec3f *g_part_vertex_normals;
 int g_poly_fill;
-float *g_part_normals;
+Vec3f *g_part_normals;
 void *g_part_colour_source;
 int g_part_flags;
 short *g_part_vertex_light;

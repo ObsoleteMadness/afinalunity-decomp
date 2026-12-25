@@ -10,6 +10,7 @@ enum ShipClass {
     SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9, SHIP_BX = 10   /* models "bx" */
 };
 
+struct Vec3f;
 struct CombatShip;
 struct ListNode;
 class Object;
@@ -25,7 +26,7 @@ void geoload_free_combat(void);
 void geoload_free_ship_animation(CombatShip *ship);
 void geoload_load_combat_screen(int room_id);
 void geoload_load_shield_animation(CombatShip *ship,char *file_name);
-void geoload_place_ship(CombatShip *ship,float *position);
+void geoload_place_ship(CombatShip *ship,Vec3f *position);
 void geoload_print_settings(void);
 void geoload_remove_ship(CombatShip *ship);
 CombatShip *geoload_select_target(int slot);

@@ -46,7 +46,7 @@ char *universe_planet_name(AstroPlanet *planet);
 void universe_encounter_ion_storm(TriggerHandler *storm);
 void universe_encounter_quasaroid(TriggerHandler *quasaroid);
 int universe_sector_index(int x, int y, int z);
-short universe_sector_music(short sector);
+short universe_sector_allegiance(short sector);
 int universe_sector_of(struct AstroPoint position);
 int universe_set_inhabited(AstroPlanet *planet, int roll, int unused);
 char *universe_star_class_str(int star_class);

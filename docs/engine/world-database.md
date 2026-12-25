@@ -8,7 +8,7 @@ The game world is a tree: **worlds** contain **screens**, and screens contain **
 
 | Id | World |
 |---|---|
-| 0x02 | Allanor (Brinus Zeta II, "Admin World") |
+| 0x02 | Allanor (Brinus Zeta III, "Admin World") |
 | 0x03 | Morassia (Euterpe Epsilon II, "Zoo World") |
 | 0x04 | Mertens Orbital Station (Cymkoe IV, "Lab") |
 | 0x05 / 0x08 | Frigis (Shonoisho Epsilon VI) and its second part |

@@ -40,7 +40,7 @@ field 0x100 s32 timerDeadline
 
 class WorldObj 0xec tag=WorldObj          # vmstate_create 0xaaa9c; field order saved by diff_0ad94e
 global 2115b8 g_vmstate
-field 0x00 u8 flag0
+field 0x00 u8 leaving_screen
 field 0x04 u32 teamLeadId
 field 0x08 u32 selectedId
 field 0x0c Object* teamLead

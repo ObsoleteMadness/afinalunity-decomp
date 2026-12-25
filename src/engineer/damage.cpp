@@ -27,7 +27,7 @@
 #include "trace.h"
 #include "units.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "cues.h"
 #define WRECKED_TIMES 3.0f               /**< damage given to a unit that is wrecked, in its capacities */
 #define LEAKS_BELOW 80.0                 /**< percent: a weaker shield lets part of a hit through */

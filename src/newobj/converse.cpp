@@ -204,7 +204,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     signed char on_team;
 
     count = 0;
-    if (g_vmstate->flag0)
+    if (g_vmstate->leaving_screen)
         return -1;
     if ((*conv_ref)->situation_count <= situation) {
         converse_fatal("Situation not found", 0x77);

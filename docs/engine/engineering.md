@@ -37,7 +37,7 @@ The units are copied from two templates in the data section: the Enterprise at `
 | +0x90 | cap | |
 | +0x98 | requested power | |
 
-Not decoded yet: +0x44, +0x50, +0x54, +0x68, +0x6c, +0x78, +0x7c, +0x80, +0x84.
+The rest of the members are described at `EngineeringUnit` (`src/include/combat.h`), and the whole tables, with a legend of the columns, are at the end of `src/engineer/gl.cpp` (`enterprise_unit_defaults`, `other_ship_unit_defaults`).
 
 ### The Enterprise's 35 units
 

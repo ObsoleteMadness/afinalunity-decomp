@@ -26,7 +26,7 @@
 #include "sounds.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "newwins.h"
 #include "resmgr.h"
 #include "sprite.h"

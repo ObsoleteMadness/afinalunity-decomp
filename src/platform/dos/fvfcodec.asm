@@ -112,6 +112,39 @@ ENDM
 cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
+;; `jcc_near target`: a jump in its long form, which WASM would shorten (or get wrong, when it lies ahead)
+jae_near MACRO target
+        db      0fh, 83h
+        dd      target-$-4
+ENDM
+jb_near MACRO target
+        db      0fh, 82h
+        dd      target-$-4
+ENDM
+je_near MACRO target
+        db      0fh, 84h
+        dd      target-$-4
+ENDM
+jge_near MACRO target
+        db      0fh, 8dh
+        dd      target-$-4
+ENDM
+jl_near MACRO target
+        db      0fh, 8ch
+        dd      target-$-4
+ENDM
+jle_near MACRO target
+        db      0fh, 8eh
+        dd      target-$-4
+ENDM
+jmp_near MACRO target
+        db      0e9h
+        dd      target-$-4
+ENDM
+jne_near MACRO target
+        db      0fh, 85h
+        dd      target-$-4
+ENDM
 
                 EXTRN   g_fvf:BYTE
 
@@ -138,13 +171,13 @@ _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
                 PUBLIC  g_fvd_block_index, g_fvd_bank_plan, g_fvd_bank_plan_head_bytes, g_fvd_bank_plan_head_lines
                 PUBLIC  g_fvd_bank_plan_rows, g_fvd_bank_plan_tail_lines, g_fvd_bank_plan_tail_bytes, g_fvd_bank_plan_next
                 PUBLIC  g_fvd_bank_plan_next_head_bytes, g_fvd_bank_plan_next_head_lines, g_fvd_blit_bank, g_fvd_blit_rows_left
-                PUBLIC  g_fvd_blit_columns_left, g_fvf_blitters, g_fvd_plane_count, g_fvd_luma_blocks_wide
-                PUBLIC  g_fvd_colour_blocks_high, g_fvd_colour_blocks_wide, g_fvd_op_byte_a, g_fvd_component_count
+                PUBLIC  g_fvd_blit_columns_left, g_fvf_blitters, g_fvd_copied_status, g_fvd_luma_blocks_wide
+                PUBLIC  g_fvd_colour_blocks_high, g_fvd_colour_blocks_wide, g_fvd_quarter_follows, g_fvd_component_count
                 PUBLIC  g_fvd_component, g_fvd_colour_status_base, g_fvd_colour_dest_selector, g_fvd_colour_source_selector
-                PUBLIC  g_fvd_block_table_end, g_fvd_op_byte_b, g_fvd_luma_page, g_fvd_colour_page
-                PUBLIC  g_fvd_block_number, g_fvf_luma_offsets, g_fvf_block_table, g_fvd_brightness
-                PUBLIC  g_fvf_block_status, g_fvd_colour_block_status, g_fvf_opcode_table, g_fvd_block_ops
-                PUBLIC  g_fvd_fill_ops, g_svga16_mode_info, g_svga16_window_function, g_svga16_window_function_segment
+                PUBLIC  g_fvd_block_table_end, g_fvd_quarter_offset, g_fvd_luma_page, g_fvd_colour_page
+                PUBLIC  g_fvd_block_number, g_fvf_luma_offsets, g_fvf_block_table, g_fvd_displacements
+                PUBLIC  g_fvf_block_status, g_fvd_block_status_below, g_fvf_opcode_table, g_fvd_block_ops
+                PUBLIC  g_fvd_quarter_ops, g_svga16_mode_info, g_svga16_window_function, g_svga16_window_function_segment
                 PUBLIC  g_vesa_win_a_usable, g_vesa_win_b_usable, g_vesa_gran_shift, g_fvd_block_rows
                 PUBLIC  g_fvd_plane_height, g_fvd_plane_width, g_fvd_movie_width, g_fvd_colour_width
                 PUBLIC  g_fvd_line_bytes, g_fvd_luma_blocks_high, g_fvf_bytes_per_pixel
@@ -210,33 +243,33 @@ g_fvf_blitters  dd      offset fvf_blit_clut8, offset fvf_blit_rgb15, offset fvf
                 dd      offset fvf_blit_grey_clut8_half, offset fvf_blit_grey15_half, offset fvf_blit_grey15_half, offset fvf_blit_grey16_half
                 dd      offset fvf_blit_grey16_half, offset fvf_blit_grey24_half, offset fvf_blit_grey24_half
                 dd      0, 0, 0, 0
-g_fvd_plane_count db      0
+g_fvd_copied_status db      0
 g_fvd_luma_blocks_wide db      0
 g_fvd_colour_blocks_high db      0
 g_fvd_colour_blocks_wide db      0
-g_fvd_op_byte_a dd      90909000h
+g_fvd_quarter_follows dd      90909000h
 g_fvd_component_count dw      0
 g_fvd_component dw      0
 g_fvd_colour_status_base dw      0
 g_fvd_colour_dest_selector dw      0
 g_fvd_colour_source_selector dd      90900000h
 g_fvd_block_table_end dd      0
-g_fvd_op_byte_b dd      0
+g_fvd_quarter_offset dd      0
 g_fvd_luma_page dd      0
 g_fvd_colour_page dd      0
                 ALIGN   4
-g_fvd_brightness db      512 dup (0)
+g_fvd_displacements db      512 dup (0)
                 ALIGN   4
-g_fvf_opcode_table dd      offset Le5b09, offset Le5812, offset Le590f, offset Le5a0c
-                dd      offset Le5c06, offset Le5ca2, offset Le5d88, offset Le5ddd
-g_fvd_block_ops dd      offset Le76d3, offset Le5dea, offset Le6179, offset Le6508
-                dd      offset Le6897, offset Le6c26, offset Le6fb5, offset Le7344
+g_fvf_opcode_table dd      offset op_scale, offset op_mirror, offset op_flip, offset op_turn_180
+                dd      offset op_unchanged, offset op_moved, offset op_raw, offset op_extended
+g_fvd_block_ops dd      offset op8_scale, offset op8_mirror, offset op8_flip, offset op8_turn_180
+                dd      offset op8_transpose, offset op8_turn_left, offset op8_turn_right, offset op8_transpose_180
                 dd      0, 0, 0, 0
                 dd      offset fvf_decode_runs
                 dd      0, 0
-                dd      offset fvf_decode_plane_end
-g_fvd_fill_ops dd      offset Le7d66, offset Le7a93, offset Le7b84, offset Le7c75
-                dd      offset Le7e57, offset Le7eab, offset Le7ef9
+                dd      offset fvf_decode_patch
+g_fvd_quarter_ops dd      offset quarter_scale, offset quarter_mirror, offset quarter_flip, offset quarter_turn_180
+                dd      offset quarter_unchanged, offset quarter_moved, offset quarter_raw
                 ALIGN   4
 g_svga16_mode_info db      60 dup (0)
 g_svga16_window_function dw      0
@@ -263,7 +296,7 @@ _BSS            ENDS
 FVF_TABLES      SEGMENT DWORD PUBLIC USE32 'BSS'
 ;; one table for the code: fvd_clear_display_flag clears both parts at once, so they must stay together
 g_fvf_block_status db      80 dup (?)
-g_fvd_colour_block_status db      5920 dup (?)
+g_fvd_block_status_below db      5920 dup (?)
 g_fvf_block_table db      32768 dup (?)
 FVF_TABLES      ENDS
 
@@ -300,7 +333,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  fvf_blit_grey24_half
                 PUBLIC  fvd_decode_frame
                 PUBLIC  fvf_decode_runs
-                PUBLIC  fvf_decode_plane_end
+                PUBLIC  fvf_decode_patch
                 PUBLIC  fvf_decode_next_op
                 PUBLIC  svga_bank_weitek
                 PUBLIC  svga_bank_paradise
@@ -320,7 +353,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  fvf_build_block_table
 
 ;; fvd_update_palette  (DOS VA 0xe3870, 38 bytes)
-;; [asm] VGA DAC write (rgb, first, count) via ports 3c8/3c9
+;; (colours, first, count): writes colours to the VGA's palette (ports 3c8h and 3c9h) [asm]
 fvd_update_palette:    push    ebp
                 mov_r   ebp, esp
                 push    eax
@@ -333,14 +366,14 @@ fvd_update_palette:    push    ebp
                 mov     dx, 3c8h
                 out     dx, al
                 inc     dx
-Le3887:         lodsb
+palette_colour: lodsb
                 out     dx, al
                 lodsb
                 out     dx, al
                 lodsb
                 out     dx, al
                 dec     ecx
-                jne     short Le3887
+                jne     short palette_colour
                 pop     esi
                 pop     edx
                 pop     ecx
@@ -350,7 +383,9 @@ Le3887:         lodsb
                 db      0,0,0,0,0,0,0,0,0,0
 
 ;; fvd_make_color_lookup_table  (DOS VA 0xe38a0, 2078 bytes)
-;; [asm] 32K RGB555 -> palette index table by flood fill from the palette keys (0x16d054); returns nonzero on failure
+;; (colours, first): fills the cube of 32768 colours (green, red, blue of 5 bits each) with the number of the nearest palette colour.
+;; A border of zeros stops the filling at the cube's sides. Each colour first claims its 26 neighbours in three rings, then a flood fill does the rest.
+;; Throughout: es:ebx = place in the cube, cl = colour number, al = 0ffh = free, esi = end of the queue. Returns nonzero on failure [asm]
 fvd_make_color_lookup_table: push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -383,54 +418,62 @@ fvd_make_color_lookup_table: push    ebp
                 rep stosd
                 sub_r   edi, edi
                 mov     ebx, 1ch
-Le38fc:         mov     dword ptr es:[edi+ebx], eax
+;; clear the border of the cube: red 0 (32 blue values) of every green row; colours are G5 R5 B5: green * 400h + red * 20h + blue
+cube_green_edges:
+                mov     dword ptr es:[edi+ebx], eax
                 sub     ebx, 4
-                jge     short Le38fc
+                jge     short cube_green_edges
                 mov     ebx, 1ch
                 add     edi, 400h
                 cmp     edi, 8000h
-                jb      short Le38fc
+                jb      short cube_green_edges
                 mov     edi, 3e0h
-Le391d:         mov     dword ptr es:[edi+ebx], eax
+;; the same for red 31
+cube_red_edges: mov     dword ptr es:[edi+ebx], eax
                 sub     ebx, 4
-                jge     short Le391d
+                jge     short cube_red_edges
                 mov     ebx, 1ch
                 add     edi, 400h
                 cmp     edi, 8000h
-                jb      short Le391d
+                jb      short cube_red_edges
                 sub_r   edi, edi
-Le393b:         mov     byte ptr es:[edi], al
+;; blue 0 of every row
+cube_blue_low:  mov     byte ptr es:[edi], al
                 add     edi, 20h
                 cmp     edi, 8000h
-                jb      short Le393b
+                jb      short cube_blue_low
                 mov     edi, 1fh
-Le394e:         mov     byte ptr es:[edi], al
+;; blue 31 of every row
+cube_blue_high: mov     byte ptr es:[edi], al
                 add     edi, 20h
                 cmp     edi, 8000h
-                jb      short Le394e
+                jb      short cube_blue_high
                 mov     ebp, dword ptr [g_fvd_fixed_color_count]
                 mov_r   eax, ebp
                 mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 add_r   ebp, ecx
                 mov     dword ptr [g_fvd_fixed_color_end], ebp
                 db      3dh,0,0,0,0   ; cmp eax, 0
-                db      0fh,84h   ; je 0xe398f
-                dd      Le398f-$-4
+                je_near cube_movie_colours
                 sub_r   ebx, ebx
-Le397f:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
+;; the colours that the program keeps: their number at their own place
+cube_fixed_colour:
+                mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov     byte ptr es:[ebx], cl
                 inc     ecx
                 cmp_r   ecx, ebp
-                jl      short Le397f
-Le398f:         mov     ebp, dword ptr [g_fvd_movie_color_count]
+                jl      short cube_fixed_colour
+cube_movie_colours:
+                mov     ebp, dword ptr [g_fvd_movie_color_count]
                 mov     ecx, dword ptr [g_fvd_movie_color_first]
                 add_r   ebp, ecx
                 mov     dword ptr [g_fvd_movie_color_end], ebp
                 cmp_r   ecx, ebp
-                db      0fh,84h   ; je 0xe39dd
-                dd      Le39dd-$-4
+                je_near cube_faces
                 mov     edi, dword ptr [g_fvd_movie_colors]
-Le39b1:         mov     bx, word ptr [edi]
+;; the movie's colours, three bytes of 6 bits each, also kept as G5 R5 B5 keys
+cube_movie_colour:
+                mov     bx, word ptr [edi]
                 shl     bl, 2
                 shr     bh, 1
                 shl     ebx, 5
@@ -443,8 +486,9 @@ Le39b1:         mov     bx, word ptr [edi]
                 mov     word ptr [ecx*2+g_fvd_palette_rgb555], bx
                 inc     ecx
                 cmp_r   ecx, ebp
-                jl      short Le39b1
-Le39dd:         mov     esi, dword ptr [g_fvd_flood_queue]
+                jl      short cube_movie_colour
+;; first ring: each colour claims its free neighbours on the 6 sides (one step of green, red or blue) and queues them; the program's colours, then the movie's
+cube_faces:     mov     esi, dword ptr [g_fvd_flood_queue]
                 sub_r   ebx, ebx
                 sub_r   edx, edx
                 mov     al, 0ffh
@@ -452,480 +496,468 @@ Le39dd:         mov     esi, dword ptr [g_fvd_flood_queue]
                 mov     ebp, dword ptr [g_fvd_fixed_color_end]
                 mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
-                je      Le3af8
-Le39ff:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
+                je      faces_next_palette
+faces_colour:   mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 and     dx, 3e0h
-                db      0fh,84h   ; je 0xe3a38
-                dd      Le3a38-$-4
+                je_near faces_red_up
                 cmp     byte ptr es:[ebx-20h], al
-                db      0fh,85h   ; jne 0xe3a2d
-                dd      Le3a2d-$-4
+                jne_near faces_red_up_test
                 sub     ebx, 20h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     ebx, 20h
                 add     esi, 2
-Le3a2d:         cmp     dx, 3e0h
-                db      0fh,84h   ; je 0xe3a51
-                dd      Le3a51-$-4
-Le3a38:         cmp     byte ptr es:[ebx+20h], al
-                db      0fh,85h   ; jne 0xe3a51
-                dd      Le3a51-$-4
+faces_red_up_test:
+                cmp     dx, 3e0h
+                je_near faces_green_down
+faces_red_up:   cmp     byte ptr es:[ebx+20h], al
+                jne_near faces_green_down
                 add     ebx, 20h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     ebx, 20h
                 add     esi, 2
-Le3a51:         mov_r   edx, ebx
+faces_green_down:
+                mov_r   edx, ebx
                 and     dx, 7c00h
-                db      0fh,84h   ; je 0xe3a89
-                dd      Le3a89-$-4
+                je_near faces_green_up
                 cmp     byte ptr es:[ebx-400h], al
-                db      0fh,85h   ; jne 0xe3a7e
-                dd      Le3a7e-$-4
+                jne_near faces_green_up_test
                 sub     bx, 400h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 400h
                 add     esi, 2
-Le3a7e:         cmp     dx, 7c00h
-                db      0fh,84h   ; je 0xe3aa9
-                dd      Le3aa9-$-4
-Le3a89:         cmp     byte ptr es:[ebx+400h], al
-                db      0fh,85h   ; jne 0xe3aa9
-                dd      Le3aa9-$-4
+faces_green_up_test:
+                cmp     dx, 7c00h
+                je_near faces_blue_down
+faces_green_up: cmp     byte ptr es:[ebx+400h], al
+                jne_near faces_blue_down
                 add     bx, 400h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 400h
                 add     esi, 2
-Le3aa9:         mov_r   edx, ebx
+faces_blue_down:
+                mov_r   edx, ebx
                 and     edx, 1fh
-                db      0fh,84h   ; je 0xe3ad6
-                dd      Le3ad6-$-4
+                je_near faces_blue_up
                 cmp     byte ptr es:[ebx-1], al
-                db      0fh,85h   ; jne 0xe3acd
-                dd      Le3acd-$-4
+                jne_near faces_blue_up_test
                 sub     ebx, 1
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     ebx, 1
                 add     esi, 2
-Le3acd:         cmp     edx, 1fh
-                db      0fh,84h   ; je 0xe3aef
-                dd      Le3aef-$-4
-Le3ad6:         cmp     byte ptr es:[ebx+1], al
-                db      0fh,85h   ; jne 0xe3aef
-                dd      Le3aef-$-4
+faces_blue_up_test:
+                cmp     edx, 1fh
+                je_near faces_next_colour
+faces_blue_up:  cmp     byte ptr es:[ebx+1], al
+                jne_near faces_next_colour
                 add     ebx, 1
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     ebx, 1
                 add     esi, 2
-Le3aef:         inc     ecx
+faces_next_colour:
+                inc     ecx
                 cmp_r   ecx, ebp
-                jl      Le39ff
-Le3af8:         dec     ah
-                db      0fh,84h   ; je 0xe3b14
-                dd      Le3b14-$-4
+                jl      faces_colour
+faces_next_palette:
+                dec     ah
+                je_near cube_edges
                 mov     ecx, dword ptr [g_fvd_movie_color_first]
                 mov     ebp, dword ptr [g_fvd_movie_color_end]
                 cmp_r   ebp, ecx
-                jg      Le39ff
-Le3b14:         mov     ah, 2
+                jg      faces_colour
+;; second ring: the 12 neighbours one step away in two of the three colours
+cube_edges:     mov     ah, 2
                 mov     ebp, dword ptr [g_fvd_fixed_color_end]
                 mov     dword ptr [g_fvd_pass_color_end], ebp
                 mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
-                je      Le3d53
-Le3b30:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
+                je      edges_next_palette
+edges_colour:   mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 mov_r   ebp, ebx
                 mov_r   edi, ebx
                 and     edi, 1fh
                 and     bp, 7c00h
                 and     dx, 3e0h
-                je      Le3bf6
+                je      edges_red_up_green_down
                 cmp     ebp, 0
-                db      0fh,84h   ; je 0xe3b85
-                dd      Le3b85-$-4
+                je_near edges_red_down_green_up
                 cmp     byte ptr es:[ebx-420h], al
-                db      0fh,85h   ; jne 0xe3b7a
-                dd      Le3b7a-$-4
+                jne_near edges_red_down_green_up_test
                 sub     bx, 420h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 420h
                 add     esi, 2
-Le3b7a:         cmp     bp, 7c00h
-                db      0fh,84h   ; je 0xe3ba5
-                dd      Le3ba5-$-4
-Le3b85:         cmp     byte ptr es:[ebx+3e0h], al
-                db      0fh,85h   ; jne 0xe3ba5
-                dd      Le3ba5-$-4
+edges_red_down_green_up_test:
+                cmp     bp, 7c00h
+                je_near edges_red_down_blue_down
+edges_red_down_green_up:
+                cmp     byte ptr es:[ebx+3e0h], al
+                jne_near edges_red_down_blue_down
                 add     bx, 3e0h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 3e0h
                 add     esi, 2
-Le3ba5:         cmp     edi, 0
-                db      0fh,84h   ; je 0xe3bd2
-                dd      Le3bd2-$-4
+edges_red_down_blue_down:
+                cmp     edi, 0
+                je_near edges_red_down_blue_up
                 cmp     byte ptr es:[ebx-21h], al
-                db      0fh,85h   ; jne 0xe3bc9
-                dd      Le3bc9-$-4
+                jne_near edges_red_down_blue_up_test
                 sub     bx, 21h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 21h
                 add     esi, 2
-Le3bc9:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3beb
-                dd      Le3beb-$-4
-Le3bd2:         cmp     byte ptr es:[ebx-1fh], al
-                db      0fh,85h   ; jne 0xe3beb
-                dd      Le3beb-$-4
+edges_red_down_blue_up_test:
+                cmp     edi, 1fh
+                je_near edges_red_up_test
+edges_red_down_blue_up:
+                cmp     byte ptr es:[ebx-1fh], al
+                jne_near edges_red_up_test
                 add     ebx, 0ffffffe1h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     ebx, 0ffffffe1h
                 add     esi, 2
-Le3beb:         cmp     dx, 3e0h
-                db      0fh,84h   ; je 0xe3c8e
-                dd      Le3c8e-$-4
-Le3bf6:         cmp     ebp, 0
-                db      0fh,84h   ; je 0xe3c2a
-                dd      Le3c2a-$-4
+edges_red_up_test:
+                cmp     dx, 3e0h
+                je_near edges_green_down_blue_down
+edges_red_up_green_down:
+                cmp     ebp, 0
+                je_near edges_red_up_green_up
                 cmp     byte ptr es:[ebx-3e0h], al
-                db      0fh,85h   ; jne 0xe3c1f
-                dd      Le3c1f-$-4
+                jne_near edges_red_up_green_up_test
                 sub     bx, 3e0h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 3e0h
                 add     esi, 2
-Le3c1f:         cmp     bp, 7c00h
-                db      0fh,84h   ; je 0xe3c4a
-                dd      Le3c4a-$-4
-Le3c2a:         cmp     byte ptr es:[ebx+420h], al
-                db      0fh,85h   ; jne 0xe3c4a
-                dd      Le3c4a-$-4
+edges_red_up_green_up_test:
+                cmp     bp, 7c00h
+                je_near edges_red_up_blue_down
+edges_red_up_green_up:
+                cmp     byte ptr es:[ebx+420h], al
+                jne_near edges_red_up_blue_down
                 add     bx, 420h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 420h
                 add     esi, 2
-Le3c4a:         cmp     edi, 0
-                db      0fh,84h   ; je 0xe3c75
-                dd      Le3c75-$-4
+edges_red_up_blue_down:
+                cmp     edi, 0
+                je_near edges_red_up_blue_up
                 cmp     byte ptr es:[ebx+1fh], al
-                db      0fh,85h   ; jne 0xe3c6c
-                dd      Le3c6c-$-4
+                jne_near edges_red_up_blue_up_test
                 sub     ebx, 0ffffffe1h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     ebx, 0ffffffe1h
                 add     esi, 2
-Le3c6c:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3c8e
-                dd      Le3c8e-$-4
-Le3c75:         cmp     byte ptr es:[ebx+21h], al
-                db      0fh,85h   ; jne 0xe3c8e
-                dd      Le3c8e-$-4
+edges_red_up_blue_up_test:
+                cmp     edi, 1fh
+                je_near edges_green_down_blue_down
+edges_red_up_blue_up:
+                cmp     byte ptr es:[ebx+21h], al
+                jne_near edges_green_down_blue_down
                 add     ebx, 21h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     ebx, 21h
                 add     esi, 2
-Le3c8e:         cmp     ebp, 0
-                db      0fh,84h   ; je 0xe3cf4
-                dd      Le3cf4-$-4
+edges_green_down_blue_down:
+                cmp     ebp, 0
+                je_near edges_green_up_blue_down
                 cmp     edi, 0
-                db      0fh,84h   ; je 0xe3cc9
-                dd      Le3cc9-$-4
+                je_near edges_green_down_blue_up
                 cmp     byte ptr es:[ebx-401h], al
-                db      0fh,85h   ; jne 0xe3cc0
-                dd      Le3cc0-$-4
+                jne_near edges_green_down_blue_up_test
                 sub     bx, 401h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 401h
                 add     esi, 2
-Le3cc0:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3ce9
-                dd      Le3ce9-$-4
-Le3cc9:         cmp     byte ptr es:[ebx-3ffh], al
-                db      0fh,85h   ; jne 0xe3ce9
-                dd      Le3ce9-$-4
+edges_green_down_blue_up_test:
+                cmp     edi, 1fh
+                je_near edges_green_up_test
+edges_green_down_blue_up:
+                cmp     byte ptr es:[ebx-3ffh], al
+                jne_near edges_green_up_test
                 add     bx, 0fc01h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 0fc01h
                 add     esi, 2
-Le3ce9:         cmp     bp, 7c00h
-                db      0fh,84h   ; je 0xe3d46
-                dd      Le3d46-$-4
-Le3cf4:         cmp     edi, 0
-                db      0fh,84h   ; je 0xe3d26
-                dd      Le3d26-$-4
+edges_green_up_test:
+                cmp     bp, 7c00h
+                je_near edges_next_colour
+edges_green_up_blue_down:
+                cmp     edi, 0
+                je_near edges_green_up_blue_up
                 cmp     byte ptr es:[ebx+3ffh], al
-                db      0fh,85h   ; jne 0xe3d1d
-                dd      Le3d1d-$-4
+                jne_near edges_green_up_blue_up_test
                 sub     bx, 0fc01h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 0fc01h
                 add     esi, 2
-Le3d1d:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3d46
-                dd      Le3d46-$-4
-Le3d26:         cmp     byte ptr es:[ebx+401h], al
-                db      0fh,85h   ; jne 0xe3d46
-                dd      Le3d46-$-4
+edges_green_up_blue_up_test:
+                cmp     edi, 1fh
+                je_near edges_next_colour
+edges_green_up_blue_up:
+                cmp     byte ptr es:[ebx+401h], al
+                jne_near edges_next_colour
                 add     bx, 401h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 401h
                 add     esi, 2
-Le3d46:         inc     ecx
+edges_next_colour:
+                inc     ecx
                 cmp     ecx, dword ptr [g_fvd_pass_color_end]
-                jl      Le3b30
-Le3d53:         dec     ah
-                db      0fh,84h   ; je 0xe3d75
-                dd      Le3d75-$-4
+                jl      edges_colour
+edges_next_palette:
+                dec     ah
+                je_near cube_corners
                 mov     ecx, dword ptr [g_fvd_movie_color_first]
                 mov     ebp, dword ptr [g_fvd_movie_color_end]
                 mov     dword ptr [g_fvd_pass_color_end], ebp
                 cmp_r   ebp, ecx
-                jg      Le3b30
-Le3d75:         mov     ah, 2
+                jg      edges_colour
+;; third ring: the 8 neighbours one step away in all three colours
+cube_corners:   mov     ah, 2
                 mov     ebp, dword ptr [g_fvd_fixed_color_end]
                 mov     dword ptr [g_fvd_pass_color_end], ebp
                 mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
-                je      Le3f34
-Le3d91:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
+                je      corners_next_palette
+corners_colour: mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 mov_r   ebp, ebx
                 mov_r   edi, ebx
                 and     edi, 1fh
                 and     bp, 7c00h
                 and     dx, 3e0h
-                je      Le3e72
+                je      corners_red_up_green_down_blue_down
                 or_r    ebp, ebp
-                db      0fh,84h   ; je 0xe3e16
-                dd      Le3e16-$-4
+                je_near corners_red_down_green_up_blue_down
                 or_r    edi, edi
-                db      0fh,84h   ; je 0xe3deb
-                dd      Le3deb-$-4
+                je_near corners_red_down_green_down_blue_up
                 cmp     byte ptr es:[ebx-421h], al
-                db      0fh,85h   ; jne 0xe3de2
-                dd      Le3de2-$-4
+                jne_near corners_red_down_green_down_blue_up_test
                 sub     bx, 421h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 421h
                 add     esi, 2
-Le3de2:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3e0b
-                dd      Le3e0b-$-4
-Le3deb:         cmp     byte ptr es:[ebx-41fh], al
-                db      0fh,85h   ; jne 0xe3e0b
-                dd      Le3e0b-$-4
+corners_red_down_green_down_blue_up_test:
+                cmp     edi, 1fh
+                je_near corners_red_down_green_up_test
+corners_red_down_green_down_blue_up:
+                cmp     byte ptr es:[ebx-41fh], al
+                jne_near corners_red_down_green_up_test
                 add     bx, 0fbe1h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 0fbe1h
                 add     esi, 2
-Le3e0b:         cmp     bp, 7c00h
-                db      0fh,84h   ; je 0xe3e67
-                dd      Le3e67-$-4
-Le3e16:         or_r    edi, edi
-                db      0fh,84h   ; je 0xe3e47
-                dd      Le3e47-$-4
-                cmp     byte ptr es:[ebx+3dfh], al
-                db      0fh,85h   ; jne 0xe3e3e
-                dd      Le3e3e-$-4
-                sub     bx, 0fc21h
-                mov     byte ptr es:[ebx], cl
-                mov     word ptr [esi], bx
-                add     bx, 0fc21h
-                add     esi, 2
-Le3e3e:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3e67
-                dd      Le3e67-$-4
-Le3e47:         cmp     byte ptr es:[ebx+3e1h], al
-                db      0fh,85h   ; jne 0xe3e67
-                dd      Le3e67-$-4
-                add     bx, 3e1h
-                mov     byte ptr es:[ebx], cl
-                mov     word ptr [esi], bx
-                sub     bx, 3e1h
-                add     esi, 2
-Le3e67:         cmp     dx, 3e0h
-                je      Le3f27
-Le3e72:         or_r    ebp, ebp
-                db      0fh,84h   ; je 0xe3ed6
-                dd      Le3ed6-$-4
+corners_red_down_green_up_test:
+                cmp     bp, 7c00h
+                je_near corners_red_up_test
+corners_red_down_green_up_blue_down:
                 or_r    edi, edi
-                db      0fh,84h   ; je 0xe3eab
-                dd      Le3eab-$-4
+                je_near corners_red_down_green_up_blue_up
+                cmp     byte ptr es:[ebx+3dfh], al
+                jne_near corners_red_down_green_up_blue_up_test
+                sub     bx, 0fc21h
+                mov     byte ptr es:[ebx], cl
+                mov     word ptr [esi], bx
+                add     bx, 0fc21h
+                add     esi, 2
+corners_red_down_green_up_blue_up_test:
+                cmp     edi, 1fh
+                je_near corners_red_up_test
+corners_red_down_green_up_blue_up:
+                cmp     byte ptr es:[ebx+3e1h], al
+                jne_near corners_red_up_test
+                add     bx, 3e1h
+                mov     byte ptr es:[ebx], cl
+                mov     word ptr [esi], bx
+                sub     bx, 3e1h
+                add     esi, 2
+corners_red_up_test:
+                cmp     dx, 3e0h
+                je      corners_next_colour
+corners_red_up_green_down_blue_down:
+                or_r    ebp, ebp
+                je_near corners_red_up_green_up_blue_down
+                or_r    edi, edi
+                je_near corners_red_up_green_down_blue_up
                 cmp     byte ptr es:[ebx-3e1h], al
-                db      0fh,85h   ; jne 0xe3ea2
-                dd      Le3ea2-$-4
+                jne_near corners_red_up_green_down_blue_up_test
                 sub     bx, 3e1h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 3e1h
                 add     esi, 2
-Le3ea2:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3ecb
-                dd      Le3ecb-$-4
-Le3eab:         cmp     byte ptr es:[ebx-3dfh], al
-                db      0fh,85h   ; jne 0xe3ecb
-                dd      Le3ecb-$-4
+corners_red_up_green_down_blue_up_test:
+                cmp     edi, 1fh
+                je_near corners_red_up_green_up_test
+corners_red_up_green_down_blue_up:
+                cmp     byte ptr es:[ebx-3dfh], al
+                jne_near corners_red_up_green_up_test
                 add     bx, 0fc21h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 0fc21h
                 add     esi, 2
-Le3ecb:         cmp     bp, 7c00h
-                db      0fh,84h   ; je 0xe3f27
-                dd      Le3f27-$-4
-Le3ed6:         or_r    edi, edi
-                db      0fh,84h   ; je 0xe3f07
-                dd      Le3f07-$-4
+corners_red_up_green_up_test:
+                cmp     bp, 7c00h
+                je_near corners_next_colour
+corners_red_up_green_up_blue_down:
+                or_r    edi, edi
+                je_near corners_red_up_green_up_blue_up
                 cmp     byte ptr es:[ebx+41fh], al
-                db      0fh,85h   ; jne 0xe3efe
-                dd      Le3efe-$-4
+                jne_near corners_red_up_green_up_blue_up_test
                 sub     bx, 0fbe1h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 add     bx, 0fbe1h
                 add     esi, 2
-Le3efe:         cmp     edi, 1fh
-                db      0fh,84h   ; je 0xe3f27
-                dd      Le3f27-$-4
-Le3f07:         cmp     byte ptr es:[ebx+421h], al
-                db      0fh,85h   ; jne 0xe3f27
-                dd      Le3f27-$-4
+corners_red_up_green_up_blue_up_test:
+                cmp     edi, 1fh
+                je_near corners_next_colour
+corners_red_up_green_up_blue_up:
+                cmp     byte ptr es:[ebx+421h], al
+                jne_near corners_next_colour
                 add     bx, 421h
                 mov     byte ptr es:[ebx], cl
                 mov     word ptr [esi], bx
                 sub     bx, 421h
                 add     esi, 2
-Le3f27:         inc     ecx
+corners_next_colour:
+                inc     ecx
                 cmp     ecx, dword ptr [g_fvd_pass_color_end]
-                jl      Le3d91
-Le3f34:         dec     ah
-                db      0fh,84h   ; je 0xe3f56
-                dd      Le3f56-$-4
+                jl      corners_colour
+corners_next_palette:
+                dec     ah
+                je_near cube_flood
                 mov     ecx, dword ptr [g_fvd_movie_color_first]
                 mov     ebp, dword ptr [g_fvd_movie_color_end]
                 mov     dword ptr [g_fvd_pass_color_end], ebp
                 cmp_r   ebp, ecx
-                jg      Le3d91
-Le3f56:         mov     edi, dword ptr [g_fvd_flood_queue]
+                jg      corners_colour
+;; fill the rest: every queued place gives its colour to its free neighbours on the 6 sides and queues them; the border stops it
+cube_flood:     mov     edi, dword ptr [g_fvd_flood_queue]
                 xor_r   ebx, ebx
                 mov     ah, 0ffh
-Le3f60:         mov     bx, word ptr [edi]
+flood_place:    mov     bx, word ptr [edi]
                 mov     al, byte ptr es:[ebx]
                 cmp     byte ptr es:[ebx-20h], ah
-                db      0fh,85h   ; jne 0xe3f7f
-                dd      Le3f7f-$-4
+                jne_near flood_red_up
                 sub     ebx, 20h
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 add     ebx, 20h
                 add     esi, 2
-Le3f7f:         cmp     byte ptr es:[ebx+20h], ah
-                db      0fh,85h   ; jne 0xe3f98
-                dd      Le3f98-$-4
+flood_red_up:   cmp     byte ptr es:[ebx+20h], ah
+                jne_near flood_green_down
                 add     ebx, 20h
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 sub     ebx, 20h
                 add     esi, 2
-Le3f98:         cmp     byte ptr es:[ebx-400h], ah
-                db      0fh,85h   ; jne 0xe3fb8
-                dd      Le3fb8-$-4
+flood_green_down:
+                cmp     byte ptr es:[ebx-400h], ah
+                jne_near flood_green_up
                 sub     bx, 400h
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 add     bx, 400h
                 add     esi, 2
-Le3fb8:         cmp     byte ptr es:[ebx+400h], ah
-                db      0fh,85h   ; jne 0xe3fd8
-                dd      Le3fd8-$-4
+flood_green_up: cmp     byte ptr es:[ebx+400h], ah
+                jne_near flood_blue_down
                 add     bx, 400h
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 sub     bx, 400h
                 add     esi, 2
-Le3fd8:         cmp     byte ptr es:[ebx-1], ah
-                db      0fh,85h   ; jne 0xe3ff1
-                dd      Le3ff1-$-4
+flood_blue_down:
+                cmp     byte ptr es:[ebx-1], ah
+                jne_near flood_blue_up
                 sub     ebx, 1
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 add     ebx, 1
                 add     esi, 2
-Le3ff1:         cmp     byte ptr es:[ebx+1], ah
-                db      0fh,85h   ; jne 0xe4007
-                dd      Le4007-$-4
+flood_blue_up:  cmp     byte ptr es:[ebx+1], ah
+                jne_near flood_next_place
                 add     ebx, 1
                 mov     byte ptr es:[ebx], al
                 mov     word ptr [esi], bx
                 add     esi, 2
-Le4007:         add     edi, 2
+flood_next_place:
+                add     edi, 2
                 cmp_r   edi, esi
-                jne     Le3f60
+                jne     flood_place
                 sub_r   edi, edi
                 mov     ecx, 100h
-Le4019:         mov     eax, dword ptr es:[edi+400h]
+;; the border takes the colours of the layer inside it: green 0, then 31, red 0 and 31, blue 0 and 31
+border_green_low:
+                mov     eax, dword ptr es:[edi+400h]
                 mov     dword ptr es:[edi], eax
                 add     edi, 4
                 dec     ecx
-                jg      short Le4019
+                jg      short border_green_low
                 mov     di, 7c00h
                 mov     cx, 100h
-Le4031:         mov     eax, dword ptr es:[edi-400h]
+border_green_high:
+                mov     eax, dword ptr es:[edi-400h]
                 mov     dword ptr es:[edi], eax
                 add     edi, 4
                 dec     ecx
-                jg      short Le4031
+                jg      short border_green_high
                 xor_r   edi, edi
                 mov     ebx, 1ch
-Le4048:         mov     eax, dword ptr es:[edi+ebx+20h]
+border_red_low: mov     eax, dword ptr es:[edi+ebx+20h]
                 mov     dword ptr es:[edi+ebx], eax
                 sub     ebx, 4
-                jge     short Le4048
+                jge     short border_red_low
                 mov     ebx, 1ch
                 add     di, 400h
                 cmp     di, 8000h
-                jb      short Le4048
+                jb      short border_red_low
                 mov     di, 3e0h
-Le406b:         mov     eax, dword ptr es:[edi+ebx-20h]
+border_red_high:
+                mov     eax, dword ptr es:[edi+ebx-20h]
                 mov     dword ptr es:[edi+ebx], eax
                 sub     ebx, 4
-                jge     short Le406b
+                jge     short border_red_high
                 mov     ebx, 1ch
                 add     di, 400h
                 cmp     di, 8000h
-                jb      short Le406b
+                jb      short border_red_high
                 sub_r   edi, edi
-Le408c:         mov     al, byte ptr es:[edi+1]
+border_blue_low:
+                mov     al, byte ptr es:[edi+1]
                 mov     byte ptr es:[edi], al
                 add     di, 20h
                 cmp     di, 8000h
-                jb      short Le408c
+                jb      short border_blue_low
                 mov     edi, 1fh
-Le40a3:         mov     al, byte ptr es:[edi-1]
+border_blue_high:
+                mov     al, byte ptr es:[edi-1]
                 mov     byte ptr es:[edi], al
                 add     edi, 20h
                 cmp     di, 8000h
-                jb      short Le40a3
+                jb      short border_blue_high
                 xor_r   eax, eax
                 pop     es
                 pop     edi
@@ -937,7 +969,7 @@ Le40a3:         mov     al, byte ptr es:[edi-1]
                 ret
 
 ;; fvd_color_init  (DOS VA 0xe40be, 108 bytes)
-;; [asm] palette entries -> RGB555 keys (0x16d034/0x16d044/0x16d04c/0x16d050)
+;; (colours, count, movie count, first): the program's own colours as G5 R5 B5 keys (g_fvd_palette_rgb555) for the table above [asm]
 fvd_color_init: push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -957,7 +989,8 @@ fvd_color_init: push    ebp
                 mov     edi, dword ptr [g_fvd_fixed_colors]
                 mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 add_r   ebp, ecx
-Le40fa:         mov     bx, word ptr [edi]
+;; red, green, blue of 6 bits each -> G5 R5 B5
+fixed_colour:   mov     bx, word ptr [edi]
                 shl     bl, 2
                 shr     bh, 1
                 shl     ebx, 5
@@ -969,7 +1002,7 @@ Le40fa:         mov     bx, word ptr [edi]
                 mov     word ptr [ecx*2+g_fvd_palette_rgb555], bx
                 inc     ecx
                 cmp_r   ecx, ebp
-                jl      short Le40fa
+                jl      short fixed_colour
                 pop     edi
                 pop     esi
                 pop     edx
@@ -980,7 +1013,7 @@ Le40fa:         mov     bx, word ptr [edi]
                 db      0,0,0,0,0,0
 
 ;; fvd_display_frame  (DOS VA 0xe4130, 194 bytes)
-;; [asm] copies changed blocks to the screen (A000 window), replans banks (e41f2) on a size change
+;; copies the changed blocks to the screen (window at A0000h); a movie that moved needs a new plan of the banks and a full redraw [asm]
 fvd_display_frame:    push    ebp
                 push    ebx
                 push    ecx
@@ -996,19 +1029,18 @@ fvd_display_frame:    push    ebp
                 mov     edi, dword ptr [g_fvf]
                 mov     eax, dword ptr [edi+1ch]
                 test    eax, eax
-                db      0fh,84h   ; je 0xe4154
-                dd      Le4154-$-4
+                je_near display_size_check
                 db      8eh,60h,0ah   ; mov fs, word ptr [eax + 0xa]
-Le4154:         mov     esi, dword ptr [edi+4]
+;; a movie of another place on the screen needs another plan of the banks
+display_size_check:
+                mov     esi, dword ptr [edi+4]
                 movzx   eax, word ptr [esi+0ah]
                 movzx   ecx, word ptr [esi+8]
                 cmp     ax, word ptr [edi+2ch]
-                db      0fh,85h   ; jne 0xe4173
-                dd      Le4173-$-4
+                jne_near display_replan
                 cmp     cx, word ptr [edi+2ah]
-                db      0fh,84h   ; je 0xe419b
-                dd      Le419b-$-4
-Le4173:         mov     word ptr [edi+2ch], ax
+                je_near display_redraw_check
+display_replan: mov     word ptr [edi+2ch], ax
                 mov     word ptr [edi+2ah], cx
                 mov     edx, dword ptr [g_fvf_pitch]
                 mul     edx
@@ -1017,14 +1049,15 @@ Le4173:         mov     word ptr [edi+2ch], ax
                 add_r   eax, ecx
                 mov     dword ptr [g_fvd_screen_offset], eax
                 call    fvf_plan_banks
-                db      0e9h   ; jmp 0xe41a6
-                dd      Le41a6-$-4
-Le419b:         cmp     word ptr [edi+28h], 0
-                db      0fh,84h   ; je 0xe41b1
-                dd      Le41b1-$-4
-Le41a6:         call    fvd_clear_display_flag
+                jmp_near display_redraw_all
+display_redraw_check:
+                cmp     word ptr [edi+28h], 0
+                je_near display_blit
+display_redraw_all:
+                call    fvd_clear_display_flag
                 mov     word ptr [edi+28h], 0
-Le41b1:         mov     eax, dword ptr [g_fvd_screen_offset]
+;; edi = the place in the window at A0000h, the bank number apart; esi = green page, ebp = red and blue page
+display_blit:   mov     eax, dword ptr [g_fvd_screen_offset]
                 mov_r   edi, eax
                 and     edi, 0ffffh
                 add     edi, 0a0000h
@@ -1049,15 +1082,15 @@ Le41b1:         mov     eax, dword ptr [g_fvd_screen_offset]
                 ret
 
 ;; fvf_plan_banks  (DOS VA 0xe41f2, 444 bytes)
-;; [asm] splits the 320x200 frame into SVGA bank windows (tables 0x1712a0..0x1712bc)
+;; plans which rows of blocks lie in which 64 KB bank of the video memory, and where a row is split (g_fvd_bank_plan, 12 bytes a bank) [asm]
 fvf_plan_banks: push    edi
                 mov     ebx, dword ptr [edi]
                 mov     ax, word ptr [ebx+4]
                 bt      word ptr [ebx+6], 0
-                db      0fh,83h   ; jae 0xe4208
-                dd      Le4208-$-4
+                jae_near plan_first_bank
                 shr     ax, 1
-Le4208:         mov     ecx, dword ptr [g_fvd_screen_offset]
+plan_first_bank:
+                mov     ecx, dword ptr [g_fvd_screen_offset]
                 mov     word ptr [g_fvd_bank_count], 1
                 sub_r   ebx, ebx
                 mov     word ptr [ebx+g_fvd_bank_plan], cx
@@ -1068,7 +1101,8 @@ Le4208:         mov     ecx, dword ptr [g_fvd_screen_offset]
                 mov     cx, word ptr [g_fvd_block_lines]
                 div     cx
                 mov     word ptr [g_fvd_plan_rows_left], ax
-Le424c:         mov     eax, 10000h
+;; how many lines of the picture fit into the rest of this 64 KB bank: ax whole lines, dx bytes of the line that crosses its end
+plan_bank:      mov     eax, 10000h
                 movzx   edx, word ptr [g_fvd_plan_offset]
                 sub_r   eax, edx
                 sub_r   ecx, ecx
@@ -1077,102 +1111,99 @@ Le424c:         mov     eax, 10000h
                 div     ecx
                 mov     word ptr [g_fvd_plan_line_rest], dx
                 cmp     dx, word ptr [g_fvd_movie_line_bytes]
-                db      0fh,8ch   ; jl 0xe427c
-                dd      Le427c-$-4
+                jl_near plan_whole_rows
                 inc     ax
-Le427c:         sub_r16 dx, dx
+plan_whole_rows:
+                sub_r16 dx, dx
                 mov     cx, word ptr [g_fvd_block_lines]
                 div     cx
                 cmp     ax, word ptr [g_fvd_plan_rows_left]
-                db      0fh,8ch   ; jl 0xe42a8
-                dd      Le42a8-$-4
+                jl_near plan_split_row
                 mov     ax, word ptr [g_fvd_plan_rows_left]
                 mov     word ptr [ebx+g_fvd_bank_plan_rows], ax
-                jmp     Le439a
-Le42a8:         mov     word ptr [ebx+g_fvd_bank_plan_rows], ax
+                jmp     plan_done
+;; a row of blocks crosses the end of the bank: its first lines and bytes go here (tail), the rest into the next bank (head)
+plan_split_row: mov     word ptr [ebx+g_fvd_bank_plan_rows], ax
                 sub     word ptr [g_fvd_plan_rows_left], ax
                 mov     cx, 0
                 mov     ax, word ptr [g_fvd_plan_line_rest]
                 cmp     ax, word ptr [g_fvd_movie_line_bytes]
-                db      0fh,8ch   ; jl 0xe42da
-                dd      Le42da-$-4
+                jl_near plan_tail
                 mov     ecx, dword ptr [g_fvf_pitch]
                 sub_r16 cx, ax
                 mov     ax, 0
-Le42da:         mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], dx
+plan_tail:      mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], dx
                 mov     word ptr [ebx+g_fvd_bank_plan_tail_bytes], ax
                 mov     word ptr [ebx+g_fvd_bank_plan_next], cx
                 mov     word ptr [ebx+g_fvd_bank_plan_next_head_bytes], 0
                 mov     word ptr [ebx+g_fvd_bank_plan_next_head_lines], 0
                 test    ax, ax
-                db      0fh,84h   ; je 0xe431d
-                dd      Le431d-$-4
+                je_near plan_next_head_lines
                 mov     cx, word ptr [g_fvd_movie_line_bytes]
                 sub_r16 cx, ax
                 mov     word ptr [ebx+g_fvd_bank_plan_next_head_bytes], cx
                 inc     dx
-Le431d:         cmp     dx, 0
-                db      0fh,84h   ; je 0xe4338
-                dd      Le4338-$-4
+plan_next_head_lines:
+                cmp     dx, 0
+                je_near plan_next_bank
                 mov     cx, word ptr [g_fvd_block_lines]
                 sub_r16 cx, dx
                 mov     word ptr [ebx+g_fvd_bank_plan_next_head_lines], cx
-Le4338:         add     bx, 0ch
+;; 12 bytes for each bank
+plan_next_bank: add     bx, 0ch
                 mov     ax, word ptr [ebx+g_fvd_bank_plan_head_lines]
                 mov     ecx, dword ptr [g_fvf_pitch]
                 mul     cx
                 add     ax, word ptr [ebx+g_fvd_bank_plan_head_bytes]
                 test    ax, ax
-                db      0fh,84h   ; je 0xe4363
-                dd      Le4363-$-4
+                je_near plan_next_offset
                 dec     word ptr [g_fvd_plan_rows_left]
-Le4363:         add     ax, word ptr [ebx+g_fvd_bank_plan]
+plan_next_offset:
+                add     ax, word ptr [ebx+g_fvd_bank_plan]
                 cmp     word ptr [ebx+g_fvd_bank_plan_head_bytes], 0
-                db      0fh,84h   ; je 0xe437e
-                dd      Le437e-$-4
+                je_near plan_bank_done
                 add     eax, dword ptr [g_fvd_screen_line_gap]
-Le437e:         mov     word ptr [g_fvd_plan_offset], ax
+plan_bank_done: mov     word ptr [g_fvd_plan_offset], ax
                 inc     word ptr [g_fvd_bank_count]
-                jne     Le424c
+                jne     plan_bank
                 mov     word ptr [ebx+g_fvd_bank_plan_rows], 0
-Le439a:         mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
+plan_done:      mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
                 mov     word ptr [ebx+g_fvd_bank_plan_tail_bytes], 0
                 pop     edi
                 ret
 
 ;; fvd_clear_display_flag  (DOS VA 0xe43ae, 23 bytes)
-;; [asm] zeroes the 6000-byte block status table 0x185140
+;; clears the status of all 6000 blocks (4000 green, 2000 red and blue): all are drawn again [asm]
 fvd_clear_display_flag: push    eax
                 push    ebx
                 mov     ebx, 176ch
                 xor_r   eax, eax
-Le43b7:         mov     dword ptr [ebx+g_fvf_block_status], eax
+clear_flags:    mov     dword ptr [ebx+g_fvf_block_status], eax
                 sub     ebx, 4
-                jge     short Le43b7
+                jge     short clear_flags
                 pop     ebx
                 pop     eax
                 ret
 
 ;; fvf_blit_blocks  (DOS VA 0xe43c5, 573 bytes)
-;; [asm] walks block status, calls the blitter from table 0x171310[(mode<<3)|format] per changed block, bank callback 0x16d27c
+;; draws every block whose status is not 0fh with the routine for the screen's colours (g_fvf_blitters), bank after bank.
+;; esi = green page, ebp = red and blue page, edi = screen [asm]
 fvf_blit_blocks: cmp     word ptr [g_fvd_banked], 0
-                db      0fh,84h   ; je 0xe43de
-                dd      Le43de-$-4
+                je_near blit_start
                 mov     al, byte ptr [g_fvd_blit_bank]
                 call    dword ptr [g_fvf_bank_switch]
-Le43de:         xor_r   ebx, ebx
+blit_start:     xor_r   ebx, ebx
                 xor_r   ecx, ecx
                 mov     word ptr [g_fvd_block_index], 0
                 mov     ax, word ptr [g_fvd_bank_count]
                 mov     word ptr [g_fvd_banks_left], ax
-                db      0e9h   ; jmp 0xe445d
-                dd      Le445d-$-4
-Le43fc:         push    esi
+                jmp_near blit_bank_rows
+;; the rest of the row of blocks that began in the bank before, from g_fvd_split_row
+blit_bank_head: push    esi
                 mov     esi, dword ptr [g_fvd_split_row_pos]
                 movzx   ecx, word ptr [ebx+g_fvd_bank_plan_head_bytes]
                 test    ecx, ecx
-                db      0fh,84h   ; je 0xe4428
-                dd      Le4428-$-4
+                je_near blit_head_lines
                 mov_r   eax, ecx
                 shr     ecx, 2
                 rep movsd
@@ -1180,60 +1211,61 @@ Le43fc:         push    esi
                 mov_r   ecx, eax
                 rep movsb
                 add     edi, dword ptr [g_fvd_screen_line_gap]
-Le4428:         mov     dx, word ptr [ebx+g_fvd_bank_plan_head_lines]
+blit_head_lines:
+                mov     dx, word ptr [ebx+g_fvd_bank_plan_head_lines]
                 test    dx, dx
-                db      0fh,84h   ; je 0xe445c
-                dd      Le445c-$-4
+                je_near blit_head_done
                 push    ebx
                 movzx   eax, word ptr [g_fvd_movie_line_bytes]
                 xor_r   ebx, ebx
                 shr     eax, 2
                 adc     ebx, 0
-Le4448:         mov_r   ecx, eax
+blit_head_line: mov_r   ecx, eax
                 rep movsd
                 mov_r   ecx, ebx
                 rep movsw
                 add     edi, dword ptr [g_fvd_screen_line_gap]
                 dec     dx
-                jne     short Le4448
+                jne     short blit_head_line
                 pop     ebx
-Le445c:         pop     esi
-Le445d:         mov     ax, word ptr [ebx+g_fvd_bank_plan_rows]
+blit_head_done: pop     esi
+;; the rows of blocks that lie wholly in this bank
+blit_bank_rows: mov     ax, word ptr [ebx+g_fvd_bank_plan_rows]
                 or_r8   al, al
-                db      0fh,84h   ; je 0xe44db
-                dd      Le44db-$-4
+                je_near blit_bank_tail
                 mov     byte ptr [g_fvd_blit_rows_left], al
                 push    ebx
                 mov     bx, word ptr [g_fvd_block_index]
-Le4479:         mov     al, byte ptr [g_fvd_movie_blocks_wide]
+blit_row:       mov     al, byte ptr [g_fvd_movie_blocks_wide]
                 mov     byte ptr [g_fvd_blit_columns_left], al
-Le4483:         cmp     byte ptr [ebx+g_fvf_block_status], 0fh
-                db      0fh,84h   ; je 0xe449d
-                dd      Le449d-$-4
+;; a block whose status is 0fh is on the screen already
+blit_block:     cmp     byte ptr [ebx+g_fvf_block_status], 0fh
+                je_near blit_next_block
                 mov     eax, dword ptr [g_fvf_blitter_index]
                 push    ebx
                 call    dword ptr [eax+g_fvf_blitters]
                 pop     ebx
-Le449d:         inc     ebx
+blit_next_block:
+                inc     ebx
                 add     edi, dword ptr [g_fvd_block_screen_width]
                 add     esi, 4
                 add     ebp, 2
                 dec     byte ptr [g_fvd_blit_columns_left]
-                jne     short Le4483
+                jne     short blit_block
                 add     bx, word ptr [g_fvd_status_row_skip]
                 add     esi, dword ptr [g_fvd_luma_row_skip]
                 add     edi, dword ptr [g_fvd_screen_row_skip]
                 add     ebp, dword ptr [g_fvd_colour_row_skip]
                 dec     byte ptr [g_fvd_blit_rows_left]
-                jne     short Le4479
+                jne     short blit_row
                 mov     word ptr [g_fvd_block_index], bx
                 pop     ebx
-Le44db:         cmp     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
-                db      0fh,85h   ; jne 0xe44f7
-                dd      Le44f7-$-4
+;; a row that crosses the end of the bank is drawn into g_fvd_split_row first, with that buffer's own line length
+blit_bank_tail: cmp     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
+                jne_near blit_split_row
                 cmp     word ptr [ebx+g_fvd_bank_plan_tail_bytes], 0
-                je      Le45d3
-Le44f7:         push    edi
+                je      blit_next_bank
+blit_split_row: push    edi
                 push    ebx
                 push    dword ptr [g_fvf_pitch]
                 push    dword ptr [g_fvd_block_screen_bytes]
@@ -1244,13 +1276,14 @@ Le44f7:         push    edi
                 lea     edi, [g_fvd_split_row]
                 mov     al, byte ptr [g_fvd_movie_blocks_wide]
                 mov     byte ptr [g_fvd_blit_columns_left], al
-Le452b:         mov     eax, dword ptr [g_fvf_blitter_index]
+blit_split_block:
+                mov     eax, dword ptr [g_fvf_blitter_index]
                 call    dword ptr [eax+g_fvf_blitters]
                 add     edi, dword ptr [g_fvd_block_screen_width]
                 add     esi, 4
                 add     ebp, 2
                 dec     byte ptr [g_fvd_blit_columns_left]
-                jne     short Le452b
+                jne     short blit_split_block
                 pop     dword ptr [g_fvd_block_screen_bytes]
                 pop     dword ptr [g_fvf_pitch]
                 pop     ebx
@@ -1264,22 +1297,22 @@ Le452b:         mov     eax, dword ptr [g_fvf_blitter_index]
                 lea     esi, [g_fvd_split_row]
                 mov     dx, word ptr [ebx+g_fvd_bank_plan_tail_lines]
                 test    dx, dx
-                db      0fh,84h   ; je 0xe45b5
-                dd      Le45b5-$-4
+                je_near blit_tail_bytes
                 push    ebx
                 movzx   eax, word ptr [g_fvd_movie_line_bytes]
                 xor_r   ebx, ebx
                 shr     eax, 2
                 adc     ebx, 0
-Le45a1:         mov_r   ecx, eax
+blit_tail_line: mov_r   ecx, eax
                 rep movsd
                 mov_r   ecx, ebx
                 rep movsw
                 add     edi, dword ptr [g_fvd_screen_line_gap]
                 dec     dx
-                jne     short Le45a1
+                jne     short blit_tail_line
                 pop     ebx
-Le45b5:         movzx   ecx, word ptr [ebx+g_fvd_bank_plan_tail_bytes]
+blit_tail_bytes:
+                movzx   ecx, word ptr [ebx+g_fvd_bank_plan_tail_bytes]
                 mov_r   eax, ecx
                 shr     ecx, 2
                 rep movsd
@@ -1288,21 +1321,22 @@ Le45b5:         movzx   ecx, word ptr [ebx+g_fvd_bank_plan_tail_bytes]
                 rep movsb
                 mov     dword ptr [g_fvd_split_row_pos], esi
                 pop     esi
-Le45d3:         add     ebx, 0ch
+blit_next_bank: add     ebx, 0ch
                 dec     word ptr [g_fvd_banks_left]
-                db      0fh,84h   ; je 0xe4601
-                dd      Le4601-$-4
+                je_near blit_done
                 inc     byte ptr [g_fvd_blit_bank]
                 push    ebx
                 mov     al, byte ptr [g_fvd_blit_bank]
                 call    dword ptr [g_fvf_bank_switch]
                 pop     ebx
                 sub     edi, 10000h
-                jmp     Le43fc
-Le4601:         ret
+                jmp     blit_bank_head
+blit_done:      ret
 
 ;; fvf_blit_clut8  (DOS VA 0xe4602, 292 bytes)
-;; [asm] colour -> 8-bit CLUT through the RGB555 inverse table (fs)
+;; 256 colours: looks up green * 400h + red * 20h + blue in the colour cube (fs)
+;; All fvf_blit routines draw a block of 4 x 4 pixels. [esi] is a line of green (320 bytes a line); ebp points at red, and blue lies 160 bytes
+;; behind it, each value for 2 x 2 pixels. edi = screen; it comes back unchanged [asm]
 fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 mov     cx, word ptr ds:[ebp+0a0h]
                 xchg    ch, bl
@@ -1310,7 +1344,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 shr     bx, 3
                 shr     ch, 3
                 shr     cx, 3
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 or_r8   bh, al
@@ -1329,7 +1363,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 or_r8   bh, al
@@ -1353,7 +1387,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 shr     bx, 3
                 shr     ch, 3
                 shr     cx, 3
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 or_r8   bh, al
@@ -1372,7 +1406,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 or_r8   bh, al
@@ -1393,7 +1427,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb15  (DOS VA 0xe4726, 296 bytes)
-;; [asm] colour -> 15-bit (format 1)
+;; 32768 colours, red in the high bits (format 1): ebx and ecx hold red and blue of two pixels, green is shifted in between [asm]
 fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 mov     dx, word ptr ds:[ebp+0a0h]
                 shr     ax, 1
@@ -1405,7 +1439,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1417,7 +1451,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1440,7 +1474,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1452,7 +1486,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1468,7 +1502,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr15  (DOS VA 0xe484e, 296 bytes)
-;; [asm] colour -> 15-bit, colour planes swapped (format 2) [inf: R/B order]
+;; 32768 colours with red and blue exchanged (format 2) [asm]
 fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 mov     ax, word ptr ds:[ebp+0a0h]
                 shr     ax, 1
@@ -1480,7 +1514,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1492,7 +1526,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1515,7 +1549,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1527,7 +1561,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
                 and     edx, 3e003e0h
@@ -1543,7 +1577,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb16  (DOS VA 0xe4976, 290 bytes)
-;; [asm] colour -> 16-bit (format 3)
+;; 65536 colours, red in the high bits (format 3) [asm]
 fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 mov     dx, word ptr ds:[ebp+0a0h]
                 shr     dx, 3
@@ -1554,7 +1588,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1566,7 +1600,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1588,7 +1622,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1600,7 +1634,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1616,7 +1650,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr16  (DOS VA 0xe4a98, 290 bytes)
-;; [asm] colour -> 16-bit, planes swapped (format 4)
+;; 65536 colours with red and blue exchanged (format 4) [asm]
 fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 mov     ax, word ptr ds:[ebp+0a0h]
                 shr     dx, 3
@@ -1627,7 +1661,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1639,7 +1673,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1661,7 +1695,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 mov_r16 bx, ax
                 shrd    ecx, edx, 10h
                 mov_r16 cx, dx
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1673,7 +1707,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
                 and     edx, 7e007e0h
@@ -1689,10 +1723,10 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb24  (DOS VA 0xe4bba, 252 bytes)
-;; [asm] colour -> 24-bit (format 5)
+;; 16 million colours, 3 bytes a pixel (format 5): cl, ch = red, bl, bh = blue, edx = four greens [asm]
 fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov     bx, word ptr ds:[ebp+0a0h]
-                mov     edx, dword ptr [esi]
+                mov     edx, dword ptr [esi]            ; line 0 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1712,7 +1746,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+140h]
+                mov     edx, dword ptr [esi+140h]       ; line 1 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1734,7 +1768,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 mov     cx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1754,7 +1788,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+3c0h]
+                mov     edx, dword ptr [esi+3c0h]       ; line 3 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1778,10 +1812,10 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr24  (DOS VA 0xe4cb6, 252 bytes)
-;; [asm] colour -> 24-bit, planes swapped (format 6)
+;; the same with red and blue exchanged (format 6) [asm]
 fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov     cx, word ptr ds:[ebp+0a0h]
-                mov     edx, dword ptr [esi]
+                mov     edx, dword ptr [esi]            ; line 0 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1801,7 +1835,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+140h]
+                mov     edx, dword ptr [esi+140h]       ; line 1 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1823,7 +1857,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     cx, word ptr ds:[ebp+1e0h]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1843,7 +1877,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+3c0h]
+                mov     edx, dword ptr [esi+3c0h]       ; line 3 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bl
                 shl     eax, 10h
@@ -1867,7 +1901,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_clut8_half  (DOS VA 0xe4db2, 184 bytes)
-;; [asm] half-size colour blitters (mode bit 0): clut8
+;; The _half routines draw the block at half its size, 2 x 2 pixels, each green the mean of two neighbours; lines 1 and 3 are left out [asm]
 fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 mov     cx, word ptr ds:[ebp+0a0h]
                 xchg    ch, bl
@@ -1875,7 +1909,7 @@ fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 shr     bx, 3
                 shr     ch, 3
                 shr     cx, 3
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 add_r8  al, ah
@@ -1902,7 +1936,7 @@ fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 shr     bx, 3
                 shr     ch, 3
                 shr     cx, 3
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 ror     eax, 11h
                 and     eax, 7c7c7c7ch
                 add_r8  al, ah
@@ -1926,7 +1960,7 @@ fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb15_half  (DOS VA 0xe4e6a, 180 bytes)
-;; [asm]
+;; half size, format 1 [asm]
 fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 mov     dx, word ptr ds:[ebp+0a0h]
                 shr     bx, 1
@@ -1934,7 +1968,7 @@ fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 7c1fh
                 and     dx, 7c1fh
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -1956,7 +1990,7 @@ fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 7c1fh
                 and     dx, 7c1fh
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -1975,7 +2009,7 @@ fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr15_half  (DOS VA 0xe4f1e, 180 bytes)
-;; [asm]
+;; half size, format 2 [asm]
 fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 mov     bx, word ptr ds:[ebp+0a0h]
                 shr     bx, 1
@@ -1983,7 +2017,7 @@ fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 7c1fh
                 and     dx, 7c1fh
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2005,7 +2039,7 @@ fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 7c1fh
                 and     dx, 7c1fh
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2024,14 +2058,14 @@ fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb16_half  (DOS VA 0xe4fd2, 174 bytes)
-;; [asm]
+;; half size, format 3 [asm]
 fvf_blit_rgb16_half: mov     bx, word ptr ds:[ebp]
                 mov     dx, word ptr ds:[ebp+0a0h]
                 shr     dx, 3
                 xchg    dh, bl
                 and     bx, 0f81fh
                 and     dx, 0f81fh
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2052,7 +2086,7 @@ fvf_blit_rgb16_half: mov     bx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 0f81fh
                 and     dx, 0f81fh
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2071,14 +2105,14 @@ fvf_blit_rgb16_half: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr16_half  (DOS VA 0xe5080, 174 bytes)
-;; [asm]
+;; half size, format 4 [asm]
 fvf_blit_bgr16_half: mov     dx, word ptr ds:[ebp]
                 mov     bx, word ptr ds:[ebp+0a0h]
                 shr     dx, 3
                 xchg    dh, bl
                 and     bx, 0f81fh
                 and     dx, 0f81fh
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2099,7 +2133,7 @@ fvf_blit_bgr16_half: mov     dx, word ptr ds:[ebp]
                 xchg    dh, bl
                 and     bx, 0f81fh
                 and     dx, 0f81fh
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 1
                 and     eax, 7f7f7f7fh
                 add_r8  al, ah
@@ -2118,10 +2152,10 @@ fvf_blit_bgr16_half: mov     dx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_rgb24_half  (DOS VA 0xe512e, 116 bytes)
-;; [asm]
+;; half size, format 5 [asm]
 fvf_blit_rgb24_half: mov     cx, word ptr ds:[ebp]
                 mov     bx, word ptr ds:[ebp+0a0h]
-                mov     edx, dword ptr [esi]
+                mov     edx, dword ptr [esi]            ; line 0 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bh
                 shl     eax, 10h
@@ -2138,7 +2172,7 @@ fvf_blit_rgb24_half: mov     cx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 mov     cx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bh
                 shl     eax, 10h
@@ -2157,10 +2191,10 @@ fvf_blit_rgb24_half: mov     cx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_bgr24_half  (DOS VA 0xe51a2, 116 bytes)
-;; [asm]
+;; half size, format 6 [asm]
 fvf_blit_bgr24_half: mov     bx, word ptr ds:[ebp]
                 mov     cx, word ptr ds:[ebp+0a0h]
-                mov     edx, dword ptr [esi]
+                mov     edx, dword ptr [esi]            ; line 0 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bh
                 shl     eax, 10h
@@ -2177,7 +2211,7 @@ fvf_blit_bgr24_half: mov     bx, word ptr ds:[ebp]
                 add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     cx, word ptr ds:[ebp+1e0h]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 mov_r8  al, cl
                 mov_r8  ah, bh
                 shl     eax, 10h
@@ -2196,27 +2230,27 @@ fvf_blit_bgr24_half: mov     bx, word ptr ds:[ebp]
                 ret
 
 ;; fvf_blit_grey_clut8  (DOS VA 0xe5216, 105 bytes)
-;; [asm] greyscale (luma only, mode bit 1) blitters; grey base 0x16d278
+;; The _grey routines draw a movie without colours: 64 greys that begin at g_fvd_grey_base [asm]
 fvf_blit_grey_clut8: mov     edx, dword ptr [g_fvd_grey_base]
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
@@ -2226,8 +2260,8 @@ fvf_blit_grey_clut8: mov     edx, dword ptr [g_fvd_grey_base]
                 ret
 
 ;; fvf_blit_grey15  (DOS VA 0xe527f, 275 bytes)
-;; [asm] formats 1 and 2
-fvf_blit_grey15: mov     eax, dword ptr [esi]
+;; grey, formats 1 and 2: the value goes into all three colours [asm]
+fvf_blit_grey15: mov     eax, dword ptr [esi]           ; line 0 of the block
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
                 movzx   ecx, ah
@@ -2250,7 +2284,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
                 movzx   ecx, ah
@@ -2273,7 +2307,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
                 movzx   ecx, ah
@@ -2296,7 +2330,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
                 movzx   ecx, ah
@@ -2323,8 +2357,8 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 ret
 
 ;; fvf_blit_grey16  (DOS VA 0xe5392, 299 bytes)
-;; [asm] formats 3 and 4
-fvf_blit_grey16: mov     eax, dword ptr [esi]
+;; grey, formats 3 and 4: four pixels from the right to the left, 5 + 6 + 5 bits of each value [asm]
+fvf_blit_grey16: mov     eax, dword ptr [esi]           ; line 0 of the block
                 shld    edx, eax, 5
                 shld    edx, eax, 6
                 shld    edx, eax, 5
@@ -2343,7 +2377,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 shld    edx, eax, 5
                 shld    edx, eax, 6
                 shld    edx, eax, 5
@@ -2362,7 +2396,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shld    edx, eax, 5
                 shld    edx, eax, 6
                 shld    edx, eax, 5
@@ -2381,7 +2415,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+3c0h]
+                mov     eax, dword ptr [esi+3c0h]       ; line 3 of the block
                 shld    edx, eax, 5
                 shld    edx, eax, 6
                 shld    edx, eax, 5
@@ -2404,8 +2438,8 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 ret
 
 ;; fvf_blit_grey24  (DOS VA 0xe54bd, 215 bytes)
-;; [asm] formats 5 and 6
-fvf_blit_grey24: mov     edx, dword ptr [esi]
+;; grey, formats 5 and 6 [asm]
+fvf_blit_grey24: mov     edx, dword ptr [esi]           ; line 0 of the block
                 mov_r16 ax, dx
                 shl     eax, 10h
                 mov_r8  al, dl
@@ -2422,7 +2456,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+140h]
+                mov     edx, dword ptr [esi+140h]       ; line 1 of the block
                 mov_r16 ax, dx
                 shl     eax, 10h
                 mov_r8  al, dl
@@ -2439,7 +2473,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 mov_r16 ax, dx
                 shl     eax, 10h
                 mov_r8  al, dl
@@ -2456,7 +2490,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+3c0h]
+                mov     edx, dword ptr [esi+3c0h]       ; line 3 of the block
                 mov_r16 ax, dx
                 shl     eax, 10h
                 mov_r8  al, dl
@@ -2477,9 +2511,9 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 ret
 
 ;; fvf_blit_grey_clut8_half  (DOS VA 0xe5594, 99 bytes)
-;; [asm]
+;; grey, half size [asm]
 fvf_blit_grey_clut8_half: mov     ebp, dword ptr [g_fvd_grey_base]
-                mov     eax, dword ptr [esi]
+                mov     eax, dword ptr [esi]            ; line 0 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 mov_r8  dl, al
@@ -2492,7 +2526,7 @@ fvf_blit_grey_clut8_half: mov     ebp, dword ptr [g_fvd_grey_base]
                 add_r16 dx, bp
                 mov     word ptr [edi], dx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+280h]
+                mov     eax, dword ptr [esi+280h]       ; line 2 of the block
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 mov_r8  dl, al
@@ -2509,8 +2543,8 @@ fvf_blit_grey_clut8_half: mov     ebp, dword ptr [g_fvd_grey_base]
                 ret
 
 ;; fvf_blit_grey15_half  (DOS VA 0xe55f7, 115 bytes)
-;; [asm]
-fvf_blit_grey15_half: mov     eax, dword ptr [esi]
+;; grey, half size, formats 1 and 2: from lines 0 and 1, where the others take 0 and 2 [asm]
+fvf_blit_grey15_half: mov     eax, dword ptr [esi]      ; line 0 of the block
                 ror     eax, 13h
                 and     eax, 1f1f1f1fh
                 mov_r8  cl, al
@@ -2528,7 +2562,7 @@ fvf_blit_grey15_half: mov     eax, dword ptr [esi]
                 or_r    edx, ecx
                 mov     dword ptr [edi], edx
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 ror     eax, 13h
                 and     eax, 1f1f1f1fh
                 mov_r8  cl, al
@@ -2550,8 +2584,8 @@ fvf_blit_grey15_half: mov     eax, dword ptr [esi]
                 ret
 
 ;; fvf_blit_grey16_half  (DOS VA 0xe566a, 127 bytes)
-;; [asm]
-fvf_blit_grey16_half: mov     eax, dword ptr [esi]
+;; grey, half size, formats 3 and 4: from lines 0 and 1 too [asm]
+fvf_blit_grey16_half: mov     eax, dword ptr [esi]      ; line 0 of the block
                 mov_r   edx, eax
                 shr     edx, 8
                 and     eax, 0ff00ffh
@@ -2567,7 +2601,7 @@ fvf_blit_grey16_half: mov     eax, dword ptr [esi]
                 shld    eax, edx, 5
                 mov     dword ptr [edi], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     eax, dword ptr [esi+140h]
+                mov     eax, dword ptr [esi+140h]       ; line 1 of the block
                 mov_r   edx, eax
                 shr     edx, 8
                 and     eax, 0ff00ffh
@@ -2587,8 +2621,8 @@ fvf_blit_grey16_half: mov     eax, dword ptr [esi]
                 ret
 
 ;; fvf_blit_grey24_half  (DOS VA 0xe56e9, 85 bytes)
-;; [asm]
-fvf_blit_grey24_half: mov     edx, dword ptr [esi]
+;; grey, half size, formats 5 and 6 [asm]
+fvf_blit_grey24_half: mov     edx, dword ptr [esi]      ; line 0 of the block
                 add_r8  dl, dh
                 rcr     dl, 1
                 shld    eax, edx, 10h
@@ -2602,7 +2636,7 @@ fvf_blit_grey24_half: mov     edx, dword ptr [esi]
                 mov_r8  ah, dl
                 mov     dword ptr [edi], eax
                 add     edi, dword ptr [g_fvf_pitch]
-                mov     edx, dword ptr [esi+280h]
+                mov     edx, dword ptr [esi+280h]       ; line 2 of the block
                 add_r8  dl, dh
                 rcr     dl, 1
                 shld    eax, edx, 10h
@@ -2621,7 +2655,10 @@ fvf_blit_grey24_half: mov     edx, dword ptr [esi]
                 db      0,0
 
 ;; fvd_decode_frame  (DOS VA 0xe5740, 10258 bytes)
-;; [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
+;; decodes a frame: the 4000 green blocks of 4 x 4 pixels, then the 2000 red and blue ones, as a stream of operations.
+;; es = page to fill, fs = page to read, gs = brightness table (bh its row, bl the pixel); edx = the stream, ecx = the operation's bits,
+;; edi = number of the block * 4, esi = source, ebp = destination. The order of the blocks is g_fvd_block_number: four in a row are a block of 8 x 8.
+;; Block status: 0 changed, 2 copied from the page before, 3 unchanged in both pages [asm]
 fvd_decode_frame: push    ebp
                 push    ebx
                 push    ecx
@@ -2636,7 +2673,7 @@ fvd_decode_frame: push    ebp
                 push    eax
                 mov     edi, dword ptr [g_fvf]
                 mov     al, byte ptr [edi+2eh]
-                mov     byte ptr [g_fvd_plane_count], al
+                mov     byte ptr [g_fvd_copied_status], al
                 mov     esi, dword ptr [edi+4]
                 mov     esi, dword ptr [esi]
                 mov     eax, dword ptr [edi+8]
@@ -2650,17 +2687,18 @@ fvd_decode_frame: push    ebp
                 mov     bp, word ptr [edx+0ah]
                 mov     word ptr [g_fvd_colour_source_selector], bp
                 bt      word ptr [esi+4], 0
-                db      0fh,82h   ; jb 0xe57a7
-                dd      Le57a7-$-4
+                jb_near decode_swap_pages
                 bt      word ptr [esi+4], 2
-                db      0fh,83h   ; jae 0xe57b7
-                dd      Le57b7-$-4
-Le57a7:         mov     dword ptr [edi+0ch], eax
+                jae_near decode_start
+;; a key frame, or a frame that builds on the one before: the page shown last becomes the source
+decode_swap_pages:
+                mov     dword ptr [edi+0ch], eax
                 mov     dword ptr [edi+8], ecx
                 mov     dword ptr [edi+14h], ebx
                 mov     dword ptr [edi+10h], edx
                 xor     byte ptr [edi+2fh], 1
-Le57b7:         mov     ax, word ptr [eax+0ah]
+;; es = page to fill, fs = page to read, gs = table of make_pq_table; edx = the stream, behind the header of 8 bytes
+decode_start:   mov     ax, word ptr [eax+0ah]
                 db      8eh,0c0h   ; mov es, eax
                 mov     cx, word ptr [ecx+0ah]
                 db      8eh,0e1h   ; mov fs, ecx
@@ -2668,25 +2706,28 @@ Le57b7:         mov     ax, word ptr [eax+0ah]
                 db      8eh,68h,0ah   ; mov gs, word ptr [eax + 0xa]
                 mov_r   edx, esi
                 add     edx, 8
-                lea     edi, [g_fvd_brightness]
+                lea     edi, [g_fvd_displacements]
                 mov     cx, word ptr [esi+6]
                 or_r16  cx, cx
-                db      0fh,84h   ; je 0xe57f1
-                dd      Le57f1-$-4
-Le57e1:         mov     bx, word ptr [edx]
+                je_near decode_blocks
+;; up to 16 distances of moved blocks, from the frame's header
+decode_displacement:
+                mov     bx, word ptr [edx]
                 mov     word ptr [edi], bx
                 add     edi, 2
                 add     edx, 2
                 dec     cx
-                jg      short Le57e1
-Le57f1:         xor_r   edi, edi
+                jg      short decode_displacement
+decode_blocks:  xor_r   edi, edi
                 mov     word ptr [g_fvd_component], di
                 mov     dword ptr [g_fvd_block_table_end], 3e80h
-Le5804:         mov     ebx, dword ptr [edx]
+;; an operation begins with 3 bits; edi / 4 counts the blocks of 4 x 4
+decode_op:      mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
                 jmp     dword ptr [ebx*4+g_fvf_opcode_table]
-Le5812:         add     edx, 3
+;; op 1: the same, mirrored left to right
+op_mirror:      add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2738,9 +2779,10 @@ Le5812:         add     edx, 3
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le590f:         add     edx, 3
+;; op 2: the same, upside down
+op_flip:        add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2792,9 +2834,10 @@ Le590f:         add     edx, 3
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5a0c:         add     edx, 3
+;; op 3: the same, turned by 180 degrees
+op_turn_180:    add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2846,9 +2889,10 @@ Le5a0c:         add     edx, 3
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5b09:         add     edx, 3
+;; op 0: a 4 x 4 block from 8 x 8 pixels of the page before (every other pixel and line): 14 bits place, 7 bits change of brightness
+op_scale:       add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -2900,24 +2944,26 @@ Le5b09:         add     edx, 3
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5c06:         shr     ecx, 3
+;; op 4: 1 to 32 blocks stay as they are
+op_unchanged:   shr     ecx, 3
                 and     ecx, 1fh
                 inc     edx
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
-Le5c13:         test    byte ptr [ebx+g_fvf_block_status], 2
-                db      0fh,84h   ; je 0xe5c44
-                dd      Le5c44-$-4
+;; a block that was unchanged in the frame before too is in both pages already
+unchanged_block:
+                test    byte ptr [ebx+g_fvf_block_status], 2
+                je_near unchanged_copy
                 mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le5c13
+                jge     short unchanged_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5c44:         mov     al, byte ptr [g_fvd_plane_count]
+unchanged_copy: mov     al, byte ptr [g_fvd_copied_status]
                 mov     byte ptr [ebx+g_fvf_block_status], al
                 mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
@@ -2931,20 +2977,21 @@ Le5c44:         mov     al, byte ptr [g_fvd_plane_count]
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le5c13
+                jge     short unchanged_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5ca2:         mov_r8  bl, cl
+;; op 5: blocks from a displaced place of the page before: 1 bit run, 4 bits number of the displacement
+op_moved:       mov_r8  bl, cl
                 shr     bl, 4
-                db      0fh,83h   ; jae 0xe5d1f
-                dd      Le5d1f-$-4
-                movsx   ebx, word ptr [ebx*2+g_fvd_brightness]
+                jae_near op_moved_one
+                movsx   ebx, word ptr [ebx*2+g_fvd_displacements]
                 mov_r8  cl, ch
                 and     ecx, 0ffh
                 inc     ecx
                 add     edx, 2
-Le5cc1:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
+moved_run_block:
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebx+ebp]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[ebp], eax
@@ -2958,14 +3005,14 @@ Le5cc1:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     byte ptr [esi+g_fvf_block_status], 0
                 add     edi, 4
                 dec     ecx
-                jge     short Le5cc1
+                jge     short moved_run_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5d1f:         movsx   ebx, word ptr [ebx*2+g_fvd_brightness]
+op_moved_one:   movsx   ebx, word ptr [ebx*2+g_fvd_displacements]
                 inc     edx
                 sub_r   ecx, ecx
-Le5d2a:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
+moved_block:    mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebx+ebp]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[ebp], eax
@@ -2979,11 +3026,12 @@ Le5d2a:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     byte ptr [esi+g_fvf_block_status], 0
                 add     edi, 4
                 dec     ecx
-                jge     short Le5d2a
+                jge     short moved_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5d88:         inc     edx
+;; op 6: 16 pixels as they are
+op_raw:         inc     edx
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
@@ -3001,25 +3049,27 @@ Le5d88:         inc     edx
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le5ddd:         mov_r   ebx, ecx
+;; op 7: 4 more bits choose the operation
+op_extended:    mov_r   ebx, ecx
                 and     ebx, 78h
                 shr     ebx, 1
                 jmp     dword ptr [ebx+g_fvd_block_ops]
-Le5dea:         add     edx, 4
+;; op 7/1: mirrored left to right
+op8_mirror:     add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe5e14
-                dd      Le5e14-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_mirror_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le5e14:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_mirror_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0ah]
@@ -3200,22 +3250,23 @@ Le5e14:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le6179:         add     edx, 4
+                jmp     op8_done
+;; op 7/2: upside down
+op8_flip:       add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe61a3
-                dd      Le61a3-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_flip_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le61a3:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_flip_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+1184h]
@@ -3396,22 +3447,23 @@ Le61a3:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le6508:         add     edx, 4
+                jmp     op8_done
+;; op 7/3: turned by 180 degrees
+op8_turn_180:   add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe6532
-                dd      Le6532-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_turn_180_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le6532:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_turn_180_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+118ah]
@@ -3592,22 +3644,23 @@ Le6532:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le6897:         add     edx, 4
+                jmp     op8_done
+;; op 7/4: rows and columns exchanged
+op8_transpose:  add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe68c1
-                dd      Le68c1-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_transpose_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le68c1:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_transpose_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+500h]
@@ -3788,22 +3841,23 @@ Le68c1:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le6c26:         add     edx, 4
+                jmp     op8_done
+;; op 7/5: turned by 90 degrees to the left
+op8_turn_left:  add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe6c50
-                dd      Le6c50-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_turn_left_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le6c50:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_turn_left_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+50eh]
@@ -3984,22 +4038,23 @@ Le6c50:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le6fb5:         add     edx, 4
+                jmp     op8_done
+;; op 7/6: turned by 90 degrees to the right
+op8_turn_right: add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe6fdf
-                dd      Le6fdf-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_turn_right_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le6fdf:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_turn_right_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0c80h]
@@ -4180,22 +4235,24 @@ Le6fdf:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le7344:         add     edx, 4
+                jmp     op8_done
+;; op 7/7: rows and columns exchanged, and turned by 180 degrees
+op8_transpose_180:
+                add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe736e
-                dd      Le736e-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_transpose_180_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le736e:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_transpose_180_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0c8eh]
@@ -4376,22 +4433,23 @@ Le736e:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-                jmp     Le7a5d
-Le76d3:         add     edx, 4
+                jmp     op8_done
+;; op 7/0: an 8 x 8 block (4 blocks of 4 x 4) from 16 x 16 pixels: 7 bits brightness, 1 bit "a quarter follows", 14 bits place, 2 bits number of the quarter
+op8_scale:      add     edx, 4
                 mov_r8  bh, ch
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [g_fvd_op_byte_a], bl
-                db      0fh,84h   ; je 0xe76fd
-                dd      Le76fd-$-4
+                mov     byte ptr [g_fvd_quarter_follows], bl
+                je_near op8_scale_pixels
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [g_fvd_op_byte_b], bl
-Le76fd:         and     ecx, 3fffh
+                mov     byte ptr [g_fvd_quarter_offset], bl
+op8_scale_pixels:
+                and     ecx, 3fffh
                 movzx   esi, word ptr [ecx*2+g_fvf_block_table]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+4]
@@ -4572,22 +4630,22 @@ Le76fd:         and     ecx, 3fffh
                 sub     ebp, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     word ptr [ebx+g_fvf_block_status], 0
-                mov     word ptr [ebx+g_fvd_colour_block_status], 0
+                mov     word ptr [ebx+g_fvd_block_status_below], 0
                 add     edi, 10h
-Le7a5d:         cmp     byte ptr [g_fvd_op_byte_a], 1
-                db      0fh,84h   ; je 0xe7a7b
-                dd      Le7a7b-$-4
+op8_done:       cmp     byte ptr [g_fvd_quarter_follows], 1
+                je_near op8_quarter
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le7a7b:         sub     edi, 10h
+;; one of the four quarters gets another picture: an operation of its own
+op8_quarter:    sub     edi, 10h
                 push    edi
-                add     edi, dword ptr [g_fvd_op_byte_b]
+                add     edi, dword ptr [g_fvd_quarter_offset]
                 mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
-                jmp     dword ptr [ebx*4+g_fvd_fill_ops]
-Le7a93:         add     edx, 3
+                jmp     dword ptr [ebx*4+g_fvd_quarter_ops]
+quarter_mirror: add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4638,8 +4696,8 @@ Le7a93:         add     edx, 3
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
-                jmp     Le7f3d
-Le7b84:         add     edx, 3
+                jmp     quarter_done
+quarter_flip:   add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4690,8 +4748,9 @@ Le7b84:         add     edx, 3
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
-                jmp     Le7f3d
-Le7c75:         add     edx, 3
+                jmp     quarter_done
+quarter_turn_180:
+                add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4742,8 +4801,9 @@ Le7c75:         add     edx, 3
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
-                jmp     Le7f3d
-Le7d66:         add     edx, 3
+                jmp     quarter_done
+;; the operations of a quarter are those of a block of 4 x 4
+quarter_scale:  add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
@@ -4794,11 +4854,12 @@ Le7d66:         add     edx, 3
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
-                jmp     Le7f3d
-Le7e57:         inc     edx
+                jmp     quarter_done
+quarter_unchanged:
+                inc     edx
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 mov     al, byte ptr [ebx+g_fvf_block_status]
-                or      al, byte ptr [g_fvd_plane_count]
+                or      al, byte ptr [g_fvd_copied_status]
                 mov     byte ptr [ebx+g_fvf_block_status], al
                 mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
@@ -4809,11 +4870,12 @@ Le7e57:         inc     edx
                 mov     dword ptr es:[esi+280h], eax
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[esi+3c0h], eax
-                jmp     Le7f3d
-Le7eab:         inc     edx
+                jmp     quarter_done
+;; the number of the displacement comes with the run bit below it, so it is the offset in the table of words already
+quarter_moved:  inc     edx
                 shr     ecx, 3
                 and     ecx, 1fh
-                movsx   ebx, word ptr [ecx+g_fvd_brightness]
+                movsx   ebx, word ptr [ecx+g_fvd_displacements]
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebp+ebx]
                 mov     eax, dword ptr fs:[esi]
@@ -4824,9 +4886,8 @@ Le7eab:         inc     edx
                 mov     dword ptr es:[ebp+280h], eax
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[ebp+3c0h], eax
-                db      0e9h   ; jmp 0xe7f3d
-                dd      Le7f3d-$-4
-Le7ef9:         inc     edx
+                jmp_near quarter_done
+quarter_raw:    inc     edx
                 mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
@@ -4843,33 +4904,32 @@ Le7ef9:         inc     edx
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
                 mov     byte ptr [ebx+g_fvf_block_status], 0
-Le7f3d:         pop     edi
+quarter_done:   pop     edi
                 add     edi, 10h
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
 
 ;; fvf_decode_runs  (DOS VA 0xe7f52, 334 bytes)
-;; [asm] part of fvd_decode_frame: unchanged/displaced block runs
+;; op 7/12, part of fvd_decode_frame: a long run of unchanged blocks: 33 to 288 (one byte), or 289 and more (two bytes) [asm]
 fvf_decode_runs: and     ecx, 0ffffffh
                 shr     ecx, 8
-                jb      Le8002
+                jb      longer_run
                 and     ecx, 0ffh
                 add     edx, 2
                 add     ecx, 20h
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
-Le7f73:         test    byte ptr [ebx+g_fvf_block_status], 2
-                db      0fh,84h   ; je 0xe7fa4
-                dd      Le7fa4-$-4
+long_run_block: test    byte ptr [ebx+g_fvf_block_status], 2
+                je_near long_run_copy
                 mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le7f73
+                jge     short long_run_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le7fa4:         mov     al, byte ptr [g_fvd_plane_count]
+long_run_copy:  mov     al, byte ptr [g_fvd_copied_status]
                 mov     byte ptr [ebx+g_fvf_block_status], al
                 mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
@@ -4883,25 +4943,26 @@ Le7fa4:         mov     al, byte ptr [g_fvd_plane_count]
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le7f73
+                jge     short long_run_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le8002:         add     edx, 3
+longer_run:     add     edx, 3
                 add     ecx, 120h
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
-Le8011:         test    byte ptr [ebx+g_fvf_block_status], 2
-                db      0fh,84h   ; je 0xe8042
-                dd      Le8042-$-4
+longer_run_block:
+                test    byte ptr [ebx+g_fvf_block_status], 2
+                je_near longer_run_copy
                 mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le8011
+                jge     short longer_run_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
+                jne     decode_op
                 jmp     fvf_decode_next_op
-Le8042:         mov     al, byte ptr [g_fvd_plane_count]
+longer_run_copy:
+                mov     al, byte ptr [g_fvd_copied_status]
                 mov     byte ptr [ebx+g_fvf_block_status], al
                 mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
@@ -4915,15 +4976,14 @@ Le8042:         mov     al, byte ptr [g_fvd_plane_count]
                 add     edi, 4
                 mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
-                jge     short Le8011
+                jge     short longer_run_block
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
-                db      0e9h   ; jmp 0xe80cc
-                dd      fvf_decode_next_op-$-4
+                jne     decode_op
+                jmp_near fvf_decode_next_op
 
-;; fvf_decode_plane_end  (DOS VA 0xe80a0, 44 bytes)
-;; [asm] part of fvd_decode_frame: next plane
-fvf_decode_plane_end: inc     edx
+;; fvf_decode_patch  (DOS VA 0xe80a0, 44 bytes)
+;; op 7/15, part of fvd_decode_frame: 2 x 2 pixels at any place; the block that comes next stays the same [asm]
+fvf_decode_patch: inc     edx
                 movzx   ebx, word ptr [edx]
                 add     edx, 2
                 mov     eax, dword ptr [edx]
@@ -4932,26 +4992,24 @@ fvf_decode_plane_end: inc     edx
                 shr     eax, 10h
                 mov     word ptr es:[ebx+140h], ax
                 cmp     edi, dword ptr [g_fvd_block_table_end]
-                jne     Le5804
-                db      0e9h   ; jmp 0xe80cc
-                dd      fvf_decode_next_op-$-4
+                jne     decode_op
+                jmp_near fvf_decode_next_op
 
 ;; fvf_decode_next_op  (DOS VA 0xe80cc, 184 bytes)
-;; [asm] part of fvd_decode_frame: common tail of every opcode handler (0x1713a6 counter)
+;; part of fvd_decode_frame: all blocks of a page are done: the red and blue page follows, then the status of both is joined [asm]
 fvf_decode_next_op: inc     word ptr [g_fvd_component]
                 mov     bx, word ptr [g_fvd_component_count]
                 cmp     bx, word ptr [g_fvd_component]
-                db      0fh,84h   ; je 0xe8102
-                dd      Le8102-$-4
+                je_near decode_merge_status
                 mov     dword ptr [g_fvd_block_table_end], 5dc0h
                 db      8eh,5   ; mov es, word ptr [0x1713aa]
                 dd      g_fvd_colour_dest_selector
                 db      8eh,25h   ; mov fs, word ptr [0x1713ac]
                 dd      g_fvd_colour_source_selector
-                jmp     Le5804
-Le8102:         cmp     word ptr [g_fvd_component_count], 1
-                db      0fh,84h   ; je 0xe816f
-                dd      Le816f-$-4
+                jmp     decode_op
+decode_merge_status:
+                cmp     word ptr [g_fvd_component_count], 1
+                je_near decode_done
                 sub_r   ebx, ebx
                 sub_r   edx, edx
                 sub_r   esi, esi
@@ -4961,8 +5019,9 @@ Le8102:         cmp     word ptr [g_fvd_component_count], 1
                 mov_r16 dx, bx
                 mov     bl, byte ptr [g_fvd_luma_blocks_wide]
                 mov     ch, byte ptr [g_fvd_colour_blocks_high]
-Le8134:         mov     cl, byte ptr [g_fvd_colour_blocks_wide]
-Le813a:         mov     al, byte ptr [edi+g_fvf_block_status]
+;; a block of the red and blue page covers 2 x 2 blocks of the green one: its status goes into bits 2 and 3 of theirs
+merge_row:      mov     cl, byte ptr [g_fvd_colour_blocks_wide]
+merge_block:    mov     al, byte ptr [edi+g_fvf_block_status]
                 and     al, byte ptr [edi+edx+g_fvf_block_status]
                 shl     al, 2
                 mov_r8  ah, al
@@ -4971,12 +5030,12 @@ Le813a:         mov     al, byte ptr [edi+g_fvf_block_status]
                 add     si, 2
                 inc     di
                 dec     cl
-                jne     short Le813a
+                jne     short merge_block
                 add_r16 si, bx
                 add_r16 di, dx
                 dec     ch
-                jne     short Le8134
-Le816f:         pop     eax
+                jne     short merge_row
+decode_done:    pop     eax
                 db      8eh,0e8h   ; mov gs, eax
                 pop     eax
                 db      8eh,0e0h   ; mov fs, eax
@@ -4993,7 +5052,8 @@ Le816f:         pop     eax
                 db      0,0,0,0,0,0,0,0,0,0,0,0
 
 ;; svga_bank_weitek  (DOS VA 0xe8190, 25 bytes)
-;; [asm] bank switch routines selected by svga_select_bank_switch (b3248)
+;; The svga_bank routines select the 64 KB bank al of a card without VESA; svga_select_bank_switch (0xb3248) picks one.
+;; Weitek: port 3cdh with bit 5 [asm]
 svga_bank_weitek: push    bx
                 push    cx
                 push    dx
@@ -5008,7 +5068,8 @@ svga_bank_weitek: push    bx
                 ret
 
 ;; svga_bank_paradise  (DOS VA 0xe81a9, 38 bytes)
-;; [asm] also Cirrus Logic
+;; Paradise, also Cirrus Logic: graphics register 9 = bank * 16. The bytes behind it are a routine for
+;; another card (ports 46e8h, 103h and register 10h of 3d6h; Chips and Technologies [inf]), which nothing calls [asm]
 svga_bank_paradise: push    bx
                 push    cx
                 push    dx
@@ -5031,7 +5092,7 @@ svga_bank_paradise: push    bx
                 db      0bah,0d6h,3,66h,0efh,66h,5ah,66h,59h,66h,5bh,0c3h
 
 ;; svga_bank_ati  (DOS VA 0xe820b, 40 bytes)
-;; [asm] VGA Wonder
+;; ATI VGA Wonder: extended register 0b2h, bits 1 to 4 [asm]
 svga_bank_ati:  push    bx
                 push    cx
                 push    dx
@@ -5054,7 +5115,7 @@ svga_bank_ati:  push    bx
                 ret
 
 ;; svga_bank_trident  (DOS VA 0xe8233, 55 bytes)
-;; [asm]
+;; Trident: sequencer register 0eh, whose bit 1 is inverted [asm]
 svga_bank_trident: push    bx
                 push    cx
                 push    dx
@@ -5085,7 +5146,7 @@ svga_bank_trident: push    bx
                 ret
 
 ;; svga_bank_ncr  (DOS VA 0xe826a, 35 bytes)
-;; [asm]
+;; NCR: sequencer registers 18h and 19h [asm]
 svga_bank_ncr:  push    ax
                 push    bx
                 push    cx
@@ -5105,7 +5166,7 @@ svga_bank_ncr:  push    ax
                 ret
 
 ;; svga_bank_video7  (DOS VA 0xe828d, 85 bytes)
-;; [asm]
+;; Video 7: sequencer registers 0f6h and 0f9h and the page bit of the miscellaneous output [asm]
 svga_bank_video7: push    bx
                 push    cx
                 push    dx
@@ -5149,7 +5210,7 @@ svga_bank_video7: push    bx
                 ret
 
 ;; svga_bank_tseng  (DOS VA 0xe82e2, 23 bytes)
-;; [asm] ET3000/ET4000 (port 3cd)
+;; Tseng ET3000 and ET4000: port 3cdh [asm]
 svga_bank_tseng: push    bx
                 push    cx
                 push    dx
@@ -5163,7 +5224,7 @@ svga_bank_tseng: push    bx
                 ret
 
 ;; svga_bank_s3  (DOS VA 0xe82f9, 55 bytes)
-;; [asm]
+;; S3: unlocks its registers (38h), then CRTC register 35h [asm]
 svga_bank_s3:   push    ax
                 push    bx
                 push    cx
@@ -5194,7 +5255,7 @@ svga_bank_s3:   push    ax
                 db      66h,5ah,66h,59h,66h,5bh,0c3h
 
 ;; svga_bank_ahead  (DOS VA 0xe8347, 44 bytes)
-;; [asm]
+;; Ahead: graphics register 0dh, the bank for reading and for writing [asm]
 svga_bank_ahead: push    bx
                 push    cx
                 push    dx
@@ -5217,7 +5278,7 @@ svga_bank_ahead: push    bx
                 ret
 
 ;; svga_bank_advance  (DOS VA 0xe8373, 49 bytes)
-;; [asm]
+;; Advance Logic (ports 3d6h and 3d7h): one bank for reading, one for writing [asm]
 svga_bank_advance: push    bx
                 push    cx
                 push    dx
@@ -5243,7 +5304,7 @@ svga_bank_advance: push    bx
                 ret
 
 ;; svga_bank_oak  (DOS VA 0xe83a4, 33 bytes)
-;; [asm]
+;; Oak: register 24h of port 3deh, 5 bits [asm]
 svga_bank_oak:  push    bx
                 push    cx
                 push    dx
@@ -5261,7 +5322,8 @@ svga_bank_oak:  push    bx
                 ret
 
 ;; svga_bank_qvision  (DOS VA 0xe83c5, 39 bytes)
-;; [asm]
+;; Compaq QVision: graphics register 45h.
+;; A bug of the library: it leaves bx, cx and dx on the stack and returns with retf, so a computer with this card crashes (docs/engine/original-bugs.md) [asm]
 svga_bank_qvision: push    bx
                 push    cx
                 push    dx
@@ -5281,7 +5343,8 @@ svga_bank_qvision: push    bx
                 retf
 
 ;; svga_bank_vesa  (DOS VA 0xe83ec, 89 bytes)
-;; [asm] VESA 4F05 window control, granularity shift 0x186975
+;; VESA function 4f05h (int 10h) with the window and the granularity that vesa_get_mode_info found.
+;; The bytes behind it are an older routine that asks for mode 101h itself; nothing calls it [asm]
 svga_bank_vesa: push    bx
                 push    cx
                 push    dx
@@ -5293,17 +5356,19 @@ svga_bank_vesa: push    bx
                 mov     bl, 0
                 mov     al, byte ptr [g_vesa_win_a_usable]
                 cmp     al, 1
-                je      short Le841d
+                je      short vesa_bank_window
                 cmp     al, 3
-                je      short Le841d
+                je      short vesa_bank_window
                 mov     al, byte ptr [g_vesa_win_b_usable]
                 mov     bl, 1
                 cmp     al, 1
-                je      short Le841d
+                je      short vesa_bank_window
                 cmp     al, 3
-                je      short Le841d
+                je      short vesa_bank_window
                 mov     bl, 0
-Le841d:         mov     bh, 0
+;; bl = the window that can be written; dx = the bank in the card's granularity
+vesa_bank_window:
+                mov     bh, 0
                 mov_r8  dl, cl
                 mov     dh, 0
                 mov_r8  al, cl
@@ -5362,7 +5427,7 @@ Le841d:         mov     bh, 0
                 db      0,0,0,0,0,0,0
 
 ;; fvd_asm_init  (DOS VA 0xe8560, 655 bytes)
-;; [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
+;; works out all sizes from the settings: the routine that draws, grey base, bytes a pixel, blocks and what to skip at the ends of rows [asm]
 fvd_asm_init: push    eax
                 push    ebx
                 push    ecx
@@ -5405,30 +5470,28 @@ fvd_asm_init: push    eax
                 mov     dword ptr [g_fvd_block_screen_width], 4
                 mov     dword ptr [g_fvd_block_rows], 4
                 bt      word ptr [esi+6], 0
-                db      0fh,83h   ; jae 0xe8617
-                dd      Le8617-$-4
+                jae_near init_pixel_bytes
                 mov     dword ptr [g_fvd_block_screen_width], 2
                 mov     dword ptr [g_fvd_block_rows], 2
-Le8617:         movzx   edi, word ptr [esi+0ch]
+init_pixel_bytes:
+                movzx   edi, word ptr [esi+0ch]
                 movzx   eax, byte ptr [edi+g_fvf_bytes_per_pixel]
                 mov     dword ptr [g_fvd_screen_pixel_bytes], eax
                 mov     word ptr [g_fvd_banked], 1
                 mov     ax, word ptr [esi+8]
                 mul     word ptr [esi+0ah]
-                db      0fh,82h   ; jb 0xe8654
-                dd      Le8654-$-4
+                jb_near init_pitch
                 mul     word ptr [g_fvd_screen_pixel_bytes]
-                db      0fh,82h   ; jb 0xe8654
-                dd      Le8654-$-4
+                jb_near init_pitch
                 mov     word ptr [g_fvd_banked], 0
-Le8654:         movzx   eax, word ptr [esi+16h]
+;; 0 in the settings: the lines follow each other directly
+init_pitch:     movzx   eax, word ptr [esi+16h]
                 test    eax, eax
-                db      0fh,85h   ; jne 0xe866e
-                dd      Le866e-$-4
+                jne_near init_sizes
                 movzx   eax, word ptr [esi+8]
                 mul     dword ptr [g_fvd_screen_pixel_bytes]
                 mov     word ptr [esi+16h], ax
-Le866e:         mov     dword ptr [g_fvf_pitch], eax
+init_sizes:     mov     dword ptr [g_fvf_pitch], eax
                 movzx   eax, word ptr [esi+2]
                 mov     word ptr [g_fvd_movie_width], ax
                 mul     dword ptr [g_fvd_screen_pixel_bytes]
@@ -5467,20 +5530,20 @@ Le866e:         mov     dword ptr [g_fvf_pitch], eax
                 mov     byte ptr [g_fvd_luma_blocks_high], al
                 mov     word ptr [g_fvd_component_count], 1
                 bt      word ptr [esi+6], 1
-                db      0fh,82h   ; jb 0xe8743
-                dd      Le8743-$-4
+                jb_near init_block_lines
                 shr     al, 1
                 mov     byte ptr [g_fvd_colour_blocks_high], al
                 mov     word ptr [g_fvd_component_count], 2
-Le8743:         mov     word ptr [g_fvd_block_lines], 4
+init_block_lines:
+                mov     word ptr [g_fvd_block_lines], 4
                 movzx   eax, word ptr [g_fvd_line_bytes]
                 mov     ecx, dword ptr [g_fvf_pitch]
                 bt      word ptr [esi+6], 0
-                db      0fh,83h   ; jae 0xe8771
-                dd      Le8771-$-4
+                jae_near init_skips
                 mov     word ptr [g_fvd_block_lines], 2
                 shr     ax, 1
-Le8771:         mov     word ptr [g_fvd_movie_line_bytes], ax
+;; what to add at the end of a row of blocks, in the picture and on the screen
+init_skips:     mov     word ptr [g_fvd_movie_line_bytes], ax
                 sub_r16 cx, ax
                 mov     dword ptr [g_fvd_screen_line_gap], ecx
                 mul     word ptr [g_fvd_block_lines]
@@ -5510,7 +5573,7 @@ Le8771:         mov     word ptr [g_fvd_movie_line_bytes], ax
                 ret
 
 ;; make_pq_table  (DOS VA 0xe87ef, 106 bytes)
-;; [asm] 256-entry clamp/brightness modifier table
+;; the table that changes a pixel's contrast and brightness: 128 rows of 256 bytes [asm]
 make_pq_table: push    ebx
                 push    ecx
                 push    edx
@@ -5521,9 +5584,11 @@ make_pq_table: push    ebx
                 db      8eh,40h,0ah   ; mov es, word ptr [eax + 0xa]
                 xor_r   edi, edi
                 mov     dx, 0ffc0h
-Le8806:         mov     ecx, 100h
+;; 128 rows of 256 values
+pq_brightness:  mov     ecx, 100h
                 mov     bx, 0
-Le880f:         mov_r16 ax, bx
+;; (value * 3 + 2) / 4 + 4 * (brightness - 64), kept within 0 and 255: (3v + 2) / 4 stands for the contrast
+pq_value:       mov_r16 ax, bx
                 add_r16 ax, bx
                 add_r16 ax, bx
                 db      66h,5,2,0   ; add ax, 2
@@ -5532,20 +5597,19 @@ Le880f:         mov_r16 ax, bx
                 add_r16 ax, dx
                 add_r16 ax, dx
                 add_r16 ax, dx
-                db      0fh,8dh   ; jge 0xe8835
-                dd      Le8835-$-4
+                jge_near pq_not_negative
                 xor_r16 ax, ax
-Le8835:         cmp     ax, 0ffh
-                db      0fh,8eh   ; jle 0xe8843
-                dd      Le8843-$-4
+pq_not_negative:
+                cmp     ax, 0ffh
+                jle_near pq_store
                 mov     ax, 0ffh
-Le8843:         mov     byte ptr es:[edi], al
+pq_store:       mov     byte ptr es:[edi], al
                 inc     edi
                 inc     bx
-                loop    Le880f
+                loop    pq_value
                 inc     dx
                 cmp     dx, 3fh
-                jle     short Le8806
+                jle     short pq_brightness
                 pop     es
                 pop     edi
                 pop     edx
@@ -5554,7 +5618,7 @@ Le8843:         mov     byte ptr es:[edi], al
                 ret
 
 ;; fvf_build_block_table  (DOS VA 0xe8859, 65 bytes)
-;; [asm] fills the block offset table 0x17cf40 (320x200, step 2)
+;; the offset of every place that a 4 x 4 or 8 x 8 operation can take its source from: every other pixel of every other line [asm]
 fvf_build_block_table: push    ebp
                 push    ebx
                 push    ecx
@@ -5564,7 +5628,8 @@ fvf_build_block_table: push    ebp
                 mov     ebx, 0a0h
                 xor_r   esi, esi
                 xor_r   edi, edi
-Le8868:         mov_r   eax, edi
+block_table_entry:
+                mov_r   eax, edi
                 mul     ebx
                 mov_r   ecx, eax
                 add_r   ecx, ecx
@@ -5573,11 +5638,11 @@ Le8868:         mov_r   eax, edi
                 mov     word ptr [eax+g_fvf_block_table], cx
                 add     edi, 2
                 cmp     edi, 0c8h
-                jl      short Le8868
+                jl      short block_table_entry
                 xor_r   edi, edi
                 add     esi, 2
                 cmp     esi, 140h
-                jl      short Le8868
+                jl      short block_table_entry
                 pop     edi
                 pop     esi
                 pop     edx

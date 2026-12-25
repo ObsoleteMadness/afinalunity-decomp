@@ -1650,6 +1650,7 @@ cursor_draw:
                 mov     eax, dword ptr [g_cursor_width]
                 mov     dword ptr [g_cursor_draw_width], eax
                 mov     eax, dword ptr [g_mouse_x]
+                ; beyond the left edge: fewer columns, and the picture (2 bytes a pixel) begins further right
                 sub     eax, dword ptr [g_cursor_hotspot_x]
                 jge     short cursor_paint_left_done
                 neg     eax
@@ -1659,6 +1660,7 @@ cursor_draw:
                 add     dword ptr [g_cursor_image_skip], eax
                 add_r   esi, eax
                 xor_r   eax, eax
+;; beyond the right edge: fewer columns, and the rest is skipped in the picture and in the saved background
 cursor_paint_left_done:
                 mov     dword ptr [g_cursor_draw_x], eax
                 add     eax, dword ptr [g_cursor_draw_width]
@@ -1669,6 +1671,7 @@ cursor_paint_left_done:
                 add     dword ptr [g_cursor_save_skip], eax
                 shl     eax, 1
                 add     dword ptr [g_cursor_image_skip], eax
+;; above the top: fewer rows, and the picture begins further down
 cursor_paint_right_done:
                 mov     eax, dword ptr [g_cursor_height]
                 mov     dword ptr [g_cursor_draw_height], eax
@@ -1681,6 +1684,7 @@ cursor_paint_right_done:
                 shl     eax, 1
                 add_r   esi, eax
                 xor_r   eax, eax
+;; below the bottom: fewer rows
 cursor_paint_top_done:
                 mov     dword ptr [g_cursor_draw_y], eax
                 add     eax, dword ptr [g_cursor_draw_height]
@@ -1692,6 +1696,7 @@ cursor_paint_bottom_done:
                 mov     dword ptr [g_cursor_draw_image], esi
                 mov     ebx, dword ptr [g_cursor_draw_y]
                 mov     ecx, dword ptr [g_cursor_draw_height]
+;; eax = column, ebx = row, ecx = pixels, esi = picture, edi = saved background
 cursor_paint_row:
                 push    ecx
                 push    ebx
@@ -2459,6 +2464,7 @@ line_draw_dashed_core:
                 jl      short dashed_swap_ends
                 jg      short dashed_not_horizontal
                 jmp     dashed_horizontal
+;; always from the top to the bottom
 dashed_swap_ends:
                 xchg    ecx, ebx
                 xchg    ebp, eax
@@ -2470,6 +2476,7 @@ dashed_not_horizontal:
                 sub_r   ebx, ecx
                 mov_r   ecx, ebx
                 jmp     dashed_vertical
+;; Bresenham's line. edi = step to the side (1 or -1), edx = step to the next row, ebp = columns, esi = rows, ebx <> 0 = more columns than rows
 dashed_sloped:
                 mov_r   esi, ebx
                 mov     edi, 1
@@ -2488,6 +2495,7 @@ dashed_compare:
                 cmp_r   ebp, esi
                 jge     short dashed_set_steps
                 dec     ebx
+;; eax + edi = the pixel; ecx = error, which grows by esi and falls by ebp at a step to the next row
 dashed_set_steps:
                 mov     dword ptr [g_line_step_minor], edi
                 mov     dword ptr [g_line_step_major], edx
@@ -3689,6 +3697,7 @@ movie_double_16bit_split:
                 int     10h
                 mov     ebx, offset g_movie_double_runs
                 mov     edi, dword ptr [g_movie_double_window]
+;; g_movie_double_runs has two words for each bank: whole rows in it, then the dwords of a row that crosses its end; 0ffffh ends the list
 split_16bit_bank:
                 mov     dx, word ptr [ebx]
                 add     ebx, 2
@@ -3696,6 +3705,7 @@ split_16bit_bank:
                 je      short split_16bit_crossing_row
 split_16bit_row:
                 mov     ecx, 50h
+;; 4 pixels are read and 8 written, in two lines of the screen (500h bytes apart)
 split_16bit_eight_pixels:
                 mov     eax, dword ptr [esi]
                 add     esi, 4
@@ -3730,6 +3740,7 @@ split_16bit_eight_pixels:
                 add     edi, 500h
                 sub     dx, 1
                 jne     short split_16bit_row
+;; the row that crosses the end of the bank is made in g_movie_double_line_buffer, and copied in two parts
 split_16bit_crossing_row:
                 movzx   eax, word ptr [ebx]
                 add     ebx, 2
@@ -3793,6 +3804,7 @@ split_16bit_crossing_pixels:
                 cmp     word ptr [ebx], 0ffffh
                 jne     split_16bit_bank
                 jmp     short split_16bit_done
+;; no row crosses: only the bank changes
 split_16bit_next_bank:
                 push    ebx
                 xor_r16 bx, bx

@@ -1,5 +1,5 @@
 /** @file iso.h
- *  @brief A CD image (ISO 9660, platform/iso9660.h) as one of ScummVM's archives.  ScummVM itself reads zip, ARJ and other archives, but no CD images. */
+ *  @brief A CD image (ISO 9660, platform/shared/iso9660.h) as one of ScummVM's archives.  ScummVM itself reads zip, ARJ and other archives, but no CD images. */
 #ifndef TREK_ENGINE_ISO_H
 #define TREK_ENGINE_ISO_H
 #include "common/archive.h"

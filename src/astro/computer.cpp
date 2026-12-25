@@ -30,7 +30,7 @@
 #include "sounds.h"
 #include "sttng.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "computer.h"
 #include "newwins.h"
 #include "win_handler.h"
@@ -1356,13 +1356,52 @@ void *Computer::record_reading(int reading_id)
 }
 
 /* ---- the globals that this module owns ---- */
-/* Three numbers a row: the reading, its folder and its entry. */
-int g_computer_reading_table[105] = {
-    20010, 215, 216, 20020, 215, 217, 20030, 215, 218, 20040, 215, 219, 20050, 215, 220, 20060, 215, 221, 20070, 215, 222, 20080, 215, 223,
-    20090, 215, 224, 20100, 215, 225, 20110, 215, 226, 20120, 215, 227, 20130, 215, 228, 20000, 215, 229, 30000, 230, 231, 30001, 230, 232,
-    30010, 230, 233, 30030, 230, 234, 30031, 230, 235, 30032, 230, 236, 30033, 230, 237, 30034, 230, 238, 30090, 230, 239, 30100, 230, 240,
-    30110, 230, 241, 40010, 245, 246, 40020, 245, 247, 40030, 245, 248, 40040, 245, 249, 40050, 245, 250, 40000, 245, 251, 50010, 242, 243,
-    50000, 242, 244, 60000, 254, 255, 70000, 252, 253};
+/** The 35 tricorder readings (TABLE_READING, TABLE_FOLDER, TABLE_ENTRY).  A reading is world * 10000 + N * 10 + k, where the talk string ~N
+ *  takes it; the folder and the entry are places in computer.db, whose titles stand here as comments [data]. */
+int g_computer_reading_table[READING_COUNT * 3] = {
+    /* reading, folder, entry */
+    /* World 2: Allanor */
+    20010, 215, 216, /* Drone */
+    20020, 215, 217, /* Schedule */
+    20030, 215, 218, /* Door */
+    20040, 215, 219, /* Door */
+    20050, 215, 220, /* System Log */
+    20060, 215, 221, /* Door */
+    20070, 215, 222, /* Sensor */
+    20080, 215, 223, /* Letter */
+    20090, 215, 224, /* Transmission */
+    20100, 215, 225, /* Communique */
+    20110, 215, 226, /* Holostat */
+    20120, 215, 227, /* Chart */
+    20130, 215, 228, /* Hole */
+    20000, 215, 229, /* Objective */
+    /* World 3: Morassia */
+    30000, 230, 231, /* Background */
+    30001, 230, 232, /* LLiksze */
+    30010, 230, 233, /* Morassia */
+    30030, 230, 234, /* Hyunh-Foertsch */
+    30031, 230, 235, /* Inongo */
+    30032, 230, 236, /* MiVeit */
+    30033, 230, 237, /* ZZolis */
+    30034, 230, 238, /* Iydia */
+    30090, 230, 239, /* Statement */
+    30100, 230, 240, /* Memo */
+    30110, 230, 241, /* Objective */
+    /* World 4: Mertens */
+    40010, 245, 246, /* Unknown */
+    40020, 245, 247, /* Device */
+    40030, 245, 248, /* Transporter */
+    40040, 245, 249, /* Conduit */
+    40050, 245, 250, /* Containment */
+    40000, 245, 251, /* Objectives */
+    /* World 5: Frigis */
+    50010, 242, 243, /* Chant */
+    50000, 242, 244, /* Objective */
+    /* World 6: Unity Device */
+    60000, 254, 255, /* Objective */
+    /* World 7: Horst III */
+    70000, 252, 253  /* Objective */
+};
 ClipRect g_computer_view_clip = {10, 10, 620, 470};
 short g_computer_entry_ids[SCRIPT_ENTRIES] = {339, 340, 341, 342, 343, 344, 345, 257, 272, 273, 274, 259, 258, 269, 270, 271, 260, 275, 261, 276,
     262, 277, 263, 278, 264, 279, 280, 265, 281, 266, 282, 267, 283, 268, 284, 200, 197, 198, 199, 213, 201, 202, 203, 204, 205, 207,

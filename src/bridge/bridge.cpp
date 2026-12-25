@@ -42,7 +42,7 @@
 #include "universe.h"
 #include "util.h"
 #include "viewscr.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "object_codes.h"
 /* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
 #define VIEW_AT_WARP 0x30b
@@ -159,20 +159,20 @@ extern ushort g_bridge_course_blink;  /**< DOS 0x210902 */
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
 extern int g_bridge_tick_busy;  /**< DOS 0x2108d8 */
 
-/** Bridge music/track id currently set. [inf] (DOS 0x160a90) */
-extern int g_bridge_music_cur;  /**< DOS 0x160a90 */
+/** The course windows are redrawn when this differs from g_bridge_panels_wanted: once, on the first tick. [asm] (DOS 0x160a90) */
+extern int g_bridge_panels_shown;  /**< DOS 0x160a90 */
 
-/** Bridge music/track id requested. [inf] (DOS 0x2109c0) */
-extern int g_bridge_music_requested;  /**< DOS 0x2109c0 */
+/** Nothing ever sets it: always 0. [asm] (DOS 0x2109c0) */
+extern int g_bridge_panels_wanted;  /**< DOS 0x2109c0 */
 
-/** Record passed to bridge_on_arrival when the track changes. [inf] (DOS 0x160a8c) */
-extern int g_bridge_music_state;  /**< DOS 0x160a8c */
+/** Ticks of the bridge: the galaxy moves on every 25th. [asm] (DOS 0x160a8c) */
+extern int g_bridge_tick_count;  /**< DOS 0x160a8c */
 
 /** Cleared by bridge_loop/bridge_on_arrival. [inf] (DOS 0x210904) */
 extern int g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
 
-/** Word holding the last played music id (+2). [inf] (DOS 0x210966) */
-extern short g_bridge_music;  /**< DOS 0x210968: music of the sector the ship is in */
+/** The Allegiance last announced. [asm] (DOS 0x210966) */
+extern short g_bridge_allegiance;  /**< DOS 0x210968: allegiance of the sector the ship is in */
 
 /** Word storing the speed setting. [inf] (DOS 0x210900) */
 extern short g_bridge_speed_shown;  /**< DOS 0x210900 */
@@ -1121,19 +1121,19 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
   }
   if (g_bridge_tick_busy == 0) {
     g_bridge_tick_busy = 1;
-    if (g_bridge_music_cur != g_bridge_music_requested) {
+    if (g_bridge_panels_shown != g_bridge_panels_wanted) {
       for (int i = 0; i < COURSE_WINDOWS; ++i) {
         g_bridge_course_windows[i]->flags |= WIN_REDRAW;
       }
-      g_bridge_music_cur = g_bridge_music_requested;
+      g_bridge_panels_shown = g_bridge_panels_wanted;
     }
     if (mode != 1) {
-      bridge_on_arrival(&g_bridge_music_state);
+      bridge_on_arrival(&g_bridge_tick_count);
       viewscr_refresh();
     }
-    ++g_bridge_music_state;
+    ++g_bridge_tick_count;
     // Galaxy movement and trigger polling run every 25 bridge ticks.
-    if (g_bridge_music_state % 0x19 == 0) {
+    if (g_bridge_tick_count % 0x19 == 0) {
       if (mode != 1) {
         object_move_in_galaxy();
       }
@@ -1141,7 +1141,7 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
         result = SCREEN_WITH_ARG(SCREEN_ASTRO, 1);
       }
       else {
-        if (g_bridge_music_state == 0) {
+        if (g_bridge_tick_count == 0) {
           trigger_tick(0);
         }
         trigger_tick(0);
@@ -1372,18 +1372,18 @@ void bridge_on_arrival(int *nextEvent)
     g_bridge_current_sector = sector;
     universe_mark_sector(g_bridge_current_sector);
     g_bridge_course_windows[BRIDGE_NAVIGATION]->flags |= WIN_REDRAW;
-    short music = universe_sector_music(sector);
-    if (music != g_bridge_music || music == ALLEGIANCE_ROMULAN) {
-      astro_pick_remark(music, g_bridge_music);
+    short allegiance = universe_sector_allegiance(sector);
+    if (allegiance != g_bridge_allegiance || allegiance == ALLEGIANCE_ROMULAN) {
+      astro_pick_remark(allegiance, g_bridge_allegiance);
     }
-    if (music != g_bridge_music) {
-      g_bridge_music = music;
+    if (allegiance != g_bridge_allegiance) {
+      g_bridge_allegiance = allegiance;
       if (g_bridge_sector_cue != 0) {
         sound_free_sample(g_bridge_sector_cue);
         g_bridge_sector_cue = 0;
       }
       if ((signed char)g_ast_stat->flags[0] == (signed char)'\0') {
-        g_bridge_sector_cue = sound_open_stream(0, g_voice_sector_alignment_lines[music], 0, 0, g_sound_volume);
+        g_bridge_sector_cue = sound_open_stream(0, g_voice_sector_alignment_lines[allegiance], 0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE);
@@ -1484,8 +1484,8 @@ void Sprite::clear_field()
 /* ---- the globals that this module owns ---- */
 char *g_voice_sector_alignment_lines[6] = {"fe090078.vac", "fe090079.vac", "fe09007a.vac", "fe0900ad.vac", "fe09007b.vac",
     "fe010367.vac"};
-int g_bridge_music_state = -1;
-int g_bridge_music_cur = -1;
+int g_bridge_tick_count = -1;
+int g_bridge_panels_shown = -1;
 BridgeHotspot g_bridge_hotspots[BRIDGE_HOTSPOTS] = {{"Conf. Lounge", 0, 0, 70, 50, 140, 48, 0, 0xffffff9c}, {"Turbolift", 0, 568, 56,
     72, 119, 49, 0, 0xffffff9c}, {"Comms", 0, 231, 141, 64, 50, 2, 0, 0xffffff9c}, {"Tactical", 0, 315, 141, 117, 50, 7, 0, 0xffffff9c},
     {"Astrogation", 0, 165, 212, 195, 34, 4, 0, 0xffffff9c}, {"Computer", 0, 424, 212, 191, 34, 5, 0, 0xffffff9c}, {"Talk to Riker",
@@ -1516,11 +1516,11 @@ Sprite *g_bridge_viewscreen_frame;
 Sprite *g_bridge_viewscan_sprite;
 Sprite *g_bridge_viewscreen_image;
 Sprite *g_bridge_title_sprite;
-short g_bridge_music;
+short g_bridge_allegiance;
 byte g_bridge_status_shown;
 AudioSample *g_bridge_sector_cue;
 NewwinsWindow *g_bridge_window;
 int g_hail_target;
 ListNode *g_travel_history;
 int g_travel_cursor;
-int g_bridge_music_requested;
+int g_bridge_panels_wanted;

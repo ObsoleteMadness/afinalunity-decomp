@@ -60,7 +60,7 @@ The binary carries no Iterated banner, and no public copy of the DOS decoder lib
 ### Codec state (`FvfCodec`, 0x88 bytes, `g_fvf` at 0x2117f8)
 
 The state holds the following [dec b41f0, b4cf0, asm e8560]:
-- Pointers to six DPMI lock regions (`g_fvf_regions`, 0x2117b0, 12 bytes each): two 64000-byte luma buffers, two 32000-byte colour planes, a 0x8000-byte work buffer, and the 0x8010-byte RGB555 inverse table. The inverse table exists only for 8-bit CLUT output.
+- Pointers to six buffers with selectors of their own (`g_fvf_regions`, 0x2117b0, 12 bytes each): two 64000-byte luma buffers, two 32000-byte colour planes, a 0x8000-byte work buffer, and the 0x8010-byte RGB555 inverse table. The inverse table exists only for 8-bit CLUT output.
 - The two block offset tables (0x177180, 0x1713c0).
 - The redraw flag, the palette page bit, and the list of allocations (+0x3a, up to 16).
 - The two DAC bases that the movie palettes alternate between (+0x7e and +0x80).

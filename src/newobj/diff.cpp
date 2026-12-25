@@ -224,7 +224,7 @@ void Object::apply_diffs()
 
 /** @brief Records every change of an object that has to survive a save: core state, result counters and phaser.
  *  @details Objects with an id below 0x10 are never recorded.  Clears the object's dirty bits when done.
- *  @note DOS VA 0xabe6a (170 bytes), Mac 0x15feb4: identical; Mac's `diff_16179c` is DOS `diff_find`. */
+ *  @note DOS VA 0xabe6a (170 bytes), Mac 0x15feb4: identical. */
 void Object::record_diffs()
 {
     if (this->id >= MIN_SAVED_OBJECT_ID) {
@@ -1061,7 +1061,7 @@ void diff_save(FILE *file)
     object_write_diff(file);
     tag = SAVE_MARK_WORLD;
     record_write(&tag, sizeof(tag), 1, file);
-    record_write(&g_vmstate->flag0, 1, 1, file);
+    record_write(&g_vmstate->leaving_screen, 1, 1, file);
     record_write(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
     record_write(&g_vmstate->selectedId, sizeof(g_vmstate->selectedId), 1, file);
     record_write(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
@@ -1248,7 +1248,7 @@ void diff_load(FILE *file)
         trace("Didn't find correct chunk id.\n");
         return;
     }
-    record_read(&g_vmstate->flag0, 1, 1, file);
+    record_read(&g_vmstate->leaving_screen, 1, 1, file);
     record_read(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
     record_read(&selected, sizeof(selected), 1, file);
     g_vmstate->selectedId = -1;

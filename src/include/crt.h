@@ -1,6 +1,6 @@
 /** @file crt.h
- *  @brief The C runtime.  MS-DOS: Watcom's own headers and libraries.  Elsewhere platform/sdl/compat.h, which is read ahead of every file, gives
- *  the names below that must behave as on DOS (DOS paths, 32-bit long, Watcom's random numbers) to platform/sdl/crt.cpp. */
+ *  @brief The C runtime.  MS-DOS: Watcom's own headers and libraries.  Elsewhere platform/shared/modern/compat.h, which is read ahead of every file, gives
+ *  the names below that must behave as on DOS (DOS paths, 32-bit long, Watcom's random numbers) to platform/shared/modern/crt.cpp. */
 #ifndef TREK_CRT_H
 #define TREK_CRT_H
 #include <stdio.h>

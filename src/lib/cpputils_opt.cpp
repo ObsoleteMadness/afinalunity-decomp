@@ -31,7 +31,7 @@
 #include "sprite.h"
 #include "sttng.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "codes.h"
 #include "clip_rect.h"
 #include <fcntl.h>

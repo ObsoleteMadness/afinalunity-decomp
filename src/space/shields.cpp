@@ -35,16 +35,16 @@ struct CombatShip;
 
 /** @brief Creates the shield bubble on @p ship for side @p side when none is showing.  [dec] 0x93642
  *  @param ship the Ship3D; @param pos the hit position; @param side the shield side index. */
-void shields_start(CombatShip *ship, float *pos, int side)
+void shields_start(CombatShip *ship, Vec3f *pos, int side)
 {
   SHIPUNIT *sys;
 
   if (ship->shield_bubble != 0 && !ship->shield_shown) {
     ship->flags |= SHIP_FLAG_8;
     sys = ship->systems;
-    ship->shield_bubble->position[0] = ship->motion.position[0];
-    ship->shield_bubble->position[1] = ship->motion.position[1];
-    ship->shield_bubble->position[2] = ship->motion.position[2];
+    ship->shield_bubble->position.x = ship->motion.position.x;
+    ship->shield_bubble->position.y = ship->motion.position.y;
+    ship->shield_bubble->position.z = ship->motion.position.z;
     if (0 < sys->units[side].power) {
       ship->shield_bubble->animation = texture_anim_create(ship->shield_bubble->source, "sheild");
       if (ship->shield_bubble->animation == 0) {
@@ -64,7 +64,7 @@ void shields_start(CombatShip *ship, float *pos, int side)
           palette_write(g_palette, 1, PALETTE_SHIELD);   /* the original sends colour 0 here too, not the shield colour just set [asm] */
         }
         ship->shield_bubble->source->frame = 0;
-        ship->shield_bubble->hit_position = (Vec3f *)pos;
+        ship->shield_bubble->hit_position = pos;
         ship->shield_shown = 1;
       }
     }
@@ -75,26 +75,26 @@ void shields_start(CombatShip *ship, float *pos, int side)
 /** @brief Moves the shield bubble with its ship and removes it when the animation is done.  [dec] 0x93831 */
 void shields_update(CombatShip *ship)
 {
-  float v[3];
-  unsigned abc[3];
+  Vec3f v;
+  Angles turn;
   Vec3f q;
   intptr dummy;
 
   q.x = ship->shield_bubble->hit_position->x;
   q.y = ship->shield_bubble->hit_position->y;
   q.z = ship->shield_bubble->hit_position->z;
-  texture_angles_to_point(abc, q, *(Vec3f *)ship->motion.position);
-  abc[2] = abc[2] & ANGLE_MASK;
-  abc[1] = abc[1] & ANGLE_MASK;
-  abc[0] = abc[0] & ANGLE_MASK;
-  vec_to_renderer((float *)ship->shield_bubble->object, ship->motion.position);
-  object_set_angles(ship->shield_bubble->object, abc[0], abc[1], abc[2]);
-  dummy = (intptr)ship->model->lods->model->centre;
-  vec_from_angles(v, ship->radius, abc[0], abc[1]);
-  ship->shield_bubble->position[0] = v[0] + ship->motion.position[0];
-  ship->shield_bubble->position[1] = v[1] + ship->motion.position[1];
-  ship->shield_bubble->position[2] = v[2] + ship->motion.position[2];
-  vec_to_renderer((float *)ship->shield_bubble->object, (float *)ship->shield_bubble->position);
+  texture_angles_to_point(&turn, q, ship->motion.position);
+  turn.roll = turn.roll & ANGLE_MASK;
+  turn.pitch = turn.pitch & ANGLE_MASK;
+  turn.yaw = turn.yaw & ANGLE_MASK;
+  vec_to_renderer(&ship->shield_bubble->object->pos, &ship->motion.position);
+  object_set_angles(ship->shield_bubble->object, turn.yaw, turn.pitch, turn.roll);
+  dummy = (intptr)&ship->model->lods->model->centre;
+  vec_from_angles(&v, ship->radius, turn.yaw, turn.pitch);
+  ship->shield_bubble->position.x = v.x + ship->motion.position.x;
+  ship->shield_bubble->position.y = v.y + ship->motion.position.y;
+  ship->shield_bubble->position.z = v.z + ship->motion.position.z;
+  vec_to_renderer(&ship->shield_bubble->object->pos, &ship->shield_bubble->position);
   if (texture_anim_step(ship->shield_bubble->animation) == 0) {
     texture_anim_free(ship->shield_bubble->animation);
     ship->shield_bubble->animation = 0;

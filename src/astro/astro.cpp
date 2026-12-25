@@ -51,7 +51,7 @@
 #include "univrtns.h"
 #include "util.h"
 #include "viewscr.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "trigger.h"
 #include "newwins.h"
 
@@ -475,7 +475,7 @@ int astro_cursor_prev_y(void);
 int astro_cursor_next_z(void);
 int astro_cursor_prev_z(void);
 long astro_map_clicked(int window,int item,void *data);
-long astro_close_course_panel(int unused1,int unused2,int unused3);
+long astro_close_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg);
 long astro_display_clicked(NewwinsWindow *window,WinInput *ev);
 void astro_draw_speed(void);
 long astro_speed_up(void);
@@ -507,62 +507,20 @@ void astro_set_moving(signed char moving);
 
 
 /* Forward declarations, so that the functions can stay in address order. */
-void astro_free_resource(void);
-void astro_update_max_warp(void);
-int astro_tab_clicked(NewwinsWindow *window, WinHandler *tab);
-long astro_rotate_clicked(NewwinsWindow *window,WinInput *ev);
-void astro_cursor_moved(void);
-int astro_cursor_next_x(void);
-int astro_cursor_prev_x(void);
-int astro_cursor_next_y(void);
-int astro_cursor_prev_y(void);
-int astro_cursor_next_z(void);
-int astro_cursor_prev_z(void);
-long astro_map_clicked(int window,int item,void *data);
-long astro_close_course_panel(int unused1,int unused2,int unused3);
 void astro_sensor_entry(AstroLocation *loc,int kind,void *window);
 void astro_plot_course(signed char under_way);
-long astro_display_clicked(NewwinsWindow *window,WinInput *ev);
-void astro_draw_speed(void);
-long astro_speed_up(void);
-long astro_speed_down(void);
-bool astro_engage(signed char under_way);
-long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg);
-long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg);
 void astro_create_windows(NewwinsWindow *parent);
-void astro_open_resources(void);
-void astro_close_resources(void);
-void astro_selection_to_cursor(void);
-void astro_selection_position(void);
-void astro_draw_info_panel(void);
 void astro_find_at_point(AstroPoint where,AstroLocation *loc);
 short astro_selection_kind(AstroBox *sel);
-void astro_update_distance(void);
-double astro_get_selection_distance(void);
-void astro_update_travel_time(void);
 AstroPoint astro_cell_offset(AstroPoint *p);
 double astro_point_key(int a,int b,int c);
-void astro_draw_planet_image(int kind,int image,signed char regenerate);
-void astro_draw_cursor_cube(void);
-void astro_draw_distance_line(void);
-void astro_draw_system_view(void);
-void astro_draw_station_panel(void);
-void astro_draw_course_line(void);
-void astro_draw_space_map(void);
 int astro_box_of(AstroLocation *loc,short view);
 short astro_place_kind(AstroLocation *loc);
 short astro_place_size(AstroLocation *loc);
 long astro_place_picture(AstroLocation *loc);
-void astro_draw_cursor_cell(void);
-void astro_draw_ship_cell(void);
 void astro_location_name(AstroLocation *loc,char *name);
 bool astro_allegiance_shown(int filter, int allegiance);
-void astro_build_space_boxes(void);
-void astro_build_sector_boxes(void);
 int astro_box_at(int x,int y);
-char **astro_ship_text(Object *ship,short x,short y,short width);
-bool astro_limit_speed(void);
-void astro_set_moving(signed char moving);
 void astro_set_static_position(ushort sector,ushort system,ushort planet,ushort moon, ushort station,ushort body);
 
 /** @brief Loads ast_stat.dat, the astrogation state: ship position and course, then at +0x25c the astrogation screen's settings
@@ -1258,7 +1216,7 @@ int astro_open_engineering(void)
  *  0x2106ac, and 0x21067c), shows the info panel again and redraws the panel area.
  *  @return -1.
  *  @note [asm] DOS 0x4465e. */
-long astro_close_course_panel(int unused1,int unused2,int unused3)
+long astro_close_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
 {
   g_engine_sprite->hide_sprite();
   if (g_astro_course_panel != 0) {
@@ -1335,7 +1293,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
  *  0x80 a station in open space, 0x40 a body (asteroid field, nebula...).
  *  @param under_way the ship is already moving (astro_engage): then the course record is handed to warp_state_set_course and
  *         encountr_schedule_route_triggers.
- *  @note [asm] DOS 0x44880. The parameter must be `signed char`: as `undefined4` (cast at each use) Watcom size-sorts
+ *  @note [asm] DOS 0x44880. The parameter must be `signed char`: as an `int` (cast at each use) Watcom size-sorts
  *  the frame instead of allocating each local as it is declared. */
 void astro_plot_course(signed char under_way)
 {
@@ -5357,12 +5315,36 @@ short g_allegiance_colours[5] = {174, 198, 200, 166, 204};
 StarPicture g_star_pictures[7] = {{30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}, {30, 51}};
 PlanetSize g_planet_sizes[16] = {{14, 4}, {14, 4}, {11, 4}, {11, 4}, {11, 4}, {11, 4}, {11, 4}, {6, 2}, {4, 2}, {6, 2}, {6, 2}, {6, 2},
     {11, 4}, {11, 4}, {21, 6}, {21, 6}};
-AstroKnownPlace g_known_places[KNOWN_PLACE_COUNT] = {{0x57cf818, 156, 3, 3, 33, -1}, {0x652b703, 293, 3, 2, 33, -1}, {0x347ff75, 338, 4,
-    1, 33, -1}, {0x53f7631, 340, 4, 5, 33, -1}, {0x1da0bfa, 409, 3, 2, 33, -1}, {0x30b40cb, 410, 4, -1, 32, -1}, {0x29214f4, 178, 5, 2,
-    33, -1}, {0x41d605c, 203, -1, -1, 72, 1}, {0x84a1a61, 478, -1, -1, 72, 2}, {0x9201b80, 423, -1, -1, 72}, {0x910d556, 423, 0, -1, 32,
-    -1}, {0x5f72d45, 229, 6, 1, 132}, {0x69f1991, 229, -1, -1, 129}, {0x6dc0744, 229, 3, -1, 32, -1}, {0x42d8143, 227, 2, -1, 32, -1},
-    {0x62526d9, 229, 4, -1, 32}, {0x5c9379b, 156, -1, -1, 73, 3}, {0x4985cb2, 227, -1, -1, 73, 2}, {0x55eaa6a, 292, -1, -1, -1, -1},
-    {0x7d00826, 286, 3, 3, 132, -1}, {0x54f682e, 292, 5, -1, 32, -1}, {0, 89, 0, 0, 131}, {1, 352, 0, 0, 131}};
+/** The cell of a known place as one number. */
+#define KNOWN_CELL(x, y, z) ((x) * 1000000L + (y) * 1000L + (z))
+/** The fixed places of the story.  The names are those of astro.db; planets count from 0 [data]. */
+AstroKnownPlace g_known_places[KNOWN_PLACE_COUNT] = {
+    /* cell, sector, system, planet, kind, index of the body */
+    {KNOWN_CELL(92, 76, 56),   156,  3,  3, ASTRO_KIND_PLANET, -1},      /* Steger Delta IV */
+    {KNOWN_CELL(106, 84, 99),  293,  3,  2, ASTRO_KIND_PLANET, -1},      /* Tothe Delta III */
+    {KNOWN_CELL(55, 50, 101),  338,  4,  1, ASTRO_KIND_PLANET, -1},      /* Euterpe Epsilon II: Morassia */
+    {KNOWN_CELL(88, 45, 105),  340,  4,  5, ASTRO_KIND_PLANET, -1},      /* Shonoisho Epsilon VI: Frigis */
+    {KNOWN_CELL(31, 67, 130),  409,  3,  2, ASTRO_KIND_PLANET, -1},      /* Cashat Delta III */
+    {KNOWN_CELL(51, 69, 131),  410,  4, -1, ASTRO_KIND_SYSTEM, -1},      /* Teagra Epsilon */
+    {KNOWN_CELL(43, 128, 52),  178,  5,  2, ASTRO_KIND_PLANET, -1},      /* Brinus Zeta III: Allanor */
+    {KNOWN_CELL(69, 34, 76),   203, -1, -1, ASTRO_KIND_UNITY_DEVICE, 1}, /* the Unity Device */
+    {KNOWN_CELL(139, 74, 145), 478, -1, -1, ASTRO_KIND_UNITY_DEVICE, 2}, /* Black Hole Jericho 1 */
+    {KNOWN_CELL(153, 99, 136), 423, -1, -1, ASTRO_KIND_UNITY_DEVICE},    /* the Singelea sector's body */
+    {KNOWN_CELL(152, 98, 134), 423,  0, -1, ASTRO_KIND_SYSTEM, -1},      /* Singelea Alpha */
+    {KNOWN_CELL(100, 85, 61),  229,  6,  1, ASTRO_KIND_OUTPOST},         /* Outpost 543 at Goldur Eta */
+    {KNOWN_CELL(111, 90, 65),  229, -1, -1, ASTRO_KIND_COMM_RELAY},      /* Comm Relay 543 */
+    {KNOWN_CELL(115, 83, 76),  229,  3, -1, ASTRO_KIND_SYSTEM, -1},      /* Goldur Delta */
+    {KNOWN_CELL(70, 91, 75),   227,  2, -1, ASTRO_KIND_SYSTEM, -1},      /* Ruinore Gamma */
+    {KNOWN_CELL(103, 98, 73),  229,  4, -1, ASTRO_KIND_SYSTEM},          /* Goldur Epsilon */
+    {KNOWN_CELL(97, 73, 51),   156, -1, -1, ASTRO_KIND_HIDDEN_BODY, 3},  /* the Alien Device */
+    {KNOWN_CELL(77, 94, 66),   227, -1, -1, ASTRO_KIND_HIDDEN_BODY, 2},  /* the Ruinore sector's body */
+    {KNOWN_CELL(90, 90, 90),   292, -1, -1, -1, -1},                     /* the start: open space */
+    {KNOWN_CELL(131, 74, 86),  286,  3,  3, ASTRO_KIND_OUTPOST, -1},     /* Outpost Delta-0-8 at Kamyar Delta */
+    {KNOWN_CELL(89, 90, 94),   292,  5, -1, ASTRO_KIND_SYSTEM, -1},      /* M'kyru Zeta */
+    {0,                         89,  0,  0, ASTRO_KIND_STARBASE},        /* Starbase 131 at Hastings Alpha, after a flight from a battle (camera.cpp) */
+    {1,                        352,  0,  0, ASTRO_KIND_STARBASE}         /* Starbase 45 at Godel Alpha, the same */
+};
+#undef KNOWN_CELL
 AstroRect g_panel_rects[5] = {{9, 374, 99, 28}, {9, 445, 99, 28}, {9, 374, 28, 99}, {80, 374, 28, 99}, {37, 402, 43, 43}};
 long g_speed_delay = 100;
 AstroPoint g_astro_cursor_cube_points = {80, 80, 80};

@@ -7,6 +7,8 @@
 #include <string.h>
 #include "math3d.h"
 
+typedef struct Vec3f Vec3f;
+
 #include "lib3d_types.h"
 #include "render_flags.h"
 
@@ -16,7 +18,7 @@ typedef struct Mesh {
     int count;
     int untouched_after_count;   /**< +0x04 */
     int untouched_after_count_2;   /**< +0x08 */
-    float *points;          /**< +0x0c: count x 3 floats */
+    Vec3f *points;          /**< +0x0c: count of them */
 } Mesh;
 
 /** @brief A block on g_lib3d_blocks [asm: lib3d_free_all]. */
@@ -32,15 +34,10 @@ typedef struct ScreenPos {
     int z;
 } ScreenPos;
 
-/** @brief Three floats, copied as one [asm: part_draw]. */
-typedef struct Vec3 {
-    float v[3];
-} Vec3;
-
 /** @brief A transformed model vertex in g_xverts, 0x1c bytes [asm: mesh_transform, part_draw]. */
 typedef struct ScreenVertex {
     ScreenPos s;            /**< +0x00: projected */
-    Vec3 cam;               /**< +0x0c: camera-space position */
+    Vec3f cam;               /**< +0x0c: camera-space position */
     int code;               /**< +0x18: frustum outcode, bits 0-4 */
 } ScreenVertex;
 
@@ -55,7 +52,7 @@ typedef struct PolyVertex {
 
 /** @brief A vertex of the polygon being clipped, 0x10 bytes, in g_clip_verts [asm: part_draw]. */
 typedef struct ClipVertex {
-    Vec3 p;                 /**< camera-space position */
+    Vec3f p;                 /**< camera-space position */
     int code;               /**< frustum outcode */
 } ClipVertex;
 
@@ -83,18 +80,18 @@ extern struct Block *g_lib3d_blocks;    /**< DOS 0x2369a0 */
 extern struct ModelEntry *g_models;     /**< DOS 0x2369a8: loaded models, newest first */
 extern struct MaterialLib *g_material_libs; /**< DOS 0x23699c: loaded material files, newest first */
 extern Object3D *g_cur_object;          /**< DOS 0x236984: the object object_draw is drawing */
-extern float g_obj_rel[3];              /**< DOS 0x23698c: its position minus the camera's */
-extern float g_obj_cam[3];              /**< DOS 0x236974: its position in camera space */
+extern Vec3f g_obj_rel;              /**< DOS 0x23698c: its position minus the camera's */
+extern Vec3f g_obj_cam;              /**< DOS 0x236974: its position in camera space */
 extern float g_obj_dist;                /**< DOS 0x236970: its distance from the camera */
 extern float g_obj_matrix[9];           /**< DOS 0x2132cc: object-to-camera rotation */
 extern char g_vert_used[];              /**< DOS 0x211f44: per vertex, nonzero when a drawn polygon uses it */
-extern float g_cam_in_obj[3];           /**< DOS 0x236964: the camera in the current object's axes */
+extern Vec3f g_cam_in_obj;           /**< DOS 0x236964: the camera in the current object's axes */
 extern Material *g_part_materials;         /**< DOS 0x236988: the drawn model's materials */
 extern int g_part_flags;                /**< DOS 0x2369dc: model_draw's flags | g_render_flags */
 extern TexCoord *g_part_texture_coords;            /**< DOS 0x2369ec: the drawn part's texture coordinates (+0x10), one a vertex */
 extern short *g_part_vertex_light;               /**< DOS 0x2369e0: its per-vertex light (+0x14), 8.8 */
 extern void *g_part_colour_source;                /**< DOS 0x2369d8: +0x18, the colour source of kind-4 faces */
-extern float *g_part_vertex_normals;               /**< DOS 0x2369cc: its vertex normals (+0x20), 3 floats a vertex */
+extern Vec3f *g_part_vertex_normals;               /**< DOS 0x2369cc: its vertex normals (+0x20), one a vertex */
 extern PolyVertex g_poly_verts[];       /**< DOS 0x26184c: the polygon being drawn */
 extern ClipVertex g_clip_verts[];       /**< DOS 0x261dc4: the same polygon's camera-space points, for clipping */
 extern int g_clip_or;                   /**< DOS 0x2369bc: OR of the polygon's outcodes */
@@ -116,12 +113,12 @@ extern int g_canvas_height;             /**< DOS 0x2114c8 */
 extern int g_poly_kind;                 /**< DOS 0x2369f0: shading kind of a polygon drawn by poly_flush */
 extern int g_poly_colour;               /**< DOS 0x2369e4: its colour (lit in place by poly_flush) */
 extern int g_poly_fill;                 /**< DOS 0x2369d0: the filler's colour argument for it */
-extern float *g_part_normals;           /**< DOS 0x2369d4: the drawn part's face normals (+0x24), 3 floats a face */
+extern Vec3f *g_part_normals;           /**< DOS 0x2369d4: the drawn part's face normals (+0x24), one a face */
 extern float *g_part_planes;            /**< DOS 0x2369b4: its face plane distances (+0x28); part_cull advances it */
 extern signed char g_face_vis[];      /**< DOS 0x2355dc: per face: 0 hidden, 1 front, 2 back of a two-sided face */
 extern ScreenVertex g_xverts[];         /**< DOS 0x2132fc: transformed vertices */
 extern float g_view_matrix[9];          /**< DOS 0x211e94 */
-extern float g_camera_pos[3];           /**< DOS 0x211f2c: renderer axes */
+extern Vec3f g_camera_pos;           /**< DOS 0x211f2c: renderer axes */
 extern unsigned g_camera_angle_z;       /**< DOS 0x211f24 */
 extern int g_render_flags;              /**< DOS 0x236980: renderer option bits [inf] */
 extern SharedTexture *g_shared_textures;    /**< DOS 0x236998: textures shared by materials, newest first */
@@ -145,8 +142,8 @@ void *sttng3d_alloc(unsigned size);                  /**< DOS 0x9a789 */
 /** @brief A light [asm: light_add_dir, lights_to_object]. */
 typedef struct Light {
     int directional;        /**< +0x00: 1 directional, 0 a point light */
-    Vec3 v;                 /**< +0x04: world direction (unit) or position; y and z swapped, z negated */
-    Vec3 local;             /**< +0x10: unit direction in the current object's space */
+    Vec3f v;                 /**< +0x04: world direction (unit) or position; y and z swapped, z negated */
+    Vec3f local;             /**< +0x10: unit direction in the current object's space */
 } Light;
 
 extern Light g_lights[10];          /**< DOS 0x236f64 */
@@ -166,8 +163,8 @@ int light_add_point(float x, float y, float z);      /**< DOS 0xbd968 */
 void lights_reset(void);                             /**< DOS 0xbd9bc */
 void lights_to_object(Object3D *obj);                /**< DOS 0xbd9d4 */
 void lights_to_world(void);                          /**< DOS 0xbda58 */
-int light_colour(float *n, int colour);              /**< DOS 0xbdac4: lit 5:5:5 colour of a normal */
-int light_level(float *n);                           /**< DOS 0xbdbd0: light of a normal, 16.16, at most 2.0 */
+int light_colour(Vec3f *n, int colour);              /**< DOS 0xbdac4: lit 5:5:5 colour of a normal */
+int light_level(Vec3f *n);                           /**< DOS 0xbdbd0: light of a normal, 16.16, at most 2.0 */
 void light_tables_build(void);                       /**< DOS 0xc0384: 8-bit light shade tables (src/3d/palette.c) */
 
 void sttng3d_free(void *p);                          /**< DOS 0x9a7bf */
@@ -182,7 +179,7 @@ void bitmap_free(Bitmap *bm);                        /**< DOS 0xbb430 */
 void shared_texture_add(Bitmap *bm, char *path);     /**< DOS 0xbb384 */
 
 void model_settings_clear(void);                           /**< DOS 0xc8670 */
-int sphere_is_visible(float *pos, float *centre);          /**< DOS 0xc86c0: visibility test [inf] */
+int sphere_is_visible(Vec3f *pos, Vec3f *centre);          /**< DOS 0xc86c0: visibility test [inf] */
 void vertex_project(ScreenVertex *v);                   /**< DOS 0xc87b8: project [inf] */
 void model_draw(Model *m, int flags);                /**< DOS 0xbb7ec */
 void part_cull(ModelPoly *p);                        /**< DOS 0xbb938 */

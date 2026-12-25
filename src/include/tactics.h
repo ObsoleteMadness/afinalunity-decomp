@@ -37,6 +37,7 @@ enum TacticAxis { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 3, AXIS_SMALLEST = 4, AXIS_LA
 /** What a tactics SYSTEM test or action looks at. */
 enum TacticSystemField { SYSTEM_DAMAGE = 0, SYSTEM_POWER = 1 };
 
+struct Vec3f;
 struct ListNode;
 
 extern int g_tactic_trace;        /**< DOS 0x210d90: print the tactics interpreter trace on the mono monitor */
@@ -66,7 +67,7 @@ struct TacticInstruction {   /* 0x0c bytes */
     int size;                      /**< +0x08 bytes of operands */
 };
 
-bool tactics_point_near_ship(float *point);       /**< DOS 0x7ef26 */
+bool tactics_point_near_ship(Vec3f *point);       /**< DOS 0x7ef26 */
 class SCRIPT;
 SCRIPT *tactics_load(char *name);                /**< DOS 0x7d0c1 */
 /** A WHEN (trigger) handler: true when the condition after the entry header holds. */

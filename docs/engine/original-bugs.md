@@ -27,6 +27,15 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 | `talk_dispatch_line` | advice is spoken | the text is read after the block that holds it has ended |
 | `converse_load_situation` | a loop variable is used after its loop | depends on the compiler |
 
+## In the libraries
+
+| Where | When | What happens |
+|---|---|---|
+| `svga_bank_qvision` ([fvfcodec.asm](../../src/platform/dos/fvfcodec.asm), FVF) 0xe83c5 [asm] | a movie on a Compaq QVision without a VESA driver | It leaves three registers on the stack and returns with a far return: a crash. The game always names its own VESA routine, so this one is not called. |
+| `_sosDRVUnLockMemory` ([sosdrv.asm](../../src/platform/dos/sosdrv.asm), SOS) 0xc44ce [asm] | the sound ends | It calls DPMI 0600h, lock, instead of 0601h, unlock. The memory stays locked until the program ends. |
+| `fvf_blit_grey15_half`, `fvf_blit_grey16_half` ([fvfcodec.asm](../../src/platform/dos/fvfcodec.asm), FVF) [asm] | a grey movie at half size in 15 or 16 bits | They draw lines 0 and 1 of each block, where all other routines of half size take 0 and 2: a coarser picture. The game has no such movie. |
+| `_sosAllocateFarMem`, `_sosDRVMakeDMASelector` ([sosdrv.asm](../../src/platform/dos/sosdrv.asm), SOS) [asm] | every call | Their local variables overwrite the saved `esi` (and `edi`), so the caller gets other values back. |
+
 Not harmful, but curious: at Yajj, two answers that the story never enables would start battle 34 (decimal, a Romulan) instead of 0x34 (the Chodak).
 
 ## A battle without an enemy

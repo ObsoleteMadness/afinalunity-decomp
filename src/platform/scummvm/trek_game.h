@@ -4,7 +4,7 @@
  *  The library is compiled with the game's own memory layout, and the engine with ScummVM's: only plain types go between them. */
 #ifndef TREK_SCUMMVM_GAME_H
 #define TREK_SCUMMVM_GAME_H
-#include "platform/win/host.h"
+#include "platform/shared/one_thread/host.h"
 
 /** Plays the game until it ends; the exit code.  Only once in a program: the game's variables are not set back to their first values.
  *  @param saves   the directory for the options and the saved games
@@ -15,8 +15,6 @@ int trek_run(const char *saves, int speed, const char *script);
 void trek_quit(void);
 /** What the game printed about its error; "" when it ended without one. */
 const char *trek_error(void);
-/** A key by its name ("Escape", "A", "Keypad 4"); 0 for one that the game does not know. */
-int trek_key(const char *name, int down);
 
 /* ---- from the engine ---- */
 /** Writes the picture that the player sees as a BMP file. */

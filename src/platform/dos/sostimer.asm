@@ -156,16 +156,16 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosDIGITimer_End
 
 ;; _sosDIGITimer_Start  (DOS VA 0xc6870, 1 bytes)
-;; [dec]
+;; the first address of the timer code, which must be locked in memory [asm]
 _sosDIGITimer_Start: ret
 
 ;; _sosTIMERDRVInterrupt  (DOS VA 0xc6871, 114 bytes)
-;; [dec]
+;; the timer interrupt (IRQ 0): runs the SOS handler on a stack of its own; a second one that comes meanwhile is only acknowledged [asm]
 _sosTIMERDRVInterrupt: push    ds
                 call    __GETDS
                 cmp     word ptr [_sosTIMERDRVBusy], 1
                 pop     ds
-                je      short Lc68dc
+                je      short timer_irq_busy
                 nop
                 nop
                 nop
@@ -196,17 +196,20 @@ _sosTIMERDRVInterrupt: push    ds
                 pop     fs
                 pop     es
                 popad
-                jmp     short Lc68e2
+                jmp     short timer_irq_return
                 nop
                 nop
                 nop
-Lc68dc:         push    eax
+;; the handler is still at work: only tell the interrupt controller
+timer_irq_busy: push    eax
                 mov     al, 20h
                 out     20h, al
                 pop     eax
-Lc68e2:         iretd
+timer_irq_return:
+                iretd
 
 ;; _sosTIMERDRVFHandler  (DOS VA 0xc68e3, 21 bytes)
+;; calls the SOS handler from the program's own timer routine [asm]
 _sosTIMERDRVFHandler: pushad
                 push    ds
                 push    es
@@ -222,6 +225,7 @@ _sosTIMERDRVFHandler: pushad
                 ret
 
 ;; _sosTIMERDRVSetRate  (DOS VA 0xc68f8, 70 bytes)
+;; (divisor): the timer's rate, 1193182 / divisor a second [asm]
 _sosTIMERDRVSetRate: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -232,7 +236,7 @@ _sosTIMERDRVSetRate: push    ebp
                 push    gs
                 push    es
                 cmp     dword ptr [_bTIMERInstalled], 0
-                je      short Lc6933
+                je      short set_rate_done
                 nop
                 nop
                 nop
@@ -253,7 +257,7 @@ _sosTIMERDRVSetRate: push    ebp
                 in      al, dx
                 and     al, 0feh
                 out     dx, al
-Lc6933:         pop     es
+set_rate_done:  pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -264,6 +268,7 @@ Lc6933:         pop     es
                 ret
 
 ;; _sosTIMERDRVInit  (DOS VA 0xc693e, 194 bytes)
+;; (divisor, handler): takes interrupt 8 over, through DPMI or DOS, and sets the rate [asm]
 _sosTIMERDRVInit: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -279,33 +284,33 @@ _sosTIMERDRVInit: push    ebp
                 mov     word ptr [_sosTIMERDRVDataSelector], ds
                 mov     word ptr [_sosTIMERDRVStack_selector], ds
                 cmp     dword ptr [_bTIMERInstalled], 0
-                je      Lc69f5
+                je      timer_init_done
                 mov     dx, 21h
                 in      al, dx
                 or      al, 1
                 out     dx, al
                 cmp     dword ptr [_bTIMERDPMI], 0
-                je      short Lc69b4
+                je      short timer_init_dos
                 nop
                 nop
                 nop
                 nop
                 mov     ax, 204h
                 mov     bl, 8
-                int     31h
+                int     31h                     ; DPMI: get an interrupt vector
                 mov     dword ptr [_lpSOSOldTimer], edx
                 mov     word ptr [_lpSOSOldTimer_selector], cx
                 mov     ax, 205h
                 mov     bl, 8
                 mov     edx, offset _sosTIMERDRVInterrupt
                 mov     cx, cs
-                int     31h
-                jmp     short Lc69db
+                int     31h                     ; DPMI: set an interrupt vector
+                jmp     short timer_init_rate
                 nop
                 nop
                 nop
-Lc69b4:         mov     ax, 3508h
-                int     21h
+timer_init_dos: mov     ax, 3508h
+                int     21h                     ; DOS: get interrupt vector 8
                 mov     dword ptr [_lpSOSOldTimer], ebx
                 mov     word ptr [_lpSOSOldTimer_selector], es
                 push    ds
@@ -315,9 +320,10 @@ Lc69b4:         mov     ax, 3508h
                 mov     edx, offset _sosTIMERDRVInterrupt
                 push    cs
                 pop     ds
-                int     21h
+                int     21h                     ; DOS: set interrupt vector 8
                 pop     ds
-Lc69db:         mov     dx, 43h
+timer_init_rate:
+                mov     dx, 43h
                 mov     al, 36h
                 out     dx, al
                 mov     dx, 40h
@@ -329,7 +335,8 @@ Lc69db:         mov     dx, 43h
                 in      al, dx
                 and     al, 0feh
                 out     dx, al
-Lc69f5:         pop     es
+timer_init_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -340,6 +347,7 @@ Lc69f5:         pop     es
                 ret
 
 ;; _sosTIMERDRVDisable  (DOS VA 0xc6a00, 44 bytes)
+;; stops the timer interrupt [asm]
 _sosTIMERDRVDisable: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -350,7 +358,7 @@ _sosTIMERDRVDisable: push    ebp
                 push    gs
                 push    es
                 cmp     dword ptr [_bTIMERInstalled], 0
-                je      short Lc6a21
+                je      short disable_done
                 nop
                 nop
                 nop
@@ -359,7 +367,7 @@ _sosTIMERDRVDisable: push    ebp
                 in      al, dx
                 or      al, 1
                 out     dx, al
-Lc6a21:         pop     es
+disable_done:   pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -370,6 +378,7 @@ Lc6a21:         pop     es
                 ret
 
 ;; _sosTIMERDRVEnable  (DOS VA 0xc6a2c, 44 bytes)
+;; lets it run again [asm]
 _sosTIMERDRVEnable: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -380,7 +389,7 @@ _sosTIMERDRVEnable: push    ebp
                 push    gs
                 push    es
                 cmp     dword ptr [_bTIMERInstalled], 0
-                je      short Lc6a4d
+                je      short enable_done
                 nop
                 nop
                 nop
@@ -389,7 +398,7 @@ _sosTIMERDRVEnable: push    ebp
                 in      al, dx
                 and     al, 0feh
                 out     dx, al
-Lc6a4d:         pop     es
+enable_done:    pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -400,6 +409,7 @@ Lc6a4d:         pop     es
                 ret
 
 ;; _sosTIMERDRVUnInit  (DOS VA 0xc6a58, 124 bytes)
+;; gives interrupt 8 back and sets the slowest rate [asm]
 _sosTIMERDRVUnInit: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -410,7 +420,7 @@ _sosTIMERDRVUnInit: push    ebp
                 push    gs
                 push    es
                 cmp     dword ptr [_bTIMERInstalled], 0
-                je      short Lc6ac9
+                je      short timer_uninit_done
                 nop
                 nop
                 nop
@@ -420,7 +430,7 @@ _sosTIMERDRVUnInit: push    ebp
                 or      al, 1
                 out     dx, al
                 cmp     dword ptr [_bTIMERDPMI], 0
-                je      short Lc6aa0
+                je      short timer_uninit_dos
                 nop
                 nop
                 nop
@@ -429,19 +439,22 @@ _sosTIMERDRVUnInit: push    ebp
                 mov     bl, 8
                 mov     cx, word ptr [_lpSOSOldTimer_selector]
                 mov     edx, dword ptr [_lpSOSOldTimer]
-                int     31h
-                jmp     short Lc6ab7
+                int     31h                     ; DPMI: set an interrupt vector
+                jmp     short timer_uninit_rate
                 nop
                 nop
                 nop
-Lc6aa0:         push    ds
+timer_uninit_dos:
+                push    ds
                 mov     ax, 2508h
                 mov     cx, word ptr [_lpSOSOldTimer_selector]
                 mov     edx, dword ptr [_lpSOSOldTimer]
                 db      8eh,0d9h   ; mov ds, ecx
-                int     21h
+                int     21h                     ; DOS: set interrupt vector 8
                 pop     ds
-Lc6ab7:         mov     dx, 40h
+;; a rate of 0 is the slowest, 18.2 a second: the BIOS's own
+timer_uninit_rate:
+                mov     dx, 40h
                 mov     ax, 0
                 out     dx, al
                 out     dx, al
@@ -449,7 +462,8 @@ Lc6ab7:         mov     dx, 40h
                 in      al, dx
                 and     al, 0feh
                 out     dx, al
-Lc6ac9:         pop     es
+timer_uninit_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -460,9 +474,9 @@ Lc6ac9:         pop     es
                 ret
 
 ;; _sosTIMERDRVRestoreStack  (DOS VA 0xc6ad4, 66 bytes)
-;; [dec]
+;; leaves the interrupt from inside the handler and goes on with the old timer interrupt [asm]
 _sosTIMERDRVRestoreStack: cmp     dword ptr [_bTIMERInstalled], 0
-                je      short Lc6b15
+                je      short restore_stack_done
                 nop
                 nop
                 nop
@@ -487,10 +501,11 @@ _sosTIMERDRVRestoreStack: cmp     dword ptr [_bTIMERInstalled], 0
                 pop     ebx
                 pop     edx
                 retf
-Lc6b15:         ret
+restore_stack_done:
+                ret
 
 ;; _sosDIGITimer_End  (DOS VA 0xc6b16, 1 bytes)
-;; [dec]
+;; the end of what is locked in memory [asm]
 _sosDIGITimer_End: ret
 _TEXT           ENDS
                 END

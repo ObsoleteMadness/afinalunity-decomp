@@ -47,7 +47,7 @@
 #include "weapons.h"
 #include "space_env.h"
 #include "tactical_controls.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "engineering_env.h"
 #include "results.h"
 #include "cues.h"
@@ -1055,7 +1055,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         }
       }
       /* Compute the target range before handling aim and advice. */
-      distance = vec_distance(ship_address->motion.position,target->motion.position);
+      distance = vec_distance(&ship_address->motion.position,&target->motion.position);
       if ((ship_address->advice_tick < g_game_clock) && !target_unavailable) {
         ship_address->advice_tick = g_game_clock + SECONDS(5);
         if (distance < COMBAT_ADVICE_RANGE) {
@@ -1076,32 +1076,32 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         int yaw_or_spread;
         int bank;
         int pitch;
-        float transformed_lateral[3];
-        float transformed_delta[3];
+        Vec3f transformed_lateral;
+        Vec3f transformed_delta;
         float rotation[12];
-        float lateral[3];
-        float delta[3];
+        Vec3f lateral;
+        Vec3f delta;
         ShipMotion *motion;
         char aim_aligned;
 
         motion = &ship_address->motion;
-        delta[0] = target->motion.position[0] - motion->position[0];
-        delta[1] = motion->position[2] - target->motion.position[2];
-        delta[2] = target->motion.position[1] - motion->position[1];
-        lateral[0] = delta[2];
-        lateral[1] = 0.0;
-        lateral[2] = -delta[0];
-        euler_to_matrix_zxy(motion->angles[0],motion->angles[1],motion->angles[2],rotation);
-        vec_mul_matrix(&transformed_delta[0],&delta[0],rotation);
-        vec_mul_matrix(transformed_lateral,&lateral[0],rotation);
-        delta[0] = transformed_delta[0];
-        delta[2] = transformed_delta[2];
-        delta[1] = 0.0;
-        yaw_or_spread = angle_atan2(transformed_delta[0],transformed_delta[2]);
-        pitch = angle_atan2(-transformed_delta[1],vec_length(&delta[0]));
+        delta.x = target->motion.position.x - motion->position.x;
+        delta.y = motion->position.z - target->motion.position.z;
+        delta.z = target->motion.position.y - motion->position.y;
+        lateral.x = delta.z;
+        lateral.y = 0.0;
+        lateral.z = -delta.x;
+        euler_to_matrix_zxy(motion->angles.yaw,motion->angles.pitch,motion->angles.roll,rotation);
+        vec_mul_matrix(&transformed_delta,&delta,rotation);
+        vec_mul_matrix(&transformed_lateral,&lateral,rotation);
+        delta.x = transformed_delta.x;
+        delta.z = transformed_delta.z;
+        delta.y = 0.0;
+        yaw_or_spread = angle_atan2(transformed_delta.x,transformed_delta.z);
+        pitch = angle_atan2(-transformed_delta.y,vec_length(&delta));
         euler_to_matrix_zxy(yaw_or_spread,pitch,0,rotation);
-        vec_mul_matrix(&lateral[0],transformed_lateral,rotation);
-        bank = angle_atan2(lateral[1],lateral[0]);
+        vec_mul_matrix(&lateral,&transformed_lateral,rotation);
+        bank = angle_atan2(lateral.y,lateral.x);
         aim_aligned = 0;
         if (yaw_or_spread > HALF_TURN - AIM_TOLERANCE && yaw_or_spread < HALF_TURN + AIM_TOLERANCE) {
           if (pitch < AIM_TOLERANCE || pitch > FULL_TURN - AIM_TOLERANCE) {
@@ -1178,9 +1178,9 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       else {
         ship_address->tactics_resume_tick = g_game_clock + SECONDS(20);
         if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
-          ship_address->waypoint[0] = target->motion.position[0];
-          ship_address->waypoint[1] = target->motion.position[1];
-          ship_address->waypoint[2] = target->motion.position[2];
+          ship_address->waypoint.x = target->motion.position.x;
+          ship_address->waypoint.y = target->motion.position.y;
+          ship_address->waypoint.z = target->motion.position.z;
           ship_address->has_waypoint = 1;
         }
         ship_address->motion.desired_speed = 999.0f;
@@ -1188,7 +1188,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       if (ship_address->assessment_tick < g_game_clock) {
         ship_address->assessment_tick = g_game_clock + SECONDS(5);
         if (target->strength > ship_address->strength * 3 && ship_address->strength <= WEAK_STRENGTH) {
-          if (vec_distance(ship_address->motion.position,target->motion.position) < COMBAT_RETREAT_RANGE) {
+          if (vec_distance(&ship_address->motion.position,&target->motion.position) < COMBAT_RETREAT_RANGE) {
           if ((!!player_ship) && !target_unavailable) {
             ai_warp_out_if_target_alive(ship_address);
           }
@@ -1241,9 +1241,9 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           if (distance > COMBAT_PURSUIT_RANGE) {
             ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
             if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
-              ship_address->waypoint[0] = target->motion.position[0];
-              ship_address->waypoint[1] = target->motion.position[1];
-              ship_address->waypoint[2] = target->motion.position[2];
+              ship_address->waypoint.x = target->motion.position.x;
+              ship_address->waypoint.y = target->motion.position.y;
+              ship_address->waypoint.z = target->motion.position.z;
               ship_address->has_waypoint = 1;
             }
             ship_address->motion.desired_speed = 700.0f;
@@ -1286,10 +1286,10 @@ void ai_warp_out_if_target_alive(CombatShip *ship)
  *  @note DOS VA 0x77ee9, 349 bytes. */
 void ai_aim_beside_target(CombatShip *ship, int amount)
 {
-  float out[3];
+  Vec3f out;
   float mat[12];
   int n;
-  float v[3];
+  Vec3f v;
   CombatShip *t;
   int bits;
 
@@ -1300,31 +1300,31 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
       if (!texture_ship_is_cloaked(t)) {
         bits = t->systems->weakest_shield();
         if (bits & 1) {
-          v[0] = amount;
+          v.x = amount;
         }
         else {
           n = -amount;
-          v[0] = n;
+          v.x = n;
         }
         if (bits & 2) {
-          v[1] = amount;
+          v.y = amount;
         }
         else {
           n = -amount;
-          v[1] = n;
+          v.y = n;
         }
         if (bits & 4) {
-          v[2] = amount;
+          v.z = amount;
         }
         else {
           n = -amount;
-          v[2] = n;
+          v.z = n;
         }
-        euler_to_matrix(t->motion.angles[0], t->motion.angles[1], t->motion.angles[2], mat);
-        vec_mul_matrix(out, v, mat);
-        ship->waypoint[0] = t->motion.position[0] + out[0];
-        ship->waypoint[1] = t->motion.position[1] + out[2];
-        ship->waypoint[2] = t->motion.position[2] - out[1];
+        euler_to_matrix(t->motion.angles.yaw, t->motion.angles.pitch, t->motion.angles.roll, mat);
+        vec_mul_matrix(&out, &v, mat);
+        ship->waypoint.x = t->motion.position.x + out.x;
+        ship->waypoint.y = t->motion.position.y + out.z;
+        ship->waypoint.z = t->motion.position.z - out.y;
         ship->has_waypoint = 1;
       }
     }

@@ -39,7 +39,7 @@
 #include "units.h"
 #include "util.h"
 #include "weapons.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "space_env.h"
 #include "tactical_controls.h"
 #include "math3d.h"
@@ -132,10 +132,8 @@ extern TorpedoFlight *g_torpedoes;  /**< DOS 0x210e98 */
 #define WEAPONS_RANGE_SCALE 2.0f
 
 
-/** Three floats copied as one value. */
-struct FloatTriple { float v[3]; };
-extern FloatTriple g_axis_x;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
-extern FloatTriple g_axis_z;   /**< DOS 0x167774: (0, 0, 256), the z axis */
+extern Vec3f g_axis_x;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
+extern Vec3f g_axis_z;   /**< DOS 0x167774: (0, 0, 256), the z axis */
 
 /** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
 struct Star {
@@ -145,52 +143,52 @@ struct Star {
 };
 
 /** Phaser bank A primary data table (weapons_load_phasers selects pairs by ship class). [inf] (DOS 0x167858) */
-extern FloatTriple g_phaser_bank_a_primary[];  /**< DOS 0x167858 */
+extern Vec3f g_phaser_bank_a_primary[];  /**< DOS 0x167858 */
 
 /** Phaser bank A secondary table. [inf] (DOS 0x16787c) */
-extern FloatTriple g_phaser_bank_a_secondary[];  /**< DOS 0x16787c */
+extern Vec3f g_phaser_bank_a_secondary[];  /**< DOS 0x16787c */
 
 /** Phaser bank B primary table. [inf] (DOS 0x1677ec) */
-extern FloatTriple g_phaser_bank_b_primary[];  /**< DOS 0x1677ec */
+extern Vec3f g_phaser_bank_b_primary[];  /**< DOS 0x1677ec */
 
 /** Phaser bank B secondary table. [inf] (DOS 0x167810) */
-extern FloatTriple g_phaser_bank_b_secondary[];  /**< DOS 0x167810 */
+extern Vec3f g_phaser_bank_b_secondary[];  /**< DOS 0x167810 */
 
 /** Phaser bank C primary table. [inf] (DOS 0x167780) */
-extern FloatTriple g_phaser_bank_c_primary[];  /**< DOS 0x167780 */
+extern Vec3f g_phaser_bank_c_primary[];  /**< DOS 0x167780 */
 
 /** Phaser bank C secondary table. [inf] (DOS 0x1677a4) */
-extern FloatTriple g_phaser_bank_c_secondary[];  /**< DOS 0x1677a4 */
+extern Vec3f g_phaser_bank_c_secondary[];  /**< DOS 0x1677a4 */
 
 /** Phaser bank D primary table. [inf] (DOS 0x167930) */
-extern FloatTriple g_phaser_bank_d_primary[];  /**< DOS 0x167930 */
+extern Vec3f g_phaser_bank_d_primary[];  /**< DOS 0x167930 */
 
 /** Phaser bank D secondary table. [inf] (DOS 0x167954) */
-extern FloatTriple g_phaser_bank_d_secondary[];  /**< DOS 0x167954 */
+extern Vec3f g_phaser_bank_d_secondary[];  /**< DOS 0x167954 */
 
 /** Phaser bank E primary table. [inf] (DOS 0x16799c) */
-extern FloatTriple g_phaser_bank_e_primary[];  /**< DOS 0x16799c */
+extern Vec3f g_phaser_bank_e_primary[];  /**< DOS 0x16799c */
 
 /** Phaser bank E secondary table. [inf] (DOS 0x1679c0) */
-extern FloatTriple g_phaser_bank_e_secondary[];  /**< DOS 0x1679c0 */
+extern Vec3f g_phaser_bank_e_secondary[];  /**< DOS 0x1679c0 */
 
 /** Phaser bank F primary table. [inf] (DOS 0x1678c4) */
-extern FloatTriple g_phaser_bank_f_primary[];  /**< DOS 0x1678c4 */
+extern Vec3f g_phaser_bank_f_primary[];  /**< DOS 0x1678c4 */
 
 /** Phaser bank F secondary table. [inf] (DOS 0x1678e8) */
-extern FloatTriple g_phaser_bank_f_secondary[];  /**< DOS 0x1678e8 */
+extern Vec3f g_phaser_bank_f_secondary[];  /**< DOS 0x1678e8 */
 
 /** Phaser bank G primary table. [inf] (DOS 0x167a50) */
-extern FloatTriple g_phaser_bank_g_primary[];  /**< DOS 0x167a50 */
+extern Vec3f g_phaser_bank_g_primary[];  /**< DOS 0x167a50 */
 
 /** Phaser bank G secondary table. [inf] (DOS 0x167a08) */
-extern FloatTriple g_phaser_bank_g_secondary[];  /**< DOS 0x167a08 */
+extern Vec3f g_phaser_bank_g_secondary[];  /**< DOS 0x167a08 */
 
 /** Phaser bank H primary table. [inf] (DOS 0x167abc) */
-extern FloatTriple g_phaser_bank_h_primary[];  /**< DOS 0x167abc */
+extern Vec3f g_phaser_bank_h_primary[];  /**< DOS 0x167abc */
 
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
-extern FloatTriple g_phaser_bank_h_secondary[];  /**< DOS 0x167a74 */
+extern Vec3f g_phaser_bank_h_secondary[];  /**< DOS 0x167a74 */
 
 
 
@@ -226,9 +224,9 @@ void weapons_draw_starfield(Star *stars)
   float c;
 
   star = stars;
-  yaw = -g_camera->orbit_angles[0];
-  pitch = g_camera->orbit_angles[1];
-  roll = -g_camera->orbit_angles[2];
+  yaw = -g_camera->orbit_angles.yaw;
+  pitch = g_camera->orbit_angles.pitch;
+  roll = -g_camera->orbit_angles.roll;
   pitch &= ANGLE_MASK;
   yaw &= ANGLE_MASK;
   roll &= ANGLE_MASK;
@@ -337,8 +335,8 @@ void weapons_draw_star(int x,int y,int kind)
 
 /** @brief Turns the camera by a rotation relative to its base angles and stores the resulting angles.
  *  @note DOS VA 0x858a6, 172 bytes. */
-extern FloatTriple g_camera_axis_x;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
-extern FloatTriple g_camera_axis_z;   /**< DOS 0x16775c: (0, 0, 256) */
+extern Vec3f g_camera_axis_x;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
+extern Vec3f g_camera_axis_z;   /**< DOS 0x16775c: (0, 0, 256) */
 
 /** Turn the space camera by a relative rotation: its angles become those of (its base orientation, angles
  *  +4..+0xc) times (the rotation's angles, rot +4..+0xc, applied in camera order by euler_to_matrix_zxy).
@@ -348,8 +346,8 @@ void weapons_camera_rotate(Camera *rot)
   float out[12];
   float rel[12];
   float base[12];
-  FloatTriple z;
-  FloatTriple x;
+  Vec3f z;
+  Vec3f x;
 
   x = g_camera_axis_x;
   z = g_camera_axis_z;
@@ -357,8 +355,8 @@ void weapons_camera_rotate(Camera *rot)
                   g_camera->angle_z, base);
   euler_to_matrix_zxy(rot->angle_x, rot->angle_y, rot->angle_z, rel);
   mat_mul(out, base, rel);
-  weapons_matrix_to_angles((unsigned *)g_camera->orbit_angles, (unsigned *)&g_camera->orbit_angles[1],
-                           (unsigned *)&g_camera->orbit_angles[2], out);
+  weapons_matrix_to_angles((unsigned *)&g_camera->orbit_angles, (unsigned *)&g_camera->orbit_angles.pitch,
+                           (unsigned *)&g_camera->orbit_angles.roll, out);
 }
 
 /** Turn a rotation matrix into the camera's three 14-bit angles: transforms the two reference axes
@@ -368,23 +366,23 @@ void weapons_camera_rotate(Camera *rot)
  *  @note DOS VA 0x85952, 287 bytes. */
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m)
 {
-  float b[3];
-  float a[3];
-  FloatTriple flat;
-  FloatTriple axis_a;
+  Vec3f b;
+  Vec3f a;
+  Vec3f flat;
+  Vec3f axis_a;
 
   axis_a = g_axis_x;
   flat = g_axis_z;
-  vec_mul_matrix(a, axis_a.v, m);
-  vec_mul_matrix(b, flat.v, m);
-  flat.v[0] = b[0];
-  flat.v[2] = b[2];
-  flat.v[1] = 0;
-  *heading = angle_atan2(b[0], b[2]);
-  *pitch = angle_atan2(-b[1], vec_length(flat.v));
+  vec_mul_matrix(&a, &axis_a, m);
+  vec_mul_matrix(&b, &flat, m);
+  flat.x = b.x;
+  flat.z = b.z;
+  flat.y = 0;
+  *heading = angle_atan2(b.x, b.z);
+  *pitch = angle_atan2(-b.y, vec_length(&flat));
   euler_to_matrix_zxy(*heading, *pitch, 0, m);
-  vec_mul_matrix(axis_a.v, a, m);
-  *roll = angle_atan2(axis_a.v[1], axis_a.v[0]);
+  vec_mul_matrix(&axis_a, &a, m);
+  *roll = angle_atan2(axis_a.y, axis_a.x);
   *heading &= ANGLE_MASK;
   *pitch &= ANGLE_MASK;
   *roll &= ANGLE_MASK;
@@ -575,7 +573,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
         }
         else {
-          if (vec_distance(ship->motion.position,ship->target->motion.position) < TORPEDO_TOO_NEAR) {
+          if (vec_distance(&ship->motion.position,&ship->target->motion.position) < TORPEDO_TOO_NEAR) {
             if (ship->ship_class == SHIP_ENTERPRISE) {
               if (!g_space_env->delegate_on) {
                 sound_cue_play(CUE_BLAST_RADIUS,0);
@@ -629,19 +627,19 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
                 mono_print("Fore+\n");
                 torpedo->speed = LAUNCH_SPEED(ship->motion.speed,TORPEDO_SPEED,TORPEDO_SPEED);
               }
-              torpedo->flight_range = vec_distance(ship->motion.position,ship->target->motion.position) * 0.5;
-              weapons_ship_hardpoint(ship,torpedo->position,0);
-              torpedo->position[0] = (int)util_random_below(3) + ship->motion.position[0] + torpedo->position[0];
-              torpedo->position[1] = (int)util_random_below(3) + ship->motion.position[1] + torpedo->position[1];
-              torpedo->position[2] = (int)util_random_below(3) + ship->motion.position[2] + torpedo->position[2];
-              torpedo->yaw = ship->motion.angles[0] + yaw_offset;
+              torpedo->flight_range = vec_distance(&ship->motion.position,&ship->target->motion.position) * 0.5;
+              weapons_ship_hardpoint(ship,&torpedo->position,0);
+              torpedo->position.x = (int)util_random_below(3) + ship->motion.position.x + torpedo->position.x;
+              torpedo->position.y = (int)util_random_below(3) + ship->motion.position.y + torpedo->position.y;
+              torpedo->position.z = (int)util_random_below(3) + ship->motion.position.z + torpedo->position.z;
+              torpedo->yaw = ship->motion.angles.yaw + yaw_offset;
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
-                torpedo->pitch = ship->motion.angles[1] + HALF_TURN;
+                torpedo->pitch = ship->motion.angles.pitch + HALF_TURN;
               }
               else {
-                torpedo->pitch = ship->motion.angles[1];
+                torpedo->pitch = ship->motion.angles.pitch;
               }
-              torpedo->roll = ship->motion.angles[2];
+              torpedo->roll = ship->motion.angles.roll;
               yaw_offset += yaw_step;
               torpedo->yaw &= ANGLE_MASK;
               torpedo->pitch &= ANGLE_MASK;
@@ -673,12 +671,12 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             }
             if (ship->torpedo_sound != 0) {
               float volume;
-              float listener[3];
+              Vec3f listener;
               float distance;
 
               volume = g_sound_volume;
-              camera_get_position(listener);
-              distance = vec_distance(ship->motion.position,listener);
+              camera_get_position(&listener);
+              distance = vec_distance(&ship->motion.position,&listener);
               if (distance > WEAPONS_AUDIO_MAX_DISTANCE) {
                 volume = 0.0;
               }
@@ -709,8 +707,8 @@ void weapons_torpedoes_update(void)
   int turn_yaw;
   int turn_pitch;
   CombatShip *found;
-  float offset[3];
-  int heading[3];
+  Vec3f offset;
+  Angles heading;
 
   slot = 0;
   seen = 0;
@@ -720,29 +718,29 @@ void weapons_torpedoes_update(void)
       seen++;
       torpedo = &g_torpedoes[slot];
       if ((int)torpedo->launch_tick <= g_game_clock) {
-        offset[0] = torpedo->position[0];
-        offset[1] = torpedo->position[1];
-        offset[2] = torpedo->position[2];
+        offset.x = torpedo->position.x;
+        offset.y = torpedo->position.y;
+        offset.z = torpedo->position.z;
         step = torpedo->speed * g_frame_seconds;
-        vec_from_angles(offset, step, torpedo->yaw, torpedo->pitch);
-        torpedo->position[0] += offset[0];
+        vec_from_angles(&offset, step, torpedo->yaw, torpedo->pitch);
+        torpedo->position.x += offset.x;
         {
-          torpedo->position[1] += offset[1];
-          torpedo->position[2] += offset[2];
-          vec_to_renderer((float *)torpedo->weapon_model, torpedo->position);
-          range = vec_distance(torpedo->position, torpedo->target_ship->motion.position);
+          torpedo->position.y += offset.y;
+          torpedo->position.z += offset.z;
+          vec_to_renderer(&torpedo->weapon_model->pos, &torpedo->position);
+          range = vec_distance(&torpedo->position, &torpedo->target_ship->motion.position);
           if (range < torpedo->speed) {
-            offset[0] -= torpedo->target_ship->motion.velocity[0];
-            offset[1] -= torpedo->target_ship->motion.velocity[1];
-            offset[2] -= torpedo->target_ship->motion.velocity[2];
-            if (range - torpedo->target_ship->radius < vec_length(offset)) {
+            offset.x -= torpedo->target_ship->motion.velocity.x;
+            offset.y -= torpedo->target_ship->motion.velocity.y;
+            offset.z -= torpedo->target_ship->motion.velocity.z;
+            if (range - torpedo->target_ship->radius < vec_length(&offset)) {
               if ((signed char)torpedo->target_ship->exploding == (signed char)0) {
                 fx_explosion_start(torpedo->target_ship);
               }
               if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
                 sound_cue_play(CUE_DIRECT_HIT,0);
               }
-              int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->motion.position);
+              int side = texture_ship_side_of_point(torpedo->firing_ship, &torpedo->target_ship->motion.position);
               if (torpedo->target_ship->slot != 2) {
                 if (side == SIDE_DORSAL_AFT) {
                   side = SIDE_ENGINEERING;
@@ -752,7 +750,7 @@ void weapons_torpedoes_update(void)
                 }
               }
               if ((signed char)torpedo->target_ship->shield_shown == (signed char)0) {
-                shields_start(torpedo->target_ship, torpedo->position, side);
+                shields_start(torpedo->target_ship, &torpedo->position, side);
               }
               torpedo->target_ship->systems->apply_torpedo_hit(side, 1);
               torpedo->active = 0;
@@ -795,9 +793,9 @@ void weapons_torpedoes_update(void)
                 torpedo->pitch &= ANGLE_MASK;
                 torpedo->roll &= ANGLE_MASK;
               }
-              texture_angles_to_point((uint *)heading,*(Vec3f *)torpedo->target_ship->motion.position,*(Vec3f *)torpedo->position);
-              turn_yaw = heading[0] - torpedo->yaw;
-              turn_pitch = heading[1] - torpedo->pitch;
+              texture_angles_to_point(&heading,torpedo->target_ship->motion.position,torpedo->position);
+              turn_yaw = heading.yaw - torpedo->yaw;
+              turn_pitch = heading.pitch - torpedo->pitch;
               turn_yaw &= ANGLE_MASK;
               turn_pitch &= ANGLE_MASK;
               if (torpedo->speed < LAUNCH_SPEED_HOMING) {
@@ -874,16 +872,16 @@ int weapons_turn_step(int angle)
   return step;
 }
 
-/** Rotate one of a ship's hardpoint offsets (ship +0x56c, a FloatTriple each) by the ship's orientation (angles
+/** Rotate one of a ship's hardpoint offsets (ship +0x56c, a Vec3f each) by the ship's orientation (angles
  *  +0x150..+0x158) into out.
  *  @note DOS VA 0x86edf [asm].
  *  @note DOS VA 0x86edf, 90 bytes. */
-void weapons_ship_hardpoint(CombatShip *ship, float *out, int index)
+void weapons_ship_hardpoint(CombatShip *ship, Vec3f *out, int index)
 {
   float m[12];
 
-  euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], m);
-  vec_mul_matrix(out, ship->weapon_mounts[index], m);
+  euler_to_matrix(ship->motion.angles.yaw, ship->motion.angles.pitch, ship->motion.angles.roll, m);
+  vec_mul_matrix(out, &ship->weapon_mounts[index], m);
 }
 
 /** Point a status gauge at an engineering unit of our ship and set its value to the unit's level in tenths
@@ -954,14 +952,14 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
   int dpitch;
   unsigned i;
   int dyaw;
-  int bearing[3];
+  Angles bearing;
 
   for (i = 0; i < g_combat_state->ship_count; i++) {
     ship = g_combat_state->ships[i];
     if (ship->ship_class != SHIP_ENTERPRISE) {
-      texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->motion.position, *(Vec3f *)torpedo->position);
-      dyaw = bearing[0] - torpedo->yaw;
-      dpitch = bearing[1] - torpedo->pitch;
+      texture_angles_to_point(&bearing, ship->motion.position, torpedo->position);
+      dyaw = bearing.yaw - torpedo->yaw;
+      dpitch = bearing.pitch - torpedo->pitch;
       dyaw &= ANGLE_MASK;
       dpitch &= ANGLE_MASK;
       if (dyaw < LOCK_ARC || dyaw > LOCK_ARC_LEFT) {
@@ -982,7 +980,7 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
  *  @note DOS VA 0x87290, 88 bytes. */
 int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target)
 {
-  switch (texture_ship_side_of_point(ship, target->motion.position)) {
+  switch (texture_ship_side_of_point(ship, &target->motion.position)) {
   case SIDE_DORSAL_FORE:
   case SIDE_VENTRAL_FORE:
   case SIDE_NACELLE_STARBOARD:
@@ -1028,7 +1026,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
     return g_space_env->animations[launcher].frame == 0;
   if (ship->target == 0)
     return false;
-  switch (texture_ship_side_of_point(ship, ship->target->motion.position)) {
+  switch (texture_ship_side_of_point(ship, &ship->target->motion.position)) {
   case SIDE_DORSAL_FORE:
   case SIDE_VENTRAL_FORE:
   case SIDE_NACELLE_STARBOARD:
@@ -1101,13 +1099,13 @@ void weapons_fire_phasers(CombatShip *ship)
     }
   }
   hit_chance = texture_hit_chance(ship);
-  target_heading = ship->target->motion.angles[0];
-  target_pitch = ship->target->motion.angles[1];
+  target_heading = ship->target->motion.angles.yaw;
+  target_pitch = ship->target->motion.angles.pitch;
   target_radius = ship->target->radius;
   if (g_ai_active == 0) {
     anim_tactical_ai_enable();
   }
-  distance = vec_distance(ship->motion.position,ship->target->motion.position);
+  distance = vec_distance(&ship->motion.position,&ship->target->motion.position);
   if (distance > PHASER_RANGE) {
     if (by_player != 0) {
       sound_cue_play(CUE_OUT_OF_RANGE_2,0);
@@ -1154,10 +1152,10 @@ void weapons_fire_phasers(CombatShip *ship)
           pitch = LOCK_ARC / 2 - util_random_below(LOCK_ARC);
           yaw &= ANGLE_MASK;
           pitch &= ANGLE_MASK;
-          vec_from_angles(launcher->miss_offset,target_radius * 0.75,yaw,pitch);
-          swap = launcher->miss_offset[1];
-          launcher->miss_offset[1] = -launcher->miss_offset[2];
-          launcher->miss_offset[2] = swap;
+          vec_from_angles(&launcher->miss_offset,target_radius * 0.75,yaw,pitch);
+          swap = launcher->miss_offset.y;
+          launcher->miss_offset.y = -launcher->miss_offset.z;
+          launcher->miss_offset.z = swap;
           launcher->end_time = g_game_clock + SECONDS(1);
         }
         else {
@@ -1179,11 +1177,11 @@ void weapons_fire_phasers(CombatShip *ship)
     }
     if (ship->phaser_sound != 0) {
       float volume = *&g_sound_volume;
-      float camera[3];
+      Vec3f camera;
       float range;
 
-      camera_get_position(camera);
-      range = vec_distance(ship->motion.position,camera);
+      camera_get_position(&camera);
+      range = vec_distance(&ship->motion.position,&camera);
       if (range > HEARING_RANGE) {
         volume = 0.0f;
       }
@@ -1287,33 +1285,33 @@ void weapons_fire_beams(CombatShip *ship)
 {
   int side;
   float age;
-  float pt[3];
-  float off[3];
-  float *vec;
-  float *tgt;
+  Vec3f pt;
+  Vec3f off;
+  Vec3f *vec;
+  Vec3f *tgt;
   int dist;
   int damage;
   unsigned i;
   ShipBeam *weap;
 
-  dist = vec_distance(ship->motion.position, ship->target->motion.position);
+  dist = vec_distance(&ship->motion.position, &ship->target->motion.position);
   for (i = 0; i < ship->beam_count; i++) {
     weap = &ship->beams[i];
     if (weap->active) {
-      weapons_mount_offset(ship, off, weap);
-      pt[0] = ship->motion.position[0] + off[0];
-      pt[1] = ship->motion.position[1] + off[2];
-      pt[2] = ship->motion.position[2] - off[1];
-      vec_to_renderer((float *)weap->object, pt);
-      vec = (float *)weap->object->lods->model->polys->data;
-      tgt = ship->target->motion.position;
-      vec[0] = tgt[0] - pt[0];
-      vec[1] = pt[2] - tgt[2];
-      vec[2] = tgt[1] - pt[1];
+      weapons_mount_offset(ship, &off, weap);
+      pt.x = ship->motion.position.x + off.x;
+      pt.y = ship->motion.position.y + off.z;
+      pt.z = ship->motion.position.z - off.y;
+      vec_to_renderer(&weap->object->pos, &pt);
+      vec = (Vec3f *)weap->object->lods->model->polys->data;
+      tgt = &ship->target->motion.position;
+      vec->x = tgt->x - pt.x;
+      vec->y = pt.z - tgt->z;
+      vec->z = tgt->y - pt.y;
       if ((char)weap->timed != (char)0) {
-        vec[0] = weap->miss_offset[0] + vec[0];
-        vec[1] = weap->miss_offset[1] + vec[1];
-        vec[2] = weap->miss_offset[2] + vec[2];
+        vec->x = weap->miss_offset.x + vec->x;
+        vec->y = weap->miss_offset.y + vec->y;
+        vec->z = weap->miss_offset.z + vec->z;
       }
       if (weap->effect->frame >= weap->effect->source->frame_count) {
         weap->effect->frame = 0;
@@ -1331,7 +1329,7 @@ void weapons_fire_beams(CombatShip *ship)
           power = weap->unit->power;
         }
         damage = weapons_beam_damage(dist, power);
-        side = texture_ship_side_of_point(ship, ship->target->motion.position);
+        side = texture_ship_side_of_point(ship, &ship->target->motion.position);
         if (2 != ship->target->slot) {
           if (side == SIDE_DORSAL_AFT) {
             side = SIDE_ENGINEERING;
@@ -1341,12 +1339,12 @@ void weapons_fire_beams(CombatShip *ship)
           }
         }
         if (HIT_LEVEL == level) {
-          shields_start(ship->target, ship->motion.position, side);
+          shields_start(ship->target, &ship->motion.position, side);
         }
-        tgt = ship->target->shield_bubble->position;
-        vec[0] = tgt[0] - pt[0];
-        vec[1] = pt[2] - tgt[2];
-        vec[2] = tgt[1] - pt[1];
+        tgt = &ship->target->shield_bubble->position;
+        vec->x = tgt->x - pt.x;
+        vec->y = pt.z - tgt->z;
+        vec->z = tgt->y - pt.y;
         ship->target->systems->apply_beam_hit(side, damage);
       }
       if (ship->ship_class == SHIP_STARBASE) {
@@ -1364,13 +1362,13 @@ void weapons_fire_beams(CombatShip *ship)
 
 /** @brief Turns a weapon mount's position with the ship.
  *  @note DOS VA 0x88250, 81 bytes. */
-void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount)
+void weapons_mount_offset(CombatShip *ship,Vec3f *out,ShipBeam *mount)
 
 {
   float matrix[12];
   
-  euler_to_matrix(ship->motion.angles[0],ship->motion.angles[1], ship->motion.angles[2],matrix);
-  vec_mul_matrix((float *)out,mount->origin,matrix);
+  euler_to_matrix(ship->motion.angles.yaw,ship->motion.angles.pitch, ship->motion.angles.roll,matrix);
+  vec_mul_matrix(out,&mount->origin,matrix);
   return;
 }
 
@@ -1389,8 +1387,8 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
 {
   ObjectRec *node;
   Model *model;
-  FloatTriple *hardpoints;
-  FloatTriple *origins;
+  Vec3f *hardpoints;
+  Vec3f *origins;
   unsigned hardpoint_count;
   unsigned beam_count;
 
@@ -1436,12 +1434,12 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   }
   if (hardpoint_count != 0) {
     for (i = 0; i < hardpoint_count; i++) {
-      memcpy(&ship->weapon_mounts[i], &hardpoints[i], sizeof(FloatTriple));
+      memcpy(&ship->weapon_mounts[i], &hardpoints[i], sizeof(Vec3f));
     }
   }
   if (beam_count != 0) {
     for (i = 0; i < beam_count; i++) {
-      memcpy(&ship->beams[i].origin, &origins[i], sizeof(FloatTriple));
+      memcpy(&ship->beams[i].origin, &origins[i], sizeof(Vec3f));
     }
   }
   ship->beam_count = beam_count;
@@ -1604,34 +1602,34 @@ int weapons_beam_damage(int range, int power)
 /* ---- the globals that this module owns ---- */
 float g_star_field_half_x = 960.0f;
 float g_star_field_half_y = 960.0f;
-FloatTriple g_camera_axis_x = {{256.0f}};
-FloatTriple g_camera_axis_z = {{0.0f, 0.0f, 256.0f}};
-FloatTriple g_axis_x = {{256.0f}};
-FloatTriple g_axis_z = {{0.0f, 0.0f, 256.0f}};
-FloatTriple g_phaser_bank_c_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_c_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_b_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_b_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_a_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_a_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_f_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_f_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_d_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_d_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_e_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_e_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_g_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_g_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
-FloatTriple g_phaser_bank_h_secondary[6] = {{{0.0f, -20.0f, 210.0f}}, {{0.0f, -1.0f, 200.0f}}, {{0.0f, 40.0f, 30.0f}}, {{0.0f, 45.0f,
-    -230.0f}}, {{-100.0f, 50.0f, -230.0f}}, {{100.0f, 50.0f, -230.0f}}};
-FloatTriple g_phaser_bank_h_primary[3] = {{{0.0f, -1.95f, 0.19f}}, {{-1.22f, -1.34f, 2.24f}}, {{1.24f, -1.34f, 2.24f}}};
+Vec3f g_camera_axis_x = {256.0f};
+Vec3f g_camera_axis_z = {0.0f, 0.0f, 256.0f};
+Vec3f g_axis_x = {256.0f};
+Vec3f g_axis_z = {0.0f, 0.0f, 256.0f};
+Vec3f g_phaser_bank_c_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_c_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_b_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_b_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_a_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_a_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_f_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_f_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_d_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_d_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_e_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_e_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_g_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_g_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
+Vec3f g_phaser_bank_h_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.0f}, {0.0f, 40.0f, 30.0f}, {0.0f, 45.0f,
+    -230.0f}, {-100.0f, 50.0f, -230.0f}, {100.0f, 50.0f, -230.0f}};
+Vec3f g_phaser_bank_h_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
 int g_torpedo_gauge_level[2];
 char g_torpedo_gauge_text[8];
 int g_shield_gauge_unit_level[SHIELD_GAUGES];

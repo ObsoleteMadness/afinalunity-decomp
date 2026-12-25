@@ -5,7 +5,7 @@
     python tools/build_trek_win.py win32 --run     and start it with the game's directory (--game or TREK_GAME)
 
 win32 runs on Windows 95 and later.  win16 is a Windows 3.1 program with Watcom's 32-bit extender (Win386): the game's code needs 32 bits,
-and Windows runs it in enhanced mode.  Both are src/ with platform/win; platform/win/host.cpp is the only file that knows Windows.
+and Windows runs it in enhanced mode.  Both are src/ with platform/win and platform/shared; platform/win/host.cpp is the only file that knows Windows.
 They need more of Watcom than the MS-DOS build: H/NT and LIB386/NT, or H/WIN, LIB386/WIN and BINW/win386.ext (vendor/README.md)."""
 import argparse, concurrent.futures as cf, os, pathlib, re, struct, subprocess, sys
 R = pathlib.Path(__file__).resolve().parents[1]
@@ -13,7 +13,8 @@ sys.path.insert(0, str(R / "tools/src"))
 import verify_trek as vt
 W, OUT = vt.W, R / "build/win"
 DOS_FILES = {"fvfaudio.cpp", "fvfaudio_opt.cpp", "screenio.cpp", "util.cpp"}        # the game's own code among platform/dos
-LEFT_OUT = {"fvf.c", "fvfframe.c"}                                                  # the MS-DOS movie library; platform/win/movie.cpp
+PLATFORM = ("win", "shared", "shared/one_thread")                                    # directories of src/platform; shared/modern is for other compilers
+LEFT_OUT = {"fvf.c", "fvfframe.c"}                                                  # the MS-DOS movie library; platform/shared/movie.cpp
 TARGETS = {
     "win32": dict(program="trekwin.exe", flags=["-bt=nt"], headers="h/nt", libraries="lib386/nt", needs=["h/nt/windows.h", "lib386/nt/nt.lib"],
                   link=["system nt_win", "option stack=256k", "library nt"]),
@@ -25,18 +26,15 @@ STUB_SIZE_AT = 0x38                 # where win386.ext looks for the place of th
 
 
 def sources():
-    yield R / "src/platform/sdl/file_layout.c"                                      # nothing in it is SDL's
-    yield R / "src/platform/image.cpp"
     for path in sorted((R / "src").rglob("*")):
         if path.suffix not in (".c", ".cpp") or path.name in LEFT_OUT or "tests" in path.parts: continue
-        if path.parent.name == "platform": continue
-        if path.parent.parent.name == "platform" and path.parent.name != "win" and not (path.parent.name == "dos" and path.name in DOS_FILES): continue
-        if "web" in path.parts or "scummvm" in path.parts: continue
+        folder = path.parent.relative_to(R / "src").as_posix()
+        if folder.startswith("platform/") and folder[len("platform/"):] not in PLATFORM and not (folder == "platform/dos" and path.name in DOS_FILES): continue
         yield path
 
 
 def compile_source(target, source, folder):
-    short, own = vt.short, source.parent.name in ("win", "platform")
+    short, own = vt.short, source.parent.relative_to(R / "src/platform").as_posix() in PLATFORM if source.is_relative_to(R / "src/platform") else False
     obj = folder / (re.sub(r"\W", "_", source.relative_to(R / "src").as_posix().rsplit(".", 1)[0]) + ".obj")
     flags = ["-5s", "-ot", "-s"] if own else [f for f in vt.flags_for(source) if not f.startswith("-d")]
     environment = dict(os.environ, WATCOM=short(W), INCLUDE=";".join(short(p) for p in (W / "h", W / target["headers"], R / "src", R / "src/include")))

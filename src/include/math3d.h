@@ -6,35 +6,36 @@
 #define MATH3D_H
 
 #include "angles.h"
+#include "vec3f.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-void matrix_from_dir(float *dir, float *out);
+void matrix_from_dir(struct Vec3f *dir, float *out);
 void matrix_to_euler(float *m, int *a, int *b, int *c);
-void matrix_from_dir_up(float *dir, float *up, float *out);
+void matrix_from_dir_up(struct Vec3f *dir, struct Vec3f *up, float *out);
 float angle_to_radians(int a);
 float angle_to_degrees(int a);
 int atan_ratio(float y, float x);
 void sin_cos(float *s, float *c, int a);
 int angle_atan2(float y, float x);
-void vec_from_angles(float *out, float length, int yaw, int pitch);
-float vec_distance(float *a, float *b);
-float vec_length(float *v);
-void vec_normalize(float *v, float *out);
+void vec_from_angles(struct Vec3f *out, float length, int yaw, int pitch);
+float vec_distance(struct Vec3f *a, struct Vec3f *b);
+float vec_length(struct Vec3f *v);
+void vec_normalize(struct Vec3f *v, struct Vec3f *out);
 void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
 void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m);
-void vec_mul_matrix(float *out, float *v, float *m);
+void vec_mul_matrix(struct Vec3f *out, struct Vec3f *v, float *m);
 void mat_mul(float *out, float *a, float *b);
-int vec_dot_sign(float *a, float *b);
-void vec_mul_matrix_n(float *out, float *in, float *m, int n);
+int vec_dot_sign(struct Vec3f *a, struct Vec3f *b);
+void vec_mul_matrix_n(struct Vec3f *out, struct Vec3f *in, float *m, int n);
 void matrix_get(float *m);
 void matrix_load(float *m);
 void matrix_push(void);
 void matrix_pop(void);
-void transform_points(float *out, float *in, int n);
-void transform_point(float *out, float *in);
+void transform_points(struct Vec3f *out, struct Vec3f *in, int n);
+void transform_point(struct Vec3f *out, struct Vec3f *in);
 void matrix_identity(void);
 void matrix_translate(float x, float y, float z);
 void matrix_scale(float x, float y, float z);
@@ -44,8 +45,8 @@ void rotate_y(float c, float s);
 void rotate_z(float c, float s);
 float *camera_matrix(void);
 void camera_set_angles_only(unsigned x, unsigned y, unsigned z);
-void camera_get_position(float *p);
-void camera_set_position(float *p);
+void camera_get_position(struct Vec3f *p);
+void camera_set_position(struct Vec3f *p);
 void camera_set_angles(unsigned x, unsigned y, unsigned z);
 void viewport_update(void);
 void camera_set_scale(int scale);

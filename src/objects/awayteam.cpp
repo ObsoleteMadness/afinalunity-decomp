@@ -40,7 +40,7 @@
 #include "viewscr.h"
 #include "win.h"
 #include "results.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include <stdlib.h>
 #include "lists.h"
 #include "away.h"
@@ -1195,7 +1195,7 @@ void awayteam_update_crew(void)
             g_vmstate->selectedId = walker->id;
             g_vmstate->selected = walker;
             object_perform_action(square, ENT_USE, walker->id, -1, -1, -1);
-            if (g_vmstate->flag0) {
+            if (g_vmstate->leaving_screen) {
               break;
             }
 #ifndef PLATFORM_DOS
@@ -2429,10 +2429,10 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
       if (object_queue_nonempty()) {
         ((Object *)0)->queue_op(QUEUE_RUN);
       }
-      if (!g_vmstate->flag0) {
+      if (!g_vmstate->leaving_screen) {
         object_timer_tick();
       }
-      if (!g_vmstate->flag0) {
+      if (!g_vmstate->leaving_screen) {
         if (g_vmstate->hintLevel == 0) {
           awaycurs_idle_chatter();
         }

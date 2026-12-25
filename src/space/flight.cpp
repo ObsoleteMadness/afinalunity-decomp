@@ -33,7 +33,7 @@
 #include "sounds.h"
 #include "units.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "sprite.h"
 #include "cues.h"
 #define ESCAPE_DISTANCE 110000.0f        /**< farther than this from every enemy the battle is over */
@@ -69,7 +69,7 @@ extern char g_space_resume_requested;  /**< DOS 0x210d54 */
 
 typedef struct FlightShipPos {
   char pad[0x12c];
-  float pos[3];
+  Vec3f pos;
 } FlightShipPos;
 
 typedef struct FlightCombat {
@@ -237,26 +237,26 @@ void flight_apply_rotation(ShipMotion *ship)
   float deltaMat[12];
   float curMat[12];
 
-  if (ship->angle_deltas[0] == 0 && ship->angle_deltas[1] == 0 && ship->angle_deltas[2] == 0) {
+  if (ship->angle_deltas.yaw == 0 && ship->angle_deltas.pitch == 0 && ship->angle_deltas.roll == 0) {
     return;
   }
   {
     Vec3f rotFwd;
     Vec3f rotRight;
 
-    euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], deltaMat);
-    euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], curMat);
+    euler_to_matrix(ship->angle_deltas.yaw, ship->angle_deltas.pitch, ship->angle_deltas.roll, deltaMat);
+    euler_to_matrix(ship->angles.yaw, ship->angles.pitch, ship->angles.roll, curMat);
     mat_mul(combinedMat, deltaMat, curMat);
-    vec_mul_matrix(&rotRight.x, &rightVec.x, combinedMat);
-    vec_mul_matrix(&rotFwd.x, &fwdVec.x, combinedMat);
+    vec_mul_matrix(&rotRight, &rightVec, combinedMat);
+    vec_mul_matrix(&rotFwd, &fwdVec, combinedMat);
     fwdVec.x = rotFwd.x;
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
-    ship->angles[0] = angle_atan2(rotFwd.x, rotFwd.z);
-    ship->angles[1] = angle_atan2(-rotFwd.y, vec_length((float *)&fwdVec));
-    euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, combinedMat);
-    vec_mul_matrix(&rightVec.x, &rotRight.x, combinedMat);
-    ship->angles[2] = angle_atan2(rightVec.y, rightVec.x);
+    ship->angles.yaw = angle_atan2(rotFwd.x, rotFwd.z);
+    ship->angles.pitch = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
+    euler_to_matrix_zxy(ship->angles.yaw, ship->angles.pitch, 0, combinedMat);
+    vec_mul_matrix(&rightVec, &rotRight, combinedMat);
+    ship->angles.roll = angle_atan2(rightVec.y, rightVec.x);
   }
 }
 
@@ -278,7 +278,7 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
   if (ship2->destroyed != 0 || ((ship2->flags & SHIP_BLOWN_UP) ? 1 : 0)) {
     return 0;
   }
-  dist = vec_distance(ship1->motion.position, ship2->motion.position);
+  dist = vec_distance(&ship1->motion.position, &ship2->motion.position);
   if (dist > COLLISION_RANGE) {
     return 0;
   }
@@ -287,29 +287,29 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
       return 0;
     }
   }
-  pos1 = *(Vec3f *)ship1->motion.position;
-  next1 = *(Vec3f *)ship1->motion.position;
-  pos2 = *(Vec3f *)ship2->motion.position;
-  next2 = *(Vec3f *)ship2->motion.position;
-  next1.x += ship1->motion.velocity[0];
-  next1.y += ship1->motion.velocity[1];
-  next1.z += ship1->motion.velocity[2];
-  next2.x += ship2->motion.velocity[0];
-  next2.y += ship2->motion.velocity[1];
-  next2.z += ship2->motion.velocity[2];
-  threshold = FLIGHT_MAX(vec_length(ship2->motion.velocity), vec_length(ship1->motion.velocity));
+  pos1 = ship1->motion.position;
+  next1 = ship1->motion.position;
+  pos2 = ship2->motion.position;
+  next2 = ship2->motion.position;
+  next1.x += ship1->motion.velocity.x;
+  next1.y += ship1->motion.velocity.y;
+  next1.z += ship1->motion.velocity.z;
+  next2.x += ship2->motion.velocity.x;
+  next2.y += ship2->motion.velocity.y;
+  next2.z += ship2->motion.velocity.z;
+  threshold = FLIGHT_MAX(vec_length(&ship2->motion.velocity), vec_length(&ship1->motion.velocity));
   threshold = threshold * 4.5;
   threshold += FLIGHT_MAX(ship2->radius, ship1->radius);
-  if (camera_within_distance((float *)&pos1, (float *)&pos2, threshold)) {
+  if (camera_within_distance(&pos1, &pos2, threshold)) {
     return 1;
   }
-  if (camera_within_distance((float *)&next1, (float *)&next2, threshold)) {
+  if (camera_within_distance(&next1, &next2, threshold)) {
     return 1;
   }
-  relVel.x = ship1->motion.velocity[0] - ship2->motion.velocity[0];
-  relVel.y = ship1->motion.velocity[1] - ship2->motion.velocity[1];
-  relVel.z = ship1->motion.velocity[2] - ship2->motion.velocity[2];
-  if (camera_within_distance((float *)&pos1, (float *)&pos2, vec_length((float *)&relVel) * 4.0)) {
+  relVel.x = ship1->motion.velocity.x - ship2->motion.velocity.x;
+  relVel.y = ship1->motion.velocity.y - ship2->motion.velocity.y;
+  relVel.z = ship1->motion.velocity.z - ship2->motion.velocity.z;
+  if (camera_within_distance(&pos1, &pos2, vec_length(&relVel) * 4.0)) {
     return 1;
   }
   return 0;
@@ -434,10 +434,10 @@ void flight_combined_reactor_output(CombatShip *ship)
   {
     Vec3f warpOffset;
 
-    vec_from_angles(&warpOffset.x, warpDist + (warpDist >> 2), ship->motion.angles[0], ship->motion.angles[1]);
-    ship->motion.position[0] += warpOffset.x;
-    ship->motion.position[1] += warpOffset.y;
-    ship->motion.position[2] += warpOffset.z;
+    vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->motion.angles.yaw, ship->motion.angles.pitch);
+    ship->motion.position.x += warpOffset.x;
+    ship->motion.position.y += warpOffset.y;
+    ship->motion.position.z += warpOffset.z;
     shipData->units[ENT_POWER_GRID].power = 0;
     shipData->units[ENT_WARP_CORE].power = 0;
     shipData->units[ENT_FUSION_REACTOR].power = 0;
@@ -450,7 +450,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     g_space_redraw = 1;
     if (g_combat_state->ship_count > 1) {
       for (i = 1; i < g_combat_state->ship_count; i++) {
-        float dist = vec_distance(((FlightCombat *)g_combat_state)->ships[i]->pos, ((FlightCombat *)g_combat_state)->ships[0]->pos);
+        float dist = vec_distance(&((FlightCombat *)g_combat_state)->ships[i]->pos, &((FlightCombat *)g_combat_state)->ships[0]->pos);
         if (dist < ESCAPE_DISTANCE) {
           escapedAll = 0;
         }

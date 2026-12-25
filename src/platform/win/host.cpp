@@ -3,7 +3,6 @@
  *
  *  The picture is drawn in bands of less than 64 KB, which is what Windows 3.1 can take at once from a 32-bit program, and only the bands
  *  that have changed.  On a screen of 256 colours the game's palette is the window's own. */
-#if defined(PLATFORM_WIN)
 #undef exit
 #undef open
 #undef read
@@ -22,8 +21,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "host.h"
-#include "platform/cd.h"
+#include "platform/shared/one_thread/host.h"
+#include "platform/shared/cd.h"
+#include "platform/shared/options.h"
 
 #if defined(__WINDOWS_386__)
 #define WINDOW_PROC long _export far pascal
@@ -35,8 +35,7 @@
 extern void trek_main(int argc, int argv);
 extern "C" void trek_exit(int code);
 
-enum { COLORS = 256, BAND_ROWS = 80, FILM_BAND_ROWS = 40, FILM_TOP = 40, SCAN_LEFT_SHIFT = 0x2a, SCAN_RIGHT_SHIFT = 0x36 };
-enum { SHIFT_RIGHT = 1, SHIFT_LEFT = 2, SHIFT_CONTROL = 4, SHIFT_ALT = 8 };
+enum { COLORS = 256, BAND_ROWS = 80, FILM_BAND_ROWS = 40, SCAN_LEFT_SHIFT = 0x2a, SCAN_RIGHT_SHIFT = 0x36 };
 static const char TITLE[] = "Star Trek: The Next Generation - A Final Unity";
 
 struct Picture8 { BITMAPINFOHEADER header; union { RGBQUAD color[COLORS]; WORD index[COLORS]; } table; };
@@ -319,6 +318,8 @@ void host_move_mouse(int x, int y)
     SetCursorPos(place.x, place.y);
 }
 
+void host_beat(void) {}
+
 void host_message(const char *text)
 {
     host_sound_close();
@@ -425,9 +426,7 @@ static void write_options(const char *game)
     if (access("sttng.ini", 0) == 0 || !getcwd(here, sizeof here)) return;
     file = fopen("sttng.ini", "w");
     if (!file) return;
-    fprintf(file, "; Star Trek: The Next Generation, IBM Version.\n"
-            "Audio=SB16\nPort=0x220\nIRQ=0x7\nDMA=0x5\nVideo=HI16\nSound=ON\nMusic=ON\nVoices=ON\nMovies=ON\nAdvice=0x0\nVolMusic=0x7fff\n"
-            "VolSound=0x7fff\nDialogs=OFF\nScale=ON\nDPixel=ON\nPath=%s\\\nCD=%s\\\nUniVESA=OFF\n", here, game);
+    fprintf(file, FIRST_OPTIONS, here, game);
     fclose(file);
 }
 
@@ -486,4 +485,3 @@ int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show
     trek_exit(0);
     return 0;
 }
-#endif

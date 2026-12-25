@@ -4,7 +4,6 @@
  *  Compiler and memory layout are those of the MS-DOS build, so there is little to do. */
 #ifndef TREK_WIN_COMPAT_H
 #define TREK_WIN_COMPAT_H
-#if defined(PLATFORM_WIN)
 #define delay trek_delay
 #define sleep trek_sleep
 #define getch trek_getch
@@ -35,6 +34,5 @@ int *clock_now(void);
 void trek_exit(int code);
 #ifdef __cplusplus
 }
-#endif
 #endif
 #endif

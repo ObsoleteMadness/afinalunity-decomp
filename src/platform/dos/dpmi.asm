@@ -1,6 +1,7 @@
 ; dpmi.asm - DPMI memory helpers of the FVF movie player's library (DOS VA 0xc33e0..0xc3521), hand-written assembly.
-; FvdInit (src/lib/fvf.c) locks its buffers with these so that the decoder can run while DOS is busy.  All are C-callable with the
-; arguments on the stack.  The last three have no caller in the game.
+; They call the DOS extender's DPMI services (int 31h: DOS/4GW); Watcom's libraries have no
+; such functions.  FvdInit (src/lib/fvf.c) gets a selector for each of its buffers from dpmi_map_regions, and the decoder loads these
+; into es, fs and gs.  Nothing is locked in memory here: that is fvflock.c.  All are C-callable with the arguments on the stack.  The last three have no caller in the game.
 
 .386p
 
@@ -41,15 +42,15 @@ ENDM
 _TEXT   SEGMENT BYTE PUBLIC USE32 'CODE'
         ASSUME  cs:_TEXT
 
-        PUBLIC  dpmi_lock_regions
-        PUBLIC  dpmi_unlock_regions
+        PUBLIC  dpmi_map_regions
+        PUBLIC  dpmi_unmap_regions
         PUBLIC  dpmi_dos_alloc
         PUBLIC  dpmi_dos_free
         PUBLIC  string_copy_from_selector
 
-;; int dpmi_lock_regions(int count, FvfRegion *regions)  (DOS VA 0xc33e0, 202 bytes)
+;; int dpmi_map_regions(int count, FvfRegion *regions)  (DOS VA 0xc33e0, 202 bytes)
 ;; Gives every region a selector of its own with its base, limit and access rights.  Returns 1, or 0 when a DPMI call fails.
-dpmi_lock_regions:
+dpmi_map_regions:
         push    ebp
         op_r    MOV_R, ebp, esp ; mov ebp, esp
         push    edi
@@ -129,8 +130,8 @@ lock_failed:
         pop     ebp
         ret
 
-;; void dpmi_unlock_regions(int count, FvfRegion *regions)  (DOS VA 0xc34aa, 29 bytes): frees the regions' selectors
-dpmi_unlock_regions:
+;; void dpmi_unmap_regions(int count, FvfRegion *regions)  (DOS VA 0xc34aa, 29 bytes): frees the regions' selectors
+dpmi_unmap_regions:
         push    ebp
         op_r    MOV_R, ebp, esp ; mov ebp, esp
         push    ebx

@@ -27,7 +27,7 @@
 #include "talk.h"
 #include "univrtns.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "object_codes.h"
 #define CREDITS_SHOWN 0xff
 #define ENDING_CONVERSATION 0x22        /**< the last speech */
@@ -168,7 +168,7 @@ uint cpputils_end_game(char *speech_tag)
   Object *endgame_obj;
   Point16 saved_bounds;
 
-  g_vmstate->flag0 = 0;
+  g_vmstate->leaving_screen = 0;
   saved_bounds = g_bubble_position;
   g_bubble_position.x = 0x32;
   g_bubble_position.y = 0x1c7;

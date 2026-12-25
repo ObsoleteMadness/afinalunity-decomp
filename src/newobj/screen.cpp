@@ -306,7 +306,7 @@ void load_screen(int screen, char reload)
             g_vmstate->screen = -1;
             changed_world = 1;
         }
-        g_vmstate->flag0 = 0;
+        g_vmstate->leaving_screen = 0;
         sounds_enable_ambient(0);
         sounds_set_master_volume(FULL_VOLUME);
         newwins_discard_backgrounds(&g_main_window);

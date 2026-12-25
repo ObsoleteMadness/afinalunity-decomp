@@ -20,12 +20,12 @@ ScummVM's launcher adds the game from a directory that holds either the CD's fil
 - **ScummVM has no ISO support of its own.** Neither v2026.4.0 nor its master (December 2026) can read ISO 9660 in the program; there is only
   `devtools/dumper-companion.py`, which unpacks an image beforehand. So the engine brings [iso.cpp](../src/platform/scummvm/engine/iso.cpp), one of
   ScummVM's archives (`Common::Archive`) like those for zip and ARJ. The image's directories are read by the same
-  [iso9660.h](../src/platform/iso9660.h) as in the other versions.
+  [iso9660.h](../src/platform/shared/iso9660.h) as in the other versions.
 - An edition in an image is recognised by the same sizes and MD5 sums as one in a directory. Known are the disc 1.01a and the one of
   [June 1995](engine/editions.md).
 - Files in the directory come before those in the image. With several images, the first with the game is taken.
 - Only plain images with 2048 bytes per sector: no `.bin`/`.cue`, and none of the longer names of Joliet and Rock Ridge.
-- The game reads the CD with `open`, `read` and `lseek`. `crt.cpp` passes these to ScummVM's archives ([cd.h](../src/platform/cd.h)). Options and saved games are ordinary files, as before.
+- The game reads the CD with `open`, `read` and `lseek`. `crt.cpp` passes these to ScummVM's archives ([cd.h](../src/platform/shared/cd.h)). Options and saved games are ordinary files, as before.
 
 ## Not for upstream, and not for distribution
 
@@ -41,11 +41,12 @@ ScummVM is a submodule at the release v2026.4.0, unchanged.
 
 | Part | What it does |
 |---|---|
-| [src/platform/scummvm/engine](../src/platform/scummvm/engine) | the engine: recognises the CD, and gives the game a screen, events and sound ([host.h](../src/platform/win/host.h)) |
+| [src/platform/scummvm/engine](../src/platform/scummvm/engine) | the engine: recognises the CD, and gives the game a screen, events and sound ([host.h](../src/platform/shared/one_thread/host.h)) |
 | [iso.cpp](../src/platform/scummvm/engine/iso.cpp) | reads a CD image |
 | [src/platform/scummvm/run.cpp](../src/platform/scummvm/run.cpp) | starts and ends the game |
-| `src/platform/win/{audio,clock,input,movie,video}.cpp` | shared with the Windows versions, which also have one thread |
-| `src/platform/sdl/{crt,files,fixed,file_layout,player,script}` | shared with the SDL version |
+| [src/platform/shared](../src/platform/README.md) | shared with all versions but MS-DOS: screen, sound mixer, film decoder, mouse and keyboard |
+| `src/platform/shared/one_thread` | shared with the Windows versions, which also have one thread |
+| `src/platform/shared/modern` | shared with the SDL version: C runtime, files, scripts |
 
 - The game is compiled with its own options (packed structures, one-byte enums) and ScummVM with its own, so only plain types go between them.
 - All of the game's names get the prefix `trekgame_`, except for the interface: ScummVM has functions of the same names.
@@ -64,7 +65,7 @@ Looked at, but not done:
 
 | Part | What it would give | What it takes |
 |---|---|---|
-| Volume | ScummVM's sliders for music, effects and speech, which the game now ignores | the mixer in `platform/win/audio.cpp` adds all voices into one stream; it would need one stream per kind, or the sliders' values as the game's own volumes |
+| Volume | ScummVM's sliders for music, effects and speech, which the game now ignores | the mixer in `platform/shared/mixer.cpp` adds all voices into one stream; it would need one stream per kind, or the sliders' values as the game's own volumes |
 | Saved games in ScummVM's list | loading from the launcher, names and deleting there | the names are in `savegame.idx`; `load_savegame` and `write_savegame` work only between two screens, so not at every moment |
 | Saved games by `SaveFileManager` | ScummVM's cloud copies | saving uses `FILE` and seeks back to fill in sizes: write to memory first, then pass the whole on |
 | Keys | changing them in ScummVM's options | a keymap for the game's keys in `metaengine.cpp` |

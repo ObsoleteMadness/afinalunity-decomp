@@ -186,7 +186,7 @@ struct DelayedAction {
 
 /** The VM's world state block (DOS global 0x2115xx, `g_vmstate`).  [dec] 0xec bytes. */
 struct WorldObj {
-    byte    flag0;
+    byte    leaving_screen;            /**< +0x00 a script has sent the crew to another screen: talk and actions stop until it is loaded [dec] */
     byte    _pad01[3];
     dword   teamLeadId;       /**< +0x04 */
     dword   selectedId;       /**< +0x08 */

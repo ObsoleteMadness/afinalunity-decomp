@@ -1,7 +1,7 @@
 /** @file iso.cpp
- *  @brief A CD image as an archive of ScummVM; platform/iso9660.h reads its directories. */
+ *  @brief A CD image as an archive of ScummVM; platform/shared/iso9660.h reads its directories. */
 #include "common/substream.h"
-#include "platform/iso9660.h"
+#include "platform/shared/iso9660.h"
 #include "trek/iso.h"
 
 namespace Trek {

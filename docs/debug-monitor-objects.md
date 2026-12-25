@@ -7,7 +7,7 @@ All 2561 objects, by world and screen, for the prompts of the [debug monitor](de
 - **Designers' note** is the comment in the game's file. Flag objects keep their value in the state (`Obj_state`).
 
 - [World 0 (`00`): Crew and carried items](#world-0)
-- [World 2 (`02`): Allanor (Brinus Zeta II)](#world-2)
+- [World 2 (`02`): Allanor (Brinus Zeta III)](#world-2)
 - [World 3 (`03`): Morassia (Euterpe Epsilon II)](#world-3)
 - [World 4 (`04`): Mertens Orbital Station (Cymkoe IV)](#world-4)
 - [World 5 (`05`): Frigis (Shonoisho Epsilon VI)](#world-5)
@@ -47,7 +47,7 @@ All 2561 objects, by world and screen, for the prompts of the [debug monitor](de
 
 <a id="world-2"></a>
 
-## World 2 (`02`): Allanor (Brinus Zeta II)
+## World 2 (`02`): Allanor (Brinus Zeta III)
 
 ### Arrival zone (screen 1, `0201`)
 

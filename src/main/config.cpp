@@ -262,7 +262,7 @@ void config_return_to_ship(int world)
   Object *o;
 
   g_vmstate->world = world;
-  g_vmstate->flag0 = 0;
+  g_vmstate->leaving_screen = 0;
   for (n = g_vmstate->stunnedCrew; n != 0; ) {
     o = (Object *)n->data;
     n = n->next;

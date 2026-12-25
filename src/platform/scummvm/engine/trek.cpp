@@ -15,12 +15,12 @@
 #include "graphics/cursorman.h"
 #include "graphics/surface.h"
 #include "image/bmp.h"
-#include "platform/cd.h"
+#include "platform/shared/cd.h"
 #include "platform/scummvm/trek_game.h"
 #include "trek/iso.h"
 #include "trek/trek.h"
 
-enum { COLORS = 256, BLOCKS_AHEAD = 4, SHIFT_RIGHT = 1, SHIFT_LEFT = 2, SHIFT_CTRL = 4, SHIFT_ALT = 8 };
+enum { COLORS = 256, BLOCKS_AHEAD = 4 };
 
 static uint32 colors[COLORS];
 static Graphics::Surface *picture;
@@ -72,7 +72,7 @@ static void set_shift(const Common::KeyState &key, bool down) {
 	int shift = key.hasFlags(Common::KBD_SHIFT) || (down && (key.keycode == Common::KEYCODE_LSHIFT || key.keycode == Common::KEYCODE_RSHIFT));
 	int ctrl = key.hasFlags(Common::KBD_CTRL), alt = key.hasFlags(Common::KBD_ALT);
 	input_shift(SHIFT_LEFT, shift);
-	input_shift(SHIFT_CTRL, ctrl);
+	input_shift(SHIFT_CONTROL, ctrl);
 	input_shift(SHIFT_ALT, alt);
 }
 

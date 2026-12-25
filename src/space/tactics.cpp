@@ -31,7 +31,7 @@
 #include "trace.h"
 #include "util.h"
 #include "weapons.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "tactics.h"
 #include "math3d.h"
 #define BAD_FILE_WORDS 128               /**< printed when a file is not one of tactics */
@@ -880,18 +880,18 @@ void tactics_do_speed(TacticSpeedAction *action)
   switch (action->axis) { \
   case AXIS_X: \
     if (value == 0.0) \
-      value = subject_position[0]; \
-    coordinate = place; \
+      value = subject_position->x; \
+    coordinate = &place->x; \
     break; \
   case AXIS_Y: \
     if (value == 0.0) \
-      value = subject_position[1]; \
-    coordinate = place + 1; \
+      value = subject_position->y; \
+    coordinate = &place->y; \
     break; \
   case AXIS_Z: \
     if (value == 0.0) \
-      value = subject_position[2]; \
-    coordinate = place + 2; \
+      value = subject_position->z; \
+    coordinate = &place->z; \
     break; \
   default: \
     break; \
@@ -910,8 +910,8 @@ struct TacticPositionAction {
  *  @note DOS VA 0x7ea1b [asm]. */
 void tactics_do_position(TacticPositionAction *action)
 {
-  float *ship_position;
-  float *subject_position;
+  Vec3f *ship_position;
+  Vec3f *subject_position;
   float *coordinate;
   float value;
   int negate;
@@ -927,7 +927,7 @@ void tactics_do_position(TacticPositionAction *action)
     mono_print("TACTIC> axis = %d\n", action->axis);
     mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  ship_position = g_tactic_ship->motion.position;
+  ship_position = &g_tactic_ship->motion.position;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -935,11 +935,11 @@ void tactics_do_position(TacticPositionAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->motion.position;
+    subject_position = &g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->motion.position;
+    subject_position = &g_tactic_target->motion.position;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", action->subject);
@@ -955,8 +955,8 @@ void tactics_do_position(TacticPositionAction *action)
  *  @note DOS VA 0x7ec6f [asm]. */
 void tactics_do_waypoint(TacticPositionAction *action)
 {
-  float *waypoint;
-  float *subject_position;
+  Vec3f *waypoint;
+  Vec3f *subject_position;
   float *coordinate;
   float value;
   int negate;
@@ -973,7 +973,7 @@ void tactics_do_waypoint(TacticPositionAction *action)
     mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
   g_tactic_ship->has_waypoint = 1;
-  waypoint = g_tactic_ship->waypoint;
+  waypoint = &g_tactic_ship->waypoint;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -981,11 +981,11 @@ void tactics_do_waypoint(TacticPositionAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->motion.position;
+    subject_position = &g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->motion.position;
+    subject_position = &g_tactic_target->motion.position;
     if (texture_ship_is_cloaked(g_tactic_target)) {
       g_tactic_ship->has_waypoint = 0;
       return;
@@ -1003,7 +1003,7 @@ void tactics_do_waypoint(TacticPositionAction *action)
 
 /** True when a point lies within twice the radius (+0x2c) of any combat ship.
  *  @note DOS VA 0x7ef26 [asm]; tactics_do_waypoint tests the new waypoint with it. */
-bool tactics_point_near_ship(float *point)
+bool tactics_point_near_ship(Vec3f *point)
 {
   unsigned int count;
   float radius;
@@ -1014,7 +1014,7 @@ bool tactics_point_near_ship(float *point)
   count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
     radius = g_combat_state->ships[i]->radius * 2.0f;
-    if (vec_distance(g_combat_state->ships[i]->motion.position, point) < radius)
+    if (vec_distance(&g_combat_state->ships[i]->motion.position, point) < radius)
       return true;
   }
   return false;
@@ -1033,10 +1033,10 @@ struct TacticOrientationAction {
  *  @note DOS VA 0x7efc6 [asm]. */
 void tactics_do_orientation(TacticOrientationAction *action)
 {
-  float *rates;
+  TurnRates *rates;
   float *rate;
   int *unused;
-  int *subject_angles;
+  Angles *subject_angles;
   int current;
   int value;
   int negate;
@@ -1055,7 +1055,7 @@ void tactics_do_orientation(TacticOrientationAction *action)
     mono_print("TACTIC> axis      = %d\n", action->axis);
     mono_print("TACTIC> val       = %d\n", action->value);
   }
-  rates = g_tactic_ship->motion.steering.axis;
+  rates = &g_tactic_ship->motion.steering.axis;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -1063,11 +1063,11 @@ void tactics_do_orientation(TacticOrientationAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_angles = (int *)g_tactic_ship->motion.angles;
+    subject_angles = &g_tactic_ship->motion.angles;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_angles = (int *)g_tactic_target->motion.angles;
+    subject_angles = &g_tactic_target->motion.angles;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
@@ -1076,21 +1076,21 @@ void tactics_do_orientation(TacticOrientationAction *action)
   switch (action->axis) {
   case TACTIC_HEADING:
     if (value == 0)
-      value = subject_angles[0];
-    current = (int)rates[0];
-    rate = rates;
+      value = subject_angles->yaw;
+    current = (int)rates->yaw;
+    rate = &rates->yaw;
     break;
   case TACTIC_CLIMB:
     if (value == 0)
-      value = subject_angles[1];
-    current = rates[1];
-    rate = rates + 1;
+      value = subject_angles->pitch;
+    current = rates->pitch;
+    rate = &rates->pitch;
     break;
   case TACTIC_BANK:
     if (value == 0)
-      value = subject_angles[2];
-    current = (int)rates[2];
-    rate = rates + 2;
+      value = subject_angles->roll;
+    current = (int)rates->roll;
+    rate = &rates->roll;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");

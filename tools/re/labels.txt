@@ -548,7 +548,7 @@ e566a fvf_blit_grey16_half # [asm]
 e56e9 fvf_blit_grey24_half # [asm]
 e5740 fvd_decode_frame # [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
 e7f52 fvf_decode_runs # [asm] part of fvd_decode_frame: unchanged/displaced block runs
-e80a0 fvf_decode_plane_end # [asm] part of fvd_decode_frame: next plane
+e80a0 fvf_decode_patch # [asm] part of fvd_decode_frame: 2 x 2 raw pixels at any place (op 7/15)
 e80cc fvf_decode_next_op # [asm] part of fvd_decode_frame: common tail of every opcode handler (0x1713a6 counter)
 e8190 svga_bank_weitek # [asm] bank switch routines selected by svga_select_bank_switch (b3248)
 e81a9 svga_bank_paradise # [asm] also Cirrus Logic
@@ -566,8 +566,8 @@ e83ec svga_bank_vesa # [asm] VESA 4F05 window control, granularity shift 0x18697
 e8560 fvd_asm_init # [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
 e87ef make_pq_table # [asm] 256-entry clamp/brightness modifier table
 e8859 fvf_build_block_table # [asm] fills the block offset table 0x17cf40 (320x200, step 2)
-c33e0 dpmi_lock_regions # [dec] (count, FvfRegion*) DPMI-locks each 12-byte region {addr,size,flags}; nonzero on success (FvdInit)
-c34aa dpmi_unlock_regions # [dec] (count, FvfRegion*) undoes dpmi_lock_regions (fvf_free)
+c33e0 dpmi_map_regions # [asm] (count, FvfRegion*) makes a selector for each 12-byte region {addr,size,flags,selector}; nonzero on success (FvdInit)
+c34aa dpmi_unmap_regions # [asm] (count, FvfRegion*) frees those selectors (fvf_free)
 178b8 fvf_locked_alloc # [dec] fvfaudio.cpp: calloc(size+4) with the size in front, DPMI-locked; the fvf C layer passes a second tag argument 0-9
 178ec fvf_locked_free # [dec] fvfaudio.cpp: unlock + free of fvf_locked_alloc
 b7ee8 angle_to_radians # [asm] 14-bit angle (0x4000 = 360 deg) * 2pi/0x4000; src/3d/math3d.c
@@ -891,7 +891,7 @@ c065c inverse_build # [asm] 5:5:5 -> nearest palette index table (src/3d/palette
 5e7f8 universe_dms_value [asm] deg*3600+min*60+sec
 5e838 universe_value_dms [asm] split value into deg/min/sec
 5e078 universe_mark_sector [asm] mark a sector's bodies known past threshold
-5e59c universe_sector_music [asm] music of a sector (-1: next in turn)
+5e59c universe_sector_allegiance [asm] allegiance of a sector (-1: next in turn)
 5ce05 universe_has_flagged_planet [asm] any planet of a system with flags bit 1
 5d9ca universe_roll_rarity [asm] rarity roll 0..3
 b37ac sosDIGIStartSample [inf] matches HMI SOS 3.x sosDIGIStartSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.73)

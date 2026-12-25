@@ -29,7 +29,7 @@
 #include "trace.h"
 #include "tricord.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "newwins.h"
 #include "codes.h"
 #include "object_codes.h"
@@ -109,7 +109,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
   if (str == 0) {
     return;
   }
-  if (g_vmstate->flag0) {
+  if (g_vmstate->leaving_screen) {
     return;
   }
   speaker_obj = object_find(speaker_id);
@@ -484,17 +484,64 @@ void talk_parse_reference(char *str, int *out_conv, int *out_resp)
 }
 
 /* ---- the globals that this module owns ---- */
-/** What is said when an action fails: the action (EntryList), the crew member, the tool (0xffffffff: any) and the line. (DOS 0x168484) */
+#define ANY_FAILURE 0xffffffff
+/** What is said when an action fails: "@world,conversation,reply".  All nine of the crew have the same six rows. (DOS 0x168484) */
 StockFailEntry g_stock_fail_table[55] = {
-    {2, 0, 0xffffffff, "@95,34,1"}, {5, 0, 0xffffffff, "@95,34,2"}, {0, 0, 0xffffffff, "@95,34,3"}, {0, 0, 2, "@95,34,4"}, {0, 0, 0x80000, "@95,34,5"},
-    {0, 0, 0x100000, "@5,15,23"}, {2, 1, 0xffffffff, "@95,34,1"}, {5, 1, 0xffffffff, "@95,34,2"}, {0, 1, 0xffffffff, "@95,34,3"}, {0, 1, 2, "@95,34,4"},
-    {0, 1, 0x80000, "@95,34,5"}, {0, 1, 0x100000, "@5,15,23"}, {2, 2, 0xffffffff, "@95,34,1"}, {5, 2, 0xffffffff, "@95,34,2"}, {0, 2, 0xffffffff, "@95,34,3"},
-    {0, 2, 2, "@95,34,4"}, {0, 2, 0x80000, "@95,34,5"}, {0, 2, 0x100000, "@5,15,23"}, {2, 3, 0xffffffff, "@95,34,1"}, {5, 3, 0xffffffff, "@95,34,2"},
-    {0, 3, 0xffffffff, "@95,34,3"}, {0, 3, 2, "@95,34,4"}, {0, 3, 0x80000, "@95,34,5"}, {0, 3, 0x100000, "@5,15,23"}, {2, 4, 0xffffffff, "@95,34,1"},
-    {5, 4, 0xffffffff, "@95,34,2"}, {0, 4, 0xffffffff, "@95,34,3"}, {0, 4, 2, "@95,34,4"}, {0, 4, 0x80000, "@95,34,5"}, {0, 4, 0x100000, "@5,15,23"},
-    {2, 5, 0xffffffff, "@95,34,1"}, {5, 5, 0xffffffff, "@95,34,2"}, {0, 5, 0xffffffff, "@95,34,3"}, {0, 5, 2, "@95,34,4"}, {0, 5, 0x80000, "@95,34,5"},
-    {0, 5, 0x100000, "@5,15,23"}, {2, 6, 0xffffffff, "@95,34,1"}, {5, 6, 0xffffffff, "@95,34,2"}, {0, 6, 0xffffffff, "@95,34,3"}, {0, 6, 2, "@95,34,4"},
-    {0, 6, 0x80000, "@95,34,5"}, {0, 6, 0x100000, "@5,15,23"}, {2, 7, 0xffffffff, "@95,34,1"}, {5, 7, 0xffffffff, "@95,34,2"}, {0, 7, 0xffffffff, "@95,34,3"},
-    {0, 7, 2, "@95,34,4"}, {0, 7, 0x80000, "@95,34,5"}, {0, 7, 0x100000, "@5,15,23"}, {2, 8, 0xffffffff, "@95,34,1"}, {5, 8, 0xffffffff, "@95,34,2"},
-    {0, 8, 0xffffffff, "@95,34,3"}, {0, 8, 2, "@95,34,4"}, {0, 8, 0x80000, "@95,34,5"}, {0, 8, 0x100000, "@5,15,23"}, {-1, -1, 0xffffffff, ""}};
+    /* action, who tries it, why it failed, what they say */
+    {ENT_LOOK,    CREW_PICARD,    ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_PICARD,    ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_PICARD,    ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_PICARD,    FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_PICARD,    FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_PICARD,    FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_RIKER,     ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_RIKER,     ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_RIKER,     ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_RIKER,     FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_RIKER,     FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_RIKER,     FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_DATA,      ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_DATA,      ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_DATA,      ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_DATA,      FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_DATA,      FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_DATA,      FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_TROI,      ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_TROI,      ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_TROI,      ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_TROI,      FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_TROI,      FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_TROI,      FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_WORF,      ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_WORF,      ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_WORF,      ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_WORF,      FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_WORF,      FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_WORF,      FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_CRUSHER,   ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_CRUSHER,   ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_CRUSHER,   ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_CRUSHER,   FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_CRUSHER,   FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_CRUSHER,   FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_LA_FORGE,  ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_LA_FORGE,  ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_LA_FORGE,  ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_LA_FORGE,  FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_LA_FORGE,  FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_LA_FORGE,  FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_CARLSTROM, ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_CARLSTROM, ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_CARLSTROM, ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_CARLSTROM, FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_CARLSTROM, FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_CARLSTROM, FAIL_TRICORDER,    "@5,15,23"},
+    {ENT_LOOK,    CREW_BUTLER,    ANY_FAILURE,       "@95,34,1"},
+    {ACTION_TALK, CREW_BUTLER,    ANY_FAILURE,       "@95,34,2"},
+    {ENT_USE,     CREW_BUTLER,    ANY_FAILURE,       "@95,34,3"},
+    {ENT_USE,     CREW_BUTLER,    FAIL_OTHER_OBJECT, "@95,34,4"},
+    {ENT_USE,     CREW_BUTLER,    FAIL_PHASER,       "@95,34,5"},
+    {ENT_USE,     CREW_BUTLER,    FAIL_TRICORDER,    "@5,15,23"},
+    {-1,          -1,             ANY_FAILURE,       ""}          /* the end */
+};
 char g_vac_filename[596];

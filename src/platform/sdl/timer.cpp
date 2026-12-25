@@ -8,11 +8,9 @@
  *  slower instead of skipping what happens between two pictures.  Whoever moves the time on also calls the timer interrupt and plays the
  *  sound of that time, unheard: movies and speech, which wait for the sound, stay in step.  A wait of the game moves the time itself:
  *  no computer sleeps for less than about half a millisecond, which at 100 times the speed is three pictures. */
-#if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
-#include "script.h"
+#include "platform/shared/modern/script.h"
 #include "lowlevel.h"
-
 
 static int game_clock;                      /**< DOS 0x159554: 0x123 units are a second */
 extern "C" int *clock_now(void) { return &game_clock; }
@@ -58,7 +56,7 @@ uint64_t due(void) {
 void run_until(uint64_t end) {
     while (fast_now < end) {
         uint64_t next = std::min(end, std::max(next_tick, (uint64_t)fast_now));
-        audio_play_unheard(next - fast_now);
+        mixer_play_unheard((double)(next - fast_now) / MILLISECOND);
         fast_now = next;
         if (next < next_tick) break;
         next_tick = next + tick_period();
@@ -151,6 +149,19 @@ void clock_wait_until(uint64_t time) {
 }
 void clock_delay(uint64_t nanoseconds) { clock_wait_until(clock_ns() + nanoseconds); }
 
+void clock_look(void) {}
+void clock_poll(void) {}
+void clock_wait(unsigned milliseconds) { clock_delay(milliseconds * MILLISECOND); }
+void clock_wait_retrace(void) {
+    uint64_t now = clock_ns();
+    clock_wait_until(now + FRAME - now % FRAME);
+}
+void clock_wait_picture(void) {
+    static uint64_t shown;
+    clock_wait_until(shown + FRAME);
+    shown = clock_ns();
+}
+
 void timer_stop_thread(void) {
     if (!running.exchange(0)) return;
     SDL_WaitThread(thread, 0);
@@ -170,6 +181,5 @@ void timer_set_rate(int rate_divisor) {
     g_game_clock = (g_game_clock + 15) & ~15;
     divisor = rate_divisor ? rate_divisor : PIT_DEFAULT_DIVISOR;
 }
-void delay(unsigned milliseconds) { clock_delay(milliseconds * MILLISECOND); }
+void delay(unsigned milliseconds) { clock_wait(milliseconds); }
 }
-#endif

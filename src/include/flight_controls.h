@@ -1,5 +1,6 @@
 #ifndef TREK_FLIGHT_CONTROLS_H
 #define TREK_FLIGHT_CONTROLS_H
+#include "vec3f.h"
 
 /** The keys that fly the ship, as key_to_binding_slot numbers them. */
 enum FlightKey {
@@ -14,7 +15,7 @@ enum { THROTTLE_DECAY_SLOW = 1, THROTTLE_DECAY_FAST = 2 };
 /** Steering, throttle and keyboard repeat state stored in the player ship. */
 struct FlightControlState {
   unsigned untouched_at_start;   /**< +0x00 */
-  float axes[3];                 /**< Yaw, pitch and roll input. */
+  TurnRates axes;                /**< Yaw, pitch and roll input. */
   float throttle;
   unsigned brake_requested;
   unsigned unused_zero;

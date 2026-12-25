@@ -168,7 +168,7 @@ Same figures: 1764 of 1832 (90.3% of the bytes), with 10.0a.
 - **`energize.cpp` had two bodies**, one per platform; the second did not compile. It has one body now, by the merge rule.
 - **Wrong names fixed:** the planet's "size" is its class; "has a ring" is an asteroid belt beyond the planet (the game's own string says so); planets,
   moons and systems were tested with window flags; `screenio_debug_*` build panels.
-- **`mono_debug_init`** reads only `classes.h`, `draft_compat.h` and `mono_needs.h`, so most headers can grow freely. `combat.h`, `object.h`, `newwins.h`,
+- **`mono_debug_init`** reads only `classes.h`, `string_casts.h` and `mono_needs.h`, so most headers can grow freely. `combat.h`, `object.h`, `newwins.h`,
   `lists.h` and `codes.h` still reach it.
 - **Out of place:** 52 functions carry a note. None was moved: their addresses lie among the functions of the file they are in.
 - **Played in DOSBox** (full build of `5cfb4614`): boot movie, bridge, star map panels, tactical, a hail, engineering with its delegate switch and WEAPONS page.
@@ -952,7 +952,7 @@ Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decomp
   (9 more).  ExportNew.java decompiles a seed that lies inside a dropped table.
 - **BIOS keyboard.** bios_key_poll/bios_key_wait are `bios_key_poll`/`bios_key_wait` (src/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
   sequence is inline code (`66 89 c2` is Watcom's encoding of `mov dx,ax`), rebuilt as a `#pragma aux` byte sequence.
-- **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (draft_compat.h); `undefined8` locals and returns that
+- **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (string_casts.h); `undefined8` locals and returns that
   hold doubles are `double` (astro_get_selection_distance is now byte-identical).
 - **Pointer retypes only where the line dereferences.** An integer global (`g_game_clock`) is no longer made a pointer because another global
   on its line is indexed; `tools/src/globals.txt` types win; `(*G)(…)` makes G a code pointer.

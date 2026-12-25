@@ -23,7 +23,7 @@
 #include "encountr.h"
 #include "sttng.h"
 #include "trace.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "astro.h"
 #include "astro_course.h"
 #include "trigger.h"

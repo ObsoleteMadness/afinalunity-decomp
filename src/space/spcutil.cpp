@@ -47,7 +47,7 @@
 #include "flight_controls.h"
 #include "space_env.h"
 #include "tactical_controls.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "resmgr.h"
 #include "engineering_env.h"
 #include "panel.h"
@@ -192,7 +192,7 @@ extern PanelAnimation g_space_panel_cyclers[];  /**< DOS 0x166734 */
 extern PanelSensor g_space_panel_scanner[];  /**< DOS 0x166664 */
 
 /** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
-extern PanelCheckbox g_space_unused_panel[];  /**< DOS 0x1665d8 */
+extern PanelCheckbox g_space_alert_panel[];  /**< DOS 0x1665d8 */
 
 /** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
 extern PanelTextButton g_space_panel_tab_buttons[];  /**< DOS 0x166c9c */
@@ -254,7 +254,7 @@ int spcutil_combat_loop(void)
         player_alive = 0;
       }
       if (g_combat_state->target != 0) {
-        distance = vec_distance(g_combat_state->target->motion.position,g_combat_state->player->motion.position);
+        distance = vec_distance(&g_combat_state->target->motion.position,&g_combat_state->player->motion.position);
         if (distance > ESCAPE_DISTANCE) {
           stars_class_cue();
         }
@@ -332,7 +332,7 @@ void spcutil_combat_step(void)
     geoload_update_ship(g_combat_state->ships[i]);
   }
   if (g_combat_state->target != 0) {
-    float distance = vec_distance(g_combat_state->target->motion.position,g_combat_state->player->motion.position);
+    float distance = vec_distance(&g_combat_state->target->motion.position,&g_combat_state->player->motion.position);
     if (distance > COMBAT_LEAVE_DISTANCE) {
       stars_class_cue();
     }
@@ -584,7 +584,7 @@ bool spcutil_init_panels(void)
   g_space_env->pictures = g_space_panel_pictures;
   g_space_env->animations = g_space_panel_cyclers;
   g_space_env->sensors = g_space_panel_scanner;
-  g_space_env->checkboxes = g_space_unused_panel;
+  g_space_env->checkboxes = g_space_alert_panel;
   g_space_env->text_buttons = g_space_panel_tab_buttons;
   g_space_env->panels[SPACE_PAGE_SHIELDS].count = SHIELDS_CONTROLS;
   g_space_env->panels[SPACE_PAGE_TORPEDOES].count = TORPEDOES_CONTROLS;
@@ -841,52 +841,145 @@ int spcutil_ship_at_mouse(MouseState *mouse)
 }
 
 /* ---- the globals that this module owns ---- */
-PanelLabel g_scanner_row_table[21] = {{542, 307, 602, 316}, {542, 318, 602, 327}, {542, 329, 602, 338}, {542, 340, 602, 349}, {542, 351,
-    602, 360}, {401, 337, 466, 347}, {401, 393, 466, 407}, {393, 449, 466, 465}, {130, 420, 383, 440}, {379, 396, 396, 416}, {391, 310,
-    463, 330}, {391, 334, 463, 357}, {391, 362, 463, 385}, {391, 390, 463, 412}, {391, 417, 463, 437}, {391, 443, 463, 464}};
-PanelCheckbox g_space_unused_panel[5] = {{0, {0}, 286, 339, 320, 366, 196}, {0, {0}, 319, 339, 357, 366, 152}, {0, {0}, 356, 339, 394,
-    366, 200}, {0, {0}, 393, 339, 431, 366, 204}, {0, {0}, 430, 339, 464, 366, 166}};
-PanelSensor g_space_panel_scanner[2] = {{{144, 309, 326, 443, 182, 134}, {144, 309, 326, 443, 182, 134}}, {{144, 309, 326, 443, 182,
-    134}, {144, 309, 326, 443, 182, 134}}};
-PanelAnimation g_space_panel_cyclers[8] = {{316, 280, 336, 295, 20, 15, {316, 280, 336, 295, 20, 15}}, {336, 280, 356, 295, 20, 15,
-    {336, 280, 356, 295, 20, 15}}, {356, 280, 376, 295, 20, 15, {356, 280, 376, 295, 20, 15}}, {376, 280, 396, 295, 20, 15, {376, 280,
-    396, 295, 20, 15}}, {396, 280, 416, 295, 20, 15, {396, 280, 416, 295, 20, 15}}, {416, 280, 436, 295, 20, 15, {416, 280, 436, 295,
-    20, 15}}, {519, 280, 579, 295, 60, 15, {519, 280, 579, 295, 60, 15}}, {579, 280, 639, 295, 60, 15, {579, 280, 639, 295, 60, 15}}};
-PanelToggle g_space_panel_lights[1] = {{0, {0}, 0, 358, 389, 446, 461, 368, 423, 454, 494, 88, 72, {358, 389, 446, 461, 88, 72}, 0, 0,
-    41, 46, 39, 48}};
-Gauge g_space_panel_gauges[8] = {{50, 75, 0, 100, 153, 311, 1024, {1}}, {50, 75, 0, 100, 153, 338, 1024, {1}}, {50, 75, 0, 100, 153,
-    365, 1024, {1}}, {50, 75, 0, 100, 153, 392, 1024, {1}}, {50, 75, 0, 100, 153, 419, 1024, {1}}, {50, 75, 0, 100, 153, 446, 1024,
-    {1}}, {0, 0, 0, 0, 136, 352, 64, {1, 18}}, {0, 0, 0, 0, 136, 411, 64, {1, 18}}};
-PanelLamp g_space_panel_tabs[6] = {{0, {0}, 0, 0, 0, {0, 297, 126, 325, 126, 28}, {0, 297, 126, 325, 126, 28}}, {0, {0}, 0, 0, 0, {0,
-    328, 120, 356, 120, 28}, {0, 328, 120, 356, 120, 28}}, {0, {0}, 0, 0, 0, {0, 359, 119, 387, 119, 28}, {0, 359, 119, 387, 119, 28}},
-    {0, {0}, 0, 0, 0, {0, 390, 119, 418, 119, 28}, {0, 390, 119, 418, 119, 28}}, {0, {0}, 0, 0, 0, {0, 421, 119, 449, 119, 28}, {0, 421,
-    119, 449, 119, 28}}, {0, {0}, 0, 0, 0, {0, 452, 125, 479, 125, 27}, {0, 452, 125, 479, 125, 27}}};
-PanelTextButton g_space_panel_tab_buttons[7] = {{1, 0, {0}, 0, {129, 310, 360, 332, 231, 22}, {129, 310, 360, 332, 231, 22}, 0, 0, 0, 0,
-    0, 0, 153, 315}, {1, 0, {0}, 0, {129, 332, 360, 354, 231, 22}, {129, 332, 360, 354, 231, 22}, 0, 0, 0, 0, 0, 0, 153, 337}, {1, 0,
-    {0}, 0, {129, 354, 360, 376, 231, 22}, {129, 354, 360, 376, 231, 22}, 0, 0, 0, 0, 0, 0, 153, 359}, {1, 0, {0}, 0, {129, 376, 360,
-    398, 231, 22}, {129, 376, 360, 398, 231, 22}, 0, 0, 0, 0, 0, 0, 153, 381}, {1, 0, {0}, 0, {129, 398, 360, 420, 231, 22}, {129, 398,
-    360, 420, 231, 22}, 0, 0, 0, 0, 0, 0, 153, 403}, {1, 0, {0}, 0, {129, 420, 360, 442, 231, 22}, {129, 420, 360, 442, 231, 22}, 0, 0,
-    0, 0, 0, 0, 153, 425}, {1, 0, {0}, 0, {129, 442, 360, 464, 231, 22}, {129, 442, 360, 464, 231, 22}, 0, 0, 0, 0, 0, 0, 153, 447}};
-PanelButton g_space_panel_buttons[28] = {{0, 0, {0}, 0, {490, 390, 610, 423, 120, 33}, {490, 390, 610, 423, 120, 33}}, {0, 0, {0}, 0,
-    {490, 424, 610, 459, 120, 35}, {490, 424, 610, 459, 120, 35}}, {0, 0, {0}, 0, {276, 310, 294, 467, 18, 157}, {276, 310, 294, 467,
-    18, 157}}, {0, 0, {0}, 0, {130, 310, 148, 467, 18, 157}, {130, 310, 148, 467, 18, 157}}, {1, 0, {0}, 0, {308, 339, 322, 367, 14,
-    28}, {308, 339, 322, 367, 14, 28}}, {1, 0, {0}, 0, {324, 339, 338, 367, 14, 28}, {324, 339, 338, 367, 14, 28}}, {1, 0, {0}, 0, {340,
-    339, 354, 367, 14, 28}, {340, 339, 354, 367, 14, 28}}, {1, 0, {0}, 0, {356, 339, 370, 367, 14, 28}, {356, 339, 370, 367, 14, 28}},
-    {1, 0, {0}, 0, {372, 339, 386, 367, 14, 28}, {372, 339, 386, 367, 14, 28}}, {1, 0, {0}, 0, {388, 339, 402, 367, 14, 28}, {388, 339,
-    402, 367, 14, 28}}, {1, 0, {0}, 0, {404, 339, 418, 367, 14, 28}, {404, 339, 418, 367, 14, 28}}, {1, 0, {0}, 0, {420, 339, 434, 367,
-    14, 28}, {420, 339, 434, 367, 14, 28}}, {1, 0, {0}, 0, {436, 339, 450, 367, 14, 28}, {436, 339, 450, 367, 14, 28}}, {1, 0, {0}, 0,
-    {452, 339, 466, 367, 14, 28}, {452, 339, 466, 367, 14, 28}}, {0, 0, {0}, 0, {327, 0, 476, 18, 149, 18}, {327, 0, 476, 18, 149, 18}},
-    {0, 0, {0}, 0, {316, 248, 436, 280, 120, 32}, {316, 248, 436, 280, 120, 32}}, {0, 0, {0}, 0, {519, 248, 639, 280, 120, 32}, {519,
-    248, 639, 280, 120, 32}}, {0, 0, {0}, 0, {436, 248, 520, 292, 84, 44}, {436, 248, 520, 292, 84, 44}}, {1, 0, {0}, 0, {129, 307, 271,
-    334, 142, 27}, {129, 307, 271, 334, 142, 27}}, {1, 0, {0}, 0, {129, 341, 271, 366, 142, 25}, {129, 341, 271, 366, 142, 25}}, {1, 0,
-    {0}, 0, {129, 375, 271, 402, 142, 27}, {129, 375, 271, 402, 142, 27}}, {0, 0, {0}, 0, {387, 318, 435, 341, 48, 23}, {387, 318, 435,
-    341, 48, 23}}, {0, 0, {0}, 0, {387, 341, 435, 364, 48, 23}, {387, 341, 435, 364, 48, 23}}, {1, 1, {0}, 0, {370, 437, 470, 465, 100,
-    28}, {370, 437, 470, 465, 100, 28}}, {1, 0, {0}, 0, {479, 0, 639, 18, 160, 18}, {479, 0, 639, 18, 160, 18}}, {0, 0, {0}, 0, {303,
-    21, 314, 131, 11, 110}, {303, 21, 314, 131, 11, 110}}, {0, 0, {0}, 0, {303, 133, 314, 242, 11, 109}, {303, 133, 314, 242, 11, 109}},
-    {0, 0, {0}, 0, {490, 390, 610, 423, 120, 33}, {490, 390, 610, 423, 120, 33}}};
-PanelImage g_space_panel_pictures[10] = {{496, 309, 602, 362, 106, 53}, {304, 312, 470, 438, 166, 126}, {131, 330, 297, 382, 166, 52},
-    {131, 389, 297, 439, 166, 50}, {387, 305, 471, 472, 84, 167}, {277, 374, 474, 472, 197, 98}, {277, 315, 473, 370, 196, 55}, {360,
-    310, 442, 372, 82, 62}, {129, 405, 271, 476, 142, 71}, {303, 308, 472, 466, 169, 158}};
+/** The live texts of the tactical panels (the names are those of scanner.cpp and spcutil.cpp).  The last five of the 21 have no place. */
+PanelLabel g_scanner_row_table[21] = {
+    /* left, top, right, bottom; the text is set when the panels are made */
+    {542, 307, 602, 316}, /*  0 the shield that faces the target */
+    {542, 318, 602, 327}, /*  1 its power */
+    {542, 329, 602, 338}, /*  2 ROW_MARK */
+    {542, 340, 602, 349}, /*  3 ROW_HEADING */
+    {542, 351, 602, 360}, /*  4 ROW_OWN_SPEED */
+    {401, 337, 466, 347}, /*  5 ROW_RANGE */
+    {401, 393, 466, 407}, /*  6 ROW_BEARING */
+    {393, 449, 466, 465}, /*  7 ROW_SPEED: of the target */
+    {130, 420, 383, 440}, /*  8 ROW_CLASS: of the target */
+    {379, 396, 396, 416}, /*  9 SPREAD_TEXT */
+    /* FIRST_PHASER_TEXT...: beside the slider of each phaser bank */
+    {391, 310, 463, 330}, /* 10 ENT_DORSAL_PHASERS */
+    {391, 334, 463, 357}, /* 11 ENT_VENTRAL_PHASERS */
+    {391, 362, 463, 385}, /* 12 ENT_FORE_PHASERS */
+    {391, 390, 463, 412}, /* 13 ENT_AFT_PHASERS */
+    {391, 417, 463, 437}, /* 14 ENT_PORT_PHASERS */
+    {391, 443, 463, 464}  /* 15 ENT_STARBOARD_PHASERS */
+};
+/** The boxes of the alert levels (AlertLevel), of which only one is on.  They are used, in spite of the name. */
+PanelCheckbox g_space_alert_panel[5] = {
+    /* on, pad, left, top, right, bottom, colour */
+    {0, {0}, 286, 339, 320, 366, 196}, /* ALERT_LEVEL_0 */
+    {0, {0}, 319, 339, 357, 366, 152}, /* ALERT_LEVEL_1 */
+    {0, {0}, 356, 339, 394, 366, 200}, /* ALERT_LEVEL_2 */
+    {0, {0}, 393, 339, 431, 366, 204}, /* ALERT_LEVEL_3 */
+    {0, {0}, 430, 339, 464, 366, 166}  /* ALERT_SHIELDS_UP */
+};
+/** The two sensor views. */
+PanelSensor g_space_panel_scanner[2] = {
+    /* {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
+    {{144, 309, 326, 443, 182, 134}, {144, 309, 326, 443, 182, 134}}, /* SPACE_PAGE_SHIP_SENSORS */
+    {{144, 309, 326, 443, 182, 134}, {144, 309, 326, 443, 182, 134}}  /* SPACE_PAGE_TARGET_SENSORS */
+};
+/** The lamps for the direction of the target and for the torpedo tubes (named in scanner.cpp). */
+PanelAnimation g_space_panel_cyclers[8] = {
+    /* the picture: left, top, right, bottom, width, height, {the click area: the same} */
+    {316, 280, 336, 295,  20,  15, {316, 280, 336, 295,  20,  15}}, /* LAMP_ABOVE */
+    {336, 280, 356, 295,  20,  15, {336, 280, 356, 295,  20,  15}}, /* LAMP_BELOW */
+    {356, 280, 376, 295,  20,  15, {356, 280, 376, 295,  20,  15}}, /* LAMP_AHEAD */
+    {376, 280, 396, 295,  20,  15, {376, 280, 396, 295,  20,  15}}, /* LAMP_ASTERN */
+    {396, 280, 416, 295,  20,  15, {396, 280, 416, 295,  20,  15}}, /* LAMP_PORT */
+    {416, 280, 436, 295,  20,  15, {416, 280, 436, 295,  20,  15}}, /* LAMP_STARBOARD */
+    {519, 280, 579, 295,  60,  15, {519, 280, 579, 295,  60,  15}}, /* LAMP_FORE_TUBE */
+    {579, 280, 639, 295,  60,  15, {579, 280, 639, 295,  60,  15}}  /* LAMP_AFT_TUBE */
+};
+/** The Delegate switch. */
+PanelToggle g_space_panel_lights[1] = {
+    {0, {0}, 0,
+        358, 389, 446, 461,              /* the picture: left, top, right, bottom */
+        368, 423, 454, 494,              /* the light: left, top, right, bottom */
+        88, 72,                          /* width, height of the picture */
+        {358, 389, 446, 461,  88,  72},  /* the click area: left, top, right, bottom, width, height */
+        0, 0,                            /* image, pressed image: set when the pictures are loaded */
+        41, 46,                          /* width, height of the light */
+        39, 48}                          /* and of the pressed light */
+};
+/** The sliders of the phaser banks and the counts of the loaded torpedoes. */
+Gauge g_space_panel_gauges[8] = {
+    /* marker, value, drawn marker, drawn value, left, top, flags, unused */
+    {50, 75, 0, 100, 153, 311, GAUGE_SEGMENTS, {1}},     /* ENT_DORSAL_PHASERS */
+    {50, 75, 0, 100, 153, 338, GAUGE_SEGMENTS, {1}},     /* ENT_VENTRAL_PHASERS */
+    {50, 75, 0, 100, 153, 365, GAUGE_SEGMENTS, {1}},     /* ENT_FORE_PHASERS */
+    {50, 75, 0, 100, 153, 392, GAUGE_SEGMENTS, {1}},     /* ENT_AFT_PHASERS */
+    {50, 75, 0, 100, 153, 419, GAUGE_SEGMENTS, {1}},     /* ENT_PORT_PHASERS */
+    {50, 75, 0, 100, 153, 446, GAUGE_SEGMENTS, {1}},     /* ENT_STARBOARD_PHASERS */
+    { 0,  0, 0,   0, 136, 352, GAUGE_WIDE,     {1, 18}}, /* FORE_TORPEDO_GAUGE */
+    { 0,  0, 0,   0, 136, 411, GAUGE_WIDE,     {1, 18}}  /* AFT_TORPEDO_GAUGE */
+};
+/** The tabs of the tactical panels (SpacePage); spcutil_init_panels sets the panel. */
+PanelLamp g_space_panel_tabs[6] = {
+    /* lit, pad, lit image, unlit image, panel, {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
+    {0, {0}, 0, 0, 0, {  0, 297, 126, 325, 126,  28}, {  0, 297, 126, 325, 126,  28}}, /* SPACE_PAGE_SHIELDS */
+    {0, {0}, 0, 0, 0, {  0, 328, 120, 356, 120,  28}, {  0, 328, 120, 356, 120,  28}}, /* SPACE_PAGE_TORPEDOES */
+    {0, {0}, 0, 0, 0, {  0, 359, 119, 387, 119,  28}, {  0, 359, 119, 387, 119,  28}}, /* SPACE_PAGE_TARGET_SENSORS */
+    {0, {0}, 0, 0, 0, {  0, 390, 119, 418, 119,  28}, {  0, 390, 119, 418, 119,  28}}, /* SPACE_PAGE_OVERVIEW */
+    {0, {0}, 0, 0, 0, {  0, 421, 119, 449, 119,  28}, {  0, 421, 119, 449, 119,  28}}, /* SPACE_PAGE_TACTICS */
+    {0, {0}, 0, 0, 0, {  0, 452, 125, 479, 125,  27}, {  0, 452, 125, 479, 125,  27}}  /* SPACE_PAGE_SHIP_SENSORS */
+};
+/** The rows of the tactics menu. */
+PanelTextButton g_space_panel_tab_buttons[7] = {
+    /* locked, pressed, pad, time, {the picture: left, top, right, bottom, width, height}, {the click area: the same},
+       image, pressed image, menu, item, selectable, text, left and top of the text */
+    {1, 0, {0}, 0, {129, 310, 360, 332, 231,  22}, {129, 310, 360, 332, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 315}, /* row 0 */
+    {1, 0, {0}, 0, {129, 332, 360, 354, 231,  22}, {129, 332, 360, 354, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 337}, /* row 1 */
+    {1, 0, {0}, 0, {129, 354, 360, 376, 231,  22}, {129, 354, 360, 376, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 359}, /* row 2 */
+    {1, 0, {0}, 0, {129, 376, 360, 398, 231,  22}, {129, 376, 360, 398, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 381}, /* row 3 */
+    {1, 0, {0}, 0, {129, 398, 360, 420, 231,  22}, {129, 398, 360, 420, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 403}, /* row 4 */
+    {1, 0, {0}, 0, {129, 420, 360, 442, 231,  22}, {129, 420, 360, 442, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 425}, /* row 5 */
+    {1, 0, {0}, 0, {129, 442, 360, 464, 231,  22}, {129, 442, 360, 464, 231,  22}, 0, 0, 0, 0, 0, 0, 153, 447}  /* row 6 */
+};
+/** The buttons of the tactical panels (TacticalButton). */
+PanelButton g_space_panel_buttons[28] = {
+    /* locked, pressed, pad, time, {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
+    {0, 0, {0}, 0, {490, 390, 610, 423, 120,  33}, {490, 390, 610, 423, 120,  33}}, /* BUTTON_BRIDGE */
+    {0, 0, {0}, 0, {490, 424, 610, 459, 120,  35}, {490, 424, 610, 459, 120,  35}}, /* BUTTON_ENGINEERING */
+    {0, 0, {0}, 0, {276, 310, 294, 467,  18, 157}, {276, 310, 294, 467,  18, 157}}, /* BUTTON_SLIDERS_FULL */
+    {0, 0, {0}, 0, {130, 310, 148, 467,  18, 157}, {130, 310, 148, 467,  18, 157}}, /* BUTTON_SLIDERS_ZERO */
+    {1, 0, {0}, 0, {308, 339, 322, 367,  14,  28}, {308, 339, 322, 367,  14,  28}}, /* BUTTON_SPREAD_0 */
+    {1, 0, {0}, 0, {324, 339, 338, 367,  14,  28}, {324, 339, 338, 367,  14,  28}}, /* BUTTON_SPREAD_5 */
+    {1, 0, {0}, 0, {340, 339, 354, 367,  14,  28}, {340, 339, 354, 367,  14,  28}}, /* BUTTON_SPREAD_10 */
+    {1, 0, {0}, 0, {356, 339, 370, 367,  14,  28}, {356, 339, 370, 367,  14,  28}}, /* BUTTON_SPREAD_15 */
+    {1, 0, {0}, 0, {372, 339, 386, 367,  14,  28}, {372, 339, 386, 367,  14,  28}}, /* BUTTON_SPREAD_20 */
+    {1, 0, {0}, 0, {388, 339, 402, 367,  14,  28}, {388, 339, 402, 367,  14,  28}}, /* BUTTON_SPREAD_25 */
+    {1, 0, {0}, 0, {404, 339, 418, 367,  14,  28}, {404, 339, 418, 367,  14,  28}}, /* BUTTON_SPREAD_30 */
+    {1, 0, {0}, 0, {420, 339, 434, 367,  14,  28}, {420, 339, 434, 367,  14,  28}}, /* BUTTON_SPREAD_35 */
+    {1, 0, {0}, 0, {436, 339, 450, 367,  14,  28}, {436, 339, 450, 367,  14,  28}}, /* BUTTON_SPREAD_40 */
+    {1, 0, {0}, 0, {452, 339, 466, 367,  14,  28}, {452, 339, 466, 367,  14,  28}}, /* BUTTON_SPREAD_45 */
+    {0, 0, {0}, 0, {327,   0, 476,  18, 149,  18}, {327,   0, 476,  18, 149,  18}}, /* BUTTON_VIEW */
+    {0, 0, {0}, 0, {316, 248, 436, 280, 120,  32}, {316, 248, 436, 280, 120,  32}}, /* BUTTON_PHASERS */
+    {0, 0, {0}, 0, {519, 248, 639, 280, 120,  32}, {519, 248, 639, 280, 120,  32}}, /* BUTTON_TORPEDOES */
+    {0, 0, {0}, 0, {436, 248, 520, 292,  84,  44}, {436, 248, 520, 292,  84,  44}}, /* BUTTON_BOTH */
+    {1, 0, {0}, 0, {129, 307, 271, 334, 142,  27}, {129, 307, 271, 334, 142,  27}}, /* BUTTON_RAISE_SHIELDS */
+    {1, 0, {0}, 0, {129, 341, 271, 366, 142,  25}, {129, 341, 271, 366, 142,  25}}, /* BUTTON_WEAPONS_LOCK */
+    {1, 0, {0}, 0, {129, 375, 271, 402, 142,  27}, {129, 375, 271, 402, 142,  27}}, /* BUTTON_SELF_DESTRUCT */
+    {0, 0, {0}, 0, {387, 318, 435, 341,  48,  23}, {387, 318, 435, 341,  48,  23}}, /* BUTTON_MENU_UP */
+    {0, 0, {0}, 0, {387, 341, 435, 364,  48,  23}, {387, 341, 435, 364,  48,  23}}, /* BUTTON_MENU_DOWN */
+    {1, 1, {0}, 0, {370, 437, 470, 465, 100,  28}, {370, 437, 470, 465, 100,  28}}, /* BUTTON_ENGAGE */
+    {1, 0, {0}, 0, {479,   0, 639,  18, 160,  18}, {479,   0, 639,  18, 160,  18}}, /* BUTTON_VIEW_FULL */
+    {0, 0, {0}, 0, {303,  21, 314, 131,  11, 110}, {303,  21, 314, 131,  11, 110}}, /* BUTTON_GRID_ARROWS_IN */
+    {0, 0, {0}, 0, {303, 133, 314, 242,  11, 109}, {303, 133, 314, 242,  11, 109}}, /* BUTTON_GRID_ARROWS_OUT */
+    {0, 0, {0}, 0, {490, 390, 610, 423, 120,  33}, {490, 390, 610, 423, 120,  33}}  /* BUTTON_HAIL */
+};
+/** The pictures on the tactical panels (TacticalPicture). */
+PanelImage g_space_panel_pictures[10] = {
+    /* left, top, right, bottom, width, height */
+    {496, 309, 602, 362, 106,  53}, /* 0: not used */
+    {304, 312, 470, 438, 166, 126}, /* PICTURE_SPREAD_PANEL */
+    {131, 330, 297, 382, 166,  52}, /* PICTURE_FORE_SALVO */
+    {131, 389, 297, 439, 166,  50}, /* PICTURE_AFT_SALVO */
+    {387, 305, 471, 472,  84, 167}, /* PICTURE_RANGE_PANEL */
+    {277, 374, 474, 472, 197,  98}, /* PICTURE_DELEGATE_PANEL */
+    {277, 315, 473, 370, 196,  55}, /* PICTURE_ALERT_STATUS */
+    {360, 310, 442, 372,  82,  62}, /* PICTURE_MENU_SCROLL */
+    {129, 405, 271, 476, 142,  71}, /* PICTURE_DESTRUCT_CLOCK */
+    {303, 308, 472, 466, 169, 158}  /* PICTURE_DAMAGE_PANEL */
+};
 int g_ui_mode = 7;
 MouseState g_space_mouse;
 int g_space_flags;

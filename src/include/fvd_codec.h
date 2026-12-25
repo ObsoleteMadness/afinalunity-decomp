@@ -22,7 +22,7 @@ struct FvfSettings {
     unsigned char *palette;         /**< +0x11 the fixed colours, 3 bytes each */
     unsigned char  page;            /**< +0x15 which half of the DAC range the first movie palette goes to */
     short          stride;          /**< +0x16 screen bytes per line */
-    void         (*bank)(void);     /**< +0x18 SVGA bank-switch routine for fvf_blit_blocks (svga_select_bank_switch or the game's own) */
+    void         (*bank)(void);     /**< +0x18 SVGA bank-switch routine for fvf_blit_blocks, called with the bank number in al (svga_select_bank_switch or the game's own) */
 };
 
 /** A video chunk handed to FvdProcessVideoFrame() by the player. */
@@ -45,6 +45,17 @@ struct FvfChunk {
 extern "C" {
 #endif
 
+/* platform/dos/fvfcodec.asm (MS-DOS only) */
+void  fvd_update_palette(unsigned char *rgb, int first, int count);
+short fvd_make_color_lookup_table(unsigned char *rgb, int first);
+void  fvd_color_init(unsigned char *rgb, int count, int movie, int first);
+void  fvd_display_frame(void);
+void  fvd_clear_display_flag(void);
+short fvd_decode_frame(void);
+void  fvd_asm_init(void);
+void  make_pq_table(void);
+void  fvf_build_block_table(void);
+/* lib/fvf.c, lib/fvfframe.c */
 short FvdInit(FvfSettings *settings);
 long FvdClose(void);
 short FvdProcessVideoFrame(FvfChunk *chunk, long *page);

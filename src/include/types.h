@@ -1,12 +1,11 @@
 /** @file types.h
- *  @brief Fixed-size types used by the decompiled code (Ghidra's names), valid for Watcom 10.0 (no <stdint.h>), the
+ *  @brief Fixed-size types used by the decompiled code , valid for Watcom 10.0 (no <stdint.h>), the
  *  Mac compiler and SDL targets.  Sizes: the original is a 32-bit flat model, int/long = 32 bits. */
 #ifndef STTNG_TYPES_H
 #define STTNG_TYPES_H
-typedef unsigned char undefined1, byte, uint8_t, undefined;
-typedef unsigned short undefined2, ushort, uint16_t;
-typedef unsigned long undefined4, ulong, uint32_t;
-typedef struct { unsigned char b[3]; } undefined3;
+typedef unsigned char byte, uint8_t;
+typedef unsigned short ushort, uint16_t;
+typedef unsigned long ulong, uint32_t;
 typedef unsigned int uint;
 #include "intptr.h"
 #include "file_layout.h"
@@ -17,10 +16,6 @@ typedef signed char sbyte, int8_t;
 #if defined(__WATCOMC__)
 typedef unsigned char bool;               /* Watcom 10.0 has no bool */
 #endif
-typedef struct { unsigned char b[5]; } undefined5;
-typedef struct { unsigned char b[6]; } undefined6;
-typedef struct { unsigned char b[7]; } undefined7;
-typedef struct { unsigned long lo, hi; } undefined8;
 typedef unsigned long dword;
 typedef unsigned short word;
 typedef double float10;

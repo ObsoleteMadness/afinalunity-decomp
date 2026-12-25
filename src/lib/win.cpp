@@ -14,7 +14,7 @@
 #endif
 #include <math.h>
 #include "classes.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "mono_needs.h"
 extern MonoTemplate g_text_object_struct[];  /**< DOS 0x103b4c */
 

@@ -11,4 +11,7 @@ enum SensorSystem {
     SENSOR_FORE_PHASERS = 10, SENSOR_GAUGES = 11
 };
 
+/** The two gauges of a system, 0 to 1. */
+struct SystemGauge { float level, damage; };
+
 #endif

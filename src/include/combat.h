@@ -155,24 +155,24 @@ public:
 
 /** A place and heading a ship has passed through. */
 struct ShipPose {   /* 0x18 bytes */
-    float position[3];
-    int angles[3];
+    Vec3f position;
+    Angles angles;
 };
 
 /** A ship's rudder and throttle. */
 struct ShipSteering {   /* 0x18 bytes */
     unsigned int flags;
-    float axis[3];                 /**< +0x04 yaw, pitch, roll */
+    TurnRates axis;                 /**< +0x04 yaw, pitch, roll */
     float throttle;                /**< +0x10 */
     unsigned int decay_mode;       /**< +0x14 */
 };
 
 /** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */
 struct ShipMotion {   /* 0x8c bytes */
-    float position[3];
-    float velocity[3];             /**< +0x0c */
-    int angle_deltas[3];           /**< +0x18 the turn of this frame */
-    int angles[3];                 /**< +0x24 yaw, pitch, roll */
+    Vec3f position;
+    Vec3f velocity;             /**< +0x0c */
+    Angles angle_deltas;           /**< +0x18 the turn of this frame */
+    Angles angles;                 /**< +0x24 yaw, pitch, roll */
     ShipSteering steering;         /**< +0x30 */
     int untouched_after_steering[6];   /**< +0x48 */
     int unused_zero;
@@ -191,10 +191,10 @@ struct ShipBeam {   /* 0x3c bytes */
     Gauge *drain;            /**< +0x04 the gauge it drains, player's ship only */
     AnimTexture *effect;           /**< +0x08 */
     EngineeringUnit *unit;         /**< +0x0c the phaser bank that fires it */
-    float origin[3];               /**< +0x10 */
+    Vec3f origin;               /**< +0x10 */
     unsigned char timed;           /**< +0x1c it stops at end_time */
     unsigned char _pad1d[3];
-    float miss_offset[3];          /**< +0x20 how far beside the target a miss passes */
+    Vec3f miss_offset;          /**< +0x20 how far beside the target a miss passes */
     int restore;                   /**< +0x2c the gauge's value to put back when it ends */
     int end_time;                  /**< +0x30 */
     int start_time;                /**< +0x34 */
@@ -206,8 +206,8 @@ struct ShipBillboard {
     unsigned char untouched_at_start;   /**< +0x00 */
     unsigned char visible;         /**< +0x01 */
     unsigned char _pad02[2];
-    float position[3];             /**< +0x04 */
-    float velocity[3];             /**< +0x10 */
+    Vec3f position;             /**< +0x04 */
+    Vec3f velocity;             /**< +0x10 */
     Vec3f *hit_position;    /**< +0x1c where the hit on a shield came from */
     int untouched_after_hit_position[2];   /**< +0x20 */
     int appear_tick;               /**< +0x28 */
@@ -268,7 +268,7 @@ struct CombatShip {   /* 0x7ec bytes */
         ShipFlagBits flag_bits;
     };
     float radius;                  /**< +0x02c */
-    float dimensions[3];           /**< +0x030 */
+    Vec3f dimensions;           /**< +0x030 */
     int alert_level;               /**< +0x03c */
     int max_strength;              /**< +0x040 */
     int strength;                  /**< +0x044 */
@@ -285,7 +285,7 @@ struct CombatShip {   /* 0x7ec bytes */
     AudioSample *torpedo_sound;         /**< +0x124 */
     int untouched_after_torpedo_sound;   /**< +0x128 */
     ShipMotion motion;             /**< +0x12c where it is and how it moves */
-    float waypoint[3];             /**< +0x1b8 */
+    Vec3f waypoint;             /**< +0x1b8 */
     unsigned char has_waypoint;    /**< +0x1c4 */
     unsigned char _pad1c5[3];
     ShipPose trail[31];            /**< +0x1c8 the newest first */
@@ -301,7 +301,7 @@ struct CombatShip {   /* 0x7ec bytes */
     AnimTexture *torpedo_animation;    /**< +0x560 */
     SHIPUNIT *systems;             /**< +0x564 */
     int untouched_after_systems;   /**< +0x568 */
-    float weapon_mounts[3][3];     /**< +0x56c where the beams leave the hull */
+    Vec3f weapon_mounts[3];        /**< +0x56c where the beams leave the hull */
     unsigned int beam_count;       /**< +0x590 */
     int beams_firing;              /**< +0x594 */
     T3DANIM *beam_frames;          /**< +0x598 */
@@ -352,7 +352,7 @@ struct TorpedoFlight {
   unsigned int launch_tick;
   unsigned int impact_tick;
   unsigned int expiry_tick;
-  float position[3];
+  Vec3f position;
   char untouched_after_position[12];   /**< +0x30 */
   unsigned int yaw;
   unsigned int pitch;
@@ -398,10 +398,8 @@ public:
     int angle_x;          /**< +0x04 */
     int angle_y;          /**< +0x08 */
     int angle_z;          /**< +0x0c */
-    int orbit_angles[3];           /**< +0x10 */
-    float position_x;              /**< +0x1c */
-    float position_y;              /**< +0x20 */
-    float position_z;              /**< +0x24 */
+    Angles orbit_angles;           /**< +0x10 */
+    Vec3f position;                /**< +0x1c */
     CameraShot *current_shot;      /**< +0x28 */
 };
 #pragma pack()

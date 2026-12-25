@@ -56,7 +56,7 @@ Conditions, each also with `not`: `mode NAME` (bridge, away, astro, transporter,
 (numbers of world and screen, hexadecimal), `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew N`, `quiet`, `arrived`,
 `said "TEXT"`, `won`.
 
-[tools/playthrough](../tools/playthrough) has the script; [player.h](../src/platform/sdl/player.h) is the interface of the code. What the numbers mean is in
+[tools/playthrough](../tools/playthrough) has the script; [player.h](../src/platform/shared/modern/player.h) is the interface of the code. What the numbers mean is in
 [world-database.md](engine/world-database.md); the story's steps are in [story-flow.md](engine/story-flow.md).
 
 ## When a battle knocks out the engines
@@ -68,4 +68,4 @@ A battle can leave the warp core without power. The star map then gives at most 
 
 The script used to press Engage six times on the star map and then close it, so the ship never left. After the battle at Outpost 543 that meant the Bortas never
 called, and every replay from that saved game ended the same way. Now it closes the map at once, waits on the bridge until the engines are repaired, clicks the first
-of the destinations and engages again (`resume_flight` and `resume_course` in `src/platform/sdl/player.cpp`). The command `state` prints the engines and the damaged units.
+of the destinations and engages again (`resume_flight` and `resume_course` in `src/platform/shared/modern/player.cpp`). The command `state` prints the engines and the damaged units.

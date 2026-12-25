@@ -20,7 +20,7 @@
 #include "math3d.h"
 
 extern float g_view_matrix[9];          /**< DOS 0x211e94: camera rotation matrix */
-extern float g_camera_pos[3];           /**< DOS 0x211f2c: camera position, renderer axes (x, -z, y) */
+extern struct Vec3f g_camera_pos;           /**< DOS 0x211f2c: camera position, renderer axes (x, -z, y) */
 extern unsigned g_camera_angle_x;       /**< DOS 0x211f1c: camera angle about x (pitch) [inf] */
 extern unsigned g_camera_angle_z;       /**< DOS 0x211f24: camera angle, third argument [inf] */
 extern unsigned g_camera_angle_y;       /**< DOS 0x211f28: camera angle, second argument [inf] */
@@ -128,19 +128,19 @@ void camera_set_scale(int scale)
 }
 
 /** @brief The camera position in world axes.  @note DOS VA 0xb968c [asm]. */
-void camera_get_position(float *p)
+void camera_get_position(struct Vec3f *p)
 {
-    p[0] = g_camera_pos[0];
-    p[1] = g_camera_pos[2];
-    p[2] = -g_camera_pos[1];
+    p->x = g_camera_pos.x;
+    p->y = g_camera_pos.z;
+    p->z = -g_camera_pos.y;
 }
 
 /** @brief Set the camera position from world axes; kept as (x, -z, y).  @note DOS VA 0xb96b0 [asm]. */
-void camera_set_position(float *p)
+void camera_set_position(struct Vec3f *p)
 {
-    g_camera_pos[0] = p[0];
-    g_camera_pos[1] = -p[2];
-    g_camera_pos[2] = p[1];
+    g_camera_pos.x = p->x;
+    g_camera_pos.y = -p->z;
+    g_camera_pos.z = p->y;
 }
 
 /** @brief Set the camera angles and rebuild g_view_matrix.  @note DOS VA 0xb96f8 [asm]. */
@@ -320,4 +320,4 @@ unsigned g_camera_angle_x;
 int g_view_cx;
 unsigned g_camera_angle_z;
 unsigned g_camera_angle_y;
-float g_camera_pos[3];
+struct Vec3f g_camera_pos;

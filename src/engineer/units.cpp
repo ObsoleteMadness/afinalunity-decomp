@@ -22,7 +22,7 @@
 #include "units.h"
 #include "util.h"
 #include "weapons.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "engineering_env.h"
 #include "cues.h"
 #define UNIT_CHANNELS 3                 /**< as in audio.cpp */

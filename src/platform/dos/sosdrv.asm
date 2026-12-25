@@ -183,10 +183,11 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosDIGIDrv_End
 
 ;; _sosDIGIDrv_Start  (DOS VA 0xc44a0, 1 bytes)
-;; [dec]
+;; the first address of what sosDIGIInitDriver locks in memory [asm]
 _sosDIGIDrv_Start: ret
 
 ;; _sosDRVLockMemory  (DOS VA 0xc44a1, 45 bytes)
+;; (address, size): locks memory (DPMI) [asm]
 _sosDRVLockMemory: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -201,7 +202,7 @@ _sosDRVLockMemory: push    ebp
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 mov     ax, 600h
-                int     31h
+                int     31h                     ; DPMI: lock memory
                 pop     es
                 pop     gs
                 pop     fs
@@ -213,6 +214,7 @@ _sosDRVLockMemory: push    ebp
                 ret
 
 ;; _sosDRVUnLockMemory  (DOS VA 0xc44ce, 45 bytes)
+;; (address, size): meant to unlock it. A bug of the library: it calls 600h, lock, a second time; unlock is 601h (docs/engine/original-bugs.md) [asm]
 _sosDRVUnLockMemory: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -227,7 +229,7 @@ _sosDRVUnLockMemory: push    ebp
                 mov     di, word ptr [ebp+0ch]
                 mov     si, word ptr [ebp+0eh]
                 mov     ax, 600h
-                int     31h
+                int     31h                     ; DPMI: lock memory
                 pop     es
                 pop     gs
                 pop     fs
@@ -239,6 +241,8 @@ _sosDRVUnLockMemory: push    ebp
                 ret
 
 ;; _sosAllocateFarMem  (DOS VA 0xc44fb, 132 bytes)
+;; (size, handle): allocates extended memory with a selector of its own; returns selector:0.
+;; Its local at [ebp-2] lies in the saved esi: the caller's esi comes back changed [asm]
 _sosAllocateFarMem: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -250,7 +254,7 @@ _sosAllocateFarMem: push    ebp
                 push    es
                 mov     ax, 0
                 mov     cx, 1
-                int     31h
+                int     31h                     ; DPMI: allocate descriptors
                 push    eax
                 mov     word ptr [ebp-2], ax
                 push    eax
@@ -258,13 +262,13 @@ _sosAllocateFarMem: push    ebp
                 mov     ax, 8
                 xor_r16 cx, cx
                 mov     edx, dword ptr [ebp+8]
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's limit
                 pop     eax
                 mov     ax, 501h
                 xor_r   ebx, ebx
                 mov     ecx, dword ptr [ebp+8]
                 add     cx, 50h
-                int     31h
+                int     31h                     ; DPMI: allocate memory
                 push    ebx
                 mov     ebx, dword ptr [ebp+0ch]
                 mov     word ptr [ebx], si
@@ -276,14 +280,14 @@ _sosAllocateFarMem: push    ebp
                 mov_r16 cx, bx
                 mov_r16 bx, ax
                 mov     ax, 7
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's base
                 movzx   ecx, word ptr [ebp-2]
                 lar     ecx, ecx
                 shr     ecx, 8
                 or      cx, 4000h
                 mov     bx, word ptr [ebp-2]
                 mov     ax, 9
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's rights
                 pop     eax
                 xor_r   edx, edx
                 mov_r16 dx, ax
@@ -299,6 +303,7 @@ _sosAllocateFarMem: push    ebp
                 ret
 
 ;; _sosFreeSelector  (DOS VA 0xc457f, 56 bytes)
+;; (address, handle): frees memory of _sosAllocateFarMem and its selector [asm]
 _sosFreeSelector: push    eax
                 mov     ax, ds
                 db      8eh,0e8h   ; mov gs, eax
@@ -316,10 +321,10 @@ _sosFreeSelector: push    eax
                 mov     si, word ptr [ebp+10h]
                 mov     di, word ptr [ebp+12h]
                 mov     ax, 502h
-                int     31h
+                int     31h                     ; DPMI: free memory
                 mov     ax, 1
                 mov     bx, word ptr [ebp+0ch]
-                int     31h
+                int     31h                     ; DPMI: free a descriptor
                 pop     es
                 pop     gs
                 pop     fs
@@ -331,6 +336,7 @@ _sosFreeSelector: push    eax
                 ret
 
 ;; _sosCreateAliasCS  (DOS VA 0xc45b7, 89 bytes)
+;; (address): a data selector for the segment of a driver's code [asm]
 _sosCreateAliasCS: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -342,28 +348,28 @@ _sosCreateAliasCS: push    ebp
                 push    es
                 mov     ax, 0
                 mov     cx, 1
-                int     31h
+                int     31h                     ; DPMI: allocate descriptors
                 push    eax
                 push    eax
                 push    eax
                 push    eax
                 mov     bx, word ptr [ebp+0ch]
                 mov     ax, 6
-                int     31h
+                int     31h                     ; DPMI: get a segment's base
                 pop     ebx
                 mov     ax, 7
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's base
                 mov     ax, 8
                 pop     ebx
                 xor_r   ecx, ecx
                 mov     edx, 0ffffh
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's limit
                 mov     ax, 9
                 pop     ebx
                 lar     ecx, ebx
                 shr     ecx, 8
                 or      cx, 4008h
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's rights
                 pop     edx
                 xor_r   eax, eax
                 pop     es
@@ -377,6 +383,7 @@ _sosCreateAliasCS: push    ebp
                 ret
 
 ;; _sosFillSampleStructs  (DOS VA 0xc4610, 48 bytes)
+;; (table, samples): far pointers to the 32 sample records of 6ch bytes [asm]
 _sosFillSampleStructs: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -389,11 +396,12 @@ _sosFillSampleStructs: push    ebp
                 mov     esi, dword ptr [ebp+8]
                 les     edi, dword ptr [ebp+0ch]
                 mov     ecx, 20h
-Lc4627:         mov     dword ptr [esi], edi
+fill_sample_struct:
+                mov     dword ptr [esi], edi
                 mov     word ptr [esi+4], es
                 add     edi, 6ch
                 add     esi, 6
-                loop    Lc4627
+                loop    fill_sample_struct
                 pop     es
                 pop     gs
                 pop     fs
@@ -405,6 +413,7 @@ Lc4627:         mov     dword ptr [esi], edi
                 ret
 
 ;; _sosRealAlloc  (DOS VA 0xc4640, 54 bytes)
+;; (size, address, selector): memory below 1 MB, for the DMA buffer [asm]
 _sosRealAlloc:  push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -418,7 +427,7 @@ _sosRealAlloc:  push    ebp
                 mov     ax, 100h
                 mov     ebx, dword ptr [ebp+8]
                 add     ebx, 100h
-                int     31h
+                int     31h                     ; DPMI: allocate DOS memory
                 mov     esi, dword ptr [ebp+0ch]
                 shl     eax, 4
                 mov     dword ptr [esi], eax
@@ -435,6 +444,7 @@ _sosRealAlloc:  push    ebp
                 ret
 
 ;; _sosRealFree  (DOS VA 0xc4676, 43 bytes)
+;; (selector): frees it [asm]
 _sosRealFree:   mov     ax, ds
                 db      8eh,0e8h   ; mov gs, eax
                 db      8eh,0c0h   ; mov es, eax
@@ -451,7 +461,7 @@ _sosRealFree:   mov     ax, ds
                 xor_r   eax, eax
                 mov     ax, 101h
                 mov     edx, dword ptr [ebp+8]
-                int     31h
+                int     31h                     ; DPMI: free DOS memory
                 pop     es
                 pop     gs
                 pop     fs
@@ -463,6 +473,7 @@ _sosRealFree:   mov     ax, ds
                 ret
 
 ;; _sosDRVGetCapsInfo  (DOS VA 0xc46a1, 53 bytes)
+;; (driver, caps from, caps to): driver function 8: copies the driver's description, 6ah bytes [asm]
 _sosDRVGetCapsInfo: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -494,6 +505,7 @@ _sosDRVGetCapsInfo: push    ebp
                 ret
 
 ;; _sosDRVGetCapsPtr  (DOS VA 0xc46d6, 78 bytes)
+;; the same, and gives the four pointers in it the driver's segment [asm]
 _sosDRVGetCapsPtr: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -532,6 +544,7 @@ _sosDRVGetCapsPtr: push    ebp
                 ret
 
 ;; _sosDRVStop  (DOS VA 0xc4724, 35 bytes)
+;; driver function 5: stops the sound [asm]
 _sosDRVStop:    push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -555,6 +568,7 @@ _sosDRVStop:    push    ebp
                 ret
 
 ;; _sosDetDRVExist  (DOS VA 0xc4747, 35 bytes)
+;; detection driver, function 0: is the card there? [asm]
 _sosDetDRVExist: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -578,6 +592,7 @@ _sosDetDRVExist: push    ebp
                 ret
 
 ;; _sosDetDRVGetSettings  (DOS VA 0xc476a, 68 bytes)
+;; detection driver, function 1: port, interrupt and DMA channel [asm]
 _sosDetDRVGetSettings: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -609,6 +624,7 @@ _sosDetDRVGetSettings: push    ebp
                 ret
 
 ;; _sosDetDRVGetCapsInfo  (DOS VA 0xc47ae, 78 bytes)
+;; detection driver, function 2: the card's description, 6ah bytes [asm]
 _sosDetDRVGetCapsInfo: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -647,6 +663,7 @@ _sosDetDRVGetCapsInfo: push    ebp
                 ret
 
 ;; _sosDetDRVVerifySettings  (DOS VA 0xc47fc, 48 bytes)
+;; detection driver, function 3: tries settings (bx port, ch interrupt, cl DMA channel) [asm]
 _sosDetDRVVerifySettings: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -675,6 +692,7 @@ _sosDetDRVVerifySettings: push    ebp
                 ret
 
 ;; _sosDRVUnInit  (DOS VA 0xc482c, 35 bytes)
+;; driver function 1: ends the driver [asm]
 _sosDRVUnInit:  push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -698,6 +716,7 @@ _sosDRVUnInit:  push    ebp
                 ret
 
 ;; _sosDRVGetFillInfo  (DOS VA 0xc484f, 83 bytes)
+;; driver function 0ah: the three far pointers (buffer, size, position) that the mixer needs [asm]
 _sosDRVGetFillInfo: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -738,6 +757,7 @@ _sosDRVGetFillInfo: push    ebp
                 ret
 
 ;; _sosDRVInit  (DOS VA 0xc48a2, 53 bytes)
+;; driver function 0: starts the driver (bx rate, cl channels, ch bits, dx [inf]) [asm]
 _sosDRVInit:    push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -766,6 +786,7 @@ _sosDRVInit:    push    ebp
                 ret
 
 ;; _sosDRVStart  (DOS VA 0xc48d7, 41 bytes)
+;; driver function 4: plays the buffer (edi address, ecx size) [asm]
 _sosDRVStart:   push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -791,6 +812,7 @@ _sosDRVStart:   push    ebp
                 ret
 
 ;; _sosDRVSetRate  (DOS VA 0xc4900, 38 bytes)
+;; driver function 2: the rate, in bx [asm]
 _sosDRVSetRate: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -815,6 +837,7 @@ _sosDRVSetRate: push    ebp
                 ret
 
 ;; _sosDRVSetAction  (DOS VA 0xc4926, 39 bytes)
+;; driver function 3: what the driver does; the game always asks for 8 [asm]
 _sosDRVSetAction: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -839,6 +862,7 @@ _sosDRVSetAction: push    ebp
                 ret
 
 ;; _sosDIGIHandleVDS  (DOS VA 0xc494d, 42 bytes)
+;; asks whether Windows runs in enhanced mode; returns its argument [asm]
 _sosDIGIHandleVDS: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -849,15 +873,16 @@ _sosDIGIHandleVDS: push    ebp
                 push    gs
                 push    es
                 mov     ax, 1600h
-                int     2fh
+                int     2fh                     ; does Windows run?
                 cmp     ax, 0a03h
                 mov     eax, dword ptr [ebp+14h]
-                jne     short Lc496c
+                jne     short vds_done
                 nop
                 nop
                 nop
                 nop
-Lc496c:         pop     es
+;; both ways lead here: the function tests for Windows and does nothing with the answer [asm]
+vds_done:       pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -868,6 +893,7 @@ Lc496c:         pop     es
                 ret
 
 ;; _sosDIGIInitForWindows  (DOS VA 0xc4977, 53 bytes)
+;; under Windows: function 810bh of int 4bh for the DMA channel [asm]
 _sosDIGIInitForWindows: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -878,9 +904,9 @@ _sosDIGIInitForWindows: push    ebp
                 push    gs
                 push    es
                 mov     ax, 1600h
-                int     2fh
+                int     2fh                     ; does Windows run?
                 cmp     al, 3
-                jne     short Lc49a1
+                jne     short windows_init_done
                 nop
                 nop
                 nop
@@ -891,7 +917,8 @@ _sosDIGIInitForWindows: push    ebp
                 xor_r16 dx, dx
                 int     4bh
                 mov     ax, 0
-Lc49a1:         pop     es
+windows_init_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -902,6 +929,7 @@ Lc49a1:         pop     es
                 ret
 
 ;; _sosDIGIUnInitForWindows  (DOS VA 0xc49ac, 53 bytes)
+;; under Windows: undoes it with 810ch [asm]
 _sosDIGIUnInitForWindows: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -912,9 +940,9 @@ _sosDIGIUnInitForWindows: push    ebp
                 push    gs
                 push    es
                 mov     ax, 1600h
-                int     2fh
+                int     2fh                     ; does Windows run?
                 cmp     al, 3
-                jne     short Lc49d6
+                jne     short windows_uninit_done
                 nop
                 nop
                 nop
@@ -925,7 +953,8 @@ _sosDIGIUnInitForWindows: push    ebp
                 xor_r16 dx, dx
                 int     4bh
                 mov     ax, 0
-Lc49d6:         pop     es
+windows_uninit_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -936,6 +965,7 @@ Lc49d6:         pop     es
                 ret
 
 ;; _sosDetDRVEnvStringInit  (DOS VA 0xc49e1, 63 bytes)
+;; detection driver, function 4: its tables of environment variables and their values [asm]
 _sosDetDRVEnvStringInit: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -964,6 +994,7 @@ _sosDetDRVEnvStringInit: push    ebp
                 ret
 
 ;; _sosDetDRVGetEnvString  (DOS VA 0xc4a20, 74 bytes)
+;; (number): the name of a variable that the driver wants, 0 at the end of the table [asm]
 _sosDetDRVGetEnvString: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -981,23 +1012,25 @@ _sosDetDRVGetEnvString: push    ebp
                 lds     esi, dword ptr [_sosDRVEnvTable]
                 mov     esi, dword ptr [esi+ebx*4]
                 cmp     esi, 0ffffffffh
-                jne     short Lc4a51
+                jne     short env_string_copy
                 nop
                 nop
                 nop
                 nop
                 xor_r   eax, eax
                 pop     ds
-                jmp     short Lc4a5f
+                jmp     short env_string_done
                 nop
                 nop
                 nop
-Lc4a51:         mov     ecx, 50h
+env_string_copy:
+                mov     ecx, 50h
                 cld
                 repne movsb
                 pop     ds
                 mov     eax, offset _sosDRVEnvString
-Lc4a5f:         pop     es
+env_string_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -1008,6 +1041,7 @@ Lc4a5f:         pop     es
                 ret
 
 ;; _sosDetDRVSetEnvString  (DOS VA 0xc4a6a, 54 bytes)
+;; (number, text): gives the driver its value [asm]
 _sosDetDRVSetEnvString: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1037,6 +1071,7 @@ _sosDetDRVSetEnvString: push    ebp
                 ret
 
 ;; _sosDRVSetupCallFunctions  (DOS VA 0xc4aa0, 53 bytes)
+;; gets the timer driver's functions (0bh) and hands them to the sound driver (0ch) [inf]
 _sosDRVSetupCallFunctions: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1069,6 +1104,7 @@ _sosDRVSetupCallFunctions: push    ebp
                 ret
 
 ;; _sosDRVGetFreeMemory  (DOS VA 0xc4ad5, 43 bytes)
+;; the largest free block of memory (DPMI) [asm]
 _sosDRVGetFreeMemory: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1079,7 +1115,7 @@ _sosDRVGetFreeMemory: push    ebp
                 push    gs
                 push    es
                 mov     ax, 500h
-                int     31h
+                int     31h                     ; DPMI: get free memory
                 push    ds
                 pop     es
                 mov     edi, offset _sosDRVFreeMemoryInfo
@@ -1096,6 +1132,7 @@ _sosDRVGetFreeMemory: push    ebp
                 ret
 
 ;; _sosDRVIsWindowsActive  (DOS VA 0xc4b00, 29 bytes)
+;; int 2fh, 1600h: the version of Windows, 0 or 80h without it [asm]
 _sosDRVIsWindowsActive: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1106,7 +1143,7 @@ _sosDRVIsWindowsActive: push    ebp
                 push    gs
                 push    es
                 mov     ax, 1600h
-                int     2fh
+                int     2fh                     ; does Windows run?
                 pop     es
                 pop     gs
                 pop     fs
@@ -1118,6 +1155,7 @@ _sosDRVIsWindowsActive: push    ebp
                 ret
 
 ;; _sosDRVAllocVDSStruct  (DOS VA 0xc4b1d, 65 bytes)
+;; (paragraphs, selector, segment): memory below 1 MB for a DMA descriptor (VDS: virtual DMA services); 0 = done [asm]
 _sosDRVAllocVDSStruct: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1129,23 +1167,25 @@ _sosDRVAllocVDSStruct: push    ebp
                 push    es
                 mov     ax, 100h
                 mov     ebx, dword ptr [ebp+8]
-                int     31h
-                jae     short Lc4b42
+                int     31h                     ; DPMI: allocate DOS memory
+                jae     short vds_struct_allocated
                 nop
                 nop
                 nop
                 nop
                 mov     eax, 1
-                jmp     short Lc4b53
+                jmp     short vds_struct_done
                 nop
                 nop
                 nop
-Lc4b42:         mov     esi, dword ptr [ebp+0ch]
+vds_struct_allocated:
+                mov     esi, dword ptr [ebp+0ch]
                 mov     word ptr [esi], dx
                 mov     esi, dword ptr [ebp+10h]
                 mov     word ptr [esi], ax
                 mov     eax, 0
-Lc4b53:         pop     es
+vds_struct_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -1156,6 +1196,7 @@ Lc4b53:         pop     es
                 ret
 
 ;; _sosDRVFreeVDSStruct  (DOS VA 0xc4b5e, 46 bytes)
+;; (selector): frees it [asm]
 _sosDRVFreeVDSStruct: mov     ax, ds
                 db      8eh,0e8h   ; mov gs, eax
                 db      8eh,0e0h   ; mov fs, eax
@@ -1171,7 +1212,7 @@ _sosDRVFreeVDSStruct: mov     ax, ds
                 push    es
                 mov     ax, 101h
                 mov     dx, word ptr [ebp+8]
-                int     31h
+                int     31h                     ; DPMI: free DOS memory
                 mov     ax, 0
                 pop     es
                 pop     gs
@@ -1184,6 +1225,7 @@ _sosDRVFreeVDSStruct: mov     ax, ds
                 ret
 
 ;; _sosDRVVDSGetBuffer  (DOS VA 0xc4b8c, 108 bytes)
+;; (segment): asks Windows for a DMA buffer (int 4bh, 8107h, in real mode); 0 = done [asm]
 _sosDRVVDSGetBuffer: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1206,21 +1248,23 @@ _sosDRVVDSGetBuffer: push    ebp
                 mov     edi, offset _sosDRVRealRegs
                 push    ds
                 pop     es
-                int     31h
+                int     31h                     ; DPMI: call a real mode interrupt
                 mov     esi, offset _sosDRVRealRegs
                 and     word ptr [esi+20h], 1
-                jne     short Lc4be8
+                jne     short vds_buffer_failed
                 nop
                 nop
                 nop
                 nop
                 mov     eax, 0
-                jmp     short Lc4bed
+                jmp     short vds_buffer_done
                 nop
                 nop
                 nop
-Lc4be8:         mov     eax, 1
-Lc4bed:         pop     es
+vds_buffer_failed:
+                mov     eax, 1
+vds_buffer_done:
+                pop     es
                 pop     gs
                 pop     fs
                 pop     ecx
@@ -1231,6 +1275,7 @@ Lc4bed:         pop     es
                 ret
 
 ;; _sosDRVVDSFreeBuffer  (DOS VA 0xc4bf8, 77 bytes)
+;; (segment): gives it back (8108h) [asm]
 _sosDRVVDSFreeBuffer: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1253,7 +1298,7 @@ _sosDRVVDSFreeBuffer: push    ebp
                 mov     edi, offset _sosDRVRealRegs
                 push    ds
                 pop     es
-                int     31h
+                int     31h                     ; DPMI: call a real mode interrupt
                 pop     es
                 pop     gs
                 pop     fs
@@ -1265,6 +1310,8 @@ _sosDRVVDSFreeBuffer: push    ebp
                 ret
 
 ;; _sosDRVMakeDMASelector  (DOS VA 0xc4c45, 128 bytes)
+;; (physical address): a selector for it, 64 KB.
+;; Its locals at [ebp-4] to [ebp-8] lie in the saved esi and edi: both come back changed [asm]
 _sosDRVMakeDMASelector: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1279,30 +1326,30 @@ _sosDRVMakeDMASelector: push    ebp
                 mov     cx, word ptr [ebp+8]
                 mov     si, 0
                 mov     di, 4000h
-                int     31h
+                int     31h                     ; DPMI: map a physical address
                 mov     word ptr [ebp-8], cx
                 mov     word ptr [ebp-6], bx
                 mov     ax, 0
                 mov     cx, 1
-                int     31h
+                int     31h                     ; DPMI: allocate descriptors
                 mov     word ptr [ebp-4], ax
                 mov     ax, 7
                 mov     bx, word ptr [ebp-4]
                 mov     cx, word ptr [ebp-6]
                 mov     dx, word ptr [ebp-8]
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's base
                 mov     ax, 8
                 mov     bx, word ptr [ebp-4]
                 mov     cx, 0ffffh
                 mov     dx, 0ffffh
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's limit
                 mov     ax, 9
                 xor_r   ecx, ecx
                 mov     cx, ds
                 lar     ecx, ecx
                 shr     ecx, 8
                 mov     bx, word ptr [ebp-4]
-                int     31h
+                int     31h                     ; DPMI: set a descriptor's rights
                 mov     ax, word ptr [ebp-4]
                 pop     es
                 pop     gs
@@ -1315,6 +1362,7 @@ _sosDRVMakeDMASelector: push    ebp
                 ret
 
 ;; _sosDRVFreeDMASelector  (DOS VA 0xc4cc5, 42 bytes)
+;; (selector): frees it [asm]
 _sosDRVFreeDMASelector: mov     ax, ds
                 db      8eh,0e8h   ; mov gs, eax
                 db      8eh,0e0h   ; mov fs, eax
@@ -1330,7 +1378,7 @@ _sosDRVFreeDMASelector: mov     ax, ds
                 push    es
                 mov     ax, 1
                 mov     bx, word ptr [ebp+8]
-                int     31h
+                int     31h                     ; DPMI: free a descriptor
                 pop     es
                 pop     gs
                 pop     fs
@@ -1342,14 +1390,17 @@ _sosDRVFreeDMASelector: mov     ax, ds
                 ret
 
 ;; _sosGetDS  (DOS VA 0xc4cef, 4 bytes)
+;; the data segment [asm]
 _sosGetDS:      mov     ax, ds
                 ret
 
 ;; _sosGetCS  (DOS VA 0xc4cf3, 4 bytes)
+;; the code segment [asm]
 _sosGetCS:      mov     ax, cs
                 ret
 
 ;; _sosLockLinearRegion  (DOS VA 0xc4cf7, 61 bytes)
+;; (offset, segment, size): locks memory that a far pointer names [asm]
 _sosLockLinearRegion: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1361,7 +1412,7 @@ _sosLockLinearRegion: push    ebp
                 push    es
                 mov     bx, word ptr [ebp+0ch]
                 mov     ax, 6
-                int     31h
+                int     31h                     ; DPMI: get a segment's base
                 mov_r16 bx, cx
                 mov_r16 cx, dx
                 add     cx, word ptr [ebp+8]
@@ -1369,7 +1420,7 @@ _sosLockLinearRegion: push    ebp
                 mov     di, word ptr [ebp+10h]
                 mov     si, word ptr [ebp+12h]
                 mov     ax, 600h
-                int     31h
+                int     31h                     ; DPMI: lock memory
                 pop     es
                 pop     gs
                 pop     fs
@@ -1381,6 +1432,7 @@ _sosLockLinearRegion: push    ebp
                 ret
 
 ;; _sosUnLockLinearRegion  (DOS VA 0xc4d34, 61 bytes)
+;; (offset, segment, size): unlocks it (601h, as it should be) [asm]
 _sosUnLockLinearRegion: push    ebp
                 mov_r   ebp, esp
                 push    esi
@@ -1392,7 +1444,7 @@ _sosUnLockLinearRegion: push    ebp
                 push    es
                 mov     bx, word ptr [ebp+0ch]
                 mov     ax, 6
-                int     31h
+                int     31h                     ; DPMI: get a segment's base
                 mov_r16 bx, cx
                 mov_r16 cx, dx
                 add     cx, word ptr [ebp+8]
@@ -1400,7 +1452,7 @@ _sosUnLockLinearRegion: push    ebp
                 mov     di, word ptr [ebp+10h]
                 mov     si, word ptr [ebp+12h]
                 mov     ax, 601h
-                int     31h
+                int     31h                     ; DPMI: unlock memory
                 pop     es
                 pop     gs
                 pop     fs
@@ -1412,7 +1464,7 @@ _sosUnLockLinearRegion: push    ebp
                 ret
 
 ;; _sosDIGIDrv_End  (DOS VA 0xc4d71, 1 bytes)
-;; [dec]
+;; the end of what is locked in memory [asm]
 _sosDIGIDrv_End: ret
 _TEXT           ENDS
                 END

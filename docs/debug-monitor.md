@@ -162,7 +162,7 @@ An object id has three parts of two hexadecimal digits: world, screen, number. `
 | Type this | In object ids | World | Name in the game's file | Objects |
 |---|---|---|---|---|
 | 0 | `00` | Crew and carried items | World 0 | 15 |
-| 2 | `02` | Allanor (Brinus Zeta II) | World 2 | 481 |
+| 2 | `02` | Allanor (Brinus Zeta III) | World 2 | 481 |
 | 3 | `03` | Morassia (Euterpe Epsilon II) | World 3 | 452 |
 | 4 | `04` | Mertens Orbital Station (Cymkoe IV) | World 4 | 297 |
 | 5 | `05` | Frigis (Shonoisho Epsilon VI) | World 5 | 423 |
@@ -178,7 +178,7 @@ An object id has three parts of two hexadecimal digits: world, screen, number. `
 | 0 | `0000` | Screen 0 | 10 |
 | 112 | `0070` | Screen 112 | 5 |
 
-### Screens of world 2 (`02`): Allanor (Brinus Zeta II)
+### Screens of world 2 (`02`): Allanor (Brinus Zeta III)
 
 | Type this | In object ids | Screen | Objects |
 |---|---|---|---|

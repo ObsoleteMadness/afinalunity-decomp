@@ -20,9 +20,9 @@ struct Model;
 struct Object3D;
 struct ShipBillboard;
 class T3DANIM;
-struct Vec3f;
+#include "vec3f.h"
 
-void texture_angles_to_point(uint *out_angles, Vec3f from, Vec3f to);
+void texture_angles_to_point(Angles *out_angles, Vec3f from, Vec3f to);
 AnimTexture *texture_anim_create(T3DANIM *sprt, const char *tag);
 void texture_anim_free(AnimTexture *texture);
 int texture_anim_step(AnimTexture *anim);
@@ -46,7 +46,7 @@ int texture_hit_chance(CombatShip *ship);
 Bitmap *texture_load_file(char *file);
 void texture_move_billboard(ShipBillboard *board);
 bool texture_ship_is_cloaked(CombatShip *ship);
-uint texture_ship_side_of_point(CombatShip *ship, float *point);
-void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles);
+uint texture_ship_side_of_point(CombatShip *ship, Vec3f *point);
+void texture_turn_towards(CombatShip *ship, Vec3f *target, TurnRates *turn);
 
 #endif

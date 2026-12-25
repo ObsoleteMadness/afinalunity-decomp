@@ -1,6 +1,5 @@
 /** @file crt.cpp
  *  @brief What the C runtime does differently in the Windows builds (compat.h), how the game ends, and what only a PC under DOS needs. */
-#if defined(PLATFORM_WIN)
 #undef exit
 #undef read
 #undef write
@@ -20,8 +19,8 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include "host.h"
-#include "platform/cd.h"
+#include "platform/shared/one_thread/host.h"
+#include "platform/shared/cd.h"
 #include "lowlevel.h"
 #include "mono.h"
 #include "fatal.h"
@@ -189,6 +188,9 @@ size_t trek_fwrite(const void *from, size_t size, size_t count, FILE *file)
 }
 #endif
 
+void trek_delay(unsigned milliseconds) { clock_wait(milliseconds); }
+void trek_sleep(unsigned seconds) { clock_wait(seconds * 1000); }
+
 int trek_printf(const char *, ...) { return 0; }
 int trek_puts(const char *) { return 0; }
 
@@ -196,12 +198,4 @@ int trek_puts(const char *) { return 0; }
 int trek_inp(int) { return 0xff; }
 int trek_outp(int, int value) { return value; }
 
-int lock_code_region(void *, int) { return 0; }
-int lock_data_region(void *, int) { return 0; }
-int unlock_code_region(void *, int) { return 0; }
-int unlock_data_region(void *, int) { return 0; }
-void critical_error_install(void) {}
-void critical_error_remove(void) {}
-
 }
-#endif

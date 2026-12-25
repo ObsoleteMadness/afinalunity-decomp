@@ -37,34 +37,34 @@ void help_fatal_exit(void);                           /**< DOS 0x9a6a0 */
  *  @param dir direction (any length)
  *  @param out 3x3 matrix
  *  @note DOS VA 0xb77d0 [asm]. */
-void matrix_from_dir(float *dir, float *out)
+void matrix_from_dir(struct Vec3f *dir, float *out)
 {
     int a;
     double c;
     double k;
     int pitch;
-    float up[3];
-    float v[3];
+    struct Vec3f up;
+    struct Vec3f v;
     double r;
     int b;
     int h;
     float m[12];
-    float d[3];
+    struct Vec3f d;
 
-    c = 1.0 / sqrt(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]);
-    d[0] = c * dir[0];
-    d[1] = c * dir[1];
-    d[2] = c * dir[2];
+    c = 1.0 / sqrt(dir->y * dir->y + dir->x * dir->x + dir->z * dir->z);
+    d.x = c * dir->x;
+    d.y = c * dir->y;
+    d.z = c * dir->z;
     k = 2607.594588;
-    c = asin(-d[1]);
+    c = asin(-d.y);
     pitch = c * k;
     c = cos(c);
     if (c != 0.0) {
-        r = d[2];
+        r = d.z;
         r /= c;
         CLAMP1(r);
         a = acos(r) * k;
-        r = d[0];
+        r = d.x;
         r /= c;
         CLAMP1(r);
         r = asin(r);
@@ -78,11 +78,11 @@ void matrix_from_dir(float *dir, float *out)
     else
         h = 0x2000 - b;
     euler_to_matrix(h, pitch, 0, m);
-    v[0] = 0.0f;
-    v[1] = 1.0f;
-    v[2] = v[0];
-    vec_mul_matrix(up, v, m);
-    matrix_from_dir_up(d, up, out);
+    v.x = 0.0f;
+    v.y = 1.0f;
+    v.z = v.x;
+    vec_mul_matrix(&up, &v, m);
+    matrix_from_dir_up(&d, &up, out);
 }
 
 /** @brief The three 14-bit angles of a rotation matrix, the inverse of euler_to_matrix_zxy's product (each angle comes
@@ -142,28 +142,28 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
 /** @brief Rotation matrix looking along dir with up as near to up as it can be: first a matrix whose third row is dir
  *  (rotated about x, then y), then a roll about its z that brings up into its y axis.
  *  @note DOS VA 0xb7bf0 [asm]. */
-void matrix_from_dir_up(float *dir, float *up, float *out)
+void matrix_from_dir_up(struct Vec3f *dir, struct Vec3f *up, float *out)
 {
     float r[12];
     double n, x, len, s, c, y;
 
-    len = sqrt(dir[1] * dir[1] + dir[2] * dir[2]);
+    len = sqrt(dir->y * dir->y + dir->z * dir->z);
     if (len != 0.0) {
-        s = dir[1] / len;
-        c = dir[2] / len;
+        s = dir->y / len;
+        c = dir->z / len;
         r[0] = len;
         r[1] = 0.0f;
-        r[2] = dir[0];
+        r[2] = dir->x;
         r[3] = -r[2] * s;
         r[4] = c;
-        r[5] = dir[1];
+        r[5] = dir->y;
         r[6] = -r[2] * c;
         r[7] = -s;
-        r[8] = dir[2];
+        r[8] = dir->z;
     } else {
         r[0] = 0.0f;
         r[1] = 0.0f;
-        r[2] = dir[0];
+        r[2] = dir->x;
         r[3] = 0.0f;
         r[4] = 1.0f;
         r[5] = 0.0f;
@@ -171,8 +171,8 @@ void matrix_from_dir_up(float *dir, float *up, float *out)
         r[7] = 0.0f;
         r[8] = 0.0f;
     }
-    x = up[1] * r[3] + up[0] * r[0] + up[2] * r[6];
-    y = up[1] * r[4] + up[0] * r[1] + up[2] * r[7];
+    x = up->y * r[3] + up->x * r[0] + up->z * r[6];
+    y = up->y * r[4] + up->x * r[1] + up->z * r[7];
     n = sqrt(x * x + y * y);
     if (n != 0.0) {
         x /= n;
@@ -303,7 +303,7 @@ int angle_atan2(float y, float x)
  *  @param yaw heading, 14-bit angle
  *  @param pitch elevation
  *  @note DOS VA 0xb8190 [asm]. */
-void vec_from_angles(float *out, float length, int yaw, int pitch)
+void vec_from_angles(struct Vec3f *out, float length, int yaw, int pitch)
 {
     double reach;
     float pitch_sin, yaw_cos, yaw_sin, pitch_cos;
@@ -311,40 +311,40 @@ void vec_from_angles(float *out, float length, int yaw, int pitch)
     sin_cos(&yaw_sin, &yaw_cos, yaw);
     sin_cos(&pitch_sin, &pitch_cos, pitch);
     reach = length;
-    out[2] = pitch_sin * reach;
+    out->z = pitch_sin * reach;
     reach *= pitch_cos;
-    out[0] = yaw_sin * reach;
-    out[1] = yaw_cos * reach;
+    out->x = yaw_sin * reach;
+    out->y = yaw_cos * reach;
 }
 
 /** @brief Distance between two points.  @note DOS VA 0xb81ec [asm]. */
-float vec_distance(float *a, float *b)
+float vec_distance(struct Vec3f *a, struct Vec3f *b)
 {
-    double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    double dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
 
     return sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 /** @brief Length of a vector.  @note DOS VA 0xb8228 [asm]. */
-float vec_length(float *v)
+float vec_length(struct Vec3f *v)
 {
-    return sqrt(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
+    return sqrt(v->y * v->y + v->x * v->x + v->z * v->z);
 }
 
 /** @brief Unit vector of v; a zero vector is copied unchanged.  @note DOS VA 0xb8250 [asm]: the length is kept in double. */
-void vec_normalize(float *v, float *out)
+void vec_normalize(struct Vec3f *v, struct Vec3f *out)
 {
-    double len = sqrt(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
+    double len = sqrt(v->y * v->y + v->x * v->x + v->z * v->z);
 
     if (len != 0.0) {
         len = 1.0 / len;
-        out[0] = v[0] * len;
-        out[1] = v[1] * len;
-        out[2] = v[2] * len;
+        out->x = v->x * len;
+        out->y = v->y * len;
+        out->z = v->z * len;
     } else {
-        out[0] = v[0];
-        out[1] = v[1];
-        out[2] = v[2];
+        out->x = v->x;
+        out->y = v->y;
+        out->z = v->z;
     }
 }
 
@@ -418,11 +418,11 @@ void euler_to_matrix_zxy(unsigned a, unsigned b, unsigned c, float *m)
 }
 
 /** @brief out = v * m (row vector times a 3x3 matrix).  @note DOS VA 0xb84b8 [asm]. */
-void vec_mul_matrix(float *out, float *v, float *m)
+void vec_mul_matrix(struct Vec3f *out, struct Vec3f *v, float *m)
 {
-    out[0] = v[1] * m[3] + v[0] * m[0] + v[2] * m[6];
-    out[1] = v[1] * m[4] + v[0] * m[1] + v[2] * m[7];
-    out[2] = v[1] * m[5] + v[0] * m[2] + v[2] * m[8];
+    out->x = v->y * m[3] + v->x * m[0] + v->z * m[6];
+    out->y = v->y * m[4] + v->x * m[1] + v->z * m[7];
+    out->z = v->y * m[5] + v->x * m[2] + v->z * m[8];
 }
 
 /** @brief out = a * b (3x3 matrices, row-major).  @note DOS VA 0xb8510 [asm]. */
@@ -440,9 +440,9 @@ void mat_mul(float *out, float *a, float *b)
 }
 
 /** @brief Sign of the dot product of two vectors: -1, 0 or 1 (facing tests).  @note DOS VA 0xb884c [asm]: the sum is kept in double. */
-int vec_dot_sign(float *a, float *b)
+int vec_dot_sign(struct Vec3f *a, struct Vec3f *b)
 {
-    double d = a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
+    double d = a->y * b->y + a->x * b->x + a->z * b->z;
 
     if (d < 0.0)
         return -1;
@@ -453,14 +453,14 @@ int vec_dot_sign(float *a, float *b)
 
 /** @brief out[i] = in[i] * m for n vectors (row vector times a 3x3 matrix).  @note DOS VA 0xb88a8 [asm]: its loop exit is the
  *  epilogue of vec_dot_sign (the compiler shares it), so the two must stay together in this order. */
-void vec_mul_matrix_n(float *out, float *in, float *m, int n)
+void vec_mul_matrix_n(struct Vec3f *out, struct Vec3f *in, float *m, int n)
 {
     while (n-- != 0) {
-        out[0] = in[1] * m[3] + in[0] * m[0] + in[2] * m[6];
-        out[1] = in[1] * m[4] + in[0] * m[1] + in[2] * m[7];
-        out[2] = in[1] * m[5] + in[0] * m[2] + in[2] * m[8];
-        out += 3;
-        in += 3;
+        out->x = in->y * m[3] + in->x * m[0] + in->z * m[6];
+        out->y = in->y * m[4] + in->x * m[1] + in->z * m[7];
+        out->z = in->y * m[5] + in->x * m[2] + in->z * m[8];
+        out++;
+        in++;
     }
 }
 
@@ -504,23 +504,23 @@ void matrix_pop(void)
 
 /** @brief out[i] = in[i] * current transform (rotation and translation) for n points.
  *  @note DOS VA 0xb8a24 [asm]: its loop exit is matrix_pop's epilogue. */
-void transform_points(float *out, float *in, int n)
+void transform_points(struct Vec3f *out, struct Vec3f *in, int n)
 {
     while (n-- != 0) {
-        out[0] = in[1] * g_matrix[3] + in[0] * g_matrix[0] + in[2] * g_matrix[6] + g_matrix[9];
-        out[1] = in[1] * g_matrix[4] + in[0] * g_matrix[1] + in[2] * g_matrix[7] + g_matrix[10];
-        out[2] = in[1] * g_matrix[5] + in[0] * g_matrix[2] + in[2] * g_matrix[8] + g_matrix[11];
-        out += 3;
-        in += 3;
+        out->x = in->y * g_matrix[3] + in->x * g_matrix[0] + in->z * g_matrix[6] + g_matrix[9];
+        out->y = in->y * g_matrix[4] + in->x * g_matrix[1] + in->z * g_matrix[7] + g_matrix[10];
+        out->z = in->y * g_matrix[5] + in->x * g_matrix[2] + in->z * g_matrix[8] + g_matrix[11];
+        out++;
+        in++;
     }
 }
 
 /** @brief out = in * current transform for one point.  @note DOS VA 0xb8ab8 [asm]. */
-void transform_point(float *out, float *in)
+void transform_point(struct Vec3f *out, struct Vec3f *in)
 {
-    out[0] = in[1] * g_matrix[3] + in[0] * g_matrix[0] + in[2] * g_matrix[6] + g_matrix[9];
-    out[1] = in[1] * g_matrix[4] + in[0] * g_matrix[1] + in[2] * g_matrix[7] + g_matrix[10];
-    out[2] = in[1] * g_matrix[5] + in[0] * g_matrix[2] + in[2] * g_matrix[8] + g_matrix[11];
+    out->x = in->y * g_matrix[3] + in->x * g_matrix[0] + in->z * g_matrix[6] + g_matrix[9];
+    out->y = in->y * g_matrix[4] + in->x * g_matrix[1] + in->z * g_matrix[7] + g_matrix[10];
+    out->z = in->y * g_matrix[5] + in->x * g_matrix[2] + in->z * g_matrix[8] + g_matrix[11];
 }
 
 /** @brief Reset the current transform to the identity.  @note DOS VA 0xb8ddc [asm]. */

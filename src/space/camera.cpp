@@ -35,7 +35,7 @@
 #include "texture.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "space_env.h"
 #include "cues.h"
 #include "combat_art.h"
@@ -59,17 +59,17 @@
 #define ORBIT_STEPS 63
 #define CAMERA_MODE_COUNT 19
 #define CAMERA_REQUESTS 50              /**< shots that can wait for the camera */
-#define SET_VECTOR(v, x, y, z) \
-  v[0] = x; \
-  v[1] = y; \
-  v[2] = z
+#define SET_VECTOR(v, a, b, c) \
+  v.x = a; \
+  v.y = b; \
+  v.z = c
 
 
 /** Brings a ship's three angles back into a full turn. */
 #define WRAP_SHIP_ANGLES(ship) \
-  (ship)->motion.angles[0] &= ANGLE_MASK; \
-  (ship)->motion.angles[1] &= ANGLE_MASK; \
-  (ship)->motion.angles[2] &= ANGLE_MASK;
+  (ship)->motion.angles.yaw &= ANGLE_MASK; \
+  (ship)->motion.angles.pitch &= ANGLE_MASK; \
+  (ship)->motion.angles.roll &= ANGLE_MASK;
 /** The same for the camera's angles. */
 #define WRAP_CAMERA_ANGLES() \
   g_camera->angle_x &= ANGLE_MASK; \
@@ -267,7 +267,7 @@ void camera_try_warp_out(CombatShip *ship)
 
 /** @brief Returns 1 if the 3D distance between pos_a and pos_b is strictly less than max_dist.
  *  @note [asm] DOS VA 0x8f210, 62 bytes. */
-bool camera_within_distance(float *pos_a, float *pos_b, float max_dist)
+bool camera_within_distance(Vec3f *pos_a, Vec3f *pos_b, float max_dist)
 {
   if (vec_distance(pos_a, pos_b) < max_dist) {
     return 1;
@@ -507,13 +507,13 @@ void camera_reset_view(void)
   else {
     ship = g_combat_state->player;
   }
-  vec_from_renderer((float *)ship->model,&position.x);
+  vec_from_renderer(&ship->model->pos,&position);
   distance = g_camera_zoom * ship->radius;
-  g_camera->position_x = position.x;
-  g_camera->position_y = position.y - distance;
-  g_camera->position_z = position.z;
+  g_camera->position.x = position.x;
+  g_camera->position.y = position.y - distance;
+  g_camera->position.z = position.z;
   camera_push_out_of_ship();
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   camera_set_angles(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
   return;
 }
@@ -561,14 +561,14 @@ CombatShip *camera_ship_in_range(void)
 {
   uint i;
   uint count;
-  float *ship_pos;
-  float *focus;
+  Vec3f *ship_pos;
+  Vec3f *focus;
   float radius;
 
-  focus = &g_camera->position_x;
+  focus = &g_camera->position;
   count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
-    ship_pos = g_combat_state->ships[i]->motion.position;
+    ship_pos = &g_combat_state->ships[i]->motion.position;
     radius = g_combat_state->ships[i]->radius / CAMERA_RADIUS_DIVISOR;
     if (vec_distance(ship_pos, focus) < radius)
       return g_combat_state->ships[i];
@@ -586,14 +586,14 @@ void camera_push_out_of_ship(void)
   
   ship = camera_ship_in_range();
   if (ship != 0) {
-    offset.x = g_camera->position_x;
-    offset.y = g_camera->position_y;
-    offset.z = g_camera->position_z;
-    vec_from_angles(&offset.x,ship->radius,g_camera->angle_x, g_camera->angle_y);
-    g_camera->position_x += offset.x;
-    g_camera->position_y += offset.y;
-    g_camera->position_z += offset.z;
-    camera_set_position(&offset.x);
+    offset.x = g_camera->position.x;
+    offset.y = g_camera->position.y;
+    offset.z = g_camera->position.z;
+    vec_from_angles(&offset,ship->radius,g_camera->angle_x, g_camera->angle_y);
+    g_camera->position.x += offset.x;
+    g_camera->position.y += offset.y;
+    g_camera->position.z += offset.z;
+    camera_set_position(&offset);
   }
   return;
 }
@@ -630,16 +630,16 @@ void camera_aim_at_target(void)
   float *mat;
   CombatShip *ship;
 
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   if (g_camera->current_shot != 0) {
     ship = g_camera->current_shot->ship;
-    direction.x = ship->motion.position[0] - g_camera->position_x;
-    direction.y = g_camera->position_z - ship->motion.position[2];
-    direction.z = ship->motion.position[1] - g_camera->position_y;
+    direction.x = ship->motion.position.x - g_camera->position.x;
+    direction.y = g_camera->position.z - ship->motion.position.z;
+    direction.z = ship->motion.position.y - g_camera->position.y;
   } else {
-    direction.x = -g_camera->position_x;
-    direction.y = g_camera->position_z;
-    direction.z = -g_camera->position_y;
+    direction.x = -g_camera->position.x;
+    direction.y = g_camera->position.z;
+    direction.z = -g_camera->position.y;
   }
   if ((direction.x < CAMERA_DIST_MAX && direction.x > CAMERA_DIST_MIN) && (direction.y < CAMERA_DIST_MAX && direction.y > CAMERA_DIST_MIN) && (direction.z < CAMERA_DIST_MAX && direction.z > CAMERA_DIST_MIN)) {
     {
@@ -649,11 +649,11 @@ void camera_aim_at_target(void)
     }
   }
   mat = camera_matrix();
-  matrix_from_dir(&direction.x, mat);
+  matrix_from_dir(&direction, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
 }
 
@@ -764,30 +764,30 @@ void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_u
   float *mat;
   float roll_mat[12];
   float ship_mat[12];
-  float in_vec[3];
-  float offset[3];
-  float fwd_vec[3];
-  float up_vec[3];
+  Vec3f in_vec;
+  Vec3f offset;
+  Vec3f fwd_vec;
+  Vec3f up_vec;
 
   angle &= ANGLE_MASK;
   mat = camera_matrix();
   euler_to_matrix(0, 0, angle, roll_mat);
-  euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], ship_mat);
+  euler_to_matrix(ship->motion.angles.yaw, ship->motion.angles.pitch, ship->motion.angles.roll, ship_mat);
   mat_mul(mat, roll_mat, ship_mat);
   SET_VECTOR(in_vec, 0.0f, -dist, 0.0f);
-  vec_mul_matrix(offset, in_vec, mat);
-  g_camera->position_x = ship->motion.position[0] + offset[0];
-  g_camera->position_y = ship->motion.position[1] + offset[2];
-  g_camera->position_z = ship->motion.position[2] - offset[1];
-  camera_set_position(&g_camera->position_x);
+  vec_mul_matrix(&offset, &in_vec, mat);
+  g_camera->position.x = ship->motion.position.x + offset.x;
+  g_camera->position.y = ship->motion.position.y + offset.z;
+  g_camera->position.z = ship->motion.position.z - offset.y;
+  camera_set_position(&g_camera->position);
   SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
-  vec_mul_matrix(fwd_vec, in_vec, mat);
+  vec_mul_matrix(&fwd_vec, &in_vec, mat);
   SET_VECTOR(in_vec, 1.0f, 0.0f, 0.0f);
   if (flip_up) {
-    in_vec[0] = -1.0f;
+    in_vec.x = -1.0f;
   }
-  vec_mul_matrix(up_vec, in_vec, mat);
-  matrix_from_dir_up(fwd_vec, up_vec, mat);
+  vec_mul_matrix(&up_vec, &in_vec, mat);
+  matrix_from_dir_up(&fwd_vec, &up_vec, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -799,10 +799,10 @@ bool camera_place_behind_turret(void)
 {
   float pitch_mat[12];
   float ship_mat[12];
-  float fwd_vec[3];
-  float up_vec[3];
-  float offset[3];
-  float in_vec[3];
+  Vec3f fwd_vec;
+  Vec3f up_vec;
+  Vec3f offset;
+  Vec3f in_vec;
   uint ang_x;
   CombatShip *ship;
   uint ang_y;
@@ -813,12 +813,12 @@ bool camera_place_behind_turret(void)
   float pos_z;
 
   ship = g_camera->current_shot->ship;
-  pos_x = ship->trail[TRAIL_END].position[0];
-  pos_y = ship->trail[TRAIL_END].position[1];
-  pos_z = ship->trail[TRAIL_END].position[2];
-  ang_x = ship->trail[TRAIL_END].angles[0];
-  ang_y = ship->trail[TRAIL_END].angles[1];
-  ang_z = ship->trail[TRAIL_END].angles[2];
+  pos_x = ship->trail[TRAIL_END].position.x;
+  pos_y = ship->trail[TRAIL_END].position.y;
+  pos_z = ship->trail[TRAIL_END].position.z;
+  ang_x = ship->trail[TRAIL_END].angles.yaw;
+  ang_y = ship->trail[TRAIL_END].angles.pitch;
+  ang_z = ship->trail[TRAIL_END].angles.roll;
   ang_x &= ANGLE_MASK;
   ang_y &= ANGLE_MASK;
   ang_z &= ANGLE_MASK;
@@ -827,16 +827,16 @@ bool camera_place_behind_turret(void)
   mat = camera_matrix();
   mat_mul(mat, pitch_mat, ship_mat);
   SET_VECTOR(in_vec, 0.0f, 0.0f, -(ship->radius * CAMERA_FOLLOW_RADII));
-  vec_mul_matrix(offset, in_vec, mat);
-  g_camera->position_x = pos_x + offset[0];
-  g_camera->position_y = pos_y + offset[2];
-  g_camera->position_z = pos_z - offset[1];
-  camera_set_position(&g_camera->position_x);
+  vec_mul_matrix(&offset, &in_vec, mat);
+  g_camera->position.x = pos_x + offset.x;
+  g_camera->position.y = pos_y + offset.z;
+  g_camera->position.z = pos_z - offset.y;
+  camera_set_position(&g_camera->position);
   SET_VECTOR(in_vec, 0.0f, 0.0f, 1.0f);
-  vec_mul_matrix(fwd_vec, in_vec, mat);
+  vec_mul_matrix(&fwd_vec, &in_vec, mat);
   SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
-  vec_mul_matrix(up_vec, in_vec, mat);
-  matrix_from_dir_up(fwd_vec, up_vec, mat);
+  vec_mul_matrix(&up_vec, &in_vec, mat);
+  matrix_from_dir_up(&fwd_vec, &up_vec, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -847,9 +847,9 @@ bool camera_place_behind_turret(void)
  *  @note [asm] DOS VA 0x90537, 363 bytes. */
 bool camera_mode_torpedo(void)
 {
-  float cam_pos[3];
-  float ship_pos[3];
-  float diff[3];
+  Vec3f cam_pos;
+  Vec3f ship_pos;
+  Vec3f diff;
   float *mat;
   float dist;
   CombatShip *ship;
@@ -858,23 +858,23 @@ bool camera_mode_torpedo(void)
   if (!ship->has_waypoint) {
     return 1;
   }
-  camera_set_position(ship->waypoint);
-  camera_get_position(cam_pos);
-  vec_from_renderer((float *)ship->model, ship_pos);
-  diff[0] = ship_pos[0] - cam_pos[0];
-  diff[1] = cam_pos[2] - ship_pos[2];
-  diff[2] = ship_pos[1] - cam_pos[1];
-  if (diff[0] == 0.0 && diff[1] == 0.0 && diff[2] == 0.0) {
-    diff[1] = 1.0f;
+  camera_set_position(&ship->waypoint);
+  camera_get_position(&cam_pos);
+  vec_from_renderer(&ship->model->pos, &ship_pos);
+  diff.x = ship_pos.x - cam_pos.x;
+  diff.y = cam_pos.z - ship_pos.z;
+  diff.z = ship_pos.y - cam_pos.y;
+  if (diff.x == 0.0 && diff.y == 0.0 && diff.z == 0.0) {
+    diff.y = 1.0f;
   }
   mat = camera_matrix();
-  matrix_from_dir(diff, mat);
+  matrix_from_dir(&diff, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
-  dist = vec_length(diff);
+  dist = vec_length(&diff);
   if (dist < CAMERA_MIN_DISTANCE) {
-    camera_set_position(ship_pos);
+    camera_set_position(&ship_pos);
   }
   return 0;
 }
@@ -891,7 +891,7 @@ bool camera_mode_all_ships(void)
   
   active = &g_camera->current_shot->started;
   camera_frame_all_ships();
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   *active = 1;
   direction.x = 0.0f;
   direction.y = 1.0f;
@@ -900,7 +900,7 @@ bool camera_mode_all_ships(void)
   up.y = 0.0f;
   up.z = -1.0f;
   matrix = camera_matrix();
-  matrix_from_dir_up(&direction.x,&up.x,matrix);
+  matrix_from_dir_up(&direction,&up,matrix);
   matrix_to_euler(matrix,&g_camera->angle_x,&g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x,g_camera->angle_y ,g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
@@ -915,7 +915,7 @@ char camera_mode_fly_in(void)
   float *mat;
   float dist;
   int *state;
-  float diff[3];
+  Vec3f diff;
   float step_len;
 
   ship = g_camera->current_shot->ship;
@@ -924,30 +924,30 @@ char camera_mode_fly_in(void)
     *state = 1;
     g_camera_dist_valid = 0;
     camera_frame_all_ships();
-    g_camera_distance = vec_distance(&g_camera->position_x, ship->motion.position);
+    g_camera_distance = vec_distance(&g_camera->position, &ship->motion.position);
   }
-  dist = vec_distance(&g_camera->position_x, ship->motion.position);
+  dist = vec_distance(&g_camera->position, &ship->motion.position);
   if (dist > (g_camera_distance) || dist < CAMERA_DIST_LOWER) {
     *state = 0;
     camera_cut_to(g_combat_state->player, CAMERA_AIM_AT_TARGET);
     return *state == 0;
   }
   g_camera_distance = dist;
-  camera_set_position(&g_camera->position_x);
-  diff[0] = ship->motion.position[0] - g_camera->position_x;
-  diff[1] = g_camera->position_z - ship->motion.position[2];
-  diff[2] = ship->motion.position[1] - g_camera->position_y;
-  if (0.0 == diff[0] && 0.0 == diff[1] && 0.0 == diff[2]) {
-    diff[1] = 1.0f;
+  camera_set_position(&g_camera->position);
+  diff.x = ship->motion.position.x - g_camera->position.x;
+  diff.y = g_camera->position.z - ship->motion.position.z;
+  diff.z = ship->motion.position.y - g_camera->position.y;
+  if (0.0 == diff.x && 0.0 == diff.y && 0.0 == diff.z) {
+    diff.y = 1.0f;
   }
   mat = camera_matrix();
-  matrix_from_dir(diff, mat);
+  matrix_from_dir(&diff, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   g_camera_dist_valid++;
   if (g_camera_dist_valid < GLIDE_FRAMES) {
-    step_len = vec_length(diff);
+    step_len = vec_length(&diff);
     if (g_camera_dist_valid > GLIDE_LATE) {
       step_len *= CAMERA_GLIDE_RATE_LATE;
     }
@@ -957,10 +957,10 @@ char camera_mode_fly_in(void)
     else {
       step_len *= CAMERA_GLIDE_RATE_EARLY;
     }
-    vec_from_angles(diff, step_len, g_camera->angle_x, g_camera->angle_y);
-    g_camera->position_x += diff[0];
-    g_camera->position_y += diff[1];
-    g_camera->position_z += diff[2];
+    vec_from_angles(&diff, step_len, g_camera->angle_x, g_camera->angle_y);
+    g_camera->position.x += diff.x;
+    g_camera->position.y += diff.y;
+    g_camera->position.z += diff.z;
   }
   else {
     *state = 0;
@@ -1036,27 +1036,27 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
   float yaw_mat[12];
   float ship_mat[12];
   float *mat;
-  float in_vec[3];
-  float offset[3];
-  float fwd_vec[3];
-  float up_vec[3];
+  Vec3f in_vec;
+  Vec3f offset;
+  Vec3f fwd_vec;
+  Vec3f up_vec;
 
   angle &= ANGLE_MASK;
   euler_to_matrix(angle, -CAMERA_TILT, 0, yaw_mat);
-  euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], ship_mat);
+  euler_to_matrix(ship->motion.angles.yaw, ship->motion.angles.pitch, ship->motion.angles.roll, ship_mat);
   mat = camera_matrix();
   mat_mul(mat, yaw_mat, ship_mat);
   SET_VECTOR(in_vec, 0.0f, 0.0f, -dist);
-  vec_mul_matrix(offset, in_vec, mat);
-  g_camera->position_x = ship->motion.position[0] + offset[0];
-  g_camera->position_y = ship->motion.position[1] + offset[2];
-  g_camera->position_z = ship->motion.position[2] - offset[1];
-  camera_set_position(&g_camera->position_x);
+  vec_mul_matrix(&offset, &in_vec, mat);
+  g_camera->position.x = ship->motion.position.x + offset.x;
+  g_camera->position.y = ship->motion.position.y + offset.z;
+  g_camera->position.z = ship->motion.position.z - offset.y;
+  camera_set_position(&g_camera->position);
   SET_VECTOR(in_vec, 0.0f, 0.0f, 1.0f);
-  vec_mul_matrix(fwd_vec, in_vec, mat);
+  vec_mul_matrix(&fwd_vec, &in_vec, mat);
   SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
-  vec_mul_matrix(up_vec, in_vec, mat);
-  matrix_from_dir_up(fwd_vec, up_vec, mat);
+  vec_mul_matrix(&up_vec, &in_vec, mat);
+  matrix_from_dir_up(&fwd_vec, &up_vec, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
@@ -1066,7 +1066,7 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
  *  @note [asm] DOS VA 0x90e5f, 75 bytes. */
 bool camera_mode_hold(void)
 {
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   return 0;
 }
@@ -1075,12 +1075,12 @@ bool camera_mode_hold(void)
  *  @note [asm] DOS VA 0x90eaa, 565 bytes. */
 bool camera_mode_over_shoulder(void)
 {
-  float target_pos[3];
-  float in_vec[3];
-  float diff[3];
+  Vec3f target_pos;
+  Vec3f in_vec;
+  Vec3f diff;
   float rot_mat[12];
-  float offset[3];
-  float ship_pos[3];
+  Vec3f offset;
+  Vec3f ship_pos;
   float *mat;
   float dist;
   CombatShip *ship;
@@ -1099,26 +1099,26 @@ bool camera_mode_over_shoulder(void)
     return 1;
   }
   dist = g_camera_zoom * ship->radius;
-  memcpy(ship_pos, ship->motion.position, sizeof(ship_pos));
-  memcpy(target_pos, ship->target->motion.position, sizeof(target_pos));
-  diff[0] = target_pos[0] - ship_pos[0];
-  diff[1] = ship_pos[2] - target_pos[2];
-  diff[2] = target_pos[1] - ship_pos[1];
-  if (diff[0] == 0.0 && diff[1] == 0.0 && diff[2] == 0.0) {
-    diff[1] = 1.0f;
+  memcpy(&ship_pos, &ship->motion.position, sizeof(ship_pos));
+  memcpy(&target_pos, &ship->target->motion.position, sizeof(target_pos));
+  diff.x = target_pos.x - ship_pos.x;
+  diff.y = ship_pos.z - target_pos.z;
+  diff.z = target_pos.y - ship_pos.y;
+  if (diff.x == 0.0 && diff.y == 0.0 && diff.z == 0.0) {
+    diff.y = 1.0f;
   }
   mat = camera_matrix();
-  matrix_from_dir(diff, mat);
+  matrix_from_dir(&diff, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y + 0x170, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   euler_to_matrix(g_camera->angle_x, g_camera->angle_y - 0x170, g_camera->angle_z, rot_mat);
   SET_VECTOR(in_vec, 0.0f, 0.0f, -dist);
-  vec_mul_matrix(offset, in_vec, rot_mat);
-  g_camera->position_x = ship_pos[0] + offset[0];
-  g_camera->position_y = ship_pos[1] + offset[2];
-  g_camera->position_z = ship_pos[2] - offset[1];
-  camera_set_position(&g_camera->position_x);
+  vec_mul_matrix(&offset, &in_vec, rot_mat);
+  g_camera->position.x = ship_pos.x + offset.x;
+  g_camera->position.y = ship_pos.y + offset.z;
+  g_camera->position.z = ship_pos.z - offset.y;
+  camera_set_position(&g_camera->position);
   return 0;
 }
 
@@ -1126,7 +1126,7 @@ bool camera_mode_over_shoulder(void)
  *  @note [asm] DOS VA 0x910df, 75 bytes. */
 bool camera_mode_static_first(void)
 {
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   return 0;
 }
@@ -1135,7 +1135,7 @@ bool camera_mode_static_first(void)
  *  @note [asm] DOS VA 0x9112a, 75 bytes. */
 bool camera_mode_static_second(void)
 {
-  camera_set_position(&g_camera->position_x);
+  camera_set_position(&g_camera->position);
   camera_set_angles(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   return 0;
 }
@@ -1158,14 +1158,14 @@ void camera_frame_all_ships(void)
 
   if (g_combat_state->ship_count > 1) {
     ship = g_combat_state->ships[0];
-    max_x = min_x = ship->motion.position[0];
-    max_y = min_y = ship->motion.position[1];
-    max_z = min_z = ship->motion.position[2];
+    max_x = min_x = ship->motion.position.x;
+    max_y = min_y = ship->motion.position.y;
+    max_z = min_z = ship->motion.position.z;
     for (idx = 1; idx < g_combat_state->ship_count; idx++) {
       ship = g_combat_state->ships[idx];
-      x = ship->motion.position[0];
-      y = ship->motion.position[1];
-      z = ship->motion.position[2];
+      x = ship->motion.position.x;
+      y = ship->motion.position.y;
+      z = ship->motion.position.z;
       if (x < min_x) {
         min_x = x;
       }
@@ -1193,16 +1193,16 @@ void camera_frame_all_ships(void)
       z = y;
     }
     z *= CAMERA_BOUNDS_HEIGHT;
-    g_camera->position_x = x + min_x;
-    g_camera->position_y = y + min_y;
-    g_camera->position_z = z + max_z;
+    g_camera->position.x = x + min_x;
+    g_camera->position.y = y + min_y;
+    g_camera->position.z = z + max_z;
   } else {
     ship = g_combat_state->player;
-    g_camera->position_x = ship->motion.position[0];
-    g_camera->position_y = ship->motion.position[1];
-    g_camera->position_z =
+    g_camera->position.x = ship->motion.position.x;
+    g_camera->position.y = ship->motion.position.y;
+    g_camera->position.z =
         g_combat_state->player->radius * CAMERA_OVERVIEW_HEIGHT +
-        ship->motion.position[2];
+        ship->motion.position.z;
   }
 }
 
@@ -1337,7 +1337,7 @@ void camera_map_scanner_units(EngineeringUnit **out, EngineeringUnit *units, uin
  *  indices) camera_unit_group_gauge writes the group's lowest level fraction and highest damage fraction
  *  into gauges (pairs of floats at +0x10 .. +0x50).  Used for the scanned ship (scanner, param 0).
  *  @note DOS VA 0x91889 [asm]. */
-void camera_target_system_gauges(EngineeringUnit *ship,float *gauges)
+void camera_target_system_gauges(EngineeringUnit *ship,SystemGauge *gauges)
 
 {
   int ids[8];
@@ -1346,47 +1346,47 @@ void camera_target_system_gauges(EngineeringUnit *ship,float *gauges)
   ids[1] = ENT_PORT_IMPULSE;
   ids[2] = ENT_STARBOARD_IMPULSE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_IMPULSE]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_IMPULSE]);
   ids[0] = ENT_PORT_WARP;
   ids[1] = ENT_STARBOARD_WARP;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_WARP]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_WARP]);
   ids[0] = ENT_DORSAL_PHASERS;
   ids[1] = ENT_FORE_PHASERS;
   ids[2] = ENT_PORT_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_PHASERS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_PHASERS]);
   ids[0] = ENT_VENTRAL_PHASERS;
   ids[1] = ENT_AFT_PHASERS;
   ids[2] = ENT_STARBOARD_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_PHASERS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_PHASERS]);
   ids[0] = ENT_POWER_GRID;
   ids[1] = ENT_FUSION_REACTOR;
   ids[2] = ENT_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_POWER]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_POWER]);
   ids[0] = ENT_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_TORPEDO]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_TORPEDO]);
   ids[0] = ENT_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_TORPEDO]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_TORPEDO]);
   ids[0] = ENT_DORSAL_FORE_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_HULL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_SHIELDS]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_AFT_SHIELD;
   ids[2] = ENT_LATERAL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_SHIELDS]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_DORSAL_FORE_SHIELD;
   ids[3] = ENT_NACELLE_STARBOARD_SHIELD;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_STARBOARD_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_STARBOARD_SHIELDS]);
   ids[0] = ENT_VENTRAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_NACELLE_PORT_SHIELD;
@@ -1397,7 +1397,7 @@ void camera_target_system_gauges(EngineeringUnit *ship,float *gauges)
 
 /** As camera_target_system_gauges, with the shorter group lists of the other scanner display (param 1).
  *  @note DOS VA 0x91aa7 [asm]. */
-void camera_own_system_gauges(EngineeringUnit *ship,float *gauges)
+void camera_own_system_gauges(EngineeringUnit *ship,SystemGauge *gauges)
 
 {
   int ids[5];
@@ -1405,38 +1405,38 @@ void camera_own_system_gauges(EngineeringUnit *ship,float *gauges)
   ids[0] = SHIP_IMPULSE;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_IMPULSE]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_IMPULSE]);
   ids[0] = SHIP_WARP;
   ids[1] = SHIP_WARP_CORE;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_WARP]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_WARP]);
   ids[0] = SHIP_FORE_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_PHASERS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_PHASERS]);
   ids[0] = SHIP_AFT_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_PHASERS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_PHASERS]);
   ids[0] = SHIP_POWER_GRID;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = SHIP_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_POWER]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_POWER]);
   ids[0] = SHIP_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_TORPEDO]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_TORPEDO]);
   ids[0] = SHIP_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_TORPEDO]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_TORPEDO]);
   ids[0] = SHIP_FORE_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_FORE_SHIELDS]);
   ids[0] = SHIP_VENTRAL_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_AFT_SHIELDS]);
   ids[0] = SHIP_STARBOARD_SHIELD;
   ids[1] = SHIP_AFT_SHIELD;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_STARBOARD_SHIELDS]);
+  camera_unit_group_gauge(ship,ids,&gauges[SENSOR_STARBOARD_SHIELDS]);
   ids[0] = SHIP_PORT_SHIELD;
   ids[1] = SHIP_DORSAL_SHIELD;
   ids[2] = -1;
@@ -1467,7 +1467,7 @@ void camera_clear_scanner_ships(void)
 /** @brief For a -1 ended list of engineering unit indices (0x9c-byte records at units): the lowest level/max and the
  *  highest damage/damage-max, clamped to 0..1, written to out[0] and out[1].
  *  @note [asm] DOS VA 0x91cf7, 452 bytes. */
-void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out)
+void camera_unit_group_gauge(EngineeringUnit *units, int *ids, SystemGauge *out)
 {
   float max_dmg;
   float min_lvl;
@@ -1483,8 +1483,8 @@ void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out)
   } while (ids[idx] != -1);
   min_lvl = MAX(min_lvl, 0.0);
   max_dmg = MAX(max_dmg, 0.0);
-  *out = MIN(min_lvl, 1.0);
-  out[1] = MIN(max_dmg, 1.0);
+  out->level = MIN(min_lvl, 1.0);
+  out->damage = MIN(max_dmg, 1.0);
 }
 
 /* ---- the globals that this module owns ---- */

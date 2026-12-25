@@ -1,8 +1,8 @@
 /** @file test_platform.cpp
- *  @brief The platform layer of the tests in place of platform/sdl's video, audio, timer and main: no window, no sound card and no
+ *  @brief The platform layer of the tests in place of platform/sdl's video, audio, timer and main, and of the shared screen and mixer: no window, no sound card and no
  *  threads.  The clock moves only when the game looks at the sound, so that a test does the same on every computer, however slow. */
 #include "../platform/sdl/sdl_platform.h"
-#include "../platform/sdl/sos_driver.h"
+#include "../platform/shared/sos_driver.h"
 #include "test_platform.h"
 #include "classes.h"
 #include "globals.h"
@@ -32,7 +32,6 @@
 #include "draw_image.h"
 #include "colors.h"
 
-std::string crt_error_text(void);
 extern void *g_frame_buffer;
 extern unsigned char *g_screen_row_table[];
 extern int g_screen_width, g_screen_height;
@@ -107,15 +106,16 @@ const char OPTIONS[] =
 const char *video_open(void) { return 0; }
 void video_run(void) {}
 /** The game ends itself: with an error, for a test never asks it to. */
-void video_stop(void) {
+void platform_leave(int) {
     fprintf(stderr, "the game ended itself: %s\n", crt_error_text().c_str());
     fflush(0);
     _Exit(1);
 }
-void video_wait_retrace(void) {}
-void video_show_movie_frame(const unsigned *pixels) {
-    if (!picture_digest || pictures_left <= 0) return;
-    picture_digest->fields(pixels, "i", MOVIE_PIXELS);
+void video_show_film(const unsigned char *pixels) {
+    static unsigned picture[MOVIE_PIXELS];
+    if (!pixels || !picture_digest || pictures_left <= 0) return;
+    for (int i = 0; i < MOVIE_PIXELS; i++, pixels += 3) picture[i] = pixels[2] << 16 | pixels[1] << 8 | pixels[0];
+    picture_digest->fields(picture, "i", MOVIE_PIXELS);
     pictures_shown++;
     if (--pictures_left == 0) press_escape();
 }
@@ -152,12 +152,13 @@ void delay(unsigned) {}
 }
 void timer_stop_thread(void) {}
 void clock_beat(void) {}
+void clock_look(void) {}
+void clock_wait(unsigned milliseconds) { SDL_Delay(milliseconds); }
 uint64_t clock_ns(void) { return SDL_GetTicksNS(); }
 void clock_set_speed(int) {}
 void clock_hold(void) {}
 void clock_release(void) {}
 void video_picture(unsigned *) {}
-void clock_delay(uint64_t nanoseconds) { SDL_DelayNS(nanoseconds); }
 
 /* ---- sound ---- */
 void audio_lock(void) {}

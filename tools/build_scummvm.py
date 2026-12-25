@@ -100,7 +100,7 @@ def game_library(env):
 
 
 PREFIX = "trekgame_"
-INTERFACE = ["trek_run", "trek_quit", "trek_error", "trek_key", "input_key", "input_shift", "input_forget_keys", "input_mouse_move", "input_mouse_button",
+INTERFACE = ["trek_run", "trek_quit", "trek_error", "input_key", "input_shift", "input_forget_keys", "input_mouse_move", "input_mouse_button",
              "video_repaint"]
 
 

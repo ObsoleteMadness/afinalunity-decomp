@@ -142,6 +142,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _PM_saveDS
 
 ;; _PM_getByte  (DOS VA 0xc2832, 20 bytes)
+;; (selector, offset): a byte of another segment. The first two bytes are filler: the function begins at `push ebp` [asm]
 _PM_getByte:    add     byte ptr [eax], al
                 push    ebp
                 mov_r   ebp, esp
@@ -155,6 +156,7 @@ _PM_getByte:    add     byte ptr [eax], al
                 ret
 
 ;; _PM_getWord  (DOS VA 0xc2846, 19 bytes)
+;; (selector, offset): a word of another segment [asm]
 _PM_getWord:    push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -167,6 +169,7 @@ _PM_getWord:    push    ebp
                 ret
 
 ;; _PM_getLong  (DOS VA 0xc2859, 18 bytes)
+;; (selector, offset): a doubleword of another segment [asm]
 _PM_getLong:    push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -179,6 +182,7 @@ _PM_getLong:    push    ebp
                 ret
 
 ;; _PM_setByte  (DOS VA 0xc286b, 21 bytes)
+;; (selector, offset, value) [asm]
 _PM_setByte:    push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -192,6 +196,7 @@ _PM_setByte:    push    ebp
                 ret
 
 ;; _PM_setWord  (DOS VA 0xc2880, 23 bytes)
+;; (selector, offset, value) [asm]
 _PM_setWord:    push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -205,6 +210,7 @@ _PM_setWord:    push    ebp
                 ret
 
 ;; _PM_setLong  (DOS VA 0xc2897, 21 bytes)
+;; (selector, offset, value) [asm]
 _PM_setLong:    push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -218,6 +224,7 @@ _PM_setLong:    push    ebp
                 ret
 
 ;; _PM_memcpynf  (DOS VA 0xc28ac, 38 bytes)
+;; (to, selector, offset, count): copies from another segment [asm]
 _PM_memcpynf:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -242,6 +249,7 @@ _PM_memcpynf:   push    ebp
                 ret
 
 ;; _PM_memcpyfn  (DOS VA 0xc28d2, 38 bytes)
+;; (selector, offset, from, count): copies into another segment [asm]
 _PM_memcpyfn:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -266,6 +274,7 @@ _PM_memcpyfn:   push    ebp
                 ret
 
 ;; _PM_segread  (DOS VA 0xc28f8, 32 bytes)
+;; (SREGS *): the segment registers [asm]
 _PM_segread:    push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -286,6 +295,7 @@ _PM_segread:    push    ebp
                 ret
 
 ;; PM_intStubs  (DOS VA 0xc2918, 1024 bytes)
+;; one `int n` for each of the 256 interrupts, 4 bytes each: _PM_int386x calls the one it wants [asm]
 PM_intStubs:    int     0
                 ret
                 nop
@@ -1056,6 +1066,7 @@ PM_intStubs:    int     0
                 nop
 
 ;; _PM_genInt  (DOS VA 0xc2d18, 22 bytes)
+;; (interrupt number): jumps to its stub: the stub's address takes the place of the saved eax, and `ret` goes there [asm]
 _PM_genInt:     push    eax
                 push    ebx
                 mov     ebx, dword ptr [esp+0ch]
@@ -1067,6 +1078,7 @@ _PM_genInt:     push    eax
                 ret
 
 ;; _PM_int386x  (DOS VA 0xc2d2e, 147 bytes)
+;; (interrupt, in, out, segments): an interrupt with all registers from *in and *segments; writes what comes back to *out and *segments [asm]
 _PM_int386x:    push    ebp
                 mov_r   ebp, esp
                 sub     esp, 0ch
@@ -1134,6 +1146,7 @@ _PM_int386x:    push    ebp
                 ret
 
 ;; _PM_saveDS  (DOS VA 0xc2dc1, 7 bytes)
+;; keeps the data segment for interrupt handlers; the bytes behind it are the routine that loads it again, which nothing calls [asm]
 _PM_saveDS:     db      8ch,1dh   ; mov word ptr [0x16cf68], ds
                 dd      g_pm_saved_ds
                 ret

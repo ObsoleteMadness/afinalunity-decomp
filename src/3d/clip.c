@@ -48,7 +48,7 @@ int g_clip_all;                         /**< DOS 0x2620e4: outcode bits all vert
  *  @param pos its centre in camera space
  *  @param centre its extent: half sizes, of any sign
  *  @note DOS VA 0xc86c0 [asm]. */
-int sphere_is_visible(float *pos, float *centre)
+int sphere_is_visible(Vec3f *pos, Vec3f *centre)
 {
     double y;
     double half_x;
@@ -57,26 +57,26 @@ int sphere_is_visible(float *pos, float *centre)
     double edge;            /* the edge of the sphere nearest to a side of the view */
     double x_or_half_y;     /* the centre across, then half the height */
 
-    half_z = centre[2];
+    half_z = centre->z;
     if (half_z < 0.0)
         half_z = -half_z;
-    far_z = pos[2] + half_z;
+    far_z = pos->z + half_z;
     if (far_z < NEAR_DEPTH)
         return 0;
-    half_x = centre[0];
+    half_x = centre->x;
     if (half_x < 0.0)
         half_x = -half_x;
-    x_or_half_y = pos[0];
+    x_or_half_y = pos->x;
     edge = x_or_half_y + half_x;
     if (edge < far_z * g_frustum_left)
         return 0;
     edge = x_or_half_y - half_x;
     if (edge > far_z * g_frustum_right)
         return 0;
-    x_or_half_y = centre[1];
+    x_or_half_y = centre->y;
     if (x_or_half_y < 0.0)
         x_or_half_y = -x_or_half_y;
-    y = pos[1];
+    y = pos->y;
     edge = y + x_or_half_y;
     if (edge < far_z * g_frustum_top)
         return 0;
@@ -116,13 +116,13 @@ void vertex_project(ScreenVertex *v)
 
     v->code = 0;
     v->s.x = v->s.y = -1;
-    if (v->cam.v[2] < NEAR_DEPTH) {
+    if (v->cam.z < NEAR_DEPTH) {
         v->code |= OUT_NEAR;
         return;
     }
-    z = v->cam.v[2];
+    z = v->cam.z;
     scaled = z * g_frustum_left;
-    x = v->cam.v[0];
+    x = v->cam.x;
     if (x < scaled) {
         v->code |= OUT_LEFT;
     } else {
@@ -131,7 +131,7 @@ void vertex_project(ScreenVertex *v)
             v->code |= OUT_RIGHT;
         else {
             scaled = z * g_frustum_top;
-            y = v->cam.v[1];
+            y = v->cam.y;
             if (y < scaled) {
                 v->code |= OUT_TOP;
             } else if (y > z * g_frustum_bottom) {
@@ -140,7 +140,7 @@ void vertex_project(ScreenVertex *v)
         }
     }
     if (v->code == 0) {
-        PROJECT(&v->s, v->cam.v[0], v->cam.v[1], z, v->code)
+        PROJECT(&v->s, v->cam.x, v->cam.y, z, v->code)
     }
 }
 
@@ -153,10 +153,10 @@ void clip_project_near(ClipVertex *c, PolyVertex *v)
     double x;
     double y;
 
-    z = c->p.v[2];
+    z = c->p.z;
     c->code = 0;
     scaled = z * g_frustum_left;
-    x = c->p.v[0];
+    x = c->p.x;
     if (x < scaled) {
         c->code |= OUT_LEFT;
     } else {
@@ -165,7 +165,7 @@ void clip_project_near(ClipVertex *c, PolyVertex *v)
             c->code |= OUT_RIGHT;
         else {
             scaled = z * g_frustum_top;
-            y = c->p.v[1];
+            y = c->p.y;
             if (y < scaled) {
                 c->code |= OUT_TOP;
             } else if (y > z * g_frustum_bottom) {
@@ -174,7 +174,7 @@ void clip_project_near(ClipVertex *c, PolyVertex *v)
         }
     }
     if (c->code == 0) {
-        PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
+        PROJECT(&v->s, c->p.x, c->p.y, z, c->code)
     }
 }
 
@@ -187,14 +187,14 @@ void clip_project_left(ClipVertex *c, PolyVertex *v)
     double x;
     double y;
 
-    z = c->p.v[2];
+    z = c->p.z;
     c->code = 0;
     scaled = z * g_frustum_right;
-    if (c->p.v[0] > scaled) {
+    if (c->p.x > scaled) {
         c->code |= OUT_RIGHT;
     } else {
         scaled = z * g_frustum_top;
-        y = c->p.v[1];
+        y = c->p.y;
         if (y < scaled) {
             c->code |= OUT_TOP;
         } else if (y > z * g_frustum_bottom) {
@@ -202,7 +202,7 @@ void clip_project_left(ClipVertex *c, PolyVertex *v)
         }
     }
     if (c->code == 0) {
-        PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
+        PROJECT(&v->s, c->p.x, c->p.y, z, c->code)
     }
 }
 
@@ -214,17 +214,17 @@ void clip_project_right(ClipVertex *c, PolyVertex *v)
     double rounded;
     double y;
 
-    z = c->p.v[2];
+    z = c->p.z;
     c->code = 0;
     scaled = z * g_frustum_top;
-    y = c->p.v[1];
+    y = c->p.y;
     if (y < scaled) {
         c->code |= OUT_TOP;
     } else if (y > z * g_frustum_bottom) {
         c->code |= OUT_BOTTOM;
     }
     if (c->code == 0) {
-        PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
+        PROJECT(&v->s, c->p.x, c->p.y, z, c->code)
     }
 }
 
@@ -235,13 +235,13 @@ void clip_project_top(ClipVertex *c, PolyVertex *v)
     double scaled;          /* a side of the view at depth z, later 1 / z */
     double rounded;
 
-    z = c->p.v[2];
+    z = c->p.z;
     c->code = 0;
     scaled = z * g_frustum_bottom;
-    if (c->p.v[1] > scaled)
+    if (c->p.y > scaled)
         c->code |= OUT_BOTTOM;
     if (c->code == 0) {
-        PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
+        PROJECT(&v->s, c->p.x, c->p.y, z, c->code)
     }
 }
 
@@ -252,10 +252,10 @@ void clip_project_bottom(ClipVertex *c, PolyVertex *v)
     double scaled;          /* a side of the view at depth z, later 1 / z */
     double rounded;
 
-    z = c->p.v[2];
+    z = c->p.z;
     c->code = 0;
     if (c->code == 0) {
-        PROJECT(&v->s, c->p.v[0], c->p.v[1], z, c->code)
+        PROJECT(&v->s, c->p.x, c->p.y, z, c->code)
     }
 }
 
@@ -409,19 +409,19 @@ PolyVertex *polygon_clip(int mode, int *n)
 
 /** The new vertex where the edge meets the plane `axis = slope * z`; the other axis follows. */
 #define CLIP_MEET(axis, other, slope) \
-    d = b->p.v[axis] - a->p.v[axis]; \
-    dz = b->p.v[2] - a->p.v[2]; \
-    z = a->p.v[axis] * dz - a->p.v[2] * d; \
+    d = b->p.axis - a->p.axis; \
+    dz = b->p.z - a->p.z; \
+    z = a->p.axis * dz - a->p.z * d; \
     divisor = slope * dz - d; \
     if (divisor != 0.0) \
         z = z / divisor; \
-    c->p.v[2] = z; \
-    c->p.v[axis] = z * slope; \
+    c->p.z = z; \
+    c->p.axis = z * slope; \
     if (dz != 0.0) \
-        t = (c->p.v[2] - a->p.v[2]) / dz; \
+        t = (c->p.z - a->p.z) / dz; \
     else \
-        t = (c->p.v[axis] - a->p.v[axis]) / d; \
-    c->p.v[other] = (b->p.v[other] - a->p.v[other]) * t + a->p.v[other];
+        t = (c->p.axis - a->p.axis) / d; \
+    c->p.other = (b->p.other - a->p.other) * t + a->p.other;
 
 #define CLIP_ADD(project) \
     project(c, v); \
@@ -467,14 +467,14 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
     code = 0;
     kept = 0;
     a = cin;
-    if (a->p.v[2] >= NEAR_DEPTH)
+    if (a->p.z >= NEAR_DEPTH)
         side = WAS_IN;
     else
         side = WAS_OUT;
     for (i = 0; i < n; i++) {
         b = &cin[i + 1];
         cur = &cin[i + 1];
-        if (b->p.v[2] >= NEAR_DEPTH)
+        if (b->p.z >= NEAR_DEPTH)
             side |= NOW_IN;
         else
             side |= NOW_OUT;
@@ -490,11 +490,11 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
                 g_clip_all &= bits;
             }
             if (side & BOTH_OUT) {
-                CLIP_EDGE(a->p.v[2] < b->p.v[2])
-                t = (NEAR_DEPTH - a->p.v[2]) / (b->p.v[2] - a->p.v[2]);
-                c->p.v[0] = (b->p.v[0] - a->p.v[0]) * t + a->p.v[0];
-                c->p.v[1] = (b->p.v[1] - a->p.v[1]) * t + a->p.v[1];
-                c->p.v[2] = NEAR_DEPTH;
+                CLIP_EDGE(a->p.z < b->p.z)
+                t = (NEAR_DEPTH - a->p.z) / (b->p.z - a->p.z);
+                c->p.x = (b->p.x - a->p.x) * t + a->p.x;
+                c->p.y = (b->p.y - a->p.y) * t + a->p.y;
+                c->p.z = NEAR_DEPTH;
                 CLIP_ADD(clip_project_near)
             }
         }
@@ -532,16 +532,16 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
     code = 0; \
     kept = 0; \
     a = cin; \
-    first = a->p.v[2] * slope; \
-    if (a->p.v[axis] >= first) \
+    first = a->p.z * slope; \
+    if (a->p.axis >= first) \
         side = WAS_IN; \
     else \
         side = WAS_OUT; \
     for (i = 0; i < n; i++) { \
         b = &cin[i + 1]; \
         cur = &cin[i + 1]; \
-        divisor = b->p.v[2] * slope; \
-        if (b->p.v[axis] >= divisor) \
+        divisor = b->p.z * slope; \
+        if (b->p.axis >= divisor) \
             side |= NOW_IN; \
         else \
             side |= NOW_OUT; \
@@ -564,19 +564,19 @@ int clip_near(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex 
 
 /** @brief Clip against the left side of the view.  @note DOS VA 0xc9698 [asm]. */
 int clip_left(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(0, 1, g_frustum_left, WAS_IN, BOTH_IN, BOTH_OUT, a->p.v[0] < b->p.v[0], clip_project_left)
+CLIP_SIDE(x, y, g_frustum_left, WAS_IN, BOTH_IN, BOTH_OUT, a->p.x < b->p.x, clip_project_left)
 
 /** @brief Clip against the right side.  @note DOS VA 0xc9b00 [asm]. */
 int clip_right(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(0, 1, g_frustum_right, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.v[0] > b->p.v[0], clip_project_right)
+CLIP_SIDE(x, y, g_frustum_right, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.x > b->p.x, clip_project_right)
 
 /** @brief Clip against the top side.  @note DOS VA 0xc9f68 [asm]. */
 int clip_top(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(1, 0, g_frustum_top, WAS_IN, BOTH_IN, BOTH_OUT, a->p.v[1] < b->p.v[1], clip_project_top)
+CLIP_SIDE(y, x, g_frustum_top, WAS_IN, BOTH_IN, BOTH_OUT, a->p.y < b->p.y, clip_project_top)
 
 /** @brief Clip against the bottom side.  @note DOS VA 0xca3d4 [asm]. */
 int clip_bottom(int mode, int *count, PolyVertex *in, PolyVertex *out, ClipVertex *cin, ClipVertex *cout)
-CLIP_SIDE(1, 0, g_frustum_bottom, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.v[1] > b->p.v[1], clip_project_bottom)
+CLIP_SIDE(y, x, g_frustum_bottom, WAS_OUT, BOTH_OUT, BOTH_IN, a->p.y > b->p.y, clip_project_bottom)
 
 /** Outcode bits of the vertex `p` for the edges that are still to come. */
 #define CODE_NONE(p)

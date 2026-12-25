@@ -10,7 +10,7 @@ BEGIN, END = "<!-- tools/debug_lists.py: begin -->", "<!-- tools/debug_lists.py:
 ENTRY = 27                      # a world or screen: number, number again, 0 (16 bits each), name
 RECORD, NAME, NOTE = 296, 6, 36  # an object: its number in the screen, its id (32 bits), name, the designers' note
 # worlname.bst only says "World 4"
-WORLDS = {0x00: "Crew and carried items", 0x02: "Allanor (Brinus Zeta II)", 0x03: "Morassia (Euterpe Epsilon II)",
+WORLDS = {0x00: "Crew and carried items", 0x02: "Allanor (Brinus Zeta III)", 0x03: "Morassia (Euterpe Epsilon II)",
           0x04: "Mertens Orbital Station (Cymkoe IV)", 0x05: "Frigis (Shonoisho Epsilon VI)", 0x06: "Unity Device", 0x07: "Horst III",
           0x10: "Space combat: one screen for each battle", 0x5F: "USS Enterprise"}
 

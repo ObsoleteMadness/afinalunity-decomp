@@ -35,10 +35,10 @@ int light_add_dir(float x, float y, float z)
     if (g_light_count == 10)
         return 0;
     g_lights[g_light_count].directional = 1;
-    g_lights[g_light_count].v.v[0] = x;
-    g_lights[g_light_count].v.v[1] = -z;
-    g_lights[g_light_count].v.v[2] = y;
-    vec_normalize(g_lights[g_light_count].v.v, g_lights[g_light_count].v.v);
+    g_lights[g_light_count].v.x = x;
+    g_lights[g_light_count].v.y = -z;
+    g_lights[g_light_count].v.z = y;
+    vec_normalize(&g_lights[g_light_count].v, &g_lights[g_light_count].v);
     g_light_count++;
     return 1;
 }
@@ -52,9 +52,9 @@ int light_add_point(float x, float y, float z)
     if (g_light_count == 10) {
         ok = 0;
     } else {
-        g_lights[g_light_count].v.v[0] = x;
-        g_lights[g_light_count].v.v[2] = y;
-        g_lights[g_light_count].v.v[1] = -z;
+        g_lights[g_light_count].v.x = x;
+        g_lights[g_light_count].v.z = y;
+        g_lights[g_light_count].v.y = -z;
         g_lights[g_light_count].directional = 0;
         ok = 1;
         g_light_count += ok;
@@ -76,23 +76,23 @@ void lights_to_object(Object3D *obj)
 {
     int n;
     Light *l;
-    float d[3];
-    float *v;
+    Vec3f d;
+    Vec3f *v;
 
     if (g_light_count != 0) {
         l = g_lights;
         n = g_light_count;
         while (n-- != 0) {
             if (l->directional == 0) {
-                v = d;
-                d[0] = obj->pos[0] - l->v.v[0];
-                d[1] = obj->pos[1] - l->v.v[1];
-                d[2] = obj->pos[2] - l->v.v[2];
+                v = &d;
+                d.x = obj->pos.x - l->v.x;
+                d.y = obj->pos.y - l->v.y;
+                d.z = obj->pos.z - l->v.z;
                 vec_normalize(v, v);
             } else {
-                v = l->v.v;
+                v = &l->v;
             }
-            vec_mul_matrix(l->local.v, v, obj->inverse);
+            vec_mul_matrix(&l->local, v, obj->inverse);
             l++;
         }
     }
@@ -110,10 +110,10 @@ void lights_to_world(void)
         n = g_light_count;
         while (n-- != 0) {
             if (l->directional == 0) {
-                l->local.v[0] = -l->v.v[0];
-                l->local.v[1] = -l->v.v[1];
-                l->local.v[2] = -l->v.v[2];
-                vec_normalize(l->local.v, l->local.v);
+                l->local.x = -l->v.x;
+                l->local.y = -l->v.y;
+                l->local.z = -l->v.z;
+                vec_normalize(&l->local, &l->local);
             } else {
                 l->local = l->v;
             }
@@ -125,7 +125,7 @@ void lights_to_world(void)
 /** @brief A 5:5:5 colour lit for a normal: ambient plus each light facing it, each channel clamped to the light
  *         colour.  With no lights the colour is returned as it is.
  *  @note DOS VA 0xbdac4 [asm]. */
-int light_colour(float *n, int colour)
+int light_colour(Vec3f *n, int colour)
 {
     float d;
     Light *l;
@@ -144,7 +144,7 @@ int light_colour(float *n, int colour)
         l = g_lights;
         i = g_light_count;
         while (i-- != 0) {
-            d = l->local.v[0] * n[0] + l->local.v[1] * n[1] + l->local.v[2] * n[2];
+            d = l->local.x * n->x + l->local.y * n->y + l->local.z * n->z;
             if (d > 0.0f)
                 s += d;
             l++;
@@ -168,7 +168,7 @@ int light_colour(float *n, int colour)
 
 /** @brief The light on a normal: ambient plus each light facing it, 16.16, at most 2.0; 1.0 with no lights.
  *  @note DOS VA 0xbdbd0 [asm].  The facing test is an integer test of the float's bits. */
-int light_level(float *n)
+int light_level(Vec3f *n)
 {
     Light *l;
     int i;
@@ -184,7 +184,7 @@ int light_level(float *n)
     i = g_light_count;
     p = &d;
     while (i-- != 0) {
-        d = l->local.v[0] * n[0] + l->local.v[1] * n[1] + l->local.v[2] * n[2];
+        d = l->local.x * n->x + l->local.y * n->y + l->local.z * n->z;
         if (*p > 0)
             s += d;
         l++;

@@ -46,21 +46,33 @@ endif()
 # The game, its 3D library and libraries.  platform/dos is the MS-DOS platform layer, but four of its files are the game's own code.
 file(GLOB_RECURSE TREK_SOURCES CONFIGURE_DEPENDS *.c *.cpp)
 list(FILTER TREK_SOURCES EXCLUDE REGEX "/platform/|/tests/")
-list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvfframe.c)      # the MS-DOS movie library; platform/sdl/movie.cpp
+list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvfframe.c)      # the MS-DOS movie library; platform/shared/movie.cpp
 foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
   list(APPEND TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/dos/${file})
 endforeach()
-file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/*.cpp platform/image.cpp)
 
-# A browser: threads, the browser's private file system (platform/sdl/web.cpp) and calls through pointers of another type, which WebAssembly
+# The platform: platform/shared is for all, its directory modern for all compilers but Watcom, and one_thread for platforms without threads.
+file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/shared/*.c platform/shared/*.cpp platform/shared/modern/*.c platform/shared/modern/*.cpp)
+if(TREK_SCUMMVM)
+  include(platform/scummvm/sources.cmake)
+else()
+  file(GLOB TREK_OWN_SOURCES CONFIGURE_DEPENDS platform/sdl/*.cpp)
+  if(EMSCRIPTEN)
+    list(FILTER TREK_OWN_SOURCES EXCLUDE REGEX "/(desktop|crash)\\.cpp$")
+    list(APPEND TREK_OWN_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/web/web.cpp)
+  endif()
+endif()
+list(APPEND TREK_PLATFORM_SOURCES ${TREK_OWN_SOURCES})
+
+# A browser: threads, the browser's private file system (platform/web/web.cpp) and calls through pointers of another type, which WebAssembly
 # refuses unless they are translated.  tools/build_trek_wasm.py
 if(EMSCRIPTEN)
   add_compile_options(-pthread)
 endif()
 
-# Watcom 10.0a's memory layout (platform/sdl/compat.h).  Its language is older than C++98's: -fpermissive.
+# Watcom 10.0a's memory layout (platform/shared/modern/compat.h).  Its language is older than C++98's: -fpermissive.
 set(TREK_LAYOUT -funsigned-char -fpack-struct=1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
-    -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/sdl/compat.h)
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/modern/compat.h)
 
 # The same results of float arithmetic everywhere: no multiply-and-add in one step, and SSE instead of the x87's 80 bits.
 list(APPEND TREK_LAYOUT -ffp-contract=off)
@@ -75,10 +87,7 @@ if(TREK_HAS_AUTO_INIT)
   list(APPEND TREK_LAYOUT -ftrivial-auto-var-init=zero)
 endif()
 
-set(TREK_SCUMMVM_SHARED audio clock input movie video)      # the one-threaded platform of the Windows builds
 if(TREK_SCUMMVM)
-  list(TRANSFORM TREK_SCUMMVM_SHARED REPLACE "(.+)" "${CMAKE_CURRENT_SOURCE_DIR}/platform/win/\\1.cpp")
-  list(APPEND TREK_SOURCES ${TREK_SCUMMVM_SHARED})
   set(TREK_PLATFORM PLATFORM_SCUMMVM)
 else()
   set(TREK_PLATFORM PLATFORM_SDL)
@@ -91,31 +100,36 @@ target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-fpermissive>
   $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
 
-# The game for ScummVM: files that use the C++ library (TREK_PLATFORM_FILE), and the script's player, which reads the game's structures.
+# The platform's files use the C++ library (TREK_NEEDS_STL), the system's headers and the C runtime under its own names (TREK_PLATFORM_FILE).
+# But the script's player reads the game's structures, and is compiled as the game is.
+set(TREK_PLAYER ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/modern/player.cpp)
+file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+list(FILTER TREK_TEST_SOURCES EXCLUDE REGEX "/dos_")                                      # Watcom builds these
+set(TREK_PLATFORM_FILES ${TREK_PLATFORM_SOURCES} ${TREK_TEST_SOURCES})
+list(REMOVE_ITEM TREK_PLATFORM_FILES ${TREK_PLAYER})
+set_source_files_properties(${TREK_PLATFORM_FILES} PROPERTIES COMPILE_DEFINITIONS TREK_PLATFORM_FILE)
+set_source_files_properties(${TREK_PLAYER} PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>;-UTREK_SYSTEM_HEADERS")
+
+# ScummVM's engine is a platform of its own, outside this program: only the game's library is built here.
 if(TREK_SCUMMVM)
-  set(TREK_SCUMMVM_SOURCES platform/scummvm/run.cpp)
-  foreach(file crt.cpp files.cpp script.cpp file_layout.c fixed.c)
-    list(APPEND TREK_SCUMMVM_SOURCES platform/sdl/${file})
-  endforeach()
-  add_library(trek_scummvm STATIC ${TREK_SCUMMVM_SOURCES} platform/sdl/player.cpp $<TARGET_OBJECTS:trek_game>)
-  target_compile_definitions(trek_scummvm PRIVATE PLATFORM_SCUMMVM TREK_NEEDS_STL)
-  target_include_directories(trek_scummvm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
-  target_compile_options(trek_scummvm PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
-  set_source_files_properties(${TREK_SCUMMVM_SOURCES} PROPERTIES COMPILE_DEFINITIONS TREK_PLATFORM_FILE)
-  set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>")
+  include(platform/scummvm/library.cmake)
   return()
 endif()
 
+if(EMSCRIPTEN)
+  set(TREK_SYSTEM_HEADERS TREK_SYSTEM_HEADERS="platform/web/system_headers.h")
+else()
+  set(TREK_SYSTEM_HEADERS TREK_SYSTEM_HEADERS="platform/sdl/system_headers.h")
+endif()
 add_executable(trek ${TREK_PLATFORM_SOURCES} $<TARGET_OBJECTS:trek_game>)
 if(EMSCRIPTEN)
   target_link_options(trek PRIVATE -pthread -sWASMFS -sFORCE_FILESYSTEM=1 -sPTHREAD_POOL_SIZE=8 -sEMULATE_FUNCTION_POINTER_CASTS=1 -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=256MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB -sENVIRONMENT=web,worker -sEXIT_RUNTIME=0)
 endif()
-target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
+target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_STL ${TREK_SYSTEM_HEADERS})
 target_include_directories(trek PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
 target_link_libraries(trek PRIVATE SDL3::SDL3)
-set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>;-UTREK_NEEDS_SDL;-DTREK_NEEDS_STL")      # reads the game's structures
 set(TREK_ICONS ${CMAKE_CURRENT_SOURCE_DIR}/../assets/icon)        # tools/make_icons.py; macOS: tools/package.py
 if(WIN32 AND EXISTS ${TREK_ICONS}/trek.ico)
   enable_language(RC)
@@ -129,12 +143,10 @@ if(NOT WIN32)
 endif()
 
 # The tests of the readers and the saved games: tools/test_trek.py builds and runs them for every kind of computer.
-file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
-list(FILTER TREK_TEST_SOURCES EXCLUDE REGEX "/dos_")                                      # Watcom builds these
 set(TREK_TEST_PLATFORM ${TREK_PLATFORM_SOURCES})
-list(FILTER TREK_TEST_PLATFORM EXCLUDE REGEX "/(main|video|audio|timer)\\.cpp$")       # tests/test_platform.cpp has its own
+list(FILTER TREK_TEST_PLATFORM EXCLUDE REGEX "/(main|desktop|video|audio|timer|screen|mixer)\\.cpp$")       # tests/test_platform.cpp has its own
 add_executable(trek_tests EXCLUDE_FROM_ALL ${TREK_TEST_SOURCES} ${TREK_TEST_PLATFORM} $<TARGET_OBJECTS:trek_game>)
-target_compile_definitions(trek_tests PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
+target_compile_definitions(trek_tests PRIVATE PLATFORM_SDL TREK_NEEDS_STL ${TREK_SYSTEM_HEADERS})
 target_include_directories(trek_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek_tests PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
 target_link_libraries(trek_tests PRIVATE SDL3::SDL3)

@@ -31,7 +31,7 @@
 #include "trace.h"
 #include "transprm.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "newwins.h"
 #include "win_handler.h"
 #include "sprite.h"

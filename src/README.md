@@ -13,7 +13,10 @@ and as calls into the platform layer.
 | `newobj/` | the script engine: objects, triggers, conversations, results |
 | `lib/`, `3d/` | the game's own library, the movie player and the 3D library |
 | `platform/dos/` | MS-DOS only: assembly, sound drivers (HMI SOS), display (SciTech) |
-| `platform/sdl/` | Windows, Linux and macOS, on SDL 3 |
+| `platform/shared/` | what all versions but MS-DOS have in common ([platform/README.md](platform/README.md)) |
+| `platform/sdl/`, `platform/web/` | Windows, Linux and macOS, on SDL 3, and the same program in a browser |
+| `platform/win/` | Windows 3.1 and 95, without SDL |
+| `platform/scummvm/` | an engine for ScummVM |
 | `tests/` | tests of the file readers and saved games |
 
 ## Match target and measurement
@@ -64,7 +67,7 @@ they write: run it after a change to the C.
 
 ## The SDL version
 
-`trek.cmd [win32|win64] [release] [build|run] [mono]` builds it and starts it with the original data; `tools/build_trek_sdl.py` only builds. The platform code is in `platform/sdl/`.
+`trek.cmd [win32|win64] [release] [build|run] [mono]` builds it and starts it with the original data; `tools/build_trek_sdl.py` only builds. The platform code is in `platform/sdl/` and `platform/shared/`.
 
 - **Tests:** `python tools/test_trek.py` runs the readers of all game files and the saved games on 32-bit and 64-bit, little-endian and big-endian builds, and compares them with `tests/expected.txt` and with each other. Its target `dos` runs the MS-DOS build in a DOSBox without a window and exchanges saved games with all of them, both ways. Its target `original` does the same with the original program: a patched copy (made in `build/`, never committed) runs the same steps with its own functions, and our DOS build must save the same files byte for byte, apart from memory addresses.
 - **Crashes:** the game shows a report with the calls and its state, and keeps it as `crash-DATE-TIME.txt` beside the saved games.

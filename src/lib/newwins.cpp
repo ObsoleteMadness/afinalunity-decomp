@@ -12,7 +12,7 @@
 #if defined(PLATFORM_DOS) || defined(PLATFORM_WIN)
 #include <dos.h>
 #else
-#include "platform/sdl/directory.h"
+#include "platform/shared/directory.h"
 #endif
 #include <math.h>
 #include <sys/stat.h>
@@ -38,7 +38,7 @@
 #include "sttng.h"
 #include "univrtns.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "newwins.h"
 #include "resmgr.h"
 #include "mouse_state.h"

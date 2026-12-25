@@ -197,7 +197,7 @@ int result_alter(CTX *ctx, AlterR *result)
         object->z = result->z;
         if (object->sprite != 0) {
             if (object->spriteKind == GAME_SPRITE) {
-                if (!g_vmstate->flag0) {
+                if (!g_vmstate->leaving_screen) {
                     int region;
 
                     awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, &region);
@@ -772,7 +772,7 @@ int result_screen(CTX *ctx, ScreenR *result)
             g_vmstate->screen = (byte)result->new_screen;
         }
         g_vmstate->nextEntrance = result->new_entrance;
-        g_vmstate->flag0 = 1;
+        g_vmstate->leaving_screen = 1;
         if (g_vmstate->world > 0 && g_vmstate->world < WORLD_COMBAT) {
             sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         }
@@ -894,7 +894,7 @@ int result_general(CTX *ctx, GeneralR *result)
     RESULT_TRACE("General", result);
     if (result->movie_id != -1 && g_movies_enabled) {
         movie_play_by_id(result->movie_id);
-        if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE || !g_vmstate->flag0) {
+        if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE || !g_vmstate->leaving_screen) {
             cpputils_show_palette();
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {

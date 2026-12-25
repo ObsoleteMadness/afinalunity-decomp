@@ -7,7 +7,7 @@
  *  game's Watcom 10.0.  Evidence [asm]: the jump table of svga_select_bank_switch sits 4-aligned relative to 0xb2e51, so this
  *  object starts at dpmi_lock_region; 10.0's code differs (see docs/engine/fvf-codec.md *Compiler*).  MS-DOS target only:
  *  DPMI int 31h 0600h/0601h (lock/unlock), 0100h/0101h (DOS memory) and 0300h (real-mode int 10h 4F01h).  The SDL target has
- *  nothing to lock and no banks.  The codec's buffers are locked separately, by FvdInit (src/lib/fvf.c) through dpmi_lock_regions.
+ *  nothing to lock and no banks.  FvdInit (src/lib/fvf.c) also gets selectors for the buffers, from dpmi_map_regions.
  *  The bank-switch routines are hand-written (platform/dos/fvfcodec.asm, 0xe8190-0xe83ec), with the classic chipset list
  *  (ET3000 ... Ibm Xga).  The FVF player calls svga_select_bank_switch when the codec settings name no routine of their own;
  *  the game passes its VESA routine, so on a VESA machine only case 7 matters. */
@@ -36,11 +36,6 @@ extern unsigned char g_fvd_luma_row_skip[];      /**< DOS 0x16d25c: codec data (
 extern unsigned char g_fvd_luma_blocks_wide[];      /**< DOS 0x17139d: codec data (bank plan and blitter tables) */
 extern unsigned char g_fvf_luma_offsets[];  /**< DOS 0x177180: block id -> luma offset */
 extern unsigned char g_fvf_block_table[];   /**< DOS 0x17cf40: block lookup table */
-
-void fvd_update_palette();                      /**< DOS 0xe3870 */
-short fvd_make_color_lookup_table();       /**< DOS 0xe38a0 */
-void fvd_display_frame();                      /**< DOS 0xe4130 */
-short fvd_decode_frame();               /**< DOS 0xe5740 */
 
 /** The high and low words of a 32-bit value, as the original computes them (`xor ax,ax; shr eax,16` for the high word). */
 #define HIWORD32(x) (((unsigned long)(x) & 0xffff0000UL) >> 16)
@@ -304,7 +299,7 @@ short vesa_get_mode_info(unsigned short mode)
     memset(&s, 0, sizeof(s));
     r.w.ax = 0x100;
     r.w.bx = 0x100;
-    ((int (*)())int386x)(intno, &r, &r, &s);
+    int386x(intno, &r, &r, &s);
     seg = r.w.ax;
     sel = r.w.dx;
     g_vesa_dos_buffer = (r.w.ax & 0xffffL) << 4;
@@ -320,13 +315,13 @@ short vesa_get_mode_info(unsigned short mode)
     r.w.cx = 0;
     s.es = FP_SEG(&g_vesa_rm_regs);
     r.x.edi = FP_OFF(&g_vesa_rm_regs);
-    ((int (*)())int386x)(intno, &r, &r, &s);
+    int386x(intno, &r, &r, &s);
     status = g_vesa_rm_regs.eax;
     memcpy(&g_vesa_mode_info, g_vesa_dos_buffer, VBE_COPIED_BYTES);
     memset(&s, 0, sizeof(s));
     r.w.ax = 0x101;
     r.w.dx = sel;
-    ((int (*)())int386x)(intno, &r, &r, &s);
+    int386x(intno, &r, &r, &s);
 
     g_vesa_gran_shift = g_vesa_mode_info.WinGranularity;
     g_vesa_gran_shift = 0;

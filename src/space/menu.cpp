@@ -30,7 +30,7 @@
 #include "sounds.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "panel.h"
 #include "space_env.h"
 #include "tactical_controls.h"
@@ -98,8 +98,8 @@ void menu_update_pickup(CombatShip *obj)
 
   if (obj->tactics_tick <= g_game_clock) {
     obj->tactics_tick = g_game_clock + SECOND_PART(16);
-    obj->motion.angles[0] += TURN_A_FRAME;
-    if (vec_distance(obj->motion.position, g_combat_state->player->motion.position) < MENU_THRESHOLD) {
+    obj->motion.angles.yaw += TURN_A_FRAME;
+    if (vec_distance(&obj->motion.position, &g_combat_state->player->motion.position) < MENU_THRESHOLD) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(FADE_OUT, FADE_SCREEN);
@@ -113,16 +113,16 @@ void menu_update_pickup(CombatShip *obj)
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
         damage_modify_system(0, UNIT_ANY, DAMAGE_REPAIR);
-        player->motion.position[0] = obj->motion.position[0] + MENU_OFFSET;
-        player->motion.position[1] = obj->motion.position[1];
-        player->motion.position[2] = obj->motion.position[2];
+        player->motion.position.x = obj->motion.position.x + MENU_OFFSET;
+        player->motion.position.y = obj->motion.position.y;
+        player->motion.position.z = obj->motion.position.z;
         player->has_waypoint = 0;
-        player->motion.angle_deltas[0] = 0;
-        player->motion.angle_deltas[1] = 0;
-        player->motion.angle_deltas[2] = 0;
-        player->motion.angles[0] = 0;
-        player->motion.angles[1] = 0;
-        player->motion.angles[2] = 0;
+        player->motion.angle_deltas.yaw = 0;
+        player->motion.angle_deltas.pitch = 0;
+        player->motion.angle_deltas.roll = 0;
+        player->motion.angles.yaw = 0;
+        player->motion.angles.pitch = 0;
+        player->motion.angles.roll = 0;
         player->motion.steering.throttle = 0.0f;
         memset(player->trail, 0, SHIP_TRAIL * sizeof(ShipPose));
         camera_cut_to(g_combat_state->player, CAMERA_FRONT);
@@ -136,9 +136,9 @@ void menu_update_pickup(CombatShip *obj)
 void menu_draw_target_arrow(void)
 {
   float rot_mat[12];
-  float rotated[3];
-  float diff[3];
-  float *target_pos;
+  Vec3f rotated;
+  Vec3f diff;
+  Vec3f *target_pos;
   ShipMotion *player_motion;
   int yaw;
   int pitch;
@@ -156,23 +156,23 @@ void menu_draw_target_arrow(void)
   if (g_combat_state->target != 0) {
     if (g_space_menu_enabled) {
       player_motion = &g_combat_state->player->motion;
-      target_pos = g_combat_state->target->motion.position;
-      diff[0] = target_pos[0] - player_motion->position[0];
-      diff[1] = player_motion->position[2] - target_pos[2];
-      diff[2] = target_pos[1] - player_motion->position[1];
-      euler_to_matrix_zxy(player_motion->angles[0], player_motion->angles[1], player_motion->angles[2], rot_mat);
-      vec_mul_matrix(rotated, diff, rot_mat);
-      diff[0] = rotated[0];
-      diff[2] = rotated[2];
-      diff[1] = 0.0f;
-      yaw = angle_atan2(rotated[0], rotated[2]);
+      target_pos = &g_combat_state->target->motion.position;
+      diff.x = target_pos->x - player_motion->position.x;
+      diff.y = player_motion->position.z - target_pos->z;
+      diff.z = target_pos->y - player_motion->position.y;
+      euler_to_matrix_zxy(player_motion->angles.yaw, player_motion->angles.pitch, player_motion->angles.roll, rot_mat);
+      vec_mul_matrix(&rotated, &diff, rot_mat);
+      diff.x = rotated.x;
+      diff.z = rotated.z;
+      diff.y = 0.0f;
+      yaw = angle_atan2(rotated.x, rotated.z);
       if (yaw > HALF_TURN) {
         yaw -= FULL_TURN;
       }
       if (yaw < 0) {
         yaw_neg = 1;
       }
-      pitch = angle_atan2(-rotated[1], vec_length(diff));
+      pitch = angle_atan2(-rotated.y, vec_length(&diff));
       if (pitch > HALF_TURN) {
         pitch -= FULL_TURN;
       }
@@ -226,7 +226,7 @@ void menu_scale_model(Object3D *object,float scale)
 {
   Model *model;
   ModelPoly *part;
-  float *vertex;
+  Vec3f *vertex;
   int vertex_index;
   int part_index;
   
@@ -234,10 +234,10 @@ void menu_scale_model(Object3D *object,float scale)
   for (part_index = 0; part_index < model->count; part_index++) {
     part = &model->polys[part_index];
     for (vertex_index = 0; vertex_index < part->count; vertex_index++) {
-      vertex = (float *)((intptr)part->data + vertex_index * VERTEX_BYTES);
-      *vertex = *vertex * scale;
-      vertex[1] = vertex[1] * scale;
-      vertex[2] = vertex[2] * scale;
+      vertex = (Vec3f *)((intptr)part->data + vertex_index * VERTEX_BYTES);
+      vertex->x = vertex->x * scale;
+      vertex->y = vertex->y * scale;
+      vertex->z = vertex->z * scale;
     }
   }
   return;
@@ -570,9 +570,9 @@ void exit_engage_command(int cmd)
         g_combat_state->player->tactics->reset_script();
       }
     }
-    g_combat_state->player->motion.steering.axis[0] = 0.0f;
-    g_combat_state->player->motion.steering.axis[1] = 0.0f;
-    g_combat_state->player->motion.steering.axis[2] = 0.0f;
+    g_combat_state->player->motion.steering.axis.yaw = 0.0f;
+    g_combat_state->player->motion.steering.axis.pitch = 0.0f;
+    g_combat_state->player->motion.steering.axis.roll = 0.0f;
     break;
   case ENGAGE_ON:
     if (g_menu_engage_pending != 0)

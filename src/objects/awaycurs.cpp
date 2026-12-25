@@ -25,7 +25,7 @@
 #include "talk.h"
 #include "trace.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "regions.h"
 #include "screen_point.h"
 #include "object_codes.h"

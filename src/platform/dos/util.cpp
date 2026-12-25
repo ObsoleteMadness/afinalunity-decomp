@@ -17,7 +17,7 @@
 #include "lowlevel.h"
 #include "util.h"
 #include "win.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "mouse_state.h"
 #define DOUBLE_CLICK_MIN 0x18          /**< clock units: a second press sooner is a bounce, one later than MAX is a click of its own */
 #define DOUBLE_CLICK_MAX 0x5a

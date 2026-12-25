@@ -13,7 +13,7 @@
 #include "lists.h"
 #include "diff.h"
 #include "sounds.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 
 /* External Watcom C runtime POSIX I/O functions (clib3s.lib). */
 extern "C" {

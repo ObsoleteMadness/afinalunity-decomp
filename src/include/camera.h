@@ -39,6 +39,8 @@ enum CameraRank {
     CAMERA_RANK_CHOSEN = 0xffffff  /**< asked for by the player or the script: nothing beats it */
 };
 
+struct SystemGauge;
+struct Vec3f;
 struct CombatShip;
 struct EngineeringUnit;
 
@@ -67,7 +69,7 @@ bool camera_mode_torpedo(void);
 bool camera_mode_turret(void);
 bool camera_mode_user_orbit(void);
 char camera_mode_yaw_orbit(void);
-void camera_own_system_gauges(EngineeringUnit *ship,float *gauges);
+void camera_own_system_gauges(EngineeringUnit *ship,SystemGauge *gauges);
 void camera_pick_from_stack(void);
 bool camera_place_behind_turret(void);
 void camera_place_horizontal(CombatShip *ship, uint angle, float dist);
@@ -79,10 +81,10 @@ void camera_reset_view(void);
 CombatShip *camera_ship_in_range(void);
 void camera_stack_clear(void);
 void camera_step_orbit(int delta_angle);
-void camera_target_system_gauges(EngineeringUnit *ship,float *gauges);
+void camera_target_system_gauges(EngineeringUnit *ship,SystemGauge *gauges);
 void camera_try_warp_out(CombatShip *ship);
-void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out);
+void camera_unit_group_gauge(EngineeringUnit *units, int *ids, SystemGauge *out);
 void camera_update(void);
-bool camera_within_distance(float *pos_a, float *pos_b, float max_dist);
+bool camera_within_distance(Vec3f *pos_a, Vec3f *pos_b, float max_dist);
 
 #endif

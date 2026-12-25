@@ -32,7 +32,7 @@
 #include "talk.h"
 #include "trace.h"
 #include "transprm.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #define QUESTION_PLACE 128, 128
 #define LIST_ROWS 5                     /**< rows of the transporter's inventory */
 #define PAD_ITEMS 8                     /**< places for what is beamed down */
@@ -150,10 +150,10 @@ int speeches_announce_hail(void)
 /** @brief Shows a line of text spoken by an object, without a voice.
  *  @note Mac TrekGame.ppc: 0x17ccf4.
  *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
-void speeches_say_line(char *text, char unused1, short unused2, int speaker)
+void speeches_say_line(char *text, char unused_x, short unused_y, int speaker)
 {
-  unused1;
-  unused2;
+  unused_x;
+  unused_y;
   talk_dispatch_line(WORLD_ENTERPRISE, 0, speaker, text, -1, -1, -1);
 }
 

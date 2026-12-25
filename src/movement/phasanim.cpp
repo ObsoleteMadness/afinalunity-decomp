@@ -24,7 +24,7 @@
 #include "sttng.h"
 #include "tricord.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "screen_point.h"
 #include "newwins.h"
 #include "resmgr.h"

@@ -140,9 +140,9 @@ extern int g_crew_rank[CREW_RANKS];                             /**< DOS 0x16844
 
 /** The speech of a description line, passed through to talk_dispatch_line. */
 struct SpeechRef {
-    int value0;           /**< +0x00 talk_dispatch_line's last argument */
-    int value4;           /**< +0x04 its fifth */
-    short value8;         /**< +0x08 its sixth */
+    int voice_id;           /**< +0x00 -1 = none; the three go to talk_dispatch_line */
+    int voice_group;           /**< +0x04 */
+    short voice_subgroup;         /**< +0x08 */
 };
 
 /** An entry of Object::descriptions: the line an object's description gives when one of up to 15 crew members looks. */
@@ -393,7 +393,7 @@ void Object::rebuild_presence()
             trace("Object %lx added to action square list\n", this->id);
             g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], this);
         }
-        if (!g_vmstate->flag0) {
+        if (!g_vmstate->leaving_screen) {
             Object *other;
             ListNode *node;
 
@@ -444,7 +444,7 @@ void Object::rebuild_presence()
         }
         if (this->sprite && this->spriteKind == GAME_SPRITE) {
             if (this->x != -1 && this->y != -1) {
-                if (this->walkType == WALK_PERSON && !g_vmstate->flag0) {
+                if (this->walkType == WALK_PERSON && !g_vmstate->leaving_screen) {
                     int scale;
 
                     if (awaycurs_depth_scale_at(REGION_NEAREST, this->x, this->y, &this->region, &scale)) {
@@ -1152,7 +1152,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         break;
     }
     if (saved == 0) {
-        if (g_vmstate->flag0) {
+        if (g_vmstate->leaving_screen) {
             Object *member;
 
             for (node = g_vmstate->awayTeam; node; node = node->next) {
@@ -1374,7 +1374,7 @@ void vmstate_create()
     g_vmstate->unused_ids[1] = -1;
     g_vmstate->unused_ids[2] = -1;
     g_vmstate->unused_phaser_value = -1;
-    g_vmstate->flag0 = 0;
+    g_vmstate->leaving_screen = 0;
     g_vmstate->teamLeadId = -1;
     g_vmstate->teamLead = 0;
     g_vmstate->selectedId = -1;
@@ -1493,15 +1493,15 @@ void object_talk_fallback(int speaker, Object *object)
         SpeechRef fallback;
 
         text = talk_stock_fail_line(2, speaker, 0);
-        fallback.value4 = -1;
-        fallback.value0 = -1;
-        fallback.value8 = -1;
+        fallback.voice_group = -1;
+        fallback.voice_id = -1;
+        fallback.voice_subgroup = -1;
         speech = &fallback;
         g_replay_recording = 0;
-        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
+        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->voice_group, speech->voice_subgroup, speech->voice_id);
         g_replay_recording = 1;
     } else {
-        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
+        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->voice_group, speech->voice_subgroup, speech->voice_id);
     }
 }
 

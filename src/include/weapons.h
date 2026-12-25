@@ -4,6 +4,7 @@
 #define TREK_WEAPONS_H
 #include "types.h"
 
+struct Vec3f;
 class Camera;
 struct CombatShip;
 struct ShipBeam;
@@ -27,9 +28,9 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher);
 bool weapons_load_phasers(CombatShip *ship,char *anim_name);
 void weapons_load_torpedo(CombatShip *ship, char *anim_file);
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m);
-void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount);
+void weapons_mount_offset(CombatShip *ship,Vec3f *out,ShipBeam *mount);
 void weapons_shield_gauges_update(int init);
-void weapons_ship_hardpoint(CombatShip *ship, float *out, int index);
+void weapons_ship_hardpoint(CombatShip *ship, Vec3f *out, int index);
 CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo);
 void weapons_torpedo_gauges_update(int init);
 int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target);

@@ -9,7 +9,7 @@ Read these sections in order. Sizes exclude the chunk marker unless specified. A
 | Marker | Bytes after marker |
 |---|---|
 | `0x01010101` | `u32` game clock. Repeat `u32 kind` and the corresponding [record](#diff-records). A bare kind of `0xffffffff` ends the chain. |
-| `0x10101010` | `u8 flag0`, then ten 32-bit fields in order, phaser setting, selected ID, team lead ID, screen, world, next entrance, entrance, beam screen, beam world, beam entrance. 41 bytes total. |
+| `0x10101010` | `u8 leaving_screen`, then ten 32-bit fields in order, phaser setting, selected ID, team lead ID, screen, world, next entrance, entrance, beam screen, beam world, beam entrance. 41 bytes total. |
 | `0x40404040` | [Delayed walk queue](#action-queues) |
 | `0x04040404` | [Ready action queue](#action-queues) |
 | `0x02020202` | Three separate lists of `0xe4`-byte [core records](#creation-and-core-records) in order, away team, stunned crew and original team. Each list, including an empty one, ends with a full `0xe4`-byte record whose first word is `0xffffffff`. An encoder can zero the rest of a terminator. Ordinary records use kind `2` in their own header, with no preceding kind word. |

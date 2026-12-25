@@ -49,7 +49,7 @@
 #include "weapons.h"
 #include "space_env.h"
 #include "tactical_controls.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "cues.h"
 #include "space_view.h"
 #include "object_codes.h"
@@ -206,7 +206,7 @@ extern const int ship_default_speed[];            /* DOS 0x16808c */
  *  @note DOS VA 0x93ac8, 2865 bytes. */
 CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_filename, int shield_variant)
 {
-  float *dimensions;
+  Vec3f *dimensions;
   char far_material_name[16];
   char near_material_name[16];
   char effect_name[20];
@@ -315,9 +315,9 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   /* Initialize motion, targeting, and combat timers in the entity record. */
   entity->ship_class = ship_type;
-  entity->motion.velocity[0] = 0.0f;
-  entity->motion.velocity[1] = 0.0f;
-  entity->motion.velocity[2] = 0.0f;
+  entity->motion.velocity.x = 0.0f;
+  entity->motion.velocity.y = 0.0f;
+  entity->motion.velocity.z = 0.0f;
   entity->motion.desired_speed = 0.0f;
   entity->motion.max_speed = ship_default_speed[ship_type];
   entity->motion.default_speed = ship_default_speed[ship_type];
@@ -327,9 +327,9 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->motion.unused_zeros[2] = 0;
   entity->motion.unused_zeros[3] = 0;
   entity->motion.last_update_tick = 0;
-  entity->waypoint[0] = 0.0f;
-  entity->waypoint[1] = 0.0f;
-  entity->waypoint[2] = 0.0f;
+  entity->waypoint.x = 0.0f;
+  entity->waypoint.y = 0.0f;
+  entity->waypoint.z = 0.0f;
   entity->has_waypoint = 0;
   entity->morph_step = 0;
   entity->morph_tick = 0;
@@ -339,11 +339,11 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   memset(entity->trail,0,SHIP_TRAIL * sizeof(ShipPose));
   memset(entity->steering_samples,0,STEERING_SAMPLES * sizeof(float));
   entity->destroyed = 0;
-  dimensions = entity->model->lods->model->centre;
-  entity->radius = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]);
-  entity->dimensions[0] = *dimensions;
-  entity->dimensions[1] = dimensions[1];
-  entity->dimensions[2] = dimensions[2];
+  dimensions = &entity->model->lods->model->centre;
+  entity->radius = MAX(MAX(dimensions->x, dimensions->y), dimensions->z);
+  entity->dimensions.x = dimensions->x;
+  entity->dimensions.y = dimensions->y;
+  entity->dimensions.z = dimensions->z;
   gl_ship_create(entity);
   if (entity->systems == 0) {
     FATAL_ERROR("Couldn\'t create ship system.\n", "..\\space\\geoload.cpp", 0x223);
@@ -496,15 +496,15 @@ void geoload_remove_ship(CombatShip *ship)
 #endif
         if (ship->ship_class != SHIP_ENTERPRISE && g_combat_state->player != 0 && !g_mono_modal_flag) {
           ShipSteering *motion = &g_combat_state->player->motion.steering;
-          int *turn = (int *)motion->axis;
+          Angles *turn = (Angles *)&motion->axis;
           motion->throttle = 0.0f;
           g_combat_state->player->motion.desired_speed = 0.0f;
           g_combat_state->player->has_waypoint = 0;
           g_combat_state->player->autopilot = 0;
           g_combat_state->player->target = 0;
-          turn[0] = 0;
-          turn[1] = 0;
-          turn[2] = 0;
+          turn->yaw = 0;
+          turn->pitch = 0;
+          turn->roll = 0;
           motion->decay_mode = 1;
           fx_set_alert_level_quiet(0);
           audio_cue_schedule(CUE_GREEN_ALERT,SECONDS(5),0);
@@ -595,14 +595,14 @@ void geoload_remove_ship(CombatShip *ship)
 /** @brief Puts a ship at a position and moves its 3D object and its shield object there.
  *  @note Mac TrekGame.ppc: 0x1440b0.
  *  @note DOS VA 0x94bc4, 109 bytes. */
-void geoload_place_ship(CombatShip *ship,float *position)
+void geoload_place_ship(CombatShip *ship,Vec3f *position)
 
 {
-  ship->motion.position[0] = position[0];
-  ship->motion.position[1] = position[2];
-  ship->motion.position[2] = position[1];
-  vec_to_renderer((float *)ship->model,position);
-  vec_to_renderer((float *)ship->explosion->object,position);
+  ship->motion.position.x = position->x;
+  ship->motion.position.y = position->z;
+  ship->motion.position.z = position->y;
+  vec_to_renderer(&ship->model->pos,position);
+  vec_to_renderer(&ship->explosion->object->pos,position);
   return;
 }
 
@@ -611,9 +611,9 @@ void geoload_place_ship(CombatShip *ship,float *position)
 void geoload_set_ship_angles(CombatShip *ship,int angle_x,int angle_y,int angle_z)
 
 {
-  ship->motion.angles[0] = angle_x;
-  ship->motion.angles[1] = angle_y;
-  ship->motion.angles[2] = angle_z;
+  ship->motion.angles.yaw = angle_x;
+  ship->motion.angles.pitch = angle_y;
+  ship->motion.angles.roll = angle_z;
   object_set_angles(ship->model,angle_x,angle_y,angle_z);
   return;
 }
@@ -853,12 +853,12 @@ ShipBillboard *geoload_base_name(char *name)
   board->source = 0;
   board->animation = 0;
   material_load(board->object->lods->model,(char *)material_file);
-  board->position[0] = 0.0f;
-  board->position[1] = 0.0f;
-  board->position[2] = 0.0f;
-  board->velocity[0] = 0.0f;
-  board->velocity[1] = 0.0f;
-  board->velocity[2] = 0.0f;
+  board->position.x = 0.0f;
+  board->position.y = 0.0f;
+  board->position.z = 0.0f;
+  board->velocity.x = 0.0f;
+  board->velocity.y = 0.0f;
+  board->velocity.z = 0.0f;
   board->hit_position = 0;
   board->appear_tick = 0;
   return board;
@@ -949,9 +949,9 @@ void geoload_load_combat_screen(int room_id)
   float effect_scale;
   WorldScreen *screen;
   ListNode *screen_node;
-  float *dimensions;
+  Vec3f *dimensions;
   float camera_offset;
-  float camera[3];
+  Vec3f camera;
   int found;
   int ship_type;
   int ship_flags;
@@ -1063,7 +1063,7 @@ void geoload_load_combat_screen(int room_id)
               g_combat_state->target->slot = ship_count;
               g_combat_state->ships[ship_count] = g_combat_state->target;
               entity = g_combat_state->target;
-              effect_scale = (entity->dimensions[0] + entity->dimensions[1] + entity->dimensions[2]) / COMBAT_DIMENSION_COUNT;
+              effect_scale = (entity->dimensions.x + entity->dimensions.y + entity->dimensions.z) / COMBAT_DIMENSION_COUNT;
               effect_scale = effect_scale / COMBAT_EFFECT_SCALE;
               menu_scale_model(entity->explosion->object,effect_scale);
               menu_scale_model(entity->shield_bubble->object,effect_scale);
@@ -1105,22 +1105,22 @@ void geoload_load_combat_screen(int room_id)
             }
             geoload_set_ship_angles(entity,heading,0,0);
             int coordinate;
-            float position[3];
+            Vec3f position;
 
             coordinate = marker->x * 10;
-            position[0] = coordinate;
+            position.x = coordinate;
             coordinate = marker->y * 10;
-            position[1] = coordinate;
+            position.y = coordinate;
             coordinate = marker->z * MARKER_SCALE;
-            position[2] = coordinate;
+            position.z = coordinate;
             if (ship_type == SHIP_ENTERPRISE) {
-              camera[0] = position[0] * COMBAT_CAMERA_SCALE;
-              camera[1] = position[1] * COMBAT_CAMERA_SCALE;
-              camera[2] = position[2] * COMBAT_CAMERA_SCALE;
-              dimensions = entity->model->lods->model->centre;
-              camera_offset = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]) * COMBAT_CAMERA_EXTENT;
+              camera.x = position.x * COMBAT_CAMERA_SCALE;
+              camera.y = position.y * COMBAT_CAMERA_SCALE;
+              camera.z = position.z * COMBAT_CAMERA_SCALE;
+              dimensions = &entity->model->lods->model->centre;
+              camera_offset = MAX(MAX(dimensions->x, dimensions->y), dimensions->z) * COMBAT_CAMERA_EXTENT;
             }
-            geoload_place_ship(entity,position);
+            geoload_place_ship(entity,&position);
             if (marker->talk[0]) {
               entity->talk = util_strdup(marker->talk);
             }
@@ -1204,10 +1204,10 @@ void geoload_load_combat_screen(int room_id)
     sounds_service();
     palette_set((signed char *)g_combat_state->player->model->lods->model->palette);
     sounds_service();
-    g_camera->position_x = camera[0];
-    g_camera->position_y = camera[2] - camera_offset;
-    g_camera->position_z = -camera[1];
-    camera_set_position(&g_camera->position_x);
+    g_camera->position.x = camera.x;
+    g_camera->position.y = camera.z - camera_offset;
+    g_camera->position.z = -camera.y;
+    camera_set_position(&g_camera->position);
     g_camera->angle_x = 0;
     g_camera->angle_y = 0;
     g_camera->angle_z = 0;
@@ -1261,7 +1261,7 @@ void geoload_set_battle_scripts(CombatShip *ship,ListNode *scripts)
 void geoload_update_ship_map_cells(void)
 
 {
-  float pos[3];
+  Vec3f pos;
   CombatShip *ship;
   uint i;
 
@@ -1269,7 +1269,7 @@ void geoload_update_ship_map_cells(void)
     for (i = 0; i < g_combat_state->ship_count; i++) {
       ship = g_combat_state->ships[i];
       if (ship != 0) {
-        vec_from_renderer((float *)ship->model,pos);
+        vec_from_renderer(&ship->model->pos,&pos);
         if (ship->object != 0) {
           if (ship->destroyed != 0) {
             ship->object->flags.fields.low &= ~OBJ_ACTIVE;
@@ -1277,9 +1277,9 @@ void geoload_update_ship_map_cells(void)
           else {
             ship->object->flags.fields.low |= OBJ_ACTIVE;
           }
-          ship->object->x = pos[0] / WORLD_UNITS_PER_CELL;
-          ship->object->y = pos[1] / WORLD_UNITS_PER_CELL;
-          ship->object->z = pos[2] / WORLD_UNITS_PER_CELL;
+          ship->object->x = pos.x / WORLD_UNITS_PER_CELL;
+          ship->object->y = pos.y / WORLD_UNITS_PER_CELL;
+          ship->object->z = pos.z / WORLD_UNITS_PER_CELL;
           *&ship->object->dirty = 1;
         }
       }

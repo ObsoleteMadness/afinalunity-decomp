@@ -33,7 +33,7 @@
 #include "sprite.h"
 #include "sttng.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 
 struct MovieEntry {
   int id;

@@ -30,7 +30,7 @@
 #include "sttng.h"
 #include "universe.h"
 #include "util.h"
-#include "draft_compat.h"
+#include "string_casts.h"
 #include "resmgr.h"
 #include "astro.h"
 #include "globe.h"

@@ -7,11 +7,10 @@
  *
  *  The debug menu stops the game while it is open.  As on DOS, holding both mouse buttons opens it; a click in this window does too.
  *  Its [RETURN] goes back to the game. */
-#if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
 #include "mono.h"
 #include "screen_size.h"
-#include "script.h"
+#include "platform/shared/modern/script.h"
 #include "vga_font.h"
 
 extern int g_mono_enabled;                  /**< DOS 0x1896ac */
@@ -106,7 +105,7 @@ void mono_mouse(int button, bool down, int column, int row) {
         opened_by_click = false;
         input_hold_both_buttons(false);
     } else if (g_mono_menu_in || !down) {
-        input_mouse_button(button, down, x, y);
+        input_mouse_button(button == SDL_BUTTON_LEFT ? LEFT_BUTTON : RIGHT_BUTTON, down, x, y);
     }
 }
 
@@ -147,6 +146,5 @@ void mono_show(void) {
 }
 
 /** The game finds the card by its cursor register, which keeps what is written to it (mono_debug_enabled). */
-int mono_port_read(int port) { return port == MONO_CRTC_DATA && g_mono_enabled ? cursor_register : 0xff; }
-void mono_port_write(int port, int value) { if (port == MONO_CRTC_DATA) cursor_register = value; }
-#endif
+extern "C" int crt_inp(int port) { return port == MONO_CRTC_DATA && g_mono_enabled ? cursor_register : 0xff; }
+extern "C" int crt_outp(int port, int value) { if (port == MONO_CRTC_DATA) cursor_register = value; return value; }

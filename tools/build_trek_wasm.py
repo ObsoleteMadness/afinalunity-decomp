@@ -16,7 +16,7 @@ OUT = R / "build/wasm"
 PAGE = R / "src/platform/sdl/web/index.html"
 FILES = ("index.html", "trek.js", "trek.wasm")
 HEADERS = {"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cache-Control": "no-cache"}
-GAME_FILES = re.compile(r"(sttng\.(zip|dir)|.*\.fvf|.*\.spr)$", re.I)
+GAME_FILES = re.compile(r"(sttng\.(zip|dir)|.*\.fvf|.*\.spr|.*\.iso)$", re.I)
 
 
 def tool(name):

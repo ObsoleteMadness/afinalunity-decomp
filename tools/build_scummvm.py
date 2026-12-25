@@ -2,6 +2,7 @@
 
     python tools/build_scummvm.py                        build
     python tools/build_scummvm.py --run                  and start the game's directory (--game or TREK_GAME)
+    python tools/build_scummvm.py --run --game "A Final Unity.iso"
     python tools/build_scummvm.py --run --speed 100 --script tools/playthrough/story.txt
 
 The engine is src/platform/scummvm; ScummVM itself is the submodule vendor/scummvm and stays as it is:  git submodule update --init vendor/scummvm
@@ -124,10 +125,12 @@ def build(jobs):
 
 def run(program, game, saves, speed, script):
     """Starts the game with settings of its own: the player's scummvm.ini is not touched."""
+    game = pathlib.Path(game).resolve()
+    if game.is_file(): game = game.parent                # ScummVM is given a directory, and the engine finds the CD image in it
     saves.mkdir(parents=True, exist_ok=True)
     settings = saves / "scummvm.ini"
     lines = ["[scummvm]", f"savepath={saves}", "gui_return_to_launcher_at_exit=false", "", "[finalunity]", "engineid=trek", "gameid=finalunity",
-             f"path={pathlib.Path(game).resolve()}", f"trek_speed={speed}"]
+             f"path={game}", f"trek_speed={speed}"]
     if script: lines.append(f"trek_script={pathlib.Path(script).resolve()}")
     settings.write_text("\n".join(lines) + "\n", encoding="utf8")
     return subprocess.run([str(program), f"--config={settings}", "finalunity"], cwd=saves).returncode
@@ -138,7 +141,7 @@ def main():
     p.add_argument("--run", action="store_true")
     p.add_argument("--no-build", action="store_true")
     p.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 4) - 4))
-    p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
+    p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"), help="a copy of the CD, or its image (.iso)")
     p.add_argument("--saves", type=pathlib.Path, default=OUT / "saves", help="the directory for scummvm.ini and the saved games")
     p.add_argument("--speed", type=int, default=1)
     p.add_argument("--script")

@@ -10,11 +10,17 @@
 enum { WINDOW_FRAMES_PER_SECOND = 60, NANOSECONDS = 1000000000 };
 
 /* ---- files (files.cpp) ---- */
-/** Sets where files are written and first looked for, and the player's copy of the game. */
+/** Sets where files are written and first looked for, and the player's copy of the game: a directory, or an image of the CD, or a
+ *  directory with an image in it. */
 void files_set_directories(const std::string &writable, const std::string &game);
 /** The file of this machine that a DOS path of the game means, whatever its letter case and drive.  A file that does not exist is placed
  *  in the writable directory. */
 std::string files_find(const char *dos_path, bool *exists = 0);
+/** The name for cd_open (platform/cd.h) of a file that only the CD image has, or "". */
+std::string files_find_on_cd(const char *dos_path);
+/** Whether there is a sttng.ini of the player: in the writable directory or an installed game.  One on a CD is not: that of June 1995 has
+ *  the sound switched off. */
+bool files_have_options(void);
 
 #if !defined(PLATFORM_SCUMMVM)          /* platform/scummvm has only the files and the clock of this header */
 /* ---- window and input (video.cpp, input.cpp) ---- */

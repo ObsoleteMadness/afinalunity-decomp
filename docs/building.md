@@ -41,12 +41,17 @@ python tools/build_scummvm.py --run                 inside ScummVM: build/scummv
 The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
 
 **Browser.** Needs Emscripten in `build/emsdk` or `$EMSDK` (the help of [build_trek_wasm.py](../tools/build_trek_wasm.py) says how). The page asks for your copy
-of the game and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
+of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
 
 **Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) in place of the hardware. `trekwin.exe` runs
 on Windows 95 and later. `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),
 because the game needs 32 bits; Windows must run in 386 enhanced mode. Both need more files of Watcom 10.0 than the MS-DOS build
 ([vendor/README.md](../vendor/README.md)).
+
+**CD images.** Every version but the MS-DOS one reads the game from an ISO 9660 image: `trek.exe unity.iso`, `trekwin.exe unity.iso`, or a directory
+with the image in it. [iso9660.h](../src/platform/iso9660.h) reads the image's directories, [image.cpp](../src/platform/image.cpp) its files, and the C library
+functions of each version come there for the CD's files ([cd.h](../src/platform/cd.h)). `trekwin` keeps the image as `CD=...\UNITY.ISO\` in `sttng.ini`;
+delete that file to change to another copy of the game. Only plain images with 2048 bytes per sector, not `.bin`/`.cue`.
 
 **ScummVM.** An engine outside ScummVM's source, which must not be distributed: [scummvm.md](scummvm.md).
 

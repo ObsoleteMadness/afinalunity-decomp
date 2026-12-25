@@ -22,7 +22,8 @@ Get the latest version from the [releases page](https://github.com/ObsoleteMadne
 
 ## Play
 
-You need the game's CD, or a copy of all its files: the directory with `STTNG.ZIP` and the `.FVF` movies in it.
+You need the game's CD, a copy of all its files (the directory with `STTNG.ZIP` in it), or an image of the CD (`.iso`). An image need not be
+unpacked: use it wherever a directory is named below, or put the program next to it. Only the MS-DOS version cannot read images.
 
 - **Windows:** copy `trek.exe` into your copy of the CD and double-click it. Or start it with the CD's directory: `trek.exe D:\`
 - **Linux:** `./trek /path/to/the/cd`

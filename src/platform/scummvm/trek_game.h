@@ -7,11 +7,10 @@
 #include "platform/win/host.h"
 
 /** Plays the game until it ends; the exit code.  Only once in a program: the game's variables are not set back to their first values.
- *  @param game    the directory of the player's copy of the CD
  *  @param saves   the directory for the options and the saved games
  *  @param speed   1, or how many times as fast
  *  @param script  a script of tools/playthrough, or 0 */
-int trek_run(const char *game, const char *saves, int speed, const char *script);
+int trek_run(const char *saves, int speed, const char *script);
 /** Ends the game from inside one of the host's functions; does not return. */
 void trek_quit(void);
 /** What the game printed about its error; "" when it ended without one. */

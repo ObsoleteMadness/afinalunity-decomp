@@ -80,6 +80,9 @@
 extern "C" {
 #endif
 int crt_open(const char *path, int flags, ...);
+int crt_read(int file, void *to, unsigned bytes);
+int crt_lseek(int file, int offset, int from);
+int crt_close(int file);
 FILE *crt_fopen(const char *path, const char *mode);
 int trek_stat(const char *path, struct stat *info);
 int trek_getch(void);
@@ -111,6 +114,9 @@ int *clock_now(void);
 #if !defined(TREK_NEEDS_SDL) && !defined(TREK_PLATFORM_FILE)
 #define fopen crt_fopen
 #define open  crt_open
+#define read  crt_read
+#define lseek crt_lseek
+#define close crt_close
 #define stat(path, info) trek_stat(path, info)
 #define getch trek_getch
 #define itoa  crt_itoa

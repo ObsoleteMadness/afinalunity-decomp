@@ -22,14 +22,16 @@
   <p>
     <button id="start" hidden>Play</button>
     <button id="choose" hidden>Choose the game's directory&hellip;</button>
+    <button id="image" hidden>Choose an image of the CD (.iso)&hellip;</button>
     <button id="save" hidden>Download the saved games</button>
     <button id="forget" hidden>Delete the copy of the game</button>
     <input id="files" type="file" webkitdirectory multiple hidden>
+    <input id="iso" type="file" accept=".iso" hidden>
   </p>
 </div></div>
 <script>
 'use strict';
-/* The page keeps a copy of the player's game (sttng.zip and the *.fvf movies) in the browser's private file system, in "game", and the
+/* The page keeps a copy of the player's game (sttng.zip and the *.fvf movies, or an image of the CD) in the browser's private file system, in "game", and the
  * options and saved games in "save".  Nothing leaves the computer.
  *   ?speed=N       the game runs N times as fast
  *   ?game=URL      copies the game from this address (its index.json lists the files): tools/build_trek_wasm.py --serve
@@ -37,17 +39,21 @@
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const say = text => { $('text').textContent = text; };
-const show = (...ids) => { for (const id of ['start', 'choose', 'save', 'forget', 'progress']) $(id).hidden = !ids.includes(id); };
+const show = (...ids) => { for (const id of ['start', 'choose', 'image', 'save', 'forget', 'progress']) $(id).hidden = !ids.includes(id); };
+const GAME = /^sttng\.zip$|\.iso$/i;            /* what the program looks for (platform/sdl/files.cpp) */
 const SAVED = /^(savegame\..*|.*\.ini)$/i;
 
 const directory = async name => (await navigator.storage.getDirectory()).getDirectoryHandle(name, {create: true});
 async function names(handle) { const list = []; for await (const [name, entry] of handle.entries()) if (entry.kind === 'file') list.push(name); return list; }
 
-/** Copies files ({name, size, stream()}) into the directory "game"; sttng.zip last, so that an interrupted copy is not taken for a whole one. */
+const forget = async () => (await navigator.storage.getDirectory()).removeEntry('game', {recursive: true});
+
+/** Copies files ({name, size, stream()}) into the directory "game", in place of an earlier copy; sttng.zip or the image last, so that an interrupted copy is not taken for a whole one. */
 async function copy(list) {
+  if ((await names(await directory('game'))).length) await forget();
   const total = list.reduce((sum, file) => sum + file.size, 0), game = await directory('game');
   let done = 0;
-  list.sort((a, b) => /^sttng\.zip$/i.test(a.name) - /^sttng\.zip$/i.test(b.name));
+  list.sort((a, b) => GAME.test(a.name) - GAME.test(b.name));
   show('progress');
   for (const file of list) {
     say(`Copying ${file.name}…`);
@@ -67,10 +73,21 @@ async function copy(list) {
 $('choose').onclick = () => $('files').click();
 $('files').onchange = async () => {
   const list = [...$('files').files].filter(file => file.webkitRelativePath.split('/').length === 2);
-  if (!list.some(file => /^sttng\.zip$/i.test(file.name))) return say('sttng.zip is not in this directory. Choose the directory of your copy of the CD.');
-  try { await copy(list); await ready(); } catch (error) { say(`The game could not be copied: ${error.message}`); show('choose'); }
+  if (!list.some(file => GAME.test(file.name))) return say('sttng.zip is not in this directory. Choose the directory of your copy of the CD.');
+  await take(list);
 };
-$('forget').onclick = async () => { await (await navigator.storage.getDirectory()).removeEntry('game', {recursive: true}); await ready(); };
+$('image').onclick = () => $('iso').click();
+$('iso').onchange = async () => {
+  const [file] = $('iso').files;
+  if (!file) return;
+  const mark = await file.slice(16 * 2048 + 1, 16 * 2048 + 6).text();
+  if (mark !== 'CD001' || !/\.iso$/i.test(file.name)) return say(`${file.name} is not an image of a CD (ISO 9660, *.iso).`);
+  await take([file]);
+};
+async function take(list) {
+  try { await copy(list); await ready(); } catch (error) { say(`The game could not be copied: ${error.message}`); show('choose', 'image'); }
+}
+$('forget').onclick = async () => { await forget(); await ready(); };
 $('save').onclick = async () => {
   const save = await directory('save');
   for (const name of await names(save)) if (SAVED.test(name)) {
@@ -118,18 +135,18 @@ async function ready() {
   if (!crossOriginIsolated) return say('This page needs threads. Its server has to send the headers Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp.');
   if (!navigator.storage?.getDirectory) return say('This browser is too old: it has no private file system.');
   await directory('save');
-  let have = (await names(await directory('game'))).includes('sttng.zip');
+  let have = (await names(await directory('game'))).some(name => GAME.test(name));
   if (!have && query.has('game')) {
     const from = query.get('game').replace(/\/?$/, '/'), list = await (await fetch(from + 'index.json')).json();
     await copy(list.map(file => ({...file, stream: async () => (await fetch(from + encodeURIComponent(file.name))).body})));
     have = true;
   }
-  if (!have) { say('This is only the program. Choose the directory of your own copy of the game’s CD, the one with sttng.zip: the browser keeps a copy of it (about 700 MB) for this page.'); return show('choose'); }
+  if (!have) { say('This is only the program. Choose the directory of your own copy of the game’s CD, the one with sttng.zip, or an image of the CD: the browser keeps a copy of it (about 700 MB) for this page.'); return show('choose', 'image'); }
   navigator.storage.persist?.();
   if (query.has('start')) return start();
   say('Ready. The saved games stay in this browser.');
   show('start', 'save', 'forget');
 }
-ready().catch(error => { say(`Something went wrong: ${error.message}`); show('choose'); });
+ready().catch(error => { say(`Something went wrong: ${error.message}`); show('choose', 'image'); });
 </script>
 </html>

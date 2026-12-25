@@ -23,8 +23,8 @@ namespace {
 
 const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
-    "  trek [GAME DIRECTORY] [--save DIRECTORY] [--script FILE] [--speed N] [--show-mono]\n"
-    "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies); without one, the current directory\n"
+    "  trek [GAME DIRECTORY or CD IMAGE.iso] [--save DIRECTORY] [--script FILE] [--speed N] [--show-mono]\n"
+    "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies), or holds an image of it (*.iso); without one, the current directory\n"
     "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--speed 10 runs the game ten times as fast (up to 1000, or as fast as the computer can), without sound.\n"
@@ -69,8 +69,8 @@ std::string program_directory(void);
 int find_game(void) {
     files_set_directories(save, game.empty() ? "." : game);
     if (game.empty() && crt_stat("D:\\sttng.zip", 0) < 0) files_set_directories(save, program_directory());
-    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Put the program into your copy of the game's CD, or start it with the directory of the CD.");
-    if (crt_stat("sttng.ini", 0) < 0)
+    if (crt_stat("D:\\sttng.zip", 0) < 0) return fail("sttng.zip was not found", "Put the program into your copy of the game's CD, or start it with the directory of the CD or with an image of it (.iso).");
+    if (!files_have_options())
         if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
     return -1;
 }

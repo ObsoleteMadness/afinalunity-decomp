@@ -3,10 +3,14 @@
  *
  *  The game asks for "C:\STTNG\BRIDGE.RM" or "D:\TEASER.FVF".  The drive is dropped, a backslash is a slash and the letter case does not
  *  matter.  A file is looked for in the writable directory (options and saved games) and then in the player's copy of the game, first
- *  under its whole path and then without its leading directories, so that an installed game and a CD both work. */
+ *  under its whole path and then without its leading directories, so that an installed game and a CD both work.
+ *
+ *  The CD can also be an image (platform/cd.h); then there is no directory of the game, and files_find_on_cd finds its files.  So it is in
+ *  ScummVM too, whose archives give the CD's files. */
 #if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "sdl_platform.h"
 #include "directory.h"
+#include "platform/cd.h"
 
 namespace fs = std::filesystem;
 
@@ -49,10 +53,18 @@ fs::path look_up(const std::vector<std::string> &parts) {
     std::error_code error;
     for (size_t from = 0; from < parts.size(); from++)
         for (const fs::path *root : {&writable_directory, &game_directory}) {
+            if (root->empty()) continue;            /* the game is in an image */
             fs::path found = follow(*root, parts, from);
             if (!found.empty() && !fs::is_directory(found, error)) return found;
         }
     return fs::path();
+}
+
+/** parts[from...] as a name for the functions of cd.h. */
+std::string cd_name(const std::vector<std::string> &parts, size_t from) {
+    std::string name;
+    for (size_t i = from; i < parts.size(); i++) name += (i > from ? "/" : "") + parts[i];
+    return name;
 }
 
 /** The directory a search means: drive D is the player's copy of the game, everything else (C:\STTNG, the current directory) is the
@@ -64,7 +76,7 @@ fs::path search_directory(const char *pattern, const std::vector<std::string> &p
 }
 
 /** The files of a search that is under way. */
-struct Search { std::vector<fs::path> files; size_t next; };
+struct Search { std::vector<std::pair<std::string, unsigned>> files; size_t next; };
 
 /** DOS wild cards: "*.*" is every file. */
 bool matches(const char *pattern, const char *name) {
@@ -86,6 +98,17 @@ bool matches(const char *pattern, const char *name) {
 void files_set_directories(const std::string &writable, const std::string &game) {
     writable_directory = writable;
     game_directory = game;
+#if defined(PLATFORM_SDL)
+    std::error_code error;
+    if (fs::is_regular_file(game_directory, error)) {
+        if (image_open(game.c_str())) game_directory.clear();
+    } else if (find_entry(game_directory, "sttng.zip").empty())
+        for (const fs::directory_entry &entry : fs::directory_iterator(game_directory, error))
+            if (strcasecmp(entry.path().extension().string().c_str(), ".iso") == 0 && image_open(entry.path().string().c_str())) {
+                game_directory.clear();
+                break;
+            }
+#endif
 }
 
 std::string files_find(const char *dos_path, bool *exists) {
@@ -94,6 +117,14 @@ std::string files_find(const char *dos_path, bool *exists) {
     if (exists) *exists = !found.empty();
     if (!found.empty()) return found.string();
     return (writable_directory / (parts.empty() ? std::string() : parts.back())).string();
+}
+
+std::string files_find_on_cd(const char *dos_path) {
+    std::vector<std::string> parts = path_parts(dos_path);
+    if (!look_up(parts).empty()) return "";
+    for (size_t from = 0; from < parts.size(); from++)
+        if (cd_size(cd_name(parts, from).c_str()) >= 0) return cd_name(parts, from);
+    return "";
 }
 
 /** Where a file is written: always the writable directory, in the same subdirectory. */
@@ -106,16 +137,20 @@ std::string files_find_for_writing(const char *dos_path) {
     return known.empty() ? (at / parts.back()).string() : known.string();
 }
 
+bool files_have_options(void) {
+    std::error_code error;
+    if (fs::exists(files_find_for_writing("sttng.ini"), error)) return true;
+    return !game_directory.empty() && !find_entry(game_directory, "sttng.ini").empty() && !find_entry(game_directory, "sttng.ovl").empty();
+}
+
 unsigned _dos_findnext(struct find_t *found) {
     Search *search = (Search *)found->search;
-    std::error_code error;
     while (search && search->next < search->files.size()) {
-        const fs::path &file = search->files[search->next++];
-        std::string name = file.filename().string();
+        std::string name = search->files[search->next].first;
+        found->size = search->files[search->next++].second;
         if (name.size() > 12) continue;                 /* not a DOS name: 8 letters, a dot and 3 */
         for (char &c : name) c = (char)toupper((unsigned char)c);
         strcpy(found->name, name.c_str());
-        found->size = (unsigned)fs::file_size(file, error);
         return 0;
     }
     delete search;
@@ -129,8 +164,15 @@ unsigned _dos_findfirst(const char *pattern, unsigned, struct find_t *found) {
     std::error_code error;
     if (!parts.empty()) parts.pop_back();
     Search *search = new Search();
-    for (const fs::directory_entry &entry : fs::directory_iterator(search_directory(pattern, parts), error))
-        if (entry.is_regular_file(error) && matches(wanted.c_str(), entry.path().filename().string().c_str())) search->files.push_back(entry.path());
+    if (game_directory.empty() && toupper((unsigned char)pattern[0]) == 'D' && pattern[1] == ':') {
+        const std::string directory = cd_name(parts, 0);
+        char name[256];
+        for (cd_list(directory.c_str()); cd_next(name, sizeof name);)
+            if (matches(wanted.c_str(), name)) search->files.push_back({name, (unsigned)cd_size((directory + (directory.empty() ? "" : "/") + name).c_str())});
+    } else for (const fs::directory_entry &entry : fs::directory_iterator(search_directory(pattern, parts), error)) {
+        const std::string name = entry.path().filename().string();
+        if (entry.is_regular_file(error) && matches(wanted.c_str(), name.c_str())) search->files.push_back({name, (unsigned)entry.file_size(error)});
+    }
     std::sort(search->files.begin(), search->files.end());
     found->search = search;
     return _dos_findnext(found);

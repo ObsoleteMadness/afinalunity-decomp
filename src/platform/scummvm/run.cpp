@@ -18,7 +18,6 @@ int crt_exit_code(void);
 std::string crt_error_text(void);
 extern "C" void crt_exit(int code);
 extern "C" FILE *crt_fopen(const char *path, const char *mode);
-extern "C" int crt_stat(const char *path, void *info);
 
 namespace {
 
@@ -46,9 +45,9 @@ void trek_leave(void) { longjmp(leave, 1); }
 void trek_quit(void) { crt_exit(0); }
 const char *trek_error(void) { return error.c_str(); }
 
-int trek_run(const char *game, const char *saves, int speed, const char *script) {
-    files_set_directories(saves, game);
-    if (crt_stat("sttng.ini", 0) < 0)
+int trek_run(const char *saves, int speed, const char *script) {
+    files_set_directories(saves, "");
+    if (!files_have_options())
         if (FILE *file = crt_fopen("sttng.ini", "w")) { fputs(OPTIONS, file); fclose(file); }
     if (speed > 1) clock_set_speed(speed);
     if (script && !script_load(script)) { error = std::string(script) + " cannot be read"; return 1; }

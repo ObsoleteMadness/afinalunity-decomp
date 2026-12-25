@@ -26,15 +26,17 @@ STUB_SIZE_AT = 0x38                 # where win386.ext looks for the place of th
 
 def sources():
     yield R / "src/platform/sdl/file_layout.c"                                      # nothing in it is SDL's
+    yield R / "src/platform/image.cpp"
     for path in sorted((R / "src").rglob("*")):
         if path.suffix not in (".c", ".cpp") or path.name in LEFT_OUT or "tests" in path.parts: continue
+        if path.parent.name == "platform": continue
         if path.parent.parent.name == "platform" and path.parent.name != "win" and not (path.parent.name == "dos" and path.name in DOS_FILES): continue
         if "web" in path.parts or "scummvm" in path.parts: continue
         yield path
 
 
 def compile_source(target, source, folder):
-    short, own = vt.short, source.parent.name == "win"
+    short, own = vt.short, source.parent.name in ("win", "platform")
     obj = folder / (re.sub(r"\W", "_", source.relative_to(R / "src").as_posix().rsplit(".", 1)[0]) + ".obj")
     flags = ["-5s", "-ot", "-s"] if own else [f for f in vt.flags_for(source) if not f.startswith("-d")]
     environment = dict(os.environ, WATCOM=short(W), INCLUDE=";".join(short(p) for p in (W / "h", W / target["headers"], R / "src", R / "src/include")))

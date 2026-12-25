@@ -15,7 +15,9 @@
 #include "graphics/cursorman.h"
 #include "graphics/surface.h"
 #include "image/bmp.h"
+#include "platform/cd.h"
 #include "platform/scummvm/trek_game.h"
+#include "trek/iso.h"
 #include "trek/trek.h"
 
 enum { COLORS = 256, BLOCKS_AHEAD = 4, SHIFT_RIGHT = 1, SHIFT_LEFT = 2, SHIFT_CTRL = 4, SHIFT_ALT = 8 };
@@ -162,6 +164,47 @@ void host_sound_close(void) {
 void host_message(const char *text) { warning("%s", text); }
 void host_close(void) { host_sound_close(); }
 
+/* ---- the CD's files ---- */
+
+static Common::SearchSet *disc_files;                   /**< the game's directory, and the CD image in it */
+static Common::Array<Common::SeekableReadStream *> open_files;
+static Common::ArchiveMemberList found_files;
+
+int cd_open(const char *name) {
+	Common::SeekableReadStream *stream = disc_files->createReadStreamForMember(name);
+	if (!stream) return -1;
+	uint id = 0;
+	while (id < open_files.size() && open_files[id]) id++;
+	if (id == open_files.size()) open_files.push_back(nullptr);
+	open_files[id] = stream;
+	return id;
+}
+int cd_read(int file, void *to, unsigned bytes) { return open_files[file]->read(to, bytes); }
+int cd_seek(int file, int offset, int from) {
+	return open_files[file]->seek(offset, from) ? (int)open_files[file]->pos() : -1;
+}
+void cd_close(int file) {
+	delete open_files[file];
+	open_files[file] = nullptr;
+}
+int cd_size(const char *name) {
+	Common::ScopedPtr<Common::SeekableReadStream> stream(disc_files->createReadStreamForMember(name));
+	return stream ? (int)stream->size() : -1;
+}
+void cd_list(const char *directory) {
+	Common::ArchiveMemberList all;
+	found_files.clear();
+	disc_files->listMembers(all);
+	for (const Common::ArchiveMemberPtr &file : all)
+		if (!file->isDirectory() && file->getPathInArchive().equalsIgnoreCase(Common::Path(directory).appendComponent(file->getFileName()))) found_files.push_back(file);
+}
+int cd_next(char *name, unsigned bytes) {
+	if (found_files.empty()) return 0;
+	Common::strlcpy(name, found_files.front()->getFileName().c_str(), bytes);
+	found_files.pop_front();
+	return 1;
+}
+
 /* ---- the engine ---- */
 
 namespace Trek {
@@ -173,6 +216,11 @@ Common::Error TrekEngine::run() {
 
 	Common::FSNode game(ConfMan.getPath("path"));
 	Common::FSNode saves(ConfMan.getPath("savepath").appendComponent("finalunity-" + ConfMan.getActiveDomainName()));
+	Common::FSList files;
+	if (!game.getChildren(files, Common::FSNode::kListFilesOnly)) return Common::kPathNotDirectory;
+	disc_files = new Common::SearchSet();
+	disc_files->addDirectory(game, 1, 4);           /* before the image: a loose file replaces the one on the CD */
+	if (IsoArchive *disc = findDisc(files)) disc_files->add("disc", disc, 0);
 	if (!saves.exists() && !saves.createDirectory()) return Common::kWritingFailed;
 
 	Graphics::PixelFormat format(4, 8, 8, 8, 8, 24, 16, 8, 0);
@@ -182,12 +230,16 @@ Common::Error TrekEngine::run() {
 	picture = new Graphics::Surface();
 	picture->create(PICTURE_WIDTH, PICTURE_HEIGHT, format);
 
-	Common::String game_path = game.getPath().toString(Common::Path::kNativeSeparator);
 	Common::String save_path = saves.getPath().toString(Common::Path::kNativeSeparator);
 	Common::String script = ConfMan.hasKey("trek_script") ? ConfMan.get("trek_script") : "";
-	int code = trek_run(game_path.c_str(), save_path.c_str(), ConfMan.hasKey("trek_speed") ? ConfMan.getInt("trek_speed") : 1,
+	int code = trek_run(save_path.c_str(), ConfMan.hasKey("trek_speed") ? ConfMan.getInt("trek_speed") : 1,
 	                    script.empty() ? nullptr : script.c_str());
 	host_close();
+	for (Common::SeekableReadStream *file : open_files) delete file;
+	open_files.clear();
+	found_files.clear();
+	delete disc_files;
+	disc_files = nullptr;
 	picture->free();
 	delete picture;
 	picture = nullptr;

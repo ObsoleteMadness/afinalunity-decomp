@@ -38,6 +38,7 @@
 #include "sounds.h"
 #include "util.h"
 #define GROW_PERCENT 120                 /**< the table of files grows by a fifth */
+#define END_RECORD_REACH 66000L          /**< the end record lies in an archive's last bytes: UnZip searches as many */
 #define SPARE_ENTRIES 30                 /**< room for files added later */
 #define SIGNATURE_BYTES 4                /**< "PK" and two numbers, before each record of a ZIP file */
 #define LOCAL_HEADER_BYTES 30            /**< with its signature */
@@ -146,6 +147,9 @@ int  do_string(unsigned len, unsigned option, char *buf);
 int  readbuf(char *buf, unsigned size);
 int  zip_hash(char *name);
 int  zip_extract(unsigned method, long ucsize);
+#if !defined(PLATFORM_DOS)
+int  find_end_central_dir(long searchlen, ecdir_rec *ecrec);
+#endif
 
 /** @brief Opens the archive and reads its directory from `<zipname>.dir`; with no archive, only makes the empty table.
  *  @param progress called with the number of entries still to read.
@@ -205,6 +209,14 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         strcat(dirname, ".dir");
     savefd = zipfd;
     if ((zipfd = open(dirname, O_RDONLY | O_BINARY)) < 0) {
+#if !defined(PLATFORM_DOS)
+        zipfd = savefd;                  /* the CD of June 1995 has no .dir: its program still reads the archive's own directory */
+        if (find_end_central_dir(ziplen < END_RECORD_REACH ? ziplen : END_RECORD_REACH, &ecrec) == PK_COOL) {
+            lseek(zipfd, ecrec.offset_start_central_directory, SEEK_SET);
+            incnt = 0;
+            goto entries;
+        }
+#endif
         free(slide);
         free(inbuf);
         close(savefd);
@@ -217,6 +229,9 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         return PK_MEM;
     }
     FILE_NUMBERS(&ecrec, sizeof(ecrec), "h4 i2 h");
+#if !defined(PLATFORM_DOS)
+entries:
+#endif
     n = ecrec.total_entries_central_dir;
     z->count = 0;
     z->capacity = n + SPARE_ENTRIES;
@@ -244,6 +259,9 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         zip_add_entry(z, filename, crec.compression_method, crec.ucsize, crec.csize,
                       crec.relative_offset_local_header + LOCAL_HEADER_BYTES + (int)crec.filename_length, crec.filename_length);
     }
+#if !defined(PLATFORM_DOS)
+    if (zipfd != savefd)
+#endif
     close(zipfd);
     zipfd = savefd;
     return 0;

@@ -14,8 +14,14 @@
 #define main  trek_main
 #define printf trek_printf              /* there is no console; Windows 3.1 would put the text on the screen */
 #define puts  trek_puts
-#if defined(__WINDOWS_386__)            /* its runtime reads and writes wrongly from 32 KB on (crt.cpp) */
+#define open  trek_open                 /* the game's files may lie in an image of the CD (crt.cpp) */
 #define read  trek_read
+#define lseek trek_lseek
+#define close trek_close
+#define stat(path, info) trek_stat(path, info)
+#define _dos_findfirst trek_findfirst
+#define _dos_findnext  trek_findnext
+#if defined(__WINDOWS_386__)            /* its runtime reads and writes wrongly from 32 KB on (crt.cpp) */
 #define write trek_write
 #define fread trek_fread
 #define fwrite trek_fwrite

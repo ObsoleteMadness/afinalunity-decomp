@@ -50,7 +50,7 @@ list(REMOVE_ITEM TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/fvf.c ${CMAKE_CURR
 foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
   list(APPEND TREK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/dos/${file})
 endforeach()
-file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/*.cpp)
+file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/*.cpp platform/image.cpp)
 
 # A browser: threads, the browser's private file system (platform/sdl/web.cpp) and calls through pointers of another type, which WebAssembly
 # refuses unless they are translated.  tools/build_trek_wasm.py

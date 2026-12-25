@@ -2,6 +2,7 @@
  *  @brief What the C runtime does differently on DOS: compat.h gives the names of these functions to the game's files. */
 #if defined(PLATFORM_SDL) || defined(PLATFORM_SCUMMVM)
 #include "sdl_platform.h"
+#include "platform/cd.h"
 
 #if !defined(O_BINARY)
 #define O_BINARY 0
@@ -77,17 +78,50 @@ void platform_fatal_error(const char *message) {
     error_is_fatal = true;
 }
 
+/** A file of the CD as a copy without a name: the C library cannot read an image.  Only small files are opened this way. */
+static FILE *copy_from_cd(const std::string &name) {
+    int from = cd_open(name.c_str());
+    FILE *copy = from < 0 ? 0 : tmpfile();
+    char part[4096];
+    for (int length; copy && (length = cd_read(from, part, sizeof part)) > 0;) fwrite(part, 1, length, copy);
+    if (from >= 0) cd_close(from);
+    if (copy) rewind(copy);
+    return copy;
+}
+int crt_open(const char *path, int flags, ...) {
+    std::string name = files_find_on_cd(path);
+    if (name.empty()) return open(files_find(path).c_str(), flags | O_BINARY, 0666);
+    int file = cd_open(name.c_str());
+    return file < 0 ? -1 : CD_FILE + file;
+}
+int crt_read(int file, void *to, unsigned bytes) { return file >= CD_FILE ? cd_read(file - CD_FILE, to, bytes) : (int)read(file, to, bytes); }
+int crt_lseek(int file, int offset, int from) { return file >= CD_FILE ? cd_seek(file - CD_FILE, offset, from) : (int)lseek(file, offset, from); }
+int crt_close(int file) {
+    if (file < CD_FILE) return close(file);
+    cd_close(file - CD_FILE);
+    return 0;
+}
 FILE *crt_fopen(const char *path, const char *mode) {
+    std::string name = writes(mode) ? "" : files_find_on_cd(path);
+    if (!name.empty()) return copy_from_cd(name);
     return fopen((writes(mode) ? files_find_for_writing(path) : files_find(path)).c_str(), mode);
 }
-int crt_open(const char *path, int flags, ...) { return open(files_find(path).c_str(), flags | O_BINARY, 0666); }
 /** 0, or -1 when the file does not exist. */
 int crt_stat(const char *path, void *) {
     bool exists;
     files_find(path, &exists);
-    return exists ? 0 : -1;
+    return exists || !files_find_on_cd(path).empty() ? 0 : -1;
 }
-int trek_stat(const char *path, struct stat *info) { return stat(files_find(path).c_str(), info); }
+int trek_stat(const char *path, struct stat *info) {
+    std::string name = files_find_on_cd(path);
+    if (!name.empty()) {
+        memset(info, 0, sizeof *info);
+        info->st_mode = S_IFREG;
+        info->st_size = cd_size(name.c_str());
+        return 0;
+    }
+    return stat(files_find(path).c_str(), info);
+}
 
 
 int crt_fprintf(FILE *file, const char *format, ...) {

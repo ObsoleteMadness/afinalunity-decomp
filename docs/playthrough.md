@@ -58,3 +58,9 @@ Conditions, each also with `not`: `mode NAME` (bridge, away, astro, transporter,
 
 [tools/playthrough](../tools/playthrough) has the script; [player.h](../src/platform/sdl/player.h) is the interface of the code. What the numbers mean is in
 [world-database.md](engine/world-database.md); the story's steps are in [story-flow.md](engine/story-flow.md).
+
+## Known gap
+
+Seen in one of the runs of 2026-12-25: a `save 6` after the battle at Outpost 543 from which the Bortas never calls. The ship stands at 111 90 65, which is also its last
+course, all replays end the same way, and the script gives up at `until said "I trust that you"`. The program from before that day's changes does the same
+with that saved game. The cause is not known; start the script again.

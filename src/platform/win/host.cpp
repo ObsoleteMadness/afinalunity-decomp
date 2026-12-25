@@ -5,17 +5,25 @@
  *  that have changed.  On a screen of 256 colours the game's palette is the window's own. */
 #if defined(PLATFORM_WIN)
 #undef exit
+#undef open
+#undef read
+#undef lseek
+#undef close
 #define INCLUDE_MMSYSTEM_H
 #include <windows.h>
 #if !defined(__WINDOWS_386__)
 #include <mmsystem.h>
 #endif
 #include <direct.h>
+#undef _dos_findfirst
+#undef _dos_findnext
+#include <dos.h>
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "host.h"
+#include "platform/cd.h"
 
 #if defined(__WINDOWS_386__)
 #define WINDOW_PROC long _export far pascal
@@ -425,10 +433,29 @@ static void write_options(const char *game)
 
 #define LONGEST_GAME_PATH 120       /**< the game puts names behind it, in buffers of 144 */
 
-/** trekwin [GAME DIRECTORY] [--speed N] */
+/** Whether the game is here: in a directory, in an image of the CD, or in an image that lies in the directory, whose name is then added. */
+static int find_game(char *game)
+{
+    char name[_MAX_PATH + 16];
+    struct find_t found;
+    unsigned result;
+    sprintf(name, "%s\\sttng.zip", game);
+    if (access(name, 0) == 0 || image_open(game)) return 1;
+    sprintf(name, "%s\\*.iso", game);
+    for (result = _dos_findfirst(name, _A_NORMAL, &found); result == 0; result = _dos_findnext(&found)) {
+        sprintf(name, "%s\\%.120s", game, found.name);
+        if (strlen(name) < _MAX_PATH && image_open(name)) {
+            strcpy(game, name);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/** trekwin [GAME DIRECTORY or CD IMAGE] [--speed N] */
 int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show)
 {
-    char line[256], game[_MAX_PATH], name[_MAX_PATH + 12], *word;
+    char line[256], game[_MAX_PATH], *word;
     int length;
     strncpy(line, options, sizeof line - 1);
     line[sizeof line - 1] = 0;
@@ -443,9 +470,12 @@ int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show
         MessageBox(0, "The path of the game's directory is too long.", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
         return 1;
     }
-    sprintf(name, "%s\\sttng.zip", game);
-    if (access(name, 0) != 0) {
-        MessageBox(0, "sttng.zip was not found.\nStart the program in your copy of the game's CD, or with its directory: trekwin D:", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
+    if (!find_game(game)) {
+        MessageBox(0, "sttng.zip was not found.\nStart the program in your copy of the game's CD, or with its directory or an image of it: trekwin D:", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
+        return 1;
+    }
+    if (strlen(game) > LONGEST_GAME_PATH) {
+        MessageBox(0, "The path of the CD image is too long.", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
         return 1;
     }
     write_options(game);

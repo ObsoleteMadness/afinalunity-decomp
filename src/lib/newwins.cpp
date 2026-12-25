@@ -9,7 +9,7 @@
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
-#if defined(PLATFORM_DOS)
+#if defined(PLATFORM_DOS) || defined(PLATFORM_WIN)
 #include <dos.h>
 #else
 #include "platform/sdl/directory.h"

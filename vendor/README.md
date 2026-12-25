@@ -6,6 +6,8 @@ their line endings (`.gitattributes`).
 | Directory | What | Used for |
 |---|---|---|
 | `WATCOM10/` | Watcom C/C++ 10.0: compilers, assembler, linker, librarian, headers, the 32-bit DOS libraries and the DOS/4GW extender | the game, the 3D library and HMI SOS |
+| `WATCOM10/H/NT`, `LIB386/NT` | headers and libraries for Win32 | `build/win/trekwin.exe` (`tools/build_trek_win.py`) |
+| `WATCOM10/H/WIN`, `LIB386/WIN`, `BINW/win386.ext` | the same for Windows 3.1, with the Win386 extender | `build/win/trek16.exe` |
 | `WATCOM10a/` | the same of Watcom C/C++ 10.0a | SciTech code (`uvbelib.c`, `pmlite.c`); its `wdisasm`, which lists the functions of an object file |
 | `WATCOM95/WATCOM/` | Watcom C 9.5: the C compiler and headers | the FVF movie library (`src/lib/fvf.c`, `src/platform/dos/fvflock.c`) |
 

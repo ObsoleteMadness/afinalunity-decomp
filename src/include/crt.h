@@ -10,7 +10,7 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#if defined(PLATFORM_DOS)
+#if defined(PLATFORM_DOS) || defined(PLATFORM_WIN)
 #include <conio.h>
 #include <dos.h>
 #include <io.h>

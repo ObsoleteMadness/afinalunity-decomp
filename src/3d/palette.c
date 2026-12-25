@@ -36,7 +36,7 @@ extern int g_fog_b;                         /**< DOS 0x260484 */
 extern int g_fog15;                         /**< DOS 0x260490: the fog colour as 5:5:5 */
 extern long g_fog_index4;                   /**< DOS 0x260488: the fog colour's palette index, four times */
 
-#if defined(__WATCOMC__) && defined(__386__)
+#if defined(PLATFORM_DOS)
 /** @brief Wait for vertical retrace, then write 256 DAC entries from three planes (8-bit values, top six bits). */
 void dac_put(unsigned char *r, unsigned char *g, unsigned char *b);
 #pragma aux dac_put = \

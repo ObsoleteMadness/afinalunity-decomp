@@ -25,7 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
-#if defined(PLATFORM_DOS)
+#if defined(PLATFORM_DOS) || defined(PLATFORM_WIN)
 #include <io.h>
 #endif
 #include <fcntl.h>

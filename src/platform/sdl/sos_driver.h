@@ -52,7 +52,7 @@ typedef struct {
   WORD  wChannel;
   WORD  wVolume;              /**< with _VOLUME: 0..0x7fff */
   WORD  wSampleID;
-  void (*lpCallback)(WORD driver, WORD reason, WORD sample);
+  void (__cdecl *lpCallback)(WORD driver, WORD reason, WORD sample);
   WORD  wSamplePort;
   WORD  wSampleFlags;
   WORD  wSamplePanLocation;   /**< with _PANNING: 0 left .. 0xffff right */

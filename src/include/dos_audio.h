@@ -19,6 +19,10 @@ extern "C" {
 
 typedef char CheckSosSampleSize[sizeof(_SOS_START_SAMPLE) == 0x74 ? 1 : -1];
 #else
+#if defined(PLATFORM_WIN)
+#include <dos.h>                       /* first: it undefines __far */
+#define __far                          /* one flat address space */
+#endif
 #include "platform/sdl/sos_driver.h"
 #define sampleIsLast dwSampleTemp2
 #endif

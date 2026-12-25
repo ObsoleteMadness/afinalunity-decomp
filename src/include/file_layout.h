@@ -88,7 +88,9 @@ inline const char *record_fields(const int *) { return "i"; }
 inline const char *record_fields(const unsigned *) { return "i"; }
 inline const char *record_fields(const float *) { return "i"; }
 inline const char *record_fields(const double *) { return "d"; }
+#if !defined(__WATCOMC__)                 /* Watcom 10.0 does not know templates for arrays of any length */
 template <class T, size_t N> inline const char *record_fields(const T (*array)[N]) { return record_fields(*array); }
+#endif
 
 #define FILE_BYTES(type) layout_file_bytes(record_fields((const type *)0))
 #define RECORDS_COPY(to, from, type, count) layout_load(to, from, record_fields((const type *)0), count)
@@ -108,6 +110,10 @@ inline size_t record_read_as(void *data, size_t size, size_t count, FILE *file, 
 {
     return layout_read(data, (int)(size * count), fields, file) ? count : 0;
 }
+#if defined(__WATCOMC__)                  /* it cannot make the templates either, and its records are those of the file */
+#define record_write fwrite
+#define record_read fread
+#else
 template <class T> inline size_t record_write(const T *data, size_t size, size_t count, FILE *file)
 {
     return layout_write(data, record_file_bytes(record_fields(data), size * count), record_fields(data), file) ? count : 0;
@@ -116,6 +122,7 @@ template <class T> inline size_t record_read(T *data, size_t size, size_t count,
 {
     return layout_read(data, record_file_bytes(record_fields((const T *)data), size * count), record_fields((const T *)data), file) ? count : 0;
 }
+#endif
 #endif
 
 #endif

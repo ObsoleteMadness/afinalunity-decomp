@@ -384,8 +384,22 @@ def swap_operands(t, rnd):
     return True
 
 
+def empty_block(t, rnd):
+    """an empty debug macro: no code, but the end of a block for the register allocator (mono_debug_init); a second call takes one out"""
+    at = [i for i, l in enumerate(t.body) if l.strip() == 'do { } while (0);']
+    if at and rnd.random() < .5:
+        t.body.pop(rnd.choice(at))
+        return True
+    c = [i for i in range(1, len(t.body)) if t.body[i - 1].rstrip().endswith((';', '{')) and not re.match(r'^\s*(\} )?(else|case|default)\b', t.body[i])
+         and not t.controlled(i)]
+    if not c or len(at) > 3:
+        return False
+    t.body.insert(rnd.choice(c), '    do { } while (0);')
+    return True
+
+
 RULES = [(move_decl, 6), (shuffle_decls, .4), (merge, 2), (split, 1), (hold, 3), (unhold, 1.5), (compound, 2), (turn_compare, 1), (ternary, 2.5), (loop_form, .7),
-         (swap_lines, 2.5), (chain, 1.5), (swap_operands, 1.5)]
+         (swap_lines, 2.5), (chain, 1.5), (swap_operands, 1.5), (empty_block, .8)]
 
 
 def mutate(text, rnd):

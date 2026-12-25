@@ -223,6 +223,7 @@ void mono_debug_init(void)
 
   if (mono_debug_enabled() != (char)0) {
     g_mono_screen = (MonoScreen *)mem_alloc(sizeof(MonoScreen),"winSCREEN","..\\lib\\win.cpp",0x214);
+    do { } while (0);  /* a debug macro without code: it ends the block, and so decides the registers below */
     g_mono_screen->windows = 0;
     g_mono_screen->pools = 0;
     pool = (MonoPool *)mem_alloc(sizeof(MonoPool),"winDATA","..\\lib\\win.cpp",0x219);

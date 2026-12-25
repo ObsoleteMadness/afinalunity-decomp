@@ -3,6 +3,7 @@
 #if defined(PLATFORM_SDL)
 #include "sdl_platform.h"
 #include "script.h"
+#include "player.h"
 #include "crash.h"
 #include "screen_size.h"
 
@@ -16,6 +17,8 @@ size_t position;
 bool loaded;
 uint64_t resume_at;
 int held_frames;
+bool begun, follows;
+FILE *source;
 
 void send_button(int button, bool down, int x, int y) {
     SDL_Event event = {};
@@ -48,13 +51,10 @@ template <class Send> bool press(Send send) {
     return true;
 }
 
-}  // namespace
-
-bool script_load(const char *file) {
-    FILE *stream = fopen(file, "r");
+/** Reads the commands that the file has now. */
+void read_commands(void) {
     char line[512];
-    if (!stream) return false;
-    while (fgets(line, sizeof line, stream)) {
+    while (fgets(line, sizeof line, source)) {
         Command command = {"", "", 0, 0};
         char name[32];
         int used = 0;
@@ -65,14 +65,45 @@ bool script_load(const char *file) {
         sscanf(command.text.c_str(), "%d %d", &command.x, &command.y);
         commands.push_back(command);
     }
-    fclose(stream);
+    clearerr(source);
+}
+
+/** `follow`: the end of the script is not its end: whoever writes the file goes on, and the game stands still until then. */
+void wait_for_more(void) {
+    enum { LOOK_MS = 50 };
+    fflush(stdout);
+    clock_hold();
+    while (position == commands.size()) {
+        SDL_Delay(LOOK_MS);
+        read_commands();
+    }
+    clock_release();
+}
+
+}  // namespace
+
+void script_mouse(int x, int y) {
+    SDL_Event event = {};
+    event.type = SDL_EVENT_MOUSE_MOTION;
+    event.motion.x = (float)x;
+    event.motion.y = (float)y;
+    input_event(event);
+}
+void script_button(bool down, int x, int y) { send_button(SDL_BUTTON_LEFT, down, x, y); }
+void script_key(const char *name, bool down) { send_key(name, down); }
+
+bool script_load(const char *file) {
+    source = fopen(file, "r");
+    if (!source) return false;
+    read_commands();
     return loaded = true;
 }
 bool script_running(void) { return loaded; }
 
 void script_step(void) {
+    if (!loaded || player_busy()) return;
     while (position < commands.size()) {
-        const Command &command = commands[position];
+        const Command command = commands[position];
         if (command.name == "wait") {
             uint64_t now = clock_ns() / 1000000;
             if (resume_at == 0) resume_at = now + command.x;
@@ -90,11 +121,7 @@ void script_step(void) {
         } else if (command.name == "speed") {
             clock_set_speed(command.x);
         } else if (command.name == "move") {
-            SDL_Event event = {};
-            event.type = SDL_EVENT_MOUSE_MOTION;
-            event.motion.x = (float)command.x;
-            event.motion.y = (float)command.y;
-            input_event(event);
+            script_mouse(command.x, command.y);
         } else if (command.name == "shot") {
             static unsigned picture[SCREEN_WIDTH * SCREEN_HEIGHT];
             video_picture(picture);
@@ -108,11 +135,27 @@ void script_step(void) {
         } else if (command.name == "crash") {
             if (!crash_request(command.text.c_str())) fprintf(stderr, "script: no crash %s\n", command.text.c_str());
         } else if (command.name == "quit") {
+            fflush(stdout);
             video_stop();
+        } else if (command.name == "follow") {
+            follows = true;
         } else {
-            fprintf(stderr, "script: unknown command %s\n", command.name.c_str());
+            if (!begun) player_begin();
+            begun = true;
+            PlayerResult result = player_command(command.name, command.text);
+            if (result == PLAYER_BUSY) return;
+            begun = false;
+            if (result == PLAYER_UNKNOWN) fprintf(stderr, "script: unknown command %s\n", command.name.c_str());
+            if (result == PLAYER_FAILED) {
+                printf("FAILED: %s %s: %s\n", command.name.c_str(), command.text.c_str(), player_problem());
+                player_print_state();
+                fflush(stdout);
+                if (!follows) { crt_exit(SCRIPT_FAILED); return; }
+                position = commands.size() - 1;         /* what was to come after it makes no sense now */
+            }
         }
         position++;
+        if (follows && position == commands.size()) wait_for_more();
     }
 }
 #endif

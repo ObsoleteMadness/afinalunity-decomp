@@ -35,7 +35,9 @@
 std::string crt_error_text(void);
 extern void *g_frame_buffer;
 extern unsigned char *g_screen_row_table[];
-extern int g_game_clock, g_screen_width, g_screen_height;
+extern int g_screen_width, g_screen_height;
+static int game_clock;
+extern "C" int *clock_now(void) { return &game_clock; }
 extern SpcEnv *g_space_env;
 extern char g_cd_path[];
 extern EngEnv *g_engineering_env;

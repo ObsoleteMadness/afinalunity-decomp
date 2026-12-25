@@ -75,6 +75,7 @@ target_compile_definitions(trek PRIVATE PLATFORM_SDL TREK_NEEDS_SDL)
 target_include_directories(trek PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)
 target_compile_options(trek PRIVATE ${TREK_LAYOUT} $<$<COMPILE_LANGUAGE:C>:-std=gnu99> $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
 target_link_libraries(trek PRIVATE SDL3::SDL3)
+set_source_files_properties(platform/sdl/player.cpp PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;-fpermissive;-UTREK_NEEDS_SDL;-DTREK_NEEDS_STL")      # reads the game's structures
 set(TREK_ICONS ${CMAKE_CURRENT_SOURCE_DIR}/../assets/icon)        # tools/make_icons.py; macOS: tools/package.py
 if(WIN32 AND EXISTS ${TREK_ICONS}/trek.ico)
   enable_language(RC)

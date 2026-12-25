@@ -29,7 +29,7 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
-#if defined(TREK_NEEDS_SDL) && defined(__cplusplus)     /* the files of platform/sdl: before the names below change */
+#if (defined(TREK_NEEDS_SDL) || defined(TREK_NEEDS_STL)) && defined(__cplusplus)     /* the files of platform/sdl: before the names below change */
 #pragma pack(16)
 #include <algorithm>
 #include <atomic>
@@ -44,7 +44,9 @@
 #include <typeinfo>
 #include <vector>
 #pragma pack(16)
+#if defined(TREK_NEEDS_SDL)
 #include <SDL3/SDL.h>
+#endif
 #endif
 #pragma pack(pop)
 
@@ -90,6 +92,10 @@ int crt_sscanf(const char *text, const char *format, ...);
 char *crt_itoa(int value, char *text, int radix);
 /** Watcom's delay: waits, and keeps the window alive meanwhile. */
 void delay(unsigned milliseconds);
+/** The game's clock.  The game waits for it in empty loops, for which it has to be read again each time: as a plain variable an optimising
+ *  compiler reads it once, and the loop never ends.  So every `extern int g_game_clock;` of the game declares this function again. */
+int *clock_now(void);
+#define g_game_clock (*clock_now())
 #ifdef __cplusplus
 }
 #endif

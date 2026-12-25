@@ -12,10 +12,14 @@
 #include <ctype.h>
 #include <string.h>
 #include <math.h>
+#if defined(PLATFORM_DOS)
 #define g_game_clock g_game_clock_plain   /* the shared headers declare it plain; this file needs it volatile */
+#endif
 #include "classes.h"
 #include "globals.h"
+#if defined(PLATFORM_DOS)
 #undef g_game_clock
+#endif
 #include "panel.h"
 #include "runtime.h"
 #include "lists.h"
@@ -35,7 +39,9 @@
 #define OPEN_RETRY_UNITS 0xc0          /**< clock units before a file that did not open is tried again */
 extern "C" void *g_frame_buffer;  /**< DOS 0x10534c */
 
+#if defined(PLATFORM_DOS)
 extern "C" volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
+#endif
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern "C" int g_screen_width;  /**< DOS 0x105340 */

@@ -73,6 +73,9 @@ void clock_beat(void);
 /** Waits; only for the game's thread. */
 void clock_wait_until(uint64_t time);
 void clock_delay(uint64_t nanoseconds);
+/** The time stands still from here to `clock_release`; only for the game's thread. */
+void clock_hold(void);
+void clock_release(void);
 void timer_stop_thread(void);
 
 #endif

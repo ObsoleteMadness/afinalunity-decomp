@@ -13,7 +13,9 @@
 #include "script.h"
 #include "lowlevel.h"
 
-extern int g_game_clock;                    /**< DOS 0x159554: 0x123 units are a second */
+
+static int game_clock;                      /**< DOS 0x159554: 0x123 units are a second */
+extern "C" int *clock_now(void) { return &game_clock; }
 
 namespace {
 
@@ -34,6 +36,8 @@ uint64_t next_tick;                         /**< of the timer interrupt */
 uint64_t base_time, base_real;              /**< since then the time has run at `speed` */
 std::atomic<uint64_t> beat_time(0), beat_real(0);
 uint64_t next_script;
+std::atomic<int> held(0);
+uint64_t held_since;
 
 void tick_once(void) {
     g_game_clock += CLOCK_UNITS_PER_TICK;
@@ -66,10 +70,15 @@ int SDLCALL timer_main(void *) {
     uint64_t next = SDL_GetTicksNS();
     SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
     while (running) {
+        if (held) {
+            SDL_DelayNS(THREAD_PAUSE);
+            next = SDL_GetTicksNS();
+            continue;
+        }
         if (speed > 1) {
             SDL_DelayNS(THREAD_PAUSE);
             std::lock_guard<std::recursive_mutex> lock(moving);
-            if (speed == 1) continue;
+            if (speed == 1 || held) continue;
             /* without a sign of life the game is reading files, or waits for the clock in an empty loop */
             uint64_t silent = SDL_GetTicksNS() - beat_real, lead = FRAME_LEAD;
             if (silent > SILENCE) lead += (silent - SILENCE) * std::min((int)speed, (int)SILENT_SPEED);
@@ -100,6 +109,20 @@ void clock_set_speed(int times) {
     speed = times;
 }
 uint64_t clock_ns(void) { return speed > 1 ? (uint64_t)fast_now : SDL_GetTicksNS() + offset; }
+
+void clock_hold(void) {
+    std::lock_guard<std::recursive_mutex> lock(moving);
+    held = 1;
+    held_since = SDL_GetTicksNS();
+}
+void clock_release(void) {
+    std::lock_guard<std::recursive_mutex> lock(moving);
+    uint64_t real = SDL_GetTicksNS();
+    offset -= (int64_t)(real - held_since);
+    base_time = fast_now;
+    base_real = beat_real = real;
+    held = 0;
+}
 
 void clock_beat(void) {
     uint64_t now = clock_ns();

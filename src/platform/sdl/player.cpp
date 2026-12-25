@@ -36,6 +36,7 @@ extern NewwinsWindow g_main_window;
 extern Sprite *g_admin_sprite;
 extern NewwinsWindow *g_admin_panel;
 extern int g_admin_slot;
+extern char g_speech_text_enabled;
 extern int g_ui_mode, g_course_pending, g_space_page, g_space_flags;
 extern ListNode *g_delayed_actions;
 extern AstroScreen g_astro_screen;
@@ -114,6 +115,7 @@ std::vector<Choice> choices(void) {
         if (!press) {
             if (!handler_of(windows[i], WIN_DRAW, (const void *)newwins_scroll_draw)) continue;
             ScrollTextWindow *list = (ScrollTextWindow *)windows[i]->parent;
+            if (!(list->flags & WIN_OPAQUE)) continue;      /* its destructor waits for the keyboard: the paragraphs are gone */
             for (int number = 0; number < list->count; number++) {
                 Choice choice = {0, "", list, number};
                 for (char **line = list->paragraphs[number]; *line; line++) { if (!choice.text.empty()) choice.text += " "; choice.text += *line; }
@@ -854,6 +856,7 @@ void leave_out_battle(void) {
     if (fought < BATTLE_PATIENCE_MS) started = std::min(now, started + passed);
 }
 bool player_busy(void) {
+    if (automatic) g_speech_text_enabled = 1;       /* a new sttng.ini has Dialogs=OFF: no box to read, or to close */
     if (g_vmstate) leave_out_battle();
     fflush(stdout);
     if (moving()) return true;

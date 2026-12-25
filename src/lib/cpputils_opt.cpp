@@ -57,7 +57,7 @@ extern byte g_palette_dirty;  /**< DOS 0x1896c4 */
 extern int g_palette_busy;  /**< DOS 0x1896b0 */
 
 extern int zipfd;
-extern char zipfn[0x40];
+extern char zipfn[];
 
 /** @brief Busy-wait for a delay of (units * 0x123 / 10) game ticks.
  *  @note [asm] DOS VA 0x14804, 59 bytes. */
@@ -291,4 +291,8 @@ int g_palette_busy;
 ClipRect g_clip_rect;
 byte g_palette_dirty;
 int zipfd;
-char zipfn[0x40];
+#if defined(PLATFORM_DOS)
+char zipfn[0x40];           /* a longer path to sttng.zip runs into the variables behind it */
+#else
+char zipfn[0x90];
+#endif

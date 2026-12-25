@@ -103,8 +103,11 @@ int text_pixel_width(const char *text, int length)
 #else
     const unsigned char *font = (const unsigned char *)g_current_font, *s = (const unsigned char *)text;
     int width = 0;
-    for (length &= 0xffff; length > 0 && *s; length--, s++)
+    for (length &= 0xffff; length > 0 && *s; length--, s++) {
+        /* The original reads far behind the font for a character that it lacks (a tab).  The fonts have one more than they say. */
+        if (*s < font[FONT_FIRST_CHAR] || *s > font[FONT_LAST_CHAR] + 1) continue;
         width += font[FONT_CHARS + (unsigned char)(*s - font[FONT_FIRST_CHAR]) * READ_16(font + FONT_CHAR_BYTES)];
+    }
     return width;
 #endif
 }

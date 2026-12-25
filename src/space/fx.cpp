@@ -711,6 +711,18 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
     if (dmg_tex->good_textures[tex_idx] != 0) {
       if (dmg_tex->bad_textures[tex_idx] == 0) {
         dmg_tex->bad_textures[tex_idx] = mat[tex_idx].bitmap;
+#ifndef PLATFORM_DOS
+        {   /* ships of a class share the model: it may show the damage of another ship, whose picture goes with that ship */
+          int other;
+          for (other = 0; other < g_combat_state->ship_count; other++) {
+            Damage *theirs = g_combat_state->ships[other] != 0 ? g_combat_state->ships[other]->damage_effects : 0;
+            if (theirs != 0 && theirs != dmg_tex && tex_idx < theirs->count && theirs->texture_pointers[tex_idx] == &mat[tex_idx].bitmap &&
+                theirs->good_textures[tex_idx] == mat[tex_idx].bitmap) {
+              dmg_tex->bad_textures[tex_idx] = theirs->bad_textures[tex_idx];
+            }
+          }
+        }
+#endif
         mat[tex_idx].bitmap = dmg_tex->good_textures[tex_idx];
         dmg_tex->texture_pointers[tex_idx] = &mat[tex_idx].bitmap;
         dbgmenu_tools_memory_sanity_check();

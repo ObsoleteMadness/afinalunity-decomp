@@ -127,7 +127,7 @@ int   incnt;                /**< DOS 0x1896d4 */
 int   inbufsiz;             /**< DOS 0x1896d8: bytes readbuf() reads at a time (INBUFSIZ, or the entry's size up to MAX_READ_BYTES) */
 long  csize;                /**< DOS 0x1896dc */
 extern int zipfd;          /**< DOS 0x1896e0 */
-extern char zipfn[0x40];   /**< DOS 0x1896e4 */
+extern char zipfn[];   /**< DOS 0x1896e4 */
 uch  *outbuf;               /**< DOS 0x189724: zip_load()'s output */
 ulg   outcnt;               /**< DOS 0x189728 */
 long  cur_zipfile_bufstart; /**< DOS 0x18972c */

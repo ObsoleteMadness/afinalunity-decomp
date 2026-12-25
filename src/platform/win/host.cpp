@@ -423,6 +423,8 @@ static void write_options(const char *game)
     fclose(file);
 }
 
+#define LONGEST_GAME_PATH 120       /**< the game puts names behind it, in buffers of 144 */
+
 /** trekwin [GAME DIRECTORY] [--speed N] */
 int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show)
 {
@@ -437,12 +439,17 @@ int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show
     }
     length = strlen(game);
     if (length > 0 && game[length - 1] == '\\') game[length - 1] = 0;
+    if (length > LONGEST_GAME_PATH) {
+        MessageBox(0, "The path of the game's directory is too long.", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
+        return 1;
+    }
     sprintf(name, "%s\\sttng.zip", game);
     if (access(name, 0) != 0) {
         MessageBox(0, "sttng.zip was not found.\nStart the program in your copy of the game's CD, or with its directory: trekwin D:", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
         return 1;
     }
     write_options(game);
+    mkdir("savegame");          /* the 1995 installer made it; the game writes no saved game without it */
     timeBeginPeriod(1);
     if (!open_window(program, earlier, show)) return 1;
     trek_main(0, 0);

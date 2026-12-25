@@ -1198,6 +1198,19 @@ void awayteam_update_crew(void)
             if (g_vmstate->flag0) {
               break;
             }
+#ifndef PLATFORM_DOS
+            {   /* the action can load another room: the original goes on along the freed list */
+              ListNode *left;
+              for (left = g_vmstate->lists[L_ACTION_SQUARES]; left != 0 && left != entry; left = left->next) {}
+              if (lists_nth(g_vmstate->awayTeam, index) != node || node->data != walker) return;
+              if (left == 0 || left->data != square) {
+                if (walker->sprite != 0) {
+                  walker->sprite->stop_walk();
+                }
+                break;
+              }
+            }
+#endif
             if (walker->sprite != 0) {
               walker->sprite->stop_walk();
             }

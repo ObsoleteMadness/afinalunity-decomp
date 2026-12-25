@@ -19,6 +19,11 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 | `spcutil_init_panels` ([spcutil.cpp](../../src/space/spcutil.cpp)) | every battle | One panel too many: the state of the Delegate switch is written among the pictures. |
 | `Computer::show_indexed_entry` ([computer.cpp](../../src/astro/computer.cpp)) | the report on Aramut's shipment | The script gives 345, the entry's own number, where its place in a table of 282 is wanted. The original reads a 6 there and shows entry 6. |
 | `SHIPUNIT::status_report` ([ai.cpp](../../src/engineer/ai.cpp)) | a damaged ship reports on the bridge, outside a battle | read and write at address 0x7d4: there is no ship record |
+| `awayteam_update_crew` ([awayteam.cpp](../../src/objects/awayteam.cpp)) | someone walks onto a square whose action loads another room | It goes on along the old room's list of squares, which is freed. The other versions stop there until the next picture. |
+| `fx_apply_damage_texture` ([fx.cpp](../../src/space/fx.cpp)) | two enemies of a class are hit between two pictures | They share a model, so the second ship takes the first one's damage for its undamaged picture. When the first is destroyed, that picture is freed and still drawn. |
+| `write_savegame` ([adminmnu.cpp](../../src/main/adminmnu.cpp)) | the directory `savegame` is missing | The menu closes as if the game was saved, and nothing is written. The Windows versions make the directory. |
+| `zip_open` ([dounzip.cpp](../../src/lib/dounzip.cpp)) | `CD=` in `STTNG.INI` is longer than 54 characters | The name of `sttng.zip` is copied into 64 bytes, though an option may have 143: it overwrites the variables behind, and the game ends before the first picture. The other versions have 144 bytes. |
+| `text_pixel_width` ([draw_text.c](../../src/lib/draw_text.c)) with `credit1.txt` | the credits | A tab stands between two names, and the font begins at the space: the tab's width is read 60 KB behind the font. The other versions take 0. |
 | `talk_dispatch_line` | advice is spoken | the text is read after the block that holds it has ended |
 | `converse_load_situation` | a loop variable is used after its loop | depends on the compiler |
 

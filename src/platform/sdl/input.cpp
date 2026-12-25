@@ -213,7 +213,10 @@ void mouse_hide(void) { hide_count++; }
 void mouse_show(void) { hide_count = 0; }
 bool mouse_is_visible(void) { return hide_count == 0; }
 
-ushort mouse_press_info(char buttons, ushort *x, ushort *y, int *time) { return take_events(presses, last_pressed, buttons, x, y, time); }
+ushort mouse_press_info(char buttons, ushort *x, ushort *y, int *time) {
+    clock_beat();
+    return take_events(presses, last_pressed, buttons, x, y, time);
+}
 ushort mouse_release_info(char buttons, ushort *x, ushort *y, int *time) { return take_events(releases, last_released, buttons, x, y, time); }
 
 void keyboard_install(void) {}
@@ -253,7 +256,7 @@ uint bios_kbd_access(uint function) {
                 return key;
             }
         }
-        SDL_Delay(1);       /* the game asks in its waiting loops: leave the processor to others meanwhile */
+        clock_delay(NANOSECONDS / 1000);       /* the game asks in its waiting loops: leave the processor to others meanwhile */
         if ((function & 0xff) == 1) return 0;
     }
 }

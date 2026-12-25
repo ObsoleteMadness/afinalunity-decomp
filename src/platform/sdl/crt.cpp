@@ -125,7 +125,7 @@ int crt_rand(void) {
 }
 void crt_srand(unsigned seed) { random_state = seed; }
 
-void crt_sleep(int seconds) { SDL_Delay(seconds * 1000); }
+void crt_sleep(int seconds) { clock_delay((uint64_t)seconds * NANOSECONDS); }
 
 /** The PC's ports: only the monochrome card may answer. */
 int crt_inp(int port) { return mono_port_read(port); }

@@ -149,6 +149,11 @@ void timer_set_rate(int) {}
 void delay(unsigned) {}
 }
 void timer_stop_thread(void) {}
+void clock_beat(void) {}
+uint64_t clock_ns(void) { return SDL_GetTicksNS(); }
+void clock_set_speed(int) {}
+void video_picture(unsigned *) {}
+void clock_delay(uint64_t nanoseconds) { SDL_DelayNS(nanoseconds); }
 
 /* ---- sound ---- */
 void audio_lock(void) {}

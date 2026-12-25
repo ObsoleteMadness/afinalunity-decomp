@@ -40,7 +40,7 @@ void clean_rows(void) {
     for (int y = 0; y < SCREEN_HEIGHT; y++) { dirty_left[y] = 0xffff; dirty_right[y] = 0; }
 }
 
-void compose_cursor(void) {
+void compose_cursor(unsigned *picture) {
     const unsigned short *shape = (const unsigned short *)g_cursor_shape;
     if (!shape || !mouse_is_visible()) return;
     int width = g_cursor_width, height = g_cursor_height, left = g_mouse_x - g_cursor_hotspot_x, top = g_mouse_y - g_cursor_hotspot_y;
@@ -49,20 +49,20 @@ void compose_cursor(void) {
             int x = left + column, y = top + row;
             if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) continue;
             int at = y * SCREEN_WIDTH + x;
-            window_picture[at] = colors[(screen[at] & *shape & 0xff) | *shape >> 8];
+            picture[at] = colors[(screen[at] & *shape & 0xff) | *shape >> 8];
         }
 }
 
-void compose(void) {
+void compose(unsigned *picture) {
     if (movie_shown) {
-        memset(window_picture, 0, sizeof window_picture);
+        memset(picture, 0, SCREEN_PIXELS * sizeof *picture);
         for (int y = 0; y < MOVIE_ROWS * 2; y++)
             for (int x = 0; x < MOVIE_COLUMNS * 2; x++)
-                window_picture[(y + MOVIE_TOP) * SCREEN_WIDTH + x] = movie_picture[y / 2 * MOVIE_COLUMNS + x / 2];
+                picture[(y + MOVIE_TOP) * SCREEN_WIDTH + x] = movie_picture[y / 2 * MOVIE_COLUMNS + x / 2];
         return;
     }
-    for (int i = 0; i < SCREEN_PIXELS; i++) window_picture[i] = colors[screen[i]];
-    compose_cursor();
+    for (int i = 0; i < SCREEN_PIXELS; i++) picture[i] = colors[screen[i]];
+    compose_cursor(picture);
 }
 
 void load_colors(const unsigned char *from, int first, int count) {
@@ -110,8 +110,7 @@ void video_run(void) {
             float window_x, window_y;
             if (SDL_RenderCoordinatesToWindow(renderer, (float)x, (float)y, &window_x, &window_y)) SDL_WarpMouseInWindow(window, window_x, window_y);
         }
-        compose();
-        script_step(window_picture, SCREEN_WIDTH, SCREEN_HEIGHT);
+        compose(window_picture);
         SDL_UpdateTexture(texture, 0, window_picture, SCREEN_WIDTH * (int)sizeof(unsigned));
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
@@ -126,8 +125,11 @@ void video_run(void) {
 
 void video_wait_retrace(void) {
     const uint64_t frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
-    SDL_DelayPrecise(frame - SDL_GetTicksNS() % frame);
+    uint64_t now = clock_ns();
+    clock_wait_until(now + frame - now % frame);
 }
+
+void video_picture(unsigned *pixels) { compose(pixels); }
 
 void video_show_movie_frame(const unsigned *pixels) { memcpy(movie_picture, pixels, sizeof movie_picture); }
 
@@ -167,15 +169,15 @@ int display_set_movie_mode(int mode) {
  *  it from its loading loops (once for each of the thousands of files of sttng.zip). */
 void display_update(void) {
     crash_if_requested();
+    clock_beat();
     static uint64_t shown;
     const uint64_t frame = NANOSECONDS / WINDOW_FRAMES_PER_SECOND;
     bool changed = false;
     if (g_palette_fade != 0) return;
     for (int y = 0; y < SCREEN_HEIGHT && !changed; y++) changed = dirty_right[y] > dirty_left[y];
     if (!changed) return;
-    uint64_t now = SDL_GetTicksNS();
-    if (now - shown < frame) SDL_DelayPrecise(frame - (now - shown));
-    shown = SDL_GetTicksNS();
+    clock_wait_until(shown + frame);
+    shown = clock_ns();
     g_display_busy = 1;
     for (int y = 0; y < SCREEN_HEIGHT; y++) {
         int left = std::max(dirty_left[y], 0), right = std::min(dirty_right[y], (int)SCREEN_WIDTH);

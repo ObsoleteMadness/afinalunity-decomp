@@ -4,6 +4,7 @@
 #include "sdl_platform.h"
 #include "script.h"
 #include "crash.h"
+#include "screen_size.h"
 
 namespace {
 
@@ -69,11 +70,11 @@ bool script_load(const char *file) {
 }
 bool script_running(void) { return loaded; }
 
-void script_step(const unsigned *picture, int width, int height) {
+void script_step(void) {
     while (position < commands.size()) {
         const Command &command = commands[position];
         if (command.name == "wait") {
-            uint64_t now = SDL_GetTicks();
+            uint64_t now = clock_ns() / 1000000;
             if (resume_at == 0) resume_at = now + command.x;
             if (now < resume_at) return;
             resume_at = 0;
@@ -86,6 +87,8 @@ void script_step(const unsigned *picture, int width, int height) {
             send_key(command.text, true);
         } else if (command.name == "release") {
             send_key(command.text, false);
+        } else if (command.name == "speed") {
+            clock_set_speed(command.x);
         } else if (command.name == "move") {
             SDL_Event event = {};
             event.type = SDL_EVENT_MOUSE_MOTION;
@@ -93,7 +96,9 @@ void script_step(const unsigned *picture, int width, int height) {
             event.motion.y = (float)command.y;
             input_event(event);
         } else if (command.name == "shot") {
-            save_picture(command.text, picture, width, height);
+            static unsigned picture[SCREEN_WIDTH * SCREEN_HEIGHT];
+            video_picture(picture);
+            save_picture(command.text, picture, SCREEN_WIDTH, SCREEN_HEIGHT);
         } else if (command.name == "mclick") {
             if (!press([&](bool down) { mono_mouse(0, down, command.x, command.y); mono_mouse(SDL_BUTTON_LEFT, down, command.x, command.y); })) return;
         } else if (command.name == "mshot") {

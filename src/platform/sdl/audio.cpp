@@ -76,14 +76,17 @@ void mix_voice(int number, int *sum, int frames) {
     }
 }
 
+/** Adds up the voices, and lets those that have played a block to its end ask for the next. */
+void mix_block(int *sum) {
+    Lock lock;
+    for (int i = 0; i < VOICES; i++) if (voices[i].active) mix_voice(i, sum, MIX_FRAMES);
+}
+
 void SDLCALL mix(void *, SDL_AudioStream *to, int more, int) {
     while (more > 0) {
         int sum[MIX_FRAMES * CHANNELS] = {};
         short out[MIX_FRAMES * CHANNELS];
-        {
-            Lock lock;
-            for (int i = 0; i < VOICES; i++) if (voices[i].active) mix_voice(i, sum, MIX_FRAMES);
-        }
+        if (clock_speed() == 1) mix_block(sum);
         for (int i = 0; i < MIX_FRAMES * CHANNELS; i++) {
             int value = (int)((int64_t)sum[i] * master_volume / FULL_VOLUME);
             out[i] = (short)std::max(-32768, std::min(32767, value));
@@ -101,6 +104,15 @@ void fill_handler(void) {}
 void audio_lock(void) { if (guard) SDL_LockMutex(guard); }
 void audio_unlock(void) { if (guard) SDL_UnlockMutex(guard); }
 
+void audio_play_unheard(uint64_t nanoseconds) {
+    const uint64_t block = (uint64_t)MIX_FRAMES * NANOSECONDS / SAMPLE_RATE;
+    static uint64_t owed;
+    if (!stream) return;
+    for (owed += nanoseconds; owed >= block; owed -= block) {
+        int sum[MIX_FRAMES * CHANNELS] = {};
+        mix_block(sum);
+    }
+}
 
 /* ---- the driver ---- */
 

@@ -24,6 +24,8 @@ void video_run(void);
 void video_stop(void);
 /** Waits for the next refresh of the screen, as the DOS code does for the vertical retrace. */
 void video_wait_retrace(void);
+/** The picture that the player sees now, as 640 x 480 pixels of 0xAARRGGBB. */
+void video_picture(unsigned *pixels);
 /** The picture of a movie, 320 x 200 pixels of 0xRRGGBB, shown doubled; only while a movie mode is set. */
 void video_show_movie_frame(const unsigned *pixels);
 /** Handles a keyboard or mouse event; the mouse position is in pixels of the game's screen. */
@@ -56,8 +58,21 @@ void mono_port_write(int port, int value);
 /** Keeps the mixer and its callbacks out while the game changes what they read. */
 void audio_lock(void);
 void audio_unlock(void);
+/** Plays the sound of this much time without the sound card: the clock runs faster than the computer's. */
+void audio_play_unheard(uint64_t nanoseconds);
 
 /* ---- clock (timer.cpp) ---- */
+enum { CLOCK_MOST_SPEED = 1000 };
+/** The game runs this many times as fast as it should (1 to CLOCK_MOST_SPEED), or as fast as the computer can. */
+void clock_set_speed(int times);
+int clock_speed(void);
+/** The time that the game lives in, in nanoseconds. */
+uint64_t clock_ns(void);
+/** The game's thread is alive and looks at the screen, the mouse or the keyboard: the script plays its next step. */
+void clock_beat(void);
+/** Waits; only for the game's thread. */
+void clock_wait_until(uint64_t time);
+void clock_delay(uint64_t nanoseconds);
 void timer_stop_thread(void);
 
 #endif

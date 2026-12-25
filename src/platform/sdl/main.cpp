@@ -20,10 +20,11 @@ namespace {
 
 const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
-    "  trek [GAME DIRECTORY] [--save DIRECTORY] [--script FILE] [--show-mono]\n"
+    "  trek [GAME DIRECTORY] [--save DIRECTORY] [--script FILE] [--speed N] [--show-mono]\n"
     "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies); without one, the current directory\n"
     "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
+    "--speed 10 runs the game ten times as fast (up to 1000, or as fast as the computer can), without sound.\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
 /** The options of a first start.  The paths are DOS paths (files.cpp). */
@@ -65,6 +66,7 @@ int main(int argc, char **argv) {
         std::string option = argv[i];
         if (option == "--save" && i + 1 < argc) save = argv[++i];
         else if (option == "--script" && i + 1 < argc) { if (!script_load(argv[++i])) return fail(argv[i], "cannot be read"); }
+        else if (option == "--speed" && i + 1 < argc) clock_set_speed(atoi(argv[++i]));
         else if (option == "--show-mono") mono_enable();
         else if (option[0] == '-') { fputs(USAGE, stderr); return 2; }
         else game = option;

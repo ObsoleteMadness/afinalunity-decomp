@@ -4,6 +4,21 @@ This is a log, newest first: where two entries disagree, the upper one holds. Ol
 repository, because their work is done: the drafting tools (`draft_trek.py`, `draft_lib3d.py`, `assemble_module.py`, `ninja_draft.py` and others),
 `trekNinja/`, and other Watcom versions under `vendor/`.
 
+## 2026-12-25: the cast in `weapons_fire_beams`
+
+`weapons_fire_beams` calls `weapons_beam_hit_roll` through a cast to a function that returns `int`. The cast is ours, not a finding about the original's source: it is the
+only form found that gives the original's bytes in both functions. Measured, everything else unchanged:
+
+| In the MS-DOS build | Identical | What differs then |
+|---|---|---|
+| the cast | 2448 of 2459 | |
+| plain call, returns `short` | 2447 | `weapons_fire_beams`: 906 bytes in place of 905 |
+| plain call, returns `int` | 2447 | `weapons_beam_hit_roll`: the same size, other code |
+
+- The caller tests all of EAX (`test eax,eax`), and the function matches only as `short`. Perhaps the 1995 caller saw another declaration [inf].
+- **Not a 1995 bug:** the function loads all 32 bits of EAX with 0 or 1, so a miss is never taken for a hit.
+- Only the MS-DOS build has the cast. WebAssembly traps a call through another function type, so the other builds call the function plainly.
+
 ## 2026-12-25: what the optimiser hides
 
 - **`tools/src/mix_try.py`** makes such combined changes by itself. `light_tables_build` (its outer loop is a `while`) and `fvf_audio_callback` were exact within

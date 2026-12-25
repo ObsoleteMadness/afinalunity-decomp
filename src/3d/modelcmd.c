@@ -81,16 +81,18 @@ ModelCommand *g_model_program;                  /**< DOS 0x260fac */
  *  @note DOS VA 0xc7d84 [asm]. */
 void model_commands_run(void **blocks, int draw)
 {
+    int count;
     ModelCommand a;
-    ModelValue value;
-    ModelSetting *setting;
     ModelCommand b;
     int n;
+    ModelValue variable;
     ModelValue x;
     ModelCommand *p;
-    void *program;
+    ModelSetting *setting;
     ModelValue y;
-    int count;
+    void *program;
+    int hidden;
+    ModelValue value;
 
     g_model_hidden = *blocks++;
     g_model_variables = *blocks++;
@@ -133,7 +135,8 @@ void model_commands_run(void **blocks, int draw)
             if (a.op == OP_INT) {
                 x = a.v;
                 if (b.op == OP_INT_VARIABLE) {
-                    y = g_model_variables[b.v.i].v;
+                    variable = g_model_variables[b.v.i].v;
+                    y = variable;
                 } else
                     y = b.v;
                 COMPARE(x.i, y.i)
@@ -143,7 +146,7 @@ void model_commands_run(void **blocks, int draw)
                 COMPARE(x.i, y.i)
             } else if (a.op == OP_FLOAT) {
                 x = a.v;
-                RIGHT_VALUE(OP_FLOAT_VARIABLE)
+                y = b.op == OP_FLOAT_VARIABLE ? g_model_variables[b.v.i].v : b.v;
                 COMPARE(x.f, y.f)
             } else if (a.op == OP_FLOAT_VARIABLE) {
                 x = g_model_variables[a.v.i].v;
@@ -192,7 +195,7 @@ void model_commands_run(void **blocks, int draw)
                 a.v = x;
             } else if (a.op == OP_FLOAT_VARIABLE) {
                 x = g_model_variables[a.v.i].v;
-                RIGHT_VALUE(OP_FLOAT_VARIABLE)
+                y = b.op == OP_FLOAT_VARIABLE ? g_model_variables[b.v.i].v : b.v;
                 CALCULATE(x.f, y.f)
                 g_model_variables[a.v.i].v = x;
             }
@@ -218,7 +221,8 @@ void model_commands_run(void **blocks, int draw)
             }
             break;
         case OP_HIDE:
-            count = p->v.i;
+            hidden = p->v.i;
+            count = hidden;
             while (count--) {
                 a = g_model_stack[--n];
                 g_model_hidden[a.v.i] = 1;

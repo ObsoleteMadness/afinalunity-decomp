@@ -16,6 +16,9 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
 - **`matrix_from_dir` is exact.** Two listings side by side showed `1 / length` in the stack slot of `c`: the original reuses that variable, not `k`. The rest came from
   forms with the same instructions but another number of values: `h = b < 0 ? -a : a` in place of `h = a; if (b < 0) h = -h`, and `v[2] = v[0]`. Search such
   forms together with the declaration order, not one after the other: alone each one looks like no gain or a loss.
+- **Write a function's local macros out before a search**: the search cannot change one use of a macro alone. `model_commands_run` went from .971 to .984 when two
+  of the uses of `RIGHT_VALUE` became conditional expressions. The base and index of three reads and the registers of the last two stores are left.
+- **Tried in vain in `astro_engage`**: 1,950 ways to read the two points (casts, references, types) never put `dy` in EDX, where the original has it.
 Eight more functions are exact. The lessons, for optimised code:
 - **A variable that is read before it is set.** `zip_open` computes `n + 30` where `n` has no value yet. Watcom clears the register and has nothing
   to move into it: `xor eax,eax; add eax,0x1e`. Our `n = 0` gave the constant 30. It is a bug of the original without effect; other systems set `n`.

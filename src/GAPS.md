@@ -8,8 +8,9 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
 
 - **`tools/src/mix_try.py`** makes such combined changes by itself. `light_tables_build` (its outer loop is a `while`) and `fvf_audio_callback` were exact within
   seconds; `fog_set` and `screen_double` followed, `pal_fade` .906 -> .944.
-- **An empty debug macro changes the registers.** `mono_debug_init` is exact with one `do { } while (0);` after an allocation: it makes no code, but it ends the
-  block, and the allocator works block by block. Extra declarations in front of the function or in a header change nothing (66 tries on each of three functions).
+- **`mono_debug_init` depends on the compiler's state.** One store takes one register or another with the length of the paths (2026-12-24 below), so its bytes do not
+  prove a source form. One `do { } while (0);` (an empty debug macro ends the block) gives the original's bytes at every path length tried; whether the original had
+  such a macro is [inf]. The ten other functions that still differ are stable: 180 to 276 changes in front of each never changed a byte, so their source differs.
 - **The comparison masks addresses: look at the globals too.** `fog_set` was two registers short because its text added the colour tables in the wrong order. With
   red + green + blue, as the original has it, it is exact.
 - **`matrix_from_dir` is exact.** Two listings side by side showed `1 / length` in the stack slot of `c`: the original reuses that variable, not `k`. The rest came from

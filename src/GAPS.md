@@ -18,6 +18,9 @@ repository, because their work is done: the drafting tools (`draft_trek.py`, `dr
   forms together with the declaration order, not one after the other: alone each one looks like no gain or a loss.
 - **Write a function's local macros out before a search**: the search cannot change one use of a macro alone. `model_commands_run` went from .971 to .984 when two
   of the uses of `RIGHT_VALUE` became conditional expressions. The base and index of three reads and the registers of the last two stores are left.
+- **An inline accessor counts as a held value.** `energize_run_sprite_effect` went from .932 to .949 with `get_animation(sprite)` for `sprite->animation` (a real
+  method of the game, 0x275d0) and a `while` loop. When a search asks for a held value, look for an accessor first. Stack slots, the registers of a few arguments
+  and one load of `deadline` are left; 1,008 forms of the deadline and phase statements gave nothing.
 - **Tried in vain in `astro_engage`**: 1,950 ways to read the two points (casts, references, types) never put `dy` in EDX, where the original has it.
 Eight more functions are exact. The lessons, for optimised code:
 - **A variable that is read before it is set.** `zip_open` computes `n + 30` where `n` has no value yet. Watcom clears the register and has nothing

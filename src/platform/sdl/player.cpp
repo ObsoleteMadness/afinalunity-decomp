@@ -21,6 +21,8 @@
 #include "classes.h"
 #include "globals.h"
 #include "combat.h"
+#include "damage.h"
+#include "units.h"
 #include "space_env.h"
 #include "engineering_env.h"
 #include "space.h"
@@ -31,6 +33,9 @@
 
 uint64_t clock_ns(void);
 
+extern SHIPUNIT *g_player_systems;
+extern ListNode *g_travel_history;
+extern NewwinsWindow *g_bridge_course_windows[];
 extern int g_reactor_warning_active, g_space_target_id;
 extern NewwinsWindow g_main_window;
 extern Sprite *g_admin_sprite;
@@ -147,6 +152,7 @@ TalkWindow *talk_box(void) {
 
 AstroPoint wanted;                  /* where the ship is going, or was when something stopped it */
 bool travelled;
+bool engines_out;                   /* the star map refused the course, because the engines were out */
 bool there(void) {
     const AstroPoint &here = g_ast_stat->current_space;
     return !travelled || (here.x == wanted.x && here.y == wanted.y && here.z == wanted.z);
@@ -476,6 +482,16 @@ void print_state(void) {
         const AstroPoint &here = g_ast_stat->current_space, &there = g_ast_stat->destination_space;
         printf("  ship at %ld %ld %ld, %s %ld %ld %ld\n", here.x, here.y, here.z, g_ast_stat->moving ? "on the way to" : "stopped, last course", there.x, there.y, there.z);
     }
+    if (g_player_systems && !is_mode("away")) {
+        const ShipPower &power = g_player_systems->power;
+        printf("  engines give warp %d.%02d; reserve %d, reactors %d and %d, free power %d\n", 1 + damage_propulsion_rating(0) / 10, damage_propulsion_rating(0) % 10 * 10,
+               power.reserve, power.reactors[0].delta, power.reactors[1].delta, power.torpedoes);
+        for (unsigned i = 0; i < g_player_systems->unit_count; i++) {
+            const EngineeringUnit &unit = g_player_systems->units[i];
+            if (unit.damage || (unit.power < unit.max_power && i >= ENT_PORT_WARP))
+                printf("  unit  %-24s power %d of %d (set to %d, asked %d) damage %d of %d\n", unit.name, unit.power, unit.max_power, unit.power_setting, unit.requested_power, unit.damage, unit.damage_capacity);
+        }
+    }
     printf("[%.1f s] mode %s world %x screen %x person %d phaser %d page %d items from %d verb %d holding %x\n", milliseconds() / 1000.0, mode(), g_vmstate->world, g_vmstate->screen,
            g_away_person, g_vmstate->phaserSetting, g_space_page,
            g_away_first_item, g_away_verb, g_away_selected_item ? g_away_selected_item->id : 0);
@@ -738,20 +754,34 @@ PlayerResult leave_battle(void) {
 
 /** A damaged ship can stop on its way: after a while it is sent on, as a player would do.  Returns true while it is at it. */
 bool resume_flight(void) {
+    enum { RESUME_MS = 120000 };
     static uint64_t since;
-    static int step, own_stage;
+    static int step, own_stage, engines;
     static uint64_t own_started;
     if (!g_ast_stat) return false;
-    if (g_ast_stat->moving) { wanted = g_ast_stat->destination_space; travelled = true; }
+    if (g_ast_stat->moving) { wanted = g_ast_stat->destination_space; travelled = true; engines_out = false; }
+    /* repairs go on everywhere but on the star map: wait on the bridge until the engines are as good as they get */
+    if (int rating = g_player_systems ? damage_propulsion_rating(0) : 0; rating != engines) { engines = rating; since = 0; }
     if (step == 0) {
-        if (!travelled || g_ast_stat->moving || !is_mode("bridge") || !waits()) { since = 0; return false; }
-        if (there()) { travelled = false; return false; }
+        if (!(travelled || engines_out) || g_ast_stat->moving || !is_mode("bridge") || !waits()) { since = 0; return false; }
+        if (engines_out && engines == 0) { since = 0; return false; }
+        if (!engines_out && there()) { travelled = false; return false; }
         if (!since) since = milliseconds();
         if (milliseconds() - since < STRANDED_MS) return false;
-        printf("-- the ship has stopped on its way: engage\n");
+        printf(engines_out ? "-- the engines are repaired: engage\n" : "-- the ship has stopped on its way: engage\n");
         step = 1;
         own_stage = 0;
         own_started = milliseconds();
+    }
+    if (milliseconds() - own_started > RESUME_MS) { printf("-- it doesn't leave\n"); step = 0; since = 0; engines_out = false; return false; }
+    if (engines_out && step == 1 && is_mode("bridge")) {
+        /* closing the star map lost the course: the last order's place is the first of the destinations at the bottom */
+        if (waits() && g_travel_history && g_bridge_course_windows[0]) {
+            printf("-- set the course again: %s\n", ((TravelEntry *)g_travel_history->data)->name);
+            click(g_bridge_course_windows[0]);
+            pause(DOOR_MS);
+        }
+        return true;
     }
     std::swap(stage, own_stage);
     std::swap(started, own_started);
@@ -840,9 +870,10 @@ bool resume_course(void) {
     since = milliseconds() - MAP_MS + MAP_AGAIN_MS;
     NewwinsWindow *leave = window_for((const void *)astro_result_space), *button = window_for((const void *)astro_engage_pressed);
     if (!button) button = window_for((const void *)astro_open_course_panel);
-    if (g_ast_stat->moving || ++presses > MAP_TRIES) button = leave;
+    engines_out = !g_ast_stat->moving && g_player_systems && damage_propulsion_rating(0) == 0;
+    if (g_ast_stat->moving || engines_out || ++presses > MAP_TRIES) button = leave;
     if (!button) return false;
-    printf("-- the star map stays open: %s\n", button == leave ? "close it" : "engage");
+    printf("-- the star map stays open: %s\n", engines_out ? "the engines are out, close it" : button == leave ? "close it" : "engage");
     click(button);
     return true;
 }

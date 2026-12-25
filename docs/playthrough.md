@@ -59,8 +59,13 @@ Conditions, each also with `not`: `mode NAME` (bridge, away, astro, transporter,
 [tools/playthrough](../tools/playthrough) has the script; [player.h](../src/platform/sdl/player.h) is the interface of the code. What the numbers mean is in
 [world-database.md](engine/world-database.md); the story's steps are in [story-flow.md](engine/story-flow.md).
 
-## Known gap
+## When a battle knocks out the engines
 
-Seen in one of the runs of 2026-12-25: a `save 6` after the battle at Outpost 543 from which the Bortas never calls. The ship stands at 111 90 65, which is also its last
-course, all replays end the same way, and the script gives up at `until said "I trust that you"`. The program from before that day's changes does the same
-with that saved game. The cause is not known; start the script again.
+A battle can leave the warp core without power. The star map then gives at most warp 1 and refuses Engage ("warp unavailable"), as in 1995. Two things matter here:
+
+- The ship repairs itself on the bridge, in the computer and in Engineering (`SHIPUNIT::update_power`), but not while the star map is open.
+- Closing the star map without engaging loses the course that came with an order. The place stays in the list of destinations at the bottom of the bridge.
+
+The script used to press Engage six times on the star map and then close it, so the ship never left. After the battle at Outpost 543 that meant the Bortas never
+called, and every replay from that saved game ended the same way. Now it closes the map at once, waits on the bridge until the engines are repaired, clicks the first
+of the destinations and engages again (`resume_flight` and `resume_course` in `src/platform/sdl/player.cpp`). The command `state` prints the engines and the damaged units.

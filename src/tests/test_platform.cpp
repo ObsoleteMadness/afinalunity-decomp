@@ -154,6 +154,8 @@ void timer_stop_thread(void) {}
 void clock_beat(void) {}
 uint64_t clock_ns(void) { return SDL_GetTicksNS(); }
 void clock_set_speed(int) {}
+void clock_hold(void) {}
+void clock_release(void) {}
 void video_picture(unsigned *) {}
 void clock_delay(uint64_t nanoseconds) { SDL_DelayNS(nanoseconds); }
 

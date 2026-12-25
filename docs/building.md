@@ -32,9 +32,22 @@ trek.cmd                                            build for 64-bit Windows and
 trek.cmd help                                       the other options (win32, release, mono, ...)
 python tools/build_trek_dos.py --build-only         the MS-DOS program: build/dos_link/trek.exe
 python tools/build_trek_dos.py                      the same, and start it in DOSBox
+python tools/build_trek_wasm.py                     for a web browser: build/wasm, served at http://localhost:8360/
+python tools/build_trek_win.py win32 --run          Windows with GDI, made with Watcom: build/win/trekwin.exe
+python tools/build_trek_win.py win16                Windows 3.1: build/win/trek16.exe
 ```
 
 The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
+
+**Browser.** Needs Emscripten in `build/emsdk` or `$EMSDK` (the help of [build_trek_wasm.py](../tools/build_trek_wasm.py) says how). The page asks for your copy
+of the game and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
+
+**Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) in place of the hardware. `trekwin.exe` runs
+on Windows 95 and later. `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),
+because the game needs 32 bits; Windows must run in 386 enhanced mode. Both need more files of Watcom 10.0 than the MS-DOS build
+([vendor/README.md](../vendor/README.md)).
+
+**Letting the game play itself**, ten or a hundred times as fast: [playthrough.md](playthrough.md).
 
 ## Releases
 

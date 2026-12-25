@@ -810,14 +810,23 @@ void object_walk_done(void *walker)
     Object *square;
 
     object = (Object *)walker;
+#ifndef PLATFORM_DOS
+    /* An action can leave the room, which frees the walker.  The original goes on with the freed record. */
+    int id = object->id;
+#define WALKER_IS_GONE() if (object_find_loaded(id) != object) return
+#else
+#define WALKER_IS_GONE()
+#endif
     object->sprite->set_animation(ANIM_STANDING);
     awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
         object->queue_op(QUEUE_FLUSH);
         object_perform_action(square, ENT_USE, object->id, -1, -1, -1);
+        WALKER_IS_GONE();
     }
     object->queue_op(QUEUE_RUN_DELAYED);
+    WALKER_IS_GONE();
     object->dirty |= OBJ_DIRTY_CORE;
     object->record_diffs();
 }
@@ -1182,8 +1191,16 @@ char object_queue_nonempty()
  *  same actor.
  *  @note [asm] DOS 0xaa4bf. QUEUE_RUN_DELAYED sets and at once restores the selected crew member, so the actor is never
  *  selected while its action runs (QUEUE_RUN does it correctly). */
+#ifdef PLATFORM_DOS
+#define QUEUE_ACTOR this->id
+#else
+#define QUEUE_ACTOR actor           /* an action can leave the room, which frees the object; the original goes on reading it */
+#endif
 void Object::queue_op(int op)
 {
+#ifndef PLATFORM_DOS
+    int actor = op == QUEUE_RUN_DELAYED ? this->id : 0;
+#endif
     CTX *entry;
     ListNode *node;
     int who;
@@ -1199,7 +1216,7 @@ void Object::queue_op(int op)
         while (node) {
             for (; node; node = node->next) {
                 entry = (CTX *)node->data;
-                if (entry->who == this->id) {
+                if (entry->who == QUEUE_ACTOR) {
                     break;
                 }
             }

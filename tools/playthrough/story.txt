@@ -4,6 +4,8 @@
 #   VERB THING => CONDITION repeats the step until the condition holds
 play on
 seed 1
+# battles can be lost
+replay 10
 
 # ---- the Neutral Zone: the Garidian scout ship
 prefer On screen
@@ -38,8 +40,7 @@ save 1
 forget
 prefer On screen
 say Transporter
-bridge Turbolift
-until mode away within 200
+bridge Turbolift => mode away
 settle
 save 2
 prefer I'd like to chase it down
@@ -96,8 +97,7 @@ say WE WILL RESPECT
 until beam 3 within 600
 settle
 say Transporter
-bridge Turbolift
-until mode away within 400
+bridge Turbolift => mode away
 settle
 save 6
 walk 030301
@@ -280,9 +280,932 @@ forget
 prefer On screen
 say shields up
 say REQUESTING ASSISTANCE
-until mode bridge
-wait 90000
+until said "Lay in a course for Shonoisho Epsilon" within 600
+until said "standard orbit" within 600
 settle
 save 8
 
-quit
+# ---- Frigis: Chancellor Laraq answers, and invites Riker
+forget
+prefer On screen
+prefer GARIDIAN REFUGEES
+bridge Talk to Troi
+settle
+say T'Bak
+bridge Conf. Lounge
+until said "See if you can locate the Fifth Scroll" within 300
+settle
+say Transporter
+refuse Thank you
+bridge Turbolift => mode away
+until said "May the spirit of the Lawgiver guide your steps" within 200
+
+# the Questers
+wait 3000
+settle
+walk 05010a => world 5 3
+wait 4000
+settle
+talk 050302
+settle
+walk 050308
+until world 5 1 within 60
+wait 700
+
+# the Chanters, who give an orchestrion
+walk 050107
+until world 5 6 within 60
+wait 3000
+settle
+talk 050601 => have 05060d
+settle
+walk 050608
+until world 5 1 within 60
+wait 700
+
+# the Seekers, and the Gatekeeper: he wants to hear that one knows nothing
+walk 050104
+until world 5 2 within 60
+wait 700
+walk 050202
+until world 5 7 within 60
+wait 3000
+settle
+talk 050703
+settle
+save 7
+walk 050706
+until world 5 a within 60
+wait 700
+settle
+prefer no personal knowledge of him
+prefer interpretation depends on the circ
+prefer not sure of that myself
+prefer For all I know
+prefer not sure what to believe
+prefer enough facts
+prefer what is beyond it
+prefer better diplomat
+prefer I don't know
+prefer so many roles
+walk 050a17
+until said "You may pass through the Door" within 100
+settle
+walk 050a19
+until world 5 9 within 60
+wait 700
+settle
+
+# Aelont in the stasis field; Laraq has a translation of the sign
+who 2
+look 050903 => state 050903 1
+settle
+look 050909 => state 050909 1
+settle
+who 1
+walk 050907
+until world 5 a within 60
+wait 700
+settle
+walk 050a0c
+until world 5 7 within 60
+wait 700
+settle
+walk 05070f
+until world 5 2 within 60
+wait 700
+walk 050204
+until world 5 1 within 60
+wait 700
+settle
+talk 05010c
+until said "upload it into your tricorder" within 60
+settle
+walk 050104
+until world 5 2 within 60
+wait 700
+walk 050202
+until world 5 7 within 60
+wait 700
+settle
+walk 050706
+until world 5 a within 60
+wait 700
+settle
+walk 050a19
+until world 5 9 within 60
+wait 700
+settle
+who 2
+use 007001 on 050904 => state 050904 1
+settle
+use 050911 => state 050911 1
+until said "what is happening here" within 60
+settle
+who 1
+talk 05090a => have 05090f
+settle
+save 7
+
+# the vault: a ring and a device for the Chanters, the scepter for Madia
+walk 050907
+until world 5 a within 60
+wait 700
+settle
+walk 050a0c
+until world 5 7 within 60
+wait 700
+settle
+use 05090f on 050704
+until world 5 d within 60
+wait 700
+settle
+get 050d08 => have 050d08
+get 050d09 => have 050d09
+get 050d0a => have 050d0a
+settle
+use 050d05
+until world 5 7 within 60
+wait 1500
+settle
+walk 05070f
+until world 5 2 within 60
+wait 700
+walk 050204
+until world 5 1 within 60
+wait 700
+walk 050107
+until world 5 6 within 60
+wait 3000
+settle
+use 050d09 on 050634 => have 05060f
+settle
+who 6
+use 050d0a on 050602
+until have 05060e within 90
+settle
+who 1
+walk 050608
+until world 5 1 within 60
+wait 700
+walk 05010a
+until world 5 3 within 60
+wait 4000
+settle
+use 050d08 on 050302
+until state 050304 1 within 90
+settle
+save 7
+use 05060e on 050304
+until world 5 4 within 60
+wait 9000
+settle
+
+# the platforms: each tune shows other ones, and one must stand on a platform that both tunes have
+who 1
+use 05060f => state 050443 1
+settle
+walk 212 310
+settle
+walk 129 262
+settle
+walk 165 231
+settle
+get 05044a => have 05044a
+settle
+walk 129 262
+settle
+walk 232 262
+settle
+use 05044a => state 050443 2
+settle
+walk 356 261
+settle
+walk 472 258
+settle
+walk 428 230
+settle
+get 05044b => have 05044b
+settle
+walk 472 258
+settle
+walk 356 261
+settle
+use 05044b => state 050443 3
+settle
+walk 340 229
+settle
+walk 328 205
+settle
+walk 320 185
+settle
+walk 264 185
+settle
+use 05060f => state 050443 1
+settle
+walk 215 186
+settle
+get 05044c => have 05044c
+settle
+walk 264 185
+settle
+use 05044b => state 050443 3
+settle
+walk 320 185
+settle
+walk 328 205
+settle
+use 05044c => state 050443 4
+settle
+walk 400 205
+settle
+walk 376 185
+settle
+get 05044d => have 05044d
+settle
+walk 400 205
+settle
+walk 328 205
+settle
+use 05044b => state 050443 3
+settle
+walk 320 185
+settle
+walk 264 185
+settle
+use 05060f => state 050443 1
+settle
+walk 215 186
+settle
+use 05044d => state 050443 5
+settle
+walk 231 174
+settle
+use 05044c => state 050443 4
+settle
+walk 270 170
+settle
+save 6
+
+# the blue talisman opens the door to the manuscript
+use 050d06 on 050400
+until world 5 5 within 90
+wait 3000
+settle
+get 05050b
+until mode bridge within 300
+save 8
+
+# ---- the refugees leave, and the war begins
+until said "A state of war now exists" within 600
+settle
+save 8
+
+# ---- Outpost 543 and the Romulan warbirds
+forget
+prefer On screen
+say Starfleet
+bridge Comms
+until said "standard orbit" within 900
+settle
+wait 10000
+settle
+prefer on our way
+prefer Prepare to engage
+prefer Change course to intercept
+prefer Why did your ships
+prefer lock on
+prefer Intercept the target
+say Chan
+bridge Comms
+until said "Too late, Picard" within 900
+until mode tactical within 60
+until mode bridge within 600
+wait 20000
+settle
+save 6
+
+# ---- the Bortas, and the way back to Garid
+prefer What exactly did you learn
+prefer Can you tell us anything else
+prefer I trust that you
+say Chan
+bridge Comms
+until said "I trust that you" within 600
+wait 20000
+until mode bridge within 600
+settle
+prefer Lay in a course for Shonoisho
+say Chan
+bridge Comms
+until said "Please come as quickly as you can" within 900
+until mode bridge within 100
+wait 5000
+settle
+# the message can come before the ship has left: Frigis is the first name of the destinations at the bottom
+click 200 430
+warp 9
+engage
+until said "You and your crew will be most welcome" within 1800
+until mode bridge within 600
+settle
+save 3
+
+# ---- Frigis II: the refugees give a data crystal
+forget
+prefer On screen
+prefer Intercept the target
+prefer ancient Chodak
+prefer about Chodak technology
+refuse Thank you
+say Transporter
+bridge Turbolift => mode away
+wait 3000
+settle
+talk 050100
+until have 05012e within 100
+settle
+say Horst III
+
+# ---- the Chodak invasion: no time is left to beam down at Horst III, Starfleet sends the ship to Yajj
+until said "What are your orders, Captain" within 1200
+until mode bridge within 100
+settle
+save 2
+forget
+prefer On screen
+prefer Evasive maneuvers
+prefer Horst III
+warp 9
+engage
+until said "Unidentified alien vessel" within 900
+until mode tactical within 100
+leave_battle
+until said "Set course for Horst III" within 600
+warp 9
+engage
+wait 5000
+until arrived within 900
+settle
+save 4
+
+# ---- Horst III: the Chodak site
+say Transporter
+bridge Turbolift => mode away
+wait 3000
+settle
+phaser 15
+use 007003 on 070103 => active 070102
+settle
+walk 070102 => world 7 2
+settle
+use 07020c => world 7 4
+settle
+use 050114 on 070402 => active 070406
+settle
+use 050116 on 070406 => active 070403
+settle
+use 007001 on 070403 => state 5f0601 1
+settle
+use 070406 => have 050114
+settle
+use 070404 => world 7 2
+settle
+wait 1000
+walk 070203 => world 7 3
+settle
+wait 1000
+use 007001 on 070307 => state 5f0600 1
+settle
+use 007001 on 07030e
+settle
+walk 070301 => world 7 2
+settle
+wait 1000
+walk 070201 => world 7 1
+settle
+wait 1000
+save 5
+say Hail
+click 211 452
+until mode bridge within 200
+
+# ---- to Allanor
+until said "Lay in a course for Allanor" within 600
+until said "Make it so" within 1200
+until mode bridge within 100
+settle
+save 9
+
+# ---- Allanor
+forget
+prefer On screen
+say Transporter
+bridge Turbolift => mode away
+wait 12000
+settle
+save 1
+use 007001 on 02010e
+settle
+phaser 15
+use 007003 on 020100 => gone 020100
+settle
+use 007003 on 020109 => gone 020109
+settle
+use 007003 on 020121 => gone 020121
+settle
+wait 4000
+walk 020108 => world 2 3
+settle
+wait 1000
+use 020303 => world 2 10
+settle
+wait 1000
+use 02010c on 021016 => active 021006
+settle
+use 020112 on 021006 => active 021002
+settle
+use 021002 => active 02100e
+settle
+use 02100e => gone 02100e
+until active 021008 within 60
+use 021008 => state 021008 1
+until active 021001 within 60
+use 021001 => state 021001 1
+until active 021004 within 60
+use 021004 => gone 021004
+until active 021007 within 60
+use 021007 => gone 021007
+until active 021000 within 60
+use 02100d => have 02010c
+until world 2 3 within 30
+settle
+wait 1000
+walk 020305 => world 2 4
+settle
+wait 1000
+use 020404 => have 020404
+until state 020419 1 within 170
+settle
+prefer Deactivate
+walk 020400 => world 2 3
+settle
+wait 1000
+walk 020300 => world 2 1
+# at once: the drone hunts the team
+use 007001 on 02011e => state 020126 0
+settle
+use 02011c => have 02012a
+settle
+walk 020108 => world 2 3
+settle
+wait 1000
+walk 020305 => world 2 4
+settle
+wait 1000
+walk 020402 => world 2 5
+settle
+wait 1000
+use 007001 on 020509 => state 020509 1
+settle
+use 02012a on 020506 => active 020507
+until state 02050e 0 within 120
+wait 1500
+use 007001 on 02050a => state 02050a 0
+settle
+use 020507 => have 02012a
+wait 2000
+settle
+save 2
+walk 020504 => world 2 6
+settle
+wait 1000
+use 02060c => world 2 13
+settle
+wait 1000
+use 02010c on 021301 => active 021303
+settle
+use 020112 on 021303 => active 021304
+settle
+use 021304 => state 021304 1
+use 021305 => state 021305 1
+use 021302 => have 02010c
+until world 2 6 within 30
+until state 02060d 3 within 170
+settle
+use 02060c => world 2 13
+settle
+wait 1000
+use 02010c on 021301 => active 021303
+settle
+use 020112 on 021303 => active 021304
+settle
+use 021304 => state 021304 0
+use 021302 => have 02010c
+until world 2 6 within 30
+until state 02060d 1 within 600
+until state 020604 2 within 100
+use 007003 on 02060d => state 02060d 4
+wait 15000
+settle
+save 3
+walk 020602 => world 2 7
+settle
+wait 1000
+wait 3000
+settle
+prefer research expedition
+prefer peaceful mission
+prefer Tell me more about
+prefer We obtained this rod
+prefer no need
+prefer We will surrender
+who 0
+wait 1000
+talk 020704
+wait 20000
+settle
+wait 40000
+settle
+wait 30000
+settle
+until gone 020c06 within 170
+settle
+save 4
+look 020c05 => world 2 f
+settle
+wait 1000
+use 020f0b => active 020f09
+use 020f09 => state 020f09 5
+use 020f09 => state 020f09 6
+use 020f09 => state 020f09 3
+use 020f09 => active 020f0c
+use 020f0c => state 020f09 9
+use 020f09 => state 020f09 10
+use 020f09 => state 020f09 11
+use 020f09 => state 020f09 3
+use 020f09 => active 020f0d
+use 020f0d => state 020f09 13
+use 020f09 => state 020f09 14
+use 020f09 => state 020f09 3
+use 020f09 => active 020f13
+expect state 020128 1
+use 020f05 => world 2 c
+settle
+wait 1000
+walk 020c1a => world 2 b
+settle
+wait 1000
+wait 20000
+settle
+use 007004 on 020b11 => state 020b11 1
+settle
+talk 020b11
+wait 3000
+settle
+use 020b14 on 020b11 => state 020b11 2
+wait 5000
+settle
+use 020b1c => world 2 12
+settle
+wait 1000
+use 020405 on 02120b => have 02120a
+use 02120a on 021214
+wait 8000
+settle
+use 021211 => state 020a1e 0
+use 021217 => world 2 b
+settle
+wait 1000
+save 5
+walk 020b03 => world 2 a
+settle
+wait 1000
+wait 3000
+settle
+walk 020a02 => world 2 9
+settle
+wait 1000
+wait 3000
+settle
+walk 020904 => world 2 d
+settle
+wait 1000
+wait 3000
+settle
+use 020d02 => world 2 11
+settle
+wait 1000
+use 021104 => state 021103 2
+use 021108 => state 021106 3
+use 021100
+wait 8000
+settle
+use 021102
+settle
+use 02110a => world 2 d
+settle
+wait 1000
+walk 320 280
+wait 9000
+settle
+until world 2 8 within 60
+settle
+save 6
+who 0
+walk 020800 => world 2 7
+settle
+wait 1000
+walk 020700 => world 2 6
+settle
+wait 1000
+walk 020600 => world 2 5
+settle
+wait 1000
+walk 020500 => world 2 4
+settle
+wait 1000
+walk 020400 => world 2 3
+settle
+wait 1000
+walk 020300 => world 2 1
+settle
+wait 1000
+wait 40000
+settle
+save 7
+prefer beam
+prefer Take us back into Federation space
+say Hail
+click 211 452
+until mode bridge within 200
+# a battle can come first; Troi has no idea before Data has told how far he is
+until said "search that volume of space" within 1500
+settle
+save 8
+
+# ---- the Gombara pulsar, and the place from where its old light can be seen (Zephyrus 6-5-6, 3-8-12)
+forget
+prefer Gombara
+prefer On screen
+prefer Evasive maneuvers
+prefer Any suggestions, Counselor
+prefer not willing to take
+bridge Talk to Troi
+settle
+bridge Talk to Troi
+until said "thirty years too late" within 1500
+until arrived within 900
+settle
+save 1
+bridge Talk to Troi
+settle
+wait 3000
+settle
+prefer Begin analysis
+prefer our best guess
+prefer Make it so
+course 123 108 132
+warp 9
+engage
+until said "margin of error" within 1500
+until arrived within 900
+settle
+save 2
+
+# ---- to the Unity Device (3-1-3, 9-14-16)
+forget
+prefer On screen
+prefer Evasive maneuvers
+prefer Take us in
+course 69 34 76
+warp 9
+engage
+until said "artificial structure" within 1500
+until mode away within 1500
+settle
+wait 1000
+save 3
+
+# ---- the Unity Device
+forget
+who 0
+walk 060107 => world 6 2
+settle
+wait 1000
+who 4
+walk 060201 => active 060202
+wait 6000
+settle
+who 4
+walk 060202
+wait 8000
+settle
+who 2
+walk 060202
+wait 8000
+settle
+who 8
+walk 060202
+wait 8000
+settle
+who 0
+walk 060202
+until world 6 3 within 60
+settle
+wait 6000
+settle
+save 4
+prefer Who are you
+prefer Agreed
+prefer What do you know
+prefer Yes, let
+look 060306
+wait 12000
+settle
+walk 060300 => world 6 4
+settle
+wait 1000
+wait 15000
+settle
+walk 060400
+until world 6 5 within 200
+settle
+wait 30000
+settle
+save 5
+walk 060500
+until world 6 6 within 100
+settle
+wait 15000
+settle
+save 6
+
+# the test: Pentara and Picard against Brodnack, until the admiral gives in
+prefer Even if we defeat Brodnack here
+prefer No.  Everyone
+prefer Now let's find a way
+refuse work together to defeat Captain Pentara
+refuse Good-bye, Admiral
+refuse Perhaps you are right
+refuse Never mind
+refuse I just received some kind
+talk 060402
+until said "your turn first" within 100
+settle
+wait 2000
+use 060601 => world 6 d
+settle
+wait 1000
+use 060d02 on 060d05
+settle
+use 060d07 => world 6 6
+settle
+wait 1000
+wait 30000
+settle
+use 060601 => world 6 d
+settle
+wait 1000
+use 060d07 => world 6 6
+settle
+wait 1000
+wait 30000
+settle
+use 060601 => world 6 d
+settle
+wait 1000
+use 060d07 => world 6 6
+settle
+wait 1000
+wait 30000
+settle
+expect state 06063a 1
+
+# the blocks of the test close the generator's air gap
+use 060601 => world 6 d
+settle
+wait 1000
+use 060d0b => gone 060d0b
+settle
+use 060d08 => world 6 6
+settle
+wait 1000
+use 060d03 on 060d02 => have 06062a
+settle
+look 060600 => world 6 c
+settle
+wait 1000
+wait 3000
+settle
+use 06062a on 060c03
+settle
+wait 1500
+settle
+look 060c05
+settle
+look 060c01
+settle
+look 060c00
+settle
+look 060c03
+settle
+wait 2000
+settle
+use 060c10 => world 6 6
+settle
+wait 1000
+prefer I need all the blocks
+refuse I don't know yet
+talk 060402
+settle
+wait 3000
+settle
+use 060d03 on 060d02 => have 060628
+settle
+use 060625 on 060624 => have 060629
+settle
+use 060600 => world 6 c
+settle
+wait 1000
+use 060628 on 060c03
+settle
+wait 1000
+use 060629 on 060c03
+settle
+wait 2000
+settle
+use 060c10 => world 6 6
+settle
+wait 1000
+wait 8000
+settle
+save 7
+
+# across the chasm, the others too
+walk 060632 => world 6 7
+settle
+wait 1000
+wait 5000
+settle
+use 060b02
+wait 8000
+settle
+use 060b02
+wait 8000
+settle
+use 060b02
+wait 8000
+settle
+get 060706 => have 060706
+settle
+wait 2000
+walk 060702 => world 6 5
+settle
+wait 1000
+wait 4000
+settle
+use 060706 on 060504 => gone 060706
+settle
+wait 3000
+walk 060506 => world 6 8
+settle
+wait 1000
+wait 6000
+settle
+save 8
+
+# the judge
+prefer good of all
+walk 060804
+until world 6 e within 100
+settle
+wait 4000
+settle
+use 060e01
+settle
+wait 40000
+settle
+save 9
+
+# the guardians of the device: the panel is switched off without a choice
+walk 060e09 => world 6 9
+settle
+wait 1000
+wait 4000
+settle
+walk 060902
+until world 6 a within 60
+settle
+wait 20000
+settle
+prefer Yes
+use 060a01 => world 6 f
+settle
+wait 1000
+wait 3000
+settle
+use 060f01
+until won within 900
+echo ---- the story is finished
+wait 100000000

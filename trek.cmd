@@ -39,10 +39,12 @@ echo   build          build only, do not start the game
 echo   run            start the last build without building
 echo   mono           show the debug monitor in a second window (--show-mono)
 echo.
-echo   Anything else goes to the game: --show-mono, --script FILE, --save DIRECTORY.
+echo   Anything else goes to the game: --show-mono, --speed N, --script FILE, --save DIRECTORY.
 echo   Options and saved games are kept in build\sdl\save.
 echo.
 echo   trek.cmd                      build win64 and play
 echo   trek.cmd win32 mono           build win32 and play with the debug monitor
 echo   trek.cmd run --show-mono      play the last win64 build with the debug monitor
+echo   trek.cmd release --speed 100 --script tools/playthrough/story.txt --save build/playthrough
+echo                                 the game plays its whole story by itself (docs\playthrough.md)
 exit /b 0

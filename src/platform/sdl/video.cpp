@@ -48,10 +48,15 @@ void clean_rows(void) {
     for (int y = 0; y < SCREEN_HEIGHT; y++) { dirty_left[y] = 0xffff; dirty_right[y] = 0; }
 }
 
+/** The game frees a pointer's picture while this thread may be drawing it, so the game's thread hands over a copy (video_take_cursor). */
+struct Pointer { int width, height, hotspot_x, hotspot_y; std::vector<unsigned short> shape; } pointer;
+std::mutex pointer_lock;
+
 void compose_cursor(unsigned *picture) {
-    const unsigned short *shape = (const unsigned short *)g_cursor_shape;
-    if (!shape || !mouse_is_visible()) return;
-    int width = g_cursor_width, height = g_cursor_height, left = g_mouse_x - g_cursor_hotspot_x, top = g_mouse_y - g_cursor_hotspot_y;
+    std::lock_guard<std::mutex> hold(pointer_lock);
+    if (pointer.shape.empty() || !mouse_is_visible()) return;
+    const unsigned short *shape = &pointer.shape[0];
+    int width = pointer.width, height = pointer.height, left = g_mouse_x - pointer.hotspot_x, top = g_mouse_y - pointer.hotspot_y;
     for (int row = 0; row < height; row++)
         for (int column = 0; column < width; column++, shape++) {
             int x = left + column, y = top + row;
@@ -82,6 +87,17 @@ void load_colors(const unsigned char *from, int first, int count) {
 }
 
 }  // namespace
+
+void video_take_cursor(void) {
+    const unsigned short *shape = (const unsigned short *)g_cursor_shape;
+    std::lock_guard<std::mutex> hold(pointer_lock);
+    pointer.width = g_cursor_width;
+    pointer.height = g_cursor_height;
+    pointer.hotspot_x = g_cursor_hotspot_x;
+    pointer.hotspot_y = g_cursor_hotspot_y;
+    if (shape && pointer.width > 0 && pointer.height > 0) pointer.shape.assign(shape, shape + pointer.width * pointer.height);
+    else pointer.shape.clear();
+}
 
 const char *video_open(void) {
     if (!SDL_CreateWindowAndRenderer("Star Trek: The Next Generation - A Final Unity", SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,

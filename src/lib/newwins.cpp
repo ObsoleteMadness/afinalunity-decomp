@@ -1912,6 +1912,9 @@ TalkWindow::~TalkWindow()
   if (this->lines != 0) {
     univrtns_free_lines(this->lines);
   }
+#ifndef PLATFORM_DOS
+  this->lines = 0;                  /* the window stays in the list a little longer, where a script (--script) looks at it */
+#endif
   delete this->click_window;
   if (!g_speech_text_enabled) {
     cpputils_fill_rect(this->portrait.rect.left, this->portrait.rect.top, this->portrait.rect.right, this->portrait.rect.bottom, COLOR_BLACK);

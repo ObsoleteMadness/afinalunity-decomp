@@ -19,28 +19,44 @@
 #include "object_codes.h"
 #include "panel.h"
 #include "classes.h"
+#include "globals.h"
+#include "combat.h"
 #include "space_env.h"
+#include "engineering_env.h"
+#include "space.h"
+#include "tricord.h"
+#include "tactical_controls.h"
+#include "geoload.h"
+#include "cpputils.h"
 
 uint64_t clock_ns(void);
 
+extern int g_reactor_warning_active, g_space_target_id;
 extern NewwinsWindow g_main_window;
 extern Sprite *g_admin_sprite;
 extern NewwinsWindow *g_admin_panel;
-extern int g_ui_mode, g_course_pending, g_space_page;
+extern int g_admin_slot;
+extern int g_ui_mode, g_course_pending, g_space_page, g_space_flags;
 extern ListNode *g_delayed_actions;
+extern AstroScreen g_astro_screen;
+extern NewwinsButton *g_astro_warp_impulse_button;
+extern long astro_open_course_panel(NewwinsWindow *window, WinInput *ev, WinInput *arg);
+extern int astro_result_space(void);
 extern int astro_engage_pressed(NewwinsButton *button, int item, int event);
 extern int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinInput *event);
 extern int adminmnu_select_slot_save(void), adminmnu_select_game_load(void);
 
 namespace {
 
-enum { ROOM_LAST_LINE = 399, SETTLED_MS = 400, TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400, MODE_MS = 15000, STALE_MS = 6000, AIM_MS = 9000, AIM_TRIES = 8, OTHER_AFTER = 2, AIM_LAST_MS = 90000 };
+enum { ROOM_LAST_LINE = 399, SETTLED_MS = 400, TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400, MODE_MS = 15000, STALE_MS = 6000, AIM_MS = 9000, AIM_TRIES = 8, OTHER_AFTER = 2, AIM_LAST_MS = 90000, BATTLE_OVER_MS = 8000, STRANDED_MS = 30000, MENU_LOOKS = 150, KEY_LOOKS = 12, NOTHING_X = 200, NOTHING_Y = 409, TRAVEL_WARP = 9 };
 const int GET_TRIES = 3;
 const int CREW = 9;             /* ids below it are the away team's */
 /** Whom `talk` addresses, and whether anyone but the team's own idle chatter spoke since. */
 int asked = -1;
 bool answered;
-enum { DEFAULT_PATIENCE_MS = 180000, SLIDER_X = 0x1a0, SLIDER_STEP = 13, SLIDER_ROW_CENTRE = 0x19a, LAST_CREW = 0x10 };
+/** What was spoken since the last `said` that came true. */
+std::vector<std::string> spoken;
+enum { DEFAULT_PATIENCE_MS = 180000, BATTLE_PATIENCE_MS = 900000, SLIDER_X = 0x1a0, SLIDER_STEP = 13, SLIDER_ROW_CENTRE = 0x19a, LAST_CREW = 0x10 };
 
 typedef std::vector<NewwinsWindow *> Windows;
 
@@ -118,11 +134,21 @@ std::vector<Choice> choices(void) {
 TalkWindow *talk_box(void) {
     Windows windows = reachable();
     for (size_t i = 0; i < windows.size(); i++)
-        if (WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)newwins_dialog_event)) return (TalkWindow *)press->arg;
+        if (WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)newwins_dialog_event)) {
+            TalkWindow *talk = (TalkWindow *)press->arg;
+            if (talk->lines) return talk;       /* else it is just closing */
+        }
     return 0;
 }
 
 /* ---- where the game is ---- */
+
+AstroPoint wanted;                  /* where the ship is going, or was when something stopped it */
+bool travelled;
+bool there(void) {
+    const AstroPoint &here = g_ast_stat->current_space;
+    return !travelled || (here.x == wanted.x && here.y == wanted.y && here.z == wanted.z);
+}
 
 const char *mode(void) {
     if (g_admin_sprite) return "admin";
@@ -154,7 +180,7 @@ bool waits(void) {
         if (crew_walks() || !g_delayed_actions || !stands) stands = milliseconds();
         quiet = !crew_walks() && !object_queue_nonempty() && (!g_delayed_actions || milliseconds() - stands > STALE_MS);
     }
-    else if (is_mode("bridge")) quiet = g_pending_hail.type == -1 && g_pending_hail.conversation == -1 && !g_course_pending;
+    else if (is_mode("bridge")) quiet = g_pending_hail.type < HAIL_TO_TACTICAL && g_pending_hail.conversation == -1 && !g_course_pending;     /* the kind of a spoken hail may stay */
     else if (is_mode("transporter") || is_mode("astro") || is_mode("tactical")) quiet = true;
     uint64_t now = milliseconds();
     if (!quiet) { since = 0; return false; }
@@ -183,10 +209,20 @@ void drag(int x, int y, int to_x, int to_y) {
 void pause(int ms) { add(PAUSE, 0, 0, "", ms * 60 / 1000); }
 void press_key(const char *key) { add(KEY_DOWN, 0, 0, key); add(KEY_UP, 0, 0, key); }
 
+/** The talk box that the waiting click is to close.  It may close by itself first, and the click would go to what is behind it. */
+const TalkWindow *box_to_close = 0;
+bool menu_only = false;         /* the click is for the admin menu */
+const void *button_only = 0;    /* the click is for the button with this handler */
+/** What the click was meant for has gone: it would hit what is behind. */
+bool target_gone(void) {
+    return (box_to_close && talk_box() != box_to_close) || (menu_only && !g_admin_sprite) || (button_only && !window_for(button_only));
+}
+
 /** Makes the moves that wait; false when there are none left. */
 bool moving(void) {
     if (frames_left > 0) { frames_left--; return true; }
-    if (move_at == moves.size()) { moves.clear(); move_at = 0; return false; }
+    if (move_at < moves.size() && moves[move_at].what == BUTTON_DOWN && target_gone()) move_at = moves.size();
+    if (move_at == moves.size()) { moves.clear(); move_at = 0; box_to_close = 0; menu_only = false; button_only = 0; return false; }
     Move move = moves[move_at++];
     switch (move.what) {
     case MOVE_TO: script_mouse(move.x, move.y); break;
@@ -204,6 +240,7 @@ bool moving(void) {
 struct Wish { std::string text; bool once; };
 std::vector<Wish> wishes, refusals;
 std::vector<std::string> chosen;
+std::vector<Wish> kept_wishes, kept_refusals;       /* as they were at the last `save` */
 bool automatic, verbose;
 uint64_t dialog_since;
 const void *last_dialog;
@@ -257,13 +294,22 @@ bool converse(void) {
         if (talk) {
             Object *speaker = talk->speaker >= 0 ? object_find_loaded(talk->speaker) : 0;
             printf("  %s: %s\n", speaker ? speaker->name : "-", said.c_str());
+            spoken.push_back(said);
             if (speaker && (speaker->id >= CREW || speaker->id == asked)) answered = true;
         }
     }
-    if (!dialog) return false;
+    if (!dialog) {
+        static uint64_t shown;
+        NewwinsWindow *resume = window_for((const void *)tricord_result_close);
+        if (!resume) { shown = 0; return false; }
+        if (!shown) shown = now;
+        if (now - shown > ACTION_MS) { shown = now; button_only = (const void *)tricord_result_close; click(resume); }        /* a reading of the tricorder */
+        return true;
+    }
     if (talk) {
         if (now - dialog_since < TALK_MS) return true;
         dialog_since = now;
+        box_to_close = talk;
         click(centre_x(talk->rect), centre_y(talk->rect));
         return true;
     }
@@ -346,7 +392,13 @@ bool in_list(ListNode *list, int id) {
     for (; list; list = list->next) if (((Object *)list->data)->id == id) return true;
     return false;
 }
-/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, `beam WW` (a place to beam down to), each after `not` for its opposite. */
+/** A line with this text was spoken; the lines up to it count only once. */
+bool was_said(const std::string &text) {
+    for (size_t i = 0; i < spoken.size(); i++) if (contains(spoken[i], text)) { spoken.erase(spoken.begin(), spoken.begin() + i + 1); return true; }
+    return false;
+}
+/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, `beam WW` (a place to beam down to), `said "TEXT"`, each after `not` for its opposite. */
+std::string unknown_condition;
 bool holds(std::vector<std::string> test) {
     if (word(test, 0) == "not") { test.erase(test.begin()); return !holds(test); }
     std::string what = word(test, 0);
@@ -355,6 +407,9 @@ bool holds(std::vector<std::string> test) {
     if (what == "mode") return is_mode(word(test, 1).c_str());
     if (what == "world") return g_vmstate->world == id && (test.size() < 3 || g_vmstate->screen == hex(word(test, 2)));
     if (what == "quiet") return waits();
+    if (what == "said") return was_said(word(test, 1));
+    if (what == "arrived") return is_mode("bridge") && g_ast_stat && !g_ast_stat->moving && there();
+    if (what == "won") return g_vmstate->screen == SCREEN_ENDING && g_vmstate->nextEntrance == ENDING_CREDITS;
     if (what == "beam") return g_vmstate->beamWorld == id;
     if (what == "have") return item_place(id) >= 0;
     if (what == "crew") return in_list(g_vmstate->awayTeam, id);
@@ -363,10 +418,44 @@ bool holds(std::vector<std::string> test) {
     if (what == "state") return object && object->state == atoi(word(test, 2).c_str());
     if (what == "active") return object && (object->flags.packed & OBJ_ACTIVE);
     if (what == "gone") return !object || !(object->flags.packed & OBJ_ACTIVE);
-    fprintf(stderr, "script: unknown condition %s\n", what.c_str());
+    unknown_condition = what;
     return true;
 }
 
+/** Presses the Bridge button of the battle's screen.  The Hail button is in its place while the story does not let the player go,
+ *  and may have to be answered: a beaten captain calls. */
+enum { CONTROL_OTHER_STATION = 1 };     /* Engineering here, Tactical there */
+void press_panel(const Panel &panel, int control) {
+    if (!panel.items) return;
+    PanelItem &item = panel.items[control];
+    click((item.left + item.right) / 2, (item.top + item.bottom) / 2);
+}
+void press_bridge(void) { if (g_space_env) press_panel(g_space_env->panels[g_space_page], CONTROL_CLOSE); }
+/** The other ships that can still fight. */
+int other_ships(void) {
+    int count = 0;
+    for (int i = 0; g_combat_state && i < 8; i++) {
+        CombatShip *ship = g_combat_state->ships[i];
+        if (ship && ship != g_combat_state->player && ship->ship_class != SHIP_PROBE && !ship->destroyed && !(ship->flags & (SHIP_DISABLED | SHIP_BLOWN_UP))) count++;
+    }
+    return count;
+}
+/** No other ship is there at all, but the story holds the player: a battle that was won and left at warp has no enemy the next time
+ *  (docs/engine/original-bugs.md). */
+bool empty_battle(void) { return g_combat_state->ship_count <= 1 && g_ai_active; }
+/** Goes back to the bridge when a battle is over: they begin at any time during the war. */
+void end_battle(void) {
+    static uint64_t since;
+    bool engineering = is_mode("engineering") && g_engineering_env && (g_space_flags & ENGINEERING_FROM_TACTICAL);
+    if (!(engineering || is_mode("tactical")) || !g_combat_state || !g_combat_state->player || other_ships()) { since = 0; return; }
+    if (!since) since = milliseconds();
+    if (milliseconds() - since < BATTLE_OVER_MS) return;
+    since = 0;
+    /* A look at Engineering and back lets the player go. */
+    if (engineering) press_panel(g_engineering_env->panels[0], CONTROL_OTHER_STATION);
+    else if (empty_battle()) press_panel(g_space_env->panels[g_space_page], CONTROL_OTHER_STATION);
+    else press_bridge();
+}
 void print_object(Object *object, const char *list) {
     int x = -1, y = -1;
     bool seen = object->sprite && point_of(object, &x, &y);
@@ -374,6 +463,17 @@ void print_object(Object *object, const char *list) {
            (unsigned)object->flags.packed & 0xffff, object->walkType, object->exitFlags, seen ? x : object->x, seen ? y : object->y, seen ? "" : object->sprite ? " (hidden)" : " (no picture)");
 }
 void print_state(void) {
+    if (is_mode("tactical") && g_combat_state) {
+        printf("  battle %x: %d other ships can fight, %s\n", g_space_target_id, other_ships(), g_ai_active ? "the story holds the player" : "the player may leave");
+        for (int i = 0; i < 8; i++)
+            if (CombatShip *ship = g_combat_state->ships[i])
+                printf("  ship  %-16s strength %d of %d flags %07x%s%s%s\n", ship->name, ship->strength, ship->max_strength, ship->flags, ship->destroyed ? " destroyed" : "",
+                       ship->flags & SHIP_DISABLED ? " disabled" : "", ship == g_combat_state->player ? " (the player)" : ship == g_combat_state->player->target ? " (the target)" : "");
+    }
+    if (g_ast_stat && is_mode("bridge")) {
+        const AstroPoint &here = g_ast_stat->current_space, &there = g_ast_stat->destination_space;
+        printf("  ship at %ld %ld %ld, %s %ld %ld %ld\n", here.x, here.y, here.z, g_ast_stat->moving ? "on the way to" : "stopped, last course", there.x, there.y, there.z);
+    }
     printf("[%.1f s] mode %s world %x screen %x person %d phaser %d page %d items from %d verb %d holding %x\n", milliseconds() / 1000.0, mode(), g_vmstate->world, g_vmstate->screen,
            g_away_person, g_vmstate->phaserSetting, g_space_page,
            g_away_first_item, g_away_verb, g_away_selected_item ? g_away_selected_item->id : 0);
@@ -395,6 +495,7 @@ void print_state(void) {
 /** One command may take several turns; `stage` counts them. */
 int stage;
 uint64_t started;
+bool map_command;                   /* the last command works with the star map */
 int tries;
 std::string problem;
 
@@ -499,7 +600,13 @@ PlayerResult set_phaser(int row) {
 /** A place of the bridge by its label. */
 PlayerResult bridge_place(const std::string &label) {
     struct Hotspot { char *label; };
-    if (!is_mode("bridge")) return stage ? PLAYER_DONE : PLAYER_BUSY;
+    if (!is_mode("bridge")) {
+        if (stage) return PLAYER_DONE;
+        /* the star map was left open */
+        NewwinsWindow *leave = window_for((const void *)astro_result_space);
+        if (leave && milliseconds() - started > MODE_MS) { click(leave); started = milliseconds(); }
+        return PLAYER_BUSY;
+    }
     if (stage == 0) {
         if (!waits()) return PLAYER_BUSY;
         Windows windows = reachable();
@@ -518,7 +625,7 @@ PlayerResult bridge_place(const std::string &label) {
 
 /** `save N`, `load N`: the admin menu, slot 1 to 9. */
 PlayerResult admin(bool saving, int slot) {
-    static double pressed_at;
+    static int looks;       /* since the slot was pressed; not the time, which runs on at a high speed while the file is written */
     if (stage == 0) {
         if (g_admin_sprite) { stage = 1; return PLAYER_BUSY; }      /* the game starts with the menu when there are saved games */
         if (!waits() || !(is_mode("away") || is_mode("bridge"))) return PLAYER_BUSY;
@@ -533,16 +640,22 @@ PlayerResult admin(bool saving, int slot) {
     if (stage == 1) {
         NewwinsWindow *button = window_for(saving ? (const void *)adminmnu_select_slot_save : (const void *)adminmnu_select_game_load);
         if (!button) return fail("the menu does not offer it");
+        menu_only = true;
         click(button);
         stage = 2;
         return PLAYER_BUSY;
     }
     if (stage == 2) {
+        menu_only = true;
         click(centre_x(g_admin_panel->rect), g_admin_panel->rect.top + SLOT_TOP + (slot - 1) * SLOT_LINE + SLOT_LINE / 2);
-        if (saving) press_key("Return");
         stage = 3;
-        pressed_at = milliseconds();
-    } else if (milliseconds() - pressed_at > DOOR_MS) {        /* a click came before the menu was ready */
+        looks = 0;
+    } else if (stage == 3 && saving && g_admin_slot == slot - 1 && ++looks > KEY_LOOKS) {      /* not before the menu has the click */
+        add(MOVE_TO, NOTHING_X, NOTHING_Y);     /* Return is a click for the room behind the menu, which gets it too */
+        press_key("Return");
+        stage = 4;
+        looks = 0;
+    } else if (++looks > MENU_LOOKS) {        /* a click came before the menu was ready */
         stage = 1;
     }
     return PLAYER_BUSY;
@@ -560,23 +673,124 @@ PlayerResult engage(void) {
     return PLAYER_DONE;
 }
 
-/** Leaves the battle's screen by its Bridge button. */
+/** Opens the star map, also in flight, and presses its arrow until the ship is set to this warp, or to the most that the engines give. */
+PlayerResult set_warp(double warp) {
+    if (is_mode("bridge")) {
+        if (bridge_place("Astrogation") == PLAYER_DONE) stage = 0;          /* somebody spoke, and the click was lost */
+        return PLAYER_BUSY;
+    }
+    if (!is_mode("astro")) {
+        if (NewwinsWindow *tab = window_for((const void *)astro_open_course_panel)) { click(tab); pause(KEY_MS); }
+        return PLAYER_BUSY;
+    }
+    if (!g_astro_warp_impulse_button) return PLAYER_BUSY;
+    if (g_astro_screen.warp >= warp * 100 || g_astro_screen.warp >= g_astro_screen.max_warp) return PLAYER_DONE;
+    click(g_astro_warp_impulse_button);
+    return PLAYER_BUSY;
+}
+
+/** Presses the arrow that brings a number of the chosen cell nearer to the wanted one; false when they are equal. */
+bool step_cell(long now, long wanted, int column) {
+    enum { FIRST_COLUMN = 0xcd, COLUMN_WIDTH = 0x20, UP_ARROW = 0x182, DOWN_ARROW = 0x1cb };
+    if (now == wanted) return false;
+    click(FIRST_COLUMN + column * COLUMN_WIDTH, now < wanted ? UP_ARROW : DOWN_ARROW);
+    pause(KEY_MS);
+    return true;
+}
+bool step_cells(const AstroPoint &now, const AstroPoint &wanted) {
+    return step_cell(now.x, wanted.x, 0) || step_cell(now.y, wanted.y, 1) || step_cell(now.z, wanted.z, 2);
+}
+/** Chooses a point of the galaxy on the star map: the sector in the space view, then the cell in the sector view. */
+PlayerResult choose_point(const std::string &text) {
+    enum { SECTOR_CELLS = 20, VIEW_BUTTONS_X = 0x93, SPACE_BUTTON_Y = 0x187, SECTOR_BUTTON_Y = 0x1a7 };
+    int x, y, z;
+    if (sscanf(text.c_str(), "%d %d %d", &x, &y, &z) != 3) return fail("three numbers are needed");
+    if (is_mode("bridge")) {
+        if (bridge_place("Astrogation") == PLAYER_DONE) stage = 0;
+        return PLAYER_BUSY;
+    }
+    if (!is_mode("astro")) {        /* "astro" is the map with its course panel */
+        if (NewwinsWindow *tab = window_for((const void *)astro_open_course_panel)) { click(tab); pause(KEY_MS); }
+        return PLAYER_BUSY;
+    }
+    if (!waits()) return PLAYER_BUSY;
+    AstroPoint sector = {x / SECTOR_CELLS, y / SECTOR_CELLS, z / SECTOR_CELLS}, cell = {x % SECTOR_CELLS, y % SECTOR_CELLS, z % SECTOR_CELLS};
+    const AstroPoint &now = g_astro_screen.space_cell;
+    bool here = now.x == sector.x && now.y == sector.y && now.z == sector.z;
+    AstroView view = here ? ASTRO_VIEW_SECTOR : ASTRO_VIEW_SPACE;
+    if (g_astro_screen.which_screen != view) {
+        click(VIEW_BUTTONS_X, here ? SECTOR_BUTTON_Y : SPACE_BUTTON_Y);
+        pause(KEY_MS);
+        return PLAYER_BUSY;
+    }
+    return step_cells(here ? g_astro_screen.sector_cell : now, here ? cell : sector) ? PLAYER_BUSY : PLAYER_DONE;
+}
+
+/** Leaves the battle's screen, whatever goes on there. */
 PlayerResult leave_battle(void) {
     if (!is_mode("tactical")) return PLAYER_DONE;
-    if (stage++ == 0 && g_space_env) {
-        PanelItem &item = g_space_env->panels[g_space_page].items[0];
-        click((item.left + item.right) / 2, (item.top + item.bottom) / 2);
-    }
+    if (stage++ == 0) press_bridge();
     if (stage > 120) stage = 0;
     return PLAYER_BUSY;
 }
 
+/** A damaged ship can stop on its way: after a while it is sent on, as a player would do.  Returns true while it is at it. */
+bool resume_flight(void) {
+    static uint64_t since;
+    static int step, own_stage;
+    static uint64_t own_started;
+    if (!g_ast_stat) return false;
+    if (g_ast_stat->moving) { wanted = g_ast_stat->destination_space; travelled = true; }
+    if (step == 0) {
+        if (!travelled || g_ast_stat->moving || !is_mode("bridge") || !waits()) { since = 0; return false; }
+        if (there()) { travelled = false; return false; }
+        if (!since) since = milliseconds();
+        if (milliseconds() - since < STRANDED_MS) return false;
+        printf("-- the ship has stopped on its way: engage\n");
+        step = 1;
+        own_stage = 0;
+        own_started = milliseconds();
+    }
+    std::swap(stage, own_stage);
+    std::swap(started, own_started);
+    PlayerResult result = step == 1 ? set_warp(TRAVEL_WARP) : engage();
+    std::swap(stage, own_stage);
+    std::swap(started, own_started);
+    if (result == PLAYER_DONE) { step = step == 1 ? 2 : 0; own_stage = 0; own_started = milliseconds(); since = 0; }
+    return true;
+}
+
+/** `bridge PLACE => CONDITION`: again and again, with the last `say`, because a battle or a hail can come between the click and its result. */
+std::string last_say;
+PlayerResult bridge_until(const std::string &label, const std::vector<std::string> &aim) {
+    enum { AGAIN_MS = 60000, NO_RESULT_MS = 400000, PRESSES = 10 };
+    static bool pressed;
+    if (holds(aim)) { pressed = false; return PLAYER_DONE; }
+    if (tries == 0) { pressed = false; tries = 1; }
+    if (pressed) {
+        uint64_t waited = milliseconds() - started;
+        if (waited > NO_RESULT_MS) return fail("it takes too long");
+        if (waited < AGAIN_MS || !is_mode("bridge") || !waits()) return PLAYER_BUSY;
+        if (++tries > PRESSES) return fail("it has no result");
+        Wish wish = {last_say, true};
+        if (!last_say.empty()) wishes.push_back(wish);
+        pressed = false;
+        stage = 0;
+        started = milliseconds();
+    }
+    PlayerResult result = bridge_place(label);
+    if (result != PLAYER_DONE) return result;
+    pressed = true;
+    started = milliseconds();
+    return PLAYER_BUSY;
+}
 PlayerResult run(const std::string &name, const std::string &text) {
     std::vector<std::string> list = words(text);
     if (name == "play") { automatic = word(list, 0) != "off"; return PLAYER_DONE; }
+    if (name == "say") last_say = text;
     if (name == "say" || name == "prefer") { Wish wish = {text, name == "say"}; wishes.push_back(wish); return PLAYER_DONE; }
     if (name == "refuse") { Wish wish = {text, false}; refusals.push_back(wish); return PLAYER_DONE; }
-    if (name == "forget") { wishes.clear(); refusals.clear(); chosen.clear(); return PLAYER_DONE; }
+    if (name == "forget") { wishes.clear(); refusals.clear(); chosen.clear(); spoken.clear(); return PLAYER_DONE; }
     if (name == "seed") { crt_srand((unsigned)atoi(text.c_str())); return PLAYER_DONE; }
     if (name == "echo") { printf("%s\n", text.c_str()); return PLAYER_DONE; }
     if (name == "state") { print_state(); return PLAYER_DONE; }
@@ -597,27 +811,72 @@ PlayerResult run(const std::string &name, const std::string &text) {
         press_key("Space");
         return PLAYER_BUSY;
     }
-    if (name == "bridge") return bridge_place(text);
+    if (name == "bridge") {
+        size_t arrow = text.find(" => ");
+        return arrow == std::string::npos ? bridge_place(text) : bridge_until(text.substr(0, arrow), words(text.substr(arrow + 4)));
+    }
     if (name == "save") return admin(true, atoi(text.c_str()));
     if (name == "load") return admin(false, atoi(text.c_str()));
     if (name == "engage") return engage();
+    if (name == "warp") return set_warp(atof(text.c_str()));
+    if (name == "course") return choose_point(text);
     if (name == "leave_battle") return leave_battle();
     return PLAYER_UNKNOWN;
 }
 
 }  // namespace
 
+/** The story opens the star map to set a course, and leaves it by itself.  Not with damaged engines: Engage then only lowers the warp to what
+ *  they give, and has to be pressed again.  Without any engine the map is closed. */
+bool resume_course(void) {
+    enum { MAP_MS = 40000, MAP_AGAIN_MS = 10000, MAP_TRIES = 6 };
+    static uint64_t since;
+    static int presses;
+    if (map_command || g_vmstate->screen != SCREEN_ASTRO || !(is_mode("astro") || is_mode("busy"))) { since = 0; presses = 0; return false; }
+    if (!since) since = milliseconds();
+    if (milliseconds() - since < MAP_MS) return false;
+    since = milliseconds() - MAP_MS + MAP_AGAIN_MS;
+    NewwinsWindow *leave = window_for((const void *)astro_result_space), *button = window_for((const void *)astro_engage_pressed);
+    if (!button) button = window_for((const void *)astro_open_course_panel);
+    if (g_ast_stat->moving || ++presses > MAP_TRIES) button = leave;
+    if (!button) return false;
+    printf("-- the star map stays open: %s\n", button == leave ? "close it" : "engage");
+    click(button);
+    return true;
+}
+/** The time of a battle does not count for the command that waits: one can begin at any moment.  A battle has its own limit. */
+void leave_out_battle(void) {
+    static uint64_t last, fought;
+    uint64_t now = milliseconds(), passed = now - last;
+    last = now;
+    if (!g_combat_state || (!is_mode("tactical") && !is_mode("engineering"))) { fought = 0; return; }
+    fought += passed;
+    if (fought < BATTLE_PATIENCE_MS) started = std::min(now, started + passed);
+}
 bool player_busy(void) {
+    if (g_vmstate) leave_out_battle();
     fflush(stdout);
     if (moving()) return true;
-    return automatic && g_vmstate && !g_admin_sprite && converse();
+    if (automatic && g_vmstate && !g_admin_sprite) end_battle();
+    return automatic && g_vmstate && !g_admin_sprite && (converse() || resume_flight() || resume_course());
 }
 void player_begin(void) { tries = 0; stage = 0; started = milliseconds(); problem.clear(); }
 PlayerResult player_command(const std::string &name, const std::string &text) {
+    unknown_condition.clear();
+    map_command = name == "bridge" || name == "course" || name == "warp" || name == "engage" || (name == "until" && contains(text, "mode astro"));
     PlayerResult result = run(name, text);
-    if (result == PLAYER_BUSY && milliseconds() - started > DEFAULT_PATIENCE_MS && name != "until") result = fail("it takes too long");
+    if (!unknown_condition.empty()) return fail("there is no condition " + unknown_condition);
+    if (result == PLAYER_BUSY && milliseconds() - started > (name == "leave_battle" ? BATTLE_PATIENCE_MS : DEFAULT_PATIENCE_MS) && name != "until" && text.find("=> mode") == std::string::npos) result = fail("it takes too long");
     return result;
 }
+bool player_in_battle(void) { return g_vmstate && is_mode("tactical"); }
+void player_abandon_battle(void) {
+    g_space_mode = SCREEN_BRIDGE;
+    g_reactor_warning_active = 1;       /* ends the battle's loop, as the Bridge button does */
+}
+void player_keep_wishes(void) { kept_wishes = wishes; kept_refusals = refusals; }
+void player_restore_wishes(void) { wishes = kept_wishes; refusals = kept_refusals; spoken.clear(); }
+bool player_lost(void) { return g_vmstate && g_vmstate->screen == SCREEN_ENDING && is_mode("admin"); }
 const char *player_problem(void) { return problem.c_str(); }
 void player_print_state(void) { if (g_vmstate) print_state(); }
 #endif

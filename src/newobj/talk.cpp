@@ -177,7 +177,11 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       Object *saved_speaker;
 
       idx = 0;
+#ifdef PLATFORM_DOS
       while (*(++p) != ',') {
+#else                       /* Butler's advice in the first room of the Unity Device (w006a000.dat) is "@0.0": the original reads and writes on until it meets a comma */
+      while (*(++p) != ',' && *p != '.' && *p != '\0' && idx < (int)sizeof(buf1) - 1) {
+#endif
         buf1[idx++] = *p;
       }
       buf1[idx] = '\0';

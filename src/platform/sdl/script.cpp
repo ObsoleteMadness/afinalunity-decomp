@@ -18,6 +18,11 @@ bool loaded;
 uint64_t resume_at;
 int held_frames;
 bool begun, follows;
+/** `replay N`: after a lost game, or a step without the wanted result, the last `save` is loaded and the script goes on behind it. */
+int replays, replays_left;
+size_t saved_at;                    /**< the command after the last `save` */
+std::string saved_slot;
+bool reloading, settling, stuck;
 FILE *source;
 
 void send_button(int button, bool down, int x, int y) {
@@ -80,6 +85,34 @@ void wait_for_more(void) {
     clock_release();
 }
 
+/** Loads the last saved game after a lost one.  Returns true while it is at it. */
+bool replay_lost_game(void) {
+    if (!reloading) {
+        if (replays_left <= 0 || saved_slot.empty() || !(stuck || player_lost())) return false;
+        replays_left--;
+        reloading = true;
+        held_frames = 0;
+        resume_at = 0;
+        printf("-- %s: again from slot %s\n", stuck ? "that went wrong" : "the game is lost", saved_slot.c_str());
+        if (stuck && player_in_battle()) player_abandon_battle();
+        stuck = false;
+        player_begin();
+    }
+    PlayerResult result = settling ? player_command("settle", "") : player_command("load", saved_slot);
+    if (result == PLAYER_BUSY) return true;
+    if (!settling && result == PLAYER_DONE) {
+        /* the room has to be ready before the script goes on */
+        settling = true;
+        player_restore_wishes();
+        player_begin();
+        return true;
+    }
+    reloading = settling = begun = false;
+    if (result == PLAYER_DONE) position = saved_at;
+    else replays_left = 0;          /* the command that waits now will report it */
+    return false;
+}
+
 }  // namespace
 
 void script_mouse(int x, int y) {
@@ -101,7 +134,7 @@ bool script_load(const char *file) {
 bool script_running(void) { return loaded; }
 
 void script_step(void) {
-    if (!loaded || player_busy()) return;
+    if (!loaded || player_busy() || replay_lost_game()) return;
     while (position < commands.size()) {
         const Command command = commands[position];
         if (command.name == "wait") {
@@ -137,6 +170,8 @@ void script_step(void) {
         } else if (command.name == "quit") {
             fflush(stdout);
             video_stop();
+        } else if (command.name == "replay") {
+            replays = replays_left = command.x;
         } else if (command.name == "follow") {
             follows = true;
         } else {
@@ -150,8 +185,14 @@ void script_step(void) {
                 printf("FAILED: %s %s: %s\n", command.name.c_str(), command.text.c_str(), player_problem());
                 player_print_state();
                 fflush(stdout);
+                if (replays_left > 0 && !saved_slot.empty()) { stuck = true; return; }
                 if (!follows) { crt_exit(SCRIPT_FAILED); return; }
                 position = commands.size() - 1;         /* what was to come after it makes no sense now */
+            } else if (command.name == "save") {
+                saved_at = position + 1;
+                player_keep_wishes();
+                saved_slot = command.text;
+                replays_left = replays;
             }
         }
         position++;

@@ -495,6 +495,19 @@ int result_reaction(CTX *ctx, ReactR *result)
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Oh fuck!  This beam react type is not implemented.", "..\\newobj\\result.cpp", 0x2db);
         break;
     }
+#ifndef PLATFORM_DOS
+    /* An object can be marked as shown after its sprite is gone.  The original then works on address 0, which does no harm in DOS. */
+    {
+        unsigned kept = 0;
+
+        for (i = 0; i < count; i++) {
+            if (sprites[i] != 0) {
+                sprites[kept++] = sprites[i];
+            }
+        }
+        count = kept;
+    }
+#endif
     if (count == 0) {
         trace("No react object in %x\n", ctx->my->id);
         return 0;
@@ -780,6 +793,9 @@ int result_screen(CTX *ctx, ScreenR *result)
         if (result->new_advice_id && startup) {
         }
         trace("Setting advice number in screen startup to %d.\n", result->new_advice_id);
+#ifndef PLATFORM_DOS            /* the screen's world is not loaded on the bridge: MS-DOS lets the original write to address 0x1c */
+        if (startup != 0)
+#endif
         startup->advice_id = result->new_advice_id;
         if (result->new_advice_timer != -1 && startup != 0) {
             startup->advice_timer = result->new_advice_timer;

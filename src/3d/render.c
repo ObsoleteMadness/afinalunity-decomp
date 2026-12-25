@@ -7,6 +7,12 @@
  *  (lib3d_reset, render_flags_load, lib3d_free_all) are real calls here, where load3d.c's own are inlined. */
 
 #include "lib3d.h"
+#ifndef PLATFORM_DOS
+/* WebAssembly stops at a call without the right declaration. */
+void render_flags_load(int f);
+void lib3d_reset(void);
+void lib3d_free_all(void);
+#endif
 
 extern unsigned short g_shade_tables[64][256];           /**< DOS 0x245f84: 64 colour tables of 0x200 bytes, by depth shade */
 extern char *g_shade_near;              /**< DOS 0x236f14: the table for the polygon's shade */

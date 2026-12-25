@@ -413,6 +413,29 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   return entity;
 }
 
+#ifndef PLATFORM_DOS
+#include "audio_channel.h"
+extern AudioChannel g_unit_audio_slots[3];  /**< DOS 0x164be4 */
+
+/** The Enterprise is still among the ships of the battle. */
+static bool geoload_player_is_here(void)
+{
+  for (int i = 0; i < g_combat_state->ship_count; i++) {
+    if (g_combat_state->ships[i] == g_combat_state->player) return g_combat_state->player != 0;
+  }
+  return false;
+}
+/** The original leaves a sound in its channel when it frees it with its ship, and stops it later. */
+static void geoload_forget_sound(AudioSample *sound)
+{
+  for (int i = 0; i < 3; i++) {
+    if (g_unit_audio_slots[i].sample == sound) g_unit_audio_slots[i].sample = 0;
+  }
+}
+#else
+#define geoload_forget_sound(sound)
+#endif
+
 /** @brief Removes a ship from the battle and frees what no other ship uses.
  *  @note DOS VA 0x945f9, 1483 bytes. */
 void geoload_remove_ship(CombatShip *ship)
@@ -461,6 +484,16 @@ void geoload_remove_ship(CombatShip *ship)
       }
       if (enemies_left == 0) {
         g_combat_state->target = 0;
+#ifndef PLATFORM_DOS
+        /* space_combat_close removes the Enterprise first.  The original then goes on writing into its freed record. */
+        if (ship->ship_class != SHIP_ENTERPRISE && !geoload_player_is_here()) {
+          if (g_combat_state->player != 0 && !g_mono_modal_flag) {
+            fx_set_alert_level_quiet(0);
+            audio_cue_schedule(CUE_GREEN_ALERT,SECONDS(5),0);
+          }
+        }
+        else
+#endif
         if (ship->ship_class != SHIP_ENTERPRISE && g_combat_state->player != 0 && !g_mono_modal_flag) {
           ShipSteering *motion = &g_combat_state->player->motion.steering;
           int *turn = (int *)motion->axis;
@@ -477,6 +510,11 @@ void geoload_remove_ship(CombatShip *ship)
           audio_cue_schedule(CUE_GREEN_ALERT,SECONDS(5),0);
         }
       }
+#ifndef PLATFORM_DOS
+      else if (!geoload_player_is_here()) {
+        /* The Enterprise was destroyed (the original reads the target at address 0x548) or freed first. */
+      }
+#endif
       else if (g_combat_state->player->target == ship || g_combat_state->player->target == 0) {
         if (g_combat_state->player->destroyed == 0 && ship->ship_class != SHIP_ENTERPRISE) {
           anim_select_target(g_combat_state->player);
@@ -510,9 +548,11 @@ void geoload_remove_ship(CombatShip *ship)
       }
       ship->shield_bubble = 0;
       if (ship->phaser_sound != 0) {
+        geoload_forget_sound(ship->phaser_sound);
         sound_free_sample(ship->phaser_sound);
       }
       if (ship->torpedo_sound != 0) {
+        geoload_forget_sound(ship->torpedo_sound);
         sound_free_sample(ship->torpedo_sound);
       }
       if ((ship->flags & SHIP_HAS_TORPEDOES) ? 1 : 0) {

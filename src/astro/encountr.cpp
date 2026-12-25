@@ -420,9 +420,20 @@ PlanetGlobe::PlanetGlobe()
 }
 
 /* ---- the globals that this module owns ---- */
-const short encounter_required_radius[7][10] = {{10, 10, 10, 10, 6, 4, 3, 2, 1}, {50, 50, 50, 20, 10, 6, 4, 3, 2, 1}, {1000, 200, 50,
+#ifdef PLATFORM_DOS
+#define ENCOUNTER_KINDS 7
+#else
+#define ENCOUNTER_KINDS 10      /* with the Unity Device (8) and the hidden bodies (9) */
+#endif
+const short encounter_required_radius[ENCOUNTER_KINDS][10] = {{10, 10, 10, 10, 6, 4, 3, 2, 1}, {50, 50, 50, 20, 10, 6, 4, 3, 2, 1}, {1000, 200, 50,
     20, 10, 6, 4, 3, 2, 1}, {10, 10, 10, 10, 6, 4, 3, 2, 1}, {20, 20, 20, 20, 10, 6, 4, 3, 2, 1}, {50, 50, 50, 20, 10, 6, 4, 3, 2, 1},
-    {10, 10, 10, 10, 6, 4, 3, 2, 1}};
+    {10, 10, 10, 10, 6, 4, 3, 2, 1}
+#ifndef PLATFORM_DOS
+    /* The original reads these from what follows the table in its memory. [data] 0x15a4c8 */
+    , {256, 0, 0, 16384, 15420, 18492, 15420, 14420, 24632, 13364}, {12396, 30768, 11308, 10372, -28632, 9252, 8348, -22496, 7196, 6324},
+    {-15336, 5140, 4304, -9200, 3084, 2280, -3064, 1028, 1276, -1024}
+#endif
+    };
 int g_fractal_random_range = 256;
 const AstroPoint encounter_local_position = {0, 0, 0};
 int g_fractal_roughness;

@@ -108,6 +108,7 @@ extern NewwinsWindow *g_computer_hilite_entry;  /**< DOS 0x2107dc */
 extern int g_computer_init_done;  /**< DOS 0x2107b8 */
 
 /** The database entries that a script can hide and show, by the number it uses. [asm] (DOS 0x15a1f8) */
+#define SCRIPT_ENTRIES 282
 extern short g_computer_entry_ids[];  /**< DOS 0x15a1f8 */
 
 
@@ -227,6 +228,13 @@ void Computer::free_database()
  *  @note DOS VA 0x572c9, 47 bytes. */
 void Computer::show_indexed_entry(int script_index)
 {
+#ifndef PLATFORM_DOS
+  /* One script gives an entry's own number, 345, for its place in this table.  The original reads a 6 there, far behind the table. */
+  if (script_index >= SCRIPT_ENTRIES) {
+    this->set_entry_hidden(6,0);
+    return;
+  }
+#endif
   this->set_entry_hidden(g_computer_entry_ids[script_index],0);
 }
 
@@ -1356,7 +1364,7 @@ int g_computer_reading_table[105] = {
     30110, 230, 241, 40010, 245, 246, 40020, 245, 247, 40030, 245, 248, 40040, 245, 249, 40050, 245, 250, 40000, 245, 251, 50010, 242, 243,
     50000, 242, 244, 60000, 254, 255, 70000, 252, 253};
 ClipRect g_computer_view_clip = {10, 10, 620, 470};
-short g_computer_entry_ids[282] = {339, 340, 341, 342, 343, 344, 345, 257, 272, 273, 274, 259, 258, 269, 270, 271, 260, 275, 261, 276,
+short g_computer_entry_ids[SCRIPT_ENTRIES] = {339, 340, 341, 342, 343, 344, 345, 257, 272, 273, 274, 259, 258, 269, 270, 271, 260, 275, 261, 276,
     262, 277, 263, 278, 264, 279, 280, 265, 281, 266, 282, 267, 283, 268, 284, 200, 197, 198, 199, 213, 201, 202, 203, 204, 205, 207,
     208, 209, 210, 194, 195, 196, 206, 164, 165, 214, 160, 161, 169, 170, 171, 172, 173, 174, 229, 241, 244, 251, 255, 253, 243, 0,
     20010, 0, 215, 0, 216, 0, 20020, 0, 215, 0, 217, 0, 20030, 0, 215, 0, 218, 0, 20040, 0, 215, 0, 219, 0, 20050, 0, 215, 0, 220, 0,

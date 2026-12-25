@@ -22,6 +22,8 @@ const char *video_open(void);
 /** Shows the picture and reads the input until the game's thread has ended (`video_stop`). */
 void video_run(void);
 void video_stop(void);
+/** Copies the mouse pointer for the main thread; only from the game's thread, 60 times a second. */
+void video_take_cursor(void);
 /** Waits for the next refresh of the screen, as the DOS code does for the vertical retrace. */
 void video_wait_retrace(void);
 /** The picture that the player sees now, as 640 x 480 pixels of 0xAARRGGBB. */

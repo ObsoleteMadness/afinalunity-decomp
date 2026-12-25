@@ -1442,6 +1442,12 @@ int transporter_room_loop(void)
     g_transporter_destinations_up_button = 0;
     g_transporter_room_door = 0;
     g_transporter_sprite = 0;
+#ifndef PLATFORM_DOS                /* the flags of the missing controls are still set: MS-DOS lets the original write to address 0x24 */
+    static intptr no_control[(sizeof(NewwinsButton) + sizeof(intptr) - 1) / sizeof(intptr)];
+    g_transporter_panel = g_transporter_map_right_button = g_transporter_map_left_button = g_transporter_pad_window = (NewwinsWindow *)no_control;
+    g_transporter_selection_up_button = g_transporter_selection_down_button = (NewwinsButton *)no_control;
+    g_transporter_destinations_up_button = g_transporter_destinations_down_button = (NewwinsButton *)no_control;
+#endif
     transprm_sprite_obj();
     away_ui_build();
     result_code = transprm_apply_mission_team(0);

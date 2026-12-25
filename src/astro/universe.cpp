@@ -1610,9 +1610,10 @@ char *universe_star_class_str(int star_class)
 
 /* ---- the globals that this module owns ---- */
 /** The magnitude of the smaller star of a pair in tenths, by its class. (DOS 0x160574) */
-short tbl_binary_star_mag[34] = {
+short tbl_binary_star_mag[70] = {
     -70, -67, -64, -61, -58, -55, -53, -50, -47, -44, -40, -33, -27, -20, -13, -10, 0, 3, 7, 10, 11, 14, 17, 20, 21, 22, 23, 25, 27, 29, 30, 31, 32,
-    33};
+    33, 35, 37, 39, 40, 41, 43, 44, 46, 48, 50, 52, 53, 54, 55, 57, 59, 60, 62, 65, 67, 70, 74, 77, 80, 84, 87, 90, 96, 100, 106, 110, 117, 120, 140,
+    160, 180};
 char *g_text_moon_name_prefix = "";
 char *g_text_moon_name_middle = "";
 char *g_text_moon_name_suffix = "";

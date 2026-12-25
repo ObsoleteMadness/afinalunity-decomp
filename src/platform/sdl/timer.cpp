@@ -130,6 +130,7 @@ void clock_beat(void) {
     beat_real = SDL_GetTicksNS();
     if (now < next_script) return;
     next_script = now + FRAME;
+    video_take_cursor();
     script_step();
 }
 

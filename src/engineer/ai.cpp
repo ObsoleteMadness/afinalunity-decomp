@@ -256,6 +256,15 @@ struct ShipStatusFrame {
 typedef void (*ReadinessDisplayUpdate)(EngineeringUnit *dashboard);
 extern ReadinessDisplayUpdate display_status_bands[]; /* DOS 0x1656a8 */
 
+/** When a crippled ship is lost.  On the bridge there is no ship record: the original then used the memory at address 0x7d4, which
+ *  does no harm in DOS. */
+#ifdef PLATFORM_DOS
+#define CRIPPLE_TICK(ship) (ship)->cripple_tick
+#else
+static int bridge_cripple_tick;
+#define CRIPPLE_TICK(ship) (*((ship) != 0 ? &(ship)->cripple_tick : &bridge_cripple_tick))
+#endif
+
 /** Computes overall ship readiness and refreshes the damage and engineering display state.
  *  @note DOS VA 0x75d5e, 1250 bytes.
  */
@@ -338,13 +347,18 @@ int SHIPUNIT::status_report(char update_display)
       ai_units_reduce_power(frame.dashboard,g_ai_tertiary_units,0.05f);
     }
   }
+#ifndef PLATFORM_DOS
+  if (frame.shield >= VERY_LOW || frame.power >= CRIPPLED || frame.report->power_percent >= CRIPPLED) {
+    bridge_cripple_tick = 0;
+  }
+#endif
   if (frame.shield < VERY_LOW) {
     if (update_display) {
       ai_units_raise_power(frame.dashboard,g_ai_shield_units,1.0f);
     }
     if ((frame.power < CRIPPLED) && (frame.report->power_percent < CRIPPLED)) {
-      if (frame.ship->cripple_tick != 0 &&
-          frame.ship->cripple_tick < g_game_clock) {
+      if (CRIPPLE_TICK(frame.ship) != 0 &&
+          CRIPPLE_TICK(frame.ship) < g_game_clock) {
         if (frame.ship != 0) {
           fx_ship_destroyed(frame.ship);
         }
@@ -354,7 +368,7 @@ int SHIPUNIT::status_report(char update_display)
         }
       }
       else {
-        frame.ship->cripple_tick = g_game_clock + SECONDS(20);
+        CRIPPLE_TICK(frame.ship) = g_game_clock + SECONDS(20);
       }
     }
   }

@@ -28,6 +28,7 @@ const char USAGE[] =
     "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--speed 10 runs the game ten times as fast (up to 1000, or as fast as the computer can), without sound.\n"
+    "--script FILE plays the game from a file (docs/playthrough.md).\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
 /** The options of a first start.  The paths are DOS paths (files.cpp). */

@@ -9,6 +9,12 @@
 #if defined(PLATFORM_DOS) + defined(PLATFORM_MAC) + defined(PLATFORM_SDL) + defined(PLATFORM_WIN) + defined(PLATFORM_SCUMMVM) != 1
 #error "define exactly one of PLATFORM_DOS, PLATFORM_MAC, PLATFORM_SDL, PLATFORM_WIN, PLATFORM_SCUMMVM"
 #endif
+
+/** The bugs of 1995 (docs/engine/original-bugs.md) are fixed in every version but one: dos-original, which is to be the original program
+ *  byte for byte.  dos-modern is the same MS-DOS code with TREK_MODERN defined (tools/build_trek_dos.py). */
+#if !defined(PLATFORM_DOS) || defined(TREK_MODERN)
+#define FIX_1995_BUGS
+#endif
 #include "types.h"
 
 /** Seconds in units of the game clock, which counts 0x123 a second. */

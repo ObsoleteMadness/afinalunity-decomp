@@ -1318,7 +1318,7 @@ void weapons_fire_beams(CombatShip *ship)
       }
       int level = texture_anim_step(weap->effect);
       if (level >= HIT_LEVEL && (char)weap->timed == (char)0 &&
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
           ((int (*)(int, int))weapons_beam_hit_roll)(dist, (int)ship->target->motion.speed) != 0  /* [asm] the call does not widen the short result */) {
 #else
           weapons_beam_hit_roll(dist, (int)ship->target->motion.speed) != 0  /* WebAssembly calls nothing through another type */) {

@@ -1,7 +1,8 @@
 # A Final Unity: decompiled source
 
 `src/` is the source of the MS-DOS game Star Trek: The Next Generation "A Final Unity" (1995), rebuilt from `STTNG.OVL`. The aim is the original's
-behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Watcom 10.0) and with SDL 3. Start with [docs/building.md](docs/building.md),
+behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Watcom 10.0) and with SDL 3. There are two MS-DOS programs: **`dos-original`** (`build/dos_link/trek.exe`: the
+original's bytes and bugs, no version) and **`dos-modern`** (`build/dos_modern/trek.exe`: `TREK_MODERN`, bugs fixed, scripts, version). Start with [docs/building.md](docs/building.md),
 [src/README.md](src/README.md) and [tools/src/README.md](tools/src/README.md).
 
 ## Rules
@@ -11,7 +12,8 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
   [asm], [dec] (decompiled), [data], [obs] (seen running) or [inf] (inferred).
 - Add a line to `tools/re/labels.txt` whenever you work out what a function does. Findings go into `docs/engine/` or `docs/sttng_ovl_internals.md`.
 - **Document every bug of the 1995 program or its data in `docs/engine/original-bugs.md` as soon as you find it**: where, when it happens, what it does,
-  and what the other versions do about it. The DOS build keeps the bug.
+  and what the other versions do about it. `dos-original` keeps the bug. A fix stands in `#if defined(FIX_1995_BUGS)` (`platform.h`: every version but `dos-original`), for all platforms at once where possible;
+  `PLATFORM_...` is only for real platform code. `dos-original` must stay the same file: compare the `sha1sum` of `build/dos_link/trek.exe` before and after a fix. (On a busy computer Watcom can write relocations in another order: `tools/src/same_program.py OLD NEW` tells whether that is all.)
 - The game clock runs at **0x123 units = 1 second**.
 
 ## Environment
@@ -50,6 +52,7 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - **Prototypes and codes** live in the header of their module, `src/include/<module>.h` (`space/camera.cpp` -> `camera.h`; `lowlevel.h` for the assembly, `crt.h` includes Watcom's headers of the C runtime, `lib3d_api.h` for the 3D library). One prototype per function: never add a local one to a .cpp file. `codes.h` holds only what the whole game shares (screens, hotspots, difficulty).
 - `src/include/vec3f.h` has the points, angles and turn rates (`Vec3f`, `Angles`, `TurnRates`), without typedefs: in C, one more typedef in a file changes the order in which Watcom lays out its variables, so `trek.exe` differs though every function is the same. Compare the whole file (`sha1sum`), not only the functions.
 - `tools/src/name_codes.py`: puts enum names in place of bare case numbers. `tools/src/structify.py` (library, with the parser `tools/src/cxx_ast.py`) turns `*(int *)(p + 0x24)` into `p->member`.
+- `tools/version.py`: the version of every program but `dos-original`, from git's tags or `TREK_VERSION`.
 - `package.py` and `.github/workflows/build.yml`: the release archives. A tag `v*` on `master` makes a GitHub release (`docs/building.md`, Releases).
 - **Library C files** (`src/platform/dos/sos*.c`, `uvbelib.c`, `pmlite.c`, `fvflock.c`, `src/lib/fvf.c`, `fvfframe.c`) choose their compiler and flags with `@compiler` / `@cflags` in the file comment. SOS is Watcom 10.0 `-5s -od -s`, SciTech is 10.0 `-onatx -5s -s`, FVF is 9.5. `cdecl` functions have a leading underscore in `MERGED.tsv`.
 - `tools/src/number_review.py [--write | --list CLASS]`: the review of the numbers that are still written as numbers in the game code. Each gets a reason, from a rule or by hand (`HAND` in the tool); an unexplained one makes the exit code 1. Run it with `--write` after edits to game code: it writes `src/NUMBERS.md`. No `case` label is a plain number: keep it so.
@@ -59,7 +62,7 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - `tools/src/asm_same.py OLD.asm [NEW.asm]`: assembles both and compares every byte and fixup by address. Run it after every edit of an .asm file (OLD = `git show HEAD:...` saved to build/).
 
 ## Testing the DOS build (`src/`)
-- **Always do a full recompile between tests**: `tools/build_trek_dos.py --build-only` (6 s; it must say `undefined symbols 0`), then test. A relink of old objects tests the last compile, not your edits.
+- **Always do a full recompile between tests**: `tools/build_trek_dos.py --build-only` (20 s, both programs; `--original` or `--modern` for one; it must say `undefined symbols 0` for each), then test. A relink of old objects tests the last compile, not your edits.
 - **Use the dosbox-automation MCP** (`mcp__dosbox__*`: `screen_capture`, `input_key`, `input_sequence`, `mem_read`, `mixer_status`, `audio_capture_*`) to drive and inspect the game. `tools/dosbox_run.ps1` starts the automation instance; do not test in a stand-alone DOSBox-X.
 - `tools/src/dos_load_save.py [OVL]` loads a saved game in the build (or in the original, as a control) and photographs the scene in 35 s. `tools/src/check_globals.py` refuses a global name declared at two original addresses.
 - **No code and no build may read an original executable.** The DOS game is linked from `src/` and Watcom's own `.lib` files only (`tools/src/link_trek.py`, `src/platform/dos/watcom.lnk`); only the comparison tools read `STTNG.OVL`.
@@ -78,7 +81,9 @@ behaviour, bugs included, and its bytes where possible. It builds for MS-DOS (Wa
 - `-- --script FILE` plays a script (`wait MS`, `click X Y`, `rclick`, `move`, `key Escape`, `shot FILE.bmp`, `quit`; on the debug monitor `mclick COLUMN ROW`, `mshot FILE.bmp`); `SDL_AUDIO_DRIVER=disk` with `SDL_AUDIO_DISK_OUTPUT_FILE` records the sound.
 - **Playthrough** (`docs/playthrough.md`): `--speed N` runs the game N times as fast (1 to 1000), and `--script tools/playthrough/story.txt` plays the whole
   story in about 4 minutes at 100 (exit code 0 after the credits). Run it after a change of shared game code, best also in the AddressSanitizer build.
-  The driver (`src/platform/shared/modern/player.cpp`) acts with mouse and keyboard only; `follow` lets you try commands out in a running game.
+  `python tools/playthrough.py --targets win64,dos-modern,... --runs N` does it on every platform, without windows, and judges the runs.
+  `--branches` plays the other endings and side stories (`tools/playthrough/branches`).
+  The driver (`src/platform/shared/script/`, also compiled by Watcom 10.0) acts with mouse and keyboard only; `follow` lets you try commands out in a running game.
 - **ScummVM** (`docs/scummvm.md`): `python tools/build_scummvm.py` builds the submodule `vendor/scummvm` with the engine of `src/platform/scummvm`. Never change the
   submodule, never propose the engine upstream, never publish the built program (GPL against the origin of this code).
 - **WebAssembly**: `python tools/build_trek_wasm.py`. **Windows without SDL** (GDI, Watcom 10.0; Windows 95 and up, and Windows 3.1 with Watcom's 32-bit

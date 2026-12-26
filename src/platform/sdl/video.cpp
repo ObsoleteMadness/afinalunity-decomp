@@ -6,7 +6,8 @@
 #include "crash.h"
 #include "lowlevel.h"
 #include "screen_size.h"
-#include "platform/shared/modern/script.h"
+#include "platform/shared/script/script.h"
+#include "platform/shared/version.h"
 
 extern int g_mouse_x, g_mouse_y;            /**< DOS 0x158384 */
 extern int g_cursor_width, g_cursor_height, g_cursor_hotspot_x, g_cursor_hotspot_y;
@@ -59,7 +60,7 @@ void video_take_cursor(void) {
 }
 
 const char *video_open(void) {
-    if (!SDL_CreateWindowAndRenderer("Star Trek: The Next Generation - A Final Unity", SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
+    if (!SDL_CreateWindowAndRenderer((std::string("Star Trek: The Next Generation - A Final Unity ") + trek_version).c_str(), SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
                                      SDL_WINDOW_RESIZABLE | SYSTEM_WINDOW_FLAGS | (script_running() ? SDL_WINDOW_HIDDEN : 0), &window, &renderer))
         return SDL_GetError();
     SDL_SetRenderLogicalPresentation(renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);

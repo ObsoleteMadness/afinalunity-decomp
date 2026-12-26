@@ -740,7 +740,7 @@ bool spcutil_init_panels(void)
   screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],BUTTON_WEAPONS_LOCK,&frame.next_control);
   screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],BUTTON_SELF_DESTRUCT,&frame.next_control);
   screenio_add_toggle(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,&frame.next_control);
-#ifdef PLATFORM_DOS       /* control_index is 6 here, one too many: this changes a byte among the pictures */
+#if !defined(FIX_1995_BUGS)       /* control_index is 6 here, one too many: this changes a byte among the pictures */
   g_space_env->panels[frame.control_index].items[CONTROL_DELEGATE].enabled = g_space_env->delegate_on;
 #endif
   screenio_add_checkboxes(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,ALERT_LEVELS - 1,&frame.next_control);

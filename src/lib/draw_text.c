@@ -8,6 +8,16 @@
 extern char *g_current_font;                /**< DOS 0x1052f8 */
 extern char *g_font_table[];                /**< DOS 0x1052fc */
 
+#if !defined(PLATFORM_DOS) || defined(TREK_MODERN)
+#include "frame_pixels.h"
+
+/** Offsets in the font header; the characters follow, each a width byte and its picture. */
+enum FontHeader {
+    FONT_ROW_BYTES = 0, FONT_HEIGHT = 1, FONT_FIRST_CHAR = 2, FONT_LAST_CHAR = 3, FONT_CHAR_BYTES = 4, FONT_FIXED_WIDTH = 6, FONT_FLAGS = 7,
+    FONT_COLOR_STRIDE = 8, FONT_CHARS = 9
+};
+#endif
+
 #if defined(PLATFORM_DOS)
 
 char *g_font_saved = 0;                     /**< screen_save_text_state */
@@ -33,14 +43,7 @@ short g_font_max_width = 0;
 
 #else
 
-#include "frame_pixels.h"
-
 enum TextStyle { TEXT_SHADOW_RIGHT = 0x80, TEXT_SHADOW_BELOW = 0x40 };
-/** Offsets in the font header; the characters follow, each a width byte and its picture. */
-enum FontHeader {
-    FONT_ROW_BYTES = 0, FONT_HEIGHT = 1, FONT_FIRST_CHAR = 2, FONT_LAST_CHAR = 3, FONT_CHAR_BYTES = 4, FONT_FIXED_WIDTH = 6, FONT_FLAGS = 7,
-    FONT_COLOR_STRIDE = 8, FONT_CHARS = 9
-};
 enum { FONT_IN_COLOR = 1, TEXT_SKIPPED_CHAR = 0xff, FONT_NUMBER_BITS = 0x3fff };
 
 /** Text settings: screen_select_font and screen_set_text_colors. */
@@ -98,7 +101,7 @@ void screen_set_text_colors(int color, int background)
 /** @brief The width in pixels of the first `length` characters of a text. */
 int text_pixel_width(const char *text, int length)
 {
-#if defined(PLATFORM_DOS)
+#if defined(PLATFORM_DOS) && !defined(TREK_MODERN)
     return text_pixel_width_asm();
 #else
     const unsigned char *font = (const unsigned char *)g_current_font, *s = (const unsigned char *)text;

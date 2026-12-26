@@ -1912,7 +1912,7 @@ TalkWindow::~TalkWindow()
   if (this->lines != 0) {
     univrtns_free_lines(this->lines);
   }
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
   this->lines = 0;                  /* the window stays in the list a little longer, where a script (--script) looks at it */
 #endif
   delete this->click_window;

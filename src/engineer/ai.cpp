@@ -258,7 +258,7 @@ extern ReadinessDisplayUpdate display_status_bands[]; /* DOS 0x1656a8 */
 
 /** When a crippled ship is lost.  On the bridge there is no ship record: the original then used the memory at address 0x7d4, which
  *  does no harm in DOS. */
-#ifdef PLATFORM_DOS
+#if !defined(FIX_1995_BUGS)
 #define CRIPPLE_TICK(ship) (ship)->cripple_tick
 #else
 static int bridge_cripple_tick;
@@ -347,7 +347,7 @@ int SHIPUNIT::status_report(char update_display)
       ai_units_reduce_power(frame.dashboard,g_ai_tertiary_units,0.05f);
     }
   }
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
   if (frame.shield >= VERY_LOW || frame.power >= CRIPPLED || frame.report->power_percent >= CRIPPLED) {
     bridge_cripple_tick = 0;
   }

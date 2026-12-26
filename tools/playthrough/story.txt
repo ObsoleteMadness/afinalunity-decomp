@@ -5,7 +5,7 @@
 play on
 seed 1
 # battles can be lost
-replay 10
+replay 4
 
 # ---- the Neutral Zone: the Garidian scout ship
 prefer On screen

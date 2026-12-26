@@ -43,8 +43,10 @@ RECORD_FIELDS(TriggerState, "i2")
 
 typedef char (*TriggerTest)(Trigger *trigger);
 
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
 #include "astro_course.h"
+#endif
+#if !defined(PLATFORM_DOS)
 
 /** The fields of a trigger's record in a file (file_layout.h). */
 static const char *trigger_fields(int kind)
@@ -434,6 +436,12 @@ void trigger_load_saved(FILE *file)
             break;
         }
         cursor = (char *)trigger + size;
+#if defined(FIX_1995_BUGS)
+        if (trigger->payload > (int)sizeof(AstroCourse)) {      /* the original keeps the addresses of the game that was saved */
+            AstroCourse *course = (AstroCourse *)((char *)copy + size - trigger->payload);
+            course->restore((char *)(course + 1));
+        }
+#endif
 #endif
         trace("Read dynamic trigger\n");
         g_triggers = lists_append(g_triggers, copy);

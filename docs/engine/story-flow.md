@@ -160,7 +160,7 @@ A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the
 | 3 | **Win**: credits | `061003 'Startup & End'` after `finale1.fvf` and `finale2.fvf` |
 | 5 | "Distress call… surprise attack by an unidentified vessel." | **Nothing.** No script and no code in the binary sends it. |
 | 6 | "The Ferengi Alliance has demanded reparation…" | `103004 '*First shot'`: firing first on the Ferengi |
-| 7 | "The Klingon Empire has accused Captain Picard…" | `104504 '*First shot'`: firing first on the Klingons |
+| 7 | "The Klingon Empire has accused Captain Picard…" | `104504 '*First shot'`: firing first on the Klingons. Only `@5f,35` starts this battle (screen 69), a list of all battles for the developers that no script opens [data]: it cannot happen in the shipped game [inf] |
 | 8 | "Formal protest for the destruction of the Asiram." | **Nothing** (as for 5) |
 | 9 | "The thanks of the Garidian and Romulan governments…" | `p_101001`: KILL list of the Garidian **shuttle** (the refugees' ship) |
 | 10 | "A large temporal anomaly… the Chodak or the Romulans have control of the Unity Device." | Unity Device: `060a0b 'Bad ending ts'`, `060619 'end of game'`, `060e15 'Walk to tower -AS'` |
@@ -215,7 +215,7 @@ The order below is the one the data enforces. Where the player has a free choice
 | "I'm not willing to take that risk." (3.13) | The scout self-destructs. Trigger 30 is enabled, so later, near Daenub, Admiral Reddreck reprimands Picard (`t1e`, `@5f,8` sit 1). The life-pod rescue (`@5f,20`, triggers 26–29) can still save the crew. |
 | "Evasive maneuvers" when the warbird fires (`@5f,8` sit 2.1) | Battle `w10` screen 10. |
 | Defy Pentara (`@5f,18` sits 2.5, 3.3, 4.5, 6.4, 7.4) | Battle `w10` screen 16 against the warbird. Destroying it sets `Pentara destroyed`. |
-| Destroy the refugees' shuttle | **Game over, code 9.** |
+| Destroy the refugees' shuttle | **Game over, code 9.** The shuttle is in battle 16 only until the crew is beamed aboard: `Beam crew aboard` takes it out [data]. One way: Riker's advice, "Let's give it a try. Lock phasers on the Warbird", then "Ignore that" [obs]. |
 | Do nothing for 3 minutes, or warp away | `t13` / `t14` / `t15`: the scout is towed off or explodes, and the encounter closes through `Scout enctr done`. |
 
 - **Next:** trigger 24 opens the orders menu.
@@ -382,7 +382,209 @@ This chain only exists if the Garidian guests are aboard [inf from `@5f,8` sit 5
 - **Random encounters:** triggers 207–223 (`tcf`, `td0`–`tdf`, TIMER 3–120 s). Each plays Picard's red-alert line `@36,10` and starts a battle. Story flags gate them: `NO fedSP/NZ encntrs`, `Chodak left Allanor`, `UD introduced`. `t60 UFD prox` disables them all.
 - **Starbase:** `t8 Generic Starbase` docks (`basarriv.fvf`), hails the starbase (`@5f,10`), and **repairs the ship** (GENERAL 7).
 - **Crew advice:** `t7-generic advice` alternates the crew's talk strings between two sets. `t16` / `t17` are Data's and Riker's advice timers.
-- **Battles:** surrendering (`@5f,29`, "We will surrender") gives code 4, shown as 1. Firing first on a neutral Ferengi or Klingon gives codes 6 or 7.
+- **Battles:** surrendering (`@5f,29`, "We will surrender") gives code 4, shown as 1. Firing first on a neutral Ferengi or Klingon gives codes 6 or 7. The Ferengi (trigger 215) is one of the six encounters from which `astro_pick_remark` chooses when the ship enters the Z'Tarnis Nebula after the Chodak invasion [asm]; the Klingon's battle never starts (§2.5).
+
+### 3.12 The story tree
+
+The first diagram shows the whole story, the others one part each with all its choices. They sum up §2.5, §3.0 to §3.11 and [puzzles.md](puzzles.md), where the evidence stands.
+
+- **Red**: the game is over; the number is the ending code of §2.5. **Green**: the ending with the credits.
+- **Thick blue frame**: a script plays it, `story.txt` or one of the [branch scripts](../playthrough.md#other-endings-and-side-stories).
+- **Dotted line**: the connection is not traced in full.
+
+**The whole story**
+
+```mermaid
+flowchart TD
+    start([New game]) --> scout["The scout ship (3.0)"]
+    scout --> mertens["Mertens Station (3.1)"]
+    scout -->|refugees aboard| scroll["The Fifth Scroll (3.2):<br/>Shanok, Morassia,<br/>Aramut, Frigis I"]
+    mertens --> both{{"both done"}}
+    scroll --> both
+    both --> romulan["The Romulan<br/>invasion (3.3)"]
+    romulan --> frigis2["Frigis II (3.4)"]
+    frigis2 --> chodak["The Chodak<br/>invasion (3.6)"]
+    chodak --> horst["Horst III (3.5)"]
+    horst -->|star chart| allanor["Allanor (3.8)"]
+    horst -->|time standard| pulsar["The Gombara<br/>Pulsar (3.9)"]
+    allanor --> device["The Unity Device (3.10)"]
+    pulsar --> device
+    device --> win(["3: the credits"])
+
+    classDef played stroke:#1f6feb,stroke-width:3px
+    classDef won fill:#1e6b3a,stroke:#124726,color:#ffffff
+    class scout,mertens,scroll,romulan,frigis2,chodak,horst,allanor,pulsar,device played
+    class win won
+```
+
+**The scout ship**
+
+```mermaid
+flowchart TD
+    scout{"The scout is about<br/>to destroy itself"}
+    scout -->|"We'll have to take that risk"| aboard["The refugees<br/>come aboard"]
+    scout -->|"Not willing to take that risk"| lost["The scout is lost;<br/>Reddreck reprimands Picard"]
+    scout -->|wait 3 minutes,<br/>or warp away| closed["The scout is towed off<br/>or explodes"]
+    scout -->|"Lock phasers on the<br/>Warbird"| early["Battle beside the<br/>refugees' shuttle"]
+    early -->|destroy the shuttle| e9(["9: game over"])
+    early -.->|beat the warbird| closed
+    aboard --> pentara{"Pentara hails"}
+    pentara -->|answer her| leaves["Her warbird leaves"]
+    pentara -->|ignore or defy her| battle["Battle: her warbird<br/>is destroyed"]
+    leaves --> quest["The Fifth Scroll"]
+    battle --> quest
+    lost -.-> pod["The crew is rescued<br/>from a life pod"]
+    pod -.-> quest
+
+    classDef over fill:#8b1e1e,stroke:#5c1010,color:#ffffff
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class e9 over
+    class aboard,lost,leaves,battle,quest,early played
+    style e9 stroke:#1f6feb,stroke-width:3px
+```
+
+**Mertens Station**
+
+```mermaid
+flowchart TD
+    distress{"Mertens calls for help"} -->|"On screen"| station["The team beams over"]
+    distress -->|relay it to Starfleet| nag["Starfleet hails every<br/>2 minutes to insist"]
+    nag --> station
+    station --> cable{"Dr. Benyt lies<br/>under a cable"}
+    cable -->|cut it with a weak phaser,<br/>beam it away, treat her| saved["She wakes and<br/>gives her code"]
+    cable -->|phaser on kill,<br/>or beam her instead| dies["She dies"]
+    cable -->|leave her| probe
+    saved --> probe{"The probe"}
+    dies --> probe
+    probe -->|chase it with the ship| chased["It gets away;<br/>the team comes back"]
+    probe -->|stay| core{"The failing core"}
+    chased --> core
+    core -->|repair it| good["Good: 5f0613 = 1"]
+    core -->|with her code take life support<br/>off it, then jettison| medium["Medium: 5f0613 = 2"]
+    core -->|jettison at once| bad["Bad: 5f0613 = 3"]
+    core -->|time runs out| forced{"The core is<br/>jettisoned by itself"}
+    forced -->|life support secured| medium
+    forced -->|not secured| bad
+
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class station,saved,dies,chased,good,medium,bad played
+```
+
+**The Fifth Scroll**
+
+```mermaid
+flowchart TD
+    lucana["The refugees ask for<br/>the Fifth Scroll"] --> shanok["Shanok, at Horst III"]
+    shanok --> morassia["Morassia: go unarmed,<br/>find Dr. Hyunh-Foertsch"]
+    morassia --> aramut{"Aramut"}
+    aramut -->|threaten him| goon["He gives up Iydia and<br/>his shipping records"]
+    aramut -->|ask for help| goon
+    goon --> temple["Frigis I: the leaders,<br/>the Gatekeeper, the platforms"]
+    temple --> door{"Which talisman<br/>opens the door?"}
+    door -->|blue| manuscript["The manuscript"]
+    door -->|yellow| fuse{"It burns<br/>in 5 seconds"}
+    manuscript -->|take it| good["Scroll recovered:<br/>5f0619 = 1"]
+    fuse -->|take it in time| good
+    fuse -->|too late| bad["Scroll destroyed:<br/>5f0619 = 2"]
+
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class lucana,shanok,morassia,goon,temple,manuscript,good played
+```
+
+**The Romulan invasion and Frigis II**
+
+```mermaid
+flowchart TD
+    war["War: Outpost 543<br/>calls for help"] --> relay{"Three warbirds<br/>turn away"}
+    relay -->|"Let them go"| ayers
+    relay -->|intercept| tyralak["Battle: Tyralak<br/>destroys his ship"]
+    tyralak --> ayers{"The Ayers<br/>needs help"}
+    ayers -->|battle won| report["Starfleet's report"]
+    ayers -->|battle fled| kydra["Ky'Dra's Klingons"]
+    kydra -.-> report
+    war -->|too late| outpost["The outpost is destroyed"]
+    outpost --> report
+    report --> laraq["Frigis II: Laraq calls;<br/>battle with a warbird"]
+    laraq --> crystal["Laraq gives a rod<br/>and a data crystal"]
+
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class war,tyralak,report,laraq,crystal played
+```
+
+**From the Chodak invasion to the pulsar**
+
+```mermaid
+flowchart TD
+    invasion{"Chodak dreadnought"} -->|evade or flee| alive["It flies on"]
+    invasion -->|destroy it| dead["Starfleet hears<br/>that it is destroyed"]
+    alive --> site["Horst III: the Chodak site"]
+    dead --> site
+    site -->|star chart| allanor{"Allanor"}
+    site -->|time standard| pulsar{"The Gombara Pulsar"}
+    allanor -->|surrender to the Chodak| captive["The team is taken along"]
+    allanor -->|shoot at them| stunned["The team is stunned<br/>and taken along"]
+    captive --> inside{"In the installation"}
+    stunned --> inside
+    inside -->|star chart read, or the<br/>schedule understood| success["Success: 5f0620 = 1"]
+    inside -->|nothing found,<br/>or the lens is set off| failure["Failure: the story goes on<br/>with other words"]
+    inside -->|the whole team hurt, or<br/>a Chodak leader killed| e2(["2: game over"])
+    pulsar -->|find the place of its old light| found["The place of<br/>the Unity Device"]
+    pulsar -->|"All right, Data": dive| e1(["1: game over"])
+    success --> found
+
+    classDef over fill:#8b1e1e,stroke:#5c1010,color:#ffffff
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class e2 over
+    class e1 over
+    class alive,site,captive,stunned,success,found played
+    style e1 stroke:#1f6feb,stroke-width:3px
+```
+
+**The Unity Device**
+
+```mermaid
+flowchart TD
+    hail{"Brodnack's ship<br/>beside the device"} -->|fire first| e1(["1: game over"])
+    hail -->|hold fire| bays["Picard beams down;<br/>Pentara and Brodnack too"]
+    bays --> turns{"The forcefields and<br/>the test of turns"}
+    turns -->|Picard is the victim| e10a(["10: game over"])
+    turns -->|a leader is hurt<br/>too often| fewer["Pentara or<br/>Brodnack dies"]
+    turns -->|solved in time| tower
+    fewer --> tower{"The way to the tower"}
+    tower -->|Picard goes alone| e10a
+    tower -->|with a leader| panel{"The Guardian's panel:<br/>the Borg are coming"}
+    panel -->|destroy their fleet| e10(["10: game over"])
+    panel -->|wipe out their race| e10
+    panel -->|switch it off| farewell{"Who is still alive?"}
+    farewell -->|both leaders,<br/>or Brodnack| win(["3: the credits"])
+    farewell -.->|only Pentara,<br/>or nobody| e10
+
+    classDef over fill:#8b1e1e,stroke:#5c1010,color:#ffffff
+    classDef won fill:#1e6b3a,stroke:#124726,color:#ffffff
+    classDef played stroke:#1f6feb,stroke-width:3px
+    class e10a over
+    class e1,e10 over
+    class win won
+    class bays played
+    style e1 stroke:#1f6feb,stroke-width:3px
+    style e10 stroke:#1f6feb,stroke-width:3px
+```
+
+**At any time in space**
+
+```mermaid
+flowchart LR
+    space{"In space"} -->|a battle is lost| e1(["1: game over"])
+    space -->|surrender in a battle| e4(["4, shown as 1:<br/>game over"])
+    space -->|in the nebula, fire first<br/>on a Ferengi| e6(["6: game over"])
+
+    classDef over fill:#8b1e1e,stroke:#5c1010,color:#ffffff
+    class e1,e4,e6 over
+    style e4 stroke:#1f6feb,stroke-width:3px
+    style e6 stroke:#1f6feb,stroke-width:3px
+```
+
+The log also has words for the endings 5, 7, 8 and 11 to 14, but nothing in the game leads to them (§2.5).
 
 ---
 

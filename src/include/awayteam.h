@@ -68,6 +68,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, WinInput *i
 int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 void awayteam_set_combadge_state(int hidden, int can_call_ship);
+extern int g_away_from_saved_game;      /**< only with FIX_1995_BUGS (platform.h) */
 void awayteam_start_arrival_track(void);
 void awayteam_start_room_ambience(void);
 void awayteam_toggle_bitmaps_on(void);

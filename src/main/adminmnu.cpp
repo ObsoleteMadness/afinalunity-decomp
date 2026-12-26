@@ -167,6 +167,10 @@ void adminmnu_load_slot_names(void)
   return;
 }
 
+#if defined(FIX_1995_BUGS)
+#include "object_codes.h"
+#include "awayteam.h"
+#endif
 /** @brief Loads savegame\savegame.<slot+1>: the STTNG_GAME header, then each section through its handler.
  *  @param slot slot number; -1 loads savegame.0, the restart game.
  *  @return the loaded world with screen 0xff (a main-loop result code), or -1 on failure.
@@ -222,6 +226,9 @@ int load_savegame(int slot)
     g_admin_mode = ADMIN_CHOOSE_LOAD;
     return -1;
   }
+#if defined(FIX_1995_BUGS)
+  g_away_from_saved_game = g_vmstate->world != 0 && g_vmstate->world != WORLD_ENTERPRISE;
+#endif
   return g_vmstate->world | 0xff00;
 }
 

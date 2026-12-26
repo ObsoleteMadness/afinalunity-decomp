@@ -1,0 +1,12 @@
+# The opening: Picard does not take the risk, and the scout ship is lost.
+play on
+seed 1
+prefer On screen
+say not willing to take that risk
+until mode bridge within 900
+settle
+wait 60000
+settle
+expect not state 5f0629 1
+state
+quit

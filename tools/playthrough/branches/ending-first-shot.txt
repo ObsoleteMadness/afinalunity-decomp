@@ -1,0 +1,14 @@
+#after the Gombara pulsar: save 2
+# Beside the Unity Device Picard fires first. The device strikes back. Ending 1: the ship is lost.
+forget
+prefer On screen
+prefer Take us in
+prefer Lock phasers and fire
+course 69 34 76
+warp 9
+engage
+until said "artificial structure" within 1500
+replay 0
+until said "lost contact with the Enterprise" within 1500
+until mode admin
+quit

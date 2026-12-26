@@ -9,7 +9,7 @@
  *  sound of that time, unheard: movies and speech, which wait for the sound, stay in step.  A wait of the game moves the time itself:
  *  no computer sleeps for less than about half a millisecond, which at 100 times the speed is three pictures. */
 #include "sdl_platform.h"
-#include "platform/shared/modern/script.h"
+#include "platform/shared/script/script.h"
 #include "lowlevel.h"
 
 static int game_clock;                      /**< DOS 0x159554: 0x123 units are a second */

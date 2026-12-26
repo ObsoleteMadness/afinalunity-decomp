@@ -1364,7 +1364,7 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,station->name);
             course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                       g_selected.loc.system,g_selected.loc.planet,1,astro_course_default_flag());
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
             universe_describe_station(station,INFO_MARGIN,INFO_WIDTH,INFO_LINES,system);
 #else
             universe_describe_station((AstroStation *)&station,INFO_MARGIN,INFO_WIDTH,INFO_LINES,system);  /* [asm] 0x44e57: the original passes the address of its local, not the station */

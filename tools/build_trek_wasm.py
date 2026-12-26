@@ -10,6 +10,7 @@ install latest).  The game's files are not part of the build: the page asks for 
 original/stunity/cd, to this computer only: http://localhost:8360/?game=/game copies it without questions.
 Another web server has to send the two headers in HEADERS, because the game uses threads."""
 import argparse, functools, http.server, json, os, pathlib, re, shutil, subprocess, sys
+from version import version
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/wasm"
@@ -36,7 +37,7 @@ def build(debug):
     ninja = tool("ninja") or sys.exit("Ninja is missing: pip install cmake ninja")
     where = OUT / ("debug" if debug else "release")
     subprocess.run([tool("cmake"), "-S", str(R / "src"), "-B", str(where), "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={ninja}",
-                    f"-DCMAKE_TOOLCHAIN_FILE={(emscripten / 'cmake/Modules/Platform/Emscripten.cmake').as_posix()}", "-DTREK_STATIC_SDL=ON",
+                    f"-DCMAKE_TOOLCHAIN_FILE={(emscripten / 'cmake/Modules/Platform/Emscripten.cmake').as_posix()}", "-DTREK_STATIC_SDL=ON", f"-DTREK_VERSION={version()}",
                     f"-DPython_EXECUTABLE={sys.executable}", f"-DCMAKE_BUILD_TYPE={'Debug' if debug else 'Release'}"], check=True, env=env, stdout=subprocess.DEVNULL)
     jobs = os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL") or str(max(2, (os.cpu_count() or 4) - 4))
     subprocess.run([tool("cmake"), "--build", str(where), "--parallel", jobs, "--target", "trek"], check=True, env=env)

@@ -18,12 +18,13 @@ Get the latest version from the [releases page](https://github.com/ObsoleteMadne
 | Windows, 32-bit | `trek-...-windows-x86.zip` |
 | Linux, 64-bit (made on Ubuntu 24.04) | `trek-...-linux-x64.tar.gz` |
 | Mac with Apple silicon | `trek-...-macos-arm64.tar.gz` |
-| MS-DOS or DOSBox | `trek-...-dos.zip` |
+| MS-DOS or DOSBox | `trek-...-dos-modern.zip` |
+| MS-DOS or DOSBox, the program exactly as it was in 1995, with its bugs | `trek-...-dos-original.zip` |
 
 ## Play
 
 You need the game's CD, a copy of all its files (the directory with `STTNG.ZIP` in it), or an image of the CD (`.iso`). An image need not be
-unpacked: use it wherever a directory is named below, or put the program next to it. Only the MS-DOS version cannot read images.
+unpacked: use it wherever a directory is named below, or put the program next to it. Only the MS-DOS versions cannot read images.
 
 - **Windows:** copy `trek.exe` into your copy of the CD and double-click it. Or start it with the CD's directory: `trek.exe D:\`
 - **Linux:** `./trek /path/to/the/cd`
@@ -33,14 +34,15 @@ unpacked: use it wherever a directory is named below, or put the program next to
 
 ## How close is it to the original?
 
-The aim is a game that plays exactly like the MS-DOS original, bugs included, and in the end an MS-DOS program that is **100% identical** to
-the original, byte for byte.
+The aim is a game that plays exactly like the MS-DOS original, and in the end an MS-DOS program, `dos-original`, that is **100% identical** to
+the original, byte for byte, bugs included. All other versions have the bugs that could crash the game or spoil its memory
+[fixed](docs/engine/original-bugs.md).
 
 <!-- match-summary: written by tools/src/readme_match.py -->
 **98.4% of the MS-DOS version's game code is byte-identical to the original**, counted in bytes: 1,821 of its 1,825 functions match completely. With the third-party libraries it is 97.4%.
 <!-- /match-summary -->
 
-- **MS-DOS version:** made with the compiler of the time, Watcom C/C++ 10.0. Most of what still differs is how the compiler arranged the same
+- **MS-DOS versions:** `dos-original` is made with the compiler of the time, Watcom C/C++ 10.0. Most of what still differs is how the compiler arranged the same
   steps, not what the game does. [The details](src/README.md#match-target-and-measurement) and [what is left](src/GAPS.md).
 - **Windows, Linux and macOS versions:** the same game code. Only the parts that talk to the computer (screen, sound, mouse, files) are new,
   and use [SDL 3](https://www.libsdl.org).
@@ -48,7 +50,7 @@ the original, byte for byte.
   the game's files alike, and load each other's saved games and the original's.
 - **The Mac version is new** and has not been played through yet.
 
-If something is different from the original, that is a bug: please [report it](https://github.com/ObsoleteMadness/afinalunity-decomp/issues).
+If something else is different from the original, that is a bug: please [report it](https://github.com/ObsoleteMadness/afinalunity-decomp/issues).
 
 ## For developers
 

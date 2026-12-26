@@ -423,6 +423,10 @@ int fvf_set_video_mode(FvfVideoParams *params)
  *  @note [asm] DOS VA 0x16f70, 66 bytes. */
 void fvf_audio_retry(void)
 {
+#if defined(FIX_1995_BUGS)
+    if (!g_fvf_pcm)                 /* a frame without sound came while the one before it waited: the original reads address 0 */
+        return;
+#endif
     if (g_fvf_audio_state == AudioWaitingForSpace) {
         if (*g_fvf_pcm != 0 && *g_fvf_pcm <= g_fvf_ring_free) {
             fvf_queue_pcm((word)*g_fvf_pcm, (char *)(g_fvf_pcm + 1));
@@ -486,7 +490,9 @@ void fvf_audio_start(void)
     if (g_fvf_ring) {
         g_fvf_sample->wVolume = g_sound_volume;
         g_fvf_sample->wSampleFlags |= _VOLUME;
+        VOICE_START_BEGIN
         g_fvf_sample_handle = sosDIGIStartSample(g_fvf_driver, (_SOS_START_SAMPLE __far *)g_fvf_sample);
+        VOICE_START_END
         g_fvf_blocks_played++;
     }
 }

@@ -30,15 +30,31 @@
 ```
 trek.cmd                                            build for 64-bit Windows and play
 trek.cmd help                                       the other options (win32, release, mono, ...)
-python tools/build_trek_dos.py --build-only         the MS-DOS program: build/dos_link/trek.exe
-python tools/build_trek_dos.py                      the same, and start it in DOSBox
+python tools/build_trek_dos.py --build-only         the two MS-DOS programs, dos-original and dos-modern
+python tools/build_trek_dos.py                      the same, and start dos-modern in DOSBox
+python tools/build_trek_dos.py --original           only dos-original, and start it
 python tools/build_trek_wasm.py                     for a web browser: build/wasm, served at http://localhost:8360/
 python tools/build_trek_win.py win32 --run          Windows with GDI, made with Watcom: build/win/trekwin.exe
 python tools/build_trek_win.py win16                Windows 3.1: build/win/trek16.exe
 python tools/build_scummvm.py --run                 inside ScummVM: build/scummvm/out (only for yourself)
 ```
 
-The MS-DOS build must end with `undefined symbols 0`. It uses the source and Watcom's libraries only, never the original program.
+**MS-DOS.** Both builds must end with `undefined symbols 0`. They use the source and Watcom's libraries only, never the original program.
+
+| Program | File | What |
+|---|---|---|
+| `dos-original` | `build/dos_link/trek.exe` | the program of 1995 again: its bytes where possible, its bugs, no version. All tools that compare with the original read this one |
+| `dos-modern` | `build/dos_modern/trek.exe` | the same source with `TREK_MODERN` defined: the [bugs](engine/original-bugs.md) fixed, a version, and the [player of scripts](playthrough.md): `TREK [--script FILE [--log FILE]] [--version]` |
+
+**The same file.** `dos-original` is to stay the same file when the source changes for other versions: compare its `sha1sum`. When that differs, `python tools/src/same_program.py OLD.exe NEW.exe`
+tells whether only the order of the relocations does: a busy computer can cause that in Watcom, and the program is the same.
+
+**Fixes.** A fix of the 1995 code stands in `#if defined(FIX_1995_BUGS)`, which [platform.h](../src/include/platform.h) defines for every version but `dos-original`.
+Use `PLATFORM_DOS` and the other platforms' names only for what really belongs to one platform.
+
+**Versions.** Every program but `dos-original` shows its version, which [version.py](../tools/version.py) takes from git's tags: `v0.1` on the tag itself,
+`v0.1-3-g1a2b3c4` three commits later, with `-dirty` when files have changed since. `TREK_VERSION` in the environment has priority. `--version` prints it;
+the window's title, the script's log and the crash reports have it as well.
 
 **Browser.** Needs Emscripten in `build/emsdk` or `$EMSDK` (the help of [build_trek_wasm.py](../tools/build_trek_wasm.py) says how). The page asks for your copy
 of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
@@ -68,7 +84,7 @@ git push origin v1.0
 ```
 
 A tag with a hyphen (`v1.0-beta1`) makes a pre-release. GitHub has no game data, so there only the record layouts are tested: run
-`python tools/test_trek.py` before you tag. `tools/package.py` makes the archives.
+`python tools/test_trek.py` and `python tools/playthrough.py` before you tag. `tools/package.py` makes the archives; the tag becomes the version in the programs.
 
 ## Checking
 
@@ -88,7 +104,8 @@ These are not in the repository. The scripts that need one read its place from a
 |---|---|---|
 | `TREK_GAME` | the directory of the game's CD | playing and tests, if not `original/stunity/cd` |
 | `MSYS2` | the MSYS2 directory (default `C:/msys64`) | the SDL build on Windows |
-| `DOSBOX` | `dosbox.exe`: DOSBox-X for the tests, [dosbox-automation](../tools/dosbox_run.ps1) for driving the game | running the MS-DOS build |
+| `DOSBOX` | `dosbox.exe`: DOSBox-X for the tests, [dosbox-automation](../tools/dosbox_run.ps1) for driving the game | running the MS-DOS builds |
+| `BROWSER` | Chrome or Edge, if not found by itself | the playthrough of the web version |
 | `GHIDRA_INSTALL_DIR` | Ghidra 12 (needs a JDK 21 or later) | decompiling the original again |
 | `RETROKIT` | the [RetroKit](https://github.com/nautilusbits/retrokit) program | the same |
 | `AFU_FORMATS` | a clone of [discully/afinalunity](https://github.com/discully/afinalunity) | `tools/afu_save.py`, `tools/world_saves.py` |

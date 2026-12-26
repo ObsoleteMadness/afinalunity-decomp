@@ -24,7 +24,18 @@ typedef char CheckSosSampleSize[sizeof(_SOS_START_SAMPLE) == 0x74 ? 1 : -1];
 #define __far                          /* one flat address space */
 #endif
 #include "platform/shared/sos_driver.h"
+#include "platform/shared/layer.h"
 #define sampleIsLast dwSampleTemp2
+#endif
+
+/** Around sosDIGIStartSample where the voice's callback looks for the handle that it returns.  A mixer with its own thread could finish the
+ *  first block before the caller has stored the handle; MS-DOS cannot be that late. */
+#if defined(PLATFORM_DOS)
+#define VOICE_START_BEGIN
+#define VOICE_START_END
+#else
+#define VOICE_START_BEGIN audio_lock();
+#define VOICE_START_END audio_unlock();
 #endif
 
 #endif

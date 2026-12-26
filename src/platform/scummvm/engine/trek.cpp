@@ -129,10 +129,13 @@ void host_show_film(const unsigned char *pixels) {
 	show();
 }
 
-void host_save_picture(const char *name) {
+int host_save_picture(const char *name) {
 	Common::DumpFile file;
-	if (!file.open(Common::FSNode(Common::Path(name, Common::Path::kNativeSeparator))) || !Image::writeBMP(file, *picture))
+	if (!file.open(Common::FSNode(Common::Path(name, Common::Path::kNativeSeparator))) || !Image::writeBMP(file, *picture)) {
 		warning("%s was not written", name);
+		return 0;
+	}
+	return 1;
 }
 
 /* ---- sound ---- */

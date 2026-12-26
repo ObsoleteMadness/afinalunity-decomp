@@ -147,7 +147,7 @@ int  do_string(unsigned len, unsigned option, char *buf);
 int  readbuf(char *buf, unsigned size);
 int  zip_hash(char *name);
 int  zip_extract(unsigned method, long ucsize);
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
 int  find_end_central_dir(long searchlen, ecdir_rec *ecrec);
 #endif
 
@@ -169,7 +169,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     int error = 0, error_in_archive = 0;
     int savefd;
     ush n;                               /* the original reads it before it is set, in the branch without an archive: 0 there */
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
     n = 0;
 #endif
 
@@ -209,7 +209,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         strcat(dirname, ".dir");
     savefd = zipfd;
     if ((zipfd = open(dirname, O_RDONLY | O_BINARY)) < 0) {
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
         zipfd = savefd;                  /* the CD of June 1995 has no .dir: its program still reads the archive's own directory */
         if (find_end_central_dir(ziplen < END_RECORD_REACH ? ziplen : END_RECORD_REACH, &ecrec) == PK_COOL) {
             lseek(zipfd, ecrec.offset_start_central_directory, SEEK_SET);
@@ -229,7 +229,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
         return PK_MEM;
     }
     FILE_NUMBERS(&ecrec, sizeof(ecrec), "h4 i2 h");
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
 entries:
 #endif
     n = ecrec.total_entries_central_dir;
@@ -259,7 +259,7 @@ entries:
         zip_add_entry(z, filename, crec.compression_method, crec.ucsize, crec.csize,
                       crec.relative_offset_local_header + LOCAL_HEADER_BYTES + (int)crec.filename_length, crec.filename_length);
     }
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
     if (zipfd != savefd)
 #endif
     close(zipfd);
@@ -846,7 +846,7 @@ ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 
   sounds_service();
   if (z->open[slot].fd == -1) {
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
     memcpy(buf, z->open[slot].data + z->open[slot].pos, n);
 #else
     ulg left = z->open[slot].pos < (long)z->open[slot].size ? z->open[slot].size - z->open[slot].pos : 0;

@@ -1,12 +1,18 @@
-"""Build the source tree with Watcom (10.0) into a DOS executable and launch it under DOSBox.
+"""Build the source tree with Watcom (10.0) into the two DOS programs and launch one under DOSBox.
+
+  dos-original   build/dos_link/trek.exe     the program of 1995 again: its bytes where possible, its bugs, no version, no options
+  dos-modern     build/dos_modern/trek.exe   the same source with TREK_MODERN: the bugs fixed (FIX_1995_BUGS), a version (tools/version.py) and
+                                             TREK [--script FILE [--log FILE]] [--version] (docs/playthrough.md)
 
 Pipeline (all steps reuse tools/src, so flags/compilers match verify_trek.py):
-  1. tools/src/link_trek.py            compile every src/ source, link build/dos_link/trek.exe with Watcom's libraries
+  1. tools/src/link_trek.py            compile every src/ source, link trek.exe with Watcom's libraries; --modern for dos-modern
   2. stage build/dos_run/              copy the original install (STTNGINS) + trek.exe + DOS/4GW
   3. launch DOSBox(-X)                 mount build/dos_run as C:, original/stunity/cd as D:, run TREK.EXE
 
 Usage:
-    python tools/build_trek_dos.py                # build + run
+    python tools/build_trek_dos.py                # build both + run dos-modern
+    python tools/build_trek_dos.py --original     # build dos-original + run it
+    python tools/build_trek_dos.py --modern       # build dos-modern + run it
     python tools/build_trek_dos.py --build-only   # build + stage, no emulator
     python tools/build_trek_dos.py --run-only     # skip compile, stage + launch the last build
     python tools/build_trek_dos.py --dosbox C:/DOSBox-X/dosbox-x.exe --cycles max
@@ -24,7 +30,7 @@ import sys
 
 R = pathlib.Path(__file__).resolve().parents[1]
 W = R / "vendor/WATCOM10"
-OUT = R / "build/dos_link"
+OUT = {"original": R / "build/dos_link", "modern": R / "build/dos_modern"}
 RUN = R / "build/dos_run"
 ORIG_CD = pathlib.Path(os.environ.get("TREK_GAME") or R / "original/stunity/cd")    # TREK_GAME: the directory of the game's CD
 ORIG_INSTALL = ORIG_CD / "STTNGINS"
@@ -46,22 +52,23 @@ def run(cmd, **kw):
     return subprocess.run([str(c) for c in cmd], cwd=R, **kw)
 
 
-def build():
-    """Compile + link; returns True when build/dos_link/trek.exe exists afterwards."""
-    OUT.mkdir(parents=True, exist_ok=True)
-    for stale in OUT.glob("src_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
+def build(kind):
+    """Compile + link dos-original or dos-modern; returns True when its trek.exe exists afterwards."""
+    out = OUT[kind]
+    out.mkdir(parents=True, exist_ok=True)
+    for stale in out.glob("src_*.obj"):      # objects of deleted sources (e.g. the old *_near/*_exact drafts) must not be linked
         stale.unlink()
-    if run([PY, "tools/src/link_trek.py"]).returncode:
+    if run([PY, "tools/src/link_trek.py", *(["--modern"] if kind == "modern" else [])]).returncode:
         return False
-    undefined = (OUT / "undefined.tsv").read_text()
+    undefined = (out / "undefined.tsv").read_text()
     if undefined:
         print("undefined symbols:\n" + undefined, file=sys.stderr)
         return False
-    exe = OUT / "trek.exe"
+    exe = out / "trek.exe"
     if not exe.is_file():
-        print("link produced no trek.exe: see build/dos_link/link.log and undefined.tsv", file=sys.stderr)
+        print(f"link produced no trek.exe: see link.log and undefined.tsv in {out.relative_to(R).as_posix()}", file=sys.stderr)
         return False
-    print(f"built {exe} ({exe.stat().st_size} bytes)")
+    print(f"built dos-{kind}: {exe} ({exe.stat().st_size} bytes)")
     return True
 
 
@@ -114,7 +121,7 @@ def patch_ini(path_value, cd_value):
     ini.write_bytes(("\r\n".join(lines) + "\r\n").encode("latin-1"))
 
 
-def stage():
+def stage(kind):
     """Copy the original install (CONFIG, OVL, drivers, ...) plus the freshly linked TREK.EXE and DOS/4GW into build/dos_run."""
     if not ORIG_INSTALL.is_dir():
         sys.exit(f"missing {ORIG_INSTALL}")
@@ -124,7 +131,7 @@ def stage():
     for f in ORIG_INSTALL.iterdir():
         if f.is_file():
             shutil.copy2(f, RUN / f.name)
-    shutil.copy2(OUT / "trek.exe", RUN / "TREK.EXE")
+    shutil.copy2(OUT[kind] / "trek.exe", RUN / "TREK.EXE")
     for cand in (W / "bin/dos4gw.exe", W / "binw/dos4gw.exe"):
         if cand.is_file():
             shutil.copy2(cand, RUN / "DOS4GW.EXE")
@@ -172,6 +179,9 @@ def launch(dosbox, cycles, exe_name, extra):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build-only", action="store_true", help="build and stage, do not launch DOSBox")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--original", action="store_const", dest="kind", const="original", help="only dos-original")
+    which.add_argument("--modern", action="store_const", dest="kind", const="modern", help="only dos-modern")
     ap.add_argument("--run-only", action="store_true", help="skip the build; stage and launch the last build")
     ap.add_argument("--dosbox", help="path to dosbox / dosbox-x")
     ap.add_argument("--cycles", default="max", help="DOSBox cycles setting (default: max)")
@@ -184,14 +194,15 @@ def main():
         import check_globals
         if check_globals.main():
             sys.exit("two original variables share a name (above): they would share storage, rename one")
-        if not build():
+        if not all([build(kind) for kind in ([a.kind] if a.kind else OUT)]):
             return 1
-    if not (OUT / "trek.exe").is_file() and a.exe.upper() == "TREK.EXE":
-        sys.exit("no build/dos_link/trek.exe: run without --run-only first")
+    kind = a.kind or "modern"
+    if not (OUT[kind] / "trek.exe").is_file() and a.exe.upper() == "TREK.EXE":
+        sys.exit(f"dos-{kind} is not built: run without --run-only first")
     if a.build_only and not ORIG_INSTALL.is_dir():
         print(f"not staged: no game in {ORIG_CD}")
         return 0
-    stage()
+    stage(kind)
     if a.build_only:
         return 0
     launch(find_dosbox(a.dosbox), a.cycles, a.exe, " ".join(a.args))

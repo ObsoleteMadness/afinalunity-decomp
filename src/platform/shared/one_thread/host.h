@@ -23,6 +23,8 @@ void host_set_colors(const unsigned char *colors);
 void host_show(const unsigned char *picture);
 /** Shows a movie's picture doubled, FILM_WIDTH times blue, green and red in a line, from the top. */
 void host_show_film(const unsigned char *pixels);
+/** Writes the picture to a BMP file, for a script; 0 when it cannot. */
+int host_save_picture(const char *file);
 /** 60 times a second of the game's time, whenever the game shows a sign of life. */
 void host_beat(void);
 /** Tells the player why the game ends. */

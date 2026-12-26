@@ -875,7 +875,7 @@ int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
       walker = (Object *)node->data;
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
       if (!walker->sprite) continue;      /* carried when the game was saved; DOS reads address 0xf0 */
 #endif
       if (walker->id == walker_id || walker->sprite->has_path() != 0) continue;
@@ -969,7 +969,7 @@ int awaycurs_path_append(SpriteWaypoint *path,int *length,int x,int y,int region
   path[*length].y = y;
   (*length)++;
   count++;
-#if !defined(PLATFORM_DOS)                 /* the original takes the first point's facing from what is ahead of the path */
+#if defined(FIX_1995_BUGS)                 /* the original takes the first point's facing from what is ahead of the path */
   if (start == 0) start = 1;
 #endif
   for (j = start; j < *length; ++j) {

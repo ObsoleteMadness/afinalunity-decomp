@@ -10,7 +10,7 @@
 #include "sdl_platform.h"
 #include "mono.h"
 #include "screen_size.h"
-#include "platform/shared/modern/script.h"
+#include "platform/shared/script/script.h"
 #include "vga_font.h"
 
 extern int g_mono_enabled;                  /**< DOS 0x1896ac */

@@ -1,0 +1,21 @@
+# The opening: Picard takes Riker's advice and fires on the warbird while the refugees are still in their shuttle. In the battle the shuttle
+# is destroyed, not the warbird. Ending 9: Garid thanks Starfleet.
+play on
+seed 1
+until mode bridge within 600
+settle
+replay 20
+save 1
+prefer What do you suggest
+prefer Let's give it a try
+prefer Ignore that
+refuse On screen
+bridge Talk to Riker
+until mode tactical within 900
+expect enemy Shuttle
+state
+replay 0
+attack Shuttle
+until said "Garidian" within 900
+until mode admin
+quit

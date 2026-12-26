@@ -4,7 +4,7 @@
 #include "sdl_platform.h"
 #include "program.h"
 #include "crash.h"
-#include "platform/shared/modern/script.h"
+#include "platform/shared/script/script.h"
 #include <SDL3/SDL_main.h>
 
 const SDL_WindowFlags SYSTEM_WINDOW_FLAGS = 0;

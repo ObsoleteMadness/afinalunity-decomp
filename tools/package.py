@@ -1,10 +1,11 @@
 """Put a build into the archive that a release offers: build/release/trek-VERSION-PLATFORM.zip (.tar.gz for Linux and macOS).
 
     python tools/package.py PLATFORM [--version v1.0]
-PLATFORM is one of the names in PACKAGES.  Build first: the DOS version with tools/build_trek_dos.py --build-only, the others with
+PLATFORM is one of the names in PACKAGES.  Build first: dos-original and dos-modern with tools/build_trek_dos.py --build-only, the others with
 tools/build_trek_sdl.py --release --static --build-only (and --bits 32).  .github/workflows/build.yml does all of it.
 An archive holds the program and a README.txt, and nothing of the game."""
-import argparse, io, pathlib, plistlib, re, shutil, subprocess, sys, tarfile, time, zipfile
+import argparse, io, os, pathlib, plistlib, re, shutil, subprocess, sys, tarfile, time, zipfile
+import version as versions
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/release"
@@ -15,11 +16,17 @@ A rebuild of the 1995 game's program from decompiled source. Version {version}
 The game itself is not included: you need your own CD of the MS-DOS version, or a copy of all of its files.
 
 """
-DOS = """MS-DOS version
+DOS = """MS-DOS version: {kind}
 
+{about}
 1. Install the game from its CD, if it is not installed yet.
 2. Copy TREK.EXE and DOS4GW.EXE into the directory of the installed game (the one with STTNG.INI).
 3. Leave the CD in its drive and start TREK.
+"""
+ORIGINAL = """This is the program of 1995 again, with its bugs, for those who want the game exactly as it was. The other MS-DOS archive, dos-modern, has them fixed.
+"""
+MODERN = """This is the game of 1995, with the bugs fixed that could crash it or spoil its memory. TREK --version tells which version it is, and TREK --script FILE plays from a script.
+The other MS-DOS archive, dos-original, is the program as it was.
 """
 SDL = """{name} version
 
@@ -48,7 +55,8 @@ Options, saved games and crash reports are kept in ~/Library/Application Support
 APP = "A Final Unity.app"
 # platform: files (name in the archive: built file), the text for README.txt
 PACKAGES = {
-    "dos": ({"TREK.EXE": "build/dos_link/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10/bin/dos4gw.exe"}, DOS),
+    "dos-original": ({"TREK.EXE": "build/dos_link/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10/bin/dos4gw.exe"}, DOS.format(kind="dos-original", about=ORIGINAL)),
+    "dos-modern": ({"TREK.EXE": "build/dos_modern/trek.exe", "DOS4GW.EXE": "vendor/WATCOM10/bin/dos4gw.exe"}, DOS.format(kind="dos-modern", about=MODERN)),
     "windows-x64": ({"trek.exe": "build/sdl/windows64-release-static/trek.exe"}, SDL.format(name="Windows (64-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "windows-x86": ({"trek.exe": "build/sdl/windows32-release-static/trek.exe"}, SDL.format(name="Windows (32-bit)", start="trek.exe D:\\", more=WINDOWS)),
     "linux-x64": ({"trek": "build/sdl/linux64-release-static/trek"}, SDL.format(name="Linux (64-bit)", start="./trek /path/to/the/cd", more="")),
@@ -85,8 +93,8 @@ def main():
     p.add_argument("platform", choices=PACKAGES)
     p.add_argument("--version")
     a = p.parse_args()
-    version = a.version or subprocess.run(["git", "describe", "--tags", "--always"], cwd=R, capture_output=True, text=True).stdout.strip() or "dev"
-    version = re.sub(r"[^\w.+-]", "-", version)            # a branch may be called a/b
+    if a.version: os.environ["TREK_VERSION"] = a.version
+    version = versions.version()
     files, text = PACKAGES[a.platform]
     missing = [f for f in files.values() if not (R / f).is_file()]
     if missing: sys.exit(f"not built: {', '.join(missing)}")
@@ -106,7 +114,7 @@ def main():
                 t.addfile(info, io.BytesIO(data))
     else:
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
-            for f, data in contents.items(): z.writestr(f if a.platform == "dos" else f"{name}/{f}", data)
+            for f, data in contents.items(): z.writestr(f if a.platform.startswith("dos") else f"{name}/{f}", data)
     print(archive.relative_to(R).as_posix(), archive.stat().st_size, "bytes")
 
 

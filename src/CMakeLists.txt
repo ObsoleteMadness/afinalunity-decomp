@@ -52,7 +52,8 @@ foreach(file fvfaudio.cpp fvfaudio_opt.cpp screenio.cpp util.cpp)
 endforeach()
 
 # The platform: platform/shared is for all, its directory modern for all compilers but Watcom, and one_thread for platforms without threads.
-file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/shared/*.c platform/shared/*.cpp platform/shared/modern/*.c platform/shared/modern/*.cpp)
+file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/shared/*.c platform/shared/*.cpp platform/shared/modern/*.c platform/shared/modern/*.cpp
+  platform/shared/script/*.cpp)
 if(TREK_SCUMMVM)
   include(platform/scummvm/sources.cmake)
 else()
@@ -101,13 +102,15 @@ target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
 
 # The platform's files use the C++ library (TREK_NEEDS_STL), the system's headers and the C runtime under its own names (TREK_PLATFORM_FILE).
-# But the script's player reads the game's structures, and is compiled as the game is.
-set(TREK_PLAYER ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/modern/player.cpp)
+# But the player of scripts reads the game's structures, and is compiled as the game is.
+set(TREK_PLAYER ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/script/player.cpp)
 file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 list(FILTER TREK_TEST_SOURCES EXCLUDE REGEX "/dos_")                                      # Watcom builds these
 set(TREK_PLATFORM_FILES ${TREK_PLATFORM_SOURCES} ${TREK_TEST_SOURCES})
 list(REMOVE_ITEM TREK_PLATFORM_FILES ${TREK_PLAYER})
 set_source_files_properties(${TREK_PLATFORM_FILES} PROPERTIES COMPILE_DEFINITIONS TREK_PLATFORM_FILE)
+set(TREK_VERSION "dev" CACHE STRING "The version that the program shows (tools/version.py)")
+set_source_files_properties(platform/shared/version.cpp PROPERTIES COMPILE_DEFINITIONS "TREK_PLATFORM_FILE;TREK_VERSION=\"${TREK_VERSION}\"")
 set_source_files_properties(${TREK_PLAYER} PROPERTIES COMPILE_OPTIONS "-fshort-enums;-w;$<$<CXX_COMPILER_ID:GNU>:-fpermissive>;-UTREK_SYSTEM_HEADERS")
 
 # ScummVM's engine is a platform of its own, outside this program: only the game's library is built here.

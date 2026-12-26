@@ -216,7 +216,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   char far_mesh_name[16];
   char near_mesh_name[16];
   char damage_name[16];
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
   char default_tactics[16];   /* used after the block that the original declares it in */
 #endif
   Model *mesh;
@@ -242,7 +242,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     }
   }
   if (tactics_filename == 0 && (load_flags & SHIP_HAS_TACTICS ? 1 : 0)) {
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
     char default_tactics[16];
 #endif
 
@@ -413,7 +413,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   return entity;
 }
 
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
 #include "audio_channel.h"
 extern AudioChannel g_unit_audio_slots[3];  /**< DOS 0x164be4 */
 
@@ -484,7 +484,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       if (enemies_left == 0) {
         g_combat_state->target = 0;
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
         /* space_combat_close removes the Enterprise first.  The original then goes on writing into its freed record. */
         if (ship->ship_class != SHIP_ENTERPRISE && !geoload_player_is_here()) {
           if (g_combat_state->player != 0 && !g_mono_modal_flag) {
@@ -510,7 +510,7 @@ void geoload_remove_ship(CombatShip *ship)
           audio_cue_schedule(CUE_GREEN_ALERT,SECONDS(5),0);
         }
       }
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
       else if (!geoload_player_is_here()) {
         /* The Enterprise was destroyed (the original reads the target at address 0x548) or freed first. */
       }

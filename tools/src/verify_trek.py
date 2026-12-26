@@ -63,13 +63,13 @@ def short(p):
     except ValueError:                             # on another drive
         return str(p)
 
-def compile_obj(src, obj, defines=()):
+def compile_obj(src, obj, defines=(), includes=()):
     if str(src).endswith(".asm"):                  # hand-written assembly of the original (MS-DOS target only): Watcom's assembler
         env = dict(os.environ, WATCOM=short(W)); env["PATH"] = short(W / "binnt") + os.pathsep + env["PATH"]
         p = subprocess.run([str(W / "binnt/wasm.exe"), "-zq", "-5pr", "-fo=" + short(obj), short(src)], env=env, cwd=R, capture_output=True, text=True)
         return p.returncode == 0, p.stdout + p.stderr
     w = compiler_for(src)
-    env = dict(os.environ, WATCOM=short(w), INCLUDE=";".join([short(w / "h"), short(T / "include"), short(R / "src/include")]))
+    env = dict(os.environ, WATCOM=short(w), INCLUDE=";".join([short(w / "h"), short(T / "include"), short(R / "src/include"), *map(short, includes)]))
     env["PATH"] = short(w / "binnt") + os.pathsep + env["PATH"]
     cc = "wcc386.exe" if str(src).endswith(".c") else "wpp386.exe"     # .c: a C translation unit
     for _ in range(4):                             # on a busy computer Watcom sometimes ends with an access violation: the next try works

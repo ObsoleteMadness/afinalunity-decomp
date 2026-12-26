@@ -8,6 +8,7 @@
  *  Addresses are given as "trek+OFFSET" too: `addr2line -Cfie trek.exe ADDRESS` names the source line. */
 #include "sdl_platform.h"
 #include "crash.h"
+#include "platform/shared/version.h"
 #include "object.h"
 #undef long
 #pragma pack(push, 16)          /* the system's structures have the system's layout (compat.h) */
@@ -67,7 +68,7 @@ void add(const char *format, ...) {
 }
 
 void add_head(const char *what) {
-    add("Star Trek: The Next Generation - A Final Unity has crashed.\n\n%s\n", what);
+    add("Star Trek: The Next Generation - A Final Unity %s has crashed.\n\n%s\n", trek_version, what);
     if (exception_text[0]) add("%s\n", exception_text);
 }
 /** What the game was doing.  Reads only variables; the world state may be the thing that is damaged, so it comes last. */

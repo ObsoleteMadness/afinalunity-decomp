@@ -381,7 +381,7 @@ bool T3DANIM::parse_frames()
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
   chunk_size = 1;   /* the original tests it before the first chunk gives it a value */
 #endif
   cursor = (uint *)(this->data + FILE_HEADER_WORDS);

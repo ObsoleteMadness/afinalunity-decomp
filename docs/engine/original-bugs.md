@@ -1,8 +1,8 @@
 # Bugs of the original that playing found
 
-These are in the 1995 program or its data. The MS-DOS version keeps them (its code must stay identical). MS-DOS lets a program write to
-low addresses, so most of them did no visible harm there; a modern system ends the program. The other versions avoid them in
-`#ifndef PLATFORM_DOS` spans.
+These are in the 1995 program or its data. `dos-original` keeps them (its code must stay identical). MS-DOS lets a program write to
+low addresses, so most of them did no visible harm there; a modern system ends the program. All other versions, `dos-modern` among them, avoid them in
+`#if defined(FIX_1995_BUGS)` spans ([platform.h](../../src/include/platform.h)); "the other versions" below means these.
 
 | Where | When | What happens |
 |---|---|---|
@@ -21,13 +21,19 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 | `SHIPUNIT::status_report` ([ai.cpp](../../src/engineer/ai.cpp)) | a damaged ship reports on the bridge, outside a battle | read and write at address 0x7d4: there is no ship record |
 | `awayteam_update_crew` ([awayteam.cpp](../../src/objects/awayteam.cpp)) | someone walks onto a square whose action loads another room | It goes on along the old room's list of squares, which is freed. The other versions stop there until the next picture. |
 | `fx_apply_damage_texture` ([fx.cpp](../../src/space/fx.cpp)) | two enemies of a class are hit between two pictures | They share a model, so the second ship takes the first one's damage for its undamaged picture. When the first is destroyed, that picture is freed and still drawn. |
-| `write_savegame` ([adminmnu.cpp](../../src/main/adminmnu.cpp)) | the directory `savegame` is missing | The menu closes as if the game was saved, and nothing is written. The Windows versions make the directory. |
+| `write_savegame` ([adminmnu.cpp](../../src/main/adminmnu.cpp)) | the directory `savegame` is missing | The menu closes as if the game was saved, and nothing is written. The other versions make the directory when they start. |
 | `zip_open` ([dounzip.cpp](../../src/lib/dounzip.cpp)) | `CD=` in `STTNG.INI` is longer than 54 characters | The name of `sttng.zip` is copied into 64 bytes, though an option may have 143: it overwrites the variables behind, and the game ends before the first picture. The other versions have 144 bytes. |
 | `text_pixel_width` ([draw_text.c](../../src/lib/draw_text.c)) with `credit1.txt` | the credits | A tab stands between two names, and the font begins at the space: the tab's width is read 60 KB behind the font. The other versions take 0. |
 | `talk_dispatch_line` | advice is spoken | the text is read after the block that holds it has ended |
+| `fvf_audio_retry` ([fvfaudio_opt.cpp](../../src/platform/dos/fvfaudio_opt.cpp)) | the sound of a movie's frame finds no room, and the next frame has no sound [obs] | It reads the number of samples from address 0. The other versions wait for the next frame with sound. |
+| `load_savegame` ([adminmnu.cpp](../../src/main/adminmnu.cpp)) | the game was saved in the first seconds after a room gave the mouse back, seen in the first hall of the Unity Device (world 6, room 3) [obs] | The room starts locked, for its opening scene. A script unlocks the window at once, but the room's record only with a later event. After loading, the record counts: the room stays locked, and not even the menu opens. The other versions unlock the room of a loaded game, for nobody can save in a locked one. |
+| `trigger_load_saved` ([trigger.cpp](../../src/newobj/trigger.cpp)) | a saved game with a course under way is loaded | The saved triggers of the route keep the addresses of courses that the old program had in its memory. The other versions look the course up again. |
+| `sounds_service`, `sounds_start_stream` ([sounds_opt.cpp](../../src/lib/sounds_opt.cpp)) | a sound starts while all four voices are taken, and the next sample in the list has just ended [obs] | The search for a free voice stops that sample and frees its list node, but the loop goes on with this node: it reads the state of a sample at address 0. MS-DOS does not mind, other systems crash. The other versions leave the rest of the list for the next time. |
 | `converse_load_situation` | a loop variable is used after its loop | depends on the compiler |
 
 ## In the libraries
+
+`dos-modern` has these too: it uses the same libraries. The other versions do not contain them.
 
 | Where | When | What happens |
 |---|---|---|

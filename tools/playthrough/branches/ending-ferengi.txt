@@ -1,0 +1,24 @@
+#after Horst III: the Chodak site: save 5
+# In the nebula, on the way to Allanor, a Ferengi marauder comes, which has done nothing, and Picard fires first. Ending 6: the Ferengi
+# demand reparation. The straight way to Allanor
+# never meets one, so the ship flies to another part of the nebula. When another ship comes, or none, the last saved game is loaded.
+say Hail
+click 211 452
+until mode bridge within 200
+until said "Lay in a course for Allanor" within 600
+until mode bridge within 100
+settle
+replay 40
+save 5
+course 90 50 90
+warp 9
+engage
+until mode tactical within 420
+wait 3000
+state
+expect enemy Ferengi
+replay 0
+attack Ferengi
+until said "Ferengi Alliance" within 900
+until mode admin
+quit

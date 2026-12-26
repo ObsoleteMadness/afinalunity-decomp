@@ -1198,7 +1198,7 @@ void awayteam_update_crew(void)
             if (g_vmstate->leaving_screen) {
               break;
             }
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
             {   /* the action can load another room: the original goes on along the freed list */
               ListNode *left;
               for (left = g_vmstate->lists[L_ACTION_SQUARES]; left != 0 && left != entry; left = left->next) {}
@@ -1296,7 +1296,7 @@ Object *awayteam_object_at(WinInput *click, ListNode *list)
     object = (Object *)node->data;
     if (object->screen == g_vmstate->screen) {
       sprite = object->sprite;
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
       if (!sprite) continue;      /* carried when the game was saved; DOS reads address 0x25 */
 #endif
       if (!(sprite->flags & WIN_HIDDEN)) {
@@ -2451,6 +2451,9 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
 
 /** @brief Draws the away screen: the HUD, the current crew member and the cursor's description; adds the Debug menu the first time.
  *  @note DOS VA 0x3b13f, 589 bytes. */
+#if defined(FIX_1995_BUGS)
+int g_away_from_saved_game;             /**< the next away screen is that of a game that was just loaded */
+#endif
 void away_ui_build(void)
 {
   WinInput mouse;
@@ -2475,6 +2478,12 @@ void away_ui_build(void)
       g_away_verb = VERB_USE;
       awayteam_verb_click(0, 0, 0);
     }
+#if defined(FIX_1995_BUGS)
+    if (g_away_from_saved_game) {       /* the menu opens only in a room that is not locked, but the room's record can still say that it is */
+      g_vmstate->startup.events_hidden = 0;
+      g_away_from_saved_game = 0;
+    }
+#endif
     awayteam_set_combadge_state(g_vmstate->startup.events_hidden, g_vmstate->startup.can_call_ship);
     mouse_poll((MouseState *)&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);

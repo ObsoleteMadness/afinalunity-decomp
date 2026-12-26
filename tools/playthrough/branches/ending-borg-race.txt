@@ -1,0 +1,21 @@
+#after the Unity Device: save 9
+# The guardian's panel: Picard wipes out the Borg, and has failed the test. Ending 10: the device is lost.
+walk 060e09 => world 6 9
+settle
+wait 5000
+settle
+walk 060902
+until world 6 a within 60
+settle
+wait 40000
+settle
+prefer Yes
+use 060a01 => world 6 f
+settle
+wait 4000
+settle
+replay 0
+use 060f06
+until said "temporal anomaly" within 900
+until mode admin
+quit

@@ -1,0 +1,13 @@
+#after Allanor: save 3
+# Allanor: the team fires on the Chodak instead of surrendering, is stunned and taken along.
+forget
+who 0
+phaser 15
+walk 020602 => world 2 7
+until here 020704 within 60
+settle
+use 007003 on 020704
+until said "Set compulsors to nonlethal" within 900
+until said "The Chodak took the isolinear rod" within 900
+expect world 2 c
+quit

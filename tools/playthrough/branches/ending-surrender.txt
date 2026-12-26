@@ -1,0 +1,15 @@
+#after the Gombara pulsar: save 2
+# On the way a Romulan offers terms, and Picard surrenders. Ending 4, which is shown as 1: the ship is lost.
+forget
+prefer On screen
+prefer Take us in
+prefer Evasive maneuvers
+prefer We will surrender
+course 69 34 76
+warp 9
+engage
+until said "We will surrender" within 1500
+replay 0
+until said "lost contact with the Enterprise" within 900
+until mode admin
+quit

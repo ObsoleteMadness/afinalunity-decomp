@@ -12,6 +12,7 @@ The game's files are read from $TREK_GAME, else original/stunity/cd; --game over
 Options and saved games go to build/sdl/save.  A copy of SDL 3 in build/sdl/deps/SDL3-<version> (its MinGW package) or an installed one is
 used when there is one; otherwise CMake downloads SDL's source."""
 import argparse, os, pathlib, platform, shutil, subprocess, sys
+from version import version
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/sdl"
@@ -54,7 +55,7 @@ def main():
         return run(exe, a, env)
     cmake = tool("cmake") or sys.exit("CMake is missing: pip install cmake ninja")
     setup = [cmake, "-S", str(R / "src"), "-B", str(build), f"-DCMAKE_BUILD_TYPE={'RelWithDebInfo' if a.release else 'Debug'}",
-             f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}", f"-DTREK_STATIC_SDL={'ON' if a.static else 'OFF'}"]
+             f"-DTREK_VERSION={version()}", f"-DTREK_SANITIZE={'ON' if a.sanitize else 'OFF'}", f"-DTREK_STATIC_SDL={'ON' if a.static else 'OFF'}"]
     if tool("ninja"): setup += ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}"]
     if windows:
         path, triple = MINGW[a.bits]

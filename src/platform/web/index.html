@@ -107,6 +107,7 @@ var Module = {
   onAbort: why => Module.gameError('The game has stopped', String(why)),
   gameError(what, why) { $('panel').hidden = false; show(); say(`${what}: ${why}`); document.title = 'Error'; },
   gameEnded(code, text) {
+    console.log(`The program has ended with exit code ${code}`);
     $('panel').hidden = false;
     show('save');
     say(text ? `The game has ended with an error: ${text}` : 'The game has ended. Load the page again to play on.');

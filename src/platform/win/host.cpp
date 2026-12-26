@@ -24,6 +24,8 @@
 #include "platform/shared/one_thread/host.h"
 #include "platform/shared/cd.h"
 #include "platform/shared/options.h"
+#include "platform/shared/version.h"
+#include "platform/shared/script/script.h"
 
 #if defined(__WINDOWS_386__)
 #define WINDOW_PROC long _export far pascal
@@ -156,6 +158,7 @@ static int open_window(HINSTANCE program, HINSTANCE earlier, int show)
     WNDCLASS kind;
     RECT area;
     LOGPALETTE *log;
+    char title[120];
     HDC screen;
     int width = GetSystemMetrics(SM_CXSCREEN), height = GetSystemMetrics(SM_CYSCREEN), times = 1, i;
     DWORD style = WS_OVERLAPPEDWINDOW;
@@ -175,7 +178,8 @@ static int open_window(HINSTANCE program, HINSTANCE earlier, int show)
     if (width <= PICTURE_WIDTH) style = WS_POPUP;               /* the picture is as large as the screen */
     else AdjustWindowRect(&area, style, FALSE);
     int outer_width = area.right - area.left, outer_height = area.bottom - area.top;
-    window = CreateWindow("TrekFinalUnity", TITLE, style, (width - outer_width) / 2, (height - outer_height) / 2, outer_width, outer_height,
+    sprintf(title, "%s %s", TITLE, trek_version);
+    window = CreateWindow("TrekFinalUnity", title, style, (width - outer_width) / 2, (height - outer_height) / 2, outer_width, outer_height,
                           0, 0, program, 0);
     if (!window) return 0;
     picture_info.header.biSize = sizeof(BITMAPINFOHEADER);
@@ -318,11 +322,40 @@ void host_move_mouse(int x, int y)
     SetCursorPos(place.x, place.y);
 }
 
-void host_beat(void) {}
+void host_beat(void) { script_step(); }
+
+/** A bitmap has its last row first, as the file has. */
+int host_save_picture(const char *name)
+{
+    BITMAPFILEHEADER header;
+    BITMAPINFOHEADER info = picture_info.header;
+    RGBQUAD colors[COLORS];
+    int i;
+    FILE *file = fopen(name, "wb");
+    if (!file) return 0;
+    memset(&header, 0, sizeof header);
+    header.bfType = 0x4d42;
+    header.bfOffBits = sizeof header + sizeof info + sizeof colors;
+    header.bfSize = header.bfOffBits + sizeof previous;
+    info.biHeight = PICTURE_HEIGHT;
+    for (i = 0; i < COLORS; i++) {
+        if (!own_palette) { colors[i] = picture_info.table.color[i]; continue; }
+        colors[i].rgbRed = entries[i].peRed;
+        colors[i].rgbGreen = entries[i].peGreen;
+        colors[i].rgbBlue = entries[i].peBlue;
+        colors[i].rgbReserved = 0;
+    }
+    fwrite(&header, sizeof header, 1, file);
+    fwrite(&info, sizeof info, 1, file);
+    fwrite(colors, sizeof colors, 1, file);
+    for (i = PICTURE_HEIGHT - 1; i >= 0; i--) fwrite(previous + i * PICTURE_WIDTH, PICTURE_WIDTH, 1, file);
+    return fclose(file) == 0;
+}
 
 void host_message(const char *text)
 {
     host_sound_close();
+    if (script_running()) { script_print("%s\n", text); script_flush(); return; }
     MessageBox(window, (LPSTR)text, (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
 }
 
@@ -451,7 +484,7 @@ static int find_game(char *game)
     return 0;
 }
 
-/** trekwin [GAME DIRECTORY or CD IMAGE] [--speed N] */
+/** trekwin [GAME DIRECTORY or CD IMAGE] [--speed N] [--script FILE]; a script writes what happens to script.log */
 int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show)
 {
     char line[256], game[_MAX_PATH], *word;
@@ -461,6 +494,14 @@ int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show
     if (!getcwd(game, sizeof game)) return 1;
     for (word = strtok(line, " \t"); word; word = strtok(0, " \t")) {
         if (strcmp(word, "--speed") == 0) { word = strtok(0, " \t"); if (word) clock_set_speed(atoi(word)); }
+        else if (strcmp(word, "--script") == 0) {
+            word = strtok(0, " \t");
+            if (!word || !script_print_to("script.log") || !script_load(word)) {
+                MessageBox(0, "The script cannot be read, or script.log cannot be written.", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
+                return 1;
+            }
+            show = SW_HIDE;
+        }
         else { strncpy(game, word, sizeof game - 1); game[sizeof game - 1] = 0; }
     }
     length = strlen(game);

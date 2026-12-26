@@ -143,7 +143,7 @@ Computer::Computer()
   void *state;
 
   state = (void *)resmgr_load("COMPSTAT",&size);
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
   memcpy(hidden,state,COMPUTER_SAVED_BYTES);
 #else                                      /* the file is shorter than the state: the rest has no readings */
   memset(hidden,0,COMPUTER_SAVED_BYTES);
@@ -228,7 +228,7 @@ void Computer::free_database()
  *  @note DOS VA 0x572c9, 47 bytes. */
 void Computer::show_indexed_entry(int script_index)
 {
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
   /* One script gives an entry's own number, 345, for its place in this table.  The original reads a 6 there, far behind the table. */
   if (script_index >= SCRIPT_ENTRIES) {
     this->set_entry_hidden(6,0);

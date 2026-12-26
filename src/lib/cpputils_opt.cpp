@@ -291,7 +291,7 @@ int g_palette_busy;
 ClipRect g_clip_rect;
 byte g_palette_dirty;
 int zipfd;
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
 char zipfn[0x40];           /* a longer path to sttng.zip runs into the variables behind it */
 #else
 char zipfn[0x90];

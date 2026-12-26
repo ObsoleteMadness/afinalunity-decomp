@@ -1,0 +1,12 @@
+#after Mertens Station: save 2
+# Mertens: the phaser is set too high, and Dr. Benyt dies.
+walk 040108
+walk 040200
+settle
+state
+who 4
+phaser 15
+use 007003 on 040308 => state 040314 2
+settle
+state
+quit

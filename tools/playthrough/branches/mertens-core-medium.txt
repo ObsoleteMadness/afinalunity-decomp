@@ -1,0 +1,70 @@
+#after Mertens Station: save 2
+# Mertens: with Dr. Benyt's code life support is taken off the failing core, and the core is jettisoned. The middle end of the mission.
+forget
+walk 040108
+walk 040200
+settle
+who 4
+phaser 3
+use 007003 on 040308 => state 040314 1
+settle
+who 5
+use 007001 on 040300
+settle
+walk 04030e => world 4 2
+walk 040201 => world 4 1
+settle
+use 040104 => world 4 a
+settle
+prefer Data cable
+use 040a01
+settle
+use 040a02 => world 4 1
+settle
+until here 040101 within 60
+walk 040108 => world 4 2
+walk 040210 => world 4 3
+settle
+use 007004 on 04030c => active 040302
+settle
+wait 5000
+settle
+talk 040302 => state 040b02 1
+settle
+walk 04030a => world 4 4
+say Administration
+walk 040400 => world 4 5
+settle
+use 040503 => world 4 b
+settle
+use 040b02
+settle
+use 040b04 => state 040b01 1
+settle
+use 040b00 => world 4 5
+until here 040500 within 60
+settle
+say Engineering
+walk 040500 => world 4 6
+settle
+prefer I'd like to chase it down
+who 6
+walk 040605 => world 4 7
+use 040702
+use 040c01
+use 040c04
+until world 4 7 within 60
+until state 04090b 1 within 60
+until here 04070c within 60
+settle
+walk 04070c
+walk 040611 => world 4 8
+settle
+use 040801 => world 4 d
+settle
+use 040d01
+settle
+until state 5f0613 2 within 3000
+until mode bridge within 300
+settle
+quit

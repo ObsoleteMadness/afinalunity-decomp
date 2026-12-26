@@ -18,6 +18,6 @@ const char *trek_error(void);
 
 /* ---- from the engine ---- */
 /** Writes the picture that the player sees as a BMP file. */
-void host_save_picture(const char *file);
+int host_save_picture(const char *file);
 
 #endif

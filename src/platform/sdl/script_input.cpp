@@ -1,9 +1,9 @@
 /** @file script_input.cpp
- *  @brief What a script (platform/shared/modern/script.h) gets from SDL: input as events, and the commands `shot`, `mclick`, `mshot` and `crash`. */
+ *  @brief What a script (platform/shared/script/script.h) gets from SDL: input as events, and the commands `shot`, `mclick`, `mshot` and `crash`. */
 #include "sdl_platform.h"
 #include "crash.h"
 #include "screen_size.h"
-#include "platform/shared/modern/script.h"
+#include "platform/shared/script/script.h"
 
 namespace {
 
@@ -22,16 +22,16 @@ void script_mouse(int x, int y) {
     event.motion.y = (float)y;
     input_event(event);
 }
-void script_button(int button, bool down, int x, int y) {
+void script_button(int button, int down, int x, int y) {
     SDL_Event event = {};
     event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
     event.button.button = button == LEFT_BUTTON ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
-    event.button.down = down;
+    event.button.down = down != 0;
     event.button.x = (float)x;
     event.button.y = (float)y;
     input_event(event);
 }
-void script_key(const char *name, bool down) {
+void script_key(const char *name, int down) {
     SDL_Event event = {};
     event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
     event.key.scancode = SDL_GetScancodeFromName(name);
@@ -40,19 +40,24 @@ void script_key(const char *name, bool down) {
 }
 void script_sleep(int milliseconds) { SDL_Delay(milliseconds); }
 
-ScriptAnswer script_platform_command(const std::string &name, const std::string &text, int x, int y) {
+int script_platform_command(const char *command, const char *text, int x, int y) {
+    const std::string name = command;
     if (name == "shot") {
         static unsigned picture[SCREEN_WIDTH * SCREEN_HEIGHT];
         video_picture(picture);
         save_picture(text, picture, SCREEN_WIDTH, SCREEN_HEIGHT);
     } else if (name == "mclick") {
-        if (!script_press([&](bool down) { mono_mouse(0, down, x, y); mono_mouse(SDL_BUTTON_LEFT, down, x, y); })) return SCRIPT_BUSY;
+        int what = script_press();
+        if (what == SCRIPT_HOLD) return SCRIPT_BUSY;
+        mono_mouse(0, what == SCRIPT_PRESS, x, y);
+        mono_mouse(SDL_BUTTON_LEFT, what == SCRIPT_PRESS, x, y);
+        if (what == SCRIPT_PRESS) return SCRIPT_BUSY;
     } else if (name == "mshot") {
         int width, height;
         const unsigned *mono = mono_picture(&width, &height);
         save_picture(text, mono, width, height);
     } else if (name == "crash") {
-        if (!crash_request(text.c_str())) fprintf(stderr, "script: no crash %s\n", text.c_str());
+        if (!crash_request(text)) fprintf(stderr, "script: no crash %s\n", text);
     } else {
         return SCRIPT_UNKNOWN;
     }

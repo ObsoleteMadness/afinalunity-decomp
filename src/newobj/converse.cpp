@@ -169,7 +169,7 @@ extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
 
 /** Whether a text ends in a voice code: its character `pos`, at p, is the last one and a '@'.  The original looks at the character first,
     even when the text is shorter; elsewhere the memory after a text need not exist. */
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
 #define ENDS_IN_VOICE_CODE(text, pos, p) (*p == '@' && strlen(text) - 1 == pos)
 #else
 #define ENDS_IN_VOICE_CODE(text, pos, p) (strlen(text) - 1 == pos && *p == '@')
@@ -530,7 +530,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
  *  @note [asm] DOS 0x9c05f, Mac 0x15d818. */
 void converse_load_situation(Conversation *conv, int first)
 {
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
     int situation = 0;      /* later records of the file use it; the original has it inside the loop, where its value is lost */
 #endif
     int more;
@@ -552,7 +552,7 @@ void converse_load_situation(Conversation *conv, int first)
         more = 1;
         while (more) {
             switch (NEXT_SHORT(p)) {
-#ifdef PLATFORM_DOS
+#if !defined(FIX_1995_BUGS)
                 int situation;
 #endif
             case CONV_RESPONSE: {

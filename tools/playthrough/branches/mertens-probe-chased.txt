@@ -1,0 +1,27 @@
+#after Mertens Station: save 2
+# Mertens: the team leaves the station to chase the probe, loses it, and comes back to repair the core. The good end of the mission.
+forget
+prefer Let's track it down
+walk 040108
+walk 040200
+walk 04030a
+say Engineering
+walk 040400 => world 4 6
+settle
+who 6
+walk 040605 => world 4 7
+use 040702
+use 040c01
+use 040c04
+until said "I have lost contact with the object" within 900
+until mode bridge within 300
+settle
+wait 10000
+settle
+state
+until beam 4 within 900
+say Transporter
+bridge Turbolift => mode away
+settle
+state
+quit

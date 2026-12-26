@@ -1,0 +1,21 @@
+# The opening: Picard takes the refugees aboard and ignores Pentara's hail. She fires, and her warbird is beaten.
+play on
+seed 1
+until mode bridge within 600
+settle
+# the battle can be lost
+replay 20
+save 1
+prefer On screen
+say WE'LL HAVE TO TAKE THAT RISK
+prefer Ignore that
+refuse On screen
+bridge Talk to Data
+until said "They are firing" within 900
+until mode tactical within 100
+until state 5f060c 1 within 900
+until mode bridge within 300
+settle
+expect state 5f0628 1
+expect state 5f060c 1
+quit

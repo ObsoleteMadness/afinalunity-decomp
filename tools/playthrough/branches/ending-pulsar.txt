@@ -1,0 +1,13 @@
+#after the Gombara pulsar: save 1
+# At the black hole that was the pulsar Picard takes Data's idea and flies in. Ending 1: the ship is lost.
+forget
+prefer All right, Data
+replay 0
+bridge Talk to Data
+settle
+bridge Talk to Data
+settle
+state
+until said "lost contact with the Enterprise" within 900
+until mode admin
+quit

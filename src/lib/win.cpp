@@ -1015,7 +1015,7 @@ void MonoWindow::store_values()
       break;
     case MONO_INT:
     case MONO_INT_B:
-#if defined(PLATFORM_DOS)               /* the original reads hexadecimal fields as decimal: an object loses its id */
+#if !defined(FIX_1995_BUGS)               /* the original reads hexadecimal fields as decimal: an object loses its id */
       *(int *)field->data = atoi(field->value);
 #else
       sscanf(field->value, strchr(field->format, 'd') != 0 ? "%d" : "%x", field->data);
@@ -1092,14 +1092,14 @@ void MonoWindow::read_values()
         break;
       case MONO_INT:
       case MONO_INT_B:
-#if defined(PLATFORM_DOS)                  /* the original hands a float over as an int */
+#if !defined(FIX_1995_BUGS)                  /* the original hands a float over as an int */
       case MONO_FLOAT:
 #endif
       case MONO_INT_C:
       case MONO_INT_D:
         sprintf(field->value,field->format,*(int *)field->data);
         break;
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
       case MONO_FLOAT:
         sprintf(field->value,field->format,*(float *)field->data);
         break;
@@ -2557,7 +2557,7 @@ void dbgmenu_objects_display_object_name(void)
   sscanf(number,"%x",&id);
   object = object_find(id);
   if (object != 0) {
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
     mono_print("[OBJECT %lx -- %s ] \n");     /* the original forgets what to print */
 #else
     mono_print("[OBJECT %lx -- %s ] \n",object->id,object->name != 0 ? object->name : "");

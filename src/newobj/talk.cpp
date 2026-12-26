@@ -102,7 +102,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
   int token;
   char *p;
   char talked;
-#ifndef PLATFORM_DOS
+#if defined(FIX_1995_BUGS)
   char advice_buf[512];     /* the text is read after the block that fills it; the original has it in that block */
 #endif
 
@@ -129,7 +129,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       char *advice;
       char advice_flag[4];
       int advice_len;
-#ifdef PLATFORM_DOS
+#if !defined(FIX_1995_BUGS)
       char advice_buf[512];
 #endif
       if (actor != 0) {
@@ -177,7 +177,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
       Object *saved_speaker;
 
       idx = 0;
-#ifdef PLATFORM_DOS
+#if !defined(FIX_1995_BUGS)
       while (*(++p) != ',') {
 #else                       /* Butler's advice in the first room of the Unity Device (w006a000.dat) is "@0.0": the original reads and writes on until it meets a comma */
       while (*(++p) != ',' && *p != '.' && *p != '\0' && idx < (int)sizeof(buf1) - 1) {

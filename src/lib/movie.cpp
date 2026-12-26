@@ -530,7 +530,7 @@ int g_sound_irq = 5;
 int g_sound_dma = 1;
 int g_video_mode = 1;
 byte g_movie_palette_data;
-#if defined(PLATFORM_DOS)
+#if !defined(FIX_1995_BUGS)
 #define FRAME_SPARE 0
 #else
 #define FRAME_SPARE SCREEN_WIDTH        /**< a window that slides out at the right writes past the last line */

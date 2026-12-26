@@ -12,6 +12,7 @@ The game is compiled apart, with its own options, into a library whose names get
 Needs GCC, make and a shell: on Windows MSYS2 (MSYS2_ROOT, default C:/msys64; packages make, mingw-w64-ucrt-x86_64-gcc), and SDL 2, which is
 downloaded there.  Not for distribution, and not for ScummVM's own repository: see docs/scummvm.md."""
 import argparse, hashlib, os, pathlib, shutil, subprocess, sys, tarfile, urllib.request
+from version import version
 R = pathlib.Path(__file__).resolve().parents[1]
 SCUMMVM, ENGINE, OUT = R / "vendor/scummvm", R / "src/platform/scummvm/engine", R / "build/scummvm"
 WINDOWS = os.name == "nt"
@@ -80,7 +81,7 @@ def lay_out(source):
 def game_library(env):
     """The game as a library whose names cannot meet ScummVM's: all but the interface and the C++ library's get a prefix."""
     folder = OUT / "game"
-    subprocess.run([tool("cmake"), "-S", str(R / "src"), "-B", str(folder), "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}", "-DTREK_SCUMMVM=ON",
+    subprocess.run([tool("cmake"), "-S", str(R / "src"), "-B", str(folder), "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}", "-DTREK_SCUMMVM=ON", f"-DTREK_VERSION={version()}",
                     "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={shutil.which('gcc', path=env['PATH'])}", f"-DCMAKE_CXX_COMPILER={shutil.which('g++', path=env['PATH'])}"], check=True, env=env, stdout=subprocess.DEVNULL)
     subprocess.run([tool("cmake"), "--build", str(folder), "--target", "trek_scummvm"], check=True, env=env)
     archive, renamed, names = folder / "libtrek_scummvm.a", folder / "libtrek_renamed.a", folder / "names.txt"
@@ -123,8 +124,8 @@ def build(jobs):
     return program
 
 
-def run(program, game, saves, speed, script):
-    """Starts the game with settings of its own: the player's scummvm.ini is not touched."""
+def command(program, game, saves, speed, script):
+    """The command that starts the game with settings of its own: the player's scummvm.ini is not touched."""
     game = pathlib.Path(game).resolve()
     if game.is_file(): game = game.parent                # ScummVM is given a directory, and the engine finds the CD image in it
     saves.mkdir(parents=True, exist_ok=True)
@@ -133,7 +134,11 @@ def run(program, game, saves, speed, script):
              f"path={game}", f"trek_speed={speed}"]
     if script: lines.append(f"trek_script={pathlib.Path(script).resolve()}")
     settings.write_text("\n".join(lines) + "\n", encoding="utf8")
-    return subprocess.run([str(program), f"--config={settings}", "finalunity"], cwd=saves).returncode
+    return [str(program), f"--config={settings}", "finalunity"]
+
+
+def run(program, game, saves, speed, script):
+    return subprocess.run(command(program, game, saves, speed, script), cwd=saves).returncode
 
 
 def main():

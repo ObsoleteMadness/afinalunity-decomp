@@ -12,19 +12,24 @@
  *    engage                     the star map's Engage
  *    course X Y Z               chooses a point on the star map: 20 * sector + cell, so 3-1-3 / 9-14-16 is 69 34 76
  *    warp N                     sets the star map's speed
+ *    target NAME                in a battle: chooses the ship whose name contains NAME, with the Tab key
+ *    attack NAME                in a battle: chooses that ship and fires at it until it is destroyed or the battle has ended
  *    leave_battle               the tactical screen's Bridge button, as soon as the story allows it
  *    save N, load N             the admin menu, slot 1 to 9
  *    settle                     waits until the game waits for the player
  *    until CONDITION [within SECONDS]    waits;  expect CONDITION: fails at once
  *        [not] mode NAME (bridge, away, astro, transporter, tactical, engineering, choice, talk, admin, busy) | world WW [SS] | state ID N |
- *        active ID | gone ID | have ID | here ID | crew N | quiet | arrived (on the bridge, the ship has stopped) |
+ *        active ID | gone ID | have ID | here ID | crew N | enemy NAME (such a ship is in the battle) | quiet | arrived (on the bridge, the ship has stopped) |
  *        won (the story is at its good end: the last film and the credits follow, then the program ends) |
  *        said "TEXT" (a line spoken since the last `said` that came true, or `forget`)
  *    state                      prints where the game is and what is in the room
  *    seed N                     makes the game's random numbers repeatable
  *    echo TEXT */
-#ifndef TREK_MODERN_PLAYER_H
-#define TREK_MODERN_PLAYER_H
+#ifndef TREK_SCRIPT_PLAYER_H
+#define TREK_SCRIPT_PLAYER_H
+
+#include "types.h"
+#include "text.h"
 
 enum PlayerResult { PLAYER_UNKNOWN, PLAYER_BUSY, PLAYER_DONE, PLAYER_FAILED };
 
@@ -32,10 +37,10 @@ enum PlayerResult { PLAYER_UNKNOWN, PLAYER_BUSY, PLAYER_DONE, PLAYER_FAILED };
 bool player_busy(void);
 /** Before the first call of a command. */
 void player_begin(void);
-PlayerResult player_command(const std::string &name, const std::string &text);
+PlayerResult player_command(const Text &name, const Text &text);
 /** The say, prefer and refuse of the script belong to the place in the story: they are kept with a saved game. */
-void player_keep_wishes(void);
-void player_restore_wishes(void);
+void player_keep_wishes(int slot);
+void player_restore_wishes(int slot);
 /** The game has ended and shows its menu. */
 bool player_lost(void);
 /** The tactical screen is open. */

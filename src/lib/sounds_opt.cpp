@@ -911,6 +911,11 @@ void sounds_start_stream(AudioSample *sample, char state)
         node = g_playing_samples;
         while (node != 0) {
             AudioSample *other = (AudioSample *)node->data;
+#if defined(FIX_1995_BUGS)
+            node = node->next;      /* sound_is_playing can stop the sample, which frees its node */
+            if (!sound_is_playing(other))
+                sound_stop(other);
+#else
             if (!sound_is_playing(other)) {
                 node = node->next;
                 sound_stop(other);
@@ -918,6 +923,7 @@ void sounds_start_stream(AudioSample *sample, char state)
             else {
                 node = node->next;
             }
+#endif
         }
         if (g_free_slot_count < 1)
             return;
@@ -973,7 +979,9 @@ void sounds_start_stream(AudioSample *sample, char state)
     request->wSampleID = sample->slot;
     request->lpSamplePtr = (LPSTR)g_slot_buffers[sample->slot][0];
     sounds_fill_playback_buffer(sample);
+    VOICE_START_BEGIN
     g_slot_handles[sample->slot] = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
+    VOICE_START_END
     sample->state = state;
 }
 
@@ -1025,6 +1033,12 @@ void sounds_service(void)
             sounds_fill_playback_buffer(sample);
             break;
         }
+#if defined(FIX_1995_BUGS)
+        /* sounds_start_stream stops samples that have ended when it needs a slot.  When the next one was among them, its node is freed: the
+         * rest is served the next time. */
+        for (other = g_playing_samples; other != 0 && other != node; other = other->next) {}
+        node = other;
+#endif
     }
     g_mixer_busy = 0;
 }

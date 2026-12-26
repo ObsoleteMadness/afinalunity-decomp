@@ -184,7 +184,7 @@ int saveio_travel_history(FILE *f, int size)
         if (e->row.kind == (short)TRAVEL_HAS_COURSE) {
           AstroCourse *copy = (AstroCourse *)(e + 1);
           e->name = (char *)(copy + 1);
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
           copy->restore(e->name);
           e->row.course = copy;
 #endif
@@ -196,7 +196,7 @@ int saveio_travel_history(FILE *f, int size)
           do {
           } while (*e->text++ != '\0');
         }
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
         e->row.name = e->name;              /* MS-DOS keeps the pointers of the game that was saved */
         e->row.text = e->text;
         if (e->row.kind != (short)TRAVEL_HAS_COURSE)

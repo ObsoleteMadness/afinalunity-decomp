@@ -1,6 +1,7 @@
 #ifndef TREK_ASTRO_COURSE_H
 #define TREK_ASTRO_COURSE_H
 
+#include "platform.h"
 #include "astro.h"
 
 /** A named destination: where it is in space and inside its system. */
@@ -23,7 +24,7 @@ public:
   char _pad25;
   short system, planet;                               /**< +0x26 -1 where the destination is not that specific */
   short _pad2a;
-#if !defined(PLATFORM_DOS)
+#if defined(FIX_1995_BUGS)
   /** Sets the pointers of a course from a saved game: MS-DOS keeps the old ones. */
   void restore(char *name);
 #endif

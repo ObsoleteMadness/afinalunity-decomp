@@ -41,6 +41,30 @@ jobs:
           path: build/release/*
           if-no-files-found: error
 
+  watcom:
+    name: ${{ matrix.name }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Windows 3.1 (Watcom, Win16)", target: win16 }
+          - { name: "Windows NT 3.1 and 95 (Watcom, Win32)", target: win32 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python tools/build_trek_win.py ${{ matrix.target }}
+      - run: python tools/package.py windows-${{ matrix.target }}-watcom
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trek-windows-${{ matrix.target }}-watcom
+          path: build/release/*
+          if-no-files-found: error
+
   sdl:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -49,8 +73,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Windows 64-bit, platform: windows-x64, os: windows-2025, bits: 64, msystem: UCRT64, gcc: mingw-w64-ucrt-x86_64-gcc }
-          - { name: Windows 32-bit, platform: windows-x86, os: windows-2025, bits: 32, msystem: MINGW32, gcc: mingw-w64-i686-gcc }
+          - { name: Windows 64-bit (SDL), platform: windows-x64-sdl, os: windows-2025, bits: 64, msystem: UCRT64, gcc: mingw-w64-ucrt-x86_64-gcc }
+          - { name: Windows 32-bit (SDL), platform: windows-x86-sdl, os: windows-2025, bits: 32, msystem: MINGW32, gcc: mingw-w64-i686-gcc }
+          - { name: Windows ARM 64-bit (SDL), platform: windows-arm64-sdl, os: windows-11-arm, bits: 64, msystem: CLANGARM64, gcc: mingw-w64-clang-aarch64-clang }
           - { name: Ubuntu 64-bit, platform: linux-x64, os: ubuntu-24.04, bits: 64 }
           - { name: macOS ARM 64-bit, platform: macos-arm64, os: macos-15, bits: 64 }
     env:
@@ -96,7 +121,7 @@ jobs:
   release:
     name: Release
     if: github.ref_type == 'tag'
-    needs: [dos, sdl]
+    needs: [dos, watcom, sdl]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

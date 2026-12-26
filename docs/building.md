@@ -59,8 +59,9 @@ the window's title, the script's log and the crash reports have it as well.
 **Browser.** Needs Emscripten in `build/emsdk` or `$EMSDK` (the help of [build_trek_wasm.py](../tools/build_trek_wasm.py) says how). The page asks for your copy
 of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
 
-**Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) with [platform/shared](../src/platform/README.md) in place of the hardware. `trekwin.exe` runs
-on Windows 95 and later. `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),
+**Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) with [platform/shared](../src/platform/README.md) in place of the hardware. `trekwin.exe` is for
+Windows NT 3.1, Windows 95 and later: its header asks for Windows 3.10 and it calls only functions of the first Win32, but nobody has started it on NT 3.1 yet.
+It has played the opening on Windows 98, and `trek16.exe` on Windows for Workgroups 3.11 (both in 86Box, without a sound card). `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),
 because the game needs 32 bits; Windows must run in 386 enhanced mode. Both need more files of Watcom 10.0 than the MS-DOS build
 ([vendor/README.md](../vendor/README.md)).
 
@@ -84,7 +85,9 @@ git push origin v1.0
 ```
 
 A tag with a hyphen (`v1.0-beta1`) makes a pre-release. GitHub has no game data, so there only the record layouts are tested: run
-`python tools/test_trek.py` and `python tools/playthrough.py` before you tag. `tools/package.py` makes the archives; the tag becomes the version in the programs.
+`python tools/test_trek.py` and `python tools/playthrough.py` before you tag. `tools/package.py` makes the archives: `dos-original`, `dos-modern`,
+`windows-win16-watcom` and `windows-win32-watcom` (`build_trek_win.py`), `windows-x64-sdl`, `windows-x86-sdl`,
+`windows-arm64-sdl`, `linux-x64` and `macos-arm64`. The tag becomes the version in the programs.
 
 ## Checking
 

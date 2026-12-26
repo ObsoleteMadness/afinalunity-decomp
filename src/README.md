@@ -15,7 +15,7 @@ and as calls into the platform layer.
 | `platform/dos/` | MS-DOS only: assembly, sound drivers (HMI SOS), display (SciTech) |
 | `platform/shared/` | what all versions but MS-DOS have in common ([platform/README.md](platform/README.md)) |
 | `platform/sdl/`, `platform/web/` | Windows, Linux and macOS, on SDL 3, and the same program in a browser |
-| `platform/win/` | Windows 3.1 and 95, without SDL |
+| `platform/win/` | Windows 3.1, NT 3.1 and 95, without SDL |
 | `platform/scummvm/` | an engine for ScummVM |
 | `tests/` | tests of the file readers and saved games |
 

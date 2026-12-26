@@ -4,7 +4,7 @@
     python tools/build_trek_win.py win32           only one of them (win32 or win16)
     python tools/build_trek_win.py win32 --run     and start it with the game's directory (--game or TREK_GAME)
 
-win32 runs on Windows 95 and later.  win16 is a Windows 3.1 program with Watcom's 32-bit extender (Win386): the game's code needs 32 bits,
+win32 is for Windows NT 3.1 (not tried there), Windows 95 and later.  win16 is a Windows 3.1 program with Watcom's 32-bit extender (Win386): the game's code needs 32 bits,
 and Windows runs it in enhanced mode.  Both are src/ with platform/win and platform/shared; platform/win/host.cpp is the only file that knows Windows.
 They need more of Watcom than the MS-DOS build: H/NT and LIB386/NT, or H/WIN, LIB386/WIN and BINW/win386.ext (vendor/README.md)."""
 import argparse, concurrent.futures as cf, os, pathlib, re, struct, subprocess, sys

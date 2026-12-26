@@ -4,6 +4,7 @@
     python tools/build_trek_sdl.py --build-only
     python tools/build_trek_sdl.py --run-only          start the last build as it is
     python tools/build_trek_sdl.py --bits 32           Windows: the 32-bit compiler of MSYS2 (C:/msys64/mingw32)
+    On Windows for ARM, 64 bits are ARM64, with MSYS2's Clang (clangarm64).
     python tools/build_trek_sdl.py --sanitize          AddressSanitizer (Linux and macOS)
     python tools/build_trek_sdl.py --release --static --test --build-only      what the releases do (tools/package.py)
     python tools/build_trek_sdl.py -- --script F.txt   options after -- go to the game (src/platform/sdl/main.cpp)
@@ -18,6 +19,9 @@ R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/sdl"
 MSYS = pathlib.Path(os.environ.get("MSYS2") or "C:/msys64")
 MINGW = {32: (MSYS / "mingw32/bin", "i686-w64-mingw32"), 64: (MSYS / "ucrt64/bin", "x86_64-w64-mingw32")}
+COMPILERS = ("gcc.exe", "g++.exe")
+if os.name == "nt" and platform.machine() == "ARM64":
+    MINGW[64], COMPILERS = (MSYS / "clangarm64/bin", "aarch64-w64-mingw32"), ("clang.exe", "clang++.exe")
 
 
 def tool(name):
@@ -59,8 +63,9 @@ def main():
     if tool("ninja"): setup += ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}"]
     if windows:
         path, triple = MINGW[a.bits]
-        if not (path / "g++.exe").is_file(): sys.exit(f"MSYS2's compiler is missing: {path}/g++.exe")
-        setup += [f"-DCMAKE_C_COMPILER={(path / 'gcc.exe').as_posix()}", f"-DCMAKE_CXX_COMPILER={(path / 'g++.exe').as_posix()}"]
+        c, cxx = [path / n for n in (COMPILERS if a.bits == 64 else ("gcc.exe", "g++.exe"))]
+        if not cxx.is_file(): sys.exit(f"MSYS2's compiler is missing: {cxx}")
+        setup += [f"-DCMAKE_C_COMPILER={c.as_posix()}", f"-DCMAKE_CXX_COMPILER={cxx.as_posix()}"]
         for d in sorted((OUT / "deps").glob("SDL3-*")):
             if (d / triple).is_dir(): setup += [f"-DCMAKE_PREFIX_PATH={(d / triple).as_posix()}"]
     elif a.bits == 32:

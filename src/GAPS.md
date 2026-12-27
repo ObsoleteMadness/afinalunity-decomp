@@ -325,7 +325,7 @@ What the original's source looked like, seen from these:
 `SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.
 - Since 2026-12-23 nothing of the original image is linked: all code and data come from `src/` and Watcom's libraries.
 - Bugs of our draft, found by matching: `sprite_run_script` went on after EXIT, PAUS, TIME, RAND, OBJS and SETI, where the original returns;
-  `sprite_destroy` called `result_reaction_beam` instead of `sprite_free_path`.
+  `sprite_destroy` called `result_fall_stunned` instead of `sprite_free_path`.
 - **`if (s->width)`** compiles to `cmp word ptr [..],0`; `s->width != 0` loads and sign-extends first.
 - **`if (a) if (b && c) { ..; break; }`** followed by the other branch differs from `if (a && b && c) {..} else {..}` in one jump target only.
 - `(char *)list - 0xc + list[n]` fixes the order of the operands; `list[n] - 0xc + (char *)list` does not match.
@@ -862,8 +862,8 @@ Progress, eighth pass on 2026-12-14: the converse module (0x9ac1c–0x9e294); tw
   In the same function scope, the variables declared mid-block are sorted together with the ones at the top.
 - **Mixed conditions.** `A && (B && C)` gives the original's jumps where `A && B && C` and nested `if`s do not (three places).  A call
   that passes a constant as `push imm` takes an `int` parameter (`converse_apply_change_act`'s `state`; a `signed char` parameter makes
-  `mov eax,imm; push eax`).  A statement `conv->situations[situation];` reproduces a discarded `imul` in `converse_load_situation`.
-- One byte of difference in a function moves every later jump table in the module: `saveio_globals` and `converse_load_situation`
+  `mov eax,imm; push eax`).  A statement `conv->situations[situation];` reproduces a discarded `imul` in `converse_load`.
+- One byte of difference in a function moves every later jump table in the module: `saveio_globals` and `converse_load`
   matched only once `converse_run_situation` and `saveio_conversations` had their exact size.
 - loader.cpp: **24 of 24** (also `int more; int size;` declaration order in `loader_load_object_file`).
 

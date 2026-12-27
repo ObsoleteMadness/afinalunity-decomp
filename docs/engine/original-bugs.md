@@ -28,8 +28,22 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 | `fvf_audio_retry` ([fvfaudio_opt.cpp](../../src/platform/dos/fvfaudio_opt.cpp)) | the sound of a movie's frame finds no room, and the next frame has no sound [obs] | It reads the number of samples from address 0. The other versions wait for the next frame with sound. |
 | `load_savegame` ([adminmnu.cpp](../../src/main/adminmnu.cpp)) | the game was saved in the first seconds after a room gave the mouse back, seen in the first hall of the Unity Device (world 6, room 3) [obs] | The room starts locked, for its opening scene. A script unlocks the window at once, but the room's record only with a later event. After loading, the record counts: the room stays locked, and not even the menu opens. The other versions unlock the room of a loaded game, for nobody can save in a locked one. |
 | `trigger_load_saved` ([trigger.cpp](../../src/newobj/trigger.cpp)) | a saved game with a course under way is loaded | The saved triggers of the route keep the addresses of courses that the old program had in its memory. The other versions look the course up again. |
+| `diff_load` ([diff.cpp](../../src/newobj/diff.cpp)) | a game is loaded that was saved with a text drawn over the room (`^3`) [asm] | It shows each saved text again through `talk_dispatch_line`, which notes the text in `textLog`, and then notes it itself: the list is twice as long after every load. The picture looks the same. All versions do this; the C# port notes each text once. |
+| `diff_load`, `awayteam_current_person_set` ([awayteam.cpp](../../src/objects/awayteam.cpp)) | every load on an away mission [asm] | It selects the saved member, puts them first in the team, and then calls `awayteam_current_person_set(1)`, which goes on to the next one who can stand. So after a load another member is selected than before, and the team's order has changed. All versions do this, the C# port too. |
 | `sounds_service`, `sounds_start_stream` ([sounds_opt.cpp](../../src/lib/sounds_opt.cpp)) | a sound starts while all four voices are taken, and the next sample in the list has just ended [obs] | The search for a free voice stops that sample and frees its list node, but the loop goes on with this node: it reads the state of a sample at address 0. MS-DOS does not mind, other systems crash. The other versions leave the rest of the list for the next time. |
-| `converse_load_situation` | a loop variable is used after its loop | depends on the compiler |
+| `converse_load` | a loop variable is used after its loop | depends on the compiler |
+
+## Mistakes without a visible effect
+
+Found by reading the code for the C# port. No version of the C code changes them.
+
+| Where | When | What happens |
+|---|---|---|
+| `Object::queue_op` ([object.cpp](../../src/newobj/object.cpp)), `QUEUE_RUN_DELAYED` [asm] | an action that waited for a walk is done | The person of the action is selected and the old selection put back at once, before the action runs. `QUEUE_RUN` puts it back afterwards. The action itself is given the right person. |
+| the conditions' test of `other_x`, `other_y`, `other_z` ([result.cpp](../../src/newobj/result.cpp)) [asm] | a condition gives a place for the other object | It compares the place only when there is no other object, and then reads address 0. With one, the place is never compared: `== 0` should be `!= 0`. Whether a script has such a condition was not looked up. |
+| `loader_load_phaser_map` ([loader.cpp](../../src/newobj/loader.cpp)) [asm] | always | The blank line at the end of `phaser.map` [data] counts as an entry and repeats the last one, 0x105301. |
+| `awaycurs_find_region_at` ([awaycurs.cpp](../../src/objects/awaycurs.cpp)), `REGION_NEAREST` [asm] | the place is in a closed region | It finds that region, forgets it (`cand = 0`) and searches the 10 pixels around. An open region nearby wins; otherwise it finds the closed one again. |
+| `load_world` ([screen.cpp](../../src/newobj/screen.cpp)) [asm] | the loaded world is loaded again without `reload`; only the debug menu's Load World was found to allow this | It frees the tables of entrances and advice first and then sees that it has nothing to load, so they are missing. |
 
 ## In the libraries
 

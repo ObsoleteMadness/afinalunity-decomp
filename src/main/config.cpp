@@ -266,7 +266,7 @@ void config_return_to_ship(int world)
   for (n = g_vmstate->stunnedCrew; n != 0; ) {
     o = (Object *)n->data;
     n = n->next;
-    o->move_with_result(0);
+    o->rejoin_team(0);
   }
   g_vmstate->crewAboard = lists_concat(g_vmstate->crewAboard, g_vmstate->awayTeam);
   g_vmstate->awayTeam = 0;

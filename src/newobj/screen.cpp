@@ -420,7 +420,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
                     object->screen = screen;
                 }
             }
-            while ((where = diff_add_object_to_screen(screen, g_vmstate->world)) != -1) {
+            while ((where = diff_next_arrival(screen, g_vmstate->world)) != -1) {
                 object = object_load(where);
                 object->screen = screen;
             }
@@ -445,7 +445,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
                 }
                 if (object->phaser != 0 && object->phaser->health > object->phaser->stun_health) {
                     node = node->next;
-                    object->move_with_result(1);
+                    object->rejoin_team(1);
                     continue;
                 }
             } else if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
@@ -652,7 +652,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
             trace("Couldn't find expected object %lx\n", entry->objects[i]);
         }
     }
-    while ((id = diff_add_object_to_screen(screen, world)) != -1) {
+    while ((id = diff_next_arrival(screen, world)) != -1) {
         object = object_find_loaded(id);
         if (id < CREW_ID_LIMIT) {
             if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {

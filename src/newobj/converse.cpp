@@ -10,7 +10,7 @@
  *  - the conversations seen so far (`Conversation`, 12 bytes each),
  *  - their situations (`ConvSituation`, 12 bytes each), once a conversation has been unloaded,
  *  - the response states (one byte per response: 1 SET, 2 ENABLED, 3 DISABLED, 4 LOCKED).
- *  A loaded situation also has its responses (`Response`), built from the file and freed again by `converse_free_situation`.
+ *  A loaded situation also has its responses (`Response`), built from the file and freed again by `converse_free`.
  *  See docs/engine/conversations.md. */
 #include "fatal.h"
 #include "codes.h"
@@ -528,7 +528,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
 /** @brief Loads one conversation file into a conversation: its responses, their texts, who can say them, change-acts and results.
  *  @param first nonzero when the conversation is new: the response states take the file's initial states.
  *  @note [asm] DOS 0x9c05f, Mac 0x15d818. */
-void converse_load_situation(Conversation *conv, int first)
+void converse_load(Conversation *conv, int first)
 {
 #if defined(FIX_1995_BUGS)
     int situation = 0;      /* later records of the file use it; the original has it inside the loop, where its value is lost */
@@ -712,7 +712,7 @@ void converse_load_situation(Conversation *conv, int first)
 /** @brief Unloads a situation's responses.  The first time, moves the conversation's situations and response states into the shared
  *  tables, so that they persist and are saved.
  *  @note [asm] DOS 0x9c9fd, Mac 0x15e330. */
-void converse_free_situation(Conversation *conv)
+void converse_free(Conversation *conv)
 {
     Response *response;
     ConvSituation *sit;
@@ -778,7 +778,7 @@ void converse_free_situation(Conversation *conv)
 
 /** @brief Loads a situation if needed, runs the conversation from it until it ends (when @p record is set), then unloads it.
  *  @note [asm] DOS 0x9ccb4, Mac 0x15e5ac.  With @p record clear it only makes sure the states are loaded. */
-int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first)
+int converse_hold(Conversation *conv, int situation, int speaker, char run, int *first)
 {
     int loaded;
     int start;
@@ -790,12 +790,12 @@ int converse_open_situation(Conversation *conv, int situation, int speaker, char
             if (conv->situations[situation].responses != 0) {
                 loaded = 0;
             } else {
-                converse_load_situation(conv, 0);
+                converse_load(conv, 0);
                 loaded = 1;
             }
         }
     } else {
-        converse_load_situation(conv, 1);
+        converse_load(conv, 1);
         loaded = 1;
     }
     while (run) {
@@ -804,7 +804,7 @@ int converse_open_situation(Conversation *conv, int situation, int speaker, char
             run = 0;
     }
     if (loaded)
-        converse_free_situation(conv);
+        converse_free(conv);
     return 1;
 }
 
@@ -939,7 +939,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
         conv = &g_conversations[i];
         CONV_LINK(conv, situation);
     }
-    converse_open_situation(conv, situation, speaker, record, &first);
+    converse_hold(conv, situation, speaker, record, &first);
     g_converse_active = was_active;
     *ran = 1;
     if (record) {
@@ -1063,13 +1063,13 @@ char *converse_replay_text(int index)
             } else {
                 if (conv.id != p[1]) {
                     if (conv.world != -1)
-                        converse_free_situation(&conv);
+                        converse_free(&conv);
                     conv.world = p[0];
                     conv.id = p[1];
                     conv.situation_count = 0;
                     conv.situations = 0;
                     conv.first_situation = -1;
-                    converse_load_situation(&conv, 0);
+                    converse_load(&conv, 0);
                 }
                 byte *entry = (byte *)p + 2;
                 response = conv.situations[entry[0]].responses;
@@ -1112,7 +1112,7 @@ char *converse_replay_text(int index)
             }
         }
         if (conv.world != -1)
-            converse_free_situation(&conv);
+            converse_free(&conv);
     }
     if (buffer) {
         /* The original tests buffer here and branches nowhere (an empty or compiled-out statement). */

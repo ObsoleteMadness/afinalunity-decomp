@@ -134,11 +134,11 @@ struct Object {
     int   dirty;              /**< +0x104 OBJ_DIRTY_* bits: a 4-byte word, cleared with `mov dword ptr [..+0x104],0` [asm] */
 
     /* methods: the original passes `this` as `mov eax,[ebp+..]; push eax`, the member-call pattern (see tools/src/verify_trek.py) */
-    void diff_record_core();       /**< DOS 0xac773: creates the core diff */
-    void diff_update_core();       /**< DOS 0xac8ab */
+    void diff_record_created();    /**< DOS 0xac773: a creation record: looks and place */
+    void diff_record_core();       /**< DOS 0xac8ab: a core record: the full state */
     void diff_apply_core();       /**< DOS 0xacb8c */
-    void diff_read_lists(const CoreDiff *diff); /**< DOS 0xaf53a */
-    void diff_apply_phaser();     /**< DOS 0xacdde: restores core and phaser state */
+    void diff_load_person(const CoreDiff *diff); /**< DOS 0xaf53a: a member of the team, from a saved game */
+    void diff_apply_looks();     /**< DOS 0xacdde: restores looks, place, timer and phaser state */
     void diff_record_phaser();     /**< DOS 0xaced6 */
     void save_counters();          /**< DOS 0xac2ed, object_save_counters */
     void restore_counters();       /**< DOS 0xac492, object_restore_counters */
@@ -152,18 +152,18 @@ struct Object {
     void fire_phaser(Object *target);   /**< DOS 0xab55e: A crew member (or another object) fires a phaser at `target`: turns the shooter... */
     void alter_get();   /**< DOS 0xa5193: ALTER flag 8: the object goes into the inventory. */
     void alter_drop();   /**< DOS 0xa5235: ALTER flag 4: the object leaves the inventory onto the current screen. */
-    void move_with_result(int stand);   /**< DOS 0xa52f8: Puts a crew member back on their feet in the away team (after a stun wears off or a... */
-    void reaction_beam();   /**< DOS 0xa5415: A crew member falls stunned: leaves the away team for the stunned crew. */
+    void rejoin_team(int stand);   /**< DOS 0xa52f8: Puts a crew member back on their feet in the away team (after a stun wears off or a... */
+    void fall_stunned();   /**< DOS 0xa5415: A crew member falls stunned: leaves the away team for the stunned crew. */
     void alter_activate();   /**< DOS 0xa5546: ALTER flag 0x100: activates the object. */
     void alter_deactivate();   /**< DOS 0xa557d: ALTER flag 0x80: deactivates the object and takes it off the timed, action and... */
     void alter_walk_unsupported();   /**< DOS 0xa56a3: ALTER flag 2: not supported in the original. */
     void stop_walking();   /**< DOS 0xa56c2: ALTER flag 0x40: stops the object's walk. */
-    void alter_stun();   /**< DOS 0xa570c: ALTER flag 0x20: stuns the object (a crew member stays in the away team). */
-    void alter_unstun();   /**< DOS 0xa57ad: ALTER flag 0x10: ends the object's stun. */
+    void alter_rejoin_or_stun();   /**< DOS 0xa570c: ALTER flag 0x20: puts a crew member back into the away team; sets the stunned flag of anything else. */
+    void alter_leave_or_unstun();   /**< DOS 0xa57ad: ALTER flag 0x10: takes a crew member out of the away team (L_ORIGINAL_TEAM keeps them); clears the stunned flag of anything else. */
     void queue_beam(short all);   /**< DOS 0xa5883: Queues an object to beam (the list at WorldObj +0xb0); a single beam is not supported. */
-    void diff_apply_screen();   /**< DOS 0xad042: Restores an object's saved phaser reactions and rebases their timers. */
+    void diff_apply_phaser();   /**< DOS 0xad042: Restores an object's saved phaser reactions and rebases their timers. */
     void diff_record_screen_move(int screen);   /**< DOS 0xad301: Records an object's new screen, or removes a diff when it returns. */
-    void diff_write_chain(CoreDiff *record);   /**< DOS 0xaf2cd: Builds the core record to save for a member of a crew list. */
+    void diff_store_person(CoreDiff *record);   /**< DOS 0xaf2cd: Builds the core record to save for a member of a crew list. */
     void show_line(char *text, char *voice);   /**< DOS 0xafc64: Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null. */
     int walk_to(Point16 *destination, void *done);   /**< DOS 0x3c405: Finds a path for a crew member and starts the walk. */
     void describe_use(Object *target);   /**< DOS 0x378c4: Puts "Use tricorder on door" into the status buffer. An object can bring its own... */

@@ -59,7 +59,6 @@ enum ObjectAbility {
     ABILITY_13 = 0x100000
 };
 #define HIGHEST_OBJECT_ID 0x610000
-#define CREW_SPEAKERS 15                /**< speakers of a crew conversation */
 #define CREW_RANKS 9                    /**< entries of g_crew_rank */
 #define PHASER_DIRTY 4                  /**< PhaserData::dirty: the phaser state has to be saved */
 /** Has `object` acted on, without a tool, once the actor has walked to `to`. */
@@ -137,20 +136,6 @@ extern ListNode *g_delayed_actions;                        /**< DOS 0x2115c8 act
 
 extern int g_crew_rank[CREW_RANKS];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
 
-
-/** The speech of a description line, passed through to talk_dispatch_line. */
-struct SpeechRef {
-    int voice_id;           /**< +0x00 -1 = none; the three go to talk_dispatch_line */
-    int voice_group;           /**< +0x04 */
-    short voice_subgroup;         /**< +0x08 */
-};
-
-/** An entry of Object::descriptions: the line an object's description gives when one of up to 15 crew members looks. */
-struct ObjectDescription {
-    byte speakers[CREW_SPEAKERS];    /**< +0x00 the crew members who say this line */
-    char text[0x99];      /**< +0x0f */
-    SpeechRef speech;     /**< +0xa8 */
-};
 
 extern int g_replay_recording;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
@@ -966,7 +951,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
                         if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
-                            ctx.my->move_with_result(1);
+                            ctx.my->rejoin_team(1);
                         }
                         ctx.my->diff_record_phaser();
                     }
@@ -983,7 +968,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
                         if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
-                            ctx.my->move_with_result(1);
+                            ctx.my->rejoin_team(1);
                         }
                         ctx.my->diff_record_phaser();
                     }

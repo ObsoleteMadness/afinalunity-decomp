@@ -325,7 +325,7 @@ extern NewwinsButton *g_astro_speed_button;  /**< DOS 0x2106b0 */
 extern AudioSample *g_astro_refusal_sound;  /**< DOS 0x210690 */
 #define ASTRO_MIN_DISTANCE 3.5
 /** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
-extern char g_ending_requested;  /**< DOS 0x21066c */
+extern char g_new_warp_movie_wanted;  /**< DOS 0x21066c */
 /** Engage button object (NewwinsButton). [inf] (DOS 0x2106b8) */
 extern NewwinsButton *g_astro_engage_button;  /**< DOS 0x2106b8 */
 /** Set to 1 while a journey is in progress. [inf] (DOS 0x21066d) */
@@ -1870,13 +1870,13 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
     int clock;
 
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
-    if (g_ending_requested && g_departure_movie == WARP_MOVIES) {
-      g_ending_requested = 0;
+    if (g_new_warp_movie_wanted && g_departure_movie == WARP_MOVIES) {
+      g_new_warp_movie_wanted = 0;
     }
     sounds_load_ambient_track("",0,0,AMBIENT_VOLUME);
     clock = g_game_clock;
-    if (g_ending_requested || (char)g_departure_movie == '\0') {
-      g_ending_requested = 0;
+    if (g_new_warp_movie_wanted || (char)g_departure_movie == '\0') {
+      g_new_warp_movie_wanted = 0;
       ++g_departure_movie;
       movie_play(g_warp_movies[g_departure_movie - 1]);
     }
@@ -5370,7 +5370,7 @@ int g_course_pending;
 int g_course_warp;
 byte g_astro_idle_arg;
 void **g_astro_images;
-char g_ending_requested;
+char g_new_warp_movie_wanted;
 byte g_astro_journey_flag;
 MrgFile *g_astro_mrg;
 Sprite *g_engine_sprite;

@@ -10,9 +10,9 @@ class Object;
 
 void converse_apply_change_act(int world, int conversation, int situation, int response, int state);
 void converse_copy_response_text(char *text, char **buffer, int *used, int *capacity);
-void converse_free_situation(Conversation *conv);
-void converse_load_situation(Conversation *conv, int first);
-int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first);
+void converse_free(Conversation *conv);
+void converse_load(Conversation *conv, int first);
+int converse_hold(Conversation *conv, int situation, int speaker, char run, int *first);
 void converse_replay_add_line(Object *speaker, char *text);
 void converse_replay_begin(int);
 void converse_replay_close(void);

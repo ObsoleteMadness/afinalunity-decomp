@@ -1262,7 +1262,7 @@ void awayteam_update_crew(void)
           person->phaser->last_recovery_time = person->phaser->last_heal_time = g_game_clock;
           if (person->phaser->health > person->phaser->stun_health && person->screen == g_vmstate->screen) {
             entry = entry->next;
-            person->move_with_result(1);
+            person->rejoin_team(1);
             person->state = PERSON_HURT;
             continue;
           }

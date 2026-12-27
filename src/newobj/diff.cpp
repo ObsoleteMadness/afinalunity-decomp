@@ -214,7 +214,7 @@ void *object_diff_alloc(int bytes, const char *)
 void Object::apply_diffs()
 {
     if (diff_find(this->id, DIFF_CREATED) != 0) {
-        this->diff_apply_phaser();
+        this->diff_apply_looks();
     } else {
         if (diff_find(this->id, DIFF_CORE) != 0)
             this->diff_apply_core();
@@ -229,11 +229,11 @@ void Object::record_diffs()
 {
     if (this->id >= MIN_SAVED_OBJECT_ID) {
         if (this->dirty & OBJ_DIRTY_CORE) {
-            diff_update_core();              /* marked as changed: update the existing diff */
+            diff_record_core();              /* marked as changed: update the existing diff */
         } else if (diff_find(this->id, DIFF_CORE) != 0) {
-            diff_update_core();              /* has one already */
+            diff_record_core();              /* has one already */
         } else {
-            diff_record_core();              /* first time: create the core diff */
+            diff_record_created();              /* first time: create the core diff */
         }
         if (this->dirty & OBJ_DIRTY_COUNTERS)
             save_counters();
@@ -565,7 +565,7 @@ void object_diff_chain_remove(Diff *d)
 /** @brief Records an object's initial persistent state.
  *  @note [dec] DOS 0xac773, Mac 0x1607f8. Both reuse an existing
  *  creation diff and store the same fields. Their fatal-error interfaces differ. */
-void Object::diff_record_core()
+void Object::diff_record_created()
 {
     CreatedDiff *diff = 0;
 
@@ -585,7 +585,7 @@ void Object::diff_record_core()
  *  @note [dec/asm] DOS 0xac8ab, Mac 0x160904. Both remove any creation
  *  diff, copy the full state into a core diff and subtract engine time
  *  from the signed timer. Mac uses its Toolbox clock and fatal-error entry point. */
-void Object::diff_update_core()
+void Object::diff_record_core()
 {
     CoreDiff *diff = 0;
     Diff *created = 0;
@@ -676,7 +676,7 @@ void Object::diff_apply_core()
 
     if (this != 0 && diff != 0) {
         RESTORE_CORE();
-        this->diff_apply_screen();
+        this->diff_apply_phaser();
     }
 }
 
@@ -684,7 +684,7 @@ void Object::diff_apply_core()
  *  @note [dec] DOS 0xacdde, Mac 0x160d08. The flags and adjacent short
  *  occupy the same byte offsets in each build's native byte order. Both
  *  restore the remaining timer against the current game clock. */
-void Object::diff_apply_phaser()
+void Object::diff_apply_looks()
 {
     CoreDiff *diff = (CoreDiff *)diff_find(this->id, DIFF_CORE);
 
@@ -702,7 +702,7 @@ void Object::diff_apply_phaser()
         this->universe.z = diff->universe_z;
         this->timer = diff->timer;
         this->timerDeadline = diff->remaining_time + diff_game_clock();
-        this->diff_apply_screen();
+        this->diff_apply_phaser();
     }
 }
 
@@ -743,7 +743,7 @@ void Object::diff_record_phaser()
  *  @note [dec] DOS 0xad042, Mac 0x160f94. Both copy the same reaction
  *  fields and add the current engine time independently to both timers.
  *  Mac derives engine time from the Toolbox clock. */
-void Object::diff_apply_screen()
+void Object::diff_apply_phaser()
 {
     PhaserDiff *diff;
 
@@ -803,7 +803,7 @@ void diff_remove_screen(int object_id)
  *  @note [dec] DOS 0xad1e7, Mac 0x16111c. Both keep a traversal cursor,
  *  reset it on a screen change, and return -1 when traversal ends.
  *  Mac implements the static initializers explicitly. */
-dword diff_add_object_to_screen(int screen, int world)
+dword diff_next_arrival(int screen, int world)
 {
     static Diff *cursor = 0;
     static int last_screen = -1;
@@ -1038,7 +1038,7 @@ Diff *diff_find(int object_id, int kind)
 /** Saves the people of a list, each with what changed of him, and an end mark. */
 #define SAVE_PEOPLE(list) \
   for (node = (list); node != 0; node = node->next) { \
-      ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record); \
+      ((Object *)(WorldScreen *)node->data)->diff_store_person(&record); \
       record_write(&record, sizeof(record), 1, file); \
   } \
   record.id = -1; \
@@ -1072,7 +1072,7 @@ void diff_save(FILE *file)
     record_write(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
     record_write(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
     record_write(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
-    diff_write_lists(file);
+    diff_write_queues(file);
 
     tag = SAVE_MARK_CREW;
     record_write(&tag, sizeof(tag), 1, file);
@@ -1082,21 +1082,21 @@ void diff_save(FILE *file)
 
     tag = SAVE_MARK_LISTS;
     record_write(&tag, sizeof(tag), 1, file);
-    diff_write_list_member(file, g_vmstate->crewAboard, SAVED_CREW_ABOARD);
-    diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], SAVED_INVENTORY);
-    diff_write_list_member(file, g_vmstate->lists[L_SHIP_INVENTORY], SAVED_SHIP_INVENTORY);
-    diff_write_list_member(file, g_vmstate->lists[L_ACTION_SQUARES], SAVED_ACTION_SQUARES);
-    diff_write_list_member(file, g_vmstate->lists[L_STUNNED], SAVED_STUNNED);
-    diff_write_list_member(file, g_vmstate->lists[L_ON_SCREEN], SAVED_ON_SCREEN);
-    diff_write_list_member(file, g_vmstate->lists[L_SHIP_VOICED], SAVED_SHIP_VOICED);
-    diff_write_list_member(file, g_vmstate->lists[L_NEVER_FILLED], SAVED_NEVER_FILLED);
-    diff_write_list_member(file, g_vmstate->lists[L_SPRITES], SAVED_SPRITES);
-    diff_write_list_member(file, g_vmstate->lists[L_SCALED], SAVED_SCALED);
-    diff_write_list_member(file, g_vmstate->lists[L_TIMED], SAVED_TIMED);
-    diff_write_list_member(file, g_vmstate->lists[L_UNUSED_AC], SAVED_UNUSED_AC);
-    diff_write_list_member(file, g_vmstate->beamQueue, SAVED_BEAM_QUEUE);
-    diff_write_list_member(file, g_vmstate->unused_list, SAVED_UNUSED_LIST);
-    diff_write_list_member(file, 0, SAVED_LISTS_END);
+    diff_write_members(file, g_vmstate->crewAboard, SAVED_CREW_ABOARD);
+    diff_write_members(file, g_vmstate->lists[L_INVENTORY], SAVED_INVENTORY);
+    diff_write_members(file, g_vmstate->lists[L_SHIP_INVENTORY], SAVED_SHIP_INVENTORY);
+    diff_write_members(file, g_vmstate->lists[L_ACTION_SQUARES], SAVED_ACTION_SQUARES);
+    diff_write_members(file, g_vmstate->lists[L_STUNNED], SAVED_STUNNED);
+    diff_write_members(file, g_vmstate->lists[L_ON_SCREEN], SAVED_ON_SCREEN);
+    diff_write_members(file, g_vmstate->lists[L_SHIP_VOICED], SAVED_SHIP_VOICED);
+    diff_write_members(file, g_vmstate->lists[L_NEVER_FILLED], SAVED_NEVER_FILLED);
+    diff_write_members(file, g_vmstate->lists[L_SPRITES], SAVED_SPRITES);
+    diff_write_members(file, g_vmstate->lists[L_SCALED], SAVED_SCALED);
+    diff_write_members(file, g_vmstate->lists[L_TIMED], SAVED_TIMED);
+    diff_write_members(file, g_vmstate->lists[L_UNUSED_AC], SAVED_UNUSED_AC);
+    diff_write_members(file, g_vmstate->beamQueue, SAVED_BEAM_QUEUE);
+    diff_write_members(file, g_vmstate->unused_list, SAVED_UNUSED_LIST);
+    diff_write_members(file, 0, SAVED_LISTS_END);
     record_write(&g_vmstate->unused_kind, 1, 1, file);
     record_write(&g_vmstate->unused_id, sizeof(g_vmstate->unused_id), 1, file);
     record_write(g_vmstate->unused_ids, sizeof(g_vmstate->unused_ids), 1, file);
@@ -1124,7 +1124,7 @@ void diff_save(FILE *file)
 /** @brief Writes the object IDs in a save list, with a leading marker for kind 0x11.
  *  @note [dec] DOS 0xadf3d, Mac 0x161e78. Both write the same two words per
  *  record. The Mac trace call at 0x196ee0 is a stub. */
-void diff_write_list_member(FILE *file, ListNode *node, int list_kind)
+void diff_write_members(FILE *file, ListNode *node, int list_kind)
 {
     SavedListMember record;
 
@@ -1205,8 +1205,8 @@ void diff_unload_before_load()
               if (!lists_find_node((list), object)) { \
                   (list) = lists_append((list), object); \
               } \
-              object->diff_read_lists(&record); \
-              object->diff_apply_screen(); \
+              object->diff_load_person(&record); \
+              object->diff_apply_phaser(); \
           } \
       } \
   } while (record.id != -1 && n == 1)
@@ -1271,7 +1271,7 @@ void diff_load(FILE *file)
         g_vmstate->teamLead = 0;
     }
     load_screen(g_vmstate->screen, 1);
-    diff_fix_list_pointers(file);
+    diff_read_queues(file);
     g_vmstate->selectedId = selected;
     if (selected != -1 && g_vmstate->world < LAST_AWAY_WORLD + 1) {
         g_vmstate->selected = object_find(selected);
@@ -1511,7 +1511,7 @@ dword saveio_objects(FILE *file, int mode)
  *  @note [dec] DOS 0xaf2cd, Mac 0x16313c. Both remove the earlier core
  *  or creation record, then copy the live object's fields. Both copy
  *  the name and talk text as NUL-terminated strings in this path. */
-void Object::diff_write_chain(CoreDiff *record)
+void Object::diff_store_person(CoreDiff *record)
 {
     Diff *old = 0;
 
@@ -1563,7 +1563,7 @@ void Object::diff_write_chain(CoreDiff *record)
  *  @note [dec] DOS 0xaf53a, Mac 0x16330c. Both restore the same fields
  *  as the regular core-diff path, but the record comes from the caller
  *  and phaser state is restored separately. */
-void Object::diff_read_lists(const CoreDiff *diff)
+void Object::diff_load_person(const CoreDiff *diff)
 {
     RESTORE_CORE();
 }
@@ -1591,7 +1591,7 @@ void Object::diff_read_lists(const CoreDiff *diff)
  *  @note [dec] DOS 0xaf75b, Mac 0x1634b8. Both write a tag and count,
  *  followed by 24 bytes per item. The three unused bytes are written
  *  as zero here. Both original readers ignore them. */
-void diff_write_lists(FILE *file)
+void diff_write_queues(FILE *file)
 {
     SavedDelayedAction record;
     int count;
@@ -1611,7 +1611,7 @@ void diff_write_lists(FILE *file)
  *  @note [dec/asm] DOS 0xaf938, Mac 0x1636d0. Both clear the old queues
  *  first and prepend each restored item. In the walk queue, -1
  *  bypasses lookup. The action queue always calls object_find. */
-void diff_fix_list_pointers(FILE *file)
+void diff_read_queues(FILE *file)
 {
     SavedDelayedAction record;
     int count, index;

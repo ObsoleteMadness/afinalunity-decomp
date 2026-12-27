@@ -67,7 +67,7 @@ extern "C" int g_screen_height;  /**< DOS 0x105344 */
 class SHIPUNIT;
 
 extern signed char g_movies_enabled;    /**< DOS 0x18955b */
-extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
+extern char g_new_warp_movie_wanted;          /**< DOS 0x21066c set by GENERAL 1xxx */
 extern Computer *g_computer_screen;         /**< DOS 0x2107d8 */
 extern NewwinsWindow g_main_window;     /**< DOS 0x18aa44 */
 
@@ -261,11 +261,11 @@ int result_alter(CTX *ctx, AlterR *result)
         if (IS_SET(result->flags.packed, ALTER_WALK)) {
             object->alter_walk_unsupported();
         }
-        if (IS_SET(result->flags.packed, ALTER_STUN)) {
-            object->alter_stun();
+        if (IS_SET(result->flags.packed, ALTER_REJOIN_OR_STUN)) {
+            object->alter_rejoin_or_stun();
         }
-        if (IS_SET(result->flags.packed, ALTER_UNSTUN)) {
-            object->alter_unstun();
+        if (IS_SET(result->flags.packed, ALTER_LEAVE_OR_UNSTUN)) {
+            object->alter_leave_or_unstun();
         }
     }
     if (result->voice_id != -1) {
@@ -521,11 +521,11 @@ int result_reaction(CTX *ctx, ReactR *result)
                 }
                 target->phaser_hit(target->sprite->get_animation() % ANIMATION_GROUP, result->damage_amount);
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    target->reaction_beam();
+                    target->fall_stunned();
                 }
             } else if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                 target->phaser->health = target->phaser->stun_health + 1;
-                target->move_with_result(1);
+                target->rejoin_team(1);
                 target->state = 1;
             }
         }
@@ -582,7 +582,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             object->x = x;
                             object->y = y;
                             if (object->id < CREW_ID_LIMIT) {
-                                object->reaction_beam();
+                                object->fall_stunned();
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
                                     diff_remove_screen(object->id);
@@ -608,7 +608,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 object->sprite->set_scale(region);
                             }
                             if (object->id < CREW_ID_LIMIT) {
-                                object->move_with_result(0);
+                                object->rejoin_team(0);
                             } else {
                                 if (diff_find_screen(object->id) != -1) {
                                     diff_remove_screen(object->id);
@@ -616,7 +616,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 object->diff_record_screen_move(result->dest_screen);
                             }
                             if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
-                                object->reaction_beam();
+                                object->fall_stunned();
                             }
                         }
                     }
@@ -641,7 +641,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     }
                     moved->screen = g_vmstate->screen;
                     if (moved->id < CREW_ID_LIMIT) {
-                        moved->move_with_result(0);
+                        moved->rejoin_team(0);
                     } else {
                         if (diff_find_screen(moved->id) != -1) {
                             diff_remove_screen(moved->id);
@@ -649,7 +649,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         moved->diff_record_screen_move(g_vmstate->screen);
                     }
                     if (moved->phaser != 0 && moved->phaser->health <= moved->phaser->stun_health) {
-                        moved->reaction_beam();
+                        moved->fall_stunned();
                     }
                 }
             }
@@ -669,7 +669,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                       target->phaser->health - target->phaser->stun_health + 1);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    target->reaction_beam();
+                    target->fall_stunned();
                 }
             }
             break;
@@ -684,7 +684,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     target->phaser_hit(target->sprite->get_animation() % ANIMATION_GROUP, target->phaser->health);
                 }
                 if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
-                    target->reaction_beam();
+                    target->fall_stunned();
                 }
             }
             break;
@@ -923,8 +923,8 @@ int result_general(CTX *ctx, GeneralR *result)
         case GENERAL_SHOW_ENTRY:
             g_computer_screen->show_indexed_entry(index);
             break;
-        case GENERAL_END_GAME:
-            g_ending_requested = 1;
+        case GENERAL_UNLOCK_WARP_MOVIE:
+            g_new_warp_movie_wanted = 1;
             break;
         case GENERAL_MARK_BODY:
             astro_mark_body(index);
@@ -1055,7 +1055,7 @@ int result_conversation(CTX *ctx, ConvR *result)
     } else {
         world = result->world_id;
     }
-    converse_apply_change_act(world, result->conversation_id, result->response_id, result->state_id, result->action_id);
+    converse_apply_change_act(world, result->conversation_id, result->situation, result->response, result->new_state);
     RETURN_RESULT(result);
 }
 
@@ -1196,7 +1196,7 @@ void Object::alter_drop()
 
 /** @brief Puts a crew member back on their feet in the away team (after a stun wears off or a beam).
  *  @note [asm] DOS 0xa52f8. With `stand` set the sprite plays the get-up animation first. */
-void Object::move_with_result(int stand)
+void Object::rejoin_team(int stand)
 {
     if (this->id < CREW_ID_LIMIT) {
         if (stand) {
@@ -1221,7 +1221,7 @@ void Object::move_with_result(int stand)
 
 /** @brief A crew member falls stunned: leaves the away team for the stunned crew.
  *  @note [asm] DOS 0xa5415. */
-void Object::reaction_beam()
+void Object::fall_stunned()
 {
     if (this->id < CREW_ID_LIMIT) {
         if (lists_find_node(g_vmstate->stunnedCrew, this) == 0) {
@@ -1300,7 +1300,7 @@ void Object::stop_walking()
 
 /** @brief ALTER flag 0x20: stuns the object (a crew member stays in the away team).
  *  @note [asm] DOS 0xa570c. */
-void Object::alter_stun()
+void Object::alter_rejoin_or_stun()
 {
     if (this->id < CREW_ID_LIMIT) {
         if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this) != 0) {
@@ -1317,7 +1317,7 @@ void Object::alter_stun()
 
 /** @brief ALTER flag 0x10: ends the object's stun.
  *  @note [asm] DOS 0xa57ad. */
-void Object::alter_unstun()
+void Object::alter_leave_or_unstun()
 {
     this->flags.fields.high &= ~(OBJ_STUNNED >> 8);
     if (lists_find_node(g_vmstate->awayTeam, this) != 0 || lists_find_node(g_vmstate->lists[L_STUNNED], this) != 0
@@ -1384,14 +1384,14 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
     who = 0;
     crew = 0;
     status = 0;
-    if (condition->target != -1) {
-        if (condition->target == -2) {
+    if (condition->other != -1) {
+        if (condition->other == -2) {
             if (ctx->other != -1) {
                 trace("> [%lx] RESULT FAIL: Other object (special -2).\n", ctx->my->id);
                 RETURN_FAIL(FAIL_OTHER_OBJECT);
             }
-        } else if (condition->target != ctx->other) {
-            trace("> [%lx] RESULT FAIL: Other object. (a: %x b: %x)\n", ctx->my->id, condition->target, ctx->other);
+        } else if (condition->other != ctx->other) {
+            trace("> [%lx] RESULT FAIL: Other object. (a: %x b: %x)\n", ctx->my->id, condition->other, ctx->other);
             RETURN_FAIL(FAIL_OTHER_OBJECT);
         } else {
             status |= RESULT_OTHER_MATCHED;

@@ -39,19 +39,19 @@ The compact record ends at `0x34`. A core record starts with the same fields and
 | `0x14` | `i8`, padding byte | State |
 | `0x16` | `3 × i16` | Layer, animation, sprite ID |
 | `0x1c` | `6 × i32` | Local x/y/z then universe x/y/z |
-| `0x34` | `2 × i32` | `unused_28`, `unused_2c` |
+| `0x34` | `2 × i32` | `unused_value_a`, `unused_value_b` |
 | `0x3c` | `4 × u8` | Screen, exit cursor, exit flags, reserved |
 | `0x40` | `2 × i32` | Voice ID, voice group |
 | `0x48` | `3 × i16` | Voice subgroup, width, height |
 | `0x4e` | 20 bytes | Name |
 | `0x62` | 100 bytes | Talk text |
-| `0xc6` | `2 × u8` | `unused_c0`, `unused_c1` |
+| `0xc6` | `2 × u8` | `unused_exit_byte_a`, `unused_exit_byte_b` |
 | `0xc8` | `u32` | Region |
-| `0xcc` | `i8`, `u8`, 2 padding bytes | `unused_c8`, walk type |
+| `0xcc` | `i8`, `u8`, 2 padding bytes | `unused_byte`, walk type |
 | `0xd0` | `u32` | Transition object ID |
 | `0xd4` | `2 × i16` | Skills, timer |
 | `0xd8` | 4 reserved bytes | Preserve when editing |
-| `0xdc` | `i16`, 2 padding bytes | `unused_f0` |
+| `0xdc` | `i16`, 2 padding bytes | `unused_short` |
 | `0xe0` | `u32` | Relative timer word. Loader adds this to the restored clock modulo 2³². |
 
 For a byte-equivalent writer, the current engine puts `timer - clock` in `0xe0`. To target a specific absolute deadline through the reader, encode `(desired_deadline - saved_clock) & 0xffffffff`. The timer period at `0xd6` is a separate field. A generator can use zero at `0xe0` for the loader's default deadline of the current clock. [Core and crew read/write paths](../../src/newobj/diff.cpp) · [Timer execution](../../src/newobj/object.cpp)
@@ -60,7 +60,7 @@ For a byte-equivalent writer, the current engine puts `timer - clock` in `0xe0`.
 
 | Kind | Offset | Layout |
 |---|---|---|
-| Phaser | `0x10` | `u16 unused_04`, then seven `u8` fields in order, max health, health, initial stun health, stun health, stunned, `unused_0b`, maximum GTP setting |
+| Phaser | `0x10` | `u16 unused_value`, then seven `u8` fields in order, max health, health, initial stun health, stun health, stunned, maximum damage setting, maximum GTP setting |
 | Phaser | `0x19` | Three reserved bytes, then `u32` relative deadline for `last_recovery_time` at `0x1c`, and `u32` relative deadline for `last_heal_time` at `0x20`. Encode each as deadline minus saved clock. |
 | Screen | `0x10` | `i32 world, i32 new_screen, i32 original_screen`. The header ID is the object's ID. |
 | Startup | `0x10` | `i32 world, i32 screen, i32 target, i8 action`, three padding bytes. The header ID is the screen ID. |
@@ -83,7 +83,7 @@ Write zero or more `u32 list_kind, u32 object_id` pairs, then `u32 0x11, u32 0xf
 | `0x05` | Action squares | `0x0d` | Timed objects |
 | `0x06` | Stunned objects | `0x0e` | `L_UNUSED_AC` |
 | `0x07` | On-screen objects | `0x0f` | Beam queue |
-| `0x08` | Voiced ship objects | `0x10` | `unused_b4` |
+| `0x08` | Voiced ship objects | `0x10` | `unused_list` |
 
 ### VM tail and triggers
 
@@ -91,9 +91,9 @@ Immediately after the membership terminator is a 42-byte VM tail. Offsets are re
 
 | Offset | Layout |
 |---|---|
-| `0x00` | `u8 unused_60`, `u32 unused_64`, 12 bytes of `unused_68` |
-| `0x11` | `u8 unused_b8`, `u32 unused_bc` object ID (`0xffffffff` for none) |
-| `0x16` | `u32 unused_c4`, `u32 unused_c0`, 8 bytes of `unused_c8` |
+| `0x00` | `u8 unused_kind`, `u32 unused_id`, 12 bytes of `unused_ids` |
+| `0x11` | `unused_action`: `u8 kind`, `u32` object ID (`0xffffffff` for none) |
+| `0x16` | the four parameters of `unused_action`, the second one first |
 | `0x26` | `u32 hintLevel`, the away-mission hint level |
 
 Next come the static trigger marker `0x30303030`, `u32 count`, `count` pairs of `u32 trigger_id, u32 enabled`, then the end marker `0x06060606`. The loader reloads `TRIGGER.DAT` and applies the low byte of each saved `enabled` word to that trigger ID. Write a zero count to use the resource defaults.
@@ -131,13 +131,13 @@ This mapping uses offsets within the object record body. The resource begins wit
 | `0x16` | `0x16` | Three 16-bit fields for layer, animation and sprite |
 | `0x1c` | `0xc8` | Region word |
 | `0x20`, `0x21` | `0x10`, `0x14` | Sign-extend the flags byte as the loader does and copy the state byte. |
-| `0x25` | `0xcc` | Two bytes for `unused_c8` and walk type |
+| `0x25` | `0xcc` | Two bytes for `unused_byte` and walk type |
 | `0x28`, `0x58` | `0x4e`, `0x62` | Copy name and talk text into NUL-terminated fields of 20 and 100 bytes. |
 | `0x40` | `0xd0` | Transition ID, from `ObjectRecord::transition` in the engine loader. |
 | `0x54` | `0xd4` | Skills and timer (two `i16`) |
 | `0xbc` | `0x34` | Sign-extend two `i16` values to `i32`. |
 | `0xc4` | `0x40` | Voice ID, group and subgroup (10 bytes) |
-| `0xce`, `0xd0` | `0x3d`, `0xc6` | Two bytes for exit cursor/flags, then two for `unused_c0`/`unused_c1`. |
+| `0xce`, `0xd0` | `0x3d`, `0xc6` | Two bytes for exit cursor/flags, then two for `unused_exit_byte_a`/`unused_exit_byte_b`. |
 
 `tools/world_saves.py` currently copies the transition word from BST offset `0x3c`. The table follows `loader_read_object_header()`, which reads `0x40`. Use the engine's mapping when generating records from resources. [Resource object loader](../../src/newobj/loader.cpp) · [Fixture generator](../../tools/world_saves.py)
 

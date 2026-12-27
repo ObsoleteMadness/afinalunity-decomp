@@ -105,9 +105,9 @@ void digest_object(Digest &digest, const Object *object) {
     digest.text(object->talk);
     digest.fields(&object->region, "i b4 i h2");
     for (ListNode *node = object->descriptions; node; node = node->next) {
-        const Desc *description = (const Desc *)node->data;
-        digest.text(description->text);
-        digest.fields(&description->context, "i2 h");
+        const ObjectDescription *description = (const ObjectDescription *)node->data;
+        digest.text((const char *)description->speakers);      /* and the text behind them */
+        digest.fields(&description->speech, "i2 h");
     }
     for (ListNode *entries : object->entries) digest_entries(digest, entries);
 }
@@ -146,7 +146,7 @@ void read_conversations(void) {
         conversation.world = (signed char)world;
         conversation.id = (signed char)id;
         conversation.first_situation = -1;
-        converse_load_situation(&conversation, 1);
+        converse_load(&conversation, 1);
         CHECK(conversation.situation_count > 0);
         digest.fields(&conversation, "b2 h");
         for (int s = 0; s < conversation.situation_count; s++) {

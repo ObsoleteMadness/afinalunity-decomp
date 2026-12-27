@@ -18,7 +18,7 @@ enum ShipResultKind { SHIP_RESULT_MOVIE = 0, SHIP_RESULT_COMPUTER = 1 };
 
 /** How a GENERAL result acts: its number / 1000. */
 enum GeneralAction {
-    GENERAL_END_GAME = 1, GENERAL_MARK_BODY = 2, GENERAL_WAIT = 3, GENERAL_RESTART_TIMERS = 4, GENERAL_REPAIR_SHIP = 7,
+    GENERAL_UNLOCK_WARP_MOVIE = 1, GENERAL_MARK_BODY = 2, GENERAL_WAIT = 3, GENERAL_RESTART_TIMERS = 4, GENERAL_REPAIR_SHIP = 7,
     GENERAL_RECORD_READING = 8, GENERAL_HIDE_ENTRY = 9, GENERAL_SHOW_ENTRY = 10
 };
 
@@ -60,7 +60,7 @@ struct ConditionCheck {
 /** A loaded condition (allocator tag `cond`).  result_check_condition (DOS 0xa5939) reads every field [asm]. */
 struct Cond : Result {
     byte _pad14[4];
-    int target;                  /**< +0x18 the `other` object the action needs; -1 = any, -2 = none */
+    int other;                   /**< +0x18 the second object of "use X on Y" that the action needs; -1 = any, -2 = none */
     int who_can;                 /**< +0x1c the crew member who may act; -1 / 0x10 = anyone */
     ConditionCheck checks[4];    /**< +0x20 */
     int other_x, other_y, other_z; /**< +0xb0 where the `other` object must be; -1 = anywhere */
@@ -105,7 +105,7 @@ struct AlterR : Result {
 
 /** AlterR::flags. */
 enum {
-    ALTER_USE_SELECTED = 1, ALTER_WALK = 2, ALTER_DROP = 4, ALTER_GET = 8, ALTER_UNSTUN = 0x10, ALTER_STUN = 0x20,
+    ALTER_USE_SELECTED = 1, ALTER_WALK = 2, ALTER_DROP = 4, ALTER_GET = 8, ALTER_LEAVE_OR_UNSTUN = 0x10, ALTER_REJOIN_OR_STUN = 0x20,
     ALTER_STOP_WALKING = 0x40, ALTER_DEACTIVATE = 0x80, ALTER_ACTIVATE = 0x100
 };
 
@@ -191,10 +191,10 @@ struct GeneralR : Result {
     short misc;                  /**< +0x1a type * 1000 + index */
 };
 
-/** CONVERSATION: changes a response or state of a conversation (allocator tag `convR`). */
+/** CONVERSATION: changes the state of a response of a conversation (allocator tag `convR`). */
 struct ConvR : Result {
-    short world_id, conversation_id, response_id, state_id; /**< +0x14 world -1 = the current world; response_id is the situation and state_id the response */
-    signed char action_id;       /**< +0x1c */
+    short world_id, conversation_id, situation, response; /**< +0x14 world -1 = the current world */
+    signed char new_state;       /**< +0x1c RESPONSE_SET ... RESPONSE_LOCKED */
     byte _pad1d[3];
 };
 
@@ -242,14 +242,22 @@ struct ShipR : Result {
     int movie_id;                /**< +0x18 */
 };
 
-/** An object description (allocator tag `desc`). */
-struct Desc {
-    char text[0xa5];
+/** The speech of a description line, passed through to talk_dispatch_line. */
+struct SpeechRef {
+    int voice_id;           /**< +0x00 -1 = none; the three go to talk_dispatch_line */
+    int voice_group;           /**< +0x04 */
+    short voice_subgroup;         /**< +0x08 */
+    byte _pad0a[2];
+};
+
+enum { CREW_SPEAKERS = 15 };
+
+/** An entry of Object::descriptions (allocator tag `desc`): the line an object's description gives when one of up to 15 crew members looks. */
+struct ObjectDescription {
+    byte speakers[CREW_SPEAKERS]; /**< +0x00 the crew members who say this line */
+    char text[0x96];             /**< +0x0f */
     byte _pada5[3];
-    int context;                 /**< +0xa8 */
-    dword condition;             /**< +0xac */
-    word detail;                 /**< +0xb0 */
-    byte _padb2[2];
+    SpeechRef speech;            /**< +0xa8 */
 };
 
 /** One entry of an object's USE/GET/LOOK/TIMER lists: a condition and the results it runs (allocator tag `MajorOrd`). */
@@ -279,7 +287,7 @@ typedef char check_sizeof_TriggerR[sizeof(TriggerR) == 0x1c ? 1 : -1];
 typedef char check_sizeof_CommR[sizeof(CommR) == 0x20 ? 1 : -1];
 typedef char check_sizeof_ChoiceR[DOS_SIZE(ChoiceR, 0xac) ? 1 : -1];
 typedef char check_sizeof_PlanetR[sizeof(PlanetR) == 0x24 ? 1 : -1];
-typedef char check_sizeof_Desc[sizeof(Desc) == 0xb4 ? 1 : -1];
+typedef char check_sizeof_ObjectDescription[sizeof(ObjectDescription) == 0xb4 ? 1 : -1];
 typedef char check_sizeof_MajorOrd[DOS_SIZE(MajorOrd, 0x18) ? 1 : -1];
 
 #endif

@@ -1266,7 +1266,7 @@ f9a82 debris_inherited_speed ?
 20fdb8 g_away_items_used ?
 20fdbc g_away_items ?
 20fdc8 g_away_phaser_row ?
-20fdcc g_away_cursor_mode ?
+20fdcc g_hint_section ?
 20fdd0 g_chatter_interval_sec ?
 20fdd4 g_next_chatter_tick ?
 20fdd8 g_cursor_idle_anim ?
@@ -1309,7 +1309,7 @@ f9a82 debris_inherited_speed ?
 210358 g_astro_idle_arg ?
 21035c g_globe_gen_params ?
 210668 g_astro_images ?
-21066c g_ending_requested ?
+21066c g_new_warp_movie_wanted ?
 21066d g_astro_journey_flag ?
 210670 g_astro_mrg ?
 210674 g_engine_sprite ?

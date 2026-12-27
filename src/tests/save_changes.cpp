@@ -46,7 +46,7 @@ static int change_conversation(int world, int id)
     conversation.world = (signed char)world;
     conversation.id = (signed char)id;
     conversation.first_situation = -1;
-    converse_load_situation(&conversation, 1);
+    converse_load(&conversation, 1);
     for (i = 0; i < conversation.situation_count; i++) {
         response = conversation.situations[i].responses;
         if (response != 0) {

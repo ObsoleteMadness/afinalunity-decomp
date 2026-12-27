@@ -45,7 +45,7 @@ extern "C" void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer 
 /** The names that a line of advice may start with. [data] */
 struct AdviceSpeaker { char *name; int id; };
 extern AdviceSpeaker g_advice_speakers[ADVICE_SPEAKERS];  /**< DOS 0x159838 */
-extern int g_away_cursor_mode;
+extern int g_hint_section;
 extern int g_chatter_interval_sec;
 extern int g_next_chatter_tick;
 
@@ -154,12 +154,12 @@ void awaycurs_set_hint_timer(int section,int seconds)
   if (section == -1 && seconds == -1) return;
   switch (section) {
   case HINT_CLEAR:
-    g_away_cursor_mode = -1;
+    g_hint_section = -1;
     break;
   case HINT_KEEP:
     break;
   default:
-    g_away_cursor_mode = section;
+    g_hint_section = section;
     break;
   }
   switch (seconds) {
@@ -187,7 +187,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
 int awaycurs_get_hint_section(void)
 
 {
-  return g_away_cursor_mode;
+  return g_hint_section;
 }
 
 /** @brief Finds a character in the current line of a text; 0 when the line ends first.
@@ -261,11 +261,11 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   int i;
   int skip;
 
-  if (g_away_cursor_mode == -1) {
+  if (g_hint_section == -1) {
     return 0;
   }
   end = (char *)g_vmstate->advice + g_vmstate->adviceLength;
-  line = awaycurs_find_section((char *)g_vmstate->advice,g_away_cursor_mode,end);
+  line = awaycurs_find_section((char *)g_vmstate->advice,g_hint_section,end);
   if (line != 0) {
     *seconds = atoi(line);
     skip = level == 2;
@@ -310,7 +310,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
 }
 
 /** the topic of the crew's hints (-1 = none). (DOS 0x20fdcc) */
-extern int g_away_cursor_mode;  /**< DOS 0x20fdcc: the topic of the crew's hints (-1 = none) */
+extern int g_hint_section;  /**< DOS 0x20fdcc: the topic of the crew's hints (-1 = none) */
 /** idle chatter interval in seconds (0 = disabled). (DOS 0x20fdd0) */
 extern int g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
 /** next g_game_clock tick to trigger idle chatter. (DOS 0x20fdd4) */
@@ -334,7 +334,7 @@ void awaycurs_idle_chatter(void)
   int remaining;
   int screen_y;
 
-  if (g_chatter_interval_sec == 0 || g_away_cursor_mode == -1) {
+  if (g_chatter_interval_sec == 0 || g_hint_section == -1) {
     return;
   }
   current_tick = g_game_clock;
@@ -1466,7 +1466,7 @@ AdviceSpeaker g_advice_speakers[ADVICE_SPEAKERS] = {{"ANYONE", 15}, {"PICARD"}, 
     {"CRUSHER", 5}, {"LAFORGE", 6}, {"CARLSTROM", 7}, {"BUTLER", 8}};
 CursorImage g_cursor_images[12] = {{37, 23, 18, 11}, {37, 23, 18, 11}, {37, 23, 33, 11}, {37, 23, 33, 11}, {37, 23, 4, 4}, {37, 23, 4,
     4}, {37, 23, 33, 22}, {37, 23, 33, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}, {37, 23, 36, 22}};
-int g_away_cursor_mode;
+int g_hint_section;
 int g_chatter_interval_sec;
 int g_next_chatter_tick;
 CursorImage g_cursor_idle_anim;

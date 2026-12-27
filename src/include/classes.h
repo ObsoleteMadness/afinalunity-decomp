@@ -13,7 +13,7 @@ class CommandR;
 class Cond;
 class ConvR;
 class Damage;
-class Desc;
+struct ObjectDescription;
 class EngEnv;
 class GeneralR;
 class MajorOrd;

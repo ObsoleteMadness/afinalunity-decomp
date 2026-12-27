@@ -939,9 +939,9 @@ dos_va	mac_va	name	file
 42ec0	0	phasanim_42ec0	movement/phasanim.cpp
 42ee4	0	phasanim_42ee4	movement/phasanim.cpp
 9ac1c	15c4b0	converse_invalid_escape_code	newobj/converse.cpp
-9c05f	15d818	converse_load_situation	newobj/converse.cpp
-9c9fd	15e330	converse_free_situation	newobj/converse.cpp
-9ccb4	15e5ac	converse_load_situation	newobj/converse.cpp
+9c05f	15d818	converse_load	newobj/converse.cpp
+9c9fd	15e330	converse_free	newobj/converse.cpp
+9ccb4	15e5ac	converse_load	newobj/converse.cpp
 9cd76	15e698	mono_print	newobj/converse.cpp
 9ce64	0	converse_replay_close	newobj/converse.cpp
 9cf54	15e8a0	converse_replay_begin	newobj/converse.cpp
@@ -991,7 +991,7 @@ a50a6	0	result_encounter	newobj/result.cpp
 a50f3	16d530	result_free_entry_list	newobj/result.cpp
 a5193	16d5dc	diff_remove_screen	newobj/result.cpp
 a5235	16d6a0	diff_remove_screen	newobj/result.cpp
-a52f8	16d784	result_move_object	newobj/result.cpp
+a52f8	16d784	result_rejoin_team	newobj/result.cpp
 a5415	0	sprite_24d94	newobj/result.cpp
 a5546	16da28	object_rebuild_presence	newobj/result.cpp
 a557d	16da78	mono_print	newobj/result.cpp

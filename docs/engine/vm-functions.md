@@ -22,11 +22,11 @@ Two functions are written like result handlers but are in neither table, so noth
 
 | Address | Name | Purpose |
 |---|---|---|
-| `0x9c05f` | converse_09c05f | Loads one situation of a conversation from `w_%03xc%03d.bst`: its responses, text lists, who-can-say records and change-acts. It prints "Confused changeact / textlist / whocansay" on bad records. |
-| `0x9c9fd` | converse_09c9fd | Frees a situation: its `Sitbuffer` and `action_buffer`, and every response's result list (`result_0a50f3`). |
-| `0x9ccb4` | converse_09ccb4 | Opens a situation: loads it (`09c05f`), runs it through the conversation UI (`sttng3d_09ac1c`), then frees it. |
+| `0x9c05f` | converse_09c05f | Loads a conversation from w%03xc%03d.bst with all its situations: responses, text lists, who-can-say, change-acts. |
+| `0x9c9fd` | converse_09c9fd | Stores the states of a conversation in the shared tables, the first time, and frees the rest of it. |
+| `0x9ccb4` | converse_09ccb4 | Loads a conversation, holds it from one situation until it ends (or only loads its states), frees it. |
 | `0x9cd76` | converse_09cd76 | Applies a change-act to response (world, conversation, situation, response). It prints "Situation not found" or "Bad ACTIONID" on failure. A response in state 4 (locked) is never changed. |
-| `0x9ce64` | converse_09ce64 | Closes the current replay record: marks its end (0xffff), drops all but the nine newest older records (so at most ten are kept, with the new one) (`lists_02b68e(list, 9)`) and puts it at the head of the list. |
+| `0x9ce64` | converse_09ce64 | Closes the current replay record; ten are kept, this one included. |
 | `0x9cf54` | converse_09cf54 | Starts a new replay record. |
 | `0x9cfb2` | converse_09cfb2 | Appends a spoken line ("%s: %s", the speaker's name and the text) to the replay record; with no record open, the line becomes a record of its own. Called from `talk_0afd5f`. |
 | `0x9d0fc` | converse_09d0fc | Runs a conversation from a situation: finds the situation, records the replay, opens it (`09ccb4`) and waits for the UI. The entry point for TALK, CONVERSATION results and sensors. |
@@ -102,14 +102,14 @@ Two functions are written like result handlers but are in neither table, so noth
 | `0xa50f3` | result_0a50f3 | Frees an entry list and its results. |
 | `0xa5193` | result_0a5193 | ALTER flag 0x08: puts the object into the inventory (list `state+0x7c`) and records the diff ("Got object %x"). |
 | `0xa5235` | result_0a5235 | ALTER flag 0x04: drops the object onto the current screen ("Object %x is Dropped"). |
-| `0xa52f8` | result_0a52f8 | Moves an object to a screen and position, and rebuilds its sprite and diff. Used by ALTER, REACTION and screen loading. |
-| `0xa5415` | result_0a5415 | REACTION beam: moves the target object to another screen, flushing its action queue. |
+| `0xa52f8` | result_0a52f8 | Puts a crew member back into the away team, on their feet when asked. |
+| `0xa5415` | result_0a5415 | A crew member falls stunned: out of the away team, into the stunned crew. |
 | `0xa5546` | result_0a5546 | ALTER flag 0x100: activates the object ("Object %x is Activated"). |
 | `0xa557d` | result_0a557d | ALTER flag 0x80: deactivates the object, removing it from the inventory and the away team ("Object %x is Deactivated"). |
 | `0xa56a3` | result_0a56a3 | ALTER walk: prints "Walk Object not supported yet". |
 | `0xa56c2` | result_0a56c2 | Stops an object that is walking: clears its queue (`object_0aa4bf(obj, 2)`) and its sprite path. |
-| `0xa570c` | result_0a570c | ALTER flag 0x20: **stun**. A crew member (id < 0x10) moves to the stunned list `state+0x7c`; any other object gets flag 0x80 at +5 and its sprite is rebuilt. |
-| `0xa57ad` | result_0a57ad | ALTER flag 0x10: **unstun**, the reverse of the above. |
+| `0xa570c` | result_0a570c | ALTER flag 0x20: puts a crew member whom flag 0x10 took out back into the away team; sets the stunned flag of anything else. |
+| `0xa57ad` | result_0a57ad | ALTER flag 0x10: takes a crew member out of the away team and remembers them in L_ORIGINAL_TEAM; clears the stunned flag of anything else. |
 | `0xa5883` | FUN_000a5883 | Unused: prints "Beam Single not supported yet". |
 | `0xa58e2` | result_0a58e2 | `(x2−x1)² + (y2−y1)² <= d²`: the "how close" test. |
 | `0xa5939` | result_0a5939 | **The condition evaluator** ([internals §2.3](../sttng_ovl_internals.md#23-the-condition-evaluator-result_0a5939-dec-key-branches-asm)). |
@@ -176,7 +176,7 @@ Two functions are written like result handlers but are in neither table, so noth
 | `0xabcc4` | object_0abcc4 | Accessor: address of +0x70. |
 | `0xabce4` | object_0abce4 | Accessor: address of +0xa8. |
 | `0xabd08` | object_0abd08 | Allocates from the diff pool (`diffpool`). Prints "Cannot allocate diff pool". |
-| `0xabe0c` | object_0abe0c | Applies an object's saved diffs (`diff_0acb8c` core, `diff_0acdde` phaser). |
+| `0xabe0c` | object_0abe0c | Applies an object's saved diffs (`diff_0acb8c` with a core record; `diff_0acdde` with a creation record, which finds nothing to restore). |
 | `0xabe6a` | object_0abe6a | Records all diffs of a changed object: core, screen, phaser and result counters. |
 | `0xabf14` | object_0abf14 | Writes an object's diff to the save ("Diff file updated for obj"). |
 | `0xac08c` | object_0ac08c | Reads the diff chunks from a save: `diff_core`, `diff_obj`, `diff_phas`, `diff_scrn`, `diff_start`. |
@@ -192,15 +192,15 @@ Two functions are written like result handlers but are in neither table, so noth
 
 | Address | Name | Purpose |
 |---|---|---|
-| `0xac773` | diff_0ac773 | Records an object's core diff (flags, state, position, timer). |
-| `0xac8ab` | diff_0ac8ab | Updates an existing core diff. |
-| `0xacb8c` | diff_0acb8c | Applies a core diff to a loaded object. |
-| `0xacdde` | diff_0acdde | Applies a phaser diff. |
-| `0xaced6` | diff_0aced6 | Records a phaser diff (`Diff_Phaser`): accumulated damage and selected power. |
-| `0xad042` | diff_0ad042 | Applies a screen-membership diff. |
+| `0xac773` | diff_0ac773 | Records an object's looks and place in a creation record. |
+| `0xac8ab` | diff_0ac8ab | Records an object's full state in a core record, in place of its creation record. |
+| `0xacb8c` | diff_0acb8c | Restores an object's full state and its phaser state. |
+| `0xacdde` | diff_0acdde | Restores only an object's looks, place and timer, and its phaser state. |
+| `0xaced6` | diff_0aced6 | Records an object's phaser state: health, stun and the two deadlines. |
+| `0xad042` | diff_0ad042 | Restores an object's phaser state. |
 | `0xad13a` | FUN_000ad13a | Looks up a diff of a given kind for an object. |
 | `0xad1a8` | diff_0ad1a8 | Removes an object's screen diff. |
-| `0xad1e7` | diff_0ad1e7 | Adds an object to a screen's list ("Adding object %lx to screen %d"). |
+| `0xad1e7` | diff_0ad1e7 | Returns the next object that was moved to a screen, -1 after the last. |
 | `0xad301` | diff_0ad301 | Records moving an object between screens (`DiffScrn`). |
 | `0xad435` | diff_0ad435 | Records a screen-startup / advice change (`DiffSS`). |
 | `0xad6d4` | diff_0ad6d4 | Applies a screen-startup diff when a screen is entered. |
@@ -209,14 +209,14 @@ Two functions are written like result handlers but are in neither table, so noth
 | `0xad823` | diff_0ad823 | Finds a screen's startup diff. |
 | `0xad84a` | diff_0ad84a | Finds a diff by (object, kind): the lookup used by every function above. |
 | `0xad94e` | diff_0ad94e | **Save**: writes objects, diffs, triggers and lists. |
-| `0xadf3d` | diff_0adf3d | Writes one list member ("Writing list member %lx"). |
+| `0xadf3d` | diff_0adf3d | Writes the members of one object list, as pairs of list and id. |
 | `0xadfc6` | diff_0adfc6 | Before a load: unloads the current world's objects and the away team. |
 | `0xae294` | diff_0ae294 | **Load**: reads the chunks back, reloads objects, screens, triggers (`trigger_0a6acf`) and the talk window (`txtdraw`). |
 | `0xaf290` | diff_0af290 | Save / load switch: calls `0ad94e` or `0ae294`. |
-| `0xaf2cd` | diff_0af2cd | Writes the diff chain. |
-| `0xaf53a` | diff_0af53a | Reads the object lists (team, inventory, stunned). |
-| `0xaf75b` | diff_0af75b | Writes the object lists. |
-| `0xaf938` | diff_0af938 | Rebuilds the list pointers after a load. |
+| `0xaf2cd` | diff_0af2cd | Fills the core record of a member of the team for a saved game, and drops its earlier record. |
+| `0xaf53a` | diff_0af53a | Restores a member of the team from a saved game's core record. |
+| `0xaf75b` | diff_0af75b | Writes the two queues of waiting actions. |
+| `0xaf938` | diff_0af938 | Reads the two queues of waiting actions, which turns their order round. |
 | `0xafc1c` | diff_0afc1c | Bit test on a 16-bit starmap "known" mask (used by the universe code, not the VM). |
 | `0xafc64` | diff_0afc64 | Shows one talk-string line in a bubble and waits (used by `talk_0afd5f`). |
 

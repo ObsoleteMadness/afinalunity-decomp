@@ -95,14 +95,14 @@ a8ae4	Object::unload	newobj/object.cpp
 5f262	univrtns_free_lines	astro/univrtns.cpp	
 5f2c1	univrtns_call_handler	astro/univrtns.cpp	
 5f31c	univrtns_get_handler	astro/univrtns.cpp	
-ac773	Object::diff_record_core	newobj/diff.cpp	1607f8
-ac8ab	Object::diff_update_core	newobj/diff.cpp	160904
+ac773	Object::diff_record_created	newobj/diff.cpp	1607f8
+ac8ab	Object::diff_record_core	newobj/diff.cpp	160904
 acb8c	Object::diff_apply_core	newobj/diff.cpp	160b30
-acdde	Object::diff_apply_phaser	newobj/diff.cpp	160d08
+acdde	Object::diff_apply_looks	newobj/diff.cpp	160d08
 aced6	Object::diff_record_phaser	newobj/diff.cpp	160df8
-ad042	Object::diff_apply_screen	newobj/diff.cpp	160f94
+ad042	Object::diff_apply_phaser	newobj/diff.cpp	160f94
 ad1a8	diff_remove_screen	newobj/diff.cpp	1610c8
-ad1e7	diff_add_object_to_screen	newobj/diff.cpp	16111c
+ad1e7	diff_next_arrival	newobj/diff.cpp	16111c
 ad301	Object::diff_record_screen_move	newobj/diff.cpp	161294
 ad435	diff_record_startup	newobj/diff.cpp	1613dc
 ad6d4	diff_apply_startup	newobj/diff.cpp	161608
@@ -111,14 +111,14 @@ ad7e4	diff_find_screen	newobj/diff.cpp	161714
 ad823	diff_find_startup	newobj/diff.cpp	161760
 ad84a	diff_find	newobj/diff.cpp	16179c
 ad94e	diff_save	newobj/diff.cpp	161858
-adf3d	diff_write_list_member	newobj/diff.cpp	161e78
+adf3d	diff_write_members	newobj/diff.cpp	161e78
 adfc6	diff_unload_before_load	newobj/diff.cpp	161f40
 ae294	diff_load	newobj/diff.cpp	1621f4
 af290	saveio_objects	newobj/diff.cpp	1630ec
-af2cd	Object::diff_write_chain	newobj/diff.cpp	16313c
-af53a	Object::diff_read_lists	newobj/diff.cpp	16330c
-af75b	diff_write_lists	newobj/diff.cpp	1634b8
-af938	diff_fix_list_pointers	newobj/diff.cpp	1636d0
+af2cd	Object::diff_store_person	newobj/diff.cpp	16313c
+af53a	Object::diff_load_person	newobj/diff.cpp	16330c
+af75b	diff_write_queues	newobj/diff.cpp	1634b8
+af938	diff_read_queues	newobj/diff.cpp	1636d0
 afc1c	diff_random	newobj/diff.cpp	16ac40
 a8a7a	object_save_all_diffs	newobj/object.cpp	167cd8
 a7a3b	object_load	newobj/object.cpp	166d08
@@ -382,14 +382,14 @@ a50a6	result_encounter	newobj/result.cpp
 a50f3	result_free_entry_list	newobj/result.cpp	
 a5193	Object::alter_get	newobj/result.cpp	
 a5235	Object::alter_drop	newobj/result.cpp	
-a52f8	Object::move_with_result	newobj/result.cpp	
-a5415	Object::reaction_beam	newobj/result.cpp	
+a52f8	Object::rejoin_team	newobj/result.cpp	
+a5415	Object::fall_stunned	newobj/result.cpp	
 a5546	Object::alter_activate	newobj/result.cpp	
 a557d	Object::alter_deactivate	newobj/result.cpp	
 a56a3	Object::alter_walk_unsupported	newobj/result.cpp	
 a56c2	Object::stop_walking	newobj/result.cpp	
-a570c	Object::alter_stun	newobj/result.cpp	
-a57ad	Object::alter_unstun	newobj/result.cpp	
+a570c	Object::alter_rejoin_or_stun	newobj/result.cpp	
+a57ad	Object::alter_leave_or_unstun	newobj/result.cpp	
 a5883	Object::queue_beam	newobj/result.cpp	
 a58e2	result_within_distance	newobj/result.cpp	
 a40ec	result_screen	newobj/result.cpp	
@@ -454,9 +454,9 @@ a92ee	object_perform_action	newobj/object.cpp
 ad13a	diff_screen_move_direction	newobj/diff.cpp	
 afbf4	diff_run_triggers	newobj/diff.cpp	
 9ac1c	converse_run_situation	newobj/converse.cpp	15c4b0
-9c05f	converse_load_situation	newobj/converse.cpp	15d818
-9c9fd	converse_free_situation	newobj/converse.cpp	15e330
-9ccb4	converse_open_situation	newobj/converse.cpp	15e5ac
+9c05f	converse_load	newobj/converse.cpp	15d818
+9c9fd	converse_free	newobj/converse.cpp	15e330
+9ccb4	converse_hold	newobj/converse.cpp	15e5ac
 9cd76	converse_apply_change_act	newobj/converse.cpp	15e698
 9ce64	converse_replay_close	newobj/converse.cpp	
 9cf54	converse_replay_begin	newobj/converse.cpp	15e8a0

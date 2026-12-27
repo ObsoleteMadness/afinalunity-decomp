@@ -169,11 +169,11 @@ af290 saveio_objects  # [data] block 6 handler
 
 # --- script VM functions named from docs/engine/vm-functions.md (2026-12-13) ---
 9ac1c converse_run_situation # [asm] offers a situation's responses, speaks the choice and reply, applies change-acts and results; first function of newobj/converse.cpp
-9c05f converse_load_situation # [dec] docs/engine/vm-functions.md: loads one situation of w%03xc%03d.bst: responses, text lists, who-can-say, change-acts
-9c9fd converse_free_situation # [dec] docs/engine/vm-functions.md: frees a situation's Sitbuffer, action_buffer and response result lists
-9ccb4 converse_open_situation # [dec] docs/engine/vm-functions.md: loads a situation, runs the conversation UI, frees it
+9c05f converse_load # [asm] docs/engine/vm-functions.md: loads a conversation from w%03xc%03d.bst with all its situations: responses, text lists, who-can-say, change-acts
+9c9fd converse_free # [asm] docs/engine/vm-functions.md: stores the states of a conversation in the shared tables, the first time, and frees the rest of it
+9ccb4 converse_hold # [asm] docs/engine/vm-functions.md: loads a conversation, holds it from one situation until it ends (or only loads its states), frees it
 9cd76 converse_apply_change_act # [dec] docs/engine/vm-functions.md: applies a change-act to (world, conv, situation, response); never overwrites state 4
-9ce64 converse_replay_close # [dec] docs/engine/vm-functions.md: closes the current replay record, keeps the nine newest
+9ce64 converse_replay_close # [asm] docs/engine/vm-functions.md: closes the current replay record; ten are kept, this one included
 9cf54 converse_replay_begin # [dec] docs/engine/vm-functions.md: starts a replay record
 9cfb2 converse_replay_add_line # [dec] docs/engine/vm-functions.md: appends "speaker: text" to the replay record
 9d0fc converse_run # [dec] docs/engine/vm-functions.md: runs a conversation from a situation, records the replay
@@ -230,14 +230,14 @@ a50a6 result_encounter # [dec] docs/engine/vm-functions.md: ENCOUNTER result han
 a50f3 result_free_entry_list # [dec] docs/engine/vm-functions.md: frees an entry list and its results
 a5193 result_alter_get_object # [dec] docs/engine/vm-functions.md: ALTER flag 0x08: object into the inventory
 a5235 result_alter_drop_object # [dec] docs/engine/vm-functions.md: ALTER flag 0x04: drop the object on the screen
-a52f8 result_move_object # [dec] docs/engine/vm-functions.md: moves an object to a screen and position, rebuilds sprite and diff
-a5415 result_reaction_beam # [dec] docs/engine/vm-functions.md: REACTION beam: moves the target to another screen
+a52f8 result_rejoin_team # [asm] docs/engine/vm-functions.md: puts a crew member back into the away team, on their feet when asked
+a5415 result_fall_stunned # [asm] docs/engine/vm-functions.md: a crew member falls stunned: out of the away team, into the stunned crew
 a5546 result_alter_activate # [dec] docs/engine/vm-functions.md: ALTER flag 0x100: activate the object
 a557d result_alter_deactivate # [dec] docs/engine/vm-functions.md: ALTER flag 0x80: deactivate, remove from inventory and away team
 a56a3 result_alter_walk_unsupported # [dec] docs/engine/vm-functions.md: ALTER walk: "Walk Object not supported yet"
 a56c2 result_stop_walking # [dec] docs/engine/vm-functions.md: stops a walking object and clears its queue and path
-a570c result_alter_stun # [dec] docs/engine/vm-functions.md: ALTER flag 0x20: stun
-a57ad result_alter_unstun # [dec] docs/engine/vm-functions.md: ALTER flag 0x10: unstun
+a570c result_rejoin_or_stun # [asm] docs/engine/vm-functions.md: ALTER flag 0x20: puts a crew member whom flag 0x10 took out back into the away team; sets the stunned flag of anything else
+a57ad result_leave_or_unstun # [asm] docs/engine/vm-functions.md: ALTER flag 0x10: takes a crew member out of the away team and remembers them in L_ORIGINAL_TEAM; clears the stunned flag of anything else
 a5883 result_queue_beam # [asm] queues a beam of one/all crew to a world (src/newobj/result.cpp)
 a58e2 result_within_distance # [dec] docs/engine/vm-functions.md: (x2-x1)^2 + (y2-y1)^2 <= d^2, the how-close test
 a5939 result_check_condition # [dec] docs/engine/vm-functions.md: the condition evaluator
@@ -293,14 +293,14 @@ ac5cb object_find_counter # [dec] docs/engine/vm-functions.md: finds a counter b
 ac623 object_free_diffs # [dec] docs/engine/vm-functions.md: frees the diff lists
 ac665 object_diff_chain_add # [dec] docs/engine/vm-functions.md: appends a diff to the chain
 ac6e5 object_diff_chain_remove # [dec] docs/engine/vm-functions.md: removes a diff from the chain
-ac773 diff_record_core # [dec] docs/engine/vm-functions.md: records an object's core diff
-ac8ab diff_update_core # [dec] docs/engine/vm-functions.md: updates an existing core diff
-acb8c diff_apply_core # [dec] docs/engine/vm-functions.md: applies a core diff
-acdde diff_apply_phaser # [dec] docs/engine/vm-functions.md: applies a phaser diff
-aced6 diff_record_phaser # [dec] docs/engine/vm-functions.md: records a phaser diff
-ad042 diff_apply_screen # [dec] docs/engine/vm-functions.md: applies a screen-membership diff
+ac773 diff_record_created # [asm] docs/engine/vm-functions.md: records an object's looks and place in a creation record
+ac8ab diff_record_core # [asm] docs/engine/vm-functions.md: records an object's full state in a core record, in place of its creation record
+acb8c diff_apply_core # [asm] docs/engine/vm-functions.md: restores an object's full state and its phaser state
+acdde diff_apply_looks # [asm] docs/engine/vm-functions.md: restores only an object's looks, place and timer, and its phaser state
+aced6 diff_record_phaser # [asm] docs/engine/vm-functions.md: records an object's phaser state: health, stun and the two deadlines
+ad042 diff_apply_phaser # [asm] docs/engine/vm-functions.md: restores an object's phaser state
 ad1a8 diff_remove_screen # [dec] docs/engine/vm-functions.md: removes an object's screen diff
-ad1e7 diff_add_object_to_screen # [dec] docs/engine/vm-functions.md: adds an object to a screen's list
+ad1e7 diff_next_arrival # [asm] docs/engine/vm-functions.md: returns the next object that was moved to a screen, -1 after the last
 ad301 diff_record_screen_move # [dec] docs/engine/vm-functions.md: records moving an object between screens
 ad435 diff_record_startup # [dec] docs/engine/vm-functions.md: records a screen-startup/advice change
 ad6d4 diff_apply_startup # [dec] docs/engine/vm-functions.md: applies a screen-startup diff on entering
@@ -309,13 +309,13 @@ ad7e4 diff_find_screen # [dec] docs/engine/vm-functions.md: finds an object's sc
 ad823 diff_find_startup # [dec] docs/engine/vm-functions.md: finds a screen's startup diff
 ad84a diff_find # [dec] docs/engine/vm-functions.md: finds a diff by (object, kind)
 ad94e diff_save # [dec] docs/engine/vm-functions.md: writes objects, diffs, triggers and lists
-adf3d diff_write_list_member # [dec] docs/engine/vm-functions.md: writes one list member
+adf3d diff_write_members # [asm] docs/engine/vm-functions.md: writes the members of one object list, as pairs of list and id
 adfc6 diff_unload_before_load # [dec] docs/engine/vm-functions.md: unloads objects and the away team before a load
 ae294 diff_load # [dec] docs/engine/vm-functions.md: reads the chunks back and reloads
-af2cd diff_write_chain # [dec] docs/engine/vm-functions.md: writes the diff chain
-af53a diff_read_lists # [dec] docs/engine/vm-functions.md: reads team, inventory, stunned lists
-af75b diff_write_lists # [dec] docs/engine/vm-functions.md: writes the object lists
-af938 diff_fix_list_pointers # [dec] docs/engine/vm-functions.md: rebuilds list pointers after a load
+af2cd diff_store_person # [asm] docs/engine/vm-functions.md: fills the core record of a member of the team for a saved game, and drops its earlier record
+af53a diff_load_person # [asm] docs/engine/vm-functions.md: restores a member of the team from a saved game's core record
+af75b diff_write_queues # [asm] docs/engine/vm-functions.md: writes the two queues of waiting actions
+af938 diff_read_queues # [asm] docs/engine/vm-functions.md: reads the two queues of waiting actions, which turns their order round
 afc64 talk_show_line # [dec] docs/engine/vm-functions.md: shows one talk-string line in a bubble and waits
 afd5f talk_dispatch_line # [dec] docs/engine/vm-functions.md: interprets an object's talk string
 

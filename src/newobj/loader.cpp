@@ -61,7 +61,7 @@ enum {
     RECORD_UNUSED_1119 = 0x1119, RECORD_SKIPPED = 0x1120, RECORD_UNUSED_1121 = 0x1121, RECORD_PLANET = 0x1122,
     ENTRY_END = 0x1123, ENTRY_HEADER = 0x1124, BLOCK_END = 0x1125, CHOICE_FIRST = 0x1126, CHOICE_SECOND = 0x1127,
     PHASER_STUN = 0x1136, PHASER_GTP = 0x1137, PHASER_KILL = 0x1138, PHASER_HEADER = 0x1139,
-    DESCRIPTION_CONTEXT = 0x1140
+    DESCRIPTION_VOICE = 0x1140
 };
 
 /** An object reference: id | screen << 8 | world << 16 (ScummVM `objectID`). */
@@ -92,7 +92,7 @@ struct ConditionCheckRecord {
 
 struct ConditionRecord {
     RecordHeader header;
-    ObjectID target, who_can;    /**< +0x0f */
+    ObjectID other, who_can;     /**< +0x0f */
     ConditionCheckRecord checks[4]; /**< +0x17 */
     short other_x, other_y, other_z; /**< +0x63 */
     short how_close_x, how_close_y, how_close_z; /**< +0x69 */
@@ -172,8 +172,8 @@ struct GeneralRecord {
 
 struct ConversationRecord {
     RecordHeader header;
-    word world_id, conversation_id, response_id, state_id; /**< +0x0f the last two are the situation and the response */
-    byte action_id;              /**< +0x17 */
+    word world_id, conversation_id, situation, response; /**< +0x0f */
+    byte new_state;              /**< +0x17 */
 };
 
 struct BeamdownRecord {
@@ -251,10 +251,10 @@ struct ObjectRecord {
 };
 
 /** The 10-byte context that may follow a description (record 0x1140). */
-struct DescriptionContextRecord {
-    int context;
-    dword condition;
-    word detail;
+struct DescriptionVoiceRecord {
+    int voice_id;
+    int voice_group;
+    word voice_subgroup;
 };
 
 #pragma pack()
@@ -283,13 +283,11 @@ typedef char check_sizeof_TriggerR[sizeof(TriggerR) == 0x1c ? 1 : -1];
 typedef char check_sizeof_CommR[sizeof(CommR) == 0x20 ? 1 : -1];
 typedef char check_sizeof_ChoiceR[DOS_SIZE(ChoiceR, 0xac) ? 1 : -1];
 typedef char check_sizeof_PlanetR[sizeof(PlanetR) == 0x24 ? 1 : -1];
-typedef char check_sizeof_Desc[sizeof(Desc) == 0xb4 ? 1 : -1];
 typedef char check_sizeof_MajorOrd[DOS_SIZE(MajorOrd, 0x18) ? 1 : -1];
 typedef char check_sizeof_ConditionRecord[sizeof(ConditionRecord) == 0x76 ? 1 : -1];
 typedef char check_sizeof_AlterRecord[sizeof(AlterRecord) == 0xb1 ? 1 : -1];
 typedef char check_sizeof_ObjectRecord[sizeof(ObjectRecord) == 0xd2 ? 1 : -1];
 
-#define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
 
 /** @brief Orders two results of an entry by Result::counter4 (the list sort comparator).
  *  @note [asm] DOS 0x9e294, Mac 0x163990 (the comparator in the Mac loader's transition vector at 0x10003e08). */
@@ -506,8 +504,8 @@ Object *loader_load_object_file(const char *filename)
                 switch ((word)NEXT_SHORT(p)) {
                 case OBJECT_DESCRIPTION: {
                     char *text;
-                    Desc *description;
-                    DescriptionContextRecord *context;
+                    ObjectDescription *description;
+                    DescriptionVoiceRecord *voice;
 
                     for (;;) {
                         size = NEXT_SHORT(p);
@@ -515,14 +513,14 @@ Object *loader_load_object_file(const char *filename)
                         description = loader_read_descriptions(p);
                         object->descriptions = lists_append(object->descriptions, description);
                         p += size;
-                        if (LE16(*(short *)p) == DESCRIPTION_CONTEXT) {
+                        if (LE16(*(short *)p) == DESCRIPTION_VOICE) {
                             p += 2;
                             size = LE16(*(short *)p);
                             NEXT_SHORT(p);
-                            context = (DescriptionContextRecord *)p;
-                            description->context = LE32(context->context);
-                            description->condition = LE32(context->condition);
-                            description->detail = LE16(context->detail);
+                            voice = (DescriptionVoiceRecord *)p;
+                            description->speech.voice_id = LE32(voice->voice_id);
+                            description->speech.voice_group = LE32(voice->voice_group);
+                            description->speech.voice_subgroup = LE16(voice->voice_subgroup);
                             p += size;
                         }
                         if (LE16(*(short *)p) == BLOCK_END) {
@@ -564,20 +562,19 @@ Object *loader_load_object_file(const char *filename)
     return 0;
 }
 
-/** @brief Allocates a description and copies its text; the context fields start as "none".
+/** @brief Allocates a description and copies its speakers and its text; the voice starts as "none".
  *  @note [asm] DOS 0x9ef55, Mac 0x164998. Both copy 0xf bytes and then 0x96 bytes. */
-#define DESC_FIRST_BYTES 15   /* the original copies the text in two parts */
-Desc *loader_read_descriptions(char *record)
+ObjectDescription *loader_read_descriptions(char *record)
 {
-    Desc *description = (Desc *)loader_alloc(sizeof(Desc), "desc", 0x214, 0x2e5);
+    ObjectDescription *description = (ObjectDescription *)loader_alloc(sizeof(ObjectDescription), "desc", 0x214, 0x2e5);
     if (description == 0) {
         loader_fatal("malloc failed", 0x215);
     }
-    memcpy(description, record, DESC_FIRST_BYTES);
-    memcpy(description->text + DESC_FIRST_BYTES, record + DESC_FIRST_BYTES, sizeof(description->text) - DESC_FIRST_BYTES);
-    description->context = -1;
-    description->condition = -1;
-    description->detail = (unsigned short)-1;
+    memcpy(description->speakers, record, sizeof(description->speakers));
+    memcpy(description->text, record + sizeof(description->speakers), sizeof(description->text));
+    description->speech.voice_id = -1;
+    description->speech.voice_group = -1;
+    description->speech.voice_subgroup = -1;
     return description;
 }
 
@@ -599,7 +596,7 @@ Cond *loader_read_condition(ConditionRecord *record)
     condition->stop_here = record->header.stop_here;
     condition->response_counter = LE16(record->header.response_counter);
     condition->state_counter = LE16(record->header.state_counter);
-    condition->target = LE32(record->target);
+    condition->other = LE32(record->other);
     condition->who_can = LE32(record->who_can);
     for (i = 0; i < CONDITION_CHECKS; ++i) {
         condition->checks[i].object = LE32(record->checks[i].object);
@@ -830,9 +827,9 @@ ConvR *loader_read_conversation(ConversationRecord *record)
     COPY_RESULT_HEADER(result, record);
     result->world_id = LE16(record->world_id);
     result->conversation_id = LE16(record->conversation_id);
-    result->response_id = LE16(record->response_id);
-    result->state_id = LE16(record->state_id);
-    result->action_id = record->action_id;
+    result->situation = LE16(record->situation);
+    result->response = LE16(record->response);
+    result->new_state = record->new_state;
     return result;
 }
 

@@ -57,7 +57,7 @@ So the algorithm is not A*: it is an exhaustive walk over the portal graph keepi
 
 ### Walking around objects
 
-`awaycurs_03e2a9` inserts detours around **other objects on the screen** (those that are not the walker, have no sprite path of their own, and are within the segment's reach): for each blocking object it computes the object's x-extent (centre ± half its width at `+0x3c`) and the point where the segment crosses its foot line (`y` = object y). If the segment passes through the footprint it adds a waypoint just outside the nearer side (x ± 1, with y ± 1 chosen as the closer to the target), provided that point is inside a walkable region. It repeats until no object blocks, then removes redundant waypoints (`awaycurs_03e65c` keeps the heading code up to date for each new segment).
+`awaycurs_03e2a9` inserts detours around **people who stand on the screen**: the away team and the scaled people of the room, except the walker, those without a sprite and those who walk themselves. Only somebody whose x-extent (centre ± half the width at `+0x3c`) contains the x of the point ahead counts, and only when the way there crosses their foot line (`y` = object y). The nearest one gets a waypoint beside them: x just outside the side that is nearer to that point, y one pixel above or below the feet, whichever is closer to it, and only if this place is inside a walkable region. That person is then done with, and the search goes on from the new waypoint until nobody is in the way. `awaycurs_03e65c` adds the waypoints and gives each its heading code [asm].
 
 ### Heading codes
 

@@ -72,6 +72,12 @@ movie_warpout5.fvf_sound 5f8d040f
 movie_zooarriv.fvf_pictures 86d6aec0
 movie_zooarriv.fvf_sound f5c82a1c
 objects b32f1cf4
+paths_2 13b132b4
+paths_3 4c1cb53e
+paths_4 34f40d1e
+paths_5 951b06f5
+paths_6 423b0103
+paths_7 78523289
 phaser_map 59f28d3c
 phaser_reactions 66fda526
 picture_archives bb014043
@@ -87,4 +93,10 @@ space_animations 5afc6302
 sprites f8feb8d2
 tactics 864a22ee
 triggers 6bec5769
+walks_2 01f787af
+walks_3 fde1e648
+walks_4 5a7a274b
+walks_5 4ef2e9dd
+walks_6 a4191e0e
+walks_7 271c2652
 worlds e7a3667b

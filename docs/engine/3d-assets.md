@@ -4,7 +4,7 @@ The space battles are the only 3D part of the game. Ships, debris, weapon effect
 
 ## Which files a ship uses
 
-Asset names come from the ship's class, via table `0x167ff0`: `chodak romulan enterprs klingon probe ferengi starbase garidian shuttle klingon2 bx` [dec `shields_093ac8`]. Class 9 ("mother") uses the `klingon2` assets.
+Asset names come from the ship's class, via table `0x167ff0`: `chodak romulan enterprs klingon probe ferengi starbase garidian shuttle klingon2 bx` [dec `geoload_create_combat_ship`]. Class 9 ("mother") uses the `klingon2` assets.
 
 | File | Use | Loaded when |
 |---|---|---|

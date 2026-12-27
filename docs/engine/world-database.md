@@ -110,16 +110,16 @@ The **transition** id makes the object an exit: walking into it moves the away t
 
 An object's walk type (`walk_type`, file byte after the list counts) is NORMAL 0, SCALED 1 (sized by the walk polygons), TRANSITION_SQUARE 2 or ACTION_SQUARE 3 (discully's `ObjectWalkType`). The data has 351 such squares, usually 1×1 objects named "TS-…" / "-AS for …-".
 
-- **Transition object.** WALK (`object_0a92ee` case 4) to an object whose transition field (+0x33) is set sends the walker to the transition object's x,y and queues a USE of the transition object for its arrival (`object_0aa8fa`, run by `object_0aa4bf`) [dec]. This applies whoever walks: the Guardian's COMMAND WALK onto `060a0b 'Bad ending ts'` (its own transition) ends the game.
-- **Action square.** When any walker ends a walk (`FUN_000a9237`), the walkable region under its feet is looked up (`awaycurs_03fa61` mode 2: a type-1 polygon containing the point, otherwise any polygon within 10 px). The first active action square on the screen whose own x,y lies in that region (mode 1: type 1, otherwise type 0) is USEd with the walker as `who` [dec]. Exits work this way: Mertens screen 2's `-TS for doctor-` (420,260) and `-AS for exit-` (460,260) share region 17, so using the trapped woman across the shaft walks the team into the exit square and on to screen 3. An action square that is (re)activated while a walker already stands in its region fires at once (`object_0a7eac`). How the original moves followers was not traced [inf].
+- **Transition object.** WALK (`object_perform_action` case 4) to an object whose transition field (+0x33) is set sends the walker to the transition object's x,y and queues a USE of the transition object for its arrival (`object_queue_delayed`, run by `Object::queue_op`) [dec]. This applies whoever walks: the Guardian's COMMAND WALK onto `060a0b 'Bad ending ts'` (its own transition) ends the game.
+- **Action square.** When any walker ends a walk (`FUN_000a9237`), the walkable region under its feet is looked up (`awaycurs_depth_scale_at` mode 2: a type-1 polygon containing the point, otherwise any polygon within 10 px). The first active action square on the screen whose own x,y lies in that region (mode 1: type 1, otherwise type 0) is USEd with the walker as `who` [dec]. Exits work this way: Mertens screen 2's `-TS for doctor-` (420,260) and `-AS for exit-` (460,260) share region 17, so using the trapped woman across the shaft walks the team into the exit square and on to screen 3. An action square that is (re)activated while a walker already stands in its region fires at once (`Object::rebuild_presence`). How the original moves followers was not traced [inf].
 
 ## Advice
 
-`wWWa000.dat` holds the crew's hint lines for a world, indexed by advice id and by crew member. A screen's startup record gives the advice id; the talk string `!N` asks for advice at level N ([conversations.md](conversations.md#5-talk-strings)). If there is none, the game falls back to bridge conversation `@95,34,42` [dec `talk_0afd5f`]. discully `World.adviceDat` parses the text format.
+`wWWa000.dat` holds the crew's hint lines for a world, indexed by advice id and by crew member. A screen's startup record gives the advice id; the talk string `!N` asks for advice at level N ([conversations.md](conversations.md#5-talk-strings)). If there is none, the game falls back to bridge conversation `@95,34,42` [dec `talk_dispatch_line`]. discully `World.adviceDat` parses the text format.
 
 ## Triggers
 
-`trigger.dat` is the global table of triggers. It is loaded into the trigger list (head at `0x2115a4`) at startup [dec `result_0a6972`]. Records are packed back to back; their size depends on the type:
+`trigger.dat` is the global table of triggers. It is loaded into the trigger list (head at `0x2115a4`) at startup [dec `trigger_load_dat`]. Records are packed back to back; their size depends on the type:
 
 | Offset | Field |
 |---|---|

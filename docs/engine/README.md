@@ -22,7 +22,7 @@ Where these sources disagree, the binary wins. Each place where ScummVM differs 
 Some [data] claims were read with export tools of the earlier project (`logic_export.py`, `story_script.py`, `voice_lookup.py`), and some names of
 functions are older than the ones in `src/`: `tools/re/labels.txt` and `src/MERGED.tsv` give the current name of an address.
 
-Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py`: code at 0x10000, data at 0xf0000. A name such as `talk_0afd5f` means the function at 0xafd5f, inside the source module `newobj\talk.cpp`. Module names come from the assert strings in the binary.
+Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py`: code at 0x10000, data at 0xf0000. The address and the source file of a function are in `src/MERGED.tsv`. Module names come from the assert strings in the binary.
 
 ## Documents
 
@@ -86,7 +86,7 @@ World numbers: 2 Allanor, 3 Morassia, 4 Mertens Orbital (Cymkoe IV), 5 Frigis, 6
 
 ### The clock: 0x123 units = 1 second
 
-The global clock `0x159554` drives every timer in the game. The engine reprograms PIT channel 0 with divisor 0x4000, which gives 72.83 interrupts per second (`win_0358be(0x4000)` at startup; divisor 0, the 18.2 Hz BIOS default, at exit) [dec]. The interrupt handler at 0x358e7 adds **4** to the clock on each interrupt. It chains to the BIOS handler on every 4th interrupt [asm]:
+The global clock `0x159554` drives every timer in the game. The engine reprograms PIT channel 0 with divisor 0x4000, which gives 72.83 interrupts per second (`timer_set_rate(0x4000)` at startup; divisor 0, the 18.2 Hz BIOS default, at exit) [dec]. The interrupt handler at 0x358e7 adds **4** to the clock on each interrupt. It chains to the BIOS handler on every 4th interrupt [asm]:
 
 ```
 0x358f1  add dword ptr [0x159554], 4
@@ -94,7 +94,7 @@ The global clock `0x159554` drives every timer in the game. The engine reprogram
 0x358fe  and dword ptr [0x159558], 3     ; every 4th tick -> old INT 8
 ```
 
-So the clock runs at 72.83 × 4 ≈ **291.3 units per second**, and the constant **0x123 (291) that appears everywhere is one second**. The FVF movie player confirms it: frame = `(now − start) × 15 / 0x123`, which is 15 fps [dec `fvfaudio_017fd0`].
+So the clock runs at 72.83 × 4 ≈ **291.3 units per second**, and the constant **0x123 (291) that appears everywhere is one second**. The FVF movie player confirms it: frame = `(now − start) × 15 / 0x123`, which is 15 fps [dec `fvf_sync_frames`].
 
 ScummVM treats 0x123 as milliseconds. It is not. Useful conversions:
 
@@ -109,4 +109,4 @@ ScummVM treats 0x123 as milliseconds. It is not. Useful conversions:
 | 0x110d | 15.0 | Trigger type 3 delay |
 | 0x16bc | 20.0 | Life-support failure countdown before game over |
 
-Modal menus freeze game time. The admin menu saves the clock before it opens and writes it back afterwards. The elapsed time is passed to `sprite_02754c`, probably to shift sprite animation timers [dec `adminmnu_01200d`; the sprite call is inf].
+Modal menus freeze game time. The admin menu saves the clock before it opens and writes it back afterwards. The elapsed time is passed to `SpriteTable::shift_clock`, probably to shift sprite animation timers [dec `adminmnu_run`; the sprite call is inf].

@@ -6,8 +6,8 @@ The game reads its data from `STTNG.ZIP` on the CD (deflate, unpacked by `lib\do
 
 | File | Layout | Loaded by | Doc |
 |---|---|---|---|
-| `o_WWSSNN.bst` | OBJECT record tree | `loader_0a0328` | [world-database.md](world-database.md#objects), [script-vm.md](script-vm.md) |
-| `p_WWSSNN.bst` | PhaserData: STUN / GTP / KILL entry lists for an object | `loader_0a06b9` | [script-vm.md](script-vm.md#phaser-lists) |
+| `o_WWSSNN.bst` | OBJECT record tree | `loader_read_object_header` | [world-database.md](world-database.md#objects), [script-vm.md](script-vm.md) |
+| `p_WWSSNN.bst` | PhaserData: STUN / GTP / KILL entry lists for an object | `loader_load_phaser_file` | [script-vm.md](script-vm.md#phaser-lists) |
 | `t_WWSSNN.bst` | Terminal display text | | discully `Terminal.py` |
 | `wWWcNNN.bst` | One conversation | `converse` module | [conversations.md](conversations.md) |
 | `w_WWcon.bst` | Conversation index for a world | | `World.worldList` |
@@ -19,7 +19,7 @@ The game reads its data from `STTNG.ZIP` on the CD (deflate, unpacked by `lib\do
 | `stWWSS.scr` | Walk polygons / regions for one screen | | [world-database.md](world-database.md#walk-polygons) |
 | `sbWWSS.scr` | Screen background image | | discully `Background.py` |
 | `wWWa000.dat` | Advice (crew hints) for a world | | [world-database.md](world-database.md#advice) |
-| `trigger.dat` | Global trigger table | `result_0a6972` | [script-vm.md](script-vm.md#6-triggers) |
+| `trigger.dat` | Global trigger table | `trigger_load_dat` | [script-vm.md](script-vm.md#6-triggers) |
 | `levelN.dat` | Per-alert-level power settings, 35 × u32 | engineering | [engineering.md](engineering.md#alert-levels) |
 
 The `.bst` record encoding (16-bit tags `0x11TT`, then a length) is in [`sttng_ovl_internals.md` §2.1](../sttng_ovl_internals.md#21-record-encoding-loadercpp).
@@ -54,7 +54,7 @@ The `.bst` record encoding (16-bit tags `0x11TT`, then a length) is in [`sttng_o
 | `.fon` | Bitmap fonts | discully `Font.py` |
 | `.pal` | 256-colour palette (`standard.pal`) | |
 | `cursor.dat`, `waitcurs.dat` | Mouse cursors | |
-| `icon.map` | Object id → talking-head icon | Parsed by `newwins_01a85c` with `dialog.mrg` |
+| `icon.map` | Object id → talking-head icon | Parsed by `newwins_icon_map` with `dialog.mrg` |
 | `movie.map`, `phaser.map` | Object id → movie / phaser animation | |
 | `.fvf` | Video, played at 15 fps | discully `Video.py` |
 | `.vac` | Voice (8-bit PCM) | Naming: see [conversations.md](conversations.md#6-voice-files) |
@@ -64,5 +64,5 @@ The `.bst` record encoding (16-bit tags `0x11TT`, then a length) is in [`sttng_o
 ## Engine-specific notes
 
 - **Resource lookup is by name, case-insensitive.** Combat class names in the data are capitalised and the compare strings are lower case [inf, see `sttng_ovl_internals.md` §3.3].
-- **Optional files.** The speech bubble plays its `.vac` only if the file exists and sound is on; a missing voice is silent, not an error [dec `newwins_01e3d0`].
+- **Optional files.** The speech bubble plays its `.vac` only if the file exists and sound is on; a missing voice is silent, not an error [dec `TalkWindow::TalkWindow`].
 - **Fatal files.** A missing `trigger.dat`, combat world (0x10 not in the logic data) or default debris model (`DAMAGE.pcn`) stops the game with a message.

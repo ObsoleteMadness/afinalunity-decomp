@@ -1,7 +1,7 @@
 # Transporter room (`..\bridge\transprm.cpp`)
 
-Reached from the bridge turbolift (screen code 1). Main loop `transprm_0696db` [asm]; window controls are
-built by `transprm_0688b0` [dec]. Source: `src/bridge/transprm.cpp`.
+Reached from the bridge turbolift (screen code 1). Main loop `transporter_room_loop` [asm]; window controls are
+built by `transprm_build_room_controls` [dec]. Source: `src/bridge/transprm.cpp`.
 
 ## Screen codes
 The deck menu (trnsdoor.spr click, `FUN_00068036`, menu table `0x161348` at window (0, 0x6f)) and the
@@ -10,10 +10,10 @@ bridge turbolift return: `0` Bridge, `1` Transporter, `9` Engineering, `10` Holo
 ## Controls (lower window at y 288; absolute coordinates)
 | Control | Rect | Handler |
 |---|---|---|
-| Portrait button -> CREW view | (7,300)-(52,363) | `transprm_068355(0)` [dec] |
-| Map button -> SCAN view | (7,359)-(52,422) | `transprm_068355(1)` |
-| Locker rows (5) | x 60-196, y 300+23i, 22 high | `transprm_067449(i)` |
-| Roster rows (5) | x 263-399 | `transprm_067569(i)` |
+| Portrait button -> CREW view | (7,300)-(52,363) | `transprm_toggle_map(0)` [dec] |
+| Map button -> SCAN view | (7,359)-(52,422) | `transprm_toggle_map(1)` |
+| Locker rows (5) | x 60-196, y 300+23i, 22 high | `transprm_equipment_clicked(i)` |
+| Roster rows (5) | x 263-399 | `transprm_crew_clicked(i)` |
 | Preview box | (208,293)-(260,345) | `FUN_0006773f` (acts on the selected row) |
 | Dial up / down | (210,359) / (210,383), TRANSP.MRG 0-2 / 3-5 | scroll the selection |
 | Sliders | (418,291)-(542,407) | `FUN_00067e6e`: drag > 20 px -> energize |
@@ -23,7 +23,7 @@ bridge turbolift return: `0` Bridge, `1` Transporter, `9` Engineering, `10` Holo
 
 Row y table `0x161280` = 300, 323, 346, 369, 392, 415. List text: locker at x 55, roster at x 272, y row+5,
 font 2 (selected 3). Portrait/map buttons: MRG 14/17 in SCAN view, 15/16 in CREW view.
-Preview: item icon at (235,345) / officer icon at (231,345), condition bar `win_036e54(255, 294, a%, b%)`
+Preview: item icon at (235,345) / officer icon at (231,345), condition bar `awayteam_draw_health_bar(255, 294, a%, b%)`
 = 25 one-pixel lines every 2 px, green to a%, red to b%.
 
 ## Rules [dec]
@@ -32,8 +32,8 @@ Preview: item icon at (235,345) / officer icon at (231,345), condition bar `win_
 - Drag (> 15 px) a roster name onto a pad, a pad officer or kit item back into the list area
   (51..416, 301..413), or a locker item onto the kit strip (`FUN_00067a19`).
 - Crusher (5) on a pad adds med kit 0x7004 and med tricorder 0x7000 to the kit; removing her takes them back.
-- Entering always puts phaser 0x7003 and tricorder 0x7001 in the kit (`transprm_06a559`).
-- Energize needs a beam-down world (`state+0x34`, set by the BEAMDOWN result `result_0a49bb`), someone on a
+- Entering always puts phaser 0x7003 and tricorder 0x7001 in the kit (`transprm_apply_mission_team`).
+- Energize needs a beam-down world (`state+0x34`, set by the BEAMDOWN result `result_beamdown`), someone on a
   pad and nobody walking; in SCAN view the cross-hair blip must have arrived.
 - Difficulty (`DAT_0018955c`, cycled by the admin menu): != 2 auto-assembles the mission team and kit
   (crew table `0x16119c`, 6 ints per world: 4 crew + -1 + item list pointer); 0 (Ensign) then beams down
@@ -50,4 +50,4 @@ TMAPS.SPR anim = beam world (0: "NO BEAMDOWN LOCATIONS" art). Cross-hairs: BEAMH
 297 to the target (+2 per 0x14 ticks), then BEAMVERT at y 414 moves x from 51 (+3). TRANBLIP anim 1 at
 (x, y+18), sound trnscnfm.rac, voice fe0900b3. Targets `0x1612c0` per world: 2 (213,339) 3 (272,343)
 4 (104,356) 5 (302,373) 6 (213,339) 7 (177,326); y 415 = none (voice fe0900b0).
-Energize animation `transprm_06955c`: TRANSP.MRG 12 at x 422/468/514 rising from y 396 by 3.
+Energize animation `transprm_animate_sliders`: TRANSP.MRG 12 at x 422/468/514 rising from y 396 by 3.

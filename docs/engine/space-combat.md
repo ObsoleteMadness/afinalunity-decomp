@@ -5,17 +5,17 @@ The battles are driven by the same script data as the adventure, plus a native 3
 ## How the story starts a battle
 
 1. A COMMUNICATE result posts a pending hail: type, `(conversation, situation)` and target ([script-vm.md](script-vm.md#4-results)). Nothing happens straight away, and the script keeps running.
-2. The bridge loop consumes the hail (`bridge_0616d9`):
+2. The bridge loop consumes the hail (`bridge_dispatch_pending`):
    - Types **0xa** and **0x10** set `combat_screen = conversation` and return **mode 7**.
    - Type **0x11** only selects the battle.
    - For these types, the "conversation" field is a **screen number in world 0x10**.
-3. The starmap can also force a battle: `astro_04fe29` selects screen 0x50.
+3. The starmap can also force a battle: `astro_journey_tick` selects screen 0x50.
 
 The combat screen is saved in the enterprise save block, so a pending battle survives a save.
 
 ## World 0x10: one screen per battle
 
-Each screen of world 0x10 is a battle, and each object on it is a participant. Participants are ordinary VM objects, with lists, state and PhaserData. `geoload_095753` builds the battle [dec]. For each object:
+Each screen of world 0x10 is a battle, and each object on it is a participant. Participants are ordinary VM objects, with lists, state and PhaserData. `geoload_load_combat_screen` builds the battle [dec]. For each object:
 
 1. **Class from the name prefix**, compared case-insensitively:
 
@@ -32,7 +32,7 @@ Each screen of world 0x10 is a battle, and each object on it is a participant. P
 3. **Exactly one class-2 object is the player.** If there is none, the error is "Screen has no enterprise alias".
 4. Every other ship targets the Enterprise first.
 5. **Strength** comes from PhaserData (object +0x44), scaled by **difficulty** (`0x18955c`): 0 halves it and 2 doubles it. The Enterprise is never scaled. The object's state (1–5) sets its alert or shield state, and its timer schedules events.
-6. **Music** is chosen by the hostile class (`gl_075090(0x38–0x3d)`).
+6. **Music** is chosen by the hostile class (`sound_cue_play(0x38–0x3d)`).
 
 The capability bits per class pick the assets and behaviour:
 
@@ -68,7 +68,7 @@ The subtype numbers follow the lexer table at `0x165b6c` (BUTTON, PUSH, POP, GOT
 
 ## The frame loop
 
-`geoload_094c83(ship)` runs for each live ship. It calls the engineering tick `gl_0727c6`, then the effects, then the AI for that ship's class. The starbase (class 6) and the mother ship (class 9) have extra hooks.
+`geoload_update_ship(ship)` runs for each live ship. It calls the engineering tick `SHIPUNIT::update_power`, then the effects, then the AI for that ship's class. The starbase (class 6) and the mother ship (class 9) have extra hooks.
 
 ## Combat events feed back into the VM
 
@@ -87,9 +87,9 @@ Those lists issue COMMUNICATE hails that combat handles itself:
 | 7 | Hail on the viewscreen, repeated until answered |
 | 8 | Audio cue 0x5a |
 | 0xb | Chain to another battle screen |
-| 0xc | Release the story combat lock through `ai_07865d` |
+| 0xc | Release the story combat lock through `anim_tactical_battle_off` |
 | 0xd | End combat, back to the bridge |
-| 0xf | Set the story combat lock through `ai_0785e7`, which sets `0x210dc0` |
+| 0xf | Set the story combat lock through `anim_tactical_battle_on`, which sets `0x210dc0` |
 | 0x10 | Every ship warps out on staggered timers |
 
 Objects named "*First shot", "Unlock Check" and "*Force Bridge" are script-only participants that use this mechanism.
@@ -98,7 +98,7 @@ Objects named "*First shot", "Unlock Check" and "*Force Bridge" are script-only 
 
 When the Enterprise loses a battle, the game always ends with **code 1** ("We have lost contact with the Enterprise…"). Combat sets the exit code `0x210ae8 = 0x1fe` when the Enterprise is destroyed, life support stays at 0 for 20 s, or the auto-destruct countdown runs out [dec].
 
-A participant's KILL or USE list can also send SCREEN 254. `audio_076ca6` turns that into the script's own code: 6 and 7 for firing first on Ferengi or Klingons, 9 for destroying the Garidian shuttle.
+A participant's KILL or USE list can also send SCREEN 254. `ai_handle_pending_screen` turns that into the script's own code: 6 and 7 for firing first on Ferengi or Klingons, 9 for destroying the Garidian shuttle.
 
 The log texts for codes 5, 8 and 11–14 ("destroyed by a Bird of Prey…") exist, but nothing in the binary or the scripts produces them. Details and addresses: [story-flow.md § 2.5](story-flow.md#25-how-the-game-ends-screen-254).
 
@@ -126,9 +126,9 @@ These are listed in [internals §5](../sttng_ovl_internals.md#5-not-verified--op
 
 Bit 0x1000 is now resolved as "own debris models" ([3d-assets.md](3d-assets.md#debris)).
 
-## `tactics_080e90` entry sequence (0x80e90) [dec, read this session]
-`space_08166c`; sync the SpcEnv `+0x75` flag with the difficulty (`DAT_0018955c`: 0 -> 1, 1/2 -> 0, tracked in `DAT_0016642c`); `mech_06b8c6(SpcEnv+0x90)` when `SpcEnv[0]==0`; when `+0x75` is set and any enemy in the contact list `DAT_00211380` (entry flag `+0x2b & 8` clear) exists: `anim_07a560`, `anim_0794a0`, `anim_079164`, set unit 0xe3c/0xe90 `+4` to 100, switch the anim set to 4 (`anim_07a2cc`). Then `camera_08f5ed`, mode `DAT_00210ae8 = 7`, AI (`ai_07865d`, or `ai_0785e7` when `DAT_00210dc0`), `geoload_095059(count-1)` (load enemy geometry), `scanner_0932db`, `camera_08f86e`, `camera_08f3d6(player,0)`, draw (`mech_06b8c6`, `anim_0794f3/079303/07a025`, `ai_078440`), `space_0827c4` (the main combat loop), `mech_06aa01` when engineering is flagged, `space_08136a`, `DAT_00167744 = mode`. Returns the next mode. The combat loop (`space_0827c4`), the 3D camera/geometry (`camera_*`, `geoload_*`, `scanner_*`) and the AI (`ai_*`) are not ported; this is the largest unported subsystem.
+## `space_run_combat` entry sequence (0x80e90) [dec, read this session]
+`space_combat_open`; sync the SpcEnv `+0x75` flag with the difficulty (`DAT_0018955c`: 0 -> 1, 1/2 -> 0, tracked in `DAT_0016642c`); `mech_space_toggle_button(SpcEnv+0x90)` when `SpcEnv[0]==0`; when `+0x75` is set and any enemy in the contact list `DAT_00211380` (entry flag `+0x2b & 8` clear) exists: `fx_raise_shields_full`, `anim_toggle_weapons`, `anim_phasers_full`, set unit 0xe3c/0xe90 `+4` to 100, switch the anim set to 4 (`fx_set_alert_level_quiet`). Then `camera_stack_clear`, mode `DAT_00210ae8 = 7`, AI (`anim_tactical_battle_off`, or `anim_tactical_battle_on` when `DAT_00210dc0`), `geoload_select_target(count-1)` (load enemy geometry), `scanner_queue_ship_texts`, `camera_reset_view`, `camera_cut_to(player,0)`, draw (`mech_space_toggle_button`, `anim_set_weapons/079303/07a025`, `anim_select_target`), `spcutil_combat_loop` (the main combat loop), `mech_engineering_close` when engineering is flagged, `space_combat_close`, `DAT_00167744 = mode`. Returns the next mode. The combat loop (`spcutil_combat_loop`), the 3D camera/geometry (`camera_*`, `geoload_*`, `scanner_*`) and the AI (`ai_*`) are not ported; this is the largest unported subsystem.
 
 ## Units
 
-TACTICS distances (PROXIMITY, WAY tests), waypoint offsets and SPEED values are in the same raw units as the participants' object x/y/z: entity positions live at +300 and are compared raw, for example by the collision check (`lib3d_0b81ec(ship+300, target+300)`) [dec]; PROXIMITY is assumed to use the same distance [inf], SPEED stores the raw value at entity +0x190 (`tactics_07e85f`) [dec], and the native AI sets raw speeds of 500, 700 and 999 [dec `rest.c` ~59133].
+TACTICS distances (PROXIMITY, WAY tests), waypoint offsets and SPEED values are in the same raw units as the participants' object x/y/z: entity positions live at +300 and are compared raw, for example by the collision check (`vec_distance(ship+300, target+300)`) [dec]; PROXIMITY is assumed to use the same distance [inf], SPEED stores the raw value at entity +0x190 (`tactics_do_speed`) [dec], and the native AI sets raw speeds of 500, 700 and 999 [dec `rest.c` ~59133].

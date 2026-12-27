@@ -95,7 +95,7 @@ a139a load_screen             # screen_0a139a(screen) [dec]
 36bed bios_kbd_access         # win_036bed [dec]: mode 0 read, 1 peek, 2 shift flags
 36baf keypad_held_list        # win_036baf [dec]: held keypad scancodes 0x47.. from bitmask DAT_001595ec/f0
 # --- boot sequence / stages [dec] ---
-13bd4 boot_main  # prints banner + copyright, startup_init, boot_sequence, shutdown
+13bd4 main  # prints banner + copyright, startup_init, boot_sequence, shutdown
 13c2e boot_sequence  # movie teaser.fvf, movie title.fvf, mark shiptour.fvf seen (NOT played), clear, main_loop
 13c73 boot_legal_pump  # per-frame refresh while legaleze.spr shows
 1a1c6 movie_play  # play an FVF by name (sets up video params, fvfaudio_0179a0 open, loop fvfaudio_017304 until done/Esc)
@@ -107,7 +107,6 @@ aadf9 vmstate_free  # frees it and its lists
 2115b8 g_vmstate  # [dec] pointer to the 0xec-byte VM state block; +0x20 screen, +0x24 world, +0x30/34/38 beam-down
 1897a4 g_fvf_state  # [dec] FVF player state struct (movie path at +0x...; frame pump reads +0x23e)
 18a630 g_movie_table  # [dec] movie table: DAT_0018a62c entries of 0x10 bytes, name ptr at +4, seen flag at +0xc
-2fc15 mono_cursor_cell        # win_02fc15 [asm]: mouse_poll then highlight cell = col x>>3, row trunc(y/19.9) (qword 0xf30ce), toggles attr 'x'/'y' at 0xB0001+row*0xa0+col*2
 27a54 mono_mouse_reset        # sprite_027a54 [dec]: debug mouse struct to (0x140,0xf0), INT33 range 0..0x27f x 0..0x1df (values <<3), no fn 4 set-position
 348fd mouse_callback          # [asm] INT33 fn 0xc handler (mask 0x1f): stores pos>>3 at 0x15838c/90, button mask 0x158394, press/release times; redraws game cursor unless hidden (0x1583c0) or busy (0x151358)
 22708 sound_open_stream  # [dec] sounds_022708(id,name,loop,pan,vol): loads the whole file into a 0x88+size heap block, copies the file NAME to block+0x78, appends the block to the playing list DAT_0018ee78 -> name visible in RAM while/after a voice/effect plays

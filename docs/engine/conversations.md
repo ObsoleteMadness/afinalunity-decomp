@@ -8,7 +8,7 @@ Conversations are separate `.bst` files: `wWWcNNN.bst`, conversation NNN of worl
 
 Each start runs **situation** `s` with a **speaker**.
 
-The runner is `sttng3d_09ac1c` (it sits in the `3d\sttng3d` address range, but it is the conversation runner) together with the helpers `converse_09c05f`…`converse_09e025` [dec].
+The runner is `converse_run_situation` (it sits in the `3d\sttng3d` address range, but it is the conversation runner) together with the helpers `converse_load`…`saveio_globals` [dec].
 
 ## 1. File layout
 
@@ -43,7 +43,7 @@ Sub-blocks:
 | 1 | SET | Becomes ENABLED (2) the first time the conversation is entered |
 | 2 | ENABLED | Can be offered |
 | 3 | DISABLED | Hidden |
-| 4 | LOCKED | Hidden for good. `converse_09cd76` never overwrites a 4, so a later ENABLE does nothing [dec]. |
+| 4 | LOCKED | Hidden for good. `converse_apply_change_act` never overwrites a 4, so a later ENABLE does nothing [dec]. |
 
 States persist for the whole game. They are stored in the "conversations" save block as `{world, conversation, response, state}` changes ([save-games.md](save-games.md)).
 
@@ -67,7 +67,7 @@ Speaker ids are matched with the bit layout from the internals doc: 0x10 means "
 
 When a response runs, the steps are as follows.
 
-1. **Choose the reply text.** The binary counts the TEXT blocks and **picks one at random**: `(rand() >> 3) % count` [dec `sttng3d_09ac1c`, vm_space.c around the `'>'` test]. The exception is a first TEXT block that is 253 characters or longer with `>` at index 0xfd. That marks a continuation: the second block is appended in place of the `>` and the two are spoken as one line. **Bug in the original:** after picking a block, the binary copies the *first* block's text into the reply buffer, not the picked one's. Only the voice (`.vac`) comes from the picked block. So a response with several TEXT blocks always shows its first text, while a random one of the voices plays [asm 0x9ac1c `converse_run_situation`, `src/newobj/converse.cpp`, byte-identical].
+1. **Choose the reply text.** The binary counts the TEXT blocks and **picks one at random**: `(rand() >> 3) % count` [dec `converse_run_situation`, vm_space.c around the `'>'` test]. The exception is a first TEXT block that is 253 characters or longer with `>` at index 0xfd. That marks a continuation: the second block is appended in place of the `>` and the two are spoken as one line. **Bug in the original:** after picking a block, the binary copies the *first* block's text into the reply buffer, not the picked one's. Only the voice (`.vac`) comes from the picked block. So a response with several TEXT blocks always shows its first text, while a random one of the voices plays [asm 0x9ac1c `converse_run_situation`, `src/newobj/converse.cpp`, byte-identical].
 2. **Find the responder** from the response's `target`:
    - 0x20–0x30: crew member `n − 0x20`, wherever they are.
    - 0x30–0x40: crew member `n − 0x30`, **only if they are on the away team**. If they are not and the speaker is a crew member, the reply is skipped.
@@ -85,18 +85,18 @@ The `@…@` escape at the start of a choice text holds per-speaker voice codes. 
 
 ## 5. Talk strings
 
-Every object has a 100-character talk string (header +0x58). ALTER can replace it. `talk_0afd5f` interprets it when the player talks to the object, or when an ALTER sets it with the "say now" prefix [dec]:
+Every object has a 100-character talk string (header +0x58). ALTER can replace it. `talk_dispatch_line` interprets it when the player talks to the object, or when an ALTER sets it with the "say now" prefix [dec]:
 
 | Form | Meaning |
 |---|---|
-| leading `1` | "Immediate": say it now instead of storing it. If the engine wasn't expecting that, it prints `Wasn't expecting an immediate`. The speaker passed to `talk_0afd5f` (and on to `converse_09d0fc` for `@…`) is the ALTER context's `who` when it is a crew id (< 0x10), otherwise the selected member `state+8` [asm `screen_0a28e6` 0xa3025–0xa3080]. Because triggers run with who 0 ([script-vm.md](script-vm.md)), `ALTER Picard: talk='1@95,7,11'` in `t85 Good Mertens` is spoken as Picard even though La Forge did the last action. |
+| leading `1` | "Immediate": say it now instead of storing it. If the engine wasn't expecting that, it prints `Wasn't expecting an immediate`. The speaker passed to `talk_dispatch_line` (and on to `converse_run` for `@…`) is the ALTER context's `who` when it is a crew id (< 0x10), otherwise the selected member `state+8` [asm `result_alter` 0xa3025–0xa3080]. Because triggers run with who 0 ([script-vm.md](script-vm.md)), `ALTER Picard: talk='1@95,7,11'` in `t85 Good Mertens` is spoken as Picard even though La Forge did the last action. |
 | `!N` | Advice at level N (one digit). It uses the away team's advice for this screen ([world-database.md](world-database.md#advice)). With no advice it falls back to `@95,34,42`. |
 | `@w,c,s` | Conversation c of world w, situation s |
 | `@c,s` | Conversation c of the current world |
 | `…,?N` (as s) | A random situation from 0 to N |
 | `^N` | Show terminal/panel text N (`t_WWSSNN.bst`) |
 | `\|text` | Speech bubble with voice |
-| `~N` | Tricorder readings `world×10000 + N×10 + k`: recorded, then the tricorder screen opens until RESUME. A negative N records without the screen [asm 0xb0242 → `tricord_04158d`; [astro-and-computer.md](astro-and-computer.md#the-tricorder-screen-objectstricordcpp)] |
+| `~N` | Tricorder readings `world×10000 + N×10 + k`: recorded, then the tricorder screen opens until RESUME. A negative N records without the screen [asm 0xb0242 → `tricord_run`; [astro-and-computer.md](astro-and-computer.md#the-tricorder-screen-objectstricordcpp)] |
 | anything else | A plain speech bubble at the screen centre (modal mode 1) |
 
 After a conversation, a `!` that produced no response falls back to the object's description.

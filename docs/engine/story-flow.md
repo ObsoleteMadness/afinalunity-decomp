@@ -31,7 +31,7 @@ All of it is saved: object state and flags in the "diffs" block, triggers as `(i
 ### 1.2 From the files to the running game
 
 1. **Load.** At start the engine reads `trigger.dat` and builds the trigger list ([world-database.md § Triggers](world-database.md#triggers)). Object `.bst` files are loaded per world as linked lists of records ([script-vm.md](script-vm.md)); the bridge world 0x5f, which holds every controller and flag, is always loaded.
-2. **Tick.** The bridge loop calls the trigger tick with `on_mission = 0`; the away-team loop calls it with 1 [dec `result_0a64e4`]. Only one trigger fires per tick.
+2. **Tick.** The bridge loop calls the trigger tick with `on_mission = 0`; the away-team loop calls it with 1 [dec `trigger_tick`]. Only one trigger fires per tick.
 3. **Fire.** A firing trigger queues **USE on its target object**, which is always the matching `5f03NN` controller.
 4. **Run.** The controller's USE list runs like any entry list: every entry whose condition passes runs its results, until one is flagged *stop here*.
 5. **Chain.** The results enable the next trigger or triggers, disable this one, set flags, lay in a course, set the beam-down target, play a movie or post a hail. The hail opens a conversation whose responses run more results.
@@ -45,7 +45,7 @@ The trigger table starts with these enabled [data]:
 | Trigger | Type | Controller | Effect |
 |---|---|---|---|
 | 3 | NORMAL | `t03 Bootup trigger` | Picard's log `@8,4`; the viewscreen is turned off. Disables itself. |
-| 16 | NORMAL | `t10-Initial Log` | Only disables itself. Its stop-flagged TRIGGER result sorts before the ALTER that would play the log (counter4 1 < 2), so the log never plays from here [asm 0x9e294; dec result_0a4a86]. |
+| 16 | NORMAL | `t10-Initial Log` | Only disables itself. Its stop-flagged TRIGGER result sorts before the ALTER that would play the log (counter4 1 < 2), so the log never plays from here [asm 0x9e294; dec result_trigger]. |
 
 Trigger 3 must stay enabled in a new game. The results of the log's sit `@8,4` give the bridge crew their first talk strings: Riker `@23,0`, Data `@24,0`, Troi `@25,0`, Worf `@26,0`. Data's `@24,0` is the opening advice: maneuver the Enterprise between the ships to disrupt the tractor beam. Without it, Data's file string `@24,3` gives "I do not currently have any suggestions" [data].
 | 19 | TIMER 180 s | `t13-do nothing timr` | If the player does nothing for 3 minutes, Worf reports the warbird towing the scout away (`@5f,8` sit 3). |
@@ -147,7 +147,7 @@ Arrival controllers test `5f0631 'Major kludge'.state == 0` before doing anythin
 
 ### 2.5 How the game ends: screen 254
 
-A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the game. The **entrance number is the ending code** [data]. The away loop returns `code << 8 | 0xfe` [dec `FUN_0003b06d`]. The main loop (`shiploop_01319a`) passes the code to `sttng_0146b8` [dec], which works as follows:
+A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the game. The **entrance number is the ending code** [data]. The away loop returns `code << 8 | 0xfe` [dec `FUN_0003b06d`]. The main loop (`main_loop`) passes the code to `cpputils_run_ending` [dec], which works as follows:
 
 - **3** (and 0x20, "Credits" in the main menu) roll the credits (`credit1.txt`, `theme.rac`).
 - **4** is shown as 1.
@@ -171,25 +171,25 @@ A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the
 - The binary never builds them. Every write to the combat exit code `0x210ae8` stores 0, 7, 9, 0x104, the constant `0x1fe`, or a script's `+0x28` entrance. There is no `0x5fe`, `0x8fe` or `0xbfe`–`0xefe`, and no other `<< 8 | 0xfe` [dec, all of `rest.c` / `vm_space.c`].
 
 **How space combat ends the game** [dec]: when the Enterprise loses in battle, the combat code sets `0x210ae8 = 0x1fe` (screen 254, code **1**) and `0x210df8 = 1` (leave combat). That happens when:
-- the Enterprise's KILL path runs (`fx_07bd96`, ship class 2);
-- life support (unit 23, ship `+0xe34`) stays below 1 for a 20 s countdown (`gl_0727c6`; see [engineering.md](engineering.md));
-- the auto-destruct countdown `0x210d8c` (`FUN_000791b3` toggles it; 0x16bc = 20 s) expires (the engineering loop `mech_06ad1a`);
-- the player ship is already dead when the engineering loop exits, or when the tactical loop's menu item 1 is picked (`mech_06ad1a`, `space_082e27`);
-- a reactor breaches: its stability counter reaches 1 after running overloaded (`gl_072df2` → `gl_07435b`), or the crippled-ship check fires (`audio_075d5e`: shields < 10 % and power < 5 %, re-armed more than 20 s after the last check). See [engineering.md](engineering.md) items 8–9.
+- the Enterprise's KILL path runs (`fx_update_ship_explosions`, ship class 2);
+- life support (unit 23, ship `+0xe34`) stays below 1 for a 20 s countdown (`SHIPUNIT::update_power`; see [engineering.md](engineering.md));
+- the auto-destruct countdown `0x210d8c` (`FUN_000791b3` toggles it; 0x16bc = 20 s) expires (the engineering loop `mech_run_engineering_panels`);
+- the player ship is already dead when the engineering loop exits, or when the tactical loop's menu item 1 is picked (`mech_run_engineering_panels`, `spcutil_handle_input`);
+- a reactor breaches: its stability counter reaches 1 after running overloaded (`SHIPUNIT::reactor_tick` → `reactor_warning`), or the crippled-ship check fires (`SHIPUNIT::status_report`: shields < 10 % and power < 5 %, re-armed more than 20 s after the last check). See [engineering.md](engineering.md) items 8–9.
 
-On the way out, `mech_06d7a0` forces `0x1fe` again if the auto-destruct is armed or life support is at 0.
+On the way out, `mech_check_game_over` forces `0x1fe` again if the auto-destruct is armed or life support is at 0.
 
-A script can also end the game **inside** a battle. A battle object's KILL or USE list (`p_101001`, `103004`, `104504`) runs a SCREEN 254 result. Each frame `audio_076ca6` sees `+0x20 == 0xfe` with world 0 or 0x5f and copies `+0x28 << 8 | 0xfe` into the exit code. That is how codes 6, 7 and 9 reach `sttng_0146b8`.
+A script can also end the game **inside** a battle. A battle object's KILL or USE list (`p_101001`, `103004`, `104504`) runs a SCREEN 254 result. Each frame `ai_handle_pending_screen` sees `+0x20 == 0xfe` with world 0 or 0x5f and copies `+0x28 << 8 | 0xfe` into the exit code. That is how codes 6, 7 and 9 reach `cpputils_run_ending`.
 
-An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `sttng_0146b8` [dec `shiploop_01319a`]. Nothing reaches `102000`'s USE list [dec, asm]. The engine USEs a battle object in only a few places:
-- `audio_07696e` USEs the Enter / Exit markers (`0x211380 +0x30 / +0x34`).
-- After Tactical or Engineering the main loop USEs `state+0xc` on return to the bridge (`bridge_061d75` param 2, rest.c `shiploop`). `geoload_095753` only ever stores the **exit** marker there (and `flight_08e8c1` / `flight_08ef28` the **warp** marker). Names come from `geoload_0964d2`: `exit` 0x10000, `warp` 0x20000, `enter` 0x40000. "Enterprise" is ship class 2, not a marker.
-- Timers (`object_0a7be9`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it.
+An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `cpputils_run_ending` [dec `main_loop`]. Nothing reaches `102000`'s USE list [dec, asm]. The engine USEs a battle object in only a few places:
+- `ai_use_object` USEs the Enter / Exit markers (`0x211380 +0x30 / +0x34`).
+- After Tactical or Engineering the main loop USEs `state+0xc` on return to the bridge (`bridge_loop` param 2, rest.c `shiploop`). `geoload_load_combat_screen` only ever stores the **exit** marker there (and `flight_warp_out` / `camera_try_warp_out` the **warp** marker). Names come from `geoload_classify_combat_model`: `exit` 0x10000, `warp` 0x20000, `enter` 0x40000. "Enterprise" is ship class 2, not a marker.
+- Timers (`object_timer_tick`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it.
 
 So its screen-254 / 0xFF list is dead data [inf].
 
 
-Killing a crew member does **not** end the game by itself. `result_0a5415` removes the member from the away team and plays their death line [dec]. The scripts then decide: Mertens has a `-death checker-`, and Allanor turns injuries into code 2.
+Killing a crew member does **not** end the game by itself. `Object::fall_stunned` removes the member from the away team and plays their death line [dec]. The scripts then decide: Mertens has a `-death checker-`, and Allanor turns injuries into code 2.
 
 ---
 
@@ -304,7 +304,7 @@ This chain only exists if the Garidian guests are aboard [inf from `@5f,8` sit 5
 - **Start:** `t70` → `@5f,12`: Laraq reports that a Romulan warbird has invaded Frigis. Menu 4.5 replaces 4.2.
 - **Arrive:** `t71` sets `Frigis II away team = 1`. `t72` runs Laraq's planet-side setup, then `t73 - Frigis fight` (Worf: "Sensors are picking up a vessel") starts battle 51.
 - **Battle:** the Romulan's script (`p_103301`) enables `t74`. Laraq hails, the ovoids are switched, and `t58` is re-armed. Because the flag is now 1, `t58` runs **BEAMDOWN world 8, screen 1**.
-  - The transporter loads world **5** when the target is world 8 [dec `shiploop_01319a`: `loader_0a0c14(state+0x34 == 8 ? 5 : …)`].
+  - The transporter loads world **5** when the target is world 8 [dec `main_loop`: `load_world(state+0x34 == 8 ? 5 : …)`].
 - **End:** the away conversations `w005c002` sit 4 and `w005c007` sit 0 enable `t75 Post Frigis II`. That sets `Frigis II completed = 1` and reviewer 8, and enables:
   - `t76 Horst III v.2`;
   - `t28 Pre Chod Inv` (140 s);
@@ -639,7 +639,7 @@ Full playthroughs should then follow §3 in order, with one plan per ending.
 ## 6. Open questions
 
 - ~~When the engine USEs `102000 'Enterprise'`~~: never; see §2.5.
-- What the two remaining 20 s system-failure countdowns in combat (`gl_07435b` event 1, `audio_075d5e`) measure.
-- SCREEN results with no screen and no world (for example in `040901`) still carry bytes at +0x40… (exported as `unknown`). The binary uses them to call `awayteam_03b38c` [dec `result_0a40ec`]. What that does is not documented.
+- What the two remaining 20 s system-failure countdowns in combat (`reactor_warning` event 1, `SHIPUNIT::status_report`) measure.
+- SCREEN results with no screen and no world (for example in `040901`) still carry bytes at +0x40… (exported as `unknown`). The binary uses them to call `awayteam_set_combadge_state` [dec `result_screen`]. What that does is not documented.
 - The life-pod rescue (`@5f,20`, triggers 26–29) and the chase of the Mertens probe (`@5f,7` sits 16 and 17, trigger 14) are only summarised here.
 - The away-mission puzzles are in [puzzles.md](puzzles.md), at the level of each world's puzzle chain.

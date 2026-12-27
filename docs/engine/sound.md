@@ -46,7 +46,7 @@ The library is HMI SOS 3.x; its own headers are in [src/include/hmi](../../src/i
 
 ## 2. The VM sound id table
 
-The GENERAL result's sound field is an id looked up in a table of 60 `{id, file}` pairs at `0x102f88` (`sounds_023b58`, scanning 0x1e0 bytes) [data]. The id is **not** an index: ids run 500–559. An id that is not in the table plays nothing. The sound is played at the SFX volume, and the script waits until it ends or Esc is pressed.
+The GENERAL result's sound field is an id looked up in a table of 60 `{id, file}` pairs at `0x102f88` (`sounds_play_cue_blocking`, scanning 0x1e0 bytes) [data]. The id is **not** an index: ids run 500–559. An id that is not in the table plays nothing. The sound is played at the SFX volume, and the script waits until it ends or Esc is pressed.
 
 | Id | File | | Id | File |
 |---|---|---|---|---|
@@ -81,38 +81,38 @@ Files referenced directly by a function (not through the id table) [dec]:
 
 | Sound | Where | When |
 |---|---|---|
-| `theme.rac` | `sttng_0146b8` | Main theme / credits (`credit1.txt`) |
-| `astro.rac` | `astro_04828f` | Astrogation loop |
-| `compute.rac` | `computer_05785a` | Computer library loop |
-| `bridgamb.rac` | `bridge_061d75`, `transprm_0696db` | Bridge and transporter-room ambience |
-| `engamb.rac` | `mech_06ad1a` | Engineering ambience |
-| `enterpri.rac` | `space_08166c`, `space_0827c4`, `space_082e27` | Space combat music |
+| `theme.rac` | `cpputils_run_ending` | Main theme / credits (`credit1.txt`) |
+| `astro.rac` | `astro_run` | Astrogation loop |
+| `compute.rac` | `Computer::play_greeting` | Computer library loop |
+| `bridgamb.rac` | `bridge_loop`, `transporter_room_loop` | Bridge and transporter-room ambience |
+| `engamb.rac` | `mech_run_engineering_panels` | Engineering ambience |
+| `enterpri.rac` | `space_combat_open`, `spcutil_combat_loop`, `spcutil_handle_input` | Space combat music |
 | `dooropen.rac`, `doorclos.mac` | `FUN_000601a9` | Turbolift door on the bridge. The transporter room has its own reference to `dooropen.rac` |
 | `advice.mac` | `FUN_000601a9` | The advice button |
-| `beamin.rac`, `beamout.rac` | `bridge_062be4` | Beaming away/back on the viewscreen (`teffect.spr`) |
+| `beamin.rac`, `beamout.rac` | `energize_run_sprite_effect` | Beaming away/back on the viewscreen (`teffect.spr`) |
 | `trnscnfm.rac` | `transprm` | Transporter lock-on blip (`tranblip.spr`) |
-| `tricordr.rac` | `result_0a5939`, `awayteam_037f93` | Tricorder use |
+| `tricordr.rac` | `result_check_condition`, `awayteam_handle_action_event` | Tricorder use |
 | `combadge.rac` | `FUN_00038bf8` | Combadge button |
 | `acid.rac` | (id 529 only) | Played through the VM id table; no direct code reference |
-| `holoon.mac`, `holooff.mac`, `holodoor.mac`, `baknwlgd.mac` | `holodeck_064d14` | Holodeck switching, door, "back to the real world" |
-| `rgcd.mac` | `adminmnu_01200d` | Admin-menu click |
-| `beep1`, `beep7`, `beep11`, `beep14`, `softbop`, `tactical`, `level21` `.mac` | `univrtns_05f33c` | Starmap/universe screen feedback |
-| `beep1.mac`, `computer.mac`, `klingon1.mac`, `photonto.mac`, `enterpri.rac` | `space_08166c` | Space combat start, computer, Klingon alert, torpedo |
-| `level2.mac` | `computer_057574` | Computer level change |
-| `hullhit1.mac`, `hullhit2.mac`, `_hullhit1.mac` | `mech_06def7`, `mech_06d830` | Hull damage in engineering |
-| `sheldht2.mac` | `shields_093642` | Shield hit (with `shield.lbm`) |
-| `__phaser.mac`, `__photon.mac` | `shields_093ac8` | Ship weapons |
-| `1_explo.mac`, `boom.lbm` | `anim_07a6e0`, `fx_07b1c7` | Explosions |
-| `scann.mac` | `geoload_095753` | Combat scan |
-| `warningc.mac` | `exit_097e30` | Combat exit warning |
+| `holoon.mac`, `holooff.mac`, `holodoor.mac`, `baknwlgd.mac` | `holodeck_run` | Holodeck switching, door, "back to the real world" |
+| `rgcd.mac` | `adminmnu_run` | Admin-menu click |
+| `beep1`, `beep7`, `beep11`, `beep14`, `softbop`, `tactical`, `level21` `.mac` | `bridge_load_sounds` | Starmap/universe screen feedback |
+| `beep1.mac`, `computer.mac`, `klingon1.mac`, `photonto.mac`, `enterpri.rac` | `space_combat_open` | Space combat start, computer, Klingon alert, torpedo |
+| `level2.mac` | `Computer::load_sounds` | Computer level change |
+| `hullhit1.mac`, `hullhit2.mac`, `_hullhit1.mac` | `SHIPUNIT::apply_torpedo_hit`, `SHIPUNIT::apply_beam_hit` | Hull damage in engineering |
+| `sheldht2.mac` | `shields_start` | Shield hit (with `shield.lbm`) |
+| `__phaser.mac`, `__photon.mac` | `geoload_create_combat_ship` | Ship weapons |
+| `1_explo.mac`, `boom.lbm` | `fx_explosion_start`, `fx_ship_destroyed` | Explosions |
+| `scann.mac` | `geoload_load_combat_screen` | Combat scan |
+| `warningc.mac` | `f1_help_screen` | Combat exit warning |
 
 Phaser sounds in an away mission: see [§2](#2-the-vm-sound-id-table) and [away-mission.md](away-mission.md).
 
 ## 4. Voices
 
-`.vac` names are built from a line's group, speaker, subgroup and id by `talk_0afd5f` and the speech bubble ([conversations.md §6](conversations.md#6-voice-files)). Format strings in the binary are `%02x%02x%02x%02x.vac`, `%02x%c%1x%02x%02x.vac` (typed) and `fe%02x%04x.vac`; the transporter and computer use the fixed prefix `fe09` (`fe09%04x.vac`).
+`.vac` names are built from a line's group, speaker, subgroup and id by `talk_dispatch_line` and the speech bubble ([conversations.md §6](conversations.md#6-voice-files)). Format strings in the binary are `%02x%02x%02x%02x.vac`, `%02x%c%1x%02x%02x.vac` (typed) and `fe%02x%04x.vac`; the transporter and computer use the fixed prefix `fe09` (`fe09%04x.vac`).
 
-**Transporter room.** These lines are played by `transprm_0696db` and its helpers. Group 0xfe, speaker 9 [data, `0x16125c` and `transprm`]:
+**Transporter room.** These lines are played by `transporter_room_loop` and its helpers. Group 0xfe, speaker 9 [data, `0x16125c` and `transprm`]:
 
 | Voice | When |
 |---|---|
@@ -126,7 +126,7 @@ Bridge-conversation lines the engine uses as stock replies are `@95,34,N`: see [
 
 ## 5. Away-mission ambience
 
-On entry to an away screen `awayteam_03b486` starts a **looping streamed track** chosen from the world `W` (`state+0x24`) and screen `S` (`state+0x20`). The call is `sounds_022828(file, 1, a, volume)`; `a` and the volume are listed [data]. A random one-shot "interlude" is added by `awayteam_03b3d4` (`<w>int%02d.rac`, volume `0x3fff`). `awayteam_03bb87` keeps it going: when the streamed track has ended and Music is on, it plays the next one; after an interlude it restarts the ambience.
+On entry to an away screen `awayteam_load_room_ambience` starts a **looping streamed track** chosen from the world `W` (`state+0x24`) and screen `S` (`state+0x20`). The call is `sounds_load_ambient_track(file, 1, a, volume)`; `a` and the volume are listed [data]. A random one-shot "interlude" is added by `awayteam_start_arrival_track` (`<w>int%02d.rac`, volume `0x3fff`). `awayteam_ambience_tick` keeps it going: when the streamed track has ended and Music is on, it plays the next one; after an interlude it restarts the ambience.
 
 | World | Place | Ambient track by screen | Volume | Interludes |
 |---|---|---|---|---|
@@ -137,7 +137,7 @@ On entry to an away screen `awayteam_03b486` starts a **looping streamed track**
 | 6 | Unity Device | S 1 `udamb01.rac`; S 2 `udamb02`; S 6 `udamb06`; S 9 `udamb09`; S 12 `udamb12`; others `h3amb01.rac` | 0x2fff | `udint01`–`udint02` |
 | 7 | Horst III | `h3amb01.rac` | 0x3fff | `h3int01`–`h3int02` |
 
-The branches are from nested range tests in `awayteam_03b486`; I read each threshold from the decompilation but have not checked every screen number against a DOSBox run. The extra argument `a` (`0xab40`, `0xae80`, `0xcbc0`, `0x5b9c`, `0x1b1ee` …) is likely the loop point of the sample. `h3amb01` in worlds 6 and 7 shows `dounzip_0162b0` in the decompilation, which is a decompiler artifact for a constant address.
+The branches are from nested range tests in `awayteam_load_room_ambience`; I read each threshold from the decompilation but have not checked every screen number against a DOSBox run. The extra argument `a` (`0xab40`, `0xae80`, `0xcbc0`, `0x5b9c`, `0x1b1ee` …) is likely the loop point of the sample. `h3amb01` in worlds 6 and 7 shows `zip_add_file` in the decompilation, which is a decompiler artifact for a constant address.
 
 ## Which SOS build is linked [asm]/[inf]
 

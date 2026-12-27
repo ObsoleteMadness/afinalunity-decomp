@@ -19,11 +19,11 @@ An **action** is something done *to* an object. Each object has one entry list p
 | GET | 1 | GET (0x1103) | Player Get verb |
 | LOOK | 2 | LOOK (0x1104) | Player Look verb |
 | TIMER | 3 | TIMER (0x1105) | The object's timer ([§5](#5-object-timers)) |
-| WALK | 4 | No list. Plans a path to the object (or its transition object) and walks there; on arrival `FUN_000a9237` fires action squares and transitions ([away-mission.md](away-mission.md#2-pathfinding)) [dec `object_0a92ee` case 4] | Player Walk verb, COMMAND |
+| WALK | 4 | No list. Plans a path to the object (or its transition object) and walks there; on arrival `FUN_000a9237` fires action squares and transitions ([away-mission.md](away-mission.md#2-pathfinding)) [dec `object_perform_action` case 4] | Player Walk verb, COMMAND |
 | TALK | 5 | No list. If the actor is farther than 180 px it first walks beside the target; then it runs the object's talk string ([conversations.md](conversations.md#5-talk-strings)). An empty talk string returns EMPTYTALK (0x4000) [dec case 5] | Player Talk verb |
 | TALK, no approach | 6 | Same as 5 but never walks first [dec case 6] | COMMAND |
 
-`object_0a92ee` accepts event numbers 0–6 and prints "Unknown event type %d" for anything larger [dec]. Space combat has its own entry points (`combat_event`, [space-combat.md](space-combat.md#combat-events-feed-back-into-the-vm)) and runs the PhaserData STUN / KILL lists directly. In the away mission, **phaser fire is a USE of the target with `other` = the phaser (0x7003)** ([away-mission.md §3](away-mission.md#3-phaser-fire-in-an-away-mission)).
+`object_perform_action` accepts event numbers 0–6 and prints "Unknown event type %d" for anything larger [dec]. Space combat has its own entry points (`combat_event`, [space-combat.md](space-combat.md#combat-events-feed-back-into-the-vm)) and runs the PhaserData STUN / KILL lists directly. In the away mission, **phaser fire is a USE of the target with `other` = the phaser (0x7003)** ([away-mission.md §3](away-mission.md#3-phaser-fire-in-an-away-mission)).
 
 Each list runs with a **context**: `{u8 action; obj* my; id other; id who; s16 x, y}` [dec, the context dump string `action %d / CTX: my %lx / other %x / who %x / x,y %hd,%hd`].
 
@@ -31,7 +31,7 @@ Each list runs with a **context**: `{u8 action; obj* my; id other; id who; s16 x
 - `other` is the second object in "use X on Y". For example, it is the inventory item the player is holding.
 - `who` is the crew member doing it.
 
-The engine queues actions with `object_0a92ee(obj, action, who, other, x, y)` [dec]. Triggers queue `(target, 0 /*USE*/, who 0, other −1, −1, −1)` [asm 0xa6587–0xa6596], so **a trigger's lists run with Picard (0) as the acting member**: `<acting member>` and `who ==` tests in trigger targets mean Picard, even during an away mission. Timers queue `(obj, 3 /*TIMER*/, state+8)`. The save game stores two such queues ("walk queue 1" and "walk queue 2", entries `{object, event, ptr, other, who, x, y}`) [discully `SaveGame.py`]. A pending walk-then-act therefore survives a save.
+The engine queues actions with `object_perform_action(obj, action, who, other, x, y)` [dec]. Triggers queue `(target, 0 /*USE*/, who 0, other −1, −1, −1)` [asm 0xa6587–0xa6596], so **a trigger's lists run with Picard (0) as the acting member**: `<acting member>` and `who ==` tests in trigger targets mean Picard, even during an away mission. Timers queue `(obj, 3 /*TIMER*/, state+8)`. The save game stores two such queues ("walk queue 1" and "walk queue 2", entries `{object, event, ptr, other, who, x, y}`) [discully `SaveGame.py`]. A pending walk-then-act therefore survives a save.
 
 ### What a click does when nothing matches
 
@@ -43,7 +43,7 @@ If an action produced no `DIDSOMETHING` bit (0x8000), the engine falls back to a
 
 ### Special object ids
 
-Ids below 0x10 are crew; the 0x7000 range are items the engine knows by number [dec `object_0a92ee` case 0, `awayteam_*`]:
+Ids below 0x10 are crew; the 0x7000 range are items the engine knows by number [dec `object_perform_action` case 0, `awayteam_*`]:
 
 | Id | Item | Special handling |
 |---|---|---|
@@ -57,11 +57,11 @@ Ids below 0x10 are crew; the 0x7000 range are items the engine knows by number [
 | 0x7004 | Medical kit | Revives: sets health to the stun level plus 2 or 4 |
 | 0x5f0100 | The Enterprise | ALTER with a universe position lays in a course |
 
-World 0x5f is the bridge crew's conversation world (`@5f,…` talk strings). World 0x10 is the combat world. World 0 holds the crew. In USE and LOOK, `object_0a92ee` lets a script act on an object when the object's world is the current world, or the current world is 0 or above 9 (the ship, the bridge, combat), or the object's world is 0 or 0x5f; on a planet (worlds 1–9) objects of other worlds are skipped [dec].
+World 0x5f is the bridge crew's conversation world (`@5f,…` talk strings). World 0x10 is the combat world. World 0 holds the crew. In USE and LOOK, `object_perform_action` lets a script act on an object when the object's world is the current world, or the current world is 0 or above 9 (the ship, the bridge, combat), or the object's world is 0 or 0x5f; on a planet (worlds 1–9) objects of other worlds are skipped [dec].
 
 ## 2. Entries
 
-A list is a sequence of **entries**. Each entry has at most one CONDITION and any number of results. `screen_0a26ec` runs an entry list as follows [dec + asm]:
+A list is a sequence of **entries**. Each entry has at most one CONDITION and any number of results. `result_run_entries` runs an entry list as follows [dec + asm]:
 
 ```
 carry = 0
@@ -79,8 +79,8 @@ return r
 
 Every entry that passes runs. The list does not stop at the first match; only a result flagged **stop here** (byte +0xc) ends it, with 0x800.
 
-**Result order.** An entry's results do not run in file order. When `loader_09e2d1` loads an entry, it sorts the results with `lists_02b8eb` [asm 0x9e956], an exchange sort: each position swaps with any later node whose key is smaller. The comparator at 0x9e294 compares the header's `counter4` byte (record +0xa, signed) [asm]. CHOICE branches are separate lists, loaded and sorted the same way (`0x1126` / `0x1127`). Conversation results go through the same loader (`converse_09c05f` → `loader_09e983`).
-- `run_results` (`screen_0a27a7`) then runs the sorted list until a handler returns non-zero, which is 0x800 for "stop here" [dec].
+**Result order.** An entry's results do not run in file order. When `MajorOrd::loader_read_entry` loads an entry, it sorts the results with `lists_sort` [asm 0x9e956], an exchange sort: each position swaps with any later node whose key is smaller. The comparator at 0x9e294 compares the header's `counter4` byte (record +0xa, signed) [asm]. CHOICE branches are separate lists, loaded and sorted the same way (`0x1126` / `0x1127`). Conversation results go through the same loader (`converse_load` → `loader_read_entry_list`).
+- `run_results` (`result_run_list`) then runs the sorted list until a handler returns non-zero, which is 0x800 for "stop here" [dec].
 - 829 of 5421 entries are stored out of `counter4` order, 189 of them with a stop flag. Two examples:
   - `t13-do nothing timr` stores ALTER (counter4 3, stop), TRIGGER (2), COMMUNICATE (1). It runs the conversation, re-arms the trigger and only then stops.
   - `t5a 5S success set` USEs the reviewer (10) before setting its state to 2 (11), so Starfleet's line still follows the old state.
@@ -90,7 +90,7 @@ Result bits: 0x2 FAILOTHER, 0x4 WALKING, 0x8 FAILSKILL, 0x10 NOTARGET, 0x40 FAIL
 
 ## 3. Conditions
 
-The evaluator is `result_0a5939`. It applies these tests in order, and every failing test ORs in its bit. Full detail, with asm addresses, is in [internals §2.3](../sttng_ovl_internals.md#23-the-condition-evaluator-result_0a5939-dec-key-branches-asm).
+The evaluator is `result_check_condition`. It applies these tests in order, and every failing test ORs in its bit. Full detail, with asm addresses, is in [internals §2.3](../sttng_ovl_internals.md#23-the-condition-evaluator-result_check_condition-dec-key-branches-asm).
 
 1. **Target:** `other` must match. The value -1 means "don't care", and -2 means "no other object allowed". A match sets MATCHOTHER.
 2. **How close:** `who` must be within `dist` of a point or of the object. If it is not, the engine **queues a walk there and retries the action** (it returns WALKING | DIDSOMETHING). This is how "Use door" makes the crew member walk over first.
@@ -114,38 +114,38 @@ Each result record has a slot byte at +0xb, which indexes the handler table at `
 |---|---|---|
 | 0 | **ALTER** | Changes an object. Flags: 0x100 activate, 0x80 deactivate (also removes it from inventory), 0x08 get into inventory, 0x04 drop, 0x10 take a crew member out of the away team (anything else: clear its stunned flag), 0x20 put them back (anything else: set the flag). Also: set position, name, talk string (a leading `1` means "say it now"), state, **timer** (re-arms the object's timer; 0 removes it, see [§5](#5-object-timers)), animation, play description, universe position. ALTER on the Enterprise (`0x5f0100`) with a universe position lays in a course. |
 | 1 | **REACTION** | Acts on the acting officer, the away team, a given object, or a random awake member. It can stun, kill, injure or heal with PhaserData, or beam a target to x,y or to another screen. A destination world of 0 means beam back to the ship. |
-| 2 | **COMMAND** | Queues an action on another object: target object (+0x14, −1 for none), action number (+0x24: 0 USE, 1 GET, 2 LOOK, 3 TIMER, 4 WALK, 5/6 TALK), `who` (+0x18: 0x10 = the selected away-team member, 0x20 = the acting member of this context, otherwise an object id), `other` (+0x1c) and a point (+0x20, +0x22). It calls `object_0a92ee` at once [dec `result_0a3ff5`]. |
-| 3 | **SCREEN** | Changes the screen and entrance (entrance bits 0xC0 are flags), sets advice ids for one screen or for all, or returns to a world (back to the ship). With a world id (+0x14 ≠ 0xffff) the screen field names a screen of the world being returned to (`go to screen 0, END AWAY MISSION -> world 0`, usually right after REACTION BEAM TO SHIP). The binary waits 0x61 clock units (⅓ s) around the change [dec `result_0a40ec`]. **Screen 254 ends the game**, and the entrance is the ending code; entrance 0xFF is not an ending ([story-flow.md § 2.5](story-flow.md#25-how-the-game-ends-screen-254)).|
-| 4 | **PATH** | Changes walk-region types by their screen IDs and can give the current object a sprite path [dec `result_0a45f0`].|
-| 5 | **GENERAL** | Plays a movie (`movie.map` id at +0x14), a sound (id at +0x16), then runs action `field / 1000` with argument `field % 1000` (field at +0x1a) [dec `result_0a471b`]. See [§4.1](#41-general-actions). The sound IDs come from the table at `0x102f88` ([sound.md §2](sound.md#2-the-vm-sound-id-table)). |
+| 2 | **COMMAND** | Queues an action on another object: target object (+0x14, −1 for none), action number (+0x24: 0 USE, 1 GET, 2 LOOK, 3 TIMER, 4 WALK, 5/6 TALK), `who` (+0x18: 0x10 = the selected away-team member, 0x20 = the acting member of this context, otherwise an object id), `other` (+0x1c) and a point (+0x20, +0x22). It calls `object_perform_action` at once [dec `result_command`]. |
+| 3 | **SCREEN** | Changes the screen and entrance (entrance bits 0xC0 are flags), sets advice ids for one screen or for all, or returns to a world (back to the ship). With a world id (+0x14 ≠ 0xffff) the screen field names a screen of the world being returned to (`go to screen 0, END AWAY MISSION -> world 0`, usually right after REACTION BEAM TO SHIP). The binary waits 0x61 clock units (⅓ s) around the change [dec `result_screen`]. **Screen 254 ends the game**, and the entrance is the ending code; entrance 0xFF is not an ending ([story-flow.md § 2.5](story-flow.md#25-how-the-game-ends-screen-254)).|
+| 4 | **PATH** | Changes walk-region types by their screen IDs and can give the current object a sprite path [dec `result_path`].|
+| 5 | **GENERAL** | Plays a movie (`movie.map` id at +0x14), a sound (id at +0x16), then runs action `field / 1000` with argument `field % 1000` (field at +0x1a) [dec `result_general`]. See [§4.1](#41-general-actions). The sound IDs come from the table at `0x102f88` ([sound.md §2](sound.md#2-the-vm-sound-id-table)). |
 | 6 | **CONVERSATION** | Changes response states in a conversation (enable, disable and so on) [scummvm]. |
-| 7 | **BEAMDOWN** | Records the destination for the transporter: world (word at +0x14) into `state+0x34`, screen (word at +0x26) into `state+0x30`, entrance 0 into `state+0x38`. **World 0 cancels it**: all three become −1, and the transporter room then shows `TMAPS` anim 0 ("NO BEAMDOWN LOCATIONS") and speaks `fe0900b0` ([transporter.md](transporter.md#scan-view-dec)). It does not beam anyone itself [dec `result_0a49bb`]. |
-| 8 | **TRIGGER** | Trigger id (+0x14) and a mode byte (+0x18): 0 disables, 0xff leaves the trigger as it is, anything else enables it (and a TIMER trigger is re-armed from now). It marks the trigger dirty so the save game keeps it. An unknown id prints `*****Invalid trigger id in object*****` [strings, dec `result_0a4a86`]. |
-| 9 | **COMMUNICATE** | Posts a pending hail: type (+0x1c), conversation and situation (+0x18, +0x1a), target (+0x14). For types −1, 7 and 8 these are stored as given. For the rest, the target object's own talk string `@conv,sit` (it must start with `@`, otherwise "Invalid talk string for a hail (ie; no '@')") supplies the conversation and situation. Then `sensor_0659b0` is called to refresh the bridge [dec `result_0a4b4f`]. There is one pending slot, and no shipped list holds two COMMUNICATE results [data].|
+| 7 | **BEAMDOWN** | Records the destination for the transporter: world (word at +0x14) into `state+0x34`, screen (word at +0x26) into `state+0x30`, entrance 0 into `state+0x38`. **World 0 cancels it**: all three become −1, and the transporter room then shows `TMAPS` anim 0 ("NO BEAMDOWN LOCATIONS") and speaks `fe0900b0` ([transporter.md](transporter.md#scan-view-dec)). It does not beam anyone itself [dec `result_beamdown`]. |
+| 8 | **TRIGGER** | Trigger id (+0x14) and a mode byte (+0x18): 0 disables, 0xff leaves the trigger as it is, anything else enables it (and a TIMER trigger is re-armed from now). It marks the trigger dirty so the save game keeps it. An unknown id prints `*****Invalid trigger id in object*****` [strings, dec `result_trigger`]. |
+| 9 | **COMMUNICATE** | Posts a pending hail: type (+0x1c), conversation and situation (+0x18, +0x1a), target (+0x14). For types −1, 7 and 8 these are stored as given. For the rest, the target object's own talk string `@conv,sit` (it must start with `@`, otherwise "Invalid talk string for a hail (ie; no '@')") supplies the conversation and situation. Then `speeches_announce_hail` is called to refresh the bridge [dec `result_communicate`]. There is one pending slot, and no shipped list holds two COMMUNICATE results [data].|
 | 10 | PLANET | Debug print only. |
 | 11 | **CHOICE** | A yes/no question with two result branches (0x1126 / 0x1127). It uses the choice window ([ui-windows.md](ui-windows.md#2-the-choice-list)). |
 | 12 | ENCOUNTER | Not implemented in the shipped game: it prints `Oh fuck! Encounter react type not implemented`. |
 
 In the original engine, a handler returns 0x800 if the result's "stop here" byte is set.
 
-GENERAL 1 sets a flag that is consumed on the next warp departure. The first departure plays `warpout1.fvf`. With the flag set, a later departure plays the next of the five movies, up to `warpout5.fvf`, and clears the flag. Without it, a departure plays one of the movies shown so far, chosen at random (`(rand() >> 3) % count`) [dec `result_0a471b`, `astro_046566`]. The code calls the flag `g_new_warp_movie_wanted` and the action `GENERAL_UNLOCK_WARP_MOVIE`, but neither ends the game; screen 254 does (SCREEN, above).
+GENERAL 1 sets a flag that is consumed on the next warp departure. The first departure plays `warpout1.fvf`. With the flag set, a later departure plays the next of the five movies, up to `warpout5.fvf`, and clears the flag. Without it, a departure plays one of the movies shown so far, chosen at random (`(rand() >> 3) % count`) [dec `result_general`, `astro_engage_pressed`]. The code calls the flag `g_new_warp_movie_wanted` and the action `GENERAL_UNLOCK_WARP_MOVIE`, but neither ends the game; screen 254 does (SCREEN, above).
 
 ### 4.1 GENERAL actions
 
-`field = value / 1000` is the action, `value % 1000` the argument (`result_0a471b`). Any action number not listed prints "Unknown Misc result" and "Show KyleG or SteveT NOW", then aborts with an internal error [dec].
+`field = value / 1000` is the action, `value % 1000` the argument (`result_general`). Any action number not listed prints "Unknown Misc result" and "Show KyleG or SteveT NOW", then aborts with an internal error [dec].
 
 | Action | Does | Handler |
 |---|---|---|
 | 1 | Sets the "advance the warp-out movie" flag (`0x21066c`); consumed at the next warp departure ([above](#4-results)) | |
-| 2 | **Reveal** a starmap entry: sets bit 0x10 in the star table entry `table[0x15a178 + arg×4]` | `astro_0505e4` |
-| 3 | **Wait** `arg` seconds (`arg × 0x123` clock units) while pumping events | `bridge_0628e0` |
-| 4 | Zero the start time of all enabled TIMER triggers (ZEROTIMERS, [§5](#5-object-timers)) | `object_0a76c9` |
-| 7 | Repair the Enterprise: `mech_06ed42(0, 0x100e, 1)` then `damage_070173` | |
-| 8 | **Record a reading**: adds the reading of computer-library entry `table[0x15a1f6 + arg×2]` to the computer's list (`Computer::record_indexed_reading`) | `computer_05732a` |
-| 9 | Hide that library entry (`Computer::hide_indexed_entry`) | `computer_0572f8` |
-| 10 | Show (unlock) that library entry (`Computer::show_indexed_entry`) | `computer_0572c9` |
+| 2 | **Reveal** a starmap entry: sets bit 0x10 in the star table entry `table[0x15a178 + arg×4]` | `astro_mark_body` |
+| 3 | **Wait** `arg` seconds (`arg × 0x123` clock units) while pumping events | `bridge_wait_ticks` |
+| 4 | Zero the start time of all enabled TIMER triggers (ZEROTIMERS, [§5](#5-object-timers)) | `trigger_restart_timers` |
+| 7 | Repair the Enterprise: `damage_modify_system(0, 0x100e, 1)` then `gl_reset_all_damage` | |
+| 8 | **Record a reading**: adds the reading of computer-library entry `table[0x15a1f6 + arg×2]` to the computer's list (`Computer::record_indexed_reading`) | `Computer::record_indexed_reading` |
+| 9 | Hide that library entry (`Computer::hide_indexed_entry`) | `Computer::hide_indexed_entry` |
+| 10 | Show (unlock) that library entry (`Computer::show_indexed_entry`) | `Computer::show_indexed_entry` |
 
-Before the action, a GENERAL result plays its **movie** (id at +0x14, from `movie.map`) if the ini switch `Movies` is on. The screen is repainted afterwards: fully in the bridge, the ship and the "world 0 / 0x5f" screens, otherwise with a partial repaint at a fade level of 0x80 (`sttng_014964`). It then plays the **sound** (id at +0x16; [sound.md §2](sound.md#2-the-vm-sound-id-table)), then runs the action. A byte at +0x18 is tested and then written back to itself, which does nothing.
+Before the action, a GENERAL result plays its **movie** (id at +0x14, from `movie.map`) if the ini switch `Movies` is on. The screen is repainted afterwards: fully in the bridge, the ship and the "world 0 / 0x5f" screens, otherwise with a partial repaint at a fade level of 0x80 (`cpputils_clear_screen`). It then plays the **sound** (id at +0x16; [sound.md §2](sound.md#2-the-vm-sound-id-table)), then runs the action. A byte at +0x18 is tested and then written back to itself, which does nothing.
 
 ### 4.2 Result-record fields
 
@@ -158,7 +158,7 @@ In-memory offsets of the fields I verified in the handlers [dec]. Every record h
 | BEAMDOWN | +0x14 world, +0x26 screen |
 | TRIGGER | +0x14 trigger id, +0x18 mode (0 off, 0xff keep, else on) |
 | COMMUNICATE | +0x14 target object, +0x18 conversation, +0x1a situation, +0x1c hail type |
-| CONVERSATION | +0x14 world (−1 = the state's current conversation world, `state+0x22`), +0x16 conversation, +0x18 situation, +0x1a response, +0x1c change-act kind; calls `converse_09cd76` |
+| CONVERSATION | +0x14 world (−1 = the state's current conversation world, `state+0x22`), +0x16 conversation, +0x18 situation, +0x1a response, +0x1c change-act kind; calls `converse_apply_change_act` |
 | CHOICE | +0x14 x, +0x16 y, text at +0x18, two options at +0x7c and +0x8c, the answer-0 branch list at +0xa0 and the answer-1 branch at +0xa4. A cancelled choice runs no branch |
 
 The remaining fields (ALTER, REACTION, SCREEN, PATH) are described in [sttng_ovl_internals.md §2](../sttng_ovl_internals.md#22-execution-model) and the loaders in [vm-functions.md](vm-functions.md).
@@ -169,30 +169,30 @@ Every handler prints a line to the "MonoPrint" channel, for example `> General r
 
 ### Phaser lists
 
-`p_WWSSNN.bst` gives an object three extra lists. They are **STUN** (0x1136), **GTP** (0x1137) and **KILL** (0x1138). The away-team phaser runs the target's USE list first, then tests PhaserData's signed power thresholds and remaining health [dec `object_0a92c3`, `loader_0a06b9`]. Ship combat calls the same lists when a ship is disabled or destroyed ([space-combat.md](space-combat.md)).
+`p_WWSSNN.bst` gives an object three extra lists. They are **STUN** (0x1136), **GTP** (0x1137) and **KILL** (0x1138). The away-team phaser runs the target's USE list first, then tests PhaserData's signed power thresholds and remaining health [dec `object_perform_action`, `loader_load_phaser_file`]. Ship combat calls the same lists when a ship is disabled or destroyed ([space-combat.md](space-combat.md)).
 
 ## 5. Object timers
 
 An object with a non-zero timer (header +0x56, or set by ALTER) runs its **TIMER list every `timer` seconds, for as long as it is active and on the current screen.**
 
-The binary keeps a list of timed objects at `state+0xa8`. An object is on that list only while it is active (flag 0x20), its current screen equals the screen being shown (`state+0x20`), and its timer is not 0 [dec `object_0a7eac`, `screen_0a28e6`]. Its deadline is stored at object +0x100.
+The binary keeps a list of timed objects at `state+0xa8`. An object is on that list only while it is active (flag 0x20), its current screen equals the screen being shown (`state+0x20`), and its timer is not 0 [dec `Object::rebuild_presence`, `result_alter`]. Its deadline is stored at object +0x100.
 
 ```
-object_0a7be9 (every frame):
+object_timer_tick (every frame):
   for obj in timed_objects:
       if obj.deadline <= now:
           obj.deadline = now + obj.timer * 0x123        # 0x123 = 1 second
           queue(obj, TIMER, who = state+8)
 ```
 
-The deadline is set to `now + timer × 0x123` when the object joins the list, so the first firing comes one full period after the object appears. An ALTER with timer 0 sets the field to 0xffff and removes the object from the list. GENERAL action 4 (ZEROTIMERS) resets the start time of enabled TIMER triggers [dec `object_0a76c9`]. Object timers continue independently. Bridge trigger deadlines pause while the away team is deployed [dec `trigger_0a7611`].
+The deadline is set to `now + timer × 0x123` when the object joins the list, so the first firing comes one full period after the object appears. An ALTER with timer 0 sets the field to 0xffff and removes the object from the list. GENERAL action 4 (ZEROTIMERS) resets the start time of enabled TIMER triggers [dec `trigger_restart_timers`]. Object timers continue independently. Bridge trigger deadlines pause while the away team is deployed [dec `trigger_resume_after_pause`].
 
 **Differences:**
 - **ScummVM** (`processTimers`) decrements each timer by one every 0x123 *milliseconds* and fires once when it reaches 0. This is wrong in two ways: it runs at about 3.4× speed, and the timer never fires again.
 
 ## 6. Triggers
 
-`trigger.dat` ([world-database.md](world-database.md#triggers)) gives global watchers that fire an object's USE list. The binary ticks them with `result_0a64e4(on_mission)`:
+`trigger.dat` ([world-database.md](world-database.md#triggers)) gives global watchers that fire an object's USE list. The binary ticks them with `trigger_tick(on_mission)`:
 
 - The bridge and ship loops call it with 0.
 - The away-team loop calls it with 1.
@@ -202,22 +202,22 @@ The test function comes from table `0x168420`, indexed by trigger type [data]:
 
 | Type | Function | Fires when |
 |---|---|---|
-| 0 NORMAL | `result_0a68d7` | Always. An enabled NORMAL trigger fires on the next tick, which makes it a "run this once enabled" switch; scripts disable it again in the USE list. |
-| 1 TIMER | `result_0a68f1` | The first call arms it: `next = now + period × 0x123`. It fires when `now >= next`, then re-arms itself. The period is in **seconds**. |
-| 2 PROXIMITY | `result_0a663c` | The galaxy distance between `from` and `to` (or a fixed point, when `to` = -1) compared with `radius`. If the "inside" flag (+0x24) is set, it fires when inside the radius. If it is clear, it fires when outside. With radius 0 and a `to` object, the result depends on `astro_05060d`, which checks whether `to` is at the ship's location; a global flag at `0x210764+0xc` suppresses radius-0 "inside" firing. |
-| 3 | `result_0a6803` | **Never fires**: the function always returns 0. It only stamps a time 15 s ahead. |
+| 0 NORMAL | `trigger_test_normal` | Always. An enabled NORMAL trigger fires on the next tick, which makes it a "run this once enabled" switch; scripts disable it again in the USE list. |
+| 1 TIMER | `trigger_test_timer` | The first call arms it: `next = now + period × 0x123`. It fires when `now >= next`, then re-arms itself. The period is in **seconds**. |
+| 2 PROXIMITY | `trigger_test_proximity` | The galaxy distance between `from` and `to` (or a fixed point, when `to` = -1) compared with `radius`. If the "inside" flag (+0x24) is set, it fires when inside the radius. If it is clear, it fires when outside. With radius 0 and a `to` object, the result depends on `astro_at_location`, which checks whether `to` is at the ship's location; a global flag at `0x210764+0xc` suppresses radius-0 "inside" firing. |
+| 3 | `trigger_test_never` | **Never fires**: the function always returns 0. It only stamps a time 15 s ahead. |
 
 When a trigger fires:
-- A **static trigger** (payload size 0) queues **USE on its target** (`object_0a92ee(target, 0, 0, -1, -1, -1)`). **Only one trigger fires per tick**: the function returns straight after it.
-- A **dynamic trigger** (one created at run time by the starmap code, with a payload) calls the callback pointer stored at payload +0x2c (`univrtns_05f2c1`), then frees itself.
+- A **static trigger** (payload size 0) queues **USE on its target** (`object_perform_action(target, 0, 0, -1, -1, -1)`). **Only one trigger fires per tick**: the function returns straight after it.
+- A **dynamic trigger** (one created at run time by the starmap code, with a payload) calls the callback pointer stored at payload +0x2c (`univrtns_call_handler`), then frees itself.
 
-**Pausing.** `trigger_0a7611(paused)` remembers when the game was paused. On resume it adds the paused time to the deadline of every enabled TIMER trigger whose on_mission byte is 0. Ship timers therefore do not expire while you are in a menu [dec].
+**Pausing.** `trigger_resume_after_pause(paused)` remembers when the game was paused. On resume it adds the paused time to the deadline of every enabled TIMER trigger whose on_mission byte is 0. Ship timers therefore do not expire while you are in a menu [dec].
 
-**Saving.** Static triggers are saved as `(id, enabled)` pairs, and only for those whose dirty byte (+5) is set. Dynamic triggers are saved whole. Both go in the "objects" save block between the `0x30303030` and `0x06060606` markers ([save-games.md](save-games.md)) [dec `result_0a6a29`, `trigger_0a6acf`].
+**Saving.** Static triggers are saved as `(id, enabled)` pairs, and only for those whose dirty byte (+5) is set. Dynamic triggers are saved whole. Both go in the "objects" save block between the `0x30303030` and `0x06060606` markers ([save-games.md](save-games.md)) [dec `trigger_save`, `trigger_load_saved`].
 
 **Differences.**
 - ScummVM's TIMER uses `timer_start × 1000` ms. That is the right period, but from the wrong field.
-- PROXIMITY record (`result_0a663c`): `from` at record +0x1c, `to` at +0x20 (-1 = fixed point u16 x,y,z at +0x12/+0x14/+0x16), radius u16 at +0x18, inside flag at +0x24, compared on squared universe distance. In `astro_05060d` the state block at 0x210764 is the raw `ast_stat.dat` (loaded by `phasanim_042f76`); the table at 0x159f38 is keyed `x*1e6+y*1e3+z` and its u16 at +8 is compared with the u16 at state+0x60; state+0xc (journey_is_moving) suppresses radius-0 inside firing [dec][data].
+- PROXIMITY record (`trigger_test_proximity`): `from` at record +0x1c, `to` at +0x20 (-1 = fixed point u16 x,y,z at +0x12/+0x14/+0x16), radius u16 at +0x18, inside flag at +0x24, compared on squared universe distance. In `astro_at_location` the state block at 0x210764 is the raw `ast_stat.dat` (loaded by `astro_load_state`); the table at 0x159f38 is keyed `x*1e6+y*1e3+z` and its u16 at +8 is compared with the u16 at state+0x60; state+0xc (journey_is_moving) suppresses radius-0 inside firing [dec][data].
 
 ## 7. Screen startup
 
@@ -236,10 +236,10 @@ A faithful VM needs:
 
 ## Verified details
 - **Sprite TIME** is in 1/16 game-clock units: handler 0x2511a computes `deadline = (TIME >> 4) + clock` (clock 0x123 per second) [asm].
-- **COMMAND record ids**: `loader_09f6da` @0x9f6da maps the file's command id at offset 31 to the in-memory action byte: 2 -> 2 (LOOK), 3 -> 1 (GET), 4 -> 4 (WALK), 5 -> 5 (TALK), 6 -> 0 (USE); any other value is a fatal "Unsupported command type". Action numbers per `object_0a92ee` cases: 0 USE, 1 GET, 2 LOOK, 3 TIMER, 4 WALK, 5/6 TALK [dec].
-- **Object anim field** (u16 at object +0xc): 0xFFFF starts sprite anim 0, other negative values hide the sprite (`sprite_024090`), otherwise that anim runs (`vm_space.c` ~23945). 0x4e is the anim used while the object has no valid position or is blocked [dec].
-- **Stock failure lines**: the click handler `awayteam_037263` calls `awayteam_0371f5(flags, action)`, which looks up table 0x168484 with `lib3d_0b0874` (16-byte entries {action, who, flags, string}; score action +0x200, flags exact +0x20, flags -1 +0x10, who +2, who -1 +1; identical for crew 0..8). LOOK -> `@95,34,1`, TALK -> `@95,34,2`, USE -> `@95,34,3`, flags == 2 -> `@95,34,4`, FAILPHASER (0x80000) -> `@95,34,5`, flags == 0x100000 -> `@5,15,23`. GET and WALK have no entry and say nothing. A result with DIDSOMETHING (0x8000), or no bits set, says nothing. In USE mode the handler clears bit 2 with no item selected and sets it with one (and 0x100000 for the tricorder 0x7001) [asm][data].
-- **Sprite POSN** (handler 0x25d9c): stores the block's x,y into the sprite's own position words (+0x50/+0x52, or +0x68/+0x6a when sprite flag 0x10 is set) and marks the sprite dirty (`|= 0x1c`) if they changed, so it *replaces* the position that `sprite_02421e` set from the object's x,y; it is not an offset [asm]. Of the 226 POSN blocks met in the smoke test all are nonzero and most equal or sit near the object's own x,y, which fits absolute screen coordinates [asm][obs].
+- **COMMAND record ids**: `loader_command_record` @0x9f6da maps the file's command id at offset 31 to the in-memory action byte: 2 -> 2 (LOOK), 3 -> 1 (GET), 4 -> 4 (WALK), 5 -> 5 (TALK), 6 -> 0 (USE); any other value is a fatal "Unsupported command type". Action numbers per `object_perform_action` cases: 0 USE, 1 GET, 2 LOOK, 3 TIMER, 4 WALK, 5/6 TALK [dec].
+- **Object anim field** (u16 at object +0xc): 0xFFFF starts sprite anim 0, other negative values hide the sprite (`Sprite::hide_sprite`), otherwise that anim runs (`vm_space.c` ~23945). 0x4e is the anim used while the object has no valid position or is blocked [dec].
+- **Stock failure lines**: the click handler `awayteam_update_crew` calls `awayteam_say_fail_line(flags, action)`, which looks up table 0x168484 with `talk_stock_fail_line` (16-byte entries {action, who, flags, string}; score action +0x200, flags exact +0x20, flags -1 +0x10, who +2, who -1 +1; identical for crew 0..8). LOOK -> `@95,34,1`, TALK -> `@95,34,2`, USE -> `@95,34,3`, flags == 2 -> `@95,34,4`, FAILPHASER (0x80000) -> `@95,34,5`, flags == 0x100000 -> `@5,15,23`. GET and WALK have no entry and say nothing. A result with DIDSOMETHING (0x8000), or no bits set, says nothing. In USE mode the handler clears bit 2 with no item selected and sets it with one (and 0x100000 for the tricorder 0x7001) [asm][data].
+- **Sprite POSN** (handler 0x25d9c): stores the block's x,y into the sprite's own position words (+0x50/+0x52, or +0x68/+0x6a when sprite flag 0x10 is set) and marks the sprite dirty (`|= 0x1c`) if they changed, so it *replaces* the position that `Sprite::place_at` set from the object's x,y; it is not an offset [asm]. Of the 226 POSN blocks met in the smoke test all are nonzero and most equal or sit near the object's own x,y, which fits absolute screen coordinates [asm][obs].
 
 
 ### SCOM sprite handler (`0x253ac`) — partial read [asm]

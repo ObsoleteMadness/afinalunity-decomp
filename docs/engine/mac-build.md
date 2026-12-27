@@ -72,7 +72,7 @@ Modes seen as distinct code and screens in the Mac build [data/inf]:
 | **Admin / pause menu** | `adminmnu.cpp` (named in "Load game error in ADMINMNU.CPP"), `adminmnu.mrg`, `adminmnu.spr`, "Start new game / Quit game / Select sound volume / Game paused / Select game to load / Select slot to save" |
 | **Credits / ending** | `credit1.txt`, `theme.rac`, `endgame.rm` |
 
-Other pointers: `FATAL ERROR IN FILE: %s LINE: %d` is probably the Mac equivalent of `sttng_01422c` [inf]; `level%d.dat` and `EXIT.MRG` sit next to the `exit.cpp` strings (purpose not checked); `camera.cpp` keeps a camera stack ("Try increasing camera stack size"), which is the 3D side of space combat.
+Other pointers: `FATAL ERROR IN FILE: %s LINE: %d` is probably the Mac equivalent of `sttng_fatal_error` [inf]; `level%d.dat` and `EXIT.MRG` sit next to the `exit.cpp` strings (purpose not checked); `camera.cpp` keeps a camera stack ("Try increasing camera stack size"), which is the 3D side of space combat.
 
 Prefs / ini keys [data] (`config.cpp`, written by the Mac build to `sttng.prefs.*`):
 `Sound Music Voices Movies Advice VolMusic VolSound Dialogs Scale DebugLevel Path Output16 SpriteSounds TestCD macsuck force8 largesprites quitfinder` plus `CD=`. `Advice` is the same difficulty key as `STTNG.INI` (0 = Ensign, see [debug-and-launch.md](debug-and-launch.md)). `DebugLevel`, `Scale`, `TestCD` (CD read-speed test, "%f K per second read"), `macsuck`, `force8` (8-bit video), `largesprites` and `quitfinder` are Mac-only or undocumented for DOS.

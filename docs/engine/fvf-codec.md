@@ -39,7 +39,7 @@ The binary carries no Iterated banner, and no public copy of the DOS decoder lib
 
 ## Call flow
 
-1. The player fills `g_fvf_settings` (0x189768, 0x1c bytes) and calls `FvdInit` (0xb41f0) [dec]. It does this through `fvfaudio_16e58`, which also picks the SVGA bank-switch routine. That routine is the one the settings name, or the result of `svga_select_bank_switch(chipset)` if the settings leave it empty.
+1. The player fills `g_fvf_settings` (0x189768, 0x1c bytes) and calls `FvdInit` (0xb41f0) [dec]. It does this through `fvf_set_video_mode`, which also picks the SVGA bank-switch routine. That routine is the one the settings name, or the result of `svga_select_bank_switch(chipset)` if the settings leave it empty.
 2. For each video chunk the player calls `FvdProcessVideoFrame(chunk, &page)` (0xb4cf0) [dec].
 3. At the end it calls `FvdClose` (0xb4c60) [asm].
 

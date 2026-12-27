@@ -91,7 +91,7 @@ void viewport_update(void)
         g_rb_x1 = (w >> 1) - 1;
         g_rb_y1 = (h >> 1) - 1;
         g_rb_height = h >> 1;
-        g_rb_width = w >> 1;
+        g_rb_width2 = w >> 1;
         g_rb_cx = (g_view_cx - g_view_x0) >> 1;
         g_rb_cy = (g_view_cy - g_view_y0) >> 1;
         if (g_render_scale == 1)
@@ -101,21 +101,21 @@ void viewport_update(void)
         g_rb_offset = g_view_y0 * g_screen_pitch + g_view_x0 * g_screen_bpp;
     } else {
         g_rb_x1 = g_view_x1;
-        g_rb_cx = g_view_cx;
         g_rb_y1 = g_view_y1;
+        g_rb_cx = g_view_cx;
         g_rb_x0 = g_view_x0;
         g_rb_cy = g_view_cy;
         g_rb_height = g_canvas_height;
-        g_rb_width = g_canvas_width;
+        g_rb_width2 = g_canvas_width;
         g_rb_y0 = g_view_y0;
         g_rb_pitch = g_screen_pitch;
         g_rb_offset = 0;
     }
     g_rb_x1++;
-    g_rb_width2 = g_rb_width;
-    g_rb_size = g_rb_width * g_rb_height;
+    g_rb_size = g_rb_width2 * g_rb_height;
+    g_rb_width = g_rb_width2;
     g_rb_y1++;
-    g_rb_size2 = g_rb_width2 * g_rb_height;
+    g_rb_size2 = g_rb_width * g_rb_height;
 }
 
 /** @brief Set the render scale (0 full, 1 half on every other line, 2 half) and rebuild the viewport and projection.
@@ -275,9 +275,9 @@ void camera_set_fov(int fov)
     g_frustum_top = top;
     g_frustum_bottom = g_rb_y1 - g_rb_cy + 1;
     g_frustum_left *= scale;
+    g_frustum_right *= scale;
     g_frustum_top *= scale;
     g_frustum_bottom *= scale;
-    g_frustum_right *= scale;
 }
 
 /** @brief The field of view.  @note DOS VA 0xb9b74 [asm]. */

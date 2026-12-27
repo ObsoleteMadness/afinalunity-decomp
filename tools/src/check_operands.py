@@ -1,6 +1,6 @@
 """Check that the exact functions of the linked DOS build refer to the same data and functions as the original.
 
-  python tools/src/check_operands.py            (after tools/build_trek_dos.py; exit code 1 when an operand differs)
+  python tools/src/check_operands.py            (after tools/build_trek_dos.py and verify_trek.py --report build/w10/rows.tsv; exit code 1 when an operand differs)
 verify_trek.py masks the relocated operands, so a global tied to a wrong address, or an index base that moved, still counts as "exact".
 Here every fixup of build/dos_link/trek.exe inside an exact function is compared with the original's: data must be at the same address of
 the original (by the name and address of the global, tools/src/globals.txt; string literals and constants: the same value), calls and code
@@ -48,25 +48,26 @@ def main():
     for l in (R / "build/dos_link/trek.map").read_text("latin1").splitlines():
         m = re.match(r"^0001:([0-9a-f]{8})[+*]?\s+(.+)$", l)
         if not m: continue
-        d = m[2].split("(")[0].strip()
-        if d.endswith("operator"): d += "("
-        n = d.split()[-1] if d else ""
-        names[n.strip("*&")].append(base[0] + int(m[1], 16))
-    rows = [r for r in csv.DictReader(open(R / "build/w10/rows_stock.tsv"), delimiter="\t") if r["va"] and r["exact"] == "1"]
+        # every name before a "(": a function that returns a function's address has more than one; the bytes decide below
+        for n in {x for x in re.findall(r"((?:\w+::)*(?:operator\s*[^\s\w(]+|operator\s*\(\)|~?\w+))\s*\(", m[2])} | {m[2].split()[-1]}:
+            names[n.replace("operator ", "operator").strip("*&")].append(base[0] + int(m[1], 16))
+    rows = [r for r in csv.DictReader(open(R / "build/w10/rows.tsv"), delimiter="\t") if r["va"] and r["exact"] == "1"]
     def sites(im, a, n): return [s for s in im.sites[bisect.bisect_left(im.sites, a):bisect.bisect_left(im.sites, a + n)]]
     at = {}; lost = []
     for r in rows:
         va = int(r["va"], 16); n = int(r["size"]); b = old.read(va, n); fs = [s - va for s in sites(old, va, n)]
         nm = re.sub(r"#\d+$", "", r["name"]); hit = None
         for c in names.get(nm, []) + names.get(nm.split("::")[-1], []) + names.get("_" + nm, []):
-            if [s - c for s in sites(new, c, n)] != fs: continue
+            gs = [s - c for s in sites(new, c, n + 3)][:len(fs)]
+            if gs != fs and len(gs) == len(fs) and len(names.get(nm, [])) == 1 and max(abs(f - g) for f, g in zip(fs, gs)) <= 3: hit = c; break   # the padding of a jump table: verify_trek.py has compared the code
+            if gs != fs: continue
             x = bytearray(b); y = bytearray(new.read(c, n))
             for f in fs: x[f:f + 4] = y[f:f + 4] = b"\0\0\0\0"
             k = [i for i in range(len(x)) if x[i] != y[i]]
             # what is left may only be the displacements of calls and jumps out of the function
             if len(k) <= 4 * sum(1 for i in x if i in (0xE8, 0xE9)) and all(any(x[j] in (0xE8, 0xE9) or x[j] == 0x0F for j in range(max(0, i - 5), i)) for i in k): hit = c; break
         if hit is None: lost.append(nm)
-        else: at[va] = (hit, n, r, fs)
+        else: at[va] = (hit, n, r, list(zip(fs, gs)))
     va_of = global_addresses(); syms = data_symbols(base); starts = [x for x, _ in syms]
     def owner(b):
         """(original address of the global that holds b plus the offset, offset), or None"""
@@ -82,19 +83,21 @@ def main():
             for x in md.disasm(old.read(va + f - k, 16), 0, 1):
                 if x.size >= k + 4 and any(o.type == capstone.x86.X86_OP_MEM for o in x.operands): return next(o.size for o in x.operands if o.type == capstone.x86.X86_OP_MEM)
         return 1
-    where = {c: va for va, (c, *_) in at.items()}; bad = 0; done = 0
+    where = {c: va for va, (c, *_) in at.items()}; named = set(va_of.values()); bad = 0; done = 0; loose = collections.defaultdict(list)
     for va, (c, n, r, fs) in sorted(at.items()):
-        for f in fs:
-            a, b = old.fix[va + f], new.fix[c + f]; done += 1
+        for f, e in fs:
+            a, b = old.fix[va + f], new.fix[c + e]; done += 1
             if a < DATA:                                             # code: only when both ends are known functions
                 ok = b not in where or where[b] == a or a not in at or va <= a < va + n
-                if va <= a < va + n: ok = b - c == a - va
+                if va <= a < va + n: ok = abs(b - c - a + va) <= 3 * (f != e or a - va > f)
                 what = "code"
             else:
                 ok = b - base[1] == a - DATA or (len(base) > 2 and b >= base[2] and old.text(a) == new.text(b)); what = "data"
                 g = owner(b)
                 if g and g[0] == a: ok = True
-                elif any(b - a == x - va_of[n] and abs(x - b) < 0x10000 for x, n in syms if n in va_of): ok = True    # an index with a constant part
+                elif any(old.read(a + 4, 64)) and old.read(a + 4, 64) == new.read(b + 4, 64): ok = True    # an index just before a table of the runtime (isalpha)
+                elif g and g[1] == 0 and a in named: ok = False         # both are globals of ours, but not the same one
+                elif any(b - a == x - va_of[n] and abs(x - b) < 0x10000 for x, n in syms if n in va_of): ok = True; loose[r["name"]].append(f"+{f:#x} {a:x}/{va_of[syms[bisect.bisect_right(starts, b) - 1][1]]:x}" if g else f"+{f:#x}")    # an index with a constant part
                 elif g and g[1] == 0: ok = False                        # another global than the original's
                 elif not ok: ok = same_value(a, b, 4) or same_value(a, b, width(va, f))      # a constant of the module
                 if not ok and a in old.fix and b in new.fix:                # a table of function pointers of the module
@@ -116,7 +119,9 @@ def main():
                 wrong += 1; print(f"value of {n}+{j:#x} (DOS {a:x}): {old.read(a + j, 8).hex()} in the original, {new.read(b + j, 8).hex()} here"); break
             j += step
     print(f"{total} globals compared, {wrong} with another initial value"); bad += wrong
-    print(f"{done} operands of {len(at)} exact functions compared, {bad} differ; {len(lost)} functions not found in the link: {lost[:12]}")
+    if "--loose" in sys.argv:
+        for k, v in loose.items(): print("taken for an index with a constant part:", k, *v)
+    print(f"{done} operands of {len(at)} exact functions compared, {bad} differ; {len(lost)} functions not found in the link: {lost}")
     return bad != 0
 
 if __name__ == "__main__": sys.exit(main())

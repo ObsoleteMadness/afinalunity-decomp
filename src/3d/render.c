@@ -452,10 +452,10 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
     first = v;
     g_fill.mode = mode;
     g_fill.src = src;
-    g_fill.fill_shades = (unsigned short *)g_shade_far;
+    g_fill.screen_shades = (unsigned short *)g_shade_near;
     v++;
-    shades = (unsigned short *)g_shade_near;
-    g_fill.screen_shades = shades;
+    shades = (unsigned short *)g_shade_far;
+    g_fill.fill_shades = shades;
     do {
         g_tri_middle = v;
         v++;

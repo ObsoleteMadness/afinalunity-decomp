@@ -12,6 +12,9 @@ archive.pal e033bf2f
 archive.rac 861a0307
 archive.scr 7f41ac16
 archive.spr 0eb3b1db
+battle_easy 327c950d
+battle_hard 5986ecdf
+battle_normal 57dc2028
 computer ac99f633
 conversations de92936b
 flight_maths ca595e6a

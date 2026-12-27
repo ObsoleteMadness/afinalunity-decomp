@@ -74,7 +74,7 @@ c:
 {commands}
 exit
 """
-TESTS = "archive objects conversations worlds triggers galaxy computer archives sprites animations models tactics sounds movies walk planets starmap systems flight text windows save".split()
+TESTS = "archive objects conversations worlds triggers galaxy computer archives sprites animations models tactics sounds movies walk planets starmap systems flight battle text windows save".split()
 ARCHIVE = (".bst", ".spr", ".img", ".scr", ".mac", ".rac", ".mtl", ".3dv", ".dat", ".db", ".fon", ".lbm", ".pal")
 SECONDS = 240
 LINE = re.compile(r"^([a-z0-9_.-]+) ([0-9a-f]{8})$")

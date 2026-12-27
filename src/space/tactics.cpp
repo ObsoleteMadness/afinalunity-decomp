@@ -609,7 +609,7 @@ void SCRIPT::reset_script()
 }
 
 /** Tactics action: leaves the battle at warp (action 2: the special route of camera_try_warp_out).
- *  and while no countdown runs, call flight_combined_reactor_output, or camera_try_warp_out when the operand is 2.
+ *  and while no countdown runs, call flight_warp_out, or camera_try_warp_out when the operand is 2.
  *  @note DOS VA 0x7e20e [asm]. */
 void tactics_do_retreat(int *action)
 {
@@ -618,7 +618,7 @@ void tactics_do_retreat(int *action)
   if (g_countdown_deadline == 0)
     if (g_tactic_ship->ship_class == SHIP_ENTERPRISE) {
       if (*action != 2)
-        flight_combined_reactor_output(g_tactic_ship);
+        flight_warp_out(g_tactic_ship);
       else
         camera_try_warp_out(g_tactic_ship);
     }

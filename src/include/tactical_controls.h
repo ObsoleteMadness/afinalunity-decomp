@@ -21,7 +21,7 @@ enum CommonControl {
     CONTROL_ANSWER_HAIL = 28,      /**< takes the close button's place */
     COMMON_CONTROLS = 29
 };
-/** SPACE_PAGE_SHIELDS: the power of the six phaser banks. */
+/** SPACE_PAGE_PHASERS: the power of the six phaser banks. */
 enum { CONTROL_SLIDERS_FULL = 29, CONTROL_SLIDERS_ZERO = 30, FIRST_PHASER_SLIDER = 0x1f, LAST_PHASER_SLIDER = 0x24 };
 /** SPACE_PAGE_TORPEDOES: ten buttons for the torpedo spread, 0 to 45 degrees. */
 enum { CONTROL_SPREAD_TEXT = 30, FIRST_SPREAD_BUTTON = 0x21, LAST_SPREAD_BUTTON = 0x2a, CONTROL_FORE_TORPEDO_GAUGE = 43, CONTROL_AFT_TORPEDO_GAUGE = 44 };

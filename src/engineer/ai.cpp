@@ -95,11 +95,11 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -798,9 +798,9 @@ byte ai_handle_pending_screen(void)
   int i;
 
   if (g_vmstate->screen == SCREEN_ENDING) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
-    g_space_resume_requested = 0;
-    anim_tactical_ai_disable();
-    g_space_resume_requested = 1;
+    g_fight_state_held = 0;
+    anim_tactical_battle_off();
+    g_fight_state_held = 1;
     g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
     g_reactor_warning_active = 1;
   }
@@ -810,10 +810,10 @@ byte ai_handle_pending_screen(void)
     do {
       bridge_viewscreen_session(1,g_pending_hail.object_id);
       if (g_vmstate->screen == SCREEN_ENDING) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
-        g_space_resume_requested = 0;
-        anim_tactical_ai_disable();
+        g_fight_state_held = 0;
+        anim_tactical_battle_off();
         g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
-        g_space_resume_requested = 1;
+        g_fight_state_held = 1;
         g_reactor_warning_active = 1;
       }
     } while (g_pending_hail.type == HAIL_ON_VIEWSCREEN && g_reactor_warning_active == 0);
@@ -821,8 +821,8 @@ byte ai_handle_pending_screen(void)
     changed = 1;
     if (g_pending_hail.type != HAIL_END_COMBAT) break;
   case HAIL_END_COMBAT:
-    g_space_resume_requested = 0;
-    anim_tactical_ai_disable();
+    g_fight_state_held = 0;
+    anim_tactical_battle_off();
     g_pending_hail.conversation = -1;
     g_pending_hail.type = -1;
     g_pending_hail.situation = -1;
@@ -831,7 +831,7 @@ byte ai_handle_pending_screen(void)
     g_space_mode = SCREEN_BRIDGE;
     sounds_fade(FADE_OUT, FADE_SCREEN);
     cpputils_clear_screen(0);
-    g_space_resume_requested = 1;
+    g_fight_state_held = 1;
     break;
   case HAIL_BRIDGE_LINE:
     sound_cue_play(CUE_BEING_HAILED,1);
@@ -840,31 +840,31 @@ byte ai_handle_pending_screen(void)
     ai_clear_hail();
     break;
   case HAIL_NEXT_BATTLE:
-    g_space_resume_requested = 0;
-    anim_tactical_ai_disable();
-    g_space_resume_requested = 1;
+    g_fight_state_held = 0;
+    anim_tactical_battle_off();
+    g_fight_state_held = 1;
     g_viewscr_trigger_arg = g_pending_hail.conversation;
     ai_clear_hail();
     break;
   case HAIL_AI_OFF:
-    g_space_resume_requested = 0;
-    anim_tactical_ai_disable();
-    g_space_resume_requested = 1;
+    g_fight_state_held = 0;
+    anim_tactical_battle_off();
+    g_fight_state_held = 1;
     ai_clear_hail();
     break;
   case HAIL_NOTHING:
     break;
   case HAIL_AI_ON:
-    g_space_resume_requested = 0;
-    anim_tactical_ai_enable();
-    g_space_resume_requested = 1;
-    g_ai_active = 1;
+    g_fight_state_held = 0;
+    anim_tactical_battle_on();
+    g_fight_state_held = 1;
+    g_fight_on = 1;
     ai_clear_hail();
     break;
   case HAIL_SHIPS_WARP_OUT:
-    g_space_resume_requested = 0;
-    anim_tactical_ai_disable();
-    g_space_resume_requested = 1;
+    g_fight_state_held = 0;
+    anim_tactical_battle_off();
+    g_fight_state_held = 1;
     ai_clear_hail();
     for (i = 0; i < g_combat_state->ship_count; i++) {
       if (g_combat_state->ships[i]->cutscene_tick == 0) {
@@ -1167,12 +1167,12 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
         }
       }
-      if ((distance > COMBAT_AI_RELEASE_RANGE) && (g_ai_active != 0)) {
-        anim_tactical_ai_disable();
+      if ((distance > COMBAT_AI_RELEASE_RANGE) && (g_fight_on != 0)) {
+        anim_tactical_battle_off();
       }
       else if (distance < COMBAT_AI_ENGAGE_RANGE && !target_unavailable) {
-        if (g_ai_active == 0) {
-          anim_tactical_ai_enable();
+        if (g_fight_on == 0) {
+          anim_tactical_battle_on();
         }
       }
       else {
@@ -1277,7 +1277,7 @@ void ai_warp_out_if_target_alive(CombatShip *ship)
 
 {
   if ((ship->target != 0) && (ship->target->destroyed == 0)) {
-    flight_combined_reactor_output(ship);
+    flight_warp_out(ship);
   }
   return;
 }

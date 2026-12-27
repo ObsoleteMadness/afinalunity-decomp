@@ -206,7 +206,7 @@ void camera_try_warp_out(CombatShip *ship)
 
   char failed = 0;
   units = ship->systems;
-  if (g_ai_active != 0) {
+  if (g_fight_on != 0) {
     failed = 1;
   }
   if (ship->ship_class != SHIP_ENTERPRISE) {
@@ -261,7 +261,7 @@ void camera_try_warp_out(CombatShip *ship)
     }
     g_space_mode = SCREEN_WITH_ARG(SCREEN_ASTRO, 1);
     g_reactor_warning_active = 1;
-    g_ai_active = 0;
+    g_fight_on = 0;
   }
 }
 

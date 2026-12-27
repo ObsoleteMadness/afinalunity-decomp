@@ -8,7 +8,7 @@ struct CombatShip;
 struct ShipMotion;
 
 void flight_apply_rotation(ShipMotion *ship);
-void flight_combined_reactor_output(CombatShip *ship);
+void flight_warp_out(CombatShip *ship);
 bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
 void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, float *ch3);
 unsigned char flight_smooth_value(float *history, float maxSpeed, float target);

@@ -82,7 +82,7 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
 extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
@@ -899,7 +899,7 @@ void fx_ship_destroyed(CombatShip *ship)
       if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(&effect->parts[piece]);
       }
-      effect->billboards[piece] = geoload_base_name(debris_board_name);
+      effect->billboards[piece] = geoload_create_billboard(debris_board_name);
       effect->billboards[piece]->animation = texture_anim_create(g_explosion_anim_table[util_random_below(3)],"dbrs->txt");
       effect->billboards[piece]->visible = 0;
       effect->billboards[piece]->appear_tick = util_random_below(SECONDS(2)) + g_game_clock;
@@ -1308,7 +1308,7 @@ void fx_morph_reset(CombatShip *ship)
 }
 
 /* ---- the globals that this module owns ---- */
-/** The model name of the debris billboards; geoload_base_name changes its first letter. */
+/** The model name of the debris billboards; geoload_create_billboard changes its first letter. */
 char debris_board_name[] = "bboard";
 /** One of the four explosion sounds; fx_explosion_start changes its number. */
 char g_explosion_sound_name[] = "1_EXPLO.MAC";

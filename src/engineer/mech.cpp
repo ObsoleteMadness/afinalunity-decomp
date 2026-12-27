@@ -72,11 +72,11 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -237,7 +237,7 @@ bool mech_engineering_open(void)
   unused_b = 0;
   unused_c = 0;
   unused_d = 0;
-  g_space_resume_requested = 0;
+  g_fight_state_held = 0;
   if (g_engineering_env == 0) {
     FATAL_ERROR("Engineering structure seems awfully null", "..\\engineer\\mech.cpp", 0x176);
   }
@@ -299,10 +299,10 @@ int mech_engineering_frame(void)
   if ((char)g_engineering_env->delegate_on != (char)0)
     fx_set_alert_level_quiet(g_alert_level);
   audio_update();
-  if (g_ai_active != 0)
-    anim_tactical_ai_enable();
+  if (g_fight_on != 0)
+    anim_tactical_battle_on();
   else
-    anim_tactical_ai_disable();
+    anim_tactical_battle_off();
   mech_run_engineering_panels();
   g_reactor_warning_active = 0;
   if (g_space_flags & TACTICAL_LOADED) {
@@ -362,7 +362,7 @@ uint mech_run_engineering_panels(void)
   previous_panel = ENGINEERING_PANELS - 1;
   engineering_open = '\x01';
   units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
-  if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
+  if ((g_difficulty == DIFFICULTY_EASY) && (g_fight_on != 0)) {
     g_power_screen_active = '\x01';
   }
   while (engineering_open && g_reactor_warning_active == 0) {
@@ -571,7 +571,7 @@ uint mech_run_engineering_panels(void)
               units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
             }
             panel_done = '\x01';
-            if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
+            if ((g_difficulty == DIFFICULTY_EASY) && (g_fight_on != 0)) {
               g_power_screen_active = '\x01';
             }
             for (item_index = FIRST_TAB; item_index < FIRST_TAB + ENGINEERING_PANELS; item_index++) {
@@ -674,7 +674,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           fx_raise_shields_full();
           g_weapons_armed = 0;
           anim_toggle_weapons();
-          anim_sliders_full();
+          anim_phasers_full();
           gauge = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
           gauge->value = 100;
           gauge = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
@@ -1371,6 +1371,6 @@ EngineeringUnit *g_mech_drawn_unit;
 byte g_power_screen_active;
 int g_space_mode;
 MrgFile *g_engineering_mrg;
-char g_space_resume_requested;
+char g_fight_state_held;
 byte g_weapons_armed;
-int g_ai_active;
+int g_fight_on;

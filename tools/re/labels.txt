@@ -1050,7 +1050,7 @@ c2dc1 _PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf6
 88b7d weapons_beam_damage [asm] beam damage: 0 past 11250, else ((11250-range)/714+6.75)^2*power/250
 853ab weapons_draw_starfield [asm] shift 1500 background stars by the camera yaw/pitch, wrap at +-960, roll, centre/scale to the view and plot (8561c)
 85952 weapons_matrix_to_angles [asm] rotation matrix -> heading/pitch/roll 14-bit angles via reference axes 0x167768/0x167774
-88919 weapons_shield_gauges_update [asm] init/refresh the six shield gauges (g_space_env+0x88) as percentages, "%3d %%" labels (items 10..15)
+88919 weapons_phaser_gauges_update [asm] init/refresh the six shield gauges (g_space_env+0x88) as percentages, "%3d %%" labels (items 10..15)
 86f39 weapons_gauge_init_tenths [asm] point a gauge at unit N of our ship, value = level/max*10
 888b2 weapons_gauge_init_percent [asm] point a gauge at unit N of our ship, value = level/max*100
 87290 weapons_torpedo_launcher_for [asm] launcher 6 or 7 by the target side of the ship (texture_8aac1 sides 0,1,4,5 -> 6)
@@ -1754,21 +1754,21 @@ b09df talk_parse_reference   # [dec]
 78137 anim_face_strongest_shield   # [dec]
 7821d anim_strongest_shield   # [dec]
 7831d anim_sudden_impact   # [dec]
-785e7 anim_tactical_ai_enable   # [dec]
-7865d anim_tactical_ai_disable   # [dec]
+785e7 anim_tactical_battle_on   # [dec]
+7865d anim_tactical_battle_off   # [dec]
 78ab5 anim_draw_frame   # [dec]
 78bf0 anim_reset   # [dec]
 78c0b anim_get_frame   # [dec]
 78ddd anim_copy_frame   # [dec]
 78e8c anim_register_callbacks   # [dec]
-79164 anim_sliders_full   # [dec]
-79251 anim_sliders_zero   # [dec]
+79164 anim_phasers_full   # [dec]
+79251 anim_phasers_zero   # [dec]
 792a0 anim_toggle_shields   # [dec]
 79303 anim_set_shields   # [dec]
 794a0 anim_toggle_weapons   # [dec]
 794f3 anim_set_weapons   # [dec]
 7970f anim_fire_all   # [dec]
-797b8 anim_speed_button   # [dec]
+797b8 anim_spread_button   # [dec]
 798b1 anim_next_camera   # [dec]
 798ce anim_engage_menu_item   # [dec]
 799fe anim_menu_scroll_up   # [dec]
@@ -2500,3 +2500,5 @@ dd884 span_x2_smooth_light_step   # [asm] fills the rows of a triangle (src/3d/s
 dd928 span_x2_flat   # [asm] fills the rows of a triangle (src/3d/spans_x2.c)
 35b14 cd_first_drive   # [asm] first CD-ROM drive, MSCDEX 1500h; not called
 35b22 cd_driver_request   # [asm] device driver request to a CD-ROM drive, MSCDEX 1510h; not called
+8e8c1 flight_warp_out   # [dec] Takes a ship out of the battle at warp, or says why it cannot go
+95298 geoload_create_billboard   # [dec] Loads a textured panel that faces the camera

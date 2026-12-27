@@ -30,7 +30,7 @@ extern int g_space_mode;             /**< DOS 0x210ae8: which part of the space 
 extern int g_countdown_deadline;     /**< DOS 0x210d8c: game time at which the ship is lost */
 extern int g_life_support_last;      /**< DOS 0x164bdc: game time of the last life-support check */
 extern int g_life_support_timer;     /**< DOS 0x210d40: the time the crew survive without life support */
-extern int g_ai_active;              /**< DOS 0x210dc0: the enemy ships' computer pilots are running */
+extern int g_fight_on;              /**< DOS 0x210dc0: the ships are fighting: the battle cannot be left by its close button */
 extern Camera *g_camera;                    /**< DOS 0x211344: the space camera */
 extern Combat *g_combat_state;              /**< DOS 0x211380: the battle's shared record */
 extern char **g_tricord_topics;              /**< DOS 0x210088: the lines the tricorder window lists */

@@ -63,6 +63,10 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `gl_init_power_block` [asm] | every ship but the Enterprise is made | The numbers of its three units are mixed up: the block takes the power grid and the fusion reactor for its two reactors, and the warp core for its battery. Power that a unit gives back repairs the warp core and not the batteries. |
 | `SHIPUNIT::status_report` [asm] | the Enterprise is crippled: no shields and hardly any power | She should be lost after 20 seconds without recovery, but every check, five seconds apart, sets the time anew. It never runs out, unless the checks stop for so long. |
 | `reactor_warning` ([units.cpp](../../src/engineer/units.cpp)) [asm] | a reactor is at 25 percent | The two limits are the wrong way round, so the recordings for 25 percent are never played. "Warp core breach imminent" is spoken for the fusion reactor and not for the warp core. |
+| `texture_update_ship_motion` ([texture.cpp](../../src/space/texture.cpp)) 0x8bc67 [asm] | the player's throttle is at 100 percent | `ship_throttle_curve` has 39 speeds, and full throttle asks for the 40th. The original reads the number behind the table, 1024.65, which fits by chance. The other versions have it in the table. |
+| `space_flight_keys` ([texture.cpp](../../src/space/texture.cpp)) [asm] | the key that zooms the tactical grid out | It waits for the time that the key for zooming in set, not for its own: held down, it zooms at every picture, and after zooming in it does nothing for a second. |
+| `shields_start` ([shields.cpp](../../src/space/shields.cpp)) 0x93642 [asm] | the Enterprise's shield is hit | The screen is to flash by two colours, but the second write sends colour 0 again in place of the shield's colour. |
+| `tactics_do_flush` ([tactics.cpp](../../src/space/tactics.cpp)) [dec] | a tactics script drops the waiting tests of one kind | It goes on to the next entry before it removes one, so the entry behind the one that was found is dropped. |
 
 ## In the libraries
 

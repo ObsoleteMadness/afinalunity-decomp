@@ -8,31 +8,31 @@ No `case` label is a plain number.
 
 | Class | Numbers | Why it stays |
 |---|---:|---|
-| ? | 8149 | **not explained** |
-| geometry | 805 | one screen position, size or gap inside a picture that is drawn in one place |
+| ? | 8195 | **not explained** |
+| geometry | 811 | one screen position, size or gap inside a picture that is drawn in one place |
 | source line | 773 | the original's own `__LINE__`, passed to its allocator and error messages; the compiled code needs the exact value |
-| colour/bits | 502 | shifts and masks: a byte, a word or a colour of 0 to 255 |
-| array size | 365 | the size in a declaration; the comment of the array says what it holds |
+| colour/bits | 504 | shifts and masks: a byte, a word or a colour of 0 to 255 |
+| array size | 371 | the size in a declaration; the comment of the array says what it holds |
+| index | 338 | a fixed place in an array: corners of a box, parts of a matrix, letters of a word |
 | float factor | 335 | a factor of a formula, used once |
-| index | 333 | a fixed place in an array: corners of a box, parts of a matrix, letters of a word |
-| percent | 298 | a percentage, or 100 to make one |
+| percent | 306 | a percentage, or 100 to make one |
 | file format | 225 | the ZIP and deflate formats, written as in Info-ZIP's sources |
-| random range | 143 | the range of a random number, used once |
+| random range | 172 | the range of a random number, used once |
 | by hand | 133 | looked at one by one, see below |
 | time | 129 | `SECONDS(n)` and `SECOND_PART(n)`: the macro says what the number is |
 | named macro | 62 | the argument of a macro whose name says what the number is |
-| fraction | 41 | a small multiple or fraction in a sum |
-| size check | 34 | compile-time checks that a struct has its original size |
-| loop | 26 | a short loop over the items named in its body |
+| fraction | 49 | a small multiple or fraction in a sum |
+| loop | 40 | a short loop over the items named in its body |
+| size check | 33 | compile-time checks that a struct has its original size |
 | array count | 23 | how many items an array written out in the code has |
-| digits | 19 | splits a number into decimal digits |
+| digits | 20 | splits a number into decimal digits |
 | degrees | 15 | degrees |
+| screen place | 12 | where one window opens |
 | offset from a name | 9 | the next items after a named one |
 | star digit | 8 | the digit of a star class, as in F5 |
-| screen place | 8 | where one window opens |
 | string length | 7 | how many letters are compared; the text stands beside it |
 | number base | 3 | decimal |
-| **total** | **12445** | |
+| **total** | **12573** | |
 
 ## Looked at one by one
 
@@ -93,7 +93,7 @@ Every number by file and class.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 3d/sttng3d.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
 | astro/astgrid.cpp | 1 | 1 | 6 | 7 |  |  |  |  | 1 | 1 | 8 | 39 | 1 |  |  |  |  | 2 |  |  | 5 |  |  |  |
-| astro/astro.cpp | 216 | 2 | 22 | 40 | 3 |  | 4 |  | 4 | 2 | 112 | 49 | 4 | 1 |  |  | 5 | 6 |  |  | 45 |  |  |  |
+| astro/astro.cpp | 216 | 2 | 23 | 40 | 3 |  | 4 |  | 4 | 2 | 112 | 50 | 4 | 1 |  |  | 5 | 6 |  |  | 45 |  |  |  |
 | astro/astromap.cpp | 23 |  | 1 | 2 |  | 12 |  |  |  |  | 36 | 2 | 1 |  |  |  | 2 | 2 |  |  | 10 |  |  |  |
 | astro/aststruc.cpp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |
 | astro/computer.cpp | 283 |  | 4 |  | 9 |  |  |  |  | 1 | 38 |  |  |  |  |  | 2 | 2 |  |  | 15 |  |  |  |
@@ -101,7 +101,7 @@ Every number by file and class.
 | astro/fractal.cpp | 3164 |  | 4 | 8 | 212 |  |  |  | 136 | 22 | 20 | 22 |  |  |  |  | 33 | 39 |  |  | 6 |  |  |  |
 | astro/universe.cpp | 320 |  | 5 | 5 | 11 |  | 2 |  |  |  | 4 | 7 |  |  |  |  | 38 | 13 |  |  | 4 | 8 |  |  |
 | astro/univrtns.cpp |  |  | 1 |  |  |  | 10 |  |  |  |  |  |  | 12 | 1 |  | 1 |  |  |  | 5 |  |  |  |
-| astro/warp.cpp | 159 |  |  | 5 | 2 |  |  |  | 12 |  |  | 9 |  | 3 |  |  | 6 |  |  |  |  |  |  |  |
+| astro/warp.cpp | 160 |  |  | 5 | 2 |  |  |  | 12 |  |  | 9 |  | 3 |  |  | 6 |  |  |  |  |  |  |  |
 | bridge/bridge.cpp | 79 | 1 | 9 |  |  |  |  |  |  |  | 8 | 3 |  |  |  |  | 2 | 10 | 7 |  | 34 |  |  |  |
 | bridge/energize.cpp | 24 |  | 2 |  |  |  |  |  |  |  | 1 | 2 |  |  |  |  |  | 2 |  | 2 | 5 |  |  |  |
 | bridge/holodeck.cpp |  |  | 1 | 1 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  | 5 |  |  |  |
@@ -136,8 +136,8 @@ Every number by file and class.
 | movement/phasanim.cpp |  |  |  | 7 |  |  |  |  |  |  | 3 |  | 1 |  |  |  |  |  |  |  | 4 |  |  |  |
 | newobj/converse.cpp |  |  | 11 | 1 |  |  |  |  |  |  | 1 | 5 |  |  |  |  |  | 1 |  |  | 29 |  |  |  |
 | newobj/diff.cpp |  |  | 6 | 9 | 2 |  |  |  |  |  |  | 4 |  |  |  |  | 1 |  |  | 6 | 13 |  |  |  |
-| newobj/loader.cpp |  |  | 16 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  | 3 |  |  | 19 | 68 |  |  |  |
-| newobj/object.cpp | 14 |  | 7 |  |  |  |  |  |  |  | 2 | 2 |  |  |  |  |  |  |  |  | 19 |  |  |  |
+| newobj/loader.cpp |  |  | 16 |  | 1 |  |  |  |  |  |  | 2 |  |  |  |  | 3 |  |  | 18 | 68 |  |  |  |
+| newobj/object.cpp | 14 |  | 6 |  |  |  |  |  |  |  | 2 | 2 |  |  |  |  |  |  |  |  | 19 |  |  |  |
 | newobj/result.cpp |  |  | 4 |  | 4 |  |  |  |  |  | 3 |  |  |  |  |  |  | 1 |  |  | 7 |  |  | 2 |
 | newobj/screen.cpp | 2 |  | 3 |  | 1 |  | 1 |  |  |  |  | 2 |  |  |  |  |  | 5 |  |  | 12 |  |  |  |
 | newobj/talk.cpp |  |  | 12 |  |  |  |  |  |  |  | 1 | 1 |  |  |  |  |  |  |  |  | 3 |  |  |  |
@@ -160,13 +160,20 @@ Every number by file and class.
 | space/spcutil.cpp | 808 |  |  |  |  |  |  |  |  |  | 5 | 18 |  | 3 |  | 1 | 8 | 1 |  |  | 7 |  |  | 2 |
 | space/stars.cpp |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 2 |  |  | 2 |  |  |  |
 | space/tactics.cpp |  |  | 2 |  | 1 |  |  |  |  |  |  | 12 |  |  |  |  | 2 |  |  |  | 14 |  |  |  |
-| space/texture.cpp | 97 |  | 11 | 5 | 6 |  |  |  | 53 |  | 19 | 6 |  |  |  |  | 25 | 15 |  |  | 15 |  | 3 | 20 |
+| space/texture.cpp | 97 |  | 11 | 5 | 6 |  |  |  | 53 |  | 19 | 5 |  |  |  |  | 25 | 15 |  |  | 15 |  | 3 | 20 |
 | space/weapons.cpp |  |  | 6 |  |  |  |  |  | 92 |  | 9 | 16 |  | 1 |  |  | 23 | 8 |  |  | 16 |  |  | 5 |
 | tests/digest.cpp | 1 |  | 2 |  | 3 |  |  |  |  | 1 |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |
 | tests/dos_save_test.cpp |  |  | 1 |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/flight_test.cpp | 10 |  | 3 |  |  |  |  |  |  | 1 |  |  | 4 |  |  |  | 5 | 7 |  |  |  |  |  |  |
 | tests/layout_test.cpp | 60 |  |  |  | 4 |  |  |  |  |  |  | 3 | 4 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/planets_test.cpp |  |  | 1 |  |  |  |  |  |  |  |  | 3 | 1 |  |  |  |  |  |  |  |  |  |  |  |
 | tests/readers_test.cpp | 39 |  | 2 |  | 2 |  |  |  |  | 4 |  | 8 | 1 |  |  |  | 1 |  |  |  |  |  |  |  |
 | tests/save_changes.cpp | 5 |  | 1 |  |  |  |  |  |  | 1 | 6 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |
 | tests/save_test.cpp |  |  |  |  |  |  |  |  |  |  |  | 1 | 3 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/ship_systems_test.cpp | 10 |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  | 1 | 10 |  |  |  |  |  |  |
+| tests/star_map_test.cpp | 14 |  |  |  |  |  | 1 |  |  | 5 |  |  | 3 |  |  |  |  | 2 |  |  |  |  |  |  |
 | tests/test_platform.cpp | 5 |  | 1 |  | 2 |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |
 | tests/tests_main.cpp | 1 |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |
+| tests/text_test.cpp | 2 |  |  |  | 1 |  |  |  |  |  | 5 |  | 1 |  |  |  | 1 |  |  |  |  |  |  |  |
+| tests/walk_test.cpp | 3 |  |  |  | 1 |  |  |  |  |  | 1 |  |  |  |  |  |  | 10 |  |  |  |  |  |  |
+| tests/window_test.cpp | 6 |  | 2 |  |  |  |  |  |  |  |  | 1 | 5 |  |  |  | 1 |  | 4 |  |  |  |  |  |

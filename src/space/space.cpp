@@ -64,8 +64,8 @@ extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -559,7 +559,7 @@ int space_run_combat(void)
         fx_raise_shields_full();
         g_weapons_armed = 0;
         anim_toggle_weapons();
-        anim_sliders_full();
+        anim_phasers_full();
         panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
         panel->value = 100;
         panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
@@ -573,11 +573,11 @@ int space_run_combat(void)
   camera_stack_clear();
   g_space_mode = SCREEN_TACTICAL;
   g_reactor_warning_active = 0;
-  if (g_ai_active != 0) {
-    anim_tactical_ai_enable();
+  if (g_fight_on != 0) {
+    anim_tactical_battle_on();
   }
   else {
-    anim_tactical_ai_disable();
+    anim_tactical_battle_off();
   }
   if (g_combat_state->ship_count > 1) {
     /* The original tests the player's target here but does nothing with the result. [asm] 0x81046 */
@@ -730,7 +730,7 @@ bool space_combat_close(void)
   lib3d_shutdown();
   g_space_flags &= ~ENGINEERING_FROM_TACTICAL;
   g_space_flags &= ~TACTICAL_LOADED;
-  g_ai_active = 0;
+  g_fight_on = 0;
   g_space_env->open = 1;
   g_space_target_id = -1;
   mono_print("SPACE COMBAT REDUCED.\n");
@@ -742,7 +742,7 @@ bool space_combat_close(void)
 bool space_combat_open(void)
 
 {
-  g_space_resume_requested = 0;
+  g_fight_state_held = 0;
   bridge_cleanup_sprites(1);
   audio_init_stub();
   key_enable_held();
@@ -783,11 +783,11 @@ bool space_combat_open(void)
   units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   geoload_create_combat();
   if ((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != COMBAT_SCREEN_STARBASE)) {
-    g_ai_active = 1;
+    g_fight_on = 1;
     geoload_load_combat_screen(g_viewscr_trigger_arg);
   }
   else {
-    g_ai_active = 0;
+    g_fight_on = 0;
     if (g_viewscr_trigger_arg != COMBAT_SCREEN_STARBASE) {
       geoload_load_combat_screen(COMBAT_SCREEN_DEFAULT);
     }
@@ -802,7 +802,7 @@ bool space_combat_open(void)
   texture_grid_init();
   fx_load_explosions();
   cpputils_update_rect(WHOLE_SCREEN);
-  weapons_shield_gauges_update(1);
+  weapons_phaser_gauges_update(1);
   weapons_torpedo_gauges_update(1);
   g_space_flags = g_space_flags | TACTICAL_LOADED;
   g_space_env->open = 0;
@@ -824,7 +824,7 @@ void space_save_block(FILE *file)
   
   marker = SAVE_MARK_SPACE;
   record_write(&marker,sizeof(marker),1,file);
-  record_write(&g_ai_active,sizeof(g_ai_active),1,file);
+  record_write(&g_fight_on,sizeof(g_fight_on),1,file);
   record_write(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
   if (g_player_systems != 0) {
     marker = SAVE_MARK_UNITS;
@@ -928,7 +928,7 @@ void space_load_block(FILE *file)
   if (marker != SAVE_MARK_SPACE) {
     FATAL_ERROR("Bad file load.  Try deleting all saved games.\n", "..\\space\\space.cpp", 0x361);
   }
-  record_read(&g_ai_active,sizeof(g_ai_active),1,file);
+  record_read(&g_fight_on,sizeof(g_fight_on),1,file);
   record_read(&g_viewscr_trigger_arg,sizeof(g_viewscr_trigger_arg),1,file);
   record_read(&marker,sizeof(marker),1,file);
   if (marker == SAVE_MARK_UNITS) {

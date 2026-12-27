@@ -495,7 +495,7 @@ static int other_ships(void) {
 }
 /** No other ship is there at all, but the story holds the player: a battle that was won and left at warp has no enemy the next time
  *  (docs/engine/original-bugs.md). */
-static bool empty_battle(void) { return g_combat_state->ship_count <= 1 && g_ai_active; }
+static bool empty_battle(void) { return g_combat_state->ship_count <= 1 && g_fight_on; }
 /** Goes back to the bridge when a battle is over: they begin at any time during the war. */
 static void end_battle(void) {
     static unsigned since;
@@ -517,7 +517,7 @@ static void print_object(Object *object, const char *list) {
 }
 static void print_state(void) {
     if (is_mode("tactical") && g_combat_state) {
-        script_print("  battle %x: %d other ships can fight, %s\n", g_space_target_id, other_ships(), g_ai_active ? "the story holds the player" : "the player may leave");
+        script_print("  battle %x: %d other ships can fight, %s\n", g_space_target_id, other_ships(), g_fight_on ? "the story holds the player" : "the player may leave");
         for (int i = 0; i < 8; i++)
             if (g_combat_state->ships[i]) {
                 CombatShip *ship = g_combat_state->ships[i];

@@ -1385,7 +1385,7 @@ a7611	0	trigger_resume_after_pause	newobj/trigger.cpp
 8e045	13f37c	flight_8e045	space/flight.cpp
 8e3f7	13f7a4	flight_8e3f7	space/flight.cpp
 8e5a1	0	flight_8e5a1	space/flight.cpp
-8e8c1	13fc94	flight_combined_reactor_output	space/flight.cpp
+8e8c1	13fc94	flight_warp_out	space/flight.cpp
 7a025	13b824	fx_7a025	space/fx.cpp
 7a2cc	13bae0	fx_7a2cc	space/fx.cpp
 7a497	0	fx_7a497	space/fx.cpp

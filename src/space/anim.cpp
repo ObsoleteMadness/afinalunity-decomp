@@ -72,11 +72,11 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
@@ -296,11 +296,11 @@ void anim_select_target(CombatShip *ship)
   }
 }
 
-/** @brief Enables tactical AI mode and hides space/engineering HUD panels when allowed.
+/** @brief The ships are fighting: hides the close buttons of the tactical and engineering panels.
  *  @note [asm] DOS VA 0x785e7, 118 bytes. Mac TrekGame.ppc: 0x120c7c. */
-void anim_tactical_ai_enable(void)
+void anim_tactical_battle_on(void)
 {
-  if (!g_space_resume_requested) {
+  if (!g_fight_state_held) {
     if (g_combat_state != 0) {
       if (g_combat_state->ship_count == 2) {
         if (g_combat_state->ships[1]->ship_class == SHIP_SHUTTLE) {
@@ -314,28 +314,28 @@ void anim_tactical_ai_enable(void)
     if ((g_space_flags & ENGINEERING_LOADED) != 0) {
       mech_panels_hide();
     }
-    if (g_ai_active != 0) {
+    if (g_fight_on != 0) {
       g_space_redraw = 1;
     }
-    g_ai_active = 1;
+    g_fight_on = 1;
   }
 }
 
-/** @brief Disables tactical AI mode and restores space/engineering HUD panels.
+/** @brief The fight is over or far away: shows the close buttons again.
  *  @note [asm] DOS VA 0x7865d, 80 bytes. Mac TrekGame.ppc: 0x120d48. */
-void anim_tactical_ai_disable(void)
+void anim_tactical_battle_off(void)
 {
-  if (!g_space_resume_requested) {
+  if (!g_fight_state_held) {
     if ((g_space_flags & TACTICAL_LOADED) != 0) {
       space_panels_show();
     }
     if ((g_space_flags & ENGINEERING_LOADED) != 0) {
       mech_panels_show();
     }
-    if (g_ai_active != 0) {
+    if (g_fight_on != 0) {
       g_space_redraw = 1;
     }
-    g_ai_active = 0;
+    g_fight_on = 0;
   }
 }
 
@@ -540,19 +540,19 @@ void anim_register_callbacks(void)
 {
   uint idx;
 
-  g_space_env->panels[SPACE_PAGE_SHIELDS].items[CONTROL_SLIDERS_FULL].on_release = (PanelHandler *)(anim_sliders_full);
-  g_space_env->panels[SPACE_PAGE_SHIELDS].items[CONTROL_SLIDERS_ZERO].on_release = (PanelHandler *)(anim_sliders_zero);
-  /* the ten impulse speed buttons */
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 1].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 2].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 3].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 4].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 5].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 6].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 7].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 8].on_release = (PanelHandler *)(anim_speed_button);
-  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 9].on_release = (PanelHandler *)(anim_speed_button);
+  g_space_env->panels[SPACE_PAGE_PHASERS].items[CONTROL_SLIDERS_FULL].on_release = (PanelHandler *)(anim_phasers_full);
+  g_space_env->panels[SPACE_PAGE_PHASERS].items[CONTROL_SLIDERS_ZERO].on_release = (PanelHandler *)(anim_phasers_zero);
+  /* the ten buttons for the torpedo spread */
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 1].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 2].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 3].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 4].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 5].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 6].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 7].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 8].on_release = (PanelHandler *)(anim_spread_button);
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].items[FIRST_SPREAD_BUTTON + 9].on_release = (PanelHandler *)(anim_spread_button);
   g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_UP].on_release = (PanelHandler *)(anim_menu_scroll_up);
   g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_DOWN].on_release = (PanelHandler *)(anim_menu_scroll_down);
   g_space_env->panels[SPACE_PAGE_TACTICS].items[CONTROL_MENU_ENGAGE].on_release = (PanelHandler *)(anim_engage_menu_item);
@@ -579,15 +579,15 @@ void anim_register_callbacks(void)
   }
 }
 
-/** @brief Sets all six engineering power sliders to 100%.
+/** @brief Sets the six phaser sliders to 100%.
  *  @note [asm] DOS VA 0x79164, 79 bytes. Mac TrekGame.ppc: 0x13a630. */
-void anim_sliders_full(void)
+void anim_phasers_full(void)
 {
   uint idx;
   Gauge *slider;
 
   for (idx = FIRST_PHASER_SLIDER; idx <= LAST_PHASER_SLIDER; idx++) {
-    slider = g_space_env->panels[SPACE_PAGE_SHIELDS].items[idx].gauge;
+    slider = g_space_env->panels[SPACE_PAGE_PHASERS].items[idx].gauge;
     slider->value = 100;
   }
   g_space_redraw = 1;
@@ -616,15 +616,15 @@ void anim_toggle_self_destruct(PanelTextButton *button)
   return;
 }
 
-/** @brief Sets all six engineering power sliders to 0%.
+/** @brief Sets the six phaser sliders to 0%.
  *  @note [asm] DOS VA 0x79251, 79 bytes. */
-void anim_sliders_zero(void)
+void anim_phasers_zero(void)
 {
   uint idx;
   Gauge *slider;
 
   for (idx = FIRST_PHASER_SLIDER; idx <= LAST_PHASER_SLIDER; idx++) {
-    slider = g_space_env->panels[SPACE_PAGE_SHIELDS].items[idx].gauge;
+    slider = g_space_env->panels[SPACE_PAGE_PHASERS].items[idx].gauge;
     slider->value = 0;
   }
   g_space_redraw = 1;
@@ -797,9 +797,9 @@ void anim_fire_all(void)
   }
 }
 
-/** @brief Handles clicks on the 10 helm impulse speed buttons and updates the speed readout.
+/** @brief One of the ten buttons for the torpedo spread: shows it and sets it.
  *  @note [asm] DOS VA 0x797b8, 249 bytes. */
-void anim_speed_button(PanelTextButton *button)
+void anim_spread_button(PanelTextButton *button)
 {
   PanelLabel *readout;
   uint idx;

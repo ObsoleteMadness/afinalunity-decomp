@@ -49,23 +49,23 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+/** Flag latched by flight_warp_out (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+/** Flag cleared by flight_warp_out. [inf] (DOS 0x20fb78) */
 extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
-/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
+/** Dword whose top byte bounds the random movie pick (+0x15) in flight_warp_out. [inf] (DOS 0x159eb9) */
 extern signed char g_departure_movie;  /**< DOS 0x159ebc: how many of the warp movies have been shown; up to 5 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 typedef struct FlightShipPos {
   char pad[0x12c];
@@ -317,7 +317,7 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
 
 /** @brief Validates warp prerequisites and executes the warp jump sequence (or reports failure).
  *  @note [asm] DOS VA 0x8e8c1, 1639 bytes. */
-void flight_combined_reactor_output(CombatShip *ship)
+void flight_warp_out(CombatShip *ship)
 {
   int warpBlocked;
   char movieName[16];
@@ -457,8 +457,8 @@ void flight_combined_reactor_output(CombatShip *ship)
       }
     }
     if (escapedAll) {
-      g_space_resume_requested = 0;
-      anim_tactical_ai_disable();
+      g_fight_state_held = 0;
+      anim_tactical_battle_off();
     }
   }
 }

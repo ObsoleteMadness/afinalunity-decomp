@@ -29,7 +29,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name);
 void weapons_load_torpedo(CombatShip *ship, char *anim_file);
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m);
 void weapons_mount_offset(CombatShip *ship,Vec3f *out,ShipBeam *mount);
-void weapons_shield_gauges_update(int init);
+void weapons_phaser_gauges_update(int init);
 void weapons_ship_hardpoint(CombatShip *ship, Vec3f *out, int index);
 CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo);
 void weapons_torpedo_gauges_update(int init);

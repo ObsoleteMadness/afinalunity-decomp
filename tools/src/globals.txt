@@ -11,7 +11,7 @@
 164bdc g_life_support_last   int     # [data] starts at 100
 210d40 g_life_support_timer  int     # [dec] engineering life-support timer
 210d8c g_countdown_deadline  uint    # [dec] clock deadline for the engineering countdown, 0 = none
-210dc0 g_ai_active           int     # [dec] set by ai_0785e7
+210dc0 g_fight_on           int     # [dec] set by ai_0785e7
 158394 g_mouse_buttons       int     # [dec] sprite_027bff: both buttons (3) opens the debug UI
 159f38 g_known_places AstroKnownPlace[23]   # [dec]
 102a60 g_save_sections       void*   # [dec] load_savegame: 9 {cookie, handler} pairs
@@ -1400,7 +1400,7 @@ f9a82 debris_inherited_speed ?
 210d48 g_power_pause_deadline ?
 210d4c g_delayed_cues ?
 210d50 g_queued_cue_count ?
-210d54 g_space_resume_requested ?
+210d54 g_fight_state_held ?
 210d78 g_explosion_anim_table ?
 210d98 g_tactics_scripts ?
 210dc4 g_space_mouse ?
@@ -1414,8 +1414,8 @@ f9a82 debris_inherited_speed ?
 210e4c g_stars ?
 210e50 g_torpedo_gauge_level ?
 210e58 g_torpedo_gauge_text ?
-210e60 g_shield_gauge_unit_level ?
-210e78 g_shield_gauge_value ?
+210e60 g_phaser_gauge_unit_level ?
+210e78 g_phaser_gauge_value ?
 2110b8 g_grid_previous_position ?
 2110c4 g_grid_camera_delta ?
 2110d0 g_tactical_grid ?

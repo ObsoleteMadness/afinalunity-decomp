@@ -48,5 +48,6 @@ void texture_move_billboard(ShipBillboard *board);
 bool texture_ship_is_cloaked(CombatShip *ship);
 uint texture_ship_side_of_point(CombatShip *ship, Vec3f *point);
 void texture_turn_towards(CombatShip *ship, Vec3f *target, TurnRates *turn);
+void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering);
 
 #endif

@@ -47,7 +47,8 @@ python tools/build_scummvm.py --run                 inside ScummVM: build/scummv
 | `dos-modern` | `build/dos_modern/trek.exe` | the same source with `TREK_MODERN` defined: the [bugs](engine/original-bugs.md) fixed, a version, and the [player of scripts](playthrough.md): `TREK [--script FILE [--log FILE]] [--version]` |
 
 **The same file.** `dos-original` is to stay the same file when the source changes for other versions: compare its `sha1sum`. When that differs, `python tools/src/same_program.py OLD.exe NEW.exe`
-tells whether only the order of the relocations does: a busy computer can cause that in Watcom, and the program is the same.
+tells whether only the order of the relocations does: a busy computer can cause that in Watcom, and the program is the same. The length of a symbol's name can cause it too [obs]: relocations keep the order in which the source declares things, but a shorter name changes how Watcom
+groups them. After a rename, choose a name as long as the old one if the `sha1sum` differs.
 
 **Fixes.** A fix of the 1995 code stands in `#if defined(FIX_1995_BUGS)`, which [platform.h](../src/include/platform.h) defines for every version but `dos-original`.
 Use `PLATFORM_DOS` and the other platforms' names only for what really belongs to one platform.

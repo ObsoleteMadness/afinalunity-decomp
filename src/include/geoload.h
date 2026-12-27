@@ -16,7 +16,7 @@ struct ListNode;
 class Object;
 struct ShipBillboard;
 
-ShipBillboard *geoload_base_name(char *name);
+ShipBillboard *geoload_create_billboard(char *name);
 int geoload_classify_combat_model(char *resource_name,uint *object_flags);
 void geoload_create_combat(void);
 CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_filename, int shield_variant);

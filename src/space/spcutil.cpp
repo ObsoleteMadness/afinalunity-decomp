@@ -123,11 +123,11 @@ extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
 extern int g_frame_ticks;  /**< DOS 0x210e10 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 /** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
@@ -275,7 +275,7 @@ int spcutil_combat_loop(void)
         texture_grid_draw();
       }
       weapons_torpedo_gauges_update(g_space_page);
-      weapons_shield_gauges_update(g_space_page);
+      weapons_phaser_gauges_update(g_space_page);
       if (player_alive != 0 && !g_space_redraw) {
         switch (g_space_page) {
           case SPACE_PAGE_TARGET_SENSORS:
@@ -310,8 +310,8 @@ int spcutil_combat_loop(void)
     }
     scanner_draw_readout(SCANNER_NO_TARGET);
     if (g_combat_state->ship_count <= 1) {
-      g_space_resume_requested = 0;
-      anim_tactical_ai_disable();
+      g_fight_state_held = 0;
+      anim_tactical_battle_off();
     }
   } while (g_reactor_warning_active == 0);
   sounds_enable_ambient(0);
@@ -586,7 +586,7 @@ bool spcutil_init_panels(void)
   g_space_env->sensors = g_space_panel_scanner;
   g_space_env->checkboxes = g_space_alert_panel;
   g_space_env->text_buttons = g_space_panel_tab_buttons;
-  g_space_env->panels[SPACE_PAGE_SHIELDS].count = SHIELDS_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_PHASERS].count = SHIELDS_CONTROLS;
   g_space_env->panels[SPACE_PAGE_TORPEDOES].count = TORPEDOES_CONTROLS;
   g_space_env->panels[SPACE_PAGE_TARGET_SENSORS].count = TARGET_SENSORS_CONTROLS;
   g_space_env->panels[SPACE_PAGE_OVERVIEW].count = OVERVIEW_CONTROLS;
@@ -639,7 +639,7 @@ bool spcutil_init_panels(void)
   SET_BUTTON_ART(text_buttons[4], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[5], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[6], ART_ROW, ART_ROW_PRESSED);
-  SET_TAB_ART(SPACE_PAGE_SHIELDS, ART_TAB_PHASERS_LIT, ART_TAB_PHASERS);
+  SET_TAB_ART(SPACE_PAGE_PHASERS, ART_TAB_PHASERS_LIT, ART_TAB_PHASERS);
   SET_TAB_ART(SPACE_PAGE_TORPEDOES, ART_TAB_TORPEDOES_LIT, ART_TAB_TORPEDOES);
   SET_TAB_ART(SPACE_PAGE_TARGET_SENSORS, ART_TAB_DAMAGE_LIT, ART_TAB_DAMAGE);
   SET_TAB_ART(SPACE_PAGE_OVERVIEW, ART_TAB_CONN_LIT, ART_TAB_CONN);
@@ -709,10 +709,10 @@ bool spcutil_init_panels(void)
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = COMMON_CONTROLS;
-  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_SHIELDS],BUTTON_SLIDERS_FULL,BUTTON_SLIDERS_ZERO,&frame.next_control);
-  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_SHIELDS],0,PHASER_BANKS - 1,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_SHIELDS],PICTURE_DAMAGE_PANEL,&frame.next_control);
-  screenio_add_texts(&g_space_env->panels[SPACE_PAGE_SHIELDS],FIRST_PHASER_TEXT,LAST_PHASER_TEXT,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_PHASERS],BUTTON_SLIDERS_FULL,BUTTON_SLIDERS_ZERO,&frame.next_control);
+  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_PHASERS],0,PHASER_BANKS - 1,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_PHASERS],PICTURE_DAMAGE_PANEL,&frame.next_control);
+  screenio_add_texts(&g_space_env->panels[SPACE_PAGE_PHASERS],FIRST_PHASER_TEXT,LAST_PHASER_TEXT,&frame.next_control);
   g_space_env->gauges->init_percent(ENT_DORSAL_PHASERS);
   g_space_env->gauges[1].init_percent(ENT_VENTRAL_PHASERS);
   g_space_env->gauges[2].init_percent(ENT_FORE_PHASERS);
@@ -915,7 +915,7 @@ Gauge g_space_panel_gauges[8] = {
 /** The tabs of the tactical panels (SpacePage); spcutil_init_panels sets the panel. */
 PanelLamp g_space_panel_tabs[6] = {
     /* lit, pad, lit image, unlit image, panel, {the picture: left, top, right, bottom, width, height}, {the click area: the same} */
-    {0, {0}, 0, 0, 0, {  0, 297, 126, 325, 126,  28}, {  0, 297, 126, 325, 126,  28}}, /* SPACE_PAGE_SHIELDS */
+    {0, {0}, 0, 0, 0, {  0, 297, 126, 325, 126,  28}, {  0, 297, 126, 325, 126,  28}}, /* SPACE_PAGE_PHASERS */
     {0, {0}, 0, 0, 0, {  0, 328, 120, 356, 120,  28}, {  0, 328, 120, 356, 120,  28}}, /* SPACE_PAGE_TORPEDOES */
     {0, {0}, 0, 0, 0, {  0, 359, 119, 387, 119,  28}, {  0, 359, 119, 387, 119,  28}}, /* SPACE_PAGE_TARGET_SENSORS */
     {0, {0}, 0, 0, 0, {  0, 390, 119, 418, 119,  28}, {  0, 390, 119, 418, 119,  28}}, /* SPACE_PAGE_OVERVIEW */

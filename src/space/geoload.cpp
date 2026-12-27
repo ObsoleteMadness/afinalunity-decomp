@@ -93,11 +93,11 @@ extern char *g_text_photon_spr;  /**< DOS 0x16807c */
 extern char *g_text_phaser_mac;  /**< DOS 0x168080 */
 extern char *g_text_photon_mac;  /**< DOS 0x168084 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+/** The tactical and engineering screens are to be drawn again. [asm] (DOS 0x210e04) */
 extern char g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
-extern char g_space_resume_requested;  /**< DOS 0x210d54 */
+/** While set, anim_tactical_battle_on and anim_tactical_battle_off do nothing. [asm] (DOS 0x210d54) */
+extern char g_fight_state_held;  /**< DOS 0x210d54 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
 extern int g_alert_level;  /**< DOS 0x210d5c */
@@ -349,7 +349,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     FATAL_ERROR("Couldn\'t create ship system.\n", "..\\space\\geoload.cpp", 0x223);
   }
   entity->systems->link_gauges();
-  entity->explosion = geoload_base_name(explosion_board_name);
+  entity->explosion = geoload_create_billboard(explosion_board_name);
   if (entity->explosion == 0) {
     FATAL_ERROR("couldn\'t create billboard\n", "..\\space\\geoload.cpp", 0x22a);
   }
@@ -361,7 +361,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   {
     char *shield_model = shield_model_name;
     shield_model[7] = shield_variant + '1';
-    entity->shield_bubble = geoload_base_name(shield_model);
+    entity->shield_bubble = geoload_create_billboard(shield_model);
     if (entity->shield_bubble == 0) {
       FATAL_ERROR("couldn\'t create shield\n", "..\\space\\geoload.cpp", 0x23e);
     }
@@ -571,15 +571,15 @@ void geoload_remove_ship(CombatShip *ship)
       mem_free(ship->model->lods,"..\\space\\geoload.cpp",0x34b);
       if (g_combat_state->ship_count <= 1) {
         g_combat_state->target = 0;
-        g_space_resume_requested = 0;
-        anim_tactical_ai_disable();
-        g_space_resume_requested = 1;
+        g_fight_state_held = 0;
+        anim_tactical_battle_off();
+        g_fight_state_held = 1;
       }
       else if (g_combat_state->ship_count == 2) {
         if (g_combat_state->ships[1]->ship_class == SHIP_SHUTTLE) {
-          g_space_resume_requested = 0;
-          anim_tactical_ai_disable();
-          g_space_resume_requested = 1;
+          g_fight_state_held = 0;
+          anim_tactical_battle_off();
+          g_fight_state_held = 1;
         }
       }
       if (ship->ship_class == SHIP_BX) {
@@ -813,7 +813,8 @@ CombatShip *geoload_cycle_target(int direction)
   return selected_ship;
 }
 
-ShipBillboard *geoload_base_name(char *name)
+/** @brief Loads a textured panel that faces the camera */
+ShipBillboard *geoload_create_billboard(char *name)
 
 {
   signed char model_file [16];
@@ -1393,7 +1394,7 @@ const char * geoload_tactics_file(Object *self)
 }
 
 /* ---- the globals that this module owns ---- */
-/** The model name of a ship's explosion; geoload_base_name changes its first letter. */
+/** The model name of a ship's explosion; geoload_create_billboard changes its first letter. */
 char explosion_board_name[] = "bboard";
 /** The shield model; geoload_create_combat_ship puts the number of the variant in it. */
 char shield_model_name[] = "shield_?";

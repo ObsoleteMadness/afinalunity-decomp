@@ -14,6 +14,8 @@ archive.scr 7f41ac16
 archive.spr 0eb3b1db
 computer ac99f633
 conversations de92936b
+flight_maths ca595e6a
+flight_ships b1a5dac7
 galaxy 9bed3104
 globes 08917f59
 materials 8f50d50b

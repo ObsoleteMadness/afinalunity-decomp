@@ -58,7 +58,7 @@
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define FORE_TUBE_COUNT 0x10c, 0x164
 #define AFT_TUBE_COUNT 0x10c, 0x19e
-#define SHIELD_GAUGES 6                 /**< gauges of a small ship's shields */
+#define PHASER_GAUGES 6                 /**< gauges of the phaser banks */
 enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 #define TORPEDO_LIFE 0x2d81            /**< clock units a torpedo flies at most: 40 seconds */
 #define UNGUIDED_TORPEDO_FLIGHT 0x640  /**< clock units before a torpedo without a lock can hit: 5.5 seconds */
@@ -83,7 +83,7 @@ enum { REPORT_FIRED = 1, REPORT_HIT = 2 };   /* ShipReport::state */
 #define HIT_REACH 18000.0               /**< no beam hits beyond it */
 #define HIT_EVASION 6000.0              /**< no beam hits a ship as fast as this */
 #define STARBASE_BEAM_DAMAGE 750        /**< on each of three sides, whatever the range */
-#define FIRST_SHIELD_LABEL 10
+#define FIRST_PHASER_LABEL 10
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define FORE_TORPEDO_COUNT 0x10c, 0x164, 0x122, 0x178   /**< the number under the fore launcher's gauge */
@@ -526,8 +526,8 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
       }
       else if (ship->target->destroyed == 0 && ship->cloak_level != CLOAK_FULL) {
         power = ship->systems;
-        if (g_ai_active == 0) {
-          anim_tactical_ai_enable();
+        if (g_fight_on == 0) {
+          anim_tactical_battle_on();
         }
         if (ship->ship_class == SHIP_ENTERPRISE) {
           player_firing = 1;
@@ -1088,7 +1088,7 @@ void weapons_fire_phasers(CombatShip *ship)
     if ((char)g_space_env->delegate_on != '\0' && (g_alert_level != ALERT_SHIELDS_UP || g_weapons_armed == 0)) {
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
-      anim_sliders_full();
+      anim_phasers_full();
       panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_FORE_TORPEDO_GAUGE].gauge;
       panel->value = 100;
       panel = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_AFT_TORPEDO_GAUGE].gauge;
@@ -1102,8 +1102,8 @@ void weapons_fire_phasers(CombatShip *ship)
   target_heading = ship->target->motion.angles.yaw;
   target_pitch = ship->target->motion.angles.pitch;
   target_radius = ship->target->radius;
-  if (g_ai_active == 0) {
-    anim_tactical_ai_enable();
+  if (g_fight_on == 0) {
+    anim_tactical_battle_on();
   }
   distance = vec_distance(&ship->motion.position,&ship->target->motion.position);
   if (distance > PHASER_RANGE) {
@@ -1525,15 +1525,15 @@ void Gauge::init_percent(int unit)
   this->unit = (EngineeringUnit *)units[unit].name;
 }
 
-extern int g_shield_gauge_unit_level[SHIELD_GAUGES];  /**< DOS 0x210e60: each shield's unit level last shown */
-extern int g_shield_gauge_value[SHIELD_GAUGES];       /**< DOS 0x210e78: each shield gauge's percentage last shown */
+extern int g_phaser_gauge_unit_level[PHASER_GAUGES];  /**< DOS 0x210e60: each phaser bank's power last shown */
+extern int g_phaser_gauge_value[PHASER_GAUGES];       /**< DOS 0x210e78: each phaser gauge's percentage last shown */
 
-/** Set (init != 0) or refresh the six shield gauges of the combat panel (g_space_env +0x88, 0x30 bytes each):
+/** Set (init != 0) or refresh the six phaser gauges of the combat panel (g_space_env +0x88, 0x30 bytes each):
  *  each shows its unit's level as a percentage and prints it as "%3d %%" into its label (panel item 10 + i).
  *  On refresh, a gauge whose unit level or value changed is recomputed, its label redrawn (label_draw) and the
  *  gauge redrawn (gauge_draw).
  *  @note DOS VA 0x88919 [asm]. */
-void weapons_shield_gauges_update(int init)
+void weapons_phaser_gauges_update(int init)
 {
   unsigned i;
   char * text;
@@ -1541,27 +1541,27 @@ void weapons_shield_gauges_update(int init)
   EngineeringUnit *unit;
 
   if (init != 0) {
-    for (i = 0; i < SHIELD_GAUGES; i++) {
+    for (i = 0; i < PHASER_GAUGES; i++) {
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
-      g_shield_gauge_unit_level[i] = gauge->unit->power;
+      g_phaser_gauge_unit_level[i] = gauge->unit->power;
       gauge->marker = (float)unit->power / unit->max_power * 100.0;
-      g_shield_gauge_value[i] = gauge->marker;
-      text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
+      g_phaser_gauge_value[i] = gauge->marker;
+      text = g_space_env->labels[i + FIRST_PHASER_LABEL].text;
       sprintf(text, "%3d %%", gauge->marker);
     }
   }
   else {
-    for (i = 0; i < SHIELD_GAUGES; i++) {
+    for (i = 0; i < PHASER_GAUGES; i++) {
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
-      if (unit->power != g_shield_gauge_unit_level[i] || gauge->marker != g_shield_gauge_value[i]) {
+      if (unit->power != g_phaser_gauge_unit_level[i] || gauge->marker != g_phaser_gauge_value[i]) {
         gauge->marker = (float)unit->power / unit->max_power * 100.0;
-        g_shield_gauge_unit_level[i] = unit->power;
-        g_shield_gauge_value[i] = gauge->marker;
-        text = g_space_env->labels[i + FIRST_SHIELD_LABEL].text;
+        g_phaser_gauge_unit_level[i] = unit->power;
+        g_phaser_gauge_value[i] = gauge->marker;
+        text = g_space_env->labels[i + FIRST_PHASER_LABEL].text;
         sprintf(text, "%3d %%", gauge->marker);
-        label_draw(&g_space_env->labels[i + FIRST_SHIELD_LABEL]);
+        label_draw(&g_space_env->labels[i + FIRST_PHASER_LABEL]);
         gauge->draw();
       }
     }
@@ -1632,8 +1632,8 @@ Vec3f g_phaser_bank_h_secondary[6] = {{0.0f, -20.0f, 210.0f}, {0.0f, -1.0f, 200.
 Vec3f g_phaser_bank_h_primary[3] = {{0.0f, -1.95f, 0.19f}, {-1.22f, -1.34f, 2.24f}, {1.24f, -1.34f, 2.24f}};
 int g_torpedo_gauge_level[2];
 char g_torpedo_gauge_text[8];
-int g_shield_gauge_unit_level[SHIELD_GAUGES];
-int g_shield_gauge_value[SHIELD_GAUGES];
+int g_phaser_gauge_unit_level[PHASER_GAUGES];
+int g_phaser_gauge_value[PHASER_GAUGES];
 int g_torpedo_count;
 int g_torpedo_spread;
 TorpedoFlight *g_torpedoes;

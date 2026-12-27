@@ -856,7 +856,7 @@ b09df	talk_parse_reference	newobj/talk.cpp
 8e045	flight_smooth_controls	space/flight.cpp	
 8e3f7	flight_apply_rotation	space/flight.cpp	
 8e5a1	flight_ships_too_close	space/flight.cpp	
-8e8c1	flight_combined_reactor_output	space/flight.cpp	
+8e8c1	flight_warp_out	space/flight.cpp	
 19998	movie_table_load	lib/movie.cpp	
 19ccd	movie_table_free	lib/movie.cpp	
 19d0a	saveio_videos	lib/movie.cpp	
@@ -1749,8 +1749,8 @@ c065c	inverse_build	3d/palette.c
 7821d	SHIPUNIT::strongest_shield	space/anim.cpp	
 7831d	anim_sudden_impact	space/anim.cpp	
 78440	anim_select_target	space/anim.cpp	
-785e7	anim_tactical_ai_enable	space/anim.cpp	
-7865d	anim_tactical_ai_disable	space/anim.cpp	
+785e7	anim_tactical_battle_on	space/anim.cpp	
+7865d	anim_tactical_battle_off	space/anim.cpp	
 786bc	anim_load	space/anim.cpp	
 78830	T3DANIM::parse_frames	space/anim.cpp	
 7898b	anim_load_resource	space/anim.cpp	
@@ -1761,9 +1761,9 @@ c065c	inverse_build	3d/palette.c
 78c4a	T3DANIM::decompress_frames	space/anim.cpp	
 78ddd	T3DANIM::copy_frame	space/anim.cpp	
 78e8c	anim_register_callbacks	space/anim.cpp	
-79164	anim_sliders_full	space/anim.cpp	
+79164	anim_phasers_full	space/anim.cpp	
 791b3	anim_toggle_self_destruct	space/anim.cpp	
-79251	anim_sliders_zero	space/anim.cpp	
+79251	anim_phasers_zero	space/anim.cpp	
 792a0	anim_toggle_shields	space/anim.cpp	
 79303	anim_set_shields	space/anim.cpp	
 794a0	anim_toggle_weapons	space/anim.cpp	
@@ -1771,7 +1771,7 @@ c065c	inverse_build	3d/palette.c
 796c8	anim_fire_phasers	space/anim.cpp	
 796e9	anim_fire_torpedo	space/anim.cpp	
 7970f	anim_fire_all	space/anim.cpp	
-797b8	anim_speed_button	space/anim.cpp	
+797b8	anim_spread_button	space/anim.cpp	
 798b1	anim_next_camera	space/anim.cpp	
 798ce	anim_engage_menu_item	space/anim.cpp	
 799fe	anim_menu_scroll_up	space/anim.cpp	
@@ -1906,7 +1906,7 @@ c065c	inverse_build	3d/palette.c
 882a1	weapons_load_phasers	space/weapons.cpp	
 8879a	weapons_free_phasers	space/weapons.cpp	
 888b2	Gauge::init_percent	space/weapons.cpp	
-88919	weapons_shield_gauges_update	space/weapons.cpp	
+88919	weapons_phaser_gauges_update	space/weapons.cpp	
 88af2	weapons_beam_hit_roll	space/weapons.cpp	
 88b7d	weapons_beam_damage	space/weapons.cpp	
 88bfa	texture_hit_chance	space/texture.cpp	
@@ -2011,7 +2011,7 @@ c065c	inverse_build	3d/palette.c
 95059	geoload_select_target	space/geoload.cpp	
 9518c	geoload_type_has_several	space/geoload.cpp	
 951c1	geoload_cycle_target	space/geoload.cpp	
-95298	geoload_base_name	space/geoload.cpp	
+95298	geoload_create_billboard	space/geoload.cpp	
 95500	geoload_free_billboard	space/geoload.cpp	
 95595	geoload_create_combat	space/geoload.cpp	
 956e6	geoload_free_combat	space/geoload.cpp	

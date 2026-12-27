@@ -112,10 +112,10 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+/** Flag latched by flight_warp_out (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+/** Flag cleared by flight_warp_out. [inf] (DOS 0x20fb78) */
 extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
@@ -219,7 +219,6 @@ struct KeyState;
 
 void texture_nop(void);
 
-void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering);
 
 /** |x|, written out with x evaluated again in each branch (as the original). */
 #define TEXTURE_FABS(x) ((x) > 0 ? (x) : -(x))
@@ -1910,7 +1909,7 @@ void space_flight_keys(FlightControlState *controls)
           break;
         case KEY_W:
           mono_print("Warp");
-          flight_combined_reactor_output(g_combat_state->player);
+          flight_warp_out(g_combat_state->player);
           g_flight_cheat_menu_deadline = 0;
           g_flight_cheat_key_deadline = 0;
           break;
@@ -2066,10 +2065,16 @@ const int ship_rotation_curve[84] = {1, 2, 3, 4, 6, 7, 8, 9, 11, 13, 15, 17, 19,
     57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123, 126, 129, 132, 135, 138, 141,
     144, 147, 150, 153, 156, 159, 162, 165, 168, 171, 174, 177, 180, 183, 186, 189, 192, 195, 198, 201, 204, 207, 210, 213, 216, 219,
     223, 228};
-const float ship_throttle_curve[39] = {31.56f, 66.9251f, 133.2809f, 198.5173f, 262.1213f, 323.6321f, 382.6532f, 438.8601f, 492.0041f,
+/* Full throttle is step 39: the original has no number for it and reads ship_turn_speed_limit, which lies behind the table. */
+#if defined(FIX_1995_BUGS)
+#define FULL_THROTTLE_SPEED , 1024.6521f
+#else
+#define FULL_THROTTLE_SPEED
+#endif
+const float ship_throttle_curve[] = {31.56f, 66.9251f, 133.2809f, 198.5173f, 262.1213f, 323.6321f, 382.6532f, 438.8601f, 492.0041f,
     541.9121f, 588.4831f, 631.6823f, 671.5333f, 708.1085f, 741.5207f, 771.9132f, 799.4516f, 824.3161f, 846.6951f, 866.7794f, 884.7579f,
     900.8145f, 915.1252f, 927.8564f, 939.164f, 949.1927f, 958.0757f, 965.9349f, 972.8813f, 979.0155f, 984.4282f, 989.2009f, 993.4068f,
-    997.1111f, 1000.3722f, 1003.2418f, 1005.766f, 1007.9857f, 1009.9371f};
+    997.1111f, 1000.3722f, 1003.2418f, 1005.766f, 1007.9857f, 1009.9371f FULL_THROTTLE_SPEED};
 float ship_turn_speed_limit = 1024.6521f;
 const float ship_turn_at_speed[30] = {1.0f, 0.9688f, 0.9388f, 0.9172f, 0.9037f, 0.8883f, 0.8705f, 0.8501f, 0.8269f, 0.8003f, 0.7703f,
     0.7364f, 0.6983f, 0.6558f, 0.6087f, 0.5569f, 0.5004f, 0.4392f, 0.3737f, 0.3042f, 0.2814f, 0.2658f, 0.2284f, 0.209f, 256.0f, 0.0f,

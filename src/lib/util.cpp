@@ -48,10 +48,10 @@ extern "C" int g_mouse_x;  /**< DOS 0x158384 */
 /** Mouse pointer Y. [asm] (DOS 0x158388) */
 extern "C" int g_mouse_y;  /**< DOS 0x158388 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+/** Flag latched by flight_warp_out (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
 extern int g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+/** Flag cleared by flight_warp_out. [inf] (DOS 0x20fb78) */
 extern int g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */

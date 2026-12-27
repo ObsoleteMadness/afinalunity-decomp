@@ -67,7 +67,7 @@ An image entry holds `u16 w, h` and w×h palette indices. An astrogation entry h
 ```
 u8  hidden_bits[256]       ; 1 bit per entry, set = hidden (only ~44 bytes are used: 346 entries)
 u32 n_tricorder
-16 × { u32 0xffffffff; u32 reading }   ; tricorder readings taken (-1 = empty slot)
+n × { u32 0xffffffff; u32 reading }    ; tricorder readings taken (-1 = empty slot): 16 slots in the file, 35 in a saved game (540 bytes)
 ```
 
 A tricorder reading number is `world × 10000 + N × 10 + k`. A hard-coded table of 35 `{s32 reading, s32 folder, s32 entry}` rows at `0x15a288` (CD build; `astgrid_054ba8`/`054c15`/`054cef` search it) maps each reading to a computer entry and its parent folder. For example, reading 40010 unlocks entry 246 under folder 245 [data; discully `_TRICORDER_READINGS_TO_ENTRIES` has the same rows]. `tools/re/exe_tables.py` copies it to `exe.json` as `tricorder_readings`.

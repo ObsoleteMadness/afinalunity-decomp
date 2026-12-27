@@ -45,6 +45,7 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `awaycurs_find_region_at` ([awaycurs.cpp](../../src/objects/awaycurs.cpp)), `REGION_NEAREST` [asm] | the place is in a closed region | It finds that region, forgets it (`cand = 0`) and searches the 10 pixels around. An open region nearby wins; otherwise it finds the closed one again. |
 | `Sprite::run_script`, `SpriteTable::update_all` ([sprite.cpp](../../src/lib/sprite.cpp)) [asm] | somebody walks to a place so high in the room that their head would leave the picture | `update_all` pushes the sprite back into the picture, and the next `run_script` takes that place for the place on the path. The walker takes the same step again and again and never arrives. The walk regions of the rooms hardly allow it; the tests of random walks found it [obs]. |
 | `load_world` ([screen.cpp](../../src/newobj/screen.cpp)) [asm] | the loaded world is loaded again without `reload`; only the debug menu's Load World was found to allow this | It frees the tables of entrances and advice first and then sees that it has nothing to load, so they are missing. |
+| `univrtns_wrap_text` ([univrtns.cpp](../../src/astro/univrtns.cpp)) [asm] | a line has room for fewer than three characters of a word | It adds empty lines for ever. All callers give it far more room. |
 
 ## In the libraries
 

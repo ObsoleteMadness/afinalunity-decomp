@@ -26,7 +26,7 @@ enum StandardColor {
  *  A lit menu row or answer uses the font after the window's own: blue becomes grey. */
 enum Font {
     FONT_SMALL = 0,                /**< 8 pixels high */
-    FONT_TINY = 1,                 /**< 5 pixels, capitals only [inf] */
+    FONT_TINY = 1,                 /**< 5 pixels, capitals only: its file ends after 'a', though its header says 0x7f [data] */
     FONT_BLUE = 2, FONT_GREY = 3,  /**< 16 pixels, the usual text */
     FONT_LARGE_BLUE = 4, FONT_LARGE_GREY = 5,   /**< 19 pixels */
     FONT_RED = 6, FONT_GREEN = 7,  /**< 16 pixels */

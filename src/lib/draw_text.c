@@ -66,6 +66,7 @@ static void draw_text(int x, int y, const unsigned char *string, unsigned char c
             if (!in_color) x -= (signed char)index;
             continue;
         }
+        if (*string > font[FONT_LAST_CHAR] + 1) continue;      /* as in text_pixel_width; the original draws what lies behind the font */
         picture = font + FONT_CHARS + index * char_bytes;
         width = font[FONT_FIXED_WIDTH] ? font[FONT_FIXED_WIDTH] : *picture;
         stride = font[FONT_COLOR_STRIDE] > width ? font[FONT_COLOR_STRIDE] : width;
@@ -179,7 +180,7 @@ void text_draw_clipped(void)
     text_draw_clipped_1(); text_draw_clipped_2(); text_draw_clipped_3(); text_draw_clipped_4(); text_draw_clipped_5();
 }
 
-/** Draws a text whose font has one bit a pixel. A character below the font's first one moves back by the difference. In: EBX = x, EDI
+/** Draws a text whose font has one bit a pixel. A character below the font's first one moves the text on by the difference. In: EBX = x, EDI
  *  = y, ESI = text, EBP = font, AL = colour. */
 void text_draw_chars(void)
 {

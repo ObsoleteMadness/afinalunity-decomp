@@ -90,7 +90,7 @@ struct AstroMoon : AstroThing {
     byte _pad21;
     signed char planet_class;/**< +0x22 PlanetClass; also the index into g_planet_sizes */
     byte _pad23;
-    char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
+    char *given_name;              /**< +0x24 a name of its own: shown as "name ( given name )" on the info panel, and in place of the name elsewhere */
 };
 
 /** A planet (0x34 bytes; AstroSystem::planets). */
@@ -120,7 +120,7 @@ struct AstroPlanet : AstroThing {
     signed char planet_class;/**< +0x24 PlanetClass; also the index into g_planet_sizes */
     byte _pad25[3];
     long moon_count;               /**< +0x28 */
-    char *class_name;              /**< +0x2c */
+    char *given_name;              /**< +0x2c */
     AstroMoon *moons;              /**< +0x30 */
 };
 
@@ -166,7 +166,7 @@ struct AstroSystem : AstroThing {
     short orbit_scale;              /**< +0x28 passed to the orbit placers (universe_orbit_position, universe_moon_orbit) */
     short _pad2a;
     long planet_count;             /**< +0x2c */
-    char *class_name;              /**< +0x30 */
+    char *given_name;              /**< +0x30 */
     char *story_planet_name;               /**< +0x34 "n?name": the name the story gives planet n (0 if none) */
     char *story_text;               /**< +0x38 "n?text" or "m?text": what the story tells of planet n or the station (0 if none) */
     AstroPlanet *planets;          /**< +0x3c */
@@ -402,7 +402,7 @@ void astro_reset_status(void);
 int astro_result_space(void);
 short astro_run(short sector,short system,short planet,short moon,short station,short body);
 char *astro_sector_name(int n);
-void astro_set_impulse_only(signed char on);
+void astro_set_automatic(signed char on);
 void astro_set_ship_place(long cell);
 int astro_speed_window_draw(void);
 int astro_stop_pressed(void);

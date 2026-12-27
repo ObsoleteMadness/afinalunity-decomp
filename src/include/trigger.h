@@ -71,9 +71,9 @@ struct TriggerHandler;
 typedef void (*TriggerHandlerFunction)(TriggerHandler *handler);
 struct TriggerHandler {
     byte untouched_at_start[0x1f + sizeof(void *)];   /**< +0x00 */
-    byte done;                     /**< +0x23 the encounter is over [inf] */
-    byte active;                   /**< +0x24 [inf] */
-    byte untouched_after_active[7];   /**< +0x25 */
+    byte is_known;                 /**< +0x23 the body was known when the course was set */
+    byte has_effect;               /**< +0x24 the body does something to the ship */
+    byte untouched_after_has_effect[7];   /**< +0x25 */
     TriggerHandlerFunction run;    /**< +0x2c or 0 */
 };
 #pragma pack()

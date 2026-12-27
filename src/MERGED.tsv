@@ -474,7 +474,7 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 43197	voice_play	astro/astro.cpp	
 43235	astro_update_max_warp	astro/astro.cpp	
 43295	astro_open	astro/astro.cpp	
-43772	astro_set_impulse_only	astro/astro.cpp	
+43772	astro_set_automatic	astro/astro.cpp	
 437d3	astro_idle_tick	astro/astro.cpp	
 43a75	astro_tab_clicked	astro/astro.cpp	
 43b17	astro_draw_screen_tabs	astro/astro.cpp	
@@ -1559,8 +1559,8 @@ c065c	inverse_build	3d/palette.c
 5e1ba	universe_encounter_black_hole	astro/universe.cpp	
 5e207	universe_encounter_subspace_vortex	astro/universe.cpp	
 5e254	universe_hazard_damage	astro/universe.cpp	
-5e55c	universe_hazard_is_active	astro/universe.cpp	
-5e57c	universe_hazard_is_done	astro/universe.cpp	
+5e55c	universe_hazard_has_effect	astro/universe.cpp	
+5e57c	universe_hazard_is_known	astro/universe.cpp	
 5e59c	universe_sector_allegiance	astro/universe.cpp	
 5e609	universe_sector_of	astro/universe.cpp	
 5e675	universe_sector_index	astro/universe.cpp	

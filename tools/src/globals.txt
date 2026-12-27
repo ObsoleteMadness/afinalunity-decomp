@@ -1306,7 +1306,7 @@ f9a82 debris_inherited_speed ?
 210338 g_static_coord_pair ?
 210350 g_course_pending ?
 210354 g_course_warp ?
-210358 g_astro_idle_arg ?
+210358 g_astro_automatic ?
 21035c g_globe_gen_params ?
 210668 g_astro_images ?
 21066c g_new_warp_movie_wanted ?

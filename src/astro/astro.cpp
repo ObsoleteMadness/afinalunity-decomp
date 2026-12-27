@@ -293,7 +293,7 @@ extern int g_astro_drawn_planet_image;  /**< DOS 0x21074c */
 /** Astro screen button A (flag +0x14 |= 4). [inf] (DOS 0x2106a8) */
 extern NewwinsWindow *g_astro_map_window;  /**< DOS 0x2106a8 */
 /** Argument saved by astro_idle_tick. [inf] (DOS 0x210358) */
-extern byte g_astro_idle_arg;  /**< DOS 0x210358 */
+extern byte g_astro_automatic;  /**< DOS 0x210358 */
 /** Astro screen button B (+0x15 |= 0x10). [inf] (DOS 0x2106bc) */
 extern NewwinsButton *g_astro_space_view_button;  /**< DOS 0x2106bc */
 /** Astro screen button C. [inf] (DOS 0x2106c0) */
@@ -765,15 +765,15 @@ void astro_open(void)
   astro_draw_screen_tabs(0,0,0);
 }
 
-/** @brief Sets the flag at 0x210358: set, it disables the three speed buttons (0x2106bc..c4, button flag 0x10) and selects warp
- *  (screen state +2 = 0); clear, it enables them.
+/** @brief Set, the map is about to engage a course of the story by itself: the buttons for the bridge, the computer and engineering are off, and
+ *  warp is chosen. Clear, the buttons are on again.
  *  @note [asm] DOS 0x43772.
  *  @note Mac TrekGame.ppc: 0x103250.
  *  @note DOS VA 0x43772, 97 bytes. */
-void astro_set_impulse_only(signed char on)
+void astro_set_automatic(signed char on)
 {
-  g_astro_idle_arg = on;
-  if (g_astro_idle_arg) {
+  g_astro_automatic = on;
+  if (g_astro_automatic) {
     g_astro_space_view_button->flags |= WIN_DISABLED;
     g_astro_computer_button->flags |= WIN_DISABLED;
     g_astro_engineering_button->flags |= WIN_DISABLED;
@@ -837,15 +837,15 @@ int astro_idle_tick(void)
     if ((g_astro_idle_counter % 0x10 == 0) || g_pending_hail.conversation != -1) {
       viewscr_refresh();
       trigger_tick(0);
-      if (g_astro_idle_arg) {
-        astro_set_impulse_only(0);
+      if (g_astro_automatic) {
+        astro_set_automatic(0);
         g_astro_idle_enabled = 0;
         return astro_engage_pressed(g_astro_course_window,0,0);
       }
       result = bridge_dispatch_pending();
       if (g_course_pending != 0) {
         astro_open();
-        astro_set_impulse_only(1);
+        astro_set_automatic(1);
       }
       if (g_ast->moving)
         astro_draw_ship_cell();
@@ -2222,7 +2222,7 @@ short astro_run(short sector,short system,short planet,short moon,short station,
   }
   else {
     g_course_pending = 0;
-    astro_set_impulse_only(1);
+    astro_set_automatic(1);
     TAKE_COURSE_WARP();
     g_astro_screen.which_panel = ASTRO_PANEL_COURSE;
     astro_open_course_panel(0,0,0);
@@ -2498,7 +2498,7 @@ void astro_draw_info_panel(void)
   short kind;
   char text[64];
   short generated;
-  char *class_name;
+  char *given_name;
   AstroSector *sector;
   short count;
   char **sector_text;
@@ -2521,7 +2521,7 @@ void astro_draw_info_panel(void)
   lines = 0;
   sector_text = 0;
   ship_text = 0;
-  class_name = 0;
+  given_name = 0;
   name = 0;
   x = 0x18f;
   y = 0x62;
@@ -2542,7 +2542,7 @@ void astro_draw_info_panel(void)
     if (KIND_IS_SYSTEM(kind)) {
       system = &sector->systems[g_selected.loc.system];
       if (g_astro_screen.which_screen != ASTRO_VIEW_SYSTEM) {
-        class_name = system->class_name;
+        given_name = system->given_name;
         name = system->name;
         universe_system_text(system,g_selected.loc.sector,INFO_MARGIN,INFO_WIDTH,count);
         lines = system->text;
@@ -2554,7 +2554,7 @@ void astro_draw_info_panel(void)
           generated = 1;
           planet = &system->planets[g_selected.loc.planet];
           if (kind == ASTRO_KIND_PLANET) {
-            class_name = planet->class_name;
+            given_name = planet->given_name;
             name = planet->name;
             universe_describe_planet(sector,system,planet,0,INFO_MARGIN,INFO_WIDTH,count);
             lines = planet->text;
@@ -2563,7 +2563,7 @@ void astro_draw_info_panel(void)
             moon = &planet->moons[g_selected.loc.moon];
             universe_describe_moon(moon,INFO_MARGIN,INFO_WIDTH,count);
             lines = moon->text;
-            class_name = moon->class_name;
+            given_name = moon->given_name;
             name = moon->name;
           }
           else if (KIND_IS_STATION(kind)) {
@@ -2631,13 +2631,13 @@ void astro_draw_info_panel(void)
     lines = sector_text;
   }
   if (lines) {
-    if (class_name == 0)
+    if (given_name == 0)
       screen_draw_text(x,y,name);
     else {
       char *title = (char *)util_alloc_zeroed_array((size_t)TITLE_BYTES,(char *)ASTRO_FILE,(int)0xde8);
       strcpy(title,name);
       strcat(title," ( ");
-      strcat(title,class_name);
+      strcat(title,given_name);
       strcat(title," )");
       screen_draw_text(x,y,title);
       util_free(title);
@@ -5369,7 +5369,7 @@ char *g_bridge_pending_log_text;
 CoursePlace g_course_place;
 int g_course_pending;
 int g_course_warp;
-byte g_astro_idle_arg;
+byte g_astro_automatic;
 void **g_astro_images;
 char g_new_warp_movie_wanted;
 byte g_astro_journey_flag;

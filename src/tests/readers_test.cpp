@@ -257,7 +257,7 @@ void read_galaxy(void) {
             const AstroSystem &system = sector.systems[j];
             digest_place(digest, &system);
             digest.fields(&system.flags, "b4 h4 i");
-            digest.text(system.class_name);
+            digest.text(system.given_name);
             digest.text(system.story_planet_name);
             digest.text(system.story_text);
             if (system.station) digest_place(digest, system.station);

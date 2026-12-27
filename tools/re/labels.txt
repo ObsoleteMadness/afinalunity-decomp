@@ -1467,7 +1467,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 9ab62 sttng3d_compare_names   # [dec]
 541c8 astgrid_point_along_line   # [dec]
 43295 astro_open   # [dec]
-43772 astro_set_impulse_only   # [dec]
+43772 astro_set_automatic   # [dec] The map engages a course of the story by itself soon: its other buttons are off.
 43b17 astro_draw_screen_tabs   # [dec]
 4a017 astro_get_selection_distance   # [dec] Returns the double constant at DOS 0x210288.
 4d80b astro_redraw_sector_grid   # [dec] Redraws the sector cells of the space screen.
@@ -1527,8 +1527,8 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 5e1ba universe_encounter_black_hole   # [dec] Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done.
 5e207 universe_encounter_subspace_vortex   # [dec] Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done.
 5e254 universe_hazard_damage   # [dec] Damages ship systems at random with the hazard's odds per system, and plays the voice line of each damaged one.
-5e55c universe_hazard_is_active   # [dec] Returns the hazard's active byte (+0x24). [inf]
-5e57c universe_hazard_is_done   # [dec] Returns the hazard's done byte (+0x23). [inf]
+5e55c universe_hazard_has_effect   # [dec] Whether the body does something to the ship (+0x24 of the course to it).
+5e57c universe_hazard_is_known   # [dec] Whether the body was known when the course was set (+0x23): no damage then.
 5f31c univrtns_get_handler   # [dec]
 64c60 holodeck_menu_cancel   # [dec]
 64c7d holodeck_create_exit_button   # [dec]

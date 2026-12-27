@@ -244,10 +244,10 @@ void universe_load(AstroSector **out)
     sys = sec->systems;
     for (j = 0; j < sec->system_count; j++) {
       sys->name += (intptr)strings;
-      if (sys->class_name != (char *)-1)
-        sys->class_name += (intptr)strings;
+      if (sys->given_name != (char *)-1)
+        sys->given_name += (intptr)strings;
       else
-        sys->class_name = 0;
+        sys->given_name = 0;
       if (sys->story_planet_name != (char *)-1)
         sys->story_planet_name += (intptr)strings;
       else
@@ -751,8 +751,8 @@ char *universe_moon_name(AstroMoon *moon)
 {
   char *name;
   
-  if (moon->class_name != 0) {
-    name = moon->class_name;
+  if (moon->given_name != 0) {
+    name = moon->given_name;
   }
   else {
     name = moon->name;
@@ -767,8 +767,8 @@ char *universe_planet_name(AstroPlanet *planet)
 {
   char *name;
   
-  if (planet->class_name != 0) {
-    name = planet->class_name;
+  if (planet->given_name != 0) {
+    name = planet->given_name;
   }
   else {
     name = planet->name;
@@ -783,8 +783,8 @@ char *universe_system_name(AstroSystem *system)
 {
   char *name;
   
-  if (system->class_name != 0) {
-    name = system->class_name;
+  if (system->given_name != 0) {
+    name = system->given_name;
   }
   else {
     name = system->name;
@@ -859,8 +859,8 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     planet->bits.ringed = 1;
   g_gen_orbit++;
   char name[128];
-  if (sys->class_name)
-    strcpy(name, sys->class_name);
+  if (sys->given_name)
+    strcpy(name, sys->given_name);
   else if (sys->name)
     strcpy(name, sys->name);
   else
@@ -1319,25 +1319,25 @@ void universe_encounter_quasaroid(TriggerHandler *quasaroid)
   return;
 }
 
-/** @brief The ship meets a black hole: plays the warning and damages the ship when the hazard is active and not yet done. */
+/** @brief The ship meets a black hole: plays the warning and damages the ship when it was not known before. */
 void universe_encounter_black_hole(TriggerHandler *hazard)
 
 {
   
   voice_play(g_voice_black_hole,1);
-  if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
+  if ((!(universe_hazard_is_known(hazard))) && (!!(universe_hazard_has_effect(hazard)))) {
     universe_hazard_damage(ASTRO_KIND_BLACK_HOLE);
   }
   return;
 }
 
-/** @brief The ship meets a subspace vortex: plays the warning and damages the ship when the hazard is active and not yet done. */
+/** @brief The ship meets a subspace vortex: plays the warning and damages the ship when it was not known before. */
 void universe_encounter_subspace_vortex(TriggerHandler *hazard)
 
 {
   
   voice_play(g_voice_subspace_vortex,1);
-  if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
+  if ((!(universe_hazard_is_known(hazard))) && (!!(universe_hazard_has_effect(hazard)))) {
     universe_hazard_damage(ASTRO_KIND_SUBSPACE_VORTEX);
   }
   return;
@@ -1378,20 +1378,20 @@ void universe_hazard_damage(uint hazard_kind)
   }
 }
 
-/** @brief Returns the hazard's active byte (+0x24). [inf]
+/** @brief Whether the body does something to the ship (+0x24 of the course to it).
  *  @note DOS VA 0x5e55c, 31 bytes. */
-byte universe_hazard_is_active(TriggerHandler *hazard)
+byte universe_hazard_has_effect(TriggerHandler *hazard)
 
 {
-  return hazard->active;
+  return hazard->has_effect;
 }
 
-/** @brief Returns the hazard's done byte (+0x23). [inf]
+/** @brief Whether the body was known when the course to it was set (+0x23): the ship is careful then, and is not damaged.
  *  @note DOS VA 0x5e57c, 31 bytes. */
-byte universe_hazard_is_done(TriggerHandler *hazard)
+byte universe_hazard_is_known(TriggerHandler *hazard)
 
 {
-  return hazard->done;
+  return hazard->is_known;
 }
 
 extern short g_next_sector_allegiance;                 /**< DOS 0x21086c: next entry of g_sector_allegiance, used for sector -1 */

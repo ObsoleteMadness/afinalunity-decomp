@@ -12,6 +12,7 @@
 #include "star_map_test.h"
 #include "battle_test.h"
 #include "captain_test.h"
+#include "fight_test.h"
 #include "maneuver_test.h"
 #include "flight_test.h"
 #include "ship_systems_test.h"
@@ -38,13 +39,14 @@ int main(int argc, char **argv) {
             else if (name == "battle") battle_test();
             else if (name == "maneuver") maneuver_test();
             else if (name == "captain") captain_test();
+            else if (name == "fight") fight_test();
             else if (name == "text") text_test();
             else if (name == "windows") window_test();
             else if (!readers_test(name, game)) { fprintf(stderr, "no test %s\n", argv[i]); return 2; }
             fflush(stdout);
         }
     } else {
-        fprintf(stderr, "trek_tests layout | GAME-DIRECTORY WORK-DIRECTORY TEST...\ntests: save resave walk planets starmap systems flight battle maneuver captain text windows");
+        fprintf(stderr, "trek_tests layout | GAME-DIRECTORY WORK-DIRECTORY TEST...\ntests: save resave walk planets starmap systems flight battle maneuver captain fight text windows");
         for (const std::string &name : readers_names()) fprintf(stderr, " %s", name.c_str());
         fprintf(stderr, "\n");
         return 2;

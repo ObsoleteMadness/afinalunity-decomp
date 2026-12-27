@@ -139,7 +139,7 @@ extern int g_idle_animation;               /**< DOS 0x1683b0 */
 extern int g_replay_capacity;              /**< DOS 0x2114e4 */
 extern int g_replay_used;                  /**< DOS 0x2114e8 bytes of g_replay_record in use */
 extern byte *g_replay_record;              /**< DOS 0x2114ec the record being written: length dword, then the lines */
-extern ListNode *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
+extern ListNode *g_replay_list;                /**< DOS 0x2114f0 at most ten records, newest first */
 #define VOICE_NAME_SIZE 0xe                    /**< "fe04025a.vac" and its end, rounded up */
 extern char *g_last_voices[3];             /**< DOS 0x1683b4 the last three voice files, replayed by Backspace */
 extern int g_replay_recording;             /**< DOS 0x1683c0 */
@@ -828,7 +828,7 @@ void converse_apply_change_act(int world, int conversation, int situation, int r
     }
 }
 
-/** @brief Closes the replay record being written and files it in the replay list, keeping the nine newest.
+/** @brief Closes the replay record being written and files it in the replay list, which keeps ten at most.
  *  @details Ends the record with 0xff 0xff and stores its length in its first dword.
  *  @note [asm] DOS 0x9ce64. */
 void converse_replay_close()

@@ -128,7 +128,7 @@ Each result record has a slot byte at +0xb, which indexes the handler table at `
 
 In the original engine, a handler returns 0x800 if the result's "stop here" byte is set.
 
-GENERAL 1 sets a flag that is consumed on the next warp departure. The first departure plays `warpout1.fvf`. Subsequent departures repeat the selected movie unless the flag is set, which advances the selection up to `warpout5.fvf` [dec `result_0a471b`, `astro_046566`].
+GENERAL 1 sets a flag that is consumed on the next warp departure. The first departure plays `warpout1.fvf`. With the flag set, a later departure plays the next of the five movies, up to `warpout5.fvf`, and clears the flag. Without it, a departure plays one of the movies shown so far, chosen at random (`(rand() >> 3) % count`) [dec `result_0a471b`, `astro_046566`]. The code calls the flag `g_ending_requested` and the action `GENERAL_END_GAME`, but neither ends the game; screen 254 does (SCREEN, above).
 
 ### 4.1 GENERAL actions
 
@@ -141,9 +141,9 @@ GENERAL 1 sets a flag that is consumed on the next warp departure. The first dep
 | 3 | **Wait** `arg` seconds (`arg × 0x123` clock units) while pumping events | `bridge_0628e0` |
 | 4 | Zero the start time of all enabled TIMER triggers (ZEROTIMERS, [§5](#5-object-timers)) | `object_0a76c9` |
 | 7 | Repair the Enterprise: `mech_06ed42(0, 0x100e, 1)` then `damage_070173` | |
-| 8 | **Show** computer-library entry `table[0x15a1f6 + arg×2]` (opens the page) | `computer_05732a` |
-| 9 | Make that library entry visible (unlock) | `computer_0572f8` |
-| 10 | Hide that library entry | `computer_0572c9` |
+| 8 | **Record a reading**: adds the reading of computer-library entry `table[0x15a1f6 + arg×2]` to the computer's list (`Computer::record_indexed_reading`) | `computer_05732a` |
+| 9 | Hide that library entry (`Computer::hide_indexed_entry`) | `computer_0572f8` |
+| 10 | Show (unlock) that library entry (`Computer::show_indexed_entry`) | `computer_0572c9` |
 
 Before the action, a GENERAL result plays its **movie** (id at +0x14, from `movie.map`) if the ini switch `Movies` is on. The screen is repainted afterwards: fully in the bridge, the ship and the "world 0 / 0x5f" screens, otherwise with a partial repaint at a fade level of 0x80 (`sttng_014964`). It then plays the **sound** (id at +0x16; [sound.md §2](sound.md#2-the-vm-sound-id-table)), then runs the action. A byte at +0x18 is tested and then written back to itself, which does nothing.
 

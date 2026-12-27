@@ -309,8 +309,8 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   return 0;
 }
 
-/** current away-team cursor mode (-1 = inactive). (DOS 0x20fdcc) */
-extern int g_away_cursor_mode;  /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
+/** the topic of the crew's hints (-1 = none). (DOS 0x20fdcc) */
+extern int g_away_cursor_mode;  /**< DOS 0x20fdcc: the topic of the crew's hints (-1 = none) */
 /** idle chatter interval in seconds (0 = disabled). (DOS 0x20fdd0) */
 extern int g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
 /** next g_game_clock tick to trigger idle chatter. (DOS 0x20fdd4) */

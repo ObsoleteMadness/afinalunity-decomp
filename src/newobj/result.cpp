@@ -887,7 +887,7 @@ int result_path(CTX *ctx, PathR *result)
 }
 
 /** @brief GENERAL: plays a movie or a sound, or runs a numbered engine action (type * 1000 + index).
- *  @note [asm] DOS 0xa471b. Types: 1 ends the game, 2 astro, 3 bridge, 4 restarts the timers, 7 repairs the ship,
+ *  @note [asm] DOS 0xa471b. Types: 1 unlocks the next warp-out movie (the names say otherwise), 2 astro, 3 bridge, 4 restarts the timers, 7 repairs the ship,
  *  8-10 the computer. Others are a fatal error. */
 int result_general(CTX *ctx, GeneralR *result)
 {

@@ -26,7 +26,7 @@ Two functions are written like result handlers but are in neither table, so noth
 | `0x9c9fd` | converse_09c9fd | Frees a situation: its `Sitbuffer` and `action_buffer`, and every response's result list (`result_0a50f3`). |
 | `0x9ccb4` | converse_09ccb4 | Opens a situation: loads it (`09c05f`), runs it through the conversation UI (`sttng3d_09ac1c`), then frees it. |
 | `0x9cd76` | converse_09cd76 | Applies a change-act to response (world, conversation, situation, response). It prints "Situation not found" or "Bad ACTIONID" on failure. A response in state 4 (locked) is never changed. |
-| `0x9ce64` | converse_09ce64 | Closes the current replay record: marks its end (0xffff), drops all but the nine newest records (`lists_02b68e(list, 9)`) and puts it at the head of the list. |
+| `0x9ce64` | converse_09ce64 | Closes the current replay record: marks its end (0xffff), drops all but the nine newest older records (so at most ten are kept, with the new one) (`lists_02b68e(list, 9)`) and puts it at the head of the list. |
 | `0x9cf54` | converse_09cf54 | Starts a new replay record. |
 | `0x9cfb2` | converse_09cfb2 | Appends a spoken line ("%s: %s", the speaker's name and the text) to the replay record; with no record open, the line becomes a record of its own. Called from `talk_0afd5f`. |
 | `0x9d0fc` | converse_09d0fc | Runs a conversation from a situation: finds the situation, records the replay, opens it (`09ccb4`) and waits for the UI. The entry point for TALK, CONVERSATION results and sensors. |

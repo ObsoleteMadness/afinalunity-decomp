@@ -42,6 +42,8 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 | `fvf_blit_grey15_half`, `fvf_blit_grey16_half` ([fvfcodec.asm](../../src/platform/dos/fvfcodec.asm), FVF) [asm] | a grey movie at half size in 15 or 16 bits | They draw lines 0 and 1 of each block, where all other routines of half size take 0 and 2: a coarser picture. The game has no such movie. |
 | `_sosAllocateFarMem`, `_sosDRVMakeDMASelector` ([sosdrv.asm](../../src/platform/dos/sosdrv.asm), SOS) [asm] | every call | Their local variables overwrite the saved `esi` (and `edi`), so the caller gets other values back. |
 
+The scripts have a few loose ends too, all without effect [data]: `050635 broken instrument` changes response 3 of the situations 1 and 3 of conversation 5:3, which do not have so many, and `5f0101 Admin World` and `5f0110 T'Bak` would hold conversation 0x5f:1, whose file does not exist, but no script of the game names them.
+
 Not harmful, but curious: at Yajj, two answers that the story never enables would start battle 34 (decimal, a Romulan) instead of 0x34 (the Chodak).
 
 ## A battle without an enemy

@@ -193,7 +193,7 @@ struct GeneralR : Result {
 
 /** CONVERSATION: changes a response or state of a conversation (allocator tag `convR`). */
 struct ConvR : Result {
-    short world_id, conversation_id, response_id, state_id; /**< +0x14 world -1 = the current world */
+    short world_id, conversation_id, response_id, state_id; /**< +0x14 world -1 = the current world; response_id is the situation and state_id the response */
     signed char action_id;       /**< +0x1c */
     byte _pad1d[3];
 };

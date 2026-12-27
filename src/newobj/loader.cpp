@@ -172,7 +172,7 @@ struct GeneralRecord {
 
 struct ConversationRecord {
     RecordHeader header;
-    word world_id, conversation_id, response_id, state_id; /**< +0x0f */
+    word world_id, conversation_id, response_id, state_id; /**< +0x0f the last two are the situation and the response */
     byte action_id;              /**< +0x17 */
 };
 

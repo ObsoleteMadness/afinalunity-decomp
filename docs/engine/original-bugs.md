@@ -51,6 +51,7 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `Sprite::run_script`, `SpriteTable::update_all` ([sprite.cpp](../../src/lib/sprite.cpp)) [asm] | somebody walks to a place so high in the room that their head would leave the picture | `update_all` pushes the sprite back into the picture, and the next `run_script` takes that place for the place on the path. The walker takes the same step again and again and never arrives. The walk regions of the rooms hardly allow it; the tests of random walks found it [obs]. |
 | `load_world` ([screen.cpp](../../src/newobj/screen.cpp)) [asm] | the loaded world is loaded again without `reload`; only the debug menu's Load World was found to allow this | It frees the tables of entrances and advice first and then sees that it has nothing to load, so they are missing. |
 | `univrtns_wrap_text` ([univrtns.cpp](../../src/astro/univrtns.cpp)) [asm] | a line has room for fewer than three characters of a word | It adds empty lines for ever. All callers give it far more room. |
+| `sensor_add_entry` ([sensor.cpp](../../src/bridge/sensor.cpp)) 0x652ec [asm], called by `speeches_announce_hail` | a hail asks "Captain, we are being hailed." | The travel list on the bridge gets an entry "Received Hail" without a place: `place` is null, and sector, system, planet and body are never set in the new memory. A click on it opens the star map with a course to whatever the memory held [inf]. The text also ends in "stardate .", without a number. |
 
 ## In the libraries
 

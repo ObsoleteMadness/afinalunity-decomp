@@ -120,7 +120,7 @@ extern char *g_voice_systems_shown;  /**< DOS 0x159dd4 */
 extern char *g_voice_systems_hidden;  /**< DOS 0x159dd8 */
 extern char *g_voice_grid_shown;  /**< DOS 0x159ddc */
 extern char *g_voice_grid_hidden;  /**< DOS 0x159de0 */
-extern char *g_voice_allegiance_filter_lines;  /**< DOS 0x159de4 */
+extern char *g_voice_allegiance_filter_lines[10];  /**< DOS 0x159de4 */
 extern char *g_voice_inhabited_shown;  /**< DOS 0x159e0c */
 extern char *g_voice_inhabited_hidden;  /**< DOS 0x159e10 */
 extern char *g_voice_starbases_shown;  /**< DOS 0x159e14 */
@@ -1510,7 +1510,7 @@ int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *e
 }
 
 /** The display panel's voice lines, an (on, off) pair per allegiance filter button (DOS 0x159de4). */
-#define g_filter_voices (&g_voice_allegiance_filter_lines)
+#define g_filter_voices g_voice_allegiance_filter_lines
 /** Colours of a button of the display panel. */
 #define FILTER_ON_COLOUR COLOR_CYAN
 #define FILTER_OFF_COLOUR COLOR_BLUE_4
@@ -5294,7 +5294,8 @@ char *g_voice_systems_shown = "fe090055.vac";
 char *g_voice_systems_hidden = "fe090057.vac";
 char *g_voice_grid_shown = "fe090058.vac";
 char *g_voice_grid_hidden = "fe090059.vac";
-char *g_voice_allegiance_filter_lines = "fe09005a.vac";
+char *g_voice_allegiance_filter_lines[10] = {"fe09005a.vac", "fe09005b.vac", "fe09005c.vac", "fe09005d.vac", "fe09005e.vac", "fe09005f.vac",
+    "fe090060.vac", "fe090061.vac", "fe090062.vac", "fe090063.vac"};
 char *g_voice_inhabited_shown = "fe090064.vac";
 char *g_voice_inhabited_hidden = "fe090065.vac";
 char *g_voice_starbases_shown = "fe090068.vac";

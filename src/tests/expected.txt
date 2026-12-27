@@ -15,6 +15,9 @@ archive.spr 0eb3b1db
 battle_easy 327c950d
 battle_hard 5986ecdf
 battle_normal 57dc2028
+captains_easy 0f5bd8f9
+captains_hard d122a80e
+captains_normal 596e0deb
 computer ac99f633
 conversations de92936b
 flight_maths ca595e6a

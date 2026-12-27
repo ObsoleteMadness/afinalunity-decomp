@@ -1650,7 +1650,7 @@ c065c	inverse_build	3d/palette.c
 6f171	damage_list_damaged_units	engineer/damage.cpp	
 6f1f1	damage_unit_power_percent	engineer/damage.cpp	
 6f223	damage_propulsion_rating	engineer/damage.cpp	
-6f463	damage_shield_rating	engineer/damage.cpp	
+6f463	damage_sensor_rating	engineer/damage.cpp	
 6f508	damage_best_computer_core	engineer/damage.cpp	
 6f5b9	SHIPUNIT::ship_condition	engineer/damage.cpp	
 6f793	damage_play_unit_alert	engineer/damage.cpp	

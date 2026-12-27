@@ -1269,7 +1269,7 @@ int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
 /** First body-state index of each sector (513 entries). [asm] (DOS 0x21075c) */
 extern short *g_sector_body_base;  /**< DOS 0x21075c: first body-state index of each sector (513 entries) */
 
-/** Mark every body of a sector known (body-state bit 1) once the 0x23 threshold of damage_shield_rating(0) is reached.
+/** Mark every body of a sector known (body-state bit 1) once the 0x23 threshold of damage_sensor_rating(0) is reached.
  *  @note DOS VA 0x5e078 [asm]; astro and the bridge call it for the current sector. */
 void universe_mark_sector(int sector)
 {
@@ -1279,7 +1279,7 @@ void universe_mark_sector(int sector)
   unsigned short *state;
   int i;
 
-  level = damage_shield_rating(0);
+  level = damage_sensor_rating(0);
   if (level >= SCAN_RATING) {
     first = g_sector_body_base[sector];
     count = g_sector_body_base[sector + 1] - g_sector_body_base[sector];
@@ -1289,11 +1289,11 @@ void universe_mark_sector(int sector)
   }
 }
 
-/** Mark a system's body state 0xc (visited/known) once the 0x23 threshold of damage_shield_rating(0) is reached.
+/** Mark a system's body state 0xc (visited/known) once the 0x23 threshold of damage_sensor_rating(0) is reached.
  *  @note DOS VA 0x5e10b [asm]; astro calls it for the system the ship left. */
 void universe_mark_system(int id)
 {
-  int level = damage_shield_rating(0);
+  int level = damage_sensor_rating(0);
 
   if (id != -1 && level >= SCAN_RATING)
     g_body_states[id] |= BODY_VISITED;

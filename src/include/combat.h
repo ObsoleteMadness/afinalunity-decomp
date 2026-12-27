@@ -235,7 +235,7 @@ enum ShipFlag {
     SHIP_BLAST_HURTS = 0x80000,    /**< its explosion damages its target (self-destruct) */
     SHIP_DISABLED = 0x100000,      /**< no reactor power or no engines left */
     SHIP_NO_SHIELDS = 0x200000,
-    SHIP_NO_WEAPONS = 0x400000,    /**< status_report: no weapons; enemy_condition stores its "engines" percentage here */
+    SHIP_NO_WEAPONS = 0x400000,    /**< no phaser or torpedo has power */
     SHIP_SENSORS_DEAD = 0x800000,  /**< the player's: no sensor power at all */
     SHIP_SENSORS_WEAK = 0x1000000, /**< the player's: sensor power below 40% */
     SHIP_CLOAKED = 0x2000000,
@@ -249,9 +249,9 @@ enum ShipFlag {
 
 /** Two of the ship flags that ai.cpp sets as bit fields. */
 struct ShipFlagBits {
-    BITS_4(unsigned int, low : 21, no_shields : 1, no_engines : 1, high : 8, highest : 1)
+    BITS_4(unsigned int, low : 21, no_shields : 1, no_weapons : 1, high : 8, highest : 1)
     ShipFlagBits &shields_down(int down) { no_shields = down; return *this; }
-    ShipFlagBits &engines_down(int down) { no_engines = down; return *this; }
+    ShipFlagBits &weapons_down(int down) { no_weapons = down; return *this; }
 };
 
 /** A ship in a battle ("ENTITY"). */

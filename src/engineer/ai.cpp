@@ -192,35 +192,35 @@ void SHIPUNIT::update_condition()
 int SHIPUNIT::enemy_condition()
 {
   int shields;
+  int reactors;
   int weapons;
   int engines;
-  int hull;
   int health;
   CombatShip *ship;
 
   ship = this->ship;
   shields = this->shield_power_percent();
-  weapons = this->reactor_power_percent();
-  engines = this->other_weapons_percent();
-  hull = this->other_engines_percent();
+  reactors = this->reactor_power_percent();
+  weapons = this->other_weapons_percent();
+  engines = this->other_engines_percent();
   shields > 0 ? (ship->flag_bits.no_shields = 0, ship->flags) : (ship->flag_bits.no_shields = 1, ship->flags);
-  engines > 0 ? (ship->flag_bits.no_engines = 0, ship->flags) : (ship->flag_bits.no_engines = 1, ship->flags);
+  weapons > 0 ? (ship->flag_bits.no_weapons = 0, ship->flags) : (ship->flag_bits.no_weapons = 1, ship->flags);
   if (texture_ship_is_cloaked(ship)) {
     ship->flags |= SHIP_CLOAKED;
   }
   else {
     ship->flags &= ~SHIP_CLOAKED;
   }
-  if (weapons != 0 && hull != 0) {
+  if (reactors != 0 && engines != 0) {
     ship->flags &= ~SHIP_DISABLED;
   }
   else {
     ship->flags |= SHIP_DISABLED;
   }
   health = shields * 2;
-  health += weapons * 3;
-  health += engines;
-  health += hull * 2;
+  health += reactors * 3;
+  health += weapons;
+  health += engines * 2;
   mono_print("enemy hps: %d\n",health >> 3);
   return health >> 3;
 }

@@ -115,7 +115,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
     maximum_x = start.x;
   }
   sector = sectors;
-  sensor_percent = damage_shield_rating(0);
+  sensor_percent = damage_sensor_rating(0);
   for (sector_index = 0; sector_index < SECTOR_COUNT; sector_index++) {
     int required_radius;
     int scaled_radius;

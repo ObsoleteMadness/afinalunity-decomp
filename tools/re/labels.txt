@@ -1612,7 +1612,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 6efec damage_apply_command   # [dec]
 6f0f9 damage_get_unit_damage   # [dec]
 6f223 damage_propulsion_rating   # [dec]
-6f463 damage_shield_rating   # [dec]
+6f463 damage_sensor_rating   # [dec]
 6f508 damage_best_computer_core   # [dec]
 6f793 damage_play_unit_alert   # [dec]
 6eca1 damage_leak_chance   # [dec] Chance (percent) that a hit leaks through a shield with this much power; three scales by mode.

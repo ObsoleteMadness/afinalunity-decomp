@@ -95,6 +95,9 @@ sounds.vac a7691c1b
 space_animations 5afc6302
 sprites f8feb8d2
 star_map_projection abeba737
+systems_captain a8580d8a
+systems_crew a4516dd8
+systems_enemy b3d52275
 tactics 864a22ee
 text_font0 193bb3ad
 text_font1 c1d5282c

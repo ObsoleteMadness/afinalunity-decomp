@@ -320,6 +320,9 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       }
     }
     int deck_group;
+#if defined(FIX_1995_BUGS)
+    deck_group = 2;   /* the original leaves it unset when the ship's core is hit or the roll is 75, or when the shield is nearly gone */
+#endif
     if (shield_unit->damage >= shield_unit->damage_capacity - 5 /* nearly gone */ &&
         ((0.0f < ship_obj->motion.speed) ? ship_obj->motion.speed : -ship_obj->motion.speed) < 1.0) {
       if (roll < 50 /* percent */) {
@@ -760,10 +763,10 @@ int damage_propulsion_rating(SHIPUNIT *ship_ptr)
   return (base_rating + (base_rating + base_rating) + (base_rating >> 1) + (aux_rating >> 1)) >> 2;
 }
 
-/** @brief Compute weighted shield generator efficiency rating for a ship.
+/** @brief What the Enterprise's sensors can do, in percent: the long range sensor counts half, the other four an eighth each.
  *  @note Mac TrekGame.ppc: 0x123bb8.
  *  @note [asm] DOS VA 0x6f463, 165 bytes. */
-int damage_shield_rating(SHIPUNIT *ship_ptr)
+int damage_sensor_rating(SHIPUNIT *ship_ptr)
 {
   int rating;
 
@@ -778,7 +781,7 @@ int damage_shield_rating(SHIPUNIT *ship_ptr)
   return rating;
 }
 
-/** @brief Compute maximum efficiency across the three primary sensor/bridge units.
+/** @brief What the best of the Enterprise's three computer cores can do, in percent.
  *  @note Mac TrekGame.ppc: 0x123c54.
  *  @note [asm] DOS VA 0x6f508, 177 bytes. */
 int damage_best_computer_core(SHIPUNIT *ship_ptr)

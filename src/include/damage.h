@@ -17,7 +17,7 @@ int damage_leak_chance(unsigned int mode, int value);
 void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd);
 void damage_play_unit_alert(EngineeringUnit *unit_ptr);
 int damage_propulsion_rating(SHIPUNIT *ship_ptr);
-int damage_shield_rating(SHIPUNIT *ship_ptr);
+int damage_sensor_rating(SHIPUNIT *ship_ptr);
 EngineeringUnit *damage_unit_concussion(ListNode *slot);
 int damage_unit_power_percent(EngineeringUnit *unit);
 

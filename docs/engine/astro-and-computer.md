@@ -42,6 +42,7 @@ The save game's "aststat" block holds the current astro state, and the "travel h
 - The planet count `fractal_05ba01` @0x5ba01 matches `_systemSetNPlanets` [dec]; a C port agreed with the reference for all 2860 systems. The reference sets flag STATION (4) / STARBASE (8) on systems that own a station when loading `astro.db`; the original loader has not been read [inf].
 - `universe_05bada` (the system's planet setup: asteroid roll `0x45`, inhabited pass, story-planet bit `1 << (i+5)`) has the same structure as `_systemSetPlanets` [dec].
 - Planet init `universe_05cf55`, class tree `universe_05d355`, class budget `05d78f`, moon orbit `05dbac`, moon class `05dee1`, inhabited roll `05dcce`, star value `05e73d` were all read in the decompile [dec]; the code is in `src/astro/universe.cpp`.
+- `src/tests/planets_test.cpp` gives a checksum of all planets, moons, descriptions and travel times; the C# port has the same ones.
 - **Three places where the binary disagrees with `AFU/AstroGen.py`:** (1) the planet 0x3b "unknown" roll tests system flag 4 (STATION), not STARBASE (8); (2) the class tree at `05d355` re-rolls (`u2 = rand(99)`) before its `< 0x5a` test, where the reference compares a stale value; (3) planet class 15 has its own inhabited roll (`rand(99) > 0x31`) in `05dcce`. With these three fixed that port gave the same planets and moons as the reference for all 2860 systems (class, flags, moon count, orbit, moon classes).
 
 ## Computer library

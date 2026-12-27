@@ -244,8 +244,8 @@ extern unsigned int g_impulse_distance_table[]; /**< DOS 0x160ea4. Distance unit
 extern ushort g_impulse_speed_power_rates[];     /**< DOS 0x160f34. */
 extern ushort g_warp9_impulse_power_rates[];      /**< DOS 0x160f20. */
 extern ushort g_warp9_warp_power_rates[];         /**< DOS 0x160eec. */
-extern uint g_whole_warp_impulse_power_rates[];   /**< DOS 0x160efc. */
-extern uint g_whole_warp_power_rates[];           /**< DOS 0x160ec8. */
+extern uint g_whole_warp_impulse_power_rates[];   /**< DOS 0x160f00: of warp 1 to 8. */
+extern uint g_whole_warp_power_rates[];           /**< DOS 0x160ecc: of warp 1 to 8. */
 extern ushort g_high_warp_delay_units[];          /**< DOS 0x160f58. */
 
 /** Fine-time scale applied to the leftover distance (after whole years/months/days)
@@ -513,10 +513,10 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
     uint power_rate;
     uint whole_warp_rate;
     if (engine == ENGINE_IMPULSE) {
-      whole_warp_rate = g_whole_warp_impulse_power_rates[(short)whole_warp];
+      whole_warp_rate = (g_whole_warp_impulse_power_rates - 1)[(short)whole_warp];
     }
     else {
-      whole_warp_rate = g_whole_warp_power_rates[(short)whole_warp];
+      whole_warp_rate = (g_whole_warp_power_rates - 1)[(short)whole_warp];
     }
     power_rate = whole_warp_rate;
     if ((short)tenth_warp == 0) {
@@ -605,10 +605,10 @@ unsigned int g_warp_fuel_table[90] = {8760, 0x4104, 0x5fd0, 0x7e9c, 0x9d68, 0xbc
     0x3b7480, 0x3efbe0, 0x428340, 0x460aa0, 0x499200, 0x4d1960, 0x50a0c0, 0x542820, 0x57af80, 0x5c9ac0, 0x618600, 0x667140, 0x6b5c80,
     7358400, 0x753300, 0x7a1e40, 0x7f0980, 0x83f4c0, 0x88e000, 0x8f7390, 0x960720, 0x9c9ab0, 0xa32e40, 11125200, 0xb05560, 0xb6e8f0,
     0xbd7c80, 0xc41010, 0xcaa3a0, 0xd353d8, 0xdc6ab8, 0xe51af0, 0xedcb28, 0xf67b60, 0xff2b98, 18834000, 21900000, 0x19815d8};
-unsigned int g_impulse_distance_table[9] = {219, 438, 657, 876, 1095, 1314, 1533, 1752, 1971};
-uint g_whole_warp_power_rates[9] = {2190, 3, 33, 333, 3333, 0x8235, 0x51615, 0x32dcd5, 0x1fca055};
-ushort g_warp9_warp_power_rates[8] = {33, 37, 43, 83, 100, 200, 333, 1167};
-uint g_whole_warp_impulse_power_rates[9] = {0x82350d05, 2, 14, 120, 992, 7840, 57600, 368000, 1600000};
+unsigned int g_impulse_distance_table[10] = {219, 438, 657, 876, 1095, 1314, 1533, 1752, 1971, 2190};
+uint g_whole_warp_power_rates[8] = {3, 33, 333, 3333, 0x8235, 0x51615, 0x32dcd5, 0x1fca055};
+ushort g_warp9_warp_power_rates[10] = {33, 37, 43, 83, 100, 200, 333, 1167, 3333, 33333};
+uint g_whole_warp_impulse_power_rates[8] = {2, 14, 120, 992, 7840, 57600, 368000, 1600000};
 ushort g_warp9_impulse_power_rates[10] = {2, 2, 2, 4, 5, 10, 16, 56, 160, 1600};
 ushort g_impulse_speed_power_rates[10] = {4, 8, 12, 16, 20, 24, 28, 32, 36, 40};
 short g_low_warp_delay_hours[8] = {512, 256, 128, 64, 32, 16, 8, 4};

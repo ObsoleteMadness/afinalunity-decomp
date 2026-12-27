@@ -991,9 +991,9 @@ f9a82 debris_inherited_speed ?
 160d24 beam_overlay_names ?
 160d2c beam_samples ?
 160ea4 g_impulse_distance_table ?
-160ec8 g_whole_warp_power_rates ?
+160ecc g_whole_warp_power_rates ?
 160eec g_warp9_warp_power_rates ?
-160efc g_whole_warp_impulse_power_rates ?
+160f00 g_whole_warp_impulse_power_rates ?
 160f20 g_warp9_impulse_power_rates ?
 160f34 g_impulse_speed_power_rates ?
 160f48 g_low_warp_delay_hours ?

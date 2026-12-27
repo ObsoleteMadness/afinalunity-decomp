@@ -81,6 +81,8 @@ paths_7 78523289
 phaser_map 59f28d3c
 phaser_reactions 66fda526
 picture_archives bb014043
+place_descriptions d1ed06bf
+planets 7f540128
 resaved_game ccabc3a6
 save_changed_game 335e60b9
 save_index 03aed992
@@ -102,6 +104,7 @@ text_font6 7df8d259
 text_font7 f937fe2f
 text_font8 a9fff919
 text_font9 9416cf29
+travel_times c72c682c
 triggers 6bec5769
 walks_2 01f787af
 walks_3 fde1e648

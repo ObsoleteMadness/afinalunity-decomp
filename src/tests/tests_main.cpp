@@ -8,6 +8,7 @@
 #include "save_test.h"
 #include "layout_test.h"
 #include "walk_test.h"
+#include "planets_test.h"
 #include "text_test.h"
 #include "window_test.h"
 
@@ -24,13 +25,14 @@ int main(int argc, char **argv) {
             if (name == "save") save_test(work);
             else if (name == "resave") resave_test(work);
             else if (name == "walk") walk_test();
+            else if (name == "planets") planets_test();
             else if (name == "text") text_test();
             else if (name == "windows") window_test();
             else if (!readers_test(name, game)) { fprintf(stderr, "no test %s\n", argv[i]); return 2; }
             fflush(stdout);
         }
     } else {
-        fprintf(stderr, "trek_tests layout | GAME-DIRECTORY WORK-DIRECTORY TEST...\ntests: save resave walk text windows");
+        fprintf(stderr, "trek_tests layout | GAME-DIRECTORY WORK-DIRECTORY TEST...\ntests: save resave walk planets text windows");
         for (const std::string &name : readers_names()) fprintf(stderr, " %s", name.c_str());
         fprintf(stderr, "\n");
         return 2;

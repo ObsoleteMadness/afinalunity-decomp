@@ -6,7 +6,7 @@ low addresses, so most of them did no visible harm there; a modern system ends t
 
 **Ours or theirs?** Code that does not match the original byte for byte can hold a mistake of ours instead. Before a row goes in, look the function up in `build/w10/rows.tsv` (`verify_trek.py --report`) and run
 `check_operands.py`, which compares the addresses that the byte check masks. If the function is not exact, read the original's instructions at that place and score the corrected form with `variant_try.py`:
-if it matches better, correct the source and leave the row out. Checked on 2026-12-28: every function below is exact, but for two. In those the original's own instructions show
+if it matches better, correct the source and leave the row out. `python tools/src/bug_spans.py` does this for all fixes in the source: it names each one whose fixed form compiles to the same code. Checked on 2026-12-28: every function below is exact, but for two. In those the original's own instructions show
 the bug [asm], and the corrected form matches worse: `astro_plot_course` (0.9976, corrected 0.9968; `lea eax, [ebp-0x98]` at 0x44e57) and `energize_run_sprite_effect` (0.949, corrected 0.805; `edi` kept from the loop before, at 0x62cf8).
 
 | Where | When | What happens |
@@ -72,6 +72,19 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `space_flight_keys` ([texture.cpp](../../src/space/texture.cpp)) [asm] | the key that zooms the tactical grid out | It waits for the time that the key for zooming in set, not for its own: held down, it zooms at every picture, and after zooming in it does nothing for a second. |
 | `shields_start` ([shields.cpp](../../src/space/shields.cpp)) 0x93642 [asm] | the Enterprise's shield is hit | The screen is to flash by two colours, but the second write sends colour 0 again in place of the shield's colour. |
 | `tactics_do_flush` ([tactics.cpp](../../src/space/tactics.cpp)) [dec] | a tactics script drops the waiting tests of one kind | It goes on to the next entry before it removes one, so the entry behind the one that was found is dropped. |
+| `universe_load` ([universe.cpp](../../src/astro/universe.cpp)) 0x5b678 [asm] | the star map is loaded | Only kinds of bodies from ion storms to subspace vortices have an encounter, but the function of an encounter is looked up for every body: for the other kinds it is whatever lies beside the table. The other versions store none. |
+| `saveio_travel_history` ([sensor.cpp](../../src/bridge/sensor.cpp)) 0x65544 [asm] | a saved game with a travel list is loaded | The entries keep the addresses that their names, texts and courses had in the game that was saved. The other versions set them again. |
+| `zip_fread` ([dounzip.cpp](../../src/lib/dounzip.cpp)) 0x165e0 [asm] | more bytes are asked for than a file of the archive has left; the 3D loader reads 4 KB at a time | It copies what lies behind the file in memory, and says that it read everything. The other versions fill the rest with zeros. |
+| `config_read` ([config.cpp](../../src/main/config.cpp)) 0x12517 [asm] | the last line of `STTNG.INI` is a path without an end of line | It copies what follows the text into the path. |
+| the picture that the game draws in ([movie.cpp](../../src/lib/movie.cpp)) 0x105350 [data] | a window slides out at the right | The last line is written past the end of the picture. The other versions have one line more. |
+| `object_perform_action` ([object.cpp](../../src/newobj/object.cpp)) 0xa92ee [asm] | somebody walks to a place without an object | The line for the debug monitor takes the name of an object that is not there (address 0). |
+| `awaycurs_avoid_walkers` ([awaycurs.cpp](../../src/objects/awaycurs.cpp)) 0x3e2a9, `awayteam_object_at` ([awayteam.cpp](../../src/objects/awayteam.cpp)) 0x37607 [asm] | an object of the room was carried by the team when the game was saved | It has no sprite, and its state is read at the addresses 0xf0 and 0x25. The other versions pass over it. |
+| `awaycurs_path_append` ([awaycurs.cpp](../../src/objects/awaycurs.cpp)) 0x3e65c [asm] | a path begins | The facing of its first point is worked out from what lies ahead of the path in memory. |
+| `T3DANIM::parse_frames` ([anim.cpp](../../src/space/anim.cpp)) 0x78830 [asm] | an animation of the battles is loaded | It tests the size of a chunk before the first one is read. A 0 on the stack there would leave the animation empty. |
+| `geoload_create_combat_ship` ([geoload.cpp](../../src/space/geoload.cpp)) 0x93ac8 [asm] | a ship without tactics of its own enters a battle | The file name of its class's tactics is in a variable of a block that has ended when it is used. Nothing else takes that place on the stack. |
+| `tactics_do_system`, `tactics_when_system` ([tactics.cpp](../../src/space/tactics.cpp)) 0x7f2b1, 0x7fcda [asm] | the trace of the tactics is on | The line for the debug monitor prints a text through a pointer that has no value yet. |
+| `MonoWindow::store_values`, `MonoWindow::read_values` ([win.cpp](../../src/lib/win.cpp)) 0x2d61c, 0x2d752 [asm] | a field of the debug menu is edited | Hexadecimal numbers are read as decimal ones, so an object loses its number, and a float is printed as an integer. |
+| `dbgmenu_objects_display_object_name` ([win.cpp](../../src/lib/win.cpp)) 0x307c3 [asm] | the debug menu names an object | `mono_print` gets a format for a number and a name, but neither of them. |
 
 ## In the libraries
 

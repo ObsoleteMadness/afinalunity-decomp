@@ -14,9 +14,9 @@ class Machine:
         le = le_loader.LE(str(path)); self.addr = addr; self.bases = [o["base"] for o in le.objs]
         self.u = u = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32); u.mem_map(0, 0x800000); u.mem_map(STOP, 0x1000); u.mem_map(HEAP, 0x200000); u.mem_map(STACK, 0x100000)
         for o in le.objs: u.mem_write(o["base"], bytes(o["buf"]))
-    def call(self, f, *args):
+    def call(self, f, *args, count=20000000):
         sp = STACK + 0x80000; self.u.mem_write(sp, struct.pack("<%dI" % (len(args) + 1), STOP, *[a & 0xFFFFFFFF for a in args])); self.u.reg_write(UC_X86_REG_ESP, sp)
-        self.u.emu_start(self.addr(f), STOP, count=20000000); return self.u.reg_read(UC_X86_REG_EAX)
+        self.u.emu_start(self.addr(f), STOP, count=count); return self.u.reg_read(UC_X86_REG_EAX)
     def put(self, a, fmt, *v): self.u.mem_write(a if isinstance(a, int) else self.addr(a), struct.pack("<" + fmt, *v))
     def get(self, a, n): return bytes(self.u.mem_read(a if isinstance(a, int) else self.addr(a), n))
 
@@ -77,6 +77,16 @@ def spans(M, rnd, rounds, check):
                         m.put("g_render_scale", "i", scale); m.put("g_rb_pitch", "i", PITCH * (2 if scale == 1 else 1)); m.put("g_fill_dst", "I", SCREEN); m.put("g_fill_zbuf", "I", ZBUF); m.put("g_fill_lines", "I", LINES)
                         m.call("fill_rows_z" if depth else "fill_rows", rows); out.append((m.get(SCREEN, PITCH * 64), m.get(ZBUF, 400 * 32), m.get(LINES, 64)))
                     check("span %s%s%s kind %d light %d fade %d" % ("z " if depth else "", "blend " if blend else "", "%dx" % scale, kind, l, f), (out[0] == out[1],), (True,))
+
+def palettes(M, rnd, check):
+    """inverse_build: the nearest colour of random palettes for all 32768 colours (about 100 million instructions each)"""
+    for few in (False, True):
+        channels = [bytes(rnd.choice((0, 7, 8, 128, 255)) if few else rnd.randrange(256) for _ in range(256)) for _ in range(3)]; out = []
+        for m in M:
+            for n, c in zip("rgb", channels): m.u.mem_write(m.addr("g_pal_" + n), c)
+            m.u.mem_write(m.addr("g_inverse"), bytes(0x8000)); m.put("g_lib3d_work", "I", HEAP + 0x10000); m.call("inverse_build", count=0)
+            out.append((m.get("g_inverse", 0x8000), m.get("g_pal_hicolour", 512)))
+        assert len(set(out[0][0])) > 1; check("inverse_build", *out)
 
 def gif_stream(rnd, pixels, bits):
     """the LZW codes of a GIF's image data, in sub-blocks"""
@@ -186,6 +196,7 @@ def main():
             check("model_commands_run", *out)
     spans(M, rnd, max(rounds // 2, 1), check)
     gifs(M, rnd, max(rounds // 15, 4), check)
+    palettes(M, rnd, check)
     for k in n:
         if not k.startswith("span"): print(f"{k}: {n[k]} runs, {bad.get(k, 0)} differ")
     k = [x for x in n if x.startswith("span")]; print(f"span fillers: {len(k)} ways to fill, {sum(n[x] for x in k)} triangles, {sum(bad.get(x, 0) for x in k)} differ, in {[x for x in k if x in bad]}")

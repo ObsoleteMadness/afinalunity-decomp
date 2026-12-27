@@ -15,6 +15,7 @@ archive.spr 0eb3b1db
 computer ac99f633
 conversations de92936b
 galaxy 9bed3104
+globes 08917f59
 materials 8f50d50b
 models d92cc0b1
 movie_5tharriv.fvf_pictures dad0ae7f
@@ -93,6 +94,7 @@ sounds.rac d449dca3
 sounds.vac a7691c1b
 space_animations 5afc6302
 sprites f8feb8d2
+star_map_projection abeba737
 tactics 864a22ee
 text_font0 193bb3ad
 text_font1 c1d5282c

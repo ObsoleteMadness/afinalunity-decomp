@@ -57,6 +57,7 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `transprm_window_mouse` ([transprm.cpp](../../src/bridge/transprm.cpp)) [dec] | something is dragged from the row of what is taken along, after that row was scrolled | The pointer shows another thing: the place in the row is used without the scroll position. The right one is put back. |
 | `speeches_item_take`, `speeches_item_return` ([speeches.cpp](../../src/bridge/speeches.cpp)) [dec] | the team takes more than eight things | The row scrolls to one place before its end (`count - PAD_ITEMS - 1`), so the newest thing is not seen. |
 | `universe_gen_planets` ([universe.cpp](../../src/astro/universe.cpp)) 0x5bada [asm] | always, when the planets of a system are made | The last loop draws a new picture seed for each planet, but never goes on to the next one: the first planet gets the last seed and the others keep the seed of `universe_planet_init`, which has only 256 different values. A new engine has to do the same, or the planets look different. |
+| `PlanetGlobe::soft_bands` ([fractal.cpp](../../src/astro/fractal.cpp)) 0x5a182 [dec] | the star map shows a planet of the kind `b` | The finished map is blurred into the work map, which is freed at once; the picture is made from the map before that, so these planets have hard edges. |
 
 ## In the libraries
 

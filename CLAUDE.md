@@ -12,7 +12,7 @@ original's bytes and bugs, no version) and **`dos-modern`** (`build/dos_modern/t
   [asm], [dec] (decompiled), [data], [obs] (seen running) or [inf] (inferred).
 - Add a line to `tools/re/labels.txt` whenever you work out what a function does. Findings go into `docs/engine/` or `docs/sttng_ovl_internals.md`.
 - **Document every bug of the 1995 program or its data in `docs/engine/original-bugs.md` as soon as you find it**: where, when it happens, what it does,
-  and what the other versions do about it. `dos-original` keeps the bug. A fix stands in `#if defined(FIX_1995_BUGS)` (`platform.h`: every version but `dos-original`), for all platforms at once where possible;
+  and what the other versions do about it. First make sure that it is not our mistake: is the function exact, and if not, does the corrected form match better (the page says how)? `dos-original` keeps the bug. A fix stands in `#if defined(FIX_1995_BUGS)` (`platform.h`: every version but `dos-original`), for all platforms at once where possible;
   `PLATFORM_...` is only for real platform code. `dos-original` must stay the same file: compare the `sha1sum` of `build/dos_link/trek.exe` before and after a fix. (On a busy computer Watcom can write relocations in another order: `tools/src/same_program.py OLD NEW` tells whether that is all.)
 - The game clock runs at **0x123 units = 1 second**.
 

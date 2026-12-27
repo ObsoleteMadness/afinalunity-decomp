@@ -4,6 +4,11 @@ These are in the 1995 program or its data. `dos-original` keeps them (its code m
 low addresses, so most of them did no visible harm there; a modern system ends the program. All other versions, `dos-modern` among them, avoid them in
 `#if defined(FIX_1995_BUGS)` spans ([platform.h](../../src/include/platform.h)); "the other versions" below means these.
 
+**Ours or theirs?** Code that does not match the original byte for byte can hold a mistake of ours instead. Before a row goes in, look the function up in `build/w10/rows.tsv` (`verify_trek.py --report`) and run
+`check_operands.py`, which compares the addresses that the byte check masks. If the function is not exact, read the original's instructions at that place and score the corrected form with `variant_try.py`:
+if it matches better, correct the source and leave the row out. Checked on 2026-12-28: every function below is exact, but for two. In those the original's own instructions show
+the bug [asm], and the corrected form matches worse: `astro_plot_course` (0.9976, corrected 0.9968; `lea eax, [ebp-0x98]` at 0x44e57) and `energize_run_sprite_effect` (0.949, corrected 0.805; `edi` kept from the loop before, at 0x62cf8).
+
 | Where | When | What happens |
 |---|---|---|
 | `talk_dispatch_line` ([talk.cpp](../../src/newobj/talk.cpp)) with `w006a000.dat` | 45 seconds or more without an action in the first room of the Unity Device, when it is Butler's turn to give advice | The advice is `@0.0`, a typing error for `@0,0`. The reader looks for the comma and copies everything up to the next one, wherever that is, into 16 bytes on the stack. This can also crash the MS-DOS version. The other versions take the point for the comma. |

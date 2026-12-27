@@ -109,4 +109,9 @@ walks_4 5a7a274b
 walks_5 4ef2e9dd
 walks_6 a4191e0e
 walks_7 271c2652
+windows_choice a2d6c0e5
+windows_menu c235d0b1
+windows_question e0077db1
+windows_question_without_portrait 842d9ae2
+windows_speech 3e5fab5b
 worlds e7a3667b

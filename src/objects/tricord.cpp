@@ -612,7 +612,7 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,
 /* ---- the globals that this module owns ---- */
 /** Where the phaser's muzzle is in the picture of each shooter (Object::id), for 12 directions: x and y from the
  *  sprite's place, up being positive, at full size, then the frame of the aiming animation at which the shot goes off.  The columns are the
- *  directions of a clock face (WalkDirection); Object::fire_phaser uses eight of them, and the other four repeat a neighbour [data]. */
+ *  directions of a clock face (WalkDirection); Object::fire_phaser uses seven of them (never 3, see original-bugs.md), and 1, 4, 8 and 11 repeat a neighbour [data]. */
 CellOffset g_phaser_muzzle_offsets[SHOOTERS][FACINGS] = {
     /*  0 away         1 (as 2)       2 away right   3 right        4 (as 5)       5 near right
         6 to viewer    7 near left    8 (as 7)       9 left        10 away left   11 (as 10; from row 9 on as 0) */

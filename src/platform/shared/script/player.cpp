@@ -197,6 +197,10 @@ static bool crew_walks(void) {
     }
     return false;
 }
+/** The kinds of a pending hail without words that bridge_dispatch_pending takes.  Any other stays for good and means nothing there. */
+static bool bridge_acts_on(int hail_type) {
+    return hail_type == HAIL_TO_TACTICAL || hail_type == HAIL_NEXT_BATTLE || hail_type == HAIL_SHIPS_WARP_OUT || hail_type == HAIL_SET_TRIGGER;
+}
 /** The game waits for the player. */
 static bool waits(void) {
     static unsigned since, stands;
@@ -206,7 +210,7 @@ static bool waits(void) {
         if (crew_walks() || !g_delayed_actions || !stands) stands = milliseconds();
         quiet = !crew_walks() && !object_queue_nonempty() && (!g_delayed_actions || milliseconds() - stands > STALE_MS);
     }
-    else if (is_mode("bridge")) quiet = g_pending_hail.type < HAIL_TO_TACTICAL && g_pending_hail.conversation == -1 && !g_course_pending;     /* the kind of a spoken hail may stay */
+    else if (is_mode("bridge")) quiet = g_pending_hail.conversation == -1 && !bridge_acts_on(g_pending_hail.type) && !g_course_pending;
     else if (is_mode("transporter") || is_mode("astro") || is_mode("tactical")) quiet = true;
     unsigned now = milliseconds();
     if (!quiet) { since = 0; return false; }

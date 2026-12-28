@@ -825,6 +825,10 @@ ShipBillboard *geoload_create_billboard(char *name)
   
   if (strcmp(name,"bboard") == 0) {
     mono_print("base_name\n");
+#if defined(FIX_1995_BUGS)
+    /* The shields' and most explosions' boards are only counted when they go, so the letter came from below 'a'. */
+    if (g_billboard_count < 0 || g_billboard_count >= 26) g_billboard_count = 0;
+#endif
     *name = g_billboard_count + 'a';
     g_billboard_count = g_billboard_count + 1;
   }

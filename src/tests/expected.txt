@@ -120,6 +120,8 @@ sounds.mac b43e1a76
 sounds.rac d449dca3
 sounds.vac a7691c1b
 space_animations 5afc6302
+space_effects 695a9b93
+space_models 34fe2bbe
 sprites f8feb8d2
 star_map_projection abeba737
 systems_captain a8580d8a
@@ -138,6 +140,9 @@ text_font8 a9fff919
 text_font9 9416cf29
 travel_times c72c682c
 triggers 6bec5769
+views_fights_easy 91adda44
+views_fights_hard 4f4c4bc7
+views_fights_normal 9d941332
 walks_2 01f787af
 walks_3 fde1e648
 walks_4 5a7a274b

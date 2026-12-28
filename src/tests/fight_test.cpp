@@ -112,6 +112,12 @@ struct ShipExplosion {
     Vec3f positions[6];
 };
 
+extern "C" int g_canvas_width, g_canvas_height;
+extern T3DANIM *g_explosion_anim_table[4];
+extern int g_billboard_count;
+void fx_restore_textures(CombatShip *ship);
+void fx_apply_damage_textures(CombatShip *ship);
+
 namespace {
 /** The bits of a number: every version must round alike. */
 void exact(Digest &digest, float value) {
@@ -216,6 +222,61 @@ int screen_sum() {
     return sum & 0xffffff;
 }
 
+/** A pattern in the view of space, on which the transparent things can be seen. */
+void clear_view() {
+    byte *pixels = (byte *)g_frame_buffer + 0x17 * 640 + 0x13f;
+    for (int row = 0; row < g_canvas_height; row++)
+        for (int column = 0; column < g_canvas_width; column++) pixels[row * 640 + column] = (byte)(row * 13 + column * 7);
+    lib3d_frame_begin();
+}
+
+int view_sum() {
+    const byte *pixels = (const byte *)g_frame_buffer + 0x17 * 640 + 0x13f;
+    unsigned sum = 1;
+    for (int row = 0; row < g_canvas_height; row++)
+        for (int column = 0; column < g_canvas_width; column++) sum = sum * 31 + pixels[row * 640 + column];
+    return sum & 0xffffff;
+}
+
+/** Whether an effect has begun: its first step sets the time. */
+bool is_seen(const AnimTexture *animation) { return animation && animation->frame_tick != 0; }
+
+/** Draws an effect with the picture that it already has: another ship's may be in the material that they share. */
+void draw_effect(ShipBillboard *board) {
+    if (board->animation->slot) *board->animation->slot = board->animation->bitmap;
+    object_draw(board->object);
+}
+
+/** Whether the shield's hit came from a ship that is still there.  After a torpedo's hit the shield turns to the place of the torpedo, which is
+ *  freed at once: what is read there is chance. */
+bool has_source(const CombatShip *ship) {
+    for (unsigned i = 0; i < g_combat_state->ship_count; i++)
+        if (ship->shield_bubble->hit_position == &g_combat_state->ships[i]->motion.position) return true;
+    return false;
+}
+
+/** The ships, explosions and shields of a battle after a picture.  Torpedoes and beams share a model, and wrecks fade the ships' materials:
+ *  the other tests have those. */
+int draw_battle() {
+    clear_view();
+    for (unsigned i = 0; i < g_combat_state->ship_count; i++) fx_restore_textures(g_combat_state->ships[i]);
+    for (unsigned i = 0; i < g_combat_state->ship_count; i++) {
+        CombatShip *ship = g_combat_state->ships[i];
+        if (ship->destroyed) continue;
+        if (ship->cloak_level != CLOAK_FULL) {
+            fx_apply_damage_textures(ship);
+            object_draw(ship->model);
+            fx_restore_textures(ship);
+        }
+        if (ship->exploding && is_seen(ship->explosion->animation)) {
+            vec_to_renderer(&ship->explosion->object->pos, &ship->explosion->position);
+            draw_effect(ship->explosion);
+        }
+        if (ship->shield_shown && is_seen(ship->shield_bubble->animation) && has_source(ship)) draw_effect(ship->shield_bubble);
+    }
+    return view_sum();
+}
+
 /** What the player does when the crew do not fight. */
 void command(int step) {
     camera_step_orbit((step / 100 % 3 - 1) * 64);
@@ -318,7 +379,7 @@ void scan(Digest &digest, int view) {
     }
 }
 
-void fight(Digest &digest) {
+void fight(Digest &digest, Digest &views) {
     CombatShip *player = g_combat_state->player;
     if (g_scanner_msg_queue == 0) scanner_messages_create();
     memset(g_scanner_msg_queue, 0, 11 * sizeof *g_scanner_msg_queue);
@@ -345,6 +406,7 @@ void fight(Digest &digest) {
         finish_picture();
         look(digest);
         const int sum = screen_sum();
+        if (step % 25 == 0) views.number(draw_battle());
         scan(digest, step % 2 == 0);
         if (step % 25 == 0) digest.number(sum);
     }
@@ -352,7 +414,7 @@ void fight(Digest &digest) {
 }
 
 void run(const std::vector<Field> &fields, const char *name, int difficulty) {
-    Digest digest;
+    Digest digest, views;
     g_difficulty = difficulty;
     for (const Field &field : fields) {
         prepare(field);
@@ -364,6 +426,7 @@ void run(const std::vector<Field> &fields, const char *name, int difficulty) {
         g_shields_raised_full = 1;
         g_countdown_deadline = 0;
         g_torpedo_count = 0;
+        g_billboard_count = 0;                           /* or the first wreck may end the game, see original-bugs.md */
         g_scanner_flags = 0;
         g_space_env->delegate_on = difficulty == DIFFICULTY_EASY;
         g_engineering_env->delegate_on = difficulty != DIFFICULTY_HARD;
@@ -375,17 +438,131 @@ void run(const std::vector<Field> &fields, const char *name, int difficulty) {
         if (g_combat_state->ship_count >= 2) {
             digest.number(field.screen);
             crt_srand(field.screen + difficulty);
-            fight(digest);
+            fight(digest, views);
         }
         g_ui_mode = 0;
         space_combat_close();
     }
     report(name, digest);
+    report((std::string("views_") + name).c_str(), views);
+}
+
+/** An object of the models' library, at a place and in an attitude, before a turned camera. */
+void show(Digest &digest, Object3D *object, float distance, int turn) {
+    Vec3f eye = {100.0f, -distance, 50.0f}, place = {90.0f, 7.0f * turn, 30.0f};
+    camera_set_position(&eye);
+    camera_set_angles((turn * 40) & ANGLE_MASK, (turn * 25) & ANGLE_MASK, (turn * 700) & ANGLE_MASK);
+    vec_to_renderer(&object->pos, &place);
+    object_set_angles(object, turn * 2100 + 300, turn * 900 + 100, turn * 500);
+    clear_view();
+    object_draw(object);
+    digest.number(view_sum());
+}
+
+/** Every class of ship near and far, whole, damaged and fading, its debris, and the pictures of the effects. */
+void models() {
+    static const char *const endings[6] = {".pc1", ".pc2", ".pc3", ".pc4", ".pc5", ".pc6"};
+    Digest digest;
+    std::vector<int> seen;
+    g_difficulty = DIFFICULTY_NORMAL;
+    for (const Field &field : all_fields()) {
+        prepare(field);
+        g_viewscr_trigger_arg = field.screen;
+        space_combat_open();
+        for (unsigned i = 0; i < g_combat_state->ship_count; i++) {
+            CombatShip *ship = g_combat_state->ships[i];
+            if (std::find(seen.begin(), seen.end(), ship->ship_class) != seen.end()) continue;
+            seen.push_back(ship->ship_class);
+            digest.number(ship->ship_class);
+            const Vec3f place = ship->motion.position;
+            fx_restore_textures(ship);
+            ship->cloak_level = 0;
+            for (int turn = 0; turn < 8; turn++) show(digest, ship->model, ship->radius * (turn % 4 + 1) * 0.6f, turn);
+            show(digest, ship->model, (float)ship->model->lods[0].distance + 500, 1);
+            show(digest, ship->model, 250500, 1);
+            for (int level = 0x444; level < CLOAK_FULL; level += 0x444 * 4) {
+                fx_set_cloak_level(ship, level);
+                show(digest, ship->model, ship->radius * 2, level / 0x444);
+            }
+            fx_set_cloak_level(ship, 0);
+            if (ship->damage_effects) {
+                for (int scar = 0; scar < ship->damage_effects->count; scar++) fx_apply_damage_texture(ship, scar);
+                for (int turn = 0; turn < 4; turn++) show(digest, ship->model, ship->radius * 2, turn * 2);
+                fx_restore_textures(ship);
+            }
+            for (int piece = 0; piece < 6; piece++) {
+                const bool own = (ship->flags & SHIP_HAS_DEBRIS_MODELS) != 0;
+                char file[20];
+                strcpy(file, own ? ship->name : "generic");
+                strcat(file, endings[piece]);
+                ObjectRec levels[2] = {};
+                Object3D object = {};
+                levels[0].distance = 375000;
+                levels[0].model = model_load(file);
+                levels[0].model->materials = ship->model->lods->model->materials;
+                object.lods = levels;
+                if (!own) menu_scale_model(&object, ship->radius / g_combat_state->player->radius);
+                show(digest, &object, ship->radius * 2, piece);
+                levels[0].model->materials = 0;
+                model_release(levels[0].model);
+            }
+            ship->motion.position = place;
+        }
+        g_ui_mode = 0;
+        space_combat_close();
+    }
+    report("space_models", digest);
+}
+
+/** The effects of the first battle, picture by picture. */
+void effects() {
+    Digest digest;
+    const std::vector<Field> fields = all_fields();
+    g_difficulty = DIFFICULTY_NORMAL;
+    prepare(fields[0]);
+    g_viewscr_trigger_arg = fields[0].screen;
+    space_combat_open();
+    CombatShip *ship = g_combat_state->player;
+    struct { ShipBillboard *board; T3DANIM *source; const char *name; } boards[] = {
+        {ship->shield_bubble, ship->shield_bubble->source, "SHIELD.LBM"}, {ship->explosion, g_explosion_anim_table[0], "BOOM.LBM"}};
+    for (auto &effect : boards) {
+        AnimTexture *animation = texture_anim_create(effect.source, "test");
+        texture_bind_animation(effect.board->object, animation, (char *)effect.name);
+        for (int frame = 0; frame < effect.source->frame_count; frame += 3) {
+            animation->frame = frame;
+            texture_anim_step(animation);
+            show(digest, effect.board->object, 500.0f + frame * 40, frame % 5);
+        }
+        animation->slot = 0;
+        texture_anim_free(animation);
+    }
+    AnimTexture *beam = texture_anim_create(ship->beam_frames, "test");
+    texture_bind_animation(ship->beams[0].object, beam, (char *)"PHASER1.LBM");
+    for (int turn = 0; turn < 12; turn++) {
+        Vec3f *end = (Vec3f *)ship->beams[0].object->lods->model->polys->data;
+        end->x = turn * 300.0f - 1500;
+        end->y = turn * 170.0f - 800;
+        end->z = 3000.0f - turn * 500;
+        beam->frame = turn % ship->beam_frames->frame_count;
+        texture_anim_step(beam);
+        show(digest, ship->beams[0].object, 400, turn % 4);
+    }
+    for (int turn = 0; turn < 4; turn++) {
+        ship->torpedo_animation->frame = turn % ship->torpedo_frames->frame_count;
+        texture_anim_step(ship->torpedo_animation);
+        show(digest, ship->torpedo_object, 300.0f + turn * 700, turn);
+    }
+    beam->slot = 0;
+    texture_anim_free(beam);
+    space_combat_close();
+    report("space_effects", digest);
 }
 }  // namespace
 
 void fight_test(void) {
     g_sound_enabled = 0;
+    models();
+    effects();
     const std::vector<Field> fields = all_fields();
     run(fields, "fights_easy", DIFFICULTY_EASY);
     run(fields, "fights_normal", DIFFICULTY_NORMAL);

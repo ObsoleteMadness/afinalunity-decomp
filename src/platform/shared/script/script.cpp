@@ -135,6 +135,12 @@ int script_load(const char *file) {
 }
 int script_running(void) { return loaded; }
 
+void script_describe(char *out, int size) {
+    if (position < commands.size()) sprintf(out, "%d\t%.30s %.200s\t", position, commands[position].name.c_str(), commands[position].text.c_str());
+    else sprintf(out, "%d\t\t", position);
+    player_describe(out + strlen(out), size - (int)strlen(out));
+}
+
 /** A command of player.h.  Returns 1 when the script can go on. */
 static int play(const Command &command) {
     if (!begun) player_begin();

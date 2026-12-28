@@ -5,6 +5,7 @@
  *    mclick COLUMN ROW | mshot FILE.bmp   the same on the debug monitor (--show-mono)
  *    crash KIND [show]                    the game's thread fails at its next picture (crash.h): a test of the crash report
  *    replay TIMES                         after a lost game the last `save` is loaded and the script goes on behind it, TIMES times for each save
+ *    watch DIR [MS]                       writes the pictures, one every MS milliseconds of the game (250), and all sounds to files in DIR (watch.cpp); SDL only
  *    follow                               goes on with the lines that are added to the file later; a command that fails ends only the lines so far
  *    and the commands of player.h, which play the game.  One that fails ends the program with SCRIPT_FAILED.
  *  X and Y are pixels of the game's 640 x 480 screen, NAME is SDL's name of a key ("Escape", "A", "Left Shift").  The window stays hidden.
@@ -17,6 +18,8 @@ enum { SCRIPT_FAILED = 3 };
 
 int script_load(const char *file);
 int script_running(void);
+/** For `watch`: the number of the command that runs now and its text, then what player_describe says; separated by tabs. */
+void script_describe(char *out, int size);
 /** Runs the commands that are due; the game's thread calls it 60 times a second of the game's time. */
 void script_step(void);
 /** A click or a key of several frames, for the commands `click` and `key` and those of the platform: call it at each step until it says SCRIPT_LET_GO. */

@@ -129,6 +129,7 @@ void clock_beat(void) {
     if (now < next_script) return;
     next_script = now + FRAME;
     video_take_cursor();
+    watch_step();
     script_step();
 }
 

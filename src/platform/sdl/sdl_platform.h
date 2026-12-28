@@ -22,6 +22,8 @@ void video_stop(void);
 void video_take_cursor(void);
 /** The picture that the player sees now, as 640 x 480 pixels of 0xAARRGGBB. */
 void video_picture(unsigned *pixels);
+/** The same as numbers of colours; not of a film. */
+void video_indexed_picture(unsigned char *pixels);
 /** Handles a keyboard or mouse event; the mouse position is in pixels of the game's screen. */
 void input_event(const SDL_Event &event);
 /** Moves the mouse where the game asked for it.  Returns false when it did not ask. */
@@ -41,6 +43,12 @@ void mono_mouse(int button, bool down, int column, int row);
 bool mono_menu_is_open(void);
 const unsigned *mono_picture(int *width, int *height);
 void mono_show(void);
+
+/* ---- the script command `watch` (watch.cpp) ---- */
+/** False when its files cannot be written. */
+bool watch_begin(const char *text);
+/** Takes a picture if one is due; the game's thread calls it before each step of the script. */
+void watch_step(void);
 
 /* ---- clock (timer.cpp): besides platform/shared/layer.h ---- */
 int clock_speed(void);

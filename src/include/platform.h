@@ -24,4 +24,15 @@
 #define CLOCK_DISTANCE(time) \
     ((int)(time - g_game_clock) > 0 ? (int)(time - g_game_clock) : -(int)(time - g_game_clock))
 
+/** Tells `watch` (platform/sdl/watch.cpp) that a sound or a film starts; nothing on the other platforms. */
+#if defined(PLATFORM_SDL)
+void watch_sound(const char *name, int volume);
+void watch_film(const char *name);
+#define WATCH_SOUND(name, volume) watch_sound(name, volume)
+#define WATCH_FILM(name) watch_film(name)
+#else
+#define WATCH_SOUND(name, volume)
+#define WATCH_FILM(name)
+#endif
+
 #endif /* STTNG_PLATFORM_H */

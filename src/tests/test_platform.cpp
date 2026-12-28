@@ -159,6 +159,8 @@ void clock_set_speed(int) {}
 void clock_hold(void) {}
 void clock_release(void) {}
 void video_picture(unsigned *) {}
+void video_indexed_picture(unsigned char *) {}
+unsigned screen_colors[SCREEN_COLORS];
 
 /* ---- sound ---- */
 void audio_lock(void) {}

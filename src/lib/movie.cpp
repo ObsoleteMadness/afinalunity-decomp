@@ -384,6 +384,7 @@ void movie_play(char *filename)
   if (!g_movies_enabled) {
     return;
   }
+  WATCH_FILM(filename);
   if (key_read() == CHAR_ESC) {
     return;
   }

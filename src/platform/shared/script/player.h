@@ -50,5 +50,7 @@ void player_abandon_battle(void);
 /** Why the last command failed. */
 const char *player_problem(void);
 void player_print_state(void);
+/** For `watch`: the screen's number, mode, world, room and what is being said or asked, separated by tabs. */
+void player_describe(char *out, int size);
 
 #endif

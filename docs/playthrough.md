@@ -106,6 +106,7 @@ One command in a line; `#` starts a comment. A command waits until the game is r
 | `state` | print where the game is and what is in the room |
 | `echo TEXT`, `seed N`, `speed N`, `wait MS`, `quit` | |
 | `follow` | do not end at the end of the file: wait until somebody adds lines to it, with the game standing still. For trying things out |
+| `watch DIR [MS]` | SDL only: from here on writes a picture every MS milliseconds of the game (250; 5000 in battles), and one whenever the script, the room or the words on the screen change, and logs every sound and film. DIR must exist. The format is in [watch.cpp](../src/platform/sdl/watch.cpp); `tools/compare_watch.py` of afinalunity-godot compares it with what the C# version shows |
 | `click X Y`, `rclick X Y`, `move X Y`, `key NAME`, `hold NAME`, `release NAME`, `shot FILE.bmp` | plain mouse, keyboard and screen |
 
 Conditions, each also with `not`: `mode NAME` (bridge, away, astro, transporter, tactical, engineering, choice, talk, admin, busy), `world WW [SS]`

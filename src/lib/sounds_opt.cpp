@@ -400,6 +400,7 @@ void sound_play(AudioSample *handle, int volume)
     }
     sample = handle;
     sample->volume = volume;
+    WATCH_SOUND(sample->filename, volume);
     switch (sample->state) {
     case Playing:
         sound_stop(handle);
@@ -579,6 +580,7 @@ AudioSample *sound_open_stream(int cue, char *name, signed char loop, int loop_o
     sample->read = (char *)(sample + 1);
     strcpy(sample->filename, name);
     sample->loop_offset = loop_offset;
+    WATCH_SOUND(name, volume);
     g_playing_samples = lists_push_front(g_playing_samples, sample);
     sounds_service();
     sounds_service();           /* the first call fills the first buffers, this one reads on */
@@ -619,6 +621,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   if (resource < 0) {
     return;
   }
+  WATCH_SOUND(filename, volume);
   format = sounds_format_of_name(filename);
   size = file_size * ((format & FormatAdpcm) ? AdpcmRatio : 1);
   if (size > MaxResidentAmbient) {
@@ -753,6 +756,7 @@ void sounds_enable_ambient(char enable)
                     _SOS_START_SAMPLE *request = (_SOS_START_SAMPLE *)(g_ambient_sample + 1);
                     request->wSampleFlags |= _VOLUME;
                     request->wVolume = g_ambient_volume * g_music_volume / MaxVolume;
+                    WATCH_SOUND(g_ambient_name, g_ambient_volume);
                     g_ambient_sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
                 }
                 else {
@@ -1332,6 +1336,7 @@ AudioSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   if (channels != 2) {
     sample->format |= FormatMono;
   }
+  WATCH_SOUND(name, volume);
   g_playing_samples = lists_push_front(g_playing_samples, sample);
   sounds_service();
   return sample;

@@ -94,6 +94,9 @@ Found by reading the code for the C# port. No version of the C code changes them
 | `tactics_do_system`, `tactics_when_system` ([tactics.cpp](../../src/space/tactics.cpp)) 0x7f2b1, 0x7fcda [asm] | the trace of the tactics is on | The line for the debug monitor prints a text through a pointer that has no value yet. |
 | `MonoWindow::store_values`, `MonoWindow::read_values` ([win.cpp](../../src/lib/win.cpp)) 0x2d61c, 0x2d752 [asm] | a field of the debug menu is edited | Hexadecimal numbers are read as decimal ones, so an object loses its number, and a float is printed as an integer. |
 | `dbgmenu_objects_display_object_name` ([win.cpp](../../src/lib/win.cpp)) 0x307c3 [asm] | the debug menu names an object | `mono_print` gets a format for a number and a name, but neither of them. |
+| `astro_run` ([astro.cpp](../../src/astro/astro.cpp)) 0x4828f [asm] | the first visit to the star map is for a course that the story sets | Only a visit without such a course clears `fresh`. So the next visit resets the map again: it shows the space view and the ship's place, and the course is forgotten [obs]. The C# port clears it at once. |
+| `bridge_toggle_viewscreen` ([bridge.cpp](../../src/bridge/bridge.cpp)) 0x5f5b1 [dec] | the story switches the viewscreen on for a talk | The button gets its other text but, unlike on the way back, not `WIN_REDRAW`: it still says VIEWSCREEN instead of BRIDGE until something draws it again [obs]. The C# port says BRIDGE. |
+| `awaycurs_idle_cursor_timer` ([awaycurs.cpp](../../src/objects/awaycurs.cpp)) 0x3db6a [asm] | an action on an away mission takes so long that the waiting pointer shows | Afterwards the pointer from before comes back, although the action may have changed it: an item is still seen in the hand when it is not held any more, until the mouse moves [obs]. The C# port shows the right pointer. |
 
 ## In the libraries
 

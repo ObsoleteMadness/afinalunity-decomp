@@ -29,6 +29,17 @@ SDL_Texture *texture;
 struct Pointer { int width, height, hotspot_x, hotspot_y; std::vector<unsigned short> shape; } pointer;
 std::mutex pointer_lock;
 
+}  // namespace
+
+void video_indexed_picture(unsigned char *pixels) {
+    memcpy(pixels, screen_pixels, SCREEN_PIXELS);
+    std::lock_guard<std::mutex> hold(pointer_lock);
+    if (!pointer.shape.empty() && mouse_is_visible())
+        screen_draw_pointer(pixels, &pointer.shape[0], g_mouse_x - pointer.hotspot_x, g_mouse_y - pointer.hotspot_y, pointer.width, pointer.height);
+}
+
+namespace {
+
 void compose(unsigned *picture) {
     if (film_shown) {
         memset(picture, 0, SCREEN_PIXELS * sizeof *picture);
@@ -37,12 +48,8 @@ void compose(unsigned *picture) {
                 picture[(y + FILM_TOP) * SCREEN_WIDTH + x] = film_picture[y / 2 * FILM_WIDTH + x / 2];
         return;
     }
-    std::vector<unsigned char> pixels(screen_pixels, screen_pixels + SCREEN_PIXELS);       /* the game's thread takes pictures, too */
-    {
-        std::lock_guard<std::mutex> hold(pointer_lock);
-        if (!pointer.shape.empty() && mouse_is_visible())
-            screen_draw_pointer(&pixels[0], &pointer.shape[0], g_mouse_x - pointer.hotspot_x, g_mouse_y - pointer.hotspot_y, pointer.width, pointer.height);
-    }
+    std::vector<unsigned char> pixels(SCREEN_PIXELS);       /* the game's thread takes pictures, too */
+    video_indexed_picture(&pixels[0]);
     for (int i = 0; i < SCREEN_PIXELS; i++) picture[i] = screen_colors[pixels[i]];
 }
 

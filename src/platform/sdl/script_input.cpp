@@ -56,6 +56,8 @@ int script_platform_command(const char *command, const char *text, int x, int y)
         int width, height;
         const unsigned *mono = mono_picture(&width, &height);
         save_picture(text, mono, width, height);
+    } else if (name == "watch") {
+        if (!watch_begin(text)) fprintf(stderr, "script: %s cannot be written\n", text);
     } else if (name == "crash") {
         if (!crash_request(text)) fprintf(stderr, "script: no crash %s\n", text);
     } else {

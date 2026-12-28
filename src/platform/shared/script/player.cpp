@@ -519,6 +519,19 @@ static void print_object(Object *object, const char *list) {
     script_print("  %-5s %06x %-20s state %d flags %04x walk %d exit %d at %d,%d%s\n", list, object->id, object->name, object->state,
            (unsigned)object->flags.packed & 0xffff, object->walkType, object->exitFlags, seen ? x : object->x, seen ? y : object->y, seen ? "" : object->sprite ? " (hidden)" : " (no picture)");
 }
+void player_describe(char *out, int size) {
+    Text said;
+    if (!g_vmstate) { sprintf(out, "0\tbusy\t0\t0\t"); return; }
+    List<Choice> list = choices();
+    TalkWindow *talk = list.empty() ? talk_box() : 0;
+    if (talk) for (char **line = talk->lines; *line; line++) { if (!said.empty()) said.add(" "); said.add(*line); }
+    for (int i = 0; i < list.size(); i++) { said.add("|"); said.add(list[i].text.c_str()); }
+    sprintf(out, "%d\t%s\t%x\t%x\t", g_ui_mode, mode(), g_vmstate->world, g_vmstate->screen);
+    int at = (int)strlen(out);
+    for (int i = 0; i < said.size() && at < size - 1; i++) out[at++] = (unsigned char)said.at(i) < ' ' ? ' ' : said.at(i);
+    out[at] = 0;
+}
+
 static void print_state(void) {
     if (is_mode("tactical") && g_combat_state) {
         script_print("  battle %x: %d other ships can fight, %s\n", g_space_target_id, other_ships(), g_fight_on ? "the story holds the player" : "the player may leave");

@@ -900,6 +900,10 @@ void gl_panel_light(int light, int on)
 
   if (light < 1 || light > PANEL_LIGHTS)
     return;
+#if defined(FIX_1995_BUGS)
+  if (on != 0)
+    return;   /* gl_update_diagram_colors has just set its colour; the saved one can be another unit's */
+#endif
   i = light * sizeof(PaletteRgb);
   if (i != g_light_saved_index) {
     if (((signed char *)g_light_saved)[i] != LIGHT_OFF || ((signed char *)g_light_saved)[i + 1] != LIGHT_OFF) {

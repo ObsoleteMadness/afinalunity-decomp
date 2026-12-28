@@ -249,6 +249,11 @@ bool mech_engineering_open(void)
   screen_mark_dirty(WHOLE_SCREEN);
   screen_update_frame();
   g_player_systems->link_gauges();
+#if defined(FIX_1995_BUGS)
+  /* These gauges count torpedoes and not per cent.  link_gauges stays as it is because saved games have its readings. */
+  g_player_systems->units[ENT_FORE_TORPEDO].power_gauge->marker = g_player_systems->units[ENT_FORE_TORPEDO].power_setting;
+  g_player_systems->units[ENT_AFT_TORPEDO].power_gauge->marker = g_player_systems->units[ENT_AFT_TORPEDO].power_setting;
+#endif
   mouse_wait_release(&g_engineering_env->mouse);
   g_space_flags |= ENGINEERING_LOADED;
   g_engineering_env->open = 0;

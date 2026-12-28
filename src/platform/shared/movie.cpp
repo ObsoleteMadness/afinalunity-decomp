@@ -1,5 +1,5 @@
 /** @file movie.cpp
- *  @brief The video codec of the FVF movies: the interface of lib/fvf.c and platform/dos/fvfcodec.asm, decoding to RGB.
+ *  @brief The video codec of the FVF movies: the interface of lib/fvf.c and platform/dos/fvfcodec.asm, decoding to blue, green and red.
  *
  *  A picture is 4000 blocks of 4 x 4 green pixels and two planes of half the size for red and blue, 1000 blocks each.  A frame gives each
  *  block as a shrunk and rotated part of the picture before it (the "fractal" code), a moved copy, raw pixels, or unchanged.  See

@@ -98,7 +98,7 @@ public:
   int untouched_after_readings_2;   /**< +0x34c */
   signed char greeted;            /**< The access greeting has been played. */
   char _pad351[3];
-  int damage_percent;      /**< Computer system condition, 0-100. */
+  int working_percent;     /**< Power of the best computer core, 0-100: 100 is a computer without damage. */
   int count_visible_children(ComputerDbEntry *entry);   /**< DOS 0x57915: Number of an entry's children that are not hidden. */
   void draw_database_heading(int row,char *text,ComputerRow *item);   /**< DOS 0x55c3e: Draws a list row's title in upper case, clipped to the list width; the open folder's... */
   void draw_entry(ComputerDbEntry *entry);   /**< DOS 0x567b9: Draws an entry's page: centred heading lines, the picture if it has one, then the body... */

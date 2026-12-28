@@ -51,10 +51,10 @@
   this->rows[row].visible = shown; \
   this->rows[row].is_child = child_row
 
-extern char *g_voice_computer_damaged;  /**< DOS 0x15a42c */
-extern char *g_voice_computer_offline;  /**< DOS 0x15a430 */
+extern char *g_voice_computer_access;  /**< DOS 0x15a42c */
+extern char *g_voice_computer_ready;  /**< DOS 0x15a430 */
 extern char *g_voice_computer_impaired;  /**< DOS 0x15a434 */
-extern char *g_voice_computer_ready;  /**< DOS 0x15a438 */
+extern char *g_voice_computer_offline;  /**< DOS 0x15a438 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern "C" int g_screen_width;  /**< DOS 0x105340 */
@@ -265,21 +265,21 @@ void Computer::free_sounds()
   sound_free_sample(this->select_sound);
 }
 
-/** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
+/** @brief On the first call per visit, says what works: "access" and, after a pause, ready, impaired or (when nothing works) offline alone, and starts the ambience track.
  *  @note [asm] DOS VA 0x5785a. */
 void Computer::play_greeting()
 {
   if (this->greeted == (signed char)0) {
     this->greeted = 1;
-    if (this->damage_percent != 0) {
-      voice_play(g_voice_computer_damaged,1);
+    if (this->working_percent != 0) {
+      voice_play(g_voice_computer_access,1);
     }
     cpputils_wait_ticks(GREETING_PAUSE);
-    if (this->damage_percent == 100) {
-      voice_play(g_voice_computer_offline,1);
-    }
-    else if (this->damage_percent == 0) {
+    if (this->working_percent == 100) {
       voice_play(g_voice_computer_ready,1);
+    }
+    else if (this->working_percent == 0) {
+      voice_play(g_voice_computer_offline,1);
     }
     else {
       voice_play(g_voice_computer_impaired,1);
@@ -513,7 +513,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   this->load_bitmaps();
   cpputils_show_picture("compupnl.ast",PICTURE_PALETTE | PICTURE_128_COLOURS);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
-  this->damage_percent = damage_best_computer_core(0);
+  this->working_percent = damage_best_computer_core(0);
   this->load_sounds();
   this->load_database();
   this->link_database();
@@ -1167,7 +1167,14 @@ void Computer::list_children()
     SET_ROW(i, 0, 0, 0, 0);
   }
   folder = this->rows[row].entry;
+#if !defined(FIX_1995_BUGS)
   index = this->list_scroll;
+#else                                      /* list_scroll_max counts the visible entries, so skip as many of those */
+  int skipped = this->list_scroll;
+
+  for (index = 0; index < folder->child_count && (folder->children[index]->hidden || skipped-- > 0); index++)
+    ;
+#endif
   next = row + 1;
   for (i = 0; i < folder->child_count; i++) {
     if (next < LIST_ROWS) {
@@ -1200,7 +1207,7 @@ void Computer::set_entry_hidden(int entry_id,char hidden)
   }
 }
 
-/** @brief Marks entries hidden (by the visibility bits, or at random when the computer is damaged) and turns their file offsets into pointers.
+/** @brief Marks entries hidden (by the visibility bits, or at random when the computer does not work fully) and turns their file offsets into pointers.
  *  @note [asm] DOS VA 0x57381, 365 bytes. */
 void Computer::link_database()
 {
@@ -1222,12 +1229,12 @@ void Computer::link_database()
     if (hidden) {
       entry->hidden = 1;
     }
-    else if (this->damage_percent == 100) {
+    else if (this->working_percent == 100) {
       entry->hidden = 0;
     }
     else {
       roll = rand() % 100;
-      if (roll >= this->damage_percent) {
+      if (roll >= this->working_percent) {
         entry->hidden = 1;
       }
       else {
@@ -1413,10 +1420,10 @@ short g_computer_entry_ids[SCRIPT_ENTRIES] = {339, 340, 341, 342, 343, 344, 345,
     30033, 0, 230, 0, 237, 0, 30034, 0, 230, 0, 238, 0, 30090, 0, 230, 0, 239, 0, 30100, 0, 230, 0, 240, 0, 30110, 0, 230, 0, 241, 0,
     -25526, 0, 245, 0, 246, 0, -25516, 0, 245, 0, 247, 0, -25506, 0, 245, 0, 248, 0, -25496, 0, 245, 0, 249, 0, -25486, 0, 245, 0, 250,
     0, -25536, 0, 245, 0, 251, 0, -15526, 0, 242, 0, 243, 0, -15536, 0, 242, 0, 244, 0, -5536, 0, 254, 0, 255, 0, 4464, 1, 252, 0, 253};
-char *g_voice_computer_damaged = "fe090081.vac";
-char *g_voice_computer_offline = "fe090082.vac";
+char *g_voice_computer_access = "fe090081.vac";
+char *g_voice_computer_ready = "fe090082.vac";
 char *g_voice_computer_impaired = "fe0900aa.vac";
-char *g_voice_computer_ready = "fe090098.vac";
+char *g_voice_computer_offline = "fe090098.vac";
 int g_computer_init_done;
 Computer *g_computer_screen;
 NewwinsWindow *g_computer_hilite_entry;

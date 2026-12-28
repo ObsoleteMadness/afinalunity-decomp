@@ -5,8 +5,6 @@ prefer All right, Data
 replay 0
 bridge Talk to Data
 settle
-bridge Talk to Data
-settle
 state
 until said "lost contact with the Enterprise" within 900
 until mode admin

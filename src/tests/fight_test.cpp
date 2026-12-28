@@ -243,15 +243,16 @@ void finish_picture() {
     } else if (g_combat_state->target->destroyed == 0) {
         scanner_show_target_side();
     }
-    /* The original leaves a beam active whose target has cloaked: its bank would never fire again, and the next shot of another
-       bank would use the picture that it no longer has. */
+    /* The original leaves a beam active, without a picture, when its ship or its target cloaks, and counts it off again in every
+       picture. That is kept; the beam only gets a picture that stays at the first frame, which does the same as none, because
+       weapons_fire_beams reads through the null pointer when another bank fires. */
     for (unsigned i = 0; i < g_combat_state->ship_count; i++) {
         CombatShip &ship = *g_combat_state->ships[i];
         for (unsigned k = 0; k < ship.beam_count; k++) {
             ShipBeam &beam = ship.beams[k];
             if (beam.active == 0 || beam.effect != 0) continue;
-            beam.active = 0;
-            if (beam.drain != 0) beam.drain->value = beam.restore;
+            beam.effect = texture_anim_create(ship.beam_frames, "p->txtr");
+            beam.effect->frame_tick = g_game_clock + 1000000;
         }
     }
 }

@@ -1196,8 +1196,10 @@ void weapons_fire_phasers(CombatShip *ship)
 
 
 /** Run a ship's firing beams for one frame. With no target, a target that texture_ship_is_cloaked rejects or the ship's
- *  +0x110 at 0x4000, every firing beam's effect is dropped. When either ship is cloaked (+0x28 bit 7) the beams
- *  stop. Otherwise a draining beam takes (time since it fired * 0.057, at least 1) from its gauge's value and
+ *  +0x110 at 0x4000, every firing beam's effect is dropped, but the beam stays active, and beams_firing goes down
+ *  by one for each at every frame: after that the ship usually fires no phasers for the rest of the battle (the if
+ *  before END_BEAM guards only the first of its three statements). When either ship is blown up (SHIP_BLOWN_UP) the
+ *  beams stop. Otherwise a draining beam takes (time since it fired * 0.057, at least 1) from its gauge's value and
  *  previous value (clamped at 0), sets the gauge's unit level to max * value / 100, and stops when the gauge is
  *  empty or a timed beam is past its end; a plain beam stops at its end time. Any beam still firing is then drawn
  *  (weapons_fire_beams).

@@ -20,9 +20,9 @@ captains_hard d122a80e
 captains_normal 596e0deb
 computer ac99f633
 conversations de92936b
-fights_easy 50801c22
-fights_hard a7c18835
-fights_normal 5dfc4144
+fights_easy 4cb38c53
+fights_hard c8af5165
+fights_normal 61a9a661
 flight_maths ca595e6a
 flight_ships b1a5dac7
 galaxy 9bed3104

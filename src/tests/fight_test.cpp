@@ -72,6 +72,10 @@ extern int g_scanner_flags;
 extern ListNode *g_ship_explosions;
 extern int g_alert_level;
 void spcutil_combat_step(void);
+extern "C" unsigned g_camera_angle_x, g_camera_angle_y, g_camera_angle_z;
+extern CameraShot *g_camera_shots;
+extern int g_camera_priorities[8], g_camera_cooldowns[8];
+extern int g_camera_time_accum, g_camera_held_ship, g_camera_hold_deadline;
 
 /** As fx.cpp has it. */
 struct ShipExplosion {
@@ -90,7 +94,7 @@ void exact(Digest &digest, float value) {
 }
 void exact(Digest &digest, const Vec3f &v) { exact(digest, v.x); exact(digest, v.y); exact(digest, v.z); }
 
-const int STEPS = 1000, CLOCK_START = 1000, LAMPS = 8, SPREAD = 230;
+const int STEPS = 1000, CLOCK_START = 1000, LAMPS = 8, SPREAD = 230, SHOTS = 50, SHOT_MODES = 19;
 
 /** A battle, and which of its objects are there at the start. */
 struct Field {
@@ -134,10 +138,32 @@ std::vector<Field> all_fields() {
     return fields;
 }
 
+/** camera_cut_to, whose table lacks the last two of its functions outside DOS. */
+void cut_to(CombatShip *ship, int mode) {
+    if (ship == 0 || ship->destroyed) return;
+    camera_cut_to(ship, mode < CAMERA_AIM_AT_TARGET ? mode : CAMERA_FRONT);
+    g_camera_shots->mode = mode;
+    if (mode == CAMERA_AIM_AT_TARGET) g_camera_shots->update = (CameraUpdate *)camera_aim_at_target;
+    if (mode == CAMERA_TURRET) g_camera_shots->update = (CameraUpdate *)camera_mode_turret;
+    if (mode == CAMERA_REAR_CHASE) g_camera_shots->update = (CameraUpdate *)camera_mode_rear_chase;
+}
+
+/** The camera as when the game starts, on the player's ship. */
+void prepare_camera() {
+    memset(g_camera_shots, 0, SHOTS * sizeof *g_camera_shots);
+    memset(g_camera_priorities, 0, sizeof g_camera_priorities);
+    memset(g_camera_cooldowns, 0, sizeof g_camera_cooldowns);
+    g_camera_time_accum = g_camera_held_ship = g_camera_hold_deadline = 0;
+    camera_reset_view();
+    cut_to(g_combat_state->player, CAMERA_FRONT);
+}
+
 /** What the player does when the crew do not fight. */
 void command(int step) {
+    camera_step_orbit((step / 100 % 3 - 1) * 64);
     if (g_space_env->delegate_on) return;
     CombatShip *ship = g_combat_state->player;
+    if (step % 50 == 0) cut_to(step % 150 == 0 ? g_combat_state->target : ship, step / 50 % SHOT_MODES);
     ship->motion.steering.axis.yaw = (float)(step / 40 * 37 % 201 - 100);
     ship->motion.steering.axis.pitch = (float)(step / 60 * 53 % 201 - 100);
     ship->motion.steering.axis.roll = (float)(step / 90 * 71 % 201 - 100);
@@ -200,6 +226,14 @@ void look(Digest &digest) {
     int wrecks = 0;
     for (ListNode *node = g_ship_explosions; node != 0; node = node->next, wrecks++)
         for (const Vec3f &position : ((ShipExplosion *)node->data)->positions) exact(digest, position);
+    Vec3f eye;
+    camera_get_position(&eye);
+    digest.number(g_camera->current_shot->mode);
+    digest.number(g_camera_angle_x);
+    digest.number(g_camera_angle_y);
+    digest.number(g_camera_angle_z);
+    exact(digest, eye);
+    for (int i = 0; i < 9; i++) exact(digest, camera_matrix()[i]);
     digest.number(g_fight_on);
     digest.number(g_combat_state->target ? g_combat_state->target->slot : -1);
     digest.number(wrecks);
@@ -211,6 +245,7 @@ void fight(Digest &digest) {
     anim_set_weapons(1);
     for (int i = 0; i < 8; i++) g_space_env->gauges[i].value = 100;
     if (g_alert_level != ALERT_SHIELDS_UP) fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
+    prepare_camera();
     anim_select_target(player);
     for (int step = 1; step <= STEPS && !player->destroyed; step++) {
         const int ticks = 12 + step * 7 % 23;
@@ -219,6 +254,7 @@ void fight(Digest &digest) {
         g_frame_seconds = g_frame_ticks / SECONDS(1.0f);
         player->systems->units[ENT_PORT_WARP].power = 0;     /* she cannot leave: that shows a film */
         command(step);
+        camera_update();
         spcutil_combat_step();
         finish_picture();
         look(digest);

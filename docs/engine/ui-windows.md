@@ -58,7 +58,7 @@ The choice list builds a 20-byte handler record per registration, with the respo
 Behaviour inside the loop:
 - **Key repeat** is throttled to one event per 0x48 clock units (¼ s).
 - **Enter** (0x0d) is turned into a click at the mouse position, so the keyboard can choose the item under the cursor.
-- **A click outside a menu returns -3 (cancel).** The holodeck list turns cancel into 0x7fff.
+- **A click outside a menu returns -3 (cancel).** The holodeck's list is not modal and stays open; its Bridge button gives 0x7fff (`HOLODECK_LEAVE`).
 - **Game time is frozen** while a modal menu is open; see [README § clock](README.md#the-clock-0x123-units--1-second).
 
 ### Frames

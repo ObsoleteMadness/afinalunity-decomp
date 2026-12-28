@@ -134,7 +134,7 @@ Zone *n* is the area behind shield unit *n*. For example, the +0x30 zone, behind
 Other parts of the game ask the simulation what works [dec]:
 
 - `damage_get_system_average(ship, type)`: average **damage** of all units of one type. Only the star map's hazards use it, to see whether a storm has done any harm.
-- `damage_best_computer_core`: the power of the best computer core (units 24–26) in percent of its maximum. **The holodeck (save/load) needs at least 0x50 (80 %).** Otherwise it plays `fe090098.vac` and refuses.
+- `damage_best_computer_core`: the power of the best computer core (units 24–26) in percent of its maximum. **The holodeck needs at least 0x50 (80 %).** Otherwise it plays `fe090098.vac` and refuses.
 - `damage_propulsion_rating`: propulsion capability:
   ```
   (all in percent of the unit's most power; other ships have one impulse engine, one warp engine and the same two reactors)

@@ -94,7 +94,7 @@ Files referenced directly by a function (not through the id table) [dec]:
 | `tricordr.rac` | `result_check_condition`, `awayteam_handle_action_event` | Tricorder use |
 | `combadge.rac` | `FUN_00038bf8` | Combadge button |
 | `acid.rac` | (id 529 only) | Played through the VM id table; no direct code reference |
-| `holoon.mac`, `holooff.mac`, `holodoor.mac`, `baknwlgd.mac` | `holodeck_run` | Holodeck switching, door, "back to the real world" |
+| `holoon.mac`, `holooff.mac`, `holodoor.mac`, `baknwlgd.mac` | `holodeck_run` | Holodeck: a program begins, it ends, the door, and the beep that acknowledges a choice |
 | `rgcd.mac` | `adminmnu_run` | Admin-menu click |
 | `beep1`, `beep7`, `beep11`, `beep14`, `softbop`, `tactical`, `level21` `.mac` | `bridge_load_sounds` | Starmap/universe screen feedback |
 | `beep1.mac`, `computer.mac`, `klingon1.mac`, `photonto.mac`, `enterpri.rac` | `space_combat_open` | Space combat start, computer, Klingon alert, torpedo |

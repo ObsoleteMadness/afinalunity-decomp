@@ -237,7 +237,7 @@ Every named file in the binary and the function that opens it (found by followin
 | `teffect.spr` | `energize_run_sprite_effect` |
 | `transp.mrg` | `bridge_loop`, `transporter_room_loop`, `transprm_redraw_destination_slots`, `transprm_animate_sliders` |
 | `tricord.mrg`, `tricord.spr` | `tricord_run`, `tricord_create_controls` |
-| `viewscan.spr`, `viewscr.spr`, `vwwarped.spr` | `bridge_toggle_viewscreen`, `bridge_viewscreen_session`, `flight_warp_out`, `holodeck_create_exit_button` |
+| `viewscan.spr`, `viewscr.spr`, `vwwarped.spr` | `bridge_toggle_viewscreen`, `bridge_viewscreen_session`, `flight_warp_out` |
 | `w_03da000.dat` | `screen_load_world_tables` (advice data) |
 | `trigger.dat` | `trigger_load_dat` |
 | `__BOOM.SPR`…, `__SHIELD.SPR`, `__PHASER.SPR`, `__PHOTON.SPR` | `fx_load_explosions`, `geoload_create_combat_ship` |

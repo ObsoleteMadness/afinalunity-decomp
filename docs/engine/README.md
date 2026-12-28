@@ -63,7 +63,7 @@ The deeper evidence for the VM and combat, with record-by-record addresses, is i
 | 1 | Transporter room / away team | The away mission runs inside this loop. |
 | 7 | Space combat | Returned by the bridge when a hail of type 0xa or 0x10 is pending. |
 | 9 | Engineering | The systems screen. In this mode, the pause flag stops the simulation. |
-| 10 | Holodeck | Save / load / options. Needs a working computer core (see [engineering.md](engineering.md)). |
+| 10 | Holodeck | Plays the films again that the player has seen. Needs a working computer core (see [engineering.md](engineering.md)). |
 
 The turbolift and transporter menus return these numbers directly ([ui-windows.md](ui-windows.md)). The starmap (astrogation) and the computer library are panels opened from the bridge.
 

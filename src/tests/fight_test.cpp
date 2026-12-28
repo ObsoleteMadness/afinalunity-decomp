@@ -69,6 +69,16 @@ extern int g_torpedo_count;
 extern TorpedoFlight *g_torpedoes;
 extern int g_countdown_deadline;
 extern int g_scanner_flags;
+extern PanelSensor *g_player_sensor_view, *g_target_sensor_view;
+extern char g_scanner_line_cur[11 * 3];
+
+/** As scanner.cpp has it. */
+struct ScannerMessages {
+    char text[15][51];
+    char pad[3];
+    int scroll_tick, next, first;
+};
+extern ScannerMessages *g_scanner_msg_queue;
 extern ListNode *g_ship_explosions;
 extern int g_alert_level;
 void spcutil_combat_step(void);
@@ -94,7 +104,7 @@ void exact(Digest &digest, float value) {
 }
 void exact(Digest &digest, const Vec3f &v) { exact(digest, v.x); exact(digest, v.y); exact(digest, v.z); }
 
-const int STEPS = 1000, CLOCK_START = 1000, LAMPS = 8, SPREAD = 230, SHOTS = 50, SHOT_MODES = 19;
+const int STEPS = 1000, CLOCK_STEP = 100000, LAMPS = 8, SPREAD = 230, SHOTS = 50, SHOT_MODES = 19;
 
 /** A battle, and which of its objects are there at the start. */
 struct Field {
@@ -239,8 +249,30 @@ void look(Digest &digest) {
     digest.number(wrecks);
 }
 
+/** The glow of the systems and the messages of the scanner. */
+void scan(Digest &digest, int view) {
+    static char no_picture[64];
+    g_player_sensor_view = g_target_sensor_view = (PanelSensor *)no_picture;
+    scanner_draw_readout(view);
+    for (int i = 0; i < 11; i++) {
+        digest.number(g_scanner_line_cur[i * 3]);
+        digest.number(g_scanner_line_cur[i * 3 + 1]);
+    }
+    for (unsigned i = 0; i < g_combat_state->ship_count; i++) {
+        const ScannerMessages &log = g_scanner_msg_queue[g_combat_state->ships[i]->slot];
+        for (int line = 2; line >= 0; line--) {
+            int sum = 0;
+            for (const char *letter = log.text[(log.first - line + 15) % 15]; *letter; letter++) sum = (sum * 31 + *letter) & 0xffffff;
+            digest.number(sum);
+        }
+    }
+}
+
 void fight(Digest &digest) {
     CombatShip *player = g_combat_state->player;
+    if (g_scanner_msg_queue == 0) scanner_messages_create();
+    memset(g_scanner_msg_queue, 0, 11 * sizeof *g_scanner_msg_queue);
+    scanner_queue_ship_texts();
     g_weapons_armed = 1;
     anim_set_weapons(1);
     for (int i = 0; i < 8; i++) g_space_env->gauges[i].value = 100;
@@ -258,6 +290,7 @@ void fight(Digest &digest) {
         spcutil_combat_step();
         finish_picture();
         look(digest);
+        scan(digest, step % 2 == 0);
     }
     digest.number(crt_rand());
 }
@@ -268,7 +301,7 @@ void run(const std::vector<Field> &fields, const char *name, int difficulty) {
     for (const Field &field : fields) {
         prepare(field);
         g_viewscr_trigger_arg = field.screen;
-        g_game_clock = CLOCK_START;
+        g_game_clock = (difficulty * 0x100 + field.screen + 1) * CLOCK_STEP;   /* the clock never goes back in the game */
         g_tactic_unlocked = g_tactic_locked = 0;
         g_torpedo_spread = 0;
         g_shields_raised = g_weapons_armed = 0;

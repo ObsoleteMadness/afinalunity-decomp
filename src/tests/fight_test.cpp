@@ -5,6 +5,7 @@
 #include "fight_test.h"
 #include "minmax.h"
 #include "codes.h"
+#include "colors.h"
 #include "geoload.h"
 #include "clock.h"
 #include "platform.h"
@@ -79,6 +80,23 @@ struct ScannerMessages {
     int scroll_tick, next, first;
 };
 extern ScannerMessages *g_scanner_msg_queue;
+
+/** As texture.cpp has it. */
+struct TacticalGridView {
+    int size, detail;
+    float scale_x, scale_depth, scale_height, scale_height2, zoom;
+    int icon_size;
+};
+extern TacticalGridView g_grid_view;
+extern float g_camera_zoom, g_grid_offset_x, g_grid_offset_y, g_grid_offset_depth;
+extern int g_grid_static_deadline, g_tex_power_percent, g_grid_ships_flash_deadline, g_grid_dots[100];
+extern byte g_grid_static_on, g_grid_ships_flash_on;
+extern Camera g_camera_saved;
+extern void *g_frame_buffer;
+void stars_update(void);
+void texture_grid_draw(void);
+void texture_grid_zoom_in(void);
+void texture_grid_zoom_out(void);
 extern ListNode *g_ship_explosions;
 extern int g_alert_level;
 void spcutil_combat_step(void);
@@ -164,13 +182,44 @@ void prepare_camera() {
     memset(g_camera_priorities, 0, sizeof g_camera_priorities);
     memset(g_camera_cooldowns, 0, sizeof g_camera_cooldowns);
     g_camera_time_accum = g_camera_held_ship = g_camera_hold_deadline = 0;
+    g_camera_zoom = 3;
+    memset(&g_camera_saved, 0, sizeof g_camera_saved);
     camera_reset_view();
     cut_to(g_combat_state->player, CAMERA_FRONT);
+}
+
+/** The grid as when the game starts. */
+void prepare_grid() {
+    const TacticalGridView usual = {40000, 8, 208.34f, 208.34f, 526.32f, 833.32f, 1.0f, 2};
+    g_grid_view = usual;
+    g_grid_offset_x = g_grid_offset_y = g_grid_offset_depth = 0;
+    g_grid_static_deadline = g_grid_ships_flash_deadline = 0;
+    g_tex_power_percent = 100;
+    g_grid_static_on = g_grid_ships_flash_on = 1;
+}
+
+/** An empty screen, so that nothing is left to erase: the original wipes old marks out with holes in the lines. */
+void clear_screen() {
+    byte *pixels = (byte *)g_frame_buffer;
+    memset(pixels, COLOR_GREY_2, 640 * 480);
+    for (int row = 0x17; row <= 0x122; row++) memset(pixels + row * 640 + 0x13f, 0, 640 - 0x13f);
+    memset(g_grid_dots, 0, sizeof g_grid_dots);
+    for (unsigned i = 0; i < g_combat_state->ship_count; i++)
+        memset(g_combat_state->ships[i]->marker_points, 0, sizeof g_combat_state->ships[i]->marker_points);
+}
+
+/** The checksum of the stars and the tactical grid on the screen. */
+int screen_sum() {
+    const byte *pixels = (const byte *)g_frame_buffer;
+    unsigned sum = 1;
+    for (int at = 0x17 * 640; at < 0x123 * 640; at++) sum = sum * 31 + pixels[at];
+    return sum & 0xffffff;
 }
 
 /** What the player does when the crew do not fight. */
 void command(int step) {
     camera_step_orbit((step / 100 % 3 - 1) * 64);
+    if (step % 170 == 0) step / 170 % 4 < 2 ? texture_grid_zoom_in() : texture_grid_zoom_out();
     if (g_space_env->delegate_on) return;
     CombatShip *ship = g_combat_state->player;
     if (step % 50 == 0) cut_to(step % 150 == 0 ? g_combat_state->target : ship, step / 50 % SHOT_MODES);
@@ -278,6 +327,7 @@ void fight(Digest &digest) {
     for (int i = 0; i < 8; i++) g_space_env->gauges[i].value = 100;
     if (g_alert_level != ALERT_SHIELDS_UP) fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
     prepare_camera();
+    prepare_grid();
     anim_select_target(player);
     for (int step = 1; step <= STEPS && !player->destroyed; step++) {
         const int ticks = 12 + step * 7 % 23;
@@ -286,13 +336,18 @@ void fight(Digest &digest) {
         g_frame_seconds = g_frame_ticks / SECONDS(1.0f);
         player->systems->units[ENT_PORT_WARP].power = 0;     /* she cannot leave: that shows a film */
         command(step);
+        clear_screen();
+        stars_update();
         camera_update();
         spcutil_combat_step();
+        if (!(player->flags & SHIP_BLOWN_UP) && !player->destroyed) texture_grid_draw();
         finish_picture();
         look(digest);
+        const int sum = screen_sum();
         scan(digest, step % 2 == 0);
+        if (step % 25 == 0) digest.number(sum);
     }
-    digest.number(crt_rand());
+    if (!player->destroyed) digest.number(crt_rand());    /* this test draws no grid any more when a torpedo has just destroyed her */
 }
 
 void run(const std::vector<Field> &fields, const char *name, int difficulty) {

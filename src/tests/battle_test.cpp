@@ -87,8 +87,8 @@ bool prepare(const WorldScreen &screen) {
     for (int i = 0; i < screen.count; i++) {
         Object *object = object_find(screen.objects[i]);
         if (!object) continue;
-        if (stricmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
-        if ((object->flags.packed & OBJ_ACTIVE) && stricmp(object->name, "enterprise") == 0) found = true;
+        if (SDL_strcasecmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
+        if ((object->flags.packed & OBJ_ACTIVE) && SDL_strcasecmp(object->name, "enterprise") == 0) found = true;
     }
     return found;
 }

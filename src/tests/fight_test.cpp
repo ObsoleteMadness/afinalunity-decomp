@@ -144,7 +144,7 @@ void prepare(const Field &field) {
         if (!object) continue;
         if (field.active[i]) object->flags.packed |= OBJ_ACTIVE;
         else object->flags.packed &= ~OBJ_ACTIVE;
-        if (stricmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
+        if (SDL_strcasecmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
         object->entries[ENT_LOOK] = 0;
         if (object->phaser) object->phaser->entries[0] = object->phaser->entries[2] = 0;
     }
@@ -163,7 +163,7 @@ std::vector<Field> all_fields() {
             const int active = object && (object->flags.packed & OBJ_ACTIVE) ? 1 : 0;
             field.objects.push_back(screen->objects[i]);
             field.active.push_back(active);
-            if (active && stricmp(object->name, "enterprise") == 0) found = true;
+            if (active && SDL_strcasecmp(object->name, "enterprise") == 0) found = true;
         }
         if (found) fields.push_back(field);
     }
@@ -362,8 +362,8 @@ void look(Digest &digest) {
 
 /** The glow of the systems and the messages of the scanner. */
 void scan(Digest &digest, int view) {
-    static char no_picture[64];
-    g_player_sensor_view = g_target_sensor_view = (PanelSensor *)no_picture;
+    static PanelSensor no_picture;
+    g_player_sensor_view = g_target_sensor_view = &no_picture;
     scanner_draw_readout(view);
     for (int i = 0; i < 11; i++) {
         digest.number(g_scanner_line_cur[i * 3]);

@@ -81,8 +81,8 @@ int choose_screen() {
         for (int i = 0; i < screen->count; i++) {
             Object *object = object_find(screen->objects[i]);
             if (!object) continue;
-            if (stricmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
-            if ((object->flags.packed & OBJ_ACTIVE) && stricmp(object->name, "enterprise") == 0) found = true;
+            if (SDL_strcasecmp(object->name, "enter") == 0) object->entries[ENT_USE] = 0;
+            if ((object->flags.packed & OBJ_ACTIVE) && SDL_strcasecmp(object->name, "enterprise") == 0) found = true;
         }
         if (found) screens.push_back(screen->screen);
     }
@@ -133,7 +133,7 @@ void look(Digest &digest, const CombatShip &ship) {
 }
 
 void run(Digest &digest, int screen, const char *name) {
-    const bool is_player = stricmp(name, "enterprs.bin") == 0;
+    const bool is_player = SDL_strcasecmp(name, "enterprs.bin") == 0;
     std::vector<TacticMenu *> maneuvers;
     g_viewscr_trigger_arg = screen;
     g_game_clock = CLOCK_START;

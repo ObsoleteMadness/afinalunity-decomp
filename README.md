@@ -36,6 +36,8 @@ unpacked: use it wherever a directory is named below, or put the program next to
 - **Linux:** `./trek /path/to/the/cd`
 - **Mac:** the program is not signed, so allow it once in a terminal: `xattr -dr com.apple.quarantine "A Final Unity.app"`. Then move it into
   your copy of the CD and open it there.
+- **Web browser:** open <https://obsoletemadness.github.io/afinalunity-decomp/> in a current desktop browser and choose your copy of the CD. It stays on your
+  computer: the browser keeps a copy (about 700 MB) for the page.
 - **MS-DOS:** install the game from its CD, copy `TREK.EXE` and `DOS4GW.EXE` into its directory and start `TREK`.
 
 ## How close is it to the original?

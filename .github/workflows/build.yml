@@ -1,6 +1,7 @@
 # Builds every version of the game's program.  A tag v* on the master branch also makes a release with the archives:
 #   git tag v1.0 && git push origin v1.0          (v1.0-beta1, with a hyphen, becomes a pre-release)
 # The game's data is not here, so only the test that needs none (record layouts) runs; the others: python tools/test_trek.py
+# Every push to master also publishes the web version: https://obsoletemadness.github.io/afinalunity-decomp/
 name: build
 
 on:
@@ -117,6 +118,48 @@ jobs:
           name: trek-${{ matrix.platform }}
           path: build/release/*
           if-no-files-found: error
+
+  web:
+    name: Web browser (WebAssembly)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      EMSDK: ${{ github.workspace }}/build/emsdk
+      EMSCRIPTEN_VERSION: "7.0.5"
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install cmake ninja
+      - name: Emscripten
+        run: |
+          git clone --quiet --depth 1 --branch "$EMSCRIPTEN_VERSION" https://github.com/emscripten-core/emsdk "$EMSDK"
+          python "$EMSDK/emsdk.py" install "$EMSCRIPTEN_VERSION"
+      - run: python tools/build_trek_wasm.py --build-only
+      # Only the program: the page asks the player for the game's files
+      - name: The site must hold nothing else
+        run: test "$(ls build/wasm/site | sort | xargs)" = "index.html isolate.js trek.js trek.wasm"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/wasm/site
+
+  site:
+    name: GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   release:
     name: Release

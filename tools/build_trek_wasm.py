@@ -8,13 +8,14 @@
 Emscripten comes from $EMSDK, else build/emsdk (git clone https://github.com/emscripten-core/emsdk build/emsdk; there: python emsdk.py
 install latest).  The game's files are not part of the build: the page asks for the player's copy.  The server also offers $TREK_GAME, else
 original/stunity/cd, to this computer only: http://localhost:8360/?game=/game copies it without questions.
-Another web server has to send the two headers in HEADERS, because the game uses threads."""
+The game uses threads, for which a web server has to send the two headers in HEADERS; where it does not, isolate.js adds them in the browser.
+build/wasm/site is the whole site: .github/workflows/build.yml publishes it on GitHub Pages."""
 import argparse, functools, http.server, json, os, pathlib, re, shutil, subprocess, sys
 from version import version
 
 R = pathlib.Path(__file__).resolve().parents[1]
 OUT = R / "build/wasm"
-PAGE = R / "src/platform/web/index.html"
+PAGES = [R / "src/platform/web" / name for name in ("index.html", "isolate.js")]
 FILES = ("index.html", "trek.js", "trek.wasm")
 HEADERS = {"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cache-Control": "no-cache"}
 GAME_FILES = re.compile(r"(sttng\.(zip|dir)|.*\.fvf|.*\.spr|.*\.iso)$", re.I)
@@ -43,7 +44,7 @@ def build(debug):
     subprocess.run([tool("cmake"), "--build", str(where), "--parallel", jobs, "--target", "trek"], check=True, env=env)
     site = OUT / "site"
     site.mkdir(exist_ok=True)
-    shutil.copy(PAGE, site)
+    for page in PAGES: shutil.copy(page, site)
     for name in FILES[1:]: shutil.copy(where / name, site)
     print("built", (site / FILES[0]).relative_to(R).as_posix())
 

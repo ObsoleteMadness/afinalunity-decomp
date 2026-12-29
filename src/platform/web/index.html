@@ -10,6 +10,7 @@
   #panel > div { max-width: 34rem; padding: 1.5rem; }
   h1 { font-size: 1.3rem; color: #fc9; }
   button { font: inherit; padding: .5rem 1rem; margin: .3rem .5rem .3rem 0; border: 0; border-radius: 1rem; background: #69c; color: #000; cursor: pointer; }
+  a { color: #69c; }
   button:disabled { opacity: .5; cursor: default; }
   progress { width: 100%; }
   [hidden] { display: none !important; }
@@ -28,6 +29,8 @@
     <input id="files" type="file" webkitdirectory multiple hidden>
     <input id="iso" type="file" accept=".iso" hidden>
   </p>
+  <p><small>An unofficial project by fans, for educational purposes, not connected with the owners of Star Trek or of the game. The game's files are not included, and yours
+    never leave this computer. <a href="https://github.com/ObsoleteMadness/afinalunity-decomp">Source code</a></small></p>
 </div></div>
 <script>
 'use strict';
@@ -132,8 +135,20 @@ async function start() {
 }
 $('start').onclick = start;
 
+/** Lets isolate.js add the headers that threads need, and loads the page once more to get them.  Returns whether that is on its way. */
+async function isolate() {
+  if (!navigator.serviceWorker || sessionStorage.getItem('isolated')) return false;
+  await navigator.serviceWorker.register('isolate.js');
+  await navigator.serviceWorker.ready;
+  sessionStorage.setItem('isolated', '1');            /* only one try, or the page would load for ever */
+  location.reload();
+  return true;
+}
+
 async function ready() {
-  if (!crossOriginIsolated) return say('This page needs threads. Its server has to send the headers Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp.');
+  if (crossOriginIsolated) sessionStorage.removeItem('isolated');
+  else if (await isolate()) return;
+  else return say('This page needs threads. Its server has to send the headers Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp.');
   if (!navigator.storage?.getDirectory) return say('This browser is too old: it has no private file system.');
   await directory('save');
   let have = (await names(await directory('game'))).some(name => GAME.test(name));

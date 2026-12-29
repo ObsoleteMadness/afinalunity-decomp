@@ -58,7 +58,8 @@ Use `PLATFORM_DOS` and the other platforms' names only for what really belongs t
 the window's title, the script's log and the crash reports have it as well.
 
 **Browser.** Needs Emscripten in `build/emsdk` or `$EMSDK` (the help of [build_trek_wasm.py](../tools/build_trek_wasm.py) says how). The page asks for your copy
-of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, so another web server must send the two headers that the script sends.
+of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, which need two headers from the web server; where they are missing, `isolate.js` adds them in the browser. Every push to
+`master` publishes this version on GitHub Pages: <https://obsoletemadness.github.io/afinalunity-decomp/>.
 
 **Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) with [platform/shared](../src/platform/README.md) in place of the hardware. `trekwin.exe` is for
 Windows NT 3.1, Windows 95 and later: its header asks for Windows 3.10 and it calls only functions of the first Win32, but nobody has started it on NT 3.1 yet.

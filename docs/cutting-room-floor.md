@@ -20,6 +20,18 @@ What is on the CD of *A Final Unity* but never used. The full lists, with every 
 - It was checked against logs of whole playthroughs: of the 1,395 recordings, 227 objects and all sounds and sprites used there, none is called unused.
 - It covers the English CD of version 1.01a.
 
+**Two kinds of unused.** Some files are named by nothing at all. Others are named, but only by a script that never runs or by a table entry that nothing reads. A raw search for the names in `STTNG.OVL`, in the source and in every data file, and for the numbers of sprites, sounds, rooms and battles in all scripts, gives [data]:
+
+| Kind | Named by nothing | Only in a list or table that nothing reads | Only in scripts that never run |
+|---|---:|---:|---:|
+| Recordings | 20 | 6 | 471 |
+| Sounds and music | 6 | 8 | 18 |
+| Sprites | 4 | 6 | 27 |
+| Rooms with a picture | | 3 | 1 |
+| Battles | 9 | | 7 |
+
+Of the 471 recordings, 325 belong to a part of a conversation that nothing leads to, 73 to a line that is switched off and that nothing switches on, and 73 to a thing that never appears. The 27 sprites belong to things that are switched off or in rooms that nobody enters; a few running scripts do change such a thing (`020a1a`, `030815`, `030918`), but none of them makes it appear.
+
 ## Rooms
 
 ![Four rooms that are never entered](images/unused-rooms.jpg)
@@ -28,7 +40,7 @@ What is on the CD of *A Final Unity* but never used. The full lists, with every 
 |---|---|---|---|
 | `030a` (top left) | Morassia | `sb003010.scr` | The room of the Morassia Preserve's utilities, with a map of its habitats. The game has the same picture as room `0310`, which can be entered; `030a` itself holds only the flags for the team's remarks. |
 | `0409` (top right) | Mertens Station | `sb004009.scr` | A control room with a view into the reactor hall. It holds only the mission's flags. |
-| `0508` (bottom left) | Frigis | `sb005008.scr` | The right-hand continuation of room `0509`, where Aelont lies in stasis: the railing runs on [inf]. It is called `* Advise` and holds only the mission's flags. |
+| `0508` (bottom left) | Frigis | `sb005008.scr` | The right-hand continuation of room `0509`, where Aelont lies in stasis: the railing runs on [inf]. It is called `* Advise` and holds only the mission's flags. Only the genie of the magic rock (below) would go there. |
 | `050c` (bottom right) | Frigis | `sb005012.scr` | A wall of 22 stone buttons, `Touchpad`. All the buttons and their sounds (`pad1-in.mac` to `pad22-in.mac`) are there, but nothing leads to it. |
 
 Rooms `0202`, `0215` and `050b` are listed in their worlds' files, but their pictures are missing from the CD. Room `050b` has objects for a doorway, a transporter pad and a touchpad.
@@ -48,7 +60,7 @@ These battles of world 0x10 are never started. `w05fc035` is the designers' menu
 | `06` | nobody | nothing (a test) |
 | `07` | Chodak, Romulan, Klingon, Garidian and probe at once | nothing (a test) |
 | `20`, `21` | Romulan | nothing |
-| `22` | three Romulans | the random encounter 2 (`5f03d0`), which the program never picks, and the menu |
+| `22` | three Romulans | the random encounter 2 (`5f03d0`), which the program never picks; two answers in `w05fc032` that are switched off; and the menu |
 | `28` | Romulan | the menu |
 | `31`, `32` | Ferengi | the menu |
 | `42` | Garidian | the menu |
@@ -84,7 +96,7 @@ What the 20 recordings say that no text on the CD goes with was written down by 
 All pieces of music that play on arrival, all room ambience and all movies are used, except:
 
 - **`credit.rac`**: named for the credits, but the program plays `theme.rac` there.
-- **Hums of ships in battle:** `c_ambsnd`, `f_ambsnd`, `k_ambsnd`, `p_ambsnd`, `r_ambsnd` and `s_ambsnd.mac` (Chodak, Ferengi, Klingon, probe, Romulan and Garidian, shuttle). The table of ships marks who has one, but no code reads that mark [asm].
+- **Hums of ships in battle:** `c_ambsnd`, `f_ambsnd`, `k_ambsnd`, `p_ambsnd`, `r_ambsnd` and `s_ambsnd.mac` (Chodak, Ferengi, Klingon, probe, Romulan and Garidian, shuttle). The program still has their name, `__AMBSND.MAC` with a place for the ship's letter (pointer at 0x168088), and its table of ships marks who has one, but no code reads either [asm].
 - **Weapons:** `disruptr.mac`, `fdisrupt.mac`; **shields:** `sheldht1.mac`, `shieldht.mac`.
 - **`redalert.mac`** has a sound number for scripts (553) and one for battles, but neither is ever used. `rodprog.mac` (552) likewise.
 - **`beep12.mac`**, and 18 of the 22 sounds of the touchpad.

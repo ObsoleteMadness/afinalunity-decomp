@@ -49,6 +49,7 @@ Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py
 | [cheats.md](cheats.md) | The typed cheat `makeitso`, the hidden ship, and the designers' cheat objects in the data files |
 | [transporter.md](transporter.md) | The transporter room: controls, pads, walk paths, scan view, auto-assembly |
 | [editions.md](editions.md) | What differs between the CDs of June and July 1995 |
+| [../cutting-room-floor.md](../cutting-room-floor.md) | What is on the CD but never used: rooms, battles, conversations, recordings, sounds and pictures |
 | [original-bugs.md](original-bugs.md) | Bugs of the 1995 program and its data that playing found, and what the other versions do about them |
 | [story-flow.md](story-flow.md) | How the story is stored and run (triggers, controllers, flags), every mission, branch and ending, and a test plan |
 | [puzzles.md](puzzles.md) | Each away mission's puzzle chain: steps, objects, failure states and the flags they leave |

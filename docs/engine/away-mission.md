@@ -82,6 +82,16 @@ The away loop (`away_mission_loop`) also restarts any queued walk: for each queu
 
 When the player talks to an object and the actor is farther than 180 px (0xb4) away, `object_perform_action` case 5 walks the actor to a point beside the target (the target's own x ± its width, y + 2) and turns it to face the target. Case 6, the same action without the approach, skips the walk. USE of an item on a far object works through the condition's "how close" test ([script-vm.md](script-vm.md#3-conditions)) instead.
 
+### What the story changes about the paths
+
+The waypoints of a walk are worked out anew each time; the data files hold none. A script gives only the ends of a walk: the place of a COMMAND or ALTER result, the x and y of an action square ("AS-…") or a doorway ("TS-…"), and the places where the team arrives [data].
+
+What scripts do change is **which regions may be walked on**. A PATH result ([script-vm.md](script-vm.md)) switches up to a few whole regions to type 1 (open) or type 0 (closed) by their ids, and the next search uses that [asm `result_path` 0xa45f0]. Nothing moves the corners of a region or changes its neighbours. The types are saved with the game.
+
+There are 80 PATH results: 72 in object files, one in what phasers do to an object (`070103` rubble, which opens region 0x17), and 7 in conversations (`w002c001`, `w002c011`, `w005c013`, `w006c021`). Most belong to the floor tiles of the maze on Frigis (`050439`–`050449`, 49 of them). `050629` changes nothing, and `020a17`, `020c12`, `020c17`, `020e08`, `050a1a`, `060e01`, `060e04`, `060e05` and `060e16` name regions that their room does not have [data].
+
+A PATH result has room for a fixed route of six points for its object. No script on the CD uses it, which hides a [bug](original-bugs.md) in the counting of its points.
+
 ## 3. Phaser fire in an away mission
 
 A shot is a USE of the target with `other` = the phaser (0x7003). `object_perform_action` case 0 accepts it only if the phaser object is active (flag 0x40), the target is not crew (id above 0x10) and has PhaserData, and the shooter's own PhaserData has power of at least 1 and health above its stun level; otherwise it returns FAILPHASER (0x80000) [dec]. It then calls `Object::fire_phaser(shooter, target)`, runs the target's USE list, and applies the phaser's STUN, GTP and KILL lists depending on the selected power and accumulated damage ([script-vm.md](script-vm.md#phaser-lists)).

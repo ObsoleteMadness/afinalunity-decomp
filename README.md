@@ -66,6 +66,7 @@ If something else is different from the original, that is a bug: please [report 
 - [Letting the game play itself](docs/playthrough.md)
 - [The game in ScummVM](docs/scummvm.md)
 - [The original program in Ghidra](tools/re/README.md), with our names, and the checksums of the file
+- [The cutting-room floor](docs/cutting-room-floor.md): what is on the CD but never used
 - [How the game works](docs/engine/README.md): scripts, saved games, combat, file formats
 - [The source](src/README.md)
 

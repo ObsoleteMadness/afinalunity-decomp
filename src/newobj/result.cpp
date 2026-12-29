@@ -876,6 +876,9 @@ int result_path(CTX *ctx, PathR *result)
         }
     }
     if (result->steps[0].x != -1) {
+#if defined(FIX_1995_BUGS)
+        steps = 0;
+#endif
         while (result->steps[steps].x != -1 && steps < 6) {
             steps++;
         }

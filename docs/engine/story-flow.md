@@ -379,7 +379,7 @@ This chain only exists if the Garidian guests are aboard [inf from `@5f,8` sit 5
 
 ### 3.11 Things that can happen at any time
 
-- **Random encounters:** triggers 207–223 (`tcf`, `td0`–`tdf`, TIMER 3–120 s). Each plays Picard's red-alert line `@36,10` and starts a battle. Story flags gate them: `NO fedSP/NZ encntrs`, `Chodak left Allanor`, `UD introduced`. `t60 UFD prox` disables them all.
+- **Random encounters:** triggers 207 and 209–223 (`tcf`, `td1`–`tdf`, TIMER 3–120 s), switched on by `astro_pick_remark`. Trigger 208 (`td0 - Encounter 2`) is in none of its tables, so it never comes [asm]. Each plays Picard's red-alert line `@36,10` and starts a battle. Story flags gate them: `NO fedSP/NZ encntrs`, `Chodak left Allanor`, `UD introduced`. `t60 UFD prox` disables them all.
 - **Starbase:** `t8 Generic Starbase` docks (`basarriv.fvf`), hails the starbase (`@5f,10`), and **repairs the ship** (GENERAL 7).
 - **Crew advice:** `t7-generic advice` alternates the crew's talk strings between two sets. `t16` / `t17` are Data's and Riker's advice timers.
 - **Battles:** surrendering (`@5f,29`, "We will surrender") gives code 4, shown as 1. Firing first on a neutral Ferengi or Klingon gives codes 6 or 7. The Ferengi (trigger 215) is one of the six encounters from which `astro_pick_remark` chooses when the ship enters the Z'Tarnis Nebula after the Chodak invasion [asm]; the Klingon's battle never starts (§2.5).

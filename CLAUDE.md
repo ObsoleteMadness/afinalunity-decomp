@@ -31,6 +31,7 @@ original's bytes and bugs, no version) and **`dos-modern`** (`build/dos_modern/t
 ## Useful tools (`tools/`)
 - `re/ship_units.py`: dumps the engineering system tables from `flat.bin`.
 - `afu_save.py`: rewrites `SAVEGAME.n` to start in any world/screen (`scene`, `all`); load it through the original's admin menu. See `docs/engine/debug-and-launch.md` §6.
+- `game_data.py` reads the scripts, conversations and rooms of `STTNG.ZIP`; `reach.py` follows the scripts to see what a player can get to; `unused_assets.py` writes `docs/cutting-room-floor-lists.md` with both (`--check` compares).
 - `re/labels.txt`: names for the OVL functions we have identified (`<hex VA> <name>`, tagged [dec]/[asm]/[obs]/[inf]). **Add a line whenever you work out what a function does**, and run `tools/re/make_symbols.py`: it writes `re/symbols.tsv`, the names for Ghidra (`re/README.md`, `re/ImportSymbols.java`). Run it after a rename too; `--check` compares.
 - `re/checksums.py`: is a file the decompiled `STTNG.OVL` (version 1.01a), or which other edition? The table is `re/checksums.tsv`.
 - `re/dosbox_stage.py`: polls a running dosbox-automation and prints the boot stage (legal screen / teaser / title movie by the `D:\\*.fvf` path in RAM) and, with `--state`, the VM state block (screen, world, beam-down); see `docs/engine/debug-and-launch.md` §7.

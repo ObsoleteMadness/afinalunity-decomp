@@ -20,7 +20,8 @@ Where these sources disagree, the binary wins. Each place where ScummVM differs 
 | **[inf]** | Inferred; not directly verified |
 
 Some [data] claims were read with export tools of the earlier project (`logic_export.py`, `story_script.py`, `voice_lookup.py`), and some names of
-functions are older than the ones in `src/`: `tools/re/labels.txt` and `src/MERGED.tsv` give the current name of an address.
+functions are older than the ones in `src/`: [`tools/re/symbols.tsv`](../../tools/re/README.md) gives the current name of an address, and a script puts all of them into Ghidra.
+All addresses belong to one file; [checksums](editions.md#checksums) tell whether yours is the same.
 
 Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py`: code at 0x10000, data at 0xf0000. The address and the source file of a function are in `src/MERGED.tsv`. Module names come from the assert strings in the binary.
 
@@ -110,4 +111,4 @@ ScummVM treats 0x123 as milliseconds. It is not. Useful conversions:
 | 0x110d | 15.0 | Trigger type 3 delay |
 | 0x16bc | 20.0 | Life-support failure countdown before game over |
 
-Modal menus freeze game time. The admin menu saves the clock before it opens and writes it back afterwards. The elapsed time is passed to `SpriteTable::shift_clock`, probably to shift sprite animation timers [dec `adminmnu_run`; the sprite call is inf].
+Modal menus freeze game time. The admin menu saves the clock before it opens and writes it back afterwards. The elapsed time is passed to `SpriteTable::shift_clock`, which moves the next change of every sprite by it [dec].

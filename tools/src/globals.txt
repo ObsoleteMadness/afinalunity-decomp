@@ -17,7 +17,7 @@
 102a60 g_save_sections       void*   # [dec] load_savegame: 9 {cookie, handler} pairs
 168484 g_stock_line_table    void*   # [dec] lib3d_0b0874: stock failure lines by (action, result flags)
 16119c g_mission_parties MissionParty[]   # [dec]
-160a94 g_bridge_hotspots     void*   # [data] 11 records of 0x24 bytes read by bridge_178e88
+160a94 g_bridge_hotspots     void*   # [data] 11 records of 0x24 bytes read by bridge_create_controls
 15a288 g_computer_reading_table int[]   # [dec]
 2115d8 g_diff_chain          Diff*   # [asm] head of the object diff chain: object_diff_chain_add/remove (0xac665/0xac6e5) reference it 4x, matching src/include/diff.h (semantic_check.py)
 2117f8 g_fvf                 FvfCodec*  # [dec] FVF codec state (0x88 bytes), allocated by FvdInit 0xb41f0; src/lib/fvf.cpp

@@ -153,7 +153,7 @@ These are the in-memory offsets. The 0xda-byte file record is widened by `loader
 | 2 | | `ctx.other` must resolve to an object | 0x10 |
 | 3 | **how-close** s16 at `+0xc8` (dist; read as `[+0xc6]>>16`), `+0xbc/+0xc0` (x,y) | Distance² from the `who` object to the point (or to the target) must be ≤ dist². On failure **the engine queues a walk** (`object_perform_action(…,4,who,…,x,y)`) and returns `4 \| 0x8000`, so the actor walks over and the action is retried. | 0x4 |
 | 4 | who-can `+0x1c` | -1, or 0x10 (any away-team member), or must equal `ctx.who` | 0x80 |
-| 5 | **skill** s16 at `+0xca` | `sprintf("%04x")` of the requirement and of `who`'s skills (object `+0xce`, the OBJECT header `skills` [inf]). For each of the first 4 chars where the requirement is higher, roll `util_random_below(gap)` = `(rand8·gap+0x80)>>8`; a roll of exactly 1 fails. A shortfall fails only sometimes [asm 0xa5c18–0xa5cf6] | 0x8 |
+| 5 | **skill** s16 at `+0xca` | `sprintf("%04x")` of the requirement and of `who`'s skills (object `+0xd0`, the OBJECT header `skills`: four hex digits, one for each skill). For each of the first 4 chars where the requirement is higher, roll `util_random_below(gap)` = `(rand8·gap+0x80)>>8`; a roll of exactly 1 fails. The gap is taken between the two characters, so from 9 to a it is 40, not 1. A shortfall fails only sometimes [asm 0xa5c18–0xa5cf6] | 0x8 |
 | 6 | **counter** `+0xcc` (s16), when `+0xce` | DO WHEN (1): if the counter is not 0, decrement and fail (0x10000); when it reaches 0, pass once. DO UNTIL (0): if the counter is greater than 0, decrement and pass; otherwise fail (0x20000). See [asm 0xa5ddd `test eax,eax / jg`]. | 0x10000 / 0x20000 |
 | 7 | 4 × check, stride 0x24 at `+0x20` | **object = -1 with x,y set**: fail if *any* object on the current screen stands at x,y. **object = 0x10**: the currently selected away member (global, not `ctx.who`). state ≠ → 0x1000. Inactive: screen byte 0xFE means pass immediately; with no state check it fails 0x200. **Stunned crew → 0x40000.** status: away-team membership (0x80) or inventory flag (0x100). Position / universe position → 0x40. Screen → 0x400. | various |
 | 8 | | If `ctx.other == 0x7001`, play `tricordr.rac`. Return `bits \| 0x8000`. | |
@@ -193,7 +193,7 @@ These are the in-memory offsets. The 0xda-byte file record is widened by `loader
 ### 3.3 Building the battle: `geoload_load_combat_screen` [dec]
 
 For each object on the screen:
-1. **Class from name prefix** (`geoload_classify_combat_model`). The data names are capitalised and the compare strings are lower case, so the compare must be case-insensitive [inf]. The class also sets capability bits.
+1. **Class from name prefix** (`geoload_classify_combat_model`). The data names are capitalised and the compare strings are lower case, and they are compared with `strcmpi`, which ignores case, over the whole name after it is cut to ten characters [dec]. The class also sets capability bits.
 
    | Name prefix | Class | Name prefix | Class |
    |---|---|---|---|
@@ -203,7 +203,7 @@ For each object on the screen:
    | klingon | 3 | shuttle | 8 |
    | probe | 4 | mother | 9 (klingon2 assets) |
 
-   Class 10 (`bx`) also exists. The names `enter`, `exit` and `warp` are invisible **markers**, not ships. The "Enter" object's USE list runs when the battle is built [dec]. The "Exit" object's USE list probably runs when the battle ends; the only call site found is the developer console [inf].
+   Class 10 (`bx`) also exists. The names `enter`, `exit` and `warp` are invisible **markers**, not ships. The "Enter" object's USE list runs when the battle is built [dec]. The "Exit" object is stored as the object that the bridge USEs when the team is back from the battle (`state+0xc`, [story-flow.md](engine/story-flow.md)); `ai_use_object(exit_marker)` itself is called by the developers' menu only [dec].
 
 2. **Only active objects (flag 0x20) spawn.** Story scripts therefore pick which ships appear by activating or deactivating objects.
 3. **Exactly one class-2 object is the player's Enterprise.** If none exists: "Screen has no enterprise alias". Note that screen 0x03's object is spelled "Enterpise" in the data.
@@ -218,7 +218,7 @@ Each ship is a 0x7ec-byte `ENTITY`. Assets come from the class name in table `0x
 | File | Use |
 |---|---|
 | `<cls>.3dv` + `<cls>.mtl` | Full-detail model and materials (`model_load` load, `material_load` materials) |
-| `<cls>.3dr` + `<cls>.mtr` | Low-detail model and materials, used when capability bit **0x8000** is set. A 2- or 3-level LOD list with switch distances from table `0x167f98` (e.g. enterprs 0x2710, then 0x1f400). Beyond that it uses a 0x3e800 billboard level. |
+| `<cls>.3dr` + `<cls>.mtr` | Low-detail model and materials, used when capability bit **0x8000** is set. See the levels below. |
 | `<cls>.dmg` | Damaged-hull textures (bit **0x800**) |
 | `<cls>.bin` | TACTICS script, attached when bit **0x4000** is set and no override exists |
 | `bboard`, `shield_?`, `__SHIELD.SPR`, `__PHASER.SPR`, `__PHOTON.SPR` | Billboards and effects. The first character is replaced with a per-class letter (C, R, E, K, P, F, B, S). |
@@ -237,13 +237,30 @@ Other capability bits: **0x8000000** means the ship "Looks friendly" (klingon, m
 | 0x105102 | romulan2.bin |
 | 0x105103 | romulan2.bin |
 
-The renderer is the unnamed library at 0xb0000+. Its own resource folders are `TEXTURE\` and `OBJECT\`, and it loads LBM, PCX, GIF and PBM. `geoload_create_billboard` creates billboards (`.3dv` + `.mtl` with a 0xb4-byte "board"). Model geometry is in the 3D library itself. discully's `afu_to_gltf.py` already decodes `.3dv` and `.3dr`, so this pass did not reverse the rasteriser.
+**Levels of detail** (`object_draw` 0xbb504) [dec]. `ship_model_ranges` (0x167f98) holds two distances for each class. The first level whose distance is greater than that of the camera is drawn:
+
+1. up to the near range: the full model (`.3dv`);
+2. up to the far range: the small model (`.3dr`), for a class with bit 0x8000; the others keep the full one;
+3. up to 0x3e800: the same model once more, flat, without textures or light.
+
+| Class | Near, far range [data] | Class | Near, far range |
+|---|---|---|---|
+| chodak, romulan, garidian | 13,000, 128,000 | ferengi | 5,500, 128,000 |
+| enterprs | 10,000, 128,000 | shuttle | 1,300, 128,000 |
+| klingon | 1,800, 128,000 | probe | 250, 128,000 |
+| starbase, klingon2, bx | 220,000, 250,000 | | |
+
+**Speed.** `ship_default_speed` (0x16808c) is the speed and the greatest speed that a ship starts with (`motion.default_speed`, `motion.max_speed`) [dec, data]: chodak 820, romulan 910, enterprs 997, klingon 1200, probe 650, ferengi 770, starbase 0, garidian 921, shuttle 680, klingon2 1200, bx 1200.
+
+**Bit 0x2000** is `SHIP_HAS_CLOAK`: chodak, romulan, klingon and garidian have it [dec, data]. Bit 0x1000: the class has its own debris models `<cls>.pc1`–`.pc6` ([3d-assets.md](engine/3d-assets.md)).
+
+The renderer is the unnamed library at 0xb0000+. Its own resource folders are `TEXTURE\` and `OBJECT\`, and it loads LBM, PCX, GIF and PBM. `geoload_create_billboard` creates billboards (`.3dv` + `.mtl` with a 0xb4-byte "board"). The whole library, with its rasteriser, is decompiled in [src/3d](../src/3d). Who made it is not known: it has no text that names it.
 
 ### 3.5 The TACTICS bytecode VM (`space\tactics.cpp`)
 
 This one **is** a real bytecode interpreter.
 
-**File layout.** The file starts with `"TACTICS"` and a 0x6b-byte header, followed by tokens of the form `{u32 kind, u32 subtype, u32 len, u8 payload[len]}`. The next token is at `+0xc+len`. This was checked by walking `romulan.bin`: SET_IDLE, then MESSAGE "Romulan Warbird dete…", SPEED, then a DELTA test [data]. Loading is done by `tactics_load`. It scans for PAGE tokens and remembers the page named **`kernel`** as the delegation target.
+**File layout.** The file starts with `"TACTICS"` and a 0x6b-byte header, followed by tokens of the form `{u32 kind, u32 subtype, u32 len, u8 payload[len]}`. The next token is at `+0xc+len`. All 17 `.bin` files were walked: 6,618 instructions, and each file ends exactly behind its last one [data]. They use 5 of the tests (DELTA, PROXIMITY, WAY, SPEED, FIRED), 19 of the actions and 8 of the branches. Loading is done by `tactics_load`. It scans for PAGE tokens and remembers the page named **`kernel`** as the delegation target.
 
 **Kinds** (`SCRIPT::step_instruction`):
 - **0 TEST**: the test token is pushed onto the ship's **event queue** (+0x2c, 10 slots, index +0x54), which makes it a persistent watcher. It is evaluated through `fnptr[0x1662bc]`. On pass, the *following* ACTION or BRANCH runs; GOTO_ONCE and GOSUB_ONCE also remove the watcher. On fail, the next token is skipped.
@@ -266,25 +283,28 @@ This one **is** a real bytecode interpreter.
 - `SHIPUNIT::update_power`: the ship-systems simulation (engineer `gl`/`mech`/`damage`: power, reactor/drive output, damage).
 - Effects.
 - Then AI by class (`ship+0x18`):
-  - **Enterprise (class 2):** with no target, acquire one (`anim_select_target`). Then, depending on two control-mode flags (`0x1896a4+0x75`, `0x210d95`), it either ticks its tactic (`enterprs.bin`) or uses `ai_update_combat_tactics`. Which flag value means manual control was not traced [inf].
+  - **Enterprise (class 2):** with no target, acquire one (`anim_select_target`). When Tactical is handed to the computer (`g_space_env->delegate_on`, +0x75) and that is allowed (`g_tactic_unlocked`, set by ENGAGE UNLOCK), `ai_update_combat_tactics` fights. Otherwise the player does; its tactic (`enterprs.bin`) then runs only while the ship is on autopilot [dec].
   - **Others:** `ai_update_combat_tactics`. **While a ship has no live target, or the battle is screen 0x43, its TACTICS script ticks every 0x12 clock units. Once it is engaged with a live target, hard-coded C takes over.** That code is distance- and timer-based (`0x5af` re-think interval) and randomized by difficulty. So scripts direct approach, hailing, cloaking and story beats, and the dogfight itself is native code.
   - Class 6 (starbase) and class 9 (mother) have extra hooks.
 
 **Combat events feed back into the VM**, using ctx `{action 6, my=obj}`:
 - **Disabled:** when hull (+0x44) drops below threshold (+0x40) but stays above 0, the object's PhaserData **STUN** list runs once (`ai_ship_reports` → `ai_run_damaged_script`).
 - **Destroyed:** the **KILL** list runs and the object is deactivated (`fx_update_ship_explosions` / `space_combat_close` → `ai_run_destroyed_script`).
-- **Enter / Exit markers:** their USE list runs (`ai_use_object`).
+- **Enter marker:** its USE list runs when the battle is built. The exit marker's runs back on the bridge (3.3).
 
 Those lists issue COMMUNICATE hails that `ai_handle_pending_screen` acts on *inside* combat:
 
 | Hail | Effect inside combat |
 |---|---|
 | 7 | Hail on the viewscreen, repeated until answered |
-| 8 | Music cue 0x5a |
+| 8 | The cue 0x5a, "being hailed"; the hail waits |
+| 0xa | The hail is cleared |
 | 0xb | Chain to a different battle screen |
+| 0xc | HAIL_AI_OFF: `anim_tactical_battle_off`; the computer stops fighting and the hail is cleared |
 | 0xd | End combat and return to the bridge |
-| 0xf | End via `anim_tactical_battle_on` and set `0x210dc0` (the same flag `space_combat_open` sets for story-selected battles); exact meaning open [inf] |
-| 0x10 | All ships auto-warp out on staggered timers |
+| 0xe | Nothing by itself: it waits. When the player hails the target, a waiting 7, 8 or 0xe becomes 7, the conversation on the viewscreen (`anim.cpp`) |
+| 0xf | HAIL_AI_ON: `anim_tactical_battle_on`, and sets `g_fight_on` (0x210dc0): ships are fighting, so the battle cannot be left with its close button. `space_combat_open` sets it too, for battles that the story starts |
+| 0x10 | The battle is off, and the ships warp out, 5 s apart |
 
 The objects named "*First shot", "Unlock Check" and "*Force Bridge" are script-only objects that use this mechanism.
 
@@ -293,6 +313,8 @@ A developer console (around 0x30a62–0x31008) exposes these hooks directly: "st
 ---
 
 ## 4. Reproducing
+
+To look at the program with **our names**, types and notes, import them with [tools/re/ImportSymbols.java](../tools/re/README.md). First make sure that the file is the one all addresses belong to: `python tools/re/checksums.py`.
 
 ```bash
 pip install capstone                          # only for funcs.txt
@@ -313,10 +335,6 @@ Seed functions from real `call` instructions, as `le_loader.py` does. A raw byte
 
 ## 5. Not verified / open
 
-- The LOD switch semantics of the two values in `0x167f98`, and the meaning of the per-class value in `0x16808c` (820–1200; probably hull or top speed) [inf].
-- Capability bit 0x2000 (possibly cloak). Bit 0x1000 is resolved: the class has its own debris models `<cls>.pc1`–`.pc6` (see `docs/engine/3d-assets.md`).
-- The 3D library's identity and its rasteriser. It appears to be in-house, with no strings naming it.
-- ~~The units of the clock `0x159554`.~~ Resolved: the PIT runs at 72.8 Hz and the ISR at 0x358e7 adds 4, so 0x123 units = 1 second (see `docs/engine/README.md`).
-- The exact skill-digit encoding in `+0xc8`.
-- Hail codes 0xc and 0xe in combat.
-- Only `romulan.bin` was token-walked. The other 16 .bin files were not.
+What this section listed is answered above, from the source and the data (2026-12-30). One question is left:
+
+- **Who made the 3D library.** Its code is complete in [src/3d](../src/3d), but it has no name, no version and no copyright text. Whether Spectrum HoloByte wrote it or bought it is not known.

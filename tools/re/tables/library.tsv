@@ -1,0 +1,370 @@
+va	name	library	module
+10003	___begtext	clib3s.lib	cstrt386
+1922b	W?$Wts0dn$strstream$$$nx[]uc	plib3s.lib	sstdestr
+227c1	W?$Wts0bn$fstream$$$nx[]uc	plib3s.lib	fstdestr
+279d0	W?$dan(pnv)v		
+abfcc	W?$Wts0cn$stdiobuf$$$nx[]uc	plib3s.lib	ioicerr
+b0b03	sprintf	clib3s.lib	sprintf
+b0b36	__open_flags	clib3s.lib	fopen
+b0cef	_fsopen	clib3s.lib	fopen
+b0d1e	fopen	clib3s.lib	fopen
+b0d98	freopen	clib3s.lib	fopen
+b0dcd	fread	clib3s.lib	fread
+b0f7e	fclose	clib3s.lib	fclose
+b0fab	__shutdown_stream	clib3s.lib	fclose
+b0fe1	__MkTmpFile	clib3s.lib	fclose
+b105a	__doclose	clib3s.lib	fclose
+b1101	memcmp	clib3s.lib	memcmp
+b1123	fwrite	clib3s.lib	fwrite
+b1312	ftell	clib3s.lib	ftell
+b138d	fseek	clib3s.lib	fseek
+b14e0	strlen	clib3s.lib	strlen
+b14f9	strcpy	clib3s.lib	strcpy
+b151e	strcat	clib3s.lib	strcat
+b1560	memset	clib3s.lib	set386
+b1582	_stat	clib3s.lib	stat
+b1595	stat	clib3s.lib	stat
+b1739	getenv	clib3s.lib	getenv
+b1794	fgets	clib3s.lib	fgets
+b1809	strnicmp	clib3s.lib	strnicmp
+b186c	strncmp	clib3s.lib	strncmp
+b19e7	strtoul	clib3s.lib	strtol
+b1a03	strtol	clib3s.lib	strtol
+b1a60	fputs	clib3s.lib	fputs
+b1b1a	time	clib3s.lib	time
+b1b57	rand	clib3s.lib	rand
+b1b79	srand	clib3s.lib	rand
+b1b89	puts	clib3s.lib	puts
+b1bbc	__null_int23_exit	clib3s.lib	exit
+b1bbd	exit	clib3s.lib	exit
+b1bd7	_exit	clib3s.lib	exit
+b2554	_cstart_	clib3s.lib	cstrt386
+b27e5	__exit	clib3s.lib	cstrt386
+b27e8	__do_exit_with_msg__	clib3s.lib	cstrt386
+b2820	__GETDS	clib3s.lib	cstrt386
+b2829	memcpy	clib3s.lib	memcpy
+b2860	strcmp	clib3s.lib	cmp386
+b290c	strchr	clib3s.lib	strchr
+b292a	open	clib3s.lib	open
+b294c	sopen	clib3s.lib	open
+b2b28	__set_binary	clib3s.lib	open
+b2b94	_plib_malloc	clib3s.lib	liballoc
+b2ba2	_plib_free	clib3s.lib	liballoc
+b2bb0	_nfree	clib3s.lib	nfree
+b2c0e	strrchr	clib3s.lib	strrchr
+b2c2c	read	clib3s.lib	read
+b2d45	_lseek	clib3s.lib	lseek
+b2d5f	lseek	clib3s.lib	lseek
+b2daa	strncpy	clib3s.lib	strncpy
+b2ddb	_toupper	clib3s.lib	toupper
+b2de9	toupper	clib3s.lib	toupper
+b2dfb	_getdiskfree	clib3s.lib	diskfree
+b2e10	stricmp	clib3s.lib	stricmp
+b55b8	atoi	clib3s.lib	atoi
+b560f	fgetc	clib3s.lib	fgetc
+b569a	__filbuf	clib3s.lib	fgetc
+b56c9	__fill_buffer	clib3s.lib	fgetc
+b5784	fputc	clib3s.lib	fputc
+b5854	__wcpp_2_module_dtor_	plib3s.lib	stabmod
+b58b5	__wcpp_2_mod_register_	plib3s.lib	stabmod
+b58c7	cget_string		
+b58f1	uncget_string		
+b58f9	vsscanf	clib3s.lib	sscanf
+b5935	sscanf	clib3s.lib	sscanf
+b5966	_dos_findfirst	clib3s.lib	find386
+b5993	_dos_findnext	clib3s.lib	find386
+b59b3	_dos_findclose	clib3s.lib	find386
+b59fc	_tolower	clib3s.lib	tolower
+b5a0a	tolower	clib3s.lib	tolower
+b6d50	sqrt	math387s.lib	sqrt387
+b6d8a	IF@DSQRT	math387s.lib	sqrt387
+b6d8c	__@DSQRT	math387s.lib	sqrt387
+b6dca	__CHP	math387s.lib	fchop
+b6df2	malloc	clib3s.lib	nmalloc
+b6e00	_nmalloc	clib3s.lib	nmalloc
+b6eee	int386x	clib3s.lib	intx386
+b6f28	vsprintf	clib3s.lib	vsprintf
+b6f4f	memmove	clib3s.lib	memmove
+b6fa1	atof	math387s.lib	atof
+b6fd1	getch	clib3s.lib	getch
+b7004	IF@ATAN	math387s.lib	atan387
+b7009	IF@ATAN2	math387s.lib	atan387
+b700e	atan	math387s.lib	atan387
+b7021	atan2	math387s.lib	atan387
+b705d	utoa	clib3s.lib	itoa
+b70af	itoa	clib3s.lib	itoa
+b70e4	_itoa	clib3s.lib	itoa
+b7100	__wcpp_2_ctor_array_	plib3s.lib	stabact
+b715c	__wcpp_2_dtor_array_store_	plib3s.lib	dtorarst
+b720d	qsort	clib3s.lib	qsort
+b75bc	W?ctas_delete$n(pnvui)pnv		
+b7697	__wcpp_2_ctor_array_storage_1_	plib3s.lib	ctorarst
+b76b2	__wcpp_2_ctor_array_storage_2_	plib3s.lib	ctorarst
+b76b6	__wcpp_2_ctor_array_storage_g_	plib3s.lib	ctorarst
+b76c0	__wcpp_2_dtor_array_	plib3s.lib	stabadt
+b770c	IF@COS	math387s.lib	trig387
+b7716	IF@DSIN	math387s.lib	trig387
+b774c	cos	math387s.lib	trig387
+b775f	sin	math387s.lib	trig387
+b7772	IF@DTAN	math387s.lib	trig387
+b7777	tan	math387s.lib	trig387
+b778a	strncat	clib3s.lib	strncat
+bfbd0	strstr	clib3s.lib	strstr
+c0a56	sleep	clib3s.lib	sleep
+c0ab8	__wcpp_2_fatal_runtime_error_	plib3s.lib	fatalerr
+c0adf	__prtf	clib3s.lib	prtf
+c15b3	__set_EDOM	clib3s.lib	seterrno
+c15be	__set_ERANGE	clib3s.lib	seterrno
+c15c2	__set_EINVAL	clib3s.lib	seterrno
+c15d2	__set_errno	clib3s.lib	seterrno
+c15de	__set_doserrno	clib3s.lib	seterrno
+c15e5	__FPE_exception_	clib3s.lib	seterrno
+c15f0	__allocfp	clib3s.lib	allocfp
+c1693	__freefp	clib3s.lib	allocfp
+c16ca	__purgefp	clib3s.lib	allocfp
+c16e8	__chktty	clib3s.lib	chktty
+c171b	__ioalloc	clib3s.lib	ioalloc
+c179b	__qread	clib3s.lib	qread
+c17cc	__flush	clib3s.lib	flush
+c1890	__close	clib3s.lib	_clse
+c18d3	write	clib3s.lib	write
+c1aa1	tell	clib3s.lib	tell
+c1ac0	__STOSB	clib3s.lib	__stos
+c1af7	__STOSD	clib3s.lib	__stos
+c1b63	strpbrk	clib3s.lib	strpbrk
+c1bb8	getcwd	clib3s.lib	gtcwd
+c1c5c	chdir	clib3s.lib	chdir
+c1c7e	_d2ttime	clib3s.lib	d2ttime
+c1cf2	file_putc		
+c1d12	__fprtf	clib3s.lib	fprtf
+c1da9	__getctime	clib3s.lib	gtctm
+c1e6a	mktime	clib3s.lib	mktime
+c2dd0	printf	clib3s.lib	printf
+c2df3	__CMain	clib3s.lib	cmain386
+c2e4c	__InitRtns	clib3s.lib	inirt386
+c2e97	__FiniRtns	clib3s.lib	inirt386
+c2ee7	__Init_Argv	clib3s.lib	initargv
+c3090	isatty	clib3s.lib	isatt
+c30ac	_dosret0	clib3s.lib	dosret
+c30c6	_dosretax	clib3s.lib	dosret
+c30e3	__set_errno_dos	clib3s.lib	dosret
+c3153	__IOMode	clib3s.lib	iomode
+c31a9	__SetIOMode	clib3s.lib	iomode
+c31c0	__MemAllocator	clib3s.lib	memalloc
+c3268	__MemFree	clib3s.lib	memalloc
+c3373	int386	clib3s.lib	int386
+c33a1	_fmemcpy	clib3s.lib	fmemcpy
+c3522	flushall	clib3s.lib	flushall
+c352d	__flushall	clib3s.lib	flushall
+c3564	getche	clib3s.lib	gtche
+c3775	__wcpp_2_destruct_internal_	plib3s.lib	stabdtor
+c377d	__wcpp_2_destruct_all_	plib3s.lib	stabdtor
+c3788	__wcpp_2_destruct_after_all_	plib3s.lib	stabdtor
+c3793	__wcpp_2_destruct_	plib3s.lib	stabdtor
+c37a8	__wcpp_2_destruct_after_	plib3s.lib	stabdtor
+c37ac	__wcpp_2_base_register_	plib3s.lib	stabreg
+c37d1	__wcpp_2_base_deregister_	plib3s.lib	stabreg
+c37df	__wcpp_2_base_deregister_2_	plib3s.lib	stabreg
+c37ef	__wcpp_2_internal_deregister_	plib3s.lib	stabreg
+c37fa	__scnf	clib3s.lib	scnf
+c4444	__doserror_	clib3s.lib	error386
+c6b17	_fstrcpy	clib3s.lib	fstrcpy
+c6b5c	__math87_err	math387s.lib	math87e
+c6c08	__sys_init_387_emulator	math387s.lib	dosinite
+c6d8d	__sys_fini_387_emulator	math387s.lib	dosinite
+c6e63	__save_8087		
+c6e6c	__rest_8087		
+c6e74	__init_8087	clib3s.lib	chk8087
+c6ea3	_fpreset	clib3s.lib	chk8087
+c6ead	__chk8087	clib3s.lib	chk8087
+c6f2e	__FreeDPMIBlocks	clib3s.lib	grownear
+c6f8c	__ReAllocDPMIBlock	clib3s.lib	grownear
+c711a	__LastFree	clib3s.lib	grownear
+c7306	__ExpandDGROUP	clib3s.lib	grownear
+c74da	__int386x_	clib3s.lib	intxa386
+c7537	_DoINTR_	clib3s.lib	intxa386
+c78b8	strtod	math387s.lib	strtod
+c7aa3	__delay_init	clib3s.lib	delay
+c7ad1	__delay	clib3s.lib	delay
+c7b4e	__wcpp_2_arr_register_	plib3s.lib	stabarr
+c7ba8	__wcpp_2_ts_size_	plib3s.lib	tssize
+c7be8	__wcpp_2_ctor_varray_	plib3s.lib	stabactv
+c7c46	IF@ASIN	math387s.lib	asin387
+c7c61	asin	math387s.lib	asin387
+c7c7e	IF@ACOS	math387s.lib	acos387
+c7ca2	acos	math387s.lib	acos387
+dd9b6	_dos_getdate	clib3s.lib	gtime386
+dd9d5	_dos_gettime	clib3s.lib	gtime386
+dd9f3	__EnterWVIDEO	clib3s.lib	enterdb
+dda1e	intr	clib3s.lib	intr
+dda2b	__fatal_runtime_error	clib3s.lib	xmsg
+dda8e	ultoa	clib3s.lib	ltoa
+ddade	ltoa	clib3s.lib	ltoa
+ddb13	_ltoa	clib3s.lib	ltoa
+ddb2d	__get_errno_ptr	clib3s.lib	errno
+ddb33	__get_doserrno_ptr	clib3s.lib	errno
+ddb39	__InitFiles	clib3s.lib	initfile
+ddbae	__full_io_exit	clib3s.lib	ioexit
+ddbbd	fcloseall	clib3s.lib	ioexit
+ddc23	__qwrite	clib3s.lib	qwrit
+ddc9c	unlink	clib3s.lib	unlnk
+ddcd0	__CHK	clib3s.lib	stk386
+ddce0	__GRO	clib3s.lib	stk386
+ddce3	__STK	clib3s.lib	stk386
+ddd01	__STKOVERFLOW	clib3s.lib	stk386
+ddd0d	__setbits	clib3s.lib	bits
+ddd4e	__setenvp	clib3s.lib	setenvp
+dde2b	__leapyear	clib3s.lib	timeutil
+ddf91	__isindst	clib3s.lib	timeutil
+de298	__brktime	clib3s.lib	gmtime
+de3d8	_gmtime	clib3s.lib	gmtime
+de3fb	gmtime	clib3s.lib	gmtime
+de40e	tryOSTimeZone	clib3s.lib	tzset
+de40f	tzset	clib3s.lib	tzset
+de671	__parse_tz	clib3s.lib	tzset
+de71e	segread	clib3s.lib	segread
+de748	__wcpp_2_stab_entry_	plib3s.lib	stabtrav
+de77c	__wcpp_2_stab_trav_init_	plib3s.lib	stabtrav
+de7aa	__wcpp_2_stab_trav_comp_	plib3s.lib	stabtrav
+de7b3	__wcpp_2_stab_trav_next_	plib3s.lib	stabtrav
+de841	__wcpp_2_stab_trav_move_	plib3s.lib	stabtrav
+de900	__wcpp_2_corrupted_stack_	plib3s.lib	stabthrw
+deee8	__wcpp_2_rethrow_	plib3s.lib	stabthrw
+def21	__wcpp_2_catch_done_	plib3s.lib	stabthrw
+def5f	__wcpp_2_throw_	plib3s.lib	stabthrw
+def78	__wcpp_2_throw_zero_	plib3s.lib	stabthrw
+defe8	W?longjmpDtoring$n(pfv)v		
+df096	__FDFS	clib3s.lib	fdfs386
+df0e2	_dos_read	clib3s.lib	io386
+df114	_dos_write	clib3s.lib	io386
+df11b	__math1err	math387s.lib	math2err
+df14e	__math2err	math387s.lib	math2err
+df24c	_EFG_Format	clib3s.lib	efgfmt
+df380	__cnvs2d	math387s.lib	cnvs2d
+df724	__int7_pl3		
+df794	__int7		
+e25d2	__hook387	clib3s.lib	hook387
+e26a3	__unhook387	clib3s.lib	hook387
+e26fa	__init_80x87	clib3s.lib	ini87386
+e2721	sbrk	clib3s.lib	sbrk386
+e27e3	__brk	clib3s.lib	sbrk386
+e28a6	__ModF	clib3s.lib	amodf386
+e2936	__ZBuf2F	clib3s.lib	amodf386
+e29d2	_Scale	math387s.lib	scale
+e2a2a	_Scale10V	math387s.lib	scale
+e2b20	__wcpp_2_bit_test_	plib3s.lib	bittest
+e2b52	__wcpp_2_ts_equiv_	plib3s.lib	tsequiv
+e2ba2	_setjmp	clib3s.lib	stjmp386
+e2bd7	longjmp	clib3s.lib	stjmp386
+e2c58	__wcpp_2_alloc_exc_	plib3s.lib	allocexc
+e2d96	__wcpp_2_free_exc_	plib3s.lib	allocexc
+e2dc4	__wcpp_2_pop_exc_	plib3s.lib	allocexc
+e2dd3	__wcpp_2_push_exc_	plib3s.lib	allocexc
+e2de9	_set_matherr	math387s.lib	_matherr
+e2df3	__rterrmsg	math387s.lib	_matherr
+e2e40	_matherr	math387s.lib	_matherr
+e2e94	_SetMaxPrec	math387s.lib	ftos
+e3024	_FtoS	math387s.lib	ftos
+e3274	_dos_setvect	clib3s.lib	d_setvec
+e32aa	__CmpBigInt	math387s.lib	i64ts386
+e32e4	__Rnd2Int	math387s.lib	i64ts386
+e334f	__Bin2String	math387s.lib	i64ts386
+e3470	W?terminate$n()v	plib3s.lib	termnate
+e34b4	W?unexpected$n()v	plib3s.lib	unexpect
+e34e7	__get_std_stream	clib3s.lib	iobaddr
+e3507	__Nan_Inf	math387s.lib	nan_inf
+e358a	floor	math387s.lib	floor
+e35cf	__cvt	math387s.lib	cvt
+e37d2	modf	math387s.lib	modf387
+e37f2	frexp	math387s.lib	frexp
+102880	_IsTable		
+102984	lst_mask		
+10298c	_Bits		
+102994	__diyr		
+1029ae	__dilyr		
+1029c8	_HugeValue		
+1029f0	Msgs		
+102a0c	_BigPow10Table		
+1687f4	next		
+1687f8	__atexit		
+1687fc	__int23_exit		
+168800	__FPE_handler_exit		
+168804	__iob		
+168a0d	_fmode		
+168a3c	__GDAptr		
+168a40	__D16Infoseg		
+168a42	__x386_zero_base_selector		
+168a44	_argc		
+168a48	_argv		
+168a94	W?fs_vftable$n$__6rq0qbDTREG_VFTBL$$		
+168ab8	__8087		
+168ab9	__real87		
+168abc	__nheapbeg		
+168ac0	__MiniHeapRover		
+168ac4	__LargestSizeB4MiniHeapRover		
+16cf38	environ		
+16cf3c	__env_mask		
+16cf6c	_dynend		
+16cf70	_curbrk		
+16cf74	_LpCmdLine		
+16cf78	_LpPgmName		
+16cf7c	_psp		
+16cf80	_STACKLOW		
+16cf84	_STACKTOP		
+16cf88	__ASTACKSIZ		
+16cf8c	__ASTACKPTR		
+16cf90	_cbyte		
+16cf9c	__no87		
+16cf9e	_Extender		
+16cf9f	_ExtenderSubtype		
+16cfa0	__X32VM		
+16cfa1	_Envptr		
+16cfa5	_Envseg		
+16cfa7	_osmajor		
+16cfa8	_osminor		
+16cfa9	__FPE_handler		
+16cfb0	xlat		
+16cfc4	__umaskval		
+16cfc8	__NFiles		
+16d01c	_iomode		
+1876b8	_wint_module_init		
+188898	W?arr_vftable$n$__6rq0qbDTREG_VFTBL$$		
+188eac	__WD_Present		
+188eb0	__EFG_printf		
+188eb4	__EFG_scanf		
+188ecc	__start_dst		
+188ef0	__end_dst		
+188f14	timezone		
+188f18	__dst_adjust		
+188f1c	daylight		
+188f20	stzone		
+188f3f	dtzone		
+188f68	MathFuncNames		
+189040	hooked		
+189041	has_wgod_emu		
+189044	__8087cw		
+189048	__Save8087		
+18904c	__Rest8087		
+189050	__heap_enabled		
+189054	_amblksiz		
+189058	W?mask$n[]uc		
+189060	__longjmp_handler		
+189064	_RWD_matherr		
+189068	MaxPrec		
+18906c	__EXC_AREA		
+1894e4	_edata		
+2115f8	__ClosedStreams		
+260498	__OpenStreams		
+2604a9	__nheap_clean		
+2604b4	_wint_thread_data		
+2604d4	__wcpp_2_data_catch_completed_		
+2604d8	__wcpp_2_data_dtreg_vfptrs_		
+260634	loop_count		
+2620f4	_doserrno		
+2620f8	errno		
+2620fc	The_time		
+262120	___Argc		
+262124	___Argv		
+262128	FPArea		
+2621a8	__minreal		
+2621ac	_end		

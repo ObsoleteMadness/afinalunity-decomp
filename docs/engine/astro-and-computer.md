@@ -39,7 +39,7 @@ The save game's "aststat" block holds the current astro state, and the "travel h
 - `_random(n)` is `diff_random`: `((rand() & 0xff) * (u16)n + 0x80) >> 8` [asm].
 - The binary-star routine `universe_binary_star` matches `AstroGen._systemGetBinaryStar` line for line; the magnitude table is at `0x160574` [dec, data].
 - The orbit table `{4,7,10,16,28,52,100,196,388,772,1540}` (u16) is at `0x16053a`, used at `0x5db33` [data].
-- The planet count `universe_nplanets` @0x5ba01 matches `_systemSetNPlanets` [dec]; a C port agreed with the reference for all 2860 systems. The reference sets flag STATION (4) / STARBASE (8) on systems that own a station when loading `astro.db`; the original loader has not been read [inf].
+- The planet count `universe_nplanets` @0x5ba01 matches `_systemSetNPlanets` [dec]; a C port agreed with the reference for all 2860 systems. The reference sets flag STATION (4) / STARBASE (8) on systems that own a station when loading `astro.db`; so does the original (`universe.cpp`) [dec].
 - `universe_gen_planets` (the system's planet setup: asteroid roll `0x45`, inhabited pass, story-planet bit `1 << (i+5)`) has the same structure as `_systemSetPlanets` [dec].
 - Planet init `universe_planet_init`, class tree `universe_planet_class`, class budget `05d78f`, moon orbit `05dbac`, moon class `05dee1`, inhabited roll `05dcce`, star value `05e73d` were all read in the decompile [dec]; the code is in `src/astro/universe.cpp`.
 - `src/tests/planets_test.cpp` gives a checksum of all planets, moons, descriptions and travel times; the C# port has the same ones.
@@ -56,7 +56,7 @@ u32 eof
 -- offsets below are relative to here --
 entry:
     u16 n_subentries
-    u16 data_flag          ; 0 none, 2 image, 4 astrogation link, 6 one special entry (unknown 8 bytes)
+    u16 data_flag          ; 0 none, 2 image, 4 astrogation link, 6 both (none in this edition). Bits: 1 hidden, 2 picture, 4 place on the map
     u32 title, heading, text, data   ; offsets
     u32 subentry_offset[n_subentries]
 ```
@@ -86,7 +86,7 @@ The talk string `~N` calls `tricord_run(world, N)` [asm 0xb0242].
   - A/B switch (49,298)–(72,361), MRG 0/1.
   - Counters, font 3, centred as `x0 + w/2 − len × 4`, `y0 + 3`: page (50,165), pages (50,260), reading (226,329), readings (334,329).
   - Sounds: the switch plays `beep14.mac`; the other buttons play `softbop.mac` (`bridge_load_sounds`).
-- **Lists.** Switch A lists this world's readings (`reading / 10000 == world`) in list order, newest first. Switch B lists the conversation replay log (`converse_replay_text` record i). With no records it shows "No available conversations." [dec `FUN_0004021c`].
+- **Lists.** Switch A lists this world's readings (`reading / 10000 == world`) in list order, newest first. Switch B lists the conversation replay log (`converse_replay_text` record i). With no records it shows "No available conversations." [dec `tricord_mode_switch`].
 
 ### How it connects to the VM
 

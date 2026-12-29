@@ -31,7 +31,8 @@ original's bytes and bugs, no version) and **`dos-modern`** (`build/dos_modern/t
 ## Useful tools (`tools/`)
 - `re/ship_units.py`: dumps the engineering system tables from `flat.bin`.
 - `afu_save.py`: rewrites `SAVEGAME.n` to start in any world/screen (`scene`, `all`); load it through the original's admin menu. See `docs/engine/debug-and-launch.md` §6.
-- `re/labels.txt`: names for the OVL functions we have identified (`<hex VA> <name>`, tagged [dec]/[asm]/[obs]/[inf]). **Add a line whenever you work out what a function does**; copy it to `build/re/names.txt` for Ghidra.
+- `re/labels.txt`: names for the OVL functions we have identified (`<hex VA> <name>`, tagged [dec]/[asm]/[obs]/[inf]). **Add a line whenever you work out what a function does**, and run `tools/re/make_symbols.py`: it writes `re/symbols.tsv`, the names for Ghidra (`re/README.md`, `re/ImportSymbols.java`). Run it after a rename too; `--check` compares.
+- `re/checksums.py`: is a file the decompiled `STTNG.OVL` (version 1.01a), or which other edition? The table is `re/checksums.tsv`.
 - `re/dosbox_stage.py`: polls a running dosbox-automation and prints the boot stage (legal screen / teaser / title movie by the `D:\\*.fvf` path in RAM) and, with `--state`, the VM state block (screen, world, beam-down); see `docs/engine/debug-and-launch.md` §7.
 - `re/patch_ovl.py`: writes a patched copy of `STTNG.OVL` (`debug-menu` makes the dormant mono-monitor debug menu build; `debug-menu,mono-ram` also moves its text page to readable RAM, read with `re/dosbox_mono.py`). See `docs/engine/debug-and-launch.md`.
 - `tools/src/semantic_check.py`: checks that each `src/` function makes the same calls and touches the same globals as the original, whatever the codegen. Run it after `match_report.py`; `--diffs` prints the differing calls and globals by name. Results go to `build/w10/semantic.tsv`.

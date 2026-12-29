@@ -108,7 +108,7 @@ The CHOICE result and conversations with several enabled player lines both use t
 
 ### Turbolift (from the bridge)
 
-`FUN_000601a9` [dec]:
+`bridge_room_empty` [dec]:
 1. Play `dooropen.rac`; the door sprite plays anim 1 (opening).
 2. Open the menu at **(447, 85)** with the table at `0x160c98`:
 
@@ -122,7 +122,7 @@ The CHOICE result and conversations with several enabled player lines both use t
 
 ### Transporter room
 
-`FUN_00068036`: the same menu, at **(0, 111)**, with the table at `0x161348`: Bridge = 0, Engineering = 9, Holodeck = 10.
+`transprm_exit_menu`: the same menu, at **(0, 111)**, with the table at `0x161348`: Bridge = 0, Engineering = 9, Holodeck = 10.
 
 The ids are the top-level mode numbers ([README](README.md#architecture-in-one-page)). Combat is 7, but it is not on any menu.
 

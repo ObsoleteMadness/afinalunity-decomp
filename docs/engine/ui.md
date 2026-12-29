@@ -58,7 +58,7 @@ Loaded by `awaycurs_load_cursors`. The cursor frame is chosen by `awaycurs_selec
 
 ## 3. The four modes
 
-The away-mission verb is a **mode**, held in `DAT_0020fda8`. There is no verb bar; the mode buttons in the panel set it, the keys set it, and the right mouse button cycles it.
+The away-mission verb is a **mode**, held in `g_away_verb`. There is no verb bar; the mode buttons in the panel set it, the keys set it, and the right mouse button cycles it.
 
 | Mode value | Key | Verb | Cursor slot | Status prefix (`0x1597d4`) |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ The away-mission verb is a **mode**, held in `DAT_0020fda8`. There is no verb ba
 | 2 | `T` | Talk | 4 | "Talk to" |
 | 3 | `U` | Use | 2 | "Use" |
 
-(The key codes `0x4c 0x57 0x54 0x55` are the upper-case letters; the handler `FUN_00038fbd` tests those values [dec], and I assume they come from the keyboard as ASCII.) Other keys in that handler: **Backspace** (8) replays the last three voice lines (`converse_replay_last_voices`); **Esc** (0x1b) opens the admin menu (`awayteam_open_admin_menu`); **Space** (0x20) calls `awayteam_current_person_set(1)`, which changes the selected crew member [dec, purpose inferred from the name `awayteam`/portrait refresh].
+(The key codes `0x4c 0x57 0x54 0x55` are the upper-case letters; the handler `awayteam_key` tests those values [dec], and I assume they come from the keyboard as ASCII.) Other keys in that handler: **Backspace** (8) replays the last three voice lines (`converse_replay_last_voices`); **Esc** (0x1b) opens the admin menu (`awayteam_open_admin_menu`); **Space** (0x20) calls `awayteam_current_person_set(1)`, which changes the selected crew member [dec, purpose inferred from the name `awayteam`/portrait refresh].
 
 **Right mouse button (event 0x0b)** cycles the mode in this order [dec]:
 
@@ -75,8 +75,8 @@ The away-mission verb is a **mode**, held in `DAT_0020fda8`. There is no verb ba
 Look → Use → Walk → Talk → Look            (Walk is skipped, going straight to Talk, if state+0x5c is set)
 ```
 
-State `+0x5c` is also what greys the Walk button (frame 0x15 of `awayteam.mrg`, `FUN_00038913(0)`): a screen can forbid walking.
-Changing the mode with a key or a button drops any held item (`FUN_00038fbd`, `awayteam_verb_click`).
+State `+0x5c` is also what greys the Walk button (frame 0x15 of `awayteam.mrg`, `awayteam_enable_walk(0)`): a screen can forbid walking.
+Changing the mode with a key or a button drops any held item (`awayteam_key`, `awayteam_verb_click`).
 
 ## 4. The away-mission panel
 
@@ -85,20 +85,20 @@ The picture area is y 0–399. The panel is the bottom 80 pixels, drawn from `aw
 | Control | Rect | `awayteam.mrg` frames | Handler | Note |
 |---|---|---|---|---|
 | Admin button | (0,421)–(45,479) | 1 / 2 / 1 | `awayteam_open_admin_menu` | Opens the admin menu ([§9](#9-the-admin-menu)) |
-| Portrait (the acting crew member) | (50,426)–(98,477) | portrait sprite | `FUN_000388ec` | The click behaviour was not traced |
+| Portrait (the acting crew member) | (50,426)–(98,477) | portrait sprite | `awayteam_next_person` | A click makes the next member of the team the acting one |
 | LOOK button | (108,424)–(147,450) | 13 / 14 (selected) | `awayteam_verb_click` | mode 0 |
 | TALK button | (108,451)–(147,476) | 17 / 18 | | mode 2 |
 | USE button | (148,424)–(188,450) | 19 / 20 | | mode 3 |
 | WALK button | (148,451)–(188,476) | 15 / 16, 21 when disabled | | mode 1 |
-| Combadge | (191,427)–(231,474) | | `FUN_00038bf8` | [§6](#6-the-combadge) |
-| Inventory slots 0–2 | (242,427)–(293,474), (296,427)–(347,474), (350,427)–(401,474) | 12 = selected frame | `FUN_0003928c`, `FUN_0003965f`, `FUN_00037a0a` | 52×48 each; the icon is the object's own sprite, centred, top + 1 |
-| Scroll left | (413,427)–(437,475) | 9 / 10 / 11 | `FUN_000395ce` | scrolls one item left; plays the `sound_get_volume` click sound |
-| Scroll right | (438,427)–(462,475) | 6 / 7 / 8 | `FUN_00039613` | |
+| Combadge | (191,427)–(231,474) | | `awayteam_contact_ship` | [§6](#6-the-combadge) |
+| Inventory slots 0–2 | (242,427)–(293,474), (296,427)–(347,474), (350,427)–(401,474) | 12 = selected frame | `awayteam_inventory_click`, `awayteam_draw_inventory_slot`, `awayteam_inventory_hover` | 52×48 each; the icon is the object's own sprite, centred, top + 1 |
+| Scroll left | (413,427)–(437,475) | 9 / 10 / 11 | `awayteam_inventory_scroll_up` | scrolls one item left; plays the `sound_get_volume` click sound |
+| Scroll right | (438,427)–(462,475) | 6 / 7 / 8 | `awayteam_inventory_scroll_down` | |
 | Inventory slots 3–5 | (474,427)–(525,474), (528,427)–(579,474), (582,427)–(633,474) | | | |
-| Status line | (0,402)–(409,418) | | `FUN_00038eea` | One line of text; `DAT_0020fd3c` |
+| Status line | (0,402)–(409,418) | | `awayteam_draw_status_line` | One line of text; `g_away_status_buffer` |
 | Phaser power | (410,401)–(639,420) | 22 | `awayteam_phaser_slide` | Only while the phaser (0x7003) is in the inventory; see [§5](#5-the-phaser-power-control) |
 
-Six items show at once (`DAT_0020fdb4` is the scroll index); an item is a record `{object id, ?, sprite}` of 12 bytes (`DAT_0020fdbc`). Left/right frames use the three-state button pattern the toolkit uses everywhere: the code passes the frame numbers in the order *normal, hover, pressed*, building the chain from the last to the first, so `9,10,11` is left-arrow normal/hover/pressed and `6,7,8` right-arrow.
+Six items show at once (`g_away_first_item` is the scroll index); an item is a record `{object id, ?, sprite}` of 12 bytes (`g_away_items`). Left/right frames use the three-state button pattern the toolkit uses everywhere: the code passes the frame numbers in the order *normal, hover, pressed*, building the chain from the last to the first, so `9,10,11` is left-arrow normal/hover/pressed and `6,7,8` right-arrow.
 
 The status line text is built by `Object::describe_use(a, b)` as `"%s %s %s %s"` = *verb*, *name of a*, *"on"*, *name of b* when an item is held, otherwise *verb* + *object name* (`obj+0x48`) [dec].
 
@@ -108,13 +108,13 @@ When the phaser (0x7003) is in the away inventory, a power window (410,401)–(6
 
 ## 6. The combadge
 
-Clicking the combadge button (`FUN_00038bf8`) only works when `DAT_0020fda1` is set. It plays `combadge.rac`, then opens a Yes/No **choice window** (`QuestionWindow::QuestionWindow`, 320×200 anchor) with the text "Do you wish to contact the ship?". Choosing Yes runs the **USE list of object 0x7002** with the selected crew member as `who` (`object_perform_action(0x7002, USE, …)`). That is how scripts give the ship a hail from an away mission.
+Clicking the combadge button (`awayteam_contact_ship`) only works when `g_away_can_call_ship` is set. It plays `combadge.rac`, then opens a Yes/No **choice window** (`QuestionWindow::QuestionWindow`, 320×200 anchor) with the text "Do you wish to contact the ship?". Choosing Yes runs the **USE list of object 0x7002** with the selected crew member as `who` (`object_perform_action(0x7002, USE, …)`). That is how scripts give the ship a hail from an away mission.
 
 ## 7. The item cursor
 
 When the player clicks an inventory slot while in Use mode, the cursor becomes **the item's own inventory sprite**. `awaycurs_install_cursor(sprite, object_id)` [dec]:
 1. Frees the previous custom cursor and any inventory slot that pointed at it.
-2. Stores the object id in `DAT_001597cc`, the **held item** (−1 means none).
+2. Stores the object id in `g_away_locked_cursor`, the **held item** (−1 means none).
 3. For `sprite == 0` it restores the engine arrow.
 4. Otherwise it needs a sprite of at least 5×5 (it calls `Sprite::step_script` to load it if not) and allocates a w×h×2 byte buffer ("cursor image"). The hot spot is read from the sprite's own hot-spot pair (`Sprite::get_hot_spot` = sprite + 0x64); a zero means the centre, `w/2`, `h/2`.
 5. It copies the sprite's image (`+0x58`) into the buffer with `image_unpack` and `image_to_masked_words`, and makes it the current cursor.
@@ -123,7 +123,7 @@ While an item is held:
 - `awaycurs_select_cursor` leaves the cursor alone for Use mode (the item picture stays), and the status line reads "Use *item* on *object*".
 - Clicking an object runs USE with `other` = the item ([script-vm.md §1](script-vm.md#1-actions-and-the-context)).
 - Clicking the same item again, pressing the mode keys, or entering Look/Talk/Walk drops it (`awaycurs_install_cursor(0, −1)`).
-- Clicking the tricorder (0x7001) in the inventory while **no** item is held and the mode is **Look** opens the tricorder window straight away (`FUN_0003928c` → `tricord_run(world, 0x8000)`, [§8](#8-item-and-tricorder-use)). In other modes it is picked up like any item.
+- Clicking the tricorder (0x7001) in the inventory while **no** item is held and the mode is **Look** opens the tricorder window straight away (`awayteam_inventory_click` → `tricord_run(world, 0x8000)`, [§8](#8-item-and-tricorder-use)). In other modes it is picked up like any item.
 
 ## 8. Item and tricorder use
 
@@ -133,11 +133,11 @@ Item ids 0x7000–0x7004 are special in `object_perform_action` ([away-mission.m
 
 | Control | Rect | `tricord.mrg` frames |
 |---|---|---|
-| Button A (`FUN_0004042d`) | (48,118)–(74,156) | 2 / 3 / 4 |
-| Button B (`FUN_00040504`) | (48,192)–(74,230) | 5 / 6 / 7 |
-| Button C (`FUN_000405cc`) | (179,325)–(216,352) | 8 / 9 / 10 |
-| Button D (`FUN_0004070f`) | (259,325)–(296,352) | 11 / 12 / 13 |
-| Exit (`FUN_0004084e`) | (256,435)–(376,476) | 14 / 15 |
+| Button A (`tricord_page_up`) | (48,118)–(74,156) | 2 / 3 / 4 |
+| Button B (`tricord_page_down`) | (48,192)–(74,230) | 5 / 6 / 7 |
+| Button C (`tricord_log_prev`) | (179,325)–(216,352) | 8 / 9 / 10 |
+| Button D (`tricord_log_next`) | (259,325)–(296,352) | 11 / 12 / 13 |
+| Exit (`tricord_result_close`) | (256,435)–(376,476) | 14 / 15 |
 | Readout windows | (49,298)–(72,361), (50,165)–(70,182), (50,260)–(70,277), (226,329)–(246,346), (334,329)–(354,346) | text/gauges |
 | Scan display | (121,97)–(343,287) | the scanned picture |
 
@@ -145,21 +145,23 @@ The readings come from the object's tricorder data ([astro-and-computer.md](astr
 
 ## 9. The admin menu
 
-`adminmnu_run` builds it from `adminmnu.mrg` (frames 2–0x1c) and `adminmnu.spr`. It is a full-screen panel with these hit windows [dec, rects only; the handlers are `FUN_00010593`, `FUN_000106be`, `FUN_00010f5f`, `FUN_000104bd`, `FUN_0001139a`]:
+`adminmnu_run` builds it from `adminmnu.mrg` (frames 2–0x1c) and `adminmnu.spr`. It is a full-screen panel with these hit windows [dec, rects only; the handlers are `adminmnu_cycle_difficulty`, `adminmnu_resume`, `adminmnu_draw_panel`, `adminmnu_toggle_text`, `adminmnu_draw_lights`]:
 
-| Rect | Frames | |
-|---|---|---|
-| (45,253)–(147,271), (271,254)–(372,271), (45,284)–(146,301), (273,284)–(374,301) | | four label/slot windows |
-| (34,321)–(176,363) | 12–15 | one two-state picture button |
-| (34,369)–(176,411) | 6–11 | a button with three picture pairs |
-| (184,322)–(384,365) | 0x1c | confirm/dialogue button, handler `FUN_00010593` |
-| (264,430)–(384,471) | 16 / 17 | the exit button |
-| (62,40)–(358,245) | | the main text panel |
-| (166,268)–(257,285) | | text field |
-| (5,5)–(10,10) | | a 5×5 hot corner |
-| (216,21)–(376,37) | | title line |
+| Rect | What |
+|---|---|
+| (45,253)–(147,271) | LOAD |
+| (271,254)–(372,271) | SAVE |
+| (45,284)–(146,301) | NEW |
+| (273,284)–(374,301) | QUIT |
+| (34,321)–(176,363) | SOUND LEVELS |
+| (34,369)–(176,411) | TEXT (subtitles) |
+| (184,322)–(384,365) | DIFFICULTY |
+| (264,430)–(384,471) | RESUME |
+| (166,268)–(257,285) | CANCEL |
+| (62,40)–(358,245) | the saved games |
+| (216,21)–(376,37) | the title |
 
-It saves, loads, quits and changes the settings (difficulty = `Advice` in the ini; sound, music, voices, movie switches; the `Dialogs` subtitle switch), and shows the version and credits. I have not traced which rect is which button.
+It saves, loads, quits and changes the settings (difficulty = `Advice` in the ini; sound, music, voices, movie switches; the `Dialogs` subtitle switch), and shows the version and credits.
 
 ## 10. Talking heads and the speech bubble
 
@@ -170,14 +172,14 @@ It saves, loads, quits and changes the settings (difficulty = `Advice` in the in
 | Control / picture | Asset | Code |
 |---|---|---|
 | Panel button states | `sensor.mrg` frames 0–3 and `transp.mrg` | `bridge_toggle_viewscreen` |
-| Advice button (hint) | `advice.spr`, frames from resource `DAT_0021094c`: 0, 1, 2, 3, 4, 5, 0x12, 0x13 | `bridge_create_controls`, handlers `FUN_00060725`, `FUN_0006076d`, `FUN_000607c8` |
+| Advice button (hint) | `advice.spr`, frames from resource `g_bridge_transporter_resources`: 0, 1, 2, 3, 4, 5, 0x12, 0x13 | `bridge_create_controls`, handlers `bridge_admin_pressed`, `bridge_course_scroll_up`, `bridge_course_scroll_down` |
 | Viewscreen | `viewscr.spr` (open), `viewscan.spr` (scan overlay), `vwwarped.spr` (warp), `vwspace.spr` | `bridge_toggle_viewscreen`, `flight_warp_out` |
-| Turbolift doors | `brdgdoor.spr`, `brdgldor.spr`; `dooropen.rac`, `doorclos.mac` | `bridge_loop`, `FUN_000601a9` |
+| Turbolift doors | `brdgdoor.spr`, `brdgldor.spr`; `dooropen.rac`, `doorclos.mac` | `bridge_loop`, `bridge_room_empty` |
 | Seated crew | `brdgpica.spr`, `brdgrikr.spr`, `brdgdata.spr`, `brdgtroi.spr`, `brdgworf.spr` | `bridge_create_crew_sprites` |
 | Beam-in / beam-out effect | `teffect.spr`, `chodbeam.spr`; `beamin.rac`, `beamout.rac` | `energize_run_sprite_effect` |
 | Ambience | `bridgamb.rac` | `bridge_loop`, `transporter_room_loop` |
 
-**Bridge hotspot table** [data, `flat.bin` VA 0x160a94, 11 records of 0x24 bytes, read by `bridge_178e88`: `{char* name; object id; x; y; w; h; action code; 0; priority}`]. The crew rows hold the object whose USE list runs the talk (`0x5f05xx`); the others open a screen. Found by scanning `flat.bin` for 11 stride-0x24 records with valid rectangles; the names are the strings the records point at.
+**Bridge hotspot table** [data, `flat.bin` VA 0x160a94, 11 records of 0x24 bytes, read by `bridge_create_controls`: `{char* name; object id; x; y; w; h; action code; 0; priority}`]. The crew rows hold the object whose USE list runs the talk (`0x5f05xx`); the others open a screen. Found by scanning `flat.bin` for 11 stride-0x24 records with valid rectangles; the names are the strings the records point at.
 
 | # | Name | Rect (x, y, w, h) | Object | Code |
 |---|---|---|---|---|
@@ -193,7 +195,7 @@ It saves, loads, quits and changes the settings (difficulty = `Advice` in the in
 | 9 | Talk to Worf | 332, 98, 60, 35 | 0x5f0504 | 53 |
 | 10 | Replay Conv | 58, 423, 52, 48 | | 50 |
 
-Bridge panel controls built by the same function (Mac decompile `bridge_178e88`, rects as x0,y0,x1,y1): transporter button (3,421)-(48,479) from `transp.mrg` frames 0x12/0x13; sensor button (484,426)-(604,467) from `sensor.mrg` frames 2/3; two small buttons (117,426)-(164,449) and (117,450)-(164,473) from `transp.mrg` 0-5; three bars (171,423)-(465,438), (171,443)-(465,458), (171,463)-(465,478); a strip (3,387)-(466,416). `bridge.rm` is the full 640x480 backdrop; the bridge's world is 0x5f **screen 3** (the 255 objects `o_5f03xx` are script holders with x = -1; the intro log `fe000001.vac` fires from them on the first trigger tick).
+Bridge panel controls built by the same function (rects as x0,y0,x1,y1): transporter button (3,421)-(48,479) from `transp.mrg` frames 0x12/0x13; sensor button (484,426)-(604,467) from `sensor.mrg` frames 2/3; two small buttons (117,426)-(164,449) and (117,450)-(164,473) from `transp.mrg` 0-5; three bars (171,423)-(465,438), (171,443)-(465,458), (171,463)-(465,478); a strip (3,387)-(466,416). `bridge.rm` is the full 640x480 backdrop; the bridge's world is 0x5f **screen 3** (the 255 objects `o_5f03xx` are script holders with x = -1; the intro log `fe000001.vac` fires from them on the first trigger tick).
 
 The transporter room: `trnsdoor.spr`, `tdoor.spr` (door), `tmaps.spr` (target map, anim = beam world), `beamhori.spr` and `beamvert.spr` (cross-hairs), `tranblip.spr` (locked blip), `transp.mrg` (everything else); controls in [transporter.md](transporter.md). The hail menu and viewscreen are in [ui-windows.md](ui-windows.md#hail-menu-bridge).
 
@@ -213,7 +215,7 @@ Every named file in the binary and the function that opens it (found by followin
 | `advice.spr` | `bridge_create_controls` |
 | `astro.mrg`, `engine.spr` | `astro_open_resources` |
 | `astro.rac`, `astropnl.ast` | `astro_run` |
-| `awayteam.mrg` | `away_mission_loop`, `awayteam_create_hud_windows`, `FUN_0003965f` |
+| `awayteam.mrg` | `away_mission_loop`, `awayteam_create_hud_windows`, `awayteam_draw_inventory_slot` |
 | `beamhori.spr`, `beamvert.spr`, `tmaps.spr`, `tranblip.spr` | `transprm_toggle_map` |
 | `brdgdoor.spr`, `brdgldor.spr` | `bridge_loop` |
 | `brdgtitl.spr` | `main_loop` |
@@ -221,7 +223,7 @@ Every named file in the binary and the function that opens it (found by followin
 | `bstars.mrg` | `astromap_build_system_images` |
 | `compupnl.ast` | `Computer::run_screen` |
 | `cursor.dat`, `waitcurs.dat` | `awaycurs_load_cursors` |
-| `deficon.spr` | `newwins_icon_file`, `FUN_00037dc9` |
+| `deficon.spr` | `newwins_icon_file`, `awayteam_screen_drag` |
 | `dialog.mrg`, `icon.map` | `newwins_icon_map` |
 | `eng01b.mrg` | `mech_build_controls` |
 | `exit.mrg` | `exit_load_art` |
@@ -260,18 +262,26 @@ The hotspot's action code (bridge table at 0x160a94, ui.md §11) is stored in th
 | 0xfe | game over | `cpputils_run_ending` |
 | 0xff / 0xff00 | quit / return to the away mission | `away_mission_loop` |
 
-Codes 48-54 (Lounge, Talk-to, Replay) are handled earlier in the bridge loop (`rest.c` ~47590 tests 0x30); not traced here.
+Codes 48–54 stay on the bridge (`bridge_room_empty`, [bridge.cpp](../../src/bridge/bridge.cpp)) [dec]:
+
+| Code | Place | What happens |
+|---|---|---|
+| 48 | Conference lounge | The door opens, and a list shows who is in room 4 of the Enterprise; with nobody there: "The room is empty." The one chosen talks. |
+| 49 | Turbolift | The door opens, and the menu of the ship's rooms appears. |
+| 50 | Replay | `advice.mac`, then the list of earlier conversations (`bridge_previous_conversation`). |
+| 51–54 | Riker, Troi, Worf, Data | The object of the place (0x5f0500 and so on) talks. |
+
 
 
 ### Comms viewscreen session (`bridge_viewscreen_session`, `viewscr_run_transmission`) [dec]
-`bridge_viewscreen_session(mode, target)` runs the viewscreen scene: it loads `viewscr.rm`, the `viewscan.spr` overlay and sets the speech-window rectangle `0x01b80140` (`ram 0x102f18`). Mode 0 (`viewscr_hail`, `0x6372c`) is a hail that the player starts at the Comms hotspot: the chosen contact says its own `talk` text. Mode 1 (`viewscr_run_transmission`, `0x635fb`) is a waiting hail from a script: it shows the target's sprite (`viewscr_pick_sprite`), then builds the conversation object name `"%d %d %d"` from `0x5f` and the two u16 halves of `DAT_00211580` (the selected contact), looks it up with `object_find`, and calls `talk_dispatch_line(0x5f, obj)` to start the conversation with the bridge speaker. When it returns, the screen palette is restored; if the selected contact word is not `-1` the return value is 1 (kind 9) or 7 with `DAT_00167f8c` set (kinds 10, 11, 0x10), which sends the ship loop to the bridge or to tactical.
+`bridge_viewscreen_session(mode, target)` runs the viewscreen scene: it loads `viewscr.rm`, the `viewscan.spr` overlay and sets the speech-window rectangle `0x01b80140` (`ram 0x102f18`). Mode 0 (`viewscr_hail`, `0x6372c`) is a hail that the player starts at the Comms hotspot: the chosen contact says its own `talk` text. Mode 1 (`viewscr_run_transmission`, `0x635fb`) is a waiting hail from a script: it shows the target's sprite (`viewscr_pick_sprite`), then builds the conversation object name `"%d %d %d"` from `0x5f` and the two u16 halves of `g_pending_hail` (0x21157c: the object, then conversation and situation at 0x211580), looks it up with `object_find`, and calls `talk_dispatch_line(0x5f, obj)` to start the conversation with the bridge speaker. When it returns, the screen palette is restored; if the selected contact word is not `-1` the return value is 1 (kind 9) or 7 with `g_viewscr_trigger_arg` set (kinds 10, 11, 0x10), which sends the ship loop to the bridge or to tactical.
 
 
 ### Bridge hotspot codes 0x30-0x36 (`rest.c` ~47585) [dec]
-- `0x30` Conference Lounge: `dooropen.rac`, door sprite anim 1, a text window "The room is empty." (`bridge_choose_occupant`) unless an occupant object (`DAT_00210974`) exists, in which case a USE (kind 6) runs on it; door sprite anim 3, `doorclos.mac`.
+- `0x30` Conference Lounge: `dooropen.rac`, door sprite anim 1, a text window "The room is empty." (`bridge_choose_occupant`) unless an occupant object (`g_hail_target`) exists, in which case a USE (kind 6) runs on it; door sprite anim 3, `doorclos.mac`.
 - `0x31` Turbolift: `dooropen.rac`, door anim, menu {Transporter, Engineering, Holodeck} at (0x1bf, 0x55).
-- `0x32` Replay Conv: `advice.mac` plays and `bridge_previous_conversation` opens a menu "Previous conversation", "Conversation 1".. built from the list at `DAT_002114f0` (the conversation history); the chosen entry is turned into a transcript window by `converse_replay_text`. With an empty history the text "No records" is shown.
+- `0x32` Replay Conv: `advice.mac` plays and `bridge_previous_conversation` opens a menu "Previous conversation", "Conversation 1".. built from the list at `g_replay_list` (the conversation history); the chosen entry is turned into a transcript window by `converse_replay_text`. With an empty history the text "No records" is shown.
 - `0x33`-`0x36` Talk to Riker/Troi/Worf/Data: a USE (kind 6) on the crew object from the hotspot record, with the ship-loop owner set to `0x5f`.
 
 ## Conf. Lounge occupant case [dec]
-Bridge code 0x30 (`rest.c` ~47590): `dooropen.rac`, open door anim, then `bridge_choose_occupant(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4)` (a message/choice window). If it returns 0x30 *and* `object_find(DAT_00210974)` finds an object, the original talks to it: `DAT_002115b8+0x24 = 0x5f`, `+8 = 0`, `+0x10 = object_find(0)` (the player/first officer), then `object_perform_action(obj, 6, 0, -1, -1, -1)` (action 6 on the occupant - the same action id the VM's TALK uses). Then close-door anim and `doorclos.mac`, returns -2. `DAT_00210974` is the object picked by the bridge choice code at ~47531 (`DAT_00210974 = iVar3` from the crew/occupant menu) and by Comms contacts (~48324).
+Bridge code 0x30 (`rest.c` ~47590): `dooropen.rac`, open door anim, then `bridge_choose_occupant(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4)` (a message/choice window). If it returns 0x30 *and* `object_find(g_hail_target)` finds an object, the original talks to it: `g_vmstate+0x24 = 0x5f`, `+8 = 0`, `+0x10 = object_find(0)` (the player/first officer), then `object_perform_action(obj, 6, 0, -1, -1, -1)` (action 6 on the occupant - the same action id the VM's TALK uses). Then close-door anim and `doorclos.mac`, returns -2. `g_hail_target` is the object picked by the bridge choice code at ~47531 (`g_hail_target = iVar3` from the crew/occupant menu) and by Comms contacts (~48324).

@@ -114,21 +114,14 @@ unlock.
 51 three Romulans (+ Unlock Check)                    52 Mother + Klingon (finale)
 ```
 
-## Open questions
+## Formerly open
 
-These are listed in [internals §5](../sttng_ovl_internals.md#5-not-verified--open):
-
-- the two LOD distances;
-- the per-class value in `0x16808c`;
-- capability bit 0x2000;
-- how callers use the pending state left by hail 0xe;
-- the exact handling of some TACTICS payload fields, including OPPOSE.
-
-Bit 0x1000 is now resolved as "own debris models" ([3d-assets.md](3d-assets.md#debris)).
+The ranges of the models, the speeds, the cloak bit 0x2000 and the hails 0xc, 0xe and 0xf are in [internals §3.4 and §3.6](../sttng_ovl_internals.md).
+OPPOSE occurs twice in the 17 tactics files and only prints a line on the debug monitor [dec, data].
 
 ## `space_run_combat` entry sequence (0x80e90) [dec, read this session]
-`space_combat_open`; sync the SpcEnv `+0x75` flag with the difficulty (`DAT_0018955c`: 0 -> 1, 1/2 -> 0, tracked in `DAT_0016642c`); `mech_space_toggle_button(SpcEnv+0x90)` when `SpcEnv[0]==0`; when `+0x75` is set and any enemy in the contact list `DAT_00211380` (entry flag `+0x2b & 8` clear) exists: `fx_raise_shields_full`, `anim_toggle_weapons`, `anim_phasers_full`, set unit 0xe3c/0xe90 `+4` to 100, switch the anim set to 4 (`fx_set_alert_level_quiet`). Then `camera_stack_clear`, mode `DAT_00210ae8 = 7`, AI (`anim_tactical_battle_off`, or `anim_tactical_battle_on` when `DAT_00210dc0`), `geoload_select_target(count-1)` (load enemy geometry), `scanner_queue_ship_texts`, `camera_reset_view`, `camera_cut_to(player,0)`, draw (`mech_space_toggle_button`, `anim_set_weapons/079303/07a025`, `anim_select_target`), `spcutil_combat_loop` (the main combat loop), `mech_engineering_close` when engineering is flagged, `space_combat_close`, `DAT_00167744 = mode`. Returns the next mode. The combat loop (`spcutil_combat_loop`), the 3D camera/geometry (`camera_*`, `geoload_*`, `scanner_*`) and the AI (`ai_*`) are not ported; this is the largest unported subsystem.
+`space_combat_open`; sync the SpcEnv `+0x75` flag with the difficulty (`g_difficulty`: 0 -> 1, 1/2 -> 0, tracked in `g_last_difficulty`); `mech_space_toggle_button(SpcEnv+0x90)` when `SpcEnv[0]==0`; when `+0x75` is set and any enemy in the contact list `g_combat_state` (entry flag `+0x2b & 8` clear) exists: `fx_raise_shields_full`, `anim_toggle_weapons`, `anim_phasers_full`, set unit 0xe3c/0xe90 `+4` to 100, switch the anim set to 4 (`fx_set_alert_level_quiet`). Then `camera_stack_clear`, mode `g_space_mode = 7`, AI (`anim_tactical_battle_off`, or `anim_tactical_battle_on` when `g_fight_on`), `geoload_select_target(count-1)` (load enemy geometry), `scanner_queue_ship_texts`, `camera_reset_view`, `camera_cut_to(player,0)`, draw (`mech_space_toggle_button`, `anim_set_weapons/079303/07a025`, `anim_select_target`), `spcutil_combat_loop` (the main combat loop), `mech_engineering_close` when engineering is flagged, `space_combat_close`, `g_ui_mode = mode`. Returns the next mode. The combat loop (`spcutil_combat_loop`), the 3D camera/geometry (`camera_*`, `geoload_*`, `scanner_*`) and the AI (`ai_*`) are not ported; this is the largest unported subsystem.
 
 ## Units
 
-TACTICS distances (PROXIMITY, WAY tests), waypoint offsets and SPEED values are in the same raw units as the participants' object x/y/z: entity positions live at +300 and are compared raw, for example by the collision check (`vec_distance(ship+300, target+300)`) [dec]; PROXIMITY is assumed to use the same distance [inf], SPEED stores the raw value at entity +0x190 (`tactics_do_speed`) [dec], and the native AI sets raw speeds of 500, 700 and 999 [dec `rest.c` ~59133].
+TACTICS distances (PROXIMITY, WAY tests), waypoint offsets and SPEED values are in the same raw units as the participants' object x/y/z: entity positions live at +300 and are compared raw, for example by the collision check (`vec_distance(ship+300, target+300)`) [dec]; PROXIMITY compares the same distance, ship to target, with its number (`tactics_when_proximity`) [dec], SPEED stores the raw value at entity +0x190 (`tactics_do_speed`) [dec], and the native AI sets raw speeds of 500, 700 and 999 [dec `rest.c` ~59133].

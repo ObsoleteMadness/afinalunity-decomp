@@ -147,7 +147,7 @@ Arrival controllers test `5f0631 'Major kludge'.state == 0` before doing anythin
 
 ### 2.5 How the game ends: screen 254
 
-A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the game. The **entrance number is the ending code** [data]. The away loop returns `code << 8 | 0xfe` [dec `FUN_0003b06d`]. The main loop (`main_loop`) passes the code to `cpputils_run_ending` [dec], which works as follows:
+A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the game. The **entrance number is the ending code** [data]. The away loop returns `code << 8 | 0xfe` [dec `awayteam_world_tick`]. The main loop (`main_loop`) passes the code to `cpputils_run_ending` [dec], which works as follows:
 
 - **3** (and 0x20, "Credits" in the main menu) roll the credits (`credit1.txt`, `theme.rac`).
 - **4** is shown as 1.
@@ -173,7 +173,7 @@ A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the
 **How space combat ends the game** [dec]: when the Enterprise loses in battle, the combat code sets `0x210ae8 = 0x1fe` (screen 254, code **1**) and `0x210df8 = 1` (leave combat). That happens when:
 - the Enterprise's KILL path runs (`fx_update_ship_explosions`, ship class 2);
 - life support (unit 23, ship `+0xe34`) stays below 1 for a 20 s countdown (`SHIPUNIT::update_power`; see [engineering.md](engineering.md));
-- the auto-destruct countdown `0x210d8c` (`FUN_000791b3` toggles it; 0x16bc = 20 s) expires (the engineering loop `mech_run_engineering_panels`);
+- the auto-destruct countdown `0x210d8c` (`anim_toggle_self_destruct` toggles it; 0x16bc = 20 s) expires (the engineering loop `mech_run_engineering_panels`);
 - the player ship is already dead when the engineering loop exits, or when the tactical loop's menu item 1 is picked (`mech_run_engineering_panels`, `spcutil_handle_input`);
 - a reactor breaches: its stability counter reaches 1 after running overloaded (`SHIPUNIT::reactor_tick` → `reactor_warning`), or the crippled-ship check fires (`SHIPUNIT::status_report`: shields < 10 % and power < 5 %, re-armed more than 20 s after the last check). See [engineering.md](engineering.md) items 8–9.
 
@@ -182,11 +182,11 @@ On the way out, `mech_check_game_over` forces `0x1fe` again if the auto-destruct
 A script can also end the game **inside** a battle. A battle object's KILL or USE list (`p_101001`, `103004`, `104504`) runs a SCREEN 254 result. Each frame `ai_handle_pending_screen` sees `+0x20 == 0xfe` with world 0 or 0x5f and copies `+0x28 << 8 | 0xfe` into the exit code. That is how codes 6, 7 and 9 reach `cpputils_run_ending`.
 
 An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `cpputils_run_ending` [dec `main_loop`]. Nothing reaches `102000`'s USE list [dec, asm]. The engine USEs a battle object in only a few places:
-- `ai_use_object` USEs the Enter / Exit markers (`0x211380 +0x30 / +0x34`).
+- `ai_use_object` USEs the Enter marker when the battle is built (the Exit marker only from the developers' menu).
 - After Tactical or Engineering the main loop USEs `state+0xc` on return to the bridge (`bridge_loop` param 2, rest.c `shiploop`). `geoload_load_combat_screen` only ever stores the **exit** marker there (and `flight_warp_out` / `camera_try_warp_out` the **warp** marker). Names come from `geoload_classify_combat_model`: `exit` 0x10000, `warp` 0x20000, `enter` 0x40000. "Enterprise" is ship class 2, not a marker.
 - Timers (`object_timer_tick`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it.
 
-So its screen-254 / 0xFF list is dead data [inf].
+So its screen-254 / 0xFF list is dead data.
 
 
 Killing a crew member does **not** end the game by itself. `Object::fall_stunned` removes the member from the away team and plays their death line [dec]. The scripts then decide: Mertens has a `-death checker-`, and Allanor turns injuries into code 2.
@@ -639,7 +639,7 @@ Full playthroughs should then follow §3 in order, with one plan per ending.
 ## 6. Open questions
 
 - ~~When the engine USEs `102000 'Enterprise'`~~: never; see §2.5.
-- What the two remaining 20 s system-failure countdowns in combat (`reactor_warning` event 1, `SHIPUNIT::status_report`) measure.
-- SCREEN results with no screen and no world (for example in `040901`) still carry bytes at +0x40… (exported as `unknown`). The binary uses them to call `awayteam_set_combadge_state` [dec `result_screen`]. What that does is not documented.
+- ~~The two 20 s countdowns~~: life support without power (`g_life_support_timer`: 20 s later the crew is dead, ending 1) and the crippled ship ([engineering.md](engineering.md) item 9) [dec].
+- ~~SCREEN results without a screen or world~~: the bytes from +0x40 on change the present screen instead: whether the team may walk, whether the ship can be called (`g_away_can_call_ship`, the combadge), whether the room takes clicks at all (`awayteam_set_combadge_state`), and the time to the next advice [dec].
 - The life-pod rescue (`@5f,20`, triggers 26–29) and the chase of the Mertens probe (`@5f,7` sits 16 and 17, trigger 14) are only summarised here.
 - The away-mission puzzles are in [puzzles.md](puzzles.md), at the level of each world's puzzle chain.

@@ -27,23 +27,24 @@ The game world is a tree: **worlds** contain **screens**, and screens contain **
 u8 len; char background[len]     ; e.g. "sb0401.scr"
 u8 len; char polygons[len]       ; e.g. "st0401.scr"
 u8 n_entrances
-n × { u8 entrance_id; u8 unknown (1); 4 × {u16 x, u16 y} }   ; quad the actor walks in through
+n × { u8 entrance_id; u8 mark (always 1, not read); 4 × {u16 x, u16 y} }   ; quad the actor walks in through
 ```
 
-One known data quirk: in world 2, screen 11, the "unknown" byte is 0x8d and is not there; the reader must step back one byte.
+One known data quirk: in world 2, screen 11, the mark is 0x8d and the number of the entrance is not its index; a reader must step back one byte.
 
 ### Walk polygons
 
-`stWWSS.scr` holds the regions of a screen: `u16 n`, then `n × {u32 id; u32 offset}`, `u32 0xFF`, `u32 eof`, then `u8 n; u16[n]` of unknown values. Each region is:
+`stWWSS.scr` holds the regions of a screen: `u16 n`, then `n × {u32 id; u32 offset}`, `u32 0xFF`, `u32 eof`, then the regions. In some files more bytes follow the last region (up to 262); nothing reads them. Each region is:
 
 ```
-u8 type             ; 0 inactive tile, 1 tile, 3 unknown, 4 scene
-u16 0
+u8 type             ; 0 closed, 1 open, 4 the background: one in nearly every screen (3 occurs once)
+u8 search_depth; u8 0   ; 0 in the files, search_depth is used while a way is looked for
 u8 n_vertices
-n × { u16 x; u16 y; u16 distance }   ; distance drives the actor's depth scale
-u8 n; n × {u8, u8}                   ; neighbour links (unconfirmed)
-u16 0
+n × { u16 x; u16 y; u16 distance }   ; the actor's size: 0x100 = full
+u8 n; n × {u8, u8}                   ; the neighbours: {region id, number of the shared edge}
 ```
+
+The search for a way (`awaycurs_search_regions`) follows the neighbours. In all 74 files with their 1,366 links each names a region and an edge that exist [data].
 
 Objects refer to a region by `region_id`. Region states can change at run time and are saved in the "screen regions" save block.
 
@@ -55,15 +56,15 @@ Objects refer to a region by `region_id`. Region states can change at run time a
 |---|---|
 | 0x00 | u16 advice id |
 | 0x02 | u16 advice timer |
-| 0x04 | u8, u8 unknown |
+| 0x04 | u8: the team may not walk; u8: the ship can be called (the combadge). 0xff leaves it as it is |
 | 0x06 | u16 screen id (equals the record index) |
 | 0x08 | object id (4 bytes): target |
 | 0x0c | u8 action type: index into USE, GET, LOOK, GET, WALK, TALK, USE |
 | 0x0d | object id: who |
 | 0x11 | object id: other |
 | 0x15 | u16 0xffff, u16 0xffff |
-| 0x19 | u8 0xff / 0 / 1 |
-| 0x1a | u8 0, u16 0, 16 × u8 0 |
+| 0x19 | u8: the room takes no clicks (0xff: as it is) |
+| 0x1a | 19 bytes, always 0, not read |
 
 If the target is set, entering the screen performs that action on it, as if the player had done so. Objects that deactivate themselves in that list therefore run only once.
 
@@ -75,18 +76,18 @@ Each `o_WWSSNN.bst` starts with an OBJECT header record (tag 0x1100, length 0x12
 |---|---|---|
 | 0x00 | 4 | id: index, screen, world, unused |
 | 0x04 | 1 | current screen (objects can move between screens) |
-| 0x05 | 1 | unknown |
+| 0x05 | 1 | current world |
 | 0x06 | 2+2 | width, height (hotspot size) |
 | 0x0a | 3×2 | x, y, z on the screen |
 | 0x10 | 3×2 | universe x, y, z (galaxy position, for ships, planets and triggers) |
-| 0x16 | 2 | y adjust (draw-order bias) |
+| 0x16 | 2 | layer (draw-order bias) |
 | 0x18 | 2 | animation index |
 | 0x1a | 2 | sprite id (0xffff / 0xfffe: none) |
 | 0x1c | 4 | region id |
 | 0x20 | 1 | flags: 0x01 WALK, 0x02 USE, 0x04 TALK, 0x08 GET, 0x10 LOOK, 0x20 ACTIVE, 0x40 INVENTORY, 0x80 STUNNED |
 | 0x21 | 1 | state (tested by conditions, set by ALTER) |
 | 0x22 | 3 | number of USE, GET, LOOK entries |
-| 0x25 | 1 | 0 |
+| 0x25 | 1 | 0, not used |
 | 0x26 | 1 | walk type |
 | 0x27 | 1 | number of descriptions |
 | 0x28 | 20 | name |
@@ -94,10 +95,10 @@ Each `o_WWSSNN.bst` starts with an OBJECT header record (tag 0x1100, length 0x12
 | 0x54 | 2 | skills (4 hex digits, one per skill; see [script-vm.md](script-vm.md#3-conditions)) |
 | 0x56 | 2 | timer in seconds (0 or 0xffff: none) |
 | 0x58 | 100 | talk string ([conversations.md](conversations.md#5-talk-strings)) |
-| 0xbc | 8 | 0, 0, 0, unknown |
+| 0xbc | 8 | 0, 0, then the constant `00 00 09 00`; not read |
 | 0xc4 | 4+4+2 | voice id, voice group, voice subgroup |
-| 0xce | 1+1 | cursor id, cursor flag |
-| 0xd0 | 2 | unknown |
+| 0xce | 1+1 | cursor over an exit, exit flags (above 0: this is an exit) |
+| 0xd0 | 2 | not used |
 | 0xd2 | 2+84 | zero padding to 0x128 |
 
 Only **active** objects (flag 0x20) are visible, can be clicked, run timers, or spawn in battles. Story scripts show and hide things by setting and clearing that flag with ALTER.
@@ -111,7 +112,7 @@ The **transition** id makes the object an exit: walking into it moves the away t
 An object's walk type (`walk_type`, file byte after the list counts) is NORMAL 0, SCALED 1 (sized by the walk polygons), TRANSITION_SQUARE 2 or ACTION_SQUARE 3 (discully's `ObjectWalkType`). The data has 351 such squares, usually 1×1 objects named "TS-…" / "-AS for …-".
 
 - **Transition object.** WALK (`object_perform_action` case 4) to an object whose transition field (+0x33) is set sends the walker to the transition object's x,y and queues a USE of the transition object for its arrival (`object_queue_delayed`, run by `Object::queue_op`) [dec]. This applies whoever walks: the Guardian's COMMAND WALK onto `060a0b 'Bad ending ts'` (its own transition) ends the game.
-- **Action square.** When any walker ends a walk (`FUN_000a9237`), the walkable region under its feet is looked up (`awaycurs_depth_scale_at` mode 2: a type-1 polygon containing the point, otherwise any polygon within 10 px). The first active action square on the screen whose own x,y lies in that region (mode 1: type 1, otherwise type 0) is USEd with the walker as `who` [dec]. Exits work this way: Mertens screen 2's `-TS for doctor-` (420,260) and `-AS for exit-` (460,260) share region 17, so using the trapped woman across the shaft walks the team into the exit square and on to screen 3. An action square that is (re)activated while a walker already stands in its region fires at once (`Object::rebuild_presence`). How the original moves followers was not traced [inf].
+- **Action square.** When any walker ends a walk (`object_walk_done`), the walkable region under its feet is looked up (`awaycurs_depth_scale_at` mode 2: a type-1 polygon containing the point, otherwise any polygon within 10 px). The first active action square on the screen whose own x,y lies in that region (mode 1: type 1, otherwise type 0) is USEd with the walker as `who` [dec]. Exits work this way: Mertens screen 2's `-TS for doctor-` (420,260) and `-AS for exit-` (460,260) share region 17, so using the trapped woman across the shaft walks the team into the exit square and on to screen 3. An action square that is (re)activated while a walker already stands in its region fires at once (`Object::rebuild_presence`). The others follow when the SCREEN result asks for it (bit 0x40 of its entrance, `gather_first`): they walk towards the one who leads for a third of a second, and then the screen changes (`result_screen`) [dec].
 
 ## Advice
 

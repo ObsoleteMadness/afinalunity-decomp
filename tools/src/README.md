@@ -51,9 +51,11 @@ Review what they save: they look at bytes, not at sense.
 
 `../re/tables/` holds what was read out of the original with Ghidra and corrected since: the functions (`funcs.tsv`), the module of each
 (`func_modules.tsv`), global variables (`globals_ghidra.tsv`) and names for DOS and Mac (`labels.tsv`). `globals.txt` and `../re/labels.txt` are kept
-by hand. `func_extents.py --write` corrects the first two after a new Ghidra export.
+by hand. [`../re/symbols.tsv`](../re/README.md) has the present names of all of them in one table, for Ghidra and other tools: `../re/make_symbols.py` writes it. `func_extents.py --write` corrects the first two after a new Ghidra export.
 
 ## Reading the original again
+
+With our names in Ghidra: [tools/re](../re/README.md).
 
 ```
 python -I tools/re/le_loader.py original/stunity/cd/STTNGINS/STTNG.OVL build/re     build/re/flat.bin: the program at address 0x10000

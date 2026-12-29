@@ -87,12 +87,12 @@ Files referenced directly by a function (not through the id table) [dec]:
 | `bridgamb.rac` | `bridge_loop`, `transporter_room_loop` | Bridge and transporter-room ambience |
 | `engamb.rac` | `mech_run_engineering_panels` | Engineering ambience |
 | `enterpri.rac` | `space_combat_open`, `spcutil_combat_loop`, `spcutil_handle_input` | Space combat music |
-| `dooropen.rac`, `doorclos.mac` | `FUN_000601a9` | Turbolift door on the bridge. The transporter room has its own reference to `dooropen.rac` |
-| `advice.mac` | `FUN_000601a9` | The advice button |
+| `dooropen.rac`, `doorclos.mac` | `bridge_room_empty` | Turbolift door on the bridge. The transporter room has its own reference to `dooropen.rac` |
+| `advice.mac` | `bridge_room_empty` | The advice button |
 | `beamin.rac`, `beamout.rac` | `energize_run_sprite_effect` | Beaming away/back on the viewscreen (`teffect.spr`) |
 | `trnscnfm.rac` | `transprm` | Transporter lock-on blip (`tranblip.spr`) |
 | `tricordr.rac` | `result_check_condition`, `awayteam_handle_action_event` | Tricorder use |
-| `combadge.rac` | `FUN_00038bf8` | Combadge button |
+| `combadge.rac` | `awayteam_contact_ship` | Combadge button |
 | `acid.rac` | (id 529 only) | Played through the VM id table; no direct code reference |
 | `holoon.mac`, `holooff.mac`, `holodoor.mac`, `baknwlgd.mac` | `holodeck_run` | Holodeck: a program begins, it ends, the door, and the beep that acknowledges a choice |
 | `rgcd.mac` | `adminmnu_run` | Admin-menu click |
@@ -137,7 +137,7 @@ On entry to an away screen `awayteam_load_room_ambience` starts a **looping stre
 | 6 | Unity Device | S 1 `udamb01.rac`; S 2 `udamb02`; S 6 `udamb06`; S 9 `udamb09`; S 12 `udamb12`; others `h3amb01.rac` | 0x2fff | `udint01`–`udint02` |
 | 7 | Horst III | `h3amb01.rac` | 0x3fff | `h3int01`–`h3int02` |
 
-The branches are from nested range tests in `awayteam_load_room_ambience`; I read each threshold from the decompilation but have not checked every screen number against a DOSBox run. The extra argument `a` (`0xab40`, `0xae80`, `0xcbc0`, `0x5b9c`, `0x1b1ee` …) is likely the loop point of the sample. `h3amb01` in worlds 6 and 7 shows `zip_add_file` in the decompilation, which is a decompiler artifact for a constant address.
+The branches are from nested range tests in `awayteam_load_room_ambience`; they agree with the exact source. The extra argument `a` (`0xab40`, `0xae80`, `0xcbc0`, `0x5b9c`, `0x1b1ee` …) is the place in the sample where its loop starts (`loop_offset`) [dec]. `h3amb01` in worlds 6 and 7 shows `zip_add_file` in the decompilation, which is a decompiler artifact for a constant address.
 
 ## Which SOS build is linked [asm]/[inf]
 

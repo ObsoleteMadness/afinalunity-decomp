@@ -82,7 +82,7 @@ On the administration panel (screen 11), `040b02 'emergency systems'` at state 1
 | 0 → 1 | `^40` "Life support disconnected from main power. Operating on emergency power only. Life support is stable at minimum levels." | Disables life-support triggers 65–68 and zeroes their `5f034x` states; sets every advice flag. |
 | 1 → 0 | `^41` "Connecting life support to main power. WARNING! …danger of failing…" | Re-arms triggers 65 and 67 |
 
-A second press runs entry [1] (1 → 0) and then entry [2] in the same list, because nothing stops the list in between. The data therefore suggests the redirect cannot be undone [data; not checked in the binary].
+A second press runs entry [1] (1 → 0) and then entry [2] in the same list, because nothing stops the list in between: `status` is 1 again, and the panel repeats `^40`. The redirect cannot be undone [data; dec `result_run_entries`, which tests each entry's condition when it comes to it].
 
 **`status` decides the jettison ending:** `040901`'s GET list enables `t84 Medium Mertens` when it is 1 and `t83 Bad Mertens end` when it is 0 [data].
 
@@ -189,9 +189,38 @@ Steps from the advice comments [advice]:
 7. Examine the puzzle room, collect the orchestrions, look for overlapping patterns.
 8. Open the door and take the manuscript.
 
+### The Gatekeeper (`050a13`, `@5,13`)
+
+He asks three of nine questions, chosen at random, and then always "Who are you?" [data]. A wrong answer moves `050a14 '-Incorrect Response'` from 0 to 1 to 2; after the third question a state of 1 or 2 ends the talk ("You are approaching enlightenment..." or "Your answers are inappropriate..."), sets it back to 0, and he can be asked again. Several wordings of each answer exist, one for each member of the team. The answers that count:
+
+| Question | Right answer |
+|---|---|
+| Who was the Lawgiver? | ...but I have no personal knowledge of him. |
+| Define your Prime Directive. | [It] doesn't have a single definition. Its interpretation depends on the circumstances. |
+| Why are you here? | I'm beginning to wonder that myself. |
+| By what right are you here? | I don't know if we have any right to be here at all. |
+| What is the central principle of the Fifth Scroll? | Everybody seems to have a different interpretation. I am not sure what to believe. |
+| Which of the sects has correctly interpreted the Fifth Scroll? | I don't have enough facts to answer that properly. |
+| Why do you wish to pass through the Door of Enlightenment? | I don't know what is beyond it. |
+| How can the sects be made to cooperate? | I have no idea. That would take a better diplomat than I am. |
+| How does a person reach enlightenment? | I don't know. |
+| Who are you? | There is no way I can easily answer that. |
+
+After a right answer to the last one the door opens: `050a17` goes and `050a19`, the way through, comes.
+
 ### The puzzle room and the vault (screens 4 and 5)
 
-Four orchestrions are collected at the room's points (`05044e`–`050451` → `05044a`–`05044d`). Playing them builds a pattern. Once `050443 '**Current Pattern'` reaches 4, the niche `050400` accepts a talisman. `050454 '**Get talis'` gives two of them [data]:
+Four orchestrions are collected at the room's points (`05044e`–`050451` → `05044a`–`05044d`). Each orchestrion lays its own path of floor tiles: `*Insert N` first clears the present one (`050444 '*Clear Current'`) and then sets `050443 '**Current Pattern'` to N. A path is what lets the team reach the next orchestrion [data]:
+
+| Pattern | Made with | Within reach on it |
+|---|---|---|
+| 1 | the orchestrion the team brings (`05060f`) | `05044a` and `05044c` |
+| 2 | `05044a` | `05044b` |
+| 3 | `05044b` | - |
+| 4 | `05044c` | `05044d` and the niche |
+| 5 | `05044d` | - |
+
+So 1 and then 4 is enough. While the pattern is 4, the niche `050400` accepts a talisman. `050454 '**Get talis'` gives two of them [data]:
 
 | Talisman in the niche | Door | What happens |
 |---|---|---|
@@ -256,6 +285,19 @@ Steps from the advice comments [advice]:
 11. "We might be able to help the injured Chodak." "We're very close to goal." "Close to Cochrane field."
 12. "Found the info, let's get out of here."
 
+The same steps with their objects, as [the script of the playthrough](../../tools/playthrough/story.txt) does them [obs]:
+
+| Screen | Step |
+|---|---|
+| 1 | Tricorder on `02010e`; the phaser at 15 on the three alloy seals of the grille (`020100`, `020109`, `020121`). The way to screen 3 is open. |
+| 3 → 16 | The display panels `020303`. The isolinear rod `02010c` into the port `021016`, then the rod programmer `020112` on the rod. "Initialize System" (`021002`), "Activate Facility" (`021008`), "Access Database" (`021001`), "Dispatch Drone" (`021007`), and take the rod back (`02100d`). |
+| 4 | Take the sheet of metal `020404` and wait until the drone is held (`020419` = 1). |
+| 1 | At once: tricorder on the drone `02011e`, and take the logic inhibitor from it (`02011c`, which becomes `02012a`). |
+| 5 | Tricorder on the alien device `020509`; put the inhibitor on the door `020506`; when the drone control `02050e` is 0, tricorder on the drone `02050a`; take the inhibitor back (`020507`). |
+| 6 → 19 | The display panel `02060c`: rod into the port `021301`, programmer on it, "POWER OFF" (`021304`) and "STATION OFFLINE" (`021305`) to 1, take the rod. Wait until the capacitor `02060d` is 3. |
+| 6 → 19 | The panel again, "POWER OFF" to 0. Wait for the capacitor at 1 and the drone `020604` at 2, then the phaser on the capacitor (4: ruptured). |
+| 7 | Follow the aliens through `020602`. |
+
 The objects that decide the outcome [data]:
 
 | Event | Object | Effect |
@@ -309,13 +351,12 @@ Advice is thin (five entries: exterior bay, interior bay, use the transporter, "
 - Pentara only: `@6,26`;
 - neither: `@6,28`.
 
-Only `@6,25` and `@6,27` contain the move to **screen 16**. There, `061003 'Startup & End'` plays `finale1.fvf` and `finale2.fvf` and ends with **code 3 (the win, credits)**. `@6,26` and `@6,28` end in the Guardian's bad ending (code 10) or in `060a0c 'Picard assimilation'`. Where that leads was not traced.
+Only `@6,25` and `@6,27` contain the move to **screen 16**. There, `061003 'Startup & End'` plays `finale1.fvf` and `finale2.fvf` and ends with **code 3 (the win, credits)**. `@6,26` and `@6,28` end in the Guardian's bad ending (code 10) or in `060a0c 'Picard assimilation'`, which leads there as well.
+
+**The Guardian's last talk** (`@6,26`) [data]. "No. You ask too much." and "Wait... I've changed my mind." send the Guardian to `060a0b 'Bad ending ts'`. "I am ready." USEs `060a0c 'Picard assimilation'`, which makes the Guardian say "It is no use... You are not Chodak... Your essence is not compatible..." and then walk there too. So every answer ends with **code 10**.
 
 ---
 
-## Open questions
+## How the endings are reached
 
-- Resolved: COMMAND WALK to an object that has a transition object sends the walker to the transition's spot and queues a USE of it for the walker's arrival (`object_perform_action` case 4 → `object_queue_delayed`, run by `Object::queue_op`) [dec]. `060a0b`'s transition is itself, so the Guardian's arrival runs the bad ending. Separately, "action squares" (walk_type 3) USE themselves for any walker that ends a walk in their region (`FUN_000a9237`, `Object::rebuild_presence`) [dec].
-- Where `060a0c 'Picard assimilation'` leads.
-- Allanor's middle section (the grille, the drone, the logic inhibitor, the charging station and the capacitor) is listed from the advice comments only. The objects were not traced step by step.
-- Frigis' Gatekeeper conversation (which answers count as "admitting ignorance") and the orchestrion pattern rule (`050443` states) were not traced.
+COMMAND WALK to an object that has a transition object sends the walker to the transition's spot and queues a USE of it for the walker's arrival (`object_perform_action` case 4 → `object_queue_delayed`, run by `Object::queue_op`) [dec]. `060a0b`'s transition is itself, so the Guardian's arrival runs the bad ending. Separately, "action squares" (walk_type 3) USE themselves for any walker that ends a walk in their region (`object_walk_done`, `Object::rebuild_presence`) [dec].

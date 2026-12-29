@@ -28,7 +28,7 @@ Helpers:
 | `awaycurs_point_in_polygon` | Point in polygon, even-odd rule with an edge-crossing test |
 | `awaycurs_find_region_at(x, y, mode)` | Finds the region under a point. Mode 0: a type-1 region that contains it. Mode 1: also a type-0 region. Mode 2: first a type-1 region, otherwise the nearest region within a 10-pixel box, searched in growing rings 1..10 |
 | `awaycurs_depth_scale_at(mode, x, y, &id, &scale)` | The same lookup, also returning the region id and a **depth scale** |
-| `awaycurs_region_depth` | The scale at (x, y): it takes the polygon as 3-D points (x, y, z), computes the plane normal (Newell's method) and evaluates the plane at the point. The result is clamped: above 300 it becomes 0x100 (full size), below 2 it becomes 2. This is how an actor shrinks as it walks away. [dec; the plane reading is [inf]] |
+| `awaycurs_region_depth` | The scale at (x, y): it takes the polygon as 3-D points (x, y, z), computes the plane normal (Newell's method) and evaluates the plane at the point. The result is clamped: above 300 it becomes 0x100 (full size), below 2 it becomes 2. This is how an actor shrinks as it walks away. [dec] |
 | `awaycurs_snap_to_region_cell` | Pulls a point into a region: if the point is on a vertex it is kept, otherwise it tries offsets in growing squares up to 10 px until the point is inside. Prints "Didn't find region" |
 | `awaycurs_dist_to_segment` | Closest point on a segment (clamped projection) and its distance |
 | `awaycurs_segment_intersect` | Segment/segment intersection (returns -1,-1 for none) |
@@ -47,11 +47,11 @@ Inputs: the start (the actor's x,y), the destination, the actor. Output: up to ~
 2. **Find the start region.** Prefer the actor's remembered region (`obj+0xac` → `Sprite::get_region`), then the object's own region field (`obj+0xc4`), else `awaycurs_find_region_at(x, y, 2)`. For a crew member (id below 0x10) the start region must be walkable (type 1); otherwise it searches again. Failure prints "No src region found".
 3. **Find the destination region** with mode 0. If the click is outside every walkable region, `awaycurs_nearest_region_edge` moves the destination to the **nearest point on the boundary** of any walkable region (the minimum over every polygon edge, using the closest-point-on-segment helper) and re-finds the region.
 4. Write the start point as waypoint 0, then run the **depth-first search over portals**, `awaycurs_search_regions(region, dest_region, depth, …)`:
-   - If the current region is the destination region, add the destination point, measure the whole route (sum of straight segment lengths) and keep it if it is shorter than the best so far (`DAT_00210018`); a copy of the waypoint array is saved.
+   - If the current region is the destination region, add the destination point, measure the whole route (sum of straight segment lengths) and keep it if it is shorter than the best so far (`g_walk_whole_length`); a copy of the waypoint array is saved.
    - Otherwise it tries each portal in turn. The edge is marked (`mark` = depth+1) so a region is not re-entered on the same route. For a portal into a walkable neighbour it first tests whether the straight line from the last waypoint to the destination crosses that edge (`awaycurs_segment_intersect`). If it does not, it aims for the nearer end of the edge (the sum of the two leg lengths decides which end).
    - The crossing point is pulled inside the neighbour (`awaycurs_snap_to_region_cell`) and added as a waypoint. The search then recurses into the neighbour. The recursion stops at depth 10 (`< 0xb` in the ring loops) and unwinds by removing the waypoints it added.
-   - While searching, it also keeps the route that **ends closest to the destination** (`DAT_00210020`) so that an unreachable target still gives a partial walk.
-5. If a complete route was found (`DAT_0021001c != 0`) it is used, otherwise the best partial one.
+   - While searching, it also keeps the route that **ends closest to the destination** (`g_walk_closest_length`) so that an unreachable target still gives a partial walk.
+5. If a complete route was found (`g_walk_whole_count != 0`) it is used, otherwise the best partial one.
 
 So the algorithm is not A*: it is an exhaustive walk over the portal graph keeping the shortest complete route, with the straight-line shortcut applied inside each region.
 
@@ -72,7 +72,7 @@ angle = atan((y1-y0)/(x1-x0)) in degrees, + 90 if dx > 0, + 270 if dx < 0   (dx 
 
 ### Following the path
 
-`Sprite::set_path(object, n, waypoints, scaling)` stores a path record on the object (`obj+0xb0`): `{x, y of the sprite's origin, state=1, count, waypoint array, …}`. With scaling on, each waypoint's scale is looked up from its region (`awaycurs_depth_scale_at` mode 2); waypoint 0 keeps the actor's current scale. `Sprite::set_path_callback(object, 0, callback)` registers the arrival callback, `FUN_000a9237` for WALK actions, which fires **action squares** and transition objects ([world-database.md](world-database.md#transition-and-action-squares)).
+`Sprite::set_path(object, n, waypoints, scaling)` stores a path record on the object (`obj+0xb0`): `{x, y of the sprite's origin, state=1, count, waypoint array, …}`. With scaling on, each waypoint's scale is looked up from its region (`awaycurs_depth_scale_at` mode 2); waypoint 0 keeps the actor's current scale. `Sprite::set_path_callback(object, 0, callback)` registers the arrival callback, `object_walk_done` for WALK actions, which fires **action squares** and transition objects ([world-database.md](world-database.md#transition-and-action-squares)).
 
 The away loop (`away_mission_loop`) also restarts any queued walk: for each queued event of type 4 it calls the planner again, and ends the walk if the planner returns nothing.
 

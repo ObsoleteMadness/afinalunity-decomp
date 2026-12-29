@@ -137,7 +137,7 @@ Run `verify_trek.py <module> --show <fn>` and classify the first differing instr
 |---|---|
 | astro/aststruc.cpp | complete, 8 of 8 byte-identical |
 | main/shiploop.cpp | complete (13 of 13 functions hand-merged); 12 byte-identical, `main_loop` near (layout of the dispatch) |
-| astro/astromap.cpp | complete (11 of 11 merged); 10 byte-identical, `astromap_pos_set` near (movzx vs xor/mov, compiler version) |
+| astro/astromap.cpp | complete (11 of 11 merged); 10 byte-identical, `AstroCoordPair::set` near (movzx vs xor/mov, compiler version) |
 | main/sttng.cpp | complete (5 of 5 merged); 3 byte-identical, `startup_init` and `sttng_shutdown` near (frame layout, constant push) |
 | 3d/sttng3d.cpp | complete (13 of 13 merged); 10 byte-identical, `open`, `getc`, `read` near |
 | bridge/bridge.cpp | All 27 DOS routines consolidated and byte-identical. Local names and Doxygen notes cover bridge interactions, navigation, and sprites. Mac references are recorded for platform reconciliation. |

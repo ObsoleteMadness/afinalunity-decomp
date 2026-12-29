@@ -325,7 +325,7 @@ What the original's source looked like, seen from these:
 `SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.
 - Since 2026-12-23 nothing of the original image is linked: all code and data come from `src/` and Watcom's libraries.
 - Bugs of our draft, found by matching: `sprite_run_script` went on after EXIT, PAUS, TIME, RAND, OBJS and SETI, where the original returns;
-  `sprite_destroy` called `result_fall_stunned` instead of `sprite_free_path`.
+  `sprite_destroy` called `Object::fall_stunned` instead of `Sprite::free_path`.
 - **`if (s->width)`** compiles to `cmp word ptr [..],0`; `s->width != 0` loads and sign-extends first.
 - **`if (a) if (b && c) { ..; break; }`** followed by the other branch differs from `if (a && b && c) {..} else {..}` in one jump target only.
 - `(char *)list - 0xc + list[n]` fixes the order of the operands; `list[n] - 0xc + (char *)list` does not match.
@@ -342,7 +342,7 @@ What the original's source looked like, seen from these:
   `newwins_run_window_events`).
 - `newwins_register_resource` ignores the result of `stat`, as the original does; our draft had added a test.
 - Left: `newwins_frame_drag` .988 (`-x`, as in `util.cpp`), `newwins_draw_themed_frame` .995 (operands of one sum swapped), and the position of
-  one stack slot in `newwins_button_init`, `newwins_create_scrolling_text`, `newwins_run_window_events` and `newwins_mark_overlapped`.
+  one stack slot in `newwins_button_init`, `newwins_create_scrolling_text`, `newwins_run_window_events` and `NewwinsWindow::mark_overlapped`.
 - Tested in DOSBox: the "contact the ship" question (drawing, dragging, hover, answer, background put back), admin menu, away screen. Not tested:
   talk boxes, scrolling texts and popup menus (they need a save with a crew; see `todo.md`).
 
@@ -406,17 +406,17 @@ Made exact (byte-identical after normalisation):
   builder per item kind fixed 19 functions. `sound_is_playing` must return `char` (a `bool` prototype adds a store).
 - `lists_remove` 0x2b76f (two-return form, `prev` declared before `node`), `lists_sort` 0x2b8eb (the swap
   temporaries are block-scoped inside the `if`, which puts the return temp above them).
-- `damage_leak_chance` 0x6eca1, `damage_shield_power_percent` 0x6f8d1, `astro_course_init_default`, `astromap_copy_point_pair`, `astromap_copy_point_pair_again`
-  (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `mono_window_store_values` (a `switch` with the
+- `damage_leak_chance` 0x6eca1, `SHIPUNIT::shield_power_percent` 0x6f8d1, `astro_course_init_default`, `AstroCoordPair::AstroCoordPair`, `AstroCoordPair::operator=`
+  (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `MonoWindow::store_values` (a `switch` with the
   cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_alert_box_clicked`
   (typed `recs[i + 0x23]`), `universe_random_chance` (returns `char`, one block-scoped bool per branch),
   `ai_set_delegate` (a `switch` with case 9 before case 7), `util_gauge_drag_percent/28aef/28b78`.
 
-Later in the pass, also exact: `lists_concat`, `damage_reactor_power_percent`, `damage_unit_power_percent`, `ai_units_reduce_power/76794/76827`,
-`units_command_power_by_type/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_update_reactor`
+Later in the pass, also exact: `lists_concat`, `SHIPUNIT::reactor_power_percent`, `damage_unit_power_percent`, `ai_units_reduce_power/76794/76827`,
+`SHIPUNIT::command_power_by_type/74283` (typed `UnitRec74` array; declaration order found by experiment), `SHIPUNIT::update_reactor`
 (nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
 
-Tried two rounds and moved on: `lists_free_node` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
+Tried two rounds and moved on: `lists_free_node` (307 vs 309, the `do/while` trampoline), `Computer::entry_ptr` (53 vs 55),
 `adminmnu_key` (437 vs 455, compare tree), `cpputils_set_palette` (register scheduling).
 
 Near misses left, with the reason (each had two or more rounds):
@@ -731,8 +731,8 @@ that rule to the same verifier run raised the reported weighted similarity from 
 includes `exit_engage_command` (0x97545), which has a score of 1.0000 but differs in the verifier's byte comparison.
 By count, 1,855 of the 1,870 catalog entries are covered (99.2%). The 95% function coverage threshold is 1,777 entries.
 
-The catalog includes 15 uncovered addresses totaling 9,205 bytes. The three largest are `astro_4b746` (2,900 bytes),
-`transporter_room_loop` (2,590 bytes), and `astro_4af4e` (2,040 bytes). The two astro addresses are marked missing in
+The catalog includes 15 uncovered addresses totaling 9,205 bytes. The three largest are `astro_draw_sector_view` (2,900 bytes),
+`transporter_room_loop` (2,590 bytes), and `astro_draw_sector_cursor` (2,040 bytes). The two astro addresses are marked missing in
 `astro/astro.cpp`. The saved draft error log lists five failed draft entries at four distinct addresses, including
 `transporter_room_loop`. The uncovered catalog also includes 0x260ac, identified below as a sprite jump table.
 The only relocation to 0x260ac loads its address into a register. The first six entries are unrelocated four-character
@@ -790,7 +790,7 @@ Progress, ninth pass on 2026-12-14: the astro module (`astro/astro.cpp`, 0x42f76
   its two padding bytes until the functions before it match.
 - **Remaining gaps.** `astro_idle_tick` (0.94) negates through memory (`neg [tmp]`) where the original negates in a register,
   in two ternaries; no source form tried reproduces it. `astro_engage` (0.94): one statement's register pair is mirrored.
-  `astro_44880` needs `AstroCoordPair` locals (three of them, with the construction flags) before it can be matched.
+  `astro_plot_course` needs `AstroCoordPair` locals (three of them, with the construction flags) before it can be matched.
 
 Tenth pass, 2026-12-14: astro at 73 of 86 byte-identical, size-weighted similarity 0.931 (was 0.877). Findings:
 - **Shorts are stored with dword ops.** Watcom 10.0a writes a `short` local with `mov dword [x],imm` / `inc dword [x]` and
@@ -818,7 +818,7 @@ Compiler check, 2026-12-14: Watcom 9.5 (`vendor/WATCOM95/WATCOM`) against 10.0a 
 (`TREK_WATCOM=<dir> verify_trek.py ...`). 10.0a: 34 of 86 exact, mean similarity 0.841. 9.5: 17 of 86, mean 0.749. 9.5 does not
 make three things the original has: a one-byte enum compared as `cmp byte [g],imm`, a short compared as `cmp ax,imm`, and 10.0a's
 local-slot order. The four functions that score higher under 9.5 still differ in the same places as under 10.0a (`astro_idle_tick`'s
-`neg [tmp]` and `movsx eax,dx`, `astro_4a1b3`'s evaluation order), so those gaps come from the source, not the compiler. Watcom 10.5 (`vendor/WATCOM10.5/INSTALL`) gives the same 34 exact, mean 0.839. It gains a little in about ten
+`neg [tmp]` and `movsx eax,dx`, `astro_point_key`'s evaluation order), so those gaps come from the source, not the compiler. Watcom 10.5 (`vendor/WATCOM10.5/INSTALL`) gives the same 34 exact, mean 0.839. It gains a little in about ten
 functions (a different zero-extend, e.g. `and eax,0xffff; cmp eax,1` where the original has `cmp ax,1`, which neither version
 produces from the current source) but compiles `sqrt` inline as `fsqrt`. The original calls the library `sqrt` at 0xb6d50 with its
 argument on the stack (`astro_engage`: 0.94 under 10.0a, 0.70 under 10.5). The game was built with 10.0a. 9.5's C++ also rejects 64-bit literals and needs `size_t`, not `unsigned`, in
@@ -835,7 +835,7 @@ file per function in `trekNinja/astro/ninja_astro/`, `wcc386`, same flags) and s
 | Ghidra draft (`build/w10/draft_report.tsv`) | 10 | 0.758 | 0.716 |
 | src/ (current) | 36 | 0.856 | 0.784 |
 
-Over the 77 that compile, Binary Ninja beats the Ghidra draft on 3 functions and src/ on 1 (`astro_4fd19` 0.658 against 0.657).
+Over the 77 that compile, Binary Ninja beats the Ghidra draft on 3 functions and src/ on 1 (`astro_limit_speed` 0.658 against 0.657).
 Its five exact functions are 29–44-byte leaf functions that src/ already matches. It does not help with any open gap, for these reasons:
 - Pseudo C does not print access widths. `*(p + n)` is a byte offset of unknown width, and a byte or word read of a global
   prints as `*(data_X + n)`.
@@ -885,8 +885,8 @@ Progress, seventh pass on 2026-12-14: the diff module (0xabd08–0xafc61) and li
 Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
 - **newobj/object.cpp**: all 48 of the module's functions are in the file, and **45 are byte-identical** (it was 13 of 19).
   New: the alert list, `object_create`, the flag tests, `object_rebuild_presence`, `object_perform_action` (the VM's USE/GET/LOOK/
-  TIMER/WALK/TALK entry point), the action queue (`object_queue_op`, `object_queue_delayed`), the phaser (`object_fire_phaser`,
-  `object_phaser_hit`, `object_crew_hit_effect`), `vmstate_create`/`vmstate_free` and the small accessors.  The three that differ:
+  TIMER/WALK/TALK entry point), the action queue (`object_queue_op`, `object_queue_delayed`), the phaser (`Object::fire_phaser`,
+  `Object::phaser_hit`, `object_crew_hit_effect`), `vmstate_create`/`vmstate_free` and the small accessors.  The three that differ:
   - `object_perform_action` (0.997): one instruction.  The original negates in a register before it stores the TALK walk offset
     (`neg eax; mov [t],eax`); 10.0a stores and then negates the slot. The same instruction separated `tactics_when_speed` (0x809d1) and
     `tactics_when_orientation` (0x80700) from the original. All three are exact with 10.0.
@@ -898,7 +898,7 @@ Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
   `PhaserData::field_06`, `field_0c`, `field_0d` and `field_0e` are signed; `WorldObj::field_18` is an `int`.  result.cpp's screen check
   now compares `(byte)` on both sides to keep its byte compare.
 - Source-shape findings: a class with a trivial inline destructor (`~ScreenPoint() {}`) makes the compiler keep each constructor's
-  return value in a slot beside the object, as `object_fire_phaser` does; a conditional whose last test jumps straight to the end is a
+  return value in a slot beside the object, as `Object::fire_phaser` does; a conditional whose last test jumps straight to the end is a
   nested `if` (six places in `object_rebuild_presence`); the debug trace of an action context (`TRACE_CTX`) is a block macro with its
   own `CTX *` copy.
 - The strings between 0xabd08 and the end of the object module name `..\newobj\diff.cpp`: `object_diff_alloc` and the counter
@@ -999,7 +999,7 @@ Progress on 2026-12-13: 51.6% → 68.3% on the old function list (67.9% on the c
 - **Stack frame (largest).** The metric does not mask `[ebp-x]`, so a frame that is off by one slot shifts every local access.
   - After `frame_fit()`, 492 of 1,079 drafts have the original's frame size; 444 are larger (278 KB of original code, about 83 KB of
     similarity lost: 12.8% of the game code), 143 smaller.  Of the larger ones, 298 are off by one or two slots.
-  - One cause, measured on `astro_49d90`: the source kept intermediate pointers in locals (`p = t->items + i * 0x44; r = p->v;`), and Ghidra
+  - One cause, measured on `astro_selection_kind`: the source kept intermediate pointers in locals (`p = t->items + i * 0x44; r = p->v;`), and Ghidra
     folds them into one expression. `spill_slots()` writes them back into the slots frame_fit declares. That fixes the layout, but the
     match figure did not move: what remains in such functions is register choice. The original loads the index into `edx` and keeps the
     pointer in `edx`, while Watcom 10.0a uses `eax` for the same source, whatever the types or operand order (`build/w10/ctest/sp.cpp`).
@@ -1008,7 +1008,7 @@ Progress on 2026-12-13: 51.6% → 68.3% on the old function list (67.9% on the c
     `inline_hoisted()`, `inline_args()` and `temps_to_slots()` cover part of it.
   - The original also has compiler temporaries of its own: `new`, x87 conversions, structs passed by value.
   - A `double` local that is never address-taken does not follow the sort rule (open).
-- **Ghidra restructured the control flow.** Merged conditions, `goto`s and loops it rebuilt differently need hand rewriting (example: `astro_4ddc1`).
+- **Ghidra restructured the control flow.** Merged conditions, `goto`s and loops it rebuilt differently need hand rewriting (example: `astro_place_size`).
   Sparse switches (compare chains) keep Ghidra's case order.
 - **Structs passed by value.** Ghidra shows them as packed halves (`V._0_2_ = p->anim; V._2_2_ = p->spriteId`). Adjacent fields are joined into one
   dword load; other shapes still differ.

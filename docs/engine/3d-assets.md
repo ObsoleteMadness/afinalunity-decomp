@@ -54,7 +54,7 @@ f32 centre[3]
 u32 offset_of_here     ; self-check
 pad with 0 up to meshes_offset
 meshes_n × mesh header (11 × u32):
-    s32 vertices_n     ; negative = a flag of unknown meaning; |n| is the count
+    s32 vertices_n     ; negative = a billboard, turned to face the camera (`mesh_transform`); |n| is the count
     u32 faces_n
     u32 2
     u32 vertices_offset        -> |n| × f32[3]

@@ -65,6 +65,7 @@ If something else is different from the original, that is a bug: please [report 
 - [Building and developing](docs/building.md), also for a web browser
 - [Letting the game play itself](docs/playthrough.md)
 - [The game in ScummVM](docs/scummvm.md)
+- [The original program in Ghidra](tools/re/README.md), with our names, and the checksums of the file
 - [How the game works](docs/engine/README.md): scripts, saved games, combat, file formats
 - [The source](src/README.md)
 

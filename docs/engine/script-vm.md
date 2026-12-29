@@ -19,11 +19,11 @@ An **action** is something done *to* an object. Each object has one entry list p
 | GET | 1 | GET (0x1103) | Player Get verb |
 | LOOK | 2 | LOOK (0x1104) | Player Look verb |
 | TIMER | 3 | TIMER (0x1105) | The object's timer ([§5](#5-object-timers)) |
-| WALK | 4 | No list. Plans a path to the object (or its transition object) and walks there; on arrival `FUN_000a9237` fires action squares and transitions ([away-mission.md](away-mission.md#2-pathfinding)) [dec `object_perform_action` case 4] | Player Walk verb, COMMAND |
+| WALK | 4 | No list. Plans a path to the object (or its transition object) and walks there; on arrival `object_walk_done` fires action squares and transitions ([away-mission.md](away-mission.md#2-pathfinding)) [dec `object_perform_action` case 4] | Player Walk verb, COMMAND |
 | TALK | 5 | No list. If the actor is farther than 180 px it first walks beside the target; then it runs the object's talk string ([conversations.md](conversations.md#5-talk-strings)). An empty talk string returns EMPTYTALK (0x4000) [dec case 5] | Player Talk verb |
 | TALK, no approach | 6 | Same as 5 but never walks first [dec case 6] | COMMAND |
 
-`object_perform_action` accepts event numbers 0–6 and prints "Unknown event type %d" for anything larger [dec]. Space combat has its own entry points (`combat_event`, [space-combat.md](space-combat.md#combat-events-feed-back-into-the-vm)) and runs the PhaserData STUN / KILL lists directly. In the away mission, **phaser fire is a USE of the target with `other` = the phaser (0x7003)** ([away-mission.md §3](away-mission.md#3-phaser-fire-in-an-away-mission)).
+`object_perform_action` accepts event numbers 0–6 and prints "Unknown event type %d" for anything larger [dec]. Space combat has its own entry points (`ai_run_damaged_script`, `ai_run_destroyed_script`, [space-combat.md](space-combat.md#combat-events-feed-back-into-the-vm)) and runs the PhaserData STUN / KILL lists directly. In the away mission, **phaser fire is a USE of the target with `other` = the phaser (0x7003)** ([away-mission.md §3](away-mission.md#3-phaser-fire-in-an-away-mission)).
 
 Each list runs with a **context**: `{u8 action; obj* my; id other; id who; s16 x, y}` [dec, the context dump string `action %d / CTX: my %lx / other %x / who %x / x,y %hd,%hd`].
 

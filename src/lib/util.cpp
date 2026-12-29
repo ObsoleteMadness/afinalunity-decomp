@@ -544,6 +544,18 @@ void cheat_word_matcher(int key)
       g_cheat_active = 1;
     }
   }
+#if defined(FIX_1995_BUGS)
+  /* the first letter took the first word of the list: go over to another one that begins with what was typed */
+  if (g_cheat_word[g_cheat_pos] != key && g_cheat_match_index >= 0 && strcmp((char *)g_cheat_word,(char *)g_cheat_list[g_cheat_match_index]) == 0) {
+    for (i = 0; i < CHEAT_WORDS; i++) {
+      if (strncmp((char *)g_cheat_list[i],(char *)g_cheat_word,g_cheat_pos) == 0 && g_cheat_list[i][g_cheat_pos] == key) {
+        strcpy((char *)g_cheat_word,(char *)g_cheat_list[i]);
+        g_cheat_match_index = i;
+        break;
+      }
+    }
+  }
+#endif
   if (g_cheat_word[g_cheat_pos] != key) {
     strcpy(g_cheat_word,"makeitso");
     if (g_cheat_word[0] == key) {

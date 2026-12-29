@@ -6,7 +6,7 @@ same code; nothing here was tried in DOSBox. The evidence tags are those of the 
 | Cheat | Can a player use it? |
 |---|---|
 | [`makeitso`](#makeitso-in-a-battle): torpedoes, repairs, cloak, speed, warp, destroy the enemy | yes, in every battle |
-| [A second word](#the-hidden-ship) on the F1 screen: a cube with pictures joins the battle | yes, five words of seven, on Normal |
+| [A second word](#the-hidden-ship) on the F1 screen: a cube with pictures joins the battle | yes, on Normal: five words of seven in the original, all seven in the versions with the bugs fixed |
 | [Cheat objects](#cheat-objects-in-the-data-files) that skip parts of a mission | no, nothing in the game switches them on |
 | [The debug menus](debug-and-launch.md) on a second monitor | only with a change of the program; in this repository's versions with the [debug monitor](../debug-monitor.md) |
 
@@ -48,11 +48,12 @@ the Enterprise, and each word gives other pictures.
 | `intelinside` | `DX.MTL` | |
 | `excruciating` | `EX.MTL` | |
 | `shesdeadjim` | `FX.MTL` | |
-| `illogical` | `GX.MTL` | cannot be typed |
-| `scotty` | `HX.MTL` | cannot be typed |
+| `illogical` | `GX.MTL`: `TEST1.IMG` to `TEST6.IMG` | not in the original |
+| `scotty` | `HX.MTL`: `SCHNE.IMG` and `COLOR.IMG` | not in the original |
 
-- Tried: `august13` puts a third ship into the battle at the Neutral Zone, and the cube is seen with `august13` and `intelinside`. `scotty` gives nothing.
-- **Two words cannot work.** The first letter chooses the word, and the first of the list wins: `i` is always `intelinside` and `s` always `shesdeadjim`.
+- Tried: `august13` puts a third ship into the battle at the Neutral Zone, and the cube is seen with `august13` and `intelinside`. With the bug fixed, `illogical` and `scotty` bring the ship too.
+- **Two words cannot work in the original**, though their pictures are there. The first letter chooses the word, and the first of the list wins: `i` is always `intelinside` and `s` always `shesdeadjim`. All versions but `dos-original` go over
+  to the other word at the first letter that differs.
 - Both words have to be typed while the F1 screen is open, because opening it clears the cheat. The six keys of the table above work afterwards too.
 - There can be only one cube at a time: another one can come after it has been destroyed, or in the next battle. On Easy and Hard nothing happens.
 - If the cube is the seventh ship, the scanner says "Every picture tells a lie." and "Polygonal problems attributed to Steve Speer." If it were the first, it would say
@@ -89,7 +90,7 @@ Other leftovers:
 - `050627` "\*\*Test" and `050628` "testing walking" on Frigis have no place in the room. They only repeat things of the finished rooms.
 - `5f0304` "t04-beam to world 1" sends the team to world 1, "old test world" in the designers' note. That world is not on the CD.
 - `5f0631` "Major kludge" and `5f030b`, which clears it, are no cheats: they can hold back the arrival at the lab, the zoo, Horst III and Ruinore.
-- `TEST.IMG` and `TEST1.IMG` to `TEST6.IMG` are in the archive. What they show was not looked at.
+- `TEST.IMG` is in the archive. What it shows was not looked at. (`TEST1.IMG` to `TEST6.IMG` are the sides of the cube of `illogical`.)
 
 ### To try one
 

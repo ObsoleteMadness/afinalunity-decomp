@@ -63,6 +63,18 @@ The game also reads and writes `savegame\options.dat` (`help_save_options`, `hel
 
 The binary still contains a **text-mode debug window system** from the developers' dual-monitor setup. It is dead in the shipped game, but nearly all of it is present.
 
+### Where the window system comes from
+
+It looks like a Borland product, but it is Spectrum HoloByte's own code, called **monowindows** [inf, from strong evidence]:
+
+- **It isn't linked from a library.** The code is `..\lib\win.cpp`, compiled with the game. It uses the game's `lists.cpp`, `mem_alloc` (tags `winSCREEN`, `winWINDOW`, `winPOOL`, `winDATA`, `FIELD`, `MENU`) and fatal errors, and the program has no copyright text of a toolkit's maker [data].
+- **It has no design of a toolkit.** Turbo Vision has views with virtual functions and an event queue. Here one function, `mono_menu_modal_loop`, tests the mouse against every window, and its structures have no virtual functions. It writes straight to 0xb0000 [asm].
+- **Its makers name it.** *Falcon 4.0* of the same company has the game's `lists.cpp` and memory manager: `lists.c` ("KBR 08/18/94 implemented at spectrum holobyte") and `memmgr.c` ("KBR 3/29/94 Created"), with the same pools of 512, the same marks `USED` and `FREE`, and messages such as "Free of a corrupt list node from allocation table." A comment in `memmgr.c` speaks of "monowindows (the monochrome monitor debugging windowing library)", with a "stdio window" as console, and its history says that the port to Windows 95 "removed mono-windows support". This game's window has the tag `Stdio`, and its menu ends the game with "Exit through mono_windows()".
+
+KBR is Kevin Ray, a programmer in the credits of this game and the author named in `resmgr.c`; Roger Fujii, also in the credits, is named there too. Who wrote `win.cpp` itself is not recorded; Kevin Ray is the likeliest [inf]. The source of `win.cpp` was not found: the Falcon files in public (the FreeFalcon project) no longer have it.
+
+The look is that of the text-mode programs of the time: the close box on the left as in Borland's, but the pair of arrows `▲▼` on the right for full size and minimizing as in Windows 3 [inf].
+
 ### How it is gated
 
 `mono_debug_enabled` (0x30701) decides whether it exists [asm]:

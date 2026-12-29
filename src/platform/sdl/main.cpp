@@ -4,6 +4,7 @@
 #include "program.h"
 #include "crash.h"
 #include "platform/shared/script/script.h"
+#include "platform/shared/script/recorder.h"
 #include "platform/shared/version.h"
 
 /** The game's `main` (main/shiploop.cpp; compat.h names it so). */
@@ -13,12 +14,13 @@ namespace {
 
 const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
-    "  trek [GAME DIRECTORY or CD IMAGE.iso] [--save DIRECTORY] [--script FILE] [--speed N] [--show-mono] [--version]\n"
+    "  trek [GAME DIRECTORY or CD IMAGE.iso] [--save DIRECTORY] [--script FILE] [--record FILE] [--speed N] [--show-mono] [--version]\n"
     "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies), or holds an image of it (*.iso); without one, the current directory\n"
     "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--speed 10 runs the game ten times as fast (up to 1000, or as fast as the computer can), without sound.\n"
     "--script FILE plays the game from a file (docs/playthrough.md).\n"
+    "--record FILE writes such a file from what you play.\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
 std::string game;                           /**< the directory of the command line */
@@ -57,6 +59,7 @@ int program_read_options(int argc, char **argv) {
         std::string option = argv[i];
         if (option == "--save" && i + 1 < argc) program_save_directory = argv[++i];
         else if (option == "--script" && i + 1 < argc) { if (!script_load(argv[++i])) return program_fail(argv[i], "cannot be read"); }
+        else if (option == "--record" && i + 1 < argc) { if (!recorder_open(argv[++i])) return program_fail(argv[i], "cannot be written"); }
         else if (option == "--speed" && i + 1 < argc) clock_set_speed(atoi(argv[++i]));
         else if (option == "--show-mono") mono_enable();
         else if (option == "--version") { printf("A Final Unity %s\n", trek_version); return 0; }

@@ -129,7 +129,7 @@ The three away-mission toggles set `DAT_0020fcc4/fcc8/fccc`. When on, `awayteam_
 
 ## 6. Getting to a particular scene in the original
 
-There is no switch or cheat key. These routes work with the shipped binary:
+There is no switch or key that skips to a scene ([cheats.md](cheats.md) lists the cheats there are). These routes work with the shipped binary:
 
 1. **Write a save game** with `tools/afu_save.py` (observed working in the original under DOSBox Staging, world 4 screen 1):
    - `scene SAVEGAME.0 OUT --world W --screen S --entrance E` sets world/screen/entrance (`0x10101010`). `--team` (experimental) also puts the crew-table team (`0x16119c`) in `crew_away` and the kit in `inventory_away`. **That hangs the original on a black screen** (observed, `dosbox-automation`): the away crew also need per-member object diffs (screen, position, … in the `0x02020202` section), which the tool doesn't write. Without `--team` the scene loads with an empty away panel.
@@ -158,9 +158,7 @@ Tags: [dec] decompiled, [asm] disassembly, [inf] inferred. Addresses are VAs in 
 - Esc (0x100) leaves via `exit_esc_menu`; F1 (0x3b00) is the help screen `f1_help_screen`; `1`..`0` (0x200..0xb00) select camera views via `camera_cut_to` (view ids 0xc, 0, 0xc on the target, 0x12, 5, 7, 0x11, 9, 0xe).
 - 16 rebindable flight commands (table 0x211404, defaults 0x1680f4, names 0x168344): Up/Down pitch, Left/Right roll, Home/PgUp yaw, `+`/`-` accel/decel (keypad), Enter stop, `/` phaser, `*` torpedo, Ins view, Del camera, Tab target (Shift reverses), End/PgDn zoom. All 74 bindable key names are at 0x16821c.
 
-**Hidden typed cheat, "makeitso"** (`cheat_word_matcher`; strings: "makeitso" 0x10330c, words at 0x103330) [dec]:
-- Typing `makeitso` in any mode arms `DAT_0020fb74`. In space combat the key handler then draws `D<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed` (0xfc34e) at (10, 0x113) for 0x110d clock units (about 15 s), and the next key runs: C cloak the player ship, T set its torpedo count to 999, D destroy the target (`fx_ship_destroyed`), F repair all ships (copies +0x38 to +0x30 on every ship), W warp (`flight_warp_out`), S set speed. Any other key prints `blood key %d`.
-- Typing a second `makeitso` while armed sets `DAT_0020fb70`; typing one of the seven code words (august13, carly, intelinside, excruciating, shesdeadjim, illogical, scotty) after the first one stores its index in `DAT_0010332c`. In the credits/help loop `help_run_flight_preview` (0x98384, called from F1) that spawns an extra ship from `BX.BIN` with a joke caption ("Hey, Mike Rhing. How's Florida?", "Every picture tells a lie.", "Polygonal problems attributed to Steve Speer.") [dec]. The exact entry order is [inf] and **untested** in DOSBox.
+**Hidden typed cheat, "makeitso"**: in a battle it gives torpedoes, repairs and more. It is described in [cheats.md](cheats.md), with the other cheats.
 
 ## 7. Boot stages and where the VM state lives
 

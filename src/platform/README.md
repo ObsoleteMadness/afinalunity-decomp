@@ -8,7 +8,7 @@ MS-DOS has the original ones in `dos/`. All other versions share one implementat
 | `dos/` | the original's assembly and libraries | MS-DOS (and four files of game code by all) |
 | `shared/` | screen and palette, FVF film decoder, sound mixer, mouse and keyboard, CD image, file records | all but MS-DOS |
 | `shared/one_thread/` | clock, and when to show the picture and feed the sound card, for a program without threads | `win`, `scummvm` |
-| `shared/script/` | the player of scripts, `--script` ([playthrough.md](../../docs/playthrough.md)) | all, but for `dos-original` |
+| `shared/script/` | the player and the recorder of scripts, `--script` and `--record` ([playthrough.md](../../docs/playthrough.md)) | all, but for `dos-original` |
 | `shared/modern/` | memory layout for GCC and Clang (`compat.h`), C runtime, DOS paths, 3D arithmetic, scripts | `sdl`, `web`, `scummvm` |
 | `sdl/` | SDL's window, events, sound stream and threads; crash reports, debug monitor | SDL, and `web` |
 | `web/` | the SDL program in a browser: its files, page and main loop | WebAssembly |

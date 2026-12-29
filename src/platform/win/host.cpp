@@ -26,6 +26,7 @@
 #include "platform/shared/options.h"
 #include "platform/shared/version.h"
 #include "platform/shared/script/script.h"
+#include "platform/shared/script/recorder.h"
 
 #if defined(__WINDOWS_386__)
 #define WINDOW_PROC long _export far pascal
@@ -484,7 +485,7 @@ static int find_game(char *game)
     return 0;
 }
 
-/** trekwin [GAME DIRECTORY or CD IMAGE] [--speed N] [--script FILE]; a script writes what happens to script.log */
+/** trekwin [GAME DIRECTORY or CD IMAGE] [--speed N] [--script FILE] [--record FILE]; a script writes what happens to script.log */
 int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show)
 {
     char line[256], game[_MAX_PATH], *word;
@@ -501,6 +502,13 @@ int PASCAL WinMain(HINSTANCE program, HINSTANCE earlier, LPSTR options, int show
                 return 1;
             }
             show = SW_HIDE;
+        }
+        else if (strcmp(word, "--record") == 0) {
+            word = strtok(0, " \t");
+            if (!word || !recorder_open(word)) {
+                MessageBox(0, "The file for the recording cannot be written.", (LPSTR)TITLE, MB_OK | MB_ICONSTOP);
+                return 1;
+            }
         }
         else { strncpy(game, word, sizeof game - 1); game[sizeof game - 1] = 0; }
     }

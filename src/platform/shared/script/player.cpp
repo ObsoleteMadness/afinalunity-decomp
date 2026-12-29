@@ -11,6 +11,7 @@
 #include "text.h"
 #include "script.h"
 #include "player.h"
+#include "view.h"
 #include "../layer.h"
 #include "away.h"
 #include "awayteam.h"
@@ -35,6 +36,8 @@
 #include "tricord.h"
 #include "tactical_controls.h"
 #include "geoload.h"
+#include "transp_pad.h"
+#include "transprm.h"
 #include "cpputils.h"
 
 extern SHIPUNIT *g_player_systems;
@@ -54,12 +57,15 @@ extern NewwinsButton *g_astro_warp_impulse_button;
 extern long astro_open_course_panel(NewwinsWindow *window, WinInput *ev, WinInput *arg);
 extern int astro_result_space(void);
 extern int astro_engage_pressed(NewwinsButton *button, int item, int event);
+extern int g_transp_list_mode, g_transporter_enabled, g_transporter_item_x[], g_transporter_crew_scroll, g_transporter_crew_sel, g_transporter_crew_count;
+extern int g_transporter_src_scroll, g_transporter_src_sel, g_transporter_src_count, g_transporter_dst_scroll;
+extern ListNode *g_transporter_crew_list, *g_transporter_src_list, *g_transporter_dst_list;
+extern NewwinsWindow *g_transporter_pad_window;
 extern int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinInput *event);
 extern int adminmnu_select_slot_save(void), adminmnu_select_game_load(void);
 
-enum { ROOM_LAST_LINE = 399, SETTLED_MS = 400, TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400, MODE_MS = 15000, STALE_MS = 6000, AIM_MS = 9000, AIM_TRIES = 8, OTHER_AFTER = 2, AIM_LAST_MS = 90000, BATTLE_OVER_MS = 8000, STRANDED_MS = 30000, MENU_LOOKS = 150, KEY_LOOKS = 12, NOTHING_X = 200, NOTHING_Y = 409, TRAVEL_WARP = 9 };
+enum { TALK_MS = 250, CHOICE_MS = 200, SLOTS = 6, SLOT_LINE = 21, SLOT_TOP = 0x12, DOOR_MS = 2500, ACTION_MS = 1500, KEY_MS = 400, MODE_MS = 15000, AIM_MS = 9000, AIM_TRIES = 8, OTHER_AFTER = 2, AIM_LAST_MS = 90000, BATTLE_OVER_MS = 8000, STRANDED_MS = 30000, MENU_LOOKS = 150, KEY_LOOKS = 12, NOTHING_X = 200, NOTHING_Y = 409, TRAVEL_WARP = 9 };
 const int GET_TRIES = 3;
-const int CREW = 9;             /* ids below it are the away team's */
 /** Whom `talk` addresses, and whether anyone but the team's own idle chatter spoke since. */
 static int asked = -1;
 static bool answered;
@@ -67,104 +73,11 @@ static bool answered;
 static List<Text> spoken;
 enum { DEFAULT_PATIENCE_MS = 180000, BATTLE_PATIENCE_MS = 900000, SLIDER_X = 0x1a0, SLIDER_STEP = 13, SLIDER_ROW_CENTRE = 0x19a, LAST_CREW = 0x10, LONGEST_JOURNEY = 6000 };
 
-typedef List<NewwinsWindow *> Windows;
-
 static unsigned milliseconds(void) { return script_milliseconds(); }
 static int least(int a, int b) { return a < b ? a : b; }
 static int most(int a, int b) { return a > b ? a : b; }
 static int centre_x(const WindowRect &r) { return (r.left + r.right) / 2; }
 static int centre_y(const WindowRect &r) { return (r.top + r.bottom) / 2; }
-
-/** Compares without a difference between large and small letters. */
-static bool same_letters(const char *text, const char *part, int count) {
-    for (int i = 0; i < count; i++) if (tolower((unsigned char)text[i]) != tolower((unsigned char)part[i])) return 0;
-    return 1;
-}
-static bool same(const Text &text, const Text &other) { return text.size() == other.size() && same_letters(text.c_str(), other.c_str(), text.size()); }
-static bool contains(const Text &text, const Text &part) {
-    for (int i = 0; i + part.size() <= text.size(); i++) if (same_letters(text.c_str() + i, part.c_str(), part.size())) return 1;
-    return 0;
-}
-
-/* ---- the windows ---- */
-
-/** The windows that a click can reach, in the order in which newwins_dispatch offers it to them. */
-static void collect(NewwinsWindow *window, Windows &found) {
-    for (; window; window = window->next) {
-        if (!(window->flags & WIN_DISABLED)) {
-            found.push_back(window);
-            collect(window->child, found);
-            if (window->flags & WIN_MODAL) return;
-        }
-    }
-}
-static Windows reachable(void) {
-    Windows found;
-    collect(g_main_window.child, found);
-    return found;
-}
-static WinHandler *handler_of(NewwinsWindow *window, int event, const void *callback) {
-    for (int i = 0; i < window->handler_count; i++)
-        if (window->handlers[i].event == event && window->handlers[i].callback == callback) return &window->handlers[i];
-    return 0;
-}
-/** The first window whose click goes to `callback`, or a button that calls it. */
-static NewwinsWindow *window_for(const void *callback, int event = WIN_PRESS) {
-    Windows windows = reachable();
-    for (int i = 0; i < windows.size(); i++) {
-        if (handler_of(windows[i], event, callback)) return windows[i];
-        WinHandler *button = handler_of(windows[i], WIN_PRESS, (const void *)newwins_button_press);
-        if (button && button->arg == (intptr)callback) return windows[i];
-    }
-    return 0;
-}
-
-struct Choice {
-    NewwinsWindow *window;
-    Text text;
-    ScrollTextWindow *list;
-    int number;
-    Choice() { window = 0; list = 0; number = 0; }
-    Choice(NewwinsWindow *window_, const char *text_, ScrollTextWindow *list_, int number_) : text(text_) { window = window_; list = list_; number = number_; }
-};
-
-/** What the player can choose now: rows of a menu, buttons of a question, paragraphs of a list. */
-static List<Choice> choices(void) {
-    List<Choice> found;
-    Windows windows = reachable();
-    for (int i = 0; i < windows.size(); i++) {
-        WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)newwins_return_arg);
-        if (!press) {
-            if (!handler_of(windows[i], WIN_DRAW, (const void *)newwins_scroll_draw)) continue;
-            ScrollTextWindow *list = (ScrollTextWindow *)windows[i]->parent;
-            if (!(list->flags & WIN_OPAQUE)) continue;      /* its destructor waits for the keyboard: the paragraphs are gone */
-            for (int number = 0; number < list->count; number++) {
-                Choice choice(0, "", list, number);
-                for (char **line = list->paragraphs[number]; *line; line++) { if (!choice.text.empty()) choice.text.add(" "); choice.text.add(*line); }
-                for (NewwinsWindow *child = list->text_window->child; child; child = child->next) {
-                    WinHandler *row = handler_of(child, WIN_PRESS, (const void *)newwins_return_arg);
-                    if (row && row->arg == number) choice.window = child;
-                }
-                found.push_back(choice);
-            }
-            return found;
-        }
-        WinHandler *label = handler_of(windows[i], WIN_DRAW, (const void *)newwins_popup_draw_row);
-        if (!label) label = handler_of(windows[i], WIN_DRAW, (const void *)newwins_draw_answer);
-        if (label) found.push_back(Choice(windows[i], (const char *)label->arg, 0, found.size()));
-    }
-    return found;
-}
-static TalkWindow *talk_box(void) {
-    Windows windows = reachable();
-    for (int i = 0; i < windows.size(); i++) {
-        WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)newwins_dialog_event);
-        if (!press) continue;
-        TalkWindow *talk = (TalkWindow *)press->arg;
-        if (talk->lines) return talk;       /* else it is just closing */
-    }
-    return 0;
-}
 
 /* ---- where the game is ---- */
 
@@ -174,48 +87,6 @@ static bool engines_out;                   /* the star map refused the course, b
 static bool there(void) {
     const AstroPoint &here = g_ast_stat->current_space;
     return !travelled || (here.x == wanted.x && here.y == wanted.y && here.z == wanted.z);
-}
-
-static const char *mode(void) {
-    if (g_admin_sprite) return "admin";
-    if (!choices().empty()) return "choice";
-    if (talk_box()) return "talk";
-    if (window_for((const void *)awayteam_handle_action_event)) return "away";
-    if (window_for((const void *)bridge_room_empty)) return "bridge";
-    if (window_for((const void *)astro_engage_pressed)) return "astro";
-    if (window_for((const void *)transprm_energize_bar_mouse)) return "transporter";
-    if (!g_main_window.child && g_ui_mode == SCREEN_TACTICAL) return "tactical";
-    if (!g_main_window.child && g_ui_mode == SCREEN_ENGINEERING) return "engineering";
-    return "busy";
-}
-static bool is_mode(const char *name) { return strcmp(mode(), name) == 0; }
-
-static bool crew_walks(void) {
-    for (ListNode *node = g_vmstate->awayTeam; node; node = node->next) {
-        Object *member = (Object *)node->data;
-        if (member->screen == g_vmstate->screen && member->sprite && member->id == g_away_person && member->sprite->has_path()) return true;
-    }
-    return false;
-}
-/** The kinds of a pending hail without words that bridge_dispatch_pending takes.  Any other stays for good and means nothing there. */
-static bool bridge_acts_on(int hail_type) {
-    return hail_type == HAIL_TO_TACTICAL || hail_type == HAIL_NEXT_BATTLE || hail_type == HAIL_SHIPS_WARP_OUT || hail_type == HAIL_SET_TRIGGER;
-}
-/** The game waits for the player. */
-static bool waits(void) {
-    static unsigned since, stands;
-    bool quiet = false;
-    if (is_mode("away")) {
-        /* an action that waits for a walk stays behind when talk ends the walk; a player clicks again */
-        if (crew_walks() || !g_delayed_actions || !stands) stands = milliseconds();
-        quiet = !crew_walks() && !object_queue_nonempty() && (!g_delayed_actions || milliseconds() - stands > STALE_MS);
-    }
-    else if (is_mode("bridge")) quiet = g_pending_hail.conversation == -1 && !bridge_acts_on(g_pending_hail.type) && !g_course_pending;
-    else if (is_mode("transporter") || is_mode("astro") || is_mode("tactical")) quiet = true;
-    unsigned now = milliseconds();
-    if (!quiet) { since = 0; return false; }
-    if (!since) since = now;
-    return now - since >= SETTLED_MS;
 }
 
 /* ---- the mouse ---- */
@@ -300,14 +171,21 @@ static bool refused(const Text &text) {
     for (int i = 0; i < refusals.size(); i++) if (contains(text, refusals[i].text)) return true;
     return false;
 }
+/** The choice with this text, or else the first one that contains it; -1 without one. */
+static int choice_with(const List<Choice> &list, const Text &text) {
+    int i;
+    for (i = 0; i < list.size(); i++) if (same(list[i].text, text)) return i;
+    for (i = 0; i < list.size(); i++) if (contains(list[i].text, text)) return i;
+    return -1;
+}
 /** The wish that was made last, else the choice that was made least often, the first of these. */
 static int choose(const List<Choice> &list) {
-    for (int wish = wishes.size() - 1; wish >= 0; wish--)
-        for (int i = 0; i < list.size(); i++)
-            if (contains(list[i].text, wishes[wish].text)) {
-                if (wishes[wish].once) wishes.erase(wish, 1);
-                return (int)i;
-            }
+    for (int wish = wishes.size() - 1; wish >= 0; wish--) {
+        int wanted_choice = choice_with(list, wishes[wish].text);
+        if (wanted_choice < 0) continue;
+        if (wishes[wish].once) wishes.erase(wish, 1);
+        return wanted_choice;
+    }
     int best = -1;
     for (int i = 0; i < list.size(); i++)
         if (!refused(list[i].text) && (best < 0 || times_chosen(list[i].text) < times_chosen(list[best].text))) best = (int)i;
@@ -328,7 +206,7 @@ static bool converse(void) {
     TalkWindow *talk = list.empty() ? talk_box() : 0;
     const void *dialog = talk ? (const void *)talk : list.empty() ? 0 : (const void *)(list[0].list ? (void *)list[0].list : (void *)list[0].window);
     Text said;
-    if (talk) for (char **line = talk->lines; line && *line; line++) { if (!said.empty()) said.add(" "); said.add(*line); }
+    if (talk) said = words_of(talk);
     for (int i = 0; i < list.size(); i++) { said.add("|"); said.add(list[i].text.c_str()); }
     unsigned now = milliseconds();
     if (dialog != last_dialog || !said.is(last_said.c_str())) {
@@ -388,11 +266,6 @@ static Object *object_called(const Text &name) {
     if (!object) object = named(g_vmstate->lists[L_INVENTORY], name);
     return object;
 }
-static int item_place(int id) {
-    for (int i = 0; i < g_away_items_used; i++) if (g_away_items[i].id == id) return i;
-    return -1;
-}
-
 /** A point of the room where a click finds the object, nearest to its middle. */
 static bool point_of(Object *object, int *x, int *y) {
     int left, top, right, bottom, best = -1;
@@ -435,25 +308,12 @@ static List<Text> words(const Text &text) {
 static Text nth(const List<Text> &list, int i) { return i < list.size() ? list[i] : Text(); }
 static int hex(const Text &text) { return (int)strtol(text.c_str(), 0, 16); }
 
-/** The other ship in the battle whose name contains this. */
-static CombatShip *ship_called(const Text &name) {
-    for (int i = 0; is_mode("tactical") && g_combat_state && i < 8; i++) {
-        CombatShip *ship = g_combat_state->ships[i];
-        if (ship && ship != g_combat_state->player && !ship->destroyed && contains(ship->name, name)) return ship;
-    }
-    return 0;
-}
-
-static bool in_list(ListNode *list, int id) {
-    for (; list; list = list->next) if (((Object *)list->data)->id == id) return true;
-    return false;
-}
 /** A line with this text was spoken; the lines up to it count only once. */
 static bool was_said(const Text &text) {
     for (int i = 0; i < spoken.size(); i++) if (contains(spoken[i], text)) { spoken.erase(0, i + 1); return true; }
     return false;
 }
-/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, `beam WW` (a place to beam down to), `said "TEXT"`, each after `not` for its opposite. */
+/** `mode NAME`, `world WW [SS]`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew ID`, `quiet`, `enemy NAME`, `disabled NAME` (no such ship can fight any more), `beam WW` (a place to beam down to), `said "TEXT"`, each after `not` for its opposite. */
 static Text unknown_condition;
 static bool holds(List<Text> test) {
     if (nth(test, 0).is("not")) { test.erase(0, 1); return !holds(test); }
@@ -464,6 +324,7 @@ static bool holds(List<Text> test) {
     if (what.is("world")) return g_vmstate->world == id && (test.size() < 3 || g_vmstate->screen == hex(nth(test, 2)));
     if (what.is("quiet")) return waits();
     if (what.is("enemy")) return ship_called(nth(test, 1)) != 0;
+    if (what.is("disabled")) { CombatShip *ship = ship_called(nth(test, 1)); return !ship || (ship->flags & (SHIP_DISABLED | SHIP_BLOWN_UP)); }
     if (what.is("said")) return was_said(nth(test, 1));
     if (what.is("arrived")) return is_mode("bridge") && g_ast_stat && !g_ast_stat->moving && there();
     if (what.is("won")) return g_vmstate->screen == SCREEN_ENDING && g_vmstate->nextEntrance == ENDING_CREDITS;
@@ -488,15 +349,6 @@ static void press_panel(const Panel &panel, int control) {
     click((item.left + item.right) / 2, (item.top + item.bottom) / 2);
 }
 static void press_bridge(void) { if (g_space_env) press_panel(g_space_env->panels[g_space_page], CONTROL_CLOSE); }
-/** The other ships that can still fight. */
-static int other_ships(void) {
-    int count = 0;
-    for (int i = 0; g_combat_state && i < 8; i++) {
-        CombatShip *ship = g_combat_state->ships[i];
-        if (ship && ship != g_combat_state->player && ship->ship_class != SHIP_PROBE && !ship->destroyed && !(ship->flags & (SHIP_DISABLED | SHIP_BLOWN_UP))) count++;
-    }
-    return count;
-}
 /** No other ship is there at all, but the story holds the player: a battle that was won and left at warp has no enemy the next time
  *  (docs/engine/original-bugs.md). */
 static bool empty_battle(void) { return g_combat_state->ship_count <= 1 && g_fight_on; }
@@ -524,7 +376,7 @@ void player_describe(char *out, int size) {
     if (!g_vmstate) { sprintf(out, "0\tbusy\t0\t0\t"); return; }
     List<Choice> list = choices();
     TalkWindow *talk = list.empty() ? talk_box() : 0;
-    if (talk) for (char **line = talk->lines; *line; line++) { if (!said.empty()) said.add(" "); said.add(*line); }
+    if (talk) said = words_of(talk);
     for (int i = 0; i < list.size(); i++) { said.add("|"); said.add(list[i].text.c_str()); }
     sprintf(out, "%d\t%s\t%x\t%x\t", g_ui_mode, mode(), g_vmstate->world, g_vmstate->screen);
     int at = (int)strlen(out);
@@ -593,8 +445,12 @@ static bool show_item(int place) {
     return true;
 }
 
+/** Since when no talk and no scene is in the way.  They do not count for the time to look for a thing. */
+static unsigned free_since;
+
 /** look, walk, talk, use, get: VERB OBJECT; use ITEM on OBJECT. With `=> CONDITION` at the end it is repeated until that holds. */
 static PlayerResult act(const Text &verb, List<Text> list) {
+    enum { APPEAR_MS = 20000 };
     List<Text> aim;
     for (int i = 0; i < list.size(); i++) if (list[i].is("=>")) {
         for (int at = i + 1; at < list.size(); at++) aim.push_back(list[at]);
@@ -611,7 +467,10 @@ static PlayerResult act(const Text &verb, List<Text> list) {
         if (g_away_verb != wanted || g_away_selected_item) {      /* the game drops keys that come too fast */
             const char *keys[4];
             keys[VERB_LOOK] = "L"; keys[VERB_WALK] = "W"; keys[VERB_TALK] = "T"; keys[VERB_USE] = "U";
-            if (g_vmstate->startup.no_walking && wanted == VERB_WALK) return fail("nobody walks here");
+            if (g_vmstate->startup.no_walking && wanted == VERB_WALK) {      /* or the next room is not there yet */
+                if (milliseconds() - started < MODE_MS) return PLAYER_BUSY;
+                return fail("nobody walks here");
+            }
             choose_verb(keys[wanted]);
             pause(KEY_MS);
             return PLAYER_BUSY;
@@ -655,7 +514,7 @@ static PlayerResult act(const Text &verb, List<Text> list) {
             }
         }
         /* it may still have to appear, or someone stands before it */
-        if (milliseconds() - started > 20000) return fail(name, " cannot be clicked");
+        if (milliseconds() - started > APPEAR_MS && milliseconds() - free_since > APPEAR_MS) return fail(name, " cannot be clicked");
         return PLAYER_BUSY;
     }
     static unsigned acted;
@@ -716,6 +575,11 @@ static PlayerResult admin(bool saving, int slot) {
     static int looks;       /* since the slot was pressed; not the time, which runs on at a high speed while the file is written */
     if (stage == 0) {
         if (g_admin_sprite) { stage = 1; return PLAYER_BUSY; }      /* the game starts with the menu when there are saved games */
+        if (waits() && is_mode("transporter") && milliseconds() - started > MODE_MS) {       /* it has no menu: out by the door */
+            NewwinsWindow *door = window_for((const void *)transprm_exit_menu);
+            if (door) { wishes.push_back(wish_for("Bridge", true)); click(door); started = milliseconds(); }
+            return PLAYER_BUSY;
+        }
         if (!waits() || !(is_mode("away") || is_mode("bridge"))) return PLAYER_BUSY;
         press_key("Escape");
         stage = 1;
@@ -749,10 +613,119 @@ static PlayerResult admin(bool saving, int slot) {
     return PLAYER_BUSY;
 }
 
+/** `drag X Y X Y`: presses the button at the first point and lets go at the second. */
+static PlayerResult drag_between(const Text &text) {
+    int x, y, to_x, to_y;
+    if (sscanf(text.c_str(), "%d %d %d %d", &x, &y, &to_x, &to_y) != 4) return fail("four numbers are needed");
+    if (stage++) return PLAYER_DONE;
+    drag(x, y, to_x, to_y);
+    return PLAYER_BUSY;
+}
+
+/* ---- the transporter room ---- */
+
+enum { ROWS = 5, PADS = 4, CREW_ROWS_MODE = 0x10b, TWICE_MS = 500 };
+static void click_twice(int x, int y) { click(x, y); click(x, y); pause(TWICE_MS); }
+static int place_in(ListNode *list, int id) {
+    for (int place = 0; list; list = list->next, place++) if (((Object *)list->data)->id == id) return place;
+    return -1;
+}
+/** Chooses the line at `place` of one of the two lists with a double click, or scrolls towards it. */
+static void choose_row(bool crew, int place) {
+    int scroll = crew ? g_transporter_crew_scroll : g_transporter_src_scroll, selected = crew ? g_transporter_crew_sel : g_transporter_src_sel;
+    int edge = place < scroll ? 0 : ROWS - 1;
+    if (place >= scroll && place < scroll + ROWS) {
+        NewwinsWindow *row = 0;
+        Windows windows = reachable();
+        for (int i = 0; i < windows.size(); i++) {
+            WinHandler *press = handler_of(windows[i], WIN_PRESS, crew ? (const void *)transprm_crew_clicked : (const void *)transprm_equipment_clicked);
+            if (press && press->arg == place - scroll) row = windows[i];
+        }
+        if (row) click_twice(centre_x(row->rect), centre_y(row->rect));
+        return;
+    }
+    if ((g_transp_list_mode == CREW_ROWS_MODE) != crew || selected != scroll + edge) {
+        Windows windows = reachable();
+        for (int i = 0; i < windows.size(); i++) {
+            WinHandler *press = handler_of(windows[i], WIN_PRESS, crew ? (const void *)transprm_crew_clicked : (const void *)transprm_equipment_clicked);
+            if (press && press->arg == edge) { click(windows[i]); break; }
+        }
+    } else {
+        NewwinsWindow *arrow = window_for(place < scroll ? (const void *)transprm_selection_up : (const void *)transprm_selection_down);
+        if (arrow) click(arrow);
+    }
+    pause(TWICE_MS);
+}
+/** `beam [N ...] [ITEM ...]`: chooses this team and these things in the transporter room, or takes what is proposed, and beams down.  On the
+ *  easy level the team goes by itself. */
+static PlayerResult beam(const List<Text> &list) {
+    enum { READY_MS = 1500, FIRST_RIGHT_BOX = 5, SIDE = 4, BAR_WAY = 0x40, BEAM_MS = 6000 };
+    static unsigned standing;
+    int i, pad;
+    if (is_mode("away")) return PLAYER_DONE;
+    if (!is_mode("transporter")) { standing = 0; return PLAYER_BUSY; }
+    for (pad = 0; pad < PADS; pad++) if (g_transp_pads[pad].sprite && g_transp_pads[pad].sprite->has_path()) { standing = 0; return PLAYER_BUSY; }
+    if (!standing) standing = milliseconds();
+    if (milliseconds() - standing < READY_MS) return PLAYER_BUSY;
+    if (!list.empty()) {
+        int change = -1;        /* what is still to choose */
+        bool crew_changes = false;
+        for (pad = 0; pad < PADS; pad++) {
+            int member = g_transp_pads[pad].crew_obj_id;
+            bool stays = member < 0;
+            for (i = 0; i < list.size(); i++) stays |= hex(list[i]) == member;
+            if (!stays) { click_twice(g_transp_pads[pad].left + 0x19, g_transp_pads[pad].top + 0x48); return PLAYER_BUSY; }
+        }
+        for (i = 0; i < list.size() && change < 0; i++) {
+            int id = hex(list[i]);
+            crew_changes = id < CREW;
+            int place = place_in(crew_changes ? g_transporter_crew_list : g_transporter_src_list, id);
+            if (place >= 0) change = place;
+        }
+        int slot = 0;
+        ListNode *node = g_transporter_dst_list;
+        for (; node && change < 0; node = node->next, slot++) {
+            int id = ((Object *)node->data)->id;
+            bool stays = id == OBJECT_COMMUNICATOR;
+            for (i = 0; i < list.size(); i++) stays |= hex(list[i]) == id;
+            if (stays) continue;
+            int box = slot - g_transporter_dst_scroll;
+            if (box < 0 || box >= 2 * SIDE) {
+                NewwinsWindow *arrow = window_for(box < 0 ? (const void *)transprm_scroll_destinations_up : (const void *)transprm_scroll_destinations_down);
+                if (arrow) click(arrow);
+                pause(TWICE_MS);
+                return PLAYER_BUSY;
+            }
+            if (box >= SIDE) box += FIRST_RIGHT_BOX - SIDE;
+            click_twice((g_transporter_item_x[box] + g_transporter_item_x[box + 1]) / 2, centre_y(g_transporter_pad_window->rect));
+            return PLAYER_BUSY;
+        }
+        if (change >= 0) {
+            if (g_transporter_enabled) {        /* the map covers the lists */
+                Windows windows = reachable();
+                for (i = 0; i < windows.size(); i++) {
+                    WinHandler *press = handler_of(windows[i], WIN_PRESS, (const void *)transprm_toggle_map);
+                    if (press && press->arg == 0) { click(windows[i]); break; }
+                }
+                pause(TWICE_MS);
+            } else choose_row(crew_changes, change);
+            return PLAYER_BUSY;
+        }
+    }
+    NewwinsWindow *bar = window_for((const void *)transprm_energize_bar_mouse);
+    drag(centre_x(bar->rect), bar->rect.bottom - 8, centre_x(bar->rect), bar->rect.bottom - 8 - BAR_WAY);
+    pause(BEAM_MS);
+    return PLAYER_BUSY;
+}
+
 static PlayerResult engage(void) {
     if (stage == 0) {
         NewwinsWindow *button = window_for((const void *)astro_engage_pressed);
-        if (!button) return PLAYER_BUSY;
+        if (!button) {          /* the map may show another panel */
+            NewwinsWindow *tab = window_for((const void *)astro_open_course_panel);
+            if (tab) { click(tab); pause(KEY_MS); }
+            return PLAYER_BUSY;
+        }
         click(button);
         stage = 1;
         return PLAYER_BUSY;
@@ -833,9 +806,12 @@ static PlayerResult target(const Text &name) {
     CombatShip *ship = ship_called(name);
     return ship && aim_at(ship) ? PLAYER_DONE : PLAYER_BUSY;
 }
-/** Fires with everything at a ship, also at one that the crew would leave alone, until it is gone. */
-static PlayerResult attack(const Text &name) {
+/** Fires with everything at a ship, also at one that the crew would leave alone, until it is gone, or until `=> CONDITION`. */
+static PlayerResult attack(const Text &text) {
     enum { SALVO_MS = 1500 };
+    int arrow = text.find(" => ");
+    Text name = arrow < 0 ? text : text.part(0, arrow);
+    if (arrow >= 0 && stage && holds(words(text.from(arrow + 4)))) return PLAYER_DONE;
     CombatShip *ship = ship_called(name);
     if (!ship) return stage ? PLAYER_DONE : PLAYER_BUSY;        /* it may still come */
     stage = 1;
@@ -913,6 +889,8 @@ static PlayerResult bridge_until(const Text &label, const List<Text> &aim) {
     if (tries == 0) { pressed = false; tries = 1; }
     if (pressed) {
         unsigned waited = milliseconds() - started;
+        NewwinsWindow *course = nth(aim, 1).is("astro") ? window_for((const void *)astro_open_course_panel) : 0;
+        if (course && waited > DOOR_MS) { click(course); pause(DOOR_MS); return PLAYER_BUSY; }     /* the map was left with another panel */
         if (waited > NO_RESULT_MS) return fail("it takes too long");
         if (waited < AGAIN_MS || !is_mode("bridge") || !waits()) return PLAYER_BUSY;
         if (++tries > PRESSES) return fail("it has no result");
@@ -935,15 +913,25 @@ static PlayerResult run(const Text &name, const Text &text) {
     if (name.is("refuse")) { refusals.push_back(wish_for(text, false)); return PLAYER_DONE; }
     if (name.is("forget")) { wishes.clear(); refusals.clear(); chosen.clear(); spoken.clear(); return PLAYER_DONE; }
     if (name.is("seed")) { script_seed(atoi(text.c_str())); return PLAYER_DONE; }
+    if (name.is("difficulty")) {
+        if (text.is("easy")) g_difficulty = DIFFICULTY_EASY;
+        else if (text.is("normal")) g_difficulty = DIFFICULTY_NORMAL;
+        else if (text.is("hard")) g_difficulty = DIFFICULTY_HARD;
+        else return fail("the levels are easy, normal and hard");
+        return PLAYER_DONE;
+    }
     if (name.is("echo")) { script_print("%s\n", text.c_str()); return PLAYER_DONE; }
     if (name.is("state")) { print_state(); return PLAYER_DONE; }
-    if (name.is("until")) {
+    if (name.is("until") || name.is("await")) {
         double patience = DEFAULT_PATIENCE_MS;
         if (list.size() > 2 && list[list.size() - 2].is("within")) { patience = atof(list.back().c_str()) * 1000; list.cut(list.size() - 2); }
         if (holds(list)) return PLAYER_DONE;
         /* damaged engines make a journey slow: its time is added */
         if (g_ast_stat && g_ast_stat->moving && !player_lost()) stage = most(stage, least((int)g_ast_stat->journey_total, LONGEST_JOURNEY));
-        return milliseconds() - started > patience + stage * 1000.0 ? fail("waited too long") : PLAYER_BUSY;
+        if (milliseconds() - started <= patience + stage * 1000.0) return PLAYER_BUSY;
+        if (name.is("until")) return fail("waited too long");
+        script_print("-- that did not come: go on\n");
+        return PLAYER_DONE;
     }
     if (name.is("expect")) return holds(list) ? PLAYER_DONE : fail("it is not so");
     if (name.is("settle")) return waits() ? PLAYER_DONE : PLAYER_BUSY;
@@ -952,7 +940,7 @@ static PlayerResult run(const Text &name, const Text &text) {
     if (name.is("who")) {
         if (!is_mode("away") || !waits()) return PLAYER_BUSY;
         if (g_away_person == atoi(text.c_str())) return PLAYER_DONE;
-        if (stage++ > 8) return fail("this member is not in the team");
+        if (stage++ > 8 && milliseconds() - started > MODE_MS) return fail("this member is not in the team");       /* during a scene the game takes no keys */
         press_key("Space");
         return PLAYER_BUSY;
     }
@@ -960,6 +948,8 @@ static PlayerResult run(const Text &name, const Text &text) {
         int arrow = text.find(" => ");
         return arrow < 0 ? bridge_place(text) : bridge_until(text.part(0, arrow), words(text.from(arrow + 4)));
     }
+    if (name.is("beam")) return beam(list);
+    if (name.is("drag")) return drag_between(text);
     if (name.is("save")) return admin(true, atoi(text.c_str()));
     if (name.is("load")) return admin(false, atoi(text.c_str()));
     if (name.is("engage")) return engage();
@@ -1001,7 +991,10 @@ static void leave_out_battle(void) {
 }
 bool player_busy(void) {
     if (automatic) g_speech_text_enabled = 1;       /* a new sttng.ini has Dialogs=OFF: no box to read, or to close */
-    if (g_vmstate) leave_out_battle();
+    if (g_vmstate) {
+        leave_out_battle();
+        if (!waits()) free_since = milliseconds();
+    }
     script_flush();
     if (moving()) return true;
     if (automatic && g_vmstate && !g_admin_sprite) end_battle();
@@ -1013,7 +1006,7 @@ PlayerResult player_command(const Text &name, const Text &text) {
     map_command = name.is("bridge") || name.is("course") || name.is("warp") || name.is("engage") || (name.is("until") && contains(text, "mode astro"));
     PlayerResult result = run(name, text);
     if (!unknown_condition.empty()) return fail("there is no condition ", unknown_condition.c_str());
-    if (result == PLAYER_BUSY && milliseconds() - started > (name.is("leave_battle") || name.is("attack") ? BATTLE_PATIENCE_MS : DEFAULT_PATIENCE_MS) && !name.is("until") && text.find("=> mode") < 0) result = fail("it takes too long");
+    if (result == PLAYER_BUSY && milliseconds() - started > (name.is("leave_battle") || name.is("attack") ? BATTLE_PATIENCE_MS : DEFAULT_PATIENCE_MS) && !name.is("until") && !name.is("await") && text.find("=> mode") < 0) result = fail("it takes too long");
     return result;
 }
 bool player_in_battle(void) { return g_vmstate && is_mode("tactical"); }

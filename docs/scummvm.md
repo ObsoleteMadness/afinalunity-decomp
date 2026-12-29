@@ -57,7 +57,7 @@ ScummVM is a submodule at the release v2026.4.0, unchanged.
 - The game starts once per program: its variables do not go back to their first values. So there is no "Return to Launcher".
 - Saving and loading is in the game's own menu (Escape), not in ScummVM's. The files are in `finalunity-NAME` in ScummVM's directory for saved
   games, and are the same as those of the other versions.
-- Two options for the game's section of `scummvm.ini`: `trek_speed` (1 to 1000) and `trek_script` (a script of [the playthrough](playthrough.md)).
+- Three options for the game's section of `scummvm.ini`: `trek_speed` (1 to 1000), `trek_script` (a script of [the playthrough](playthrough.md)) and `trek_record` (a file for a [recording](playthrough.md#recording-a-script)).
 
 ## What else could use ScummVM
 

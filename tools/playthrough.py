@@ -3,6 +3,7 @@
     python tools/playthrough.py --targets win64,dos-modern --runs 10 --jobs 4
     python tools/playthrough.py --targets win64 --branches               the other endings and side stories (tools/playthrough/branches)
     python tools/playthrough.py --targets dos-modern --script F.txt      another script
+    python tools/playthrough.py --targets win64 --script opening-warbird --record      also records what is played, and plays the recording
 
 Build first (docs/building.md).  Targets:
   win64, win32   tools/build_trek_sdl.py --release [--bits 32]
@@ -17,6 +18,8 @@ with an empty directory for saved games: build/playthrough/<target>/<number>, wh
 build/playthrough/results.tsv has a line for each run.  The number is also the seed of the run's random numbers.  That is not enough in DOSBox:
 the game sets its random numbers anew from fixed values and from its clock, which DOSBox keeps exactly, so the number also makes its PC a little faster.
 
+--record writes recording.txt beside the log, and plays it once more in <number>-recording.  The web version keeps its recording in the browser: not there.
+
 A script that begins with `#after SECTION: COMMAND` continues the story: story.txt up to this command of that section is played before it."""
 import argparse, concurrent.futures as cf, copy, functools, hashlib, http.server, os, pathlib, platform, re, shutil, subprocess, sys, threading, time
 
@@ -28,6 +31,7 @@ STORY = R / "tools/playthrough/story.txt"
 BRANCHES = R / "tools/playthrough/branches"
 FINISHED = "---- the story is finished"          # the story's last words
 BRANCH_FINISHED = "---- the branch is finished"
+RECORDING = "recording.txt"
 WINDOWS = os.name == "nt"
 HIDDEN = {"SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "SDL_VIDEO_DRIVER": "dummy", "SDL_AUDIO_DRIVER": "dummy"}
 OPTIONS = """; Star Trek: The Next Generation, IBM Version.
@@ -75,7 +79,7 @@ set DOS4G=QUIET
 c:
 call PLAY.BAT
 """
-PLAY_BAT = """TREK --script STORY.TXT --log LOG.TXT > OUT.TXT
+PLAY_BAT = """TREK --script STORY.TXT --log LOG.TXT{record} > OUT.TXT
 if errorlevel 3 goto failed
 if errorlevel 1 goto error
 echo 0 > RESULT.TXT
@@ -121,11 +125,14 @@ def finish(command, seconds, output, **options):
             return None
 
 
+def recording(a, work): return ["--record", work / RECORDING] if a.record else []
+
+
 def play_sdl(bits, a, work):
     env = dict(os.environ, **HIDDEN)
     if WINDOWS: env["PATH"] = str(sdl.MINGW[bits][0]) + os.pathsep + env["PATH"]
     program = sdl.OUT / f"{platform.system().lower()}{bits}-release" / ("trek.exe" if WINDOWS else "trek")
-    return finish([program, a.game, "--speed", a.speed, "--script", a.script, "--save", work], a.seconds, work / "log.txt", env=env)
+    return finish([program, a.game, "--speed", a.speed, "--script", a.script, *recording(a, work), "--save", work], a.seconds, work / "log.txt", env=env)
 
 
 LINUX_BUILD = """set -e
@@ -137,7 +144,7 @@ cmake --build $B -j6 --target trek
 """
 LINUX_PLAY = """W=~/trek_build/playthrough_saves/$1; rm -rf $W; mkdir -p $W
 export SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy
-timeout $4 ~/trek_build/playthrough/trek ~/trek_build/cd --speed $2 --script "$3" --save $W
+timeout $4 ~/trek_build/playthrough/trek ~/trek_build/cd --speed $2 --script "$3" ${5:+--record "$5"} --save $W
 """
 
 
@@ -145,13 +152,13 @@ def bash(text, *args): return [*(["wsl", "-e"] if WINDOWS else []), "bash", "-c"
 
 
 def play_linux(a, work):
-    return finish(bash(LINUX_PLAY, work.name, a.speed, linux_path(a.script), a.seconds), a.seconds + 30, work / "log.txt")
+    return finish(bash(LINUX_PLAY, work.name, a.speed, linux_path(a.script), a.seconds, linux_path(work / RECORDING) if a.record else ""), a.seconds + 30, work / "log.txt")
 
 
 def play_gdi(a, work):
     game = os.path.relpath(a.game, work)              # its command line has no quotes, and the game's paths are short
     shutil.copy(a.script, work / "story.txt")
-    code = finish([R / "build/win/trekwin.exe", game, "--speed", a.speed, "--script", "story.txt"], a.seconds, work / "out.txt", cwd=work)
+    code = finish([R / "build/win/trekwin.exe", game, "--speed", a.speed, "--script", "story.txt", *(["--record", RECORDING] if a.record else [])], a.seconds, work / "out.txt", cwd=work)
     if (work / "script.log").is_file(): shutil.move(work / "script.log", work / "log.txt")
     return code
 
@@ -162,11 +169,12 @@ def play_dos(a, work):
         if file.is_file() and file.suffix.lower() not in (".ovl", ".exe"): shutil.copy(file, work)
     shutil.copy(R / "build/dos_modern/trek.exe", work / "TREK.EXE")
     shutil.copy(R / "vendor/WATCOM10/bin/dos4gw.exe", work / "DOS4GW.EXE")
-    for name, text in (("STORY.TXT", pathlib.Path(a.script).read_text("latin1")), ("STTNG.INI", OPTIONS), ("PLAY.BAT", PLAY_BAT)):
+    for name, text in (("STORY.TXT", pathlib.Path(a.script).read_text("latin1")), ("STTNG.INI", OPTIONS), ("PLAY.BAT", PLAY_BAT.format(record=" --record RECORD.TXT" if a.record else ""))):
         (work / name).write_bytes(text.replace("\n", "\r\n").encode("latin1"))
     (work / "dosbox.conf").write_text(DOSBOX.format(work=work, game=pathlib.Path(a.game).resolve(), cycles=a.cycles + 250 * a.number), "utf-8")
     finish([a.dosbox, "-conf", work / "dosbox.conf", "-fastlaunch", "-nogui", "-nomenu", "-exit"], a.seconds, work / "dosbox.log",
            cwd=work, env=dict(os.environ, **HIDDEN, LOCALAPPDATA=str(work)))
+    if (work / "RECORD.TXT").is_file(): shutil.move(work / "RECORD.TXT", work / RECORDING)
     result = work / "RESULT.TXT"
     return int(result.read_text()) if result.is_file() else None
 
@@ -217,7 +225,7 @@ def play_web(a, work):
 
 def play_scummvm(a, work):
     work = work.resolve()
-    command = build_scummvm.command(build_scummvm.OUT / "out" / ("scummvm.exe" if WINDOWS else "scummvm"), a.game, work, a.speed, a.script)
+    command = build_scummvm.command(build_scummvm.OUT / "out" / ("scummvm.exe" if WINDOWS else "scummvm"), a.game, work, a.speed, a.script, work / RECORDING if a.record else None)
     if WINDOWS:                                       # its graphics need OpenGL, which SDL's dummy screen has not: a real window, but hidden
         hide = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=subprocess.SW_HIDE)
         return finish(command, a.seconds, work / "log.txt", cwd=work, startupinfo=hide, env=dict(os.environ, SDL_AUDIODRIVER="dummy"))
@@ -228,11 +236,12 @@ TARGETS = {"win64": functools.partial(play_sdl, 64), "win32": functools.partial(
            "web": play_web, "scummvm": play_scummvm}
 
 
-def play(target, script, number, a):
-    """One run -> its line of the results."""
+def play(target, script, number, a, recorded=False):
+    """One run -> its line of the results.  With a recording also the line of the run that plays it."""
     a, story = copy.copy(a), script == STORY
-    name = "story" if story else script.stem
-    work = OUT / target / (str(number) if story else f"{name}-{number}")
+    name = script.parent.name + "-recording" if recorded else "story" if story else script.stem
+    work = OUT / target / (name if recorded else str(number) if story else f"{name}-{number}")
+    a.record = a.record and not recorded and target != "web"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     a.script, a.number = work / "play.txt", number
@@ -247,7 +256,7 @@ def play(target, script, number, a):
            len(re.findall(r"^-- .*again from slot", text, re.M)), len(text.splitlines()), hashlib.sha1(text.encode("latin1")).hexdigest()[:10]]
     print(*row, sep="\t", flush=True)
     if not passed: print("\n".join("    " + line for line in text.splitlines()[-6:]), flush=True)
-    return row
+    return [row, *(play(target, work / RECORDING, number, a, True) if a.record and passed else [])]
 
 
 def main():
@@ -264,6 +273,7 @@ def main():
     p.add_argument("--game", default=os.environ.get("TREK_GAME") or str(R / "original/stunity/cd"))
     p.add_argument("--dosbox")
     p.add_argument("--build-linux", action="store_true")
+    p.add_argument("--record", action="store_true", help="also record each run, and play the recording")
     a = p.parse_args()
     targets = a.targets.split(",")
     unknown = [t for t in targets if t not in TARGETS]
@@ -278,7 +288,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     print("target", "script", "run", "result", "code", "seconds", "version", "replays", "lines", "log", sep="\t")
     with cf.ThreadPoolExecutor(a.jobs) as pool:
-        rows = list(pool.map(lambda job: play(*job, a), [(t, s, n) for n in range(a.first, a.first + a.runs) for s in scripts for t in targets]))
+        rows = sum(pool.map(lambda job: play(*job, a), [(t, s, n) for n in range(a.first, a.first + a.runs) for s in scripts for t in targets]), [])
     with open(OUT / "results.tsv", "a", encoding="utf-8") as file:
         for row in rows: file.write("\t".join(map(str, row)) + "\n")
     for t in targets:

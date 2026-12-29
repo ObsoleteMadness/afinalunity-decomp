@@ -9,6 +9,7 @@
 #include "text.h"
 #include "script.h"
 #include "player.h"
+#include "recorder.h"
 #include "../layer.h"
 #include "../version.h"
 
@@ -29,7 +30,7 @@ struct Save { Text slot; int next; };       /**< `next`: the command after it */
 static List<Save> saves;
 static int replays, replays_left, returns;
 static int reloading, settling, stuck;
-static FILE *source, *output;
+static FILE *source, *output, *recording;
 static Text output_name;
 static int unwritten;               /**< something was printed since the last flush */
 static int printed;                 /**< something was printed since script_step looked */
@@ -51,6 +52,14 @@ void script_flush(void) {
 int script_print_to(const char *file) {
     output_name = file;
     return (output = fopen(file, "w")) != 0;
+}
+
+int script_record_to(const char *file) { return (recording = fopen(file, "wb")) != 0; }
+void script_record(long place, const char *text, int length, int blank) {
+    fseek(recording, place, SEEK_SET);
+    fwrite(text, 1, length, recording);
+    while (blank-- > 0) fputc('\n', recording);
+    fflush(recording);
 }
 
 /** Reads the commands that the file has now. */
@@ -219,6 +228,7 @@ static void look_for_standstill(void) {
 }
 
 void script_step(void) {
+    recorder_step();
     if (!loaded) return;
     look_for_standstill();
     if (player_busy() || replay_lost_game()) return;

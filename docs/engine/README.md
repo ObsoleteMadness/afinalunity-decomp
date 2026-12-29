@@ -45,6 +45,7 @@ Addresses are virtual addresses in the flat image made by `tools/re/le_loader.py
 | [away-mission.md](away-mission.md) | Walk regions, the portal-graph path search, heading codes, walking around objects, phaser fire and the beam animation |
 | [sound.md](sound.md) | Sound file kinds, the VM sound-id table (500–559), every direct sound call, voices and the away-mission ambience tables |
 | [debug-and-launch.md](debug-and-launch.md) | `STTNG.EXE` stub, `STTNG.INI` keys, absence of command-line switches, the dormant mono-monitor debug menu and how to patch it on, and ways to reach a scene in the original |
+| [cheats.md](cheats.md) | The typed cheat `makeitso`, the hidden ship, and the designers' cheat objects in the data files |
 | [transporter.md](transporter.md) | The transporter room: controls, pads, walk paths, scan view, auto-assembly |
 | [editions.md](editions.md) | What differs between the CDs of June and July 1995 |
 | [original-bugs.md](original-bugs.md) | Bugs of the 1995 program and its data that playing found, and what the other versions do about them |

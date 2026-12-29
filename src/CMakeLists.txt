@@ -102,8 +102,9 @@ target_compile_options(trek_game PRIVATE ${TREK_LAYOUT} -fshort-enums -w
   $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Wno-incompatible-pointer-types;-Wno-int-conversion>)
 
 # The platform's files use the C++ library (TREK_NEEDS_STL), the system's headers and the C runtime under its own names (TREK_PLATFORM_FILE).
-# But the player of scripts reads the game's structures, and is compiled as the game is.
-set(TREK_PLAYER ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/script/player.cpp)
+# But what plays and records scripts reads the game's structures, and is compiled as the game is.
+set(TREK_PLAYER ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/script/player.cpp ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/script/view.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/platform/shared/script/recorder.cpp)
 file(GLOB TREK_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 list(FILTER TREK_TEST_SOURCES EXCLUDE REGEX "/dos_")                                      # Watcom builds these
 set(TREK_PLATFORM_FILES ${TREK_PLATFORM_SOURCES} ${TREK_TEST_SOURCES})

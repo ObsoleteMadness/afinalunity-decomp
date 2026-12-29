@@ -8,18 +8,21 @@
  *    use ITEM on OBJECT         something of the inventory
  *    who N                      chooses the member of the team (0 Picard, 1 Riker, 2 Data, 3 Troi, 4 Worf, 5 Crusher, 6 La Forge)
  *    phaser N                   0 to 15: below 4 off, then low, medium, high
+ *    beam [N ...] [ITEM ...]    in the transporter room: chooses these members of the team and these things, or takes what is proposed, and beams down
+ *    drag X Y X Y               presses the button at the first point and lets go at the second
+ *    difficulty LEVEL           easy, normal or hard
  *    bridge PLACE               clicks a place of the bridge ("Turbolift", "Comms", "Conf. Lounge", "Talk to Riker", ...);  => CONDITION: again until it holds
  *    engage                     the star map's Engage
  *    course X Y Z               chooses a point on the star map: 20 * sector + cell, so 3-1-3 / 9-14-16 is 69 34 76
  *    warp N                     sets the star map's speed
  *    target NAME                in a battle: chooses the ship whose name contains NAME, with the Tab key
- *    attack NAME                in a battle: chooses that ship and fires at it until it is destroyed or the battle has ended
+ *    attack NAME                in a battle: chooses that ship and fires at it until it is destroyed or the battle has ended, or => CONDITION
  *    leave_battle               the tactical screen's Bridge button, as soon as the story allows it
  *    save N, load N             the admin menu, slot 1 to 9
  *    settle                     waits until the game waits for the player
  *    until CONDITION [within SECONDS]    waits;  expect CONDITION: fails at once
  *        [not] mode NAME (bridge, away, astro, transporter, tactical, engineering, choice, talk, admin, busy) | world WW [SS] | state ID N |
- *        active ID | gone ID | have ID | here ID | crew N | enemy NAME (such a ship is in the battle) | quiet | arrived (on the bridge, the ship has stopped) |
+ *        active ID | gone ID | have ID | here ID | crew N | enemy NAME (such a ship is in the battle) | disabled NAME (it cannot fight any more, or is gone) | quiet | arrived (on the bridge, the ship has stopped) |
  *        won (the story is at its good end: the last film and the credits follow, then the program ends) |
  *        said "TEXT" (a line spoken since the last `said` that came true, or `forget`)
  *    state                      prints where the game is and what is in the room

@@ -10,6 +10,7 @@
 #include "platform/shared/modern/clock.h"
 #include "platform/shared/modern/files.h"
 #include "platform/shared/script/script.h"
+#include "platform/shared/script/recorder.h"
 #include "mono.h"
 
 unsigned char g_mono_page[MONO_PAGE_BYTES + MONO_ROW_BYTES];
@@ -29,11 +30,12 @@ void platform_leave(int) { longjmp(leave, 1); }
 void trek_quit(void) { crt_exit(0); }
 const char *trek_error(void) { return error.c_str(); }
 
-int trek_run(const char *saves, int speed, const char *script) {
+int trek_run(const char *saves, int speed, const char *script, const char *record) {
     files_set_directories(saves, "");
     files_write_first_options();
     if (speed > 1) clock_set_speed(speed);
     if (script && !script_load(script)) { error = std::string(script) + " cannot be read"; return 1; }
+    if (record && !recorder_open(record)) { error = std::string(record) + " cannot be written"; return 1; }
     if (setjmp(leave) == 0) trek_main(0, 0);
     error = crt_error_text();
     if (script && crt_exit_code() != 0) {      /* no message box, in which nobody presses the button */

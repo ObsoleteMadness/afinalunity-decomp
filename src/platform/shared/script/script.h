@@ -30,6 +30,10 @@ void script_print(const char *format, ...);
 void script_flush(void);
 /** Returns 0 when the file cannot be made. */
 int script_print_to(const char *file);
+/** The file of the recorder (recorder.h).  Here, because the game's files open theirs with the paths of MS-DOS.  Returns 0 when it cannot be made. */
+int script_record_to(const char *file);
+/** Writes the text at a place of the file, and `blank` empty lines over what is left of an older one behind it. */
+void script_record(long place, const char *text, int length, int blank);
 /** The PC's scan code of a key by SDL's name (keys.cpp), or 0, with a message. */
 int script_scan_code(const char *name);
 

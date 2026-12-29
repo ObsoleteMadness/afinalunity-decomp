@@ -3,6 +3,7 @@
  *  BIOS (INT 16h).  The platform puts the events in, on another thread if it has one. */
 #include <string.h>
 #include "platform/shared/layer.h"
+#include "platform/shared/script/recorder.h"
 #include "lowlevel.h"
 #include "screen_size.h"
 
@@ -138,12 +139,17 @@ bool mouse_is_visible(void) { return hide_count == 0; }
 ushort mouse_press_info(char buttons, ushort *x, ushort *y, int *time)
 {
     clock_beat();
-    return take_events(presses, &last_pressed, buttons, x, y, time);
+    ushort count = take_events(presses, &last_pressed, buttons, x, y, time);
+    /* the game asks for both buttons only to forget what was pressed */
+    if (count && (buttons & 3) != 3) recorder_button(buttons & 1 ? LEFT_BUTTON : RIGHT_BUTTON, 1, *x, *y);
+    return count;
 }
 ushort mouse_release_info(char buttons, ushort *x, ushort *y, int *time)
 {
     clock_look();
-    return take_events(releases, &last_released, buttons, x, y, time);
+    ushort count = take_events(releases, &last_released, buttons, x, y, time);
+    if (count && (buttons & 3) != 3) recorder_button(buttons & 1 ? LEFT_BUTTON : RIGHT_BUTTON, 0, *x, *y);
+    return count;
 }
 
 void keyboard_install(void) {}
@@ -198,6 +204,7 @@ uint bios_kbd_access(uint function)
         return 0;
     }
     while ((key = take_key()) == 0) clock_wait(1);
+    recorder_key(key);
     return key;
 }
 /** Drains the key buffer and returns its last key, waiting for one when it is empty (platform/dos/keyboard_bios.cpp). */

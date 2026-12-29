@@ -2,7 +2,8 @@
  *  @brief What the game gets from ScummVM (platform/win/host.h): the screen, the events, the mixer and the messages.
  *
  *  The game has one thread and never returns to the engine before it ends: whenever it looks at the clock, the mouse, the keyboard or the
- *  screen, it calls the functions below.  The options of the game's entry in scummvm.ini: `trek_speed` and `trek_script`. */
+ *  screen, it calls the functions below.  The options of the game's entry in scummvm.ini: `trek_speed`, `trek_script` and
+ *  `trek_record`. */
 #include "audio/audiostream.h"
 #include "audio/decoders/raw.h"
 #include "audio/mixer.h"
@@ -234,9 +235,9 @@ Common::Error TrekEngine::run() {
 	picture->create(PICTURE_WIDTH, PICTURE_HEIGHT, format);
 
 	Common::String save_path = saves.getPath().toString(Common::Path::kNativeSeparator);
-	Common::String script = ConfMan.hasKey("trek_script") ? ConfMan.get("trek_script") : "";
+	Common::String script = ConfMan.hasKey("trek_script") ? ConfMan.get("trek_script") : "", record = ConfMan.hasKey("trek_record") ? ConfMan.get("trek_record") : "";
 	int code = trek_run(save_path.c_str(), ConfMan.hasKey("trek_speed") ? ConfMan.getInt("trek_speed") : 1,
-	                    script.empty() ? nullptr : script.c_str());
+	                    script.empty() ? nullptr : script.c_str(), record.empty() ? nullptr : record.c_str());
 	host_close();
 	for (Common::SeekableReadStream *file : open_files) delete file;
 	open_files.clear();

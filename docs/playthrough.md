@@ -16,6 +16,48 @@ does not have the result that the script expects, again and again; then it print
 - `seed 1` makes the random numbers start alike, but the battles still differ from run to run, because they depend on the time.
   A battle can be lost, and a drone can catch the team; `replay` then goes on from the last saved game, and prints a line that starts with `--`.
 
+## Recording a script
+
+`--record FILE` writes a script while you play. It is meant as the start of a test or of a new script, not as a film of the game:
+
+```
+trek.cmd release --record build/my-way.txt --save build/my-way
+trek.cmd release --script build/my-way.txt --save build/my-way-again
+```
+
+- **What it holds:** the answers (`say`), what each member of the team looked at, took, used, talked to and walked to, the phaser's power, the team and its things (`beam`),
+  the places clicked on the bridge, courses and warp, saving and loading, and the difficulty.
+- **What came of a step** is written as its goal, `get 050d08 => have 050d08`, so the player tries it again until it holds, as you would. When you waited to see something happen, there is an `until`, or an `await`.
+- **Comments** tell the rest: the names of things, the words that were said, the answers (`>`), the changes of the story's flags, and the course of each battle: the ships, when one was
+  hit, disabled or destroyed.
+- **Loading a game that was saved in the same recording** takes back what was done since: the script goes on from the save, as if it had been done right at once. So a lost battle is not in it, but
+  `replay 5` is put before that `save`, because what went wrong once can do so again.
+- Several tries of the same step become one, and `quit` is always the last line, so the file is a whole script even when the game stops in the middle.
+- A script that plays is recorded too: `--script A --record B`.
+
+Look it over before you use it as a test:
+
+- Add `replay 5` before the first `save` when it is not there yet, and save before a battle. **Battles are not repeated shot by shot**: Worf fights them anew, and they can be lost or leave the engines without power.
+- **Ships met on a journey, and their answers, are chance.** The recording waits for them with `await mode tactical`, and goes on when nobody comes. Make it `until` when the test is about that
+  battle. For other answers use `prefer`, which stays, in place of `say`, which counts once.
+- So are some questions. The Gatekeeper on Frigis asks others each time: put in `prefer` lines for all of them, as [story.txt](../tools/playthrough/story.txt) does before `walk 050a17`.
+- Puzzles that were solved with plain clicks (the engineering screen, for example) are recorded as `click X Y`.
+- Add `expect CONDITION` for what the test is about. The comments with the changed states tell which flag to ask for.
+
+How far this goes: missions and side stories that were recorded play back by themselves. A recording of the whole story does not. The four tries (each version's recording in each version, with the
+Gatekeeper's lines and `replay 5` put in) all stopped on a journey: another ship had turned up, or none, so the story asked for another course than the
+one that was recorded. Record the story in parts, each from a saved game, or put in the `course` by hand. `python tools/playthrough.py --targets win64 --script mertens-benyt-saved --record` records a run and plays the recording.
+
+| Version | How it records |
+|---|---|
+| SDL, Windows with GDI, `dos-modern` | `--record FILE` (in DOS a name of 8 and 3 letters) |
+| Web | `?record`; the page's button for the saved games downloads `recording.txt` with them |
+| ScummVM | `trek_record` in `scummvm.ini`, or `tools/build_scummvm.py --run --record FILE` |
+| Godot (afinalunity-godot) | `--record=FILE` after `--`; the two versions play each other's scripts |
+
+The code is in [recorder.cpp](../src/platform/shared/script/recorder.cpp): it watches the mouse and the keys that the game takes, and what changes afterwards. It changes nothing in the game.
+[view.cpp](../src/platform/shared/script/view.cpp) is what the player and the recorder both know of the screen.
+
 ## Many times, on every platform
 
 ```
@@ -93,24 +135,27 @@ One command in a line; `#` starts a comment. A command waits until the game is r
 | `who N` | choose the member of the team: 0 Picard, 1 Riker, 2 Data, 3 Troi, 4 Worf, 5 Crusher, 6 La Forge |
 | `phaser N` | the phaser's power, 0 to 15 |
 | `bridge PLACE` | click a place of the bridge: `Turbolift`, `Astrogation`, `Conf. Lounge`, `Talk to Troi`, ...; with `=> CONDITION` again, with the last `say`, until it holds |
+| `beam N ... ITEM ...` | in the transporter room: put these members on the pads (numbers as for `who`), pack these things (their ids), and beam down. Without any, only beam down |
 | `course X Y Z` | choose a point on the star map: 20 * sector + cell, so sector 3-1-3, cell 9-14-16 is `69 34 76` |
 | `warp N`, `engage` | the star map's speed and its Engage button |
 | `target NAME` | in a battle: choose the ship whose name contains NAME, with the Tab key |
-| `attack NAME` | in a battle: choose that ship and fire at it until it is destroyed or the battle has ended, also when the crew would leave it alone |
+| `attack NAME` | in a battle: choose that ship and fire at it until it is destroyed or the battle has ended, also when the crew would leave it alone; with `=> CONDITION` until that holds, for example `=> disabled NAME` |
 | `leave_battle` | press the tactical screen's Bridge button until the story lets the ship go |
+| `difficulty easy`, `normal`, `hard` | the game's difficulty |
 | `save N`, `load N` | the menu, slot 1 to 9 |
 | `replay N` | up to N times after each `save`: when the game is lost, or a step fails, load the last `save` and go on behind it. When that did not help N times, the `save` before it is loaded, as a player would do: the Enterprise has about 260 torpedoes for the whole story, and a game saved without any can hardly be won |
 | `settle` | wait until nobody walks or talks |
 | `until CONDITION [within SECONDS]` | wait for the condition; the seconds are the game's, those of a battle do not count (it has 15 minutes of its own), and the time of a journey is added, for damaged engines make it slow |
+| `await CONDITION [within SECONDS]` | the same, but goes on when it does not come. A recording has it for what somebody says and for the beginning of a battle, which can depend on chance |
 | `expect CONDITION` | fail when it does not hold now |
 | `state` | print where the game is and what is in the room |
 | `echo TEXT`, `seed N`, `speed N`, `wait MS`, `quit` | |
 | `follow` | do not end at the end of the file: wait until somebody adds lines to it, with the game standing still. For trying things out |
 | `watch DIR [MS]` | SDL only: from here on writes a picture every MS milliseconds of the game (250; 5000 in battles), and one whenever the script, the room or the words on the screen change, and logs every sound and film. DIR must exist. The format is in [watch.cpp](../src/platform/sdl/watch.cpp); `tools/compare_watch.py` of afinalunity-godot compares it with what the C# version shows |
-| `click X Y`, `rclick X Y`, `move X Y`, `key NAME`, `hold NAME`, `release NAME`, `shot FILE.bmp` | plain mouse, keyboard and screen |
+| `click X Y`, `rclick X Y`, `move X Y`, `drag X Y X Y`, `key NAME`, `hold NAME`, `release NAME`, `shot FILE.bmp` | plain mouse, keyboard and screen |
 
 Conditions, each also with `not`: `mode NAME` (bridge, away, astro, transporter, tactical, engineering, choice, talk, admin, busy), `world WW [SS]`
-(numbers of world and screen, hexadecimal), `enemy NAME` (such a ship is in the battle), `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew N`, `quiet`, `arrived`,
+(numbers of world and screen, hexadecimal), `enemy NAME` (such a ship is in the battle), `disabled NAME`, `state ID N`, `active ID`, `gone ID`, `have ID`, `here ID`, `crew N`, `quiet`, `arrived`,
 `said "TEXT"`, `won`.
 
 [tools/playthrough](../tools/playthrough) has the script; [player.h](../src/platform/shared/script/player.h) is the interface of the code. What the numbers mean is in

@@ -22,6 +22,7 @@
 #include "platform/shared/layer.h"
 #include "platform/shared/version.h"
 #include "platform/shared/script/script.h"
+#include "platform/shared/script/recorder.h"
 
 extern "C" int g_mouse_x, g_mouse_y, g_mouse_buttons, g_mouse_driver_x, g_mouse_driver_y, g_cursor_moved;
 extern "C" unsigned char *g_frame_buffer;
@@ -36,6 +37,7 @@ enum { WIDTH = 640, HEIGHT = 480, CLOCK_UNITS_A_SECOND = 0x123, LONGEST_STEP = C
 static unsigned clock_units;            /**< of the game's clock since the start; the game sets its clock back after a battle, this one goes on */
 static int clock_seen;
 static int inside;                      /**< the script is at work */
+static int records;                     /**< --record */
 
 unsigned script_milliseconds(void)
 {
@@ -48,7 +50,7 @@ unsigned script_milliseconds(void)
 static void script_turn(void)
 {
     static int turn_at;
-    if (!script_running() || inside || g_game_clock == turn_at) return;
+    if (!(script_running() || records) || inside || g_game_clock == turn_at) return;
     turn_at = g_game_clock;
     inside = 1;
     script_step();
@@ -169,40 +171,52 @@ extern "C" {
 ushort script_mouse_presses(char buttons, ushort *x, ushort *y, int *time)
 {
     script_turn();
-    return script_running() ? take(pressed, last_pressed, buttons, x, y, time) : mouse_press_info(buttons, x, y, time);
+    ushort count = script_running() ? take(pressed, last_pressed, buttons, x, y, time) : mouse_press_info(buttons, x, y, time);
+    if (records && count && (buttons & 3) != 3) recorder_button(buttons & 1 ? LEFT_BUTTON : RIGHT_BUTTON, 1, *x, *y);     /* it asks for both only to forget them */
+    return count;
 }
 ushort script_mouse_releases(char buttons, ushort *x, ushort *y, int *time)
 {
-    return script_running() ? take(released, last_released, buttons, x, y, time) : mouse_release_info(buttons, x, y, time);
+    ushort count = script_running() ? take(released, last_released, buttons, x, y, time) : mouse_release_info(buttons, x, y, time);
+    if (records && count && (buttons & 3) != 3) recorder_button(buttons & 1 ? LEFT_BUTTON : RIGHT_BUTTON, 0, *x, *y);
+    return count;
 }
 uint script_kbd_access(uint function)
 {
     script_turn();
     if ((function & 0xff) == 0) while (!bios_kbd_access(1)) script_turn();      /* the game waits for a key */
-    return bios_kbd_access(function);
+    uint result = bios_kbd_access(function);
+    if (records && (function & 0xff) == 0) recorder_key(result);
+    return result;
 }
 }
 
 /* ---- the start ---- */
 
 static const char USAGE[] =
-    "  TREK [--script FILE [--log FILE]] [--version]\n"
-    "--script FILE plays the game from a file (docs/playthrough.md) and writes what happens to SCRIPT.LOG, or to the --log file.\n";
+    "  TREK [--script FILE [--log FILE]] [--record FILE] [--version]\n"
+    "--script FILE plays the game from a file (docs/playthrough.md) and writes what happens to SCRIPT.LOG, or to the --log file.\n"
+    "--record FILE writes such a file from what you play.\n";
 
 int main(int argc, char **argv)
 {
-    const char *script = 0, *log = "SCRIPT.LOG";
+    const char *script = 0, *log = "SCRIPT.LOG", *record = 0;
     int i;
     printf("A Final Unity %s (dos-modern)\n", trek_version);
     for (i = 1; i < argc; i++) {
         if (stricmp(argv[i], "--script") == 0 && i + 1 < argc) script = argv[++i];
         else if (stricmp(argv[i], "--log") == 0 && i + 1 < argc) log = argv[++i];
+        else if (stricmp(argv[i], "--record") == 0 && i + 1 < argc) record = argv[++i];
         else if (stricmp(argv[i], "--version") == 0) return 0;
         else { printf(USAGE); return 2; }
     }
     if (script) {
         if (!script_print_to(log)) { printf("%s cannot be written\n", log); return 1; }
         if (!script_load(script)) { printf("%s cannot be read\n", script); return 1; }
+    }
+    if (record) {
+        if (!recorder_open(record)) { printf("%s cannot be written\n", record); return 1; }
+        records = 1;
     }
     mkdir("SAVEGAME");          /* the installer of 1995 made it; without it the game saves nothing and does not say so */
     game_main(0, 0);

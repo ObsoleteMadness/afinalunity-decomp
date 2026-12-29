@@ -124,7 +124,7 @@ def build(jobs):
     return program
 
 
-def command(program, game, saves, speed, script):
+def command(program, game, saves, speed, script, record=None):
     """The command that starts the game with settings of its own: the player's scummvm.ini is not touched."""
     game = pathlib.Path(game).resolve()
     if game.is_file(): game = game.parent                # ScummVM is given a directory, and the engine finds the CD image in it
@@ -133,12 +133,13 @@ def command(program, game, saves, speed, script):
     lines = ["[scummvm]", f"savepath={saves}", "gui_return_to_launcher_at_exit=false", "", "[finalunity]", "engineid=trek", "gameid=finalunity",
              f"path={game}", f"trek_speed={speed}"]
     if script: lines.append(f"trek_script={pathlib.Path(script).resolve()}")
+    if record: lines.append(f"trek_record={pathlib.Path(record).resolve()}")
     settings.write_text("\n".join(lines) + "\n", encoding="utf8")
     return [str(program), f"--config={settings}", "finalunity"]
 
 
-def run(program, game, saves, speed, script):
-    return subprocess.run(command(program, game, saves, speed, script), cwd=saves).returncode
+def run(program, game, saves, speed, script, record=None):
+    return subprocess.run(command(program, game, saves, speed, script, record), cwd=saves).returncode
 
 
 def main():
@@ -150,9 +151,10 @@ def main():
     p.add_argument("--saves", type=pathlib.Path, default=OUT / "saves", help="the directory for scummvm.ini and the saved games")
     p.add_argument("--speed", type=int, default=1)
     p.add_argument("--script")
+    p.add_argument("--record", help="writes what is played to this file, as a script")
     a = p.parse_args()
     program = OUT / "out" / ("scummvm.exe" if WINDOWS else "scummvm") if a.no_build else build(a.jobs)
-    return run(program, a.game, a.saves.resolve(), a.speed, a.script) if a.run else 0
+    return run(program, a.game, a.saves.resolve(), a.speed, a.script, a.record) if a.run else 0
 
 
 if __name__ == "__main__": sys.exit(main())

@@ -84,6 +84,7 @@ original's bytes and bugs, no version) and **`dos-modern`** (`build/dos_modern/t
   story in about 4 minutes at 100 (exit code 0 after the credits). Run it after a change of shared game code, best also in the AddressSanitizer build.
   `python tools/playthrough.py --targets win64,dos-modern,... --runs N` does it on every platform, without windows, and judges the runs.
   `--branches` plays the other endings and side stories (`tools/playthrough/branches`).
+  `--record FILE` writes a script from what is played (`recorder.cpp`); `playthrough.py --record` records each run and plays the recording.
   The driver (`src/platform/shared/script/`, also compiled by Watcom 10.0) acts with mouse and keyboard only; `follow` lets you try commands out in a running game.
 - **ScummVM** (`docs/scummvm.md`): `python tools/build_scummvm.py` builds the submodule `vendor/scummvm` with the engine of `src/platform/scummvm`. Never change the
   submodule, never propose the engine upstream, never publish the built program (GPL against the origin of this code).

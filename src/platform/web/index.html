@@ -38,13 +38,14 @@
  * options and saved games in "save".  Nothing leaves the computer.
  *   ?speed=N       the game runs N times as fast
  *   ?game=URL      copies the game from this address (its index.json lists the files): tools/build_trek_wasm.py --serve
- *   ?script=URL    plays a script (docs/playthrough.md);  ?start starts without a click */
+ *   ?script=URL    plays a script (docs/playthrough.md);  ?start starts without a click
+ *   ?record        writes a script of what is played: recording.txt, downloaded with the saved games */
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const say = text => { $('text').textContent = text; };
 const show = (...ids) => { for (const id of ['start', 'choose', 'image', 'save', 'forget', 'progress']) $(id).hidden = !ids.includes(id); };
 const GAME = /^sttng\.zip$|\.iso$/i;            /* what the program looks for (platform/shared/modern/files.cpp) */
-const SAVED = /^(savegame\..*|.*\.ini)$/i;
+const SAVED = /^(savegame\..*|.*\.ini|recording\.txt)$/i;
 
 const directory = async name => (await navigator.storage.getDirectory()).getDirectoryHandle(name, {create: true});
 async function names(handle) { const list = []; for await (const [name, entry] of handle.entries()) if (entry.kind === 'file') list.push(name); return list; }
@@ -126,6 +127,7 @@ async function start() {
     await to.close();
     Module.arguments.push('--script', '/opfs/save/script.txt');
   }
+  if (query.has('record')) Module.arguments.push('--record', '/opfs/save/recording.txt');        /* downloaded with the saved games */
   $('panel').hidden = true;
   const program = document.createElement('script');
   program.src = 'trek.js';

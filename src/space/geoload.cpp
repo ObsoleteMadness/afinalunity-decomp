@@ -1320,15 +1320,15 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
     resource_name[10] = '\0';
   }
   if (strcmpi(resource_name,"chodak") == 0) {
-    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
+    BYTE_OF(*object_flags, 1) |= FULL_WARSHIP >> 8;
     return SHIP_CHODAK;
   }
   if (strcmpi(resource_name,"romulan") == 0) {
-    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
+    BYTE_OF(*object_flags, 1) |= FULL_WARSHIP >> 8;
     return SHIP_ROMULAN;
   }
   if (strcmpi(resource_name,"enterprise") == 0) {
-    *((char *)object_flags + 1) |= FULL_ENTERPRISE >> 8;
+    BYTE_OF(*object_flags, 1) |= FULL_ENTERPRISE >> 8;
     return SHIP_ENTERPRISE;
   }
   if (strcmpi(resource_name,"klingon") == 0) {
@@ -1340,7 +1340,7 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
     return SHIP_MOTHER;
   }
   if (strcmpi(resource_name,"probe") == 0) {
-    *((char *)object_flags + 1) |= FULL_PROBE >> 8;
+    BYTE_OF(*object_flags, 1) |= FULL_PROBE >> 8;
     return SHIP_PROBE;
   }
   if (strcmpi(resource_name,"ferengi") == 0) {
@@ -1352,7 +1352,7 @@ int geoload_classify_combat_model(char *resource_name,uint *object_flags)
     return SHIP_STARBASE;
   }
   if (strcmpi(resource_name,"garidian") == 0) {
-    *((char *)object_flags + 1) |= FULL_WARSHIP >> 8;
+    BYTE_OF(*object_flags, 1) |= FULL_WARSHIP >> 8;
     return SHIP_GARIDIAN;
   }
   if (strcmpi(resource_name,"shuttle") == 0) {

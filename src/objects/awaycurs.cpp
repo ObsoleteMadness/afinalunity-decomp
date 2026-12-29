@@ -938,7 +938,7 @@ int awaycurs_avoid_walkers(SpriteWaypoint *path,int *count,int to_x,int to_y,int
       }
     }
     else {
-      path[*count].region = *(signed char *)depth;
+      path[*count].region = *(signed char *)&BYTE_OF(*depth, 0);
       break;
     }
   }
@@ -1048,7 +1048,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
   added = 0;
   if (region->id == target->id) {
     flag = (int *)regions_flag_ptr(target->id);
-    if (flag == 0 || (*flag & 1) == 0) {
+    if (flag == 0 || (FILE_32(*flag) & 1) == 0) {
       return 0;
     }
     added = awaycurs_path_append(path, count, to_x, to_y, target->id, person);
@@ -1087,7 +1087,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
         }
         awaycurs_snap_to_region_cell(&x, &y, &regions->regions[next]);
         flag = (int *)regions_flag_ptr(regions->regions[next].id);
-        if (flag != 0 && (*flag & 1) != 0) {
+        if (flag != 0 && (FILE_32(*flag) & 1) != 0) {
           region->shape->visited = depth + 1;
           added = awaycurs_path_append(path, count, x, y, regions->regions[next].id, person);
           length = awaycurs_distance(x, y, to_x, to_y);

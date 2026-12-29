@@ -14,6 +14,7 @@
  *  middle vertex the left edge changes, and g_left_switch reloads the shading from the middle vertex. */
 
 #include "lib3d.h"
+#include "file_layout.h"
 #include "fill_steps.h"
 
 /** The left edge passes the middle vertex: its texture coordinates go on with the lower edge. */
@@ -79,8 +80,14 @@ int edge_step_lz(void);                              /**< DOS 0xbe504 */
 typedef union BlendIndex {
     int i;
     struct {
+#if defined(TREK_BIG_ENDIAN)
+        unsigned char unused[2];
+        unsigned char hi;
+        unsigned char lo;
+#else
         unsigned char lo;
         unsigned char hi;
+#endif
     } b;
 } BlendIndex;
 

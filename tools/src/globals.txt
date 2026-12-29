@@ -1052,7 +1052,6 @@ f9a82 debris_inherited_speed ?
 167da4 g_camera_mode_params ?
 167df8 g_camera_lifetimes ?
 167e98 g_camera_update_funcs ?
-167ed8 g_camera_fly_by_func ?
 167ee4 g_camera_zoom ?
 167ee8 g_scanner_last_value ?
 167eec g_scanner_dorsal_active ?

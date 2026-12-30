@@ -14,17 +14,19 @@ namespace {
 
 const char USAGE[] =
     "Star Trek: The Next Generation - A Final Unity\n"
-    "  trek [GAME DIRECTORY or CD IMAGE.iso] [--save DIRECTORY] [--script FILE] [--record FILE] [--speed N] [--show-mono] [--version]\n"
+    "  trek [GAME DIRECTORY or CD IMAGE.iso] [--save DIRECTORY] [--script FILE [--show]] [--record FILE] [--speed N] [--show-mono] [--version]\n"
     "The game directory is the CD or a copy of it (sttng.zip and the *.fvf movies), or holds an image of it (*.iso); without one, the current directory\n"
     "or the one that the program is in.\n"
     "Options and saved games are kept in the --save directory, and so are crash reports.\n"
     "--speed 10 runs the game ten times as fast (up to 1000, or as fast as the computer can), without sound.\n"
     "--script FILE plays the game from a file (docs/playthrough.md).\n"
+    "--show plays the script in a window; the mouse and the keyboard are the player's again behind its last command.\n"
     "--record FILE writes such a file from what you play.\n"
     "--show-mono shows the developers' monochrome debug monitor in a second window; a click in it opens its menu.\n";
 
 std::string game;                           /**< the directory of the command line */
 SDL_ThreadID main_thread;
+bool script_shown;                          /**< --show */
 
 /** The directory that the program lies in; on macOS the one that its .app lies in. */
 std::string program_directory(void) {
@@ -48,6 +50,8 @@ int SDLCALL game_thread(void *) {
 
 std::string program_save_directory;
 
+bool program_hidden(void) { return script_running() && !script_shown; }
+
 int program_fail(const char *what, const char *why) {
     fprintf(stderr, "%s: %s\n", what, why);
     system_show_error(what, why);
@@ -59,6 +63,7 @@ int program_read_options(int argc, char **argv) {
         std::string option = argv[i];
         if (option == "--save" && i + 1 < argc) program_save_directory = argv[++i];
         else if (option == "--script" && i + 1 < argc) { if (!script_load(argv[++i])) return program_fail(argv[i], "cannot be read"); }
+        else if (option == "--show") script_shown = true;
         else if (option == "--record" && i + 1 < argc) { if (!recorder_open(argv[++i])) return program_fail(argv[i], "cannot be written"); }
         else if (option == "--speed" && i + 1 < argc) clock_set_speed(atoi(argv[++i]));
         else if (option == "--show-mono") mono_enable();

@@ -140,7 +140,9 @@ jobs:
       - run: python tools/build_trek_wasm.py --build-only
       # Only the program: the page asks the player for the game's files
       - name: The site must hold nothing else
-        run: test "$(ls build/wasm/site | sort | xargs)" = "index.html isolate.js trek.js trek.wasm"
+        run: |
+          test "$(ls build/wasm/site | sort | xargs)" = "index.html isolate.js scripts trek.js trek.wasm worlds.json"
+          test -z "$(ls build/wasm/site/scripts | grep -vE '^[a-z-]+\.txt$|^index\.json$')"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/wasm/site

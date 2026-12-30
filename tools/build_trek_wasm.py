@@ -11,6 +11,7 @@ original/stunity/cd, to this computer only: http://localhost:8360/?game=/game co
 The game uses threads, for which a web server has to send the two headers in HEADERS; where it does not, isolate.js adds them in the browser.
 build/wasm/site is the whole site: .github/workflows/build.yml publishes it on GitHub Pages."""
 import argparse, functools, http.server, json, os, pathlib, re, shutil, subprocess, sys
+from story_scripts import write_site
 from version import version
 
 R = pathlib.Path(__file__).resolve().parents[1]
@@ -46,11 +47,12 @@ def build(debug):
     site.mkdir(exist_ok=True)
     for page in PAGES: shutil.copy(page, site)
     for name in FILES[1:]: shutil.copy(where / name, site)
+    write_site(site)
     print("built", (site / FILES[0]).relative_to(R).as_posix())
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """The site, /game/ for the player's copy of the game and /scripts/ for tools/playthrough."""
+    """The site, and /game/ for the player's copy of the game."""
     game = None
 
     def end_headers(self):
@@ -61,7 +63,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         name = path.split("?")[0].rsplit("/", 1)[-1]
         if path.startswith("/game/"):
             return str(next((p for p in self.game.iterdir() if p.name == name and GAME_FILES.match(name)), self.game / "none"))
-        if path.startswith("/scripts/") and re.fullmatch(r"[\w-]+\.txt", name): return str(R / "tools/playthrough" / name)
         return super().translate_path(path)
 
     def do_GET(self):

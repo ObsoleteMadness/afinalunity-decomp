@@ -11,8 +11,9 @@ The spoken lines, the choices and the steps are printed. The program ends with e
 does not have the result that the script expects, again and again; then it prints where the game is and what is in the room.
 
 - Use an empty `--save` directory: the script saves in slots 1 to 9 as it goes.
-- Every step goes through the mouse and the keyboard, as a player's would. The script changes nothing in the game's state. There is one
-  exception: a battle that does not end is closed before a saved game is loaded (see `replay`).
+- Every step goes through the mouse and the keyboard, as a player's would. The script changes nothing in the game's state, with these
+  exceptions: a battle that does not end is closed before a saved game is loaded (see `replay`), and the shortcuts `beamto` and `battle`.
+- `--show` (SDL) plays the script in a window. The mouse and the keyboard do nothing until its last command is done; then you can play on. End such a script with `play off`.
 - `seed 1` makes the random numbers start alike, but the battles still differ from run to run, because they depend on the time.
   A battle can be lost, and a drone can catch the team; `replay` then goes on from the last saved game, and prints a line that starts with `--`.
 
@@ -103,7 +104,7 @@ What each ending needs is in [story-flow.md](engine/story-flow.md) §2.5. [The s
 |---|---|---|
 | SDL | `trek CD --speed 100 --script FILE` | the console |
 | Windows with GDI | `trekwin CD --speed 100 --script FILE` | `script.log` |
-| Web | `?script=/scripts/story.txt&speed=100&start` | the browser's console |
+| Web | the links under "Watch the game play itself", or `?script=scripts/story.txt&speed=100&start` | the browser's console |
 | ScummVM | `trek_script` and `trek_speed` in `scummvm.ini` | the console |
 | `dos-modern` | `TREK --script FILE [--log FILE]` | `SCRIPT.LOG` |
 
@@ -149,6 +150,8 @@ One command in a line; `#` starts a comment. A command waits until the game is r
 | `await CONDITION [within SECONDS]` | the same, but goes on when it does not come. A recording has it for what somebody says and for the beginning of a battle, which can depend on chance |
 | `expect CONDITION` | fail when it does not hold now |
 | `state` | print where the game is and what is in the room |
+| `beamto WW SS` | a shortcut for tests: sets the transporter's destination, as the story does. `say Transporter` and `bridge Turbolift => mode away` then go there. Some rooms are leftovers without a picture, or need the room before them: the game ends or crashes there (`NOT_TO_ENTER` in [story_scripts.py](../tools/story_scripts.py)) |
+| `battle NN` | a shortcut for tests: from the bridge into the battle of screen NN of world 10 ([list](debug-monitor.md)), hexadecimal |
 | `echo TEXT`, `seed N`, `speed N`, `wait MS`, `quit` | |
 | `follow` | do not end at the end of the file: wait until somebody adds lines to it, with the game standing still. For trying things out |
 | `watch DIR [MS]` | SDL only: from here on writes a picture every MS milliseconds of the game (250; 5000 in battles), and one whenever the script, the room or the words on the screen change, and logs every sound and film. DIR must exist. The format is in [watch.cpp](../src/platform/sdl/watch.cpp); `tools/compare_watch.py` of afinalunity-godot compares it with what the C# version shows |

@@ -68,13 +68,13 @@ void video_take_cursor(void) {
 
 const char *video_open(void) {
     if (!SDL_CreateWindowAndRenderer((std::string("Star Trek: The Next Generation - A Final Unity ") + trek_version).c_str(), SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
-                                     SDL_WINDOW_RESIZABLE | SYSTEM_WINDOW_FLAGS | (script_running() ? SDL_WINDOW_HIDDEN : 0), &window, &renderer))
+                                     SDL_WINDOW_RESIZABLE | SYSTEM_WINDOW_FLAGS | (program_hidden() ? SDL_WINDOW_HIDDEN : 0), &window, &renderer))
         return SDL_GetError();
     SDL_SetRenderLogicalPresentation(renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
     texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
     if (!texture) return SDL_GetError();
     SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART);
-    if (!script_running()) SDL_HideCursor();
+    if (!program_hidden()) SDL_HideCursor();
     if (const char *error = mono_open(window)) fprintf(stderr, "The debug monitor cannot be shown: %s\n", error);
     return 0;
 }
@@ -93,11 +93,12 @@ static bool show_frame(void) {
             if (!event.key.repeat) SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
             continue;
         }
+        if (script_playing()) continue;             /* the player only looks on */
         SDL_ConvertEventToRenderCoordinates(renderer, &event);
         input_event(event);
     }
     int x, y;
-    if (input_take_warp(&x, &y) && !script_running() && SDL_GetMouseFocus() == window) {
+    if (input_take_warp(&x, &y) && !script_playing() && SDL_GetMouseFocus() == window) {
         float window_x, window_y;
         if (SDL_RenderCoordinatesToWindow(renderer, (float)x, (float)y, &window_x, &window_y)) SDL_WarpMouseInWindow(window, window_x, window_y);
     }

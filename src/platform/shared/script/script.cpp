@@ -143,6 +143,7 @@ int script_load(const char *file) {
     return loaded = 1;
 }
 int script_running(void) { return loaded; }
+int script_playing(void) { return loaded && position < commands.size(); }
 
 void script_describe(char *out, int size) {
     if (position < commands.size()) sprintf(out, "%d\t%.30s %.200s\t", position, commands[position].name.c_str(), commands[position].text.c_str());
@@ -230,7 +231,7 @@ static void look_for_standstill(void) {
 void script_step(void) {
     recorder_step();
     if (!loaded) return;
-    look_for_standstill();
+    if (script_playing() || player_plays()) look_for_standstill();      /* else a person plays on */
     if (player_busy() || replay_lost_game()) return;
     while (position < commands.size()) {
         const Command command = commands[position];

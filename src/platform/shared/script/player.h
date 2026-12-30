@@ -26,6 +26,8 @@
  *        won (the story is at its good end: the last film and the credits follow, then the program ends) |
  *        said "TEXT" (a line spoken since the last `said` that came true, or `forget`)
  *    state                      prints where the game is and what is in the room
+ *    beamto WW SS               a shortcut for tests: the transporter's destination, as the story sets it (`bridge Turbolift` goes there)
+ *    battle NN                  a shortcut for tests: from the bridge into the battle of screen NN of world 10
  *    seed N                     makes the game's random numbers repeatable
  *    echo TEXT */
 #ifndef TREK_SCRIPT_PLAYER_H
@@ -38,6 +40,8 @@ enum PlayerResult { PLAYER_UNKNOWN, PLAYER_BUSY, PLAYER_DONE, PLAYER_FAILED };
 
 /** Moves the mouse on, closes talk boxes and answers questions; true while no command should run. */
 bool player_busy(void);
+/** `play on`: the script answers and closes talk boxes. */
+bool player_plays(void);
 /** Before the first call of a command. */
 void player_begin(void);
 PlayerResult player_command(const Text &name, const Text &text);

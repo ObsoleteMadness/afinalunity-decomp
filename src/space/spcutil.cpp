@@ -47,6 +47,10 @@
 #include "flight_controls.h"
 #include "space_env.h"
 #include "tactical_controls.h"
+#if !defined(PLATFORM_DOS)
+#include "../platform/shared/layer.h"
+#define BATTLE_WAIT_MS 4                 /**< a step of the wait for the next picture: scripts and the mouse go on meanwhile */
+#endif
 #include "string_casts.h"
 #include "resmgr.h"
 #include "engineering_env.h"
@@ -236,6 +240,13 @@ int spcutil_combat_loop(void)
     g_space_last_tick = g_game_clock;
     g_ui_mode = SCREEN_TACTICAL;
     while (1) {
+#if !defined(PLATFORM_DOS)
+      /* The ships steer once a picture, however long it took.  A fast computer keeps to the pace that the game itself sets for the battle while
+       * Engineering is open (mech_run_engineering_panels): 14.6 steps a second. */
+      while ((unsigned)(g_game_clock - g_space_last_tick) <= SECOND_PART(16)) {
+        clock_wait(BATTLE_WAIT_MS);
+      }
+#endif
       g_frame_ticks = g_game_clock - g_space_last_tick;
       g_space_last_tick = g_game_clock;
       g_frame_ticks = *&g_frame_ticks > 1 ? g_frame_ticks : 1;

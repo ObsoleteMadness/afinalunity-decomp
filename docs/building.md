@@ -61,6 +61,10 @@ the window's title, the script's log and the crash reports have it as well.
 of the game, a directory or an image of the CD, and keeps it in the browser. The game uses threads, which need two headers from the web server; where they are missing, `isolate.js` adds them in the browser. Every push to
 `master` publishes this version on GitHub Pages: <https://obsoletemadness.github.io/afinalunity-decomp/>.
 
+- **Scripts:** the page has a link for the story and for each branch of [tools/playthrough](playthrough.md). The build writes them into the site as whole files ([story_scripts.py](../tools/story_scripts.py)).
+- **Debug mode:** `?debug` offers every room and battle that can be entered; `?debug&room=0301` goes to world 03, room 01, and `?debug&room=1021` to battle 21. The numbers are those of [debug-monitor.md](debug-monitor.md).
+- Both save their games in a directory of their own, which the next script empties, so the player's saved games stay as they are.
+
 **Windows with GDI.** The same source as the MS-DOS version, the same compiler, and [platform/win](../src/platform/win) with [platform/shared](../src/platform/README.md) in place of the hardware. `trekwin.exe` is for
 Windows NT 3.1, Windows 95 and later: its header asks for Windows 3.10 and it calls only functions of the first Win32, but nobody has started it on NT 3.1 yet.
 It has played the opening on Windows 98, and `trek16.exe` on Windows for Workgroups 3.11 (both in 86Box, without a sound card). `trek16.exe` is a 16-bit Windows 3.1 program that carries the game as 32-bit code (Watcom's Win386 extender),

@@ -70,6 +70,10 @@ The subtype numbers follow the lexer table at `0x165b6c` (BUTTON, PUSH, POP, GOT
 
 `geoload_update_ship(ship)` runs for each live ship. It calls the engineering tick `SHIPUNIT::update_power`, then the effects, then the AI for that ship's class. The starbase (class 6) and the mother ship (class 9) have extra hooks.
 
+**The pace of a battle.** `spcutil_combat_loop` has no limit: it draws and steps the battle as often as the PC can, and some steps, the steering above all, do not look at the time that has passed
+([original-bugs.md](original-bugs.md)). While Engineering is open, `mech_run_engineering_panels` steps the same battle at most every `SECOND_PART(16)` = 18 clock units [asm]; the clock goes in steps of 4, so that is every
+20 units, 14.6 times a second. All versions but the MS-DOS ones keep the tactical screen to that pace too. `--speed` makes it faster with everything else.
+
 ## Combat events feed back into the VM
 
 Battle events run the participant's PhaserData lists with context `{action 6, my = object}`:

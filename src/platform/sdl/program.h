@@ -10,6 +10,8 @@ extern std::string program_save_directory;      /**< of the command line, or emp
 int program_fail(const char *what, const char *why);
 /** Reads the command line; the program's exit code, or -1 to go on. */
 int program_read_options(int argc, char **argv);
+/** A script plays without a window (no --show). */
+bool program_hidden(void);
 /** Finds the player's copy of the game and writes the options of a first start; the program's exit code, or -1 to go on. */
 int program_find_game(void);
 /** Opens the window and plays the game on a thread of its own; the exit code if it cannot be started. */

@@ -18,6 +18,8 @@ enum { SCRIPT_FAILED = 3 };
 
 int script_load(const char *file);
 int script_running(void);
+/** There are commands left; behind the last one a person can play on. */
+int script_playing(void);
 /** For `watch`: the number of the command that runs now and its text, then what player_describe says; separated by tabs. */
 void script_describe(char *out, int size);
 /** Runs the commands that are due; the game's thread calls it 60 times a second of the game's time. */

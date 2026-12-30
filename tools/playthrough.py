@@ -25,10 +25,9 @@ import argparse, concurrent.futures as cf, copy, functools, hashlib, http.server
 
 R = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / "tools"))
+from story_scripts import BRANCHES, STORY, parts
 import build_scummvm, build_trek_dos as dos, build_trek_sdl as sdl, build_trek_wasm as wasm
 OUT = R / "build/playthrough"
-STORY = R / "tools/playthrough/story.txt"
-BRANCHES = R / "tools/playthrough/branches"
 FINISHED = "---- the story is finished"          # the story's last words
 BRANCH_FINISHED = "---- the branch is finished"
 RECORDING = "recording.txt"
@@ -96,14 +95,7 @@ exit
 
 def compose(script, number):
     """The commands of a run: the story before a branch, the branch, and the run's own random numbers."""
-    text = pathlib.Path(script).read_text("utf-8")
-    after = re.match(r"#after (.*): (.*)\n", text)
-    if after:
-        story = STORY.read_text("utf-8")
-        section = story.find("\n# ---- " + after[1])
-        place = story.find("\n" + after[2] + "\n", section)
-        if section < 0 or place < 0: sys.exit(f"{script}: story.txt has no {after[1]}: {after[2]}")
-        text = story[:place + len(after[2]) + 2] + text
+    text = "".join(parts(script))
     text = re.sub(r"^seed 1$", f"seed {number}", text, flags=re.M)
     return re.sub(r"^quit\n*\Z", f"echo {BRANCH_FINISHED}\nquit\n", text, flags=re.M)
 

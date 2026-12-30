@@ -2,7 +2,7 @@
  *  @brief The commands of a script that play the game (player.h).
  *
  *  The player looks at the game's windows, objects and crew to know what is on the screen, and acts as a player does: with the mouse and the
- *  keyboard.  It changes nothing in the game itself.  This file is compiled as the game's own files are (enums of one byte), so it must not
+ *  keyboard.  It changes nothing in the game itself, but for `beamto` and `battle`.  This file is compiled as the game's own files are (enums of one byte), so it must not
  *  use the structures of SDL or another system.
  *  @cflags -5s -ot -s */
 #include <ctype.h>
@@ -39,6 +39,7 @@
 #include "transp_pad.h"
 #include "transprm.h"
 #include "cpputils.h"
+#include "resmgr.h"
 
 extern SHIPUNIT *g_player_systems;
 extern ListNode *g_travel_history;
@@ -905,6 +906,30 @@ static PlayerResult bridge_until(const Text &label, const List<Text> &aim) {
     started = milliseconds();
     return PLAYER_BUSY;
 }
+/** `beamto WW SS`: what the story's BEAMDOWN result does (result_beamdown). */
+static PlayerResult beam_to(int world, int screen) {
+    char file[32];
+    sprintf(file, "w%02x%02xobj.bst", world == WORLD_FRIGIS_2 ? WORLD_FRIGIS : world, screen);
+    if (world <= 0 || world > LAST_AWAY_WORLD || !resmgr_exists(file)) return fail("there is no such room");
+    g_vmstate->beamWorld = world;
+    g_vmstate->beamScreen = screen;
+    g_vmstate->beamEntrance = 0;
+    return PLAYER_DONE;
+}
+/** `battle NN`: the hail with which the story begins a battle. */
+static PlayerResult begin_battle(int screen) {
+    char file[32];
+    if (is_mode("tactical")) return stage ? PLAYER_DONE : fail("there is a battle already");
+    if (stage || !is_mode("bridge") || !waits()) return PLAYER_BUSY;
+    sprintf(file, "w%02x%02xobj.bst", WORLD_COMBAT, screen);
+    if (!resmgr_exists(file)) return fail("there is no such battle");
+    g_pending_hail.object_id = -1;
+    g_pending_hail.situation = -1;
+    g_pending_hail.type = HAIL_TO_TACTICAL;
+    g_pending_hail.conversation = (short)screen;
+    stage = 1;
+    return PLAYER_BUSY;
+}
 static PlayerResult run(const Text &name, const Text &text) {
     List<Text> list = words(text);
     if (name.is("play")) { automatic = !nth(list, 0).is("off"); return PLAYER_DONE; }
@@ -949,6 +974,8 @@ static PlayerResult run(const Text &name, const Text &text) {
         return arrow < 0 ? bridge_place(text) : bridge_until(text.part(0, arrow), words(text.from(arrow + 4)));
     }
     if (name.is("beam")) return beam(list);
+    if (name.is("beamto")) return beam_to(hex(nth(list, 0)), hex(nth(list, 1)));
+    if (name.is("battle")) return begin_battle(hex(text));
     if (name.is("drag")) return drag_between(text);
     if (name.is("save")) return admin(true, atoi(text.c_str()));
     if (name.is("load")) return admin(false, atoi(text.c_str()));
@@ -1000,6 +1027,7 @@ bool player_busy(void) {
     if (automatic && g_vmstate && !g_admin_sprite) end_battle();
     return automatic && g_vmstate && !g_admin_sprite && (converse() || resume_flight() || resume_course());
 }
+bool player_plays(void) { return automatic; }
 void player_begin(void) { tries = 0; stage = 0; started = milliseconds(); problem.clear(); }
 PlayerResult player_command(const Text &name, const Text &text) {
     unknown_condition.clear();
